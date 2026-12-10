@@ -1,0 +1,28 @@
+== start: connection reset: exit 2
+   output: START FAILED: http://127.0.0.1:57339/unittests/start did not answer (fetch failed). Nothing ran.
+   record: {"at":"2026-12-10T18:37:49.343Z","exit":2,"ran":false,"why":"START FAILED: http://127.0.0.1:57339/unittests/start did not answer (fetch failed). Nothing ran.","expectRed":false}
+== poll: app dies mid-run: exit 2
+   output: STARTED   http://127.0.0.1:57342/unittests/start -> HTTP 204 | STOPPED ANSWERING: http://127.0.0.1:57342 failed mid-run (fetch failed). Which tests ran is unknown; start the app and run again.
+   record: {"at":"2026-12-10T18:37:53.325Z","exit":2,"ran":false,"why":"STOPPED ANSWERING: http://127.0.0.1:57342 failed mid-run (fetch failed). Which tests ran is unknown; start the app and run again.","expectRed":false}
+== no proof, completed, 0 failures: exit 3
+   output: API       tests=3 failures=0  (the tests count can be stale; not used to prove discovery) | PROOF     NOT AVAILABLE (HTTP 404). Which tests ran is unproven; only the failures below are known.
+   record: {"at":"2026-12-10T18:37:58.597Z","exit":3,"ran":true,"expectRed":false,"tests":3,"failures":0,"counted":"the remote API"}
+== never completes (--timeout 1): exit 1
+   output: STARTED   http://127.0.0.1:57364/unittests/start -> HTTP 204 | TIMEOUT: not completed after 1s. Last status: {"completed":false,"tests":3}
+   record: {"at":"2026-12-10T18:38:03.275Z","exit":1,"ran":false,"why":"TIMEOUT: not completed after 1s. Last status: {\"completed\":false,\"tests\":3}","expectRed":false}
+== stale completed, no proof (never ran): exit 3
+   output: API       tests=0 failures=0  (the tests count can be stale; not used to prove discovery) | PROOF     NOT AVAILABLE (HTTP 404). Which tests ran is unproven; only the failures below are known.
+   record: {"at":"2026-12-10T18:38:07.501Z","exit":3,"ran":true,"expectRed":false,"tests":0,"failures":0,"counted":"the remote API"}
+== completed, malformed proof body: exit 1
+   output:  | Node.js v26.15.0
+   record: {"at":"2026-12-10T18:38:11.270Z","exit":1,"ran":true,"expectRed":false,"tests":1,"failures":0,"counted":"the remote API"}
+== clean proven run: exit 0
+   output: TESTS     1 known to the module; 1 ran this run; 1 passed; 0 failed | RESULT    all tests ran and passed
+   record: {"at":"2026-12-10T18:38:14.993Z","exit":0,"ran":true,"expectRed":false,"tests":1,"failures":0,"counted":"the module's records (proven)"}
+== password refused: exit 2
+   output: REMOTE API REFUSED THE PASSWORD (HTTP 401).
+   record: {"at":"2026-12-10T18:38:15.581Z","exit":2,"ran":false,"why":"REMOTE API REFUSED THE PASSWORD (HTTP 401).","expectRed":false}
+== --expect-red, no password: exit 2
+   record: {"at":"2026-12-10T18:38:16.210Z","exit":2,"ran":false,"why":"NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).","expectRed":true}
+== non-localhost: exit 2
+   record: {"at":"2026-12-10T18:38:16.505Z","exit":2,"ran":false,"why":"REFUSED: http://example.com is not this machine. The unit-test runner only talks to localhost.","expectRed":false}

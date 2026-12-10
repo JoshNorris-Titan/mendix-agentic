@@ -1,0 +1,69 @@
+== no value after --no-logic
+   args: ["5","green","--no-logic"] -> exit 1
+   stderr: --no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"
+   gate5: (none)
+== unquoted reason
+   args: ["5","green","--no-logic","captions","only"] -> exit 1
+   stderr: unexpected words after green: only. Put the whole --no-logic reason in one pair of quotes
+   gate5: (none)
+== flag as reason
+   args: ["5","green","--no-logic","--x"] -> exit 1
+   stderr: --no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"
+   gate5: (none)
+== single-dash reason
+   args: ["5","green","--no-logic","-x"] -> exit 1
+   stderr: --no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"
+   gate5: (none)
+== two --no-logic
+   args: ["5","green","--no-logic","a","--no-logic","b"] -> exit 1
+   stderr: unexpected words after green: --no-logic b. Put the whole --no-logic reason in one pair of quotes
+   gate5: (none)
+== --no-logic before gate
+   args: ["--no-logic","captions only","5","green"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: there is no decisions file, so the tier Gate 3 picked from what was built is u
+== 4 green with extra words (behaviour change)
+   args: ["4","green","looks","fine"] -> exit 1
+   stderr: unexpected words after green: looks fine
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: there is no decisions file, so the tier Gate 3 picked from what was built is u
+== 5 red with --no-logic and no value
+   args: ["5","red","why","--no-logic"] -> exit 1
+   stderr: --no-logic goes only with gate-result.mjs 5 green
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: there is no decisions file, so the tier Gate 3 picked from what was built is u
+== decisions: **Tier:** logic
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "**Tier:** 
+== decisions: reviewer TIER logic
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "TIER   log
+== decisions: numbered list '1. **Tier:** logic'
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "1. **Tier:
+== decisions: quoted '> TIER logic'
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "> TIER   l
+== decisions: 'Tier: logic' (no bold)
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "Tier: logi
+== decisions: '**TIER:** logic'
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "**TIER:** 
+== decisions: 'Level 3, tier logic' prose
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: work/autonomous/T-1-decisions.md names a tier that isn't cosmetic: "Level: 3 —
+== decisions: reviewer TIER cosmetic (no logic...)
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: mx check failed (exit null): spawnSync C:/Program Files/Mendix/11.99.9/modeler/mx.exe ENOENT
+   note: unit tests not run clean: no unit-test run was recorded (run-unit-tests.mjs); no logic: two captions
+== decisions: none (file absent)
+   args: ["5","green","--no-logic","two captions"] -> exit 1
+   stderr: 
+   gate5: red: no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: there is no decisions file, so the tier Gate 3 picked from what was built is u

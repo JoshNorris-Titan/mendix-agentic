@@ -1,0 +1,53 @@
+F1 crashed-run record (ran:false, never completed)   {"ok":false,"reason":"no clean unit-test run since Gate 4 (the run never completed (exit 1)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F1 old-style crashed record {exit:1, ran:true}       {"ok":false,"reason":"no clean unit-test run since Gate 4 (a unit test failed or didn't run (run-unit-tests.mjs exit 1)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F2 failed run exit 1 ran:true, logic                 {"ok":false,"reason":"no clean unit-test run since Gate 4 (a unit test failed or didn't run (run-unit-tests.mjs exit 1)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F2 exit 3 unproven, logic                            {"ok":false,"reason":"no clean unit-test run since Gate 4 (no tests can be shown to have run (run-unit-tests.mjs exit 3, no test count recorded)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+clean exit 0, logic                                  {"ok":false,"reason":"no clean unit-test run since Gate 4 (no tests can be shown to have run (run-unit-tests.mjs exit 0, no test count recorded)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+exit 0 but ran missing                               {"ok":false,"reason":"no clean unit-test run since Gate 4 (the record doesn't say the tests ran) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+exit '0' string                                      {"ok":false,"reason":"no clean unit-test run since Gate 4 (run-unit-tests.mjs ended with exit 0) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+exit missing, ran:true                               {"ok":false,"reason":"no clean unit-test run since Gate 4 (run-unit-tests.mjs ended with exit undefined) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F3 plan cosmetic, decisions logic, --no-logic        {"ok":false,"reason":"no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: the plan has no review tier line"}
+F3 plan cosmetic only, --no-logic                    {"ok":false,"reason":"no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: the plan has no review tier line"}
+decisions cosmetic only, no plan tier                {"ok":false,"reason":"no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: the plan has no review tier line"}
+F4 stale record, since null                          {"ok":false,"reason":"no clean unit-test run since Gate 4 (no Gate 4 result is recorded, so no unit-test run can be shown to be for this change) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F4 no 'at', since set                                {"ok":false,"reason":"no clean unit-test run since Gate 4 (the last unit-test run (no time) is from before Gate 4's result (2026-12-10T10:00:00Z)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F7 record array                                      {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F7 record string                                     {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+F7 unreadable                                        {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (Unexpected token)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+since malformed                                      {"ok":false,"reason":"no clean unit-test run since Gate 4 (the last unit-test run (2026-12-10T10:05:00Z) is from before Gate 4's result (garbage)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+--no-logic given, tests clean                        {"ok":false,"reason":"no clean unit-test run since Gate 4 (no tests can be shown to have run (run-unit-tests.mjs exit 0, no test count recorded)), and --no-logic is refused: the plan has no review tier line"}
+--no-logic '  ' with unitOff                         {"ok":false,"reason":"--no-logic needs its reason: what the change touched, and why none of it is logic"}
+noLogic = 0 (number)                                 {"ok":false,"reason":"no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic is refused: the plan has no review tier line"}
+expectRed, exit 0                                    {"ok":false,"reason":"no clean unit-test run since Gate 4 (the last unit-test run was a --expect-red run, not a clean run) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+
+-- tiers() / isCosmetic()
+"**Tier:** cosmetic (captions only)"                       ["cosmetic (captions only)"] [ true ]
+"**Tier:** cosmetic: captions only"                        ["cosmetic: captions only"] [ true ]
+"**Tier:** cosmetic — captions\n...\n**Tier:** logic — re-tiered" ["cosmetic","logic"] [ true, false ]
+"**Tier**: cosmetic — x"                                   ["cosmetic"] [ true ]
+"  **Tier:** cosmetic — indented"                          ["cosmetic"] [ true ]
+"- **Tier:** cosmetic — bullet"                            ["cosmetic"] [ true ]
+"**Tier:** cosmetic-ish - x"                               ["cosmetic-ish"] [ false ]
+"**Tier:**\n"                                              [""] [ false ]
+"**Tier:** — why only"                                     ["— why only"] [ false ]
+"TIER   cosmetic — no logic touched"                       ["cosmetic"] [ true ]
+"TIER   cosmetic (no logic: captions only)"                ["cosmetic (no logic: captions only)"] [ true ]
+"TIER   cosmetic — re-tiered from logic"                   ["cosmetic"] [ true ]
+"> TIER   logic — quoted reviewer line"                    ["logic"] [ false ]
+"```\nTIER   logic — inside a code fence\n```"             ["logic"] [ false ]
+"Tier: logic — plain, no bold"                             ["logic"] [ false ]
+"**TIER:** logic"                                          ["logic"] [ false ]
+"TIERED approach"                                          [] []
+"1. **Tier:** logic — numbered list"                       ["logic"] [ false ]
+"**Tier:** `cosmetic` — code-formatted"                    ["`cosmetic`"] [ false ]
+"**Tier:** **cosmetic** — bold value"                      ["**cosmetic**"] [ false ]
+"**Tier:** cosmetic / logic"                               ["cosmetic / logic"] [ true ]
+"**Tier:** cosmetic, then logic after fix"                 ["cosmetic, then logic after fix"] [ true ]
+"**Tier:** cosmetic — nbsp"                                ["cosmetic"] [ true ]
+readRecord("{not json") = {"unreadable":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"} -> {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (Expected property name or '}' in JSON at position 1 (line 1 colum
+readRecord("null") = {"unreadable":"not a record (null)"} -> {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record (null))) and the change has logic (rules/logic-or-wo
+readRecord("[]") = {"unreadable":"not a record (a list)"} -> {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record (a list))) and the change has logic (rules/logic-or-
+readRecord("\"x\"") = {"unreadable":"not a record (string)"} -> {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record (string))) and the change has logic (rules/logic-or-
+readRecord("{}") = {} -> {"ok":false,"reason":"no clean unit-test run since Gate 4 (the last unit-test run (no time) is from before Gate 4's result (2026-12-10T10:00:00Z)) and the chang
+readRecord(missing) = null
+readRecord(directory) = {"unreadable":"EISDIR: illegal operation on a directory, read"}

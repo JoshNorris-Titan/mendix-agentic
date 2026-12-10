@@ -1,0 +1,514 @@
+commit 76d4314c8ee82a37bef32724e19e4ac1dcb93e37
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Thu Dec 10 12:36:50 2026 -0600
+
+    SPB-106 review 2: decisions file read failing closed; exit 3 needs counted tests
+    
+    - unit-gate.mjs: a tier line is any "tier" line, any case, bold or not, with or without
+      a colon, indented, quoted, bulleted or numbered; only the word right after it is
+      judged ("cosmetic (no logic: …)" is cosmetic). --no-logic is refused when the
+      decisions file is missing, has no tier line, or has any line naming a logic or risk
+      tier that isn't itself a cosmetic tier line ("Level: 3 — tier logic").
+    - run-unit-tests.mjs records how many tests ran and failed (proven from the module's
+      records, else the remote API's counts). Exit 0 or 3 passes only with at least one
+      test counted; otherwise "no tests can be shown to have run".
+    - gate-result.mjs refuses a --no-logic reason starting with "-".
+    - gate-5-prove step 2 and run.md say the same; tests for each listed line, a missing
+      decisions file, no tier line, and a stale completed run with no proof endpoint.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/skills/autonomous/reference/run.md b/plugins/mendix-agentic/skills/autonomous/reference/run.md
+index 47dbdac..926d23b 100644
+--- a/plugins/mendix-agentic/skills/autonomous/reference/run.md
++++ b/plugins/mendix-agentic/skills/autonomous/reference/run.md
+@@ -184,9 +184,11 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
+    Gate 4 and 5 again; otherwise park. **No clean unit-test run since Gate 4** makes a green come
+    back red when the change has logic (`gate-5-prove` step 2, `rules/logic-or-wording.md`): no
+    run, one that couldn't start or complete (no password, no remote API, the app failing; exit 2),
+-   or a test that failed or didn't run (exit 1). A failure this run's change caused is fixed, then
+-   Gate 4 and 5 again; otherwise park. Exit 3 (which tests ran unproven) passes, noted. A change
+-   with no logic (wording or styling only, every recorded tier cosmetic) ends with
++   a test that failed or didn't run (exit 1), or no tests shown to have run. A failure this run's
++   change caused is fixed, then Gate 4 and 5 again; otherwise park. Exit 3 (which tests ran
++   unproven) passes, noted, when the module counted at least one test. A change with no logic
++   (wording or styling only, every recorded tier cosmetic: the plan's and the decisions file's,
++   which must hold Gate 3's `**Tier:**` line and name no logic or risk tier anywhere) ends with
+    `gate-result.mjs 5 green --no-logic "<why>"`, and the summary says the unit tests weren't run
+    clean and why.
+ 5. **Commit:** `node <scripts>/commit.mjs`. It checks every gate, commits and pushes to
+diff --git a/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs b/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs
+index d938696..16fccc7 100644
+--- a/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs
++++ b/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs
+@@ -12,13 +12,17 @@
+ //                                                       ran clean after Gate 4 (run-unit-tests.mjs's record):
+ //                                                       if not, Gate 5 is red and the run parks, unless the
+ //                                                       change has no logic (SPB-106, unit-gate.mjs). A run
+-//                                                       whose tests can't be proven (exit 3) passes, noted.
++//                                                       whose tests can't be proven (exit 3) passes, noted,
++//                                                       when the module counted at least one test.
+ //   node gate-result.mjs 5 green --no-logic "<why>"     no clean unit-test run and the change is wording or
+ //                                                       styling only (rules/logic-or-wording.md); refused unless
+-//                                                       every recorded review tier is cosmetic (the plan's, and
+-//                                                       any Tier/TIER line in work/autonomous/<T>-decisions.md).
+-//                                                       Green, with "unit tests not run clean" and the reason
+-//                                                       noted as "5_note". The reason is one quoted argument.
++//                                                       every recorded review tier is cosmetic: the plan's, and
++//                                                       work/autonomous/<T>-decisions.md's, which must exist,
++//                                                       hold a tier line, and name no logic or risk tier on any
++//                                                       line. Green, with "unit tests not run clean" and the
++//                                                       reason noted as "5_note". The reason is one quoted
++//                                                       argument, not starting with "-".
++// Any other words after green are refused.
+ // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
+ // box-commit refuses a result recorded before the app last changed.
+ import { execFileSync, spawnSync } from "node:child_process";
+@@ -60,7 +64,7 @@ if (cli) {
+     if (!["4", "5"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 4|5 green | red "<reason>"');
+     if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
+     if (noLogic !== undefined && !(gate === "5" && verdict === "green")) throw new Error("--no-logic goes only with gate-result.mjs 5 green");
+-    if (noLogic !== undefined && (!noLogic.trim() || noLogic.startsWith("--"))) throw new Error('--no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"');
++    if (noLogic !== undefined && (!noLogic.trim() || noLogic.trim().startsWith("-"))) throw new Error('--no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"');
+     if (verdict === "green" && why.length) throw new Error(`unexpected words after green: ${why.join(" ")}${noLogic !== undefined ? '. Put the whole --no-logic reason in one pair of quotes' : ""}`);
+     let result = verdict === "green" ? "green" : `red: ${reason}`;
+     const file = gatesFile(ticket);
+@@ -69,15 +73,15 @@ if (cli) {
+     let note = null;
+     if (gate === "5" && verdict === "green") {
+       // every tier recorded for the change: the plan's forecast, then Gate 3's re-pick and the reviewers' TIER lines
+-      const recorded = [];
+-      for (const [from, file] of [["the plan", planPath(ticket)], [`work/autonomous/${ticket}-decisions.md`, path.join(cfg.workspace, "work", "autonomous", `${ticket}-decisions.md`)]]) {
+-        if (fs.existsSync(file)) for (const tier of tiers(fs.readFileSync(file, "utf8"))) recorded.push({ from, tier });
+-      }
++      // in the decisions file (read failing closed: a missing file, or a line naming a logic tier, refuses --no-logic)
++      const plan = planPath(ticket);
++      const decisionsFile = path.join(cfg.workspace, "work", "autonomous", `${ticket}-decisions.md`);
+       const u = unitTestVerdict({
+         unitOff: cfg.settings?.tests?.unit === false,
+         record: readRecord(cfg.workspace),
+         since: old && old.version === GATES_VERSION ? old["4_at"] ?? null : null,
+-        tiers: recorded,
++        planTiers: fs.existsSync(plan) ? tiers(fs.readFileSync(plan, "utf8")) : [],
++        decisions: fs.existsSync(decisionsFile) ? { from: `work/autonomous/${ticket}-decisions.md`, text: fs.readFileSync(decisionsFile, "utf8") } : null,
+         noLogic,
+       });
+       if (!u.ok) result = `red: ${u.reason}`;
+diff --git a/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs b/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs
+index c59e438..1c31f31 100644
+--- a/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs
++++ b/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs
+@@ -2,8 +2,8 @@
+ // parks unless the change has no logic (wording or styling only; the line is drawn in rules/logic-or-wording.md).
+ // gate-result.mjs 5 green asks this before anything else; a change with no logic passes with "unit tests not run"
+ // and the reason noted.
+-//   clean:   run-unit-tests.mjs exit 0, after Gate 4's result, not a --expect-red run
+-//   exit 3:  the tests ran but which ones can't be proven: passes, with that noted
++//   clean:   run-unit-tests.mjs exit 0 with at least one test run, after Gate 4's result, not a --expect-red run
++//   exit 3:  the tests ran (the module counts at least one) but which ones can't be proven: passes, noted
+ //   anything else (no run, a refusal, a run that never completed, exit 1: a test failed or didn't run): not clean
+ import fs from "node:fs";
+ import path from "node:path";
+@@ -21,29 +21,48 @@ export function readRecord(workspace) {
+   } catch (e) { return { unreadable: e.message }; }
+ }
+ 
++
+ // Every review tier recorded in a text: the plan's "**Tier:**" line (gate-2-plan), the "**Tier:**" line Gate 3 writes
+-// to the decisions file, a reviewer's "TIER" line; indented or bulleted too. Each is the words before its "—".
+-const TIER_LINE = /^[ \t]*(?:[-*+][ \t]+)?(?:\*\*Tier:\*\*|\*\*Tier\*\*:|TIER\b)[ \t]*(.*)$/gm;
++// to the decisions file, a reviewer's "TIER" line. Any case, bold or not, with or without a colon, and indented,
++// quoted (>), bulleted or numbered. Each is the words before its "—"; only its first word is judged.
++const TIER_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tier\b(?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(.*)$/i;
++const tierOf = (line) => { const m = TIER_LINE.exec(line); return m ? m[1].split(/\s+[—–-]\s+/)[0].trim() : null; };
+ export function tiers(text) {
+-  return [...String(text || "").matchAll(TIER_LINE)].map((m) => m[1].split(/\s+[—–-]\s+/)[0].trim());
++  return String(text || "").split(/\r?\n/).map(tierOf).filter((t) => t !== null);
+ }
+ // The first one, or null.
+ export function planTier(text) { return tiers(text)[0] || null; }
+-// cosmetic, alone or followed by a note ("cosmetic (captions only)", "cosmetic: ..."); anything else is not
+-export const isCosmetic = (tier) => /^cosmetic(?=$|[\s(:,;.—–])/i.test(String(tier || "")) && !/\b(logic|risk)\b/i.test(String(tier));
++// cosmetic, alone or followed by a note ("cosmetic (captions only)", "cosmetic: ..."); the note isn't judged. Anything
++// else is not cosmetic, the unfilled template ("cosmetic | logic | risk surface") included.
++export const isCosmetic = (tier) => /^cosmetic(?!\s*\|)(?=$|[\s(:,;.—–])/i.test(String(tier || ""));
+ 
+-// unitOff:  the project has no unit tests by its own choice (tests.unit false)
+-// record:   readRecord()'s result
+-// since:    when Gate 4's result was recorded; with none, no record proves a run for this change
+-// tiers:    [{ from, tier }] every tier recorded for the change, the plan's first (from: "the plan")
+-// noLogic:  the reason given with --no-logic, or undefined when it wasn't given
++// What a decisions file (work/autonomous/<T>-decisions.md) says about the tier, failing closed: its tier lines, and
++// every other line that names a tier with logic or risk in it ("Level: 3 — tier logic") as a suspect.
++export function decisionTiers(text) {
++  const found = [];
++  const suspect = [];
++  for (const line of String(text || "").split(/\r?\n/)) {
++    const t = tierOf(line);
++    if (t !== null) found.push(t);
++    if (/\btier\b.*\b(logic|risk)\b/i.test(line) && !(t !== null && isCosmetic(t))) suspect.push(line.trim());
++  }
++  return { tiers: found, suspect };
++}
++
++// unitOff:   the project has no unit tests by its own choice (tests.unit false)
++// record:    readRecord()'s result
++// since:     when Gate 4's result was recorded; with none, no record proves a run for this change
++// planTiers: tiers() of the plan
++// decisions: { from, text } the decisions file, or null when there is none (a hands-off run's Gate 3 writes one)
++// noLogic:   the reason given with --no-logic, or undefined when it wasn't given
+ // Returns { ok: true, note?, info? } or { ok: false, reason }. note goes in the gate record; info is only printed.
+-export function unitTestVerdict({ unitOff = false, record = null, since = null, tiers: recorded = [], noLogic } = {}) {
++export function unitTestVerdict({ unitOff = false, record = null, since = null, planTiers = [], decisions = null, noLogic } = {}) {
+   const given = noLogic !== undefined && noLogic !== null;
+   if (given && !String(noLogic).trim()) return { ok: false, reason: "--no-logic needs its reason: what the change touched, and why none of it is logic" };
+   if (unitOff) return { ok: true, note: "unit tests: none (this project has no unit tests)" };
+   let why = null;
+   let note = null;
++  const count = isPlain(record) && Number.isFinite(record.tests) ? record.tests : null;
+   if (record === null || record === undefined) why = "no unit-test run was recorded (run-unit-tests.mjs)";
+   else if (!isPlain(record) || record.unreadable) why = `the unit-test record is unreadable (${isPlain(record) ? record.unreadable : "not a record"})`;
+   else if (!since) why = "no Gate 4 result is recorded, so no unit-test run can be shown to be for this change";
+@@ -51,15 +70,21 @@ export function unitTestVerdict({ unitOff = false, record = null, since = null,
+   else if (record.expectRed) why = "the last unit-test run was a --expect-red run, not a clean run";
+   else if (record.ran !== true) why = typeof record.why === "string" && record.why ? record.why : "the record doesn't say the tests ran";
+   else if (record.exit === 1) why = "a unit test failed or didn't run (run-unit-tests.mjs exit 1)";
+-  else if (record.exit === 3) note = "unit tests ran, but which tests ran is unproven (run-unit-tests.mjs exit 3: no proof endpoint)";
+-  else if (record.exit !== 0) why = `run-unit-tests.mjs ended with exit ${record.exit}`;
++  else if (record.exit !== 0 && record.exit !== 3) why = `run-unit-tests.mjs ended with exit ${record.exit}`;
++  else if (!(count > 0)) why = `no tests can be shown to have run (run-unit-tests.mjs exit ${record.exit}, ${count === null ? "no test count recorded" : `${count} tests`})`;
++  else if (record.exit === 3) note = `unit tests ran (${count} by the module's count), but which tests ran is unproven (run-unit-tests.mjs exit 3: no proof endpoint)`;
+   if (!why) return { ok: true, ...(note ? { note } : {}), ...(given ? { info: "--no-logic ignored: the unit tests ran" } : {}) };
+-  if (!given) {
+-    return { ok: false, reason: `no clean unit-test run since Gate 4 (${why}) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic "<why>"` };
+-  }
+-  const plan = recorded.filter((t) => t.from === "the plan");
+-  if (!plan.length) return { ok: false, reason: `no clean unit-test run since Gate 4 (${why}), and --no-logic can't be checked: the plan has no review tier line` };
+-  const not = recorded.find((t) => !isCosmetic(t.tier));
+-  if (not) return { ok: false, reason: `no clean unit-test run since Gate 4 (${why}), and --no-logic is refused: ${not.from} records the review tier "${not.tier}", not cosmetic` };
++  const head = `no clean unit-test run since Gate 4 (${why})`;
++  if (!given) return { ok: false, reason: `${head} and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic "<why>"` };
++  const refuse = (what) => ({ ok: false, reason: `${head}, and --no-logic is refused: ${what}` });
++  if (!planTiers.length) return refuse("the plan has no review tier line");
++  const planNot = planTiers.find((t) => !isCosmetic(t));
++  if (planNot !== undefined) return refuse(`the plan records the review tier "${planNot}", not cosmetic`);
++  if (!decisions) return refuse("there is no decisions file, so the tier Gate 3 picked from what was built is unknown");
++  const d = decisionTiers(decisions.text);
++  if (d.suspect.length) return refuse(`${decisions.from} names a tier that isn't cosmetic: "${d.suspect[0]}"`);
++  if (!d.tiers.length) return refuse(`${decisions.from} has no tier line (Gate 3 writes one: **Tier:** <tier> — <why>)`);
++  const decNot = d.tiers.find((t) => !isCosmetic(t));
++  if (decNot !== undefined) return refuse(`${decisions.from} records the review tier "${decNot}", not cosmetic`);
+   return { ok: true, note: `unit tests not run clean: ${why}; no logic: ${String(noLogic).trim()}` };
+ }
+diff --git a/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md b/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
+index 1bb154e..d3b567a 100644
+--- a/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
+@@ -98,16 +98,19 @@ When present:
+ logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything beyond wording
+ and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks this itself,
+ from the record each `run-unit-tests.mjs` run leaves. A clean run is one after Gate 4's result,
+-not a `--expect-red` run, that completed with exit 0. Exit 3 (the tests ran, but which ones can't
+-be proven) also passes, and the result notes that. Anything else makes Gate 5 red, and the run
+-parks: no run, or none since Gate 4's result; a run that couldn't start or didn't complete (no
+-password, no Unit Testing module or remote API, the app not answering or failing mid-run, a
+-`TIMEOUT`; exit 2); a test that failed or didn't run (exit 1); an unreadable record. A change
+-with no logic passes with
++not a `--expect-red` run, that completed with exit 0 and ran at least one test. Exit 3 (the tests
++ran, but which ones can't be proven) also passes when the module counted at least one test, and
++the result notes that. Anything else makes Gate 5 red, and the run parks: no run, or none since
++Gate 4's result; a run that couldn't start or didn't complete (no password, no Unit Testing module
++or remote API, the app not answering or failing mid-run, a `TIMEOUT`; exit 2); a test that failed
++or didn't run (exit 1); no tests shown to have run; an unreadable record. A change with no logic
++passes with
+ `gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
+-unless every review tier recorded for it is cosmetic: the plan's, Gate 3's re-pick and the
+-reviewers' `TIER` lines in `work/autonomous/<TICKET>-decisions.md`. The result notes "unit tests
+-not run clean" and the reason, and the report's `UNIT TESTS` line says the same. A session Josh
++unless every review tier recorded for it is cosmetic: the plan's, and those in
++`work/autonomous/<TICKET>-decisions.md` (Gate 3's re-pick and the reviewers' `TIER` lines). That
++file is read failing closed: it must exist and hold a tier line, and any line in it that names a
++logic or risk tier refuses. The result notes "unit tests not run clean" and the reason, and the
++report's `UNIT TESTS` line says the same. A session Josh
+ drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
+ 
+ ## 3. The changed screens, as each affected role, beside the approved design
+diff --git a/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs b/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs
+index 54cf4b6..9aecb2a 100644
+--- a/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs
++++ b/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs
+@@ -27,7 +27,7 @@
+ // 3 the run finished but which tests ran could not be proven (with --expect-red and no proof
+ // endpoint: the named tests were shown red, but the --expect names are unproven).
+ // Each run writes its outcome to <workspace>/.claude/state/unit-tests-last.json (exit code, whether the tests ran,
+-// why not); a hands-off run's Gate 5 reads it (gate-result.mjs).
++// why not, how many tests ran and failed); a hands-off run's Gate 5 reads it (gate-result.mjs).
+ 
+ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+ import { join } from "node:path";
+@@ -45,6 +45,8 @@ const project = readProject(root);
+ // ran: false with why (a refusal, a TIMEOUT, or the app failing mid-run).
+ let notRunWhy = null;
+ let completed = false;
++const counts = { tests: null, failures: null, from: null };
++const num = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+ process.on("exit", (code) => {
+   if (!root) return;
+   try {
+@@ -55,6 +57,10 @@ process.on("exit", (code) => {
+     writeFileSync(join(dir, "unit-tests-last.json"), JSON.stringify({
+       at: new Date().toISOString(), exit: code, ran, ...(ran ? {} : { why: notRunWhy || `exit ${code}` }),
+       expectRed: Boolean(opts["expect-red"]),
++      // how many tests ran and failed: proven from the module's records where it has the proof endpoint, otherwise
++      // the remote API's own counts (which can be stale); left out when the run never reported them
++      ...(counts.tests !== null ? { tests: counts.tests } : {}), ...(counts.failures !== null ? { failures: counts.failures } : {}),
++      ...(counts.from ? { counted: counts.from } : {}),
+     }, null, 2) + "\n");
+   } catch { /* the record is a convenience for the gate; a run never fails over it */ }
+ });
+@@ -155,6 +161,7 @@ for (;;) {
+   if ((Date.now() - started) / 1000 > timeoutS) stop(1, `TIMEOUT: not completed after ${timeoutS}s. Last status: ${JSON.stringify(status)}`);
+ }
+ completed = true;
++Object.assign(counts, { tests: num(status.tests), failures: num(status.failures), from: "the remote API" });
+ console.log(`COMPLETED in ${Math.round((Date.now() - started) / 1000)}s (module runtime ${status.runtime} ms)`);
+ console.log(`API       tests=${status.tests} failures=${status.failures}  (the tests count can be stale; not used to prove discovery)`);
+ 
+@@ -196,6 +203,7 @@ for (const t of tests) {
+ }
+ const passed = ran.filter((t) => /success/i.test(String(t.result)));
+ const failed = ran.filter((t) => !/success/i.test(String(t.result)));
++Object.assign(counts, { tests: ran.length, failures: failed.length, from: "the module's records (proven)" });
+ console.log(`TESTS     ${tests.length} known to the module; ${ran.length} ran this run; ${passed.length} passed; ${failed.length} failed`);
+ const redKeys = new Set(expectRed.map((n) => short(n).toLowerCase()));
+ for (const t of failed) {
+diff --git a/plugins/mendix-agentic/test/unit-gate.test.mjs b/plugins/mendix-agentic/test/unit-gate.test.mjs
+index b66becb..a46ee1a 100644
+--- a/plugins/mendix-agentic/test/unit-gate.test.mjs
++++ b/plugins/mendix-agentic/test/unit-gate.test.mjs
+@@ -15,31 +15,40 @@ const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
+ const U = await import(pathToFileURL(path.join(SCRIPTS, "unit-gate.mjs")).href);
+ const read = (...p) => fs.readFileSync(path.join(PLUGIN, ...p), "utf8");
+ 
+-const ran = (at, extra = {}) => ({ at, exit: 0, ran: true, expectRed: false, ...extra });
++
++const ran = (at, extra = {}) => ({ at, exit: 0, ran: true, expectRed: false, tests: 4, failures: 0, ...extra });
+ const noPw = (at) => ({ at, exit: 2, ran: false, why: "NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).", expectRed: false });
+ const SINCE = "2026-12-10T10:00:00Z";
+ const AFTER = "2026-12-10T10:05:00Z";
+-const plan = (tier) => [{ from: "the plan", tier }];
++const DEC = "work/autonomous/T-1-decisions.md";
++const dec = (text) => ({ from: DEC, text });
++// a cosmetic change as a hands-off run records it: the plan's tier, and Gate 3's line in the decisions file
++const cosmetic = { planTiers: ["cosmetic"], decisions: dec("Level 1.\n**Tier:** cosmetic — captions only\n") };
+ 
+-test("review tiers are read from the plan's, Gate 3's and the reviewers' Tier lines; only plain cosmetic counts as cosmetic", () => {
++test("review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic", () => {
+   assert.equal(U.planTier("# T\n\n**Tier:** cosmetic — captions only\n"), "cosmetic");
+   assert.equal(U.planTier("**Tier:** logic - a microflow"), "logic");
+   assert.equal(U.planTier("**Tier:** risk surface — access rules"), "risk surface");
+   assert.equal(U.planTier("# no tier here"), null);
+-  assert.deepEqual(U.tiers("**Tier:** cosmetic — a\n  **Tier:** logic — re-tiered\n- **Tier:** cosmetic — bullet\n**Tier**: cosmetic — b\nTIER   logic — the reviewer's\n"), ["cosmetic", "logic", "cosmetic", "cosmetic", "logic"]);
+-  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only"]) assert.equal(U.isCosmetic(t), true, t);
++  assert.deepEqual(U.tiers([
++    "**Tier:** cosmetic — a", "  **Tier:** logic — re-tiered", "- **Tier:** cosmetic — bullet", "**Tier**: cosmetic — b",
++    "TIER   logic — the reviewer's", "1. **Tier:** logic — numbered", "> TIER   logic — quoted", "Tier: logic — plain",
++    "**TIER:** logic", "TIER   cosmetic (no logic: captions only)",
++  ].join("\n")), ["cosmetic", "logic", "cosmetic", "cosmetic", "logic", "logic", "logic", "logic", "logic", "cosmetic (no logic: captions only)"]);
++  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only", "cosmetic (no logic: captions only)"]) assert.equal(U.isCosmetic(t), true, t);
+   for (const t of ["logic", "risk surface", "cosmetic | logic | risk surface", "cosmetic-ish", "cosmetics", "", "— why only", null]) assert.equal(U.isCosmetic(t), false, String(t));
+   assert.equal(U.isCosmetic(U.planTier("**Tier:** cosmetic-ish - x")), false);
+-  assert.equal(U.isCosmetic(U.planTier("**Tier:** cosmetic (captions only)")), true);
++  // the decisions file fails closed: any line naming a logic or risk tier is a suspect unless it is a cosmetic tier line
++  assert.deepEqual(U.decisionTiers("Level: 3 — tier logic, a microflow\nTIER   cosmetic (no logic: captions only)\n").suspect, ["Level: 3 — tier logic, a microflow"]);
+ });
+ 
+-test("a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes with that noted", () => {
+-  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, tiers: plan("logic") }), { ok: true });
+-  const unproven = U.unitTestVerdict({ record: ran(AFTER, { exit: 3 }), since: SINCE, tiers: plan("logic") });
++test("a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted", () => {
++  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, planTiers: ["logic"] }), { ok: true });
++  const unproven = U.unitTestVerdict({ record: ran(AFTER, { exit: 3, tests: 3 }), since: SINCE, planTiers: ["logic"] });
+   assert.equal(unproven.ok, true);
+-  assert.match(unproven.note, /which tests ran is unproven \(run-unit-tests\.mjs exit 3/);
++  assert.match(unproven.note, /unit tests ran \(3 by the module's count\), but which tests ran is unproven \(run-unit-tests\.mjs exit 3/);
+   // --no-logic when the tests ran clean is ignored, and says so
+-  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, tiers: plan("logic"), noLogic: "x" }), { ok: true, info: "--no-logic ignored: the unit tests ran" });
++  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, planTiers: ["logic"], noLogic: "x" }), { ok: true, info: "--no-logic ignored: the unit tests ran" });
+ });
+ 
+ test("no clean unit-test run parks a change with logic", () => {
+@@ -50,7 +59,7 @@ test("no clean unit-test run parks a change with logic", () => {
+     [{ at: AFTER, exit: 1, ran: false, why: "the run never completed (exit 1)" }, /never completed/],
+     [ran(AFTER, { exit: 1 }), /a unit test failed or didn't run \(run-unit-tests\.mjs exit 1\)/],
+     [ran("2026-12-10T09:00:00Z"), /from before Gate 4's result/],
+-    [{ exit: 0, ran: true }, /\(no time\) is from before Gate 4's result/],
++    [{ exit: 0, ran: true, tests: 1 }, /\(no time\) is from before Gate 4's result/],
+     [ran(AFTER), /no Gate 4 result is recorded/, null],
+     [ran("2020-01-01T00:00:00Z"), /no Gate 4 result is recorded/, null],
+     [ran(AFTER), /from before Gate 4's result \(garbage\)/, "garbage"],
+@@ -59,8 +68,12 @@ test("no clean unit-test run parks a change with logic", () => {
+     [{ unreadable: "Unexpected token" }, /the unit-test record is unreadable \(Unexpected token\)/],
+     [[], /the unit-test record is unreadable \(not a record\)/],
+     ["x", /the unit-test record is unreadable \(not a record\)/],
++    // nothing shown to have run: exit 3 or 0 with no tests counted
++    [ran(AFTER, { exit: 3, tests: 0 }), /no tests can be shown to have run \(run-unit-tests\.mjs exit 3, 0 tests\)/],
++    [ran(AFTER, { exit: 3, tests: undefined }), /no tests can be shown to have run \(run-unit-tests\.mjs exit 3, no test count recorded\)/],
++    [ran(AFTER, { tests: 0 }), /no tests can be shown to have run \(run-unit-tests\.mjs exit 0, 0 tests\)/],
+   ]) {
+-    const v = U.unitTestVerdict({ record, since, tiers: plan("logic") });
++    const v = U.unitTestVerdict({ record, since, planTiers: ["logic"] });
+     assert.equal(v.ok, false, JSON.stringify(record));
+     assert.match(v.reason, why);
+     assert.match(v.reason, /^no clean unit-test run since Gate 4 \(.*\) and the change has logic \(rules\/logic-or-wording\.md\); park/);
+@@ -70,22 +83,34 @@ test("no clean unit-test run parks a change with logic", () => {
+ 
+ test("a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic", () => {
+   const base = { record: noPw(AFTER), since: SINCE };
+-  const ok = U.unitTestVerdict({ ...base, tiers: plan("cosmetic"), noLogic: "captions and a style class only" });
++  const ok = U.unitTestVerdict({ ...base, ...cosmetic, noLogic: "captions and a style class only" });
+   assert.equal(ok.ok, true);
+   assert.match(ok.note, /^unit tests not run clean: NO-PASSWORD.*; no logic: captions and a style class only$/);
+   // a failing run on a cosmetic change passes the same way, noted
+-  assert.match(U.unitTestVerdict({ ...base, record: ran(AFTER, { exit: 1 }), tiers: plan("cosmetic (captions)"), noLogic: "x" }).note, /exit 1\); no logic: x$/);
+-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("logic"), noLogic: "x" }).reason, /the plan records the review tier "logic", not cosmetic/);
+-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("risk surface"), noLogic: "x" }).reason, /not cosmetic/);
+-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("cosmetic | logic | risk surface"), noLogic: "x" }).reason, /not cosmetic/);
+-  assert.match(U.unitTestVerdict({ ...base, tiers: [], noLogic: "x" }).reason, /the plan has no review tier line/);
+-  // Gate 3 re-tiered it, or a reviewer did: every recorded tier must be cosmetic
+-  const re = U.unitTestVerdict({ ...base, tiers: [...plan("cosmetic"), { from: "work/autonomous/T-1-decisions.md", tier: "logic" }], noLogic: "captions" });
+-  assert.equal(re.ok, false);
+-  assert.match(re.reason, /work\/autonomous\/T-1-decisions\.md records the review tier "logic", not cosmetic/);
++  assert.match(U.unitTestVerdict({ ...base, ...cosmetic, record: ran(AFTER, { exit: 1 }), noLogic: "x" }).note, /exit 1\); no logic: x$/);
++  // a reviewer's TIER line whose note says "no logic" is still cosmetic
++  assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — a\nTIER   cosmetic (no logic: captions only)\n"), noLogic: "x" }).ok, true);
++  const refused = (extra, re) => {
++    const v = U.unitTestVerdict({ ...base, ...cosmetic, ...extra, noLogic: "captions" });
++    assert.equal(v.ok, false, JSON.stringify(extra));
++    assert.match(v.reason, /, and --no-logic is refused: /);
++    assert.match(v.reason, re);
++  };
++  refused({ planTiers: ["logic"] }, /the plan records the review tier "logic", not cosmetic/);
++  refused({ planTiers: ["risk surface"] }, /not cosmetic/);
++  refused({ planTiers: ["cosmetic | logic | risk surface"] }, /not cosmetic/);
++  refused({ planTiers: [] }, /the plan has no review tier line/);
++  // the decisions file: missing, no tier line, or any line naming a logic or risk tier, however it is written
++  refused({ decisions: null }, /there is no decisions file/);
++  refused({ decisions: dec("Level 1, nothing else.\n") }, /T-1-decisions\.md has no tier line \(Gate 3 writes one/);
++  for (const line of [
++    "**Tier:** logic — a microflow changed", "TIER   logic — re-tiered: an expression", "1. **Tier:** logic — a microflow changed",
++    "> TIER   logic — re-tiered", "Tier: logic — built a microflow", "**TIER:** logic", "Level: 3 — tier logic, a microflow",
++    "- **Tier:** risk surface — access rules",
++  ]) refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, new RegExp(`T-1-decisions\\.md names a tier that isn't cosmetic: "${line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+   // a reason is always needed, whether or not the tests ran
+-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("cosmetic"), noLogic: "  " }).reason, /needs its reason/);
+-  assert.match(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, tiers: plan("logic"), noLogic: "" }).reason, /needs its reason/);
++  assert.match(U.unitTestVerdict({ ...base, ...cosmetic, noLogic: "  " }).reason, /needs its reason/);
++  assert.match(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, planTiers: ["logic"], noLogic: "" }).reason, /needs its reason/);
+   // a project with no unit tests by its own choice isn't parked
+   assert.deepEqual(U.unitTestVerdict({ unitOff: true }), { ok: true, note: "unit tests: none (this project has no unit tests)" });
+ });
+@@ -99,13 +124,14 @@ test("readRecord: none is null; bad JSON, a list, a string or null is unreadable
+       fs.writeFileSync(U.recordFile(ws), text);
+       const r = U.readRecord(ws);
+       assert.match(r.unreadable, why, text);
+-      assert.match(U.unitTestVerdict({ record: r, since: SINCE, tiers: plan("logic") }).reason, /the unit-test record is unreadable/);
++      assert.match(U.unitTestVerdict({ record: r, since: SINCE, planTiers: ["logic"] }).reason, /the unit-test record is unreadable/);
+     }
+     fs.writeFileSync(U.recordFile(ws), JSON.stringify(ran(AFTER)));
+     assert.equal(U.readRecord(ws).exit, 0);
+   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+ });
+ 
++
+ // a hands-off run's workspace with a git checkout, a plan of the given tier and Gate 4 recorded green
+ function workspace(tier, settings = {}) {
+   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-unitgate-"));
+@@ -167,7 +193,8 @@ function fakeApp(dropAt) {
+       }
+       if (req.url === "/unittests/status") {
+         if (started && dropAt === "poll") return req.socket.destroy();
+-        return json(200, { completed: true, tests: 1, failures: 0, failed_tests: [] });
++        // "stale": the module says completed at once and counts no tests; nothing really ran
++        return json(200, { completed: true, tests: dropAt === "stale" ? 0 : 1, failures: 0, failed_tests: [] });
+       }
+       json(404, { error: "no" });
+     });
+@@ -199,11 +226,40 @@ test("run-unit-tests.mjs: an app that drops the connection at start or mid-run i
+       assert.equal(rec.ran, false, JSON.stringify(rec));
+       assert.equal(rec.exit, 2);
+       assert.match(rec.why, dropAt === "start" ? /^START FAILED/ : /^STOPPED ANSWERING/);
+-      assert.equal(U.unitTestVerdict({ record: rec, since: "2000-01-01T00:00:00Z", tiers: plan("logic") }).ok, false);
++      assert.equal(U.unitTestVerdict({ record: rec, since: "2000-01-01T00:00:00Z", planTiers: ["logic"] }).ok, false);
+     } finally { s.close(); s.closeAllConnections?.(); fs.rmSync(ws, { recursive: true, force: true }); }
+   }
+ });
+ 
++test("run-unit-tests.mjs: a completed run with no proof endpoint and no tests counted is exit 3 that proves nothing", async () => {
++  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-stale-"));
++  fs.mkdirSync(path.join(ws, ".claude"));
++  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "P", mcpPort: 7799, studioProVersion: "11.12.6" }));
++  const s = await fakeApp("stale");
++  try {
++    const r = await runAgainst(ws, `http://127.0.0.1:${s.address().port}`);
++    assert.equal(r.status, 3, r.out);
++    const rec = U.readRecord(ws);
++    assert.equal(rec.ran, true);
++    assert.equal(rec.tests, 0);
++    assert.equal(rec.failures, 0);
++    assert.equal(rec.counted, "the remote API");
++    const v = U.unitTestVerdict({ record: rec, since: "2000-01-01T00:00:00Z", planTiers: ["logic"] });
++    assert.equal(v.ok, false);
++    assert.match(v.reason, /no tests can be shown to have run \(run-unit-tests\.mjs exit 3, 0 tests\)/);
++  } finally { s.close(); s.closeAllConnections?.(); fs.rmSync(ws, { recursive: true, force: true }); }
++});
++
++test("gate-result.mjs 5 green --no-logic: refused with no decisions file", async () => {
++  const ws = workspace("cosmetic", { studioProVersion: "11.99.9" });
++  try {
++    await runUnitTests(ws);
++    const r = gateResult(ws, "5", "green", "--no-logic", "captions");
++    assert.equal(r.status, 1, r.stdout + r.stderr);
++    assert.match(gates(ws)["5"], /--no-logic is refused: there is no decisions file/);
++  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
++});
++
+ test("gate-result.mjs 5 green: no clean unit-test run and a change with logic make Gate 5 red", async () => {
+   const ws = workspace("logic");
+   try {
+@@ -220,7 +276,7 @@ test("gate-result.mjs 5 green: no clean unit-test run and a change with logic ma
+     const bad = gateResult(ws, "4", "green", "--no-logic", "x");
+     assert.equal(bad.status, 1);
+     assert.match(bad.stderr, /--no-logic goes only with gate-result\.mjs 5 green/);
+-    for (const args of [["5", "green", "--no-logic"], ["5", "green", "--no-logic", ""], ["5", "green", "--no-logic", "--other"]]) {
++    for (const args of [["5", "green", "--no-logic"], ["5", "green", "--no-logic", ""], ["5", "green", "--no-logic", "--other"], ["5", "green", "--no-logic", "-x"]]) {
+       const m = gateResult(ws, ...args);
+       assert.equal(m.status, 1, args.join(" "));
+       assert.match(m.stderr, /--no-logic needs its reason, in quotes/);
+@@ -239,7 +295,7 @@ test("gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmet
+     await runUnitTests(ws);
+     const r = gateResult(ws, "5", "green", "--no-logic", "captions");
+     assert.equal(r.status, 1, r.stdout + r.stderr);
+-    assert.match(gates(ws)["5"], /--no-logic is refused: work\/autonomous\/T-1-decisions\.md records the review tier "logic", not cosmetic/);
++    assert.match(gates(ws)["5"], /--no-logic is refused: work\/autonomous\/T-1-decisions\.md names a tier that isn't cosmetic: "\*\*Tier:\*\* logic — a data source changed"/);
+   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+ });
+ 
+@@ -268,13 +324,14 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
+   const step2 = prove.slice(prove.indexOf("## 2. Unit tests"), prove.indexOf("## 3."));
+   assert.match(step2, /\*\*In a hands-off run, a change with logic needs a clean unit-test run\.\*\*/);
+   assert.match(step2, /`rules\/logic-or-wording\.md`/);
+-  assert.match(step2, /Exit 3 \(the tests ran, but which ones can't\s+be proven\) also passes/);
+-  assert.match(step2, /a test that failed or didn't run \(exit 1\)/);
++  assert.match(step2, /Exit 3 \(the tests\s+ran, but which ones can't be proven\) also passes when the module counted at least one test/);
++  assert.match(step2, /a test that failed\s+or didn't run \(exit 1\); no tests shown to have run/);
++  assert.match(step2, /That\s+file is read failing closed: it must exist and hold a tier line, and any line in it that names a\s+logic or risk tier refuses/);
+   assert.match(step2, /`gate-result\.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`/);
+   assert.match(step2, /refused\s+unless every review tier recorded for it is cosmetic/);
+   assert.match(prove, /^UNIT TESTS {3}.*NOT RUN: <why>; <the change has logic \| no logic: why>/m);
+   const run = read("skills", "autonomous", "reference", "run.md");
+-  assert.match(run, /\*\*No clean unit-test run since Gate 4\*\*[\s\S]*or a test that failed or didn't run \(exit 1\)[\s\S]*Exit 3 \(which tests ran unproven\) passes, noted[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
++  assert.match(run, /\*\*No clean unit-test run since Gate 4\*\*[\s\S]*a test that failed or didn't run \(exit 1\), or no tests shown to have run[\s\S]*Exit 3 \(which tests ran\s+unproven\) passes, noted, when the module counted at least one test[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
+   assert.match(read("skills", "gate-3-build", "SKILL.md"), /`\*\*Tier:\*\* <cosmetic \| logic \| risk surface> — <why>` \(Gate 5 reads it\)/);
+   assert.match(read("skills", "gate-4-review", "SKILL.md"), /copy each reviewer's `TIER` line into that file as written/);
+   const rule = read("rules", "logic-or-wording.md");
