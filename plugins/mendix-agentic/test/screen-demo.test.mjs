@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
-  resolveBase, checkName, recordingsDir, loadChromium, playwrightDir, installHint, PLAYWRIGHT_VERSION,
+  resolveBase, stateAppUrl, checkName, recordingsDir, loadChromium, playwrightDir, installHint, PLAYWRIGHT_VERSION,
   resolveDeployedBase, deployedSettings, chooseTarget, deployedClickAllowed, CHANGE_WORDS, nameWords, TARGETS,
 } from "../skills/screen-demo/scripts/lib/env.mjs";
 import { MODAL_OR_PAGE, selectors } from "../skills/screen-demo/scripts/demo-lib.mjs";
@@ -19,6 +20,22 @@ test("app URL: explicit, then MX_APP_URL, then localAppUrl, then :8080", () => {
   assert.equal(resolveBase(undefined, { localAppUrl: "http://localhost:8081" }, {}), "http://localhost:8081");
   assert.equal(resolveBase(undefined, {}, {}), "http://localhost:8080");
   assert.equal(resolveBase("http://[::1]:8080", {}, {}), "http://[::1]:8080");
+});
+
+test("app URL: the address the last local run answered on (.claude/state/app-url) comes before localAppUrl (SPB-076)", () => {
+  assert.equal(resolveBase(undefined, { localAppUrl: "http://localhost:8081" }, {}, "http://localhost:8082/"), "http://localhost:8082");
+  assert.equal(resolveBase(undefined, {}, { MX_APP_URL: "http://127.0.0.1:8090" }, "http://localhost:8082/"), "http://127.0.0.1:8090", "MX_APP_URL still wins");
+  assert.throws(() => resolveBase(undefined, {}, {}, "http://10.0.0.5:8082"), /REFUSED/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-url-"));
+  try {
+    assert.equal(stateAppUrl(dir), null);
+    fs.mkdirSync(path.join(dir, ".claude", "state"), { recursive: true });
+    fs.writeFileSync(path.join(dir, ".claude", "state", "app-url"), "http://localhost:8082/\n");
+    assert.equal(stateAppUrl(dir), "http://localhost:8082/");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  assert.match(fs.readFileSync(path.join(plugin, "skills", "screen-demo", "scripts", "demo-lib.mjs"), "utf8"), /resolveBase\(base, project, process\.env, stateAppUrl\(root\)\)/);
+  assert.match(fs.readFileSync(path.join(plugin, "skills", "autonomous", "scripts", "run-app.ps1"), "utf8"), /WriteAllText\(\$appUrlFile, "\$url`n"\)/, "run-app.ps1 records where the app answered");
 });
 
 test("app URL: anything that is not this machine is refused", () => {

@@ -13,7 +13,8 @@
 //
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
 // command line leaves it out. Where Studio Pro's connection has its own commit and push (vc_commit, vc_push: 11.17 on,
-// lib/vc-connection.mjs) they go through that, with no window; on 11.12 and 11.15 (its sign-in box, SPB-074), and for a commit that must combine
+// lib/vc-connection.mjs) they go through that, with no window, refusing first while Studio Pro shows its version-control
+// sign-in box (SPB-074); on 11.12 and 11.15, and for a commit that must combine
 // with newer work on the server, through Studio Pro's Version Control window (sp-merge.ps1) as before. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
@@ -103,17 +104,20 @@ const sp = (...args) => {
 // a line on success, { failed } with Studio Pro's words otherwise. A call that timed out says "didn't finish", so the
 // step counts as unsettled (lib/vc-pass.mjs) and the callers' git checks decide what happened.
 let conn = null;
+// Studio Pro's sign-in box showing before the step: nothing was sent (lib/sign-in-box.mjs), so "FAILED: answer Studio
+// Pro's sign-in box first: ..." leaves everything untouched and his ask stands.
+const boxFirst = (r) => r.signIn && !r.timedOut ? { failed: `FAILED: ${r.text}` } : null;
 async function connCommit(msg, { local = false } = {}) {
   const c = await conn.commit(msg);
-  if (!c.ok) return { failed: c.timedOut ? `FAILED: Studio Pro's commit over its connection didn't finish (${c.text})` : `FAILED: Studio Pro's commit over its connection: ${c.text}` };
+  if (!c.ok) return boxFirst(c) ?? { failed: c.timedOut ? `FAILED: Studio Pro's commit over its connection didn't finish (${c.text})` : `FAILED: Studio Pro's commit over its connection: ${c.text}` };
   if (local) return `committed locally through Studio Pro's connection (${c.text})`;
   const p = await conn.push();
-  if (!p.ok) return { failed: p.timedOut ? `FAILED: committed, but Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: committed, but Studio Pro's push over its connection failed: ${p.text}` };
+  if (!p.ok) return { failed: boxFirst(p) ? `FAILED: committed, but Studio Pro's push wasn't sent: ${p.text}` : p.timedOut ? `FAILED: committed, but Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: committed, but Studio Pro's push over its connection failed: ${p.text}` };
   return `committed and pushed through Studio Pro's connection (${c.text} ${p.text})`;
 }
 async function connPush() {
   const p = await conn.push();
-  return p.ok ? `pushed through Studio Pro's connection (${p.text})` : { failed: p.timedOut ? `FAILED: Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: Studio Pro's push over its connection: ${p.text}` };
+  return p.ok ? `pushed through Studio Pro's connection (${p.text})` : boxFirst(p) ?? { failed: p.timedOut ? `FAILED: Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: Studio Pro's push over its connection: ${p.text}` };
 }
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
 // What the step is about to do, printed before it acts; the commit message's blank lines folded.
@@ -176,7 +180,8 @@ const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
 if (pass.target && ["commit", "push", "pull"].includes(step) && pass.target.toLowerCase() !== branchNow().toLowerCase()) refuse(`Josh's message names branch ${pass.target}, but the checkout is on ${branchNow()}, and ${step} only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed`);
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then run it again.`);
-if (["commit", "push", "pull"].includes(step)) conn = await openVc(project.mcpPort);
+// the connection looks for Studio Pro's sign-in box (read-only) before each commit and push, by this .mpr (SPB-074)
+if (["commit", "push", "pull"].includes(step)) conn = await openVc(project.mcpPort, { mpr });
 
 if (step === "commit") {
   if (!message || !message.trim()) refuse('commit needs a message: vc.mjs commit -m "<message>"');

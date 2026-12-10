@@ -21,7 +21,7 @@
 // in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import {
-  findWorkspace, readProject, resolveBase, resolveDeployedBase, deployedSettings, chooseTarget,
+  findWorkspace, readProject, resolveBase, stateAppUrl, resolveDeployedBase, deployedSettings, chooseTarget,
   checkName, recordingsDir, loadChromium, deployedClickAllowed,
 } from "./lib/env.mjs";
 
@@ -51,7 +51,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
   target = chooseTarget(target, project);
   const dev = target === "deployed";
   const devSet = deployedSettings(project);
-  base = dev ? resolveDeployedBase(base, project) : resolveBase(base, project);
+  base = dev ? resolveDeployedBase(base, project) : resolveBase(base, project, process.env, stateAppUrl(root));
   const outDir = recordingsDir(project, ticket);
   const chromium = loadChromium(root);
   const raw = `${outDir}raw-${name}\\`;

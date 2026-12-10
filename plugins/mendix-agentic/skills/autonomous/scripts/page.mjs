@@ -2,7 +2,8 @@
 // it to Josh's browser over the ssh forward. Pages: plan (Gates 1–2), summary (Gate 6), and
 // parked (written by park.mjs).
 // Usage: node page.mjs plan|summary|parked <manifest.json>
-// Manifests (paths are absolute, or relative to the manifest):
+// Manifests (paths are absolute, or relative to the manifest; one not found there is tried relative to the workspace,
+// as run.md names them, e.g. "work/summaries/<ticket>.md"; a leading BOM is ignored):
 //   plan    { ticket, title }   shows the workspace plan file (<workspace>/work/plans/<ticket>.md) as written
 //   summary { ticket, title, summaryFile, recording, commit: { repo, sha } }   recording may be null
 //   parked  { ticket, step, why, evidence, restore, discarded, parkedAt }
@@ -21,8 +22,15 @@ if (!["plan", "summary", "parked"].includes(kind) || !manifestPath) {
   process.exit(1);
 }
 const mdir = path.dirname(path.resolve(manifestPath));
-const m = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-const abs = (p) => (path.isAbsolute(p) ? p : path.join(mdir, p));
+// a manifest written by Windows PowerShell 5.1 (Set-Content -Encoding utf8) starts with a BOM (SPB-076)
+const m = JSON.parse(fs.readFileSync(manifestPath, "utf8").replace(/^\uFEFF/, ""));
+// a relative path is the manifest's folder's; failing that the workspace's, as run.md names them
+// ("work/summaries/<TICKET>.md"), which an SPB-076 run wrote and page.mjs then couldn't find
+const abs = (p) => {
+  if (path.isAbsolute(p)) return p;
+  const near = path.join(mdir, p), ws = path.join(cfg.workspace, p);
+  return !fs.existsSync(near) && fs.existsSync(ws) ? ws : near;
+};
 if (!/^[A-Za-z0-9._-]+$/.test(m.ticket ?? "")) throw new Error(`ticket must be a plain id, got ${JSON.stringify(m.ticket)}`);
 const outDir = path.join(cfg.servedDir, m.ticket);
 fs.mkdirSync(outDir, { recursive: true });

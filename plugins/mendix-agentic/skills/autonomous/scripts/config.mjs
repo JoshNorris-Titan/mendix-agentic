@@ -15,9 +15,10 @@ import { readSettings } from "../../../lib/settings.mjs";
 import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
 
 // Studio Pro versions every no-person route here has been proven on (studio-pro-box research on 11.12.6;
-// on 11.12.2, a copy of Titan Time). kickoff.ps1 and run.mjs refuse a hands-off run on any other until a
-// project's onboarding proves it and adds it.
-export const PROVEN_VERSIONS = ["11.12.6", "11.12.2"];
+// on 11.12.2, a copy of Titan Time; on 11.17.0, a copy of Ameristar Orion X, SPB-076: plan to a pushed ticket branch with
+// model writes as scripts and the commit and push through Studio Pro's connection). kickoff.ps1 and run.mjs refuse a
+// hands-off run on any other until a project's onboarding proves it and adds it.
+export const PROVEN_VERSIONS = ["11.12.6", "11.12.2", "11.17.0"];
 
 const hasProject = (dir) => dir && fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
 function findWorkspace() {

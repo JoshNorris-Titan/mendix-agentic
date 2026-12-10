@@ -126,7 +126,11 @@ if ($Print) {
   $cont = @(if ($SessionId) { '--resume', $SessionId })
   # an unattended session can't answer a permission prompt, so it gets the tools a run uses here, for this session
   # only; the workspace's own settings stay as Josh set them. The plugin's hooks still guard every call.
-  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep'
+  # Workflow(mendix-agentic:model-review): Gate 4's review runs as the suite's model-review workflow, which -p otherwise
+  # refuses with "Review dynamic workflow before running" (SPB-076's run fell back to launching the reviewers one by
+  # one). Scoped to that one workflow: any other named workflow, or an inline script, is still refused (tested on
+  # claude 2.1.341, spb-076-evidence/workflow-allowed-tools.txt).
+  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,Workflow(mendix-agentic:model-review)'
   # claude writes its stream-json (UTF-8, no BOM) straight into the log. session.ps1 returns when the session exits,
   # even if something it started is still running, stops what it left running and prints a line for each
   $claudeArgs = @('-p', $Prompt) + $cont + $plugin + @('--allowedTools', $allowed, '--output-format', 'stream-json', '--verbose', '--include-hook-events')

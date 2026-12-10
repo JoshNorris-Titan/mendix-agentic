@@ -1,0 +1,5 @@
+{
+  "source": "sign-in-box.ps1 on Studio Pro 11.17.0 with the Ameristar proof copy open (SPB-074, 2026-12-09), no sign-in box showing",
+  "probe": { "ok": true, "pid": 11440, "signIn": false, "match": null, "windows": [] },
+  "expect": "absent"
+}
