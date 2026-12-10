@@ -451,6 +451,35 @@ test("SPB-058: a create that succeeds is still tracked, and a refusal never clea
   } finally { w.done(); }
 });
 
+// SPB-089: live 11.12.6 replies (throwaway, 2026-12-10, planning/tools/capture-refused-create.mjs), saved as the MCP
+// server sent them: the JSON-RPC result, with its trailing space and <system-reminder> line. The SPB-058 parsing above
+// was built from a report; these are the real thing, given to the hook as the whole result and as its content list.
+const live1112 = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/studio-pro-11.12/ped_create_document.${name}.11.12.6.json`, import.meta.url), "utf8"));
+test("SPB-089: live 11.12.6 refused-create replies clear exactly the documents Studio Pro refused", () => {
+  const cases = [
+    // [fixture, pending afterwards, names the hook says were refused]
+    ["refused", [], ["MyFirstModule.ZZ089_Queue"]],
+    ["both-failed", [], ["MyFirstModule.ZZ089_Queue", "MyFirstModule.ZZ089_EnumBad"]],
+    ["partial", ["myfirstmodule.zz089_enum"], ["MyFirstModule.ZZ089_Queue"]],
+  ];
+  for (const [name, want, refused] of cases) {
+    const fx = live1112(name);
+    assert.equal(fx.result.isError, false, `${name}: 11.12.6 sends a refused create as a success`);
+    for (const [shape, response] of [["result", fx.result], ["content list", fx.result.content]]) {
+      const w = workspace();
+      try {
+        onOld1112(w);
+        run("before-write.mjs", write("ped_create_document", fx.arguments, { tool_use_id: "live" }), w.env);
+        const text = run("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: fx.arguments, tool_response: response, tool_use_id: "live" }, w.env)?.hookSpecificOutput?.additionalContext || "";
+        assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), want, `${name} (${shape})`);
+        assert.match(text, new RegExp(`refused this create, so nothing was made: ${refused.join(", ").replace(/\./g, "\\.")} owes? no error check`), `${name} (${shape})`);
+        if (!want.length) assert.doesNotMatch(text, /Unchecked|Not yet saved/, `${name} (${shape})`);
+        else assert.match(text, /Unchecked until ped_check_errors runs clean on them: MyFirstModule\.ZZ089_Enum\./, `${name} (${shape})`);
+      } finally { w.done(); }
+    }
+  }
+});
+
 test("session start re-states unchecked and unsaved documents", () => {
   const w = workspace();
   try {
