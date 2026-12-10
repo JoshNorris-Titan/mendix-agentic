@@ -1,0 +1,9 @@
+## stand-in box found by its name
+$ powershell -File lib/sign-in-box.ps1 -Mpr C:/Users/josh52/AppData/Local/Temp/sib-qcz6M6/App.mpr -Tree -ProcessName powershell
+{"ok":true,"pid":6600,"signIn":true,"match":"name","windows":["Sign In"],"tree":[{"type":"ControlType.Window","name":"Sign In","id":""},{"type":"ControlType.Pane","name":"","id":"1181372"},{"type":"ControlType.Pane","name":"Keep me signed in","id":"526006"}]}
+parsed: {"state":"present","detail":"Studio Pro (pid 6600) shows its Sign In box (found by its name)","windows":["Sign In"]}
+
+## stand-in box found by its text
+$ powershell -File lib/sign-in-box.ps1 -Mpr C:/Users/josh52/AppData/Local/Temp/sib-P0rNG3/App.mpr -Tree -ProcessName powershell
+{"ok":true,"pid":6052,"signIn":true,"match":"text","windows":["Version Control"],"tree":[{"type":"ControlType.Window","name":"Version Control","id":""},{"type":"ControlType.Pane","name":"Please enter the username and password for the version control server.","id":"3409578"}]}
+parsed: {"state":"present","detail":"Studio Pro (pid 6052) shows its Sign In box (found by its text)","windows":["Version Control"]}

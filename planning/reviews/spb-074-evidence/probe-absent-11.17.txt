@@ -1,0 +1,2 @@
+{"ok":true,"pid":11440,"signIn":false,"match":null,"windows":[""]}
+{"state":"absent","detail":"Studio Pro (pid 11440) shows no sign-in box","windows":[""]}
