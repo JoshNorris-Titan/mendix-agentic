@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AOX-1186 Summary</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../box.css">
+</head>
+<body>
+<main>
+  <nav class="crumbs"><a href="../index.html">All tickets</a> · <a href="plan.html">Plan</a> · <a href="summary.html">Summary</a></nav>
+  <header class="stack"><span class="eyebrow">AOX-1186 · Summary</span><h1>AOX-1186 Summary</h1></header>
+  <section class="card"><span class="kind">Gate 6 · what changed</span><pre class="md"># AOX-1186 — Add a proof route label constant
+
+## The intended change
+
+Task (not a bug). Nothing changes for anyone using the app. A new setting is added: a short
+label saying this build came through the proof route. Nothing reads it or shows it yet. It
+exists so a hands-off run can show that it builds, checks and commits a small, harmless change
+through the default commit route.
+
+## Summary of changes
+
+ADDED NEW CONSTANT Core.CONST_ProofRouteLabel (Core / 998. Configuration):
+a String setting with the default `11.17 git route proof`, not exposed to the client, in order
+to label the commit route this build proved. Nothing reads it yet. Its Documentation says what it
+is, that it is not a secret, and where it is listed.
+
+UPDATED docs/environment-register.md (workspace, not in the app's commit):
+added one row for `Core.CONST_ProofRouteLabel` (String, not secret, model default, `default` in
+every Cloud environment) in order to keep the house-style rule that every constant has a row.
+
+Notes:
+- The register still lists `Core.CONST_BuildLabel` (AOX-1176), which is on `ticket/AOX-1176`
+  but not merged, so it is not in this branch's model. The ten older Core constants still have
+  no rows. Both are out of scope here.
+- **One unit test fails:** `Core.UT_ManagerRelease_Confirm_RefusesEmptyOrLongReason` (&quot;An
+  uncaught exception occurred -- last step: (none)&quot;, 98 of 99 passed, the same on two runs). It
+  fails while it sets up its own records, before its first step. Nothing in this change touches
+  that flow; it was not shown to fail on the base too, so look at it before merging.
+
+## Change lists reconciled
+
+- A (this summary): the constant, the register row.
+- B (Gate 4 change set, both reviewers): `Core.CONST_ProofRouteLabel` new; the register
+  modified; nothing else.
+- C (the pushed commit `bedf4bfc93`, `git show --stat`): `App.mpr` and one new model unit
+  (`mprcontents/7a/ce/7acec39a-….mxunit`, the constant). Nothing uncommitted is left in the
+  checkout.
+No differences.
+
+## Deploy checklist
+
+none. The model default is the value everywhere; nothing to set in the Portal.
+
+## Review level
+
+Level 4 with two reviewers (house style and contract; secrets and exposure). Chosen by the run
+(nobody picks the level in a hands-off run): every constant counts as risk surface, which calls
+for level 4 or 5. Findings: no blockers, nothing to fix.
+
+## Demo
+
+none: nothing a user sees changes. Screens not checked as each role (`roleScreens: false`).
+Proof on dev: after merge.
+
+## Commit
+
+Committed and pushed to `ticket/AOX-1186` through git (`commitVia: git`, the route this ticket
+proves): `bedf4bfc93 AOX-1186: Add a proof route label constant`. Not merged to main.
+
+Process lesson: a pre-existing unit test failure can't be told apart from one the change caused
+without a baseline run, so record the unit-test result on the base before Gate 3 builds → goes to: skill
+</pre></section>
+  <section class="card"><span class="kind">The demo recording</span><p class="muted">No recording yet.</p></section>
+
+  <section class="card"><span class="kind">The commit</span>
+    <p><code>bedf4bfc93</code> AOX-1186: Add a proof route label constant</p>
+    <p class="muted">On: <code>origin/ticket/AOX-1186</code></p>
+    <pre class="stat">App.mpr                                            | Bin 167936 -&gt; 167936 bytes
+ .../ce/7acec39a-72b7-4814-9e45-e0954bfc5041.mxunit | Bin 0 -&gt; 482 bytes
+ 2 files changed, 0 insertions(+), 0 deletions(-)</pre>
+  </section>
+  <section class="card" id="approval" data-ticket="AOX-1186" data-gate="summary" data-hash="" hidden></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="../render.js"></script>
+<script src="../approve.js"></script>
+</body>
+</html>
