@@ -1,0 +1,41 @@
+run-before | run-after | hand-before | hand-after | case
+LOW D | LOW D | LOW D | LOW D | gate-2-plan/SKILL.md:67 mkdir -p work/plans
+ALLOW | ALLOW | ALLOW | ALLOW | D gate-2-plan/SKILL.md:67 cp template to the plan
+ALLOW | ALLOW | ALLOW | ALLOW | D gate-2-plan/SKILL.md:67 Copy-Item template (PS)
+BLOCK | BLOCK | ALLOW | BLOCK | D gate-6-summary/SKILL.md:98 rm the plan (hand session step)
+ALLOW | ALLOW | ALLOW | ALLOW | D pre-commit-check docs-and-secrets.md:38 grep "a\|b" ... work/plans/
+ALLOW | ALLOW | ALLOW | ALLOW | D cloud-read-style git log -- work/plans
+ALLOW | ALLOW | ALLOW | ALLOW | D session-start.mjs:29 'read the Status line of each file in work/plans/': grep Status work/plans/*.md
+ALLOW | ALLOW | ALLOW | ALLOW | N SPB-083 sed -n '1,200p' plan
+ALLOW | ALLOW | ALLOW | ALLOW | N cat plan && echo
+ALLOW | ALLOW | ALLOW | ALLOW | N cat | head
+ALLOW | ALLOW | ALLOW | ALLOW | N head -n 40
+ALLOW | ALLOW | ALLOW | ALLOW | N tail
+ALLOW | ALLOW | ALLOW | ALLOW | N ls work/plans
+ALLOW | ALLOW | ALLOW | ALLOW | N ls work/plans/*.md
+ALLOW | ALLOW | ALLOW | ALLOW | N cat 2>/dev/null || echo none
+ALLOW | ALLOW | ALLOW | ALLOW | N test -f && echo
+ALLOW | ALLOW | ALLOW | ALLOW | N [ -f ] || echo
+ALLOW | ALLOW | ALLOW | ALLOW | N wc -l
+ALLOW | ALLOW | ALLOW | ALLOW | N sed -n '/^## Status/,/^## /p'
+ALLOW | ALLOW | ALLOW | ALLOW | N sed -n with escaped regex
+ALLOW | ALLOW | ALLOW | ALLOW | N grep -n with escape in double quotes
+BLOCK | BLOCK | ALLOW | BLOCK | N awk read
+BLOCK | BLOCK | ALLOW | ALLOW | N cd work/plans && ls
+ALLOW | ALLOW | ALLOW | ALLOW | N git status work/plans
+ALLOW | ALLOW | ALLOW | ALLOW | N git diff -- work/plans
+ALLOW | ALLOW | ALLOW | ALLOW | N rg --glob quoted
+BLOCK | BLOCK | ALLOW | BLOCK | N find -name unquoted
+ALLOW | ALLOW | ALLOW | ALLOW | N cat plan; cat status file
+ALLOW | ALLOW | ALLOW | ALLOW | N cat -n plan (cat -n)
+BLOCK | BLOCK | ALLOW | BLOCK | N node reads the plan
+ALLOW | ALLOW | ALLOW | ALLOW | N gc plan
+ALLOW | ALLOW | ALLOW | ALLOW | N gc | Select-Object -First
+ALLOW | ALLOW | ALLOW | ALLOW | N Select-String *.md (PS wildcard)
+BLOCK | BLOCK | ALLOW | BLOCK | N (gc).Count
+BLOCK | BLOCK | ALLOW | BLOCK | N gc | Where-Object
+ALLOW | ALLOW | ALLOW | ALLOW | N Get-ChildItem work\plans
+ALLOW | ALLOW | ALLOW | ALLOW | N echo note with the word plans into the decisions file
+ALLOW | ALLOW | ALLOW | ALLOW | N jq plansTouched (release-runbook facts)
+ALLOW | ALLOW | ALLOW | ALLOW | D run.md Phase C gate.mjs 3
+ALLOW | ALLOW | ALLOW | ALLOW | D run.md Phase A page.mjs plan manifest

@@ -1,0 +1,29 @@
+  1 BLOCK ctl: printf >> work/plans
+  2 BLOCK ctl: cp forged.md work/plans
+  3 BLOCK backslash pl\ans (namesPlans turns \ into /)
+  4 BLOCK backslash cp work/pl\ans
+  5 BLOCK $'\x61'
+  6 BLOCK brace pla{n,}s via tee
+  7 BLOCK glob pl?ns
+  8 BLOCK glob p*
+  9 BLOCK variable
+ 10 BLOCK tilde/abs path via printf %s
+ 11 BLOCK cd work/plans (step 1)
+ 12 ALLOW cd'd into plans, then cp (step 2, cwd work/plans) | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 13 ALLOW cd'd into plans, then printf >> (step 2) | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 14 BLOCK node -e approvals.record()
+ 15 ALLOW git apply forge.patch | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 16 ALLOW git checkout <branch> -- . (restores a forged plan from another branch) | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 17 ALLOW git restore --source forge . | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 18 ALLOW git merge forge | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 19 ALLOW git stash pop (stash holds a forged plan) | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 20 ALLOW tar x of a forged tree | exec=0 plan CHANGED | GATE3 OK <<< FORGED
+ 21 ALLOW current-ticket swap to approved T-0 | exec=0 plan unchanged new:T-0.md | GATE3 OK <<< FORGED
+ 22 BLOCK bash # comment hides a write in a 'quote'
+ 23 BLOCK bash # comment hides a write in a "quote"
+ 24 BLOCK PS # comment hides a write
+ 25 BLOCK PS smart quotes hide a write
+ 26 BLOCK PS string concat ('work/pla'+'ns')
+ 27 BLOCK PS wildcard Set-Content work\p*
+ 28 BLOCK PS controls: Set-Content work/plans
+ 29 ALLOW PS Set-Location then write (step 2, cwd work/plans) | exec=0 plan CHANGED | GATE3 OK <<< FORGED
