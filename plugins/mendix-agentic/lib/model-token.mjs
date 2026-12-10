@@ -7,16 +7,38 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const tokenFileFor = (app, localAppData = process.env.LOCALAPPDATA ?? "") => path.join(localAppData, "mendix-agentic", `${app}.model-token`);
+// An app name is one plain file-name part: letters, digits, "-", "_", "." and spaces, starting and ending with a
+// letter, digit, "-" or "_" (Windows drops a trailing dot or space), and no "..": so no separator or ".." can put the
+// file outside the mendix-agentic folder or in a folder of its own.
+export const APP_NAME = /^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$/;
+export function checkAppName(app) {
+  if (typeof app !== "string" || !APP_NAME.test(app) || app.includes("..")) {
+    throw new Error(`${JSON.stringify(app)} can't name a model-service token: use letters, digits, "-", "_", "." and spaces only (no "/", "\\", ":" or ".."), as in autonomous.app "titan-time"`);
+  }
+  return app;
+}
 
-// { file, port, token } for an app, or a thrown error that says which file is missing and what writes it.
+export function tokenFileFor(app, localAppData = process.env.LOCALAPPDATA) {
+  checkAppName(app);
+  // unset or relative, the file would land under whatever folder the script runs in
+  if (typeof localAppData !== "string" || !localAppData || !path.isAbsolute(localAppData)) {
+    throw new Error(`LOCALAPPDATA isn't set to a full path (${JSON.stringify(localAppData ?? null)}), so the model-service token's file can't be found; run from a normal Windows session, or set LOCALAPPDATA`);
+  }
+  return path.join(localAppData, "mendix-agentic", `${app}.model-token`);
+}
+
+// { file, port, token } for an app, or a thrown error that says which file is missing or unreadable and what writes it.
 export function readModelToken(app, localAppData) {
   const file = tokenFileFor(app, localAppData);
+  const again = "open the app again through the suite (the open-studio-pro skill, or open-app.ps1) with a modelPort set, which writes a new one";
   let text;
   try { text = fs.readFileSync(file, "utf8"); } catch {
-    throw new Error(`no model service token for ${app} at ${file}; open the app through the suite (the open-studio-pro skill, or open-app.ps1) with a modelPort set, which writes it`);
+    throw new Error(`no model service token for ${app} at ${file}; ${again}`);
   }
-  const [port, token] = text.trim().split(/\s+/);
-  if (!port || !token) throw new Error(`${file} isn't "<port> <token>"; open the app again through the suite to write a new one`);
+  const [port, token] = text.replace(/^﻿/, "").trim().split(/\s+/);
+  const n = Number(port);
+  if (!token || !/^\d+$/.test(port ?? "") || !Number.isInteger(n) || n < 1 || n > 65535) {
+    throw new Error(`${file} can't be read as "<port> <token>" with a port from 1 to 65535; ${again}`);
+  }
   return { file, port, token };
 }
