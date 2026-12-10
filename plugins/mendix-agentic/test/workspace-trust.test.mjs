@@ -74,6 +74,8 @@ test("kickoff's --allowedTools is the run's only grant, and it is exactly this l
   assert.match(kickoffCode, /node --no-warnings \$trustScript --workspace \$cfg\.workspace/);
   assert.ok(step > kickoffCode.indexOf('"mcp: $ping"') && step < kickoffCode.indexOf("$allowed = ") && step < kickoffCode.indexOf("Start-Process $wt"), "trust comes after MCP and before either session start");
   assert.match(kickoff, /reversing SPB-084's\s+# "never trust from here"/);
+  // the WebFetch comment says a trusted workspace's own allow list can still grant it
+  assert.match(kickoff, /A trusted workspace whose own allow list has WebFetch \(the starter's\s+# settings\.json does\) still grants it/);
 });
 
 test("run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do", () => {
@@ -90,7 +92,9 @@ test("run.md tells the session its tools are the run's list, that the project's 
   assert.match(rule, /never trusted in Claude Code/);
   assert.match(rule, /Kickoff trusts the workspace in Claude Code first/);
   assert.match(rule, /opts out \(`trustWorkspace: false`\)/);
-  assert.match(rule, /kickoff's output, not your session's log/);
+  assert.match(rule, /kickoff's output \(not your session's log\)/);
+  // SPB-105 review: the sentence reads plainly (it was garbled)
+  assert.match(rule, /It doesn't when the project opts out \(`trustWorkspace: false`\) or kickoff couldn't trust the workspace, and the workspace was never trusted in Claude Code before\./);
   assert.match(rule, /permissions\.allow entries are being ignored/);
   assert.ok(rule.includes("WebSearch") && allowed.includes("WebSearch"), "WebSearch is named on the list and granted");
   assert.match(rule, /such as WebFetch, can be refused/);

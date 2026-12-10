@@ -147,8 +147,9 @@ if ($Print) {
   # the project's own allow list applies on top of this one: Josh's decision (SPB-103, SPB-105), reversing SPB-084's
   # "never trust from here". An opted-out workspace gets this list alone, as before.
   # WebSearch: Josh approved web searches in hands-off runs (SPB-102, SPB-104); an untrusted workspace's allow list
-  # can't grant it (SPB-084 E8), so it is on the run's own list. WebFetch is not: this claude's -p sessions don't
-  # offer it (SPB-084), and a fetch reads a page of the run's choosing rather than search results.
+  # can't grant it (SPB-084 E8), so it is on the run's own list. WebFetch is not on this list (SPB-084 found this
+  # claude's -p sessions didn't offer it). A trusted workspace whose own allow list has WebFetch (the starter's
+  # settings.json does) still grants it to a run through that list; opt out with trustWorkspace: false to keep it off.
   $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,Workflow(mendix-agentic:model-review)'
   # claude writes its stream-json (UTF-8, no BOM) straight into the log. session.ps1 returns when the session exits,
   # even if something it started is still running, stops what it left running and prints a line for each

@@ -144,8 +144,9 @@ function defaults(home) {
     reservedPorts: { value: [], kind: "ports" },
     // Trust the workspace in Claude Code (lib/workspace-trust.mjs, run by kickoff), so a session there gets the
     // project's permissions.allow. On by default, unlike other new settings: Josh's decision (SPB-103, SPB-105).
-    // false: the suite never trusts it. Any value but true counts as false there, so a typo never trusts.
-    trustWorkspace: { value: true, kind: "boolean" },
+    // false: the suite never trusts it. A value that isn't true or false counts as false (wrongIs), so a typo never
+    // trusts; unset or null takes the default.
+    trustWorkspace: { value: true, kind: "boolean", wrongIs: false },
     // The suite version the project records (upgrade-suite).
     suite: { value: null, kind: "string" },
   };
@@ -198,7 +199,7 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   const eff = isObj(raw) ? raw : {};
   const s = structuredClone(eff);
   const problems = [];
-  for (const [field, { value, kind }] of Object.entries(defaults(home))) {
+  for (const [field, { value, kind, wrongIs }] of Object.entries(defaults(home))) {
     const given = getPath(eff, field);
     // a parent set to something that isn't a block ("backup": true) hides the field: say so, once per parent
     const parts = field.split(".");
@@ -210,6 +211,10 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
     }
     if (given === undefined || given === null) {
       if (value !== undefined) setPath(s, field, structuredClone(value));
+    } else if (!valid(kind, given) && wrongIs !== undefined) {
+      // a setting whose safe side isn't its default: a wrong value takes the safe side (trustWorkspace)
+      problems.push(`${field} in ${SETTINGS_FILE.replace(/\\/g, "/")} must be ${describeKind(kind)}; ${JSON.stringify(given)} is treated as ${JSON.stringify(wrongIs)}`);
+      setPath(s, field, structuredClone(wrongIs));
     } else if (!valid(kind, given)) {
       problems.push(`${field} in ${SETTINGS_FILE.replace(/\\/g, "/")} must be ${describeKind(kind)}; using the default`);
       setPath(s, field, structuredClone(value ?? null));

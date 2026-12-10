@@ -24,12 +24,13 @@ and notes for the ticket.
   a refusal is the mode doing its job.
 - **Your tools are the run's own list:** the connection (`mcp__mendix`), Bash, PowerShell, the file
   tools, WebSearch and Gate 4's model-review workflow. Kickoff trusts the workspace in Claude Code
-  first, so the project's own allow list applies too, but it may not: it doesn't in a workspace
-  that opts out (`trustWorkspace: false`) or that kickoff couldn't trust, and was never trusted in
-  Claude Code (kickoff's output, not your session's log, then shows a warning that the workspace's permissions.allow entries are being ignored; that is
-  expected). So a tool outside the list, such as WebFetch, can be refused. Treat that
-  as any other refusal: do without it, or park if the step can't be done without it. The project's
-  ask and deny rules and the hooks always apply.
+  first, so the project's own allow list usually applies as well. It doesn't when the project opts
+  out (`trustWorkspace: false`) or kickoff couldn't trust the workspace, and the workspace was never
+  trusted in Claude Code before. Then kickoff's output (not your session's log) shows a warning that
+  the workspace's permissions.allow entries are being ignored; that is expected. So a tool outside
+  the list, such as WebFetch, can be refused. Treat that as any other refusal: do without it, or
+  park if the step can't be done without it. The project's ask and deny rules and the hooks always
+  apply.
 - **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
   other way. If it stops answering, reopen it with `powershell -File <scripts>/close-app.ps1`
   then `powershell -File <scripts>/open-app.ps1`.

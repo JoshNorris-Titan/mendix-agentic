@@ -129,9 +129,9 @@ test("a config with a UTF-8 byte-order mark is read", () => {
   } finally { t.done(); }
 });
 
-test("the step: trusted by default; trustWorkspace false (or any value but true) opts out and writes nothing", () => {
+test("the step: trusted by default (unset or null too); false, or a value that isn't true or false, opts out and writes nothing", () => {
   for (const [settings, want] of [[{}, "trusted"], [{ trustWorkspace: true }, "trusted"], [{ trustWorkspace: null }, "trusted"],
-    [{ trustWorkspace: false }, "out"], [{ trustWorkspace: "false" }, "out"], [{ trustWorkspace: 0 }, "out"]]) {
+    [{ trustWorkspace: false }, "out"], [{ trustWorkspace: "false" }, "out"], [{ trustWorkspace: 0 }, "out"], [{ trustWorkspace: "true" }, "out"]]) {
     const t = setup({ settings });
     try {
       const before = fs.readFileSync(t.file, "utf8");
@@ -141,7 +141,10 @@ test("the step: trusted by default; trustWorkspace false (or any value but true)
         assert.match(r.line, /^trust: .* is now trusted in Claude Code/);
         assert.equal(t.read().projects[trustKey(t.ws)].hasTrustDialogAccepted, true);
       } else {
-        assert.match(r.line, /opts out \(trustWorkspace: false\), so it wasn't trusted/, JSON.stringify(settings));
+        assert.match(r.line, /opts out \(trustWorkspace is .*\), so it wasn't trusted/, JSON.stringify(settings));
+        // the line quotes the value actually set
+        if (settings.trustWorkspace === false) assert.match(r.line, /\(trustWorkspace is false\)/);
+        else assert.ok(r.line.includes(`trustWorkspace is ${JSON.stringify(settings.trustWorkspace)}, which isn't true or false and counts as false`), r.line);
         assert.equal(fs.readFileSync(t.file, "utf8"), before);
         assert.ok(!fs.existsSync(t.file + BACKUP_SUFFIX));
       }
@@ -198,4 +201,83 @@ test("the command line: --config, --check, and a bad option; the real ~/.claude.
   } finally { t.done(); }
   // a running claude rewrites the real file all the time, so check it gained no entry for these temp workspaces
   if (fs.existsSync(REAL)) assert.ok(!/spb105-/.test(Object.keys(JSON.parse(fs.readFileSync(REAL, "utf8").replace(/^\uFEFF/, "")).projects || {}).join("\n")), "the real ~/.claude.json has no test entry");
+});
+
+// SPB-105 review round 2: another writer, the backup, claude's lock, odd entries, and the settings reader
+test("another writer between the read and the rename: its write is kept, ours is redone on top, the backup is the original", () => {
+  const t = setup();
+  try {
+    const original = fs.readFileSync(t.file, "utf8");
+    const r = trustWorkspace(t.ws, { file: t.file, test: { beforeRename: (attempt) => {
+      if (attempt === 1) fs.writeFileSync(t.file, JSON.stringify({ ...t.cfg, numStartups: 43, projects: { ...t.cfg.projects, "C:/New": { hasTrustDialogAccepted: true } } }, null, 2));
+    } } });
+    assert.equal(r.status, "trusted", r.message);
+    const after = t.read();
+    assert.equal(after.numStartups, 43, "the other writer's change is kept");
+    assert.ok(after.projects["C:/New"], "the other writer's new entry is kept");
+    assert.equal(after.projects[trustKey(t.ws)].hasTrustDialogAccepted, true);
+    assert.equal(fs.readFileSync(t.file + BACKUP_SUFFIX, "utf8"), original, "the backup is the file as this call first read it");
+    assert.deepEqual(fs.readdirSync(path.dirname(t.file)).sort(), [".claude.json", ".claude.json" + BACKUP_SUFFIX], "no temp file or lock left");
+  } finally { t.done(); }
+});
+
+test("a file that keeps changing is given up on: an error, our entry never written, the backup still the original", () => {
+  const t = setup();
+  try {
+    const original = fs.readFileSync(t.file, "utf8");
+    let n = 0;
+    const r = trustWorkspace(t.ws, { file: t.file, test: { beforeRename: () => fs.writeFileSync(t.file, JSON.stringify({ ...t.cfg, numStartups: 100 + ++n }, null, 2)) } });
+    assert.equal(r.status, "error");
+    assert.match(r.message, /kept changing/);
+    const after = t.read();
+    assert.equal(after.numStartups, 103, "the other writer's last version stands");
+    assert.equal(after.projects[trustKey(t.ws)], undefined);
+    assert.equal(fs.readFileSync(t.file + BACKUP_SUFFIX, "utf8"), original);
+    assert.deepEqual(fs.readdirSync(path.dirname(t.file)).sort(), [".claude.json", ".claude.json" + BACKUP_SUFFIX]);
+  } finally { t.done(); }
+});
+
+test("claude's config lock: a held lock means no write; a stale one is cleared; ours is released", () => {
+  const t = setup();
+  try {
+    const lock = t.file + ".lock";
+    fs.mkdirSync(lock);
+    const before = fs.readFileSync(t.file, "utf8");
+    const r = trustWorkspace(t.ws, { file: t.file, lockWaitMs: 300 });
+    assert.equal(r.status, "error");
+    assert.match(r.message, /\.lock stayed held/);
+    assert.equal(fs.readFileSync(t.file, "utf8"), before);
+    assert.ok(fs.existsSync(lock), "someone else's lock is left alone");
+    assert.ok(!fs.existsSync(t.file + BACKUP_SUFFIX));
+    const old = new Date(Date.now() - 60000);
+    fs.utimesSync(lock, old, old);
+    assert.equal(trustWorkspace(t.ws, { file: t.file, lockWaitMs: 300 }).status, "trusted");
+    assert.ok(!fs.existsSync(lock), "the stale lock was cleared and ours released");
+  } finally { t.done(); }
+});
+
+test("an existing entry that isn't an object is replaced and reported as trusted; keys that aren't absolute paths are ignored", () => {
+  const t = setup();
+  try {
+    const key = trustKey(t.ws);
+    fs.writeFileSync(t.file, JSON.stringify({ projects: { [key]: "weird", "C:/Other": { x: 1 } } }));
+    const r = trustWorkspace(t.ws, { file: t.file });
+    assert.equal(r.status, "trusted", r.message);
+    assert.deepEqual(t.read().projects, { [key]: { hasTrustDialogAccepted: true }, "C:/Other": { x: 1 } });
+    // a relative key would resolve against the current folder; it never counts as a parent
+    const rel = path.relative(process.cwd(), t.root) || ".";
+    fs.writeFileSync(t.file, JSON.stringify({ projects: { [rel]: { hasTrustDialogAccepted: true }, "A": { hasTrustDialogAccepted: true } } }));
+    assert.equal(trustState(t.ws, { file: t.file }).trusted, false);
+  } finally { t.done(); }
+});
+
+test("settings: trustWorkspace that isn't true or false is read as false, and the problem says so; null is the default", async () => {
+  const S = await import("../lib/settings.mjs");
+  for (const v of ["true", "false", 0, "no"]) {
+    const s = S.normalize({ trustWorkspace: v }, null);
+    assert.equal(s.trustWorkspace, false, JSON.stringify(v));
+    assert.ok(s.problems.some((p) => p.includes(`trustWorkspace in .claude/mendix-project.json must be true or false; ${JSON.stringify(v)} is treated as false`)), s.problems.join("\n"));
+  }
+  assert.equal(S.normalize({ trustWorkspace: null }, null).trustWorkspace, true);
+  assert.deepEqual(S.normalize({ trustWorkspace: null }, null).problems, []);
 });
