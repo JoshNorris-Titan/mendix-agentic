@@ -1,0 +1,42 @@
+{
+ "app": "ameristar-1115-proof",
+ "version": "11.15.0",
+ "at": "2026-12-10T18:20:29.018Z",
+ "cases": [
+  {
+   "name": "refuse-already-broken",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.SUB_New"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "refused",
+   "why": "REFUSED: these already have errors before the change, so errors it made couldn't be told apart; nothing was changed. Fix them first:\n  Microflows$Microflow:ZZ_RB.ACT_Caller\nERRORS 1   Microflows$Microflow:ZZ_RB.ACT_Caller  (Check ID 1)\n           - [error] The selected microflow 'ZZ_RA.SUB_Missing' no longer exists. (at locations: Property 'Microflow' of call microflow activity 'ZZ_RA.SUB_Missing')",
+   "exit": 2,
+   "changed": [],
+   "extra": [],
+   "expect": {
+    "refused": true,
+    "nothingChanged": true
+   },
+   "ok": true
+  }
+ ],
+ "mxBaseline": []
+}
