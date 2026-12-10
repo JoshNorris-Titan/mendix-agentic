@@ -68,3 +68,7 @@ Releases: end of wave 1, end of wave 2.
   Edits CLAUDE.md (throwaway per machine, open-app side by side). Changelog: nothing for projects; preflight waits up to 39 s.
   Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
   move other proof entries in apps.json to ~/ when made on the box.
+- Reviewer B: blocker (crashed unit-test run recorded as ran) + 7 more; sent back to agent B (strict: failed tests block Gate 5 for logic).
+- 11:48 studio-box REBOOTED; all 6 agents stopped. Titan Time reopened at sign-in on 7782; closed again (Josh's earlier "close both").
+  Resumed all six by SendMessage. Main synced with origin. Unknown leftover worktree dir agent-a8b1916abde17d2e6 (not ours?) — leave.
+  TODO after 11.12.6 lane: reopen Titan Time.

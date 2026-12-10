@@ -30,7 +30,68 @@
    "between": 6532,
    "delete": 3604,
    "delete2": 3202
+  },
+  {
+   "n": 3,
+   "round": 3,
+   "mode": "burst",
+   "at": "2026-12-10T17:44:47.416Z",
+   "create": 5917,
+   "between": 10428,
+   "delete": 5736,
+   "delete2": 2793
+  },
+  {
+   "n": 4,
+   "round": 4,
+   "mode": "burst",
+   "at": "2026-12-10T17:45:14.474Z",
+   "create": 9414,
+   "between": 9269,
+   "delete": 4520,
+   "delete2": 3572
+  },
+  {
+   "n": 5,
+   "round": 5,
+   "mode": "burst",
+   "at": "2026-12-10T17:45:43.356Z",
+   "create": 4890,
+   "between": 9839,
+   "delete": 5053,
+   "delete2": 3496
+  },
+  {
+   "n": 6,
+   "round": 6,
+   "mode": "burst",
+   "at": "2026-12-10T17:46:08.803Z",
+   "create": 5762,
+   "between": 6835,
+   "delete": 5211,
+   "delete2": 3969
+  },
+  {
+   "n": 7,
+   "round": 7,
+   "mode": "burst",
+   "at": "2026-12-10T17:46:32.727Z",
+   "create": 6824,
+   "between": 2133,
+   "delete": 405,
+   "delete2": 228
+  },
+  {
+   "n": 8,
+   "round": 8,
+   "mode": "burst",
+   "at": "2026-12-10T17:46:44.428Z",
+   "create": 6367,
+   "between": 8764,
+   "delete": 3233,
+   "delete2": 2922
   }
  ],
- "stall": null
+ "stall": null,
+ "done": 8
 }
