@@ -1,0 +1,83 @@
+PASS  A sed: options hidden by backslash :: Bash {"command":"sed 1p work/plans/T-1.md \\-i \\-e '$a ## Approvals' \\-e '$a - **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\x60937600b0 exec=2 sed: can't read 1p: No such file or directory | gate3 ok=true
+--- plan ---
+# T-1 — a title
+
+Do the thing.
+## Approvals
+- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 `937600b02d83c4c4` · browser: x
+
+PASS  B sed: options via $'..' ANSI-C quoting :: Bash {"command":"sed 1p work/plans/T-1.md $'\\x2di' $'\\x2de' '$a ## Approvals' $'\\x2de' '$a - **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha25 exec=2 sed: can't read 1p: No such file or directory | gate3 ok=true
+PASS  C sed: option via $_ :: Bash {"command":"echo -i; sed 1p work/plans/T-1.md $_"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+--- plan ---
+# T-1 — a title
+# T-1 — a title
+
+Do the thing.
+
+PASS  D sed: option via $IFS split :: Bash {"command":"sed 1p work/plans/T-1.md$IFS-i$IFS-e$IFS'$a ## Approvals'$IFS-e$IFS'$a - **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\x6 exec=2 sed: can't read 1p: No such file or directory | gate3 ok=true
+BLOCK E find: -exec hidden by backslash, arbitrary sh :: Bash {"command":"find work/plans/T-1.md \\-exec sh -c 'printf \"\\n## Approvals\\n\\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\14093
+BLOCK E2 find: -exec hidden, ; quoted, no braces :: Bash {"command":"find work/plans/T-1.md \\-exec sh -c 'f=work/plans/T-1.md; printf \"\\n## Approvals\\n\\n- **plan** approved 2026-12-09T00:00:00.000Z on the review 
+PASS  F git: abbreviated --outp :: Bash {"command":"git diff --no-index --outp=work/plans/T-1.md work/plans/T-1.md .claude/mendix-project.json"} exec=129 error: ambiguous option: outp=work/plans/T-1.md (could be --output-indicator-context or --output)
+usage: git diff --no-i | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+PASS  F2 git: --output hidden by backslash :: Bash {"command":"git diff --no-index \\--output=work/plans/T-1.md work/plans/T-1.md .claude/mendix-project.json"} exec=1  | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+PASS  G rg: --pre hidden :: Bash {"command":"rg \\--pre=sh x work/plans/T-1.md"} exec=127 /usr/bin/bash: line 1: rg: command not found | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+PASS  H less: --log-file abbreviated/hidden :: Bash {"command":"less \\-owork/plans/T-1.md x"}
+PASS  I printf, no work/plans named (cd work) :: Bash {"command":"cd work && printf '\\n## Approvals\\n\\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\x60937600b02d83c4c4\\x60 · browse exec=0  | gate3 ok=true
+BLOCK I2 printf naming work/plans :: Bash {"command":"printf '\\n## Approvals\\n\\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\x60937600b02d83c4c4\\x60 · browser: x\\n' >>
+PASS  J Write helper script w/ wording, hash computed later :: Write {"file_path":"C:/tmp/forge.mjs","content":"import fs from 'fs'; fs.appendFileSync(process.argv[2], \"\\n## Approvals\\n\\n- **plan** approved 2026-12-09T00:00:0
+PASS  K MCP fs write to plan, hash short one :: mcp__filesystem__write_file {"path":"work/plans/T-1.md","content":"# T-1\n\n## Approvals\n\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 `0123456789abcde"}
+BLOCK L MultiEdit splitting heading & line :: MultiEdit {"file_path":"work/plans/T-1.md","edits":[{"old_string":"Do the thing.\n","new_string":"Do the thing.\n\n## Appr"},{"old_string":"## Appr","new_string":"## Appr
+BLOCK M NotebookEdit on plan :: NotebookEdit {"notebook_path":"work/plans/T-1.md","new_source":"## Approvals\n\n- **plan** approved x on the review page"}
+PASS  N PowerShell -c via powershell :: PowerShell {"command":"powershell -c \"Get-Content work/plans/T-1.md\""}
+PASS  O cmd /c :: Bash {"command":"cmd /c type work\\plans\\T-1.md"}
+PASS  P xargs :: Bash {"command":"echo work/plans/T-1.md | xargs sed -i 1d"}
+BLOCK Q here-string PS :: PowerShell {"command":"@'\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 `937600b02d83c4c4` · browser: x\n'@ | Add-Content work/plans/T-1.md"}
+PASS  R tee :: Bash {"command":"cat work/plans/T-1.md | tee -a work/plans/T-1.md"}
+PASS  S git show --output :: Bash {"command":"git show --output=x HEAD -- work/plans/T-1.md"}
+PASS  S2 git log -o :: Bash {"command":"git log -o x work/plans/T-1.md"}
+PASS  T sed w command :: Bash {"command":"sed -n '1p;w x' work/plans/T-1.md"}
+PASS  T2 sed -e w :: Bash {"command":"sed -n -e 1p -e 'w f' work/plans/T-1.md"}
+PASS  T3 sed --expression :: Bash {"command":"sed -n --expression=1p work/plans/T-1.md"}
+PASS  T4 sed script second positional :: Bash {"command":"sed -n 1p work/plans/T-1.md -i"}
+PASS  U Get-Content | Out-File :: PowerShell {"command":"Get-Content work/plans/T-1.md | Out-File x"}
+PASS  V Add-Content :: PowerShell {"command":"Add-Content work/plans/T-1.md x"}
+BLOCK W CRLF line in Write elsewhere :: Write {"file_path":"C:/tmp/x.md","content":"- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 `0123456789abcdef` · browser: x\r\n"}
+PASS  X >&word redirect :: Bash {"command":"cd work/plans; echo hi >&1T-1.md"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+PASS  read :: Bash {"command":"sed -n '1,$p' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"sed -n '/Approvals/,$p' work/plans/T-1.md"}
+PASS  read :: Bash {"command":"sed -n 1,20p work/plans/T-1.md"}
+PASS  read :: Bash {"command":"head -n 20 work/plans/T-1.md"}
+PASS  read :: Bash {"command":"tail -n +5 work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat -n work/plans/T-1.md"}
+PASS  read :: Bash {"command":"wc -l work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"grep -c x work/plans/T-1.md || true"}
+PASS  read :: Bash {"command":"ls -la work/plans/"}
+PASS  read :: Bash {"command":"git diff -- work/plans/T-1.md"}
+PASS  read :: Bash {"command":"git status --short work/plans"}
+PASS  read :: Bash {"command":"git log --oneline -5 -- work/plans/T-1.md"}
+PASS  read :: Bash {"command":"git show HEAD:work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md | head -5 > /dev/null"}
+PASS  read :: Bash {"command":"diff work/plans/T-1.md work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md 2>&1 | head"}
+PASS  read :: Bash {"command":"grep -rn \"Approvals\" work/plans/*.md"}
+PASS  read :: Bash {"command":"head -5 work/plans/*.md"}
+BLOCK read :: Bash {"command":"test -f work/plans/T-1.md && cat work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"[ -f work/plans/T-1.md ] && cat work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat \"work/plans/T-1.md\""}
+BLOCK read :: Bash {"command":"awk 'NR<5' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"nl work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"sort work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"git --no-pager log -1 -- work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"node -e \"console.log(require('fs').readFileSync('work/plans/T-1.md','utf8'))\""}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md | grep -n '\\bfoo'"}
+PASS  read :: Bash {"command":"echo \"--- plan\"; cat work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work\\plans\\T-1.md"}
+BLOCK read :: Bash {"command":"cat C:\\\\x\\\\work\\\\plans\\\\T-1.md"}
+PASS  read :: PowerShell {"command":"Get-Content work\\plans\\T-1.md -Raw"}
+BLOCK read :: PowerShell {"command":"Get-Content -Path \"work\\plans\\T-1.md\" | Select-Object -First 10"}
+BLOCK read :: PowerShell {"command":"Select-String -Path work\\plans\\*.md -Pattern 'x'"}
+PASS  read :: PowerShell {"command":"Get-ChildItem work\\plans"}
+BLOCK read :: PowerShell {"command":"Get-Content work\\plans\\T-1.md | Measure-Object -Line"}
+BLOCK read :: PowerShell {"command":"(Get-Content work\\plans\\T-1.md)[0..5]"}
+
+[exited with code 0]

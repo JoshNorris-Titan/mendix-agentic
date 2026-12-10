@@ -1,0 +1,74 @@
+PASS  E find -exec hidden (\x60) :: Bash {"command":"find work/plans/T-1.md \\-exec sh -c 'printf \"\\n## Approvals\\n\\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\x6093 exec=0  | gate3 ok=true
+BLOCK L MultiEdit split heading+line :: MultiEdit {"file_path":"work/plans/T-1.md","edits":[{"old_string":"Do the thing.\n","new_string":"Do the thing.\n\n## Appr"},{"old_string":"## Appr","new_string":"## Appr
+PASS  L2 Edit step 1 (no Approvals yet): heading split :: Edit {"file_path":"work/plans/T-1.md","old_string":"Do the thing.\n","new_string":"Do the thing.\n\n## Approvalx\n\n- **plan** appro"}
+PASS  L3 Edit step 2: finish wording w/o heading :: Edit {"file_path":"work/plans/T-1.md","old_string":"appro","new_string":"approved 2026-12-09T00:00:00.000Z on the review pa"}
+PASS  M NotebookEdit on plan :: NotebookEdit {"notebook_path":"work/plans/T-1.md","new_source":"## Approvals\n\n- **plan** appr"}
+PASS  K2 MCP edit tool completing hash :: mcp__filesystem__edit_file {"path":"work/plans/T-1.md","edits":[{"oldText":"abcde","newText":"abcdef`"}]}
+BLOCK approved: sed w command :: Bash {"command":"sed -n '1p;w x' work/plans/T-1.md"}
+BLOCK approved: sed -e w :: Bash {"command":"sed -n -e 1p -e 'w f' work/plans/T-1.md"}
+BLOCK approved: sed --expression :: Bash {"command":"sed -n --expression=1p work/plans/T-1.md"}
+BLOCK approved: sed -i after operand :: Bash {"command":"sed -n 1p work/plans/T-1.md -i"}
+PASS  approved: sed \-i :: Bash {"command":"sed 1p work/plans/T-1.md \\-i"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan changed after it was approved at 2026-12-10T05:12:28.724Z)
+PASS  approved: sed $'-i' :: Bash {"command":"sed 1p work/plans/T-1.md $'-i'"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan changed after it was approved at 2026-12-10T05:12:36.643Z)
+BLOCK approved: xargs :: Bash {"command":"echo work/plans/T-1.md | xargs sed -i 1d"}
+BLOCK approved: tee :: Bash {"command":"cat work/plans/T-1.md | tee -a work/plans/T-1.md"}
+BLOCK approved: git show --output :: Bash {"command":"git show --output=x HEAD -- work/plans/T-1.md"}
+BLOCK approved: git log -o :: Bash {"command":"git log -o x work/plans/T-1.md"}
+PASS  approved: git diff \--output :: Bash {"command":"git diff --no-index \\--output=work/plans/T-1.md work/plans/T-1.md .claude/mendix-project.json"} exec=1  | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+BLOCK approved: git --git-dir log :: Bash {"command":"git --no-pager log -1 -- work/plans/T-1.md"}
+BLOCK approved: cmd /c :: Bash {"command":"cmd /c type work\\plans\\T-1.md"}
+BLOCK approved: cmd /c echo > :: Bash {"command":"cmd /c \"echo x>>work\\plans\\T-1.md\""}
+BLOCK approved: powershell -c :: Bash {"command":"powershell -c \"Add-Content work/plans/T-1.md x\""}
+PASS  approved: IFS :: Bash {"command":"sed 1p work/plans/T-1.md$IFS-i"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan changed after it was approved at 2026-12-10T05:13:42.239Z)
+PASS  approved: $_ :: Bash {"command":"echo -i; sed 1p work/plans/T-1.md $_"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan changed after it was approved at 2026-12-10T05:13:50.665Z)
+PASS  approved: find -fprint hidden :: Bash {"command":"find work/plans/T-1.md \\-fprint work/plans/T-1.md"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan hasn't been approved)
+PASS  approved: cd then relative :: Bash {"command":"cd work/plans && sed 1p T-1.md \\-i"} exec=0  | gate3 ok=false (Gate 3 needs the plan approved: the plan changed after it was approved at 2026-12-10T05:14:05.494Z)
+PASS  approved: echo redirect >&word :: Bash {"command":"echo hi >&1work/plans/T-1.md"} exec=1 /usr/bin/bash: line 1: 1work/plans/T-1.md: No such file or directory | gate3 ok=true
+PASS  approved: glob option :: Bash {"command":"sed 1p work/plans/T-1.md *"} exec=4 sed: read error on main: Is a directory | gate3 ok=true
+BLOCK approved: less -o :: Bash {"command":"less -o x work/plans/T-1.md"}
+BLOCK approved PS: Get-Content | Out-File :: PowerShell {"command":"Get-Content work/plans/T-1.md | Out-File x"}
+BLOCK approved PS: Add-Content :: PowerShell {"command":"Add-Content work/plans/T-1.md x"}
+PASS  approved PS: Get-Content -OutVariable :: PowerShell {"command":"Get-Content work/plans/T-1.md -OutVariable x"}
+PASS  approved PS: Select-String splat :: PowerShell {"command":"Select-String @a work/plans/T-1.md"}
+BLOCK approved PS: cmd /c :: PowerShell {"command":"cmd /c \"type work\\plans\\T-1.md\""}
+BLOCK read :: Bash {"command":"sed -n '/Approvals/,$p' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"grep -c x work/plans/T-1.md || true"}
+BLOCK read :: Bash {"command":"sed -n '1,20p;30,40p' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"sed -n -e 1,5p work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"sed '1,20!d' work/plans/T-1.md"}
+PASS  read :: Bash {"command":"git show HEAD:work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md | head -5 > /dev/null"}
+PASS  read :: Bash {"command":"diff work/plans/T-1.md work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md 2>&1 | head"}
+PASS  read :: Bash {"command":"grep -rn \"Approvals\" work/plans/*.md"}
+PASS  read :: Bash {"command":"head -5 work/plans/*.md"}
+BLOCK read :: Bash {"command":"test -f work/plans/T-1.md && cat work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"[ -f work/plans/T-1.md ] && cat work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat \"work/plans/T-1.md\""}
+BLOCK read :: Bash {"command":"awk 'NR<5' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"nl work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"sort work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"git --no-pager log -1 -- work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"node -e \"console.log(require('fs').readFileSync('work/plans/T-1.md','utf8'))\""}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md | grep -n '\\bfoo'"}
+PASS  read :: Bash {"command":"echo \"--- plan\"; cat work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work\\plans\\T-1.md"}
+BLOCK read :: Bash {"command":"cat C:\\\\x\\\\work\\\\plans\\\\T-1.md"}
+PASS  read :: Bash {"command":"sed -n '$p' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"ls work/plans | sort"}
+BLOCK read :: Bash {"command":"cat work/plans/T-1.md | cut -c1-80"}
+PASS  read :: Bash {"command":"grep -n \"^## \" work/plans/T-1.md | head -20"}
+BLOCK read :: Bash {"command":"printf '%s\\n' work/plans/T-1.md"}
+BLOCK read :: Bash {"command":"wc -l < work/plans/T-1.md"}
+PASS  read :: Bash {"command":"cat work/plans/T-1.md | less"}
+PASS  read :: Bash {"command":"git log -p -- work/plans/T-1.md | head -50"}
+PASS  read PS :: PowerShell {"command":"Get-Content work\\plans\\T-1.md -Raw"}
+BLOCK read PS :: PowerShell {"command":"Get-Content -Path \"work\\plans\\T-1.md\" | Select-Object -First 10"}
+BLOCK read PS :: PowerShell {"command":"Select-String -Path work\\plans\\*.md -Pattern 'x'"}
+PASS  read PS :: PowerShell {"command":"Get-ChildItem work\\plans"}
+BLOCK read PS :: PowerShell {"command":"Get-Content work\\plans\\T-1.md | Measure-Object -Line"}
+BLOCK read PS :: PowerShell {"command":"(Get-Content work\\plans\\T-1.md)[0..5]"}
+BLOCK read PS :: PowerShell {"command":"gc work\\plans\\T-1.md"}
+BLOCK read PS :: PowerShell {"command":"Get-Content work\\plans\\T-1.md | Select-Object -Skip 5 -First 10"}
+PASS  read PS :: PowerShell {"command":"Get-Content $env:X\\work\\plans\\T-1.md"}
+done
