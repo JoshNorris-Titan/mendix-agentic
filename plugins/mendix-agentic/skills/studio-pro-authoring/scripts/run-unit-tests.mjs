@@ -27,7 +27,7 @@
 // 3 the run finished but which tests ran could not be proven (with --expect-red and no proof
 // endpoint: the named tests were shown red, but the --expect names are unproven).
 // Each run writes its outcome to <workspace>/.claude/state/unit-tests-last.json (exit code, whether the tests ran,
-// why not); a hands-off run's Gate 5 reads it (gate-result.mjs).
+// why not, how many tests ran and failed); a hands-off run's Gate 5 reads it (gate-result.mjs).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -45,6 +45,8 @@ const project = readProject(root);
 // ran: false with why (a refusal, a TIMEOUT, or the app failing mid-run).
 let notRunWhy = null;
 let completed = false;
+const counts = { tests: null, failures: null, from: null };
+const num = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 process.on("exit", (code) => {
   if (!root) return;
   try {
@@ -55,6 +57,10 @@ process.on("exit", (code) => {
     writeFileSync(join(dir, "unit-tests-last.json"), JSON.stringify({
       at: new Date().toISOString(), exit: code, ran, ...(ran ? {} : { why: notRunWhy || `exit ${code}` }),
       expectRed: Boolean(opts["expect-red"]),
+      // how many tests ran and failed: proven from the module's records where it has the proof endpoint, otherwise
+      // the remote API's own counts (which can be stale); left out when the run never reported them
+      ...(counts.tests !== null ? { tests: counts.tests } : {}), ...(counts.failures !== null ? { failures: counts.failures } : {}),
+      ...(counts.from ? { counted: counts.from } : {}),
     }, null, 2) + "\n");
   } catch { /* the record is a convenience for the gate; a run never fails over it */ }
 });
@@ -155,6 +161,7 @@ for (;;) {
   if ((Date.now() - started) / 1000 > timeoutS) stop(1, `TIMEOUT: not completed after ${timeoutS}s. Last status: ${JSON.stringify(status)}`);
 }
 completed = true;
+Object.assign(counts, { tests: num(status.tests), failures: num(status.failures), from: "the remote API" });
 console.log(`COMPLETED in ${Math.round((Date.now() - started) / 1000)}s (module runtime ${status.runtime} ms)`);
 console.log(`API       tests=${status.tests} failures=${status.failures}  (the tests count can be stale; not used to prove discovery)`);
 
@@ -196,6 +203,7 @@ for (const t of tests) {
 }
 const passed = ran.filter((t) => /success/i.test(String(t.result)));
 const failed = ran.filter((t) => !/success/i.test(String(t.result)));
+Object.assign(counts, { tests: ran.length, failures: failed.length, from: "the module's records (proven)" });
 console.log(`TESTS     ${tests.length} known to the module; ${ran.length} ran this run; ${passed.length} passed; ${failed.length} failed`);
 const redKeys = new Set(expectRed.map((n) => short(n).toLowerCase()));
 for (const t of failed) {

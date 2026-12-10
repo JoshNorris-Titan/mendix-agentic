@@ -12,13 +12,17 @@
 //                                                       ran clean after Gate 4 (run-unit-tests.mjs's record):
 //                                                       if not, Gate 5 is red and the run parks, unless the
 //                                                       change has no logic (SPB-106, unit-gate.mjs). A run
-//                                                       whose tests can't be proven (exit 3) passes, noted.
+//                                                       whose tests can't be proven (exit 3) passes, noted,
+//                                                       when the module counted at least one test.
 //   node gate-result.mjs 5 green --no-logic "<why>"     no clean unit-test run and the change is wording or
 //                                                       styling only (rules/logic-or-wording.md); refused unless
-//                                                       every recorded review tier is cosmetic (the plan's, and
-//                                                       any Tier/TIER line in work/autonomous/<T>-decisions.md).
-//                                                       Green, with "unit tests not run clean" and the reason
-//                                                       noted as "5_note". The reason is one quoted argument.
+//                                                       every recorded review tier is cosmetic: the plan's, and
+//                                                       work/autonomous/<T>-decisions.md's, which must exist,
+//                                                       hold a tier line, and name no logic or risk tier on any
+//                                                       line. Green, with "unit tests not run clean" and the
+//                                                       reason noted as "5_note". The reason is one quoted
+//                                                       argument, not starting with "-".
+// Any other words after green are refused.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
 // box-commit refuses a result recorded before the app last changed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -60,7 +64,7 @@ if (cli) {
     if (!["4", "5"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 4|5 green | red "<reason>"');
     if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
     if (noLogic !== undefined && !(gate === "5" && verdict === "green")) throw new Error("--no-logic goes only with gate-result.mjs 5 green");
-    if (noLogic !== undefined && (!noLogic.trim() || noLogic.startsWith("--"))) throw new Error('--no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"');
+    if (noLogic !== undefined && (!noLogic.trim() || noLogic.trim().startsWith("-"))) throw new Error('--no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"');
     if (verdict === "green" && why.length) throw new Error(`unexpected words after green: ${why.join(" ")}${noLogic !== undefined ? '. Put the whole --no-logic reason in one pair of quotes' : ""}`);
     let result = verdict === "green" ? "green" : `red: ${reason}`;
     const file = gatesFile(ticket);
@@ -69,15 +73,15 @@ if (cli) {
     let note = null;
     if (gate === "5" && verdict === "green") {
       // every tier recorded for the change: the plan's forecast, then Gate 3's re-pick and the reviewers' TIER lines
-      const recorded = [];
-      for (const [from, file] of [["the plan", planPath(ticket)], [`work/autonomous/${ticket}-decisions.md`, path.join(cfg.workspace, "work", "autonomous", `${ticket}-decisions.md`)]]) {
-        if (fs.existsSync(file)) for (const tier of tiers(fs.readFileSync(file, "utf8"))) recorded.push({ from, tier });
-      }
+      // in the decisions file (read failing closed: a missing file, or a line naming a logic tier, refuses --no-logic)
+      const plan = planPath(ticket);
+      const decisionsFile = path.join(cfg.workspace, "work", "autonomous", `${ticket}-decisions.md`);
       const u = unitTestVerdict({
         unitOff: cfg.settings?.tests?.unit === false,
         record: readRecord(cfg.workspace),
         since: old && old.version === GATES_VERSION ? old["4_at"] ?? null : null,
-        tiers: recorded,
+        planTiers: fs.existsSync(plan) ? tiers(fs.readFileSync(plan, "utf8")) : [],
+        decisions: fs.existsSync(decisionsFile) ? { from: `work/autonomous/${ticket}-decisions.md`, text: fs.readFileSync(decisionsFile, "utf8") } : null,
         noLogic,
       });
       if (!u.ok) result = `red: ${u.reason}`;

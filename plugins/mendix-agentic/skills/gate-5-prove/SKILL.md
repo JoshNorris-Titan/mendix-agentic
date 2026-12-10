@@ -98,16 +98,19 @@ When present:
 logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything beyond wording
 and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks this itself,
 from the record each `run-unit-tests.mjs` run leaves. A clean run is one after Gate 4's result,
-not a `--expect-red` run, that completed with exit 0. Exit 3 (the tests ran, but which ones can't
-be proven) also passes, and the result notes that. Anything else makes Gate 5 red, and the run
-parks: no run, or none since Gate 4's result; a run that couldn't start or didn't complete (no
-password, no Unit Testing module or remote API, the app not answering or failing mid-run, a
-`TIMEOUT`; exit 2); a test that failed or didn't run (exit 1); an unreadable record. A change
-with no logic passes with
+not a `--expect-red` run, that completed with exit 0 and ran at least one test. Exit 3 (the tests
+ran, but which ones can't be proven) also passes when the module counted at least one test, and
+the result notes that. Anything else makes Gate 5 red, and the run parks: no run, or none since
+Gate 4's result; a run that couldn't start or didn't complete (no password, no Unit Testing module
+or remote API, the app not answering or failing mid-run, a `TIMEOUT`; exit 2); a test that failed
+or didn't run (exit 1); no tests shown to have run; an unreadable record. A change with no logic
+passes with
 `gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
-unless every review tier recorded for it is cosmetic: the plan's, Gate 3's re-pick and the
-reviewers' `TIER` lines in `work/autonomous/<TICKET>-decisions.md`. The result notes "unit tests
-not run clean" and the reason, and the report's `UNIT TESTS` line says the same. A session Josh
+unless every review tier recorded for it is cosmetic: the plan's, and those in
+`work/autonomous/<TICKET>-decisions.md` (Gate 3's re-pick and the reviewers' `TIER` lines). That
+file is read failing closed: it must exist and hold a tier line, and any line in it that names a
+logic or risk tier refuses. The result notes "unit tests not run clean" and the reason, and the
+report's `UNIT TESTS` line says the same. A session Josh
 drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
 
 ## 3. The changed screens, as each affected role, beside the approved design

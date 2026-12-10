@@ -15,31 +15,40 @@ const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
 const U = await import(pathToFileURL(path.join(SCRIPTS, "unit-gate.mjs")).href);
 const read = (...p) => fs.readFileSync(path.join(PLUGIN, ...p), "utf8");
 
-const ran = (at, extra = {}) => ({ at, exit: 0, ran: true, expectRed: false, ...extra });
+
+const ran = (at, extra = {}) => ({ at, exit: 0, ran: true, expectRed: false, tests: 4, failures: 0, ...extra });
 const noPw = (at) => ({ at, exit: 2, ran: false, why: "NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).", expectRed: false });
 const SINCE = "2026-12-10T10:00:00Z";
 const AFTER = "2026-12-10T10:05:00Z";
-const plan = (tier) => [{ from: "the plan", tier }];
+const DEC = "work/autonomous/T-1-decisions.md";
+const dec = (text) => ({ from: DEC, text });
+// a cosmetic change as a hands-off run records it: the plan's tier, and Gate 3's line in the decisions file
+const cosmetic = { planTiers: ["cosmetic"], decisions: dec("Level 1.\n**Tier:** cosmetic — captions only\n") };
 
-test("review tiers are read from the plan's, Gate 3's and the reviewers' Tier lines; only plain cosmetic counts as cosmetic", () => {
+test("review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic", () => {
   assert.equal(U.planTier("# T\n\n**Tier:** cosmetic — captions only\n"), "cosmetic");
   assert.equal(U.planTier("**Tier:** logic - a microflow"), "logic");
   assert.equal(U.planTier("**Tier:** risk surface — access rules"), "risk surface");
   assert.equal(U.planTier("# no tier here"), null);
-  assert.deepEqual(U.tiers("**Tier:** cosmetic — a\n  **Tier:** logic — re-tiered\n- **Tier:** cosmetic — bullet\n**Tier**: cosmetic — b\nTIER   logic — the reviewer's\n"), ["cosmetic", "logic", "cosmetic", "cosmetic", "logic"]);
-  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only"]) assert.equal(U.isCosmetic(t), true, t);
+  assert.deepEqual(U.tiers([
+    "**Tier:** cosmetic — a", "  **Tier:** logic — re-tiered", "- **Tier:** cosmetic — bullet", "**Tier**: cosmetic — b",
+    "TIER   logic — the reviewer's", "1. **Tier:** logic — numbered", "> TIER   logic — quoted", "Tier: logic — plain",
+    "**TIER:** logic", "TIER   cosmetic (no logic: captions only)",
+  ].join("\n")), ["cosmetic", "logic", "cosmetic", "cosmetic", "logic", "logic", "logic", "logic", "logic", "cosmetic (no logic: captions only)"]);
+  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only", "cosmetic (no logic: captions only)"]) assert.equal(U.isCosmetic(t), true, t);
   for (const t of ["logic", "risk surface", "cosmetic | logic | risk surface", "cosmetic-ish", "cosmetics", "", "— why only", null]) assert.equal(U.isCosmetic(t), false, String(t));
   assert.equal(U.isCosmetic(U.planTier("**Tier:** cosmetic-ish - x")), false);
-  assert.equal(U.isCosmetic(U.planTier("**Tier:** cosmetic (captions only)")), true);
+  // the decisions file fails closed: any line naming a logic or risk tier is a suspect unless it is a cosmetic tier line
+  assert.deepEqual(U.decisionTiers("Level: 3 — tier logic, a microflow\nTIER   cosmetic (no logic: captions only)\n").suspect, ["Level: 3 — tier logic, a microflow"]);
 });
 
-test("a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes with that noted", () => {
-  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, tiers: plan("logic") }), { ok: true });
-  const unproven = U.unitTestVerdict({ record: ran(AFTER, { exit: 3 }), since: SINCE, tiers: plan("logic") });
+test("a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted", () => {
+  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, planTiers: ["logic"] }), { ok: true });
+  const unproven = U.unitTestVerdict({ record: ran(AFTER, { exit: 3, tests: 3 }), since: SINCE, planTiers: ["logic"] });
   assert.equal(unproven.ok, true);
-  assert.match(unproven.note, /which tests ran is unproven \(run-unit-tests\.mjs exit 3/);
+  assert.match(unproven.note, /unit tests ran \(3 by the module's count\), but which tests ran is unproven \(run-unit-tests\.mjs exit 3/);
   // --no-logic when the tests ran clean is ignored, and says so
-  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, tiers: plan("logic"), noLogic: "x" }), { ok: true, info: "--no-logic ignored: the unit tests ran" });
+  assert.deepEqual(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, planTiers: ["logic"], noLogic: "x" }), { ok: true, info: "--no-logic ignored: the unit tests ran" });
 });
 
 test("no clean unit-test run parks a change with logic", () => {
@@ -50,7 +59,7 @@ test("no clean unit-test run parks a change with logic", () => {
     [{ at: AFTER, exit: 1, ran: false, why: "the run never completed (exit 1)" }, /never completed/],
     [ran(AFTER, { exit: 1 }), /a unit test failed or didn't run \(run-unit-tests\.mjs exit 1\)/],
     [ran("2026-12-10T09:00:00Z"), /from before Gate 4's result/],
-    [{ exit: 0, ran: true }, /\(no time\) is from before Gate 4's result/],
+    [{ exit: 0, ran: true, tests: 1 }, /\(no time\) is from before Gate 4's result/],
     [ran(AFTER), /no Gate 4 result is recorded/, null],
     [ran("2020-01-01T00:00:00Z"), /no Gate 4 result is recorded/, null],
     [ran(AFTER), /from before Gate 4's result \(garbage\)/, "garbage"],
@@ -59,8 +68,12 @@ test("no clean unit-test run parks a change with logic", () => {
     [{ unreadable: "Unexpected token" }, /the unit-test record is unreadable \(Unexpected token\)/],
     [[], /the unit-test record is unreadable \(not a record\)/],
     ["x", /the unit-test record is unreadable \(not a record\)/],
+    // nothing shown to have run: exit 3 or 0 with no tests counted
+    [ran(AFTER, { exit: 3, tests: 0 }), /no tests can be shown to have run \(run-unit-tests\.mjs exit 3, 0 tests\)/],
+    [ran(AFTER, { exit: 3, tests: undefined }), /no tests can be shown to have run \(run-unit-tests\.mjs exit 3, no test count recorded\)/],
+    [ran(AFTER, { tests: 0 }), /no tests can be shown to have run \(run-unit-tests\.mjs exit 0, 0 tests\)/],
   ]) {
-    const v = U.unitTestVerdict({ record, since, tiers: plan("logic") });
+    const v = U.unitTestVerdict({ record, since, planTiers: ["logic"] });
     assert.equal(v.ok, false, JSON.stringify(record));
     assert.match(v.reason, why);
     assert.match(v.reason, /^no clean unit-test run since Gate 4 \(.*\) and the change has logic \(rules\/logic-or-wording\.md\); park/);
@@ -70,22 +83,34 @@ test("no clean unit-test run parks a change with logic", () => {
 
 test("a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic", () => {
   const base = { record: noPw(AFTER), since: SINCE };
-  const ok = U.unitTestVerdict({ ...base, tiers: plan("cosmetic"), noLogic: "captions and a style class only" });
+  const ok = U.unitTestVerdict({ ...base, ...cosmetic, noLogic: "captions and a style class only" });
   assert.equal(ok.ok, true);
   assert.match(ok.note, /^unit tests not run clean: NO-PASSWORD.*; no logic: captions and a style class only$/);
   // a failing run on a cosmetic change passes the same way, noted
-  assert.match(U.unitTestVerdict({ ...base, record: ran(AFTER, { exit: 1 }), tiers: plan("cosmetic (captions)"), noLogic: "x" }).note, /exit 1\); no logic: x$/);
-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("logic"), noLogic: "x" }).reason, /the plan records the review tier "logic", not cosmetic/);
-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("risk surface"), noLogic: "x" }).reason, /not cosmetic/);
-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("cosmetic | logic | risk surface"), noLogic: "x" }).reason, /not cosmetic/);
-  assert.match(U.unitTestVerdict({ ...base, tiers: [], noLogic: "x" }).reason, /the plan has no review tier line/);
-  // Gate 3 re-tiered it, or a reviewer did: every recorded tier must be cosmetic
-  const re = U.unitTestVerdict({ ...base, tiers: [...plan("cosmetic"), { from: "work/autonomous/T-1-decisions.md", tier: "logic" }], noLogic: "captions" });
-  assert.equal(re.ok, false);
-  assert.match(re.reason, /work\/autonomous\/T-1-decisions\.md records the review tier "logic", not cosmetic/);
+  assert.match(U.unitTestVerdict({ ...base, ...cosmetic, record: ran(AFTER, { exit: 1 }), noLogic: "x" }).note, /exit 1\); no logic: x$/);
+  // a reviewer's TIER line whose note says "no logic" is still cosmetic
+  assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — a\nTIER   cosmetic (no logic: captions only)\n"), noLogic: "x" }).ok, true);
+  const refused = (extra, re) => {
+    const v = U.unitTestVerdict({ ...base, ...cosmetic, ...extra, noLogic: "captions" });
+    assert.equal(v.ok, false, JSON.stringify(extra));
+    assert.match(v.reason, /, and --no-logic is refused: /);
+    assert.match(v.reason, re);
+  };
+  refused({ planTiers: ["logic"] }, /the plan records the review tier "logic", not cosmetic/);
+  refused({ planTiers: ["risk surface"] }, /not cosmetic/);
+  refused({ planTiers: ["cosmetic | logic | risk surface"] }, /not cosmetic/);
+  refused({ planTiers: [] }, /the plan has no review tier line/);
+  // the decisions file: missing, no tier line, or any line naming a logic or risk tier, however it is written
+  refused({ decisions: null }, /there is no decisions file/);
+  refused({ decisions: dec("Level 1, nothing else.\n") }, /T-1-decisions\.md has no tier line \(Gate 3 writes one/);
+  for (const line of [
+    "**Tier:** logic — a microflow changed", "TIER   logic — re-tiered: an expression", "1. **Tier:** logic — a microflow changed",
+    "> TIER   logic — re-tiered", "Tier: logic — built a microflow", "**TIER:** logic", "Level: 3 — tier logic, a microflow",
+    "- **Tier:** risk surface — access rules",
+  ]) refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, new RegExp(`T-1-decisions\\.md names a tier that isn't cosmetic: "${line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
   // a reason is always needed, whether or not the tests ran
-  assert.match(U.unitTestVerdict({ ...base, tiers: plan("cosmetic"), noLogic: "  " }).reason, /needs its reason/);
-  assert.match(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, tiers: plan("logic"), noLogic: "" }).reason, /needs its reason/);
+  assert.match(U.unitTestVerdict({ ...base, ...cosmetic, noLogic: "  " }).reason, /needs its reason/);
+  assert.match(U.unitTestVerdict({ record: ran(AFTER), since: SINCE, planTiers: ["logic"], noLogic: "" }).reason, /needs its reason/);
   // a project with no unit tests by its own choice isn't parked
   assert.deepEqual(U.unitTestVerdict({ unitOff: true }), { ok: true, note: "unit tests: none (this project has no unit tests)" });
 });
@@ -99,12 +124,13 @@ test("readRecord: none is null; bad JSON, a list, a string or null is unreadable
       fs.writeFileSync(U.recordFile(ws), text);
       const r = U.readRecord(ws);
       assert.match(r.unreadable, why, text);
-      assert.match(U.unitTestVerdict({ record: r, since: SINCE, tiers: plan("logic") }).reason, /the unit-test record is unreadable/);
+      assert.match(U.unitTestVerdict({ record: r, since: SINCE, planTiers: ["logic"] }).reason, /the unit-test record is unreadable/);
     }
     fs.writeFileSync(U.recordFile(ws), JSON.stringify(ran(AFTER)));
     assert.equal(U.readRecord(ws).exit, 0);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
+
 
 // a hands-off run's workspace with a git checkout, a plan of the given tier and Gate 4 recorded green
 function workspace(tier, settings = {}) {
@@ -167,7 +193,8 @@ function fakeApp(dropAt) {
       }
       if (req.url === "/unittests/status") {
         if (started && dropAt === "poll") return req.socket.destroy();
-        return json(200, { completed: true, tests: 1, failures: 0, failed_tests: [] });
+        // "stale": the module says completed at once and counts no tests; nothing really ran
+        return json(200, { completed: true, tests: dropAt === "stale" ? 0 : 1, failures: 0, failed_tests: [] });
       }
       json(404, { error: "no" });
     });
@@ -199,9 +226,38 @@ test("run-unit-tests.mjs: an app that drops the connection at start or mid-run i
       assert.equal(rec.ran, false, JSON.stringify(rec));
       assert.equal(rec.exit, 2);
       assert.match(rec.why, dropAt === "start" ? /^START FAILED/ : /^STOPPED ANSWERING/);
-      assert.equal(U.unitTestVerdict({ record: rec, since: "2000-01-01T00:00:00Z", tiers: plan("logic") }).ok, false);
+      assert.equal(U.unitTestVerdict({ record: rec, since: "2000-01-01T00:00:00Z", planTiers: ["logic"] }).ok, false);
     } finally { s.close(); s.closeAllConnections?.(); fs.rmSync(ws, { recursive: true, force: true }); }
   }
+});
+
+test("run-unit-tests.mjs: a completed run with no proof endpoint and no tests counted is exit 3 that proves nothing", async () => {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-stale-"));
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "P", mcpPort: 7799, studioProVersion: "11.12.6" }));
+  const s = await fakeApp("stale");
+  try {
+    const r = await runAgainst(ws, `http://127.0.0.1:${s.address().port}`);
+    assert.equal(r.status, 3, r.out);
+    const rec = U.readRecord(ws);
+    assert.equal(rec.ran, true);
+    assert.equal(rec.tests, 0);
+    assert.equal(rec.failures, 0);
+    assert.equal(rec.counted, "the remote API");
+    const v = U.unitTestVerdict({ record: rec, since: "2000-01-01T00:00:00Z", planTiers: ["logic"] });
+    assert.equal(v.ok, false);
+    assert.match(v.reason, /no tests can be shown to have run \(run-unit-tests\.mjs exit 3, 0 tests\)/);
+  } finally { s.close(); s.closeAllConnections?.(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("gate-result.mjs 5 green --no-logic: refused with no decisions file", async () => {
+  const ws = workspace("cosmetic", { studioProVersion: "11.99.9" });
+  try {
+    await runUnitTests(ws);
+    const r = gateResult(ws, "5", "green", "--no-logic", "captions");
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(gates(ws)["5"], /--no-logic is refused: there is no decisions file/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
 test("gate-result.mjs 5 green: no clean unit-test run and a change with logic make Gate 5 red", async () => {
@@ -220,7 +276,7 @@ test("gate-result.mjs 5 green: no clean unit-test run and a change with logic ma
     const bad = gateResult(ws, "4", "green", "--no-logic", "x");
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /--no-logic goes only with gate-result\.mjs 5 green/);
-    for (const args of [["5", "green", "--no-logic"], ["5", "green", "--no-logic", ""], ["5", "green", "--no-logic", "--other"]]) {
+    for (const args of [["5", "green", "--no-logic"], ["5", "green", "--no-logic", ""], ["5", "green", "--no-logic", "--other"], ["5", "green", "--no-logic", "-x"]]) {
       const m = gateResult(ws, ...args);
       assert.equal(m.status, 1, args.join(" "));
       assert.match(m.stderr, /--no-logic needs its reason, in quotes/);
@@ -239,7 +295,7 @@ test("gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmet
     await runUnitTests(ws);
     const r = gateResult(ws, "5", "green", "--no-logic", "captions");
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(gates(ws)["5"], /--no-logic is refused: work\/autonomous\/T-1-decisions\.md records the review tier "logic", not cosmetic/);
+    assert.match(gates(ws)["5"], /--no-logic is refused: work\/autonomous\/T-1-decisions\.md names a tier that isn't cosmetic: "\*\*Tier:\*\* logic — a data source changed"/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
@@ -268,13 +324,14 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
   const step2 = prove.slice(prove.indexOf("## 2. Unit tests"), prove.indexOf("## 3."));
   assert.match(step2, /\*\*In a hands-off run, a change with logic needs a clean unit-test run\.\*\*/);
   assert.match(step2, /`rules\/logic-or-wording\.md`/);
-  assert.match(step2, /Exit 3 \(the tests ran, but which ones can't\s+be proven\) also passes/);
-  assert.match(step2, /a test that failed or didn't run \(exit 1\)/);
+  assert.match(step2, /Exit 3 \(the tests\s+ran, but which ones can't be proven\) also passes when the module counted at least one test/);
+  assert.match(step2, /a test that failed\s+or didn't run \(exit 1\); no tests shown to have run/);
+  assert.match(step2, /That\s+file is read failing closed: it must exist and hold a tier line, and any line in it that names a\s+logic or risk tier refuses/);
   assert.match(step2, /`gate-result\.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`/);
   assert.match(step2, /refused\s+unless every review tier recorded for it is cosmetic/);
   assert.match(prove, /^UNIT TESTS {3}.*NOT RUN: <why>; <the change has logic \| no logic: why>/m);
   const run = read("skills", "autonomous", "reference", "run.md");
-  assert.match(run, /\*\*No clean unit-test run since Gate 4\*\*[\s\S]*or a test that failed or didn't run \(exit 1\)[\s\S]*Exit 3 \(which tests ran unproven\) passes, noted[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
+  assert.match(run, /\*\*No clean unit-test run since Gate 4\*\*[\s\S]*a test that failed or didn't run \(exit 1\), or no tests shown to have run[\s\S]*Exit 3 \(which tests ran\s+unproven\) passes, noted, when the module counted at least one test[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
   assert.match(read("skills", "gate-3-build", "SKILL.md"), /`\*\*Tier:\*\* <cosmetic \| logic \| risk surface> — <why>` \(Gate 5 reads it\)/);
   assert.match(read("skills", "gate-4-review", "SKILL.md"), /copy each reviewer's `TIER` line into that file as written/);
   const rule = read("rules", "logic-or-wording.md");
