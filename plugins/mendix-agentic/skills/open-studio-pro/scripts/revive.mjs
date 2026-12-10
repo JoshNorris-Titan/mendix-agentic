@@ -45,6 +45,7 @@ import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
 import { plan, sideBySide } from "./launch.mjs";
+import { portOwner, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -52,13 +53,25 @@ const PING = path.join(HERE, "..", "..", "autonomous", "scripts", "mcp-ping.mjs"
 const OPEN = path.join(HERE, "open-studio-pro.ps1");
 const OPEN_RUN = path.join(HERE, "..", "..", "autonomous", "scripts", "open-app.ps1");
 const PINGS = 3;
-// The longest a reopen can take, in seconds, step by step (launch-core.ps1 and the launchers): the close and force-stop
-// (80), launch.mjs's checks twice (2 x 30), the version's launch lock under the input lock (120, Get-LaunchWaitSeconds),
-// the app's .mpr.lock (300), MCP (240), the listener table three times side by side (3 x 60, NETSH_SLOW_MS), the port
-// guard's stop (15), and the run configuration and model token (30). REOPEN_TIMEOUT_MS outlasts it with room to spare,
-// so the reopen is never killed while it holds the input lock (review of SPB-049).
-export const REOPEN_WORST_CASE_S = 80 + 2 * 30 + 120 + 300 + 240 + 3 * 60 + 15 + 30;
-export const REOPEN_TIMEOUT_MS = 20 * 60 * 1000;
+// The longest a reopen can take, in seconds, step by step (launch-core.ps1 and the launchers; review of SPB-049). Each
+// wait loop can overrun its limit by one sleep and one check. REOPEN_TIMEOUT_MS outlasts the sum with room to spare,
+// so the reopen is never killed while it holds the input lock; open-on-start's LOCK_MS (no close) does too.
+const NETSH_S = NETSH_SLOW_MS / 1000;
+export const REOPEN_STEPS_S = {
+  close: 120,                        // the close and force-stop (closeStudioPro's own limit; in locked-launch ~45)
+  powershell: 10,                    // starting PowerShell and dot-sourcing the launcher
+  launchChecks: 2 * 45,              // launch.mjs before and again inside the lock (~39 s seen each)
+  launchLock: 120 + 2,               // the version's launch lock under the input lock (Get-LaunchWaitSeconds), one poll over
+  portsBefore: NETSH_S,              // the version's other Studio Pros' ports (Get-VersionMcpPorts)
+  settings: 30,                      // the run configuration, the port, the model token
+  appLock: 300 + 3,                  // the app's .mpr.lock (Start-AppInStudioPro), one sleep over
+  mcp: 240 + 5 + 45,                 // MCP with the app open (Wait-AppMcp), one sleep and one ping over
+  guardStop: 10 + 5,                 // Stop-PortGuard's wait and kill
+  owner: 3 * NETSH_S + 2 * 5,        // Test-PortServedBy: up to 3 reads, 5 s apart
+  portsAfter: NETSH_S,               // the others' ports again
+};
+export const REOPEN_WORST_CASE_S = Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0);
+export const REOPEN_TIMEOUT_MS = 30 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
 
@@ -158,17 +171,27 @@ export async function closeStudioPro(pid, say, opts = {}) {
   return false;
 }
 
-// Launch refusals that would stop the reopen. The port may be held by the hung Studio Pro itself: by its pid, or by
-// pid 4, Windows' HTTP listener, which serves every Studio Pro's connection (another Studio Pro of the version
-// on it is caught by sortOut). Any other holder is a program the reopen would trip over: refused. Free memory counts
+// Whether launch.mjs's "port already listening" refusal stands for a reopen. The port may be held by the hung Studio
+// Pro itself: by its pid, or by pid 4, Windows' HTTP listener, which serves every Studio Pro's connection. On a version
+// that isn't side by side, another Studio Pro of the version on pid 4 is caught by sortOut, so pid 4 is the hung one.
+// On a side-by-side version another Studio Pro of the version may be open and serve the port, so pid 4 only counts as
+// the hung one when the listener table names it (owner(port)); otherwise the refusal stands (review of SPB-049).
+// Any other holder is a program the reopen would trip over: refused. Exported for tests.
+export function portRefusalStands({ portHolder, port, sideBySide: side, holderPid, owner }) {
+  if (!portHolder) return false;
+  if (portHolder !== 4) return portHolder !== holderPid;
+  if (!side) return false;
+  return !(holderPid && owner(port) === holderPid);
+}
+
+// Launch refusals that would stop the reopen (portRefusalStands for the port). Free memory counts
 // the hung Studio Pro's own as free (it goes with the close): a reopen that wouldn't fit even then is refused here,
 // before anything is closed, rather than by the launcher after (1.5 GB free, nothing reopened).
-async function reopenProblems(ws, handsOff, holder) {
+async function reopenProblems(ws, handsOff, holder, { owner = (port) => portOwner(port, undefined, NETSH_SLOW_MS) } = {}) {
   const freeRamGB = (os.freemem() + (holder?.ws || 0)) / 1024 ** 3;
   const p = await plan(ws, { handsOff, facts: { freeRamGB } });
-  const holderPid = holder?.pid;
   if (p.error) return [p.error];
-  if (p.portHolder && p.portHolder !== 4 && p.portHolder !== holderPid) return p.refuse;
+  if (portRefusalStands({ portHolder: p.portHolder, port: p.port, sideBySide: p.sideBySide, holderPid: holder?.pid, owner })) return p.refuse;
   return p.refuse.filter((x) => !/^port \d+ is already listening/.test(x));
 }
 

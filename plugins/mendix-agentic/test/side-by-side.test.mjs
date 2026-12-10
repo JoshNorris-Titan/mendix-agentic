@@ -161,6 +161,9 @@ test("both launchers hold the launch lock from before the port write until after
     const guard = at(/\$guard = if \(\$p\.sideBySide\) \{ Start-PortGuard /), stopGuard = at(/Stop-PortGuard \$guard\)/);
     assert.ok(port < guard && guard < start && mcp < stopGuard && stopGuard < exit, `${path.basename(f)}: guard order`);
     assert.match(s, /\$launch = Enter-VersionLaunch [^\n]*\r?\n\$guard = \$null\r?\ntry \{/, `${path.basename(f)}: guard set before the try`);
+    // the run configuration (same Settings.sqlite row) is written before the port and the guard, never while it runs
+    const rc = s.search(/\$rc = node [^\n]*set-run-config\.mjs/);
+    if (rc >= 0) assert.ok(again < rc && rc < port && rc < guard, `${path.basename(f)}: run configuration before the port write`);
   }
 });
 
@@ -202,8 +205,9 @@ test("the listener table read fails as unknown (null), never as a partial table"
 });
 
 // launch-core.ps1 over a stand-in `node` (a function wins over the program): what mcp-ports.mjs printed, and the answer.
-function withTable(json, lines) {
-  const script = [`. '${CORE}'`, `function node { '${json}' }`, ...lines].join("\n");
+// `json` is what the stand-in prints; `{ expr: true }` takes it as a PowerShell expression instead (to use $PID).
+function withTable(json, lines, { expr = false } = {}) {
+  const script = [`. '${CORE}'`, "$script:PortTableRetryPauseSeconds = 0", `function node { ${expr ? json : `'${json}'`} }`, ...lines].join("\n");
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], { encoding: "utf8", timeout: 60000 });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout.trim();
@@ -225,7 +229,33 @@ test("Test-PortServedBy: $true and $false from a table, $null when it can't be r
     "'COMPARE ' + @(Compare-VersionMcpPorts $before $v).Count",
   ];
   assert.equal(withTable("null", versionPorts), "NULL\r\nCOMPARE 0".replace(/\r/g, process.platform === "win32" ? "\r" : ""));
-  assert.match(withTable('{\"__PID__\":[7800]}'.replace("__PID__", "1"), versionPorts), /^PORTS \r?\nCOMPARE 1/);
+  // the stand-in Studio Pro is this PowerShell ($PID): still on 7800 is nothing to report; moved to 7801 is one line
+  assert.match(withTable(`'{"' + $PID + '":[7800]}'`, versionPorts, { expr: true }), /^PORTS 7800\r?\nCOMPARE 0$/);
+  assert.match(withTable(`'{"' + $PID + '":[7801]}'`, versionPorts, { expr: true }), /^PORTS 7801\r?\nCOMPARE 1$/);
+  // gone from the table (another pid serves): it served before and doesn't now
+  assert.match(withTable(`'{"' + ($PID + 1) + '":[7800]}'`, versionPorts, { expr: true }), /^PORTS \r?\nCOMPARE 1$/);
+});
+
+test("Test-PortServedBy reads the listener table again before giving up: one failed read doesn't refuse a good launch", { skip: !win, timeout: 120000 }, () => {
+  const counted = (answers) => [
+    `$script:answers = @(${answers.map((a) => `'${a}'`).join(", ")}); $script:reads = 0`,
+    "function node { $a = $script:answers[[Math]::Min($script:reads, $script:answers.Count - 1)]; $script:reads++; $a }",
+  ];
+  const ask = "$r = Test-PortServedBy 7800 5; \"$(if ($null -eq $r) { 'NULL' } elseif ($r) { 'TRUE' } else { 'FALSE' }) after $script:reads\"";
+  const run = (answers) => {
+    const script = [`. '${CORE}'`, "$script:PortTableRetryPauseSeconds = 0", ...counted(answers), ask].join("\n");
+    const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], { encoding: "utf8", timeout: 60000 });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  assert.equal(run(["null", '{"5":[7800]}']), "TRUE after 2");
+  assert.equal(run(["netsh failed", "{}", '{"6":[7800]}']), "FALSE after 3");
+  assert.equal(run(["null"]), "NULL after 3", "three bad reads: unknown");
+  assert.equal(run(['{"5":[7800]}']), "TRUE after 1");
+  // the budget: 3 reads of up to 60 s, 5 s apart
+  const core = read(CORE);
+  assert.match(core, /\$script:PortTableTries = 3\b/);
+  assert.match(core, /\$script:PortTableRetryPauseSeconds = 5\b/);
 });
 
 test("Stop-PortGuard stops a guard that is still running, and a second call does nothing", { skip: !win, timeout: 60000 }, () => {
@@ -334,10 +364,22 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const wait = num(/\$script:LaunchWaitSeconds = (\d+)/), locked = num(/\$script:LockedLaunchWaitSeconds = (\d+)/), guardS = num(/\$script:PortGuardSeconds = (\d+)/);
   assert.equal(wait, 600);
   assert.ok(locked > 0 && locked <= 120, `under the input lock: ${locked} s`);
-  // the worst case counts the short wait, the app's lock (5 min), MCP (4 min) and three slow listener-table reads
-  assert.ok(REOPEN_WORST_CASE_S >= locked + 300 + 240 + 3 * 60, `${REOPEN_WORST_CASE_S}`);
-  assert.ok(REOPEN_TIMEOUT_MS > REOPEN_WORST_CASE_S * 1000, `${REOPEN_TIMEOUT_MS} vs ${REOPEN_WORST_CASE_S} s`);
-  assert.ok(LOCK_MS > (REOPEN_WORST_CASE_S - 80) * 1000, "open-on-start's lock outlasts a launch");
+  // the worst case, summed here from the launchers' own limits (not from revive's constant): the close, launch.mjs twice,
+  // the short lock wait, the app's lock and MCP (each one sleep and check over), the listener table (before, up to
+  // PortTableTries reads for the owner with pauses, after) and the guard's stop
+  const { NETSH_SLOW_MS } = await load(path.join(ROOT, "skills", "studio-pro-authoring", "scripts", "lib", "app-identity.mjs"));
+  const netsh = NETSH_SLOW_MS / 1000;
+  const appLockMin = num(/AddMinutes\((\d+)\); \$owner = \$null/), mcpMin = num(/function Wait-AppMcp\(\[int\]\$Port, \[int\]\$Minutes = (\d+)\)/);
+  const tries = num(/\$script:PortTableTries = (\d+)/), pause = num(/\$script:PortTableRetryPauseSeconds = (\d+)/);
+  assert.ok(appLockMin === 5 && mcpMin === 4 && tries === 3 && pause === 5, `${appLockMin} ${mcpMin} ${tries} ${pause}`);
+  const close = 120, launchChecks = 2 * 39, settingsAndStart = 30;
+  const launch = launchChecks + locked + netsh + settingsAndStart + (appLockMin * 60 + 3) + (mcpMin * 60 + 5 + 45) + 15 + (tries * netsh + (tries - 1) * pause) + netsh;
+  assert.ok(REOPEN_TIMEOUT_MS > (close + launch) * 1000 * 1.2, `revive: ${REOPEN_TIMEOUT_MS / 1000} s vs ${close + launch} s`);
+  assert.ok(LOCK_MS > launch * 1000 * 1.2, `open-on-start: ${LOCK_MS / 1000} s vs ${launch} s`);
+  // revive's own sum is its named steps and at least this one
+  const { REOPEN_STEPS_S } = await load(path.join(OSP, "revive.mjs"));
+  assert.equal(REOPEN_WORST_CASE_S, Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0));
+  assert.ok(REOPEN_WORST_CASE_S >= close + launch, `${REOPEN_WORST_CASE_S} vs ${close + launch}`);
   // the guard's own limit is the launch's window: the app's lock and MCP, not more than 10 minutes
   assert.ok(guardS >= 300 + 240 && guardS <= 600, `${guardS}`);
   assert.equal(lockedLaunch("x.ps1", "C:/w").env[UNDER_INPUT_LOCK_ENV], "1");
@@ -345,6 +387,66 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const ask = (pre) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `${pre}; . '${CORE}'; "$(Get-LaunchWaitSeconds) $(Get-LaunchWaitSeconds -UnderInputLock)"`], { encoding: "utf8", env: { ...process.env, [UNDER_INPUT_LOCK_ENV]: "" } }).stdout.trim();
   assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = $null"), `600 ${locked}`);
   assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = '1'"), `${locked} ${locked}`);
+  // read once and removed, so the Studio Pro the launch starts doesn't inherit it
+  const left = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = '1'; . '${CORE}'; "[$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK] $(Get-LaunchWaitSeconds)"`], { encoding: "utf8" }).stdout.trim();
+  assert.equal(left, `[] ${locked}`);
+  // the dry run names the lock file the launch uses and the wait that applies
+  assert.match(read(path.join(OSP, "open-studio-pro.ps1")), /launch lock \(\$\(Get-VersionLaunchLockFile \$p\.version\); waits up to \$\(Get-LaunchWaitSeconds\) s/);
+});
+
+test("revive: on a side-by-side version the port refusal stands unless the listener table names the hung Studio Pro", async () => {
+  const { portRefusalStands } = await load(path.join(OSP, "revive.mjs"));
+  const owner = (pid) => () => pid;
+  const base = { port: 7801, holderPid: 42 };
+  assert.equal(portRefusalStands({ ...base, portHolder: null, sideBySide: true, owner: owner(7) }), false, "free port");
+  assert.equal(portRefusalStands({ ...base, portHolder: 42, sideBySide: true, owner: owner(7) }), false, "the hung one by pid");
+  assert.equal(portRefusalStands({ ...base, portHolder: 99, sideBySide: false, owner: owner(42) }), true, "another program");
+  // pid 4: on other versions sortOut has caught any other Studio Pro, so it is the hung one
+  assert.equal(portRefusalStands({ ...base, portHolder: 4, sideBySide: false, owner: owner(7) }), false);
+  // side by side: only when the table names the hung one
+  assert.equal(portRefusalStands({ ...base, portHolder: 4, sideBySide: true, owner: owner(42) }), false);
+  assert.equal(portRefusalStands({ ...base, portHolder: 4, sideBySide: true, owner: owner(7) }), true, "another Studio Pro of the version serves it");
+  assert.equal(portRefusalStands({ ...base, portHolder: 4, sideBySide: true, owner: owner(null) }), true, "unknown owner");
+  assert.equal(portRefusalStands({ ...base, holderPid: undefined, portHolder: 4, sideBySide: true, owner: owner(null) }), true, "no hung one");
+});
+
+test("the port guard's read and write are one transaction: a writer in between waits and isn't undone", { timeout: 60000 }, async () => {
+  const port = await freePort();
+  const { dir, file, DatabaseSync } = await settingsDb(port + 1);
+  let server;
+  const g = (() => {
+    const child = spawn(process.execPath, ["--no-warnings", GUARD, "11.17.0", String(port), "30"], { env: { ...process.env, LOCALAPPDATA: dir, HOLD_MCP_PORT_TEST_PAUSE_MS: "2500" }, windowsHide: true });
+    return { child, done: finished(child) };
+  })();
+  try {
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error("the guard never paused")), 15000);
+      g.child.stdout.on("data", (c) => { if (/guard: test pause/.test(String(c))) { clearTimeout(t); resolve(); } });
+    });
+    // set-run-config.mjs's kind of write, while the guard holds its read: it must wait, then see the guard's write
+    const other = new DatabaseSync(file, { timeout: 10000 });
+    const started = Date.now();
+    other.exec("BEGIN IMMEDIATE");
+    const waited = Date.now() - started;
+    const s = JSON.parse(other.prepare("select Settings from ModelerSettings").get().Settings);
+    s.ProjectSpecificSettings["C:\\w\\b\\App.mpr"] = { ActiveConfigurationID: "run-config" };
+    other.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify(s));
+    other.exec("COMMIT");
+    other.close();
+    assert.ok(waited > 1000, `the writer waited for the guard's transaction (${waited} ms)`);
+    server = await new Promise((resolve) => { const sv = net.createServer().listen(port, "127.0.0.1", () => resolve(sv)); });
+    const r = await g.done;
+    assert.equal(r.code, 0, r.out);
+    const db = new DatabaseSync(file);
+    const row = JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings);
+    db.close();
+    assert.equal(row.McpServerPort, port, "the guard's write stands");
+    assert.equal(row.ProjectSpecificSettings["C:\\w\\b\\App.mpr"]?.ActiveConfigurationID, "run-config", "and so does the other writer's");
+  } finally {
+    g.child.kill();
+    server?.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't", async () => {

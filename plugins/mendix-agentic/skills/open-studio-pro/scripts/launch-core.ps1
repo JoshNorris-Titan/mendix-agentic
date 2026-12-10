@@ -88,15 +88,19 @@ function Compare-VersionMcpPorts([hashtable]$Before, [hashtable]$After) {
   }
 }
 
+# The launch lock's file for a version (the version made safe for a file name).
+function Get-VersionLaunchLockFile([string]$Version) {
+  Join-Path (Join-Path $env:LOCALAPPDATA 'Mendix') "launch-$($Version -replace '[^\w.-]', '_').lock"
+}
+
 # The per-version launch lock (SPB-049): every launch of one Studio Pro version holds it from the port write until its
 # new Studio Pro answers on that port, so two launches on one version run one after the other and never both write the
 # port at once. An open file with no sharing, in %LOCALAPPDATA%\Mendix\launch-<version>.lock: Windows releases it when
 # the holder exits, however it ends, so a crashed launch never leaves it stuck. A second launch waits (up to
 # $WaitSeconds, then refuses) rather than refusing at once. Returns the handle for Exit-VersionLaunch.
 function Enter-VersionLaunch([string]$Version, [int]$WaitSeconds = 600) {
-  $dir = Join-Path $env:LOCALAPPDATA 'Mendix'
-  New-Item -ItemType Directory -Force $dir | Out-Null
-  $file = Join-Path $dir "launch-$($Version -replace '[^\w.-]', '_').lock"
+  $file = Get-VersionLaunchLockFile $Version
+  New-Item -ItemType Directory -Force (Split-Path -Parent $file) | Out-Null
   $until = (Get-Date).AddSeconds($WaitSeconds); $said = $false
   while ($true) {
     try {
@@ -118,10 +122,14 @@ function Exit-VersionLaunch($Handle) { if ($Handle) { try { $Handle.Dispose() } 
 # the machine-wide input lock (a hands-off run's open-app.ps1, or open-studio-pro.ps1 run by locked-launch.mjs, which
 # sets MENDIX_LAUNCH_UNDER_INPUT_LOCK), so it never keeps every other agent off the mouse and keyboard for long, and
 # revive's REOPEN_TIMEOUT_MS outlasts the whole launch (review of SPB-049).
+# The variable is read once, here, and removed, so the Studio Pro this launch starts (and its children) doesn't
+# inherit it (review of SPB-049).
 $script:LaunchWaitSeconds = 600
 $script:LockedLaunchWaitSeconds = 120
+$script:LaunchUnderInputLock = $env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -eq '1'
+Remove-Item Env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -ErrorAction SilentlyContinue
 function Get-LaunchWaitSeconds([switch]$UnderInputLock) {
-  if ($UnderInputLock -or $env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -eq '1') { $script:LockedLaunchWaitSeconds } else { $script:LaunchWaitSeconds }
+  if ($UnderInputLock -or $script:LaunchUnderInputLock) { $script:LockedLaunchWaitSeconds } else { $script:LaunchWaitSeconds }
 }
 
 # On a side-by-side version, the port guard (hold-mcp-port.mjs) runs in the background from the port write until the new
@@ -152,10 +160,17 @@ function Stop-PortGuard($Guard, [int]$WaitMs = 10000) {
 # Whether the port's MCP server is the given Studio Pro's own (the listener table names the process), so a launch proves
 # its port serves this app and not another Studio Pro of the version. $null when the table can't be read (or lists no
 # MCP port at all, which after a port that answered is a bad read): the launchers refuse on that too, side by side.
+# One slow or failed read isn't enough to refuse a good launch: it reads up to $script:PortTableTries times,
+# $script:PortTableRetryPauseSeconds apart (each read up to 60 s, NETSH_SLOW_MS; about 3 minutes at most).
+$script:PortTableTries = 3
+$script:PortTableRetryPauseSeconds = 5
 function Test-PortServedBy([int]$Port, [int]$ProcessId) {
-  $all = Get-McpPortTable
-  if ($null -eq $all) { return $null }
-  @($all."$ProcessId") -contains $Port
+  for ($i = 1; $i -le $script:PortTableTries; $i++) {
+    $all = Get-McpPortTable
+    if ($null -ne $all) { return (@($all."$ProcessId") -contains $Port) }
+    if ($i -lt $script:PortTableTries) { Start-Sleep -Seconds $script:PortTableRetryPauseSeconds }
+  }
+  $null
 }
 
 # Backs up %LOCALAPPDATA%\Mendix\Settings.sqlite and sets the version's MCP port (set-mcp-port.mjs). Returns its line.

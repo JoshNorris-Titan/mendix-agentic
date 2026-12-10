@@ -4,8 +4,8 @@
 # arguments (autonomous.studioProArgs) instead of his (none): refuse on a model saved by another Studio Pro
 # version, a taken port, too little free memory, the app already open, or a Studio Pro of the version open (or one
 # whose version can't be read; another one open is fine on a side-by-side version, launch.mjs SIDE_BY_SIDE_VERSIONS,
-# SPB-049); take the version's launch lock; back up Settings.sqlite and set the port (set-mcp-port.mjs) and, when the workspace
-# names one, the run configuration (set-run-config.mjs); launch; wait until the app's .mpr.lock is rewritten after the
+# SPB-049); take the version's launch lock; when the workspace names one, set the run configuration (set-run-config.mjs);
+# back up Settings.sqlite and set the port (set-mcp-port.mjs), with the port guard side by side; launch; wait until the app's .mpr.lock is rewritten after the
 # launch and names a live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
 # Usage: powershell -File open-app.ps1 [-App <app>] [-ExtraArgs '--flag1 --flag2']   (run from the workspace)
 param([string]$App, [string]$ExtraArgs = '')
@@ -41,20 +41,21 @@ $recheck = try { "$(node --no-warnings (Join-Path $here '..\..\open-studio-pro\s
 if (-not $recheck -or $recheck.error) { $again += "the launch checks couldn't be read again inside the launch lock$(if ($recheck.error) { ": $($recheck.error)" })" }
 else { $again += @($recheck.refuse | Where-Object { $_ }) }
 if ($again.Count) { throw ($again -join ' ') }
-$others = Get-VersionMcpPorts $cfg.version
-Set-VersionPort $cfg.version $a.port
-# side by side, another open Studio Pro of the version may write its row over the port before this one reads it
-$guard = if ($p.sideBySide) { Start-PortGuard $cfg.version $a.port }
 # a project with several run configurations names the one a run needs (autonomous.runConfiguration); Studio Pro's Run
 # uses whichever is active for the app, so make it the active one before the launch, inside the launch lock (on a
 # side-by-side version another Studio Pro of it may be open: its whole-row write-back on close can undo this entry later,
-# which only matters to the next launch, and that sets it again; SPB-049)
+# which only matters to the next launch, and that sets it again; SPB-049). Before the port write and the port guard,
+# which writes the same row of Settings.sqlite (review of SPB-049).
 if ($cfg.runConfiguration) {
   $rc = node --no-warnings (Join-Path $here 'set-run-config.mjs') $cfg.version $a.mpr $cfg.runConfiguration
   # exit 3: Studio Pro has never opened this app, so there's nothing to set yet (it says so); go on
   if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3) { throw "Setting the run configuration failed: $rc" }
   "run configuration: $rc"
 }
+$others = Get-VersionMcpPorts $cfg.version
+Set-VersionPort $cfg.version $a.port
+# side by side, another open Studio Pro of the version may write its row over the port before this one reads it
+$guard = if ($p.sideBySide) { Start-PortGuard $cfg.version $a.port }
 
 $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
 # An app with a modelPort in its autonomous settings gets Studio Pro's internal model service on 127.0.0.1 at that port

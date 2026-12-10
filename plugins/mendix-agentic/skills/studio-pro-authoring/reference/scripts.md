@@ -359,9 +359,10 @@ node hold-mcp-port.mjs <version> <port> <seconds> [<launcher pid>]
 
 - `mcp-ports.mjs`: which process serves which MCP port, from Windows' HTTP listener table (read-only;
   `netsh` can take ~25 s, so it is given 60 s). `null` when the table can't be read; the launchers
-  also treat `{}` as unknown.
+  also treat `{}` as unknown, and read it up to 3 times before refusing a launch as `UNPROVEN`.
 - `hold-mcp-port.mjs`: the port guard of a side-by-side launch. Keeps the version's `McpServerPort`
-  at `<port>` in `%LOCALAPPDATA%\Mendix\Settings.sqlite` (only that text of that row) until the
+  at `<port>` in `%LOCALAPPDATA%\Mendix\Settings.sqlite` (only that text of that row, read and written in one
+  `BEGIN IMMEDIATE` transaction so no other writer is undone) until the
   port listens (exit 0), the launcher's process is gone (3), `<seconds>` pass (1), or there is no
   `Settings.sqlite` (2; it never creates one). Prints `guard: put back <port> (was <n>)` per rewrite.
 - The launch lock: `%LOCALAPPDATA%\Mendix\launch-<version>.lock`, an open file with no sharing held

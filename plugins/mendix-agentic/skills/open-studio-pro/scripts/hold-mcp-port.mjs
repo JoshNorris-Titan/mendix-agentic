@@ -6,7 +6,9 @@
 // state ("MCP Settings: Saved 1 server(s)") 22 s after the next launch set its port, and the new one came up on the
 // other's port and served nothing. The version's launch lock stops two launches writing at once; this stops an open
 // Studio Pro's write-back from winning. Only the "McpServerPort":N text of that one row changes, as set-mcp-port.mjs
-// does; no backup here (the launch made one when it set the port). A busy database is retried on the next tick.
+// does; no backup here (the launch made one when it set the port). The read and the write are one BEGIN IMMEDIATE
+// transaction, so no other writer (set-run-config.mjs, a Studio Pro saving its row) can land between them and be undone
+// by a stale copy (review of SPB-049). A busy database is retried on the next tick.
 // It stops by itself, whichever comes first:
 //   - the port listens (exit 0): the new Studio Pro has read it, so the setting no longer matters to this launch;
 //   - the launcher (<launcher pid>) is gone (exit 3): a killed launch must not keep rewriting the port over the next
@@ -23,6 +25,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TICK_MS = 500;
+// HOLD_MCP_PORT_TEST_PAUSE_MS: a pause between the read and the write, for the suite's tests only (honoured only under
+// node's test runner), so a test can try to write in between.
+const testPause = process.env.NODE_TEST_CONTEXT ? Number(process.env.HOLD_MCP_PORT_TEST_PAUSE_MS) || 0 : 0;
 
 // The row's settings text with the port put back, or null when it already says `port` (or has no single port).
 export function withPort(settings, port) {
@@ -63,16 +68,25 @@ if (cli) {
     if (!fs.existsSync(file)) { console.log(`guard: ${file} is gone; stopped after ${rewrites} rewrite(s)`); process.exit(2); }
     try {
       const db = new DatabaseSync(file, { timeout: 2000 });
+      let open = false;
       try {
+        db.exec("BEGIN IMMEDIATE");
+        open = true;
         const row = db.prepare("select Settings from ModelerSettings where Version = ?").get(version);
         const updated = row && withPort(row.Settings, port);
         if (updated) {
           const was = Number(row.Settings.match(/"McpServerPort":(\d+)/)[1]);
+          if (testPause) { console.log("guard: test pause"); await new Promise((r) => setTimeout(r, testPause)); }
           db.prepare("update ModelerSettings set Settings = ? where Version = ?").run(updated, version);
+          db.exec("COMMIT");
+          open = false;
           rewrites++;
           console.log(`guard: put back ${port} (was ${was}) at ${new Date().toISOString()}`);
-        }
-      } finally { db.close(); }
+        } else { db.exec("COMMIT"); open = false; }
+      } finally {
+        if (open) { try { db.exec("ROLLBACK"); } catch {} }
+        db.close();
+      }
     } catch {}
     await new Promise((r) => setTimeout(r, TICK_MS));
   }

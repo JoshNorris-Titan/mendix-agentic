@@ -46,7 +46,7 @@ if ($refuse.Count) {
 if ($code -ne 0) { throw "launch.mjs exited $code without saying why: $json" }
 
 if ($dry) {
-  "WhatIf: would take Studio Pro $($p.version)'s launch lock ($env:LOCALAPPDATA\Mendix\launch-$($p.version).lock; waits up to $(Get-LaunchWaitSeconds) s while another launch of the version holds it) and run every check above again inside it$(if ($p.sideBySide) { "; side by side: another Studio Pro $($p.version) may stay open" })"
+  "WhatIf: would take Studio Pro $($p.version)'s launch lock ($(Get-VersionLaunchLockFile $p.version); waits up to $(Get-LaunchWaitSeconds) s while another launch of the version holds it) and run every check above again inside it$(if ($p.sideBySide) { "; side by side: another Studio Pro $($p.version) may stay open" })"
   "WhatIf: would back up $env:LOCALAPPDATA\Mendix\Settings.sqlite to $env:LOCALAPPDATA\Mendix\settings-backups\ and set Studio Pro $($p.version)'s MCP port to $($p.port)"
   if ($p.modelPort) { "WhatIf: would write a new model service token to $env:LOCALAPPDATA\mendix-agentic\$($p.modelApp).model-token and add --web-server-port=$($p.modelPort) --web-server-host=127.0.0.1 --web-server-access-token=<token>" }
   $cmd = (@("`"$($p.studioPro)`"") + @($p.args) + @("`"$($p.mpr)`"")) -join ' '
