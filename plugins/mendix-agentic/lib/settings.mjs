@@ -54,9 +54,9 @@ export const FLOOR = [
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
   { id: "command-writes", rule: "The command line never writes the model (mxcli, mx).", hooks: ["guard-exec.mjs"], exceptions: [] },
   {
-    id: "studio-pro-commit", rule: "No commit or push through the Studio Pro connection, except a hands-off run set to commit that way.",
+    id: "studio-pro-commit", rule: "Claude never calls vc_commit or vc_push on the Studio Pro connection directly; commits and pushes of the app go through version-control (vc.mjs) or a hands-off run's commit.mjs.",
     hooks: ["guard-handlers.mjs"],
-    exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
+    exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run's commit.mjs commits and pushes the app through Studio Pro's own Version Control instead of git; Claude still never calls vc_commit or vc_push directly" }],
   },
   // vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout. A commit, push or pull needs no
   // ask (Josh undoes one he didn't want); branch changes run only on Josh's word, and guard-vc refuses them otherwise. Since the git guard was removed the suite doesn't

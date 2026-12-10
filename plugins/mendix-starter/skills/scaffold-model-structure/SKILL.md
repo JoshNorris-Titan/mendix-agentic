@@ -10,8 +10,8 @@ description: Set up a new Mendix app's model architecture, step 3 of the Mendix 
 Runs after the workspace (step 1) and the connection re-test (step 2). Writes to the app go
 through the `studio-pro-authoring` rules: prove the app, find before create, schema every time,
 error check after the last write to each document. Writes save themselves on 11.15; nothing is
-committed during setup. The commit comes when the whole setup is done, through the suite's
-`version-control` skill (or by Josh).
+committed during setup. Setup itself never commits: the first commit comes after setup, in the next
+session, through the suite's `version-control` skill (or by Josh).
 
 The naming and placement rules are data, in the mendix-agentic plugin's `rules/naming.json`. The write-time
 hook, the reviewer and the suite's house style all read that file. Do not restate the rules anywhere else;

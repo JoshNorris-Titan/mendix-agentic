@@ -10,8 +10,9 @@ nothing step-by-step.
 
 ## Where things are
 
-- `{{CHECKOUT}}/`: the Mendix app ({{MPR}}), always on main. Its own git repo, committed through
-  Studio Pro's own Version Control (the suite's `version-control` skill, or Josh), never plain git.
+- `{{CHECKOUT}}/`: the Mendix app ({{MPR}}), always on main. Its own git repo. It is committed
+  through the suite's `version-control` skill, by Josh, or by a hands-off run's `commit.mjs`; Claude
+  never commits it with plain git by hand.
 - `docs/`: decisions and reference that outlive a ticket.
 - `.claude/mendix-project.json`: project facts and settings the suite reads.
 

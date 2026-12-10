@@ -64,9 +64,9 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
 - **Quiet.** No messages between the kickoff summary, the Sitting A handout and the final
   report. The gates do not apply to setup: starting the skill approves the setup steps.
 - **Claude runs the app.** Josh never presses F5; `allowRunApp` is true in a starter workspace.
-- **Every write is checked**, and nothing is committed in the checkout during setup. Once the whole
-  setup is done, the commit goes through the suite's `version-control` skill (no ask needed), or Josh
-  commits it himself; never plain git.
+- **Every write is checked**, and setup itself commits nothing in the checkout. The first commit comes
+  after setup, in the next session, through the suite's `version-control` skill (no ask needed), or
+  Josh commits it himself; never plain git.
 - **Resume, never restart.** Each step finds before it creates. On a new session, read
   `work/setup.md`, `park.mjs --list`, and carry on from the first step not passed.
 - **Ledger.** After each step, its row in `work/setup.md`: passed / parked (why, and what clears

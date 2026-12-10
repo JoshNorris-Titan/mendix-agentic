@@ -5,8 +5,8 @@ description: Gate 6 of the mendix-agentic workflow — draft the ticket summary 
 
 # Gate 6 — ticket summary
 
-The app has no pull request (it is committed through Studio Pro's own Version Control, by the
-`version-control` skill or by Josh), so the summary on the ticket is its
+The app has no pull request (it is committed by the `version-control` skill, by Josh, or by a
+hands-off run's `commit.mjs`), so the summary on the ticket is its
 record. It is written by the party being reviewed, so it is checked against two independent lists
 before Josh sees it.
 

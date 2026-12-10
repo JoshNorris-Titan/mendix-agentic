@@ -48,8 +48,8 @@ fixes are in; a test written for logic the review is about to change is wasted.
 ## Rules
 
 - **This check never commits.** On 11.15 and 11.17 the change is already saved. Once the check is clean,
-  the commit and push go through the `version-control` skill (`vc.mjs`, no ask needed), never plain
-  `git add`, `commit` or `push` on the checkout.
+  the commit and push go through the `version-control` skill (`vc.mjs`, no ask needed; a hands-off run:
+  `commit.mjs`), never plain `git add`, `commit` or `push` on the checkout by hand.
 - **On a Studio Pro older than 11.15 (11.12), the checks that read disk need Josh's save.** A change
   made over the connection stays in Studio Pro until he saves. Ask for the save before step 0's
   disk read and step L; until he has, report each of them as **NOT RUN: waiting for a save**, never
