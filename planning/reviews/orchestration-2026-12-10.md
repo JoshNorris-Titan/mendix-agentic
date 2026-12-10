@@ -93,3 +93,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - L2 fixes 244bc58 (suite 641/0, starter 12/12). MERGED. Changelog fragments: L2 first report + 244bc58 report.
 - L1 fixes 45da331 (657/0; live recheck both copies PROVEN, no guard left). Focused re-review launched.
 - Review 2 of 049 (45da331): medium guard/run-config clobber, one-shot netsh UNPROVEN; low worst-case undercount, env leak, revive comment/port, WhatIf text. Sent final round.
+- All merged (049 last). Main: suite 680/686 0 fail 6 skip; starter 12/12. Changelogs + bumps written (2.25.0 / starter 2.2.0, dep ^2.25.0); changelog reviewer running.
