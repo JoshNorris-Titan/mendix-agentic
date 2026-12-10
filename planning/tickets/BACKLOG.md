@@ -9,9 +9,9 @@ _75 tickets, 28 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 15 |
+| backlog | 14 |
 | ready | 5 |
-| in-progress | 1 |
+| in-progress | 2 |
 | in-review | 7 |
 | done | 42 |
 | cancelled | 5 |
@@ -28,6 +28,7 @@ _75 tickets, 28 open._
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
 | [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-review | P2 | L |
 | [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | in-review | P2 | L |
+| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -64,7 +65,7 @@ _in-progress · 0/8 done_
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
 | [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-review | P2 | L |
 | [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | in-review | P2 | L |
-| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | backlog | P1 | M |
+| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | in-progress | P1 | M |
 | [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Commit and push through the connection on Studio Pro 11.15 — the sign-in box | spike | backlog | P3 | S |
 | [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | backlog | P2 | M |
 
