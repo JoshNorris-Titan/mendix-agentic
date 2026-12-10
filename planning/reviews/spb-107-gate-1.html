@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-107 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Studio Pro opens when the work needs it, not when a session starts</h1><div class="tag">SPB-107 · Feature · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, whenever you start a new Claude session in one of your Mendix projects and the app isn't already open, Claude opens Studio Pro straight away, before you've even said what the session is for. That takes a few minutes, uses a lot of memory, and briefly takes over the mouse and keyboard. Many sessions never need it, for example planning, a Gate 1 page, a question about the code history, or a docs change.</p>
+<p>After this change, a new session only checks whether the app is open. Claude opens Studio Pro the moment the work needs it: looking at or changing the app, running it, or answering a question only the app itself can answer. When Claude can see that need coming, for example once you approve the plan for a ticket that changes the app, it starts opening Studio Pro then, so the few-minute wait overlaps other work. Sessions you resume behave the same way. Today they never open it on their own. Hands-off runs don't change.</p>
+<p>Opening Studio Pro itself stays exactly as it is today, with the same safety checks and the same rule that it waits while another agent is using the mouse and keyboard.</p></section>
+
+<section><h2>1. How does Claude notice it needs Studio Pro?</h2>
+<label><input type="radio" name="q1" value="Rule plus a safety net" checked> Claude follows a rule about when to open it, plus a safety net: if Claude reaches for the app and finds it closed, it's told to open it then <i>(recommended: the rule covers the normal case, and the safety net catches the times Claude forgets)</i></label>
+<label><input type="radio" name="q1" value="Rule only"> Claude follows the rule and nothing else</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. How early should it start opening?</h2>
+<label><input type="radio" name="q2" value="As soon as it is clear the work touches the app" checked> As soon as it's clear the work will touch the app, including when Claude needs to look at the app to write a Gate 1 page <i>(recommended: you wait less)</i></label>
+<label><input type="radio" name="q2" value="Only at the first actual look or change"> Only when Claude actually needs to look at or change the app <i>(it never opens for nothing, but you wait the full few minutes at that point)</i></label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. Can a project keep today's open-at-start behaviour?</h2>
+<label><input type="radio" name="q3" value="No, on demand everywhere" checked> No, every project opens on demand <i>(recommended: an earlier version of the suite had an off switch like this and removed it as unused)</i></label>
+<label><input type="radio" name="q3" value="Yes, a per-project setting"> Yes, a project can choose to keep opening at start</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-107 Gate 1\n1. How Claude notices: ${g('q1')}\n2. How early: ${g('q2')}\n3. Keep open-at-start per project: ${g('q3')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
