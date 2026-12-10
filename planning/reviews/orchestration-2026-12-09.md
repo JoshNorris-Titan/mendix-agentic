@@ -19,3 +19,4 @@ Decisions (Josh, up front):
 - Follow-ups to file: (1) 11.15 connection commit retry with box answered; (2) Gate 5 green with NO-PASSWORD unit tests — park or allow?; (3) spb-072-proof workspace setup (unit-test password, roleScreens false); (4) record the real sign-in box UI tree next time it appears.
 - Changelog fragment saved in agent report (sign-in check, 11.17 proven, Workflow allowed in kickoff, app-url, page.mjs BOM).
 - Reviewer launched (no context).
+- Filed follow-ups SPB-079..084 (079 11.15 retry, 080 record real box, 081 Gate5 NO-PASSWORD, 082 proof setup, 083 hook blocks plan reads, 084 untrusted workspace).

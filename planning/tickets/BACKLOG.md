@@ -3,13 +3,13 @@
 
 # Backlog
 
-_77 tickets, 23 open._
+_83 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 13 |
+| backlog | 19 |
 | ready | 5 |
 | in-progress | 3 |
 | in-review | 2 |
@@ -131,6 +131,12 @@ _in-progress · 6/8 done_
 | [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | backlog | P3 | S |
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | ready | P3 | S |
+| [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | backlog | P3 | S |
+| [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | backlog | P3 | S |
+| [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | backlog | P3 | S |
+| [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | backlog | P3 | S |
+| [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | backlog | P3 | S |
+| [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | backlog | P3 | S |
 
 ## Closed
 
