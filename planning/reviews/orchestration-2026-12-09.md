@@ -20,3 +20,4 @@ Decisions (Josh, up front):
 - Changelog fragment saved in agent report (sign-in check, 11.17 proven, Workflow allowed in kickoff, app-url, page.mjs BOM).
 - Reviewer launched (no context).
 - Filed follow-ups SPB-079..084 (079 11.15 retry, 080 record real box, 081 Gate5 NO-PASSWORD, 082 proof setup, 083 hook blocks plan reads, 084 untrusted workspace).
+- Merged, released 2.24.0 (95b9b92, release moved). Closed SPB-064/065/074/076 and epic SPB-066 with retro. Worktree removed. Pending: changelog reviewer.

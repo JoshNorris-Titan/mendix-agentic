@@ -2,7 +2,7 @@
 id: SPB-066
 title: Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can
 type: epic
-status: in-progress
+status: done
 priority: P1
 epic: 
 estimate: 
@@ -108,3 +108,11 @@ importer templates, import and export mappings, consumed OData; read-only: docum
 1. Commit and push through the connection on **11.15 and 11.17** (Claude still commits only where it does today, after approval).
 2. **One release** with everything: 11.17 does what 11.15 does, plus layouts, snippets, Java actions, mappings and security over the connection.
 3. Proven on the **11.17 throwaway copy and an 11.17 copy of Ameristar Orion X** (never the real checkout).
+
+### Retro (2026-12-09, closed in an autonomous session)
+
+- **What closed:** SPB-067 to SPB-072 (11.17 support, released in 2.23.0), SPB-074 (read-only sign-in box check before a connection commit) and SPB-076 (hands-off run proven on the 11.17 Ameristar proof copy, AOX-1176 pushed at f2b065d). 11.17.0 is in `PROVEN_VERSIONS` as of 2.24.0. Exercised against real input: Studio Pro 11.17.0 on `spb-072-proof\ameristar` (studio-box), the throwaway-1117 copy before it.
+- **Surprises:** the version-control sign-in box is once per Windows user and covers every remote, not an 11.15 limit. It also can't be re-shown on demand, so the check's "present" case rests on stand-in windows (SPB-080). The signal was in SPB-072's notes. The hands-off run hit four small things no interactive session exercises: an unattended Workflow refusal, a fixed app port, a BOM in a manifest and a relative summaryFile. A hands-off proof earlier in the epic would have caught them.
+- **Decision records:** `planning/decisions/` doesn't exist, so there's nothing to supersede.
+- **Follow-ups filed:** SPB-079 (11.15 connection commit retry), SPB-080 (record the real sign-in box), SPB-081 (Gate 5 green when unit tests can't run), SPB-082 (proof workspace setup), SPB-083 (approval hook blocks plan reads), SPB-084 (untrusted workspace ignores allow list).
+- **Ready going on:** non-empty (SPB-054, SPB-058, SPB-059, SPB-062, SPB-078). No next epic is queued.
