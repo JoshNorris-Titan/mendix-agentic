@@ -34,3 +34,12 @@ Prep (2026-12-10), from reading the code:
 - Likely shape: keep the hook but make it say only "app is open / app is closed; when the work needs it, run `<launch command>` in the background"; drop `--wake`; add a core.md rule naming what counts as needing it. Keep `--launch` (lock, input lock, log) as is.
 - Open question for Gate 1: how "useful" is decided — the session's judgement from a core rule, or also a hook nudge (e.g. when it searches for the mendix tools and finds none, or before the first `mendix` tool call)?
 - Open question: should a project be able to keep the old open-at-start behaviour (a setting), or is on-demand for everyone?
+
+Gate 1 approved 2026-12-10 with the recommended answers (`planning/reviews/spb-107-gate-1.html`): a rule plus a safety net; start as soon as it is clear the work touches the app (Gate 1 model reads included); no per-project setting, on demand everywhere.
+
+Build (2026-12-10):
+- Probe (Claude Code 2.1.341, `claude -p` with a hook settings file and a dead `mendix` HTTP server): a `PostToolUse` hook on `ToolSearch` fired for query "mendix" (`{"matches":[],"query":"mendix",...}`) and the session repeated the marker word its `additionalContext` asked for. `ReadMcpResourceTool` wasn't in the session at all (no server offers resources), so it can't carry the safety net.
+- `open-on-start.mjs`: SessionStart (startup|resume|clear|compact) only pings; closed app → `say.closed` (the launch command, for later); live lock → `say.already`. No dry run, no `--wake`. New `--need` (PostToolUse on `^ToolSearch$`): a mendix search with no `mcp__mendix__` match while the app is closed → `say.needed` as additionalContext. `--launch` unchanged.
+- core.md: new rule "Open Studio Pro only when the work needs it" (4,994 characters, under the 5,000 limit).
+- Tests: `node --test plugins/mendix-agentic/test/*.test.mjs` → 688 tests, 682 pass, 0 fail, 6 skipped (`planning/reviews/spb-107-evidence/node-test-full.txt`).
+- On a real workspace (spb-072-proof, app closed): session start printed the "isn't open … Don't open it yet" message (`proof-session-start.txt`), `--need` printed the PostToolUse JSON (`proof-need.json`), both exit 0, no launch started.
