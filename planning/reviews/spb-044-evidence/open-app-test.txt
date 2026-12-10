@@ -1,0 +1,12 @@
+✔ a workspace's project file gives the model port, arguments and token name; the token goes where model.mjs reads it (7673.4081ms)
+✔ an entry with no workspace (a proof copy) keeps apps.json's values, token named by its key (11363.7336ms)
+✔ a workspace with no project file falls back to apps.json and says so (7641.5828ms)
+✔ an MCP port that differs between apps.json and the project file is flagged (11370.9457ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39198.6877

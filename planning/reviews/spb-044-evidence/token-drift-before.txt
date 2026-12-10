@@ -1,0 +1,3 @@
+﻿Before SPB-044 (read-only, token values not shown): the two token files for ameristar-1117 on DESKTOP-L443UJU
+C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token  written 12/09/2026 22:31:36  sha256 DF4970855ABD

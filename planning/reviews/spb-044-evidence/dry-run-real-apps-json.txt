@@ -1,0 +1,32 @@
+﻿> open-app.ps1 -App ameristar-1117 -WhatIf (real apps.json, DESKTOP-L443UJU)
+settings: model port 8802 from apps.json; args '--enable-automation-mode' from apps.json; token name ameristar-1117 from the apps.json key
+REFUSE  A Studio Pro 11.17.0 is already open (pid 8280). Close it first: they share one MCP port setting.
+REFUSE  ameristar-1117 is already open (studiopro pid 8280)
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.17.0's MCP port to 7800
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token)
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --enable-automation-mode --web-server-port=8802 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr"
+WhatIf: would not launch (2 reason(s) above).
+
+exit 1
+
+> open-app.ps1 -App brookfield -WhatIf (real apps.json, DESKTOP-L443UJU)
+powershell : brookfield's .mpr isn't at C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr; fix 
+At line:4 char:130
++ ... ))"; $o += (powershell -NoProfile -ExecutionPolicy Bypass -File $s -A ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (brookfield's .m...n/App.mpr; fix :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a0d20601cc053f32a\planning\tools\apps.json
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a0d20601cc053f32a\planning\tools\open-app
+.ps1:23 char:45
++ ... Path $a.mpr)) { throw "$App's .mpr isn't at $($a.mpr); fix $Config" }
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (brookfield's .m...tools\apps.json:String) [], RuntimeException
+    + FullyQualifiedErrorId : brookfield's .mpr isn't at C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr;  
+   fix C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a0d20601cc053f32a\planning\tools\ap  
+  ps.json
+ 
+
+exit 1
+
