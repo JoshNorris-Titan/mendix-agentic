@@ -53,7 +53,7 @@ test("settings: an empty file gets every approved default", () => {
     "workflow.rules": ["CLAUDE.md"], "workflow.skip": [], "workflow.tests": null, "workflow.roleScreens": false,
     "naming.rules": null, "lint.enabled": false, "lint.register": "docs/lint-register.md",
     "backup.autoPush": false, "tests.unitFolder": null,
-    "jira.site": "", "jira.project": "", "jira.server": "atlassian",
+    "jira.site": "", "jira.project": "", "jira.server": "atlassian", "jira.postComments": true,
     "outward.forbid": [], "cloud.proofOnDev": false,
     "screenDemo.target": "app", "screenDemo.deployed.url": null, "screenDemo.deployed.changeAccounts": [],
     "identity.modules": [], "identity.marker": null,

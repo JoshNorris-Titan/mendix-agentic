@@ -89,6 +89,49 @@ test("outward-wording hook: a project file that doesn't parse refuses the write"
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+// SPB-108: jira.postComments false means Claude never comments on the board
+const NO_POST = { jira: { site: "example.atlassian.net", project: "JJ", postComments: false } };
+const comment = (server = "atlassian") => ({ tool_name: `mcp__${server}__addCommentToJiraIssue`, tool_input: { issueIdOrKey: "JJ-1", commentBody: "AI Generated Summary\n\nApprovers now see who is waiting." } });
+
+test("jira.postComments: read by the settings reader, default true, a non-boolean is a problem", async () => {
+  const S = await import("../lib/settings.mjs");
+  assert.equal(S.normalize({}, null).jira.postComments, true);
+  assert.equal(S.normalize(NO_POST, null).jira.postComments, false);
+  const odd = S.normalize({ jira: { postComments: "false" } }, null);
+  assert.match(odd.problems.join("\n"), /jira\.postComments .* must be true or false/);
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  assert.match(readme, /^\| `jira\.postComments` \| `true` \| `false`: Claude never comments on the board/m);
+});
+
+test("jira.postComments false: a Jira comment is refused by the hook, on any server name, even with clean text", () => {
+  for (const server of ["atlassian", "atlassian-webco"]) {
+    const out = hook(comment(server), NO_POST);
+    assert.equal(out.permissionDecision, "deny", server);
+    assert.match(out.permissionDecisionReason, /jira\.postComments is false/);
+    assert.match(out.permissionDecisionReason, /fenced block to paste/);
+  }
+  // any value but true counts as false, so a mistyped one can't let a comment through
+  for (const v of ["false", 0, "no"]) assert.equal(hook(comment(), { jira: { postComments: v } }).permissionDecision, "deny", JSON.stringify(v));
+});
+
+test("jira.postComments false: reads (next-task, Gate 1) still pass; true, unset or null lets a clean comment through", () => {
+  for (const t of ["getJiraIssue", "searchJiraIssuesUsingJql", "getAccessibleAtlassianResources", "getVisibleJiraProjects"])
+    assert.equal(hook({ tool_name: `mcp__atlassian__${t}`, tool_input: { issueIdOrKey: "JJ-1", jql: "project = JJ" } }, NO_POST), null, t);
+  assert.equal(hook(comment(), { jira: { postComments: true } }), null);
+  assert.equal(hook(comment(), { jira: { site: "x" } }), null);
+  assert.equal(hook(comment(), { jira: { postComments: null } }), null);
+  assert.equal(hook(comment(), null), null); // not a suite workspace
+  // with it true, outward.forbid still applies to the comment
+  assert.equal(hook({ ...comment(), tool_input: { commentBody: "the draft" } }, { ...WQ, jira: { postComments: true } }).permissionDecision, "deny");
+});
+
+test("gate-6-summary hands over the text to paste and makes no Jira write when jira.postComments is false", () => {
+  const md = fs.readFileSync(path.join(ROOT, "skills", "gate-6-summary", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.match(md, /and `jira\.postComments` not `false`: add it as a comment/);
+  assert.match(md, /Without one, or with `jira\.postComments: false`: give him the approved text in a fenced block to paste/);
+  assert.match(md, /Make no Jira write at all/);
+});
+
 test("hooks.json sends the Atlassian write tools to outward-wording.mjs", () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
   const entry = cfg.hooks.PreToolUse.find((e) => e.hooks.some((h) => h.command.includes("outward-wording.mjs")));

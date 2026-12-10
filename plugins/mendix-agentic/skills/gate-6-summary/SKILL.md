@@ -65,9 +65,11 @@ under `## Josh Note`, **copied word for word**.
 
 Post only after he approves this exact text, and post **exactly** that:
 - With a ticket system configured (`jira.site` and `jira.project` in `.claude/mendix-project.json`
-  and its connector available): add it as a comment, opening with the line
+  and its connector available) and `jira.postComments` not `false`: add it as a comment, opening with the line
   `AI Generated Summary` (under the Josh Note if there is one).
-- Without one: give him the approved text in a fenced block to paste.
+- Without one, or with `jira.postComments: false`: give him the approved text in a fenced block to paste,
+  opening with the same line. Make no Jira write at all (no comment, edit, transition or worklog); the
+  suite's `outward-wording` hook refuses a comment in such a project anyway.
 
 Approval is per summary. If he changes anything, show the revision and ask again. If he declines,
 the summary stays in chat; that is a complete outcome.

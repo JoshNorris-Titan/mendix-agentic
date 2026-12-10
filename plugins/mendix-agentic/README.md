@@ -122,6 +122,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `jira.site`, `jira.project` | none | the ticket board for `next-task` (its Jira path and list-mine mode) and Gate 6's comment |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
+| `jira.postComments` | `true` | `false`: Claude never comments on the board. Gate 6 gives its approved summary in a fenced block to paste, and the `outward-wording` hook refuses any Jira comment (any value but `true` counts as `false`). `next-task` and reading tickets still work |
 | `nextTask.from` | `"list"` | where `next-task` takes the next task from: `"list"` the project's own list file, `"jira"` the board's To Do column (its Jira path) |
 | `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
 | `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
