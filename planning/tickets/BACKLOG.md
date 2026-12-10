@@ -9,9 +9,9 @@ _110 tickets, 29 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
+| backlog | 17 |
 | ready | 1 |
-| in-progress | 10 |
+| in-progress | 11 |
 | done | 73 |
 | cancelled | 8 |
 
@@ -21,6 +21,7 @@ _110 tickets, 29 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | S |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | in-progress | P3 | S |
+| [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | in-progress | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | in-progress | P3 | S |
 | [SPB-100](SPB-100-apps-json-points-the-throwaway-at-the-laptop-pat.md) | apps.json points the throwaway at the laptop path, not studio-box's | chore | in-progress | P3 | S |
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | in-progress | P3 | S |
@@ -147,7 +148,7 @@ _done · 8/8 done_
 | [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | backlog | P3 | S |
 | [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | backlog | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | in-progress | P3 | S |
-| [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | backlog | P3 | S |
+| [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | in-progress | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | in-progress | P3 | S |
 | [SPB-097](SPB-097-starter-setup-runs-jobs-mjs-instead-of-parking-t.md) | Starter setup runs jobs.mjs instead of parking the scheduled events | story | backlog | P3 | M |
 | [SPB-098](SPB-098-restructure-mjs-waits-after-a-module-create-or-d.md) | restructure.mjs waits after a module create or delete and removes the leftover themesource folder | story | backlog | P3 | S |

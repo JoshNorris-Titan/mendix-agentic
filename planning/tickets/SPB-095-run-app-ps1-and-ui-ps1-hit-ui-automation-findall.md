@@ -2,7 +2,7 @@
 id: SPB-095
 title: run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

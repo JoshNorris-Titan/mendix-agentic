@@ -52,3 +52,8 @@ Releases: end of wave 1, end of wave 2.
   Brought SPB-108-110 + .next-id=110 from origin/main into the working tree. SPB-091 now depends_on SPB-090.
   HOLD: Studio Pro lanes (11.12.6 / 11.15 / 11.17) and every merge until SPB-107 is released and done.
   Laptop SSH not on yet — recheck before wave 2.
+- SPB-107 done, 2.26.0 released (tag + release = 2535aa4). Copy synced (ahead 1).
+- Studio Pro at that point: Titan Time 11.12.6 (sign-in open) and real Ameristar 11.15 (automation mode, in use).
+  So 11.12.6 and 11.15 lanes blocked — asked Josh. Launched 11.17 lane: SPB-095 on spb-072-proof (7800).
+- Agent B (106/109/110) reported: commits 144f03c 4fa164e 577d5c8 on worktree-agent-a46efcfbf49ced920; reviewer running.
+  Follow-ups to file: MENDIX_MX override for gate-result; --no-logic check against Gate 3 tier; run.md note on extra app start.
