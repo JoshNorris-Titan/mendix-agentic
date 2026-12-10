@@ -2,7 +2,7 @@
 id: SPB-058
 title: Error gate tracks a document from a refused ped_create_document
 type: bug
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: S

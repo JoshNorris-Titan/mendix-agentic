@@ -2,7 +2,7 @@
 id: SPB-049
 title: Open two apps on the same Studio Pro version at once
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M

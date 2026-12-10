@@ -2,7 +2,7 @@
 id: SPB-086
 title: Prove the default git commit route in a hands-off run on 11.17.0
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

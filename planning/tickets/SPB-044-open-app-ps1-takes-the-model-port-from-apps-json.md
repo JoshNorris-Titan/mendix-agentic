@@ -2,7 +2,7 @@
 id: SPB-044
 title: open-app.ps1 takes the model port from apps.json, not the project file
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

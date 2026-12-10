@@ -1,0 +1,62 @@
+# Autonomous session plan, 2026-12-10: 15 backlog tickets
+
+Started 2026-12-09 (Josh: start now). Prepared 2026-12-09 from a triage of all 26 open tickets against suite 2.24.0. 
+Machine: studio-box (DESKTOP-L443UJU). Studio Pro 11.12.6 is held by real Titan Time (pid 4268) and 11.15.0
+by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its only proof copy on disk is
+`C:\Users\Josh\Mendix\spb-072-proof\ameristar` (apps.json `ameristar-1117`, MCP 7800). 11.12.2 is not installed.
+
+## The 15
+
+| # | Ticket | P | What | Lane |
+|---|---|---|---|---|
+| 1 | SPB-058 | P2 | Error gate: a refused `ped_create_document` isn't tracked and gets no save note (`hooks/after-tool.mjs:163-188`) | worktree A |
+| 2 | SPB-049 | P2 | Open two apps on the same Studio Pro version at once: spike on 11.17 with two copies, then drop the refusal if it holds | 11.17 lane (3rd) |
+| 3 | SPB-059 | P3 | require-approval: quoting the approval wording isn't an approval (`require-approval.mjs:36,81`) | worktree B |
+| 4 | SPB-083 | P3 | require-approval: read-only `sed`/chained reads of the plan pass (`:41,68`) | worktree B |
+| 5 | SPB-078 | P3 | "Josh commits from Studio Pro" text in suite and starter docs (6 files) | worktree C |
+| 6 | SPB-062 | P3 | Trap row already shipped in 2.23.0; only the CHANGELOG line is missing | orchestrator, at release |
+| 7 | SPB-085 | P3 | `commit.mjs`: any failed push parks with `pushRefusal` wording (`:120`); fix the 2.24.0 note | worktree D |
+| 8 | SPB-044 | P3 | `open-app.ps1` token path vs `model.mjs:21`; port from the project file | worktree E |
+| 9 | SPB-084 | P3 | Spike: does an untrusted workspace's allow list matter to hands-off runs? (`kickoff.ps1:136`) | worktree F (claude -p tests, no Studio Pro) |
+| 10 | SPB-054 | P3 | Starter creates its scheduled events itself; B2 and "can't" text go | worktree G (starter) |
+| 11 | SPB-081 | P3 | Decide: Gate 5 with unit tests not run (NO-PASSWORD), park or allow; implement | planning agent, then into worktree D/F |
+| 12 | SPB-025 | P3 | Cancel: duplicate of SPB-048, with 0 failures in every full run since | orchestrator |
+| 13 | SPB-060 | P3 | Decide: a hand session's model writes wait for the plan's approval? (recommended: keep as is) | planning agent |
+| 14 | SPB-082 | P3 | spb-072-proof setup: unit-test password, `roleScreens: false`, drop `checkoutWrites` | 11.17 lane (1st) |
+| 15 | SPB-086 | P3 | Hands-off run on 11.17.0 with `commitVia: git` (after 082) | 11.17 lane (2nd) |
+
+## Left out, and why
+- Needs 11.12.6 or 11.15 free (held by real checkouts) or proof copies not on this machine: SPB-042, 045, 050, 053, 079.
+- Needs 11.12.2 (not installed here): SPB-056, 077.
+- Waits on a real-world event: SPB-034, 075, 080.
+- Touches project repos, two of them not on this machine: SPB-039.
+
+## Waves
+- **Wave 1 (parallel, about 7 agents):** worktrees A (058), B (059+083), C (078), D (085), E (044), F (084), G (054);
+  the planning agent (081, 060); the 11.17 lane agent (082, then 086, then 049, in sequence, alone on 11.17).
+- File-overlap guards: B owns `require-approval.mjs`; D owns `commit.mjs`/`vc-connection.mjs`; the 11.17 lane may
+  change `config.mjs` only after D merges, and 049 owns the open-studio-pro launcher files after E merges
+  (E's `planning/tools/open-app.ps1` vs 049's launch-core); C and G both touch starter docs, so C does the suite
+  docs and G owns the starter files C would touch.
+- **Releases:** suite 2.25.0 and starter release at the end of wave 1 (one per plugin); 049 may follow as 2.26.0.
+
+## State
+- [ ] Josh's answers to the up-front questions
+- [ ] Wave 1 launched
+
+## Josh's answers (2026-12-09)
+- May close Titan Time's Studio Pro (only with nothing unsaved) for the 11.12.6 lane; reopen it after (C:\Users\josh52\open-1112.ps1).
+- SPB-081 and SPB-060 left to Josh: dropped. Swapped in SPB-042 (spike) and SPB-053 (11.12.6 half; 11.15 half -> follow-up).
+- SPB-049: drop the same-version refusal on 11.17 only until other versions are proven.
+- Start now.
+
+## Final agent layout (wave 1)
+- A: SPB-058 + SPB-085 (hooks/after-tool, commit.mjs) - worktree
+- B: SPB-059 + SPB-083 (require-approval.mjs) - worktree
+- C: SPB-078 (suite docs + starter new-mendix-project/SKILL.md, scaffold-model-structure/SKILL.md) - worktree
+- E: SPB-044 (planning/tools/open-app.ps1, model.mjs token path) - worktree
+- F: SPB-084 spike (kickoff.ps1) - worktree
+- L1 (11.17 lane): SPB-082 -> SPB-086 -> SPB-049 - worktree; no edits to commit.mjs, vc-connection.mjs, planning/tools/open-app.ps1, kickoff.ps1
+- L2 (11.12.6 lane, closes Titan Time): SPB-054 -> SPB-042 -> SPB-053(11.12.6) - worktree; starter files except the two C owns
+- Orchestrator: SPB-062 (CHANGELOG line), SPB-025 (cancel as duplicate of SPB-048)
+- Wave 1 launched (7 agents: A, B, C, E, F, L1, L2). SPB-025 cancelled as duplicate.

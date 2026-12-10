@@ -3,30 +3,39 @@
 
 # Backlog
 
-_85 tickets, 26 open._
+_85 tickets, 25 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 21 |
-| ready | 5 |
+| backlog | 11 |
+| in-progress | 14 |
 | done | 54 |
-| cancelled | 5 |
+| cancelled | 6 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | in-progress | P3 | S |
+| [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | in-progress | P3 | S |
+| [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | in-progress | P2 | M |
+| [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | in-progress | P3 | S |
+| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | in-progress | P3 | S |
+| [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | in-progress | P2 | S |
+| [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | in-progress | P3 | S |
+| [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | in-progress | P3 |  |
+| [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | in-progress | P3 | S |
+| [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | in-progress | P3 | S |
+| [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | in-progress | P3 | S |
+| [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | in-progress | P3 | S |
+| [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | in-progress | P3 | S |
+| [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | in-progress | P3 | S |
 
 ## Ready to pick up
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
-| [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
-| [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
-| [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
-| [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | ready | P3 | S |
+_Nothing marked ready._
 
 ## By epic
 
@@ -85,7 +94,7 @@ _done · 8/8 done_
 | [SPB-022](SPB-022-open-app-ps1-clicks-studio-pro-sign-in-later-on.md) | open-app.ps1 clicks Studio Pro Sign In Later on its own | task | done | P3 |  |
 | [SPB-023](SPB-023-proof-copies-need-a-git-remote-or-studio-pro-11.md) | Proof copies need a git remote or Studio Pro 11.15 fails to open them | task | done | P3 |  |
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
-| [SPB-025](SPB-025-two-plugin-tests-fail-under-the-full-parallel-ru.md) | Two plugin tests fail under the full parallel run but pass alone | bug | backlog | P3 |  |
+| [SPB-025](SPB-025-two-plugin-tests-fail-under-the-full-parallel-ru.md) | Two plugin tests fail under the full parallel run but pass alone | bug | cancelled | P3 |  |
 | [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 | [SPB-033](SPB-033-prove-the-suite-s-studio-pro-save-on-a-real-unsa.md) | Prove the suite's Studio Pro save on a real unsaved change, and settle whether 11.12.2 writes save themselves | spike | cancelled | P2 | S |
 | [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | backlog | P3 | S |
@@ -96,41 +105,41 @@ _done · 8/8 done_
 | [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | backlog | P3 |  |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
-| [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | backlog | P3 | S |
+| [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | in-progress | P3 | S |
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
-| [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | backlog | P3 | S |
+| [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | in-progress | P3 | S |
 | [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | backlog | P3 | S |
 | [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | done | P2 |  |
 | [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | cancelled | P2 |  |
-| [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | backlog | P2 | M |
+| [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | in-progress | P2 | M |
 | [SPB-050](SPB-050-vc-mjs-stops-at-studio-pro-s-project-contains-er.md) | vc.mjs stops at Studio Pro's 'project contains errors' question before a commit | bug | backlog | P3 |  |
 | [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
-| [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | backlog | P3 | S |
-| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
+| [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | in-progress | P3 | S |
+| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | in-progress | P3 | S |
 | [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | done | P2 | M |
 | [SPB-056](SPB-056-prove-mf-build-s-other-step-kinds-on-studio-pro.md) | Prove mf-build's other step kinds on Studio Pro 11.12.x | task | backlog | P3 | M |
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
-| [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
-| [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
+| [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | in-progress | P2 | S |
+| [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | in-progress | P3 | S |
 | [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | backlog | P3 | S |
-| [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
+| [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | in-progress | P3 |  |
 | [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | done | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | done | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | done | P3 | S |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
 | [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | backlog | P3 | S |
-| [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | ready | P3 | S |
+| [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | in-progress | P3 | S |
 | [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | backlog | P3 | S |
 | [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | backlog | P3 | S |
 | [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | backlog | P3 | S |
-| [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | backlog | P3 | S |
-| [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | backlog | P3 | S |
-| [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | backlog | P3 | S |
-| [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | backlog | P3 | S |
-| [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | backlog | P3 | S |
+| [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | in-progress | P3 | S |
+| [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | in-progress | P3 | S |
+| [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | in-progress | P3 | S |
+| [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | in-progress | P3 | S |
+| [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | in-progress | P3 | S |
 
 ## Closed
 
@@ -160,6 +169,7 @@ _done · 8/8 done_
 | [SPB-022](SPB-022-open-app-ps1-clicks-studio-pro-sign-in-later-on.md) | open-app.ps1 clicks Studio Pro Sign In Later on its own | task | done | P3 |  |
 | [SPB-023](SPB-023-proof-copies-need-a-git-remote-or-studio-pro-11.md) | Proof copies need a git remote or Studio Pro 11.15 fails to open them | task | done | P3 |  |
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
+| [SPB-025](SPB-025-two-plugin-tests-fail-under-the-full-parallel-ru.md) | Two plugin tests fail under the full parallel run but pass alone | bug | cancelled | P3 |  |
 | [SPB-026](SPB-026-json-structures-on-every-studio-pro-version-11-1.md) | JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike | epic | done | P1 |  |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |

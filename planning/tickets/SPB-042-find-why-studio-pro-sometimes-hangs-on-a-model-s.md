@@ -2,7 +2,7 @@
 id: SPB-042
 title: Find why Studio Pro sometimes hangs on a model-service module create or delete
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

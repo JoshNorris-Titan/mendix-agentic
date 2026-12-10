@@ -2,7 +2,7 @@
 id: SPB-078
 title: Authoring skill still says Josh commits from Studio Pro — match the version-control skill
 type: bug
-status: ready
+status: in-progress
 priority: P3
 epic: 
 estimate: S

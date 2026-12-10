@@ -2,7 +2,7 @@
 id: SPB-082
 title: "spb-072-proof workspace setup: unit-test password and roleScreens off"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

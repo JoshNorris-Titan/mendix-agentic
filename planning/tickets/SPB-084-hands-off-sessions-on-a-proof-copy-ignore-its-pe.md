@@ -2,7 +2,7 @@
 id: SPB-084
 title: Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted)
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

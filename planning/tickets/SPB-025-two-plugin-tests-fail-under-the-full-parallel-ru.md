@@ -2,7 +2,7 @@
 id: SPB-025
 title: Two plugin tests fail under the full parallel run but pass alone
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ lint-register.test.mjs (the --command run on an app with no catalog) and open-on
 - [ ] 
 
 ## Notes
+
+**Cancelled 2026-12-09 (autonomous session):** duplicate of SPB-048 (cancelled), which covers the same two tests (lint-register "--command ... no catalog", open-on-start "quotes the workspace for Bash"). Every full run since has had 0 failures: 629 pass (spb-074-evidence/node-test-full.txt), 633 (spb-076-evidence/node-test-full.txt), 638 (spb-076-evidence/node-test-full-review-fixes.txt). Reopen with the failing output if either fails again.

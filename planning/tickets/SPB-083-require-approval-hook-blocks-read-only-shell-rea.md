@@ -2,7 +2,7 @@
 id: SPB-083
 title: require-approval hook blocks read-only shell reads of the plan in a hands-off run
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

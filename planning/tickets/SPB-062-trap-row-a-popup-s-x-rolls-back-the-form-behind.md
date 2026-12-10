@@ -2,7 +2,7 @@
 id: SPB-062
 title: "Trap row: a popup's x rolls back the form behind it"
 type: chore
-status: ready
+status: in-progress
 priority: P3
 epic: 
 estimate: 

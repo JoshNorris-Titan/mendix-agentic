@@ -2,7 +2,7 @@
 id: SPB-085
 title: commit.mjs --via studio-pro carries on when a push fails outright
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
