@@ -2,7 +2,7 @@
 id: SPB-072
 title: Release 11.17 support and prove it on a project copy
 type: task
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-066
 estimate: M
@@ -20,12 +20,14 @@ Release the suite version with 11.17 support, move the release branch, and prove
 
 ## Acceptance criteria
 
-- [ ] `plugin.json` bumped, CHANGELOG entry says what each project gets and what an 11.17 project must do, plugin tests pass
-- [ ] The release branch matches the new tag (`git ls-remote origin refs/heads/release`)
+- [x] `plugin.json` bumped, CHANGELOG entry says what each project gets and what an 11.17 project must do, plugin tests pass
+- [x] The release branch matches the new tag (`git ls-remote origin refs/heads/release`)
 - [x] On an 11.17 copy of Ameristar Orion X (local bare remote) an interactive ticket runs from plan to a pushed ticket branch: model writes, error gate, app run, commit and push through the connection
 - [x] research-notes.md (and its html), README and studio-pro-authoring are updated; a ticket exists for hands-off runs on 11.17
 
 ## Notes
+
+**Release (2026-12-09):** 2.23.0 committed `8457a7e`; `node --test test/` 620 tests, 612 pass, 0 fail, 8 skipped (browser, personal gate-1 skill, symlink/bash: not on studio-box's josh52 user). `git ls-remote origin`: `refs/heads/main`, `refs/heads/release` and `refs/tags/mendix-agentic--v2.23.0^{}` all `8457a7e`. Reviews: four fresh no-context rounds on the guard change (findings fixed; left: a quoted instruction with a fix clause, e.g. "The ticket says: fix the errors and switch to main", reads as an ask, and branch names that are themselves report words).
 
 **Proof (2026-12-09), copy `C:\Users\Josh\Mendix\spb-072-proof`** (checkout `ameristar`, cloned from Ameristar Orion X
 `main`, `mx convert` to 11.17.0, bare remote `ameristar-remote.git`, app `ameristar-1117` in `planning/tools/apps.json`).
