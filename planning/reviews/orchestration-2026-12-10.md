@@ -80,3 +80,8 @@ Releases: end of wave 1, end of wave 2.
   "older code" — they are SPB-090 / SPB-096. Its probes still found: preflight worst case 90-94 s > 90 s hook limit (SPB-096),
   tokenFileFor path escape / LOCALAPPDATA unset / non-numeric port (SPB-090), 4 open-app.ps1 home/node nits. Sent all to agent C.
   NEED: a fresh full-range review (03d4de6~1..HEAD) with per-criterion table for 090/096/100 after agent C's round 2.
+- Agent 11.17 (SPB-095) reported: db564da on worktree-agent-a2c44cbad13e3111c; Studio Pro closed. 11.17 port setting left at 7800 (was 7801).
+  !! The 11:48 restart was a CRASH (Kernel-Power 41), ~60 s after the agent SUSPENDED its 11.17 Studio Pro to force a timeout.
+  Rule for all agents from now: never suspend a process. Reviewer D running.
+  Follow-ups: route other scripts' searches through Find-Uia; spike hard per-search timeout; investigate crash; spb-072-proof branch has model errors.
+- Agent B round 2: 102c986 2fec6bb; reviewer B re-checking.
