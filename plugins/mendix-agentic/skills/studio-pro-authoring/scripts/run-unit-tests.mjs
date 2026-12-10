@@ -41,14 +41,17 @@ const project = readProject(root);
 
 // Every run leaves its outcome in <workspace>/.claude/state/unit-tests-last.json, which a hands-off run's
 // `gate-result.mjs 5 green` reads (SPB-106): tests that couldn't run (exit 2, or a run that never completed)
-// park a change with logic. ran: false with why; or ran: true with the exit code.
+// park a change with logic. ran: true only once the module said the run COMPLETED, with the exit code; otherwise
+// ran: false with why (a refusal, a TIMEOUT, or the app failing mid-run).
 let notRunWhy = null;
+let completed = false;
 process.on("exit", (code) => {
   if (!root) return;
   try {
     const dir = join(root, ".claude", "state");
     mkdirSync(dir, { recursive: true });
-    const ran = notRunWhy === null && code !== 2;
+    if (!completed && notRunWhy === null) notRunWhy = `the run never completed (exit ${code})`;
+    const ran = completed && notRunWhy === null && code !== 2;
     writeFileSync(join(dir, "unit-tests-last.json"), JSON.stringify({
       at: new Date().toISOString(), exit: code, ran, ...(ran ? {} : { why: notRunWhy || `exit ${code}` }),
       expectRed: Boolean(opts["expect-red"]),
@@ -139,17 +142,19 @@ const startServerTime = proofOk ? Number(proofBefore.serverTime) : null;
 
 // 4. Start and wait.
 const started = Date.now();
-const start = await api("start");
+let start;
+try { start = await api("start"); } catch (e) { stop(2, `START FAILED: ${base}/unittests/start did not answer (${e.message}). Nothing ran.`); }
 if (start.status !== 204 && start.status !== 200) stop(2, `START FAILED: HTTP ${start.status} ${JSON.stringify(start.body)}`);
 console.log(`STARTED   ${base}/unittests/start -> HTTP ${start.status}`);
 
 let status = null;
 for (;;) {
   await new Promise((r) => setTimeout(r, 3000));
-  status = (await api("status")).body;
+  try { status = (await api("status")).body; } catch (e) { stop(2, `STOPPED ANSWERING: ${base} failed mid-run (${e.message}). Which tests ran is unknown; start the app and run again.`); }
   if (status && status.completed === true) break;
   if ((Date.now() - started) / 1000 > timeoutS) stop(1, `TIMEOUT: not completed after ${timeoutS}s. Last status: ${JSON.stringify(status)}`);
 }
+completed = true;
 console.log(`COMPLETED in ${Math.round((Date.now() - started) / 1000)}s (module runtime ${status.runtime} ms)`);
 console.log(`API       tests=${status.tests} failures=${status.failures}  (the tests count can be stale; not used to prove discovery)`);
 

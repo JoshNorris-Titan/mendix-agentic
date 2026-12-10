@@ -87,7 +87,8 @@ heading with nothing above it.
     **Status**, say so in the finished line, and go straight on to Gate 4.
   - **In a hands-off run** nobody is there to pick: choose the level yourself the same way, write
     it, the why, the angles at levels 4–5 and the plan's level to
-    `work/autonomous/<TICKET>-decisions.md`, and go straight
+    `work/autonomous/<TICKET>-decisions.md`, with the tier from what was built as a line of its
+    own, `**Tier:** <cosmetic | logic | risk surface> — <why>` (Gate 5 reads it), and go straight
     on. The summary shows it.
 
 If both kinds of block are open, send both headings, `# Questions` first.

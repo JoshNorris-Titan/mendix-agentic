@@ -60,6 +60,8 @@ or the requirements.
 first when you show the reports. Driving with Josh: ask him whether to review again at that level.
 In a hands-off run: review again once at the recommended level (at 4–5, naming the angles it
 needs), and record the reason and the angles in `work/autonomous/<TICKET>-decisions.md`.
+In a hands-off run, also copy each reviewer's `TIER` line into that file as written (Gate 5 reads
+every tier recorded there: a change with no logic must be cosmetic in all of them).
 
 ## Judge the findings — dismissal costs evidence
 

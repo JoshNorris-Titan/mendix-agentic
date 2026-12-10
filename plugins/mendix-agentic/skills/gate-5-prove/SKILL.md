@@ -94,17 +94,21 @@ When present:
 3. A failure caused by this change is fixed now (each fix re-checked); a failure that was already
    there is reported, not hidden.
 
-**In a hands-off run, unit tests that can't run park a change with logic.** Can't run means no
-password (`NO-PASSWORD`), no Unit Testing module or remote API, the app not answering, or a run
-that fails to start or never completes: `run-unit-tests.mjs` exit 2, or its `TIMEOUT`. Whether
-the change has logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything
-beyond wording and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks
-this itself, from the record each `run-unit-tests.mjs` run leaves: no clean run since Gate 4's
-result makes it red, and the run parks. A change with no logic passes with
+**In a hands-off run, a change with logic needs a clean unit-test run.** Whether the change has
+logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything beyond wording
+and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks this itself,
+from the record each `run-unit-tests.mjs` run leaves. A clean run is one after Gate 4's result,
+not a `--expect-red` run, that completed with exit 0. Exit 3 (the tests ran, but which ones can't
+be proven) also passes, and the result notes that. Anything else makes Gate 5 red, and the run
+parks: no run, or none since Gate 4's result; a run that couldn't start or didn't complete (no
+password, no Unit Testing module or remote API, the app not answering or failing mid-run, a
+`TIMEOUT`; exit 2); a test that failed or didn't run (exit 1); an unreadable record. A change
+with no logic passes with
 `gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
-unless the plan's review tier is cosmetic; the result notes "unit tests not run" and the reason,
-and the report's `UNIT TESTS` line says the same. A session Josh drives reports **NOT RUN: <why>**
-as before, and the report says whether the change has logic.
+unless every review tier recorded for it is cosmetic: the plan's, Gate 3's re-pick and the
+reviewers' `TIER` lines in `work/autonomous/<TICKET>-decisions.md`. The result notes "unit tests
+not run clean" and the reason, and the report's `UNIT TESTS` line says the same. A session Josh
+drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
 
 ## 3. The changed screens, as each affected role, beside the approved design
 
