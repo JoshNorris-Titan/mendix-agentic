@@ -1,0 +1,24 @@
+$ (cwd C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a7cc9b8179a6e0221\.claude\state\spb084-trusted) claude -p "Use the WebSearch tool once to search for 'example.com IANA' and report the first result's title, or the exact error. Don't use any other tool except ToolSearch to load WebSearch." --model haiku --max-turns 14 --output-format stream-json --verbose --include-hook-events --plugin-dir C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a7cc9b8179a6e0221\.claude\state\spb084-trusted.plugin --allowedTools mcp__tt,Bash,PowerShell,Read,Edit,Write,Glob,Grep
+exit 0
+stderr: (none)
+hook ran: SessionStart:startup exit=0
+hook ran: SessionStart:startup exit=0
+init: permissionMode=acceptEdits
+init: mcp_servers=[{"name":"tt","status":"connected","source":"project"}]
+init: tt-plugin loaded=true; tt-skill listed=true; mcp__tt__ping tool=true
+tool_use: ToolSearch {"query":"select:WebSearch"}
+hook ran: PreToolUse:ToolSearch exit=0
+hook ran: PreToolUse:ToolSearch exit=0
+tool_result: [{"type":"tool_reference","tool_name":"WebSearch"}]
+tool_use: WebSearch {"query":"example.com IANA","mode":"standard"}
+hook ran: PreToolUse:WebSearch exit=0
+hook ran: PreToolUse:WebSearch exit=0
+tool_result: "Web search results for query: \"example.com IANA\"\n\nLinks: [{\"title\":\"www.wikipedia.org\",\"url\":\"https://Www.wikipedia.org/wiki/Example.com\"},{\"title\":\"www.wikipedia.org\",\"url\":\"https://Www.Wikipedia.org
+result: "The first result's title is **\"www.wikipedia.org\"**, linking to https://Www.wikipedia.org/wiki/Example.com. The search returned no error.\n\nThe result set also has a useful IANA source, which I didn't open. The IANA reserved-domains page says example.com is kept for documentation and can't be registered.\n\nSources:\n- [www.wikipedia.org](https://Www.wikipedia.org/wiki/Example.com)\n- [IANA-managed Reserved Domains](https://iana.org/domains/reserved)"
+markers.txt:
+project SessionStart 
+plugin SessionStart 
+project PreToolUse ToolSearch
+plugin PreToolUse ToolSearch
+project PreToolUse WebSearch
+plugin PreToolUse WebSearch

@@ -8,40 +8,77 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const AUTO = path.join(PLUGIN, "skills", "autonomous");
-const kickoff = fs.readFileSync(path.join(AUTO, "scripts", "kickoff.ps1"), "utf8");
+const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
+const read = (f) => fs.readFileSync(f, "utf8");
+
+// a file's code with its comments removed (whole-line and trailing), by file type; good enough for these checks
+export function code(src, ext) {
+  const lines = src.split(/\r?\n/);
+  if ([".ps1", ".sh", ".py"].includes(ext)) return lines.map((l) => l.replace(/(^|\s)#.*$/, "")).join("\n");
+  if ([".cmd", ".bat"].includes(ext)) return lines.filter((l) => !/^\s*(@?rem\b|::)/i.test(l)).join("\n");
+  if ([".mjs", ".js", ".cjs"].includes(ext)) return src.replace(/\/\*[\s\S]*?\*\//g, "").split(/\r?\n/).map((l) => l.replace(/(^|\s)\/\/.*$/, "")).join("\n");
+  return src; // .json, .md: no comments to strip
+}
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === "node_modules" || e.name === "test") continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
-    else if (/\.(mjs|js|cjs|ps1|sh|json)$/.test(e.name)) out.push(p);
+    else if (/\.(mjs|js|cjs|ps1|sh|py|cmd|bat|json|md)$/i.test(e.name)) out.push(p);
   }
   return out;
 }
 
-test("no suite script trusts a workspace or writes Claude Code's global ~/.claude.json", () => {
-  for (const f of walk(PLUGIN)) {
-    const src = fs.readFileSync(f, "utf8");
-    assert.doesNotMatch(src, /hasTrustDialogAccepted/, `${path.relative(PLUGIN, f)} sets workspace trust`);
-  }
-  const code = kickoff.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join("\n");
-  assert.doesNotMatch(code, /\.claude\.json/, "kickoff.ps1 touches ~/.claude.json");
+const TRUST_WRITE = /hasTrustDialogAccepted["']?\s*[:=]\s*\$?true/i;
+const kickoff = read(path.join(SCRIPTS, "kickoff.ps1"));
+const kickoffCode = code(kickoff, ".ps1");
+const sessionCode = code(read(path.join(SCRIPTS, "session.ps1")), ".ps1");
+
+test("the comment stripper and the trust-write pattern do what the checks below rely on", () => {
+  assert.equal(code("a # note\n# whole\nb", ".ps1").trim(), "a\n\nb");
+  assert.equal(code("x = 1 // note\n/* block */y", ".mjs"), "x = 1\ny");
+  assert.equal(code("REM hi\n:: hi\necho", ".cmd"), "echo");
+  for (const w of ['"hasTrustDialogAccepted": true', "hasTrustDialogAccepted = true", "j.hasTrustDialogAccepted=true", "$p.hasTrustDialogAccepted = $true"]) assert.match(w, TRUST_WRITE, w);
+  assert.doesNotMatch("a run never sets hasTrustDialogAccepted", TRUST_WRITE);
 });
 
-test("a run's sessions never bypass permissions: --allowedTools is the only grant", () => {
-  const code = kickoff.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join("\n");
-  assert.doesNotMatch(code, /dangerously-skip-permissions|bypassPermissions|--permission-mode|--settings\b|--setting-sources/);
-  assert.match(code, /@\('--allowedTools', \$allowed,/);
+test("no suite script or skill trusts a workspace, and kickoff never touches ~/.claude.json", () => {
+  for (const f of walk(PLUGIN)) {
+    assert.doesNotMatch(code(read(f), path.extname(f).toLowerCase()), TRUST_WRITE, `${path.relative(PLUGIN, f)} grants workspace trust`);
+  }
+  assert.doesNotMatch(kickoffCode, /\.claude\.json/, "kickoff.ps1 touches ~/.claude.json");
+});
+
+test("kickoff's --allowedTools is the run's only grant, and it is exactly this list", () => {
+  const m = kickoffCode.match(/\$allowed = '([^']+)'/);
+  assert.ok(m);
+  assert.deepEqual(m[1].split(","), ["mcp__mendix", "Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "Workflow(mendix-agentic:model-review)"]);
+  assert.equal(kickoffCode.match(/--allowedTools/g).length, 1, "one --allowedTools");
+  assert.match(kickoffCode, /@\('--allowedTools', \$allowed,/);
+  const widen = /dangerously-skip-permissions|bypassPermissions|--permission-mode|--settings\b|--setting-sources|--allowed-tools|--add-dir/;
+  assert.doesNotMatch(kickoffCode, widen, "kickoff.ps1");
+  assert.doesNotMatch(sessionCode, widen, "session.ps1");
+  assert.doesNotMatch(sessionCode, /--allowedTools/, "session.ps1 adds no grant of its own");
   assert.match(kickoff, /Never trust the workspace from here/);
 });
 
-test("run.md tells the session its tools are the run's list and a refusal outside it is a refusal", () => {
-  const md = fs.readFileSync(path.join(AUTO, "reference", "run.md"), "utf8").replace(/\s+/g, " ");
-  assert.match(md, /Your tools are the run's own list:\*\*/);
-  assert.match(md, /Ignoring … permissions\.allow entries/);
-  assert.match(md, /The project's ask and deny rules and the hooks always apply\./);
-  const allowed = kickoff.match(/\$allowed = '([^']+)'/)[1].split(",");
-  for (const t of ["mcp__mendix", "Bash", "PowerShell"]) assert.ok(allowed.includes(t) && md.includes(t), t);
+test("run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do", () => {
+  const md = read(path.join(PLUGIN, "skills", "autonomous", "reference", "run.md")).replace(/\s+/g, " ");
+  const start = md.indexOf("**Your tools are the run's own list:**");
+  assert.ok(start > 0, "the rule is there");
+  const rule = md.slice(start, md.indexOf(" - **", start + 5));
+  const allowed = kickoffCode.match(/\$allowed = '([^']+)'/)[1].split(",");
+  // every tool the rule names is on kickoff's list
+  assert.ok(rule.includes("(`mcp__mendix`)") && allowed.includes("mcp__mendix"));
+  assert.ok(rule.includes("Bash, PowerShell") && allowed.includes("Bash") && allowed.includes("PowerShell"));
+  assert.ok(rule.includes("model-review workflow") && allowed.includes("Workflow(mendix-agentic:model-review)"));
+  // the warning is placed where it appears (kickoff's output), and what isn't on the list may be refused
+  assert.match(rule, /never trusted in Claude Code/);
+  assert.match(rule, /kickoff's output, not your session's log/);
+  assert.match(rule, /permissions\.allow entries are being ignored/);
+  assert.match(rule, /WebFetch or WebSearch, can be refused/);
+  for (const t of ["WebFetch", "WebSearch"]) assert.ok(!allowed.includes(t), `${t} isn't on the list, as the rule says`);
+  assert.match(rule, /park if the step can't be done without it/);
+  assert.match(rule, /ask and deny rules and the hooks always apply/);
 });

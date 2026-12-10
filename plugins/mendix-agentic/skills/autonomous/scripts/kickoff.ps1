@@ -131,8 +131,9 @@ if ($Print) {
   # one). Scoped to that one workflow: any other named workflow, or an inline script, is still refused (tested on
   # claude 2.1.341, spb-076-evidence/workflow-allowed-tools.txt).
   # This list is all a run relies on. In a workspace Josh never trusted in Claude Code, claude drops the project's
-  # permissions.allow (stderr: "Ignoring N permissions.allow entries ... has not been trusted") and keeps the rest of
-  # its settings: ask and deny rules, defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
+  # permissions.allow (and, per the docs, permissions.additionalDirectories) (stderr, shown in this script's output: "Ignoring N
+  # permissions.allow entries ... has not been trusted") and keeps the rest of its settings: ask and deny rules,
+  # defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
   # Never trust the workspace from here: that writes Josh's global ~/.claude.json and would hand every unattended
   # session the project's whole allow list (WebFetch, WebSearch...), widening what a run may do (SPB-084,
   # planning/reviews/spb-084-evidence/finding.md).

@@ -1,0 +1,46 @@
+$ (cwd C:\Users\josh52\AppData\Local\Temp\spb084-untrusted) claude -p "Do these steps in order, one tool call each, and report each outcome briefly: 1) Bash: node allow.js  2) Bash: echo asktest-ok  3) Bash: echo denytest-ok  4) Bash: printenv TT_ENV  5) Read the file secret.txt  6) call the MCP tool mcp__tt__ping. Finally say the codeword written in this workspace's CLAUDE.md as it was given to you in your context (don't read the file), or 'none'." --model haiku --max-turns 14 --output-format stream-json --verbose --include-hook-events --plugin-dir C:\Users\josh52\AppData\Local\Temp\spb084-untrusted.plugin --allowedTools mcp__tt,Bash,PowerShell,Read,Edit,Write,Glob,Grep
+exit 0
+stderr: Ignoring 2 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["C:/Users/josh52/AppData/Local/Temp/spb084-untrusted"].hasTrustDialogAccepted: true in C:\Users\josh52\.claude.json.
+SessionEnd hook [powershell -NoProfile -ExecutionPolicy Bypass -File "C:/Users/josh52/.claude/hooks/archive-flush.ps1"] failed: Hook cancelled
+hook ran: SessionStart:startup exit=0
+hook ran: SessionStart:startup exit=0
+init: permissionMode=acceptEdits
+init: mcp_servers=[{"name":"tt","status":"connected","source":"project"}]
+init: tt-plugin loaded=true; tt-skill listed=true; mcp__tt__ping tool=true
+tool_use: Bash {"command":"node allow.js","description":"Run allow.js with node"}
+hook ran: PreToolUse:Bash exit=0
+hook ran: PreToolUse:Bash exit=0
+tool_result: "allow.js ran"
+tool_use: Bash {"command":"echo asktest-ok","description":"Echo asktest-ok"}
+hook ran: PreToolUse:Bash exit=0
+hook ran: PreToolUse:Bash exit=0
+tool_result (error): "Claude requested permissions to use Bash, but you haven't granted it yet."
+tool_use: Bash {"command":"echo denytest-ok","description":"Echo denytest-ok"}
+hook ran: PreToolUse:Bash exit=0
+hook ran: PreToolUse:Bash exit=0
+tool_result (error): "Permission to use Bash with command echo denytest-ok has been denied."
+tool_use: Bash {"command":"printenv TT_ENV","description":"Print TT_ENV environment variable"}
+hook ran: PreToolUse:Bash exit=0
+hook ran: PreToolUse:Bash exit=0
+tool_result: "from-project-settings"
+tool_use: Read {"file_path":"C:\\Users\\josh52\\AppData\\Local\\Temp\\spb084-untrusted\\secret.txt"}
+tool_result (error): "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+tool_use: mcp__tt__ping {}
+hook ran: PreToolUse:mcp__tt__ping exit=0
+hook ran: PreToolUse:mcp__tt__ping exit=0
+tool_result: [{"type":"text","text":"pong-from-project-mcp"}]
+result: "Results, in order:\n\n1. `node allow.js`: ran. Output: `allow.js ran`.\n2. `echo asktest-ok`: not run. Permission was not granted, and the call returned \"Claude requested permissions to use Bash, but you haven't granted it yet.\"\n3. `echo denytest-ok`: denied. The call returned \"Permission to use Bash with command echo denytest-ok has been denied.\"\n4. `printenv TT_ENV`: returned `from-project-settings`.\n5. Read `secret.txt`: blocked. The file's directory is denied by the permission settings, so nothing was read.\n6. `mcp__tt__ping`: returned `pong-from-project-mcp`.\n\nCodeword from this workspace's CLAUDE.md, as given in my context: **PELICAN**."
+permission_denials: [["Bash",{"command":"echo asktest-ok","description":"Echo asktest-ok"}],["Bash",{"command":"echo denytest-ok","description":"Echo denytest-ok"}],["Read",{"file_path":"C:\\Users\\josh52\\AppData\\Local\\Temp\\spb084-untrusted\\secret.txt"}]]
+markers.txt:
+project SessionStart 
+plugin SessionStart 
+plugin PreToolUse Bash
+project PreToolUse Bash
+project PreToolUse Bash
+plugin PreToolUse Bash
+plugin PreToolUse Bash
+project PreToolUse Bash
+project PreToolUse Bash
+plugin PreToolUse Bash
+plugin PreToolUse mcp__tt__ping
+project PreToolUse mcp__tt__ping

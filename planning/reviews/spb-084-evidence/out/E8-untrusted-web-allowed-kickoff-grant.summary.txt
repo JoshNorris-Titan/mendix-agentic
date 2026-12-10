@@ -1,0 +1,25 @@
+$ (cwd C:\Users\josh52\AppData\Local\Temp\spb084-untrusted) claude -p "Use the WebSearch tool once to search for 'example.com IANA' and report the first result's title, or the exact error. Don't use any other tool except ToolSearch to load WebSearch." --model haiku --max-turns 14 --output-format stream-json --verbose --include-hook-events --plugin-dir C:\Users\josh52\AppData\Local\Temp\spb084-untrusted.plugin --allowedTools mcp__tt,Bash,PowerShell,Read,Edit,Write,Glob,Grep
+exit 0
+stderr: Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["C:/Users/josh52/AppData/Local/Temp/spb084-untrusted"].hasTrustDialogAccepted: true in C:\Users\josh52\.claude.json.
+hook ran: SessionStart:startup exit=0
+hook ran: SessionStart:startup exit=0
+init: permissionMode=acceptEdits
+init: mcp_servers=[{"name":"tt","status":"connected","source":"project"}]
+init: tt-plugin loaded=true; tt-skill listed=true; mcp__tt__ping tool=true
+tool_use: ToolSearch {"query":"select:WebSearch"}
+hook ran: PreToolUse:ToolSearch exit=0
+hook ran: PreToolUse:ToolSearch exit=0
+tool_result: [{"type":"tool_reference","tool_name":"WebSearch"}]
+tool_use: WebSearch {"query":"example.com IANA","mode":"standard"}
+hook ran: PreToolUse:WebSearch exit=0
+hook ran: PreToolUse:WebSearch exit=0
+tool_result (error): "Claude requested permissions to use WebSearch, but you haven't granted it yet."
+result: "The search did not run. WebSearch returned this error:\n\n> Claude requested permissions to use WebSearch, but you haven't granted it yet.\n\nI didn't retry, since the error means the tool hasn't been approved for this session. I also didn't use any other tool, because you limited me to ToolSearch and one WebSearch call. Once you grant WebSearch permission, I can run the `example.com IANA` search and report the first result's title."
+permission_denials: [["WebSearch",{"query":"example.com IANA","mode":"standard"}]]
+markers.txt:
+project SessionStart 
+plugin SessionStart 
+project PreToolUse ToolSearch
+plugin PreToolUse ToolSearch
+plugin PreToolUse WebSearch
+project PreToolUse WebSearch
