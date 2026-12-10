@@ -53,7 +53,10 @@ test("no suite script or skill trusts a workspace, and kickoff never touches ~/.
 test("kickoff's --allowedTools is the run's only grant, and it is exactly this list", () => {
   const m = kickoffCode.match(/\$allowed = '([^']+)'/);
   assert.ok(m);
-  assert.deepEqual(m[1].split(","), ["mcp__mendix", "Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "Workflow(mendix-agentic:model-review)"]);
+  assert.deepEqual(m[1].split(","), ["mcp__mendix", "Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "WebSearch", "Workflow(mendix-agentic:model-review)"]);
+  // SPB-104: WebSearch is granted by the run's own list (an untrusted workspace's allow list can't); WebFetch is not
+  assert.ok(m[1].split(",").includes("WebSearch"));
+  assert.ok(!m[1].split(",").includes("WebFetch"));
   assert.equal(kickoffCode.match(/--allowedTools/g).length, 1, "one --allowedTools");
   assert.match(kickoffCode, /@\('--allowedTools', \$allowed,/);
   const widen = /dangerously-skip-permissions|bypassPermissions|--permission-mode|--settings\b|--setting-sources|--allowed-tools|--add-dir/;
@@ -77,8 +80,9 @@ test("run.md tells the session its tools are the run's list, that the project's 
   assert.match(rule, /never trusted in Claude Code/);
   assert.match(rule, /kickoff's output, not your session's log/);
   assert.match(rule, /permissions\.allow entries are being ignored/);
-  assert.match(rule, /WebFetch or WebSearch, can be refused/);
-  for (const t of ["WebFetch", "WebSearch"]) assert.ok(!allowed.includes(t), `${t} isn't on the list, as the rule says`);
+  assert.ok(rule.includes("WebSearch") && allowed.includes("WebSearch"), "WebSearch is named on the list and granted");
+  assert.match(rule, /such as WebFetch, can be refused/);
+  assert.ok(!allowed.includes("WebFetch"), "WebFetch isn't on the list, as the rule says");
   assert.match(rule, /park if the step can't be done without it/);
   assert.match(rule, /ask and deny rules and the hooks always apply/);
 });

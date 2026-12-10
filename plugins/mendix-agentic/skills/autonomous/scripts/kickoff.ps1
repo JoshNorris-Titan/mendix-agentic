@@ -135,9 +135,12 @@ if ($Print) {
   # permissions.allow entries ... has not been trusted") and keeps the rest of its settings: ask and deny rules,
   # defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
   # Never trust the workspace from here: that writes Josh's global ~/.claude.json and would hand every unattended
-  # session the project's whole allow list (WebFetch, WebSearch...), widening what a run may do (SPB-084,
+  # session the project's whole allow list (WebFetch...), widening what a run may do (SPB-084,
   # planning/reviews/spb-084-evidence/finding.md).
-  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,Workflow(mendix-agentic:model-review)'
+  # WebSearch: Josh approved web searches in hands-off runs (SPB-102, SPB-104); an untrusted workspace's allow list
+  # can't grant it (SPB-084 E8), so it is on the run's own list. WebFetch is not: this claude's -p sessions don't
+  # offer it (SPB-084), and a fetch reads a page of the run's choosing rather than search results.
+  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,Workflow(mendix-agentic:model-review)'
   # claude writes its stream-json (UTF-8, no BOM) straight into the log. session.ps1 returns when the session exits,
   # even if something it started is still running, stops what it left running and prints a line for each
   $claudeArgs = @('-p', $Prompt) + $cont + $plugin + @('--allowedTools', $allowed, '--output-format', 'stream-json', '--verbose', '--include-hook-events')

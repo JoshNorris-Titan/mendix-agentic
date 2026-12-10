@@ -23,10 +23,10 @@ and notes for the ticket.
   and end your turn. Don't half-do it and don't work around a refusal from a hook or a script:
   a refusal is the mode doing its job.
 - **Your tools are the run's own list:** the connection (`mcp__mendix`), Bash, PowerShell, the file
-  tools and Gate 4's model-review workflow. The project's own allow list may not apply: it doesn't
+  tools, WebSearch and Gate 4's model-review workflow. The project's own allow list may not apply: it doesn't
   in a workspace that was never trusted in Claude Code (kickoff's output, not your session's log,
   then shows a warning that the workspace's permissions.allow entries are being ignored; that is
-  expected). So a tool outside the list, such as WebFetch or WebSearch, can be refused. Treat that
+  expected). So a tool outside the list, such as WebFetch, can be refused. Treat that
   as any other refusal: do without it, or park if the step can't be done without it. The project's
   ask and deny rules and the hooks always apply.
 - **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
