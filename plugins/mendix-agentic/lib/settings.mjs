@@ -142,6 +142,10 @@ function defaults(home) {
     // Test accounts that may press buttons that change data there; for everyone else a demo there only looks.
     "screenDemo.deployed.changeAccounts": { value: [], kind: "strings" },
     reservedPorts: { value: [], kind: "ports" },
+    // Trust the workspace in Claude Code (lib/workspace-trust.mjs, run by kickoff), so a session there gets the
+    // project's permissions.allow. On by default, unlike other new settings: Josh's decision (SPB-103, SPB-105).
+    // false: the suite never trusts it. Any value but true counts as false there, so a typo never trusts.
+    trustWorkspace: { value: true, kind: "boolean" },
     // The suite version the project records (upgrade-suite).
     suite: { value: null, kind: "string" },
   };

@@ -134,6 +134,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `screenDemo.deployed.changeAccounts` | `[]` | test accounts that may press buttons that change data there; anyone else only looks |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
+| `trustWorkspace` | `true` | the hands-off kickoff trusts the workspace in Claude Code before it starts a session, so the project's own `permissions.allow` applies there (it writes only this workspace's entry in `~/.claude.json`, keeping a `.mendix-agentic.bak` copy; `node lib/workspace-trust.mjs` does the same by hand, `--check` only looks). `false` (or any value but `true`): the suite never trusts it, and never takes away trust given earlier |
 | `autonomous` | off | the block that switches hands-off runs on (`skills/autonomous/scripts/setup.mjs` writes it; `reference/run.md`). Without it no run starts |
 | `autonomous.app` | the project's name, as kebab-case | the run's name for the app (state, logs, the app list the PowerShell scripts read) |
 | `autonomous.reviewPort` | `8810` | the port of the run's local review page |

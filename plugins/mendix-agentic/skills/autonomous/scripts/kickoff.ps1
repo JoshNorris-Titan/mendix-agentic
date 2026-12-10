@@ -6,7 +6,8 @@
 # (or -Unproven, for an onboarding's own proof runs), its .mcp.json has a server named mendix on the app's port and,
 # for an interactive session, its settings pre-approve that server; start.mjs (skipped with -Resume, which instead
 # needs the ticket already started and current); if the app is already open its MCP must answer, else open it with
-# open-app.ps1; check MCP once more with mcp-ping.mjs; start the session, marked as a run's (MENDIX_AUTONOMOUS_RUN, which
+# open-app.ps1; check MCP once more with mcp-ping.mjs; trust the workspace in Claude Code unless it opts out
+# (lib/workspace-trust.mjs, trustWorkspace); start the session, marked as a run's (MENDIX_AUTONOMOUS_RUN, which
 # the approval hook binds to) and, for a workspace that doesn't enable the plugin itself, with the plugin loaded.
 # Settings come from the workspace's .claude/mendix-project.json (config.mjs), as for every script here. Run it from
 # the workspace, or set MENDIX_WORKSPACE.
@@ -101,6 +102,14 @@ $ping = Native { node (Join-Path $tools 'mcp-ping.mjs') $a.port }
 if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro's MCP on port $($a.port) isn't answering with $($cfg.app) open ($ping); $rerun" }
 "mcp: $ping"
 
+# Trust the workspace in Claude Code before the session starts (claude reads trust at startup), unless the project
+# opts out with trustWorkspace: false. workspace-trust.mjs is the suite's one writer of ~/.claude.json: it changes
+# only this workspace's entry and keeps a backup. A failure is only a warning: the run's own --allowedTools below
+# still gives a run what it needs, and claude prints which allow entries it ignored.
+$trustScript = Join-Path $here '..\..\..\lib\workspace-trust.mjs'
+$trust = Native { node --no-warnings $trustScript --workspace $cfg.workspace 2>&1 | ForEach-Object { "$_" } }
+if ($LASTEXITCODE -ne 0) { "$($trust -join ' ') (WARNING: going on; the project's permissions.allow won't apply to this session)" } else { $trust }
+
 $logDir = Join-Path $cfg.stateDir 'kickoff'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $stamp = "$Ticket-$(Get-Date -Format yyyyMMdd-HHmmss)"
@@ -134,9 +143,9 @@ if ($Print) {
   # permissions.allow (and, per the docs, permissions.additionalDirectories) (stderr, shown in this script's output: "Ignoring N
   # permissions.allow entries ... has not been trusted") and keeps the rest of its settings: ask and deny rules,
   # defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
-  # Never trust the workspace from here: that writes Josh's global ~/.claude.json and would hand every unattended
-  # session the project's whole allow list (WebFetch...), widening what a run may do (SPB-084,
-  # planning/reviews/spb-084-evidence/finding.md).
+  # The trust step above (lib/workspace-trust.mjs) trusts the workspace unless it opts out (trustWorkspace: false), so
+  # the project's own allow list applies on top of this one: Josh's decision (SPB-103, SPB-105), reversing SPB-084's
+  # "never trust from here". An opted-out workspace gets this list alone, as before.
   # WebSearch: Josh approved web searches in hands-off runs (SPB-102, SPB-104); an untrusted workspace's allow list
   # can't grant it (SPB-084 E8), so it is on the run's own list. WebFetch is not: this claude's -p sessions don't
   # offer it (SPB-084), and a fetch reads a page of the run's choosing rather than search results.

@@ -56,7 +56,7 @@ test("settings: an empty file gets every approved default", () => {
     "jira.site": "", "jira.project": "", "jira.server": "atlassian", "jira.postComments": true,
     "outward.forbid": [], "cloud.proofOnDev": false,
     "screenDemo.target": "app", "screenDemo.deployed.url": null, "screenDemo.deployed.changeAccounts": [],
-    "identity.modules": [], "identity.marker": null,
+    "identity.modules": [], "identity.marker": null, trustWorkspace: true,
   };
   // SPB-009: settings no project set are fixed now, so the reader fills in nothing for them
   for (const gone of ["studioProInstall", "review.pickLevel", "review.planCritic", "jira.todo", "nextTask.list", "commits.ticketKey",

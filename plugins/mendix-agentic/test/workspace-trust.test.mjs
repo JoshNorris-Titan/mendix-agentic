@@ -1,6 +1,8 @@
-// SPB-084: a hands-off run's unattended sessions get their tools from kickoff's --allowedTools only. An untrusted
+// SPB-084: a hands-off run's unattended sessions get their tools from kickoff's --allowedTools. An untrusted
 // workspace's permissions.allow is dropped by claude and the rest of its settings still apply
-// (planning/reviews/spb-084-evidence/finding.md); the suite never trusts a workspace or bypasses permissions for a run.
+// (planning/reviews/spb-084-evidence/finding.md). SPB-105: kickoff now trusts the workspace unless it opts out
+// (trustWorkspace: false), through lib/workspace-trust.mjs, the one suite file that writes trust; the suite still
+// never bypasses permissions for a run.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -43,8 +45,11 @@ test("the comment stripper and the trust-write pattern do what the checks below 
   assert.doesNotMatch("a run never sets hasTrustDialogAccepted", TRUST_WRITE);
 });
 
-test("no suite script or skill trusts a workspace, and kickoff never touches ~/.claude.json", () => {
+const TRUST_LIB = path.join(PLUGIN, "lib", "workspace-trust.mjs");
+test("only lib/workspace-trust.mjs trusts a workspace; kickoff runs it and never touches ~/.claude.json itself", () => {
+  assert.match(code(read(TRUST_LIB), ".mjs"), TRUST_WRITE, "workspace-trust.mjs is the trust writer");
   for (const f of walk(PLUGIN)) {
+    if (f === TRUST_LIB) continue;
     assert.doesNotMatch(code(read(f), path.extname(f).toLowerCase()), TRUST_WRITE, `${path.relative(PLUGIN, f)} grants workspace trust`);
   }
   assert.doesNotMatch(kickoffCode, /\.claude\.json/, "kickoff.ps1 touches ~/.claude.json");
@@ -63,7 +68,12 @@ test("kickoff's --allowedTools is the run's only grant, and it is exactly this l
   assert.doesNotMatch(kickoffCode, widen, "kickoff.ps1");
   assert.doesNotMatch(sessionCode, widen, "session.ps1");
   assert.doesNotMatch(sessionCode, /--allowedTools/, "session.ps1 adds no grant of its own");
-  assert.match(kickoff, /Never trust the workspace from here/);
+  // SPB-105: the trust step runs workspace-trust.mjs on the workspace, after MCP answers and before the session starts
+  const step = kickoffCode.indexOf("workspace-trust.mjs");
+  assert.ok(step > 0, "kickoff runs workspace-trust.mjs");
+  assert.match(kickoffCode, /node --no-warnings \$trustScript --workspace \$cfg\.workspace/);
+  assert.ok(step > kickoffCode.indexOf('"mcp: $ping"') && step < kickoffCode.indexOf("$allowed = ") && step < kickoffCode.indexOf("Start-Process $wt"), "trust comes after MCP and before either session start");
+  assert.match(kickoff, /reversing SPB-084's\s+# "never trust from here"/);
 });
 
 test("run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do", () => {
@@ -78,6 +88,8 @@ test("run.md tells the session its tools are the run's list, that the project's 
   assert.ok(rule.includes("model-review workflow") && allowed.includes("Workflow(mendix-agentic:model-review)"));
   // the warning is placed where it appears (kickoff's output), and what isn't on the list may be refused
   assert.match(rule, /never trusted in Claude Code/);
+  assert.match(rule, /Kickoff trusts the workspace in Claude Code first/);
+  assert.match(rule, /opts out \(`trustWorkspace: false`\)/);
   assert.match(rule, /kickoff's output, not your session's log/);
   assert.match(rule, /permissions\.allow entries are being ignored/);
   assert.ok(rule.includes("WebSearch") && allowed.includes("WebSearch"), "WebSearch is named on the list and granted");
