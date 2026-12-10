@@ -1,4 +1,4 @@
-# Sets a constant's PRIVATE value in a run configuration through Studio Pro's own App Settings window, the way a
+﻿# Sets a constant's PRIVATE value in a run configuration through Studio Pro's own App Settings window, the way a
 # person would, so Studio Pro stores it itself (outside the model and git). There is no model or mx route for the
 # value: the model service only makes the empty slot, and mx can only show or delete private values.
 # The value is read from a file and never printed, logged or passed on a command line.
@@ -40,14 +40,44 @@ function Set-Secret($el) {
   $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $v.SetValue($value)
   if ($v.Current.Value -cne $value) { throw "the Value box didn't take the value (not shown)" }
 }
+# 11.17 gives the grids and boxes no automation ids: fall back to the window's one visible data grid / edit box
+function Grid($w, $id) {
+  $g = $w.FindFirst($Desc, (Cond $AE::AutomationIdProperty $id)); if ($g) { return $g }
+  $gs = @($w.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataGrid)) | Where-Object { -not $_.Current.IsOffscreen })
+  if ($gs.Count -ne 1) { throw "expected one visible grid for $id, found $($gs.Count)" }; $gs[0]
+}
+function Box($w, $id) {
+  $b = Find-In $w $id $CT::Edit; if ($b) { return $b }
+  $bs = @($w.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled -and -not $_.Current.IsOffscreen })
+  if ($bs.Count -ne 1) { throw "expected one box for $id, found $($bs.Count)" }; $bs[0]
+}
 $d = $null
 try {
   # open App Settings: the app node's own Settings row (expand the node only when collapsed)
-  $rows = Rows; $appRow = $rows | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1
+  # 11.17 names a node row "Expand <label> <label>" / "Collapse <label> <label>"; earlier versions name it "<label>".
+  # The explorer only exposes rows on screen, so scroll it to the top first: the app node is the first row.
+  function Label($r) { $n = $r.Current.Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
+  $first = Rows | Where-Object { (Label $_) -like "App '*" -or (Label $_) -eq 'Settings' } | Select-Object -First 1
+  # else any explorer node row on screen (a module, folder or System: 11.17 names those "Expand/Collapse ..."), never a
+  # row of another pane such as the Errors list, so the scroll below moves the explorer and nothing else
+  if (-not $first) { $first = Rows | Where-Object { $_.Current.Name -match '^(?:Expand|Collapse) ' -or (Label $_) -eq 'System' } | Select-Object -First 1 }
+  $sc = $null
+  for ($n = $first; $n -and -not $sc; $n = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($n)) {
+    try { $c = $n.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern); if ($c.Current.VerticallyScrollable) { $sc = $c } } catch {}
+  }
+  $appRow = $null
+  for ($try = 0; $try -lt 5 -and -not $appRow; $try++) {
+    if ($sc) { $sc.SetScrollPercent(-1, 0) }; Start-Sleep -Milliseconds 1000
+    $appRow = Rows | Where-Object { (Label $_) -like "App '*" } | Select-Object -First 1
+  }
   if (-not $appRow) { throw 'App node not found' }
-  $under = { $rs = @(Rows); $ai = [array]::IndexOf($rs, ($rs | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1)); $si = ($rs | ForEach-Object { $_.Current.Name }).IndexOf('System'); $rs[($ai + 1)..($si - 1)] | Where-Object { $_.Current.Name -eq 'Settings' } | Select-Object -First 1 }
+  $under = { $rs = @(Rows); $ls = @($rs | ForEach-Object { Label $_ }); $ai = [array]::IndexOf($ls, ($ls | Where-Object { $_ -like "App '*" } | Select-Object -First 1)); $si = $ls.IndexOf('System'); if ($si -le $ai) { $si = [Math]::Min($rs.Count, $ai + 12) }; if ($ai -lt 0 -or $si -le $ai + 1) { return }; $rs[($ai + 1)..($si - 1)] | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1 }
   $settings = & $under
-  if (-not $settings) { Click-At $p ($appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))); Start-Sleep -Seconds 2; $settings = & $under }
+  if (-not $settings) {
+    $ec = $null; try { $ec = $appRow.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
+    if ($ec) { $ec.Expand() } else { Click-At $p ($appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))) }
+    Start-Sleep -Seconds 2; $settings = & $under
+  }
   if (-not $settings) { throw "No Settings row under the app node" }
   # one checked point, then a real double-click: two separately checked clicks can fall outside the double-click time
   Assert-Front $p
@@ -57,14 +87,14 @@ try {
   $d = Wait-Dialog $p { $_.Current.Name -eq 'App Settings' } 30
   if (-not $d) { throw 'App Settings did not open' }
   Tab $d 'Configurations'
-  $grid = $d.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'ConfigurationsGridControl'))
+  $grid = Grid $d 'ConfigurationsGridControl'
   $row = $grid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $Config)).Count -gt 0 } | Select-Object -First 1
   if (-not $row) { throw "no configuration '$Config'" }
   $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
   Press (Find-In $d 'Edit' $CT::Button)
   $e = Nested $d 'Edit Configuration'
   Tab $e 'Constants'
-  $cgrid = $e.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'ConstantvaluesGridControl'))
+  $cgrid = Grid $e 'ConstantvaluesGridControl'
   $existing = $cgrid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $Constant)).Count -gt 0 } | Select-Object -First 1
   if ($existing) {
     $existing.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -73,7 +103,7 @@ try {
   } else {
     Press (Find-In $e 'New' $CT::Button)
     $s = Nested $d 'Select Constant'
-    Set-Text (Find-In $s 'SearchBox' $CT::Edit) $short; Start-Sleep -Seconds 2
+    Set-Text (Box $s 'SearchBox') $short; Start-Sleep -Seconds 2
     # the search shows the constant under its module; take the item named after the constant inside that module
     $item = $s.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.Current.Name -eq $short } | Select-Object -First 1
     if (-not $item) { Press (Find-In $s 'Cancel' $CT::Button); throw "no constant '$short' in the picker" }
@@ -81,7 +111,12 @@ try {
     Press (Find-In $s 'Select' $CT::Button)
     $v = Nested $d 'New Constant Value'
   }
-  $shown = (Find-In $v 'Constant' $CT::Edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+  # 11.17 gives the value window's boxes no ids: they come in order Constant, Type, then the value box(es)
+  $edits = { @($v.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit))) }
+  $ided = (& $edits | Where-Object { $_.Current.AutomationId -in @('Constant', 'Type') }).Count -gt 0
+  $valueBoxes = { $es = & $edits; if ($ided) { @($es | Where-Object { $_.Current.AutomationId -notin @('Constant', 'Type') -and $_.Current.IsEnabled }) } else { @($es | Select-Object -Skip 2 | Where-Object { $_.Current.IsEnabled -and -not $_.Current.IsOffscreen }) } }
+  $cbox = if ($ided) { Find-In $v 'Constant' $CT::Edit } else { (& $edits)[0] }
+  $shown = $cbox.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
   if ($shown -ne $Constant) { throw "the value window is for '$shown', not $Constant" }
   (Find-In $v 'Private' $CT::RadioButton).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
   # with Private chosen, Value becomes an unnamed password box beside "Show private value"; a password box can't be
@@ -90,7 +125,7 @@ try {
   if (-not $show) { throw "no 'Show private value' checkbox" }
   $tg = $show.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
   if ($tg.Current.ToggleState -ne 'On') { $tg.Toggle(); Start-Sleep -Milliseconds 600 }
-  $box = @($v.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.AutomationId -notin @('Constant', 'Type') -and $_.Current.IsEnabled })
+  $box = @(& $valueBoxes)
   if ($box.Count -ne 1) { throw "expected one value box, found $($box.Count)" }
   Set-Secret $box[0]
   # hide it again at once, so the value is on screen only while it's typed and checked; then show it for a moment to
@@ -98,7 +133,7 @@ try {
   $tg.Toggle(); Start-Sleep -Milliseconds 400
   if ($tg.Current.ToggleState -ne 'Off') { throw "couldn't hide the value again" }
   $tg.Toggle(); Start-Sleep -Milliseconds 400
-  $box = @($v.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.AutomationId -notin @('Constant', 'Type') -and $_.Current.IsEnabled })
+  $box = @(& $valueBoxes)
   $kept = $box.Count -eq 1 -and $box[0].GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $value
   $tg.Toggle(); Start-Sleep -Milliseconds 400
   if (-not $kept) { throw "the value didn't survive hiding it (not shown)" }

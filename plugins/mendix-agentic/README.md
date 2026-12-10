@@ -65,7 +65,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
   anything with no route is parked and shown. Proven on Studio Pro 11.12.6 and 11.12.2;
-  other versions, 11.15 included, are refused until a project's onboarding proves them.
+  other versions, 11.15 and 11.17 included, are refused until a project's onboarding proves them
+  (11.17: SPB-076). Interactive sessions work on 11.17.
   It binds only a run's own sessions, and a project's own rule files win over the gate skills
   (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
@@ -97,7 +98,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x, 11.17.x). On 11.17.x the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |

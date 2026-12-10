@@ -5,7 +5,7 @@
 //     guard's pass, so they run only through vc.mjs.
 //   * A switch or new branch is refused unless Josh's latest message (his own typed words: not a tool
 //     result, a reminder, a skill's text, a notice or a shell command's output) asks for that step: a request ("please
-//     switch to main", "can you make a branch X?"), not a mention ("the switch failed"), a question about it, a "don't …" or an "I'll …
+//     switch to main", "can you make a branch X?"), not a mention ("the switch failed"), a question about it, a "don't â€¦" or an "I'll â€¦
 //     myself/later". A switch or new branch needs the branch named. A prompt he declined, or an interruption, since his
 //     message means he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
@@ -16,7 +16,7 @@
 //     Pro has to put them together. A commit or pull does that on its own (SPB-046); a commit pushes the result, a
 //     pull never does (SPB-047). It's a
 //     rebase (his work on top of the server's) unless his latest message is about version control and asks for
-//     "merge", not "rebase" (a "don't", "not", "rather than" … before the word turns it down). vc.mjs prints the round and the
+//     "merge", not "rebase" (a "don't", "not", "rather than" â€¦ before the word turns it down). vc.mjs prints the round and the
 //     choice before it starts.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: a hands-off run commits through commit.mjs, and
 //     a subagent leaves version control to the main session.
@@ -39,7 +39,7 @@ import path from "node:path";
 const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|yes|yep|now|then|and|so|just|lgtm|you can|can you|could you|would you|will you)\s+(?:please\s+)?)`;
 const VERB = {
   // "commit to option B", "Yes, commit to that.", "commit to the blue layout": a decision, not version control, unless
-  // the same clause also asks to push ("commit to it and push"). Any other "commit to …" (a branch) is a commit.
+  // the same clause also asks to push ("commit to it and push"). Any other "commit to â€¦" (a branch) is a commit.
   commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\s+(?:(?:(?:this|that|the|an?)\s+)?(?:\w+\s+)?(?:option|idea|plan|approach|design|layout|choice)\b|(?:that|it|this)\s*(?:[.!?,;]|$|and\b|then\b)|[a-z]\s*(?:[.!?,;]|$))(?![^.!?\n,;]*\bpush))`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
@@ -50,11 +50,15 @@ const ASKS = Object.fromEntries(Object.entries(VERB).map(([k, v]) => [k, new Reg
 const NOT_ASKS = /\bpush(?:es|ed|ing)? (?:the |a |that |this )?buttons?\b|\bcheck(?:ed|ing)? in with\b|\bpull[- ]requests?\b|\bpull(ed|ing)? up\b|\bpush(ed|ing)? back\b|\bpush notifications?\b|\bcommit messages?\b/gi;
 // a sentence about something going wrong, or asking why, is a report, not a request
 const REPORT = /\b(fail(ed|s|ing)?|broke|broken|errors?|why|what|how come)\b/i;
+// the errors an ask is about fixing, and only them: "fix the 14 Order errors", "resolve those errors", "fix what
+// failed". The fix verb opens its clause (start, after , ; : or and/then/also/please) and the errors are its object,
+// at most three words on; nothing else around it is set aside, so any other report word still counts
+const FIX_ASK = /(?:^|[,;:]|\b(?:and|then|also|please)\b)\s*(?:fix|resolve|repair|clear up|sort out)\s+(?:(?:(?!(?:fail(?:ed|s|ing)?|broke|broken|why|what|errors?)\b)[\w'-]+\s+){0,3}errors?|what\s+(?:failed|broke))\b(?=\s*(?:$|[,;:.!)â€”]|\b(?:on|in|at|from|for|with|and|then|first|before|after|so|now|too|please|there|here|it|them|today)\b))/gi;
 const NEGATION = /\b(don'?t|do not|never|not yet|no need|without|hold off|wait|skip)\b/i;
 const NOT_NOW = /\b(myself|later|i'?ll|i will|i'?m going to|let me)\b/i;
 const POLITE_QUESTION = /\b(can|could|would|will) you\b/i;
 // "merge" as the way to combine: the word on its own ("merge request", "merge-dialog", "merge commit" are about
-// something else), with no "don't", "not", "instead of" … before it in its sentence. Anything else is a rebase.
+// something else), with no "don't", "not", "instead of" â€¦ before it in its sentence. Anything else is a rebase.
 const MERGE_WORD = /\bmerg(e|ing)\b(?![-\w]|\s+(requests?|commits?|conflicts?|bar|window|dialog)\b)/i;
 const MERGE_NOT = /\b(don'?t|do not|not|no|never|without|instead of|rather than|avoid|skip)\b/i;
 const REBASE_WORD = /\breb(a|i)s(e|ing)\b/i;
@@ -130,7 +134,16 @@ function asksFor(text, step, name) {
     const m = ASKS[step].exec(s);
     if (!m) return false;
     if (/\?\s*$/.test(s) && !POLITE_QUESTION.test(s)) return false;
-    if (REPORT.test(s)) return false;
+    // a report word anywhere in the sentence makes it a report, except inside a clause that itself asks to fix
+    // something ("make a branch X and fix the 14 errors", "fix what failed, then make a branch X"): that clause is
+    // set aside first, and so is the branch name, whose words ("and-fix", "errors") say nothing (SPB-072)
+    let rest = s;
+    // the name (and its last part, as named() accepts it) only as a whole word, the way word() finds it
+    const blank = (t, w) => t.replace(new RegExp(String.raw`(^|[^\w./-])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\w/-])`, "gi"), "$1 X ");
+    // the last part only when the message gives no full name (a copy of it elsewhere is a word of the sentence)
+    if (name) { const whole = blank(rest, String(name)); rest = whole !== rest || tail.length < 3 ? whole : blank(rest, tail); }
+    rest = rest.replace(FIX_ASK, " ");
+    if (REPORT.test(rest)) return false;
     if (NOT_NOW.test(s) || NEGATION.test(s.slice(0, m.index + m[0].length))) return false;
     return step === "switch" || step === "branch" ? named(s) : true;
   });
@@ -141,7 +154,7 @@ if (!event) process.exit(0);
 const cmd = String(event.tool_input?.command ?? "");
 const handsOff = !!process.env.MENDIX_AUTONOMOUS_RUN;
 // the pass belongs to the workspace the command runs in: from a leading cd / Set-Location / Push-Location
-// (Git Bash /c/… and ~ spelt out; one with a variable in it isn't followed), else the shell's folder; then up to the
+// (Git Bash /c/â€¦ and ~ spelt out; one with a variable in it isn't followed), else the shell's folder; then up to the
 // nearest .claude/mendix-project.json, as vc.mjs finds it. A refusal clears that workspace's waiting pass.
 {
   const home = os.homedir();
@@ -162,7 +175,7 @@ if (event.agent_id || event.agent_type) deny("a subagent doesn't commit, push, p
 if (/--workspace\b/i.test(cmd)) deny("vc.mjs acts on the workspace it is run in; cd there instead of passing --workspace.");
 // a session in a workspace runs version control only there
 const sessionWs = findWorkspace(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
-if (sessionWs && samePlace(sessionWs) !== samePlace(passWs)) deny(`this session is in ${sessionWs}, and the command runs version control in ${passWs}. Josh's ask covers his session's own project; run vc.mjs there (cd "${sessionWs}" && node …).`);
+if (sessionWs && samePlace(sessionWs) !== samePlace(passWs)) deny(`this session is in ${sessionWs}, and the command runs version control in ${passWs}. Josh's ask covers his session's own project; run vc.mjs there (cd "${sessionWs}" && node â€¦).`);
 const calls = [...cmd.matchAll(/vc\.mjs["']?\s+["']?(\w+)["']?(?:\s+("[^"]*"|'[^']*'|[^\s;&|]+))?/gi)]
   .map((m) => ({ step: m[1].toLowerCase(), name: m[2] && !/^["']?-/.test(m[2]) ? m[2].replace(/^["']|["']$/g, "") : null }));
 if (calls.length !== 1 || !ASKS[calls[0].step]) deny("the guard can't tell which version-control step this runs; call vc.mjs <commit|push|pull|switch|branch> directly, one step per command.");

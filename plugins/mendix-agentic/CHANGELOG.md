@@ -1,5 +1,58 @@
 # Changelog
 
+## 2.23.0 (2026-12-09)
+
+**Studio Pro 11.17 support (SPB-066).** 11.17's connection drops the `ped_*` document tools for one script tool,
+`lisp_run_script`. The suite now speaks it, and uses it for jobs that used to need Josh, the model service or a
+Studio Pro window. Detail: `studio-pro-authoring/reference/studio-pro-11.17.md`; results: `tested-limits.md`.
+- **Reads, writes and error checks as scripts (SPB-067).** The connection layer, `check-all.mjs` and the read-only
+  helpers find, read, describe and check through scripts on 11.17.
+- **The safety hooks know 11.17's writes (SPB-068).** A script with any write command takes a restore point, needs
+  the open Gate 3, owes an error check before the turn ends, and gets no save note (11.17 saves every write itself).
+  A clean `check-errors` clears only what it covered. It clears nothing when it ran:
+  - before a write in the same script;
+  - after a method call or delete in the same script, where Studio Pro can answer for the old model;
+  - narrowed with `:severities`.
+  A write the hooks can't name owes a whole-app check. A mapping's automatic mapping also owes its domain model's
+  check. Review agents may only read; builders may only write their brief's documents.
+- **Commit and push without a window (SPB-069).** `vc.mjs` (and `commit.mjs --via studio-pro`) use Studio Pro's own
+  commit and push handlers on 11.17. 11.12 and 11.15 keep the Commit window: on 11.15 the handler waited behind a
+  sign-in box (SPB-074).
+- **Authoring and the microflow builder (SPB-070).** `mf-build.mjs` writes a new flow as up to three scripts (create,
+  update, finish). Its spec is the same as on 11.15. The chapters say what changes on 11.17.
+- **Now Claude's on 11.17 (SPB-071):**
+  - layouts and snippets: `mendix-layouts`' scaffold route is for 11.12/11.15;
+  - Java action definitions, with `compile_java`. A failed compile still answers `isError: false`; read the text;
+  - JSON structures and import/export mappings;
+  - new module roles, and granting them to a user role;
+  - every access-rule change except taking a role off a rule. `access-rules.mjs plan` prints one script on 11.17.
+
+  Taking a module role off a user role or a rule stays a Studio Pro step for Josh: the connection has no way to remove
+  one.
+- **Not yet on 11.17:** hands-off runs (`run.mjs` still refuses 11.17 without `--unproven`; SPB-076), nanoflows and
+  scheduled events (as on 11.15).
+- **The version-control guard reads a request the way it is said (every version).** A sentence that asks for a step
+  and then mentions errors ("make a branch X and fix the 14 errors, then commit and push") was taken as a report
+  and refused. Now the errors an ask is about fixing ("fix the 14 Order errors", "resolve those errors", "fix what
+  failed": the fix verb opens its clause and the errors are its object, at most three words on) and the branch name,
+  as a whole word, are set aside. Any other report word (failed, errors, why…) anywhere in the sentence still makes
+  it a report: "The switch to main failed", "it failed, make a branch X", "the last step, switch to main, failed" and
+  "fix the errors so switch to main stops failing" are still refused.
+- **Asking for the branch you're already on is done, not refused (every version).** `vc.mjs branch X` (or `switch X`)
+  when the checkout is already on X, and for a new branch X is already on the server, says so and stops. Before, it
+  refused because Studio Pro was open, so a rerun of a request whose branch step had already run stopped there.
+- **`private-value.ps1` works on 11.17.** 11.17's App Explorer names a row "Expand App 'X' App 'X'" and only shows
+  the rows on screen, and its App Settings grids and boxes have no ids. The script now reads both namings, scrolls the
+  explorer to the top first, and finds the grids and boxes by place when the ids are missing.
+- **What a project gets on 11.12 / 11.15:** the guard and branch changes above; nothing else changes.
+- **What an 11.17 project must do:**
+  - set `studioProVersion` to `11.17.0` and `mcpPort` to its 11.17 port in `.claude/mendix-project.json`;
+  - after `mx convert` from 11.15, fix what the converter's error check reports. On Ameristar Orion X: 14 CE1571 on
+    action buttons whose page parameter had no explicit argument; 11.15 had none.
+  - answer Studio Pro's version-control sign-in box once per Windows user (Keep me signed in: Yes). Until then a
+    commit waits behind it: `vc.mjs commit` times out and says to look for an open box, and the commit lands once
+    the box is answered (the SPB-072 proof hit it on a local `file://` remote too).
+
 ## 2.22.0 (2026-12-09)
 
 **Gate 5's whole-app error check is the local build, not a sweep of every document (SPB-073).** Gate 5 asked for

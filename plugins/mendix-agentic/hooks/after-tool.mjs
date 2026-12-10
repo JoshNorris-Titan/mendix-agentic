@@ -39,13 +39,22 @@ if (tool === "lisp_run_script") {
       delete ledger.pending[k];
       if (i >= 0) { const n = created.splice(i, 1)[0]; ledger.pending[docKey(n)] = { ...p, name: n }; }
     }
+    // a write Studio Pro refused or skipped changed nothing (an update saves only when all of it succeeds)
+    const notRun = (a) => /^\s*\(?(skipped\)?\s*$|error\b)/i.test(String(a ?? ""));
+    const writeForms = script.forms.map((f, i) => ({ f, i })).filter(({ f }) => f.write);
+    // none of this call's writes ran: they don't count as the model written since the last check
+    if (writeForms.length && writeForms.every(({ i }) => notRun(answers[i]))) {
+      for (const w of ledger.writes) if (w.toolUseId && w.toolUseId === event.tool_use_id) w.failed = true;
+    }
     script.forms.forEach((f, i) => {
       const answer = answers[i];
       if (f.write && f.command === "create" && /^\s*\(?skipped\)?\s*$/.test(String(answer ?? "")) && f.docs[0] && f.docs[0].name) {
         const k = docKey(f.docs[0].name);
         const p = ledger.pending[k];
-        // only when this call was its sole write: an earlier write of the same name still owes its check
-        if (p && Array.isArray(p.toolUseIds) && p.toolUseIds.every((id) => id === event.tool_use_id)) delete ledger.pending[k];
+        // only when this call was its sole write, and no earlier command in it that ran wrote the same name: those
+        // still owe their check
+        const ranEarlier = script.forms.slice(0, i).some((g, j) => g.write && !notRun(answers[j]) && g.docs.some((d) => docKey(d.name) === k || d.name === WHOLE_APP));
+        if (p && !ranEarlier && Array.isArray(p.toolUseIds) && p.toolUseIds.every((id) => id === event.tool_use_id)) delete ledger.pending[k];
       }
       if (!f.check || f.check.page) return;
       // after a method call (a mapping's selectAllElements / mapAutomatically) or a delete earlier in the same script,
@@ -83,7 +92,7 @@ if (tool === "lisp_run_script") {
         // a stale checker: the same check id again although the model was written since the last check
         const id = checkId(answer);
         if (id != null) {
-          const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt);
+          const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt && !w.failed);
           if (id === ledger.lastCheckId && wroteSince) {
             scriptNotes.push(`This check-errors repeated check ${id} although the model was written since the last one: the checker is probably stale and these problems may be old. Re-read the document and check once more; if the id repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, check ${id}") and carry on.`);
           }
@@ -136,7 +145,7 @@ if (tool === "ped_check_errors") {
     const m = result.match(/Check ID:\s*(\d+)/);
     if (m) {
       const id = Number(m[1]);
-      const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt);
+      const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt && !w.failed);
       if (id === ledger.lastCheckId && wroteSince) {
         notes.push(`This error check repeated Check ID ${id} although the model was written since the last one: the checker is probably stale and these errors may be old. Re-read the document and check once more; if the ID repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, Check ID ${id}") and carry on.`);
       }

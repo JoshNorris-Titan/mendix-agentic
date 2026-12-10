@@ -306,6 +306,12 @@ if (step === "commit") {
   checkPulled(theirs, serverBefore, both ? `combined with your ${mine} commit(s) by ${pass.combine}` : "");
 } else {
   if (!name) refuse(`${step} needs a branch name`);
+  // already there (and, for a new branch, already on the server): the ask is met and no file changes, so Studio Pro
+  // may stay open. A rerun of a request whose branch step already ran lands here (SPB-072 proof).
+  if (branchNow() === name && (step === "switch" || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`) != null)) {
+    console.log(`already on ${name}${step === "branch" ? " (the branch is on the server; this doesn't say its commits are)" : ""}, at ${git("rev-parse", "--short", "HEAD")}; nothing to do`);
+    process.exit(0);
+  }
   if (studioProOpen()) refuse(`${step} changes the checkout's files, so Studio Pro must be closed first (it's open on ${mpr}). Close it, then ask again.`);
   // untracked files don't stop a switch (git refuses one it would overwrite, below)
   const dirty = git("status", "--porcelain", "--untracked-files=no");

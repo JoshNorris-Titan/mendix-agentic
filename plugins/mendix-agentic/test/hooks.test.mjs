@@ -504,6 +504,36 @@ test("11.17: stand-ins: one entry per create; only their own call names them; a 
   } finally { w.done(); }
 });
 
+test("11.17: second review (SPB-072): two module documents keep both checks; a refused write isn't a change; a skipped create keeps a landed one", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    // the domain model and module security of one module: the check must cover both types
+    const s = `(update DomainModels$DomainModel Main (set (id "e") :documentation "x")) (update Security$ModuleSecurity Main (insert (into (id "ms") moduleRoles) (ModuleRole "R" "d")))`;
+    run("before-write.mjs", lisp(s, { tool_use_id: "a1" }), w.env);
+    run("after-tool.mjs", answer(s, ["success", "success"], { tool_use_id: "a1" }), w.env);
+    assert.equal(ledger(w.ws).pending["main"].type, "");
+    run("after-tool.mjs", answer("(check-errors :type Security$ModuleSecurity :document Main)", ["No problems found"], { tool_use_id: "a2" }), w.env);
+    assert.ok(ledger(w.ws).pending["main"], "a typed check doesn't clear both");
+    run("after-tool.mjs", answer("(check-errors :document Main)", ["No problems found"], { tool_use_id: "a3" }), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+    // problems at check 3, a refused update, the same problems at check 3: not a stale checker
+    const prob = '(problems (Main.ACT_A Microflows$Microflow (error "Bad" ("-"))) :check 3 :page (1 1 1))';
+    run("before-write.mjs", lisp(`(update Microflows$Microflow Main.ACT_A (set (id "a") :documentation "x"))`, { tool_use_id: "b1" }), w.env);
+    run("after-tool.mjs", answer("(check-errors :document Main.ACT_A)", [prob], { tool_use_id: "b2" }), w.env);
+    const bad = `(update Microflows$Microflow Main.ACT_A (set (id "zz") :documentation "y"))`;
+    run("before-write.mjs", lisp(bad, { tool_use_id: "b3" }), w.env);
+    run("after-tool.mjs", answer(bad, ["error: no element with id zz"], { tool_use_id: "b3" }), w.env);
+    const out = run("after-tool.mjs", answer("(check-errors :document Main.ACT_A)", [prob], { tool_use_id: "b4" }), w.env);
+    assert.doesNotMatch(JSON.stringify(out ?? ""), /checker is probably stale/);
+    // a create that ran, a refused update, the same create skipped: the first still owes its check
+    const twice = `(create Constants$Constant Main "" (Constant 'Limit')) (update Microflows$Microflow Main.ACT_A (set (id "zz") :x 1)) (create Constants$Constant Main "" (Constant 'Limit'))`;
+    run("before-write.mjs", lisp(twice, { tool_use_id: "c1" }), w.env);
+    run("after-tool.mjs", answer(twice, ["Created Main.Limit", "error: no element", "(skipped)"], { tool_use_id: "c1" }), w.env);
+    assert.ok(ledger(w.ws).pending["main.limit"]);
+  } finally { w.done(); }
+});
+
 test("11.17: a create named by a binding takes Studio Pro's name; a skipped create owes nothing; a delete owes a whole-app check", () => {
   const w = workspace();
   try {

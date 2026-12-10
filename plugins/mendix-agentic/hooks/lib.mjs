@@ -175,7 +175,9 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
     const prev = ledger.pending[k];
     ledger.pending[k] = {
       name: d.name,
-      type: d.type,
+      // two documents under one name (a module's domain model and its module security, on 11.17 where a check takes
+      // a type) keep no type: their check then covers every type under that name
+      type: prev && prev.type !== d.type ? "" : d.type,
       firstAt: prev ? prev.firstAt : now,
       lastAt: now,
       agentId: event.agent_id || null,

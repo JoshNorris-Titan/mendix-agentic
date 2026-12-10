@@ -257,6 +257,55 @@ test("a mention, a near-miss branch name, another project, or a declined prompt 
   assert.equal(decide(cmd("switch main"), [said("switch to main"), interrupted]).decision, "deny");
 });
 
+test("a report word inside an ask to fix something doesn't make the sentence a report (SPB-072)", () => {
+  for (const text of [
+    "Make a branch AOX-1117-order-args and fix the 14 Order errors on it, then run the app, commit and push.",
+    "make a branch AOX-1117-order-args, then fix what failed",
+    "Fix the 14 Order errors, then make a branch AOX-1117-order-args and commit.",
+  ]) assert.equal(decide(cmd("branch AOX-1117-order-args"), [said(text)]).decision, "allowed", text);
+  for (const text of [
+    "creating the branch AOX-1117-order-args failed with errors",
+    "make a branch AOX-1117-order-args failed earlier",
+    "why make a branch AOX-1117-order-args",
+    "it failed, make a branch AOX-1117-order-args",
+    "I asked: make a branch AOX-1117-order-args; why did that fail",
+    "the fix failed, make a branch AOX-1117-order-args",
+  ]) assert.equal(decide(cmd("branch AOX-1117-order-args"), [said(text)]).decision, "deny", text);
+  // a report placed after the step, in a clause of its own, is still a report (review round 3)
+  for (const text of [
+    "The last step, switch to main, failed",
+    "Earlier, switch to main and it broke everything",
+    "Yesterday: checkout main, then everything failed with errors",
+  ]) assert.equal(decide(cmd("switch main"), [said(text)]).decision, "deny", text);
+  // a fix clause ends at a colon too, and a noun "fix" followed by what happened to it isn't an ask (review round 4)
+  for (const text of [
+    "Please fix: switch to main failed",
+    "Fix this: checkout main fails with errors",
+    "switch to main, resolve failed with errors",
+    "Switch to main and fix failed",
+  ]) assert.equal(decide(cmd("switch main"), [said(text)]).decision, "deny", text);
+  assert.equal(decide(cmd("branch X-1"), [said("fix the build: make a branch X-1 broke it")]).decision, "deny");
+  // the branch name's own words don't count either way, and it is blanked only as a whole word
+  assert.equal(decide(cmd("branch feature/and-fix"), [said("make a branch feature/and-fix failed")]).decision, "deny");
+  assert.equal(decide(cmd("branch fix-errors"), [said("make a branch fix-errors")]).decision, "allowed");
+  assert.equal(decide(cmd("branch ticket/fix-errors"), [said("make a branch fix-errors")]).decision, "allowed");
+  assert.equal(decide(cmd("branch ai"), [said("make a branch ai, it failed")]).decision, "deny");
+  assert.equal(decide(cmd("switch ai"), [said("switch to ai; that failed")]).decision, "deny");
+  assert.equal(decide(cmd("switch bugfix/errors"), [said("switch to bugfix/errors, errors everywhere")]).decision, "deny");
+  // only the errors being fixed are set aside, never the rest of the clause (review round 5)
+  for (const text of [
+    "Fix the errors so switch to main stops failing",
+    "Fix it so I can just switch to main without errors",
+    "Switch to main, fix still failing",
+    "Ok switch to main; fix keeps failing on this branch",
+    "switch to main, fix also failed",
+    // a noun "fix" whose errors are the subject of what follows (review round 6)
+    "Switch to main, fix errors keep showing up",
+    "Switch to main; resolve errors are back again",
+  ]) assert.equal(decide(cmd("switch main"), [said(text)]).decision, "deny", text);
+  assert.equal(decide(cmd("switch main"), [said("switch to main and also fix the remaining errors")]).decision, "allowed");
+});
+
 test("SPB-046: a push or pull goes ahead whatever Josh's latest message says, and spends none of his asks", () => {
   for (const [text, step] of [
     ["The commit and push failed.", "push"], ["don't push anything yet", "push"], ["fix the label", "push"],
