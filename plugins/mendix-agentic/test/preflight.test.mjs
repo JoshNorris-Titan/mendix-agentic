@@ -665,22 +665,56 @@ test("who sees what: a page new in the change shows its gates as ADDED", () => {
   }
 });
 
-// SPB-096: the pre-write hook gives netsh as much of NETSH_SLOW_MS as its budget spares, never less than the old 8 s,
-// and its worst case stays under the hook's own limit in hooks.json.
-test("pre-write hook: the listener table gets the budget's spare time, not 8 s, and the worst case fits the hook's limit", async () => {
-  const { netshLimit, NETSH_AFTER_MS, NETSH_FLOOR_MS } = await import(new URL("../hooks/model-preflight.mjs", import.meta.url));
+// SPB-096: netsh gets what the hook's hard deadline spares (not a flat 8 s), the checkout's git calls stop at that
+// deadline, and the blocking steps' worst case stays at least 5 s under the hook's limit in hooks.json, for a read
+// that starts at any point from 0 to the hook's whole budget.
+test("pre-write hook: netsh and the checkout run against a hard deadline under the hook's limit, wherever the read starts", async () => {
+  const pf = await import(new URL("../hooks/model-preflight.mjs", import.meta.url));
   const { NETSH_SLOW_MS } = await lib("app-identity.mjs");
-  assert.equal(netshLimit(0), 39000, "started at once: the 75 s budget less 36 s for the slow steps after it");
-  assert.ok(netshLimit(0) > 25000, "longer than netsh took on studio-box (about 25 s, SPB-049)");
-  assert.equal(netshLimit(10000), 29000, "time spent before the read comes off it");
-  assert.equal(netshLimit(60000), NETSH_FLOOR_MS, "late: the old 8 s, no less");
-  assert.ok(netshLimit(-1e6) <= NETSH_SLOW_MS);
-  // the read blocks, so the budget timer can't cut it short: up to 40 s before it (an MCP connect, the lock's
-  // tasklist), the read at its limit, then the slow steps after it, all inside the hook's limit with 5 s to spare
   const hooks = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8"));
-  const preWrite = hooks.hooks.PreToolUse.flatMap((m) => m.hooks).find((h) => /pre-write\.mjs/.test(h.command));
-  for (let e = 0; e <= 40000; e += 1000) assert.ok(e + netshLimit(e) + NETSH_AFTER_MS <= preWrite.timeout * 1000 - 5000, `${e} ms before the read`);
-  // the hook passes that limit to portOwner (proveApp's default would be 8 s)
+  const limitMs = hooks.hooks.PreToolUse.flatMap((m) => m.hooks).find((h) => /pre-write\.mjs/.test(h.command)).timeout * 1000;
+  const budget = Number(fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8").match(/const BUDGET_MS = (\d+);/)[1]);
+  assert.ok(pf.HARD_MS <= limitMs - 5000, `HARD_MS ${pf.HARD_MS} keeps 5 s under the hook's ${limitMs} ms`);
+  assert.equal(pf.HARD_MS, limitMs - pf.HARD_MARGIN_MS);
+  assert.equal(pf.CHECKOUT_WORST_MS, 60000, "the checkout's real worst case: 5 git calls at 8 s and ls-remote at 20 s");
+  assert.equal(pf.netshLimit(0), 49000, "started at once: well over the 25 s netsh took on studio-box");
+  assert.equal(pf.netshLimit(10000), 39000, "time spent before the read comes off it");
+  assert.equal(pf.netshLimit(48500), 0, "under a second left: the table isn't read at all");
+  assert.ok(pf.netshLimit(-1e6) <= NETSH_SLOW_MS);
+  for (let e = 0; e <= budget; e += 250) {
+    const w = pf.worstCaseMs(e);
+    assert.ok(w <= limitMs - 5000, `a read starting ${e} ms in: worst ${w} ms`);
+    const l = pf.netshLimit(e);
+    if (l) assert.ok(e + l + pf.PORT_AFTER_MS + pf.CHECKOUT_MIN_MS <= pf.HARD_MS, `${e}: room is left for the checkout`);
+  }
+  // the owner gets the limit worked out when the read starts; with no time left it isn't called
+  const seen = [];
+  const fake = (port, run, ms) => { seen.push(ms); return 42; };
+  assert.equal(pf.ownerWithin(Date.now(), fake)(7796), 42);
+  assert.ok(seen[0] > 48000 && seen[0] <= 49000, String(seen[0]));
+  assert.equal(pf.ownerWithin(Date.now() - 60000, fake)(7796), null);
+  assert.equal(seen.length, 1);
   const src = fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8");
-  assert.match(src, /proveApp\(project, \{ mcp: conn, owner: \(port\) => portOwner\(port, undefined, netshLimit\(Date\.now\(\) - started\)\) \}\)/);
+  assert.match(src, /proveApp\(project, \{ mcp: conn, owner: ownerWithin\(started\) \}\)/);
+  assert.match(src, /checkoutCurrent\(project\.checkoutDir, \{ timeout: 20000, branch: "main", deadline: started \+ HARD_MS \}\)/);
+});
+
+test("checkoutCurrent with a deadline: none left means unreachable (asked), never behind, and no git call runs", async () => {
+  const { checkoutCurrent, OUT_OF_TIME } = await lib("checkout.mjs");
+  const dir = tmp("mx-deadline-");
+  try {
+    repo(dir);
+    fs.writeFileSync(path.join(dir, "a.txt"), "a");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "a");
+    const t = Date.now();
+    const r = checkoutCurrent(dir, { branch: "main", deadline: Date.now() + 500 });
+    assert.equal(r.status, "unreachable");
+    assert.equal(r.detail, OUT_OF_TIME);
+    assert.ok(Date.now() - t < 500, "returned without running git");
+    // time left: the check runs as before (no remote here, so unreachable for that reason, not for time)
+    const ok = checkoutCurrent(dir, { branch: "main", deadline: Date.now() + 60000 });
+    assert.equal(ok.branch, "main");
+    assert.notEqual(ok.detail, OUT_OF_TIME);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

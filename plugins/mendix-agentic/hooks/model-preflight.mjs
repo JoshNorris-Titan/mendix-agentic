@@ -29,15 +29,38 @@ import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/script
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
-// Which process serves the MCP port comes from Windows' listener table (netsh), which took about 25 s on studio-box
-// (SPB-049); the 8 s a hook used to give it reported "nothing is listening" there (SPB-096). The read blocks, so the
-// budget timer can't cut it short: it gets what the budget can spare once the slow steps that may still follow it are
-// set aside (NETSH_AFTER_MS: netstat's fallback 8 s, the port owner's tasklist 8 s, the checkout's ls-remote 20 s),
-// at most NETSH_SLOW_MS and never less than the old 8 s. Started at once, that is 39 s; the worst case stays inside
-// BUDGET_MS plus the floor, well under the hook's 90 s limit in hooks.json.
-export const NETSH_AFTER_MS = 36000;
-export const NETSH_FLOOR_MS = 8000;
-export const netshLimit = (elapsedMs) => Math.min(NETSH_SLOW_MS, Math.max(NETSH_FLOOR_MS, BUDGET_MS - elapsedMs - NETSH_AFTER_MS));
+// SPB-096. Which process serves the MCP port comes from Windows' listener table (netsh), which took 9 to 25 s on
+// studio-box; the 8 s a hook used to give it reported "nothing is listening" there. That read and the checkout's git
+// calls block, so the budget timer above can't cut them short. They run against a hard deadline instead, HARD_MS after
+// the hook starts, which keeps HARD_MARGIN_MS under the hook's 90 s limit in hooks.json:
+//   - netsh gets what is left once the blocking steps after it are set aside: PORT_AFTER_MS (netstat's fallback 8 s and
+//     the port owner's tasklist 8 s, in proveApp) and CHECKOUT_MIN_MS (room for the checkout's ls-remote). At most
+//     NETSH_SLOW_MS; 49 s when started at once. Under a second left: the table isn't read at all (the port's owner is
+//     then "unknown", which only notes, never refuses).
+//   - the checkout check (checkoutCurrent's `deadline`) cuts each git call to the time left and skips one with under a
+//     second left; that counts as "couldn't ask the server", so Josh is asked, never refused.
+// worstCaseMs(e) is the longest the blocking steps can run for a read that starts e ms in.
+export const HARD_MARGIN_MS = 5000;
+export const HARD_MS = 85000;
+export const PORT_AFTER_MS = 16000;
+export const CHECKOUT_MIN_MS = 20000;
+// checkoutCurrent with no deadline: two rev-parse, status, merge-base, rev-list at 8 s each, ls-remote at 20 s
+export const CHECKOUT_WORST_MS = 5 * 8000 + 20000;
+export const netshLimit = (elapsedMs) => {
+  const ms = Math.min(NETSH_SLOW_MS, HARD_MS - elapsedMs - PORT_AFTER_MS - CHECKOUT_MIN_MS);
+  return ms >= 1000 ? ms : 0;
+};
+export function worstCaseMs(elapsedMs) {
+  const limit = netshLimit(elapsedMs);
+  const afterPort = elapsedMs + (limit ? limit + PORT_AFTER_MS : 0);
+  // the checkout's calls end by the deadline; none starts with under a second left
+  return afterPort + Math.min(CHECKOUT_WORST_MS, Math.max(0, HARD_MS - afterPort));
+}
+// the limit is worked out when the read starts, so time spent before it (an MCP connect, the lock's tasklist) comes off
+export const ownerWithin = (started, owner = portOwner) => (port) => {
+  const limit = netshLimit(Date.now() - started);
+  return limit ? owner(port, undefined, limit) : null;
+};
 
 export async function preflight(event) {
   const started = Date.now();
@@ -95,15 +118,15 @@ export async function preflight(event) {
       const needsMcp = (Array.isArray(id.modules) && id.modules.length) || (id.marker && id.marker.path);
       let conn = null;
       if (needsMcp) { try { conn = await client(); } catch {} }
-      // the limit is worked out when the read starts, so time spent connecting first comes off it
-      const proof = await proveApp(project, { mcp: conn, owner: (port) => portOwner(port, undefined, netshLimit(Date.now() - started)) });
+      // netsh and the checkout run against the hook's hard deadline (HARD_MS, SPB-096)
+      const proof = await proveApp(project, { mcp: conn, owner: ownerWithin(started) });
       if (proof.status === "wrong") {
         decide("deny", `This connection is not ${project.name || "this workspace's app"}:\n${proof.lines.join("\n")}\nOpen the right app in Studio Pro (or fix mcpPort in .claude/mendix-project.json) before writing. Check with: node "${path.join(SCRIPTS, "which-app.mjs")}"`);
         return;
       }
       if (proof.status === "unknown") notes.push(`Which app the connection serves is not fully proven: ${proof.lines.filter((l) => !l.startsWith("ok")).join("; ")}.`);
 
-      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: "main" });
+      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: "main", deadline: started + HARD_MS });
       if (cur.status === "behind") {
         decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried.`);
         return;
