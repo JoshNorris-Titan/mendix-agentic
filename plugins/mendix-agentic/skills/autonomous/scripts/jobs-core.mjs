@@ -131,6 +131,17 @@ export function pickCall(flow, called, activityId) {
   return hits[0];
 }
 
+/** Only something that returns nothing can run on a queue (SPB-053, 11.12.6, `mx check`): a queued call to a microflow
+ * that returns a value is CE7033, to a Java action that returns one CE7038. `called` is the microflow or Java action
+ * unit the call names, `kind` the call's $Type (from calls()). Throws with what it returns. */
+export function requireReturnsNothing(kind, called) {
+  const java = kind === "Microflows$JavaActionCallAction";
+  const t = java ? called?.actionReturnType?.$Type : called?.microflowReturnType?.$Type;
+  if (t === (java ? "CodeActions$VoidType" : "DataTypes$VoidType")) return;
+  const what = (t ?? "no return type").replace(/^(CodeActions|DataTypes)\$|Type$/g, "");
+  throw new Error(`${called?.$QualifiedName ?? "the called " + (java ? "Java action" : "microflow")} returns ${what}; only a ${java ? "Java action" : "microflow"} that returns Nothing can run on a task queue (Studio Pro: ${java ? "CE7038" : "CE7033"}). Make it return Nothing, or queue a microflow that calls it and returns Nothing`);
+}
+
 /** Put call `c` (in flow unit `flow`) on queue `queue`, with retry `r` (null for none). Replaces any queue setting it had. */
 export function queueUseOps(flow, c, queue, r) {
   const qs = { $ID: id(), $Type: "Queues$QueueSettings", queue, retry: r };

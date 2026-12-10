@@ -53,6 +53,9 @@ before relying on it.
     Action on the queue; add `--retry fixed [--retries N --interval N]` or `--retry exponential [--retries N
     --initial N --max N]`, with `--unit seconds|minutes|hours`. `queue-off <Module.Flow> --call <Module.Called>`
     takes it off. When the flow calls the same thing twice it lists the activity ids; pick one with `--activity`.
+    Only a microflow or Java action that **returns Nothing** can run on a queue (`mx check`: CE7033 for a microflow,
+    CE7038 for a Java action), so `queue-use` refuses one that returns a value. A Call Java Action on a queue was
+    proven on 11.12.6 (SPB-053): with a fixed and an exponential retry, off again, and taken off by `delete queue`.
   - `rename queue <Module.Q> --to <NewName>` repoints every call on it. `delete queue <Module.Q>` takes every
     call off it, so they run the work right away (Josh, SPB-051); `--replace-with <Module.Q2>` moves them there
     instead. Both run `restructure.mjs` plan and apply, with its checks.

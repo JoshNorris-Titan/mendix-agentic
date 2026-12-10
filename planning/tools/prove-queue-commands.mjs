@@ -2,7 +2,13 @@
 // followed by `mx check`. Rename and delete go through restructure.mjs's library with the command's own checks
 // (makePlan + applyChecked + cliChecks), as the command line does. Throwaway or a proof copy only, never a real
 // checkout; open it with open-app.ps1 first. Fixtures are ZZ051_* in --module and removed at the end.
+// SPB-053 added the same on a Call Java Action step (queue-use with a retry, queue-off, delete queue): --java-action
+// names a Java action that returns Nothing (only those can be queued: CE7038; probe-queue-return-types.mjs makes
+// MyFirstModule.ZZ053_JA_Void), and --java-action-returning one that returns a value, which queue-use must refuse
+// (default FeedbackModule.XSS_Sanitizer). Every parameter is passed '' (a String) or `empty`.
+// --mpr overrides apps.json's path for the app (a machine where the checkout sits elsewhere).
 //   node planning/tools/prove-queue-commands.mjs <app key in apps.json> [--module <writable module>] [--evidence <dir>]
+//        [--java-action <Module.JavaAction> | none] [--java-action-returning <Module.JavaAction> | none] [--mpr <path>]
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -16,11 +22,15 @@ const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
 const evidence = flag("evidence", "spb-051-evidence");
 const MOD = flag("module", "MyFirstModule");
+const JA = flag("java-action", "MyFirstModule.ZZ053_JA_Void");
+const JA_RET = flag("java-action-returning", "FeedbackModule.XSS_Sanitizer");
+const mprFlag = flag("mpr");
 const [app] = argv;
 if (!app) { console.error("usage: node prove-queue-commands.mjs <app> [--module M]"); process.exit(2); }
 const here = path.dirname(fileURLToPath(import.meta.url));
 const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
-const A = apps.apps[app];
+const A = { ...apps.apps[app] };
+if (mprFlag) A.mpr = mprFlag;
 const version = A.version ?? apps.version;
 const mprDir = path.dirname(A.mpr);
 const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
@@ -117,7 +127,48 @@ await step(["queue-use", CALLER, "--call", TARGET, "--queue", Q], async () => { 
 await step(["queue-off", CALLER, "--call", TARGET], async () => { const s = await callSettings(); return { settings: s, ok: s === null }; });
 await step(["queue-off", CALLER, "--call", TARGET], null, { refuse: /isn't on a queue/ });
 
-for (const [t, n] of [["Microflows$Microflow", CALLER], ["Microflows$Microflow", TARGET], ["Queues$Queue", Q]]) if (await exists(t, n)) await m.remove((await m.byName(t, n)).$ID);
+// SPB-053: the same on a Call Java Action step. The queue setting sits on the Java action call itself
+// (Microflows$JavaActionCallAction.queueSettings), not on a microflowCall inside it.
+const JCALLER = `${MOD}.ZZ051_JaCaller`, JQ = `${MOD}.ZZ051_JQ`;
+const jaSettings = async () => {
+  const c = await m.byName("Microflows$Microflow", JCALLER);
+  const act = c.objectCollection.objects.find((o) => o.action?.$Type === "Microflows$JavaActionCallAction");
+  const qs = act.action.queueSettings;
+  return qs && { queue: qs.queue, retry: qs.retry && Object.fromEntries(Object.entries(qs.retry).filter(([k]) => !k.startsWith("$") || k === "$Type")) };
+};
+const JCALLER2 = `${MOD}.ZZ051_JaCallerRet`;
+async function javaCaller(name, JA) {
+  const ja = await m.byName("JavaActions$JavaAction", JA);
+  const jcal = structuredClone(fx.MF_SPB021_Caller); jcal.name = name;
+  const activity = jcal.objectCollection.objects.find((o) => o.action?.$Type === "Microflows$MicroflowCallAction");
+  activity.action = { $ID: crypto.randomUUID(), $Type: "Microflows$JavaActionCallAction", queueSettings: null, errorHandlingType: "Rollback", javaAction: JA, useReturnVariable: false, outputVariableName: "",
+    parameterMappings: (ja.actionParameters ?? []).map((p) => ({ $ID: crypto.randomUUID(), $Type: "Microflows$JavaActionParameterMapping", parameter: `${JA}.${p.name}`,
+      parameterValue: { $ID: crypto.randomUUID(), $Type: "Microflows$BasicCodeActionParameterValue", argument: p.actionParameterType?.type?.$Type === "CodeActions$StringType" ? "''" : "empty" } })) };
+  await m.create(jcal, MOD);
+  const jbase = await mx();
+  log.push({ command: `fixture ${MOD}.${name} calls ${JA} (${(ja.actionParameters ?? []).length} parameter(s), each '' or empty)`, mx: jbase.summary, pass: !jbase.errors.length, mxErrors: jbase.errors.length ? jbase.errors : undefined });
+  console.log(`${jbase.errors.length ? "FAIL" : "PASS"} fixture ${MOD}.${name} -> ${JA} | ${jbase.summary}`);
+  ok &&= !jbase.errors.length;
+}
+if (JA_RET !== "none") {
+  await javaCaller("ZZ051_JaCallerRet", JA_RET);
+  await step(["queue-new", JQ], async () => ({ ok: await exists("Queues$Queue", JQ) }));
+  // a Java action that returns a value can't run on a queue (CE7038): refused, nothing written
+  await step(["queue-use", JCALLER2, "--call", JA_RET, "--queue", JQ, "--retry", "fixed"], null, { refuse: /returns \w+; only a Java action that returns Nothing/ });
+  await m.remove((await m.byName("Queues$Queue", JQ)).$ID);
+}
+if (JA !== "none") {
+  await javaCaller("ZZ051_JaCaller", JA);
+  await step(["queue-new", JQ], async () => ({ ok: await exists("Queues$Queue", JQ) }));
+  await step(["queue-use", JCALLER, "--call", JA, "--queue", JQ, "--retry", "fixed", "--retries", "3", "--interval", "20"], async () => { const s = await jaSettings(); return { ...s, ok: s?.queue === JQ && s.retry?.$Type === "Queues$QueueFixedRetry" && s.retry.retries === 3 && s.retry.interval === 20 }; });
+  await step(["queue-use", JCALLER, "--call", JA, "--queue", JQ, "--retry", "exponential", "--retries", "5", "--initial", "1", "--max", "30", "--unit", "minutes"], async () => { const s = await jaSettings(); return { ...s, ok: s?.queue === JQ && s.retry?.$Type === "Queues$QueueExponentialRetry" && s.retry.maximumInterval === 30 && s.retry.intervalType === "Minutes" }; });
+  await step(["queue-off", JCALLER, "--call", JA], async () => { const s = await jaSettings(); return { settings: s, ok: s === null }; });
+  await step(["queue-off", JCALLER, "--call", JA], null, { refuse: /isn't on a queue/ });
+  await step(["queue-use", JCALLER, "--call", JA, "--queue", JQ, "--retry", "fixed"], async () => { const s = await jaSettings(); return { ...s, ok: s?.queue === JQ && s.retry?.$Type === "Queues$QueueFixedRetry" }; });
+  await step(["delete", "queue", JQ], async () => { const s = await jaSettings(); return { settings: s, ok: s === null && !(await exists("Queues$Queue", JQ)) && (await exists("Microflows$Microflow", JCALLER)) }; });
+}
+
+for (const [t, n] of [["Microflows$Microflow", CALLER], ["Microflows$Microflow", TARGET], ["Microflows$Microflow", JCALLER], ["Microflows$Microflow", JCALLER2], ["Queues$Queue", Q], ["Queues$Queue", JQ]]) if (await exists(t, n)) await m.remove((await m.byName(t, n)).$ID);
 const end = await mx();
 console.log(`cleaned up: ${end.summary}`);
 ok &&= !end.errors.length;

@@ -109,7 +109,9 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
   left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through
   `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
-  existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools).
+  existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools). The called microflow
+  or Java action must return Nothing: a queued call to one that returns a value is `CE7033` (microflow) or
+  `CE7038` (Java action) at `mx check` (SPB-053); `queue-use` refuses it, `mf-build.mjs` does not check it.
 
 A spec, for the shape (step kinds are listed in the script's header):
 

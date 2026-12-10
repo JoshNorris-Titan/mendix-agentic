@@ -22,7 +22,8 @@
 // An event's microflow must exist and take no parameters. Deleting a microflow an event runs deletes the event too
 // (restructure.mjs, Josh, Gate 1 SPB-052); renaming or moving the microflow repoints it.
 // queue-use puts a Call Microflow or Call Java Action on a queue (replacing any queue setting it had); --call names
-// what the step calls, and --activity picks one when the flow calls it more than once. The queue flags and the
+// what the step calls, and --activity picks one when the flow calls it more than once. What it calls must return Nothing
+// (Studio Pro's CE7033 / CE7038; proven SPB-053), or queue-use refuses. The queue flags and the
 // operations they become are in jobs-core.mjs (SPB-051).
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
 // Usage: node jobs.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
@@ -32,7 +33,7 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { EVENT, QUEUE, describeSchedule, eventFlags, eventSetOps, newEvent, newQueue, pickCall, plain, qualified, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireRunnable, requireWholeConstant, retry } from "./jobs-core.mjs";
+import { EVENT, QUEUE, describeSchedule, eventFlags, eventSetOps, newEvent, newQueue, pickCall, plain, qualified, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireReturnsNothing, requireRunnable, requireWholeConstant, retry } from "./jobs-core.mjs";
 import { expect } from "./unit-json.mjs";
 
 const TYPES = { event: EVENT, queue: QUEUE };
@@ -88,6 +89,8 @@ export async function runJobs(m, args, { restructure, log = console.log } = {}) 
       if (!queue) throw new Error("give --queue <Module.Queue>");
       const r = retry(opt);
       await m.byName(QUEUE, queue); // refuse an unknown queue up front (it would be CE1613)
+      // only something that returns Nothing runs on a queue (CE7033 / CE7038, SPB-053)
+      requireReturnsNothing(c.kind, await m.byName(c.kind === "Microflows$JavaActionCallAction" ? "JavaActions$JavaAction" : "Microflows$Microflow", c.called));
       const { ops, written } = queueUseOps(flow, c, queue, r);
       const after = await m.ops(flow.$ID, ops);
       expect(`${a}'s call to ${c.called}`, plain(where(after)), plain(written));
