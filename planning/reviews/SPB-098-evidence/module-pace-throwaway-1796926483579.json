@@ -1,0 +1,74 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-12-10T18:14:43.579Z",
+ "calls": [
+  {
+   "what": "remove dbf3d46c-eefa-489b-a4fc-c7a2e2fdacc4",
+   "start": 1796926527759,
+   "end": 1796926528199
+  }
+ ],
+ "steps": {
+  "foldersAfterCreate": {
+   "themesource": true,
+   "javasource": false,
+   "javascriptsource": false
+  },
+  "defaultThemesource": [
+   "native",
+   "native\\design-properties.json",
+   "native\\main.js",
+   "public",
+   "settings.json",
+   "web",
+   "web\\design-properties.json",
+   "web\\main.scss"
+  ],
+  "apply outcome clean": {
+   "pass": true,
+   "detail": "clean"
+  },
+  "apply returned 15 s or more after the module delete answered": {
+   "pass": true,
+   "detail": {
+    "deleteAnswered": "2026-12-10T18:15:28.199Z",
+    "applyReturnedAfterMs": 15001
+   }
+  },
+  "module gone": {
+   "pass": true
+  }
+ },
+ "plan": {
+  "steps": [
+   "delete module ZZ098_M"
+  ],
+  "snapshot": [
+   "Projects$Module ZZ098_M",
+   "Microflows$Microflow ZZ098_Flow",
+   "DomainModels$DomainModel 73868601-9c28-4a25-8f8f-3924a6ac2f0b",
+   "Projects$ModuleSettings 22e0c2b8-9128-4385-b89f-ded89a3f3893",
+   "Security$ModuleSecurity 0b712b30-ba70-45c0-a187-45d87f6d22e2"
+  ]
+ },
+ "apply": {
+  "outcome": "clean",
+  "why": [],
+  "held": [
+   {
+    "module": "ZZ098_M",
+    "from": "C:\\Users\\josh52\\Mendix\\spb-throwaway\\themesource\\zz098_m",
+    "to": "C:\\Users\\josh52\\AppData\\Local\\Temp\\spb098-hold-1796926527443\\themesource\\zz098_m"
+   }
+  ],
+  "ms": 15757,
+  "calls": [
+   {
+    "what": "remove dbf3d46c-eefa-489b-a4fc-c7a2e2fdacc4",
+    "start": 1796926527759,
+    "end": 1796926528199
+   }
+  ]
+ }
+}
