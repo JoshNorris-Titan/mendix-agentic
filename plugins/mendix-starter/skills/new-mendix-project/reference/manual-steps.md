@@ -47,7 +47,7 @@ from the templates.
 | B5 | Delete the Administration module | After the account pages exist (6b) | `list_modules` |
 | B6 | Every parked item | One row each, added during the run: the exact action and how Claude checks it | as written on the row |
 | B7 | Best Practice Recommender | Look at the pane; anything left goes into `docs/security.md` as an accepted exception or a fix | Josh's word (no tool reads it) |
-| B8 | Commit | From Studio Pro, when Josh is happy | `/version-control/status.json` |
+| B8 | Commit | The next session commits through the suite's `version-control` skill, when Josh is happy | `/version-control/status.json` |
 
 There is no B2 any more: Claude creates the scheduled event `ChangeLog_Prune` itself with the suite's
 `jobs.mjs` (`scaffold-core-module` step 6, `scaffold-core-module/reference/scheduled-jobs.md`). The other

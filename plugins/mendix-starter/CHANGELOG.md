@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2.0 (2026-12-10)
+
+**Needs mendix-agentic 2.25.0** (the dependency is now `^2.25.0`). Nothing for an existing project to do; templates
+already copied into a project keep their old wording until someone updates them.
+
+**Claude creates the starter's scheduled events itself (SPB-054).** `scaffold-core-module` makes `Core.ChangeLog_Prune`
+(daily 04:00, Server time) and `add-email` makes `Core.SendQueuedEmails` (every 2 minutes) with the suite's `jobs.mjs`,
+each disabled in the model and moved into `997. Scheduled Events`; check 8 reads the folder back. The old manual step
+made them enabled; to run one locally, `jobs.mjs event-set <Module.Event> --enabled true`, then off again. Sitting B2
+is gone (the other item numbers are unchanged). If `jobs.mjs` is refused (no model service, or model writes not
+approved), the event is parked with its exact shape: under Sitting B6 in a setup run, or in the ticket's manual steps.
+`add-email` gives copy-pasteable move commands.
+
+**Commits go through version-control (SPB-078).** The `new-mendix-project` and `scaffold-model-structure` skills, the
+unit-testing reference, the setup's manual-steps list (Sitting B8) and the workspace templates (`CLAUDE.md`,
+`gitignore`) say commits and pushes of the app go through the suite's `version-control` skill or a
+hands-off run's `commit.mjs`, not "Josh commits from Studio Pro". Setup doesn't commit; the next session does.
+
 ## 2.1.0 (2026-11-16)
 
 **The environments step is part of `new-mendix-project`.** Nothing for an existing project to do.

@@ -1,5 +1,95 @@
 # Changelog
 
+## 2.25.0 (2026-12-10)
+
+**What a project must do:**
+- **Hands-off runs write their plan with Write/Edit only.** From the start of a run, any shell command that names the
+  plans folder and does more than read is refused (Phase A's own `mkdir` of the plans folder and the copy of
+  `gate-2-plan/templates/plan.md` to a plan that doesn't exist yet still pass, with plain literal paths). A run session that used the shell for plan files will see
+  the refusal and be told to use Write/Edit.
+- **An 11.17.0 project no longer needs `commitVia: "studio-pro"`.** A hands-off run on 11.17.0 committed and pushed
+  through the default `git` route with no Josh step (SPB-086), so either route works there.
+- **To open two 11.17.0 apps side by side, give each workspace its own `mcpPort`** (the dry run warns when two
+  known workspaces share one; the launch refuses while the port is already listening).
+- Nothing else. `mendix-starter` 2.2.0 needs this version (its check reads `jobs.mjs show`'s new `folder`).
+
+**Two Studio Pro 11.17.0 side by side (SPB-049).** Launching an app on 11.17.0 no longer refuses while another 11.17.0
+Studio Pro is open. The same app open twice still refuses. On every other version, another open Studio Pro of it
+still refuses.
+- **On every version**, launches of one Studio Pro version now take turns through a launch lock
+  (`%LOCALAPPDATA%\Mendix\launch-<version>.lock`) and run their checks again inside it; a second one waits and says so. A launch run by the suite (session start, revive, hands-off) waits at most 2 minutes; Josh's
+  own launch up to 10.
+- On 11.17.0 the launch keeps its MCP port set until Studio Pro reads it (`hold-mcp-port.mjs`, stopped on every exit
+  path and when its launcher dies), then proves the port is its own Studio Pro's (reading the listener table up to 3
+  times; `UNPROVEN` if it can't) and that the other Studio Pros kept theirs (`MOVED`).
+- On 11.17.0 a launch also refuses while another checkout of the same app is open with the model service (they would
+  share its token), and warns when two known workspaces on the version share an `mcpPort`. The run configuration is
+  set before the port guard starts.
+- On 11.17.0 session start's launch lock is per workspace; a second session starting at the same moment is told to
+  run `/open-studio-pro` once the first launch is done.
+- `which-app.mjs` allows a slow listener table (up to 60 s). On every version the suite's reopen and session-start
+  launches now allow up to 30 minutes (were 12 and 15).
+- Known limit: a preference changed in one 11.17 Studio Pro can be undone when the other one closes, since each writes
+  its whole settings row back. The next launch sets the port again.
+
+**A create Studio Pro refuses no longer traps the session (SPB-058).** On 11.12 a refused create comes back looking
+like a success (`Creating documents failed (1 of 1): ERROR: '…' cannot be created.`). Before, the hook recorded it as
+unchecked and unsaved and the error gate then blocked on a document that never existed. Now a document named in an
+`ERROR` line of a refused or partly successful `ped_create_document` owes no error check and no save, when the call
+asked for that name once and no other write touched it. A bare `ERROR` reply (a timeout or a server error), a refused
+update, a page patch, a module create, and a reported failure all stay tracked. On 11.15 a refused create may arrive as
+a failure, so it stays tracked there.
+
+**On 11.17, `commit.mjs --via studio-pro` parks on any failed push (SPB-085)**, including an outright refusal with no timeout
+and no sign-in box ("Never commit again; park"), instead of the old "remote … is X, not Y" refusal.
+
+**The approval hook is tighter, and reads of plans pass (SPB-059, SPB-083).**
+- The approval wording can be quoted in a doc or note (an Edit, MultiEdit, Write or NotebookEdit of a file outside
+  `work/plans`). It is refused in every shell command and other tool, and an approval line's shape as far as
+  "· sha256" (with or without the hash) is refused anywhere.
+- Edits to a plan are checked by their result: an Edit or MultiEdit that changes the Approvals section or builds an
+  approval line is refused; a Write of a plan is refused if the plan has the section or its new text has any line
+  that looks like part of an approval; NotebookEdit of a plan always is.
+- Any tool on another MCP server (not the Mendix one) that names `work/plans` or a plan is refused, even a read, in
+  every session: the hook can't tell. Path aliases (`::$DATA`, `\\?\`, trailing dots) count as
+  the plan.
+- Plain reads of a plan pass: `sed -n` ranges and patterns, `head`, `tail`, `cat`, `nl`, `cut`, `sort`, `test`/`[`,
+  `grep` (including `"A\|B"` patterns), `ls`/`cat`/`grep` with a glob, `git --no-pager`, `|| true`, and PowerShell
+  `gc`/`Select-Object`/`Measure-Object`/`Select-String`.
+- A command that names the plans folder counts as a write if it has a `$` expansion, a backtick, a Bash backslash
+  outside quotes, a glob (except in a line of only `cat`/`grep`/`ls`/`head`/`tail`/`wc`/`nl`/`cut`), a `#` comment, a
+  subshell or block, a redirect to a file, a background `&`, or (PowerShell) a splat or typographic quotes or dashes.
+- In a run, `cd` into the plans folder is refused. A shell already inside it counts as naming it, in any session.
+- Known limits, in the hook's header: the suite's own `approvals.mjs` or review server driven by hand, git or tar
+  restoring a plan, swapping `current-ticket`, running `gate.mjs` without the run marker, PATH shadowing, and an
+  approval line pieced together across edits of a file outside `work/plans`.
+
+**`jobs.mjs queue-use` refuses a call that returns a value (SPB-053).** Studio Pro only runs something that returns
+Nothing on a task queue (`mx check` CE7033 / CE7038); before, the write went through and `mx check` failed. A Call Java
+Action on a queue is now proven on 11.12.6 (fixed and exponential retry, `queue-off`, `delete queue`).
+
+**`jobs.mjs show event|queue` prints the unit's `folder`** (read from the `.mpr`; `null` if it can't be read) (SPB-054).
+
+**Module creates and deletes (SPB-042).** Two back to back hung Studio Pro 11.12.6 in 2 of 8 rounds; the cause isn't
+known. `studio-pro-authoring` *scripts* now advises about 15 s between module creates and deletes (an unproven
+precaution) and treats a module call with no answer in 2 minutes as this hang.
+
+**The planning repo's opener (`planning/tools/open-app.ps1`, not part of the plugin) writes the model-service token
+where `model.mjs` reads it (SPB-044).** `model.mjs` exports `tokenFileFor(app)`. Nothing changes for projects.
+
+**Untrusted workspaces (SPB-084).** A workspace Josh never trusted in Claude Code loses only its `permissions.allow`
+(and `additionalDirectories`); kickoff's `--allowedTools` stays a run's only grant, and kickoff never trusts a
+workspace. `run.md` tells a run session that a tool outside its list (WebFetch, WebSearch) may be refused and to do
+without it or park. A test pins kickoff's list.
+
+**Docs say commits go through version-control (SPB-078).** Commits and pushes of the app go through the
+`version-control` skill (`vc.mjs`) or a hands-off run's `commit.mjs`, not "Josh commits from Studio Pro". The
+`studio-pro-commit` floor rule's wording says Claude never calls `vc_commit`/`vc_push` on the connection directly; its
+id, hook and `autonomous.commitVia` exception are unchanged.
+
+**Shipped in 2.23.0 without a note:** the Studio Pro trap list's row that a popup's × rolls back the form behind it
+(SPB-062).
+
 ## 2.24.0 (2026-12-09)
 
 **What a project must do:** a project on Studio Pro **11.17.0** (that exact version; other 11.17 patches are still
