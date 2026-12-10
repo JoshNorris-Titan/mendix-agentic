@@ -77,3 +77,5 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - Re-review E: no blocking bugs; last small batch sent (empty JSON, cleanup on failed start, known limits). Merge after, no 3rd review.
 - F fixes done: 0df87bc (evidence in repo, E8/E9 web probe observed, test pinned). Ready to merge. Criteria for SPB-084 in agent report (7 boxes). Follow-ups for Josh: WebSearch in kickoff $allowed? (WebFetch absent in -p); trust per workspace.
 - E final: da76910; open-app tests 12/12. Ready to merge (plugin tests run 2 in planning/reviews/spb-044-evidence/plugin-tests-review-fixes.txt; main full run at merge covers it).
+- B fixes: d10b187; all reviewer forgeries blocked; new rule: hands-off run refuses non-read shell commands naming plans from start. Round-2 review launched (bypass + false blocks on suite steps).
+- C fixes done (11 files, uncommitted) -> asked to commit. Tests: starter 8/8; suite 635/644 with 3 timing flakes, pass alone.

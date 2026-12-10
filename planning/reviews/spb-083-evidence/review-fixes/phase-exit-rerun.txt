@@ -3,3 +3,20 @@
 ✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (14954.8425ms)
 ✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (4844.5958ms)
 ✔ a review page server the session left running is kept, and named as kept (12210.7822ms)
+✔ the suite's own hook still running as the session exits (the backup push) is kept (14080.8851ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (11841.1931ms)
+✔ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (22251.6732ms)
+✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (11945.6441ms)
+✔ an ended session whose result is an error exits 1 (11417.0825ms)
+✔ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (14971.8822ms)
+✔ ended-by-the-run lines parse (0.226ms)
+✔ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (11125.5219ms)
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (12919.7847ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144234.7643
