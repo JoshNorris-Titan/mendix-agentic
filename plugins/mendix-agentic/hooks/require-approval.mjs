@@ -6,10 +6,11 @@
 //   Gate 3 work: any tool on an MCP server whose name contains "mendix", except the read-only ones below. An unknown
 //                tool on it counts as a write. Studio Pro 11.17's lisp_run_script is a read when every command in its
 //                script only reads (lib/lisp.mjs).
-//   Always:      any tool call whose input carries an approval line (only the review page writes those), and any
-//                Edit/Write of a plan file (work/plans/*.md) that touches its "## Approvals" section, or a shell
-//                command naming work/plans that does more than read while a plan there has one, in a hand
-//                session too
+//   Always:      any tool call whose input carries an approval line in its own shape, up to its hash (only the
+//                review page writes those; text that only quotes the wording, with no hash, passes), any call that
+//                could write a plan file and quotes the wording at all, and any Edit/Write of a plan file
+//                (work/plans/*.md) that touches its "## Approvals" section, or a shell command naming work/plans that
+//                does more than read while a plan there has one, in a hand session too
 // Everything else passes. A command can still reach the app in ways this can't see (a script that writes there); it
 // catches the ordinary route, so a slip is stopped. Registered in hooks.json for every tool.
 import fs from "node:fs";
@@ -33,7 +34,12 @@ if (run) {
 
 const READS = new Set(["glob", "list_modules", "ped_check_errors", "ped_find_document", "ped_get_schema", "ped_list_folder",
   "ped_read_document", "pg_read_page", "read_file", "read_skill", "search_mendix_knowledge_base"]);
-const APPROVAL = /\*\*plan\*\* approved \S+ on the review page/;
+// An approval line as approvals.mjs writes it (APPROVAL_LINE), up to its hash: matched anywhere in any string of the
+// input, not anchored, so one inside a shell command (its backticks escaped) or with its browser part left off is
+// still caught. Text that only quotes the wording (a bug report, a doc) has no hash and passes, unless the call could
+// write a plan file (WORDING).
+const APPROVAL = /\*\*plan\*\* approved \S+ on the review page · sha256 \W{0,3}[0-9a-f]{16}/;
+const WORDING = /\*\*plan\*\* approved \S+ on the review page/;
 const HEADING = "## Approvals";
 const FILE_EDITS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 const SHELLS = new Set(["Bash", "PowerShell"]);
@@ -44,6 +50,13 @@ const isPlanFile = (p) => {
   const abs = path.resolve(here, String(p || ""));
   return path.dirname(abs).toLowerCase() === plansDir.toLowerCase() && abs.toLowerCase().endsWith(".md");
 };
+// every string in a tool's input, at any depth
+const strings = (v) => typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
+const namesPlans = (cmd) => /work[\\/]+plans/i.test(cmd);
+const onlyReads = (cmd) => READ_ONLY_CMD.test(cmd) && !/[;&|>`]|\$\(/.test(cmd);
+// a call that could write a plan file: an edit of one, or a shell command naming work/plans that does more than read
+const atPlan = (tool, args) => FILE_EDITS.has(tool) ? isPlanFile(args.file_path ?? args.notebook_path)
+  : SHELLS.has(tool) && namesPlans(String(args.command ?? "")) && !onlyReads(String(args.command ?? ""));
 const read = (p) => { try { return fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n"); } catch { return null; } };
 
 // The Approvals section of a plan file is the review page's (serve.mjs) alone: a session never writes, edits or
@@ -65,7 +78,7 @@ function touchesApprovals(tool, args) {
   }
   if (SHELLS.has(tool)) {
     const cmd = String(args.command ?? "");
-    if (!/work[\\/]+plans/i.test(cmd) || (READ_ONLY_CMD.test(cmd) && !/[;&|>`]|\$\(/.test(cmd))) return false;
+    if (!namesPlans(cmd) || onlyReads(cmd)) return false;
     let files = [];
     try { files = fs.readdirSync(plansDir).filter((f) => f.endsWith(".md")); } catch {}
     return files.some((f) => (read(path.join(plansDir, f)) ?? "").includes(`\n${HEADING}\n`));
@@ -78,7 +91,8 @@ process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
   let call;
   try { call = JSON.parse(input); } catch { block("the approval hook couldn't read the tool call"); }
-  if (APPROVAL.test(JSON.stringify(call.tool_input ?? {}))) block("approval lines are written only by the review page when Josh presses Approve");
+  const args = call.tool_input ?? {}, said = strings(args);
+  if (said.some((t) => APPROVAL.test(t)) || (atPlan(call.tool_name ?? "", args) && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Josh presses Approve");
   if (touchesApprovals(call.tool_name ?? "", call.tool_input ?? {})) {
     block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan that has one");
   }

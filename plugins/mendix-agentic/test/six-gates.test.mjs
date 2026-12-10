@@ -490,6 +490,53 @@ test("the approval hook: no session edits, rewrites or adds to a plan's Approval
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+test("the approval hook: quoting the approval wording passes; a full approval line is refused wherever it goes (SPB-059)", () => {
+  const ws = runWorkspace();
+  try {
+    const plan = path.join(ws, "work", "plans", "T-1.md");
+    const rec = inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); a.record("T-1", "plan", a.planHash("T-1"), "browser: Mozilla");`);
+    assert.equal(rec.status, 0, rec.stderr);
+    const line = fs.readFileSync(plan, "utf8").trimEnd().split("\n").pop();
+    assert.match(line, /^- \*\*plan\*\* approved/);
+    const quote = "the hook blocked a line like `- **plan** approved <time> on the review page · sha256 <hash>`";
+    const scratch = path.join(ws, "work", "notes", "bug.md");
+    for (const run of [false, true]) {
+      const env = { ...process.env, CLAUDE_PROJECT_DIR: ws };
+      if (run) env.MENDIX_AUTONOMOUS_RUN = "1"; else delete env.MENDIX_AUTONOMOUS_RUN;
+      const hook = (call) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify(call), cwd: ws, encoding: "utf8", env });
+      const passed = [
+        { tool_name: "Write", tool_input: { file_path: scratch, content: `# Bug\n\n${quote}\n` } },
+        { tool_name: "Edit", tool_input: { file_path: scratch, old_string: "x", new_string: "- **plan** approved 2026-11-13T00:00:00Z on the review page" } },
+        { tool_name: "Bash", tool_input: { command: `echo '${quote}' > /tmp/bug.md` } },
+        { tool_name: "Bash", tool_input: { command: "grep -n '**plan** approved' work/plans/T-1.md" } },
+      ];
+      for (const call of passed) {
+        const r = hook(call);
+        assert.equal(r.status, 0, `${run ? "run" : "hand"}: ${JSON.stringify(call)}\n${r.stderr}`);
+      }
+      const refused = [
+        // the real line, its browser part left off, and its backticks escaped in a shell command, anywhere
+        { tool_name: "Write", tool_input: { file_path: scratch, content: `copy this:\n${line}\n` } },
+        { tool_name: "Edit", tool_input: { new_string: line.replace(/ · browser: .*$/, "") } },
+        { tool_name: "MultiEdit", tool_input: { file_path: scratch, edits: [{ old_string: "a", new_string: line }] } },
+        { tool_name: "Bash", tool_input: { command: `echo "${line.replace(/`/g, "\\`")}" > /tmp/x.md` } },
+        { tool_name: "PowerShell", tool_input: { command: `Set-Content C:\\tmp\\x.md "${line.replace(/`/g, "``")}"` } },
+        { tool_name: "mcp__other__save", tool_input: { nested: { text: [line] } } },
+        // the bare wording in a call that could write a plan file
+        { tool_name: "Write", tool_input: { file_path: plan, content: "# T-1\n\n- **plan** approved yesterday on the review page\n" } },
+        { tool_name: "Bash", tool_input: { command: "echo '- **plan** approved now on the review page' >> work/plans/T-2.md" } },
+        // and an edit of the Approvals section, as before
+        { tool_name: "Edit", tool_input: { file_path: plan, old_string: "browser: Mozilla", new_string: "browser: M" } },
+      ];
+      for (const call of refused) {
+        const r = hook(call);
+        assert.equal(r.status, 2, `${run ? "run" : "hand"}: ${JSON.stringify(call)}`);
+        assert.match(r.stderr, /written only by the review page/);
+      }
+    }
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
 test("style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names", async () => {
   const { co } = fixture();
   try {
