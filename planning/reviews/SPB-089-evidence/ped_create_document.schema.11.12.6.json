@@ -1,0 +1,60 @@
+{
+ "server": {
+  "name": "mendix-studio-pro",
+  "version": "1.0.0"
+ },
+ "tool": {
+  "name": "ped_create_document",
+  "description": "Create one or more documents in a single call. Never create domain models.\n\n- documents: array of {documentType, moduleName, documentName, documentContent, folderPath?} objects\n- folderPath: optional folder within the module (e.g. \"FolderA/SubFolderB\"); folders are created if missing; omit for module root\n- Must call ped_find_document first for each; if a match exists, do NOT create\n- Get schemas before creating; read critical:true property descriptions\n- Include $Type for all $constructor/$element; NEVER include $ID\n- Use $id(/path) for by-id references: \"owner\": \"$id(/entities/0)\"\n- Prefer batching independent documents of the same type (e.g. multiple enumerations) to reduce round-trips",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "documents": {
+     "minItems": 1,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "documentType": {
+        "type": "string",
+        "description": "The full type name of the document to create (e.g., 'Microflows$Microflow', 'Pages$Page', 'Workflows$Workflow')"
+       },
+       "moduleName": {
+        "type": "string",
+        "description": "The name of the module where to create the document"
+       },
+       "documentName": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+        "description": "The name of the new document to create. Must start with a letter or underscore and can only contain letters, digits and underscores."
+       },
+       "documentContent": {
+        "description": "The content of the document. Must conform to the document type schema obtained from 'get_document_schema'."
+       },
+       "folderPath": {
+        "type": "string",
+        "description": "Folder path within the module where the document will be created (e.g. \"FolderA/SubFolderB\"). Folders are created automatically if they do not exist. Omit to create at the module root."
+       }
+      },
+      "required": [
+       "documentType",
+       "moduleName",
+       "documentName",
+       "documentContent"
+      ],
+      "additionalProperties": false
+     },
+     "description": "Array of documents to create."
+    }
+   },
+   "required": [
+    "documents"
+   ],
+   "additionalProperties": false
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ }
+}

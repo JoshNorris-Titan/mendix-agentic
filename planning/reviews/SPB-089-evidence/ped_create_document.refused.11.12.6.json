@@ -1,0 +1,29 @@
+{
+ "at": "2026-12-10T18:13:52.580Z",
+ "server": {
+  "name": "mendix-studio-pro",
+  "version": "1.0.0"
+ },
+ "tool": "ped_create_document",
+ "arguments": {
+  "documents": [
+   {
+    "documentType": "Queues$Queue",
+    "moduleName": "MyFirstModule",
+    "documentName": "ZZ089_Queue",
+    "documentContent": {
+     "$Type": "Queues$Queue"
+    }
+   }
+  ]
+ },
+ "result": {
+  "content": [
+   {
+    "type": "text",
+    "text": "Creating documents failed (1 of 1):\nERROR: 'MyFirstModule.ZZ089_Queue': Document type 'Queues$Queue' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   }
+  ],
+  "isError": false
+ }
+}

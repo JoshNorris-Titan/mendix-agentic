@@ -72,3 +72,7 @@ Releases: end of wave 1, end of wave 2.
 - 11:48 studio-box REBOOTED; all 6 agents stopped. Titan Time reopened at sign-in on 7782; closed again (Josh's earlier "close both").
   Resumed all six by SendMessage. Main synced with origin. Unknown leftover worktree dir agent-a8b1916abde17d2e6 (not ours?) — leave.
   TODO after 11.12.6 lane: reopen Titan Time.
+- Reviewer A: no blockers. Sent back: trust-write race + backup overwrite, settings/guard disagreement on mistyped values,
+  Jira comment refusal widened (edit/transition with comment, any jira comment tool), wording nits.
+  Live criteria SPB-104 #2 and SPB-105 #3 NOT met -> split into a follow-up live-check ticket at close.
+  Timing flake seen: sign-in-box.test.mjs "live stand-in window" (passes alone). Backup push timing out (ETIMEDOUT) — watch.

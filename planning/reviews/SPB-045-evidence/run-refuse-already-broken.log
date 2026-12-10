@@ -1,0 +1,13 @@
+﻿mx check baseline: 0 error(s)
+FAIL refuse-already-broken - POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout
+{
+ "name": "refuse-already-broken",
+ "opts": {
+  "action": "delete",
+  "target": "ZZ_RA.SUB_Old",
+  "replaceWith": "ZZ_RA.SUB_New"
+ },
+ "error": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
+ "ok": false
+}
+refusals {"delete Atlas_Core":"refused","delete System":"refused","rename module ZZ_RA":"no module ZZ_RA"}

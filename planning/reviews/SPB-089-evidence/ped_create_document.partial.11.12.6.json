@@ -1,0 +1,53 @@
+{
+ "at": "2026-12-10T18:13:52.597Z",
+ "server": {
+  "name": "mendix-studio-pro",
+  "version": "1.0.0"
+ },
+ "tool": "ped_create_document",
+ "arguments": {
+  "documents": [
+   {
+    "documentType": "Queues$Queue",
+    "moduleName": "MyFirstModule",
+    "documentName": "ZZ089_Queue",
+    "documentContent": {
+     "$Type": "Queues$Queue"
+    }
+   },
+   {
+    "documentType": "Enumerations$Enumeration",
+    "moduleName": "MyFirstModule",
+    "documentName": "ZZ089_Enum",
+    "documentContent": {
+     "$Type": "Enumerations$Enumeration",
+     "values": [
+      {
+       "$Type": "Enumerations$EnumerationValue",
+       "name": "One",
+       "caption": {
+        "$Type": "Texts$Text",
+        "items": [
+         {
+          "$Type": "Texts$Translation",
+          "languageCode": "en_US",
+          "text": "One"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "result": {
+  "content": [
+   {
+    "type": "text",
+    "text": "Creating documents failed (2 of 2):\nERROR: 'MyFirstModule.ZZ089_Queue': Document type 'Queues$Queue' cannot be created. \nERROR: 'MyFirstModule.ZZ089_Enum': Validation errors in form {path: message}: {\"/values/0/caption\":\"Expected string, got object\"}\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   }
+  ],
+  "isError": false
+ }
+}

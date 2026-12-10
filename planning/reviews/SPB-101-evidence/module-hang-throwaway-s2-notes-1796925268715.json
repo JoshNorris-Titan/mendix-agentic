@@ -70,7 +70,28 @@
    "between": 21763,
    "delete": 8189,
    "delete2": 4309
+  },
+  {
+   "n": 7,
+   "round": 7,
+   "mode": "burst",
+   "at": "2026-12-10T17:59:43.609Z",
+   "create": 34450,
+   "between": 50678,
+   "delete": 6801,
+   "delete2": 19783
+  },
+  {
+   "n": 8,
+   "round": 8,
+   "mode": "burst",
+   "at": "2026-12-10T18:01:37.497Z",
+   "create": 24930,
+   "between": 35246,
+   "delete": 19164,
+   "delete2": 6324
   }
  ],
- "stall": null
+ "stall": null,
+ "done": 8
 }

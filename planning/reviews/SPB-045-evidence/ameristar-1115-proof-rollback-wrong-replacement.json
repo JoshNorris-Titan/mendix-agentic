@@ -1,0 +1,53 @@
+{
+ "app": "ameristar-1115-proof",
+ "version": "11.15.0",
+ "at": "2026-12-10T18:01:01.872Z",
+ "cases": [
+  {
+   "name": "rollback-wrong-replacement",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.EN_NotAFlow"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.EN_NotAFlow"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "rolled-back",
+   "why": [
+    "not clean after the change: Microflows$Microflow:ZZ_RB.ACT_Caller\nERRORS 1   Microflows$Microflow:ZZ_RB.ACT_Caller  (Check ID 2)\n           - [error] The selected microflow 'ZZ_RA.EN_NotAFlow' no longer exists. (at locations: Property 'Microflow' of call microflow activity 'ZZ_RA.EN_NotAFlow')"
+   ],
+   "exit": 1,
+   "changed": [],
+   "extra": [],
+   "expect": {
+    "rolledBack": true,
+    "exitsNonZero": true,
+    "errorNamed": true,
+    "appAsBefore": true,
+    "oldBack": true,
+    "callerAsBefore": true
+   },
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

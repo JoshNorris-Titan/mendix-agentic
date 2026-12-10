@@ -1,0 +1,18 @@
+{
+ "app": "ameristar-1115-proof",
+ "version": "11.15.0",
+ "at": "2026-12-10T18:08:40.499Z",
+ "cases": [
+  {
+   "name": "refuse-already-broken",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "error": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
+   "ok": false
+  }
+ ],
+ "mxBaseline": []
+}
