@@ -22,7 +22,7 @@ import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules, ASK_RULES, ASKED_GIT } from "../../../lib/git-ask.mjs";
 import { pathToFileURL } from "node:url";
-import { proveApp, mprPath } from "./lib/app-identity.mjs";
+import { proveApp, mprPath, portOwner, NETSH_SLOW_MS } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
 import { execFileSync } from "node:child_process";
 
@@ -159,7 +159,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   for (const l of r.lines) console.log(l);
   console.log("== app ==");
   project.checkoutDir = r.checkoutDir;
-  const proof = await proveApp(project);
+  // the listener table can take ~25 s on studio-box (SPB-096); a check Josh runs can wait for it
+  const proof = await proveApp(project, { owner: (port) => portOwner(port, undefined, NETSH_SLOW_MS) });
   for (const l of proof.lines) console.log(`  ${l}`);
   let bad = r.bad;
   if (proof.status === "wrong") bad++;

@@ -664,3 +664,23 @@ test("who sees what: a page new in the change shows its gates as ADDED", () => {
     w.done();
   }
 });
+
+// SPB-096: the pre-write hook gives netsh as much of NETSH_SLOW_MS as its budget spares, never less than the old 8 s,
+// and its worst case stays under the hook's own limit in hooks.json.
+test("pre-write hook: the listener table gets the budget's spare time, not 8 s, and the worst case fits the hook's limit", async () => {
+  const { netshLimit, NETSH_AFTER_MS, NETSH_FLOOR_MS } = await import(new URL("../hooks/model-preflight.mjs", import.meta.url));
+  const { NETSH_SLOW_MS } = await lib("app-identity.mjs");
+  assert.equal(netshLimit(0), 39000, "started at once: the 75 s budget less 36 s for the slow steps after it");
+  assert.ok(netshLimit(0) > 25000, "longer than netsh took on studio-box (about 25 s, SPB-049)");
+  assert.equal(netshLimit(10000), 29000, "time spent before the read comes off it");
+  assert.equal(netshLimit(60000), NETSH_FLOOR_MS, "late: the old 8 s, no less");
+  assert.ok(netshLimit(-1e6) <= NETSH_SLOW_MS);
+  // the read blocks, so the budget timer can't cut it short: up to 40 s before it (an MCP connect, the lock's
+  // tasklist), the read at its limit, then the slow steps after it, all inside the hook's limit with 5 s to spare
+  const hooks = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8"));
+  const preWrite = hooks.hooks.PreToolUse.flatMap((m) => m.hooks).find((h) => /pre-write\.mjs/.test(h.command));
+  for (let e = 0; e <= 40000; e += 1000) assert.ok(e + netshLimit(e) + NETSH_AFTER_MS <= preWrite.timeout * 1000 - 5000, `${e} ms before the read`);
+  // the hook passes that limit to portOwner (proveApp's default would be 8 s)
+  const src = fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8");
+  assert.match(src, /proveApp\(project, \{ mcp: conn, owner: \(port\) => portOwner\(port, undefined, netshLimit\(Date\.now\(\) - started\)\) \}\)/);
+});

@@ -91,7 +91,8 @@ export function parseMcpPorts(text) {
 }
 
 // The listener table can take far longer than a moment to read: netsh took about 25 s on studio-box on 2026-12-09
-// (SPB-049), so a caller that isn't a hook (which-app.mjs, a launch) gives it NETSH_SLOW_MS.
+// (SPB-049), so which-app.mjs and a launch give it NETSH_SLOW_MS, and the pre-write hook as much of that as its budget
+// spares (hooks/model-preflight.mjs netshLimit, SPB-096).
 export const NETSH_SLOW_MS = 60000;
 // null on any failure (a non-zero exit, a timeout: what netsh printed by then is an error or part of the table, and
 // a partial table would read as "this process serves nothing"; review of SPB-049), else parseMcpPorts's result.
@@ -101,7 +102,7 @@ export function mcpPorts(run = execFileSync, timeoutMs = NETSH_SLOW_MS) {
   catch { return null; }
 }
 
-// timeoutMs: 8 s by default, for the hooks; which-app.mjs passes NETSH_SLOW_MS.
+// timeoutMs: 8 s by default; which-app.mjs and workspace-doctor.mjs pass NETSH_SLOW_MS, the pre-write hook netshLimit.
 export function portOwner(port, run = execFileSync, timeoutMs = 8000) {
   if (process.platform !== "win32") return null;
   try {

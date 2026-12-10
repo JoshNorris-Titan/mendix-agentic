@@ -22,13 +22,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject, stateDir, answer, isMain, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
-import { proveApp, lockOwner } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
+import { proveApp, lockOwner, portOwner, NETSH_SLOW_MS } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
+// Which process serves the MCP port comes from Windows' listener table (netsh), which took about 25 s on studio-box
+// (SPB-049); the 8 s a hook used to give it reported "nothing is listening" there (SPB-096). The read blocks, so the
+// budget timer can't cut it short: it gets what the budget can spare once the slow steps that may still follow it are
+// set aside (NETSH_AFTER_MS: netstat's fallback 8 s, the port owner's tasklist 8 s, the checkout's ls-remote 20 s),
+// at most NETSH_SLOW_MS and never less than the old 8 s. Started at once, that is 39 s; the worst case stays inside
+// BUDGET_MS plus the floor, well under the hook's 90 s limit in hooks.json.
+export const NETSH_AFTER_MS = 36000;
+export const NETSH_FLOOR_MS = 8000;
+export const netshLimit = (elapsedMs) => Math.min(NETSH_SLOW_MS, Math.max(NETSH_FLOOR_MS, BUDGET_MS - elapsedMs - NETSH_AFTER_MS));
 
 export async function preflight(event) {
   const started = Date.now();
@@ -86,7 +95,8 @@ export async function preflight(event) {
       const needsMcp = (Array.isArray(id.modules) && id.modules.length) || (id.marker && id.marker.path);
       let conn = null;
       if (needsMcp) { try { conn = await client(); } catch {} }
-      const proof = await proveApp(project, { mcp: conn });
+      // the limit is worked out when the read starts, so time spent connecting first comes off it
+      const proof = await proveApp(project, { mcp: conn, owner: (port) => portOwner(port, undefined, netshLimit(Date.now() - started)) });
       if (proof.status === "wrong") {
         decide("deny", `This connection is not ${project.name || "this workspace's app"}:\n${proof.lines.join("\n")}\nOpen the right app in Studio Pro (or fix mcpPort in .claude/mendix-project.json) before writing. Check with: node "${path.join(SCRIPTS, "which-app.mjs")}"`);
         return;
