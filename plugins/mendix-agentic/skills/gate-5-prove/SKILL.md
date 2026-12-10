@@ -241,6 +241,7 @@ DESIGN       <the comparison page's path; per changed part: the differences name
 STYLE REACH  <style-reach.mjs RESULT line; the pages; before/after pictures, or the list for Josh when running the app is off> | no theme change
 NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>> | (tests.unit false) clicks to try
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
+NOT RE-RUN   <each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> | none
 ```
 
 Then Gate 6. Update the plan's **Status**.

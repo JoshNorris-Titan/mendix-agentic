@@ -3,6 +3,8 @@
 One line, drawn once, for every step that treats a change to logic differently from a change to
 wording or styling:
 
+- **Gate 4** (`gate-4-review`, *Judge the findings*): a fix that changes logic is re-run in the app
+  before it counts as fixed.
 - **Gate 5** (`gate-5-prove`, step 2): a hands-off run whose change has logic parks when the unit
   tests can't run.
 
