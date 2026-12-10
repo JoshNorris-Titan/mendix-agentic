@@ -2,7 +2,7 @@
 id: SPB-102
 title: "Decide: allow WebSearch in kickoff's tool list for hands-off runs"
 type: spike
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S
@@ -26,3 +26,4 @@ From SPB-084 (2026-12-10): kickoff's --allowedTools is a run's only grant and do
 ## Notes
 
 2026-12-10, Josh: "websearch is good." Hands-off runs may use WebSearch; add it to kickoff's allowed tools. Filed as SPB-104.
+Close-out: Josh's decision in chat on 2026-12-10 is the evidence; finish.js review found nothing to cancel or defer and no decision records.

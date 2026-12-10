@@ -2,7 +2,7 @@
 id: SPB-081
 title: "Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD)"
 type: spike
-status: backlog
+status: done
 priority: P3
 epic: 
 estimate: S
@@ -20,6 +20,10 @@ From SPB-076 (2026-12-09): run AOX-1176 on the 11.17 Ameristar proof copy record
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Josh decides whether Gate 5 may pass when unit tests can't run
+- [x] The change is filed as its own ticket
 
 ## Notes
+
+2026-12-10, Josh agreed with the recommendation: park the run when unit tests can't run, unless the change has no logic (pages, text only), where Gate 5 may pass with a note. Filed as SPB-106.
+Close-out: Josh's decision in chat on 2026-12-10 is the evidence; finish.js review found nothing to cancel or defer and no decision records.

@@ -3,24 +3,20 @@
 
 # Backlog
 
-_104 tickets, 30 open._
+_105 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 26 |
-| ready | 2 |
-| in-review | 2 |
-| done | 68 |
+| backlog | 24 |
+| ready | 3 |
+| done | 72 |
 | cancelled | 6 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | in-review | P3 | S |
-| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | in-review | P3 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -28,6 +24,7 @@ _104 tickets, 30 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | ready | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
+| [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | ready | P3 | S |
 
 ## By epic
 
@@ -115,7 +112,7 @@ _done · 8/8 done_
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | done | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | done | P3 | S |
-| [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | backlog | P3 | S |
+| [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | done | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | done | P3 |  |
 | [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | done | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | done | P2 | S |
@@ -126,7 +123,7 @@ _done · 8/8 done_
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | done | P3 | S |
 | [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | backlog | P3 | S |
 | [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | backlog | P3 | S |
-| [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | backlog | P3 | S |
+| [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | done | P3 | S |
 | [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | done | P3 | S |
 | [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | done | P3 | S |
 | [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | done | P3 | S |
@@ -147,10 +144,11 @@ _done · 8/8 done_
 | [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | backlog | P3 | S |
 | [SPB-100](SPB-100-apps-json-points-the-throwaway-at-the-laptop-pat.md) | apps.json points the throwaway at the laptop path, not studio-box's | chore | backlog | P3 | S |
 | [SPB-101](SPB-101-check-whether-studio-pro-s-failing-background-gi.md) | Check whether Studio Pro's failing background git fetch causes the module hang | spike | backlog | P3 | S |
-| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | in-review | P3 | S |
-| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | in-review | P3 | S |
+| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | done | P3 | S |
+| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | done | P3 | S |
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | ready | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
+| [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | ready | P3 | S |
 
 ## Closed
 
@@ -210,6 +208,7 @@ _done · 8/8 done_
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | done | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | done | P3 | S |
+| [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | done | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | done | P3 |  |
 | [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | done | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | done | P2 | S |
@@ -225,8 +224,11 @@ _done · 8/8 done_
 | [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15 | spike | done | P3 | S |
 | [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | done | P2 | M |
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | done | P3 | S |
+| [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | done | P3 | S |
 | [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | done | P3 | S |
 | [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | done | P3 | S |
 | [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | done | P3 | S |
 | [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | done | P3 | S |
 | [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | done | P3 | S |
+| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | done | P3 | S |
+| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | done | P3 | S |
