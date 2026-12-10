@@ -64,3 +64,7 @@ Releases: end of wave 1, end of wave 2.
 - Agent A (104/105/108) reported: e517e50 a6a0c21 dfda6f8 on worktree-agent-a195bea50ace03f6f; cherry-pick onto main
   (branch base 994fc05 conflicts only in ticket files). Reviewer running. Unproven live: SPB-104 #2, SPB-105 #3.
   Follow-ups: live check of 104+105 on a proof copy; proof-run opt-out default; trust state in doctor; WQ side of 108.
+- Agent C (090/094/096/100) reported: 03d4de6 0953b38 9610f6e 8904a38 on worktree-agent-a6f38b293fb09b108. Reviewer running.
+  Edits CLAUDE.md (throwaway per machine, open-app side by side). Changelog: nothing for projects; preflight waits up to 39 s.
+  Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+  move other proof entries in apps.json to ~/ when made on the box.
