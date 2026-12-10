@@ -249,11 +249,15 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   or constant used in an expression, or a snippet a layout shows, stops the plan. No type had to be
   refused. On 11.15.0 Studio Pro stalled on the model save after the first case in a session, so run
   long restructures one at a time there (SPB-042).
-- **Undoing itself proven on 11.12.6** (SPB-041, `prove-restructure.mjs` cases `rollback-wrong-replacement`,
-  `refuse-already-broken`, `checked-clean`, with the command's own checks): a delete with a
+- **Undoing itself proven on 11.12.6 and 11.15.0** (SPB-041; SPB-045 on an Ameristar Orion X copy,
+  `prove-restructure.mjs` cases `rollback-wrong-replacement`, `refuse-already-broken`, `checked-clean`,
+  with the command's own checks, one case per Studio Pro session): a delete with a
   `--replace-with` that isn't a microflow left the caller with an error, so apply undid itself (exit 1)
   and every touched unit was back as before; a caller already broken was refused with nothing
-  written; a clean delete ended at exit 0. Not yet run on 11.15.
+  written; a clean delete ended at exit 0. On 11.15.0 `check-all.mjs` read `ped_check_errors`' answer
+  there (`ERRORS 1 … (Check ID n)` with the error lines) as errors, so the error was named. 11.15.0 also
+  hung once on the second of two back-to-back module creates (SPB-042's hang); with 15 s between them the
+  case passed.
 - **Saving a module's `sortIndex` hangs Studio Pro** (11.12.6, every time): the save never returns,
   Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
   brought back sits at the end of the App Explorer. A second `undo` after a half-done one carries on
