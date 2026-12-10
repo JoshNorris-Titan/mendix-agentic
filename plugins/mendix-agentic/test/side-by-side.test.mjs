@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -31,14 +32,15 @@ test("side by side is proven on 11.17.0 only; every other version keeps the refu
 
 // Get-OpenProblems over a stand-in process list (a function named Get-CimInstance wins over the cmdlet) and a stand-in
 // lock reader, so no real Studio Pro is looked at.
-function openProblems({ version, sideBySide, procs, holder = null }) {
-  const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; ExecutablePath = ${p.exe ? `'${p.exe}'` : "$null"} }`).join(", ");
+function openProblems({ version, sideBySide, procs, holder = null, modelApp = "", localAppData = null }) {
+  const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; ExecutablePath = ${p.exe ? `'${p.exe}'` : "$null"}; CommandLine = ${p.cmd ? `'${p.cmd}'` : "$null"} }`).join(", ");
   const script = [
+    localAppData ? `$env:LOCALAPPDATA = '${localAppData}'` : "",
     `. '${CORE}'`,
     `function Get-CimInstance { @(${list}) }`,
     `function Get-LockHolder([string]$Mpr) { ${holder ? `[pscustomobject]@{ Id = ${holder} }` : "$null"} }`,
-    `@(Get-OpenProblems '${version}' 'C:\\apps\\b\\App.mpr' 'B' $${sideBySide ? "true" : "false"}) | ForEach-Object { "P: $_" }`,
-  ].join("\n");
+    `@(Get-OpenProblems '${version}' 'C:\\apps\\b\\App.mpr' 'B' $${sideBySide ? "true" : "false"} '${modelApp}') | ForEach-Object { "P: $_" }`,
+  ].filter(Boolean).join("\n");
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], { encoding: "utf8", timeout: 60000 });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout.split(/\r?\n/).filter((l) => l.startsWith("P: ")).map((l) => l.slice(3));
@@ -117,20 +119,48 @@ test("a launch that can't get the lock in time refuses and names it; a holder th
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("side by side, a launch refuses while another open Studio Pro serves the same app's model-service token", { skip: !win, timeout: 120000 }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-model-token-"));
+  try {
+    fs.mkdirSync(path.join(dir, "mendix-agentic"));
+    fs.writeFileSync(path.join(dir, "mendix-agentic", "app1.model-token"), "8802 tok-123");
+    const other = (token) => ({ ...sp(10, "11.17.0"), cmd: `studiopro.exe --web-server-port=8802 --web-server-access-token=${token} C:\\apps\\a\\App.mpr` });
+    const refused = openProblems({ version: "11.17.0", sideBySide: true, procs: [other("tok-123")], modelApp: "app1", localAppData: dir });
+    assert.equal(refused.length, 1, refused.join("\n"));
+    assert.match(refused[0], /Studio Pro pid 10 serves app1's model service .*Close that Studio Pro first/);
+    // another token (another app's service, or an old one), no model service for this launch, or no token file yet: no refusal
+    assert.deepEqual(openProblems({ version: "11.17.0", sideBySide: true, procs: [other("tok-999")], modelApp: "app1", localAppData: dir }), []);
+    assert.deepEqual(openProblems({ version: "11.17.0", sideBySide: true, procs: [other("tok-123")], modelApp: "", localAppData: dir }), []);
+    assert.deepEqual(openProblems({ version: "11.17.0", sideBySide: true, procs: [other("tok-123")], modelApp: "app2", localAppData: dir }), []);
+    // the app itself open in that Studio Pro: only the "already open" refusal, not this one as well
+    const own = openProblems({ version: "11.17.0", sideBySide: true, procs: [other("tok-123")], holder: 10, modelApp: "app1", localAppData: dir });
+    assert.equal(own.length, 1, own.join("\n"));
+    assert.match(own[0], /B is already open/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("both launchers hold the launch lock from before the port write until after the MCP check, and pass sideBySide", () => {
   for (const f of [path.join(OSP, "open-studio-pro.ps1"), path.join(ROOT, "skills", "autonomous", "scripts", "open-app.ps1")]) {
     const s = read(f);
     const at = (re) => { const m = re.exec(s); assert.ok(m, `${path.basename(f)}: ${re}`); return m.index; };
     const enter = at(/\$launch = Enter-VersionLaunch /), port = at(/\n\s*Set-VersionPort /), start = at(/Start-AppInStudioPro /);
-    const mcp = at(/Wait-AppMcp /), mine = at(/Test-PortServedBy /), moved = at(/Compare-VersionMcpPorts /), exit = at(/finally \{ Exit-VersionLaunch \$launch \}/);
+    const mcp = at(/Wait-AppMcp /), mine = at(/Test-PortServedBy /), moved = at(/Compare-VersionMcpPorts /), exit = at(/finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/);
     assert.ok(enter < port && port < start && start < mcp && mcp < mine && mine < moved && moved < exit, path.basename(f));
-    // the checks run again inside the lock, before the port write
-    const again = at(/\$again = @\(Get-OpenProblems /);
-    assert.ok(enter < again && again < port, `${path.basename(f)}: re-check inside the lock`);
+    // the checks run again inside the lock, before the port write: the open apps and launch.mjs's (the port, memory)
+    const again = at(/\$again = @\(Get-OpenProblems /), recheck = at(/\$recheck = try \{ "\$\((& )?node /);
+    assert.ok(enter < again && again < recheck && recheck < port, `${path.basename(f)}: re-check inside the lock`);
+    assert.match(s, /\$again \+= @\(\$recheck\.refuse /, `${path.basename(f)}: launch.mjs's refusals count`);
+    // the wait for the lock comes from Get-LaunchWaitSeconds (short under the input lock)
+    assert.match(s, /\$launch = Enter-VersionLaunch \S+ \(Get-LaunchWaitSeconds( -UnderInputLock)?\)/);
+    // side by side, a listener table that can't be read stops the launch too, not only a wrong owner
+    assert.match(s, /if \(\$null -eq \$mine\)/, `${path.basename(f)}: unknown owner refused`);
+    // the guard is stopped in the finally, however the launch ends
+    assert.match(s, /\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/, `${path.basename(f)}: guard stopped in finally`);
     assert.equal((s.match(/Get-OpenProblems [^\n]*\[bool\]\$p\.sideBySide/g) || []).length, 2, `${path.basename(f)}: both checks pass sideBySide`);
     // side by side, the port guard runs from just after the port write until after the MCP wait
-    const guard = at(/\$guard = if \(\$p\.sideBySide\) \{ Start-PortGuard /), stopGuard = at(/Stop-PortGuard \$guard/);
+    const guard = at(/\$guard = if \(\$p\.sideBySide\) \{ Start-PortGuard /), stopGuard = at(/Stop-PortGuard \$guard\)/);
     assert.ok(port < guard && guard < start && mcp < stopGuard && stopGuard < exit, `${path.basename(f)}: guard order`);
+    assert.match(s, /\$launch = Enter-VersionLaunch [^\n]*\r?\n\$guard = \$null\r?\ntry \{/, `${path.basename(f)}: guard set before the try`);
   }
 });
 
@@ -155,7 +185,195 @@ test("the MCP ports per process are read from the listener table, in the 11.15 a
     q(9001, "C:\\Program Files\\Mendix\\11.17.0\\modeler\\studiopro.exe", "HTTP://127.0.0.1:7801:127.0.0.1/MCP/"),
   ].join("");
   assert.deepEqual(parseMcpPorts(text), { 11332: [7790], 8280: [7800], 9001: [7801] });
-  assert.deepEqual(parseMcpPorts(""), {});
+  // a table with no MCP port is {}; text that isn't the table at all (an error, nothing) is unknown
+  assert.deepEqual(parseMcpPorts(q(3728, "svchost.exe", "HTTP://*:5357/X/")), {});
+  assert.equal(parseMcpPorts(""), null);
+  assert.equal(parseMcpPorts("The requested operation requires elevation."), null);
+});
+
+test("the listener table read fails as unknown (null), never as a partial table", async () => {
+  const { mcpPorts } = await load(path.join(ROOT, "skills", "studio-pro-authoring", "scripts", "lib", "app-identity.mjs"));
+  if (!win) return;
+  const partial = "Request queue name: Request queue is unnamed.\n    Processes:\n        ID: 5, image: x\n    URL groups:\n";
+  // a timeout or a non-zero exit, with part of the table printed by then: null, not { } or a partial map
+  assert.equal(mcpPorts(() => { const e = new Error("ETIMEDOUT"); e.stdout = partial; throw e; }), null);
+  assert.equal(mcpPorts(() => { const e = new Error("exit 1"); e.stdout = "Error: 5"; throw e; }), null);
+  assert.deepEqual(mcpPorts(() => `${partial}            Registered URLs:\n                HTTP://127.0.0.1:7800:127.0.0.1/MCP/\n`), { 5: [7800] });
+});
+
+// launch-core.ps1 over a stand-in `node` (a function wins over the program): what mcp-ports.mjs printed, and the answer.
+function withTable(json, lines) {
+  const script = [`. '${CORE}'`, `function node { '${json}' }`, ...lines].join("\n");
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], { encoding: "utf8", timeout: 60000 });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+}
+
+test("Test-PortServedBy: $true and $false from a table, $null when it can't be read or is empty", { skip: !win, timeout: 120000 }, () => {
+  const ask = "$r = Test-PortServedBy 7800 5; if ($null -eq $r) { 'NULL' } elseif ($r) { 'TRUE' } else { 'FALSE' }";
+  assert.equal(withTable('{\"5\":[7800]}', [ask]), "TRUE");
+  assert.equal(withTable('{\"6\":[7800],\"5\":[7801]}', [ask]), "FALSE");
+  assert.equal(withTable("null", [ask]), "NULL");
+  assert.equal(withTable("{}", [ask]), "NULL", "an empty table after a port answered is a bad read");
+  assert.equal(withTable("netsh failed", [ask]), "NULL");
+  // Get-VersionMcpPorts: $null when the table is unknown, so Compare-VersionMcpPorts reports nothing (no false MOVED)
+  const versionPorts = [
+    "function Get-CimInstance { @([pscustomobject]@{ ProcessId = [int]$PID; ExecutablePath = 'C:\\Program Files\\Mendix\\11.17.0\\modeler\\studiopro.exe' }) }",
+    "$v = Get-VersionMcpPorts '11.17.0'",
+    "if ($null -eq $v) { 'NULL' } else { 'PORTS ' + (@($v[[int]$PID]) -join ',') }",
+    "$before = @{ [int]$PID = @(7800) }",
+    "'COMPARE ' + @(Compare-VersionMcpPorts $before $v).Count",
+  ];
+  assert.equal(withTable("null", versionPorts), "NULL\r\nCOMPARE 0".replace(/\r/g, process.platform === "win32" ? "\r" : ""));
+  assert.match(withTable('{\"__PID__\":[7800]}'.replace("__PID__", "1"), versionPorts), /^PORTS \r?\nCOMPARE 1/);
+});
+
+test("Stop-PortGuard stops a guard that is still running, and a second call does nothing", { skip: !win, timeout: 60000 }, () => {
+  const script = [
+    `. '${CORE}'`,
+    "$p = Start-Process node -ArgumentList '-e','setTimeout(()=>{},60000)' -PassThru -WindowStyle Hidden",
+    "$out = Join-Path $env:TEMP \"guard-test-$PID.txt\"; Set-Content -LiteralPath $out 'guard: put back 7801 (was 7800)'",
+    "$g = @{ proc = $p; out = $out }",
+    "@(Stop-PortGuard $g 300) | ForEach-Object { \"LINE $_\" }",
+    "\"EXITED $($p.HasExited)\"",
+    "\"AGAIN $(@(Stop-PortGuard $g 0).Count)\"",
+    "\"FILE $(Test-Path -LiteralPath $out)\"",
+  ].join("\n");
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], { encoding: "utf8", timeout: 50000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /LINE guard: put back 7801/);
+  assert.match(r.stdout, /EXITED True/);
+  assert.match(r.stdout, /AGAIN 0/);
+  assert.match(r.stdout, /FILE False/);
+});
+
+// The port guard as a program, on a stand-in Settings.sqlite in a temp LOCALAPPDATA.
+const GUARD = path.join(OSP, "hold-mcp-port.mjs");
+async function settingsDb(port) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-guard-"));
+  fs.mkdirSync(path.join(dir, "Mendix"));
+  const file = path.join(dir, "Mendix", "Settings.sqlite");
+  const db = new DatabaseSync(file);
+  db.exec("create table ModelerSettings (Version text primary key, Settings text)");
+  db.prepare("insert into ModelerSettings values (?, ?)").run("11.17.0", JSON.stringify({ McpServerPort: port, ProjectSpecificSettings: {} }));
+  db.close();
+  return { dir, file, DatabaseSync };
+}
+const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
+const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
+function guard(dir, args) {
+  const child = spawn(process.execPath, ["--no-warnings", GUARD, ...args.map(String)], { env: { ...process.env, LOCALAPPDATA: dir }, windowsHide: true });
+  return { child, done: finished(child) };
+}
+
+test("the port guard puts the port back, through a busy database, and stops once the port listens", { timeout: 60000 }, async () => {
+  const port = await freePort();
+  const { dir, file, DatabaseSync } = await settingsDb(port + 1);
+  const busy = new DatabaseSync(file);
+  let server;
+  try {
+    busy.exec("BEGIN EXCLUSIVE");
+    const g = guard(dir, ["11.17.0", port, 30]);
+    await new Promise((r) => setTimeout(r, 3000));
+    const released = Date.now();
+    busy.exec("COMMIT");
+    const deadline = Date.now() + 15000;
+    while (rowPort(DatabaseSync, file) !== port && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
+    assert.equal(rowPort(DatabaseSync, file), port, "put back after the database was free again");
+    server = await new Promise((resolve) => { const s = net.createServer().listen(port, "127.0.0.1", () => resolve(s)); });
+    const r = await g.done;
+    assert.equal(r.code, 0, r.out);
+    const at = new Date((r.out.match(/put back \d+ \(was \d+\) at (\S+)/) || [])[1]).getTime();
+    assert.ok(at >= released - 50, `written only once the lock was gone:\n${r.out}`);
+    assert.match(r.out, new RegExp(`guard: put back ${port} \\(was ${port + 1}\\)`));
+    assert.match(r.out, new RegExp(`port ${port} is listening; stopped after 1 rewrite`));
+  } finally {
+    try { busy.close(); } catch {}
+    server?.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the port guard stops when its launcher is gone, and gives up at its limit", { timeout: 60000 }, async () => {
+  const port = await freePort();
+  const { dir } = await settingsDb(port);
+  try {
+    const launcher = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { windowsHide: true });
+    const g = guard(dir, ["11.17.0", port, 30, launcher.pid]);
+    await new Promise((r) => setTimeout(r, 1500));
+    const killed = Date.now();
+    launcher.kill();
+    const r = await g.done;
+    assert.equal(r.code, 3, r.out);
+    assert.match(r.out, new RegExp(`the launch \\(pid ${launcher.pid}\\) is gone`));
+    assert.ok(Date.now() - killed < 8000, "stopped within a few ticks");
+    const limit = await guard(dir, ["11.17.0", port, 2]).done;
+    assert.equal(limit.code, 1, limit.out);
+    assert.match(limit.out, /gave up after 2 s and 0 rewrite/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the port guard never creates a missing Settings.sqlite", { timeout: 30000 }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-guard-none-"));
+  try {
+    const r = await guard(dir, ["11.17.0", await freePort(), 5]).done;
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /nothing to guard/);
+    assert.equal(fs.existsSync(path.join(dir, "Mendix", "Settings.sqlite")), false);
+    assert.equal(fs.existsSync(path.join(dir, "Mendix")), false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen", { timeout: 60000 }, async () => {
+  const { REOPEN_TIMEOUT_MS, REOPEN_WORST_CASE_S } = await load(path.join(OSP, "revive.mjs"));
+  const { lockedLaunch, UNDER_INPUT_LOCK_ENV } = await load(path.join(OSP, "locked-launch.mjs"));
+  const { LOCK_MS } = await load(path.join(ROOT, "hooks", "open-on-start.mjs"));
+  const core = read(CORE);
+  const num = (re) => Number((core.match(re) || [])[1]);
+  const wait = num(/\$script:LaunchWaitSeconds = (\d+)/), locked = num(/\$script:LockedLaunchWaitSeconds = (\d+)/), guardS = num(/\$script:PortGuardSeconds = (\d+)/);
+  assert.equal(wait, 600);
+  assert.ok(locked > 0 && locked <= 120, `under the input lock: ${locked} s`);
+  // the worst case counts the short wait, the app's lock (5 min), MCP (4 min) and three slow listener-table reads
+  assert.ok(REOPEN_WORST_CASE_S >= locked + 300 + 240 + 3 * 60, `${REOPEN_WORST_CASE_S}`);
+  assert.ok(REOPEN_TIMEOUT_MS > REOPEN_WORST_CASE_S * 1000, `${REOPEN_TIMEOUT_MS} vs ${REOPEN_WORST_CASE_S} s`);
+  assert.ok(LOCK_MS > (REOPEN_WORST_CASE_S - 80) * 1000, "open-on-start's lock outlasts a launch");
+  // the guard's own limit is the launch's window: the app's lock and MCP, not more than 10 minutes
+  assert.ok(guardS >= 300 + 240 && guardS <= 600, `${guardS}`);
+  assert.equal(lockedLaunch("x.ps1", "C:/w").env[UNDER_INPUT_LOCK_ENV], "1");
+  if (!win) return;
+  const ask = (pre) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `${pre}; . '${CORE}'; "$(Get-LaunchWaitSeconds) $(Get-LaunchWaitSeconds -UnderInputLock)"`], { encoding: "utf8", env: { ...process.env, [UNDER_INPUT_LOCK_ENV]: "" } }).stdout.trim();
+  assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = $null"), `600 ${locked}`);
+  assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = '1'"), `${locked} ${locked}`);
+});
+
+test("side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't", async () => {
+  const { sharedPortWarnings, knownMprs } = await load(path.join(OSP, "launch.mjs"));
+  const settings = { workspace: "C:\\w\\b", mpr: "C:\\w\\b\\app\\App.mpr", version: "11.17.0", port: 7801, sideBySide: true };
+  const projects = {
+    "c:\\w\\a": { name: "A", studioProVersion: "11.17.0", mcpPort: 7801 },
+    "c:\\w\\c": { name: "C", studioProVersion: "11.17.0", mcpPort: 7802 },
+    "c:\\w\\d": { name: "D", studioProVersion: "11.12.6", mcpPort: 7801 },
+  };
+  const find = (dir) => { const ws = path.dirname(dir).toLowerCase(); return projects[ws] || ws === "c:\\w\\b" ? path.dirname(dir) : null; };
+  const readP = (ws) => projects[ws.toLowerCase()];
+  const mprs = ["C:\\w\\a\\app\\App.mpr", "C:/w/a/app/App.mpr", "C:\\w\\b\\app\\App.mpr", "C:\\w\\c\\app\\App.mpr", "C:\\w\\d\\app\\App.mpr", "C:\\nowhere\\x\\App.mpr"];
+  const w = sharedPortWarnings(settings, mprs, { find, read: readP });
+  assert.equal(w.length, 1, w.join("\n"));
+  assert.match(w[0], /^A \(C:\\w\\a\) is on Studio Pro 11\.17\.0 with the same mcpPort 7801/);
+  assert.deepEqual(sharedPortWarnings({ ...settings, sideBySide: false }, mprs, { find, read: readP }), []);
+  // the list comes from Studio Pro's own row of the version, read-only; nothing when there's no file
+  const { dir, file } = await settingsDb(7801);
+  try {
+    const { DatabaseSync } = await import("node:sqlite");
+    const db = new DatabaseSync(file);
+    db.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify({ McpServerPort: 7801, ProjectSpecificSettings: { "C:\\w\\a\\app\\App.mpr": {}, "C:\\w\\b\\app\\App.mpr": {} } }));
+    db.close();
+    assert.deepEqual(await knownMprs("11.17.0", { file }), ["C:\\w\\a\\app\\App.mpr", "C:\\w\\b\\app\\App.mpr"]);
+    assert.deepEqual(await knownMprs("11.12.6", { file }), []);
+    assert.deepEqual(await knownMprs("11.17.0", { file: path.join(dir, "none.sqlite") }), []);
+    assert.equal(fs.existsSync(path.join(dir, "none.sqlite")), false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("a launch reports another Studio Pro of the version that stopped serving its port, and nothing else", { skip: !win, timeout: 60000 }, () => {
@@ -186,7 +404,7 @@ test("revive: another Studio Pro of a side-by-side version doesn't stop a reopen
   assert.match(r.problems[0], /another Studio Pro 11\.12\.6 is open \(pid 2\)/);
 });
 
-test("open-on-start: a side-by-side version's session-start lock is per workspace, so two apps on it open together", async () => {
+test("open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time)", async () => {
   const { lockPath } = await load(path.join(ROOT, "hooks", "open-on-start.mjs"));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-locks-"));
   const before = process.env.OPEN_ON_START_LOCK_DIR;

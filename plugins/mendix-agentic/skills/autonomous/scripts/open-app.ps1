@@ -26,14 +26,20 @@ $checks = node --no-warnings (Join-Path $here '..\..\open-studio-pro\scripts\lau
 $p = try { "$checks" | ConvertFrom-Json } catch { throw "The launch checks couldn't be read: $checks" }
 if ($p.error) { throw $p.error }
 foreach ($w in @($p.warn)) { if ($w) { "warn: $w" } }
-$refuse = @(Get-OpenProblems $cfg.version $a.mpr $App ([bool]$p.sideBySide)) + @($p.refuse | Where-Object { $_ })
+$modelApp = if ($a.modelPort) { $App } else { '' }
+$refuse = @(Get-OpenProblems $cfg.version $a.mpr $App ([bool]$p.sideBySide) $modelApp) + @($p.refuse | Where-Object { $_ })
 if ($refuse.Count) { throw ($refuse -join ' ') }
 
-# one launch of the version at a time, from the port write until the new Studio Pro answers on it (SPB-049); the checks
-# run again inside it, since a launch that held it may just have opened this app
-$launch = Enter-VersionLaunch $cfg.version
+# one launch of the version at a time, from the port write until the new Studio Pro answers on it (SPB-049); every check
+# runs again inside it (launch.mjs's too: the port, memory), since a launch that held it may just have opened this app or
+# taken the port. This script holds the input lock, so it waits for the launch lock only briefly (Get-LaunchWaitSeconds).
+$launch = Enter-VersionLaunch $cfg.version (Get-LaunchWaitSeconds -UnderInputLock)
+$guard = $null
 try {
-$again = @(Get-OpenProblems $cfg.version $a.mpr $App ([bool]$p.sideBySide))
+$again = @(Get-OpenProblems $cfg.version $a.mpr $App ([bool]$p.sideBySide) $modelApp)
+$recheck = try { "$(node --no-warnings (Join-Path $here '..\..\open-studio-pro\scripts\launch.mjs') --workspace $cfg.workspace --hands-off)" | ConvertFrom-Json } catch { $null }
+if (-not $recheck -or $recheck.error) { $again += "the launch checks couldn't be read again inside the launch lock$(if ($recheck.error) { ": $($recheck.error)" })" }
+else { $again += @($recheck.refuse | Where-Object { $_ }) }
 if ($again.Count) { throw ($again -join ' ') }
 $others = Get-VersionMcpPorts $cfg.version
 Set-VersionPort $cfg.version $a.port
@@ -63,7 +69,13 @@ foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
 if (-not $mcp.ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $cfg.version $a.port) -join ' ')" }
 # side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
 # where it did (the listener table can take ~25 s to read, so only where another of the version can be open)
-if ($p.sideBySide -and (Test-PortServedBy $a.port $owner.Id) -eq $false) { throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
-foreach ($m in @(Compare-VersionMcpPorts $others (Get-VersionMcpPorts $cfg.version $owner.Id))) { "MOVED: $m" }
-} finally { Exit-VersionLaunch $launch }
+if ($p.sideBySide) {
+  $mine = Test-PortServedBy $a.port $owner.Id
+  if ($mine -eq $false) { throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
+  if ($null -eq $mine) { throw "Windows' listener table couldn't be read, so whether port $($a.port) is served by the Studio Pro that opened $App (pid $($owner.Id)) isn't known; don't write through it" }
+}
+$after = Get-VersionMcpPorts $cfg.version $owner.Id
+if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
+foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
+} finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

@@ -52,7 +52,13 @@ const PING = path.join(HERE, "..", "..", "autonomous", "scripts", "mcp-ping.mjs"
 const OPEN = path.join(HERE, "open-studio-pro.ps1");
 const OPEN_RUN = path.join(HERE, "..", "..", "autonomous", "scripts", "open-app.ps1");
 const PINGS = 3;
-export const REOPEN_TIMEOUT_MS = 12 * 60 * 1000;
+// The longest a reopen can take, in seconds, step by step (launch-core.ps1 and the launchers): the close and force-stop
+// (80), launch.mjs's checks twice (2 x 30), the version's launch lock under the input lock (120, Get-LaunchWaitSeconds),
+// the app's .mpr.lock (300), MCP (240), the listener table three times side by side (3 x 60, NETSH_SLOW_MS), the port
+// guard's stop (15), and the run configuration and model token (30). REOPEN_TIMEOUT_MS outlasts it with room to spare,
+// so the reopen is never killed while it holds the input lock (review of SPB-049).
+export const REOPEN_WORST_CASE_S = 80 + 2 * 30 + 120 + 300 + 240 + 3 * 60 + 15 + 30;
+export const REOPEN_TIMEOUT_MS = 20 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
 
@@ -204,8 +210,9 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   // runs the close and the reopen are one locked PowerShell process (locked-launch.mjs with closePid, review round 2).
   if (handsOff && holder && !(await closeStudioPro(holder.pid, say))) return 1;
   if (!holder) say(`${mprName} isn't open in Studio Pro; opening it`);
-  // REOPEN_TIMEOUT_MS outlasts the close (up to 80 s) and the launcher's own waits (up to 5 min for the app's lock,
-  // 4 min for MCP), so the reopen is never killed while it holds the input lock (review round 1).
+  // REOPEN_TIMEOUT_MS outlasts the whole reopen (REOPEN_WORST_CASE_S: the close, the launch lock, which waits only
+  // 2 minutes under the input lock, the app's lock, MCP and the side-by-side checks), so the reopen isn't killed while
+  // it holds the input lock (review rounds 1 and SPB-049).
   const locked = handsOff ? null : lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null });
   const open = handsOff
     ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS })

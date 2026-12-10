@@ -59,16 +59,29 @@ configuration again too).
 When the dry run is clean, Josh runs the same command without `-WhatIf` (or asks for it to be
 run). It takes the version's launch lock (`%LOCALAPPDATA%\Mendix\launch-<version>.lock`, held
 open from the port write until the new Studio Pro answers, so two launches on one version run one
-after the other; a second one waits up to 10 minutes and says so), backs up
+after the other; a second one waits up to 10 minutes, or 2 under the input lock, and says so),
+runs every check again inside it (the app open, the port taken, the model service's token in use by
+another checkout of the app on a side-by-side version), backs up
 `%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\` beside it, sets that version's MCP
 port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new Studio Pro, then waits for
 the MCP server to answer with the app open. On a side-by-side version a port guard
 (`hold-mcp-port.mjs`) runs from the port write until the new Studio Pro listens, putting the port
 back whenever another open Studio Pro of the version writes its row over it (one that has just
 started saves its row within about a minute; without the guard the new one came up on the other's
-port and served nothing); each put-back is a `guard: put back` line. It then proves the port is the
-new Studio Pro's own (`WRONG:` if not) and that every other Studio Pro of the version still serves
-the port it served before (`MOVED` if not: that one's session has lost its connection).
+port and served nothing); each put-back is a `guard: put back` line. The guard also stops when the
+launcher's process is gone and at the launch's own time limit, and the launcher stops it however the
+launch ends. It then proves the port is the new Studio Pro's own (`WRONG:` if not, `UNPROVEN:` when
+Windows' listener table can't be read; both exit 1, so don't write through it until `which-app.mjs`
+says PROVEN) and that every other Studio Pro of the version still serves the port it served before
+(`MOVED` if not: that one's session has lost its connection; a `NOTE` when it couldn't be checked).
+
+**Known limit of the guard.** It looks every half second, so another Studio Pro's write-back in the
+last half second before the new one reads its port can still win. Nothing prevents that; the checks
+after the launch (`mcp:` not answering, `WRONG:`) catch it, and launching again fixes it.
+
+**Two workspaces on one side-by-side version need different `mcpPort`s.** The dry run and the launch
+warn when another workspace whose app Studio Pro of the version has opened on this machine has the
+same `mcpPort`; while that one is open, the "port already listening" check refuses.
 
 **The model service comes on too** for a project with `autonomous.app` and `autonomous.modelPort`
 (suite 2.21.0): a fresh token in `%LOCALAPPDATA%\mendix-agentic\<app>.model-token` and Studio Pro's

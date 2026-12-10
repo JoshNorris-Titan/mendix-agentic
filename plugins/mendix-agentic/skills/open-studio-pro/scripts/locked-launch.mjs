@@ -27,6 +27,9 @@ export const LOCK_HELD_LINE = "Not opening Studio Pro: another agent is using th
 // A test mutex name, the only kind the lockName option takes (never the real lock's, never anything else).
 export const TEST_LOCK_NAME = /^Global\\agentic-input-test-[A-Za-z0-9-]{1,64}$/;
 const E = "MENDIX_LOCKED_LAUNCH_";
+// Set for the launcher so it waits for the version's launch lock only briefly while it holds the input lock
+// (launch-core.ps1 Get-LaunchWaitSeconds; review of SPB-049).
+export const UNDER_INPUT_LOCK_ENV = "MENDIX_LAUNCH_UNDER_INPUT_LOCK";
 
 // The PowerShell text: fixed, whatever the paths are. withTestLock: read a test lock name from the environment.
 // withClose: close the Studio Pro named by the environment's pid first.
@@ -63,7 +66,7 @@ export function lockedLaunchScript({ withTestLock = false, withClose = false } =
 export function lockedLaunch(launcher, workspace, { lockName = null, closePid = null, waitSeconds = 20 } = {}) {
   if (lockName != null && !TEST_LOCK_NAME.test(lockName)) throw new Error(`not a test lock name: ${lockName}`);
   if (closePid != null && !(Number.isInteger(closePid) && closePid > 0)) throw new Error(`not a process id: ${closePid}`);
-  const env = { [`${E}INPUT_LOCK`]: INPUT_LOCK, [`${E}LAUNCHER`]: String(launcher), [`${E}WORKSPACE`]: String(workspace) };
+  const env = { [`${E}INPUT_LOCK`]: INPUT_LOCK, [`${E}LAUNCHER`]: String(launcher), [`${E}WORKSPACE`]: String(workspace), [UNDER_INPUT_LOCK_ENV]: "1" };
   if (lockName) env[`${E}TEST_LOCK`] = lockName;
   if (closePid) { env[`${E}CLOSE_PID`] = String(closePid); env[`${E}CLOSE_TRIES`] = String(Math.max(1, Math.round(waitSeconds / 2))); }
   const args = Array.of("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
