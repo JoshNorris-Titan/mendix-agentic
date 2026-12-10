@@ -12,3 +12,10 @@ Decisions (Josh, up front):
 - Wave 1: one worktree agent, SPB-074 then SPB-076 (same files: commit.mjs / vc.mjs; one 11.17 lane). Status: launched.
 - Release: 2.24.0 after the merge (PROVEN_VERSIONS + sign-in check + 064/065 note). Move `release` branch per README.
 - Then: close SPB-064, 065, 074, 076, epic 066 via finish. File: 11.15 retry ticket + agent follow-ups.
+
+## Update
+- Wave 1 agent done: branch worktree-agent-a061c92d76278e034 (39b18ae SPB-074, a2d0689 SPB-076). Tests 633 pass/0 fail/6 skip. Evidence in planning/reviews/spb-074-evidence, spb-076-evidence.
+- SPB-074 present case proven only against stand-in windows (real box can't be re-shown: sign-in saved per Windows user).
+- Follow-ups to file: (1) 11.15 connection commit retry with box answered; (2) Gate 5 green with NO-PASSWORD unit tests — park or allow?; (3) spb-072-proof workspace setup (unit-test password, roleScreens false); (4) record the real sign-in box UI tree next time it appears.
+- Changelog fragment saved in agent report (sign-in check, 11.17 proven, Workflow allowed in kickoff, app-url, page.mjs BOM).
+- Reviewer launched (no context).

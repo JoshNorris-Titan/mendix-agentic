@@ -1,0 +1,23 @@
+﻿## git -C ameristar remote -v
+origin	C:/Users/Josh/Mendix/spb-072-proof/ameristar-remote.git (fetch)
+origin	C:/Users/Josh/Mendix/spb-072-proof/ameristar-remote.git (push)
+## git log --oneline -2
+f2b065d AOX-1176: Add a build label constant
+aa7c52c AOX-1117 Document viewer buttons pass the order they belong to again
+## git ls-remote origin
+aa7c52ce13e1c0a6d13d4e58bf350988a54da116	HEAD
+aa7c52ce13e1c0a6d13d4e58bf350988a54da116	refs/heads/AOX-1117-order-args
+aa7c52ce13e1c0a6d13d4e58bf350988a54da116	refs/heads/main
+f2b065d99e98f1d6865381f8f82c50d7a2149722	refs/heads/ticket/AOX-1176
+cd5b3cd182f15b3c957bbd8350b6466a46f8071e	refs/notes/mx_metadata
+## git notes --ref=mx_metadata show f2b065d
+{"BranchName":"ticket/AOX-1176","ModelerVersion":"11.17.0","ModelChanges":[{"Status":"Added","UnitID":"99cd9947-3fd6-44d9-8d9e-3363993c8a84","UnitType":"Constants$Constant","UnitName":"CONST_BuildLabel","Module":"Core"}],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"Version2","IntegrityCheckPassed":true,"HasModelerVersion":true}
+## studiopro processes after the run
+
+   Id Path                                                 
+   -- ----                                                 
+ 4268 C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe
+11332 C:\Program Files\Mendix\11.15.0\modeler\studiopro.exe
+
+
+

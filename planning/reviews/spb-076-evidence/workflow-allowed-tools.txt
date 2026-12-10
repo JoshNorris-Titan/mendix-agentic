@@ -1,0 +1,10 @@
+﻿SPB-076: why kickoff.ps1 now allows Workflow (2026-12-09, studio-box, claude 2.1.341)
+
+Phase C's Gate 4 called the suite's model-review workflow; the unattended session refused it:
+  >>> Workflow: {"name":"mendix-agentic:model-review", ...}
+  [ERROR] Review dynamic workflow before running
+(the run then launched the reviewer agents one by one; see phase-C-tool-calls.txt)
+
+Control, same prompt ("run a tiny dynamic workflow that returns hello-wf"), claude -p:
+  --allowedTools 'Read'           -> "Review dynamic workflow before running"
+  --allowedTools 'Workflow,Read'  -> the workflow ran and returned "hello-wf"
