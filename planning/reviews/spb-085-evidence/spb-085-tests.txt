@@ -1,0 +1,4 @@
+✔ vc.mjs and commit.mjs turn the box into a refusal that names it (1.1061ms)
+✔ pushRefusal: a push that timed out may still land, so it never says the push didn't go (0.3845ms)
+✔ pushRefusal: ok:false, timed out and the sign-in box all park; a successful push doesn't (0.3482ms)
+✔ a push the connection answers without success (no timeout, no box) comes back ok:false and parks (295.4856ms)

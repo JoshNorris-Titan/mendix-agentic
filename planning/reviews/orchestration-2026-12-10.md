@@ -60,3 +60,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - L2 (11.12.6 lane, closes Titan Time): SPB-054 -> SPB-042 -> SPB-053(11.12.6) - worktree; starter files except the two C owns
 - Orchestrator: SPB-062 (CHANGELOG line), SPB-025 (cancel as duplicate of SPB-048)
 - Wave 1 launched (7 agents: A, B, C, E, F, L1, L2). SPB-025 cancelled as duplicate.
+- A reported: worktree-agent-a7094a02ee1df5949 (9d4ab9e SPB-058, 37420f0 SPB-085), tests 642/0 fail. Reviewer launched. Follow-up to file: capture a live 11.12.2 refused-create reply (P3).
