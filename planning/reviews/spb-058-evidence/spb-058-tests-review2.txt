@@ -1,0 +1,7 @@
+✔ SPB-058: a refused ped_create_document is not recorded as written and gets no save note (1647.3575ms)
+✔ SPB-058: a refused update, page patch or module create keeps its check (only creates are cleared) (2784.9301ms)
+✔ SPB-058: a refused create never clears a name another write made, with or without an id (2738.4177ms)
+✔ SPB-058: a create is cleared only by name, only when asked for once; a bare ERROR clears nothing (5487.7225ms)
+✔ SPB-058: a content list sent as a JSON string is read; a refusal that keeps a name keeps its save note (3183.5079ms)
+✔ SPB-058: replies that don't say a create was refused clear nothing (2082.4966ms)
+✔ SPB-058: a create that succeeds is still tracked, and a refusal never clears what succeeded or an earlier write (1628.1636ms)
