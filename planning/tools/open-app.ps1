@@ -30,14 +30,24 @@ $a = $cfg.apps.$App
 if (-not $a) { throw "No app '$App' in $Config (known: $(($cfg.apps.PSObject.Properties.Name) -join ', '))" }
 # SPB-100: an "mpr" or "workspace" starting "~/" (or "~\") is in this Windows user's own folder, so one entry fits the
 # laptop (C:\Users\Josh) and studio-box (C:\Users\josh52); apps.mjs expandHome reads it the same way for the prove scripts
+# A setup problem this script can name ends it with one plain line on stderr and exit 1, not a PowerShell error record.
+function Stop-OpenApp([string]$Message) { [Console]::Error.WriteLine("open-app: $Message"); exit 1 }
+$mprFromHome = $a.mpr -match '^~([\\/]|$)'
 function Resolve-Home([string]$p) {
   if ($p -notmatch '^~([\\/]|$)') { return $p }
+  # unset, empty or not a full path: name the variable rather than guess at a home folder (review of SPB-100)
+  if ([string]::IsNullOrEmpty($env:USERPROFILE) -or -not [IO.Path]::IsPathRooted($env:USERPROFILE)) {
+    Stop-OpenApp "USERPROFILE isn't set to a full path ('$($env:USERPROFILE)'), so $App's '$p' in $Config can't be resolved; run from a normal Windows session, or set USERPROFILE"
+  }
   $rest = $p.Substring(1).TrimStart('\', '/')
   if ($rest) { Join-Path $env:USERPROFILE $rest } else { $env:USERPROFILE }
 }
 $a.mpr = Resolve-Home $a.mpr
 if ($a.workspace) { $a.workspace = Resolve-Home $a.workspace }
-if (-not (Test-Path -LiteralPath $a.mpr)) { throw "$App's .mpr isn't at $($a.mpr); fix $Config" }
+if (-not (Test-Path -LiteralPath $a.mpr -PathType Leaf)) {
+  $why = if ($mprFromHome) { " ('~' is USERPROFILE, $($env:USERPROFILE): is that this machine's user folder?)" } else { '' }
+  Stop-OpenApp "$App's .mpr isn't at $($a.mpr)$why; fix $Config"
+}
 # an app may name its own Studio Pro version and exe (tt-proof is 11.12.2, ameristar-proof 11.15.0); otherwise the top-level ones
 $version = if ($a.version) { $a.version } else { $cfg.version }
 $studioPro = if ($a.studioPro) { $a.studioPro } else { $cfg.studioPro }

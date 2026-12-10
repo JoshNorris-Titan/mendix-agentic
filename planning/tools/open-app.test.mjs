@@ -205,6 +205,34 @@ test("an mpr and workspace written ~/... resolve in the user's own folder (USERP
   });
 });
 
+// review of SPB-100: USERPROFILE empty or unset is named in one line, not a PowerShell binding error or a guessed folder
+test("a ~/ entry with USERPROFILE empty or unset stops with one line naming USERPROFILE; a ~ that is a folder isn't an .mpr", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.home = { mpr: "~/Real Project/main/App.mpr", port: 7795, args: [] };
+    cfg.apps.homeOnly = { mpr: "~", port: 7795, args: [] };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    const empty = whatIf(f, "home", { USERPROFILE: "" });
+    assert.equal(empty.status, 1, empty.out);
+    assert.match(empty.out, /^open-app: USERPROFILE isn't set to a full path \(''\), so home's '~\/Real Project\/main\/App\.mpr' in .* can't be resolved; run from a normal Windows session, or set USERPROFILE\s*$/);
+    // unset inside the PowerShell session that runs the script (powershell.exe refills it from the profile at start)
+    const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1" };
+    const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+      `Remove-Item Env:USERPROFILE -ErrorAction SilentlyContinue\n& '${script}' -App home -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`], { encoding: "utf8", env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /open-app: USERPROFILE isn't set to a full path/);
+    assert.doesNotMatch(r.stdout + r.stderr, /Cannot bind argument|ParameterBindingValidationException/);
+    // set, but not where the copy is: the message says "~" was USERPROFILE
+    const elsewhere = whatIf(f, "home", { USERPROFILE: path.join(f.root, "someone-else") });
+    assert.equal(elsewhere.status, 1);
+    assert.match(elsewhere.out.replace(/\s+/g, " "), /isn't at .*someone-else.* \('~' is USERPROFILE, .*someone-else: is that this machine's user folder\?\)/);
+    // "~" alone is the user's folder itself, which is no .mpr
+    const folder = whatIf(f, "homeOnly", { USERPROFILE: f.root });
+    assert.equal(folder.status, 1, folder.out);
+    assert.match(folder.out, /homeOnly's \.mpr isn't at/);
+  });
+});
+
 test("apps.json's throwaway is written ~/Mendix/..., not one machine's user folder", () => {
   const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
   assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");

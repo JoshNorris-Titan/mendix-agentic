@@ -7,7 +7,6 @@
 //                   is the one open-app.ps1 gives the token: the entry's workspace's autonomous.app when it has one
 //                   (brookfield), else the apps.json key (every proof copy).
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readModelToken } from "../../plugins/mendix-agentic/lib/model-token.mjs";
@@ -16,16 +15,32 @@ export const APPS_JSON = path.join(path.dirname(fileURLToPath(import.meta.url)),
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
-// "~/x" or "~\x" in the user's own folder (USERPROFILE, as open-app.ps1 reads it; os.homedir() where that's unset)
-export const homeDir = () => process.env.USERPROFILE || os.homedir();
-export function expandHome(p, home = homeDir()) {
-  return typeof p === "string" && /^~([\\/]|$)/.test(p) ? path.join(home, p.slice(1)) : p;
+// "~/x" or "~\x" in the user's own folder: USERPROFILE, as open-app.ps1 reads it. Unset, empty or not a full path, a
+// "~" path is refused and the variable named (no guessing at another home folder, which would blame apps.json).
+const isHome = (p) => typeof p === "string" && /^~([\\/]|$)/.test(p);
+export function homeDir() {
+  const h = process.env.USERPROFILE;
+  if (!h || !path.isAbsolute(h)) throw new Error(`USERPROFILE isn't set to a full path (${JSON.stringify(h ?? null)}), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE`);
+  return h;
+}
+export function expandHome(p, home) {
+  if (!isHome(p)) return p;
+  if (home === undefined) home = homeDir();
+  if (typeof home !== "string" || !home || !path.isAbsolute(home)) throw new Error(`can't resolve ${p}: the home folder ${JSON.stringify(home)} isn't a full path`);
+  return path.join(home, p.slice(1));
 }
 
-export function loadApps(config = APPS_JSON, home = homeDir()) {
+// A "~" path that can't be resolved fails only when that entry's path is read, so one entry can't stop a script that
+// uses another.
+export function loadApps(config = APPS_JSON, home) {
   const cfg = readJson(config);
   for (const a of Object.values(cfg.apps ?? {})) {
-    for (const k of ["mpr", "workspace"]) if (a[k] !== undefined) a[k] = expandHome(a[k], home);
+    for (const k of ["mpr", "workspace"]) {
+      if (a[k] === undefined) continue;
+      try { a[k] = expandHome(a[k], home); } catch (e) {
+        Object.defineProperty(a, k, { enumerable: true, get() { throw e; } });
+      }
+    }
   }
   return cfg;
 }

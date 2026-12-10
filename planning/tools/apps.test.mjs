@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expandHome, loadApps, planToken, tokenAppFor } from "./apps.mjs";
+import { expandHome, homeDir, loadApps, planToken, tokenAppFor } from "./apps.mjs";
 import { tokenFileFor } from "../../plugins/mendix-agentic/lib/model-token.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -81,9 +81,33 @@ test("SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folde
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
+test("review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at", () => {
+  assert.throws(() => expandHome("~/a", ""), /home folder "" isn't a full path/);
+  assert.throws(() => expandHome("~/a", "rel"), /home folder "rel" isn't a full path/);
+  assert.equal(expandHome("C:/abs/a.mpr", ""), "C:/abs/a.mpr", "a path without ~ needs no home");
+  const saved = process.env.USERPROFILE;
+  const root = tmp();
+  try {
+    const config = path.join(root, "apps.json");
+    fs.writeFileSync(config, JSON.stringify({ apps: { t: { mpr: "~/Mendix/t.mpr" }, abs: { mpr: "C:/x/App.mpr" } } }));
+    for (const v of [undefined, ""]) {
+      if (v === undefined) delete process.env.USERPROFILE; else process.env.USERPROFILE = v;
+      assert.throws(() => homeDir(), /USERPROFILE isn't set to a full path/);
+      assert.throws(() => expandHome("~/a"), /USERPROFILE isn't set to a full path/);
+      // only the ~ entry fails, and only when its path is read
+      const { apps } = loadApps(config);
+      assert.equal(apps.abs.mpr, "C:/x/App.mpr");
+      assert.throws(() => apps.t.mpr, /USERPROFILE isn't set to a full path/);
+    }
+  } finally {
+    if (saved === undefined) delete process.env.USERPROFILE; else process.env.USERPROFILE = saved;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps", () => {
   const { apps } = loadApps();
-  assert.equal(apps.throwaway.mpr, path.join(os.homedir(), "Mendix", "spb-throwaway", "SPB Throwaway.mpr"));
+  assert.equal(apps.throwaway.mpr, path.join(process.env.USERPROFILE, "Mendix", "spb-throwaway", "SPB Throwaway.mpr"));
   for (const f of fs.readdirSync(here).filter((n) => n.endsWith(".mjs") && !n.endsWith(".test.mjs") && n !== "apps.mjs")) {
     assert.doesNotMatch(fs.readFileSync(path.join(here, f), "utf8"), /readFileSync\([^)]*apps\.json/, f);
   }
