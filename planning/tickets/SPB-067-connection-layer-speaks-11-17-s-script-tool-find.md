@@ -2,7 +2,7 @@
 id: SPB-067
 title: "Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors"
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-066
 estimate: L

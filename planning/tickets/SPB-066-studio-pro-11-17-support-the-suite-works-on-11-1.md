@@ -50,11 +50,13 @@ Every step is proven on `throwaway-1117` before it counts; projects on 11.12 and
 
 ## Acceptance criteria
 
-- [ ] SPB-067 to SPB-072 are done or cancelled with a reason.
-- [ ] A ticket on an 11.17 proof copy runs from plan to a pushed ticket branch with the suite's checks on.
-- [ ] Every PowerShell script the suite still has on 11.17 is one the connection has no route for (listed below).
+- [x] SPB-067 to SPB-072 are done or cancelled with a reason.
+- [x] A ticket on an 11.17 proof copy runs from plan to a pushed ticket branch with the suite's checks on.
+- [x] Every PowerShell script the suite still has on 11.17 is one the connection has no route for (listed below).
 
 ## Notes
+
+**Criteria evidence (2026-12-09).** (1) SPB-067 to SPB-072 done after Josh approved `planning/reviews/spb-066-evidence.html` ("approved, close all six"). (2) SPB-072's proof: a scripted session with Josh's wording took AOX-1117 on an 11.17 copy of Ameristar Orion X from branch to pushed commit `aa7c52c` with the hooks on. (3) The table below still holds after SPB-071/072: the scripts left on 11.17 (open/close, sp-merge pull/merge/abort, convert-ui, private-value) have no connection route. Released in 2.23.0 (`8457a7e`). Left open under this epic: SPB-074 (sign-in box), SPB-076 (hands-off runs on 11.17).
 
 ### Probe, 2026-12-09 (11.17 copy of the throwaway)
 

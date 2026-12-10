@@ -2,7 +2,7 @@
 id: SPB-068
 title: "Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note"
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-066
 estimate: M

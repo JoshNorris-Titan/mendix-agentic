@@ -2,7 +2,7 @@
 id: SPB-072
 title: Release 11.17 support and prove it on a project copy
 type: task
-status: in-review
+status: done
 priority: P1
 epic: SPB-066
 estimate: M

@@ -2,7 +2,7 @@
 id: SPB-070
 title: "Authoring reference and the microflow builder in 11.17's script form"
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-066
 estimate: L

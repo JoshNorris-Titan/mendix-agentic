@@ -2,7 +2,7 @@
 id: SPB-071
 title: Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-066
 estimate: L

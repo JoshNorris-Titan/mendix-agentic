@@ -3,7 +3,7 @@
 
 # Backlog
 
-_75 tickets, 28 open._
+_75 tickets, 22 open._
 
 ## Status
 
@@ -12,8 +12,8 @@ _75 tickets, 28 open._
 | backlog | 14 |
 | ready | 5 |
 | in-progress | 1 |
-| in-review | 8 |
-| done | 42 |
+| in-review | 2 |
+| done | 48 |
 | cancelled | 5 |
 
 ## Now
@@ -23,12 +23,6 @@ _75 tickets, 28 open._
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-066](SPB-066-studio-pro-11-17-support-the-suite-works-on-11-1.md) | Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can | epic | in-progress | P1 |  |
-| [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | in-review | P1 | L |
-| [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | in-review | P1 | M |
-| [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
-| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-review | P2 | L |
-| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | in-review | P2 | L |
-| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -56,16 +50,16 @@ _done · 5/5 done_
 
 ### SPB-066 — Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can
 
-_in-progress · 0/8 done_
+_in-progress · 6/8 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | in-review | P1 | L |
-| [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | in-review | P1 | M |
-| [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
-| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-review | P2 | L |
-| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | in-review | P2 | L |
-| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | in-review | P1 | M |
+| [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | done | P1 | L |
+| [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | done | P1 | M |
+| [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | done | P1 | M |
+| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | done | P2 | L |
+| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | done | P2 | L |
+| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | done | P1 | M |
 | [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15 | spike | backlog | P3 | S |
 | [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | backlog | P2 | M |
 
@@ -184,4 +178,10 @@ _in-progress · 0/8 done_
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
 | [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | done | P2 | M |
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
+| [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | done | P1 | L |
+| [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | done | P1 | M |
+| [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | done | P1 | M |
+| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | done | P2 | L |
+| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | done | P2 | L |
+| [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | done | P1 | M |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
