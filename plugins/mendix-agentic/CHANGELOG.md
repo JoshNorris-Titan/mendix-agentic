@@ -2,27 +2,33 @@
 
 ## 2.24.0 (2026-12-09)
 
-**What a project must do:** a project on Studio Pro 11.17 can drop `--unproven` / `-Unproven` from hands-off runs.
-Nothing else is required. If Studio Pro ever shows its version-control Sign In box, Josh answers it once ("Keep me signed in").
+**What a project must do:** a project on Studio Pro **11.17.0** (that exact version; other 11.17 patches are still
+unproven) can drop `--unproven` / `-Unproven` from hands-off runs. The proof committed through Studio Pro's connection
+(`autonomous.commitVia: "studio-pro"`); the default `git` route wasn't exercised on 11.17, so an 11.17 project should
+set `commitVia: "studio-pro"` for hands-off runs. Nothing else is required. If Studio Pro ever shows its version-control Sign In box, Josh answers it once ("Keep me signed in").
 
 **Hands-off runs are proven on Studio Pro 11.17.0 (SPB-076).** A run on an 11.17 proof copy of Ameristar Orion X went from
 plan to a pushed ticket branch with no Josh step, committing and pushing through Studio Pro's connection. 11.17.0 is now
 in `PROVEN_VERSIONS`; 11.15 stays unproven. Fixes the run needed:
 - A run's unattended sessions may run the suite's model-review workflow (`Workflow(mendix-agentic:model-review)` only),
   so Gate 4's review is no longer refused.
-- `run-app.ps1` records where the app answered (`.claude/state/app-url`) and clears it on every start and stop; role
+- `run-app.ps1` records where the app answered (`.claude/state/app-url`) and clears it before a start and on a confirmed stop; role
   screens and demos use it before `localAppUrl`.
-- The summary page tolerates a manifest with a BOM and a `summaryFile` relative to the workspace.
+- The plan, summary and parked pages tolerate a manifest with a BOM, and read a relative path (summary file, recording)
+  from the workspace when it isn't beside the manifest.
 
-**Studio Pro's sign-in box is checked before a connection commit (SPB-074).** On 11.17, `vc.mjs` and `commit.mjs --via
-studio-pro` first look, read-only, for Studio Pro's version-control Sign In box. If it is showing they send nothing and
+**Studio Pro's sign-in box is checked before a connection commit or push (SPB-074).** On 11.17, `vc.mjs` and `commit.mjs --via
+studio-pro` first look, read-only, for Studio Pro's version-control Sign In box before every commit and push. If it is showing they send nothing and
 refuse with "answer Studio Pro's sign-in box first" (a hands-off run parks). A box raised by the commit itself (the first
 one for a Windows user) can't be seen beforehand: that step times out, the refusal names the box, and the commit may still
-land, so it is never run again. A look that fails is a warning and the step goes ahead.
+land, so it is never run again. A look that fails prints "couldn't look for Studio Pro's sign-in box" and the step goes ahead.
+- **`commit.mjs --via studio-pro` now parks when its push times out or waits on the box** ("Studio Pro committed
+  <sha>, but its push didn't finish… Never commit again"), where 2.23.1 logged it and carried on. A push that fails
+  outright, with no timeout and no box, still doesn't park.
 
 **Shipped in 2.23.0 without a note:**
-- **version-control (SPB-064):** after a commit, merge or pull made outside Studio Pro, close it without saving and
-  reopen before the next model write. Studio Pro's in-memory model otherwise saves the old side back over the merge.
+- **version-control (SPB-064):** after a commit, merge or pull made outside Studio Pro, Josh closes it without
+  saving and the session reopens it (`open-studio-pro`) before the next model write. Studio Pro's in-memory model otherwise saves the old side back over the merge.
 - **XPath chapter (SPB-065):** `=` on a string is case-sensitive on PostgreSQL, so a case-insensitive duplicate check
   can't move into the query as `[Name = $Typed]`; narrow with `contains()` and finish with a lower-case list Find.
 
