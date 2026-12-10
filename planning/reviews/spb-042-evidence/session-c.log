@@ -1,0 +1,36 @@
+  1 burst create 19723 ms, between 1768 ms, delete 5887 ms, delete2 351 ms
+STALL after 2 rounds: POST /model/units (Projects$Module ZZ042_N): no answer in 90 s
+{
+ "call": "POST /model/units (Projects$Module ZZ042_N): no answer in 90 s",
+ "at": "2026-12-10T06:38:34.429Z",
+ "modelRead": "34 ms",
+ "mcpPing": "failed: {\"port\":7796,\"error\":\"The operation was aborted due to timeout\"}",
+ "windows": [
+  "pid 16880 responding=True title=SPB Throwaway (Main line ('main'), private server, Git)",
+  "window: SPB Throwaway (Main line ('main'), private server, Git)"
+ ],
+ "logTail": [
+  "2026-12-10 00:19:31.4486 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <6:19 AM_48547532>: Git process failed with code 128. command used: \t-c \thttp.extraHeader=Fetch-Mode:automatic \tfetch \t--verbose \t--prune \t--no-auto-gc \torigin \t+refs/heads/*:refs/remotes/origin/* \t+refs/notes/mx_metadata:refs/notes/mx_metadata. process output: 00:19:29.723231 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/bin 00:19:30.035272 git.c:506               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata 00:19:30.170797 run-command.c:681       trace: run_command: unset GIT_CONFIG_PARAMETERS GIT_PREFIX; GIT_PROTOCOL=version=2 'git-upload-pack '\\''C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git'\\''' 00:19:30.171797 run-command.c:963       trace: start_command: 'C:/Program Files/Git/usr/bin/sh.exe' -c 'git-upload-pack '\\''C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git'\\''' 'git-upload-pack '\\''C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git'\\''' 00:19:31.183473 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/bin 00:19:31.233474 git.c:506               trace: built-in: git upload-pack 'C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git' fatal: couldn't find remote ref refs/notes/mx_metadata  process error:  ",
+  "2026-12-10 00:19:35.3691 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:19:48.9889 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:19:54.8491 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:20:06.4805 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:20:24.1188 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:20:28.5136 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:20:44.5555 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:20:52.1691 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:20:57.3679 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:21:12.2508 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:21:19.5924 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:21:28.3969 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:21:37.2751 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:35:08.8902 INFO Mendix.Modeler.MainWindow.ProgramInitializer Starting Mendix Studio Pro 11.12.6+sha.6b75acfa.",
+  "2026-12-10 00:35:08.9515 INFO Mendix.Modeler.MainWindow.ProgramInitializer Running on .NET 10.0.15.",
+  "2026-12-10 00:35:39.4337 INFO lambda_method283 Loading IDE extensions",
+  "2026-12-10 00:35:42.5217 INFO Mendix.Modeler.Main.ModelerSettingsManager ModelerSettings for version 11.17.0 could not be read. Skipping.",
+  "2026-12-10 00:35:42.5217 INFO Mendix.Modeler.Main.ModelerSettingsManager ModelerSettings for version 11.15.0 could not be read. Skipping.",
+  "2026-12-10 00:35:46.2273 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP server listening on http://localhost:7796/mcp/",
+  "2026-12-10 00:35:46.2273 INFO lambda_method1398 MCP server started on port 7796",
+  "2026-12-10 00:35:57.2256 INFO MaiaAgent.MCP.MCPConnectionsHost Initializing MCP connections host...",
+  "2026-12-10 00:35:57.2256 INFO MaiaAg
+STALLED in 2 round(s); evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a8b1916abde17d2e6\planning\reviews\spb-042-evidence\module-hang-throwaway-c-burst-1796884590061.json

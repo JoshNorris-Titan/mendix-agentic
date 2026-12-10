@@ -1,0 +1,44 @@
+  1 mcp   create 89038 ms, between 9762 ms, delete 6166 ms
+  2 burst create 18650 ms, between 24631 ms, delete 15181 ms, delete2 10057 ms
+  3 doc   create 19499 ms, between 10460 ms, delete 12001 ms
+  4 plain create 15972 ms, between 0 ms, delete 8657 ms
+  5 mcp   create 16179 ms, between 6505 ms, delete 4280 ms
+  6 burst create 18436 ms, between 24249 ms, delete 10450 ms, delete2 9103 ms
+  7 doc   create 19476 ms, between 11712 ms, delete 8996 ms
+  8 plain create 19902 ms, between 0 ms, delete 12596 ms
+  9 mcp   create 16955 ms, between 6532 ms, delete 3862 ms
+STALL after 10 rounds: DELETE /model/unit/by-id/b63e4767-9591-41b7-b70e-6b4c225b6c28: no answer in 90 s
+{
+ "call": "DELETE /model/unit/by-id/b63e4767-9591-41b7-b70e-6b4c225b6c28: no answer in 90 s",
+ "at": "2026-12-10T06:23:06.969Z",
+ "modelRead": "49 ms",
+ "mcpPing": "failed: {\"port\":7796,\"error\":\"The operation was aborted due to timeout\"}",
+ "windows": [
+  "pid 2644 responding=True title=SPB Throwaway (Main line ('main'), private server, Git)",
+  "window: SPB Throwaway (Main line ('main'), private server, Git)"
+ ],
+ "logTail": [
+  "2026-12-10 00:14:34.3914 INFO MaiaAgent.MCP.MCPConnectionLifecycleService Disconnecting all MCP connections...",
+  "2026-12-10 00:14:34.3914 INFO MaiaAgent.MCP.MCPConnectionLifecycleService All MCP connections disconnected",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.MCP.MCPConnectionsHost Disposed all connections, now syncing from settings...",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.MCP.MCPConnectionSettingsService Syncing MCP servers from backend...",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.LlmConfigurationApi Setting active LLM provider configuration",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.LlmConfigurationApi Active provider set to: mendix, authentication mode: platform",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.MCP.MCPConnectionSettingsService Syncing: adding 1, updating 0, removing 0 server(s)",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.MCP.MCPConnectionsHost.MCPConnection.mendix-marketplace Creating connection: Mendix Marketplace",
+  "2026-12-10 00:14:34.5686 INFO MaiaAgent.MCP.MCPConnectionsHost Reload complete. Now have 1 connection(s)",
+  "2026-12-10 00:14:34.6412 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:14:34.6549 ERROR MaiaAgent.MCP Failed to reload/reconcile MCP connections on project open",
+  "Mendix.Modeler.WebFoundation.Model.WebComponentException: Request did not receive a response within the configured timeout.",
+  "Error: Request did not receive a response within the configured timeout.",
+  "    at AbortSignal.<anonymous> (http://127.0.0.1:8797/component/ide-foundation/main.js:196:9667)",
+  "--- End of stack trace from previous location ---",
+  "",
+  "2026-12-10 00:14:38.4725 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:14:49.3848 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <6:14 AM_42866921>: Git process failed with code 128. command used: \t-c \thttp.extraHeader=Fetch-Mode:automatic \tfetch \t--verbose \t--prune \t--no-auto-gc \torigin \t+refs/heads/*:refs/remotes/origin/* \t+refs/notes/mx_metadata:refs/notes/mx_metadata. process output: 00:14:47.819733 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/bin 00:14:48.029570 git.c:506               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata 00:14:48.127352 run-command.c:681       trace: run_command: unset GIT_CONFIG_PARAMETERS GIT_PREFIX; GIT_PROTOCOL=version=2 'git-upload-pack '\\''C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git'\\''' 00:14:48.127352 run-command.c:963       trace: start_command: 'C:/Program Files/Git/usr/bin/sh.exe' -c 'git-upload-pack '\\''C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git'\\''' 'git-upload-pack '\\''C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git'\\''' 00:14:49.115362 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/bin 00:14:49.176451 git.c:506               trace: built-in: git upload-pack 'C:\\Users\\josh52\\Mendix\\spb-throwaway-remote.git' fatal: couldn't find remote ref refs/notes/mx_metadata  process error:  ",
+  "2026-12-10 00:15:00.6564 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:15:10.5798 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:15:17.7253 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:15:33.8927 INFO lambda_method26 The project database format is Version2",
+  "2026-12-10 00:15:41.5020 INFO l
+STALLED in 10 round(s); evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a8b1916abde17d2e6\planning\reviews\spb-042-evidence\module-hang-throwaway-b-1796883201062.json

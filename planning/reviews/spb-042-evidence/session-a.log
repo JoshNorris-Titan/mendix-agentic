@@ -1,0 +1,15 @@
+  1 plain create 13038 ms, between 0 ms, delete 4611 ms
+  2 doc   create 7540 ms, between 4799 ms, delete 9279 ms
+  3 mcp   create 17979 ms, between 3729 ms, delete 1880 ms
+  4 mx    create 14318 ms, between 17690 ms, delete 3818 ms
+  5 burst create 16968 ms, between 32701 ms, delete 3828 ms, delete2 17130 ms
+  6 plain create 15227 ms, between 0 ms, delete 3800 ms
+  7 doc   create 16915 ms, between 7970 ms, delete 5099 ms
+  8 mcp   create 11146 ms, between 3783 ms, delete 8831 ms
+  9 mx    create 7438 ms, between 19133 ms, delete 2369 ms
+ 10 burst create 12488 ms, between 4812 ms, delete 1632 ms, delete2 2041 ms
+ 11 plain create 3724 ms, between 0 ms, delete 1907 ms
+ 12 doc   create 2752 ms, between 1799 ms, delete 1504 ms
+ 13 mcp   create 2198 ms, between 1497 ms, delete 919 ms
+ 14 mx    create 2657 ms, between 17237 ms, delete 732 ms
+ 15 burst create 2887 ms, between 3840 ms, delete 1752 ms, delete2 1817 ms

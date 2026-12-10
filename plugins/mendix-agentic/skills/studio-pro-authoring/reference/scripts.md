@@ -256,9 +256,19 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   written; a clean delete ended at exit 0. Not yet run on 11.15.
 - **Saving a module's `sortIndex` hangs Studio Pro** (11.12.6, every time): the save never returns,
   Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
-  brought back sits at the end of the App Explorer. Other hangs were seen, not tied to a cause yet:
-  close Studio Pro, discard the checkout's changes and reopen. A second `undo` after a half-done one
-  carries on from where it stopped (the plan file records progress); that is untested against Studio Pro.
+  brought back sits at the end of the App Explorer. A second `undo` after a half-done one carries on
+  from where it stopped (the plan file records progress); that is untested against Studio Pro.
+- **Two module creates or deletes back to back can hang Studio Pro** (11.12.6, SPB-042, cause not
+  found): the second of two module calls in a row (create then create, or delete then delete) never
+  answered in 2 of 8 such rounds, and in none of 27 rounds that did something else between module
+  calls, or 6 rounds with 15 s between them. The change is made (reads show it, the `.mpr` is written that
+  second), but that call never returns, MCP stops answering, model-service reads still answer, no dialog is
+  open and the window still responds, yet File > Exit does nothing. It didn't clear in 10 minutes. So:
+  **leave about 15 seconds after a module create or delete before the next module call**, and treat a
+  module call with no answer in 2 minutes as this hang. Recover by force-stopping Studio Pro (it won't
+  close), discarding the checkout's changes and reopening: anything not yet saved is lost. A deleted
+  module's `themesource/<module>` folder stays on disk (`restructure.mjs` leaves it too); delete it by hand
+  if the module is gone for good.
 
 ## Scheduled events: jobs.mjs
 
