@@ -1,0 +1,36 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "tag": "s1-control-nonotes",
+ "gapSeconds": 0,
+ "at": "2026-12-10T17:44:06.326Z",
+ "host": "DESKTOP-L443UJU",
+ "stallSeconds": 90,
+ "modes": [
+  "burst"
+ ],
+ "rounds": 8,
+ "calls": [
+  {
+   "n": 1,
+   "round": 1,
+   "mode": "burst",
+   "at": "2026-12-10T17:44:06.479Z",
+   "create": 1017,
+   "between": 9440,
+   "delete": 4272,
+   "delete2": 3310
+  },
+  {
+   "n": 2,
+   "round": 2,
+   "mode": "burst",
+   "at": "2026-12-10T17:44:26.674Z",
+   "create": 5306,
+   "between": 6532,
+   "delete": 3604,
+   "delete2": 3202
+  }
+ ],
+ "stall": null
+}

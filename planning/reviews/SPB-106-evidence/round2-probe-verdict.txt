@@ -1,0 +1,25 @@
+failed run (exit 1, ran:true), logic          {"ok":false,"reason":"no clean unit-test run since Gate 4 (a unit test failed or didn't run (run-unit-tests.mjs exit 1)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+exit 3 unproven, logic                        {"ok":true,"note":"unit tests ran, but which tests ran is unproven (run-unit-tests.mjs exit 3: no proof endpoint)"}
+record missing 'ran' (old format), logic      {"ok":false,"reason":"no clean unit-test run since Gate 4 (the record doesn't say the tests ran) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+record missing 'at', since set                {"ok":false,"reason":"no clean unit-test run since Gate 4 (the last unit-test run (no time) is from before Gate 4's result (2026-12-10T10:00:00Z)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+record missing 'at', since null               {"ok":false,"reason":"no clean unit-test run since Gate 4 (no Gate 4 result is recorded, so no unit-test run can be shown to be for this change) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+stale record, since null (no Gate 4)          {"ok":false,"reason":"no clean unit-test run since Gate 4 (no Gate 4 result is recorded, so no unit-test run can be shown to be for this change) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+record is a JSON array                        {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+record is a string                            {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (not a record)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+since malformed                               {"ok":false,"reason":"no clean unit-test run since Gate 4 (the last unit-test run (2026-12-10T10:05:00Z) is from before Gate 4's result (garbage)) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+--no-logic given but tests ran                {"ok":true,"info":"--no-logic ignored: the unit tests ran"}
+tier 'Cosmetic' (capital)                     {"ok":false,"reason":"no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic can't be checked: the plan has no review tier line"}
+noLogic = number 0                            {"ok":false,"reason":"no clean unit-test run since Gate 4 (no unit-test run was recorded (run-unit-tests.mjs)), and --no-logic can't be checked: the plan has no review tier line"}
+"**Tier:** cosmetic (captions only)"                         "cosmetic (captions only)"
+"**Tier:** cosmetic: captions only"                          "cosmetic: captions only"
+"**Tier:** cosmetic — captions\n...\n**Tier:** logic — re-tiered" "cosmetic"
+"**Tier**: cosmetic — x"                                     "cosmetic"
+"  **Tier:** cosmetic — indented"                            "cosmetic"
+"- **Tier:** cosmetic — bullet"                              "cosmetic"
+"**Tier:** cosmetic-ish - x"                                 "cosmetic-ish"
+"**Tier:**\n"                                                null
+"**Tier:** — why only"                                       "— why only"
+readRecord(malformed) = {
+  unreadable: "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+} -> {"ok":false,"reason":"no clean unit-test run since Gate 4 (the unit-test record is unreadable (Expected property name or '}' in JSON at position 1 (line 1 column 2))) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic \"<why>\""}
+readRecord('null') = { unreadable: 'not a record (null)' }
