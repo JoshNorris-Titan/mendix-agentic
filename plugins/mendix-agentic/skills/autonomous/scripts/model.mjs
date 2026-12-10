@@ -1,6 +1,8 @@
 // The box's route into the app model with no add-on: Studio Pro's internal model service, which the suite's launches
 // (open-app.ps1, and Josh's own open-studio-pro.ps1) start on 127.0.0.1 with a fresh token for an app that has an
 // app and a modelPort in its autonomous settings.
+// The token is read from %LOCALAPPDATA%\mendix-agentic\<app>.model-token only (tokenFileFor); there is no fallback to
+// the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
 // The same endpoints Studio Pro's own ModelAccessApi uses: /model/units, /model/unit/by-id/, /model/query,
 // /model/operations. Every write first checks that Gate 3 may start (approvals.mjs writeGate: the review-page approval in
 // a hands-off run; in a session Josh drives, that or his Gate 1 approval with the plan written), because the approval hook only
@@ -17,8 +19,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, writeGate } from "./approvals.mjs";
 
+// Where every launcher writes an app's model-service token (launch-core.ps1 Get-ModelServiceArgs, and the plan's
+// planning/tools/open-app.ps1 since SPB-044): one file per app, named by the workspace's autonomous.app.
+export const tokenFileFor = (app, localAppData = process.env.LOCALAPPDATA ?? "") => path.join(localAppData, "mendix-agentic", `${app}.model-token`);
+
 export function model(app = cfg.app) {
-  const tokenFile = path.join(process.env.LOCALAPPDATA ?? "", "mendix-agentic", `${app}.model-token`);
+  const tokenFile = tokenFileFor(app);
   if (!fs.existsSync(tokenFile)) throw new Error(`no model service token for ${app}; open the app through the suite (the open-studio-pro skill, or open-app.ps1 in a hands-off run; the workspace's autonomous settings need an app and a modelPort)`);
   const [port, token] = fs.readFileSync(tokenFile, "utf8").trim().split(" ");
   async function req(method, p, body) {

@@ -12,6 +12,7 @@
     },
     "brookfield": {
       "mpr": "C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr",
+      "workspace": "C:/Users/Josh/code/JoshNorris-Titan/Brookfield",
       "port": 7795,
       "args": [
         "--enable-automation-mode"
