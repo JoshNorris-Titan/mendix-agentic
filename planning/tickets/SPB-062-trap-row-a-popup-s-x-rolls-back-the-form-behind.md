@@ -2,7 +2,7 @@
 id: SPB-062
 title: "Trap row: a popup's x rolls back the form behind it"
 type: chore
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: 
@@ -21,7 +21,10 @@ Found at Ameristar Orion X Gate 5 (duplicate-order-popup, 2026-12-03, Studio Pro
 ## Acceptance criteria
 
 - [x] The studio-pro-authoring Traps table has a row: a popup page sharing an unsaved object with the form behind it sets `popupCloseAction` to its Go back or Close button.
-- [ ] The suite's tests pass with the row in.
-- [ ] CHANGELOG line, and the row ships in the next suite release.
+- [x] The suite's tests pass with the row in.
+- [x] CHANGELOG line, and the row ships in the next suite release.
 
 ## Notes
+
+2026-12-10 (autonomous session wave 1): the row shipped in 2.23.0 (studio-pro-authoring SKILL.md, commit 4ae17df). The 2.25.0 CHANGELOG has the "Shipped in 2.23.0 without a note" line for it. Suite tests with the row in: 680/686 pass, 0 fail.
+- Released in mendix-agentic 2.25.0 / mendix-starter 2.2.0 (commit 3f71bef; main, `release` and both tags at 3f71bef, checked with git ls-remote). Main after all merges: suite 680/686 pass, 0 fail, 6 skipped; starter 12/12.

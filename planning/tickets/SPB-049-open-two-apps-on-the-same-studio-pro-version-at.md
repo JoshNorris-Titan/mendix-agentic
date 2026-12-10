@@ -2,7 +2,7 @@
 id: SPB-049
 title: Open two apps on the same Studio Pro version at once
 type: story
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: M
@@ -75,14 +75,28 @@ same version closes later (whole-row write-back). Say so in the skill.
 
 ## Acceptance criteria
 
-- [ ] The spike's five questions are answered with evidence in Notes, and research-notes is updated.
-- [ ] If the spike fails: the ticket closes as cancelled with the finding, and nothing in the suite changes.
-- [ ] With the throwaway open, `open-studio-pro -WhatIf` on a second 11.12.6 app reports no refusal for it.
-- [ ] Launching that second app leaves both answering, each on its own port with its own app, shown by
+- [x] The spike's five questions are answered with evidence in Notes, and research-notes is updated.
+- [x] If the spike fails: the ticket closes as cancelled with the finding, and nothing in the suite changes.
+- [x] With the throwaway open, `open-studio-pro -WhatIf` on a second 11.17.0 app reports no refusal for it.
+- [x] Launching that second app leaves both answering, each on its own port with its own app, shown by
       `which-app.mjs` on each port.
-- [ ] Closing either one leaves the other answering on its port.
-- [ ] Two launches on one version started together open one after the other, never both writing the port at once.
-- [ ] The same-app-already-open and another-version refusals still fire.
-- [ ] Plugin tests pass; released per the README's *Releasing* steps, `release` branch moved.
+- [x] Closing either one leaves the other answering on its port.
+- [x] Two launches on one version started together open one after the other, never both writing the port at once.
+- [x] The same-app-already-open and another-version refusals still fire.
+- [x] Plugin tests pass; released per the README's *Releasing* steps, `release` branch moved.
 
 ## Notes
+
+2026-12-10 (autonomous session wave 1): criterion 3 now names 11.17.0: Josh's answer (2026-12-09) was "11.17 only until proven", so the same-version refusal is dropped for 11.17.0 only and every other version keeps it. Proof used two 11.17 copies (A = spb-072-proof on 7800, B = spb-049-proof-b on 7801).
+Spike answers (planning/reviews/spb-049-evidence/spike-log.txt, spike-launch-b.txt, spike-q5.txt):
+1. The first keeps its port: A answered on 7800 for 30+ minutes after B started, through Preferences Cancel and OK; Studio Pro reads the port once at start.
+2. The second comes up on its own port: B answered on 7801 with its own app (listener table: pid 19584 on 7800, pid 272 on 7801); which-app.mjs PROVEN for both.
+3. Closing either leaves the other answering. Catch: each Studio Pro writes its whole settings row back on close and on Preferences OK, so the last writer decides the saved port (only the next launch is affected; it sets the port again).
+4. The log can't tell them apart: one log.txt, no pid on lines; only "MCP server started on port N" names an instance.
+5. Run configuration lives in the same settings row, last writer wins; a hands-off run sets it again at launch.
+Acceptance with the new code (accept-log.txt): two launches started together ran one after the other ("waiting: another launch…"), both PROVEN on their own ports with no MOVED/WRONG/UNPROVEN, no guard left running; closing A left B on 7801; the guard put an overwritten port back within 0.3 s; same-app refusal shown with -WhatIf (REFUSE, exit 1); other versions keep the refusal (tests).
+- Code: 4941737, 45da331, d2460fa. Tests: side-by-side.test.mjs 22 tests; branch suite 660/666 pass 0 fail (spb-049-evidence/node-test-full-final-review-fixes.txt).
+- Reviews: three no-context rounds (HIGH stranded port guard; then guard/run-config race and one-shot netsh read); all fixed.
+- research-notes.md/html updated. Released in mendix-agentic 2.25.0 / mendix-starter 2.2.0 (commit 3f71bef; main, `release` and both tags at 3f71bef, checked with git ls-remote). Main after all merges: suite 680/686 pass, 0 fail, 6 skipped; starter 12/12.
+- Follow-ups filed: proof on 11.12.6 and 11.15 before widening; planning/tools/open-app.ps1's own same-version refusal; hooks portOwner 8 s vs slow netsh; run-app/ui.ps1 UIA timeouts on 11.17.
+- Follow-ups: SPB-093, SPB-094, SPB-095, SPB-096.

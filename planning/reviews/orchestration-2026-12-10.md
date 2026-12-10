@@ -94,3 +94,13 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - L1 fixes 45da331 (657/0; live recheck both copies PROVEN, no guard left). Focused re-review launched.
 - Review 2 of 049 (45da331): medium guard/run-config clobber, one-shot netsh UNPROVEN; low worst-case undercount, env leak, revive comment/port, WhatIf text. Sent final round.
 - All merged (049 last). Main: suite 680/686 0 fail 6 skip; starter 12/12. Changelogs + bumps written (2.25.0 / starter 2.2.0, dep ^2.25.0); changelog reviewer running.
+
+## Close-out (2026-12-10)
+
+Released mendix-agentic 2.25.0 and mendix-starter 2.2.0 at 3f71bef (main, `release` and both tags checked with git ls-remote). Main after all merges: suite 680/686 pass, 0 fail, 6 skipped; starter 12/12. Changelogs corrected after a no-context changelog review (16 corrections; the starter's Sitting B8 row fixed).
+
+Done with evidence (finish.js run for each): SPB-058, 085, 059, 083, 078, 044, 084, 082, 086, 049, 054, 042, 053, 062. Criteria written for the blank ones; SPB-058 narrowed to creates; SPB-049's 11.12.6 criterion now 11.17.0 (Josh's answer); SPB-053 narrowed to 11.12.6.
+
+Follow-ups filed (all backlog): SPB-087 signed approvals (P2), SPB-088 hand-session first approval (P2), SPB-089 live 11.12 refused-create reply, SPB-090 old spb-box token path, SPB-091 Brookfield dry run, SPB-092 SPB-053's 11.15 half, SPB-093 side-by-side on 11.12.6/11.15, SPB-094 planning open-app.ps1 refusal, SPB-095 UIA FindAll timeouts on 11.17, SPB-096 portOwner 8 s, SPB-097 starter setup runs jobs.mjs, SPB-098 restructure waits + themesource, SPB-099 mf-build queued value-returning call, SPB-100 apps.json throwaway path, SPB-101 git-fetch lead, SPB-102 / SPB-103 decisions for Josh (WebSearch in kickoff, per-workspace trust).
+
+Ready queue is now EMPTY: everything open is backlog. Still Josh's: SPB-081, SPB-060, SPB-102, SPB-103; real Ameristar's 11.15 Studio Pro closed by the reboot (stale App.mpr.lock, staged vendorlib jar renames, untouched).
