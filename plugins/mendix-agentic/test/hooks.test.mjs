@@ -295,17 +295,82 @@ test("SPB-058: a refused ped_create_document is not recorded as written and gets
     assert.deepEqual(Object.keys(ledger(w.ws).pending), ["salesquotation.taskqueue_sendemails"]);
     const text = run("after-tool.mjs", after("ped_create_document", queueCreate, REFUSED_QUEUE, { tool_use_id: "c1" }), w.env)?.hookSpecificOutput?.additionalContext || "";
     assert.doesNotMatch(text, /Unchecked|Not yet saved|save-app/);
-    assert.match(text, /refused this write, so nothing was made: SalesQuotation\.TaskQueue_SendEmails owes no error check and no save/);
+    assert.match(text, /refused this create, so nothing was made: SalesQuotation\.TaskQueue_SendEmails owes no error check and no save/);
     assert.deepEqual(ledger(w.ws).pending, {});
     assert.deepEqual(ledger(w.ws).writes, []);
     assert.equal(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env), null);
-    // the same reply as a bare list of content blocks, and as a whole-reply ERROR on an update
+    // the same reply as a bare list of content blocks
     run("before-write.mjs", write("ped_create_document", queueCreate, { tool_use_id: "c2" }), w.env);
     run("after-tool.mjs", { ...after("ped_create_document", queueCreate, ""), tool_use_id: "c2", tool_response: [{ type: "text", text: REFUSED_QUEUE }] }, w.env);
-    const upd = { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] };
-    run("before-write.mjs", write("ped_update_document", upd, { tool_use_id: "u1" }), w.env);
-    run("after-tool.mjs", after("ped_update_document", upd, "ERROR: 'Main.ACT_Save': Could not find document.", { tool_use_id: "u1" }), w.env);
     assert.deepEqual(ledger(w.ws).pending, {});
+  } finally { w.done(); }
+});
+
+// 11.12.6 / 11.15.0's refused update (spb-015-evidence/11.12.6-throwaway-run2-role-missing.json): a remove before the
+// failing operation can have persisted, so the document still owes its check
+const REFUSED_UPDATE = "ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/entities/0/accessRules': Validation errors in form {path: message}: {\"/moduleRoles/0\":\"Reference with qualified name MyFirstModule.Administrator of type Security$ModuleRole not found.\"}\n<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>";
+
+test("SPB-058: a refused update, page patch or module create keeps its check (only creates are cleared)", () => {
+  const w = workspace();
+  try {
+    onOld1112(w);
+    const upd = { documentType: "DomainModels$DomainModel", documentName: "Main", operations: [{ op: "remove" }, { op: "add" }] };
+    run("before-write.mjs", write("ped_update_document", upd, { tool_use_id: "u1" }), w.env);
+    const text = run("after-tool.mjs", after("ped_update_document", upd, REFUSED_UPDATE, { tool_use_id: "u1" }), w.env).hookSpecificOutput.additionalContext;
+    assert.match(text, /Unchecked until ped_check_errors runs clean on them: Main\./);
+    assert.doesNotMatch(text, /refused/);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["main"]);
+    assert.equal(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).decision, "block");
+    // 11.12.2's every-operation-failed shape on an update, a page patch and a module create: all still tracked
+    const upd2 = { documentType: "Microflows$Microflow", documentName: "Main.ACT_X", operations: [] };
+    run("before-write.mjs", write("ped_update_document", upd2, { tool_use_id: "u2" }), w.env);
+    run("after-tool.mjs", after("ped_update_document", upd2, "Applying operations failed (1 of 1):\nERROR: '[0]/x': bad op", { tool_use_id: "u2" }), w.env);
+    const pg = { moduleName: "Main", pageName: "Home", patches: [] };
+    run("before-write.mjs", write("pg_patch_page", pg, { tool_use_id: "p1" }), w.env);
+    run("after-tool.mjs", after("pg_patch_page", pg, "ERROR: patch refused", { tool_use_id: "p1" }), w.env);
+    run("before-write.mjs", write("ped_create_module", { moduleName: "Core" }, { tool_use_id: "m1" }), w.env);
+    run("after-tool.mjs", after("ped_create_module", { moduleName: "Core" }, "ERROR: module refused", { tool_use_id: "m1" }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["core", "main", "main.act_x", "main.home"]);
+  } finally { w.done(); }
+});
+
+test("SPB-058: a refused create never clears a name another write made, with or without an id", () => {
+  const w = workspace();
+  try {
+    onOld1112(w);
+    // an earlier applied write with no tool_use_id (its toolUseIds stay [])
+    const upd = { documentType: "Queues$Queue", documentName: "SalesQuotation.TaskQueue_SendEmails", operations: [] };
+    run("before-write.mjs", write("ped_update_document", upd), w.env);
+    assert.deepEqual(ledger(w.ws).pending["salesquotation.taskqueue_sendemails"].toolUseIds, []);
+    run("before-write.mjs", write("ped_create_document", queueCreate, { tool_use_id: "t2" }), w.env);
+    run("after-tool.mjs", after("ped_create_document", queueCreate, REFUSED_QUEUE, { tool_use_id: "t2" }), w.env);
+    assert.ok(ledger(w.ws).pending["salesquotation.taskqueue_sendemails"]);
+    // and an earlier call with an id
+    const v = workspace();
+    try {
+      onOld1112(v);
+      run("before-write.mjs", write("ped_update_document", upd, { tool_use_id: "t1" }), v.env);
+      run("before-write.mjs", write("ped_create_document", queueCreate, { tool_use_id: "t2" }), v.env);
+      run("after-tool.mjs", after("ped_create_document", queueCreate, REFUSED_QUEUE, { tool_use_id: "t2" }), v.env);
+      assert.ok(ledger(v.ws).pending["salesquotation.taskqueue_sendemails"]);
+    } finally { v.done(); }
+  } finally { w.done(); }
+});
+
+test("SPB-058: replies that don't say a create was refused clear nothing", () => {
+  const w = workspace();
+  try {
+    onOld1112(w);
+    const replies = [
+      "Error handler set on Main.ACT_Save", // lower-case "Error": not Studio Pro's ERROR:
+      "Creating documents failed (0 of 1)", // nothing failed
+      "Created 1 document. Note: ERROR: 'SalesQuotation.TaskQueue_SendEmails' was mentioned", // not a create-failure reply
+    ];
+    replies.forEach((r, i) => {
+      run("before-write.mjs", write("ped_create_document", queueCreate, { tool_use_id: `n${i}` }), w.env);
+      run("after-tool.mjs", after("ped_create_document", queueCreate, r, { tool_use_id: `n${i}` }), w.env);
+      assert.ok(ledger(w.ws).pending["salesquotation.taskqueue_sendemails"], r);
+    });
   } finally { w.done(); }
 });
 
@@ -321,22 +386,13 @@ test("SPB-058: a create that succeeds is still tracked, and a refusal never clea
     assert.doesNotMatch(text, /refused/);
     assert.deepEqual(Object.keys(ledger(w.ws).pending), ["main.act_save"]);
 
-    // two creates, one refused: only the refused one leaves
+    // two creates, one refused (the partial shape Studio Pro sends, spb-015-evidence/11.12.2-tt-proof.json): only the
+    // refused one leaves
     const two = { documents: [queueCreate.documents[0], { documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Two" }] };
     run("before-write.mjs", write("ped_create_document", two, { tool_use_id: "s2" }), w.env);
-    run("after-tool.mjs", after("ped_create_document", two, REFUSED_QUEUE.replace("(1 of 1)", "(1 of 2)"), { tool_use_id: "s2" }), w.env);
+    const partial = "Creating documents partially succeeded (1 of 2). Failures:\nERROR: 'SalesQuotation.TaskQueue_SendEmails': Document type 'Queues$Queue' cannot be created.";
+    run("after-tool.mjs", after("ped_create_document", two, partial, { tool_use_id: "s2" }), w.env);
     assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.act_save", "main.act_two"]);
-
-    // a refused update of a document an earlier call wrote: that earlier write still owes its check
-    const upd = { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] };
-    run("before-write.mjs", write("ped_update_document", upd, { tool_use_id: "s3" }), w.env);
-    run("after-tool.mjs", after("ped_update_document", upd, "Applying operations failed (1 of 1):\nERROR: bad op", { tool_use_id: "s3" }), w.env);
-    assert.ok(ledger(w.ws).pending["main.act_save"]);
-    // an update with some operations applied is still a write
-    const upd2 = { documentType: "Microflows$Microflow", documentName: "Main.ACT_New", operations: [] };
-    run("before-write.mjs", write("ped_update_document", upd2, { tool_use_id: "s4" }), w.env);
-    run("after-tool.mjs", after("ped_update_document", upd2, "Applying operations failed (1 of 2):\nERROR: 'Main.ACT_New': bad op", { tool_use_id: "s4" }), w.env);
-    assert.ok(ledger(w.ws).pending["main.act_new"]);
 
     // a failure (it may have timed out and still land) keeps the create pending, whatever its text
     run("before-write.mjs", write("ped_create_document", queueCreate, { tool_use_id: "s5" }), w.env);
