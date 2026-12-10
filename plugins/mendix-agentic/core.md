@@ -40,6 +40,9 @@ another workspace).
 
 ## Working in the app
 
+- **Open Studio Pro only when the work needs it**: a model read or write, running the app, or an
+  answer only the live app has. Not for planning, docs or git. Start it as soon as that is clear
+  (a Gate 1 that reads the model, an approved plan that changes it) with session start's launch command.
 - **Before the first Studio Pro connection call of a session**, a read included, read
   `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`) if the server
   offers it. The server requires it.
