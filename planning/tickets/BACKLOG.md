@@ -3,24 +3,23 @@
 
 # Backlog
 
-_76 tickets, 23 open._
+_77 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 15 |
-| ready | 4 |
+| ready | 5 |
 | in-progress | 1 |
-| in-review | 3 |
-| done | 48 |
+| in-review | 2 |
+| done | 49 |
 | cancelled | 5 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | in-review | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-066](SPB-066-studio-pro-11-17-support-the-suite-works-on-11-1.md) | Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can | epic | in-progress | P1 |  |
@@ -33,6 +32,7 @@ _76 tickets, 23 open._
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
+| [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | ready | P3 | S |
 
 ## By epic
 
@@ -122,12 +122,13 @@ _in-progress · 6/8 done_
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
 | [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | backlog | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
-| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | in-review | P2 | M |
+| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | done | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
 | [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | backlog | P3 | S |
+| [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | ready | P3 | S |
 
 ## Closed
 
@@ -179,6 +180,7 @@ _in-progress · 6/8 done_
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
 | [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | done | P2 | M |
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
+| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | done | P2 | M |
 | [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | done | P1 | L |
 | [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | done | P1 | M |
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | done | P1 | M |

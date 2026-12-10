@@ -2,7 +2,7 @@
 id: SPB-063
 title: Studio Pro window scripts click directly instead of pressing keys
 type: task
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: M
@@ -53,7 +53,7 @@ Narrowed 2026-12-09 (Josh: "go with your recommendation"): the 11.17 probe showe
 - [x] `private-value.ps1` presses the app node's expand button through UI Automation where the row has no expand pattern, and clicks it with the real mouse only if that fails. `convert-ui.ps1` keeps its click + Right and its right-click, each with a comment saying why.
 - [x] Live run of the new `save-app.ps1` on the 11.17 proof: Save All found greyed out through the menu, File menu closed again, Ctrl+S fallback, "not confirmed" exit 2, `.mpr` time unchanged.
 - [x] Fresh-context review of the diff; real findings fixed.
-- [ ] Plugin release 2.23.1: version bump, CHANGELOG entry, plugin tests pass, `release` branch moved.
+- [x] Plugin release 2.23.1: version bump, CHANGELOG entry, plugin tests pass, `release` branch moved (fc4a45f; `git ls-remote` shows main, release and tag mendix-agentic--v2.23.1 all at fc4a45f).
 
 ## Notes
 
@@ -88,7 +88,9 @@ Narrowed 2026-12-09 (Josh: "go with your recommendation"): the 11.17 probe showe
   - Plugin tests after the fixes: `node --test plugins/mendix-agentic/test/*.test.mjs` → tests 620, pass 612, fail 0, skipped 8.
   - Live, 11.17 proof (`open-app.ps1 -App ameristar-1117`, closed after each run): first build printed "nothing unsaved: File > Save All is greyed out ..." exit 0; after the fixes "not confirmed: ... by Ctrl+S (fallback: File > Save All* is disabled) ..." exit 2, File menu state afterwards Collapsed, `.mpr` time unchanged at 19:59:48.
   - The real save through Save All on 11.12.2 is SPB-077 (laptop only).
+  - `private-value.ps1` evidence: the probe step "App node expanded by its button" on 11.17 (Invoke on the app node's expand button; Settings row then on screen) is the same call the script now makes. The script itself was not run end to end here: it needs a workspace with an `autonomous` block and an open Gate 3.
 - Out of scope: moving save/commit/run onto the MCP server, the screen-takeover VM, the "never commit" vs `version-control` rule clash.
 - 2026-12-09 (found closing SPB-073): `probe-background.ps1` is on `main` but not in `test/input-lock.test.mjs`'s REGISTRY, so that test fails on `main` ("these drive Studio Pro and aren't listed in REGISTRY ... probe-background.ps1"). Any release cut from `main` needs it listed first (or the script held back). 2.22.0 was cut from 2.21.0 to avoid it.
 
 **From SPB-072 (2026-12-09):** on 11.17 commit and push go through the connection, so `sp-commit.ps1` and the sp-merge commit/push steps don't run there; the window scripts that still matter on 11.17 are `private-value.ps1`, `convert-ui.ps1` (no route) and the open/close scripts. `private-value.ps1` gained 11.17 handling in 2.23.0 (explorer rows named "Expand X X", a virtualized explorer it scrolls to the top, App Settings grids and boxes without ids); the probe here should include 11.17.
+- **Close-out 2026-12-09:** discovered: SPB-077 (prove Save All on 11.12.2) and SPB-078 (the authoring skill's stale "Josh commits from Studio Pro" line, the rule clash listed as out of scope above). Invalidated: none. Deferrable: none. No decision records exist.
