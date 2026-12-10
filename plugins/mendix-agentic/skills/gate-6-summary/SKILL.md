@@ -5,7 +5,8 @@ description: Gate 6 of the mendix-agentic workflow — draft the ticket summary 
 
 # Gate 6 — ticket summary
 
-The app has no pull request (Josh commits from Studio Pro), so the summary on the ticket is its
+The app has no pull request (it is committed through Studio Pro's own Version Control, by the
+`version-control` skill or by Josh), so the summary on the ticket is its
 record. It is written by the party being reviewed, so it is checked against two independent lists
 before Josh sees it.
 
@@ -71,7 +72,8 @@ Post only after he approves this exact text, and post **exactly** that:
 Approval is per summary. If he changes anything, show the revision and ask again. If he declines,
 the summary stays in chat; that is a complete outcome.
 
-**Hand Josh the commit message** for his Studio Pro commit, in its own fenced block, ticket key
+**Give the commit message** (the one the `version-control` skill's `commit -m` uses, or Josh's own
+if he commits), in its own fenced block, ticket key
 first: `<KEY> <what changed, in a few plain words>` (e.g. `TT-671 Approvers see who is waiting on
 them`; a hands-off run's `<KEY>: <title>` carries the key too). A later summary finds the ticket's changes by searching history for the key, so it has to
 be there. No ticket: say so and offer a message without one.
@@ -87,7 +89,7 @@ forbidden term, name the term and ask him to change his note or leave it out.
 ## 5. After the push: proof on cloud dev
 
 Only when the project sets `"cloud": { "proofOnDev": true }` in `.claude/mendix-project.json`
-(off by default). Once Josh has committed and pushed and the build is on its way to the dev
+(off by default). Once the change is committed and pushed and the build is on its way to the dev
 environment, run `mendix-agentic:cloud-dev-proof`. It waits for dev to run that build, gathers
 the evidence there and writes one evidence file. With the setting off, skip this with no line.
 In a hands-off run the push goes to a ticket branch, which doesn't deploy: the summary says

@@ -1,0 +1,20 @@
+# SPB-078 before (base e5855a8)
+$ grep -rniE "commits from Studio Pro|saved and uncommitted|Josh commits|Josh reviews and commits|his Studio Pro commit|commits it in Studio Pro|never commits to the Mendix repo|Josh has committed|commits and pushes them|Claude never commits\." plugins/ | grep -v CHANGELOG.md
+plugins/mendix-agentic/agents/model-reviewer.md:271:  BLOCKERS   — must be resolved before Josh commits
+plugins/mendix-agentic/skills/autonomous/scripts/side-repos.mjs:6:// start.mjs --branch branches them, commit.mjs commits and pushes them after the app (no pull request), park.mjs
+plugins/mendix-agentic/skills/gate-6-summary/SKILL.md:8:The app has no pull request (Josh commits from Studio Pro), so the summary on the ticket is its
+plugins/mendix-agentic/skills/gate-6-summary/SKILL.md:74:**Hand Josh the commit message** for his Studio Pro commit, in its own fenced block, ticket key
+plugins/mendix-agentic/skills/gate-6-summary/SKILL.md:90:(off by default). Once Josh has committed and pushed and the build is on its way to the dev
+plugins/mendix-agentic/skills/pre-commit-check/reference/closing-gaps.md:128:  STATE      — saved, uncommitted; manual steps open; Josh reviews and commits in Studio Pro
+plugins/mendix-agentic/skills/pre-commit-check/SKILL.md:3:description: The sweep before Josh commits a change from Studio Pro in a mendix-agentic app — ...
+plugins/mendix-agentic/skills/pre-commit-check/SKILL.md:8:The last sweep before Josh commits from Studio Pro. Two questions about the work about to land,
+plugins/mendix-agentic/skills/pre-commit-check/SKILL.md:49:- **Claude never commits.** On 11.15 and 11.17 the change is already saved; Josh reviews and commits it in
+plugins/mendix-agentic/skills/release-runbook/reference/runbook-data.md:27:before Josh commits and builds. Sources:
+plugins/mendix-agentic/skills/release-runbook/scripts/cloud-read.mjs:322:  ... they are not in any build until Josh commits and pushes them.`);
+plugins/mendix-agentic/skills/studio-pro-authoring/reference/microflows.md:123:- Never call the `vc_commit` or `vc_push` handlers. Claude never commits to the Mendix repo.
+plugins/mendix-agentic/skills/studio-pro-authoring/SKILL.md:86:  blocked. Josh reviews and commits from Studio Pro; a finished change is saved and
+plugins/mendix-starter/skills/new-mendix-project/SKILL.md:67:- **Every write is checked**, nothing is committed in the checkout, Josh commits from Studio Pro.
+plugins/mendix-starter/skills/scaffold-model-structure/SKILL.md:13:committed. Josh commits from Studio Pro when the whole setup is done.
+plugins/mendix-starter/skills/scaffold-verification/reference/unit-testing-module.md:72:A module install is a model change like any other: it saves itself, Josh commits it.
+plugins/mendix-starter/skills/scaffold-workspace/templates/CLAUDE.md:13:- `{{CHECKOUT}}/`: the Mendix app ({{MPR}}), always on main. Its own git repo; Josh commits it
+plugins/mendix-starter/skills/scaffold-workspace/templates/gitignore:4:# The Mendix checkout is its own repo; Josh commits it from Studio Pro.

@@ -268,7 +268,7 @@ DEPLOY
   | none
 
 BOTTOM LINE
-  BLOCKERS   — must be resolved before Josh commits
+  BLOCKERS   — must be resolved before the commit
   SHOULD FIX — real; the parent verifies and fixes
   NOTED      — accepted, allowed by a project rule (name the file and section), or outside your angle
 ```

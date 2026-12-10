@@ -1,11 +1,12 @@
 ---
 name: pre-commit-check
-description: The sweep before Josh commits a change from Studio Pro in a mendix-agentic app — establishes the change set from the live model or the saved model on disk (Studio Pro 11.12 too), runs lint and the project's own checks that stop a commit, finds which unit tests the change broke, left stale or never covered (and which tests are blind), which docs and model Documentation it made wrong, and whether a secret slipped into the model; then writes the missing and broken tests without asking, and the doc fixes Josh picks. Use at Gate 5 after the review's fixes, or when Josh says "pre-commit", "I'm about to commit", "ready to commit", "check before I commit", "is this ready", or asks which tests or docs a change needs.
+description: The sweep before a change is committed in a mendix-agentic app — establishes the change set from the live model or the saved model on disk (Studio Pro 11.12 too), runs lint and the project's own checks that stop a commit, finds which unit tests the change broke, left stale or never covered (and which tests are blind), which docs and model Documentation it made wrong, and whether a secret slipped into the model; then writes the missing and broken tests without asking, and the doc fixes Josh picks. Use at Gate 5 after the review's fixes, or when Josh says "pre-commit", "I'm about to commit", "ready to commit", "check before I commit", "is this ready", or asks which tests or docs a change needs.
 ---
 
 # Pre-commit check
 
-The last sweep before Josh commits from Studio Pro. Two questions about the work about to land,
+The last sweep before the change is committed (through the `version-control` skill, or by Josh in
+Studio Pro). Two questions about the work about to land,
 then close the gaps:
 
 1. **Which unit tests does this change invalidate, and which does it lack?**
@@ -46,8 +47,9 @@ fixes are in; a test written for logic the review is about to change is wasted.
 
 ## Rules
 
-- **Claude never commits.** On 11.15 and 11.17 the change is already saved; Josh reviews and commits it in
-  Studio Pro. No `git add`, `commit` or `push` on the checkout (blocked anyway).
+- **This check never commits.** On 11.15 and 11.17 the change is already saved. Once the check is clean,
+  the commit and push go through the `version-control` skill (`vc.mjs`, no ask needed), never plain
+  `git add`, `commit` or `push` on the checkout.
 - **On a Studio Pro older than 11.15 (11.12), the checks that read disk need Josh's save.** A change
   made over the connection stays in Studio Pro until he saves. Ask for the save before step 0's
   disk read and step L; until he has, report each of them as **NOT RUN: waiting for a save**, never
