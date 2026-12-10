@@ -1,0 +1,8 @@
+$ node C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/hook-108.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/hooks/outward-wording.mjs
+(exit 0)
+postComments false | mcp__atlassian-webco__addCommentToJiraIssue -> exit 0, {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: this project doesn't let Claude comment on its Jira board (jira.postComments is false in .claude/mendix-project.json). Give Josh the approved text in a fenced block to paste himself instead; don't post it another way."}}
+postComments false | mcp__atlassian__getJiraIssue -> exit 0, (no output: allowed)
+postComments false | mcp__atlassian__searchJiraIssuesUsingJql -> exit 0, (no output: allowed)
+postComments true | mcp__atlassian__addCommentToJiraIssue -> exit 0, (no output: allowed)
+postComments unset | mcp__atlassian__addCommentToJiraIssue -> exit 0, (no output: allowed)
+

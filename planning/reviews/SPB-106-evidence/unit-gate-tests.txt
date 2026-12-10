@@ -1,0 +1,16 @@
+✔ the plan's review tier is read from its Tier line (2.6194ms)
+✔ unit tests that ran after Gate 4 pass, whatever the change (0.8763ms)
+✔ unit tests that couldn't run park a change with logic (0.3773ms)
+✔ a change with no logic passes with the reason noted; --no-logic is refused unless the plan's tier is cosmetic (0.3642ms)
+✔ run-unit-tests.mjs leaves a record of every run; NO-PASSWORD is a run that didn't happen (1554.7114ms)
+✔ gate-result.mjs 5 green: unit tests that couldn't run and a change with logic make Gate 5 red (2808.9151ms)
+✔ gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted (2894.0225ms)
+✔ the gate skill and the hands-off reference say when unit tests that can't run park the run (1.1818ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7455.942

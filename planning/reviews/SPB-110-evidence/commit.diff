@@ -1,0 +1,163 @@
+commit 577d5c8229e1e7bab1e10fb3c0f7f35e9220d44e
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Thu Dec 10 11:20:02 2026 -0600
+
+    SPB-110: a flow that ends on a page is demoed from every screen that can start it
+    
+    - gate-2-plan step 4 and the plan template: for a flow that opens or returns to a page
+      at its end, the Demo line lists every screen that can start it, found from the live
+      model (callers up to a page, buttons and events on pages and snippets, menu items,
+      the home page), each recorded once.
+    - screen-demo records the flow once from each listed start screen; captions name the
+      start screen and where the person lands; one not recorded goes under NOT SHOWN.
+    - The Gate 4 reviewer now reads the plan's Demo line (agent, gate-4-review brief,
+      model-review workflow prompt) and checks the start-screen list is complete: a
+      missing screen, or no list for such a flow, is a SHOULD FIX finding.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/agents/model-reviewer.md b/plugins/mendix-agentic/agents/model-reviewer.md
+index b32dd1a..89a9686 100644
+--- a/plugins/mendix-agentic/agents/model-reviewer.md
++++ b/plugins/mendix-agentic/agents/model-reviewer.md
+@@ -27,8 +27,8 @@ first. A hook enforces this.
+    holds it), and form your own view of what the change is for before reading anything the
+    builder wrote. If there is no ticket file, say so in the report and review against the plan.
+ 3. Read the plan file the parent named: **only** the Gate 1 wording, Requirements, Out of scope
+-   and Documents sections. Do not read the approach or decision log; they are the builder's
+-   reasoning. Where the ticket asks for something the requirements leave out, or the other way
++   and Documents sections, and the **Demo** line under *How we'll know it worked*. Do not read
++   the approach or decision log; they are the builder's reasoning. Where the ticket asks for something the requirements leave out, or the other way
+    round, that is a finding.
+ 4. **Say up front if the level is too low.** The level was picked for you. If what the ticket
+    asks for, or what you find changed, deserves a deeper review (a security change reviewed at
+@@ -183,6 +183,13 @@ path that answers the question.
+ - Hard-coded values that belong in a constant.
+ 
+ **UI**
++- **Every screen that can start a flow is in the demo.** When the change touches a flow that
++  opens a page or closes back to one at its end (a Show page or Close page at its end, or a
++  button that opens or closes a page after it), find from the live model every screen that can
++  start it: the flows that call it (and their callers, up to a page), the buttons and events on
++  pages and snippets that run it, menu items and the home page. The plan's **Demo** line must
++  list each one as a start screen. A screen missing from the list, or no list for such a flow, is
++  a finding (SHOULD FIX): the flow ends differently depending on where it started.
+ - Every new widget has an explicit name.
+ - No list sends an unbounded set of rows to the browser.
+ - A widget rename breaks expression references to it; check them.
+diff --git a/plugins/mendix-agentic/skills/gate-2-plan/SKILL.md b/plugins/mendix-agentic/skills/gate-2-plan/SKILL.md
+index 8ceb221..8064137 100644
+--- a/plugins/mendix-agentic/skills/gate-2-plan/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-2-plan/SKILL.md
+@@ -86,7 +86,11 @@ With `Auto-approve: yes`:
+    Then the **Demo** line: what `screen-demo` records (roles, path, one edge case): in the local
+    app when Gate 4 closes (`screenDemo.target` `"app"`, the default), or in the deployed
+    environment once the change is deployed (`"deployed"`), or "none" when nothing a user sees
+-   changes.
++   changes. **A flow that opens a page or returns to one at its end** behaves differently
++   depending on where it was started, so one route proves little: the Demo line lists **every
++   screen that can start it**, found from the live model (the flows that call it, up to a page;
++   the buttons and events on pages and snippets that run it; menu items; the home page), and the
++   demo runs the flow once from each. Gate 4's reviewer checks the list is complete.
+ 5. **Set the review tier and a first review level** from the documents list. The level is
+    picked again when the build ends, from what was actually built (`gate-3-build`); this one is
+    the forecast. Take the highest tier any document hits:
+diff --git a/plugins/mendix-agentic/skills/gate-2-plan/templates/plan.md b/plugins/mendix-agentic/skills/gate-2-plan/templates/plan.md
+index 72d6e21..6ced7e4 100644
+--- a/plugins/mendix-agentic/skills/gate-2-plan/templates/plan.md
++++ b/plugins/mendix-agentic/skills/gate-2-plan/templates/plan.md
+@@ -58,7 +58,9 @@ One entry per call that was genuinely open. A decision with no alternative is no
+ - **Needs Josh:** …
+ - **Demo** (recorded in the local app when Gate 4 closes, or in the deployed environment once
+   deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge
+-  case worth seeing | none: nothing a user sees changes
++  case worth seeing; for a flow that opens or returns to a page at its end, **start screens:**
++  every screen that can start it, from the model (callers, buttons, menu items), each recorded
++  once | none: nothing a user sees changes
+ 
+ ## Review
+ 
+diff --git a/plugins/mendix-agentic/skills/gate-4-review/SKILL.md b/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
+index dade3ce..24f36c8 100644
+--- a/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
+@@ -33,7 +33,8 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
+   word for word first, from the ticket system or from Josh's message): the reviewer reads it
+   itself and forms its own view of the intent;
+ - the plan file's path: the reviewer reads the **Gate 1 wording, Requirements, Out of scope and
+-  Documents** sections, and nothing else in it;
++  Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
++  line lists every screen that can start a flow ending on a page);
+ - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
+   the reviewer can work out from history what this ticket changed;
+ - the tier, the level and, at 4–5, its angle;
+diff --git a/plugins/mendix-agentic/skills/screen-demo/SKILL.md b/plugins/mendix-agentic/skills/screen-demo/SKILL.md
+index 7bb3119..882d5ef 100644
+--- a/plugins/mendix-agentic/skills/screen-demo/SKILL.md
++++ b/plugins/mendix-agentic/skills/screen-demo/SKILL.md
+@@ -77,7 +77,11 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run
+ ## Steps
+ 
+ 1. **The path.** From the plan's **Demo** line (Gate 2): the roles, the path, the one edge case. No
+-   Demo line: derive it from the requirements and say so in the report.
++   Demo line: derive it from the requirements and say so in the report. **Start screens:** when
++   the Demo line lists them (a flow that opens or returns to a page at its end), record the flow
++   once from **each** listed screen, and let the captions name the start screen in plain words
++   ("Closing it from the quote") and say where the person lands. A listed screen not recorded is
++   named under NOT SHOWN with why.
+ 2. **Target up.** `app`: `mendix_app` `status`; if it isn't running, `run` and poll, and pass its
+    `appUrl` as `MX_APP_URL` unless `localAppUrl` already matches. `deployed`: the environment runs
+    the build that carries the change (`cloud-dev-proof` step 1).
+@@ -97,7 +101,7 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run
+ 7. **Report**, in the quiet-mode shape, and keep it for the gate that asked (Gate 5's SCREENS line,
+    or `cloud-dev-proof`'s EVIDENCE.md):
+    ```
+-   DEMO   <path> — <target> — <role> — <numbered list of what the video shows>
++   DEMO   <path> — <target> — <role> — <start screen, when the Demo line lists them> — <numbered list of what the video shows>
+    NOT SHOWN  <what this target could not show, and why>
+    ```
+ 
+diff --git a/plugins/mendix-agentic/test/screen-demo.test.mjs b/plugins/mendix-agentic/test/screen-demo.test.mjs
+index a680a9f..86ad66d 100644
+--- a/plugins/mendix-agentic/test/screen-demo.test.mjs
++++ b/plugins/mendix-agentic/test/screen-demo.test.mjs
+@@ -162,3 +162,26 @@ test("deployed: look only, except for the listed change accounts", () => {
+   assert.ok(CHANGE_WORDS instanceof RegExp);
+ });
+ 
++
++// SPB-110: a flow that ends by opening a page (or closing back to one) behaves differently depending on where it was
++// started, so the plan's Demo line lists every screen that can start it, the demo records it from each, and the
++// Gate 4 reviewer checks the list is complete.
++test("a flow ending on a page is demoed from every screen that can start it (SPB-110)", () => {
++  const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
++  const read = (...p) => fs.readFileSync(path.join(PLUGIN, ...p), "utf8").replace(/\r\n/g, "\n");
++  const plan = read("skills", "gate-2-plan", "SKILL.md");
++  assert.match(plan, /\*\*A flow that opens a page or returns to one at its end\*\*/);
++  assert.match(plan, /the Demo line lists \*\*every\s+screen that can start it\*\*, found from the live model \(the flows that call it, up to a page;\s+the buttons and events on pages and snippets that run it; menu items; the home page\)/);
++  assert.match(plan, /Gate 4's reviewer checks the list is complete/);
++  assert.match(read("skills", "gate-2-plan", "templates", "plan.md"), /for a flow that opens or returns to a page at its end, \*\*start screens:\*\*\s+every screen that can start it, from the model \(callers, buttons, menu items\), each recorded\s+once/);
++  const demo = read("skills", "screen-demo", "SKILL.md");
++  assert.match(demo, /record the flow\s+once from \*\*each\*\* listed screen, and let the captions name the start screen/);
++  assert.match(demo, /A listed screen not recorded is\s+named under NOT SHOWN/);
++  assert.match(demo, /DEMO {3}<path> — <target> — <role> — <start screen, when the Demo line lists them> —/);
++  const reviewer = read("agents", "model-reviewer.md");
++  assert.match(reviewer, /and the \*\*Demo\*\* line under \*How we'll know it worked\*/);
++  assert.match(reviewer, /\*\*Every screen that can start a flow is in the demo\.\*\*/);
++  assert.match(reviewer, /A screen missing from the list, or no list for such a flow, is\s+a finding \(SHOULD FIX\)/);
++  assert.match(read("skills", "gate-4-review", "SKILL.md"), /Documents\*\* sections and the \*\*Demo\*\* line, and nothing else in it/);
++  assert.match(read("workflows", "model-review.js"), /Out of scope and Documents sections, and its Demo line\./);
++});
+diff --git a/plugins/mendix-agentic/workflows/model-review.js b/plugins/mendix-agentic/workflows/model-review.js
+index 5b8024a..8edaba9 100644
+--- a/plugins/mendix-agentic/workflows/model-review.js
++++ b/plugins/mendix-agentic/workflows/model-review.js
+@@ -35,7 +35,7 @@ if (mode === 'review') {
+       ``,
+       `Ticket: ${a.ticket || '(none)'}`,
+       `Ticket text: ${a.ticketFile || '(no ticket file: say so in your report)'}. Read it yourself first.`,
+-      `Plan file: ${a.planPath}. Read only its Gate 1 wording, Requirements, Out of scope and Documents sections.`,
++      `Plan file: ${a.planPath}. Read only its Gate 1 wording, Requirements, Out of scope and Documents sections, and its Demo line.`,
+       `Base (the commit the ticket started from): ${a.base || '(not given: work it out from the history)'}`,
+       `Tier: ${a.tier}`,
+       `Level: ${level}`,

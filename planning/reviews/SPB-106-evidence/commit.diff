@@ -1,0 +1,465 @@
+commit 144f03c19916b0f2680a887f82c50590eb77dddc
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Thu Dec 10 11:17:55 2026 -0600
+
+    SPB-106: park a hands-off run when unit tests can't run, unless the change has no logic
+    
+    - rules/logic-or-wording.md: the one line between a change to logic and one to
+      wording or styling (the cosmetic review tier), for every step that needs it.
+    - run-unit-tests.mjs leaves a record of every run (.claude/state/unit-tests-last.json):
+      exit code, whether the tests ran, and why not (exit 2 or TIMEOUT).
+    - gate-result.mjs 5 green reads it first (unit-gate.mjs): no clean run since Gate 4's
+      result makes Gate 5 red, and the run parks. A change with no logic passes with
+      --no-logic "<why>", refused unless the plan's tier is cosmetic, and the gate record
+      carries "unit tests not run" and the reason (5_note). tests.unit false is unaffected.
+    - gate-result.mjs no longer crashes when mx isn't installed at the project's version.
+    - gate-5-prove step 2, its report line, and run.md's Gate 5 say so.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/rules/logic-or-wording.md b/plugins/mendix-agentic/rules/logic-or-wording.md
+new file mode 100644
+index 0000000..2d2525d
+--- /dev/null
++++ b/plugins/mendix-agentic/rules/logic-or-wording.md
+@@ -0,0 +1,40 @@
++# Logic, or wording and styling
++
++One line, drawn once, for every step that treats a change to logic differently from a change to
++wording or styling:
++
++- **Gate 5** (`gate-5-prove`, step 2): a hands-off run whose change has logic parks when the unit
++  tests can't run.
++
++It is the same line as the **cosmetic** review tier (`gate-2-plan`, step 5; the reviewer's tier
++table): a change that is only wording or styling is cosmetic; anything else has logic.
++
++## Logic
++
++Anything that decides what the app does, or which data a screen shows or saves:
++
++- a microflow or nanoflow: any activity, decision, loop, parameter or return value in it;
++- a Java or JavaScript action;
++- a rule (a decision's rule, a validation rule);
++- an expression, wherever it sits: in a flow, a page's conditional visibility or editability, a
++  calculated attribute, an XPath constraint;
++- a data source: a page's, a data view's, a list's or a grid's (database, XPath, microflow,
++  nanoflow, association);
++- what a button, event or widget calls (on click, on change, on enter);
++- the domain model (entities, attributes, associations, enumerations), security, constants and
++  scheduled events.
++
++## Not logic: wording and styling
++
++- captions, labels, help text, messages shown as fixed text, and their translations;
++- widget names;
++- styling: classes, design properties, the theme's files;
++- layout: moving, grouping or removing widgets, or adding one that shows nothing new and calls
++  nothing;
++- images and icons.
++
++## When it's unclear
++
++- **A change with both is logic.** One expression among ten caption edits makes the whole change
++  logic.
++- **When in doubt, it's logic.** Say why in one line wherever the call is recorded.
+diff --git a/plugins/mendix-agentic/skills/autonomous/reference/run.md b/plugins/mendix-agentic/skills/autonomous/reference/run.md
+index 0900c20..019f29b 100644
+--- a/plugins/mendix-agentic/skills/autonomous/reference/run.md
++++ b/plugins/mendix-agentic/skills/autonomous/reference/run.md
+@@ -181,7 +181,11 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
+    `node <scripts>/gate-result.mjs 5 green` (it runs the checks that stop a commit, lint and the
+    project's `preCommit.checks`, then `mx check`), or `red "<reason>"` and park. A green that comes
+    back red names what stopped it: fix it if it's the run's (a lint finding on what it built), then
+-   Gate 4 and 5 again; otherwise park.
++   Gate 4 and 5 again; otherwise park. **Unit tests that couldn't run** (no password, no remote
++   API, a run that didn't start) make a green come back red when the change has logic
++   (`gate-5-prove` step 2, `rules/logic-or-wording.md`): park. A change with no logic (wording or
++   styling only, the plan's tier cosmetic) ends with `gate-result.mjs 5 green --no-logic "<why>"`,
++   and the summary says the unit tests weren't run and why.
+ 5. **Commit:** `node <scripts>/commit.mjs`. It checks every gate, commits and pushes to
+    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
+    means the build didn't land: park, never go on to Gate 6.
+diff --git a/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs b/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs
+index c2ca579..da02e30 100644
+--- a/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs
++++ b/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs
+@@ -8,7 +8,14 @@
+ //                                                       (pre-commit-check/scripts/project-checks.mjs: lint, the
+ //                                                       project's preCommit.checks) and `mx check` itself, and
+ //                                                       records red instead if either fails, so a green Gate 5
+-//                                                       can't skip them
++//                                                       can't skip them. First it asks whether the unit tests
++//                                                       ran after Gate 4 (run-unit-tests.mjs's record): if they
++//                                                       didn't, Gate 5 is red and the run parks, unless the
++//                                                       change has no logic (SPB-106, unit-gate.mjs):
++//   node gate-result.mjs 5 green --no-logic "<why>"     the unit tests didn't run and the change is wording or
++//                                                       styling only (rules/logic-or-wording.md); refused unless
++//                                                       the plan's review tier is cosmetic. Green, with "unit
++//                                                       tests not run" and the reason noted as "5_note"
+ // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
+ // box-commit refuses a result recorded before the app last changed.
+ import { execFileSync, spawnSync } from "node:child_process";
+@@ -16,8 +23,9 @@ import fs from "node:fs";
+ import os from "node:os";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { cfg, currentTicket } from "./approvals.mjs";
++import { cfg, currentTicket, planPath } from "./approvals.mjs";
+ import { GATES_VERSION } from "./gates-file.mjs";
++import { planTier, readRecord, unitTestVerdict } from "./unit-gate.mjs";
+ 
+ const MX = cfg.mx;
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -37,17 +45,37 @@ export const gatesFile = (ticket) => path.join(path.dirname(cfg.currentTicketFil
+ 
+ const cli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+ if (cli) {
+-  const [gate, verdict, ...why] = process.argv.slice(2);
++  const argv = process.argv.slice(2);
++  const nl = argv.indexOf("--no-logic");
++  const noLogic = nl >= 0 ? (argv.splice(nl, 2)[1] ?? "") : undefined;
++  const [gate, verdict, ...why] = argv;
+   const reason = why.join(" ").trim();
+   try {
+     const ticket = currentTicket();
+     if (!ticket) throw new Error("no current ticket (start.mjs)");
+     if (!["4", "5"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 4|5 green | red "<reason>"');
+     if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
++    if (noLogic !== undefined && !(gate === "5" && verdict === "green")) throw new Error("--no-logic goes only with gate-result.mjs 5 green");
+     let result = verdict === "green" ? "green" : `red: ${reason}`;
++    const file = gatesFile(ticket);
++    const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
++    // Gate 5 green needs the unit tests run since Gate 4, unless the change has no logic (SPB-106)
++    let note = null;
++    if (gate === "5" && verdict === "green") {
++      const plan = planPath(ticket);
++      const u = unitTestVerdict({
++        unitOff: cfg.settings?.tests?.unit === false,
++        record: readRecord(cfg.workspace),
++        since: old && old.version === GATES_VERSION ? old["4_at"] ?? null : null,
++        tier: fs.existsSync(plan) ? planTier(fs.readFileSync(plan, "utf8")) : null,
++        noLogic,
++      });
++      if (!u.ok) result = `red: ${u.reason}`;
++      else if (u.note) { note = u.note; console.log(note); }
++    }
+     // Gate 5 green also runs the checks that stop a commit: lint when the project turns it on, and its
+     // own preCommit.checks. First, so anything they leave behind is in the fingerprint below.
+-    if (gate === "5" && verdict === "green") {
++    if (gate === "5" && result === "green") {
+       const pc = spawnSync(process.execPath, [path.join(here, "../../pre-commit-check/scripts/project-checks.mjs"), "--workspace", cfg.workspace], { encoding: "utf8" });
+       process.stdout.write(pc.stdout || "");
+       if (pc.status !== 0) {
+@@ -60,18 +88,18 @@ if (cli) {
+     if (gate === "5" && result === "green") {
+       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
+       const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
+-      const last = (r.stdout + r.stderr).trim().split("\n").pop();
++      // mx missing (Studio Pro not installed at that version) leaves no output: say so rather than crash
++      const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
+       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
+       else if (fingerprint() !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run Gate 5 again";
+       else console.log(`mx check: ${last}`);
+     }
+-    const file = gatesFile(ticket);
+     fs.mkdirSync(path.dirname(file), { recursive: true });
+     // a file from before the six gates (no version marker) is started afresh, so an old "5" (the old review) can never
+     // stand in for the new Gate 5 beside a new "4"
+-    const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+     const gates = old && old.version === GATES_VERSION ? old : { version: GATES_VERSION };
+     Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree });
++    if (note) gates[`${gate}_note`] = note; else delete gates[`${gate}_note`];
+     fs.writeFileSync(file, JSON.stringify(gates, null, 2) + "\n");
+     console.log(`${ticket} Gate ${gate}: ${result} (files ${gates[`${gate}_tree`].slice(0, 10)})`);
+     if (result !== "green") process.exit(1);
+diff --git a/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs b/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs
+new file mode 100644
+index 0000000..6fa9124
+--- /dev/null
++++ b/plugins/mendix-agentic/skills/autonomous/scripts/unit-gate.mjs
+@@ -0,0 +1,41 @@
++// Gate 5's unit-test rule for a hands-off run (SPB-106): when the unit tests couldn't run, the run parks unless the
++// change has no logic (wording or styling only; the line is drawn in rules/logic-or-wording.md). gate-result.mjs 5
++// green asks this before anything else; a change with no logic passes with "unit tests not run" and the reason noted.
++import fs from "node:fs";
++import path from "node:path";
++
++// The record run-unit-tests.mjs leaves after every run, or null.
++export const recordFile = (workspace) => path.join(workspace, ".claude", "state", "unit-tests-last.json");
++export function readRecord(workspace) {
++  try { return JSON.parse(fs.readFileSync(recordFile(workspace), "utf8")); } catch { return null; }
++}
++
++// The review tier from the plan's "**Tier:**" line (gate-2-plan), the words before its "—", or null when there is none.
++export function planTier(planText) {
++  const m = /^\*\*Tier:\*\*[ \t]*(.*)$/m.exec(String(planText || ""));
++  if (!m) return null;
++  return m[1].split(/\s+[—–-]\s+/)[0].trim() || null;
++}
++
++// unitOff:  the project has no unit tests by its own choice (tests.unit false)
++// record:   readRecord()'s result
++// since:    when Gate 4's result was recorded (the tests must have run after it); null to skip that check
++// tier:     planTier() of the ticket's plan
++// noLogic:  the reason given with --no-logic, or undefined when it wasn't given
++// Returns { ok: true, note? } or { ok: false, reason }.
++export function unitTestVerdict({ unitOff = false, record = null, since = null, tier = null, noLogic } = {}) {
++  if (unitOff) return { ok: true, note: "unit tests: none (this project has no unit tests)" };
++  let why = null;
++  if (!record) why = "no unit-test run was recorded (run-unit-tests.mjs)";
++  else if (record.expectRed) why = "the last unit-test run was a --expect-red run, not a clean run";
++  else if (since && !(Date.parse(record.at) >= Date.parse(since))) why = `the last unit-test run (${record.at}) is from before Gate 4's result (${since})`;
++  else if (record.ran === false) why = record.why || `run-unit-tests.mjs exit ${record.exit}`;
++  if (!why) return { ok: true };
++  if (noLogic === undefined || noLogic === null) {
++    return { ok: false, reason: `the unit tests didn't run (${why}) and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic "<why>"` };
++  }
++  if (!String(noLogic).trim()) return { ok: false, reason: '--no-logic needs its reason: what the change touched, and why none of it is logic' };
++  if (!tier) return { ok: false, reason: `the unit tests didn't run (${why}), and --no-logic can't be checked: the plan has no review tier line` };
++  if (!/^cosmetic$/i.test(tier)) return { ok: false, reason: `the unit tests didn't run (${why}), and --no-logic is refused: the plan's review tier is "${tier}", not cosmetic` };
++  return { ok: true, note: `unit tests not run: ${why}; no logic: ${String(noLogic).trim()}` };
++}
+diff --git a/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md b/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
+index ca4ffc4..6634666 100644
+--- a/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
+@@ -94,6 +94,18 @@ When present:
+ 3. A failure caused by this change is fixed now (each fix re-checked); a failure that was already
+    there is reported, not hidden.
+ 
++**In a hands-off run, unit tests that can't run park a change with logic.** Can't run means no
++password (`NO-PASSWORD`), no Unit Testing module or remote API, the app not answering, or a run
++that fails to start or never completes: `run-unit-tests.mjs` exit 2, or its `TIMEOUT`. Whether
++the change has logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything
++beyond wording and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks
++this itself, from the record each `run-unit-tests.mjs` run leaves: no clean run since Gate 4's
++result makes it red, and the run parks. A change with no logic passes with
++`gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
++unless the plan's review tier is cosmetic; the result notes "unit tests not run" and the reason,
++and the report's `UNIT TESTS` line says the same. A session Josh drives reports **NOT RUN: <why>**
++as before, and the report says whether the change has logic.
++
+ ## 3. The changed screens, as each affected role, beside the approved design
+ 
+ For every page in the plan's documents list, and every page that shows data the change affects:
+@@ -221,7 +233,7 @@ never counts as passed.
+ 
+ ```
+ ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
+-UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why> | none (this project has no unit tests)
++UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>; <the change has logic | no logic: why> | none (this project has no unit tests)
+ CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
+ WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
+ SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
+diff --git a/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs b/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs
+index 86e8aac..74f8b0e 100644
+--- a/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs
++++ b/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs
+@@ -26,8 +26,10 @@
+ // 1 a test failed, did not run, or (--expect-red) still passed; 2 refused or not set up;
+ // 3 the run finished but which tests ran could not be proven (with --expect-red and no proof
+ // endpoint: the named tests were shown red, but the --expect names are unproven).
++// Each run writes its outcome to <workspace>/.claude/state/unit-tests-last.json (exit code, whether the tests ran,
++// why not); a hands-off run's Gate 5 reads it (gate-result.mjs).
+ 
+-import { existsSync, readFileSync } from "node:fs";
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+ import { join } from "node:path";
+ import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
+ import { unitTestFolder } from "../../../lib/settings.mjs";
+@@ -37,7 +39,26 @@ const { opts } = parseArgs(process.argv.slice(2), ["no-proof"]);
+ const root = findWorkspace();
+ const project = readProject(root);
+ 
+-function stop(code, msg) { console.log(msg); process.exit(code); }
++// Every run leaves its outcome in <workspace>/.claude/state/unit-tests-last.json, which a hands-off run's
++// `gate-result.mjs 5 green` reads (SPB-106): tests that couldn't run (exit 2, or a run that never completed)
++// park a change with logic. ran: false with why; or ran: true with the exit code.
++let notRunWhy = null;
++process.on("exit", (code) => {
++  if (!root) return;
++  try {
++    const dir = join(root, ".claude", "state");
++    mkdirSync(dir, { recursive: true });
++    const ran = notRunWhy === null && code !== 2;
++    writeFileSync(join(dir, "unit-tests-last.json"), JSON.stringify({
++      at: new Date().toISOString(), exit: code, ran, ...(ran ? {} : { why: notRunWhy || `exit ${code}` }),
++      expectRed: Boolean(opts["expect-red"]),
++    }, null, 2) + "\n");
++  } catch { /* the record is a convenience for the gate; a run never fails over it */ }
++});
++function stop(code, msg) {
++  if (code === 2 || /^TIMEOUT/.test(msg)) notRunWhy = String(msg).split("\n")[0];
++  console.log(msg); process.exit(code);
++}
+ 
+ // 1. Which app, and localhost only.
+ function appUrlFromState() {
+diff --git a/plugins/mendix-agentic/test/unit-gate.test.mjs b/plugins/mendix-agentic/test/unit-gate.test.mjs
+new file mode 100644
+index 0000000..b1a34a9
+--- /dev/null
++++ b/plugins/mendix-agentic/test/unit-gate.test.mjs
+@@ -0,0 +1,161 @@
++// SPB-106: a hands-off run parks at Gate 5 when the unit tests couldn't run and the change has logic; a change with
++// no logic (wording or styling only) passes with "unit tests not run" and the reason in its record.
++// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync, spawn, spawnSync } from "node:child_process";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++
++const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
++const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
++const U = await import(pathToFileURL(path.join(SCRIPTS, "unit-gate.mjs")).href);
++const read = (...p) => fs.readFileSync(path.join(PLUGIN, ...p), "utf8");
++
++const ran = (at, extra = {}) => ({ at, exit: 0, ran: true, expectRed: false, ...extra });
++const noPw = (at) => ({ at, exit: 2, ran: false, why: "NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).", expectRed: false });
++
++test("the plan's review tier is read from its Tier line", () => {
++  assert.equal(U.planTier("# T\n\n**Tier:** cosmetic — captions only\n"), "cosmetic");
++  assert.equal(U.planTier("**Tier:** logic - a microflow"), "logic");
++  assert.equal(U.planTier("**Tier:** risk surface — access rules"), "risk surface");
++  assert.equal(U.planTier("**Tier:** cosmetic | logic | risk surface — {{why}}"), "cosmetic | logic | risk surface");
++  assert.equal(U.planTier("# no tier here"), null);
++});
++
++test("unit tests that ran after Gate 4 pass, whatever the change", () => {
++  assert.deepEqual(U.unitTestVerdict({ record: ran("2026-12-10T10:05:00Z"), since: "2026-12-10T10:00:00Z", tier: "logic" }), { ok: true });
++  // a failed run still ran: its failures are judged by the gate skill, not parked here
++  assert.equal(U.unitTestVerdict({ record: ran("2026-12-10T10:05:00Z", { exit: 1 }), since: "2026-12-10T10:00:00Z", tier: "logic" }).ok, true);
++});
++
++test("unit tests that couldn't run park a change with logic", () => {
++  const since = "2026-12-10T10:00:00Z";
++  for (const [record, why] of [
++    [null, /no unit-test run was recorded/],
++    [noPw("2026-12-10T10:05:00Z"), /NO-PASSWORD/],
++    [{ at: "2026-12-10T10:05:00Z", exit: 1, ran: false, why: "TIMEOUT: not completed after 900s." }, /TIMEOUT/],
++    [ran("2026-12-10T09:00:00Z"), /from before Gate 4's result/],
++    [ran("2026-12-10T10:05:00Z", { expectRed: true }), /--expect-red run/],
++  ]) {
++    const v = U.unitTestVerdict({ record, since, tier: "logic" });
++    assert.equal(v.ok, false, JSON.stringify(record));
++    assert.match(v.reason, why);
++    assert.match(v.reason, /the change has logic \(rules\/logic-or-wording\.md\); park/);
++  }
++});
++
++test("a change with no logic passes with the reason noted; --no-logic is refused unless the plan's tier is cosmetic", () => {
++  const base = { record: noPw("2026-12-10T10:05:00Z"), since: "2026-12-10T10:00:00Z" };
++  const ok = U.unitTestVerdict({ ...base, tier: "cosmetic", noLogic: "captions and a style class only" });
++  assert.equal(ok.ok, true);
++  assert.match(ok.note, /^unit tests not run: NO-PASSWORD.*; no logic: captions and a style class only$/);
++  assert.match(U.unitTestVerdict({ ...base, tier: "logic", noLogic: "x" }).reason, /tier is "logic", not cosmetic/);
++  assert.match(U.unitTestVerdict({ ...base, tier: "risk surface", noLogic: "x" }).reason, /not cosmetic/);
++  assert.match(U.unitTestVerdict({ ...base, tier: "cosmetic | logic | risk surface", noLogic: "x" }).reason, /not cosmetic/);
++  assert.match(U.unitTestVerdict({ ...base, tier: null, noLogic: "x" }).reason, /no review tier line/);
++  assert.match(U.unitTestVerdict({ ...base, tier: "cosmetic", noLogic: "  " }).reason, /needs its reason/);
++  // a project with no unit tests by its own choice isn't parked
++  assert.deepEqual(U.unitTestVerdict({ unitOff: true }), { ok: true, note: "unit tests: none (this project has no unit tests)" });
++});
++
++// a hands-off run's workspace with a git checkout, a plan of the given tier and Gate 4 recorded green
++function workspace(tier, settings = {}) {
++  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-unitgate-"));
++  const app = path.join(ws, "main");
++  fs.mkdirSync(app);
++  fs.writeFileSync(path.join(app, "App.mpr"), "");
++  fs.mkdirSync(path.join(ws, ".claude", "state", "autonomous"), { recursive: true });
++  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Run", mcpPort: 7799, studioProVersion: "11.12.6", autonomous: { app: "run", reviewPort: 8898 }, ...settings }));
++  fs.mkdirSync(path.join(ws, "work", "plans"), { recursive: true });
++  fs.writeFileSync(path.join(ws, "work", "plans", "T-1.md"), `# T-1 — a title\n\n## Review\n\n**Tier:** ${tier} — why\n`);
++  fs.writeFileSync(path.join(ws, ".claude", "state", "autonomous", "current-ticket"), "T-1");
++  for (const a of [["init", "-q", "-b", "main"], ["config", "user.email", "t@example.com"], ["config", "user.name", "T"], ["add", "-A"], ["commit", "-q", "-m", "init"]]) execFileSync("git", ["-C", app, ...a]);
++  const r = gateResult(ws, "4", "green");
++  assert.equal(r.status, 0, r.stdout + r.stderr);
++  return ws;
++}
++const gateResult = (ws, ...args) => spawnSync(process.execPath, [path.join(SCRIPTS, "gate-result.mjs"), ...args], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: ws } });
++const gates = (ws) => JSON.parse(fs.readFileSync(path.join(ws, ".claude", "state", "autonomous", "tickets", "T-1-gates.json"), "utf8"));
++
++// run-unit-tests.mjs in a workspace with no password: exit 2, and the record says the tests didn't run
++function runUnitTests(ws) {
++  const script = path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "run-unit-tests.mjs");
++  const env = { ...process.env, CLAUDE_PROJECT_DIR: ws };
++  delete env.MX_UNITTEST_PASSWORD;
++  return new Promise((resolve) => {
++    const p = spawn(process.execPath, [script, "--url", "http://127.0.0.1:9"], { cwd: ws, env });
++    let out = "";
++    p.stdout.on("data", (c) => (out += c));
++    p.stderr.on("data", (c) => (out += c));
++    p.on("close", (status) => resolve({ status, out }));
++  });
++}
++
++test("run-unit-tests.mjs leaves a record of every run; NO-PASSWORD is a run that didn't happen", async () => {
++  const ws = workspace("logic");
++  try {
++    const r = await runUnitTests(ws);
++    assert.equal(r.status, 2, r.out);
++    assert.match(r.out, /^NO-PASSWORD/m);
++    const rec = U.readRecord(ws);
++    assert.equal(rec.exit, 2);
++    assert.equal(rec.ran, false);
++    assert.match(rec.why, /^NO-PASSWORD/);
++    assert.equal(rec.expectRed, false);
++  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
++});
++
++test("gate-result.mjs 5 green: unit tests that couldn't run and a change with logic make Gate 5 red", async () => {
++  const ws = workspace("logic");
++  try {
++    await runUnitTests(ws);
++    const r = gateResult(ws, "5", "green");
++    assert.equal(r.status, 1, r.stdout + r.stderr);
++    assert.match(r.stdout, /T-1 Gate 5: red: the unit tests didn't run \(NO-PASSWORD/);
++    assert.match(gates(ws)["5"], /^red: the unit tests didn't run \(NO-PASSWORD.*the change has logic/);
++    // --no-logic can't pass a plan whose tier is logic
++    const nl = gateResult(ws, "5", "green", "--no-logic", "only a caption");
++    assert.equal(nl.status, 1);
++    assert.match(gates(ws)["5"], /--no-logic is refused: the plan's review tier is "logic"/);
++    // and it goes only with 5 green
++    const bad = gateResult(ws, "4", "green", "--no-logic", "x");
++    assert.equal(bad.status, 1);
++    assert.match(bad.stderr, /--no-logic goes only with gate-result\.mjs 5 green/);
++  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
++});
++
++test("gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted", async () => {
++  // a Studio Pro version that isn't installed, so mx check ends at once rather than checking an empty model
++  const ws = workspace("cosmetic", { studioProVersion: "11.99.9" });
++  try {
++    await runUnitTests(ws);
++    // the unit-test rule passes; what follows (project-checks, mx check) is the gate's usual work, not this test's
++    const r = gateResult(ws, "5", "green", "--no-logic", "two captions changed");
++    assert.match(r.stdout, /^unit tests not run: NO-PASSWORD.*; no logic: two captions changed$/m);
++    const g = gates(ws);
++    // past the unit-test rule to mx check, which this machine can't run at that version
++    assert.match(g["5"], /^red: mx check failed/, r.stdout + r.stderr);
++    assert.match(g["5_note"], /^unit tests not run: NO-PASSWORD.*; no logic: two captions changed$/);
++    // a Gate 5 recorded again without the note loses it
++    gateResult(ws, "5", "red", "something else");
++    assert.equal(gates(ws)["5_note"], undefined);
++  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
++});
++
++test("the gate skill and the hands-off reference say when unit tests that can't run park the run", () => {
++  const prove = read("skills", "gate-5-prove", "SKILL.md");
++  const step2 = prove.slice(prove.indexOf("## 2. Unit tests"), prove.indexOf("## 3."));
++  assert.match(step2, /\*\*In a hands-off run, unit tests that can't run park a change with logic\.\*\*/);
++  assert.match(step2, /`rules\/logic-or-wording\.md`/);
++  assert.match(step2, /`gate-result\.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`/);
++  assert.match(prove, /^UNIT TESTS {3}.*NOT RUN: <why>; <the change has logic \| no logic: why>/m);
++  const run = read("skills", "autonomous", "reference", "run.md");
++  assert.match(run, /\*\*Unit tests that couldn't run\*\*[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
++  const rule = read("rules", "logic-or-wording.md");
++  assert.match(rule, /^## Logic$/m);
++  assert.match(rule, /^## Not logic: wording and styling$/m);
++  assert.match(rule, /\*\*When in doubt, it's logic\.\*\*/);
++});

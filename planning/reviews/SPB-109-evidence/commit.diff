@@ -1,0 +1,97 @@
+commit 4fa164ebce068811a215105ca702df7f01352233
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Thu Dec 10 11:18:46 2026 -0600
+
+    SPB-109: a Gate 4 fix that changes logic is re-run in the app before it counts as fixed
+    
+    - gate-4-review, Judge the findings: a fix that changes logic (rules/logic-or-wording.md:
+      a microflow, nanoflow, expression, rule or data source) is fixed only once the app is
+      saved, restarted on it and the touched path clicked through as the role that uses it;
+      the verdict names the path run and what was seen. Where Claude can't run the app
+      (allowRunApp off, or no local run), it is "fixed, not re-run" and the clicks go to
+      Josh's list at Gate 5.
+    - gate-5-prove's report gains a NOT RE-RUN line for those clicks.
+    - rules/logic-or-wording.md names Gate 4 as its second user.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/rules/logic-or-wording.md b/plugins/mendix-agentic/rules/logic-or-wording.md
+index 2d2525d..0f716a7 100644
+--- a/plugins/mendix-agentic/rules/logic-or-wording.md
++++ b/plugins/mendix-agentic/rules/logic-or-wording.md
+@@ -3,6 +3,8 @@
+ One line, drawn once, for every step that treats a change to logic differently from a change to
+ wording or styling:
+ 
++- **Gate 4** (`gate-4-review`, *Judge the findings*): a fix that changes logic is re-run in the app
++  before it counts as fixed.
+ - **Gate 5** (`gate-5-prove`, step 2): a hands-off run whose change has logic parks when the unit
+   tests can't run.
+ 
+diff --git a/plugins/mendix-agentic/skills/gate-4-review/SKILL.md b/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
+index 100f319..dade3ce 100644
+--- a/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
+@@ -68,6 +68,19 @@ Show every finding as the reviewer wrote it, unsoftened, with your verdict besid
+ - **Refute it** with the exact live read that shows it is wrong (quote it); or
+ - **Escalate it** to Josh under `# Questions`.
+ 
++**A fix that changes logic is re-run in the app before it counts as fixed.** A clean error check
++says the model compiles, not that the path still works. Whether a fix changes logic is decided
++by `rules/logic-or-wording.md` (in the suite's folder): a microflow, nanoflow, expression, rule or
++data source is logic; wording and styling aren't; when in doubt, it's logic. Such a fix is fixed
++only once the app has been saved, restarted on it (the ways `gate-5-prove` step 1 starts the app:
++`app-run.mjs --restart`, or `run-app.ps1 -Action stop` then `-Action start`) and the path the fix
++touches clicked through in the running app, as the role that uses it (the browser tools, a short
++`screen-demo` script, or `role-screens.mjs` in a hands-off run). Its verdict names **the path run
++and what was seen**: `fixed, re-run: <path, as which role> — <what the app did>`. Where Claude
++can't run the app (`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not
++re-run**, with the clicks that would prove it; those clicks go to Josh's list at Gate 5 (its
++`NOT RE-RUN` line). A wording or styling fix counts once its error check is clean.
++
+ The TEXT FILES, HYGIENE and ANONYMOUS ACCESS findings are judged the same way. The DEPLOY list
+ is not a finding to fix: it goes unchanged into the summary (Gate 6), every item with its who and
+ where, or `none`.
+diff --git a/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md b/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
+index 6634666..a5e434c 100644
+--- a/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-5-prove/SKILL.md
+@@ -241,6 +241,7 @@ DESIGN       <the comparison page's path; per changed part: the differences name
+ STYLE REACH  <style-reach.mjs RESULT line; the pages; before/after pictures, or the list for Josh when running the app is off> | no theme change
+ NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>> | (tests.unit false) clicks to try
+ NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
++NOT RE-RUN   <each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> | none
+ ```
+ 
+ Then Gate 6. Update the plan's **Status**.
+diff --git a/plugins/mendix-agentic/test/reviewer.test.mjs b/plugins/mendix-agentic/test/reviewer.test.mjs
+index 267e8cd..62838af 100644
+--- a/plugins/mendix-agentic/test/reviewer.test.mjs
++++ b/plugins/mendix-agentic/test/reviewer.test.mjs
+@@ -179,3 +179,26 @@ test("the workflow puts the project facts into each reviewer's and adjudicator's
+   await run({ mode: "adjudicate", projectFacts: "House style: X", disputes: [{ id: "1", finding: "f", refutation: "r" }] });
+   assert.match(prompts[0], /Project facts \(the project's rule files win[^\n]*\nHouse style: X/);
+ });
++
++// SPB-109: a clean error check says the model compiles, not that the path works. A fix that changes logic counts
++// as fixed only once the app has been saved, restarted and the touched path clicked through; where Claude can't run
++// the app it is "fixed, not re-run" and the clicks go to Josh's list at Gate 5.
++test("Gate 4: a review fix that changes logic is re-run in the app before it counts as fixed", () => {
++  const judge = gate4.slice(gate4.indexOf("## Judge the findings"), gate4.indexOf("## Close the review"));
++  assert.match(judge, /\*\*A fix that changes logic is re-run in the app before it counts as fixed\.\*\*/);
++  assert.match(judge, /`rules\/logic-or-wording\.md`/);
++  assert.match(judge, /a microflow, nanoflow, expression, rule or\s+data source is logic; wording and styling aren't/);
++  assert.match(judge, /fixed\s+only once the app has been saved, restarted on it/);
++  assert.match(judge, /the path the fix\s+touches clicked through in the running app/);
++  assert.match(judge, /names \*\*the path run\s+and what was seen\*\*/);
++  assert.match(judge, /`fixed, re-run: <path, as which role> — <what the app did>`/);
++  assert.match(judge, /\(`allowRunApp` off, or no local run it can drive\), the verdict is \*\*fixed, not\s+re-run\*\*/);
++  assert.match(judge, /those clicks go to Josh's list at Gate 5/);
++  const prove = read(PLUGIN, "skills", "gate-5-prove", "SKILL.md");
++  assert.match(prove, /^NOT RE-RUN {3}<each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
++  // the line between logic and wording is drawn once, and names both gates that use it
++  const rule = read(PLUGIN, "rules", "logic-or-wording.md");
++  assert.match(rule, /\*\*Gate 4\*\* \(`gate-4-review`, \*Judge the findings\*\)/);
++  assert.match(rule, /\*\*Gate 5\*\* \(`gate-5-prove`, step 2\)/);
++  for (const w of ["microflow or nanoflow", "a rule", "an expression", "a data source"]) assert.ok(rule.includes(w), w);
++});

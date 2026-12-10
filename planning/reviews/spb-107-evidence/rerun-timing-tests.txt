@@ -1,0 +1,42 @@
+✔ left-running lines parse into the run record's shape (3.1838ms)
+✔ the runner moves on when the process exits, though a child it left still holds its output (612.953ms)
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (9987.1784ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (2707.7186ms)
+✔ a review page server the session left running is kept, and named as kept (10612.0979ms)
+✔ the suite's own hook still running as the session exits (the backup push) is kept (9825.9533ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (7232.7192ms)
+✔ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (16217.9961ms)
+✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (10388.3661ms)
+✔ an ended session whose result is an error exits 1 (8010.0617ms)
+✔ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (13493.103ms)
+✔ ended-by-the-run lines parse (0.1792ms)
+✔ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (9161.3279ms)
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (12184.4207ms)
+✔ review 1.1: GIT_DIR and the other repository-locating variables never point the refresh or claude at another repo (3024.0793ms)
+✔ review 1.2: a stale lock in the changelog repository doesn't block later reads for good (4237.0017ms)
+✔ review 1.3: an invalid, empty or non-object project file is refused before any claude step, and nothing changes (4728.1688ms)
+✔ review 1.4: versions with fewer than three parts compare padded; a non-numeric one is unknown, never equal (1030.7123ms)
+✔ review 1.5: a data folder that can't be made doesn't lose the reload notice (1520.3579ms)
+✔ review 1.6: recording keeps the file's tab indent, CRLF line endings and everything else (8703.2243ms)
+✔ review 1.7: claude runs from PATH by full path, not from the project folder (2845.9251ms)
+✔ review 1.7: a claude step that times out is stopped with everything it started, and refused (7471.3236ms)
+✔ review 2.1: a claude step that exits 0 but leaves a child holding its output succeeds at once, and the child is left alone (4130.5359ms)
+✔ review 2.2: a junction or 8.3 short name into the project on PATH is still the project (1943.1305ms)
+✔ review 2.3: another plugin's files in the data folder, a foreign releases folder, and a relative CLAUDE_PLUGIN_DATA are left alone (2824.185ms)
+✔ review 2.4: a new project file is written as JSON, and a version that isn't one is never recorded (2933.345ms)
+✔ review 2.5: recording changes only the "suite" value: numbers, spacing and other keys stay exactly as written (12493.1786ms)
+✔ review 2.6: a string marketplace source is named, and a recorded "suite" that isn't a version asks for the upgrade (6409.9939ms)
+✔ review 2.7: GIT_DEFAULT_HASH and the ref-format variables don't change the releases repository (1518.7315ms)
+✔ the mendix-starter step runs through the same claude runner, and its failure is refused after recording (1215.4739ms)
+✔ r1.1: a delete that can't finish (a file held open) leaves the repository ours, and a later read recovers (3878.4809ms)
+✔ r1.1: a reader that finds the lock held by a live reader neither fetches nor deletes; a dead or old lock is cleared (3483.954ms)
+✔ r1.2: a recorded "suite" that isn't exactly X.Y.Z (a date, "1.1") is pointed at the upgrade (6316.5172ms)
+✔ r1.3 and r1.4: claude steps never prompt for credentials, and the project file is written whole, nothing left beside it (1810.3517ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110564.648

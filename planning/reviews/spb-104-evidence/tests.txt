@@ -1,0 +1,24 @@
+$ node --test plugins/mendix-agentic/test/workspace-trust.test.mjs plugins/mendix-agentic/test/hands-off-1117.test.mjs
+(exit 0)
+✔ run-app.ps1 clears .claude/state/app-url before a start and on a confirmed stop, and writes it once a start is proven (2.4211ms)
+✔ live: Clear-AppUrl removes the file, and is quiet when there is none (2254.0111ms)
+✔ 11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2 (0.5003ms)
+✔ a run's unattended sessions may run Gate 4's model-review workflow, and no other workflow (0.4892ms)
+✔ page.mjs reads a manifest with a BOM (Windows PowerShell 5.1) and a summaryFile relative to the workspace (0.4187ms)
+✔ the comment stripper and the trust-write pattern do what the checks below rely on (2.8329ms)
+✔ no suite script or skill trusts a workspace, and kickoff never touches ~/.claude.json (138.6787ms)
+✔ kickoff's --allowedTools is the run's only grant, and it is exactly this list (1.2319ms)
+✔ run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do (0.9628ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2364.2516
+
+$ git grep -n allowed = ' -- plugins/mendix-agentic/skills/autonomous/scripts/kickoff.ps1
+(exit 0)
+plugins/mendix-agentic/skills/autonomous/scripts/kickoff.ps1:143:  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,Workflow(mendix-agentic:model-review)'
+

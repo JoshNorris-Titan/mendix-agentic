@@ -1,0 +1,33 @@
+## 2026-12-10T11:19:15-06:00 on DESKTOP-L443UJU, Windows user josh52, USERPROFILE=C:\Users\josh52
+
+## apps.json's throwaway entry
+6:      "mpr": "~/Mendix/spb-throwaway/SPB Throwaway.mpr",
+
+## loadApps() on this machine (what every prove/probe script now reads)
+C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr (exists)
+
+## the same entry as the laptop resolves it (USERPROFILE=C:\Users\Josh)
+C:\Users\Josh\Mendix\spb-throwaway\SPB Throwaway.mpr
+
+## powershell -File planning\tools\open-app.ps1 -App throwaway -WhatIf (real process checks, nothing written or started)
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway from the apps.json key
+REFUSE  A Studio Pro 11.12.6 is already open (pid 13448). Close it first: they share one MCP port setting.
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.12.6's MCP port to 7796
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe" --enable-automation-mode --web-server-port=8797 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr"
+WhatIf: would not launch (1 reason(s) above).
+exit 1
+
+## node --test planning/tools/apps.test.mjs, and open-app.test.mjs's SPB-100 tests
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (13.6295ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (3.696ms)
+✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (3.4658ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+✔ an mpr and workspace written ~/... resolve in the user's own folder (USERPROFILE) (6110.0738ms)
+✔ apps.json's throwaway is written ~/Mendix/..., not one machine's user folder (0.4454ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

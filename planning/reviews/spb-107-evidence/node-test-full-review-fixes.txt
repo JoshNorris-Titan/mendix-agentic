@@ -547,3 +547,244 @@ warning: in the working copy of 'main/javasource/Thing.java', LF will be replace
 ✔ workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers (3245.0126ms)
 ✔ safety floor: no project setting turns a floor check off, except the named ones (6910.8675ms)
 ✔ core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters (0.6347ms)
+✔ side by side is proven on 11.17.0 only; every other version keeps the refusal (60.5143ms)
+✔ Get-OpenProblems: another 11.17.0 open is no refusal when side by side; the other refusals still fire (62581.4532ms)
+✔ two launches on one version started together run one after the other; another version doesn't wait (21690.1852ms)
+✔ a launch that can't get the lock in time refuses and names it; a holder that dies frees it (26675.687ms)
+✔ side by side, a launch refuses while another open Studio Pro serves the same app's model-service token (34565.677ms)
+✔ both launchers hold the launch lock from before the port write until after the MCP check, and pass sideBySide (13.1607ms)
+✔ the port guard puts back only the one port text, and leaves a row that already says it alone (12.6433ms)
+✔ the MCP ports per process are read from the listener table, in the 11.15 and 11.17 forms (13.5335ms)
+✔ the listener table read fails as unknown (null), never as a partial table (0.576ms)
+✔ Test-PortServedBy: $true and $false from a table, $null when it can't be read or is empty (69547.2342ms)
+✔ Test-PortServedBy reads the listener table again before giving up: one failed read doesn't refuse a good launch (19546.1563ms)
+✔ Stop-PortGuard stops a guard that is still running, and a second call does nothing (4863.8578ms)
+✔ the port guard puts the port back, through a busy database, and stops once the port listens (3651.247ms)
+✔ the port guard stops when its launcher is gone, and gives up at its limit (4130.4171ms)
+✔ the port guard never creates a missing Settings.sqlite (227.1384ms)
+✔ the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen (8014.1057ms)
+✔ revive: on a side-by-side version the port refusal stands unless the listener table names the hung Studio Pro (0.389ms)
+✔ the port guard's read and write are one transaction: a writer in between waits and isn't undone (3204.9186ms)
+✔ side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't (37.6152ms)
+✔ a launch reports another Studio Pro of the version that stopped serving its port, and nothing else (2429.721ms)
+✔ revive: another Studio Pro of a side-by-side version doesn't stop a reopen; on other versions it still does (0.6034ms)
+✔ open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time) (5.6534ms)
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'merged.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'new.test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'old.test.sh', LF will be replaced by CRLF the next time Git touches it
+✔ start --branch puts the checkout and a working copy of the tests repo on the ticket's branch, and nothing else (16458.9976ms)
+✔ commitSide commits and pushes the tests copy to the ticket's branch; leaveSide removes it (25091.8788ms)
+✔ the next ticket's start takes the checkout back to main, brought up to date with the remote (22051.3468ms)
+✔ the next ticket's start refuses a checkout left with uncommitted changes on the last ticket's branch (14462.8253ms)
+✔ undoSide (a park) removes the tests' working copy and its branch (16291.8964ms)
+✔ leaveSide drops a tests branch the run left empty (15657.9461ms)
+✔ a rerun of a ticket whose branch exists is refused before any repo moves (19247.3384ms)
+✔ commitSide never throws: a side repo that fails is a line for the summary (22298.0121ms)
+✔ a ticket record naming a side repo of another kind leaves that repo alone (11398.753ms)
+✔ addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed (21923.1733ms)
+✔ addedTestFiles: a spec moved to another folder isn't a new one, staged or not (11729.5737ms)
+✔ present: the probe found the Sign In window (9.4963ms)
+✔ absent: Studio Pro open, no box (a single window comes back from PowerShell as a string) (0.2964ms)
+✔ failed: every way the look can fail is 'failed', never 'absent' (0.3107ms)
+✔ only signIn === true is present; a missing or non-boolean signIn is 'failed', never present or absent (0.2777ms)
+✔ the CLI with no .mpr prints its usage and exits 2 (317.6417ms)
+✔ the refusal names what to do (0.2925ms)
+✔ the probe is read-only: no pattern invoked, no key, click, focus, window message or close, and no input lock (0.7845ms)
+✔ a recorded answer from Studio Pro 11.17 parses to what it showed (24.6567ms)
+✔ live stand-in window: a box found by its name → present (20109.5069ms)
+✔ live stand-in window: a box found by its text → present (19548.9183ms)
+✔ live stand-in window: no box → absent (40093.7874ms)
+✔ live: the probe says it couldn't look when no Studio Pro has the .mpr open (5852.9658ms)
+warning: in the working copy of 'themesource/main/web/tokens.scss', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/main/web/main.scss', LF will be replaced by CRLF the next time Git touches it
+✔ style-reach: SCSS nesting, lists and the classes a selector needs (10.982ms)
+✔ style-reach: a changed rule reaches the pages that set its class, through snippets, layouts and dynamic classes (441.2734ms)
+✔ style-reach: a selector list over several lines, an @media header and a header whose { is on the next line (283.9998ms)
+✔ style-reach: CRLF on one side only, a two-class selector, a token defined from a token, renamed files (2048.5672ms)
+✔ style-reach on the command line: the changed file against git HEAD, then the pages, then RESULT (3334.7615ms)
+✔ style-reach: on a Studio Pro older than 11.15 it says the model on disk is the last save (517.8473ms)
+✔ hands-off run: Gate 3 needs the plan approved, nothing else; another gate's line counts for nothing (4236.3619ms)
+✔ a session Josh drives: model writes pass on his Gate 1 approval with the plan written; a run still needs the review page (SPB-057) (7596.242ms)
+✔ hands-off run: gate results are Gates 4 and 5 with a version marker; commit and merge read them the same way (2234.9221ms)
+✔ hands-off run: the plan's hash covers everything but the review page's own approval lines (444.6565ms)
+✔ the approval hook: no session edits, rewrites or adds to a plan's Approvals section (7395.2919ms)
+✔ the approval hook: quoting the approval wording passes; a full approval line is refused wherever it goes (SPB-059) (12169.5295ms)
+✔ the approval hook: plain and chained reads of an approved plan pass; a command that could write it is refused (SPB-083) (29166.1829ms)
+✔ the approval hook: the review's probes (hidden options, expansions, globs, split edits, other tools) are refused (44989.5106ms)
+✔ the approval hook: the final review's probes are refused; Phase A's setup and globbed reads pass (14399.0254ms)
+✔ style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names (41.9067ms)
+✔ hands-off run: commit.mjs and merge.mjs refuse red, missing and old gate results, and pass green ones (4043.6204ms)
+✔ hands-off run: the approval hook holds a Studio Pro write until the plan is approved, and ignores file edits (1281.4609ms)
+✔ the write hooks run on Studio Pro tools only, through anchored matchers; one pre-write hook (1.3382ms)
+✔ the setting: off by default, true or false only, and the reader's command line prints it (503.5827ms)
+✔ session start: one line when the mode is on, nothing when it is off (1.8548ms)
+✔ the reviewer's facts: a Widgets line only when the mode is on; off, the brief is what it was (11.7121ms)
+✔ the workspace doctor says which mode the project is in, and warns on a wrong value (633.364ms)
+✔ the authoring guide has the standard-mode recipes, and the default chapters point at them (1.3896ms)
+✔ the builder, the plan gate and design options follow the mode (6.4579ms)
+✔ mode off: the builder and Gate 2 say nothing new about tables (the project's own rules decide, as before) (1.056ms)
+✔ the Data grid 2 styling checks don't read the mode, so they run the same in both (134.5128ms)
+✔ the README's settings table lists the mode (10.5482ms)
+✔ the starter doesn't offer the mode: a new app is always on the default (77.5228ms)
+✔ review 1.1: GIT_DIR and the other repository-locating variables never point the refresh or claude at another repo (10493.5721ms)
+✔ review 1.2: a stale lock in the changelog repository doesn't block later reads for good (11526.2745ms)
+✔ review 1.3: an invalid, empty or non-object project file is refused before any claude step, and nothing changes (16453.9862ms)
+✔ review 1.4: versions with fewer than three parts compare padded; a non-numeric one is unknown, never equal (4045.7001ms)
+✔ review 1.5: a data folder that can't be made doesn't lose the reload notice (3893.4987ms)
+✔ review 1.6: recording keeps the file's tab indent, CRLF line endings and everything else (45027.8104ms)
+✔ review 1.7: claude runs from PATH by full path, not from the project folder (5659.1417ms)
+✔ review 1.7: a claude step that times out is stopped with everything it started, and refused (8877.4688ms)
+✔ review 2.1: a claude step that exits 0 but leaves a child holding its output succeeds at once, and the child is left alone (7501.9764ms)
+✔ review 2.2: a junction or 8.3 short name into the project on PATH is still the project (5447.4099ms)
+✔ review 2.3: another plugin's files in the data folder, a foreign releases folder, and a relative CLAUDE_PLUGIN_DATA are left alone (6572.9232ms)
+✔ review 2.4: a new project file is written as JSON, and a version that isn't one is never recorded (5254.2781ms)
+✔ review 2.5: recording changes only the "suite" value: numbers, spacing and other keys stay exactly as written (17813.4216ms)
+✔ review 2.6: a string marketplace source is named, and a recorded "suite" that isn't a version asks for the upgrade (6940.9709ms)
+✔ review 2.7: GIT_DEFAULT_HASH and the ref-format variables don't change the releases repository (1738.3857ms)
+✔ the mendix-starter step runs through the same claude runner, and its failure is refused after recording (1214.238ms)
+✔ r1.1: a delete that can't finish (a file held open) leaves the repository ours, and a later read recovers (3916.7288ms)
+✔ r1.1: a reader that finds the lock held by a live reader neither fetches nor deletes; a dead or old lock is cleared (3971.1804ms)
+✔ r1.2: a recorded "suite" that isn't exactly X.Y.Z (a date, "1.1") is pointed at the upgrade (6309.423ms)
+✔ r1.3 and r1.4: claude steps never prompt for credentials, and the project file is written whole, nothing left beside it (1982.6962ms)
+✔ a project behind the newest release is told so, with what the newer release brings (5649.7061ms)
+✔ the news names each version once, drops a bold lead's colon, and never puts a version before 'and N more' (40.8095ms)
+✔ a project on the newest release hears nothing (7070.7357ms)
+✔ a test copy running the repository's files hears nothing (6935.8684ms)
+✔ an unreachable repository is silent, not an error (6085.1626ms)
+✔ the newest release is remembered between session starts (9952.8296ms)
+✔ with nothing remembered, a session start says nothing and refreshes in the background (11051.515ms)
+✔ a recorded version that isn't the loaded one is pointed out (10877.9154ms)
+✔ --check says what an upgrade would do and changes nothing (9438.3438ms)
+✔ upgrade updates the install, records the version and shows what it brings (6048.3157ms)
+✔ upgrade refuses when the install didn't move, and records nothing (3449.8315ms)
+✔ upgrade refuses a test copy that loads the suite from a folder (2164.9532ms)
+✔ a project still declaring a laptop-folder marketplace is told to switch, not to upgrade (3932.4774ms)
+✔ a project that doesn't declare the marketplace hears nothing (4580.9409ms)
+✔ an unreachable repository is remembered, so the next start doesn't wait on it (2341.0907ms)
+✔ the version is recorded in a one-line project file too, at the top level (6295.0811ms)
+✔ only the project-scope install counts (4068.4057ms)
+✔ a project already on the newest release just gets it recorded (2402.5097ms)
+✔ the upgrade adds the twelve ask rules after what the project already asks for, and keeps everything else (3470.7581ms)
+✔ a 2.1.0 project is moved over: exactly the suite's twelve leave permissions.deny for permissions.ask, every other deny entry stays (1845.7767ms)
+✔ a deny list left with nothing but the suite's rules stays as an empty list; ask rules already there are kept (1185.9831ms)
+✔ the ask rules are idempotent, and a project already on the newest release gets them too (2182.4504ms)
+✔ --check says which rules an upgrade would move and add, and writes nothing (3175.8303ms)
+✔ a permissions.ask or permissions.deny that isn't a list is refused before any claude step, and nothing changes (4765.0973ms)
+✔ a test copy loading the suite from a folder still gets the ask rules moved; only its install is refused (1162.3612ms)
+✔ a project with no .claude/mendix-project.json yet still gets the ask rules, upgrading or already newest (3258.7245ms)
+✔ a claude step that fails after the rules were written says the rules were changed (1848.749ms)
+✔ an empty or blank .claude/settings.json takes the rules as if it were {} (821.0888ms)
+warning: in the working copy of 'f2.txt', LF will be replaced by CRLF the next time Git touches it
+✔ outward rules: defaults, and an empty or missing list limits nothing (2.5351ms)
+✔ outward words: whole words with plurals and possessives; a trailing * opens the ending (3.6484ms)
+✔ outward words: whole-word start, any ending, any case; the label line is exempt (0.6938ms)
+✔ inputText gathers every string in a tool call's input (0.2332ms)
+✔ outward-wording hook: refuses a ticket comment with a forbidden word, on any server name (314.4158ms)
+✔ outward-wording hook: clean text, reads, other tools and workspaces with no list all pass (1029.9631ms)
+✔ outward-wording hook: a project file that doesn't parse refuses the write (258.2918ms)
+✔ hooks.json sends the Atlassian write tools to outward-wording.mjs (0.9917ms)
+✔ commit-keys: every commit on the ticket branch carries the key (3104.7032ms)
+✔ commit-keys: a commit missing the key is listed and exits 1; TT-6710 doesn't count as TT-671 (2926.521ms)
+✔ commit-keys: no commits yet passes; on the base branch or outside git it can't tell (4216.9049ms)
+✔ adds go on the end and removes keep the rest in order (4.437ms)
+✔ the Administrator and anonymous roles can be changed like any other (0.2213ms)
+✔ refusals (0.672ms)
+✔ removing one System role is fine when another is added (0.1341ms)
+✔ the read-back check passes a clean change and names anything else that moved (0.4291ms)
+✔ a role that already had no System role can still be changed (1.5762ms)
+✔ splitRoles (0.1935ms)
+✔ provenVersion: 11.17 and later only (1.7372ms)
+✔ nothingToCommit: both of Studio Pro's lists empty (0.2257ms)
+note: couldn't look for Studio Pro's sign-in box (no .mpr to find Studio Pro by); going on with the commit
+note: couldn't look for Studio Pro's sign-in box (no .mpr to find Studio Pro by); going on with the push
+✔ open on 11.17 commits and pushes through the handlers (200.8085ms)
+✔ open is null on 11.15 (unproven: its sign-in box holds the commit) and on 11.12 (53.9228ms)
+✔ open is null without the handlers, or with no port, or nothing listening (35.2838ms)
+note: couldn't look for Studio Pro's sign-in box (no .mpr to find Studio Pro by); going on with the push
+✔ a refusal from Studio Pro is not ok, with its own words (23.045ms)
+✔ vc.mjs and commit.mjs use the connection, and keep Studio Pro's window when it is null (1.3037ms)
+✔ sign-in box present: the commit and the push refuse with 'answer Studio Pro's sign-in box first', sending nothing (24.671ms)
+✔ sign-in box absent: the commit and push go through as before, with no warning (49.049ms)
+✔ the look fails: a warning, then the commit goes ahead as it did before the check (the conservative choice) (30.1955ms)
+✔ a commit that times out with the box showing by then says so, and stays 'timed out' (it may still land) (533.9184ms)
+✔ vc.mjs and commit.mjs turn the box into a refusal that names it (4.3349ms)
+✔ pushRefusal: a push that timed out may still land, so it never says the push didn't go (0.7433ms)
+✔ pushRefusal: ok:false, timed out and the sign-in box all park; a successful push doesn't (0.3654ms)
+✔ a push the connection answers without success (no timeout, no box) comes back ok:false and parks (48.2845ms)
+✔ the comment stripper and the trust-write pattern do what the checks below rely on (12.5142ms)
+✔ no suite script or skill trusts a workspace, and kickoff never touches ~/.claude.json (286.9039ms)
+✔ kickoff's --allowedTools is the run's only grant, and it is exactly this list (1.1252ms)
+✔ run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do (1.2879ms)
+ℹ tests 688
+ℹ suites 0
+ℹ pass 680
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 704770.1363
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\phase-exit.test.mjs:61:1
+✖ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (22547.1138ms)
+  AssertionError [ERR_ASSERTION]: took 22543 ms
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/test/phase-exit.test.mjs:74:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\phase-exit.test.mjs:189:1
+✖ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (37973.6113ms)
+  AssertionError [ERR_ASSERTION]: took 37904 ms
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/test/phase-exit.test.mjs:199:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

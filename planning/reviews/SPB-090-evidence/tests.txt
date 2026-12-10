@@ -1,0 +1,59 @@
+## node --test planning/tools/apps.test.mjs plugins/mendix-agentic/test/model-token.test.mjs (2026-12-10T11:17:16-06:00, DESKTOP-L443UJU)
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (88.9829ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+✔ tokenFileFor names %LOCALAPPDATA%\mendix-agentic\<app>.model-token; readModelToken reads it or says what's missing (18.5045ms)
+✔ model.mjs and probe-json-structures.mjs take the token's place from lib/model-token.mjs (11.3106ms)
+✔ no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+
+## the guard fails on the old code: the pre-change prove-events.mjs copied in as zz-old-guard-check.mjs
+✖ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+✖ failing tests:
+✖ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+
+## node --check on every planning/tools script and the changed plugin scripts
+ok planning/tools/apps.mjs
+ok planning/tools/apps.test.mjs
+ok planning/tools/build-research-notes.mjs
+ok planning/tools/copy-client.mjs
+ok planning/tools/mcp-ping.mjs
+ok planning/tools/open-app.test.mjs
+ok planning/tools/probe-json-mapping-rules.mjs
+ok planning/tools/probe-json-mappings.mjs
+ok planning/tools/probe-queue-return-types.mjs
+ok planning/tools/probe-queue-schema.mjs
+ok planning/tools/prove-event-commands.mjs
+ok planning/tools/prove-events.mjs
+ok planning/tools/prove-json-mapping-command.mjs
+ok planning/tools/prove-json-mappings.mjs
+ok planning/tools/prove-json-roundtrip.mjs
+ok planning/tools/prove-json-route.mjs
+ok planning/tools/prove-mf-build-queue.mjs
+ok planning/tools/prove-queue-commands.mjs
+ok planning/tools/prove-queues.mjs
+ok planning/tools/prove-restructure.mjs
+ok planning/tools/prove-starter-events.mjs
+ok planning/tools/prove-user-role-modules.mjs
+ok planning/tools/repro-module-hang.mjs
+ok planning/tools/set-mcp-port.mjs
+ok plugins/mendix-agentic/lib/model-token.mjs
+ok plugins/mendix-agentic/skills/autonomous/scripts/model.mjs
+ok plugins/mendix-agentic/skills/studio-pro-authoring/scripts/probe-json-structures.mjs
+
+## every remaining mention of spb-box in planning/tools and plugins scripts (comments only expected)
+planning/tools/apps.test.mjs:29:    // an old spb-box copy is never read
+planning/tools/apps.test.mjs:30:    fs.mkdirSync(path.join(local, "spb-box"));
+planning/tools/apps.test.mjs:31:    fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+planning/tools/apps.test.mjs:41:test("SPB-090: no script hard-codes the old %LOCALAPPDATA%\\spb-box token path", () => {
+planning/tools/apps.test.mjs:52:          if (/spb-box/.test(line) && /model-token|LOCALAPPDATA/i.test(line)) hits.push(`${path.relative(repo, f)}:${i + 1}: ${line.trim()}`);
+planning/tools/open-app.ps1:61:# apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+planning/tools/open-app.test.mjs:74:    assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+planning/tools/open-app.test.mjs:85:    // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+planning/tools/open-app.test.mjs:86:    assert.ok(!out.includes("spb-box"), out);
+plugins/mendix-agentic/lib/model-token.mjs:6:// plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+plugins/mendix-agentic/skills/autonomous/scripts/model.mjs:5:// the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+plugins/mendix-agentic/test/model-token.test.mjs:2:// reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+plugins/mendix-agentic/test/model-token.test.mjs:35:test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+plugins/mendix-agentic/test/model-token.test.mjs:44:          if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
