@@ -3,23 +3,31 @@
 
 # Backlog
 
-_102 tickets, 28 open._
+_104 tickets, 30 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 28 |
+| backlog | 26 |
+| ready | 2 |
+| in-review | 2 |
 | done | 68 |
 | cancelled | 6 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | in-review | P3 | S |
+| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | in-review | P3 | S |
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | ready | P3 | S |
+| [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
 
 ## By epic
 
@@ -139,8 +147,10 @@ _done · 8/8 done_
 | [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | backlog | P3 | S |
 | [SPB-100](SPB-100-apps-json-points-the-throwaway-at-the-laptop-pat.md) | apps.json points the throwaway at the laptop path, not studio-box's | chore | backlog | P3 | S |
 | [SPB-101](SPB-101-check-whether-studio-pro-s-failing-background-gi.md) | Check whether Studio Pro's failing background git fetch causes the module hang | spike | backlog | P3 | S |
-| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | backlog | P3 | S |
-| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | backlog | P3 | S |
+| [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | in-review | P3 | S |
+| [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | in-review | P3 | S |
+| [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | ready | P3 | S |
+| [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
 
 ## Closed
 

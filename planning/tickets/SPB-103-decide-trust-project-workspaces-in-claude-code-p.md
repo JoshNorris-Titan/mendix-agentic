@@ -2,7 +2,7 @@
 id: SPB-103
 title: "Decide: trust project workspaces in Claude Code per workspace"
 type: spike
-status: backlog
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,6 +20,9 @@ From SPB-084 (2026-12-10): an untrusted workspace loses only its permissions.all
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Josh decides how project workspaces are trusted
+- [x] The change is filed as its own ticket
 
 ## Notes
+
+2026-12-10, Josh: "we'll just trust all workspaces and have some we change that on." Trust every project workspace by default, with a per-project way to opt one out. Filed as SPB-105.
