@@ -76,3 +76,7 @@ Releases: end of wave 1, end of wave 2.
   Jira comment refusal widened (edit/transition with comment, any jira comment tool), wording nits.
   Live criteria SPB-104 #2 and SPB-105 #3 NOT met -> split into a follow-up live-check ticket at close.
   Timing flake seen: sign-in-box.test.mjs "live stand-in window" (passes alone). Backup push timing out (ETIMEDOUT) — watch.
+- Reviewer C (resumed after reboot) reviewed only the last commit (SPB-094) and called model-token.mjs / model-preflight.mjs
+  "older code" — they are SPB-090 / SPB-096. Its probes still found: preflight worst case 90-94 s > 90 s hook limit (SPB-096),
+  tokenFileFor path escape / LOCALAPPDATA unset / non-numeric port (SPB-090), 4 open-app.ps1 home/node nits. Sent all to agent C.
+  NEED: a fresh full-range review (03d4de6~1..HEAD) with per-criterion table for 090/096/100 after agent C's round 2.

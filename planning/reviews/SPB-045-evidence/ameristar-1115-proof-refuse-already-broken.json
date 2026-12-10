@@ -14,5 +14,12 @@
    "ok": false
   }
  ],
- "mxBaseline": []
+ "mxBaseline": [],
+ "refusalSetup": "DELETE /model/unit/by-id/854e5fbc-bb4b-465b-a7f1-a94566551834: The operation was aborted due to timeout",
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "no module ZZ_RA"
+ },
+ "tidy": "INCOMPLETE: DELETE /model/unit/by-id/c12d7fc8-5c5d-4dbf-9670-1e81036e8c7f: The operation was aborted due to timeout"
 }
