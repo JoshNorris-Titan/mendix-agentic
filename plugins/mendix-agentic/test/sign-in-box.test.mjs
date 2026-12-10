@@ -4,7 +4,7 @@
 // test/fixtures/sign-in-box/ (see its README line in the test below).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -38,6 +38,21 @@ test("failed: every way the look can fail is 'failed', never 'absent'", () => {
   assert.equal(findSignInBox(null, opts(answer({ ok: true, signIn: false }))).state, "failed", "no .mpr");
   assert.equal(findSignInBox("C:/a/App.mpr", { platform: "linux", run: answer({ ok: true, signIn: true }) }).state, "failed", "not Windows");
   assert.equal(parseProbe({ status: 0, stdout: "not json" }).state, "failed");
+});
+
+test("only signIn === true is present; a missing or non-boolean signIn is 'failed', never present or absent", () => {
+  for (const signIn of [undefined, null, "true", "false", 1, 0, [], {}]) {
+    const r = parseProbe({ status: 0, stdout: JSON.stringify({ ok: true, pid: 1, signIn, windows: [] }) });
+    assert.equal(r.state, "failed", JSON.stringify(signIn));
+    assert.match(r.detail, /no yes or no for the box/);
+  }
+  assert.equal(parseProbe({ status: 0, stdout: JSON.stringify({ ok: true, pid: 1, signIn: false }) }).state, "absent");
+});
+
+test("the CLI with no .mpr prints its usage and exits 2", () => {
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, "lib", "sign-in-box.mjs")], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /^Usage: node sign-in-box\.mjs <full path to the \.mpr> \[--tree\]/);
 });
 
 test("the refusal names what to do", () => {

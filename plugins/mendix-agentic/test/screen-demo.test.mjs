@@ -35,7 +35,7 @@ test("app URL: the address the last local run answered on (.claude/state/app-url
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
   assert.match(fs.readFileSync(path.join(plugin, "skills", "screen-demo", "scripts", "demo-lib.mjs"), "utf8"), /resolveBase\(base, project, process\.env, stateAppUrl\(root\)\)/);
-  assert.match(fs.readFileSync(path.join(plugin, "skills", "autonomous", "scripts", "run-app.ps1"), "utf8"), /WriteAllText\(\(Join-Path \$st 'app-url'\), "\$url`n"\)/, "run-app.ps1 records where the app answered");
+  assert.match(fs.readFileSync(path.join(plugin, "skills", "autonomous", "scripts", "run-app.ps1"), "utf8"), /WriteAllText\(\$appUrlFile, "\$url`n"\)/, "run-app.ps1 records where the app answered");
 });
 
 test("app URL: anything that is not this machine is refused", () => {

@@ -45,6 +45,11 @@ function Get-AppPorts {
       $cmd -and $cmd.Replace('\', '/').ToLower().Contains($checkoutDir) } | ForEach-Object { $_.LocalPort } | Sort-Object -Unique)
 }
 $listening = { [bool](Get-AppPorts) }
+# <workspace>\.claude\state\app-url: where the app last answered, for role-screens, demos and the unit tests (as
+# app-run.mjs writes it). Written when a start is proven; removed before a start and on a confirmed stop, so a later
+# step never goes to a port nothing is on (SPB-076 review).
+$appUrlFile = Join-Path $cfg.workspace '.claude\state\app-url'
+function Clear-AppUrl { try { Remove-Item -LiteralPath $appUrlFile -Force -ErrorAction Stop } catch [Management.Automation.ItemNotFoundException] { } catch { "warn: couldn't remove .claude\state\app-url: $($_.Exception.Message)" } }
 $where = if ($ports.Count -eq 1) { "http://localhost:$($ports[0])/" } else { "any of ports $($ports -join ', ')" }
 $expected = @('Run Project', 'Notification Stack', 'Progress')  # the run progress windows and toasts
 # Studio Pro's own windows, top-level and inside its main window (where 11.12.2 puts "The app cannot be deployed ...
@@ -72,11 +77,13 @@ function Test-StopEnabled {
 if ($Action -eq 'start') {
   if (& $listening) { Fail "this app is already listening on port $((Get-AppPorts) -join ', '); stop it first" }
   if (Test-StopEnabled) { Fail "the app is already running or starting (Run > Stop is enabled); stop it first" }
+  Clear-AppUrl
   Front
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
   if (-not (Test-StopEnabled)) {
     if (& $listening) { Fail "Run > Stop is greyed out but a runtime from this checkout is listening on port $((Get-AppPorts) -join ', '); it isn't this Studio Pro's" }
+    Clear-AppUrl
     "already stopped: Run > Stop is greyed out and this app isn't listening on $where"; exit 0
   }
   Front
@@ -97,14 +104,13 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
       $url = "http://localhost:$appPort/"
       $code = try { (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3).StatusCode } catch { $null }
       if ($code -eq 200) {
-        # where the app answered, for role-screens and the unit tests (<workspace>\.claude\state\app-url, as app-run.mjs
-        # writes it): a run configuration on another port than 8080 was otherwise looked for on 8080 (SPB-076)
-        try { $st = Join-Path $cfg.workspace '.claude\state'; New-Item -ItemType Directory -Force $st | Out-Null
-              [IO.File]::WriteAllText((Join-Path $st 'app-url'), "$url`n") } catch { "warn: couldn't write .claude\state\app-url: $($_.Exception.Message)" }
+        # where the app answered: a run configuration on another port than 8080 was otherwise looked for on 8080 (SPB-076)
+        try { New-Item -ItemType Directory -Force (Split-Path -Parent $appUrlFile) | Out-Null
+              [IO.File]::WriteAllText($appUrlFile, "$url`n") } catch { "warn: couldn't write .claude\state\app-url: $($_.Exception.Message)" }
         "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0
       }
     }
-  } elseif (-not (& $listening) -and -not (Test-StopEnabled)) { "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
+  } elseif (-not (& $listening) -and -not (Test-StopEnabled)) { Clear-AppUrl; "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
 }
 if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop" }
 Fail "the app was still running after $TimeoutSec s (listening: $(& $listening))"

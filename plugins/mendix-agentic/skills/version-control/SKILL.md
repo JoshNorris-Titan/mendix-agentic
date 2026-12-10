@@ -80,8 +80,10 @@ the workspace the command runs in, and a session in a workspace may run version 
   Studio Pro to make a step possible.
 - **A Sign In box** means Studio Pro has no saved sign-in for the server: only Josh can answer it, once,
   with "Keep me signed in". The step fails and says so. On 11.17, where the commit and push go through
-  Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it) and refuses with
-  "answer Studio Pro's sign-in box first", sending nothing; tell Josh. If the commit was made, only the push is missing:
+  Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it): a box already
+  showing is refused with "answer Studio Pro's sign-in box first", sending nothing; tell Josh. A box the
+  commit itself raises (the first one for this Windows user) can't be seen beforehand: the commit times out,
+  the refusal names the box, and the commit may still land once he answers it, so never run it again. If the commit was made, only the push is missing:
   once he has signed in, run `push`, never commit twice.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
 - **After a commit, merge or pull made outside Studio Pro** (git, another tool, or Josh in another window), Studio Pro

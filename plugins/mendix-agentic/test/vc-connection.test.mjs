@@ -5,7 +5,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { open, provenVersion, nothingToCommit } from "../lib/vc-connection.mjs";
+import { open, provenVersion, nothingToCommit, pushRefusal } from "../lib/vc-connection.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -166,5 +166,17 @@ test("vc.mjs and commit.mjs turn the box into a refusal that names it", () => {
   assert.match(vc, /: boxFirst\(p\) \?\? \{ failed:/, "the push");
   const cm = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "commit.mjs"), "utf8");
   assert.match(cm, /if \(!made && c\.signIn && !c\.timedOut\) refuse\(`\$\{c\.text\}\. Nothing was committed or pushed; park/);
-  assert.match(cm, /if \(!p\.ok && p\.signIn\) refuse\(/);
+  assert.match(cm, /if \(!p\.ok && \(p\.signIn \|\| p\.timedOut\)\) refuse\(pushRefusal\(p, /);
+});
+
+test("pushRefusal: a push that timed out may still land, so it never says the push didn't go", () => {
+  assert.equal(pushRefusal({ ok: true, text: "Push succeeded." }, "abc"), null);
+  const t = pushRefusal({ ok: false, timedOut: true, signIn: true, text: "Request timed out; Studio Pro is showing its version-control Sign In box" }, "abc1234567");
+  assert.match(t, /^Studio Pro committed abc1234567, but its push over the connection didn't finish \(Request timed out/);
+  assert.match(t, /may still land once Studio Pro is answered\. Never commit again; park; only Josh can sign in/);
+  assert.doesNotMatch(t, /didn't go/);
+  assert.doesNotMatch(pushRefusal({ ok: false, timedOut: true, text: "Request timed out" }, "abc"), /didn't go|sign in/);
+  const b = pushRefusal({ ok: false, signIn: true, text: "answer Studio Pro's sign-in box first: …" }, "abc");
+  assert.match(b, /^Studio Pro committed abc, but its push didn't go: answer Studio Pro's sign-in box first/);
+  assert.match(b, /park \(only Josh can sign in, then push\)/);
 });

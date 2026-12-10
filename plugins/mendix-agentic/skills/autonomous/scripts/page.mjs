@@ -2,7 +2,8 @@
 // it to Josh's browser over the ssh forward. Pages: plan (Gates 1–2), summary (Gate 6), and
 // parked (written by park.mjs).
 // Usage: node page.mjs plan|summary|parked <manifest.json>
-// Manifests (paths are absolute, or relative to the manifest):
+// Manifests (paths are absolute, or relative to the manifest; one not found there is tried relative to the workspace,
+// as run.md names them, e.g. "work/summaries/<ticket>.md"; a leading BOM is ignored):
 //   plan    { ticket, title }   shows the workspace plan file (<workspace>/work/plans/<ticket>.md) as written
 //   summary { ticket, title, summaryFile, recording, commit: { repo, sha } }   recording may be null
 //   parked  { ticket, step, why, evidence, restore, discarded, parkedAt }

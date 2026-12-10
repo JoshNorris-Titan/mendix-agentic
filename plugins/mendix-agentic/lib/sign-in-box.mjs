@@ -35,7 +35,8 @@ export function parseProbe({ status, stdout, stderr, error } = {}) {
   }
   if (!r || r.ok !== true) return { state: "failed", detail: (r && r.error) || "the probe failed" };
   const windows = Array.isArray(r.windows) ? r.windows : r.windows ? [r.windows] : [];
-  return r.signIn
+  if (typeof r.signIn !== "boolean") return { state: "failed", detail: `the probe's answer has no yes or no for the box (signIn: ${JSON.stringify(r.signIn)})` };
+  return r.signIn === true
     ? { state: "present", detail: `Studio Pro (pid ${r.pid}) shows its Sign In box (found by its ${r.match})`, windows }
     : { state: "absent", detail: `Studio Pro (pid ${r.pid}) shows no sign-in box`, windows };
 }
@@ -57,6 +58,7 @@ export function findSignInBox(mpr, { run = runProbe, platform = process.platform
 
 // node sign-in-box.mjs <mpr> [--tree]: the probe's raw answer, for evidence
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (!process.argv[2] || process.argv[2].startsWith("-")) { console.error("Usage: node sign-in-box.mjs <full path to the .mpr> [--tree]"); process.exit(2); }
   const r = runProbe(process.argv[2], { tree: process.argv.includes("--tree") });
   process.stdout.write(r.stdout || ""); if (r.stderr) process.stderr.write(r.stderr);
   console.log(JSON.stringify(parseProbe(r)));

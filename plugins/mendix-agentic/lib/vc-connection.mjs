@@ -79,5 +79,15 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
   };
 }
 
+// commit.mjs's refusal for a push over the connection that didn't succeed after its commit, or null when it did. A
+// push that timed out may still land once a box is answered, so it never says the push didn't go.
+export function pushRefusal(p, sha) {
+  if (p.ok) return null;
+  const box = p.signIn ? "; only Josh can sign in" : "";
+  return p.timedOut
+    ? `Studio Pro committed ${sha}, but its push over the connection didn't finish (${p.text}); it may still land once Studio Pro is answered. Never commit again; park${box}, and check the remote's branch before pushing`
+    : `Studio Pro committed ${sha}, but its push didn't go: ${p.text}. Never commit again; park${box ? " (only Josh can sign in, then push)" : ""}`;
+}
+
 // Nothing for Studio Pro to commit: its own list of changes is empty on both counts.
 export const nothingToCommit = (changes) => !!changes && !(changes.changedDocuments || []).length && !(changes.changedFiles || []).length;

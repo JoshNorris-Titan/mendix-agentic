@@ -128,9 +128,11 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   command-line commits break its deploys), `commit.mjs` presses Studio Pro's own Commit and Push,
   so Studio Pro must be open: after `gate-result.mjs 5`, open it again
   (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. If Studio Pro asks to sign in
-  to the version control server, the commit refuses and says so (on 11.17, before anything is
-  sent: "answer Studio Pro's sign-in box first"): park, since only Josh can sign
-  in.
+  to the version control server, the commit refuses and says so: park, since only Josh can sign
+  in. On 11.17 a box that is already showing is caught before anything is sent ("answer Studio
+  Pro's sign-in box first"); a box the commit itself raises (the first commit or fetch for this
+  Windows user) can't be seen beforehand, so the commit times out and the refusal then names the
+  box: it may still land once answered, so never commit again.
 
 ## Phase A — Gates 1 and 2: the plan
 

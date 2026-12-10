@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
-import { open as openVc } from "../../../lib/vc-connection.mjs";
+import { open as openVc, pushRefusal } from "../../../lib/vc-connection.mjs";
 import { fingerprint } from "./gate-result.mjs";
 import { notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
@@ -117,7 +117,7 @@ if (viaStudioPro) {
     if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await conn.push();
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
-    if (!p.ok && p.signIn) refuse(`Studio Pro committed ${git("rev-parse", "HEAD").slice(0, 10)}, but its push didn't go: ${p.text}. Never commit again; park (only Josh can sign in, then push)`);
+    if (!p.ok && (p.signIn || p.timedOut)) refuse(pushRefusal(p, git("rev-parse", "HEAD").slice(0, 10)));
   } else {
     console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
   }
