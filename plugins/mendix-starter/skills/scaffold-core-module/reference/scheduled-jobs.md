@@ -62,7 +62,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mj
 
 - `event-new` writes the event at the module's root, **disabled**, on time zone `Server` (the app's
   scheduled-event time zone, so 04:00 is business time), and reads it back; a mismatch fails.
-  The move puts it in `997. Scheduled Events`. Every schedule kind and flag: the suite's
+  The move puts it in `997. Scheduled Events`; `show event` prints its `"folder"` (from the `.mpr` on
+  disk). Every schedule kind and flag: the suite's
   `autonomous/reference/tools.md` → *Scheduled events*.
 - **Find before create.** `event-new` refuses a name that is already there; on a resumed run,
   `show event` first, and only create what is missing.
@@ -70,9 +71,10 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mj
   opened through the suite (`open-studio-pro`, with the workspace's `autonomous.app` and
   `autonomous.modelPort` set) and model writes must be approved (the suite's
   `autonomous/reference/tools.md`). When either is missing the script says so and writes nothing.
-  Then park the event as a Sitting B6 row with its exact shape (name, folder, microflow, schedule,
-  time zone `Server`, disabled) and say in the report that the model service was not available;
-  the final pass re-runs the commands above if it is by then.
+  Then park the event as a row with its exact shape (name, folder, microflow, schedule, time zone
+  `Server`, disabled) under Sitting B6 in `work/handoff.md` in a setup run (under the plan's manual
+  steps when it is a ticket's), and say in the report that the model service was not available; the
+  final pass re-runs the commands above if it is by then.
 - Proven on Studio Pro 11.12.6 with `mx check` after every step (SPB-054,
   `planning/tools/prove-starter-events.mjs` in the mendix-agentic repository); the commands
   themselves on 11.12.2, 11.12.6 and 11.15.0 (SPB-052, SPB-055).

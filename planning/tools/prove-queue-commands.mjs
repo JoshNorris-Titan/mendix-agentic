@@ -4,7 +4,7 @@
 // checkout; open it with open-app.ps1 first. Fixtures are ZZ051_* in --module and removed at the end.
 // SPB-053 added the same on a Call Java Action step (queue-use with a retry, queue-off, delete queue): --java-action
 // names a Java action that returns Nothing (only those can be queued: CE7038; probe-queue-return-types.mjs makes
-// MyFirstModule.ZZ053_JA_Void), and --java-action-returning one that returns a value, which queue-use must refuse
+// <--module>.ZZ053_JA_Void, the default), and --java-action-returning one that returns a value, which queue-use must refuse
 // (default FeedbackModule.XSS_Sanitizer). Every parameter is passed '' (a String) or `empty`.
 // --mpr overrides apps.json's path for the app (a machine where the checkout sits elsewhere).
 //   node planning/tools/prove-queue-commands.mjs <app key in apps.json> [--module <writable module>] [--evidence <dir>]
@@ -22,7 +22,7 @@ const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
 const evidence = flag("evidence", "spb-051-evidence");
 const MOD = flag("module", "MyFirstModule");
-const JA = flag("java-action", "MyFirstModule.ZZ053_JA_Void");
+const JA = flag("java-action", `${MOD}.ZZ053_JA_Void`);
 const JA_RET = flag("java-action-returning", "FeedbackModule.XSS_Sanitizer");
 const mprFlag = flag("mpr");
 const [app] = argv;
@@ -99,6 +99,14 @@ async function step(args, want, { refuse } = {}) {
   console.log(`${rec.pass ? "PASS" : "FAIL"} ${rec.command}\n     ${rec.refused ? `refused: ${rec.refused.split("\n")[0]}` : rec.output.join(" | ")} | ${c.summary}${rec.state ? `\n     ${JSON.stringify(rec.state)}` : ""}${c.errors.length ? "\n     " + c.errors.join("\n     ") : ""}`);
 }
 
+// the Java actions the Java action case needs must be there before anything is written
+for (const [flagName, q] of [["--java-action", JA], ["--java-action-returning", JA_RET]]) {
+  if (q === "none") continue;
+  if (!(await m.list("JavaActions$JavaAction")).some((u) => u.$QualifiedName === q)) {
+    console.error(`no Java action ${q} (${flagName}) in the app; nothing was written. Make the Nothing-returning one with\n  node planning/tools/probe-queue-return-types.mjs ${app} --module ${MOD}\nor name another with ${flagName} <Module.JavaAction>, or skip the case with ${flagName} none`);
+    process.exit(2);
+  }
+}
 const base = await mx();
 console.log(`${app} (${version}) baseline: ${base.summary}`);
 if (base.errors.length) { console.error("the app has errors before the proof; stop"); process.exit(1); }
@@ -154,7 +162,7 @@ if (JA_RET !== "none") {
   await javaCaller("ZZ051_JaCallerRet", JA_RET);
   await step(["queue-new", JQ], async () => ({ ok: await exists("Queues$Queue", JQ) }));
   // a Java action that returns a value can't run on a queue (CE7038): refused, nothing written
-  await step(["queue-use", JCALLER2, "--call", JA_RET, "--queue", JQ, "--retry", "fixed"], null, { refuse: /returns \w+; only a Java action that returns Nothing/ });
+  await step(["queue-use", JCALLER2, "--call", JA_RET, "--queue", JQ, "--retry", "fixed"], null, { refuse: /returns a \w+; only a Java action that returns Nothing/ });
   await m.remove((await m.byName("Queues$Queue", JQ)).$ID);
 }
 if (JA !== "none") {

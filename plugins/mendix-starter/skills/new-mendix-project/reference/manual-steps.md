@@ -75,8 +75,9 @@ this. The argument depends on the version; read `ped_check_errors`'s own input s
   - a page is listed on disk as `Forms$Page`; send it as `Pages$Page`;
   - leave out what the 11.12.6 connection can't read: module security, module settings,
     nanoflows, scheduled events, snippets and layouts (`tested-limits.md`). Say in the report
-    which types were left out. (Scheduled events are still checked: `jobs.mjs` reads each one back
-    as it writes it, and `jobs.mjs show event <Module.Event>` reads it again.)
+    which types were left out. (Scheduled events are still checked: `mx check` on the `.mpr` reports
+    an event whose microflow is missing (`CE1613`) or that has no schedule (`CE0190`), and `jobs.mjs`
+    reads each one back as it writes it; `jobs.mjs show event <Module.Event>` reads it again.)
 
   Send the entries in batches (20 per call is a safe size) and read every answer: an answer of
   `Could not find '<name>'` or an unknown-type error is a failure for that entry, not a pass.

@@ -18,7 +18,7 @@
 //   delete queue <Module.Name> [--replace-with <Module.Q>] (restructure.mjs: the steps that used it are taken off it,
 //                                                          so they run the work right away, or moved to --replace-with)
 //   delete event <Module.Name>                            (restructure.mjs)
-//   show event|queue <Module.Name>
+//   show event|queue <Module.Name>                       (with "folder": Module/Folder, read from the .mpr on disk)
 // An event's microflow must exist and take no parameters. Deleting a microflow an event runs deletes the event too
 // (restructure.mjs, Josh, Gate 1 SPB-052); renaming or moving the microflow repoints it.
 // queue-use puts a Call Microflow or Call Java Action on a queue (replacing any queue setting it had); --call names
@@ -27,20 +27,22 @@
 // operations they become are in jobs-core.mjs (SPB-051).
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
 // Usage: node jobs.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
-// Library: runJobs(m, args, { restructure }) runs one command on m (model.mjs's model(), or anything with the same
+// Library: runJobs(m, args, { restructure, containers }) runs one command on m (model.mjs's model(), or anything with the same
 // byName/list/create/ops/remove); restructure(action, target, { to, replaceWith }) handles a queue or event rename or delete
-// and returns an exit code. The command line hands those to restructure.mjs (plan, then apply).
+// and returns an exit code; containers() gives unit id -> container id (show's folder). The command line hands
+// those to restructure.mjs (plan, then apply) and bson.mjs (the .mpr).
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EVENT, QUEUE, describeSchedule, eventFlags, eventSetOps, newEvent, newQueue, pickCall, plain, qualified, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireReturnsNothing, requireRunnable, requireWholeConstant, retry } from "./jobs-core.mjs";
+import { index } from "./restructure-core.mjs";
 import { expect } from "./unit-json.mjs";
 
 const TYPES = { event: EVENT, queue: QUEUE };
 const typeOf = (k) => { if (!TYPES[k]) throw new Error("event or queue"); return TYPES[k]; };
 
 /** One jobs.mjs command on model m. Returns an exit code (0 done); throws on a refusal or a read-back mismatch. */
-export async function runJobs(m, args, { restructure, log = console.log } = {}) {
+export async function runJobs(m, args, { restructure, log = console.log, containers } = {}) {
   const opt = reader(args);
   const [cmd, a, b] = args;
   if (cmd === "event-new") {
@@ -124,6 +126,10 @@ export async function runJobs(m, args, { restructure, log = console.log } = {}) 
   } else if (cmd === "show") {
     const u = await m.byName(typeOf(a), b);
     for (const k of ["$UnitID", "$BaseTypes", "$ContainerID"]) delete u[k];
+    // where it sits (Module/Folder/Sub): the model service has no containers, so they come from the .mpr on disk
+    // (containers(), as restructure.mjs reads them); null when they can't be read
+    const map = containers && (await containers());
+    u.folder = map?.size ? index(await m.all(), map).pathOf(u.$ID) || null : null;
     log(JSON.stringify(u, null, 1));
   } else {
     throw new Error("Usage: see the header of jobs.mjs");
@@ -151,6 +157,7 @@ if (cli) {
       const planned = run(["plan", action, target, ...(to ? ["--to", to] : []), ...(replaceWith ? ["--replace-with", replaceWith] : []), "--out", planFile]);
       return planned !== 0 ? planned : run(["apply", "--plan", planFile]);
     };
-    process.exit(await runJobs(model(app), args, { restructure }));
+    const containers = async () => (await (await import("../../studio-pro-authoring/scripts/lib/bson.mjs")).containers(path.dirname(cfg.mpr))) ?? new Map();
+    process.exit(await runJobs(model(app), args, { restructure, containers }));
   } catch (e) { console.error(e.message); process.exit(1); }
 }

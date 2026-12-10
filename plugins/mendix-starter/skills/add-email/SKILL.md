@@ -72,10 +72,16 @@ Follow `reference/email-design.md` (option B as written; option A as adapted abo
    2 minutes, disabled in the model (a local run sends no mail on its own), and moves it into
    `997. Scheduled Events`, the same way as the change-log prune
    (`../scaffold-core-module/reference/scheduled-jobs.md` → *Creating the event*):
-   `jobs.mjs event-new Core.SendQueuedEmails Core.SCE_SendQueuedEmails_Guarded --every-minutes 2`,
-   then `restructure.mjs plan move Core.SendQueuedEmails --to "Core/997. Scheduled Events"` and
-   `apply`, then `jobs.mjs show event Core.SendQueuedEmails`. If `jobs.mjs` is refused (no model
-   service, or no write approval), it becomes a manual step with that exact shape.
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mjs event-new Core.SendQueuedEmails Core.SCE_SendQueuedEmails_Guarded --every-minutes 2 --doc "Sends queued email (Email Connector)."
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/restructure.mjs plan move Core.SendQueuedEmails --to "Core/997. Scheduled Events" --out work/move-send-queued-emails.json
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/restructure.mjs apply --plan work/move-send-queued-emails.json
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mjs show event Core.SendQueuedEmails
+   ```
+   If `jobs.mjs` is refused (no model service, or no write approval), park the event as
+   `scheduled-jobs.md` says: a row with its exact shape (name, folder, microflow, every 2 minutes,
+   time zone `Server`, disabled) under Sitting B6 in `work/handoff.md` in a setup run, or under
+   *Manual steps for Josh* below when this skill runs as its own ticket.
 9. **Docs**: `docs/email-catalog.md` from `templates/email-catalog.md`; register rows for the four
    constants, the queue event (on wherever outbound email is allowed) and
    `Referrer-Policy: no-referrer`.

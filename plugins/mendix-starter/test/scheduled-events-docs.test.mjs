@@ -20,19 +20,36 @@ function argsAfter(line) {
   const tail = line.slice(line.indexOf("jobs.mjs") + "jobs.mjs".length).replace(/`.*$/, "");
   return [...tail.matchAll(/"([^"]*)"|(\S+)/g)].map((x) => x[1] ?? x[2]);
 }
-const eventNewLines = () => docs.flatMap((p) => read(p).split(/\r?\n/).filter((l) => /jobs\.mjs event-new /.test(l)).map((line) => ({ file: rel(p), args: argsAfter(line) })));
+const eventNewLines = () => docs.flatMap((p) => read(p).split(/\r?\n/).filter((l) => /jobs\.mjs event-new\b/.test(l)).map((line) => ({ file: rel(p), line, args: argsAfter(line) })));
+// the flags event-new reads (jobs-core.mjs eventFlags / scheduleFrom); anything else would be silently ignored
+const EVENT_NEW_FLAGS = new Set(["every-minutes", "hourly", "at-minute", "daily", "weekly", "at", "monthly", "every-months", "month-offset", "yearly", "time-zone", "overlap", "start", "doc"]);
+// a command cut by a line break: an inline `code span` that doesn't close on its line, or a trailing \ or ^
+const wrapped = (line) => {
+  const before = line.slice(0, line.indexOf("jobs.mjs"));
+  const inSpan = (before.match(/`/g) ?? []).length % 2 === 1;
+  return (inSpan && !line.slice(line.indexOf("jobs.mjs")).includes("`")) || /[\\^]\s*$/.test(line);
+};
 
-test("every jobs.mjs event-new line in the starter is one jobs.mjs accepts, and makes a disabled event on the app's time zone", () => {
+test("every jobs.mjs event-new line in the starter is whole, uses only flags event-new knows, and is one jobs.mjs accepts", () => {
   const lines = eventNewLines();
   assert.ok(lines.length >= 2, "the starter names its event-new commands");
-  for (const { file, args } of lines) {
-    const [cmd, ev, mf] = args;
+  for (const { file, line, args } of lines) {
+    assert.ok(!wrapped(line), `${file}: the event-new command is cut across lines: ${line.trim()}`);
+    const [cmd, ev, mf, ...rest] = args;
     assert.equal(cmd, "event-new", file);
     qualified("the event", ev);
+    for (const a of rest.filter((x) => x.startsWith("--"))) assert.ok(EVENT_NEW_FLAGS.has(a.slice(2)), `${file}: event-new has no flag ${a}`);
     const unit = newEvent(ev.split(".")[1], mf, eventFlags(reader(args), { isNew: true }));
-    assert.equal(unit.enabled, false, `${file}: ${ev} starts disabled`);
     assert.equal(unit.timeZone, "Server", `${file}: ${ev} is on the app's scheduled-event time zone`);
   }
+});
+
+test("the checks above catch what they're for: a cut command, an unknown flag, and --enabled on a new event", () => {
+  assert.ok(wrapped("   `jobs.mjs event-new Core.A Core.B --every-minutes"));
+  assert.ok(wrapped("node suite.mjs skills/autonomous/scripts/jobs.mjs event-new Core.A Core.B \\"));
+  assert.ok(!wrapped("   `jobs.mjs event-new Core.A Core.B --every-minutes 2`, then"));
+  assert.ok(!EVENT_NEW_FLAGS.has("every-minute"));
+  assert.throws(() => eventFlags(reader(["event-new", "Core.A", "Core.B", "--daily", "04:00", "--enabled", "true"]), { isNew: true }), /starts disabled/);
 });
 
 test("the starter's two events have the schedules it promises", () => {

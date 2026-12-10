@@ -131,7 +131,8 @@ returned:
    confirmed if the log is readable (it was empty over the connection on Ameristar Orion X).
 7. Every constant and scheduled event created here has a row in `docs/environment-register.md`.
 8. `jobs.mjs show event Core.ChangeLog_Prune` reads back: microflow `Core.SCE_ChangeLog_Prune_Guarded`,
-   a `DaySchedule` at 04:00, time zone `Server`, `enabled: false`, in folder `997. Scheduled Events`.
-   Parked if `jobs.mjs` was refused (`reference/scheduled-jobs.md`).
+   a `DaySchedule` at 04:00, time zone `Server`, `enabled: false`, and `"folder": "Core/997. Scheduled Events"`
+   (read from the `.mpr` on disk; a few seconds after the move). Parked if `jobs.mjs` was refused
+   (`reference/scheduled-jobs.md`).
 
 Record each result in `work/setup.md` and carry on.
