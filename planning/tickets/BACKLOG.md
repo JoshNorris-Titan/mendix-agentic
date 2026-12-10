@@ -3,17 +3,17 @@
 
 # Backlog
 
-_109 tickets, 31 open._
+_109 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 27 |
+| backlog | 25 |
 | ready | 3 |
 | in-progress | 1 |
 | done | 72 |
-| cancelled | 6 |
+| cancelled | 8 |
 
 ## Now
 
@@ -132,8 +132,8 @@ _done · 8/8 done_
 | [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | done | P3 | S |
 | [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | done | P3 | S |
 | [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | done | P3 | S |
-| [SPB-087](SPB-087-sign-plan-approvals-with-a-key-only-the-review-s.md) | Sign plan approvals with a key only the review server holds | story | backlog | P2 | M |
-| [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | backlog | P2 | S |
+| [SPB-087](SPB-087-sign-plan-approvals-with-a-key-only-the-review-s.md) | Sign plan approvals with a key only the review server holds | story | cancelled | P2 | M |
+| [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | cancelled | P2 | S |
 | [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | backlog | P3 | S |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | backlog | P3 | S |
 | [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | backlog | P3 | S |
@@ -237,5 +237,7 @@ _done · 8/8 done_
 | [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | done | P3 | S |
 | [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | done | P3 | S |
 | [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | done | P3 | S |
+| [SPB-087](SPB-087-sign-plan-approvals-with-a-key-only-the-review-s.md) | Sign plan approvals with a key only the review server holds | story | cancelled | P2 | M |
+| [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | cancelled | P2 | S |
 | [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | done | P3 | S |
 | [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | done | P3 | S |

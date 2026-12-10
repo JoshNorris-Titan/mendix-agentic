@@ -2,7 +2,7 @@
 id: SPB-087
 title: Sign plan approvals with a key only the review server holds
 type: story
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: M
@@ -23,3 +23,5 @@ From the SPB-059/083 reviews (2026-12-10): the approval hook can't stop forgerie
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-12-10: Josh decided not to add this extra approval protection.

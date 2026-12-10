@@ -2,7 +2,7 @@
 id: SPB-088
 title: "A hand session's shell can write a plan's first approval"
 type: bug
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: S
@@ -23,3 +23,5 @@ From the SPB-059/083 final review (2026-12-10, planning/reviews/spb-059-evidence
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-12-10: Josh decided not to add this extra approval protection.

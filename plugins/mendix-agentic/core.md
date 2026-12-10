@@ -1,8 +1,7 @@
 # mendix-agentic: the core
 
-The always-true rules of the suite, given to every session as it starts. The
-detail is in the suite's skills, read when that work comes up. Keep this under 5,000
-characters (tested).
+The suite's always-true rules, given to every session at start; the detail is in its skills.
+Keep this under 5,000 characters (tested).
 
 ## Which rules win
 
@@ -35,14 +34,12 @@ setting below loosens one, or Josh's word for that session only.
   checkout is proven current.**
 
 Run in the workspace, `node "<suite>/lib/settings.mjs" floor` lists the floor and the exceptions
-the project has in effect (`<suite>` is the mendix-agentic plugin's folder; `--workspace <dir>` names
-another workspace).
+the project has in effect (`<suite>` is the mendix-agentic plugin's folder).
 
 ## Working in the app
 
-- **Open Studio Pro only when the work needs it**: a model read or write, running the app, or an
-  answer only the live app has. Not for planning, docs or git. Start it as soon as that is clear
-  (a Gate 1 that reads the model, an approved plan that changes it) with session start's launch command.
+- **Open Studio Pro only when the work needs it** (a model read or write, running the app), not for
+  planning, docs or git. Start it as soon as that is clear, with session start's launch command.
 - **Before the first Studio Pro connection call of a session**, a read included, read
   `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`) if the server
   offers it. The server requires it.
