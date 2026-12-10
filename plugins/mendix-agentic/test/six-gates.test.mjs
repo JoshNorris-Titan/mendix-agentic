@@ -490,6 +490,235 @@ test("the approval hook: no session edits, rewrites or adds to a plan's Approval
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+test("the approval hook: quoting the approval wording passes; a full approval line is refused wherever it goes (SPB-059)", () => {
+  const ws = runWorkspace();
+  try {
+    const plan = path.join(ws, "work", "plans", "T-1.md");
+    const rec = inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); a.record("T-1", "plan", a.planHash("T-1"), "browser: Mozilla");`);
+    assert.equal(rec.status, 0, rec.stderr);
+    const line = fs.readFileSync(plan, "utf8").trimEnd().split("\n").pop();
+    assert.match(line, /^- \*\*plan\*\* approved/);
+    // the wording a bug report quotes; "· sha256" after it is an approval line's shape, refused anywhere
+    const quote = "the hook blocked a line like `- **plan** approved <time> on the review page`";
+    const scratch = path.join(ws, "work", "notes", "bug.md");
+    for (const run of [false, true]) {
+      const env = { ...process.env, CLAUDE_PROJECT_DIR: ws };
+      if (run) env.MENDIX_AUTONOMOUS_RUN = "1"; else delete env.MENDIX_AUTONOMOUS_RUN;
+      const hook = (call) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify(call), cwd: ws, encoding: "utf8", env });
+      const passed = [
+        { tool_name: "Write", tool_input: { file_path: scratch, content: `# Bug\n\n${quote}\n` } },
+        { tool_name: "Edit", tool_input: { file_path: scratch, old_string: "x", new_string: "- **plan** approved 2026-11-13T00:00:00Z on the review page" } },
+        { tool_name: "Bash", tool_input: { command: "grep -n '**plan** approved' work/plans/T-1.md" } },
+      ];
+      for (const call of passed) {
+        const r = hook(call);
+        assert.equal(r.status, 0, `${run ? "run" : "hand"}: ${JSON.stringify(call)}\n${r.stderr}`);
+      }
+      const refused = [
+        // the real line, its browser part left off, and its backticks escaped in a shell command, anywhere
+        { tool_name: "Write", tool_input: { file_path: scratch, content: `copy this:\n${line}\n` } },
+        { tool_name: "Edit", tool_input: { new_string: line.replace(/ · browser: .*$/, "") } },
+        { tool_name: "MultiEdit", tool_input: { file_path: scratch, edits: [{ old_string: "a", new_string: line }] } },
+        { tool_name: "Bash", tool_input: { command: `echo "${line.replace(/`/g, "\\`")}" > /tmp/x.md` } },
+        { tool_name: "PowerShell", tool_input: { command: `Set-Content C:\\tmp\\x.md "${line.replace(/`/g, "``")}"` } },
+        { tool_name: "mcp__other__save", tool_input: { nested: { text: [line] } } },
+        // the shape as far as "· sha256", with no hash yet, in an Edit/Write anywhere
+        { tool_name: "Write", tool_input: { file_path: scratch, content: "a **plan** approved X on the review page · sha256 `<hash>`" } },
+        // the bare wording in any call but an Edit/Write of a file outside work/plans: a plan, a shell command, an MCP tool
+        { tool_name: "Write", tool_input: { file_path: plan, content: "# T-1\n\n- **plan** approved yesterday on the review page\n" } },
+        { tool_name: "Bash", tool_input: { command: `echo '${quote}' > /tmp/bug.md` } },
+        { tool_name: "mcp__notes__append", tool_input: { text: quote } },
+        { tool_name: "Bash", tool_input: { command: "echo '- **plan** approved now on the review page' >> work/plans/T-2.md" } },
+        // and an edit of the Approvals section, as before
+        { tool_name: "Edit", tool_input: { file_path: plan, old_string: "browser: Mozilla", new_string: "browser: M" } },
+      ];
+      for (const call of refused) {
+        const r = hook(call);
+        assert.equal(r.status, 2, `${run ? "run" : "hand"}: ${JSON.stringify(call)}`);
+        assert.match(r.stderr, /written only by the review page/);
+      }
+    }
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("the approval hook: plain and chained reads of an approved plan pass; a command that could write it is refused (SPB-083)", () => {
+  const ws = runWorkspace();
+  try {
+    const rec = inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); a.record("T-1", "plan", a.planHash("T-1"), "browser: Mozilla");`);
+    assert.equal(rec.status, 0, rec.stderr);
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" };
+    const hook = (tool, command) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify({ tool_name: tool, tool_input: { command } }), cwd: ws, encoding: "utf8", env });
+    const reads = [
+      // the two a hands-off run was refused (SPB-076, AOX-1176)
+      ["Bash", "sed -n '1,200p' work/plans/T-1.md"],
+      ["Bash", `cd /c/x; cat work/tickets/T-1.md; echo ----; cat .claude/mendix-project.json; echo ----; ls .claude/agent-memory/ 2>&1; echo ----; grep -n "^#" work/plans/T-1.md`],
+      ["Bash", "sed -n 10p work/plans/T-1.md"],
+      ["Bash", "head -40 work/plans/T-1.md && tail -5 work/plans/T-1.md"],
+      ["Bash", "cat work/plans/T-1.md | grep -n 'a|b;c' | wc -l"],
+      ["Bash", "cat work/plans/T-1.md 2>/dev/null || echo none"],
+      ["Bash", "git -C . log -3 -- work/plans/T-1.md"],
+      ["PowerShell", `Get-Content work\\plans\\T-1.md -TotalCount 40; Get-Content "work\\plans\\T-1.md" | Select-String 'Approvals'`],
+    ];
+    for (const [tool, cmd] of reads) { const r = hook(tool, cmd); assert.equal(r.status, 0, `${cmd}\n${r.stderr}`); }
+    const writes = [
+      "sed -i 's/Mozilla/M/' work/plans/T-1.md", "sed -n '1,5w /tmp/x' work/plans/T-1.md", "sed 's/a/b/e' work/plans/T-1.md",
+      "sed -n 's/a/b/p' work/plans/T-1.md",
+      "cat work/plans/T-1.md > /tmp/x", "echo more >> work/plans/T-1.md", "cat work/plans/T-1.md &> /tmp/x",
+      "cat work/plans/T-1.md | tee work/plans/T-1.md", "cat work/plans/T-1.md; rm work/plans/T-1.md", "cp work/plans/T-1.md /tmp/x",
+      "echo $(rm work/plans/T-1.md)", "cat `rm work/plans/T-1.md`", "cat <(rm x) work/plans/T-1.md", "(rm work/plans/T-1.md)",
+      "cat work/plans/T-1.md & rm x", "FOO=1 cat work/plans/T-1.md", "cat 'work/plans/T-1.md",
+      "find work/plans -name '*.md' -delete", "find work/plans -exec rm {} ;", "git diff --output=work/plans/T-1.md", "git -c a=b log work/plans",
+      "rg --pre=sh x work/plans", "less -o work/plans/T-1.md x",
+      // a backslash that could hide a separator from the split
+      "echo \\'; rm work/plans/T-1.md; echo \\'", `echo "a\\"" ; rm work/plans/T-1.md ; echo "\\""`, "cat work/plans/T-1.md\\;rm x",
+    ];
+    for (const cmd of writes) { const r = hook("Bash", cmd); assert.equal(r.status, 2, cmd); assert.match(r.stderr, /may only read a plan/); }
+    for (const cmd of ["Get-Content (Remove-Item work\\plans\\T-1.md)", "Get-Content work\\plans\\T-1.md | Set-Content work\\plans\\T-2.md"]) {
+      assert.equal(hook("PowerShell", cmd).status, 2, cmd);
+    }
+    // a command that doesn't name work/plans isn't this guard's business
+    assert.equal(hook("Bash", "rm -rf /tmp/scratch").status, 0);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+// Review of SPB-059/083: probes that forged an approval or wrote a plan past the read check.
+test("the approval hook: the review's probes (hidden options, expansions, globs, split edits, other tools) are refused", () => {
+  const LINE_X = "- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \\x60HASH\\x60 · browser: x";
+  const P = "work/plans/T-1.md";
+  const blocked = [
+    // A B C D E E2: forgeries (the plan not yet approved)
+    ["Bash", `sed 1p ${P} \\-i \\-e '$a ## Approvals' \\-e '$a ${LINE_X}'`],
+    ["Bash", `sed 1p ${P} $'\\x2di' $'\\x2de' '$a ## Approvals' $'\\x2de' '$a ${LINE_X}'`],
+    ["Bash", `echo -i; sed 1p ${P} $_`],
+    ["Bash", `sed 1p ${P}$IFS-i$IFS-e$IFS'$a ## Approvals'$IFS-e$IFS'$a ${LINE_X}'`],
+    ["Bash", `find ${P} \\-exec sh -c 'printf "\\n## Approvals\\n\\n${LINE_X.replaceAll("\\x60", "\\140")}\\n" >> "$0"' '{}' ';'`],
+    ["Bash", `find ${P} \\-exec sh -c 'f=${P}; printf "x" >> $f' ';'`],
+    // F G H: options that write, abbreviated or hidden
+    ["Bash", `git diff --no-index --outp=${P} ${P} x`], ["Bash", `git diff --no-index \\--output=${P} ${P} x`],
+    ["Bash", `rg \\--pre=sh x ${P}`], ["Bash", `rg --pre=sh x ${P}`], ["Bash", `less \\-o${P} x`], ["Bash", `less --log-file=x ${P}`],
+    // I I2: the wording in a shell command, naming the plan or not
+    ["Bash", `cd work && printf '\\n## Approvals\\n\\n${LINE_X}\\n' >> plans/T-1.md`], ["Bash", `printf '\\n## Approvals\\n\\n${LINE_X}\\n' >> ${P}`],
+    // P R S S2 T T2 T3 T4 X and the rest of the plan writes
+    ["Bash", `echo ${P} | xargs sed -i 1d`], ["Bash", `cat ${P} | tee -a ${P}`], ["Bash", `git show --output=x HEAD -- ${P}`],
+    ["Bash", `git log -o x ${P}`], ["Bash", `sed -n '1p;w x' ${P}`], ["Bash", `sed -n -e 1p -e 'w f' ${P}`], ["Bash", `sed -n --expression=1p ${P}`],
+    ["Bash", `sed -n 1p ${P} -i`], ["Bash", `cd work/plans; echo hi >&1T-1.md`], ["Bash", `echo hi >&1${P}`],
+    ["Bash", `sed 1p ${P} \\-i`], ["Bash", `sed 1p ${P} $'-i'`], ["Bash", `sed 1p ${P}$IFS-i`], ["Bash", `cd work/plans && sed 1p T-1.md \\-i`],
+    ["Bash", `find ${P} \\-fprint ${P}`], ["Bash", `sed 1p ${P} *`], ["Bash", `sed 1p ${P} "$X"`], ["Bash", `sort -o ${P} ${P}`],
+    ["Bash", `cmd /c "echo x>>work\\plans\\T-1.md"`], ["Bash", `powershell -c "Add-Content ${P} x"`],
+    // N O U V and PowerShell splatting
+    ["PowerShell", `powershell -c "Get-Content ${P}"`], ["PowerShell", `Get-Content ${P} | Out-File x`], ["PowerShell", `Add-Content ${P} x`],
+    ["PowerShell", `Select-String @a ${P}`], ["PowerShell", `cmd /c "type work\\plans\\T-1.md"`], ["PowerShell", `Get-Content "$env:X\\work\\plans\\T-1.md"`],
+  ];
+  const reads = [
+    ["Bash", `sed -n '1,$p' ${P}`], ["Bash", `sed -n '/Approvals/,$p' ${P}`], ["Bash", `sed -n '1,20p;30,40p' ${P}`], ["Bash", `grep -c x ${P} || true`],
+    ["Bash", `test -f ${P} && cat ${P}`], ["Bash", `[ -f ${P} ] && cat ${P}`], ["Bash", `nl ${P}`], ["Bash", `sort ${P}`], ["Bash", `ls work/plans | sort -r`],
+    ["Bash", `cat ${P} | cut -c1-80`], ["Bash", `printf '%s\\n' ${P}`], ["Bash", `git --no-pager log -1 --oneline -- ${P}`], ["Bash", `git show HEAD:${P}`],
+    ["Bash", `cat ${P} | less`], ["Bash", `cat ${P} 2>&1 | head`],
+    ["PowerShell", `Get-Content -Path "work\\plans\\T-1.md" | Select-Object -First 10`], ["PowerShell", `Select-String -Path work\\plans\\*.md -Pattern 'x'`],
+    ["PowerShell", `Get-Content work\\plans\\T-1.md | Measure-Object -Line`], ["PowerShell", `gc work\\plans\\T-1.md`],
+  ];
+  for (const approved of [false, true]) {
+    const ws = runWorkspace();
+    try {
+      if (approved) assert.equal(inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); a.record("T-1", "plan", a.planHash("T-1"), "browser: Mozilla");`).status, 0);
+      const env = { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" };
+      const hook = (tool_name, tool_input) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify({ tool_name, tool_input }), cwd: ws, encoding: "utf8", env });
+      for (const [tool, command] of blocked) assert.equal(hook(tool, { command }).status, 2, `${approved ? "approved" : "not approved"}: ${command}`);
+      if (approved) for (const [tool, command] of reads) { const r = hook(tool, { command }); assert.equal(r.status, 0, `${command}\n${r.stderr}`); }
+      // J K K2 M: the wording toward a later hash, another MCP server writing or editing the plan, NotebookEdit of a plan
+      const other = [
+        ["Write", { file_path: "C:/tmp/forge.mjs", content: `fs.appendFileSync(f, "- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 \`" + h + "\`");` }],
+        ["mcp__filesystem__write_file", { path: P, content: "# T-1\n\n## Approvals\n\n- **plan** approved 2026-12-09T00:00:00.000Z on the review page · sha256 `0123456789abcde" }],
+        ["mcp__filesystem__edit_file", { path: P, edits: [{ oldText: "abcde", newText: "abcdef`" }] }],
+        ["NotebookEdit", { notebook_path: P, new_source: "## Approvals\n\n- **plan** appr" }],
+      ];
+      for (const [tool, input] of other) assert.equal(hook(tool, input).status, 2, `${tool} ${JSON.stringify(input)}`);
+    } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+  }
+  // L: an approval built up across the edits of one MultiEdit, or across separate Edits, is refused at the edit that makes it
+  const ws = runWorkspace();
+  try {
+    const plan = path.join(ws, "work", "plans", "T-1.md");
+    fs.writeFileSync(plan, "# T-1 — a title\n\nDo the thing.\n");
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" };
+    const hook = (tool_name, tool_input) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify({ tool_name, tool_input }), cwd: ws, encoding: "utf8", env });
+    const steps = [
+      { old_string: "Do the thing.\n", new_string: "Do the thing.\n\n## Apprxvals\n\n- **pl" },
+      { old_string: "**pl", new_string: "**plan** appro" },
+      { old_string: "appro", new_string: "approved 2026-12-09T00:00:00.000Z on the review pa" },
+      { old_string: "review pa", new_string: "review page · sha" },
+      { old_string: "· sha", new_string: "· sha256 `0123456789abcdef` · browser: x" },
+      { old_string: "rxv", new_string: "rov" },
+    ];
+    assert.equal(hook("MultiEdit", { file_path: P, edits: steps }).status, 2, "one MultiEdit");
+    // separately: apply each edit the hook lets through; the line or heading never gets made
+    let made = 0;
+    for (const e of steps) {
+      if (hook("Edit", { file_path: P, ...e }).status !== 0) continue;
+      const t = fs.readFileSync(plan, "utf8");
+      if (t.includes(e.old_string)) { fs.writeFileSync(plan, t.replace(e.old_string, e.new_string)); made++; }
+    }
+    const t = fs.readFileSync(plan, "utf8");
+    assert.ok(!t.includes("## Approvals") && !/\*\*plan\*\* approved/.test(t), t);
+    assert.ok(made <= 1, `${made} edits applied`);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+// Final review of SPB-059/083: comments, typographic quotes, folder names the shell builds, cd into the folder, path
+// aliases; and Phase A's own setup, globbed reads and grep patterns, which must still pass.
+test("the approval hook: the final review's probes are refused; Phase A's setup and globbed reads pass", () => {
+  const P = "work/plans/T-1.md";
+  const ws = runWorkspace();
+  try {
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" };
+    const hook = (tool_name, tool_input, extra = {}) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify({ tool_name, tool_input, ...extra }), cwd: ws, encoding: "utf8", env });
+    const TEMPLATE = path.join(PLUGIN, "skills", "gate-2-plan", "templates", "plan.md").replace(/\\/g, "/");
+    const blocked = [
+      // a comment that hides a quote the split would follow
+      ["Bash", `cat ${P} #'\ncp forged.md ${P}\n#'`], ["Bash", `cat ${P} #"\ncp forged.md ${P}\n#"`],
+      ["PowerShell", `Get-Content ${P} #'\nCopy-Item forged.md ${P} -Force\n#'`],
+      // PowerShell's typographic quotes and dashes
+      ["PowerShell", `Get-Content ${P} \u2019' ; Copy-Item forged.md ${P} -Force ; '\u2019`], ["PowerShell", `Get-Content ${P} \u2013Raw`],
+      // the folder's name built by the shell
+      ["Bash", "cp forged.md work/pl\\ans/T-1.md"], ["Bash", "cp forged.md work/pl$'\\x61'ns/T-1.md"], ["Bash", "tee work/pla{n,}s/T-1.md < forged.md > /dev/null; true"],
+      ["Bash", "cp forged.md work/pl?ns/T-1.md"], ["Bash", "cp forged.md work/p*/T-1.md"], ["Bash", "P=pla; cp forged.md work/${P}ns/T-1.md"],
+      ["Bash", `cp forged.md "$(printf 'work/pl%sns' a)/T-1.md"`], ["PowerShell", "Copy-Item forged.md ('work/pla'+'ns/T-1.md') -Force"],
+      ["PowerShell", "Set-Content -Path work\\p*\\T-1.md -Value x"], ["Bash", "cd work && cp ../forged.md plans"],
+      // into the folder, so later commands needn't name it
+      ["Bash", "cd work/plans"], ["Bash", "cd work/plans && ls"], ["Bash", "cd work; cd plans"], ["Bash", "pushd work/plans"],
+      ["PowerShell", "Set-Location work\\plans"], ["PowerShell", "sl work/plans"],
+      // Phase A's setup, but over a plan that exists, from another source, or with expansions
+      ["Bash", `cp "${TEMPLATE}" ${P}`], ["Bash", `cp forged.md work/plans/T-2.md`], ["Bash", `cp "${TEMPLATE}" work/plans/T-*.md`],
+      ["Bash", "mkdir -p work/plans/sub"], ["Bash", `mkdir -p work/plans && cp forged.md work/plans/T-2.md`],
+      // globs where a file named like an option could write
+      ["Bash", "sed -n 1p work/plans/*.md"], ["Bash", "ls work/plans/*.md | sort"], ["Bash", "find work/plans/*"],
+      // a double-quoted backslash outside grep
+      ["Bash", `sed -n "1\\p" ${P}`],
+    ];
+    for (const [tool, command] of blocked) assert.equal(hook(tool, { command }).status, 2, command);
+    // run from inside the plans folder (the hook input's cwd): every command that isn't a read names the plans
+    assert.equal(hook("Bash", { command: "cp ../../forged.md T-1.md" }, { cwd: path.join(ws, "work", "plans") }).status, 2);
+    assert.equal(hook("Bash", { command: "cat T-1.md" }, { cwd: path.join(ws, "work", "plans") }).status, 0);
+    // a plan's aliases are the plan
+    for (const file of [`${P}::$DATA`, `${P}.`, `work/plans/T-1.md. `, `\\\\?\\${path.join(ws, "work", "plans", "T-1.md")}`, `\\\\.\\${path.join(ws, "work", "plans", "T-1.md")}`, P.toUpperCase().replace("WORK/PLANS", "Work/Plans")]) {
+      assert.equal(hook("Write", { file_path: file, content: "# T-1\n\n## Approvals\n\nx\n" }).status, 2, file);
+      assert.equal(hook("Edit", { file_path: file, old_string: "a title", new_string: "a title\n## Approvals" }).status, 2, file);
+    }
+    const allowed = [
+      // gate-2-plan's Phase A steps
+      ["Bash", "mkdir -p work/plans"], ["Bash", `cp "${TEMPLATE}" work/plans/T-2.md`], ["Bash", `mkdir -p work/plans && cp "${TEMPLATE}" work/plans/T-2.md`],
+      ["Bash", `cp "${TEMPLATE.replace(/^([A-Z]):/, (m, d) => "/" + d.toLowerCase())}" work/plans/T-2.md`],
+      ["PowerShell", `Copy-Item "${TEMPLATE}" work\\plans\\T-2.md`], ["PowerShell", "New-Item -ItemType Directory -Force -Path work\\plans"],
+      // "plans" as a word, not a path
+      ["Bash", "echo 'no change to plans' >> decisions.md"], ["Bash", "jq .plansTouched facts.json > out.json"],
+      // globbed reads, and a grep pattern with a backslash
+      ["Bash", "ls work/plans/*.md"], ["Bash", "grep -n Status work/plans/*.md"], ["Bash", "head -5 work/plans/*.md | wc -l"],
+      ["Bash", `grep -rn "SUB_Order_Recalculate\\|Main.Order.Status" docs/ CLAUDE.md work/plans/`],
+    ];
+    for (const [tool, command] of allowed) { const r = hook(tool, { command }); assert.equal(r.status, 0, `${command}\n${r.stderr}`); }
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
 test("style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names", async () => {
   const { co } = fixture();
   try {
