@@ -65,3 +65,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - E reported: worktree-agent-a0d20601cc053f32a be3154f (SPB-044). Reviewer launched. Follow-up: planning prove-*/copy-client and suite probe-json-structures.mjs:58 read old spb-box token path; Brookfield dry-run on laptop.
 - B reported: worktree-agent-a212e41cf937e5751 (b235327 SPB-059, 349c335 SPB-083), 642/0 fail. Reviewer (bypass probing) launched.
 - C reported: worktree-agent-a7699e2ac38a6f462 e2f4b20 (SPB-078; evidence committed in worktree). Reviewer launched. Follow-up: core.md:30-32 + lib/settings.mjs:57 floor rule studio-pro-commit wording outdated since SPB-069.
+- Review A: HIGH refused update cleared despite side effects; id-less write lost; loose matching. Sent back to A (round 1). SPB-085 met.
