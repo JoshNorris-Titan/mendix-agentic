@@ -67,3 +67,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - C reported: worktree-agent-a7699e2ac38a6f462 e2f4b20 (SPB-078; evidence committed in worktree). Reviewer launched. Follow-up: core.md:30-32 + lib/settings.mjs:57 floor rule studio-pro-commit wording outdated since SPB-069.
 - Review A: HIGH refused update cleared despite side effects; id-less write lost; loose matching. Sent back to A (round 1). SPB-085 met.
 - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
+- Review F: question answered; evidence not in repo, run.md log wording, one inferred claim, test too loose/literal. Sent back (round 1).
