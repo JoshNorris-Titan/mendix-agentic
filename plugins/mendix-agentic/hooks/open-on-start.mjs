@@ -159,9 +159,14 @@ It opens ${name} in Studio Pro ${version} on MCP port ${port} and takes a few mi
 - It says another launch is already running: ${connect(port)}
 - It says another agent is using the mouse and keyboard: tell Josh nothing was opened, and that /open-studio-pro opens it once that agent has finished.
 - REFUSE lines, or anything else: tell Josh in plain words what it says. Nothing was closed or started; once he has cleared it, run it again.`;
+// The app may be open and still loading, or busy: the ping only knows it didn't answer (review round 1).
+// Each case on its own line, so the open case's /mcp fallback doesn't read as a step before the closed case (review round 2).
+const loading = (port) => `. One of two things is true:
+* If Studio Pro is in fact open with it (still loading, or busy), don't launch: ${connect(port)}
+* Otherwise it is closed.`;
 export const say = {
-  closed: (name, port, version, cmd) => `${name} isn't open in Studio Pro. Don't open it yet: open it only once this session's work needs the app (a model read or write, running the app, an answer only the live app has), and as soon as that is clear, e.g. a Gate 1 that has to read the model, or an approved plan that changes it. Planning, docs and git don't need it. When it is needed, ${howToLaunch(name, port, version, cmd)}`,
-  needed: (name, port, version, cmd) => `No mendix tools came back because ${name} isn't open in Studio Pro. If the work needs the app, open it now: ${howToLaunch(name, port, version, cmd)}`,
+  closed: (name, port, version, cmd) => `${name} isn't answering in Studio Pro${loading(port)} Don't open it yet: open it only once this session's work needs the app (a model read or write, running the app, an answer only the live app has), and as soon as that is clear, e.g. a Gate 1 that has to read the model, or an approved plan that changes it. Planning, docs and git don't need it. When it is needed, ${howToLaunch(name, port, version, cmd)}`,
+  needed: (name, port, version, cmd) => `No mendix tools came back, and ${name} isn't answering in Studio Pro${loading(port)} If the work needs the app, open it now: ${howToLaunch(name, port, version, cmd)}`,
   already: (name, port) => `A launch of ${name} in Studio Pro is already running (this session's or another's). ${connect(port)}`,
 };
 
@@ -183,13 +188,19 @@ async function main(event) {
 }
 
 // Did this ToolSearch look for the mendix tools and find none?
+// A search counts when its query names the server or one of its tools (11.12/11.15 documents tools, 11.17's script tool).
+export const MENDIX_QUERY = /mendix|\bped_|\bpg_|list_modules|lisp_run_script|vc_commit|vc_push/i;
 export function searchedInVain(event) {
   if (event?.tool_name !== "ToolSearch") return false;
-  if (!/mendix/i.test(String(event.tool_input?.query ?? ""))) return false;
+  const query = String(event.tool_input?.query ?? "");
+  if (!MENDIX_QUERY.test(query)) return false;
   // the matches only: the response repeats the query, which can name a mendix tool itself (select:mcp__mendix__...)
   const r = event.tool_response;
-  const found = r && typeof r === "object" && !Array.isArray(r) && "matches" in r ? r.matches : r;
-  return !JSON.stringify(found ?? "").includes("mcp__mendix__");
+  // any other shape (a text, content blocks) has the query taken out before looking (review round 1)
+  const matches = r && typeof r === "object" && !Array.isArray(r) && "matches" in r;
+  let text = JSON.stringify((matches ? r.matches : r) ?? "");
+  if (!matches && query.includes("mcp__mendix__")) text = text.split(JSON.stringify(query).slice(1, -1)).join("");
+  return !text.includes("mcp__mendix__");
 }
 
 // --need: PostToolUse on ToolSearch, the safety net.

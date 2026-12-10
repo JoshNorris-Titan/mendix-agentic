@@ -1,0 +1,26 @@
+✔ input-lock.ps1 is the shared mutex and defines functions only (16.3673ms)
+✔ the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash (1.0241ms)
+✔ ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fronts check it first (8.6974ms)
+✔ every file in the plugin that drives Studio Pro is listed, and each listing holds (522.1224ms)
+✔ the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (106.9387ms)
+✔ the rule's own check catches every form the old check missed, before the lock, and passes it after (3.2771ms)
+✔ the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (1.4869ms)
+✔ the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (0.3929ms)
+✔ the scan sees an unlisted file's other ways to start or stop Studio Pro, in every scanned file type (review round 2) (2.3178ms)
+✔ the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (0.288ms)
+✔ Assert-UiInputLock refuses while another process holds the mutex, then takes it once free (11817.8602ms)
+✔ a failure that isn't another agent holding the lock is reported as itself (4420.2978ms)
+✔ an entry script's finally releases the lock however it ends, so the next Enter isn't Abandoned (31064.2089ms)
+✔ the order check judges the main body: a helper defined above it may drive Studio Pro, a lock inside one doesn't count (0.41ms)
+✔ revive's close step takes the lock before it closes or kills anything and releases it after (0.3697ms)
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (3244.8923ms)
+✔ revive's close step: input lock held by another agent -> nothing is closed (8984.5723ms)
+✔ revive's close step: lock free -> it closes (here force-stops) the target and releases the lock (15148.9296ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75742.3034

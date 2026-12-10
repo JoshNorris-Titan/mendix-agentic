@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.26.0 (2026-12-10)
+
+**What a project must do:** nothing. Sessions stop opening Studio Pro the moment they start.
+
+**Studio Pro opens when the work needs it, not at session start (SPB-107).**
+- Session start now only checks whether the app is open, on new, resumed, cleared and compacted sessions. When it
+  doesn't answer, the session is told so (it may be closed, or open and still loading) and given the launch command,
+  and nothing is started. Before, a new session was woken
+  to open Studio Pro before Josh had typed anything (the `--wake` hook is gone), and a resumed one never opened it.
+- A new core rule: open Studio Pro only when the work needs it (a model read or write, running the app), not for
+  planning, docs or git, and start it as soon as that is clear, such as a Gate 1 that has to read the model or an approved plan
+  that changes it, so the few-minute launch overlaps other work.
+- Safety net: when a session searches for the mendix tools (ToolSearch, a query naming mendix or one of its tools) and
+  none come back while the app isn't answering,
+  a new PostToolUse hook (`open-on-start.mjs --need`) tells it to open the app if the work needs it, or that a launch
+  is already running.
+- Session start no longer runs the launcher's dry run; the launch runs the same checks and prints any `REFUSE`
+  lines, which the session passes on to Josh. The launch itself is unchanged: same launch lock, same input lock, same log.
+- Hands-off runs are unchanged: kickoff opens Studio Pro, and both hooks stay quiet in a run.
+
 ## 2.25.0 (2026-12-10)
 
 **What a project must do:**

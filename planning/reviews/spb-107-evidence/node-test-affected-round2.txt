@@ -74,3 +74,31 @@
 ✔ the port guard never creates a missing Settings.sqlite (345.9666ms)
 ✔ the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen (15492.8961ms)
 ✔ revive: on a side-by-side version the port refusal stands unless the listener table names the hung Studio Pro (0.4306ms)
+✔ the port guard's read and write are one transaction: a writer in between waits and isn't undone (3292.5371ms)
+✔ side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't (33.2492ms)
+✔ a launch reports another Studio Pro of the version that stopped serving its port, and nothing else (5441.7478ms)
+✔ revive: another Studio Pro of a side-by-side version doesn't stop a reopen; on other versions it still does (0.5947ms)
+✔ open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time) (3.4689ms)
+ℹ tests 81
+ℹ suites 0
+ℹ pass 80
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360429.0912
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\input-lock.test.mjs:716:1
+✖ revive's close step: input lock held by another agent -> nothing is closed (9621.1378ms)
+  Error: EPERM, Permission denied: 'C:\Users\josh52\AppData\Local\Temp\agentic-input-ready-57b5e856-7c4f-4663-a084-31e56480db06'
+      at Object.rmSync (node:fs:1596:18)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/test/input-lock.test.mjs:731:48)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: 1,
+    code: 'EPERM',
+    path: 'C:\\Users\\josh52\\AppData\\Local\\Temp\\agentic-input-ready-57b5e856-7c4f-4663-a084-31e56480db06',
+    syscall: 'rm'
+  }

@@ -145,7 +145,7 @@ the workspace doctor and session start name each one to delete or rename.
 
 **Fixed, not settings.** These were settings no project set, and are now the same everywhere: Studio
 Pro is installed in `C:/Program Files/Mendix/<studioProVersion>`; the checkout should be on `main` (or a
-ticket branch); Josh's own launch adds no arguments, needs 1.5 GB free and runs when a session starts;
+ticket branch); Josh's own launch adds no arguments, needs 1.5 GB free and runs when a session's work first needs the app (not at session start);
 the first-write checks always run and a checkout behind the server always stops the write; the review
 level is picked after the build and risky plans always get a critic; the next-task list is
 `docs/next-tasks.md`; the Jira path takes `statusCategory = "To Do"`; commit messages start with the ticket

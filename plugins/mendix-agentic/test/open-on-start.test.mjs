@@ -34,7 +34,7 @@ const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOO
 // A stand-in launcher: the launch prints the real one's last line.
 function fakeLauncher(dir) {
   const f = path.join(dir, "fake-launcher.ps1");
-  fs.writeFileSync(f, "param([string]$Workspace, [switch]$WhatIf)\nif ($WhatIf) { 'WhatIf: would start studiopro'; exit 0 }\n'lock: Demo is held by studiopro pid 1'\n'Open. A session started before this connects when it searches for the mendix tools.'\n");
+  fs.writeFileSync(f, "param([string]$Workspace)\n'lock: Demo is held by studiopro pid 1'\n'Open. A session started before this connects when it searches for the mendix tools.'\n");
   return f;
 }
 
@@ -155,7 +155,8 @@ test("the app closed at session start: the session is told so, with the launch c
     for (const source of ["startup", "resume", "clear", "compact"]) {
       const r = run(w.ws, { source, session_id: "s1" });
       assert.equal(r.status, 0);
-      assert.match(r.stdout, /Demo isn't open in Studio Pro\. Don't open it yet: open it only once this session's work needs the app/, source);
+      assert.match(r.stdout, /Demo isn't answering in Studio Pro\. One of two things is true:\n\* If Studio Pro is in fact open with it \(still loading, or busy\), don't launch: Wait until the app answers/, source);
+      assert.match(r.stdout, /\n\* Otherwise it is closed\. Don't open it yet: open it only once this session's work needs the app/, source);
       assert.match(r.stdout, /a Gate 1 that has to read the model, or an approved plan that changes it/);
       assert.match(r.stdout, /run_in_background.*--launch --workspace/s);
       assert.ok(!fs.existsSync(w.lock), `${source}: no launch started`);
@@ -188,6 +189,14 @@ test("the safety net: which ToolSearch calls count as looking for the mendix too
   assert.equal(searchedInVain(ev("slack send", [])), false, "not a mendix search");
   assert.equal(searchedInVain(ev("mendix", [], "Grep")), false);
   assert.equal(searchedInVain(null), false);
+  // queries that name a mendix tool without the word (review round 1)
+  for (const q of ["ped_create_document", "pg_patch_page", "list_modules", "lisp_run_script"]) assert.equal(searchedInVain(ev(q, [])), true, q);
+  assert.equal(searchedInVain(ev("pages", [])), false);
+  // a response that isn't { matches }: the echoed query doesn't count as a found tool (review round 1)
+  const q = "select:mcp__mendix__list_modules";
+  assert.equal(searchedInVain({ tool_name: "ToolSearch", tool_input: { query: q }, tool_response: `No matching deferred tools found for "${q}"` }), true, "a text");
+  assert.equal(searchedInVain({ tool_name: "ToolSearch", tool_input: { query: q }, tool_response: [{ type: "text", text: `no match for ${q}` }] }), true, "content blocks");
+  assert.equal(searchedInVain({ tool_name: "ToolSearch", tool_input: { query: q }, tool_response: [{ type: "tool_reference", tool_name: "mcp__mendix__list_modules" }] }), false, "content blocks with the tool");
 });
 
 test("the safety net: a mendix search that finds nothing while the app is closed tells the session to open it; nothing is started", () => {
@@ -197,7 +206,9 @@ test("the safety net: a mendix search that finds nothing while the app is closed
     assert.equal(r.status, 0);
     const out = JSON.parse(r.stdout).hookSpecificOutput;
     assert.equal(out.hookEventName, "PostToolUse");
-    assert.match(out.additionalContext, /No mendix tools came back because Demo isn't open in Studio Pro\. If the work needs the app, open it now: run this as a background shell command.*--launch --workspace/s);
+    assert.match(out.additionalContext, /No mendix tools came back, and Demo isn't answering in Studio Pro\. One of two things is true:\n\* If Studio Pro is in fact open with it \(still loading, or busy\), don't launch: Wait until the app answers/);
+    assert.match(out.additionalContext, /\n\* Otherwise it is closed\. If the work needs the app, open it now: run this as a background shell command.*--launch --workspace/s);
+    assert.equal(run(w.ws, {}, ["--need"]).stdout, "", "an empty event: quiet");
     assert.ok(!fs.existsSync(w.lock), "no launch started");
     assert.equal(run(w.ws, { tool_name: "ToolSearch", tool_input: { query: "slack" }, tool_response: { matches: [] } }, ["--need"]).stdout, "", "another search: quiet");
   } finally { w.done(); }
@@ -274,6 +285,10 @@ test("the messages name the app, the port, the command, and load the tools with 
     assert.match(m, /\n- REFUSE lines, or anything else: tell Josh in plain words/);
   }
   assert.match(say.closed("Demo", 7796, "11.12.6", cmd), /Don't open it yet/);
+  for (const m of [say.closed("Demo", 7796, "11.12.6", cmd), say.needed("Demo", 7796, "11.12.6", cmd)]) {
+    assert.doesNotMatch(m, /isn't open in Studio Pro/, "the ping only knows the app didn't answer");
+    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run node '.*mcp-ping\.mjs' 7796/);
+  }
   assert.match(say.needed("Demo", 7796, "11.12.6", cmd), /open it now/);
   const already = say.already("Demo", 7796);
   assert.match(already, /mcp-ping\.mjs' 7796.*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp/s);

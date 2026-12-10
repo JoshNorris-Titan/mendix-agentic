@@ -108,13 +108,16 @@ again. The log is one file per version, shared by every Studio Pro of it, and it
 process id: with two 11.17 Studio Pros open, only `MCP server started on port <n>` says which one a
 line is about (SPB-049).
 
-**A new session opens it by itself.** When a new session starts in a suite workspace and the app
-doesn't answer on `mcpPort`, `hooks/open-on-start.mjs` runs this launcher's dry run. A refusal is told to the
-session, and nothing is closed or started. When it is clean, the session is woken to run
-`open-on-start.mjs --launch` (this launcher, with a lock so only one runs) as a background command, at once, and
-tells Josh. When the launch ends with `Open.` the session loads the mendix tools with ToolSearch itself;
-`/mcp` is only the fallback if none come back. Resumed sessions
-don't open it: run this skill. Nobody is at the keyboard for that background launch, so it holds the machine-wide
+**A session opens it when its work needs it (SPB-107).** Session start (`hooks/open-on-start.mjs`, on new, resumed,
+cleared and compacted sessions) only checks whether the app answers on `mcpPort`. When it doesn't, the session is told
+so and given `open-on-start.mjs --launch` (this launcher, with a lock so only one runs), to run as a background command
+once the work needs the app: a model read or write, running the app, an answer only the live app has. It starts the
+launch as soon as that is clear (a Gate 1 that has to read the model, an approved plan that changes it), not for
+planning, docs or git. Nothing is started at session start. As a safety net, a ToolSearch for the mendix tools that
+finds none while the app is closed tells the session the same thing (`open-on-start.mjs --need`, a PostToolUse hook).
+The launcher's checks run inside the launch: a refusal prints its `REFUSE` lines and nothing is closed or started.
+When the launch ends with `Open.` the session loads the mendix tools with ToolSearch itself; `/mcp` is only the
+fallback if none come back. Nobody is at the keyboard for that background launch, so it holds the machine-wide
 input lock shared with studio-agentic (`scripts/locked-launch.mjs`): while another agent is using the
 mouse and keyboard, it opens nothing and says so, and this skill opens the app once that agent has finished.
 Running this skill yourself doesn't take the lock: you are the one at the keyboard.

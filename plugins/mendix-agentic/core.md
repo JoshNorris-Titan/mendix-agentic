@@ -11,7 +11,7 @@ Keep this under 5,000 characters (tested).
 3. **The project's settings**: the rest of `.claude/mendix-project.json`.
 4. **The suite's defaults**: its skills, gates and this core.
 
-Josh's global instructions apply everywhere beside these, and the suite never overrides them.
+Josh's global instructions apply everywhere too; the suite never overrides them.
 When the suite and a project disagree, follow the project and say so once.
 
 ## The safety floor
@@ -39,7 +39,7 @@ the project has in effect (`<suite>` is the mendix-agentic plugin's folder).
 ## Working in the app
 
 - **Open Studio Pro only when the work needs it** (a model read or write, running the app), not for
-  planning, docs or git. Start it as soon as that is clear, with session start's launch command.
+  planning, docs or git. Start it as soon as that is clear (session start's command, else `/open-studio-pro`).
 - **Before the first Studio Pro connection call of a session**, a read included, read
   `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`) if the server
   offers it. The server requires it.
