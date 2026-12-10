@@ -14,7 +14,8 @@
 //                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      Studio Pro commits and pushes, which adds Studio Pro's note: through its connection's own
-//                      vc_commit and vc_push from 11.17 (lib/vc-connection.mjs, no window), else
+//                      vc_commit and vc_push from 11.17 (lib/vc-connection.mjs, no window; it refuses first while
+//                      Studio Pro shows its version-control sign-in box, SPB-074: park, only Josh answers it), else
 //                      sp-commit.ps1 presses its Commit and Push (11.12, 11.15)
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
 // Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
@@ -106,14 +107,17 @@ console.log(`mx check: ${check.stdout.trim().split("\n").pop()}`);
 
 const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {
-  const conn = await openVc(project.mcpPort);
+  // the connection looks for Studio Pro's sign-in box (read-only) before its commit and push, by this .mpr (SPB-074)
+  const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
   if (conn) {
     const before = git("rev-parse", "HEAD");
     const c = await conn.commit(`${ticket}: ${title}`);
     const made = git("rev-parse", "HEAD") !== before;
+    if (!made && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
     if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await conn.push();
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
+    if (!p.ok && p.signIn) refuse(`Studio Pro committed ${git("rev-parse", "HEAD").slice(0, 10)}, but its push didn't go: ${p.text}. Never commit again; park (only Josh can sign in, then push)`);
   } else {
     console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
   }

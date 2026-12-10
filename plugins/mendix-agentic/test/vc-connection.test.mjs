@@ -10,11 +10,13 @@ import { open, provenVersion, nothingToCommit } from "../lib/vc-connection.mjs";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // A stand-in Studio Pro connection: answers initialize with `version`, lists `tools`, and answers the handlers.
-function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", "read_file"], handlers = ["vc_commit", "vc_push"], answers = {} }) {
+function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", "read_file"], handlers = ["vc_commit", "vc_push"], answers = {}, delayMs = 0 }) {
   const calls = [];
   const server = http.createServer((req, res) => {
     let body = "";
-    req.on("data", (d) => (body += d)).on("end", () => {
+    req.on("data", (d) => (body += d)).on("end", async () => {
+      // a handler held behind a box: answers only after delayMs
+      if (delayMs && /execute_handler/.test(body)) await new Promise((r) => setTimeout(r, delayMs));
       const m = JSON.parse(body);
       if (m.id === undefined) { res.writeHead(202).end(); return; }
       let result;
@@ -87,11 +89,82 @@ test("a refusal from Studio Pro is not ok, with its own words", async () => {
 
 test("vc.mjs and commit.mjs use the connection, and keep Studio Pro's window when it is null", () => {
   const vc = fs.readFileSync(path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs"), "utf8");
-  assert.match(vc, /conn = await openVc\(project\.mcpPort\)/);
+  assert.match(vc, /conn = await openVc\(project\.mcpPort, \{ mpr \}\)/);
   assert.match(vc, /viaConn \? await connCommit\(message\) : sp\("-Step", "commit"/, "commit falls back to the window");
   assert.match(vc, /behind > 0 \? sp\("-Step", "commit", "-Message", message, "-Combine"/, "a combine stays in the window");
   assert.match(vc, /viaConn \? await connPush\(\) : sp\("-Step", "push"\)/);
   const cm = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "commit.mjs"), "utf8");
-  assert.match(cm, /const conn = await openVc\(project\.mcpPort\)/);
+  assert.match(cm, /const conn = await openVc\(project\.mcpPort, \{ mpr: path\.join\(cfg\.checkout, mpr\) \}\)/);
   assert.match(cm, /sp-commit\.ps1/, "11.12 keeps sp-commit.ps1");
+});
+
+// ---- SPB-074: Studio Pro's version-control sign-in box, looked for before vc_commit and vc_push ----
+const MPR = "C:/x/App.mpr";
+const stub = (state, seen = []) => (mpr) => { seen.push(mpr); return { state, detail: `stub ${state}` }; };
+const handlerCalls = (sp) => sp.calls.filter((x) => x.name === "execute_handler").map((x) => x.args.name);
+
+test("sign-in box present: the commit and the push refuse with 'answer Studio Pro's sign-in box first', sending nothing", async () => {
+  const sp = await fakeStudioPro({ version: "11.17.0" });
+  try {
+    const seen = [];
+    const c = await open(sp.port, { mpr: MPR, signIn: stub("present", seen) });
+    const r = await c.commit("TT-1: x");
+    assert.equal(r.ok, false);
+    assert.equal(r.signIn, true);
+    assert.match(r.text, /^answer Studio Pro's sign-in box first: /);
+    assert.match(r.text, /Nothing was sent to Studio Pro/);
+    const p = await c.push();
+    assert.equal(p.signIn, true);
+    assert.match(p.text, /a push through its connection/);
+    assert.deepEqual(handlerCalls(sp), [], "vc_commit and vc_push are never called while the box shows");
+    assert.deepEqual(seen, [MPR, MPR], "looked for by the .mpr the caller named, before each step");
+  } finally { sp.close(); }
+});
+
+test("sign-in box absent: the commit and push go through as before, with no warning", async () => {
+  const sp = await fakeStudioPro({ version: "11.17.0" });
+  try {
+    const warned = [];
+    const c = await open(sp.port, { mpr: MPR, signIn: stub("absent"), warn: (m) => warned.push(m) });
+    assert.deepEqual(await c.commit("TT-1: x"), { ok: true, text: "Committed successfully." });
+    assert.deepEqual(await c.push(), { ok: true, text: "Push succeeded." });
+    assert.deepEqual(handlerCalls(sp), ["vc_commit", "vc_push"]);
+    assert.deepEqual(warned, []);
+  } finally { sp.close(); }
+});
+
+test("the look fails: a warning, then the commit goes ahead as it did before the check (the conservative choice)", async () => {
+  const sp = await fakeStudioPro({ version: "11.17.0" });
+  try {
+    const warned = [];
+    const c = await open(sp.port, { mpr: MPR, signIn: stub("failed"), warn: (m) => warned.push(m) });
+    assert.deepEqual(await c.commit("TT-1: x"), { ok: true, text: "Committed successfully." });
+    assert.deepEqual(handlerCalls(sp), ["vc_commit"]);
+    assert.equal(warned.length, 1);
+    assert.match(warned[0], /couldn't look for Studio Pro's sign-in box \(stub failed\); going on with the commit/);
+  } finally { sp.close(); }
+});
+
+test("a commit that times out with the box showing by then says so, and stays 'timed out' (it may still land)", async () => {
+  const sp = await fakeStudioPro({ version: "11.17.0", delayMs: 1500 });
+  try {
+    let n = 0;
+    // absent before the call, present after it: the box came up during the commit (its first time on this machine)
+    const c = await open(sp.port, { mpr: MPR, timeoutMs: 500, signIn: () => ({ state: n++ ? "present" : "absent", detail: "" }) });
+    const r = await c.commit("TT-1: x");
+    assert.equal(r.ok, false);
+    assert.equal(r.timedOut, true);
+    assert.equal(r.signIn, true);
+    assert.match(r.text, /Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it/);
+  } finally { sp.close(); }
+});
+
+test("vc.mjs and commit.mjs turn the box into a refusal that names it", () => {
+  const vc = fs.readFileSync(path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs"), "utf8");
+  assert.match(vc, /const boxFirst = \(r\) => r\.signIn && !r\.timedOut \? \{ failed: `FAILED: \$\{r\.text\}` \} : null;/);
+  assert.match(vc, /if \(!c\.ok\) return boxFirst\(c\) \?\?/, "the commit (and pull's commit-locally)");
+  assert.match(vc, /: boxFirst\(p\) \?\? \{ failed:/, "the push");
+  const cm = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "commit.mjs"), "utf8");
+  assert.match(cm, /if \(!made && c\.signIn && !c\.timedOut\) refuse\(`\$\{c\.text\}\. Nothing was committed or pushed; park/);
+  assert.match(cm, /if \(!p\.ok && p\.signIn\) refuse\(/);
 });

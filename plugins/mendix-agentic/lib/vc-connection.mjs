@@ -8,11 +8,16 @@
 // Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude itself never calls
 // vc_* (hooks/guard-handlers.mjs denies it); these two scripts are the route, after their own checks.
 //
-// open(port) → null when the connection doesn't answer or has no vc_commit and vc_push; else
+// open(port, { mpr }) → null when the connection doesn't answer or has no vc_commit and vc_push; else
 //   { changes(), commits(), commit(message), push() }.
 //   commit/push → { ok: true, text } or { ok: false, text }: Studio Pro's own words either way. A timeout is
 //   { ok: false, timedOut: true }: the step may still have landed, so callers check git before saying anything.
+//   Before each, Studio Pro's version-control sign-in box is looked for (lib/sign-in-box.mjs, read-only, by `mpr`):
+//   showing, the step isn't sent and is { ok: false, signIn: true, text: "answer Studio Pro's sign-in box first: …" };
+//   a look that fails is a warning and the step goes ahead (SPB-074). A step that times out is looked again, and
+//   carries signIn: true and the box named in its text when the box is what held it.
 import { connect, resultText } from "./mcp-rpc.mjs";
+import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 
 const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
 export const MIN_VERSION = [11, 17];
@@ -24,7 +29,7 @@ export function provenVersion(version) {
   return maj > MIN_VERSION[0] || (maj === MIN_VERSION[0] && min >= MIN_VERSION[1]);
 }
 
-export async function open(port, { timeoutMs = 300000 } = {}) {
+export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;
   let c;
   try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
@@ -39,7 +44,17 @@ export async function open(port, { timeoutMs = 300000 } = {}) {
   } catch { return null; }
   if (!names.includes("vc_commit") || !names.includes("vc_push")) return null;
 
+  const STEP = { vc_commit: "commit", vc_push: "push" };
   async function handler(name, payload) {
+    const box = signIn(mpr);
+    if (box.state === "present") return { ok: false, signIn: true, text: signInMessage(STEP[name]) };
+    if (box.state !== "absent") warn(`note: couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${STEP[name]}`);
+    const r = await send(name, payload);
+    // what held a step that timed out: a box showing now is named, so nobody waits on it blind
+    if (r.timedOut && signIn(mpr).state === "present") return { ...r, signIn: true, text: `${r.text}; Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it` };
+    return r;
+  }
+  async function send(name, payload) {
     try {
       const res = await c.rpc("tools/call", { name: "execute_handler", arguments: { name, payload } });
       const text = resultText(res).trim();
