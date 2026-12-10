@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { planToken, tokenAppFor } from "./apps.mjs";
+import { expandHome, loadApps, planToken, tokenAppFor } from "./apps.mjs";
 import { tokenFileFor } from "../../plugins/mendix-agentic/lib/model-token.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -56,4 +56,35 @@ test("SPB-090: no script hard-codes the old %LOCALAPPDATA%\\spb-box token path",
   };
   roots.forEach(walk);
   assert.deepEqual(hits, []);
+});
+
+// SPB-100: one apps.json for the laptop (C:\Users\Josh) and studio-box (C:\Users\josh52)
+test("SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone", () => {
+  const root = tmp();
+  try {
+    const config = path.join(root, "apps.json");
+    fs.writeFileSync(config, JSON.stringify({ version: "11.12.6", apps: {
+      t: { mpr: "~/Mendix/spb-throwaway/SPB Throwaway.mpr", port: 7796 },
+      w: { mpr: "C:/Users/Josh/code/x/App.mpr", workspace: "~\\code\\x" },
+      n: { mpr: "C:/a~/b.mpr" },
+    } }));
+    for (const home of ["C:\\Users\\Josh", "C:\\Users\\josh52"]) {
+      const { apps } = loadApps(config, home);
+      assert.equal(apps.t.mpr, path.join(home, "Mendix", "spb-throwaway", "SPB Throwaway.mpr"));
+      assert.equal(apps.t.port, 7796);
+      assert.equal(apps.w.mpr, "C:/Users/Josh/code/x/App.mpr");
+      assert.equal(apps.w.workspace, path.join(home, "code", "x"));
+      assert.equal(apps.n.mpr, "C:/a~/b.mpr");
+    }
+    assert.equal(expandHome("~", "C:\\Users\\josh52"), "C:\\Users\\josh52");
+    assert.equal(expandHome("~x/y", "C:\\Users\\josh52"), "~x/y", "only ~ followed by a slash is the home folder");
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps", () => {
+  const { apps } = loadApps();
+  assert.equal(apps.throwaway.mpr, path.join(os.homedir(), "Mendix", "spb-throwaway", "SPB Throwaway.mpr"));
+  for (const f of fs.readdirSync(here).filter((n) => n.endsWith(".mjs") && !n.endsWith(".test.mjs") && n !== "apps.mjs")) {
+    assert.doesNotMatch(fs.readFileSync(path.join(here, f), "utf8"), /readFileSync\([^)]*apps\.json/, f);
+  }
 });

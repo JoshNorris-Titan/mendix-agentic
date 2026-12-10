@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
-import { planToken } from "./apps.mjs";
+import { loadApps, planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
@@ -19,7 +19,7 @@ const cleanupOnly = argv.includes("--cleanup"); if (cleanupOnly) argv.splice(arg
 const MOD = flag("module", "MyFirstModule"), evidence = flag("evidence", "spb-053-evidence"), mprFlag = flag("mpr");
 const [app] = argv;
 const here = path.dirname(fileURLToPath(import.meta.url));
-const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+const apps = loadApps();
 const A = { ...apps.apps[app] }; if (mprFlag) A.mpr = mprFlag;
 const version = A.version ?? apps.version;
 const [port, token] = planToken(app);

@@ -9,11 +9,11 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createStructure, updateStructure, showStructure, findStructure } from "../../plugins/mendix-agentic/skills/autonomous/scripts/json.mjs";
-import { planToken } from "./apps.mjs";
+import { loadApps, planToken } from "./apps.mjs";
 
 const [app] = process.argv.slice(2);
 const opt = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const apps = JSON.parse(fs.readFileSync(new URL("./apps.json", import.meta.url), "utf8")).apps;
+const apps = loadApps().apps;
 if (!apps[app]) { console.error("usage: node prove-json-route.mjs <app from apps.json> --out f.json [--keep|--clean]"); process.exit(2); }
 const dir = path.dirname(apps[app].mpr);
 const [port, token] = planToken(app);

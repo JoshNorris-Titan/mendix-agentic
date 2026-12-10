@@ -108,8 +108,10 @@ browser, give the path, and wait for approval.
   If two projects need the same rule, that's the signal to move it into the suite.
 - **Proving a change on a project uses a copy, never the real checkout's branch history.**
   Tests and spikes use the throwaway app, or a proof copy of the project
-  (as with `tt-proof` and `wq-proof`). The throwaway is `C:\Users\Josh\Mendix\spb-throwaway`
-  (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
+  (as with `tt-proof` and `wq-proof`). The throwaway is `~\Mendix\spb-throwaway` in the Windows
+  user's own folder: `C:\Users\Josh\Mendix\spb-throwaway` on the laptop, `C:\Users\josh52\Mendix\spb-throwaway`
+  on `studio-box` (apps.json writes it `~/Mendix/...`, which `open-app.ps1` and the prove scripts resolve per
+  machine, SPB-100) (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
   It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up
   `Settings.sqlite` first), and confirms the lock file and MCP.

@@ -43,10 +43,10 @@ function fixture({ auto = AUTO, projectText } = {}) {
   return { root, ws, mpr, local, config };
 }
 
-function whatIf(f, app) {
+function whatIf(f, app, env = {}) {
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", app, "-Config", f.config, "-WhatIf"],
     // the switch keeps a Studio Pro open on this machine (an elevated one included) from changing the results
-    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1" } });
+    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...env } });
   return { status: r.status, out: r.stdout + r.stderr };
 }
 
@@ -186,4 +186,26 @@ test("the process-check switch counts only in a -WhatIf run, and says it was use
     assert.match(whatIf(f, "real").out, /WhatIf: skipping the open Studio Pro checks/);
     assert.match(fs.readFileSync(script, "utf8"), /\$skipProcs = \$dry -and \$env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'/);
   });
+});
+
+// SPB-100: "~/..." is the Windows user's own folder, so the throwaway's one entry fits the laptop and studio-box
+test("an mpr and workspace written ~/... resolve in the user's own folder (USERPROFILE)", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.home = { mpr: "~/Real Project/main/App.mpr", workspace: "~\\Real Project", port: 7795, args: [], modelPort: 8795 };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    const { status, out } = whatIf(f, "home", { USERPROFILE: f.root });
+    assert.equal(status, 0, out);
+    assert.ok(out.includes(`"${f.mpr}"`), out);
+    assert.match(out, /token name real-app from .*Real Project\\\.claude\\mendix-project\.json/, "the workspace resolved too");
+    // another user's folder: the .mpr isn't there, and the error names where it looked
+    const other = whatIf(f, "home", { USERPROFILE: path.join(f.root, "someone-else") });
+    assert.notEqual(other.status, 0);
+    assert.ok(other.out.replace(/\s+/g, " ").includes(`isn't at ${path.join(f.root, "someone-else", "Real Project", "main", "App.mpr")}`), other.out);
+  });
+});
+
+test("apps.json's throwaway is written ~/Mendix/..., not one machine's user folder", () => {
+  const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+  assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");
 });

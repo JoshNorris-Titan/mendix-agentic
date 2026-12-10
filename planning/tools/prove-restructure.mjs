@@ -15,7 +15,7 @@ import { makePlan, applyPlan, applyChecked, cliChecks, undoPlan } from "../../pl
 import { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
-import { planToken } from "./apps.mjs";
+import { loadApps, planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
 const evAt = argv.indexOf("--evidence");
@@ -24,7 +24,7 @@ const [app, ...only] = argv;
 const want = (name) => !only.length || only.some((o) => (o.endsWith("*") ? name.startsWith(o.slice(0, -1)) : o === name));
 if (!app) { console.error("usage: node prove-restructure.mjs <app> [case ...]"); process.exit(2); }
 const here = path.dirname(fileURLToPath(import.meta.url));
-const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+const apps = loadApps();
 const A = apps.apps[app];
 const version = A.version ?? apps.version;
 const mprDir = path.dirname(A.mpr);
