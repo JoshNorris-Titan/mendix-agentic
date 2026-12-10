@@ -90,3 +90,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - Review L1 (049): HIGH stranded port guard; MEDIUM netsh error -> false WRONG, revive 12-min kill < 22-min worst case, no port re-check in lock + missing shared-mcpPort dry-run note, shared model-token for two checkouts of one app; LOW guard creates empty Settings.sqlite, docs. Sent back (round 1). Ticket Notes: write 5 answers at close.
 - B final d8b7de0: orchestrator re-ran harness (run): remaining forgeries = documented limits (git/tar/current-ticket swap) + cd step-2 (cd blocked; cwd rule verified by hand). MERGED. Follow-ups: HMAC-signed approvals (P1/P2); hand session shell can forge a plan's first approval (no Approvals section yet).
 - Main after 044/084/078/058-085 merges: suite 651/657 pass 0 fail 6 skip; starter 8/8. (B merged after; full run again at release.)
+- L2 fixes 244bc58 (suite 641/0, starter 12/12). MERGED. Changelog fragments: L2 first report + 244bc58 report.
