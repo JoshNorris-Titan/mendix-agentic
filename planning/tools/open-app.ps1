@@ -10,6 +10,10 @@
 # token name from that workspace's .claude/mendix-project.json (autonomous.modelPort, autonomous.studioProArgs,
 # autonomous.app), so the project file and apps.json can't drift apart (SPB-044). apps.json's own values are the
 # fallback for any the project file lacks, and the only source for proof copies, which name no "workspace".
+# Known limits (SPB-044 review): an argument that already contains inner quotes or ends in a backslash isn't escaped,
+# so use plain arguments; a studioProArgs given as a string is one argument, so give an array; a non-string
+# autonomous.app, and a modelPort written as 8895.0, are taken differently from the suite's launch.mjs; and the
+# model-port clash check compares with apps.json's MCP port, not the project's mcpPort.
 [CmdletBinding(SupportsShouldProcess = $true)]
 param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config)
 $ErrorActionPreference = 'Stop'
@@ -31,7 +35,10 @@ $from = @{ modelPort = 'apps.json'; args = 'apps.json'; tokenApp = 'the apps.jso
 if ($a.workspace) {
   $projectFile = Join-Path $a.workspace '.claude\mendix-project.json'
   if (Test-Path -LiteralPath $projectFile) {
-    $project = try { Get-Content -LiteralPath $projectFile -Raw | ConvertFrom-Json } catch { throw "$projectFile isn't valid JSON; fix it or remove 'workspace' from $App in $Config" }
+    $bad = "$projectFile isn't valid JSON; fix it or remove 'workspace' from $App in $Config"
+    $project = try { Get-Content -LiteralPath $projectFile -Raw | ConvertFrom-Json } catch { throw $bad }
+    # an empty file parses to nothing and a top-level [] to an array: neither is a project's settings
+    if ($null -eq $project -or $project -isnot [System.Management.Automation.PSCustomObject]) { throw $bad }
     $auto = $project.autonomous
     # the project's modelPort counts only as the suite's launcher takes it (launch.mjs): with autonomous.app set, a
     # whole number above 0, and not the MCP port. Anything else is warned about and apps.json's model port is used.
@@ -100,11 +107,13 @@ if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 # An app with a model port gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new token for
 # every launch, in files only this Windows user can read. The token is also on Studio Pro's command line, which any
 # process of this user can see, so it keeps out other users and the network, not this user's own programs.
+# A failure from here on (writing either file, starting Studio Pro, the lock or MCP wait timing out) removes both
+# token files, so none is left behind for a launch that didn't work.
+$tokenFiles = @()
+function Remove-TokenFiles { foreach ($t in $tokenFiles) { Remove-Item -LiteralPath $t -Force -ErrorAction SilentlyContinue } }
 if ($modelPort) {
   $token = [guid]::NewGuid().ToString()
   $tokenFiles = @($tokenFile, $planTokenFile)
-  # a failure on either file removes both, so no token is left for a Studio Pro that never starts
-  function Remove-TokenFiles { foreach ($t in $tokenFiles) { Remove-Item -LiteralPath $t -Force -ErrorAction SilentlyContinue } }
   foreach ($f in $tokenFiles) {
     try {
       New-Item -ItemType Directory -Force (Split-Path -Parent $f) | Out-Null
@@ -138,7 +147,8 @@ function Skip-SignIn {
 }
 $launched = Get-Date
 $signInDeadline = $launched.AddMinutes(9); $signInDone = $false
-Start-Process $studioPro -ArgumentList (@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") | Out-Null
+try { Start-Process $studioPro -ArgumentList (@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") | Out-Null }
+catch { Remove-TokenFiles; throw "Couldn't start $studioPro ($($_.Exception.Message))" }
 # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
 # a lock left from an earlier session doesn't count, only one written after this launch
 $deadline = (Get-Date).AddMinutes(5); $owner = $null
@@ -148,10 +158,10 @@ do {
   $fresh = (Test-Path -LiteralPath $lock) -and ((Get-Item -LiteralPath $lock -Force).LastWriteTime -ge $launched.AddSeconds(-2))
   if ($fresh) { $owner = Get-LockHolder }
 } until ($owner -or (Get-Date) -gt $deadline)
-if (-not $owner) { throw "Timed out: $App's .mpr.lock wasn't rewritten by a running Studio Pro after the launch" }
+if (-not $owner) { Remove-TokenFiles; throw "Timed out: $App's .mpr.lock wasn't rewritten by a running Studio Pro after the launch" }
 "lock: $App is held by studiopro pid $($owner.Id)"
 
 $deadline = (Get-Date).AddMinutes(4)
 do { Start-Sleep -Seconds 5; if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
 "mcp: $ping"
-if (-not $ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open" }
+if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open" }

@@ -162,6 +162,16 @@ test("a project file that isn't valid JSON stops the script and says how to fix 
   });
 });
 
+test("an empty project file, or one that isn't a JSON object, stops the script the same way", () => {
+  for (const text of ["", "   \r\n", "[]", "[1, 2]", "42", "null"]) {
+    withFixture({ projectText: text }, (f) => {
+      const { status, out } = whatIf(f, "real");
+      assert.notEqual(status, 0, `${JSON.stringify(text)}: ${out}`);
+      assert.match(out.replace(/\s+/g, " "), /mendix-project\.json isn't valid JSON; fix it or remove 'workspace' from real in/, JSON.stringify(text));
+    });
+  }
+});
+
 test("a Studio Pro argument with whitespace in it is quoted, and one already quoted is left alone", () => {
   withFixture({ auto: { ...AUTO, studioProArgs: ["--enable-automation-mode", "--log-dir=C:/a b/logs", "\"--x=C:/c d\""] } }, (f) => {
     const { status, out } = whatIf(f, "real");
