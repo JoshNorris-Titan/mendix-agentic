@@ -1,0 +1,4 @@
+﻿baseline The app contains: 0 errors.
+create Java action ZZ053_JA_Void (returns Nothing) through the model service | The app contains: 0 errors.
+a queued call to the Nothing-returning Java action | The app contains: 0 errors.
+a microflow returning Boolean (not queued yet) | The app contains: 0 errors.

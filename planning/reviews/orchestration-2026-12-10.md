@@ -85,3 +85,8 @@ Releases: end of wave 1, end of wave 2.
   Rule for all agents from now: never suspend a process. Reviewer D running.
   Follow-ups: route other scripts' searches through Find-Uia; spike hard per-search timeout; investigate crash; spb-072-proof branch has model errors.
 - Agent B round 2: 102c986 2fec6bb; reviewer B re-checking.
+- Reviewer B round 2: blocker fixed; sent FINAL round (decisions-file tier fail-closed, exit 3 with 0 tests, "-x" reason, optional E).
+  After it: I re-run review-b probes myself, then merge. Changelog: `<gate> green` refuses extra words.
+- Reviewer D (SPB-095): PS 5.1 swallows property-getter timeouts (filters never retry), Collapse() masks friendly error,
+  run-app overruns TimeoutSec. Sent 1,2,4,5 back. Follow-ups: Find-TopMenu checked only for Run on 11.17; other scripts' raw FindAll;
+  real-world trigger of the timeout never reproduced (only by suspending).
