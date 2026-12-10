@@ -22,6 +22,11 @@
 //         answer, so the change is kept for Josh to check; 4 the undo failed too (restore point).
 // undo    puts back every unit the plan changed or deleted, with its own ids (identical on 11.12.6, SPB-037), and
 //         removes the copies a move made. Works while Studio Pro is open; no git reset needed.
+// Module calls (SPB-098): two module creates or deletes back to back can hang Studio Pro 11.12.6 (SPB-042), so after a
+//         module create or delete, the next write waits until 15 s have passed, and apply and undo return only once
+//         they have (whatever the session sends next is clear of it too). A deleted module's themesource/<module>
+//         folder, which the model service leaves on disk, is moved out of the checkout into the plan's hold folder
+//         (<plan file>.held/); undo puts it back.
 // Marketplace modules and System are refused unless named with --allow-module.
 // Library: makePlan(m, mprDir, opts) / applyChecked(m, P, mprDir, save, checks) / applyPlan(m, P, mprDir, save) (no
 // checks) / undoPlan(m, P, save) / cliChecks(cfg); m is model.mjs's model() or anything with the same
@@ -29,10 +34,69 @@
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { freshIds } from "./unit-json.mjs";
 import { asWritten, index, inverse, leftovers, plan, references, replaceName, usesModule, usesName } from "./restructure-core.mjs";
+
+// SPB-042 / SPB-098: the second of two module creates or deletes in a row never answered in 2 of 8 rounds on 11.12.6;
+// with 15 s between them it never did. modulePace is exported so the tests can run without the real wait.
+export const modulePace = { gapMs: 15000, now: () => Date.now(), sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
+// when the last module call to each model connection was made: apply and its own undo (a rollback) share it
+const lastModuleCall = new WeakMap();
+// m with every write held back until modulePace.gapMs after the last module create or delete. A module call that failed
+// or timed out counts too: it may still land. moduleIds are the ids remove() deletes a module by.
+export function paced(m, moduleIds = []) {
+  const mods = new Set(moduleIds);
+  const settle = async () => {
+    const left = lastModuleCall.has(m) ? lastModuleCall.get(m) + modulePace.gapMs - modulePace.now() : 0;
+    if (left > 0) await modulePace.sleep(left);
+    return Math.max(0, left);
+  };
+  const mark = () => lastModuleCall.set(m, modulePace.now());
+  return {
+    ...m,
+    settle,
+    async ops(unitId, ops) { await settle(); return m.ops(unitId, ops); },
+    async remove(unitId) { await settle(); try { return await m.remove(unitId); } finally { if (mods.has(unitId)) mark(); } },
+    async createAs(unit, containerId) {
+      await settle();
+      const isModule = unit?.$Type === "Projects$Module";
+      try { const made = await m.createAs(unit, containerId); if (isModule && made?.$ID) mods.add(made.$ID); return made; }
+      finally { if (isModule) mark(); }
+    },
+  };
+}
+const moduleIdsIn = (P) => (P.snapshot ?? []).filter((s) => s.unit?.$Type === "Projects$Module").map((s) => s.id);
+
+// SPB-098: the model service deletes a module but leaves themesource/<module> (lower case) on disk. It is moved into the
+// plan's hold folder, not deleted, so undo can put it back; a module of that name still in the model keeps it.
+export function themesourceDir(mprDir, moduleName) { return path.join(mprDir, "themesource", moduleName.toLowerCase()); }
+async function holdThemesource(m, P, mprDir, moduleName) {
+  const from = themesourceDir(mprDir, moduleName);
+  if (!fs.existsSync(from)) return;
+  if ((await m.list("Projects$Module")).some((x) => x.name.toLowerCase() === moduleName.toLowerCase())) return;
+  const hold = P.holdDir ?? path.join(os.tmpdir(), "mendix-agentic-restructure", `${Date.now()}`);
+  const to = path.join(hold, "themesource", moduleName.toLowerCase());
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.rmSync(to, { recursive: true, force: true });
+  fs.cpSync(from, to, { recursive: true });
+  fs.rmSync(from, { recursive: true, force: true });
+  (P.held ??= []).push({ module: moduleName, from, to });
+}
+// undo: each held folder goes back. Studio Pro gives a module made again a fresh themesource folder of its own (its
+// default files); the held one, the module's own, takes its place.
+function restoreThemesource(P, save) {
+  for (const h of [...(P.held ?? [])]) {
+    if (!fs.existsSync(h.to)) throw new Error(`UNDO INCOMPLETE: the held themesource folder ${h.to} is gone; ${h.from} can't be put back`);
+    fs.rmSync(h.from, { recursive: true, force: true });
+    fs.mkdirSync(path.dirname(h.from), { recursive: true });
+    fs.cpSync(h.to, h.from, { recursive: true });
+    fs.rmSync(h.to, { recursive: true, force: true });
+    P.held = P.held.filter((x) => x !== h); save();
+  }
+}
 
 async function containerMap(mprDir) {
   // folders live only on disk (Unit.ContainerID); Studio Pro writes the .mpr a few seconds after a change
@@ -71,7 +135,8 @@ export async function makePlan(m, mprDir, { action, target, to, replaceWith, all
   return { action, target, to, replaceWith, at: new Date().toISOString(), report: p.report, steps: p.steps, snapshot };
 }
 
-export async function applyPlan(m, P, mprDir, save = () => {}) {
+export async function applyPlan(model, P, mprDir, save = () => {}) {
+  const m = paced(model, moduleIdsIn(P));
   if (P.report.stops.length) throw new Error(`REFUSED: the plan has STOP lines; Josh decides those first:\n  ${P.report.stops.join("\n  ")}`);
   P.created = []; P.createdFolders = []; P.done = []; P.undo = [];
   const folderCache = new Map();
@@ -116,7 +181,11 @@ export async function applyPlan(m, P, mprDir, save = () => {}) {
         const ops = references([u], (v) => usesName(v, names)).map((h) => ({ type: "setProperty", unitId: u.$ID, targetId: h.holder.$ID, propertyName: h.prop, value: rewrite(h.value) }));
         if (ops.length) await m.ops(u.$ID, ops);
       }
-    } else if (s.kind === "delete") await m.remove(s.unitId);
+    } else if (s.kind === "delete") {
+      await m.remove(s.unitId);
+      const gone = P.snapshot?.find((x) => x.id === s.unitId)?.unit;
+      if (gone?.$Type === "Projects$Module") { await holdThemesource(m, P, mprDir, gone.name); save(); }
+    }
     P.done.push(s.what); save();
   }
   // the read-back: nothing may still point at a gone or old name
@@ -137,6 +206,7 @@ export async function applyPlan(m, P, mprDir, save = () => {}) {
   // what the connection can't check: a snippet, or the app settings (a run configuration's constant values)
   P.mxCheck = P.check.some((e) => e.startsWith("Pages$Snippet:")) || P.steps.some((s) => s.kind === "ops" && ix.byId.get(s.unitId)?.$Type === "Settings$ProjectSettings");
   save();
+  await m.settle(); // the checks and whatever comes next start clear of a module call
   return P;
 }
 
@@ -145,7 +215,8 @@ const rank = (u) => u.$Type === "Projects$Module" ? 0 : u.$Type === "Projects$Fo
 
 const SINGLETONS = new Set(["DomainModels$DomainModel", "Security$ModuleSecurity", "Projects$ModuleSettings"]);
 
-export async function undoPlan(m, P, save = () => {}) {
+export async function undoPlan(model, P, save = () => {}) {
+  const m = paced(model, moduleIdsIn(P));
   // 1. what was deleted comes back with its own ids, containers before what's in them
   const now = new Set((await m.all()).map((u) => u.$ID));
   // a module and its singletons come back under new ids: snapshot id -> new id, kept in the plan as it grows so a
@@ -192,9 +263,12 @@ export async function undoPlan(m, P, save = () => {}) {
   for (let i = P.reversed ?? 0; i < rev.length; i++) { await m.ops(rev[i].unitId, rev[i].ops); P.reversed = i + 1; save(); }
   // 3. the copies and folders a move made go
   for (const id of [...(P.created ?? []), ...(P.createdFolders ?? [])].reverse()) await m.remove(id).catch(() => {});
+  // 4. a deleted module's themesource folder comes back (SPB-098)
+  restoreThemesource(P, save);
   const back = new Set((await m.all()).map((u) => u.$ID));
   const missing = P.snapshot.filter((s) => !back.has(recreated.get(s.id) ?? s.id));
   if (missing.length) throw new Error(`UNDO INCOMPLETE: ${missing.map((s) => s.unit.name ?? s.id).join(", ")} not back; put the rest back from the restore point`);
+  await m.settle();
   return P.snapshot.length;
 }
 
@@ -366,6 +440,7 @@ if (cli) {
     } else if (cmd === "apply" || cmd === "undo") {
       if (!planFile) throw new Error(`${cmd} needs --plan <file> from restructure.mjs plan`);
       const P = JSON.parse(fs.readFileSync(planFile, "utf8"));
+      P.holdDir ??= `${planFile}.held`;
       if (P.app !== app) throw new Error(`the plan is for ${P.app}, not ${app}`);
       if (cmd === "undo") { console.log(`UNDONE: ${await undoPlan(m, P, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)))} unit(s) back as they were`); process.exit(0); }
       await applyChecked(m, P, mprDir, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)), cliChecks(cfg));

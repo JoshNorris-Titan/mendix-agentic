@@ -219,6 +219,14 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
       call, 2026-11-17); tell him which documents to check. `undo --plan` takes it back.
     - **exit 4**, `UNDO INCOMPLETE`: the undo failed too. Close Studio Pro, discard the checkout's
       changes and reopen.
+- **Module calls are spaced out** (SPB-098): after a module delete (or, in undo, a module create) the
+  next write waits until 15 s have passed, and `apply` and `undo` return only once they have, so the
+  checks and whatever the session sends next are clear of it too (the hang below). A module delete
+  adds up to 15 s to the run.
+- **A deleted module's `themesource/<module>` folder** (which the model service leaves on disk) is moved
+  out of the checkout into `<plan file>.held/themesource/<module>` (in `.claude/state/`, kept out of
+  git). `undo`, and a rollback, put it back in place of the default folder Studio Pro gives the module
+  made again. Library callers with no plan file hold it in the temp folder.
 - **`undo` puts it all back while Studio Pro stays open.** Deleted units come back with their own ids,
   and each change is reversed in reverse order. A module comes back under a new id, with its domain
   model, security and settings refilled and its place in the App Explorer restored. Studio Pro gives a
@@ -271,8 +279,9 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   Recover by force-stopping Studio Pro, discarding the checkout's changes and reopening: anything not yet
   saved is lost. A lead not yet followed: both stalls came near Studio Pro's failing background
   `git fetch` (one about 2 minutes after a fetch, when the next was due; one 16 s after a fetch). A
-  deleted module's `themesource/<module>` folder stays on disk (`restructure.mjs` leaves it too); delete
-  it by hand if the module is gone for good.
+  module deleted through the model service leaves its `themesource/<module>` folder on disk;
+  `restructure.mjs` moves it out and waits the 15 s itself (above), so this matters only for module
+  calls made some other way.
 
 ## Scheduled events: jobs.mjs
 
