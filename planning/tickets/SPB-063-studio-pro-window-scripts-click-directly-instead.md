@@ -47,12 +47,14 @@ inside dialogs.
 
 ## Acceptance criteria
 
-- [ ] A probe script reports, per Studio Pro version tested, which of these work with Studio Pro behind another window: File › Save All, Run › Run Locally / Stop, App Explorer row select, the app node's Settings row, and opening the App Explorer context menu without the mouse. Run on 11.17 (ameristar-1117 proof), 11.12.6 (throwaway), 11.12.2 (tt-proof) and 11.15 (a proof copy); output saved in `planning/reviews/spb-063-evidence/`.
-- [ ] `save-app.ps1` invokes File › Save All directly, without `Assert-Front` or Ctrl+S, where the probe showed it works; the old route stays only as a fallback, and the output says which route ran.
-- [ ] `run-app.ps1`, `convert-ui.ps1` and `private-value.ps1` drop each foreground, key press and real click the probe showed a direct pattern can replace; each one that stays has a comment naming the probe result that keeps it.
-- [ ] One `Assert-Front` and one set of click helpers, in `ui.ps1`; `run-app-ui.ps1` uses them.
-- [ ] Live runs on the throwaway app with Studio Pro behind another window: save, run start/stop, convert a microflow to a nanoflow and back, set a private value. Each passes; each run's output in Notes.
-- [ ] Plugin release: version bump, CHANGELOG entry, plugin tests pass, `release` branch moved.
+Narrowed 2026-12-09 (Josh: "go with your recommendation"): the 11.17 probe showed direct UI Automation actions still bring Studio Pro to the front, and the projects now run on studio-box where nobody uses the screen, so the goal of working behind Josh's windows is dropped. What stays: Save All instead of Ctrl+S, direct presses where they replace a real click safely, and the probe for future versions.
+
+- [x] A probe script reports which Studio Pro steps work with Studio Pro behind another window (menus, explorer row select and scroll, the app node's expand button and Settings row, the context menu without the mouse), run on 11.17 with its output in `planning/reviews/spb-063-evidence/probe-11.17.0.json`.
+- [x] `save-app.ps1` presses File › Save All through UI Automation; Ctrl+S stays only as the fallback when the menu route fails; Save All greyed out reports "nothing unsaved" (exit 0); the output names the route.
+- [x] `private-value.ps1` presses the app node's expand button through UI Automation where the row has no expand pattern, and clicks it with the real mouse only if that fails. `convert-ui.ps1` keeps its click + Right and its right-click, each with a comment saying why.
+- [x] Live run of the new `save-app.ps1` on the 11.17 proof: menu route, "nothing unsaved", `.mpr` time unchanged.
+- [ ] Fresh-context review of the diff; real findings fixed.
+- [ ] Plugin release 2.23.1: version bump, CHANGELOG entry, plugin tests pass, `release` branch moved.
 
 ## Notes
 

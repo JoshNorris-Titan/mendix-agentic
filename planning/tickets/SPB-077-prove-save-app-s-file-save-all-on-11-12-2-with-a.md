@@ -1,0 +1,37 @@
+---
+id: SPB-077
+title: Prove save-app's File › Save All on 11.12.2 with a really unsaved change
+type: task
+status: backlog
+priority: P3
+epic: 
+estimate: S
+assignee: josh
+labels: [suite, studio-pro]
+depends_on: [SPB-063]
+requested_by: 
+---
+
+# SPB-077 — Prove save-app's File › Save All on 11.12.2 with a really unsaved change
+
+## Context
+
+SPB-063 (suite 2.23.1) changed `save-app.ps1` from Ctrl+S to File › Save All through UI Automation, with Ctrl+S as
+the fallback. 11.12.2 is the only tested version whose connection writes stay in memory until a save (11.12.6, 11.15
+and 11.17 save every write themselves), so it is where the script really runs (DataConnect, Purchasing, WebCoQuote).
+The new route was only proven on 11.17, where Save All was greyed out ("nothing unsaved"). 11.12.2 and its copies are
+on the laptop; studio-box has no 11.12.2.
+
+If this isn't done, the first real 11.12.2 save by the new route happens on a project. If the menu route fails there,
+the fallback still presses Ctrl+S, so the risk is low.
+
+## Acceptance criteria
+
+- [ ] On `tt-proof` (11.12.2; `planning\tools\open-app.ps1 -App tt-proof`, which needs no other 11.12.2 open), an
+      `ped_update_document` on a microflow leaves the `.mpr` time unchanged; then `save-app.ps1 -Mpr <tt-proof .mpr>`
+      prints `saved: ... by File > Save All`, the `.mpr` time moves, and `mx check` is clean. Output in Notes.
+- [ ] Run again with nothing unsaved: it prints `nothing unsaved` (Save All greyed out) and exits 0.
+
+## Notes
+
+- The SPB-055 note in `planning/research-notes.md` records the same check by the old Ctrl+S route.

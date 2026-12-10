@@ -3,13 +3,13 @@
 
 # Backlog
 
-_75 tickets, 22 open._
+_76 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 14 |
+| backlog | 15 |
 | ready | 4 |
 | in-progress | 2 |
 | in-review | 2 |
@@ -127,6 +127,7 @@ _in-progress · 6/8 done_
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
 | [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
+| [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | backlog | P3 | S |
 
 ## Closed
 
