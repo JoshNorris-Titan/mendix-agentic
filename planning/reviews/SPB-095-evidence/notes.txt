@@ -1,0 +1,15 @@
+﻿SPB-095 evidence (studio-box, Studio Pro 11.17.0 on the proof copy C:\Users\Josh\Mendix\spb-072-proof, MCP 7800)
+
+real-timeout-1117-suspended.txt  probe-timeout.ps1 with the 11.17 Studio Pro process suspended (suspend.ps1):
+  a raw FindAll (what the scripts did before) threw COMException 0x80131505 after 74.5 s, the error seen in SPB-082/049;
+  Find-TopMenu (Find-Uia, then $UiaTries = 3) gave up after 243 s with the plain TimeoutException message.
+  Scenario 2 (resume mid-retry) was cut off: studio-box rebooted uncleanly at 11:48 (Kernel-Power 41), ~60 s after the
+  second suspend. Cause not established; the suspend trick was not used again. After this run $UiaTries went to 2
+  (worst case about 2.5 minutes on a frozen Studio Pro instead of 4); the retry-then-succeed path is covered by
+  test/uia-find.test.mjs on stand-in elements throwing the same COMException.
+menu-lookup-timing-1117.txt  old whole-tree Run-menu search vs Find-TopMenu, both libs: same element, ~270-580 ms -> ~26-280 ms.
+run-app-start-1117.txt  patched run-app.ps1 -Action start: Run menu found, Run Locally pressed, Studio Pro's 'Information'
+  dialog (the proof branch has model errors) caught by the Find-Uia dialog check and reported with its text: exit 1, as designed.
+ui-ps1-dialog-1117.txt  patched ui.ps1 (Wait-Dialog, Get-Message, Find-In, Get-Dialogs) read and dismissed that dialog.
+run-app-stop-1117.txt  patched run-app.ps1 -Action stop: Run > Stop found greyed out through Find-TopMenu/Find-Uia: exit 0.
+full-suite.txt  node --test plugins/mendix-agentic/test/*.test.mjs on the worktree.

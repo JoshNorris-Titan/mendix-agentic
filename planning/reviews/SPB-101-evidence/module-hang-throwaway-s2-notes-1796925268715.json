@@ -60,6 +60,16 @@
    "between": 21764,
    "delete": 11331,
    "delete2": 4874
+  },
+  {
+   "n": 6,
+   "round": 6,
+   "mode": "burst",
+   "at": "2026-12-10T17:58:32.391Z",
+   "create": 34634,
+   "between": 21763,
+   "delete": 8189,
+   "delete2": 4309
   }
  ],
  "stall": null
