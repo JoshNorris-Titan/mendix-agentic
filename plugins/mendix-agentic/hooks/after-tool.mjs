@@ -176,6 +176,34 @@ if (event.tool_use_id) {
 }
 if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const parts = [...scriptNotes];
+// A write Studio Pro refused made nothing (SPB-058): 11.12 answers a refused create with a success-shaped reply,
+// "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a
+// check of that name only ever answers "Could not find". Nothing was made when the whole reply is an ERROR, or every
+// item failed ("failed (n of n)"); in a create with some items made, only the documents an ERROR line names. Such a
+// document leaves the pending list (unless an earlier call also wrote it) and the unsaved list. Only on PostToolUse:
+// a failure may be a timeout, and a timed-out write can still land.
+if (eventName === "PostToolUse" && tool !== "lisp_run_script" && event.tool_use_id) {
+  const { responseText } = await import("../lib/lisp.mjs");
+  const { documentsWritten } = await import("./lib.mjs");
+  const text = responseText(event.tool_response).trim();
+  const count = text.match(/\bfailed \((\d+) of (\d+)\)/i);
+  const allFailed = /^ERROR\b/i.test(text) || (count && count[1] === count[2]);
+  const named = new Set([...text.matchAll(/\bERROR:\s*'([^']+)'/gi)].map((m) => docKey(m[1])));
+  const docs = documentsWritten(event.tool_name, event.tool_input).map((d) => docKey(d.name));
+  const notMade = new Set(allFailed ? docs : tool === "ped_create_document" ? docs.filter((k) => named.has(k)) : []);
+  if (notMade.size) {
+    const ledger = loadLedger(dir);
+    const id = event.tool_use_id;
+    const dropped = [];
+    for (const k of notMade) {
+      const p = ledger.pending[k];
+      if (p && Array.isArray(p.toolUseIds) && p.toolUseIds.length && p.toolUseIds.every((t) => t === id)) { dropped.push(p.name); delete ledger.pending[k]; }
+    }
+    ledger.writes = ledger.writes.filter((w) => !(w.toolUseId === id && notMade.has(docKey(w.name))));
+    saveLedger(dir, ledger);
+    if (dropped.length) parts.push(`Studio Pro refused this write, so nothing was made: ${dropped.join(", ")} owe${dropped.length === 1 ? "s" : ""} no error check and no save.`);
+  }
+}
 if (eventName === "PostToolUseFailure") {
   parts.push("This write reported a failure, but a timed-out write can still land: re-read the document before retrying, never re-send blindly.");
 }
