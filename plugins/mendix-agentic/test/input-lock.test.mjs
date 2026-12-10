@@ -304,8 +304,6 @@ const REGISTRY = {
     // inputLockName() is the test-only lock name, honoured only under the test runner for a test mutex name
     locked: Array.of("lockedLaunch(LAUNCHER,dir,{lockName:inputLockName()})"),
     calls: Array.of(
-      // the dry run: -WhatIf runs every check read-only and writes and starts nothing
-      /^spawnSync\("powershell",\["-NoProfile","-ExecutionPolicy","Bypass","-File",LAUNCHER,"-Workspace",dir,"-WhatIf"\],\{encoding:"utf8",timeout:60000,windowsHide:true\}\)$/,
       /^spawn\("powershell",run\.args,\{windowsHide:true,env:\{\.\.\.process\.env,\.\.\.run\.env\}\}\)$/,
     ),
   },

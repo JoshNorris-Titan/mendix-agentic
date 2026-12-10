@@ -186,7 +186,10 @@ async function main(event) {
 export function searchedInVain(event) {
   if (event?.tool_name !== "ToolSearch") return false;
   if (!/mendix/i.test(String(event.tool_input?.query ?? ""))) return false;
-  return !JSON.stringify(event.tool_response ?? "").includes("mcp__mendix__");
+  // the matches only: the response repeats the query, which can name a mendix tool itself (select:mcp__mendix__...)
+  const r = event.tool_response;
+  const found = r && typeof r === "object" && !Array.isArray(r) && "matches" in r ? r.matches : r;
+  return !JSON.stringify(found ?? "").includes("mcp__mendix__");
 }
 
 // --need: PostToolUse on ToolSearch, the safety net.

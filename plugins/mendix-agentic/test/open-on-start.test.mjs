@@ -1,4 +1,4 @@
-// a new session opens the app in Studio Pro when it isn't answering (hooks/open-on-start.mjs).
+// a session opens the app in Studio Pro when its work needs it, not at session start (hooks/open-on-start.mjs, SPB-107).
 // Nothing here opens Studio Pro: the real launcher is open-studio-pro's (open-studio-pro.test.mjs); the success path
 // runs a stand-in launcher through OPEN_ON_START_LAUNCHER.
 // Run with: node --test plugins/mendix-agentic/test/open-on-start.test.mjs
@@ -25,32 +25,34 @@ function workspace(project) {
   return { ws, lock: path.join(ws, "locks", "open-on-start-11.12.6.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.OPEN_ON_START_LAUNCHER; delete e.OPEN_ON_START_INPUT_LOCK_NAME; return e; };
-// each test workspace keeps its version locks in its own folder, a wake-up waits 5 s, not 90, and a launch takes a
+// each test workspace keeps its version locks in its own folder, and a launch takes a
 // test mutex of its own in place of the machine-wide input lock Global\agentic-input
 const testMutex = () => `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
-const testEnv = (ws) => ({ ...clean(), OPEN_ON_START_LOCK_DIR: path.join(ws, "locks"), OPEN_ON_START_WAKE_WAIT_S: "5", OPEN_ON_START_INPUT_LOCK_NAME: testMutex(), NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT || "child-v8" });
+const testEnv = (ws) => ({ ...clean(), OPEN_ON_START_LOCK_DIR: path.join(ws, "locks"), OPEN_ON_START_INPUT_LOCK_NAME: testMutex(), NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT || "child-v8" });
 const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(event), encoding: "utf8", env: { ...testEnv(ws), CLAUDE_PROJECT_DIR: ws, ...env }, timeout: 120000 });
 
-// A stand-in launcher: the dry run passes, the launch prints the real one's last line.
+// A stand-in launcher: the launch prints the real one's last line.
 function fakeLauncher(dir) {
   const f = path.join(dir, "fake-launcher.ps1");
   fs.writeFileSync(f, "param([string]$Workspace, [switch]$WhatIf)\nif ($WhatIf) { 'WhatIf: would start studiopro'; exit 0 }\n'lock: Demo is held by studiopro pid 1'\n'Open. A session started before this connects when it searches for the mendix tools.'\n");
   return f;
 }
 
-test("the hook is registered for new sessions only, with its wake-up in the background", async () => {
-  const { WAKE_WAIT_S } = await load();
-  const hooks = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8")).hooks.SessionStart;
-  const entry = hooks.find((h) => h.hooks.some((x) => x.command.includes("open-on-start.mjs")));
-  assert.equal(entry.matcher, "startup");
-  const [open, waker] = entry.hooks;
-  assert.ok(!open.async, "the open runs before the first turn, so its message is in the session's context");
-  assert.match(waker.command, /--wake$/);
-  assert.equal(waker.async, true);
-  assert.equal(waker.asyncRewake, true);
-  assert.equal(WAKE_WAIT_S, 90);
-  assert.ok(waker.timeout >= WAKE_WAIT_S + 5, "the wake-up outlives its wait for the hook's note");
-  assert.ok(open.timeout * 1000 >= 20000 + 60000, "the open outlives its ping and its dry run");
+test("the hook is registered on every session start and on ToolSearch, and starts nothing in the background", () => {
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8")).hooks;
+  const mine = (list) => list.filter((h) => h.hooks.some((x) => x.command.includes("open-on-start.mjs")));
+  const [start] = mine(all.SessionStart);
+  assert.equal(mine(all.SessionStart).length, 1);
+  assert.equal(start.matcher, "startup|resume|clear|compact");
+  assert.equal(start.hooks.length, 1, "no wake-up twin");
+  assert.ok(!start.hooks[0].async && !start.hooks[0].asyncRewake, "nothing wakes the session to launch");
+  assert.doesNotMatch(start.hooks[0].command, /--/);
+  assert.ok(start.hooks[0].timeout * 1000 >= 20000 + 5000, "the check outlives its ping");
+  const [need] = mine(all.PostToolUse);
+  assert.equal(need.matcher, "^ToolSearch$");
+  assert.match(need.hooks[0].command, /open-on-start\.mjs\" --need$/);
+  assert.ok(need.hooks[0].timeout * 1000 >= 20000 + 5000);
+  assert.ok(!JSON.stringify(all).includes("--wake"));
 });
 
 test("who is skipped: no suite workspace, a hands-off run, no port; the retired switch is ignored", async () => {
@@ -61,13 +63,6 @@ test("who is skipped: no suite workspace, a hands-off run, no port; the retired 
   assert.equal(skipReason({ mcpPort: 7796, launch: { onSessionStart: false } }, {}), null);
   assert.match(skipReason({}, {}), /no mcpPort/);
   assert.equal(skipReason(on, {}), null);
-});
-
-test("refusals are read from the dry run's REFUSE lines", async () => {
-  const { refusals } = await load();
-  const out = "== Demo\n  free RAM:   1.0 GB\n  REFUSE  only 1.0 GB of memory is free\r\n  REFUSE  port 7796 is taken\nWhatIf: would not launch (2 reason(s) above).";
-  assert.deepEqual(refusals(out), ["only 1.0 GB of memory is free", "port 7796 is taken"]);
-  assert.deepEqual(refusals("WhatIf: would start x"), []);
 });
 
 test("a launch lock is live while its launcher runs, and never past the limit", async () => {
@@ -136,48 +131,82 @@ test("the app counts as answering only when it is open, not when the server mere
   assert.equal(await appAnswers(port, 10000), false, "closed");
 });
 
-test("the hook says nothing and starts nothing outside a suite workspace, on resume, or in a hands-off run", () => {
+test("the hook says nothing and starts nothing outside a suite workspace or in a hands-off run", () => {
   const plain = workspace();
   const on = workspace(PROJECT);
   try {
-    const cases = [[plain.ws, "startup", {}], [on.ws, "resume", {}], [on.ws, "compact", {}], [on.ws, "startup", { MENDIX_AUTONOMOUS_RUN: "1" }]];
-    for (const [ws, source, env] of cases) {
-      const r = run(ws, { source, session_id: "s" }, [], env);
-      assert.equal(r.status, 0);
-      assert.equal(r.stdout, "", `${source} in ${ws}`);
+    for (const [ws, env] of [[plain.ws, {}], [on.ws, { MENDIX_AUTONOMOUS_RUN: "1" }]]) {
+      for (const source of ["startup", "resume"]) {
+        const r = run(ws, { source, session_id: "s" }, [], env);
+        assert.equal(r.status, 0);
+        assert.equal(r.stdout, "", `${source} in ${ws}`);
+      }
+      const n = run(ws, { tool_name: "ToolSearch", tool_input: { query: "mendix" }, tool_response: { matches: [] } }, ["--need"], env);
+      assert.equal(n.status, 0);
+      assert.equal(n.stdout, "", `--need in ${ws}`);
       assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.6.lock")));
     }
-    assert.equal(run(plain.ws, { source: "startup", session_id: "s" }, ["--wake"]).status, 0, "the wake-up stays quiet too");
   } finally { plain.done(); on.done(); }
 });
 
-test("a workspace the launcher refuses is told why; nothing is started and the wake-up stays quiet", () => {
-  // no .mpr in the checkout: the real dry run refuses before any machine check
+test("the app closed at session start: the session is told so, with the launch command for later; nothing is started", () => {
   const w = workspace(PROJECT);
   try {
-    const r = run(w.ws, { source: "startup", session_id: "s1" });
-    assert.equal(r.status, 0);
-    assert.match(r.stdout, /Demo isn't answering in Studio Pro, and it was not opened automatically/);
-    assert.match(r.stdout, /carry on without the app/);
-    assert.ok(!fs.existsSync(w.lock), "no launch started");
-    assert.equal(run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"]).status, 0);
+    for (const source of ["startup", "resume", "clear", "compact"]) {
+      const r = run(w.ws, { source, session_id: "s1" });
+      assert.equal(r.status, 0);
+      assert.match(r.stdout, /Demo isn't open in Studio Pro\. Don't open it yet: open it only once this session's work needs the app/, source);
+      assert.match(r.stdout, /a Gate 1 that has to read the model, or an approved plan that changes it/);
+      assert.match(r.stdout, /run_in_background.*--launch --workspace/s);
+      assert.ok(!fs.existsSync(w.lock), `${source}: no launch started`);
+      assert.deepEqual(fs.readdirSync(path.join(w.ws, ".claude", "state")), [], `${source}: no note left for a wake-up`);
+    }
   } finally { w.done(); }
 });
 
-test("checks pass: the session is told to launch, woken with the command, and the launch runs once", () => {
+test("the app open at session start or after a search: nothing is said", async () => {
+  const srv = await fakeStudioPro(true);
+  const w = workspace({ ...PROJECT, mcpPort: srv.address().port });
+  try {
+    const go = (event, args) => new Promise((resolve) => {
+      const c = spawn(process.execPath, [HOOK, ...args], { env: { ...testEnv(w.ws), CLAUDE_PROJECT_DIR: w.ws } });
+      let o = ""; c.stdout.on("data", (d) => (o += d)); c.on("close", (code) => resolve({ code, o })); c.stdin.end(JSON.stringify(event));
+    });
+    assert.deepEqual(await go({ source: "startup" }, []), { code: 0, o: "" });
+    assert.deepEqual(await go({ tool_name: "ToolSearch", tool_input: { query: "mendix" }, tool_response: { matches: [] } }, ["--need"]), { code: 0, o: "" });
+  } finally { srv.close(); w.done(); }
+});
+
+test("the safety net: which ToolSearch calls count as looking for the mendix tools and finding none", async () => {
+  const { searchedInVain } = await load();
+  const ev = (query, matches, tool_name = "ToolSearch") => ({ tool_name, tool_input: { query }, tool_response: { matches, query } });
+  assert.equal(searchedInVain(ev("mendix", [])), true);
+  assert.equal(searchedInVain(ev("select:mcp__mendix__list_modules", [])), true);
+  assert.equal(searchedInVain(ev("+Mendix list modules", [])), true);
+  assert.equal(searchedInVain(ev("mendix", ["mcp__mendix__list_modules"])), false, "the tools came back");
+  assert.equal(searchedInVain(ev("mendix", [{ name: "mcp__mendix__list_modules" }])), false);
+  assert.equal(searchedInVain(ev("slack send", [])), false, "not a mendix search");
+  assert.equal(searchedInVain(ev("mendix", [], "Grep")), false);
+  assert.equal(searchedInVain(null), false);
+});
+
+test("the safety net: a mendix search that finds nothing while the app is closed tells the session to open it; nothing is started", () => {
+  const w = workspace(PROJECT);
+  try {
+    const r = run(w.ws, { hook_event_name: "PostToolUse", tool_name: "ToolSearch", tool_input: { query: "mendix" }, tool_response: { matches: [] } }, ["--need"]);
+    assert.equal(r.status, 0);
+    const out = JSON.parse(r.stdout).hookSpecificOutput;
+    assert.equal(out.hookEventName, "PostToolUse");
+    assert.match(out.additionalContext, /No mendix tools came back because Demo isn't open in Studio Pro\. If the work needs the app, open it now: run this as a background shell command.*--launch --workspace/s);
+    assert.ok(!fs.existsSync(w.lock), "no launch started");
+    assert.equal(run(w.ws, { tool_name: "ToolSearch", tool_input: { query: "slack" }, tool_response: { matches: [] } }, ["--need"]).stdout, "", "another search: quiet");
+  } finally { w.done(); }
+});
+
+test("the launch command runs the launch once and drops its lock", () => {
   const w = workspace(PROJECT);
   try {
     const env = { OPEN_ON_START_LAUNCHER: fakeLauncher(w.ws) };
-    const r = run(w.ws, { source: "startup", session_id: "s1" }, [], env);
-    assert.equal(r.status, 0);
-    assert.match(r.stdout, /launch checks passed.*run_in_background.*--launch --workspace/s);
-    const other = run(w.ws, { source: "startup", session_id: "s2" }, ["--wake"], env);
-    assert.equal(other.status, 0, "another session's wake-up doesn't fire on this session's note (it times out quietly)");
-    const woke = run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"], env);
-    assert.equal(woke.status, 2);
-    assert.match(woke.stderr, /open Studio Pro.*--launch --workspace/s);
-    assert.equal(run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"], env).status, 0, "the note is used once");
-
     const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: { ...testEnv(w.ws), ...env }, timeout: 60000 });
     assert.equal(l.status, 0);
     assert.match(l.stdout, /^Open\./m);
@@ -186,12 +215,14 @@ test("checks pass: the session is told to launch, woken with the command, and th
   } finally { w.done(); }
 });
 
-test("while a launch runs: a new session is told it is opening, and a second launch is refused", () => {
+test("while a launch runs: a session is told it is opening, at start and after a search, and a second launch is refused", () => {
   const w = workspace(PROJECT);
   try {
     fs.writeFileSync(w.lock, JSON.stringify({ pid: process.pid, at: Date.now(), token: "x" }));
     const r = run(w.ws, { source: "startup", session_id: "s3" });
-    assert.match(r.stdout, /Another session is already opening Demo/);
+    assert.match(r.stdout, /A launch of Demo in Studio Pro is already running/);
+    const n = run(w.ws, { tool_name: "ToolSearch", tool_input: { query: "mendix" }, tool_response: { matches: [] } }, ["--need"]);
+    assert.match(JSON.parse(n.stdout).hookSpecificOutput.additionalContext, /A launch of Demo in Studio Pro is already running.*mcp-ping/s);
     const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: testEnv(w.ws), timeout: 60000 });
     assert.equal(l.status, 1);
     assert.match(l.stdout, /already running/);
@@ -234,17 +265,19 @@ test("the messages name the app, the port, the command, and load the tools with 
   const { say, launchCommand } = await load();
   const cmd = launchCommand("C:/ws");
   assert.match(cmd, /open-on-start\.mjs' --launch --workspace 'C:\/ws'$/);
-  const launch = say.launch("Demo", 7796, "11.12.6", cmd);
-  assert.match(launch, /Demo.*run_in_background.*--launch.*11\.12\.6.*7796.*Open\..*ToolSearch.*\/mcp/s);
-  assert.doesNotMatch(launch, /tell him to reconnect/);
-  for (const m of [launch, say.already("Demo", 7796), say.refused("Demo", ["a"], 7796)]) assert.match(m, /mcp-ping\.mjs' 7796.*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp/s);
-  // each outcome of the launch is its own line, so "another launch is running" isn't read as part of the /mcp fallback
-  assert.match(launch, /\n- It says another launch is already running: Wait until the app answers/);
-  assert.match(launch, /\n- It says another agent is using the mouse and keyboard/);
-  assert.match(say.wake(cmd), /--launch/);
-  assert.match(say.refused("Demo", ["a", "b"], 7796), /- a\n- b/);
-  assert.match(say.already("Demo", 7796), /Another session/);
-  for (const m of [say.refused("Demo", ["a"], 7796), say.already("Demo", 7796)]) assert.doesNotMatch(m, /undefined/);
+  for (const m of [say.closed("Demo", 7796, "11.12.6", cmd), say.needed("Demo", 7796, "11.12.6", cmd)]) {
+    assert.match(m, /Demo.*run_in_background.*--launch.*11\.12\.6.*7796.*Open\..*ToolSearch.*\/mcp/s);
+    assert.doesNotMatch(m, /tell him to reconnect|without waiting for Josh|undefined/);
+    // each outcome of the launch is its own line, so "another launch is running" isn't read as part of the /mcp fallback
+    assert.match(m, /\n- It says another launch is already running: Wait until the app answers/);
+    assert.match(m, /\n- It says another agent is using the mouse and keyboard/);
+    assert.match(m, /\n- REFUSE lines, or anything else: tell Josh in plain words/);
+  }
+  assert.match(say.closed("Demo", 7796, "11.12.6", cmd), /Don't open it yet/);
+  assert.match(say.needed("Demo", 7796, "11.12.6", cmd), /open it now/);
+  const already = say.already("Demo", 7796);
+  assert.match(already, /mcp-ping\.mjs' 7796.*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp/s);
+  assert.doesNotMatch(already, /undefined/);
 });
 
 // ---- the session-start launch holds the machine-wide input lock ----------------------------------------

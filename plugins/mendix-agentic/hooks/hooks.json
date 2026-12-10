@@ -41,6 +41,12 @@
     ],
     "PostToolUse": [
       {
+        "matcher": "^ToolSearch$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\" --need", "timeout": 45 }
+        ]
+      },
+      {
         "matcher": "^mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script|ped_check_errors|write_file|execute_handler|install_marketplace_module)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-tool.mjs\"", "timeout": 30 }
@@ -96,10 +102,9 @@
         ]
       },
       {
-        "matcher": "startup",
+        "matcher": "startup|resume|clear|compact",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\"", "timeout": 120 },
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\" --wake", "async": true, "asyncRewake": true, "timeout": 120 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\"", "timeout": 45 }
         ]
       }
     ]
