@@ -125,7 +125,7 @@ BOTTOM LINE
   BLOCKERS   — the commit should not go out until these are resolved
   SHOULD FIX — real, not closed by D or E; why it is still open
   NOTED      — known and accepted
-  STATE      — saved, uncommitted; manual steps open; Josh reviews and commits in Studio Pro
+  STATE      — saved, uncommitted; manual steps open; commit through the version-control skill once clean (a hands-off run: commit.mjs)
 ```
 
 Say which channel each piece of evidence came from, and show it rather than claim it.

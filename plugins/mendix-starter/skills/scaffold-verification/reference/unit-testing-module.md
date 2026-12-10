@@ -69,7 +69,7 @@ If the handler refuses or Studio Pro is not signed in, park it as a Sitting B6 r
 tab in Studio Pro, "Unit Testing", Download, add as a new module) and carry on with everything
 that does not need the module; continue at step 4 once `list_modules` shows it.
 
-A module install is a model change like any other: it saves itself, Josh commits it.
+A module install is a model change like any other: it saves itself and is committed with the rest of the setup.
 
 ## Settings
 

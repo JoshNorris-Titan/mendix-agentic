@@ -82,9 +82,12 @@ current record is `reference/tested-limits.md`.
   unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
   changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
   on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
-- **Never commit or push the app.** `vc_commit` and `vc_push` (through `execute_handler`) are
-  blocked. Josh reviews and commits from Studio Pro; a finished change is saved and
-  uncommitted.
+- **Never call `vc_commit` or `vc_push` yourself.** A direct call (through `execute_handler`) is
+  blocked by the guard. Commits, pushes and pulls of the app go through the `version-control` skill
+  (`vc.mjs`), which presses Studio Pro's own Version Control (on 11.17, those same handlers, after its own
+  checks) and needs no ask: commit and push a finished change once its review and checks are done.
+  Never commit, push or pull the checkout with plain git. Helper agents don't commit; a hands-off run
+  commits through its own `commit.mjs`.
 - **Running and stopping the app is allowed** where the workspace allows it
   (`allowRunApp` in `.claude/mendix-project.json`; otherwise it asks): `execute_handler` with
   `mendix_app` and `{action: "run" | "stop" | "status"}`. Use `scripts/app-run.mjs`, which

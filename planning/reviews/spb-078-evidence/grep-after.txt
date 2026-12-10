@@ -1,0 +1,9 @@
+# SPB-078 after (same grep, on the SPB-078 commit)
+$ grep -rniE "commits from Studio Pro|saved and uncommitted|Josh commits|Josh reviews and commits|his Studio Pro commit|commits it in Studio Pro|never commits to the Mendix repo|Josh has committed|commits and pushes them|Claude never commits\." plugins/ | grep -v CHANGELOG.md
+plugins/mendix-agentic/skills/autonomous/scripts/side-repos.mjs:6:// start.mjs --branch branches them, commit.mjs commits and pushes them after the app (no pull request), park.mjs
+
+# The one hit left is a code comment about the hands-off run's commit.mjs pushing side repos: true, not a "Josh commits" claim.
+
+# Tests (2026-12-09, worktree)
+plugins/mendix-agentic: node --test test/ -> tests 644, pass 638, fail 0 (the rest skipped). A first run had one timing failure in phase-exit.test.mjs:267 ('took 32667 ms', machine under load); the re-run passed.
+plugins/mendix-starter: node --test test/ -> tests 8, pass 8, fail 0

@@ -24,7 +24,7 @@ only at the end. Its argument shape differs by version (tested limits).
 ## Reading the result
 
 - **Errors (CE####)** must be zero before handoff. Fix them in the same session; a consistency
-  error left in the model blocks Josh's commit.
+  error left in the model blocks the commit.
 - **Warnings (CW####)**: judge them. Ones already there in untouched documents are not yours; new
   ones on documents you touched are.
 - Report the actual output as evidence, never "validation passed".

@@ -120,7 +120,8 @@ silently. No `Events` folder: there are no event handlers.
   `mendix-nanoflows` skill, and check `tested-limits.md` for the current version's result.
 - Ignore `microflow-common`'s output format ("a single completion line"). The starter's gates
   decide what you report.
-- Never call the `vc_commit` or `vc_push` handlers. Claude never commits to the Mendix repo.
+- Never call the `vc_commit` or `vc_push` handlers yourself. Commits and pushes of the app go
+  through the `version-control` skill (`vc.mjs`).
 
 ## After the write
 

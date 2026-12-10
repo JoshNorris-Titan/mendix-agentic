@@ -216,8 +216,8 @@ written exactly, out of deny.
 cover runs without a prompt: everything, where the allow list has a bare `"Bash"` or `"PowerShell"` (as
 the starter's template and several projects do), or just that command under a rule such as
 `Bash(git commit:*)`; anything else gets Claude Code's usual prompt. When Claude commits is the project's own
-rules (its `CLAUDE.md`); in the Mendix checkout the suite's way in is `version-control`, which commits without
-an ask and pushes, pulls or changes branch only on Josh's word. An unwanted commit is reverted by hand.
+rules (its `CLAUDE.md`); in the Mendix checkout the suite's way in is `version-control`, which commits, pushes and
+pulls without an ask and changes branch only on Josh's word. An unwanted commit is reverted by hand.
 
 What the rules do and don't catch, on Claude Code 2.1.325.
 

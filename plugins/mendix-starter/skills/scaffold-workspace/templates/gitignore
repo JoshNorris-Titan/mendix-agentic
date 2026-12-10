@@ -1,7 +1,7 @@
 # Written before the first commit and before the Mendix checkout is downloaded, so the
 # auto-backup can never sweep the checkout or a secret into the workspace repo.
 
-# The Mendix checkout is its own repo; Josh commits it from Studio Pro.
+# The Mendix checkout is its own repo, committed on its own (version-control skill, Josh, or a hands-off run).
 /{{CHECKOUT}}/
 
 # Claude Code local state: hook ledger and checkpoints, personal settings.

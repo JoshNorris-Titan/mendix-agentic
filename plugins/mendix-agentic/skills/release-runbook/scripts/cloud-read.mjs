@@ -319,7 +319,7 @@ async function release() {
     aheadOfOrigin: Number(git(dir, ["rev-list", "--count", `${to}..HEAD`]) || 0),
     behindOrigin: Number(git(dir, ["rev-list", "--count", `HEAD..${to}`]) || 0),
   };
-  if (facts.checkout.uncommittedFiles) facts.notes.push(`${facts.checkout.uncommittedFiles} uncommitted file(s) in the checkout: they are not in any build until Josh commits and pushes them.`);
+  if (facts.checkout.uncommittedFiles) facts.notes.push(`${facts.checkout.uncommittedFiles} uncommitted file(s) in the checkout: they are not in any build until they are committed and pushed.`);
   if (facts.checkout.aheadOfOrigin) facts.notes.push(`${facts.checkout.aheadOfOrigin} local commit(s) not pushed: the Portal builds from the server, so they are not in the build.`);
   const since = facts.deployed && facts.deployed.createdOn;
   if (since) {

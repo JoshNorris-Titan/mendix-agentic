@@ -24,7 +24,7 @@ Allowed markup in `detail`, `callouts`, `open`, `checked`, `footer`: `code`, `st
 ## The seven phases
 
 **1. Fix before commit** (`when: "before commit"`). Things in the model or repo that must change
-before Josh commits and builds. Sources:
+before the commit and the build. Sources:
 - `ped_check_errors` over the whole app: any error is a step.
 - Every constant's model default against the register (the test switch must default to false;
   credential constants must be blank).
