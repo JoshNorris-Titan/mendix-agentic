@@ -1,6 +1,6 @@
 ---
 id: SPB-074
-title: Commit and push through the connection on Studio Pro 11.15 — the sign-in box
+title: "Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15"
 type: spike
 status: backlog
 priority: P3
@@ -23,3 +23,5 @@ SPB-069 found that on 11.15 the connection's own commit asks for version-control
 - [ ] 
 
 ## Notes
+
+**From SPB-072 (2026-12-09):** 11.17 shows the same box. On studio-box's new Windows user, Studio Pro asked for version-control credentials for a `file://` bare remote; `vc_commit` timed out behind it twice (and the first `mendix_app` run with it), and the commit landed the moment the box was answered (placeholder login, Keep me signed in: Yes). After that the push went through. So the box looks like a once-per-Windows-user prompt, not an 11.15 limit: the SPB-069 11.15 trial may simply have been its first time. Worth doing: before `vc_commit`, look for a `Sign In` window in Studio Pro (UI Automation, read-only) and refuse with "answer Studio Pro's sign-in box first" instead of timing out; then retry 11.15 with the box answered once.

@@ -116,7 +116,9 @@ browser, give the path, and wait for approval.
   A copied checkout must keep a git remote: point it at a local bare repo
   (`git init --bare <copy>-remote.git`, then `git remote add origin <that path>`, or `set-url` if origin exists), never the
   team server. Without one, 11.15 shows "Oops: Unable to find 'system' property" and every MCP
-  call returns 400 (SPB-023).
+  call returns 400 (SPB-023). Push `refs/notes/mx_metadata` from the source to that bare remote too
+  (`git fetch <source> refs/notes/mx_metadata:refs/notes/mx_metadata`, then push it), or Studio Pro's fetch
+  fails and its commit times out (SPB-072).
 
 **Before `done`, verify with evidence.** Move the ticket to `in-review` and record the
 evidence for each criterion in its Notes: a command run and its output, a screenshot path.
