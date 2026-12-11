@@ -213,3 +213,6 @@ Releases: end of wave 1, end of wave 2.
 - SPB-093 11.15 round (7db6188..df87ae7): side-by-side PROVEN on two Ameristar copies (both PROVEN, prefs OK moved neither, close
   either, joint launch, same-app refusal); 11.15.0 added to SIDE_BY_SIDE_VERSIONS. Box low point 846 MB free with 3 Studio Pros, NO crash.
   Agent sent on to 11.12.6 (two throwaway copies). Reviewer M on the 11.15 commits.
+- Reviewer M (093 11.15): no blocker, one-constant change read everywhere. Sent back: stale 11.17-only docs (open-studio-pro
+  SKILL.md:133, CLAUDE.md:121 + Ameristar para), close-writes-port claim only proven for B, guard-never-fired note, a test assertion.
+  For Josh: with 11.15 side-by-side, Ameristar + Talon can now be open together on the 8 GB box (1.5 GB floor checked at launch only).
