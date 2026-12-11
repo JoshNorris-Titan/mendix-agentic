@@ -221,3 +221,6 @@ Releases: end of wave 1, end of wave 2.
 - Reviewer N: 2 blockers (revive + open-studio-pro tests assumed 11.12.6 not side by side / read the machine row), docs, and the box's
   open-1112.ps1 closing other 11.12.6 Studio Pros (filed SPB-144). Fixed 7e2cf31 (I re-ran: 53/53). MERGED 7245e55.
   Full suite at default concurrency running (load test, Titan Time open); 2.29.0 changelog with fresh reviewer.
+- Suite at 7245e55 default concurrency (load test): 867/861/0/6, 4 min, NO crash. RELEASED mendix-agentic 2.29.0 (689fa49 = main =
+  release = tag); changelog reviewed (11 findings taken in). SPB-093 DONE; follow-ups SPB-145..148.
+  Backlog left: laptop-only (SPB-091, 077, 039 rest, 117, 134), held for real events (034, 075, 079, 080), new follow-ups.
