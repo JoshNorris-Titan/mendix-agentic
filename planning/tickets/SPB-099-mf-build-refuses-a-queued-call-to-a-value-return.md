@@ -2,7 +2,7 @@
 id: SPB-099
 title: mf-build refuses a queued call to a value-returning microflow
 type: story
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S
@@ -64,3 +64,10 @@ even for `outline.json` / `create.lisp` (`scripts.md`, `studio-pro-11.17.md`, `m
 
 **Round 2 live (2026-12-11).** On the 11.12.6 throwaway, the round-2 proof refused a queued call to an Integer-returning
 flow with nothing written, and accepted one that returns Nothing: `planning/reviews/SPB-099-evidence/round2-live-refusal.txt`.
+
+**Close-out (2026-12-11).** Release: shipped in mendix-agentic 2.28.0 and mendix-starter 2.3.0 (tags `mendix-agentic--v2.28.0`, `mendix-starter--v2.3.0`, commit 086160c; `git ls-remote origin refs/heads/release` = 086160c3; CHANGELOG entries in `plugins/mendix-agentic/CHANGELOG.md` 2.28.0 and `plugins/mendix-starter/CHANGELOG.md` 2.3.0). Full suite on main: `planning/reviews/release-2.28.0/full-suite-main.txt` 867 tests, 861 pass, 0 fail, 6 skipped. Session log: `planning/reviews/orchestration-2026-12-10.md`. Each diff reviewed by fresh no-context reviewers over several rounds (rounds above).
+- Criterion 1 (refuses before writing, names the return type; Void still builds): `planning/reviews/SPB-099-evidence/live-refusal.json`: on 11.12.6 and 11.15.0 "REFUSED ... ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033)", nothing written; the `ZZ056_Void` queued call built. The `out` / unreadable target / no port / no connection cases: unit tests in `mf-build-tests.txt`.
+- Criterion 2 (fake-connection tests, 11.12.6 and 11.15 read shapes): `mf-build-tests.txt` 12 pass, 0 fail (the SPB-099 tests fail on the old script); later rounds in `planning/reviews/SPB-056-evidence/round3-tests-and-probes.txt` 18 pass, 0 fail; full suite at release 861 pass, 0 fail.
+- Criterion 3 (live 11.12.6 and 11.15.0): `live-refusal.json` (both versions), `mf-build-queue-throwaway.json` (`prove-mf-build-queue.mjs throwaway` with the port: ok, 0 errors), `round2-live-refusal.txt` (11.12.6, round-2 code).
+- Criterion 4 (docs): `round2-docs.txt` (the diff); `scripts.md` (mf-build section, SPB-099 paragraph), `tested-limits.md` and `planning/research-notes.md` mention the CE7033 refusal and that it's unproven on 11.12.2 and 11.17.
+- Follow-ups filed: SPB-137 (the check end to end on 11.17); 11.12.2 is in SPB-134.

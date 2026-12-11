@@ -2,7 +2,7 @@
 id: SPB-097
 title: Starter setup runs jobs.mjs instead of parking the scheduled events
 type: story
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: M
@@ -172,3 +172,14 @@ No blocker; the end marker, `--no-force` and the final pass held.
 - Evidence: planning/reviews/SPB-097-evidence/round4-*.txt: touched tests (setup-ids 9, setup-approval 9, revive 18)
   36/36; regression (six-gates, settings, input-lock, instruction-texts, starter setup-model-service) 57/57; the
   reviewer's two probes re-run (round4-reviewer-probe-*.txt).
+
+### Live proof and close-out (2026-12-11)
+
+The live proof owed above was run on the 11.12.6 throwaway made starter-style in place (commit c16e74a; restored after):
+`planning/reviews/SPB-097-evidence/live-notes.txt` and `live-00..05-*.txt`. No bug found. Release: shipped in mendix-agentic 2.28.0 and mendix-starter 2.3.0 (tags `mendix-agentic--v2.28.0`, `mendix-starter--v2.3.0`, commit 086160c; `git ls-remote origin refs/heads/release` = 086160c3; CHANGELOG entries in `plugins/mendix-agentic/CHANGELOG.md` 2.28.0 and `plugins/mendix-starter/CHANGELOG.md` 2.3.0). Full suite on main: `planning/reviews/release-2.28.0/full-suite-main.txt` 867 tests, 861 pass, 0 fail, 6 skipped. Session log: `planning/reviews/orchestration-2026-12-10.md`. Each diff reviewed by fresh no-context reviewers over several rounds (rounds above).
+- Criterion 1: `starter-tests.txt` / `round3-starter-tests.txt` (setup.mjs gives autonomous.app, modelPort = mcpPort + 1000, launch plan has modelApp); live `live-00-setup.txt`: setup.mjs exit 0, launch.mjs plan modelApp spb-throwaway, modelPort 8796.
+- Criterion 2: `revive.test.txt` / `round3-revive.test.txt` (18/18); live `live-01-open-by-hand.txt` (opened by hand, no model service) and `live-02-revive-model-service.txt`: one close, one reopen with --web-server-port=8796, "model service answering on 8796", exit 0 in 2 m 49 s; a second run did nothing. `live-03-revive-no-force.txt` + two screenshots: `--no-force` with an unsaved edit stopped nothing, exit 1, Studio Pro left at its save prompt.
+- Criteria 3 and 4: `setup-approval.test.txt`, `round4-touched-tests.txt` (36/36) and `round4-regression-tests.txt` (57/57, existing gate tests unchanged); live `live-04` (status closed and event-new REFUSED before start; start exit 0) and `live-05-setup-approval-end.txt` (after end: status closed, event-new REFUSED "ended for good", start REFUSED).
+- Criterion 5: `setup-approval.test.txt` last test (fake model service); live `live-04-setup-approval-and-event.txt`: event-new exit 0 (daily 04:00, Server, disabled), restructure moved it into "Core/997. Scheduled Events", `mx check` 0 errors.
+- Criteria 6 and 7: `round3-starter-tests.txt` (15/15, the commands kept present and runnable); docs in `new-mendix-project`, `scaffold-workspace`, `scheduled-jobs.md`, `manual-steps.md`, `scaffold-core-module`, `autonomous/reference/tools.md`, `approvals.mjs` header, `open-studio-pro` SKILL.md (commits listed above); shipped in the CHANGELOG entries named above.
+- Follow-ups filed: SPB-139 (final-pass docs, the save prompt), SPB-140 (reviewPort 8810 across workspaces), SPB-141 (app-run through run-app.ps1 on a starter workspace), SPB-142 (one full setup with starter 2.3.0), SPB-143 (research-notes entry, ready). Related, already open: SPB-132 (tie `start` to a starter setup in progress).

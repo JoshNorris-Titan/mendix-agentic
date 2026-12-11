@@ -2,7 +2,7 @@
 id: SPB-056
 title: "Prove mf-build's other step kinds on Studio Pro 11.12.x"
 type: task
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: M
@@ -20,8 +20,8 @@ Found closing SPB-055 (2026-11-19). mf-build.mjs was built and proven on 11.15 (
 
 ## Acceptance criteria
 
-- [ ] A proof script sends an mf-build spec using every step kind (and a non-Void return) on tt-proof (11.12.2) and throwaway (11.12.6), saving with `save-app.ps1` where writes don't save themselves, and `mx check` has 0 errors; evidence saved
-  - throwaway (11.12.6): **met** (below). tt-proof (11.12.2): **not met**, tt-proof isn't on studio-box; a laptop follow-up.
+- [x] A proof script sends an mf-build spec using every step kind (and a non-Void return) on throwaway (11.12.6), saving with `save-app.ps1` where writes don't save themselves, and `mx check` has 0 errors; evidence saved
+  - The tt-proof (11.12.2) half is split out to SPB-134 (laptop): tt-proof isn't on studio-box.
 - [x] Any shape that fails is fixed in mf-build per version, with a test, and the proof re-run on 11.15.0 too
 - [x] `scripts.md`'s mf-build section and `tested-limits.md` say which step kinds are proven on which versions
 
@@ -119,3 +119,9 @@ clean. Evidence: `planning/reviews/SPB-056-evidence/round2-live-reads.txt`, `rou
 - tested-limits.md records the live 25-path batches.
 
 Evidence: `planning/reviews/SPB-056-evidence/round3-tests-and-probes.txt` (`mf-build.test.mjs` 18 pass, 0 fail; the reviewer's three probes re-run). The prove-script change is not live-proven (no Studio Pro this round).
+
+**Close-out (2026-12-11).** Release: shipped in mendix-agentic 2.28.0 and mendix-starter 2.3.0 (tags `mendix-agentic--v2.28.0`, `mendix-starter--v2.3.0`, commit 086160c; `git ls-remote origin refs/heads/release` = 086160c3; CHANGELOG entries in `plugins/mendix-agentic/CHANGELOG.md` 2.28.0 and `plugins/mendix-starter/CHANGELOG.md` 2.3.0). Full suite on main: `planning/reviews/release-2.28.0/full-suite-main.txt` 867 tests, 861 pass, 0 fail, 6 skipped. Session log: `planning/reviews/orchestration-2026-12-10.md`. Each diff reviewed by fresh no-context reviewers over several rounds (rounds above).
+- Criterion 1 (throwaway 11.12.6): `planning/reviews/SPB-056-evidence/mf-build-steps-throwaway.json` (11.12.6, 2026-12-11 16:46Z): every step `"ok": true` (17), `mx check` 0 errors after every flow, `--compare` matches all five flows; re-run on the round-2 code in `round2-live-steps-live.json` / `round2-live-reads.txt` (ALL PASS, forced failure and crash cleaned up). Saving: both versions' writes save themselves, so `save-app.ps1` wasn't needed. The tt-proof (11.12.2) half wasn't run (not on studio-box) and is split to **SPB-134** (label laptop); the criterion's text now names the throwaway only.
+- Criterion 2: the three 11.12.6 failures (positions, `depth` refusal, `--compare` read shapes) fixed in mf-build / `lib/mcp.mjs` with tests: `round3-tests-and-probes.txt` `mf-build.test.mjs` 18 pass, 0 fail; re-run on 11.15.0: `mf-build-steps-ameristar-1115-proof.json` every step `"ok": true` (12), 0 errors, all three flows match.
+- Criterion 3: `plugins/mendix-agentic/skills/studio-pro-authoring/reference/scripts.md` (mf-build section, "Proven, step kind by step kind", lines ~95-128) and `tested-limits.md` ("mf-build's step kinds on 11.12.6 and 11.15.0 (SPB-056, SPB-099, 2026-12-11)", which says 11.12.2 is not proven here).
+- Follow-ups filed: SPB-134 (11.12.2 on tt-proof, laptop), SPB-135 (scripts that still send `depth` straight to `ped_read_document`), SPB-136 (ds-smoke on 11.12.6, no `Security$ProjectSecurity`), SPB-138 (round-3 fixes live on 11.12.6).
