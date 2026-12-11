@@ -210,3 +210,6 @@ Releases: end of wave 1, end of wave 2.
   Close-out agent for 056/099/097 running. Still running: SPB-093 on 11.15.
 - 056/099/097 CLOSED (46f09aa); follow-ups SPB-134..143. Remaining: SPB-093 (11.15 running), SPB-039 (Ameristar done; laptop parts),
   reopen Titan Time, final report.
+- SPB-093 11.15 round (7db6188..df87ae7): side-by-side PROVEN on two Ameristar copies (both PROVEN, prefs OK moved neither, close
+  either, joint launch, same-app refusal); 11.15.0 added to SIDE_BY_SIDE_VERSIONS. Box low point 846 MB free with 3 Studio Pros, NO crash.
+  Agent sent on to 11.12.6 (two throwaway copies). Reviewer M on the 11.15 commits.
