@@ -73,8 +73,10 @@ test("outward-wording hook: clean text, reads, other tools and workspaces with n
   assert.equal(hook({ tool_name: "mcp__atlassian__getJiraIssue", tool_input: { issueIdOrKey: "the draft" } }, WQ), null);
   assert.equal(hook({ ...clean, tool_input: { commentBody: "the draft" } }, { name: "no list" }), null);
   assert.equal(hook({ ...clean, tool_input: { commentBody: "the draft" } }, null), null);
-  // the matcher runs unanchored, so a longer tool name can reach the hook; its own check lets it pass
-  assert.equal(hook({ tool_name: "mcp__atlassian__createJiraIssueLink", tool_input: { comment: "the draft" } }, WQ), null);
+  // SPB-108 round 3: any Jira write gets the wording check, so a longer write name such as createJiraIssueLink does too
+  assert.equal(hook({ tool_name: "mcp__atlassian__createJiraIssueLink", tool_input: { comment: "the draft" } }, WQ).permissionDecision, "deny");
+  // a non-Jira, non-Atlassian-write tool still passes
+  assert.equal(hook({ tool_name: "mcp__atlassian__getConfluencePage", tool_input: { q: "the draft" } }, WQ), null);
 });
 
 test("outward-wording hook: a project file that doesn't parse refuses the write", () => {
@@ -165,11 +167,46 @@ test("with jira.postComments true, another server's Jira comment tool still gets
   assert.equal(hook({ tool_name: "mcp__jira__jira_add_comment", tool_input: { body: "fine" } }, { ...WQ, jira: { postComments: true } }), null);
 });
 
-test("hooks.json sends any server's Jira comment tools to outward-wording.mjs, and still not reads with no comment in the name", () => {
+test("hooks.json sends every MCP tool with jira in its name to outward-wording.mjs (reads exit there), and nothing else new", () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
-  const re = new RegExp(cfg.hooks.PreToolUse.find((e) => e.hooks.some((h) => h.command.includes("outward-wording.mjs"))).matcher);
-  for (const t of ["mcp__jira__jira_add_comment", "mcp__jira__add_comment", "mcp__x__postJIRAComment", "mcp__x__comment_on_jira_issue"]) assert.ok(re.test(t), t);
-  for (const t of ["mcp__atlassian__getJiraIssue", "mcp__atlassian__searchJiraIssuesUsingJql", "Bash"]) assert.ok(!re.test(t), t);
+  const matcher = cfg.hooks.PreToolUse.find((e) => e.hooks.some((h) => h.command.includes("outward-wording.mjs"))).matcher;
+  // whether Claude Code tests the matcher unanchored or anchored, the same tools reach the hook
+  for (const re of [new RegExp(matcher), new RegExp(`^(?:${matcher})$`)]) {
+    for (const t of ["mcp__jira__jira_add_comment", "mcp__jira__add_comment", "mcp__x__postJIRAComment", "mcp__x__comment_on_jira_issue",
+      "mcp__mcp-atlassian__jira_transition_issue", "mcp__mcp-atlassian__jira_update_issue", "mcp__atlassian__getJiraIssue",
+      "mcp__atlassian__addCommentToJiraIssue", "mcp__atlassian__updateConfluencePage"]) assert.ok(re.test(t), `${re}: ${t}`);
+    for (const t of ["mcp__atlassian__getConfluencePage", "mcp__slack__post_comment", "mcp__mendix__pg_patch_page", "Bash"]) assert.ok(!re.test(t), `${re}: ${t}`);
+  }
+});
+
+// SPB-108 review round 3
+test("jira.postComments false: a comment anywhere in a Jira write's input is refused, JSON text and any case included", () => {
+  const w = (tool, input) => hook({ tool_name: tool, tool_input: { issueIdOrKey: "JJ-1", ...input } }, NO_POST)?.permissionDecision ?? "allow";
+  assert.equal(w("mcp__atlassian__editJiraIssue", { update: JSON.stringify({ comment: [{ add: { body: "hi" } }] }) }), "deny", "update as JSON text");
+  assert.equal(w("mcp__atlassian__editJiraIssue", { fields: JSON.stringify({ comment: "hi" }) }), "deny", "fields as JSON text");
+  assert.equal(w("mcp__atlassian__editJiraIssue", { fields: { Comment: "hi" } }), "deny", "fields.Comment");
+  assert.equal(w("mcp__mcp-atlassian__jira_transition_issue", { transition_id: "31", comment: "hi" }), "deny", "sooperset transition");
+  assert.equal(w("mcp__mcp-atlassian__jira_update_issue", { fields: { comment: "hi" } }), "deny", "sooperset update");
+  assert.equal(w("mcp__mcp-atlassian__jira_update_issue", { additional_fields: "{\"a\": {\"b\": {\"commentBody\": \"hi\"}}}" }), "deny", "deep, in JSON text");
+  // no comment: allowed; a worklog with a comment: allowed
+  assert.equal(w("mcp__mcp-atlassian__jira_update_issue", { fields: { summary: "New title" } }), "allow");
+  assert.equal(w("mcp__atlassian__editJiraIssue", { fields: "{\"summary\": \"x\"}" }), "allow");
+  assert.equal(w("mcp__atlassian__editJiraIssue", { update: { comment: [] } }), "allow");
+  assert.equal(w("mcp__atlassian__addWorklogToJiraIssue", { timeSpent: "1h", comment: "work" }), "allow");
+  assert.equal(w("mcp__mcp-atlassian__jira_add_worklog", { time_spent: "1h", comment: "work" }), "allow");
+});
+
+test("Jira reads are told apart by their leading verb, and skip both checks", () => {
+  for (const t of ["jira_view_comments", "jira_show_comment", "jira_retrieve_comments", "download_comment_attachments",
+    "jira_get_comment_update_history", "getJiraIssueComments", "jira_get_issue", "searchJiraIssuesUsingJql"]) {
+    // a read with a comment-looking input and a forbidden word passes, even with postComments false and a wording list
+    const out = hook({ tool_name: `mcp__jira__${t}`, tool_input: { comment: "the draft", jql: "text ~ draft" } }, { ...WQ, ...NO_POST });
+    assert.equal(out, null, t);
+  }
+  for (const t of ["jira_comments", "jira_add_comment", "jira_update_comment", "post_jira_comment"])
+    assert.equal(hook({ tool_name: `mcp__jira__${t}`, tool_input: { body: "hi" } }, NO_POST)?.permissionDecision, "deny", t);
+  // the wording check runs on a Jira write from any server
+  assert.equal(hook({ tool_name: "mcp__mcp-atlassian__jira_create_issue", tool_input: { summary: "the draft" } }, WQ).permissionDecision, "deny");
 });
 
 test("gate-6-summary hands over the text to paste and makes no Jira write when jira.postComments is false", () => {
@@ -185,7 +222,7 @@ test("hooks.json sends the Atlassian write tools to outward-wording.mjs", () => 
   assert.ok(entry);
   const re = new RegExp(entry.matcher); // Claude Code tests a regex matcher unanchored
   for (const t of ["mcp__atlassian__addCommentToJiraIssue", "mcp__atlassian-webco__createJiraIssue", "mcp__atlassian__updateConfluencePage"]) assert.ok(re.test(t), t);
-  for (const t of ["mcp__atlassian__getJiraIssue", "mcp__mendix__pg_patch_page", "Bash"]) assert.ok(!re.test(t), t);
+  for (const t of ["mcp__atlassian__getConfluencePage", "mcp__mendix__pg_patch_page", "Bash"]) assert.ok(!re.test(t), t);
 });
 
 function repo() {
