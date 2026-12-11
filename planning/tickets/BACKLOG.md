@@ -11,7 +11,7 @@ _150 tickets, 42 open._
 | --- | --- |
 | backlog | 38 |
 | ready | 2 |
-| in-progress | 1 |
+| in-review | 1 |
 | blocked | 1 |
 | done | 99 |
 | cancelled | 9 |
@@ -20,7 +20,7 @@ _150 tickets, 42 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | in-progress | P2 | S |
+| [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | in-review | P2 | S |
 
 ## Blocked
 
@@ -202,7 +202,7 @@ _done · 8/8 done_
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
 | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog | P3 | S |
 | [SPB-150](SPB-150-studio-pro-s-commit-commit-locally-pushed-on-11.md) | Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11) | bug | backlog | P2 | S |
-| [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | in-progress | P2 | S |
+| [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | in-review | P2 | S |
 
 ## Closed
 
