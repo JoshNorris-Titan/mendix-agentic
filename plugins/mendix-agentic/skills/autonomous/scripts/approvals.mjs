@@ -288,7 +288,9 @@ export function endSetupApproval(now = Date.now()) {
     if (e.code !== "EEXIST" || !endMarked()) throw new Error(`setup's approval is NOT ended: ${marker} couldn't be made (${e.code || e.message}). Make that file by hand (any content), or delete .claude/state/setup-approval.json, then run setup-approval.mjs status: it must say closed`);
   }
   // the record too, so it reads as ended; a record that doesn't read is replaced by an ended one
-  const rec = { ...(readSetupApproval().rec ?? { scope: "setup", app: cfg.app }), ended };
+  // a second end keeps the first one's time
+  const old = readSetupApproval().rec ?? { scope: "setup", app: cfg.app };
+  const rec = { ...old, ended: old.ended ?? ended };
   try { writeSetupRecord(rec); } catch (e) { rec.recordNotUpdated = `${e.code || e.message}`; }
   return rec;
 }
@@ -303,6 +305,8 @@ export function writeGate() {
   if (s.ok) return { ...s, ticket: "setup" };
   // in a new app's setup (its ledger there, no ticket work yet), say what setup's own approval lacks
   if (hasLedger() && !ticketWork().length) {
+    // once ended, it never opens again: say what applies now
+    if (endMarked() || readSetupApproval().rec?.ended) return { ok: false, ticket: "setup", reason: s.reason, fix: "Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's Gate 1 approval and its plan" };
     return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan" };
   }
   return r;

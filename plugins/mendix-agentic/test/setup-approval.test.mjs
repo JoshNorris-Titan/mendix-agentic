@@ -369,3 +369,20 @@ test("a folder named setup.md is no ledger; date-only or numeric times count for
     assert.equal(writeGate(w, { MENDIX_TICKET: "  " }).ok, true);
   } finally { w.done(); }
 });
+
+test("after end, the gate says setup's approval has ended for good and that Gate 1 applies now; a second end keeps the first time (review round 4)", () => {
+  const w = workspace();
+  try {
+    assert.match(writeGate(w).fix, /setup-approval\.mjs start \(new-mendix-project\)/, "before start: start it");
+    assert.equal(setupCli(w, "start").status, 0);
+    assert.equal(setupCli(w, "end").status, 0);
+    const first = JSON.parse(fs.readFileSync(record(w), "utf8")).ended;
+    const g = writeGate(w);
+    assert.equal(g.ok, false);
+    assert.match(g.fix, /Setup's approval has ended for good .*a ticket's Gate 1 approval and its plan/);
+    assert.doesNotMatch(g.fix, /setup-approval\.mjs start \(/);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30);
+    assert.equal(setupCli(w, "end").status, 0);
+    assert.equal(JSON.parse(fs.readFileSync(record(w), "utf8")).ended, first);
+  } finally { w.done(); }
+});
