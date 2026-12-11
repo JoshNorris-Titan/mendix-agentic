@@ -3,17 +3,17 @@
 
 # Backlog
 
-_149 tickets, 42 open._
+_149 tickets, 41 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 39 |
+| backlog | 38 |
 | ready | 2 |
 | blocked | 1 |
 | done | 99 |
-| cancelled | 8 |
+| cancelled | 9 |
 
 ## Now
 
@@ -167,7 +167,7 @@ _done · 8/8 done_
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | backlog | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | blocked | P2 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | backlog | P3 |  |
-| [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | backlog | P2 |  |
+| [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | backlog | P2 |  |
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | backlog | P3 |  |
 | [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | backlog | P3 |  |
@@ -309,5 +309,6 @@ _done · 8/8 done_
 | [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | done | P2 | S |
 | [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | done | P2 | S |
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | done | P2 | S |
+| [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
