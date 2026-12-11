@@ -1,0 +1,43 @@
+# Step 5: setup-approval.mjs end, then jobs.mjs event-new refused (workspace root C:/Users/josh52/Mendix/spb-throwaway; <suite> at b5edc74); Studio Pro pid 11532 with the model service still open
+started 2026-12-11T12:08:25-06:00
+
+$ node <suite>/skills/autonomous/scripts/setup-approval.mjs end
+setup approval ended at 2026-12-11T18:08:25.332Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval
+exit: 0
+
+$ node <suite>/skills/autonomous/scripts/setup-approval.mjs status
+closed: setup's approval ended (.claude/state/setup-approval.ended)
+exit: 1
+
+$ node <suite>/skills/autonomous/scripts/jobs.mjs event-new Core.X Core.SCE_ChangeLog_Prune_Guarded --daily 05:00
+REFUSED: setup's approval ended (.claude/state/setup-approval.ended). Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's Gate 1 approval and its plan
+exit: 1
+
+$ node <suite>/skills/autonomous/scripts/jobs.mjs show event Core.X
+no ScheduledEvents$ScheduledEvent named Core.X
+exit: 1
+
+$ node <suite>/skills/autonomous/scripts/setup-approval.mjs start
+REFUSED: setup's approval ended (.claude/state/setup-approval.ended); it isn't started again
+exit: 1
+
+--- .claude/state:
+total 10
+drwxr-xr-x 1 josh52 197121   0 Dec 11 12:08 .
+drwxr-xr-x 1 josh52 197121   0 Dec  9 18:13 ..
+-rw-r--r-- 1 josh52 197121  25 Dec 11 12:08 setup-approval.ended
+-rw-r--r-- 1 josh52 197121 163 Dec 11 12:08 setup-approval.json
+
+--- the event list in Core (Core.X must be absent):
+ScheduledEvents$ScheduledEvent: Core.ChangeLog_Prune
+
+$ /c/Program Files/Mendix/11.12.6/modeler/mx.exe check SPB Throwaway.mpr
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.6'.
+Loading the mpr file.
+The mpr file version is '11.12.6'.
+Checking app for errors...
+The app contains: 0 errors.
+exit: 0
+ended 2026-12-11T12:08:35-06:00
