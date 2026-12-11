@@ -275,9 +275,10 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
 - **Module creates or deletes close together can hang Studio Pro** (11.12.6, SPB-042 and SPB-101, cause
   not found): in rounds of create M, create N, delete M, delete N, a module call never answered in 3 of
   60 rounds: the second create, the second delete, and once a create of the next round 2 s after its
-  delete, so the kind doesn't matter. In 19 rounds that made only one module call at a time (5 that
-  created a module and deleted it straight after, 14 with a document create, a `check-all.mjs` MCP client
-  or `mx check` between) it never stalled, nor in 6 rounds with 15 s between the module calls. The change is made
+  delete, so it is not only two calls of the same kind. It never stalled in 5 rounds that created a
+  module and deleted it straight after (a create and a delete back to back), in 14 rounds with a
+  document create, a `check-all.mjs` MCP client or `mx check` between the module calls, or in 6 rounds
+  with 15 s between them. The change is made
   (reads show it, the `.mpr` is written that second), but that call never returns, MCP stops answering,
   model-service reads still answer and no dialog is open; it didn't clear in 10 minutes. So, as an
   unproven precaution, **leave about 15 seconds after a module create or delete before the next module
