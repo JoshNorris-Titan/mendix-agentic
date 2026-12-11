@@ -71,7 +71,10 @@ test("kickoff's --allowedTools is the run's only grant, and it is exactly this l
   // SPB-105: the trust step runs workspace-trust.mjs on the workspace, after MCP answers and before the session starts
   const step = kickoffCode.indexOf("workspace-trust.mjs");
   assert.ok(step > 0, "kickoff runs workspace-trust.mjs");
-  assert.match(kickoffCode, /node --no-warnings \$trustScript --workspace \$cfg\.workspace/);
+  assert.match(kickoffCode, /ProcessStartInfo 'node'/);
+  assert.match(kickoffCode, /\.Arguments = "--no-warnings `"\$trustScript`" --workspace `"\$\(\$cfg\.workspace\)`""/);
+  // it can never hang a run: 60 s, then it is stopped and kickoff goes on with a warning
+  assert.match(kickoffCode, /if \(-not \$tproc\.WaitForExit\(60000\)\) \{\s+try \{ \$tproc\.Kill\(\) \} catch \{\}/);
   assert.ok(step > kickoffCode.indexOf('"mcp: $ping"') && step < kickoffCode.indexOf("$allowed = ") && step < kickoffCode.indexOf("Start-Process $wt"), "trust comes after MCP and before either session start");
   assert.match(kickoff, /reversing SPB-084's\s+# "never trust from here"/);
   // the WebFetch comment says a trusted workspace's own allow list can still grant it

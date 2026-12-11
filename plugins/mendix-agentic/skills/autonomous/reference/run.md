@@ -30,7 +30,10 @@ and notes for the ticket.
   the workspace's permissions.allow entries are being ignored; that is expected. So a tool outside
   the list, such as WebFetch, can be refused. Treat that as any other refusal: do without it, or
   park if the step can't be done without it. The project's ask and deny rules and the hooks always
-  apply.
+  apply. A known limit: kickoff trusts the workspace in the Claude Code config its own environment
+  points at (`CLAUDE_CONFIG_DIR`'s `.claude.json`, else `~/.claude.json`). An interactive window it
+  opens doesn't inherit kickoff's environment, so a window that runs under a different
+  `CLAUDE_CONFIG_DIR` may not see that trust.
 - **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
   other way. If it stops answering, reopen it with `powershell -File <scripts>/close-app.ps1`
   then `powershell -File <scripts>/open-app.ps1`.

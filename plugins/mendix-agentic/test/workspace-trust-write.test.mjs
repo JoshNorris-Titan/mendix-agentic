@@ -35,6 +35,12 @@ function setup({ settings = {}, config } = {}) {
   return { root, ws, file, cfg, read: () => JSON.parse(fs.readFileSync(file, "utf8")), done: () => fs.rmSync(root, { recursive: true, force: true }) };
 }
 
+// the files beside the config, with each call's timestamped backup shown as TIMED_NAME
+const TIMED_NAME = ".claude.json.mendix-agentic.<time>.bak";
+const isTimed = (n) => /^\.claude\.json\.mendix-agentic\.\d{8}-\d{9}(-\d+)?\.bak$/.test(n);
+const left = (t) => fs.readdirSync(path.dirname(t.file)).map((n) => (isTimed(n) ? TIMED_NAME : n)).sort();
+const timedBackups = (t) => fs.readdirSync(path.dirname(t.file)).filter(isTimed).sort().map((n) => path.join(path.dirname(t.file), n));
+
 test("the config file: CLAUDE_CONFIG_DIR's .claude.json when set, else ~/.claude.json", () => {
   assert.equal(claudeConfigFile({}, "H"), path.join("H", ".claude.json"));
   assert.equal(claudeConfigFile({ CLAUDE_CONFIG_DIR: "C:\\cfg" }, "H"), path.join("C:\\cfg", ".claude.json"));
@@ -63,7 +69,8 @@ test("trusts an untrusted workspace: only its entry changes, a backup is kept, a
     assert.deepEqual(others, t.cfg.projects);
     assert.deepEqual({ ...after, projects: undefined }, { ...t.cfg, projects: undefined });
     assert.equal(fs.readFileSync(t.file + BACKUP_SUFFIX, "utf8"), before, "the backup is the file as it was");
-    assert.deepEqual(fs.readdirSync(path.dirname(t.file)).sort(), [".claude.json", ".claude.json" + BACKUP_SUFFIX]);
+    assert.deepEqual(left(t), [".claude.json", ".claude.json" + BACKUP_SUFFIX, TIMED_NAME].sort());
+    assert.equal(fs.readFileSync(timedBackups(t)[0], "utf8"), before, "this call's own backup too");
     assert.ok(fs.readFileSync(t.file, "utf8").endsWith("}\n"), "the trailing newline is kept");
     // a second run writes nothing
     const mtime = fs.statSync(t.file).mtimeMs;
@@ -217,7 +224,8 @@ test("another writer between the read and the rename: its write is kept, ours is
     assert.ok(after.projects["C:/New"], "the other writer's new entry is kept");
     assert.equal(after.projects[trustKey(t.ws)].hasTrustDialogAccepted, true);
     assert.equal(fs.readFileSync(t.file + BACKUP_SUFFIX, "utf8"), original, "the backup is the file as this call first read it");
-    assert.deepEqual(fs.readdirSync(path.dirname(t.file)).sort(), [".claude.json", ".claude.json" + BACKUP_SUFFIX], "no temp file or lock left");
+    assert.deepEqual(left(t), [".claude.json", ".claude.json" + BACKUP_SUFFIX, TIMED_NAME].sort(), "one backup of each kind, no temp file or lock left");
+    assert.equal(fs.readFileSync(timedBackups(t)[0], "utf8"), original, "a retry didn't rewrite this call's backup");
   } finally { t.done(); }
 });
 
@@ -233,7 +241,7 @@ test("a file that keeps changing is given up on: an error, our entry never writt
     assert.equal(after.numStartups, 103, "the other writer's last version stands");
     assert.equal(after.projects[trustKey(t.ws)], undefined);
     assert.equal(fs.readFileSync(t.file + BACKUP_SUFFIX, "utf8"), original);
-    assert.deepEqual(fs.readdirSync(path.dirname(t.file)).sort(), [".claude.json", ".claude.json" + BACKUP_SUFFIX]);
+    assert.deepEqual(left(t), [".claude.json", ".claude.json" + BACKUP_SUFFIX, TIMED_NAME].sort());
   } finally { t.done(); }
 });
 
@@ -280,4 +288,71 @@ test("settings: trustWorkspace that isn't true or false is read as false, and th
   }
   assert.equal(S.normalize({ trustWorkspace: null }, null).trustWorkspace, true);
   assert.deepEqual(S.normalize({ trustWorkspace: null }, null).problems, []);
+});
+
+// SPB-105 review round 3: the lock never spins, a live lock is never taken over, and backups survive later calls
+test("a stale lock that can't be removed ends in an error at the deadline, not a spin; nothing is written", () => {
+  const t = setup();
+  const orig = fs.rmSync;
+  let calls = 0;
+  try {
+    fs.mkdirSync(t.file + ".lock");
+    const old = new Date(Date.now() - 120000);
+    fs.utimesSync(t.file + ".lock", old, old);
+    const before = fs.readFileSync(t.file, "utf8");
+    fs.rmSync = (p, o) => { if (String(p).endsWith(".lock")) { calls++; const e = new Error("EPERM: operation not permitted"); e.code = "EPERM"; throw e; } return orig(p, o); };
+    const start = Date.now();
+    const r = trustWorkspace(t.ws, { file: t.file, lockWaitMs: 500 });
+    const ms = Date.now() - start;
+    fs.rmSync = orig;
+    assert.equal(r.status, "error");
+    assert.match(r.message, /\.lock stayed held/);
+    assert.ok(ms >= 400 && ms < 3000, `gave up at the deadline (${ms} ms)`);
+    assert.ok(calls >= 2 && calls < 20, `it paused between tries (${calls} tries)`);
+    assert.equal(fs.readFileSync(t.file, "utf8"), before);
+    assert.equal(timedBackups(t).length, 0);
+  } finally { fs.rmSync = orig; t.done(); }
+});
+
+test("a lock younger than 30 s is a live one: waited on, then an error; never taken over", async () => {
+  const { LOCK_WAIT_MS, LOCK_STALE_MS } = await import("../lib/workspace-trust.mjs");
+  assert.ok(LOCK_STALE_MS >= 3 * LOCK_WAIT_MS, `stale (${LOCK_STALE_MS}) is well past the wait (${LOCK_WAIT_MS})`);
+  const t = setup();
+  try {
+    fs.mkdirSync(t.file + ".lock");
+    const aged = new Date(Date.now() - 15000); // older than the wait, younger than stale
+    fs.utimesSync(t.file + ".lock", aged, aged);
+    const before = fs.readFileSync(t.file, "utf8");
+    const r = trustWorkspace(t.ws, { file: t.file, lockWaitMs: 300 });
+    assert.equal(r.status, "error");
+    assert.ok(fs.existsSync(t.file + ".lock"), "the live lock is left alone");
+    assert.equal(fs.readFileSync(t.file, "utf8"), before);
+  } finally { t.done(); }
+});
+
+test("the first-ever backup is never overwritten; each call keeps its own, the last 5 of them", () => {
+  const t = setup();
+  try {
+    const original = fs.readFileSync(t.file, "utf8");
+    const states = [original];
+    for (let i = 0; i < 7; i++) {
+      const ws = path.join(t.root, `App ${i}`);
+      fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+      const r = trustWorkspace(ws, { file: t.file });
+      assert.equal(r.status, "trusted", r.message);
+      assert.ok(isTimed(path.basename(r.backup)), r.backup);
+      assert.equal(fs.readFileSync(r.backup, "utf8"), states.at(-1), `call ${i}'s backup is the file as that call found it`);
+      states.push(fs.readFileSync(t.file, "utf8"));
+    }
+    assert.equal(fs.readFileSync(t.file + BACKUP_SUFFIX, "utf8"), original, "the first-ever backup still holds the original");
+    const kept = timedBackups(t);
+    assert.equal(kept.length, 5);
+    assert.deepEqual(kept.map((f) => fs.readFileSync(f, "utf8")), states.slice(2, 7), "the last 5 calls' backups, oldest first");
+    // an old first-ever backup that is read-only doesn't stop the write
+    fs.chmodSync(t.file + BACKUP_SUFFIX, 0o444);
+    const ws = path.join(t.root, "App ro");
+    fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+    assert.equal(trustWorkspace(ws, { file: t.file }).status, "trusted");
+    fs.chmodSync(t.file + BACKUP_SUFFIX, 0o666);
+  } finally { t.done(); }
 });

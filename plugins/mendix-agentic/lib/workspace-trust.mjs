@@ -6,16 +6,22 @@
 //
 // Trust lives in Claude Code's own config, ~/.claude.json ($CLAUDE_CONFIG_DIR/.claude.json when that is set), as
 // projects["<folder>"].hasTrustDialogAccepted. Josh approved this one write there (SPB-103, SPB-105). It:
-//   - changes only the workspace's own entry; every other project's entry and every other field stay as they were
-//   - holds <file>.lock while it works, the lock folder claude's own config writes take (a mkdir lock; one older
-//     than 10 s is stale and is cleared), and gives up, writing nothing, if it can't get it
+//   - changes only the workspace's own entry; every other project's entry and every other field keep their values.
+//     The file is written back as 2-space JSON, so its formatting isn't kept: a byte-order mark, CRLF line ends,
+//     other indentation, and numbers too long for a JavaScript number (they come back rounded) are lost. The backups
+//     below keep the exact bytes.
+//   - holds <file>.lock while it works, the lock folder claude's own config writes take (a mkdir lock). It waits up
+//     to 10 s for a held lock; one untouched for 30 s is stale and is cleared. If it can't get the lock in time it
+//     gives up and writes nothing; it never waits longer than that, whatever goes wrong clearing a stale lock
 //   - just before it replaces the file, checks the file's bytes are still the ones it read; if another process wrote
 //     meanwhile it reads again and redoes the change (3 tries), and if the file keeps changing it writes nothing
 //   - after the rename, checks the file holds the entry and everything else as read, and redoes it if not
 //   - writes nothing when the workspace, or a folder above it, is already trusted (claude counts a folder under a
 //     trusted one as trusted), when the project opts out, or when the config file is missing or doesn't parse
-//   - keeps the file as it was first read in this call in <file>.mendix-agentic.bak (written once per call, before
-//     the first change; a retry never overwrites it), then writes a temp file and renames it over the original
+//   - backs the file up before its first change: <file>.mendix-agentic.bak is the file as the suite first found it
+//     and is never overwritten; each call also keeps the file as that call first read it in
+//     <file>.mendix-agentic.<time>.bak, and only the last 5 of those are kept. A retry never rewrites a backup.
+//     Then it writes a temp file and renames it over the original
 //   - never takes trust away: an opted-out workspace that is already trusted is reported, and left for Josh
 // The key is the folder path with forward slashes and an upper-case drive letter, as claude writes it; on Windows a
 // key matches whatever its case. A key that isn't an absolute path is ignored.
@@ -84,17 +90,37 @@ const readBytes = (file) => { try { return fs.readFileSync(file); } catch { retu
 
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 // <file>.lock, the mkdir lock claude's config writes use. Returns a release function, or null if it stayed held.
-export function takeLock(file, { waitMs = 10000, staleMs = 10000 } = {}) {
+// staleMs is well past waitMs, so a lock a live claude holds is waited on, never taken over. Every way round the loop
+// checks the deadline and pauses, so a stale lock that can't be removed ends in null, not a spin.
+export const LOCK_WAIT_MS = 10000, LOCK_STALE_MS = 30000;
+export function takeLock(file, { waitMs = LOCK_WAIT_MS, staleMs = LOCK_STALE_MS } = {}) {
   const lock = `${file}.lock`;
   const end = Date.now() + waitMs;
   for (;;) {
     try { fs.mkdirSync(lock); return () => { try { fs.rmSync(lock, { recursive: true, force: true }); } catch {} }; } catch (e) {
       if (e.code !== "EEXIST") return null;
     }
-    try { if (Date.now() - fs.statSync(lock).mtimeMs > staleMs) { fs.rmSync(lock, { recursive: true, force: true }); continue; } } catch { continue; }
+    try { if (Date.now() - fs.statSync(lock).mtimeMs > staleMs) fs.rmSync(lock, { recursive: true, force: true }); } catch {}
     if (Date.now() >= end) return null;
     pause(100);
   }
+}
+
+// The call's own backup, <file>.mendix-agentic.<time>.bak, keeping the last 5; the first-ever <file>.mendix-agentic.bak
+// is written only when there is none. Returns the call's backup path; throws if it can't be written.
+export const KEEP_BACKUPS = 5;
+const TIMED = /^\d{8}-\d{9}(-\d+)?\.bak$/;
+function writeBackups(file, bytes) {
+  const first = file + BACKUP_SUFFIX;
+  if (!fs.existsSync(first)) fs.writeFileSync(first, bytes, { flag: "wx" });
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").replace(/\.(\d+)Z$/, "$1");
+  let mine = `${file}.mendix-agentic.${stamp}.bak`;
+  for (let n = 2; fs.existsSync(mine); n++) mine = `${file}.mendix-agentic.${stamp}-${n}.bak`;
+  fs.writeFileSync(mine, bytes, { flag: "wx" });
+  const dir = path.dirname(file), base = path.basename(file) + ".mendix-agentic.";
+  const timed = fs.readdirSync(dir).filter((n) => n.startsWith(base) && TIMED.test(n.slice(base.length))).sort();
+  for (const old of timed.slice(0, Math.max(0, timed.length - KEEP_BACKUPS))) { try { fs.rmSync(path.join(dir, old), { force: true }); } catch {} }
+  return mine;
 }
 
 // Whether the workspace is trusted: { trusted, by } (by: the key that trusts it), or { missing } / { error }.
@@ -124,7 +150,7 @@ export function trustWorkspace(workspace, { file = claudeConfigFile(), platform 
 
   const release = takeLock(file, { waitMs: lockWaitMs });
   if (!release) return { status: "error", key, file, message: `${file}.lock stayed held (claude is writing its config); nothing was written, so ${key} isn't trusted. Rerun once claude is idle` };
-  const backup = file + BACKUP_SUFFIX;
+  let backup = null;
   const tmp = `${file}.mendix-agentic.${process.pid}.tmp`;
   let backedUp = false;
   try {
@@ -144,7 +170,7 @@ export function trustWorkspace(workspace, { file = claudeConfigFile(), platform 
       after.projects[target] = { ...old, hasTrustDialogAccepted: true };
       try {
         // the backup is the file as this call first found it; a retry keeps it
-        if (!backedUp) { fs.writeFileSync(backup, r.bytes); backedUp = true; }
+        if (!backedUp) { backup = writeBackups(file, r.bytes); backedUp = true; }
         fs.writeFileSync(tmp, JSON.stringify(after, null, 2) + (r.text.endsWith("\n") ? "\n" : ""), "utf8");
         if (test.beforeRename) test.beforeRename(attempt);
         // another writer since the read: start again from what it wrote, rather than put back the old file
@@ -153,7 +179,7 @@ export function trustWorkspace(workspace, { file = claudeConfigFile(), platform 
         fs.renameSync(tmp, file);
       } catch (e) {
         try { fs.rmSync(tmp, { force: true }); } catch {}
-        return { status: "error", key, file, message: `couldn't write ${backedUp ? file : backup} (${e.message}); nothing was changed, so ${key} isn't trusted` };
+        return { status: "error", key, file, message: `couldn't write ${backedUp ? file : `a backup beside ${file}`} (${e.message}); nothing was changed, so ${key} isn't trusted` };
       }
       // the write holds only if the file now has the entry and everything else exactly as read
       const now = readConfig(file).cfg;
