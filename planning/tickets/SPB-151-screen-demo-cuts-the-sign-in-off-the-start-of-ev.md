@@ -2,7 +2,7 @@
 id: SPB-151
 title: screen-demo cuts the sign-in off the start of every recording
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: S
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: []
 requested_by: 
 ---
+
 
 
 # SPB-151 — screen-demo cuts the sign-in off the start of every recording
