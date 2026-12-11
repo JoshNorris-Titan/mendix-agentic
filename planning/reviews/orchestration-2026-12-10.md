@@ -208,3 +208,5 @@ Releases: end of wave 1, end of wave 2.
   event in Core/997 with mx check 0, end refuses). Titan Time's Studio Pro closed for it (to reopen at the end). Tokens redacted.
 - RELEASED mendix-agentic 2.28.0 + mendix-starter 2.3.0 (dependency ^2.28.0): 086160c = main = release = both tags.
   Close-out agent for 056/099/097 running. Still running: SPB-093 on 11.15.
+- 056/099/097 CLOSED (46f09aa); follow-ups SPB-134..143. Remaining: SPB-093 (11.15 running), SPB-039 (Ameristar done; laptop parts),
+  reopen Titan Time, final report.
