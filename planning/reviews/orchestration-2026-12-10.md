@@ -182,3 +182,5 @@ Releases: end of wave 1, end of wave 2.
 - 099/056 live on 11.12.6 (cc42023, fa42fd1): ALL PASS; path reads 4-14 calls/flow; forced throw cleaned up; crash + rerun removed
   leftovers via marker; access-rules clean; ds-smoke can't run on 11.12.6 (no ProjectSecurity) -> NOT SUPPORTED exit 2. Studio Pro closed,
   port 7782, throwaway clean. Reviewer L on round 2 commits. Studio Pro slot FREE.
+- Reviewer K (097 round 3): no blocker; end marker / --no-force / final pass sound. Round 4 sent: setup-ids own-id exemption regression,
+  --off loses ports, workspace copy takes original's id; nits. Told the agent this is the last round; I check round 4 myself by probes.
