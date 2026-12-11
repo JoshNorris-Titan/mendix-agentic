@@ -159,6 +159,44 @@ function Get-Message($dlg) {
   $buttons = @(Find-Uia $dlg $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'the buttons of a dialog' | ForEach-Object { $_.Current.Name })
   (@(Find-Uia $dlg $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a dialog' | ForEach-Object { $_.Current.Name } | Where-Object { $_ -and $_ -notin $buttons }) | Select-Object -Unique) -join ' '
 }
+# a button by its own name or, when it has none (11.12.6; 11.15's message boxes), by the text inside it ("_Yes" for Yes)
+function Find-Button($d, [string]$name) {
+  $b = Find-In $d $name $CT::Button
+  if ($b) { return $b }
+  @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.IsEnabled -and @($_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | Where-Object { ($_.Current.Name -replace '_', '') -eq $name }).Count }) | Select-Object -First 1
+}
+
+# SPB-050: when the app has errors, Studio Pro's Commit asks a Warning, "The project contains errors. Do you still
+# want to commit?" (_Yes / _No, named only by their text; seen on 11.15), before its Commit window or after. Never Yes:
+# an app with errors isn't committed (the ticket's recommended answer, taken under the run's standing pre-approval).
+# This answers No (or Cancel), waits for it to close, and returns the failure to report, without "FAILED: " (the
+# caller fails or throws with it). sp-merge.ps1 (vc.mjs) and sp-commit.ps1 (commit.mjs) share it. Anything that
+# leaves the outcome open (not answered, still open, gone before it could be read) says "still open" or "didn't
+# finish", which vc.mjs reads as unsettled (lib/vc-pass.mjs UNSETTLED), so Josh's ask stays spent.
+function Get-CommitWarningRefusal($p, $w) {
+  $openNow = { [bool](@(Get-Dialogs $p) | Where-Object { $_.Current.Name -eq 'Warning' }) }
+  # the button texts (_Yes _No) aren't part of the question
+  $m = try { ((Get-Message $w) -replace '(\s+_\w+)+\s*$', '').Trim() } catch { $null }
+  if ($null -eq $m) {
+    return "the step didn't finish: Studio Pro showed a Warning before committing that closed before it could be read or answered here, so whether anything was committed is unknown. Look at Studio Pro and git log before committing again; if it is still open, answer it No"
+  }
+  $b = Find-Button $w 'No'; if (-not $b) { $b = Find-Button $w 'Cancel' }
+  $pressed = $false
+  if ($b) { try { Press $b; $pressed = $true } catch {} }
+  $until = (Get-Date).AddSeconds(15)
+  while ((& $openNow) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+  $open = & $openNow
+  $errors = $m -like '*contains errors*'
+  if ($pressed -and -not $open) {
+    if ($errors) { return 'ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.' }
+    return "Studio Pro asked before committing: '$m'. Answered No; nothing was committed."
+  }
+  $what = if ($pressed) { "No was pressed but the Warning is still open in Studio Pro: answer it No there" }
+          elseif ($open) { "it was NOT answered (no No or Cancel button could be pressed) and is still open in Studio Pro: answer it No there" }
+          else { "the step didn't finish: it was NOT answered here (no No or Cancel button could be pressed) and closed on its own, so whether anything was committed is unknown: check git log before committing again" }
+  if ($errors) { return "ERRORS: the app has errors and Studio Pro asks whether to commit anyway; $what." }
+  "Studio Pro asked before committing: '$m'; $what."
+}
 
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.
 Add-Type @'

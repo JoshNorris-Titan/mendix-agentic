@@ -215,8 +215,10 @@ async function run(name, setup, opts, expect) {
 
 // fixtures live in two probe modules, ZZ_RA and ZZ_RB, made fresh for each case
 // (run-configuration values naming a ZZ_ constant go first: a deleted module would leave them pointing at nothing)
-const fresh = async () => { await tidyConstValues(); await module("ZZ_RA"); await module("ZZ_RB"); };
-const dropProbeModules = async () => { for (const x of (await m.list("Projects$Module")).filter((u) => ["ZZ_RA", "ZZ_RB", "ZZ_RC"].includes(u.name))) await m.remove(x.$ID); };
+// 15 s between the two module creates: back to back, the second hung 11.15.0 (SPB-045) as SPB-042 found on 11.12.6,
+// where a 15 s gap never stalled
+const fresh = async () => { await tidyConstValues(); await module("ZZ_RA"); await wait(15); await module("ZZ_RB"); };
+const dropProbeModules = async () => { let n = 0; for (const x of (await m.list("Projects$Module")).filter((u) => ["ZZ_RA", "ZZ_RB", "ZZ_RC"].includes(u.name))) { if (n++) await wait(15); await m.remove(x.$ID); } };
 // the app's own errors before any case, from a state with no probe modules: a case may add none
 await tidyConstValues(); await dropProbeModules();
 mxBaseline = await mxErrors();
