@@ -40,8 +40,9 @@ try {
 } catch (e) { fail("before-write", e); }
 
 try {
-  const { preflight } = await import("./model-preflight.mjs");
-  answer(dir, event, await preflight(event));
+  const { preflight, processStartedAt } = await import("./model-preflight.mjs");
+  // the deadline counts from this process's start, so the time the parts above took comes off it (SPB-096)
+  answer(dir, event, await preflight(event, { startedAt: processStartedAt() }));
 } catch (e) {
   fail("model-preflight", e);
   answer(dir, event, { decision: "ask", reason: `The suite's pre-write check failed (${String(e && e.message || e).split("\n")[0]}), so this write is unchecked. Write anyway?` });

@@ -22,16 +22,58 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject, stateDir, answer, isMain, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
-import { proveApp, lockOwner } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
+import { proveApp, lockOwner, portOwnerRead, NETSH_SLOW_MS } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
+// SPB-096. Which process serves the MCP port comes from Windows' listener table (netsh), which took 9 to 25 s on
+// studio-box; the 8 s a hook used to give it reported "nothing is listening" there. That read and the checkout's git
+// calls block, so the budget timer above can't cut them short. They run against a hard deadline instead, HARD_MS after
+// the hook's process started (not after preflight() is called: pre-write.mjs runs node's start-up and before-write.mjs's
+// `git stash create`, up to 20 s, first), which keeps HARD_MARGIN_MS under the hook's 90 s limit in hooks.json:
+//   - netsh gets what is left once the blocking steps after it are set aside: PORT_AFTER_MS (netstat's fallback 8 s and
+//     the port owner's tasklist 8 s, in proveApp) and CHECKOUT_MIN_MS (room for the checkout's ls-remote). At most
+//     NETSH_SLOW_MS; 49 s when started at once. Under a second left: the table isn't read at all. Not read, or read
+//     too slowly, the proof says so and that the app isn't proven ("unknown", which only notes, never refuses), never
+//     that nothing is listening.
+//   - the checkout check (checkoutCurrent's `deadline`) cuts each git call to the time left and skips one with under a
+//     second left; that counts as "couldn't ask the server", so Josh is asked, never refused.
+// worstCaseMs(e) is the longest the blocking steps can run for a read that starts e ms in.
+export const HARD_MARGIN_MS = 5000;
+export const HARD_MS = 85000;
+export const PORT_AFTER_MS = 16000;
+export const CHECKOUT_MIN_MS = 20000;
+// checkoutCurrent with no deadline: two rev-parse, status, merge-base, rev-list at 8 s each, ls-remote at 20 s
+export const CHECKOUT_WORST_MS = 5 * 8000 + 20000;
+export const netshLimit = (elapsedMs) => {
+  const ms = Math.min(NETSH_SLOW_MS, HARD_MS - elapsedMs - PORT_AFTER_MS - CHECKOUT_MIN_MS);
+  return ms >= 1000 ? ms : 0;
+};
+export function worstCaseMs(elapsedMs) {
+  const limit = netshLimit(elapsedMs);
+  const afterPort = elapsedMs + (limit ? limit + PORT_AFTER_MS : 0);
+  // the checkout's calls end by the deadline; none starts with under a second left
+  return afterPort + Math.min(CHECKOUT_WORST_MS, Math.max(0, HARD_MS - afterPort));
+}
+// the limit is worked out when the read starts, so time spent before it (an MCP connect, the lock's tasklist) comes off.
+// Returns a pid, null (nothing listens), or { unread } when the table wasn't read or ran out of time (proveApp says so).
+export const ownerWithin = (started, read = portOwnerRead) => (port) => {
+  const limit = netshLimit(Date.now() - started);
+  if (!limit) return { unread: `the listener table wasn't read: the pre-write check had too little time left for it, so which process serves port ${port} isn't proven` };
+  const r = read(port, undefined, limit);
+  if (r.pid) return r.pid;
+  if (r.netshTimedOut) return { unread: `reading the listener table ran out of time (${Math.round(limit / 1000)} s), so which process serves port ${port} isn't proven` };
+  return null;
+};
+// When the hook's process started: the deadline and the budget count from here (a direct call, as in the tests, from
+// the call itself).
+export const processStartedAt = () => Date.now() - Math.round(process.uptime() * 1000);
 
-export async function preflight(event) {
-  const started = Date.now();
+export async function preflight(event, { startedAt = Date.now() } = {}) {
+  const started = startedAt;
   const overBudget = () => Date.now() - started > BUDGET_MS;
   if (!String(event.tool_name || "").startsWith(MCP_PREFIX)) return null;
   const dir = projectDir(event);
@@ -57,7 +99,7 @@ export async function preflight(event) {
     timer = setTimeout(() => {
       decide("ask", "The suite's pre-write check (which app, is the checkout current, the page's before-record) did not finish in time, so this write is unchecked. Write anyway?");
       resolve();
-    }, BUDGET_MS);
+    }, Math.max(0, BUDGET_MS - (Date.now() - started)));
   });
 
   const stateFile = path.join(stateDir(dir), "preflight.json");
@@ -86,14 +128,15 @@ export async function preflight(event) {
       const needsMcp = (Array.isArray(id.modules) && id.modules.length) || (id.marker && id.marker.path);
       let conn = null;
       if (needsMcp) { try { conn = await client(); } catch {} }
-      const proof = await proveApp(project, { mcp: conn });
+      // netsh and the checkout run against the hook's hard deadline (HARD_MS, SPB-096)
+      const proof = await proveApp(project, { mcp: conn, owner: ownerWithin(started) });
       if (proof.status === "wrong") {
         decide("deny", `This connection is not ${project.name || "this workspace's app"}:\n${proof.lines.join("\n")}\nOpen the right app in Studio Pro (or fix mcpPort in .claude/mendix-project.json) before writing. Check with: node "${path.join(SCRIPTS, "which-app.mjs")}"`);
         return;
       }
       if (proof.status === "unknown") notes.push(`Which app the connection serves is not fully proven: ${proof.lines.filter((l) => !l.startsWith("ok")).join("; ")}.`);
 
-      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: "main" });
+      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: "main", deadline: started + HARD_MS });
       if (cur.status === "behind") {
         decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried.`);
         return;
@@ -173,6 +216,6 @@ export async function preflight(event) {
 
 if (isMain(import.meta.url)) {
   const event = readEvent();
-  if (event) answer(projectDir(event), event, await preflight(event));
+  if (event) answer(projectDir(event), event, await preflight(event, { startedAt: processStartedAt() }));
   process.exit(0);
 }

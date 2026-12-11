@@ -6,7 +6,7 @@ import { findWorkspace, readSettings } from "../../../../lib/settings.mjs";
 
 // No credential prompt may hold a hook: a sign-in that would ask counts as unreachable.
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
-const git = (dir, args, timeout = 8000) =>
+const gitCall = (dir, args, timeout = 8000) =>
   execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"], env: ENV }).trim();
 
 // Returns { status, branch, local, remote, ahead, dirty, detail, expected, wrongBranch }.
@@ -17,13 +17,23 @@ const git = (dir, args, timeout = 8000) =>
 // `expected` is the branch the project says the checkout should be on (`branch`, default "main"), from the
 // option or else the settings of the workspace the checkout sits in; `wrongBranch` is true when it's on another.
 // Another branch only warns: the status still says whether that branch is current.
-export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branch } = {}) {
+// `deadline` (a Date.now() value, optional): no git call runs past it. Each call's time limit is cut to what is left,
+// and one that would start with under a second left doesn't run; either way the result is "unreachable" with an
+// out-of-time detail, never "behind" (the pre-write hook passes its own deadline, SPB-096).
+export const OUT_OF_TIME = "the check ran out of time before git answered";
+const timedOut = (e) => e?.outOfTime || e?.code === "ETIMEDOUT" || e?.signal === "SIGTERM";
+export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branch, deadline } = {}) {
   const out = { status: "unreachable", branch: null, local: null, remote: null, ahead: 0, dirty: [], detail: "", expected: null, wrongBranch: false };
+  const git = (d, args, t = 8000) => {
+    const left = deadline === undefined ? Infinity : deadline - Date.now();
+    if (left < 1000) throw Object.assign(new Error(OUT_OF_TIME), { outOfTime: true });
+    return gitCall(d, args, Math.min(t, left));
+  };
   try {
     out.branch = git(dir, ["rev-parse", "--abbrev-ref", "HEAD"]);
     out.local = git(dir, ["rev-parse", "HEAD"]);
   } catch (e) {
-    out.detail = `not a git checkout: ${String(e.stderr || e.message).split("\n")[0]}`;
+    out.detail = timedOut(e) ? OUT_OF_TIME : `not a git checkout: ${String(e.stderr || e.message).split("\n")[0]}`;
     return out;
   }
   out.expected = branch === undefined ? projectBranch(dir) : branch;
@@ -35,7 +45,7 @@ export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branc
   try {
     line = git(dir, ["ls-remote", remote, `refs/heads/${out.branch}`], timeout).split("\n")[0] || "";
   } catch (e) {
-    out.detail = String(e.stderr || e.message).split("\n").find((l) => l.trim()) || "ls-remote failed";
+    out.detail = timedOut(e) ? OUT_OF_TIME : String(e.stderr || e.message).split("\n").find((l) => l.trim()) || "ls-remote failed";
     return out;
   }
   const m = line.match(/^([0-9a-f]{40})\s/);
@@ -53,8 +63,10 @@ export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branc
     git(dir, ["merge-base", "--is-ancestor", out.remote, out.local]);
     out.ahead = Number(git(dir, ["rev-list", "--count", `${out.remote}..${out.local}`])) || 0;
     out.status = "ahead";
-  } catch {
-    out.status = "behind";
+  } catch (e) {
+    // a call that ran out of time proved nothing: unreachable (Josh is asked), not behind (refused)
+    if (timedOut(e)) { out.status = "unreachable"; out.ahead = 0; out.detail = OUT_OF_TIME; }
+    else out.status = "behind";
   }
   return out;
 }

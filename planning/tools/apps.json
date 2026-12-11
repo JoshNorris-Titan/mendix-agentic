@@ -3,7 +3,7 @@
   "version": "11.12.6",
   "apps": {
     "throwaway": {
-      "mpr": "C:/Users/Josh/Mendix/spb-throwaway/SPB Throwaway.mpr",
+      "mpr": "~/Mendix/spb-throwaway/SPB Throwaway.mpr",
       "port": 7796,
       "args": [
         "--enable-automation-mode"

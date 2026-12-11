@@ -43,10 +43,10 @@ function fixture({ auto = AUTO, projectText } = {}) {
   return { root, ws, mpr, local, config };
 }
 
-function whatIf(f, app) {
+function whatIf(f, app, env = {}) {
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", app, "-Config", f.config, "-WhatIf"],
     // the switch keeps a Studio Pro open on this machine (an elevated one included) from changing the results
-    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1" } });
+    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...env } });
   return { status: r.status, out: r.stdout + r.stderr };
 }
 
@@ -69,7 +69,7 @@ test("a workspace's project file gives the model port, arguments and token name;
     assert.doesNotMatch(out, /--from-apps-json|8795/);
     const want = suiteTokenFile(f, "real-app");
     assert.equal(want, path.join(f.local, "mendix-agentic", "real-app.model-token"));
-    assert.ok(out.includes(`would write a new model service token to ${want} `), out);
+    assert.ok(out.split(/\r?\n/).includes(`WhatIf: would write a new model service token to ${want}`), out);
     // (PowerShell itself may make LOCALAPPDATA\Microsoft; nothing of ours)
     assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
@@ -82,7 +82,8 @@ test("an entry with no workspace (a proof copy) keeps apps.json's values, token 
     assert.equal(status, 0, out);
     assert.match(out, /settings: model port 8799 from apps\.json; args '--from-apps-json' from apps\.json; token name proof from the apps\.json key/);
     assert.ok(out.includes(path.join(f.local, "mendix-agentic", "proof.model-token")), out);
-    assert.ok(out.includes(path.join(f.local, "spb-box", "proof.model-token")), out);
+    // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+    assert.ok(!out.includes("spb-box"), out);
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -182,7 +183,172 @@ test("a Studio Pro argument with whitespace in it is quoted, and one already quo
 
 test("the process-check switch counts only in a -WhatIf run, and says it was used", () => {
   withFixture({}, (f) => {
-    assert.match(whatIf(f, "real").out, /WhatIf: skipping the open Studio Pro checks/);
+    assert.match(whatIf(f, "real").out, /WhatIf: skipping the open Studio Pro and machine checks/);
     assert.match(fs.readFileSync(script, "utf8"), /\$skipProcs = \$dry -and \$env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'/);
   });
+});
+
+// SPB-100: "~/..." is the Windows user's own folder, so the throwaway's one entry fits the laptop and studio-box
+test("an mpr and workspace written ~/... resolve in the user's own folder (USERPROFILE)", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.home = { mpr: "~/Real Project/main/App.mpr", workspace: "~\\Real Project", port: 7795, args: [], modelPort: 8795 };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    const { status, out } = whatIf(f, "home", { USERPROFILE: f.root });
+    assert.equal(status, 0, out);
+    assert.ok(out.includes(`"${f.mpr}"`), out);
+    assert.match(out, /token name real-app from .*Real Project\\\.claude\\mendix-project\.json/, "the workspace resolved too");
+    // another user's folder: the .mpr isn't there, and the error names where it looked
+    const other = whatIf(f, "home", { USERPROFILE: path.join(f.root, "someone-else") });
+    assert.notEqual(other.status, 0);
+    assert.ok(other.out.replace(/\s+/g, " ").includes(`isn't at ${path.join(f.root, "someone-else", "Real Project", "main", "App.mpr")}`), other.out);
+  });
+});
+
+// review of SPB-100: USERPROFILE empty or unset is named in one line, not a PowerShell binding error or a guessed folder
+test("a ~/ entry with USERPROFILE empty or unset stops with one line naming USERPROFILE; a ~ that is a folder isn't an .mpr", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.home = { mpr: "~/Real Project/main/App.mpr", port: 7795, args: [] };
+    cfg.apps.homeOnly = { mpr: "~", port: 7795, args: [] };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    const empty = whatIf(f, "home", { USERPROFILE: "" });
+    assert.equal(empty.status, 1, empty.out);
+    assert.match(empty.out, /^open-app: USERPROFILE isn't set to a full path \(''\), so home's '~\/Real Project\/main\/App\.mpr' in .* can't be resolved; run from a normal Windows session, or set USERPROFILE\s*$/);
+    // unset inside the PowerShell session that runs the script (powershell.exe refills it from the profile at start)
+    const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1" };
+    const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+      `Remove-Item Env:USERPROFILE -ErrorAction SilentlyContinue\n& '${script}' -App home -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`], { encoding: "utf8", env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /open-app: USERPROFILE isn't set to a full path/);
+    assert.doesNotMatch(r.stdout + r.stderr, /Cannot bind argument|ParameterBindingValidationException/);
+    // set, but not where the copy is: the message says "~" was USERPROFILE
+    const elsewhere = whatIf(f, "home", { USERPROFILE: path.join(f.root, "someone-else") });
+    assert.equal(elsewhere.status, 1);
+    assert.match(elsewhere.out.replace(/\s+/g, " "), /isn't at .*someone-else.* \('~' is USERPROFILE, .*someone-else: is that this machine's user folder\?\)/);
+    // "~" alone is the user's folder itself, which is no .mpr
+    const folder = whatIf(f, "homeOnly", { USERPROFILE: f.root });
+    assert.equal(folder.status, 1, folder.out);
+    assert.match(folder.out, /homeOnly's \.mpr isn't at/);
+    // review round 3: relative to a drive's current folder ("C:rel") or with no drive ("\foo") isn't a full path
+    for (const h of ["C:rel", "\\foo"]) {
+      const bad = whatIf(f, "home", { USERPROFILE: h });
+      assert.equal(bad.status, 1, bad.out);
+      assert.match(bad.out, /^open-app: USERPROFILE isn't set to a full path \('.*'\), so home's '~\/Real Project\/main\/App\.mpr'/m, h);
+    }
+  });
+});
+
+test("apps.json's throwaway is written ~/Mendix/..., not one machine's user folder", () => {
+  const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+  assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");
+});
+
+// ---------- SPB-094: the suite's open checks, side by side on 11.17.0 ----------
+// A -WhatIf run with the real process checks on, over a stand-in process list: a function named Get-CimInstance, defined
+// before the script runs, wins over the cmdlet in the script and in launch-core.ps1, so no real Studio Pro is looked at.
+// the free memory is given (SPB_OPEN_APP_FREE_RAM_GB, a -WhatIf-only setting) so a busy machine can't refuse these
+function whatIfWithProcs(f, app, procs, extraEnv = {}) {
+  const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; ExecutablePath = ${p.exe ? `'${p.exe}'` : "$null"}; CommandLine = $null }`).join(", ");
+  const cmd = `function Get-CimInstance { @(${list}) }\n& '${script}' -App '${app}' -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`;
+  const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_FREE_RAM_GB: "64", ...extraEnv };
+  delete env.SPB_OPEN_APP_SKIP_PROCESS_CHECK;
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env });
+  return { status: r.status, out: r.stdout + r.stderr };
+}
+const sp = (pid, v) => ({ pid, exe: `C:\\Program Files\\Mendix\\${v}\\modeler\\studiopro.exe` });
+function withSideBySide(fn) {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.v1117 = { ...cfg.apps.proof, version: "11.17.0", studioPro: "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    fn(f);
+  });
+}
+
+test("on 11.17.0 another Studio Pro of the version open is no refusal, as in the suite's launchers; elsewhere it still is", () => {
+  withSideBySide((f) => {
+    const sbs = whatIfWithProcs(f, "v1117", [sp(10, "11.17.0"), sp(11, "11.12.6")]);
+    assert.equal(sbs.status, 0, sbs.out);
+    assert.match(sbs.out, /side by side: Studio Pro 11\.17\.0 is proven to run two at once/);
+    assert.doesNotMatch(sbs.out, /REFUSE/);
+    const not = whatIfWithProcs(f, "proof", [sp(10, "99.0.0")]);
+    assert.equal(not.status, 1, not.out);
+    assert.match(not.out, /not side by side: Studio Pro 99\.0\.0 refuses/);
+    assert.match(not.out, /REFUSE {2}A Studio Pro 99\.0\.0 is already open \(pid 10\)\. Close it first: they share one MCP port setting\./);
+    // nothing of the version open: no refusal either way
+    assert.equal(whatIfWithProcs(f, "proof", [sp(11, "11.12.6")]).status, 0);
+    // a Studio Pro whose version can't be read refuses on 11.17.0 too
+    const unknown = whatIfWithProcs(f, "v1117", [{ pid: 12, exe: null }]);
+    assert.equal(unknown.status, 1, unknown.out);
+    assert.match(unknown.out, /REFUSE {2}A Studio Pro whose version can't be read is open \(pid 12/);
+  });
+});
+
+// review round 3 (SPB-094): the suite's machine checks (launch.mjs machineProblems) run too, side by side or not
+test("an MCP port already listening, or too little free memory, refuses the launch, on 11.17.0 side by side too", async () => {
+  const net = await import("node:net");
+  const srv = net.createServer().listen(0, "127.0.0.1");
+  await new Promise((r) => srv.on("listening", r));
+  const held = srv.address().port;
+  try {
+    withSideBySide((f) => {
+      const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+      cfg.apps.v1117.port = held;
+      fs.writeFileSync(f.config, JSON.stringify(cfg));
+      const r = whatIfWithProcs(f, "v1117", [sp(10, "11.17.0")]);
+      assert.equal(r.status, 1, r.out);
+      assert.match(r.out, new RegExp(`REFUSE  port ${held} is already listening \\(pid ${process.pid}\\)\\. Close what holds it first`));
+      const low = whatIfWithProcs(f, "proof", [], { SPB_OPEN_APP_FREE_RAM_GB: "0.5" });
+      assert.equal(low.status, 1, low.out);
+      assert.match(low.out, /REFUSE  only 0\.5 GB of memory is free and a launch needs 1\.5 GB/);
+    });
+  } finally { srv.close(); }
+  // a real launch runs them before the lock and again inside it; the side-by-side port proof's failures remove the token
+  const src = fs.readFileSync(script, "utf8");
+  assert.match(src, /else \{ \$refusals \+= @\(Get-OpenProblems [^\n]*\) \+ @\(Get-MachineProblems\) \}/);
+  assert.match(src, /\$again = @\(Get-OpenProblems [^\n]*\) \+ @\(Get-MachineProblems\)/);
+  assert.match(src, /\$ram = if \(\$dry -and \$env:SPB_OPEN_APP_FREE_RAM_GB\)/, "the memory figure is taken only in a -WhatIf run");
+  for (const line of src.split(/\r?\n/).filter((l) => /\$mine/.test(l) && /throw/.test(l))) assert.match(line, /Remove-TokenFiles; throw/, line);
+});
+
+// review round 3 (SPB-090): the token's writer keeps its reader's name rule, and a non-string autonomous.app is refused
+test("a token name the reader would refuse, or a non-string autonomous.app, stops the launch in one line before anything is written", () => {
+  for (const [auto, re] of [
+    [{ ...AUTO, app: "café" }, /^open-app: autonomous\.app 'caf[^']+' can't name a model-service token/m],
+    [{ ...AUTO, app: "../escape" }, /^open-app: autonomous\.app '\.\.\/escape' can't name a model-service token/m],
+    [{ ...AUTO, app: 5 }, /^open-app: .*mendix-project\.json has autonomous\.app 5, not a name/m],
+  ]) {
+    withFixture({ auto }, (f) => {
+      const { status, out } = whatIf(f, "real");
+      assert.equal(status, 1, out);
+      assert.match(out, re);
+      assert.doesNotMatch(out, /WhatIf: would/, "stops before the plan of writes");
+    });
+  }
+});
+
+// review of SPB-094: no Node.js on PATH is one plain line, not PowerShell's "The term 'node' is not recognized"
+test("node not on PATH stops with one line saying so", () => {
+  withFixture({}, (f) => {
+    const nodeDir = path.dirname(process.execPath).toLowerCase();
+    const noNode = (process.env.PATH ?? process.env.Path).split(";").filter((p) => p && !p.toLowerCase().startsWith(nodeDir) && !/nodejs/i.test(p)).join(";");
+    const { status, out } = whatIf(f, "proof", { PATH: noNode, Path: noNode });
+    assert.equal(status, 1, out);
+    assert.match(out, /^open-app: node isn't on PATH; open-app\.ps1 needs Node\.js/m);
+    assert.doesNotMatch(out, /is not recognized|CommandNotFoundException/);
+  });
+});
+
+test("the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check", () => {
+  const s = fs.readFileSync(script, "utf8");
+  assert.match(s, /\. \(Join-Path \$core 'launch-core\.ps1'\)/);
+  assert.match(s, /m\.sideBySide\(process\.argv\[2\]\)/);
+  assert.match(s, /\$refusals \+= @\(Get-OpenProblems \$version \$a\.mpr \$App \$sideBySide \$modelApp\)/);
+  assert.doesNotMatch(s, /function Get-LockHolder/, "the suite's Get-LockHolder, not a copy");
+  const at = (re) => { const m = re.exec(s); assert.ok(m, String(re)); return m.index; };
+  const order = [/\$launch = Enter-VersionLaunch \$version/, /\$again = @\(Get-OpenProblems /, /set-mcp-port\.mjs'\) \$version \$a\.port/,
+    /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-Process \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
+    /Compare-VersionMcpPorts /, /finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/].map(at);
+  assert.deepEqual([...order].sort((x, y) => x - y), order);
 });

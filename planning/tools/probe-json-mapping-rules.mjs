@@ -13,10 +13,11 @@ import crypto from "node:crypto";
 import { copyClient } from "./copy-client.mjs";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { createStructure, createMappings } from "../../plugins/mendix-agentic/skills/autonomous/scripts/json.mjs";
+import { loadApps } from "./apps.mjs";
 
 const [app] = process.argv.slice(2);
 const opt = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const a = JSON.parse(fs.readFileSync(new URL("./apps.json", import.meta.url), "utf8")).apps[app];
+const a = loadApps().apps[app];
 const m = copyClient(app);
 const MOD = "ZZ_MapRules";
 const { rpc } = await connect(a.port, { client: "spb-029-rules", timeoutMs: 120000 });

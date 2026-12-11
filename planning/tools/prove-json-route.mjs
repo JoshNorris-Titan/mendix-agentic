@@ -1,5 +1,5 @@
 // SPB-028 live proof: the suite's JSON route (json.mjs) on a throwaway or proof copy, through its model service.
-// Uses the copy's token from open-app.ps1 (%LOCALAPPDATA%\spb-box\<app>.model-token), not the suite's approvals:
+// Uses the copy's token from open-app.ps1 (%LOCALAPPDATA%\mendix-agentic\<name>.model-token, apps.mjs planToken), not the suite's approvals:
 // copies have no plan to approve. Never run it on a real checkout.
 //   node prove-json-route.mjs <app> --out <file.json> [--keep | --clean]
 // Steps: (module ZZ_JsonRoute made over MCP beforehand) create JSON_Proof from a rich sample, update it to a
@@ -9,13 +9,14 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createStructure, updateStructure, showStructure, findStructure } from "../../plugins/mendix-agentic/skills/autonomous/scripts/json.mjs";
+import { loadApps, planToken } from "./apps.mjs";
 
 const [app] = process.argv.slice(2);
 const opt = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const apps = JSON.parse(fs.readFileSync(new URL("./apps.json", import.meta.url), "utf8")).apps;
+const apps = loadApps().apps;
 if (!apps[app]) { console.error("usage: node prove-json-route.mjs <app from apps.json> --out f.json [--keep|--clean]"); process.exit(2); }
 const dir = path.dirname(apps[app].mpr);
-const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const [port, token] = planToken(app);
 async function req(method, p, body) {
   const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) });
   const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${t.slice(0, 300)}`);

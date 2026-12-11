@@ -14,11 +14,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkUserRoleModules, planUserRoleModules } from "../../plugins/mendix-agentic/skills/autonomous/scripts/user-role-modules.mjs";
+import { planToken } from "./apps.mjs";
 
 const app = process.argv[2];
 if (!app) { console.error("usage: node prove-user-role-modules.mjs <app>"); process.exit(2); }
 const here = path.dirname(fileURLToPath(import.meta.url));
-const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const [port, token] = planToken(app);
 async function ms(method, p, body) {
   const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
   const text = await r.text();

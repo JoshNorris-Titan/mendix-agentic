@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
 import { writesSaveThemselves } from "../../plugins/mendix-agentic/hooks/lib.mjs";
+import { loadApps, planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
@@ -21,10 +22,10 @@ const noRetry = argv.includes("--no-retry") && !!argv.splice(argv.indexOf("--no-
 const [app] = argv;
 if (!app) { console.error("usage: node prove-mf-build-queue.mjs <app> [--module M]"); process.exit(2); }
 const here = path.dirname(fileURLToPath(import.meta.url));
-const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+const apps = loadApps();
 const A = apps.apps[app];
 const version = A.version ?? apps.version;
-const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const [port, token] = planToken(app);
 async function ms(method, p, body) {
   const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
   const text = await r.text();

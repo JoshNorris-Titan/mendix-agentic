@@ -664,3 +664,97 @@ test("who sees what: a page new in the change shows its gates as ADDED", () => {
     w.done();
   }
 });
+
+// SPB-096: netsh gets what the hook's hard deadline spares (not a flat 8 s), the checkout's git calls stop at that
+// deadline, and the blocking steps' worst case stays at least 5 s under the hook's limit in hooks.json, for a read
+// that starts at any point from 0 to the hook's whole budget.
+test("pre-write hook: netsh and the checkout run against a hard deadline under the hook's limit, wherever the read starts", async () => {
+  const pf = await import(new URL("../hooks/model-preflight.mjs", import.meta.url));
+  const { NETSH_SLOW_MS } = await lib("app-identity.mjs");
+  const hooks = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8"));
+  const limitMs = hooks.hooks.PreToolUse.flatMap((m) => m.hooks).find((h) => /pre-write\.mjs/.test(h.command)).timeout * 1000;
+  const budget = Number(fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8").match(/const BUDGET_MS = (\d+);/)[1]);
+  assert.ok(pf.HARD_MS <= limitMs - 5000, `HARD_MS ${pf.HARD_MS} keeps 5 s under the hook's ${limitMs} ms`);
+  assert.equal(pf.HARD_MS, limitMs - pf.HARD_MARGIN_MS);
+  assert.equal(pf.CHECKOUT_WORST_MS, 60000, "the checkout's real worst case: 5 git calls at 8 s and ls-remote at 20 s");
+  assert.equal(pf.netshLimit(0), 49000, "started at once: well over the 25 s netsh took on studio-box");
+  assert.equal(pf.netshLimit(10000), 39000, "time spent before the read comes off it");
+  assert.equal(pf.netshLimit(48500), 0, "under a second left: the table isn't read at all");
+  assert.ok(pf.netshLimit(-1e6) <= NETSH_SLOW_MS);
+  for (let e = 0; e <= budget; e += 250) {
+    const w = pf.worstCaseMs(e);
+    assert.ok(w <= limitMs - 5000, `a read starting ${e} ms in: worst ${w} ms`);
+    const l = pf.netshLimit(e);
+    if (l) assert.ok(e + l + pf.PORT_AFTER_MS + pf.CHECKOUT_MIN_MS <= pf.HARD_MS, `${e}: room is left for the checkout`);
+  }
+  // the owner gets the limit worked out when the read starts; with no time left it isn't called
+  const seen = [];
+  const fake = (r) => (port, run, ms) => { seen.push(ms); return r; };
+  assert.equal(pf.ownerWithin(Date.now(), fake({ pid: 42, netshTimedOut: false }))(7796), 42);
+  assert.ok(seen[0] > 48000 && seen[0] <= 49000, String(seen[0]));
+  assert.equal(pf.ownerWithin(Date.now(), fake({ pid: null, netshTimedOut: false }))(7796), null, "read in time, nothing there");
+  // review round 3: skipped or cut short is "not proven", never "nothing is listening"
+  const skipped = pf.ownerWithin(Date.now() - 60000, fake({ pid: 1 }))(7796);
+  assert.match(skipped.unread, /listener table wasn't read: the pre-write check had too little time left for it, so which process serves port 7796 isn't proven/);
+  assert.equal(seen.length, 2, "not called with no time left");
+  const cut = pf.ownerWithin(Date.now(), fake({ pid: null, netshTimedOut: true }))(7796);
+  assert.match(cut.unread, /reading the listener table ran out of time \(49 s\), so which process serves port 7796 isn't proven/);
+  const { proveApp } = await lib("app-identity.mjs");
+  const proof = await proveApp({ mcpPort: 7796, checkoutDir: tmp("mx-unread-") }, { owner: () => cut, name: () => null });
+  assert.equal(proof.status, "unknown");
+  assert.ok(proof.lines.some((l) => /ran out of time .* isn't proven; the app on the connection isn't proven/.test(l)), proof.lines.join("\n"));
+  assert.ok(!proof.lines.some((l) => /nothing is listening/.test(l)), proof.lines.join("\n"));
+  const src = fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8");
+  assert.match(src, /proveApp\(project, \{ mcp: conn, owner: ownerWithin\(started\) \}\)/);
+  assert.match(src, /checkoutCurrent\(project\.checkoutDir, \{ timeout: 20000, branch: "main", deadline: started \+ HARD_MS \}\)/);
+});
+
+// review round 3: the deadline counts from the hook process's start, so what runs before preflight() (node's start-up,
+// builder-scope, before-write's `git stash create` up to 20 s) comes off it rather than adding to it
+test("pre-write hook: the deadline and the budget count from the process's start, time before preflight() included", async () => {
+  const pf = await import(new URL("../hooks/model-preflight.mjs", import.meta.url));
+  const hooks = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8"));
+  const limitMs = hooks.hooks.PreToolUse.flatMap((m) => m.hooks).find((h) => /pre-write\.mjs/.test(h.command)).timeout * 1000;
+  const startedAt = pf.processStartedAt();
+  assert.ok(Math.abs(Date.now() - startedAt - process.uptime() * 1000) < 1000, "the process's own start");
+  // the blocking steps' worst case for a read that starts e ms after the process started, whatever came before
+  // preflight() (e covers it: stash 20 s + start-up, then an MCP connect and the lock's tasklist)
+  for (const before of [0, 1000, 5000, 21000, 30000]) {
+    for (let e = before; e <= 75000; e += 500) assert.ok(pf.worstCaseMs(e) <= limitMs - 5000, `${before} ms before preflight, read at ${e} ms`);
+  }
+  // a hook that already spent 60 s before the read doesn't read the table at all
+  assert.ok(pf.ownerWithin(Date.now() - 60000)(7796).unread);
+  const pre = fs.readFileSync(path.join(HOOKS, "pre-write.mjs"), "utf8");
+  assert.match(pre, /await preflight\(event, \{ startedAt: processStartedAt\(\) \}\)/);
+  const src = fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8");
+  assert.match(src, /await preflight\(event, \{ startedAt: processStartedAt\(\) \}\)/, "run on its own too");
+  assert.match(src, /setTimeout\([\s\S]*?\}, Math\.max\(0, BUDGET_MS - \(Date\.now\(\) - started\)\)\);/, "the budget timer counts from the same start");
+});
+
+test("checkoutCurrent: an ls-remote killed at its time limit reads as out of time, not as git's message", async () => {
+  const { checkoutCurrent, OUT_OF_TIME } = await lib("checkout.mjs");
+  const src = fs.readFileSync(path.join(SCRIPTS, "lib", "checkout.mjs"), "utf8");
+  assert.match(src, /out\.detail = timedOut\(e\) \? OUT_OF_TIME : String\(e\.stderr/);
+  assert.equal(typeof checkoutCurrent, "function");
+  assert.equal(OUT_OF_TIME, "the check ran out of time before git answered");
+});
+
+test("checkoutCurrent with a deadline: none left means unreachable (asked), never behind, and no git call runs", async () => {
+  const { checkoutCurrent, OUT_OF_TIME } = await lib("checkout.mjs");
+  const dir = tmp("mx-deadline-");
+  try {
+    repo(dir);
+    fs.writeFileSync(path.join(dir, "a.txt"), "a");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "a");
+    const t = Date.now();
+    const r = checkoutCurrent(dir, { branch: "main", deadline: Date.now() + 500 });
+    assert.equal(r.status, "unreachable");
+    assert.equal(r.detail, OUT_OF_TIME);
+    assert.ok(Date.now() - t < 500, "returned without running git");
+    // time left: the check runs as before (no remote here, so unreachable for that reason, not for time)
+    const ok = checkoutCurrent(dir, { branch: "main", deadline: Date.now() + 60000 });
+    assert.equal(ok.branch, "main");
+    assert.notEqual(ok.detail, OUT_OF_TIME);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
