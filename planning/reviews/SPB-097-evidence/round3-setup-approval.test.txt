@@ -1,0 +1,16 @@
+✔ start, status, the gate and gate.mjs: a setup approval opens model writes in a session Josh drives (666.3546ms)
+✔ start refuses outside a new app's setup: no ledger, a hands-off run, ticket work, after end (779.7658ms)
+✔ narrow: never in a hands-off run, never once ticket work exists, not past 24 hours, not for another app, not malformed (1667.28ms)
+✔ jobs.mjs event-new (the starter's own line) is refused before start and after end, and writes the event while setup's approval holds (1075.402ms)
+✔ the safety switch: any 'ended' key ends it; a record that doesn't read refuses start; records are written whole (review round 2) (1792.3047ms)
+✔ an end that races a start wins every time: the gate stays closed and start refuses after (3114.5863ms)
+✔ the end marker counts whatever the record says; end says exactly what to do when it can't end (1628.7972ms)
+✔ a folder named setup.md is no ledger; date-only or numeric times count for nothing; a Gate 1 record in capitals is ticket work (534.9447ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11380.5642

@@ -12,6 +12,14 @@ sees connection tools:
   when set, else the work in progress: the ticket whose Gate 1 record or plan changed last, approved or not (so an
   older ticket's approval never opens the gate for newer work; a run's review-page approval counts only for that
   same ticket). `node <scripts>/gate.mjs 3` says which ticket it checked.
+- **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips the gates, so it records
+  its own approval: `node <scripts>/setup-approval.mjs start` after its workspace step, `end` after its final pass,
+  `status` to check. It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
+  app, only while `work/setup.md` exists and before any ticket work (a Gate 1 record, a plan, a current ticket or
+  `MENDIX_TICKET` ends it), for at most 24 hours from its last `start`, and never after `end` (`start` then
+  refuses). `gate.mjs 3` names it as `setup`. `end` makes `.claude/state/setup-approval.ended`, which `start` and the
+  gate check first, so an end racing a start still wins; if it can't make it, it says the approval is NOT ended and to
+  make that file by hand (or delete `.claude/state/setup-approval.json`), then check that `status` says closed.
 
 Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
 studio-pro-box research) and 11.12.2 (on a copy of Titan Time); on another version, prove each

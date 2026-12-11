@@ -1,0 +1,115 @@
+=== probe-ids.mjs
+1 first: exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"alpha","reviewPort":8810,"modelPort":8700,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+ {"app":"alpha","reviewPort":8810,"modelPort":8700,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+1 off: exit 0
+autonomous mode off: the block is gone from .claude/mendix-project.json; settings left as they were
+
+1 on again: exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"alpha","reviewPort":8810,"modelPort":8700,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+ {"app":"alpha","reviewPort":8810,"modelPort":8700,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+2 invalid prev: exit 1
+REFUSED: autonomous.modelPort 80 isn't a port (a whole number from 1024 to 65535); give --model-port
+REFUSED: autonomous.reviewPort "x" isn't a port (a whole number from 1024 to 65535); give --review-port
+nothing was changed
+ {"app":"beta","modelPort":80,"reviewPort":"x"}
+3 overflow: exit 1
+REFUSED: no free port for autonomous.modelPort from 66000 up to 65535; give --model-port
+nothing was changed
+ undefined
+4 string-port neighbour: exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"eps","reviewPort":8811,"modelPort":8704,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  autonomous.modelPort 8703 is taken (Delta's autonomous.modelPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Delta)), so it is 8704
+  autonomous.reviewPort 8810 is taken (Alpha's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Alpha), Delta's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Delta)), so it is 8811
+ {"app":"eps","reviewPort":8811,"modelPort":8704,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+5 malformed neighbour: exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"zeta-2","reviewPort":8812,"modelPort":8791,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta's settings don't read (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta\.claude\mendix-project.json doesn't parse: Expected ',' or '}' after property value in JSON at position 67 (line 1 column 68)); any id or port in its text is avoided
+  app id zeta is taken (in C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta's settings text), so this one is zeta-2
+  autonomous.modelPort 8790 is taken (in C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta's settings text), so it is 8791
+  autonomous.reviewPort 8810 is taken (Alpha's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Alpha), Delta's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Delta)), so it is 8812
+ {"app":"zeta-2","reviewPort":8812,"modelPort":8791,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+6 odd name: exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"app","reviewPort":8813,"modelPort":8705,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta's settings don't read (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta\.claude\mendix-project.json doesn't parse: Expected ',' or '}' after property value in JSON at position 67 (line 1 column 68)); any id or port in its text is avoided
+  autonomous.modelPort 8704 is taken (Eps's autonomous.modelPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Eps)), so it is 8705
+  autonomous.reviewPort 8810 is taken (Alpha's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Alpha), Delta's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Delta)), so it is 8813
+ {"app":"app","reviewPort":8813,"modelPort":8705,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+7 --app ../evil: exit 1
+REFUSED: --app "../evil" can't name a model-service token: letters, digits, "-", "_", "." and spaces only
+nothing was changed
+ undefined
+8 empty prev app: exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"eta","reviewPort":8899,"modelPort":8706,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta's settings don't read (C:\Users\josh52\AppData\Local\Temp\review-i-ids-x5az07\Zeta\.claude\mendix-project.json doesn't parse: Expected ',' or '}' after property value in JSON at position 67 (line 1 column 68)); any id or port in its text is avoided
+ {"app":"eta","reviewPort":8899,"modelPort":8706,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+=== probe-ids2.mjs
+given --app titan-time: {"ids":{"app":"titan-time","modelPort":8700,"reviewPort":8810},"refuse":["--app titan-time is already the app of a model-service token on this machine; they would share one model-service token"],"warn":[]}
+given --model-port 8782 (titan-time's token port): {"ids":{"app":"new","modelPort":8782,"reviewPort":8810},"refuse":["--model-port 8782 is already the port of titan-time's model-service token"],"warn":[]}
+=== probe-rename.mjs
+start: 0
+end while held: 0 setup approval ended at 2026-12-11T17:11:42.713Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval (the record itself couldn't be rewritten, EPERM; the end marker is what counts) 
+status after: closed: setup's approval ended (.claude/state/setup-approval.ended)
+state files: [ 'setup-approval.ended', 'setup-approval.json' ]
+end after release: 0 setup approval ended at 2026-12-11T17:11:48.803Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval
+=== probe-approval.mjs
+gate ended:null                              {"ok":false,"reason":"setup's approval ended at null"}
+gate ended:false                             {"ok":false,"reason":"setup's approval ended at false"}
+gate future at                               {"ok":false,"reason":"the setup approval is dated in the future (2026-12-11T17:12:48.930Z), so it counts for nothing"}
+gate 25h window                              {"ok":false,"reason":"the setup approval isn't in its own shape (or is for another app)"}
+gate other app                               {"ok":false,"reason":"the setup approval isn't in its own shape (or is for another app)"}
+gate app case P                              {"ok":false,"reason":"the setup approval isn't in its own shape (or is for another app)"}
+gate at as number string                     {"ok":false,"reason":"the setup approval isn't in its own shape (or is for another app)"}
+gate at date-only                            {"ok":false,"reason":"the setup approval isn't in its own shape (or is for another app)"}
+gate array                                   {"ok":false,"reason":".claude/state/setup-approval.json doesn't read (not one record), so it counts for nothing"}
+  start over array                           1 REFUSED: .claude/state/setup-approval.json is there but doesn't read (not one record); it 
+gate null                                    {"ok":false,"reason":".claude/state/setup-approval.json doesn't read (not one record), so it counts for nothing"}
+  start over null                            1 REFUSED: .claude/state/setup-approval.json is there but doesn't read (not one record); it 
+gate truncated                               {"ok":false,"reason":".claude/state/setup-approval.json doesn't read (Unexpected end of JSON input), so it counts for nothing"}
+  start over truncated                       1 REFUSED: .claude/state/setup-approval.json is there but doesn't read (Unexpected end of JS
+gate bom                                     {"ok":true,"at":"2026-12-11T17:11:47.930Z","until":"2026-12-11T18:11:48.930Z"}
+  start over bom                             0 
+gate utf16                                   {"ok":false,"reason":".claude/state/setup-approval.json doesn't read (Unexpected token '�', \"��{\u0000\"\u0000s\u0000c\u0000\"... is not valid JSON), so it counts for nothing"}
+  start over utf16                           1 REFUSED: .claude/state/setup-approval.json is there but doesn't read (Unexpected token '�'
+record is a directory: gate                  {"ok":false,"reason":".claude/state/setup-approval.json doesn't read (EISDIR: illegal operation on a directory, read), so it counts for nothing"}
+  start                                      REFUSED: .claude/state/setup-approval.json is there but doesn't read (EISDIR: illegal operation on a directory, read); i
+  end                                        0 
+setup.md is a dir: start                     1
+  gate                                       {"ok":false,"reason":"setup's approval ended (.claude/state/setup-approval.ended)"}
+hands-off start                              1
+MENDIX_TICKET=' ' start                      1 REFUSED: setup's approval ended (.claude/state/setup-approval.ended); it isn't s
+gate-1/T-1.JSON (upper case) start           1
+plans/T-1.markdown start                     1
+file:///C:/Users/josh52/AppData/Local/Temp/review-i/probe-approval.mjs:61
+    if (cli(ws, "start").status !== 0) throw new Error("start failed");
+                                             ^
+
+Error: start failed
+    at file:///C:/Users/josh52/AppData/Local/Temp/review-i/probe-approval.mjs:61:46
+    at ModuleJobSync.run (node:internal/modules/esm/module_job:679:46)
+    at node:internal/modules/run_main:199:19
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.15.0

@@ -1,0 +1,14 @@
+A start: exit 0: setup approval recorded for p until 2026-12-12T17:23:14.693Z: model writes through the model service pass until setup ends, ticket work starts, or then
+A end 1: exit 0: setup approval ended at 2026-12-11T17:23:14.772Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval
+A end 2: exit 0: setup approval ended at 2026-12-11T17:23:14.772Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval
+A record after end 1: { "scope": "setup", "app": "p", "at": "2026-12-11T17:23:14.693Z", "until": "2026-12-12T17:23:14.693Z", "ended": "2026-12-11T17:23:14.772Z" }
+A record after end 2: { "scope": "setup", "app": "p", "at": "2026-12-11T17:23:14.693Z", "until": "2026-12-12T17:23:14.693Z", "ended": "2026-12-11T17:23:14.772Z" }
+A marker: 2026-12-11T17:23:14.772Z
+A writeGate after end: {"ok":false,"ticket":"setup","reason":"setup's approval ended (.claude/state/setup-approval.ended)","fix":"Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's Gate 1 approval and its plan"}
+A start after end: exit 1: REFUSED: setup's approval ended (.claude/state/setup-approval.ended); it isn't started again
+B status with marker folder: exit 1: closed: setup's approval ended (.claude/state/setup-approval.ended)
+B end with marker folder: exit 0: setup approval ended at 2026-12-11T17:23:16.470Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval
+C end with state a file: exit 1: setup's approval is NOT ended: C:\Users\josh52\AppData\Local\Temp\rk-appr-eyQFNP\.claude\state\setup-approval.ended couldn't be made (EEXIST). Make that file by hand (any content), or delete .claude/state/setup-approval.json, then run setup-approval.mjs status: it must say closed
+C status: exit 1: closed: no setup approval (.claude/state/setup-approval.json)
+D end with read-only record: exit 0: setup approval ended at 2026-12-11T17:23:16.908Z (.claude/state/setup-approval.ended); model writes now wait for a ticket's own approval (the record itself couldn't be rewritten, EPERM; the end marker is what counts) (1115 ms)
+D status: exit 1: closed: setup's approval ended (.claude/state/setup-approval.ended)

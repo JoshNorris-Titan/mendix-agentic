@@ -39,6 +39,9 @@ from the templates.
 
 ## Sitting B: one handoff at the end
 
+When you say Sitting B is done, save in Studio Pro first: the final pass may need to close and reopen
+it (only after you confirm it is saved, and never by force).
+
 | # | In Studio Pro | Exact shape | Claude checks it by |
 |---|---|---|---|
 | B1 | Paste the two private values | App Settings → Configurations → Default → Constants: `UnitTesting.RemoteApiPassword` from `.claude/state/unittest-password`; `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` (Claude opens both files in VS Code) | the unit-test run authenticates; the seed flow signs in |
@@ -51,12 +54,21 @@ from the templates.
 
 There is no B2 any more: Claude creates the scheduled event `ChangeLog_Prune` itself with the suite's
 `jobs.mjs` (`scaffold-core-module` step 6, `scaffold-core-module/reference/scheduled-jobs.md`). The other
-numbers stay as they were, so every mention of B1 or B5–B8 still holds. Only if `jobs.mjs` is refused (no model
-service, or no write approval) is the event parked as a B6 row.
+numbers stay as they were, so every mention of B1 or B5–B8 still holds. Setup has what `jobs.mjs` needs (SPB-097):
+step 1 reopens Studio Pro once with the model service (`revive.mjs --model-service`) and records setup's write
+approval (`setup-approval.mjs start`). Only if `jobs.mjs` is still refused (the model service couldn't be started,
+or the approval ran out and couldn't be renewed) is the event parked as a B6 row.
 
-After Josh says Sitting B is done, Claude's final pass: whole-app `ped_check_errors` (below), app
+After Josh says Sitting B is done, Claude's final pass. First setup's approval is renewed
+(`setup-approval.mjs start`) and the model service checked, so a parked event can be made now:
+`revive.mjs --model-service --dry-run`. If it says Studio Pro would be closed (Josh opened it himself
+and it lacks the service), Claude asks Josh to confirm his Sitting B work is saved, or to close Studio
+Pro himself, and waits for his answer: Sitting B edits may be unsaved, and this is the one question the
+final pass asks. Only then `revive.mjs --model-service --no-force`, which asks Studio Pro to close and
+never force-stops it; if it says it didn't close (a save prompt), Claude hands it to Josh and runs it
+again once he has saved and closed. Then: whole-app `ped_check_errors` (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
-and as one test account. The result goes in `work/setup.md`.
+and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval.
 
 ## The whole-app error check
 

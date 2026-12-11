@@ -8,11 +8,14 @@
 // work/tickets/, and checks the .gitignore keeps .claude/state/ (where runs, approvals and review pages live) out of
 // the backup. Tool permissions are left alone: kickoff.ps1 gives its unattended sessions the tools they need itself.
 // Both files are read before either is written, so a file that won't parse changes nothing.
+// The app id and the two ports come from setup-ids.mjs: a default that another workspace beside this one (or a
+// model-service token on this machine) already uses moves on to a free one; a given one that collides is refused.
 // Off: removes the block; the approval hook and the run scripts then leave the workspace alone. Settings stay.
 // Changes nothing else; prints what it did and anything left for a person.
 import fs from "node:fs";
 import path from "node:path";
 import { decodeText } from "../../../lib/settings.mjs";
+import { pickIds, writeOff } from "./setup-ids.mjs";
 
 const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
@@ -42,6 +45,9 @@ const writeJson = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj, null
 const done = [];
 
 if (args.includes("--off")) {
+  // the app id and ports are kept aside (gitignored state, with this workspace's path), so switching on again keeps
+  // them and the model-service token
+  if (project.autonomous?.app) writeOff(ws, project.autonomous);
   delete project.autonomous;
   writeJson(projectFile, project);
   console.log("autonomous mode off: the block is gone from .claude/mendix-project.json; settings left as they were");
@@ -52,12 +58,15 @@ for (const k of ["checkout", "studioProVersion", "mcpPort"]) {
   if (!project[k]) { console.error(`REFUSED: .claude/mendix-project.json has no ${k}`); process.exit(1); }
 }
 const num = (v, d) => { const n = Number(v ?? d); if (!Number.isInteger(n) || n < 1024 || n > 65535) { console.error(`REFUSED: ${v} isn't a port`); process.exit(1); } return n; };
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const prev = project.autonomous ?? {};
+// the app id and the two ports, clear of each other, MCP's and the other workspaces' (setup-ids.mjs)
+const given = { app: opt("app"), modelPort: opt("model-port") === undefined ? undefined : num(opt("model-port")), reviewPort: opt("review-port") === undefined ? undefined : num(opt("review-port")) };
+const picked = pickIds({ ws, project, prev, given });
+if (picked.refuse.length) { console.error(picked.refuse.map((x) => `REFUSED: ${x}`).join("\n") + "\nnothing was changed"); process.exit(1); }
 project.autonomous = {
-  app: opt("app") ?? prev.app ?? slug(project.name ?? path.basename(ws)),
-  reviewPort: num(opt("review-port"), prev.reviewPort ?? 8810),
-  modelPort: num(opt("model-port"), prev.modelPort ?? project.mcpPort + 1000),
+  app: picked.ids.app,
+  reviewPort: picked.ids.reviewPort,
+  modelPort: picked.ids.modelPort,
   studioProArgs: opt("studio-pro-args")?.split(/\s+/).filter(Boolean) ?? prev.studioProArgs ?? ["--enable-automation-mode"],
   commitVia: opt("commit-via") ?? prev.commitVia ?? "git",
   loadPlugin: args.includes("--load-plugin") ? true : args.includes("--no-load-plugin") ? false : prev.loadPlugin ?? false,
@@ -81,4 +90,4 @@ if (!fs.existsSync(gitignore) || !/^\/?\.claude\/state\/?$/m.test(fs.readFileSyn
 if (!fs.existsSync(path.join(ws, ".mcp.json"))) left.push(".mcp.json is missing: add the mendix server on the mcpPort");
 if (!fs.existsSync(path.join(ws, project.checkout))) left.push(`the checkout ${project.checkout} isn't there`);
 
-console.log(["autonomous mode on:", ...done.map((d) => `  ${d}`), ...(left.length ? ["left for a person:", ...left.map((l) => `  ${l}`)] : [])].join("\n"));
+console.log(["autonomous mode on:", ...done.map((d) => `  ${d}`), ...(picked.warn.length ? ["notes:", ...picked.warn.map((w) => `  ${w}`)] : []), ...(left.length ? ["left for a person:", ...left.map((l) => `  ${l}`)] : [])].join("\n"));

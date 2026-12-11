@@ -1,0 +1,12 @@
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (84.3574ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (251.7295ms)
+✔ a given app id or port that collides is refused and nothing is written (375.7645ms)
+✔ values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes (159.7059ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 962.4333

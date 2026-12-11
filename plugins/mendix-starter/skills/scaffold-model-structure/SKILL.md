@@ -38,7 +38,7 @@ defaults).
    one message**: `ped_create_module`, then, from the workspace root,
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs`,
    as a background command (Bash with run_in_background), then wait for it to finish before the
-   next module: a restart can take up to about 15 minutes (suite 1.26.0), longer than any command
+   next module: a restart can take up to about 36 minutes with every wait at its limit, longer than any command
    timeout, and cutting it short can leave Studio Pro closed. Never start a second one while it runs.
    It prints `answering` at once when Studio Pro is fine. When Studio Pro has gone silent
    (11.12.6 did, twice, right after a new app's third module) it closes Studio Pro,

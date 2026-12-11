@@ -1,0 +1,50 @@
+--- P1 --app = own kept id, neighbour B also 'shared'
+exit 1
+REFUSED: --app shared is already B's app (C:\Users\josh52\AppData\Local\Temp\rk-ids-0eomhQ\B); they would share one model-service token
+nothing was changed
+autonomous: {"app":"shared","modelPort":8790,"reviewPort":8810}
+--- P1b --off kept 'shared', neighbour B took 'shared', then --app shared
+exit 1
+REFUSED: --app shared is already B's app (C:\Users\josh52\AppData\Local\Temp\rk-ids-eSgoCu\B); they would share one model-service token
+nothing was changed
+autonomous: undefined
+--- P2 before {"app":"a","reviewPort":9101,"modelPort":9100,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}; after --off and on
+exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"a","reviewPort":9101,"modelPort":9100,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+autonomous: {"app":"a","reviewPort":9101,"modelPort":9100,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+--- P3 copy elsewhere with Orig's state file (Orig app orig, token on machine)
+exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"copy","reviewPort":8810,"modelPort":8799,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  .claude/state/autonomous-app was written for C:\Users\josh52\AppData\Local\Temp\rk-ids-qNEom6\Orig, not this one (a copy?); its id and ports are not this workspace's
+autonomous: {"app":"copy","reviewPort":8810,"modelPort":8799,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+--- P4 autonomous-app holds ..\..\evil
+exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"a","reviewPort":8810,"modelPort":8790,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  .claude/state/autonomous-app doesn't read (Unexpected token '.', "..\..\evil); nothing is kept from it
+autonomous: {"app":"a","reviewPort":8810,"modelPort":8790,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+--- P5 broken neighbour text mentions 8810; --review-port 8810
+exit 1
+REFUSED: --review-port 8810 is already in C:\Users\josh52\AppData\Local\Temp\rk-ids-TdnpzV\B's settings text
+nothing was changed
+autonomous: undefined
+--- P5b same, defaults
+exit 0
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"a","reviewPort":8811,"modelPort":8790,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  C:\Users\josh52\AppData\Local\Temp\rk-ids-TdnpzV\B's settings don't read (C:\Users\josh52\AppData\Local\Temp\rk-ids-TdnpzV\B\.claude\mendix-project.json doesn't parse: Expected double-quoted property name in JSON at position 54 (line 1 column 55)); any id or port in its text is avoided
+  autonomous.reviewPort 8810 is taken (in C:\Users\josh52\AppData\Local\Temp\rk-ids-TdnpzV\B's settings text), so it is 8811
+autonomous: {"app":"a","reviewPort":8811,"modelPort":8790,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}

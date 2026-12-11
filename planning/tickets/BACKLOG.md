@@ -9,14 +9,19 @@ _130 tickets, 31 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 30 |
+| backlog | 27 |
 | ready | 1 |
+| in-review | 3 |
 | done | 91 |
 | cancelled | 8 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-056](SPB-056-prove-mf-build-s-other-step-kinds-on-studio-pro.md) | Prove mf-build's other step kinds on Studio Pro 11.12.x | task | in-review | P3 | M |
+| [SPB-097](SPB-097-starter-setup-runs-jobs-mjs-instead-of-parking-t.md) | Starter setup runs jobs.mjs instead of parking the scheduled events | story | in-review | P3 | M |
+| [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | in-review | P3 | S |
 
 ## Ready to pick up
 
@@ -106,7 +111,7 @@ _done · 8/8 done_
 | [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | done | P3 | S |
 | [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | done | P3 | S |
 | [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | done | P2 | M |
-| [SPB-056](SPB-056-prove-mf-build-s-other-step-kinds-on-studio-pro.md) | Prove mf-build's other step kinds on Studio Pro 11.12.x | task | backlog | P3 | M |
+| [SPB-056](SPB-056-prove-mf-build-s-other-step-kinds-on-studio-pro.md) | Prove mf-build's other step kinds on Studio Pro 11.12.x | task | in-review | P3 | M |
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | done | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | done | P3 | S |
@@ -137,9 +142,9 @@ _done · 8/8 done_
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | done | P3 | S |
 | [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | done | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | done | P3 | S |
-| [SPB-097](SPB-097-starter-setup-runs-jobs-mjs-instead-of-parking-t.md) | Starter setup runs jobs.mjs instead of parking the scheduled events | story | backlog | P3 | M |
+| [SPB-097](SPB-097-starter-setup-runs-jobs-mjs-instead-of-parking-t.md) | Starter setup runs jobs.mjs instead of parking the scheduled events | story | in-review | P3 | M |
 | [SPB-098](SPB-098-restructure-mjs-waits-after-a-module-create-or-d.md) | restructure.mjs waits after a module create or delete and removes the leftover themesource folder | story | done | P3 | S |
-| [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | backlog | P3 | S |
+| [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | in-review | P3 | S |
 | [SPB-100](SPB-100-apps-json-points-the-throwaway-at-the-laptop-pat.md) | apps.json points the throwaway at the laptop path, not studio-box's | chore | done | P3 | S |
 | [SPB-101](SPB-101-check-whether-studio-pro-s-failing-background-gi.md) | Check whether Studio Pro's failing background git fetch causes the module hang | spike | done | P3 | S |
 | [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | done | P3 | S |

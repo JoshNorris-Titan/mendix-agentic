@@ -1,0 +1,23 @@
+✔ every jobs.mjs event-new line in the starter is whole, uses only flags event-new knows, and is one jobs.mjs accepts (39.7151ms)
+✔ the checks above catch what they're for: a cut command, an unknown flag, and --enabled on a new event (0.6944ms)
+✔ the starter's two events have the schedules it promises (28.8809ms)
+✔ no starter doc hands a scheduled event to Josh as Sitting B2, or says the events can't be made (29.7303ms)
+✔ the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the model-service settings and a launch that starts the service (160.2669ms)
+✔ setup's skills reopen Studio Pro with the model service and start and end setup's approval, with scripts the suite has (2.1918ms)
+✔ the scheduled events are parked only when jobs.mjs is still refused, not because setup lacks the service or the approval (0.8461ms)
+✔ a new app's settings hold none of the retired settings (2.6378ms)
+✔ the workspace templates and every shipped file say nothing about the retired design copy (51.2235ms)
+✔ every gate the starter names is one of the six (53.5078ms)
+✔ settings come from the suite's reader: the checkout defaults to main (137.5078ms)
+✔ no settings file, or one that doesn't parse, fails; a parent folder's file is never used (270.7541ms)
+✔ setProjectSetting writes one field, keeping every other field, the BOM, line endings and indent (9.58ms)
+✔ a settings field set to something other than a block is never overwritten (5.0079ms)
+✔ the settings template carries no git rules, and it and scaffold check 2 describe ask rules (0.8098ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 647.2019

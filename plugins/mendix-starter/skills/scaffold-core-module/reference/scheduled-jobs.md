@@ -70,7 +70,10 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mj
 - **What it needs.** Both scripts write through Studio Pro's model service: the app must have been
   opened through the suite (`open-studio-pro`, with the workspace's `autonomous.app` and
   `autonomous.modelPort` set) and model writes must be approved (the suite's
-  `autonomous/reference/tools.md`). When either is missing the script says so and writes nothing.
+  `autonomous/reference/tools.md`). A setup run has both from its workspace step (SPB-097): the
+  `autonomous` block (`setup.mjs`), Studio Pro reopened once with the service (`revive.mjs
+  --model-service`) and setup's own approval (`setup-approval.mjs start`); a ticket has its Gate 1
+  design approval and its plan. When either is missing the script says so and writes nothing.
   Then park the event as a row with its exact shape (name, folder, microflow, schedule, time zone
   `Server`, disabled) under Sitting B6 in `work/handoff.md` in a setup run (under the plan's manual
   steps when it is a ticket's), and say in the report that the model service was not available; the

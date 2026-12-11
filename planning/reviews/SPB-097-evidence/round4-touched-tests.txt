@@ -1,0 +1,44 @@
+✔ a Studio Pro that answers: 'answering', exit 0, nothing else happens (229.9571ms)
+✔ nothing on the port and the app not open: a dry run says it would open it, exit 1 (430.2939ms)
+✔ a server that accepts and never answers counts as not answering, and the holder is named (dry run) (45255.3925ms)
+✔ a launch check that would stop the reopen: nothing is closed, exit 1 (431.1065ms)
+✔ no settings: exit 2 (1.3599ms)
+✔ the lock's pid is read (a BOM too) (5.0456ms)
+✔ only a studiopro whose command line names this .mpr is the holder; other Studio Pros of the version refuse (0.6ms)
+✔ the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure) (0.3982ms)
+✔ --model-service: MCP and the model service both answer: 'answering', exit 0, nothing closed (219.9289ms)
+✔ --model-service: MCP answers but the model service doesn't: the holder is named for a reopen (dry run), exit 1 (1017.7145ms)
+✔ --model-service with no model-service settings: exit 2 and what writes them, nothing pinged (4.9005ms)
+✔ modelPing: a wrong token is not an answer (8.5479ms)
+✔ --model-service: a slow model service that answers on its third try is not closed (225.3786ms)
+✔ pingModelPatiently: up to 3 tries, the pause between them, the last answer (140.7565ms)
+✔ --model-service: an answering Studio Pro not proven to be this app's is never closed (stale lock, another process on the port) (648.9753ms)
+✔ the worst case the docs quote is the one revive.mjs adds up (1.5102ms)
+✔ --no-force: the close step asks only; a target still open is left running and handed to Josh (2760.56ms)
+✔ --no-force: the locked reopen's close gives up before any force-stop, and a dry run says it only asks (213.8517ms)
+✔ start, status, the gate and gate.mjs: a setup approval opens model writes in a session Josh drives (715.4779ms)
+✔ start refuses outside a new app's setup: no ledger, a hands-off run, ticket work, after end (762.5658ms)
+✔ narrow: never in a hands-off run, never once ticket work exists, not past 24 hours, not for another app, not malformed (1679.0191ms)
+✔ jobs.mjs event-new (the starter's own line) is refused before start and after end, and writes the event while setup's approval holds (1088.0346ms)
+✔ the safety switch: any 'ended' key ends it; a record that doesn't read refuses start; records are written whole (review round 2) (1806.734ms)
+✔ an end that races a start wins every time: the gate stays closed and start refuses after (2958.1997ms)
+✔ the end marker counts whatever the record says; end says exactly what to do when it can't end (1608.6585ms)
+✔ a folder named setup.md is no ledger; date-only or numeric times count for nothing; a Gate 1 record in capitals is ticket work (578.6585ms)
+✔ after end, the gate says setup's approval has ended for good and that Gate 1 applies now; a second end keeps the first time (review round 4) (461.2871ms)
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (102.0545ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (262.8282ms)
+✔ a given app id or port that collides is refused and nothing is written (418.3201ms)
+✔ values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes (164.5966ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (241.8414ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (94.3156ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (477.5428ms)
+✔ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (478.5518ms)
+✔ --off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's (701.1956ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51717.394

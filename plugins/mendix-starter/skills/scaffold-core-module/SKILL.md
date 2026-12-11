@@ -72,7 +72,8 @@ The `_Guarded` wrapper pattern, applied first to the change-log prune. Claude cr
 event `Core.ChangeLog_Prune` itself with the suite's `jobs.mjs` (the connection has no tool for
 scheduled events; `jobs.mjs` writes through Studio Pro's model service): `event-new` on
 `Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00 on the app's scheduled-event time zone (`Server`),
-disabled, then `restructure.mjs` moves it into `997. Scheduled Events`. The commands, what they need
+disabled, then `restructure.mjs` moves it into `997. Scheduled Events`. In a setup run both have what
+they need from step 1 (the model service, and setup's write approval). The commands, what they need
 and what to do when they are refused: `reference/scheduled-jobs.md` → *Creating the event*.
 
 ## 7. Test utilities (Core → 996 Test Utilities)

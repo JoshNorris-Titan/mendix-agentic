@@ -184,7 +184,8 @@ test("settings: the hooks and the hands-off runner agree the checkout is main by
 test("settings: nothing else in the suite parses the settings file itself", () => {
   // The two scripts that rewrite the file (switching hands-off runs on, recording the suite version) read it
   // as written so they can keep it as written; everything else goes through lib/settings.mjs.
-  const WRITERS = new Set(["skills/autonomous/scripts/setup.mjs", "skills/upgrade-suite/scripts/upgrade.mjs"]);
+  // setup-ids.mjs reads a neighbour's file as text only when the reader can't, to avoid the ids and ports in it (SPB-097).
+  const WRITERS = new Set(["skills/autonomous/scripts/setup.mjs", "skills/upgrade-suite/scripts/upgrade.mjs", "skills/autonomous/scripts/setup-ids.mjs"]);
   const offenders = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -1,0 +1,233 @@
+// setup.mjs's app id and ports (setup-ids.mjs; SPB-097 review round 2): no two workspaces share a model-service token
+// name, and a workspace's MCP, model-service and review ports are all different and clear of its neighbours'.
+// Each test makes a private parent folder under the OS temp folder with throwaway workspaces side by side, and a
+// throwaway LOCALAPPDATA. Run with: node --test plugins/mendix-agentic/test/setup-ids.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const SETUP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "autonomous", "scripts", "setup.mjs");
+
+function parent() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-setup-ids-"));
+  const lad = path.join(dir, "_localappdata");
+  fs.mkdirSync(path.join(lad, "mendix-agentic"), { recursive: true });
+  const ws = (name, project) => {
+    const w = path.join(dir, name);
+    fs.mkdirSync(path.join(w, ".claude"), { recursive: true });
+    fs.mkdirSync(path.join(w, "main"), { recursive: true });
+    fs.writeFileSync(path.join(w, ".gitignore"), ".claude/state/\n");
+    fs.writeFileSync(path.join(w, ".mcp.json"), "{}");
+    fs.writeFileSync(path.join(w, ".claude", "mendix-project.json"), JSON.stringify({ name, checkout: "main", studioProVersion: "11.12.6", ...project }));
+    return w;
+  };
+  const setup = (w, ...args) => spawnSync(process.execPath, [SETUP, ...args], { cwd: w, encoding: "utf8", env: { ...process.env, LOCALAPPDATA: lad } });
+  const auto = (w) => JSON.parse(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8")).autonomous;
+  return { dir, lad, ws, setup, auto, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
+test("mcpPort 7810: the model service's 8810 and the review page's port can't be the same", () => {
+  const p = parent();
+  try {
+    const w = p.ws("Solo", { mcpPort: 7810 });
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(p.auto(w), { ...p.auto(w), app: "solo", modelPort: 8810, reviewPort: 8811 });
+    assert.match(r.stdout, /autonomous\.reviewPort 8810 is taken \(this workspace's autonomous\.modelPort\), so it is 8811/);
+  } finally { p.done(); }
+});
+
+test("a neighbour's app id and ports, or an app's token on this machine, are never reused by default", () => {
+  const p = parent();
+  try {
+    p.ws("Other", { name: "Orion X", mcpPort: 7791, autonomous: { app: "orion-x", modelPort: 8790, reviewPort: 8810 } });
+    const w = p.ws("Orion X", { mcpPort: 7790 });
+    let r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    const a = p.auto(w);
+    assert.deepEqual([a.app, a.modelPort, a.reviewPort], ["orion-x-2", 8791, 8811]);
+    assert.match(r.stdout, /notes:\n.*app id orion-x is taken/);
+    // a token file names an app opened with the service somewhere on this machine
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "demo.model-token"), "8799 t");
+    const d = p.ws("Demo", { mcpPort: 7792 });
+    r = p.setup(d);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(d).app, "demo-2");
+    // running it again keeps what it chose
+    r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(w).app, p.auto(w).modelPort, p.auto(w).reviewPort], ["orion-x-2", 8791, 8811]);
+  } finally { p.done(); }
+});
+
+test("a given app id or port that collides is refused and nothing is written", () => {
+  const p = parent();
+  try {
+    p.ws("Other", { mcpPort: 7791, autonomous: { app: "orion-x", modelPort: 8790, reviewPort: 8810 } });
+    const w = p.ws("Mine", { mcpPort: 7790 });
+    const before = fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8");
+    const refused = (args, re) => {
+      const r = p.setup(w, ...args);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, re);
+      assert.equal(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8"), before);
+    };
+    refused(["--app", "orion-x"], /--app orion-x is already Orion X's app|--app orion-x is already Other's app/);
+    refused(["--model-port", "7790"], /--model-port 7790 is already this workspace's mcpPort/);
+    refused(["--model-port", "8790"], /--model-port 8790 is already Other's autonomous\.modelPort/);
+    refused(["--review-port", "8080"], /--review-port 8080 is already a reserved port/);
+    refused(["--model-port", "8800", "--review-port", "8800"], /--review-port 8800 is already this workspace's autonomous\.modelPort/);
+  } finally { p.done(); }
+});
+
+test("values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes", () => {
+  const p = parent();
+  try {
+    p.ws("Other", { mcpPort: 7791, autonomous: { app: "shared", modelPort: 8790, reviewPort: 8810 } });
+    const w = p.ws("Mine", { mcpPort: 7790, autonomous: { app: "shared", modelPort: 8790, reviewPort: 8810 } });
+    let r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /autonomous\.app shared is also Other's/);
+    assert.match(r.stdout, /autonomous\.reviewPort 8810 is also Other's autonomous\.reviewPort/);
+    const bad = p.ws("Bad", { mcpPort: 7793, autonomous: { app: "bad", modelPort: 7793, reviewPort: 8820 } });
+    r = p.setup(bad);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /autonomous\.modelPort 7793 is already this workspace's mcpPort; give it another/);
+  } finally { p.done(); }
+});
+
+// review round 3
+test("every port is checked, kept and default ones too: a kept 80 or \"x\", or mcpPort 65000, is refused with nothing written", () => {
+  const p = parent();
+  try {
+    const cases = [
+      [{ mcpPort: 7790, autonomous: { app: "a1", modelPort: 80, reviewPort: 8810 } }, /autonomous\.modelPort 80 isn't a port .*give --model-port/],
+      [{ mcpPort: 7791, autonomous: { app: "a2", modelPort: 8791, reviewPort: "x" } }, /autonomous\.reviewPort "x" isn't a port .*give --review-port/],
+      [{ mcpPort: 65000 }, /no free port for autonomous\.modelPort from 66000 up to 65535; give --model-port/],
+    ];
+    cases.forEach(([project, re], i) => {
+      const w = p.ws(`W${i}`, project);
+      const before = fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8");
+      const r = p.setup(w);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, re);
+      assert.equal(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8"), before);
+    });
+  } finally { p.done(); }
+});
+
+test("a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count", () => {
+  const p = parent();
+  try {
+    const broken = p.ws("Broken", { mcpPort: 7791 });
+    fs.writeFileSync(path.join(broken, ".claude", "mendix-project.json"), '{ "name": "Broken", "autonomous": { "app": "orion-x", "modelPort": 8790, ');
+    p.ws("Strings", { mcpPort: 7792, autonomous: { app: "s", modelPort: "8791", reviewPort: 8810 } });
+    const w = p.ws("Orion X", { mcpPort: 7790, reservedPorts: [8792] });
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    const a = p.auto(w);
+    assert.deepEqual([a.app, a.modelPort, a.reviewPort], ["orion-x-2", 8793, 8811]);
+    assert.match(r.stdout, /Broken's settings don't read .*any id or port in its text is avoided|Broken.*settings don't read/);
+  } finally { p.done(); }
+});
+
+test("tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too", () => {
+  const p = parent();
+  try {
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "elsewhere.model-token"), "8850 t");
+    const w = p.ws("Alpha", { mcpPort: 7790 });
+    let r = p.setup(w, "--app", "elsewhere");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--app elsewhere is already the app of a model-service token on this machine/);
+    r = p.setup(w, "--model-port", "8850");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--model-port 8850 is already the port of elsewhere's model-service token/);
+    r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(w).app, "alpha");
+    // its launch wrote a token; off and on again: still alpha, its own token isn't someone else's
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "alpha.model-token"), `${p.auto(w).modelPort} t`);
+    assert.equal(p.setup(w, "--off").status, 0);
+    assert.equal(p.auto(w), undefined);
+    r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(w).app, p.auto(w).modelPort], ["alpha", 8790]);
+    assert.doesNotMatch(r.stdout, /taken/);
+    // another workspace with the same name still can't take alpha (the token is alpha's)
+    const b = p.ws("alpha-copy", { name: "Alpha", mcpPort: 7795 });
+    r = p.setup(b);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(b).app, "alpha-2");
+  } finally { p.done(); }
+});
+
+test("--app must be able to name a token file; a key in a broken neighbour's text isn't an id in use", () => {
+  const p = parent();
+  try {
+    const broken = p.ws("Broken", { mcpPort: 7791 });
+    fs.writeFileSync(path.join(broken, ".claude", "mendix-project.json"), '{ "name": "Broken", "autonomous": { "app": "zeta", ');
+    const w = p.ws("App", { mcpPort: 7790 });
+    for (const bad of ["../evil", "a/b", "x:y", "a..b"]) {
+      const r = p.setup(w, "--app", bad);
+      assert.equal(r.status, 1, bad);
+      assert.match(r.stderr, /can't name a model-service token/);
+    }
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(w).app, "app", "the key \"app\" in Broken's text isn't the id app");
+    const z = p.ws("Zeta", { mcpPort: 7792 });
+    assert.equal(p.setup(z).status, 0);
+    assert.equal(p.auto(z).app, "zeta-2", "the value \"zeta\" in Broken's text is");
+  } finally { p.done(); }
+});
+
+test("--off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's", () => {
+  const p = parent();
+  try {
+    const state = (w) => path.join(w, ".claude", "state", "autonomous-app");
+    // custom ports survive off and on again, and the record names this workspace
+    const w = p.ws("A", { mcpPort: 7790 });
+    assert.equal(p.setup(w, "--model-port", "9100", "--review-port", "9101").status, 0);
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "a.model-token"), "9100 t");
+    assert.equal(p.setup(w, "--off").status, 0);
+    const rec = JSON.parse(fs.readFileSync(state(w), "utf8"));
+    assert.deepEqual(rec, { workspace: path.resolve(w), app: "a", modelPort: 9100, reviewPort: 9101 });
+    let r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(w).app, p.auto(w).modelPort, p.auto(w).reviewPort], ["a", 9100, 9101]);
+    assert.doesNotMatch(r.stdout, /notes:/);
+    // its own token on another port than the kept one: a note
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "a.model-token"), "9200 t");
+    r = p.setup(w);
+    assert.match(r.stdout, /a's model-service token is for port 9200, not 9100/);
+    // --app equal to its own id, while a neighbour has it too: refused (only its own token is its own)
+    p.ws("B", { mcpPort: 7791, autonomous: { app: "a", modelPort: 8791, reviewPort: 8811 } });
+    r = p.setup(w, "--app", "a");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--app a is already B's app/);
+    assert.equal(p.setup(w, "--off").status, 0);
+    r = p.setup(w, "--app", "a");
+    assert.equal(r.status, 1, "after --off too");
+    assert.match(r.stderr, /--app a is already B's app/);
+    // a copy made elsewhere carrying the record takes nothing from it: the id stays the token's
+    const away = fs.mkdtempSync(path.join(p.dir, "away-"));
+    const c = path.join(away, "A");
+    fs.cpSync(w, c, { recursive: true });
+    r = p.setup(c);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(c).app, "a-2", "a is the token's (and B's)");
+    assert.match(r.stdout, /autonomous-app was written for .*, not this one \(a copy\?\)/);
+    // a record whose id can't name a token file is ignored
+    const d = p.ws("D", { mcpPort: 7793 });
+    fs.mkdirSync(path.join(d, ".claude", "state"), { recursive: true });
+    fs.writeFileSync(state(d), JSON.stringify({ workspace: path.resolve(d), app: "..\\..\\evil", modelPort: 9300 }));
+    r = p.setup(d);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(d).app, p.auto(d).modelPort], ["d", 8793]);
+    assert.match(r.stdout, /can't name a model-service token; it is ignored/);
+  } finally { p.done(); }
+});
