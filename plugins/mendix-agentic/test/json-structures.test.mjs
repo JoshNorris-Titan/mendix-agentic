@@ -149,7 +149,8 @@ test("json.mjs: with no model service the command says how to get one, and never
     const r = spawnSync("node", [path.join(SCRIPTS, "json.mjs"), "create", "Shop.JSON_Order", path.join(ws, "sample.json")],
       { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: ws, LOCALAPPDATA: ws } });
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stderr, /no model service token/);
+    // no autonomous.app here: model.mjs says the settings need one (review round 3 of SPB-090) rather than "no model service token for undefined"
+    assert.match(r.stderr, /no app for the model service: the workspace's autonomous settings need an app/);
     assert.match(r.stderr, /autonomous\.modelPort/);
     assert.match(r.stderr, /no unsaved work, close it and reopen it through the\s+suite/);
     assert.match(r.stderr, /the open-studio-pro skill/);
