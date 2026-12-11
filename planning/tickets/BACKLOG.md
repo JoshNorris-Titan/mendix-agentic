@@ -11,8 +11,7 @@ _130 tickets, 31 open._
 | --- | --- |
 | backlog | 26 |
 | ready | 1 |
-| in-progress | 1 |
-| in-review | 3 |
+| in-review | 4 |
 | done | 91 |
 | cancelled | 8 |
 
@@ -21,7 +20,7 @@ _130 tickets, 31 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-056](SPB-056-prove-mf-build-s-other-step-kinds-on-studio-pro.md) | Prove mf-build's other step kinds on Studio Pro 11.12.x | task | in-review | P3 | M |
-| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | in-progress | P3 | M |
+| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | in-review | P3 | M |
 | [SPB-097](SPB-097-starter-setup-runs-jobs-mjs-instead-of-parking-t.md) | Starter setup runs jobs.mjs instead of parking the scheduled events | story | in-review | P3 | M |
 | [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | in-review | P3 | S |
 
@@ -140,7 +139,7 @@ _done · 8/8 done_
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
 | [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | backlog | P3 | S |
 | [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | done | P3 | S |
-| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | in-progress | P3 | M |
+| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | in-review | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | done | P3 | S |
 | [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | done | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | done | P3 | S |

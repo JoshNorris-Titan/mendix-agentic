@@ -2,7 +2,7 @@
 id: SPB-093
 title: Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15
 type: spike
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: M
