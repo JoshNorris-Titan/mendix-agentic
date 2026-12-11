@@ -1,0 +1,35 @@
+{
+ "throwaway": {
+  "version": "11.12.6",
+  "at": "2026-12-11T16:46:27.545Z",
+  "spb099": {
+   "refused": {
+    "status": 2,
+    "stdout": "REFUSED   MyFirstModule.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.\nNothing written.",
+    "wrote": false
+   },
+   "accepted": {
+    "status": 0,
+    "wrote": true
+   }
+  },
+  "mxAfter": "The app contains: 0 errors."
+ },
+ "ameristar-1115-proof": {
+  "version": "11.15.0",
+  "at": "2026-12-11T16:44:43.690Z",
+  "spb099": {
+   "refused": {
+    "status": 2,
+    "stdout": "REFUSED   Main.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.\nNothing written.",
+    "wrote": false
+   },
+   "accepted": {
+    "status": 0,
+    "wrote": true
+   }
+  },
+  "mxAfter": "The app contains: 0 errors."
+ },
+ "note": "From planning/tools/prove-mf-build-steps.mjs (SPB-056 evidence). A queued call to <Module>.ZZ056_Helper (returns Integer) refused before writing; a queued call to ZZ056_Void (returns Nothing) built."
+}

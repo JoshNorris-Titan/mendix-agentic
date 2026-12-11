@@ -2,7 +2,7 @@
 id: SPB-099
 title: mf-build refuses a queued call to a value-returning microflow
 type: story
-status: backlog
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,6 +20,36 @@ Optional, from SPB-053 (2026-12-10): jobs.mjs queue-use now refuses calls that r
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] `mf-build.mjs` refuses, before writing any payload (exit 2, "Nothing written."), a spec with a queued call to a microflow that returns a value (CE7033), naming what it returns; also a queued call with `out`, a called microflow it can't read, and a queued call with no port or no connection. A queued call to one that returns Nothing still builds.
+- [x] Unit tests with a fake connection (11.12.6's read shape: `depth` refused, paths one level; 11.15's: a whole read leaves a Void return type out)
+- [x] Proven live on 11.12.6 (throwaway) and 11.15.0 (Ameristar copy)
+- [x] Docs say so: `scripts.md` (mf-build section), `tested-limits.md`, `research-notes.md`
 
 ## Notes
+
+2026-12-11 (autonomous session; Gate 1 and final approval skipped by Josh's pre-approval, recommended options taken).
+
+**Decision (recommended option):** check the called microflow's real return type over the Studio Pro connection
+(read-only), not only the spec. A spec-only check could catch `out` on a queued call but not a value-returning
+target. So with a queued call in the spec, mf-build now needs `--mcp-port` (or the workspace's `mcpPort`) and Studio Pro
+open on the app; without them it refuses rather than guessing. `--compare` (writes nothing) doesn't check. Java action
+calls aren't built by mf-build, so CE7038 doesn't apply here.
+
+**Code.** New `skills/studio-pro-authoring/scripts/lib/mf-queue-check.mjs` (`queuedCalls`, `returnTypeOf`,
+`queuedCallProblems`); `lib/mcp.mjs` `readProperties` (reads `/microflowReturnType` by path: on 11.15 a whole read
+leaves a Void return type out, and 11.12.6 refuses `depth`; on 11.17 it reads the document). `mf-build.mjs` runs the
+check after the version is known, before the 11.17 scripts and before `outline.json`/`ops.json`. The existing
+`planning/tools/prove-mf-build-queue.mjs` now passes `--mcp-port`.
+
+**Evidence.**
+- Unit: `node --test plugins/mendix-agentic/test/mf-build.test.mjs` 12 pass, 0 fail
+  (`planning/reviews/SPB-099-evidence/mf-build-tests.txt`); the SPB-099 tests fail on the old script (checked by
+  swapping in `HEAD`'s `mf-build.mjs`: 6 of 12 fail, the SPB-099 and SPB-056 ones). `mf-lisp.test.mjs` 7 pass.
+- Live (`planning/reviews/SPB-099-evidence/live-refusal.json`, from `prove-mf-build-steps.mjs`): on 11.12.6 and
+  11.15.0 a queued call to `ZZ056_Helper` (Integer) → exit 2, "REFUSED ... returns an Integer; only a microflow
+  that returns Nothing can run on a task queue (Studio Pro: CE7033)", nothing written; a queued call to
+  `ZZ056_Void` built; `mx check` 0 errors afterwards.
+- `prove-mf-build-queue.mjs throwaway` re-run with the port: PASS, 0 errors
+  (`planning/reviews/SPB-099-evidence/mf-build-queue-throwaway.json`).
+- Not run on 11.12.2 or 11.17.0. On 11.17 `returnTypeOf` reads the `microflowReturnType` shape seen in the SPB-070
+  fixture, but the script-connection read path isn't tested end to end.

@@ -57,7 +57,7 @@ await ms("POST", "/model/units", { unitJson: freshIds({ $ID: "q", $Type: "Queues
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spb051-mfb-"));
 const spec = { name: "ZZ051_MfbCaller", module: MOD, steps: [{ kind: "call", microflow: `${MOD}.ZZ051_MfbTarget`, queue: `${MOD}.ZZ051_MfbQ`, ...(noRetry ? {} : { retry: { kind: "exponential", retries: 4, initial: 2, max: 60, unit: "minutes" } }) }] };
 fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
-execFileSync(process.execPath, [path.join(here, "../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mf-build.mjs"), "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", version], { encoding: "utf8" });
+execFileSync(process.execPath, [path.join(here, "../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mf-build.mjs"), "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", version, "--mcp-port", String(A.port)], { encoding: "utf8" });
 const outline = JSON.parse(fs.readFileSync(path.join(dir, "outline.json"), "utf8"));
 const ops = JSON.parse(fs.readFileSync(path.join(dir, "ops.json"), "utf8"));
 const { rpc } = await connect(A.port);

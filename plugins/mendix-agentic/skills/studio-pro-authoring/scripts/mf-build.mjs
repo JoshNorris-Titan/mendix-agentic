@@ -34,6 +34,10 @@
 //                                                     retry (queued calls only): {kind:"fixed", retries?, interval?,
 //                                                     unit?} or {kind:"exponential", retries?, initial?, max?, unit?};
 //                                                     unit is seconds|minutes|hours. Defaults are Studio Pro's.
+//                                                     A queued call's microflow must return Nothing (CE7033) and a
+//                                                     queued call takes no out: mf-build reads each one over the
+//                                                     connection (--mcp-port, else the workspace's mcpPort) and
+//                                                     refuses before writing (SPB-099).
 //   {kind:"retrieve", entity, xpath?, out, first?, range?:{offset, limit}, sort?:[{attribute, order}]}
 //   {kind:"retrieve", from, association, out}        by association
 //   {kind:"create", entity, out, commit?:"Yes"|"No", items:{Attr: expr}}
@@ -58,8 +62,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
-import { connect, readDocument } from "./lib/mcp.mjs";
+import { connect, readDocument, readProperties } from "./lib/mcp.mjs";
 import { createScript, finishScript, idsFromRead, updateScript } from "./lib/mf-lisp.mjs";
+import { queuedCalls, queuedCallProblems } from "./lib/mf-queue-check.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["compare", "update"]);
 function stop(code, msg) { console.log(msg); process.exit(code); }
@@ -240,6 +245,21 @@ const objectReturnType = /^11\.12\./.test(String(version ?? ""));
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
+
+// ---- Queued calls: the called microflow must return Nothing (SPB-099) -----------------------
+// The write is accepted and reads back, then mx check fails with CE7033 (SPB-053). Read each called microflow over the
+// connection (read-only) and refuse before anything is written. --compare writes nothing, so it doesn't check.
+if (!opts.compare && queuedCalls(spec.steps).length) {
+  const port = Number(opts["mcp-port"] || readProject(findWorkspace()).mcpPort);
+  if (!port) stop(2, "NO PORT: a queued call's microflow must return Nothing (CE7033), and mf-build reads it over the connection to check. Pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
+  let client;
+  try { client = await connect(port, { timeoutMs: 30000 }); }
+  catch (e) { stop(2, `NO CONNECTION on port ${port} (${e.message}): a queued call's microflow must return Nothing (CE7033), and mf-build reads it to check. Open the app in Studio Pro first.`); }
+  // by path: 11.15 leaves a Void return type out of a whole read, 11.12.x refuses depth (SPB-056)
+  const problems = await queuedCallProblems(spec, async (name) => ({ microflowReturnType: (await readProperties(client, "Microflows$Microflow", name, ["/microflowReturnType"]))["/microflowReturnType"] }));
+  if (problems.length) stop(2, problems.map((p) => `REFUSED   ${p}`).join("\n") + "\nNothing written.");
+}
+
 
 // ---- Studio Pro 11.17 and later: Lisp scripts ------------------------------------------------
 const vm = /^(\d+)\.(\d+)/.exec(String(version ?? ""));

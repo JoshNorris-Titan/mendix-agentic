@@ -75,6 +75,19 @@ export async function readDocument(client, documentType, name, { depth = 4 } = {
   return res.results[0].result;
 }
 
+// Some properties of one document by JSON pointer: { [path]: value }, undefined for a path the read couldn't find. On
+// 11.17 (a script connection) the document is read and the paths looked up in it. 11.15 leaves defaults out of a whole
+// read (a Void microflowReturnType isn't there) but answers them read by path (SPB-056).
+export async function readProperties(client, documentType, name, paths) {
+  const at = (doc, p) => p.split("/").filter(Boolean).reduce((v, k) => (v == null ? undefined : v[k]), doc);
+  if ((await client.kind()) === "script") {
+    const doc = await readDocument(client, documentType, name, { depth: 3 });
+    return Object.fromEntries(paths.map((p) => [p, at(doc, p)]));
+  }
+  const res = await client.json("ped_read_document", { documentType, ...(name ? { documentName: name } : {}), paths });
+  return Object.fromEntries(paths.map((p, i) => { const r = res.results.find((x) => x.path === p) ?? res.results[i]; return [p, r && !r.error ? r.result : undefined]; }));
+}
+
 // The documents of one type in a module: [{ qualifiedName, name, folder }].
 export async function findDocuments(client, moduleName, documentType) {
   if ((await client.kind()) === "script") {

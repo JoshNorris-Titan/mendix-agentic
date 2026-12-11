@@ -111,7 +111,11 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
   existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools). The called microflow
   or Java action must return Nothing: a queued call to one that returns a value is `CE7033` (microflow) or
-  `CE7038` (Java action) at `mx check` (SPB-053); `queue-use` refuses it, `mf-build.mjs` does not check it.
+  `CE7038` (Java action) at `mx check` (SPB-053). `queue-use` refuses it, and so does `mf-build.mjs` (SPB-099):
+  with a queued call in the spec it reads each called microflow's return type over the connection
+  (`--mcp-port`, else the workspace's `mcpPort`; read-only) and refuses, exit 2 with nothing written, a value, a
+  microflow it can't read, a queued call with `out`, or no port or no connection. Studio Pro must be open on the
+  app to build a spec with a queued call. Proven live on 11.12.6 and 11.15.0 (SPB-099 evidence).
 
 A spec, for the shape (step kinds are listed in the script's header):
 
