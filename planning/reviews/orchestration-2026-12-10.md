@@ -224,3 +224,7 @@ Releases: end of wave 1, end of wave 2.
 - Suite at 7245e55 default concurrency (load test): 867/861/0/6, 4 min, NO crash. RELEASED mendix-agentic 2.29.0 (689fa49 = main =
   release = tag); changelog reviewed (11 findings taken in). SPB-093 DONE; follow-ups SPB-145..148.
   Backlog left: laptop-only (SPB-091, 077, 039 rest, 117, 134), held for real events (034, 075, 079, 080), new follow-ups.
+- LAPTOP over SSH (studio-box key ~/.ssh/codingjosh, Host codingjosh). Laptop's own repo has stale uncommitted 2.23.0 work: untouched;
+  fresh clone mendix-agentic-sb used instead. sb-run.ps1 runs scripts in Josh's desktop session (scheduled task). Wi-Fi dropped once.
+  SPB-039 DONE (DataConnect + Purchasing block removed, backups in Mendix\_sb-backups). SPB-117: postComments set; CLAUDE.md sections
+  restored because WebCoQuote is on 2.25.0 (blocked until it takes >= 2.27.0). Agent running SPB-077 -> 134 -> 091 on the laptop.
