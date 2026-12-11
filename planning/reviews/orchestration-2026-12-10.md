@@ -126,3 +126,9 @@ Releases: end of wave 1, end of wave 2.
   Follow-ups: SPB-050 on 11.12.6 + vc.mjs end to end with Josh's real pass; private constants with no value count as commit errors
   but mx check/check-all miss them; 15 s gap between module creates (SPB-042 hang seen on 11.15).
   Reviewer F running. 11.12.6 lane resumed with the Studio Pro slot (SPB-101 to finish).
+- SPB-090/094/096/100 round 3 (f6de373 19e340f 6ce741d ebba8fb 75d3949): I re-ran review-e probes (token/home/port checks pass;
+  budget probe models old code — new test pins worst case <= 85 s from process start). MERGED. Tests on main 110/110.
+  Follow-ups: apps.json entry with no mpr exits 0 after an error; reserved names (CON...) pass the token rule.
+- 11.12.6 lane done: 3d2147a SPB-098, 8ec9687 SPB-089, fa65551 SPB-101 (verdict: fetch not shown either way; 15 s gap stays).
+  Studio Pro closed, port 7782. Reviewer G running. Follow-ups: spike with auto git fetch off; repro/prove scripts use paced().
+- SPB-095 11.17 re-proof agent launched (has the Studio Pro slot).

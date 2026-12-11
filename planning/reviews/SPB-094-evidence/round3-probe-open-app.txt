@@ -61,3 +61,11 @@ WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --we
 exit 1
 settings: model port 8799 from apps.json; args '' from apps.json; token name proof from the apps.json key
 open-app: node isn't on PATH; open-app.ps1 needs Node.js for the suite's launch checks. Install it, or add its folder to PATH, and run this again
+
+### 9 version '11.17.0 "x' passed to node -e
+exit 0
+settings: model port 8810 from apps.json; args '' from apps.json; token name s1117 from the apps.json key
+not side by side: Studio Pro 11.17.0 "x refuses while another Studio Pro 11.17.0 "x is open (they share one MCP port setting)
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.17.0 "x's MCP port to 54470
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\LocalAppData\mendix-agentic\s1117.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --web-server-port=8810 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\Real Project\main\App.mpr"

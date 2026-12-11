@@ -1,0 +1,19 @@
+✔ app URL: explicit, then MX_APP_URL, then localAppUrl, then :8080 (1.4981ms)
+✔ app URL: the address the last local run answered on (.claude/state/app-url) comes before localAppUrl (SPB-076) (5.7125ms)
+✔ app URL: anything that is not this machine is refused (0.3316ms)
+✔ names must be kebab-case (0.3165ms)
+✔ recordings go under Desktop\artifacts\recordings\<project>\<ticket> (0.3684ms)
+✔ no Playwright: a clear stop that says how to install it, not a stack trace or a retired skill (1.9896ms)
+✔ popup scope falls back to the page; grid selectors quote captions (0.2234ms)
+✔ target: app by default or deployed (2.0449ms)
+✔ settings: a bad target falls back to app and says so (0.5159ms)
+✔ deployed URL: the configured https address only, never production or this machine (1.204ms)
+✔ deployed: look only, except for the listed change accounts (0.9137ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.732

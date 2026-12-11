@@ -1,0 +1,24 @@
+✔ json tree: every fixture sample builds exactly the tree Studio Pro 11.15.0 built, or is refused on purpose (41.3992ms)
+✔ json tree: names follow Studio Pro (Humanizer singulars, reserved words, numbering ignoring case) (0.8212ms)
+✔ json tree: types and values follow Studio Pro (Integer/Long/Decimal, dates, strings) (0.4873ms)
+✔ json tree: dates Newtonsoft can't parse stay text; odd forms come out as Newtonsoft writes them (0.2559ms)
+✔ json tree: refuses samples that lose a type, muddle a list or aren't JSON (0.9735ms)
+✔ json tree: diffFields lists the fields added and removed (0.3356ms)
+✔ json.mjs: create writes the tree, reads it back, and refuses a second create (2.467ms)
+✔ json.mjs: a write that doesn't read back as written fails (0.6043ms)
+✔ json.mjs: update replaces the tree, lists fields added and removed, and names the mappings that use it (3.8797ms)
+✔ json.mjs: with no model service the command says how to get one, and never to use MCP (102.7616ms)
+✔ json mapping: entities, associations and both mappings follow the rules mx check 11.15.0 accepted (1.9734ms)
+✔ json mapping: refuses what it can't map (a list at the top, a list of lists) (0.2413ms)
+✔ json.mjs: mapping creates the entities, then the mappings, and refuses clashes (6.7522ms)
+✔ json.mjs: mapping checks names before writing anything, and a later call reuses the same entities (5.5768ms)
+✔ json.mjs: a failed read-back removes everything the call made (2.1897ms)
+✔ json mapping: reserved words never become entity or attribute names (0.3951ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.328
