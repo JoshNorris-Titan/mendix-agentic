@@ -192,7 +192,8 @@ const FULL_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
 // The ticket work that ends setup's approval, as a list of reasons (empty: none yet).
 export function ticketWork() {
   const found = [];
-  if (process.env.MENDIX_TICKET) found.push(`MENDIX_TICKET is set (${process.env.MENDIX_TICKET.trim()})`);
+  // blank or spaces is no ticket (handTicket trims it the same way)
+  if (process.env.MENDIX_TICKET?.trim()) found.push(`MENDIX_TICKET is set (${process.env.MENDIX_TICKET.trim()})`);
   if (currentTicket()) found.push(`a current ticket (${currentTicket()})`);
   const names = (dir, ok) => { try { return fs.readdirSync(dir).filter(ok); } catch { return []; } };
   const records = names(gate1Dir(), (n) => n.toLowerCase().endsWith(".json"));

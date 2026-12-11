@@ -364,5 +364,8 @@ test("a folder named setup.md is no ledger; date-only or numeric times count for
     fs.mkdirSync(path.join(w.ws, "work", "gate-1"), { recursive: true });
     fs.writeFileSync(path.join(w.ws, "work", "gate-1", "T-7.JSON"), "{}");
     assert.match(evalIn(w, "a.setupGate()").reason, /a Gate 1 record \(work\/gate-1\/T-7\.JSON\)/);
+    fs.rmSync(path.join(w.ws, "work", "gate-1"), { recursive: true });
+    // a blank MENDIX_TICKET is no ticket
+    assert.equal(writeGate(w, { MENDIX_TICKET: "  " }).ok, true);
   } finally { w.done(); }
 });
