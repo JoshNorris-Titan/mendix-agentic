@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.29.0 (2026-12-11)
+
+**What a project must do:**
+- **Two workspaces on 11.12.6 or 11.15.0 that may be open together need different `mcpPort`s and model ports**, as on
+  11.17.0. Every launch, the dry run included, warns when another workspace this Studio Pro version has already opened
+  has the same `mcpPort`; nothing warns about a shared model port until the other app is open.
+- **Two checkouts of the same app on 11.12.6 or 11.15.0 that may be open together also need different
+  `autonomous.app` names** (and so different model-service tokens) if both start the model service; otherwise the
+  second launch is refused while the first is open.
+- Nothing else.
+
+**Two Studio Pros of 11.12.6 or 11.15.0 can be open at once (SPB-093), as on 11.17.0.** On these versions, as on
+11.17.0, a running Studio Pro doesn't follow a port another launch writes to the version's shared setting. So the
+suite's launchers (`/open-studio-pro`, a hands-off run's `open-app.ps1`, session start, and `revive.mjs`) no longer
+refuse because another Studio Pro of the same version is open. Each launch still takes the version's launch lock; new
+on these versions, it holds the port guard until its Studio Pro has read the port, then proves the port is served by
+the Studio Pro it just started (`WRONG`, or `UNPROVEN` when Windows' listener table can't be read; both stop the
+launch) and reports any other Studio Pro of the version whose port moved (`MOVED`, a warning). More than two isn't
+refused but wasn't tried.
+- Still refused on every version: the same app open twice, a Studio Pro whose version can't be read, the MCP port
+  already listening, and less than 1.5 GB of memory free (checked before the launch and again inside the lock, not
+  while Studio Pro runs). On a side-by-side version, a launch that starts the model service is also refused while
+  another checkout of the same app serves that app's model-service token.
+- **Session start** on these versions locks per workspace, not per version: a second session starting at the same
+  moment is told another launch of the app is already running and to run `/open-studio-pro` once it's done.
+- **`revive.mjs`** no longer refuses a reopen because another Studio Pro of the version is open. New and stricter: when
+  the port shows as held by Windows' HTTP listener (pid 4), it reopens only if the listener table names the hung Studio
+  Pro, so a revive that used to go ahead can now refuse.
+- Every launch on these versions reads `%LOCALAPPDATA%\Mendix\Settings.sqlite` read-only to find the workspaces the
+  version knows (for the shared-port warning; skipped if it can't be read). The dry run shows the side-by-side steps.
+- Proven with `/open-studio-pro` on two copies each of an Ameristar Orion X proof app (11.15.0) and the suite's
+  throwaway (11.12.6): both open at once, each on its own MCP and model port; Preferences OK in one moved neither;
+  closing either left the other answering; a joint launch took turns through the lock and both came up proven; a dry
+  run of a copy that was already open refused it. The port guard never had to put a port back in those runs; it was
+  checked against a copy of 11.15.0's real settings row. Not run on these versions: the hands-off launcher
+  (`open-app.ps1`, with `--enable-automation-mode`), the session-start launch, a `revive.mjs` reopen, and the refusal
+  when two checkouts share one model-service token; those follow the same switch and are tested with fakes only.
+  11.12.2 is not side by side.
+- Known limit, as on 11.17.0: a preference changed by hand in one Studio Pro can be lost when another of the same
+  version closes later, since each writes its whole settings row back. The next launch sets the port again.
+- Openers outside the suite keep their own rules: one that closes other Studio Pros of the version, or writes the port
+  without the version's launch lock (studio-box's Titan Time sign-in opener does both, SPB-144), will close a
+  side-by-side one or race a suite launch.
+
 ## 2.28.0 (2026-12-11)
 
 **What a project must do:**
