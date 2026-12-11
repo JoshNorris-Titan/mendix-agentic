@@ -171,3 +171,5 @@ Releases: end of wave 1, end of wave 2.
   Follow-ups: scripts still sending depth (app-run, find-affected-tests, probe-*); re-prove access-rules/ds-smoke on 11.12.6; SPB-099 on 11.17.
 - Reviewer J (099/056): no blocker; refusal holds on all shapes. Sent back: relativeMiddlePoint sent to unproven 11.12.2 (limit to 11.12.6,
   fix overclaims); prove-mf-build-steps no cleanup on failure; readByPaths unbounded (1043 calls) + ds-smoke swallows; 11.17 doc; compare nit.
+- Reviewer I (097 round 2): no blocker. Sent back round 3: final pass could force-stop Josh's unsaved Studio Pro; kept/default ports
+  unvalidated (regression); concurrent start/end undoes end (8/40); id/port collision gaps; rename retry; worst-case ceiling; nits.
