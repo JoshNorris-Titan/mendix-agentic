@@ -1,0 +1,2 @@
+﻿until 12:38 (fetch a ends 12:38:00.4, b starts 12:38:30): [["2026-12-10 12:37:59.5000","2026-12-10 12:38:00.4000",null]]
+fatal on its own continuation line: {"start":"2026-12-10 12:40:00.0000","notes":false,"fatal":"couldn't find remote ref refs/notes/mx_metadata","end":"2026-12-10 12:40:01.0000","ok":false,"code":128,"edge":null}
