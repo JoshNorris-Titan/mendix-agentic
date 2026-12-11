@@ -184,3 +184,5 @@ Releases: end of wave 1, end of wave 2.
   port 7782, throwaway clean. Reviewer L on round 2 commits. Studio Pro slot FREE.
 - Reviewer K (097 round 3): no blocker; end marker / --no-force / final pass sound. Round 4 sent: setup-ids own-id exemption regression,
   --off loses ports, workspace copy takes original's id; nits. Told the agent this is the last round; I check round 4 myself by probes.
+- Reviewer L (099/056 round 2): no blocker. Last round sent: ds-smoke regex swallows child read failure (exit 0); batch index fallback
+  mis-assigns a dropped path; uncaught reads exit with the 'differences/flagged' code; 200-call cap too tight; nits. I verify by probes.
