@@ -232,3 +232,6 @@ Releases: end of wave 1, end of wave 2.
   SPB-091 (Brookfield dry run: token found, doctor all clear; Brookfield untouched; 177 staged template files uncommitted there).
   Laptop Studio Pros closed, ports restored (11.12.2 7787, 11.12.6 7782). Branch fetched by bundle (f8458d2 1ddfcaa 8793101).
   Reviewer O running. Then merge, release 2.30.0, close 077/134/091.
+- Reviewer O on sb-laptop-tickets: no blockers; 3 should-fix (probe not re-runnable, SPB-134 crit 4 release not done, starter
+  migrations.md range advice stale) + 9 nits. Sent back to laptop agent. Josh asked to commit Brookfield: chose "everything via Studio
+  Pro, local only, no push". Laptop agent doing that first (commit-only button, never CommitandPush), then the fixes in a worktree here.
