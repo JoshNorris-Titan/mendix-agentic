@@ -158,3 +158,121 @@ listener: pid 4400 -> HTTP://127.0.0.1:8803:127.0.0.1/
 listener: pid 4400 -> HTTP://LOCALHOST:7802/MCP/
 listener: pid 7720 -> HTTP://127.0.0.1:8804:127.0.0.1/
 listener: pid 7720 -> HTTP://LOCALHOST:7803/MCP/
+=== held both open, check 2 (A +12 min, B +11 min) 2026-12-11T18:16:00.3032330Z
+memory: free 3749 MB of 7966 MB
+studiopro pid 4400 11.15.0 ws 66 MB
+studiopro pid 7720 11.15.0 ws 127 MB
+row: {"at":"2026-12-11T18:16:00.546Z","version":"11.15.0","McpServerPort":7802,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:\\Users\\Josh\\Mendix\\Ameristar Orion X\\main\\App.mpr":"","C:\\Users\\Josh\\Mendix\\Talon Scheduler\\main\\Talon Scheduler.mpr":"","C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-1115-proof\\main\\App.mpr":""},"keys":115}
+mcp 7802 : {"port":7802,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+mcp 7803 : {"port":7803,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+model ameristar-1115-a : {"app":"ameristar-1115-a","port":8803,"status":200,"modules":13,"sample":["Atlas_Core","Atlas_Web_Content","DataWidgets","NanoflowCommons"]}
+model ameristar-1115-b : {"app":"ameristar-1115-b","port":8804,"status":200,"modules":13,"sample":["Atlas_Core","Atlas_Web_Content","DataWidgets","NanoflowCommons"]}
+model listener: TCP 127.0.0.1:8803 0.0.0.0:0 LISTENING 4
+model listener: TCP 127.0.0.1:8804 0.0.0.0:0 LISTENING 4
+lock (C:\Users\Josh\Mendix\spb-1115-proof): studiopro pid 4400
+which-app:
+  == Ameristar Orion X: C:\Users\Josh\Mendix\spb-1115-proof\main
+    ok    main is open in Studio Pro, pid 4400
+    ok    port 7802 is served by that same Studio Pro
+  PROVEN
+  exit 0
+lock (C:\Users\Josh\Mendix\spb-1115-proof-b): studiopro pid 7720
+which-app:
+  == Ameristar 11.15 second copy (SPB-093): C:\Users\Josh\Mendix\spb-1115-proof-b\main
+    ok    main is open in Studio Pro, pid 7720
+    ok    port 7803 is served by that same Studio Pro
+  PROVEN
+  exit 0
+listener: pid 4400 -> HTTP://127.0.0.1:8803:127.0.0.1/
+listener: pid 4400 -> HTTP://LOCALHOST:7802/MCP/
+listener: pid 7720 -> HTTP://127.0.0.1:8804:127.0.0.1/
+listener: pid 7720 -> HTTP://LOCALHOST:7803/MCP/
+## close A (pid 4400) with B open
+2026-12-11T18:16:15.4227796Z closing studiopro pid 4400 (C:\Users\Josh\Mendix\spb-1115-proof)
+closed: pid 4400; lock present: False
+=== after closing A 2026-12-11T18:16:22.5481545Z
+memory: free 3655 MB of 7966 MB
+studiopro pid 7720 11.15.0 ws 163 MB
+row: {"at":"2026-12-11T18:16:22.773Z","version":"11.15.0","McpServerPort":7802,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:\\Users\\Josh\\Mendix\\Ameristar Orion X\\main\\App.mpr":"","C:\\Users\\Josh\\Mendix\\Talon Scheduler\\main\\Talon Scheduler.mpr":"","C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-1115-proof\\main\\App.mpr":""},"keys":115}
+mcp 7802 : {"port":7802,"error":"ECONNREFUSED"}
+mcp 7803 : {"port":7803,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+model ameristar-1115-a : {"app":"ameristar-1115-a","error":"ECONNREFUSED"}
+model ameristar-1115-b : {"app":"ameristar-1115-b","port":8804,"status":200,"modules":13,"sample":["Atlas_Core","Atlas_Web_Content","DataWidgets","NanoflowCommons"]}
+model listener: TCP 127.0.0.1:8804 0.0.0.0:0 LISTENING 4
+lock (C:\Users\Josh\Mendix\spb-1115-proof): studiopro pid none
+which-app:
+  == Ameristar Orion X: C:\Users\Josh\Mendix\spb-1115-proof\main
+    --    main is not open in Studio Pro (no .mpr lock)
+    --    nothing is listening on port 7802 (or it can't be read on this system)
+  NOT PROVEN
+  exit 2
+lock (C:\Users\Josh\Mendix\spb-1115-proof-b): studiopro pid 7720
+which-app:
+  == Ameristar 11.15 second copy (SPB-093): C:\Users\Josh\Mendix\spb-1115-proof-b\main
+    ok    main is open in Studio Pro, pid 7720
+    ok    port 7803 is served by that same Studio Pro
+  PROVEN
+  exit 0
+listener: pid 7720 -> HTTP://127.0.0.1:8804:127.0.0.1/
+listener: pid 7720 -> HTTP://LOCALHOST:7803/MCP/
+## A relaunched beside B (launch-a-2.txt)
+18:16:29 start C:\Users\Josh\Mendix\spb-1115-proof
+18:16:29 == Ameristar Orion X
+18:16:29   checkout:   C:\Users\Josh\Mendix\spb-1115-proof\main (branch main; the project's is main)
+18:16:29   model:      C:\Users\Josh\Mendix\spb-1115-proof\main\App.mpr (last saved by Studio Pro 11.15.0)
+18:16:29   studio pro: C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe
+18:16:29   mcp port:   7802
+18:16:29   arguments:  (none)
+18:16:29   model svc:  127.0.0.1:8803 (a new token for ameristar-1115-a at launch)
+18:16:29   free RAM:   3.6 GB (needs 1.5 GB)
+18:16:30 port: {"version":"11.15.0","before":7802,"after":7802,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-16-30-064Z.bak"}
+18:16:30 model service: 127.0.0.1:8803, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1115-a.model-token
+18:16:51 lock: Ameristar Orion X is held by studiopro pid 8512
+18:16:56 mcp: {"port":7802,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+18:16:57 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+18:16:57 exit 0
+=== A relaunched beside B 2026-12-11T18:16:57.2678736Z
+memory: free 2672 MB of 7966 MB
+studiopro pid 7720 11.15.0 ws 163 MB
+studiopro pid 8512 11.15.0 ws 735 MB
+row: {"at":"2026-12-11T18:16:57.434Z","version":"11.15.0","McpServerPort":7802,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:\\Users\\Josh\\Mendix\\Ameristar Orion X\\main\\App.mpr":"","C:\\Users\\Josh\\Mendix\\Talon Scheduler\\main\\Talon Scheduler.mpr":"","C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-1115-proof\\main\\App.mpr":""},"keys":115}
+mcp 7802 : {"port":7802,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+mcp 7803 : {"port":7803,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+model ameristar-1115-a : {"app":"ameristar-1115-a","port":8803,"status":200,"modules":13,"sample":["Atlas_Core","Atlas_Web_Content","DataWidgets","NanoflowCommons"]}
+model ameristar-1115-b : {"app":"ameristar-1115-b","port":8804,"status":200,"modules":13,"sample":["Atlas_Core","Atlas_Web_Content","DataWidgets","NanoflowCommons"]}
+model listener: TCP 127.0.0.1:8803 0.0.0.0:0 LISTENING 4
+model listener: TCP 127.0.0.1:8804 0.0.0.0:0 LISTENING 4
+lock (C:\Users\Josh\Mendix\spb-1115-proof): studiopro pid 8512
+lock (C:\Users\Josh\Mendix\spb-1115-proof-b): studiopro pid 7720
+listener: pid 7720 -> HTTP://127.0.0.1:8804:127.0.0.1/
+listener: pid 7720 -> HTTP://LOCALHOST:7803/MCP/
+listener: pid 8512 -> HTTP://127.0.0.1:8803:127.0.0.1/
+listener: pid 8512 -> HTTP://LOCALHOST:7802/MCP/
+## close B (pid 7720) with A open
+2026-12-11T18:17:06.6621453Z closing studiopro pid 7720 (C:\Users\Josh\Mendix\spb-1115-proof-b)
+closed: pid 7720; lock present: False
+=== after closing B 2026-12-11T18:17:13.7469305Z
+memory: free 2845 MB of 7966 MB
+studiopro pid 8512 11.15.0 ws 814 MB
+row: {"at":"2026-12-11T18:17:13.923Z","version":"11.15.0","McpServerPort":7803,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:\\Users\\Josh\\Mendix\\Ameristar Orion X\\main\\App.mpr":"","C:\\Users\\Josh\\Mendix\\Talon Scheduler\\main\\Talon Scheduler.mpr":"","C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-1115-proof\\main\\App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-1115-proof-b\\main\\App.mpr":""},"keys":115}
+mcp 7802 : {"port":7802,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+mcp 7803 : {"port":7803,"error":"ECONNREFUSED"}
+model ameristar-1115-a : {"app":"ameristar-1115-a","port":8803,"status":200,"modules":13,"sample":["Atlas_Core","Atlas_Web_Content","DataWidgets","NanoflowCommons"]}
+model ameristar-1115-b : {"app":"ameristar-1115-b","error":"ECONNREFUSED"}
+model listener: TCP 127.0.0.1:8803 0.0.0.0:0 LISTENING 4
+lock (C:\Users\Josh\Mendix\spb-1115-proof): studiopro pid 8512
+which-app:
+  == Ameristar Orion X: C:\Users\Josh\Mendix\spb-1115-proof\main
+    ok    main is open in Studio Pro, pid 8512
+    ok    port 7802 is served by that same Studio Pro
+  PROVEN
+  exit 0
+lock (C:\Users\Josh\Mendix\spb-1115-proof-b): studiopro pid none
+which-app:
+  == Ameristar 11.15 second copy (SPB-093): C:\Users\Josh\Mendix\spb-1115-proof-b\main
+    --    main is not open in Studio Pro (no .mpr lock)
+    --    nothing is listening on port 7803 (or it can't be read on this system)
+  NOT PROVEN
+  exit 2
+listener: pid 8512 -> HTTP://127.0.0.1:8803:127.0.0.1/
+listener: pid 8512 -> HTTP://LOCALHOST:7802/MCP/
