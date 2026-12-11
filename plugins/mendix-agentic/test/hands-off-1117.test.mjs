@@ -20,7 +20,7 @@ test("run-app.ps1 clears .claude/state/app-url before a start and on a confirmed
   const startBlock = src.slice(start, src.indexOf("} else {", start));
   assert.ok(startBlock.indexOf("Clear-AppUrl") >= 0 && startBlock.indexOf("Clear-AppUrl") < startBlock.indexOf("'Run Locally'"), "cleared before Run Locally is pressed");
   assert.match(src, /Clear-AppUrl\n\s+"already stopped:/);
-  assert.match(src, /-not \(Test-StopEnabled\)\) \{ Clear-AppUrl; "stopped:/);
+  assert.match(src, /-not \(Test-StopEnabled 1\)\) \{ Clear-AppUrl; "stopped:/);   // one try in the wait loop (SPB-095)
   assert.match(src, /\[IO\.File\]::WriteAllText\(\$appUrlFile, "\$url`n"\)/);
 });
 
