@@ -156,3 +156,7 @@ Releases: end of wave 1, end of wave 2.
   Titan Time already clean. WebCoQuote, DataConnect, Purchasing are laptop-only.
 - Wave 1 CLOSED (c441f30): 17 done, follow-ups SPB-112..130. SPB-130 (prove-module-pace old token path; planning tests 2 fail on main)
   fixed by me (uncommitted, 33/33 planning tests), fresh reviewer running. Lesson: release check must also run planning/tools tests.
+- SPB-130 fixed + closed (c011e6a, fresh review clean, planning tests 33/33); SPB-131 filed (release steps run planning tests).
+- SPB-097 done on branch (3312af4 8b6b9ad e59fcc1 ea0fade): setup approval for model writes, revive --model-service, starter docs.
+  Fresh reviewer H running. Live proof needed on throwaway after merge (open w/o model service, revive, approval start, jobs, end).
+  Starter release needed too (dependency raised to the suite version that ships it).
