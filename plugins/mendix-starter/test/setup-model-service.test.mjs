@@ -21,7 +21,9 @@ const SUITE_RUNNER = path.join(STARTER, "scripts", "suite.mjs");
 
 // A workspace as scaffold-workspace makes it: the templates filled, the checkout with its .mpr.
 function newWorkspace() {
-  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-starter-ms-"));
+  // its own parent folder: setup.mjs looks at the workspaces beside it for app ids and ports in use
+  const ws = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "mx-starter-ms-")), "Orion X");
+  fs.mkdirSync(ws);
   const t = path.join(SKILLS, "scaffold-workspace", "templates");
   const fill = (f) => fs.readFileSync(path.join(t, f), "utf8").replace(/\{\{PORT\}\}/g, "7790").replace(/\{\{NAME\}\}/g, "Orion X")
     .replace(/\{\{CHECKOUT\}\}/g, "main").replace(/\{\{MPR\}\}/g, "OrionX.mpr").replace(/\{\{STUDIO_PRO_VERSION\}\}/g, "11.15.0");
@@ -40,7 +42,7 @@ test("the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the 
   try {
     // before: the template alone has no model service (what SPB-054 found)
     assert.equal(launchSettings(readSettings(ws)).settings.modelApp, null);
-    const r = spawnSync(process.execPath, [SUITE_RUNNER, "skills/autonomous/scripts/setup.mjs"], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_AGENTIC_ROOT: SUITE, CLAUDE_PROJECT_DIR: ws } });
+    const r = spawnSync(process.execPath, [SUITE_RUNNER, "skills/autonomous/scripts/setup.mjs"], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_AGENTIC_ROOT: SUITE, CLAUDE_PROJECT_DIR: ws, LOCALAPPDATA: path.join(path.dirname(ws), "_lad") } });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.doesNotMatch(r.stdout, /left for a person/, r.stdout);
     const project = readSettings(ws);
@@ -52,7 +54,7 @@ test("the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the 
     const s = launchSettings(project).settings;
     assert.deepEqual([s.modelApp, s.modelPort, s.port], ["orion-x", 8790, 7790]);
     assert.deepEqual(s.args, [], "Josh's own launch adds no automation mode");
-  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+  } finally { fs.rmSync(path.dirname(ws), { recursive: true, force: true }); }
 });
 
 // every `suite.mjs <path>` line in the starter's setup docs that names one of these scripts, as [file, path, args]
