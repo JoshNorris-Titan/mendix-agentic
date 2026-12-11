@@ -1,0 +1,16 @@
+﻿18:36:20 start C:\Users\josh52\Mendix\spb-throwaway-b
+18:36:20 == SPB Throwaway second copy (SPB-093)
+18:36:20   checkout:   C:\Users\josh52\Mendix\spb-throwaway-b (branch main; the project's is main)
+18:36:20   model:      C:\Users\josh52\Mendix\spb-throwaway-b\SPB Throwaway.mpr (last saved by Studio Pro 11.12.6)
+18:36:20   studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+18:36:20   mcp port:   7805
+18:36:20   arguments:  (none)
+18:36:20   model svc:  127.0.0.1:8806 (a new token for throwaway-1126-b at launch)
+18:36:20   free RAM:   4.0 GB (needs 1.5 GB)
+18:36:21 waiting: another launch of Studio Pro 11.12.6 is setting its port and starting (C:\Users\josh52\AppData\Local\Mendix\launch-11.12.6.lock); this one starts after it
+18:36:56 port: {"version":"11.12.6","before":7804,"after":7805,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-36-55-984Z.bak"}
+18:36:56 model service: 127.0.0.1:8806, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway-1126-b.model-token
+18:37:17 lock: SPB Throwaway second copy (SPB-093) is held by studiopro pid 8368
+18:37:25 mcp: {"port":7805,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+18:37:26 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+18:37:26 exit 0

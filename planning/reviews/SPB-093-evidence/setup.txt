@@ -1,0 +1,25 @@
+SPB-093 11.15.0 round: setup (2026-12-11, studio-box)
+
+A = C:\Users\Josh\Mendix\spb-1115-proof (existing proof copy of Ameristar Orion X, model checkout main\, origin = C:\Users\Josh\Mendix\spb-1115-proof-remote.git)
+    for this proof its .claude\mendix-project.json was set to mcpPort 7802, autonomous.app ameristar-1115-a, modelPort 8803,
+    reviewPort 8813 (.mcp.json to 7802); originals kept here as spb-1115-proof.*.original.json and put back at the end.
+B = C:\Users\Josh\Mendix\spb-1115-proof-b (robocopy /E of A, 1.49 GB, 5m30s)
+    main\ origin -> C:\Users\Josh\Mendix\spb-1115-proof-b-remote.git (git init --bare; pushed main and refs/notes/mx_metadata):
+      refs/heads/main c25fde6, refs/notes/mx_metadata 80eae55
+    workspace repo origin set to DISABLED-proof-copy-b (fetch and push): never the team server
+    .claude\mendix-project.json: name "Ameristar 11.15 second copy (SPB-093)", mcpPort 7803, autonomous.app ameristar-1115-b,
+    modelPort 8804, reviewPort 8814; .mcp.json -> 7803
+Ports chosen: MCP 7802/7803, model 8803/8804, review 8813/8814: none used by any other workspace or apps.json entry
+(grep of every mendix-project.json under C:\Users\Josh\Mendix and code\JoshNorris-Titan, and apps.json).
+apps.json: ameristar-1115-a (7802/8803), ameristar-1115-b (7803/8804).
+Launcher used: this worktree's plugins\mendix-agentic\skills\open-studio-pro\scripts\open-studio-pro.ps1, with 11.15.0
+added to launch.mjs SIDE_BY_SIDE_VERSIONS for the trial (committed only once the proof held).
+Machine at start: 7.97 GB RAM, ~3.4 GB free; another agent's Studio Pro 11.12.6 (pid 11296, Titan Time) open throughout.
+
+Review notes on the 11.15 runs (added after the no-context review):
+- "Each close wrote its own port back": proven only for B (row 7802 -> 7803 when B closed). A's close changed nothing
+  visible: the row already held A's 7802 after A's Preferences OK.
+- The port guard (hold-mcp-port.mjs) never fired: no "guard: put back" line in any launch log. In the joint launch B, after waiting on the
+  lock, wrote its port at 18:18:19.98Z, 1.7 s after A's last row save (log 12:18:18.29 local), so the lock alone held.
+  The reviewer's probe C:\Users\josh52\AppData\Local\Temp\claude\s\040752957511\scratchpad\review-m\probe-guard-1115.mjs
+  ran the guard on a copy of the real 11.15.0 row: "after overwrite to 7790, row says 52777 within 105 ms".

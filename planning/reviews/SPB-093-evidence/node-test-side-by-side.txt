@@ -1,0 +1,30 @@
+✔ side by side is proven on 11.15.0 and 11.17.0 only; every other version keeps the refusal (8.2161ms)
+✔ Get-OpenProblems: another 11.17.0 open is no refusal when side by side; the other refusals still fire (3600.086ms)
+✔ two launches on one version started together run one after the other; another version doesn't wait (8540.0777ms)
+✔ a launch that can't get the lock in time refuses and names it; a holder that dies frees it (5410.5793ms)
+✔ side by side, a launch refuses while another open Studio Pro serves the same app's model-service token (2307.3222ms)
+✔ both launchers hold the launch lock from before the port write until after the MCP check, and pass sideBySide (1.3594ms)
+✔ the port guard puts back only the one port text, and leaves a row that already says it alone (1.3986ms)
+✔ the MCP ports per process are read from the listener table, in the 11.15 and 11.17 forms (0.904ms)
+✔ the listener table read fails as unknown (null), never as a partial table (0.4395ms)
+✔ Test-PortServedBy: $true and $false from a table, $null when it can't be read or is empty (4524.2147ms)
+✔ Test-PortServedBy reads the listener table again before giving up: one failed read doesn't refuse a good launch (1993.6791ms)
+✔ Stop-PortGuard stops a guard that is still running, and a second call does nothing (799.0315ms)
+✔ the port guard puts the port back, through a busy database, and stops once the port listens (3588.0577ms)
+✔ the port guard stops when its launcher is gone, and gives up at its limit (3760.9456ms)
+✔ the port guard never creates a missing Settings.sqlite (80.4343ms)
+✔ the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen (1171.6049ms)
+✔ revive: on a side-by-side version the port refusal stands unless the listener table names the hung Studio Pro (0.3824ms)
+✔ the port guard's read and write are one transaction: a writer in between waits and isn't undone (3170.163ms)
+✔ side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't (27.1338ms)
+✔ a launch reports another Studio Pro of the version that stopped serving its port, and nothing else (419.9992ms)
+✔ revive: another Studio Pro of a side-by-side version doesn't stop a reopen; on other versions it still does (0.467ms)
+✔ open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time) (3.3857ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39512.6887

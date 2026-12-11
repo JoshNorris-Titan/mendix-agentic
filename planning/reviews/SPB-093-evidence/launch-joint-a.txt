@@ -1,0 +1,15 @@
+﻿18:17:37 start C:\Users\Josh\Mendix\spb-1115-proof
+18:17:38 == Ameristar Orion X
+18:17:38   checkout:   C:\Users\Josh\Mendix\spb-1115-proof\main (branch main; the project's is main)
+18:17:38   model:      C:\Users\Josh\Mendix\spb-1115-proof\main\App.mpr (last saved by Studio Pro 11.15.0)
+18:17:38   studio pro: C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe
+18:17:38   mcp port:   7802
+18:17:38   arguments:  (none)
+18:17:38   model svc:  127.0.0.1:8803 (a new token for ameristar-1115-a at launch)
+18:17:38   free RAM:   3.8 GB (needs 1.5 GB)
+18:17:38 port: {"version":"11.15.0","before":7802,"after":7802,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-17-38-761Z.bak"}
+18:17:38 model service: 127.0.0.1:8803, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1115-a.model-token
+18:18:03 lock: Ameristar Orion X is held by studiopro pid 812
+18:18:16 mcp: {"port":7802,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+18:18:18 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+18:18:18 exit 0

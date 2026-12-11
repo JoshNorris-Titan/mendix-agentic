@@ -1,0 +1,16 @@
+﻿18:17:37 start C:\Users\Josh\Mendix\spb-1115-proof-b
+18:17:38 == Ameristar 11.15 second copy (SPB-093)
+18:17:38   checkout:   C:\Users\Josh\Mendix\spb-1115-proof-b\main (branch main; the project's is main)
+18:17:38   model:      C:\Users\Josh\Mendix\spb-1115-proof-b\main\App.mpr (last saved by Studio Pro 11.15.0)
+18:17:38   studio pro: C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe
+18:17:38   mcp port:   7803
+18:17:38   arguments:  (none)
+18:17:38   model svc:  127.0.0.1:8804 (a new token for ameristar-1115-b at launch)
+18:17:38   free RAM:   3.8 GB (needs 1.5 GB)
+18:17:38 waiting: another launch of Studio Pro 11.15.0 is setting its port and starting (C:\Users\josh52\AppData\Local\Mendix\launch-11.15.0.lock); this one starts after it
+18:18:20 port: {"version":"11.15.0","before":7802,"after":7803,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-18-19-980Z.bak"}
+18:18:20 model service: 127.0.0.1:8804, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1115-b.model-token
+18:18:56 lock: Ameristar 11.15 second copy (SPB-093) is held by studiopro pid 6128
+18:19:02 mcp: {"port":7803,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+18:19:03 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+18:19:03 exit 0

@@ -1,0 +1,35 @@
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (17.7089ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (65.973ms)
+✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (3.8432ms)
+✔ review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at (4.1396ms)
+✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (5.057ms)
+✔ review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does (20.3939ms)
+✔ review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\foo') is refused by name (0.4575ms)
+✔ a workspace's project file gives the model port, arguments and token name; the token goes where model.mjs reads it (826.8383ms)
+✔ an entry with no workspace (a proof copy) keeps apps.json's values, token named by its key (663.7257ms)
+✔ a workspace with no project file falls back to apps.json and says so (671.6475ms)
+✔ an MCP port that differs between apps.json and the project file is flagged (689.0055ms)
+✔ a project modelPort equal to the MCP port is refused with a warning, and apps.json's is used (680.9412ms)
+✔ a project modelPort that isn't a whole number above 0 is refused with a warning (3459.7363ms)
+✔ a project modelPort with no autonomous.app is refused with a warning (686.0592ms)
+✔ a project with no modelPort uses apps.json's, and still names the token after autonomous.app (677.0944ms)
+✔ a project file that isn't valid JSON stops the script and says how to fix it (623.9954ms)
+✔ an empty project file, or one that isn't a JSON object, stops the script the same way (3713.9823ms)
+✔ a Studio Pro argument with whitespace in it is quoted, and one already quoted is left alone (692.056ms)
+✔ the process-check switch counts only in a -WhatIf run, and says it was used (741.5218ms)
+✔ an mpr and workspace written ~/... resolve in the user's own folder (USERPROFILE) (1658.9712ms)
+✔ a ~/ entry with USERPROFILE empty or unset stops with one line naming USERPROFILE; a ~ that is a folder isn't an .mpr (4001.6137ms)
+✔ apps.json's throwaway is written ~/Mendix/..., not one machine's user folder (0.3787ms)
+✔ on 11.17.0 another Studio Pro of the version open is no refusal, as in the suite's launchers; elsewhere it still is (3220.754ms)
+✔ an MCP port already listening, or too little free memory, refuses the launch, on 11.17.0 side by side too (1559.0179ms)
+✔ a token name the reader would refuse, or a non-string autonomous.app, stops the launch in one line before anything is written (1883.8893ms)
+✔ node not on PATH stops with one line saying so (603.7384ms)
+✔ the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check (1.0126ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27167.7127

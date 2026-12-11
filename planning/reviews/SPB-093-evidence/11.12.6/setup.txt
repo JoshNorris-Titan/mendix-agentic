@@ -1,0 +1,15 @@
+SPB-093 11.12.6 round: setup (2026-12-11, studio-box; no Studio Pro open at the start)
+
+A = C:\Users\josh52\Mendix\spb-throwaway (the throwaway; workspace = checkout; origin C:\Users\josh52\Mendix\spb-throwaway-remote.git,
+    main 76d4404, refs/notes/mx_metadata 0c772fd). For this proof its .claude\mendix-project.json was set to mcpPort 7804
+    and autonomous {app throwaway-1126-a, modelPort 8805} (it had no autonomous block, so no model service), .mcp.json to 7804.
+    Originals kept here as spb-throwaway.*.original.json and put back at the end; throwaway-baseline.txt holds its git status,
+    HEAD and file hashes before the proof.
+B = C:\Users\josh52\Mendix\spb-throwaway-b (robocopy /E of A, 0.06 GB)
+    origin -> C:\Users\josh52\Mendix\spb-throwaway-b-remote.git (git init --bare; pushed main 76d4404 and refs/notes/mx_metadata 0c772fd);
+    never the team server. .claude\mendix-project.json: name "SPB Throwaway second copy (SPB-093)", mcpPort 7805,
+    autonomous {app throwaway-1126-b, modelPort 8806}; .mcp.json -> 7805.
+Ports chosen: MCP 7804/7805, model 8805/8806: used by no other workspace or apps.json entry.
+apps.json: throwaway-1126-a (7804/8805), throwaway-1126-b (7805/8806), both 11.12.6 (the file's default version).
+Launcher: this worktree's open-studio-pro.ps1, with 11.12.6 added to launch.mjs SIDE_BY_SIDE_VERSIONS for the trial
+(committed only once the proof held).
