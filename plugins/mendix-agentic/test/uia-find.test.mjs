@@ -115,6 +115,18 @@ public class FakeEl {
   public void Collapse() { Collapses++; throw T(); }
 }
 '@
+# an element whose window closed after it was found (GetCurrentPropertyValue throws ElementNotAvailableException), and
+# one that doesn't support a property (returns UI Automation's NotSupported marker)
+Add-Type -ReferencedAssemblies UIAutomationClient, UIAutomationTypes, WindowsBase @'
+using System.Windows.Automation;
+public class FakeOdd {
+  public string Mode; public string N; public FakeOdd(string mode, string n) { Mode = mode; N = n; }
+  public object GetCurrentPropertyValue(object p) {
+    if (Mode == "gone") throw new ElementNotAvailableException();
+    if (Mode == "unsupported") return AutomationElement.NotSupported;
+    return N; }
+}
+'@
 function New-Tree([string[]]$names) { $p = New-Object FakeEl 'parent'; $p.Kids = @($names | ForEach-Object { New-Object FakeEl $_ }); $p }
 function New-Fake([string[]]$plan) {
   $o = [pscustomobject]@{ Plan = $plan }
@@ -192,6 +204,52 @@ test("a filter read that never answers ends in Find-Uia's named TimeoutException
   assert.equal(r.json.findAllCalls, 2);
   assert.match(r.json.read, /^Studio Pro didn't answer UI Automation while reading whether Run > Stop is enabled \(0x80131505\)\.$/);
   assert.equal(r.json.readTimeout, true);
+});
+
+test("Read-Uia gives $null for an element that went away and for an unsupported property, so a filter drops it", { skip: !win }, () => {
+  const r = ps(harness(`
+    $out.gone = $null -eq (Read-Uia (New-Object FakeOdd 'gone', 'x') Name)
+    $out.unsupported = $null -eq (Read-Uia (New-Object FakeOdd 'unsupported', 'x') AutomationId)
+    $out.plain = Read-Uia (New-Object FakeOdd 'ok', 'Information') Name
+    $out.goneIsTimeout = Test-UiaTimeout (New-Object Windows.Automation.ElementNotAvailableException)
+    # run-app's dialog check shape, one try: the closed window is dropped, the open one kept, nothing thrown
+    $p = [pscustomobject]@{ Kids = @((New-Object FakeOdd 'gone', 'Run Project'), (New-Object FakeOdd 'ok', 'Information')) }
+    $p | Add-Member ScriptMethod FindAll { param($s, $c) $this.Kids }
+    $out.kept = @(Find-Uia $p $Kids $Any 'the dialogs' { ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'x' } -tries 1 | ForEach-Object { $_.N })`));
+  assert.equal(r.code, 0, r.err);
+  assert.deepEqual(r.json, { gone: true, unsupported: true, plain: "Information", goneIsTimeout: false, kept: ["Information"], calls: 0 });
+});
+
+test("Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't answer; other errors pass through", { skip: !win }, () => {
+  const r = ps(harness(`
+    function New-Button([string]$err) {
+      $pat = [pscustomobject]@{ Err = $err }
+      $pat | Add-Member ScriptMethod Invoke { if ($this.Err -eq 't') { throw (New-Object Runtime.InteropServices.COMException('Operation timed out.', -2146233083)) }; if ($this.Err -eq 'x') { throw (New-Object InvalidOperationException('not a timeout')) } }
+      $b = [pscustomobject]@{ Pat = $pat }; $b | Add-Member ScriptMethod GetCurrentPattern { param($p) $this.Pat }; $b }
+    Invoke-Uia (New-Button '') 'OK'; $out.pressed = $true
+    try { Invoke-Uia (New-Button 't') 'Run > Run Locally' } catch { $out.timeout = $_.Exception.Message; $out.type = $_.Exception.GetType().FullName }
+    try { Invoke-Uia (New-Button 'x') 'OK' } catch { $out.other = $_.Exception.Message }`));
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.json.pressed, true);
+  assert.equal(r.json.type, "System.TimeoutException");
+  assert.equal(r.json.timeout, "Studio Pro didn't answer UI Automation while pressing Run > Run Locally (0x80131505).");
+  assert.match(r.json.other, /not a timeout/);
+  const ui = read("ui.ps1"), rui = read("run-app-ui.ps1");
+  assert.match(ui, /function Press\(\$el, \[string\]\$what = 'a button'\) \{ if \(-not \$el\) \{ throw 'nothing to press' \}; Invoke-Uia \$el \$what \}/);
+  assert.match(ui, /\n  Invoke-Uia \$i "\$menu > \$itemLike"/);
+  assert.match(rui, /function Invoke-El\(\$e, \[string\]\$what = 'an element'\) \{ Invoke-Uia \$e \$what \}/);
+  assert.match(rui, /\n  Invoke-El \$i "\$menu > \$itemLike"/);
+  for (const s of [ui, rui]) {
+    const raw = s.split("\n").filter((l) => /InvokePattern\]::Pattern\)\.Invoke\(\)/.test(l));
+    assert.equal(raw.length, 1, "only Invoke-Uia calls Invoke() itself");
+  }
+});
+
+test("run-app.ps1 -Action stop: a closed port with Stop unconfirmed says so, not 'still running'", () => {
+  const s = read("run-app.ps1");
+  assert.match(s, /if \(& \$listening\) \{ Fail "the app was still running after \$TimeoutSec s \(listening: True\)\.\$missed" \}/);
+  assert.match(s, /if \(\$uiaMissed\) \{ Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within \$TimeoutSec s\.\$missed" \}/);
+  assert.match(s, /Fail "this app's port closed, but Run > Stop was still enabled after \$TimeoutSec s"/);
 });
 
 test("Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen)", { skip: !win }, () => {

@@ -135,5 +135,9 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
 }
 $missed = if ($uiaMissed) { " Studio Pro didn't answer UI Automation for $uiaMissed of the checks for its dialogs (SPB-095); look for an open dialog." } else { '' }
 if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop.$missed" }
-Fail "the app was still running after $TimeoutSec s (listening: $(& $listening)).$missed"
+if (& $listening) { Fail "the app was still running after $TimeoutSec s (listening: True).$missed" }
+# the port has closed, but Stop isn't confirmed: either Studio Pro never answered the look at Run > Stop, or it was
+# still enabled (Studio Pro still stopping the runtime)
+if ($uiaMissed) { Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
+Fail "this app's port closed, but Run > Stop was still enabled after $TimeoutSec s"
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

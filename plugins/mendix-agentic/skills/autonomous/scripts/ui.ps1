@@ -29,11 +29,30 @@ function Test-UiaTimeout($err) {
   }
   $false
 }
+# whether an error is UI Automation's ElementNotAvailableException: the element went away (its window closed) after it
+# was found. Matched by type name, however PowerShell wraps it.
+function Test-UiaGone($err) {
+  $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
+  for (; $e; $e = $e.InnerException) { if ($e.GetType().Name -eq 'ElementNotAvailableException') { return $true } }
+  $false
+}
 # an element's property (Name, AutomationId, ControlType, IsEnabled, NativeWindowHandle, BoundingRectangle, IsOffscreen,
-# ...) through GetCurrentPropertyValue, a method, so a timeout is thrown (as a TimeoutException) instead of becoming $null
+# ...) through GetCurrentPropertyValue, a method, so a timeout is thrown (as a TimeoutException) instead of becoming $null.
+# An element that has gone away, and a property it doesn't support (UI Automation's NotSupported marker), give $null,
+# as the .Current getters did, so a filter drops it.
 function Read-Uia($el, [string]$prop, [string]$what = "an element's $prop") {
-  try { $el.GetCurrentPropertyValue($AE::"$($prop)Property") } catch {
+  try { $v = $el.GetCurrentPropertyValue($AE::"$($prop)Property") } catch {
+    if (Test-UiaGone $_) { return $null }
     if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while reading $what (0x80131505).")) }
+    throw
+  }
+  if ([object]::ReferenceEquals($v, $AE::NotSupported)) { return $null }
+  $v
+}
+# Invokes an element (presses a button or menu item); a timeout becomes a TimeoutException that names it
+function Invoke-Uia($el, [string]$what = 'an element') {
+  try { $el.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch {
+    if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while pressing $what (0x80131505).")) }
     throw
   }
 }
@@ -118,7 +137,7 @@ function Invoke-Menu($p, [string]$menu, [string]$itemLike) {
   } catch { Close-Menu $ec $_; throw }
   if (-not $i) { Close-Menu $ec; throw "$menu > $itemLike not found" }
   if (-not $enabled) { Close-Menu $ec; throw "$menu > $itemLike is disabled" }
-  $i.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+  Invoke-Uia $i "$menu > $itemLike"
 }
 # an element in a dialog by AutomationId or name, buttons first: a heading can share a button's name and id
 function Find-In($dlg, [string]$name, $type = $null) {
@@ -127,7 +146,7 @@ function Find-In($dlg, [string]$name, $type = $null) {
     { ((Read-Uia $_ AutomationId) -eq $name -or (Read-Uia $_ Name) -eq $name) -and (Read-Uia $_ IsEnabled) -and (-not $type -or (Read-Uia $_ ControlType) -eq $type) } `
     -sort { if ((Read-Uia $_ ControlType) -eq $CT::Button) { 0 } else { 1 } }
 }
-function Press($el) { if (-not $el) { throw 'nothing to press' }; $el.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+function Press($el, [string]$what = 'a button') { if (-not $el) { throw 'nothing to press' }; Invoke-Uia $el $what }
 function Set-Text($el, [string]$text) {
   $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $v.SetValue($text)
   if ($v.Current.Value -ne $text) { throw "read-back was '$($v.Current.Value)'" }
