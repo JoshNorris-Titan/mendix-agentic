@@ -45,7 +45,7 @@ export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branc
   try {
     line = git(dir, ["ls-remote", remote, `refs/heads/${out.branch}`], timeout).split("\n")[0] || "";
   } catch (e) {
-    out.detail = e?.outOfTime ? OUT_OF_TIME : String(e.stderr || e.message).split("\n").find((l) => l.trim()) || "ls-remote failed";
+    out.detail = timedOut(e) ? OUT_OF_TIME : String(e.stderr || e.message).split("\n").find((l) => l.trim()) || "ls-remote failed";
     return out;
   }
   const m = line.match(/^([0-9a-f]{40})\s/);

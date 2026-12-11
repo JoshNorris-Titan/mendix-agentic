@@ -104,16 +104,22 @@ export function mcpPorts(run = execFileSync, timeoutMs = NETSH_SLOW_MS) {
 
 // timeoutMs: 8 s by default; which-app.mjs and workspace-doctor.mjs pass NETSH_SLOW_MS, the pre-write hook netshLimit.
 export function portOwner(port, run = execFileSync, timeoutMs = 8000) {
-  if (process.platform !== "win32") return null;
+  return portOwnerRead(port, run, timeoutMs).pid;
+}
+// portOwner's answer with how the listener table went: { pid, netshTimedOut }. netshTimedOut is true when netsh was
+// stopped at timeoutMs, so a null pid then means "not known", not "nothing listening" (SPB-096).
+export function portOwnerRead(port, run = execFileSync, timeoutMs = 8000) {
+  if (process.platform !== "win32") return { pid: null, netshTimedOut: false };
+  let netshTimedOut = false;
   try {
     const pid = parseRequestQueues(run("netsh", ["http", "show", "servicestate", "view=requestq", "verbose=no"], { encoding: "utf8", timeout: timeoutMs, stdio: ["ignore", "pipe", "pipe"] }), port);
-    if (pid) return pid;
-  } catch {}
+    if (pid) return { pid, netshTimedOut };
+  } catch (e) { netshTimedOut = e?.code === "ETIMEDOUT" || e?.signal === "SIGTERM"; }
   try {
     const pid = parseNetstat(run("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8", timeout: 8000 }), port);
-    return pid && pid !== 4 ? pid : null; // pid 4 is the HTTP listener, not a process we can name
+    return { pid: pid && pid !== 4 ? pid : null, netshTimedOut }; // pid 4 is the HTTP listener, not a process we can name
   } catch {
-    return null;
+    return { pid: null, netshTimedOut };
   }
 }
 
@@ -156,9 +162,15 @@ export async function proveApp(project, { mcp = null, owner = portOwner, name = 
     lines.push(`ok    ${project.checkout || "the checkout"} is open in Studio Pro, pid ${lockPid}`);
   }
 
-  const portPid = port ? owner(port) : null;
+  // an owner may answer { unread: why } when it couldn't read the listener table (the pre-write hook's, SPB-096)
+  const got = port ? owner(port) : null;
+  const unread = got && typeof got === "object" ? String(got.unread || "the listener table couldn't be read") : null;
+  const portPid = unread ? null : got;
   if (!port) {
     lines.push("--    no mcpPort in .claude/mendix-project.json");
+    unknown = true;
+  } else if (unread) {
+    lines.push(`--    ${unread}; the app on the connection isn't proven`);
     unknown = true;
   } else if (!portPid) {
     lines.push(`--    nothing is listening on port ${port} (or it can't be read on this system)`);
