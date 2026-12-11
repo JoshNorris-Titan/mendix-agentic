@@ -9,14 +9,17 @@ _142 tickets, 40 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 38 |
+| backlog | 37 |
 | ready | 2 |
+| in-progress | 1 |
 | done | 94 |
 | cancelled | 8 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | in-progress | P3 |  |
 
 ## Ready to pick up
 
@@ -90,7 +93,7 @@ _done · 8/8 done_
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | done | P1 | L |
 | [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
-| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | backlog | P3 |  |
+| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | in-progress | P3 |  |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | done | P3 | S |
