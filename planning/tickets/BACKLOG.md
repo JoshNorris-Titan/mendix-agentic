@@ -3,13 +3,13 @@
 
 # Backlog
 
-_142 tickets, 40 open._
+_143 tickets, 41 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 37 |
+| backlog | 38 |
 | ready | 2 |
 | in-progress | 1 |
 | done | 94 |
@@ -188,6 +188,7 @@ _done · 8/8 done_
 | [SPB-141](SPB-141-confirm-live-that-app-run-mjs-runs-a-starter-app.md) | Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block | task | backlog | P3 | S |
 | [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | backlog | P3 | M |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
+| [SPB-144](SPB-144-studio-box-s-titan-time-opener-closes-other-11-1.md) | studio-box's Titan Time opener closes other 11.12.6 Studio Pros now that 11.12.6 runs side by side | bug | backlog | P2 | S |
 
 ## Closed
 
