@@ -29,8 +29,8 @@ test("SPB-090: planToken reads the suite's token file, named as open-app.ps1 nam
     // an old spb-box copy is never read
     fs.mkdirSync(path.join(local, "spb-box"));
     fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
-    assert.deepEqual(planToken("proof", { config, localAppData: local }), ["8799", "tok-proof"]);
-    assert.deepEqual(planToken("real", { config, localAppData: local }), ["8895", "tok-real"]);
+    assert.deepEqual(planToken("proof", { config, localAppData: local }), [8799, "tok-proof"]);
+    assert.deepEqual(planToken("real", { config, localAppData: local }), [8895, "tok-real"]);
     assert.equal(tokenAppFor("bare", { workspace: path.join(root, "none") }), "bare");
     assert.throws(() => planToken("bare", { config, localAppData: local }), /no model service token for bare at .*mendix-agentic.*bare\.model-token/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
@@ -111,4 +111,30 @@ test("SPB-100: the throwaway resolves to this machine's copy, and no plan script
   for (const f of fs.readdirSync(here).filter((n) => n.endsWith(".mjs") && !n.endsWith(".test.mjs") && n !== "apps.mjs")) {
     assert.doesNotMatch(fs.readFileSync(path.join(here, f), "utf8"), /readFileSync\([^)]*apps\.json/, f);
   }
+});
+
+// review round 3 (SPB-090): tokenAppFor takes autonomous.app as open-app.ps1 does: a non-string or a file that isn't
+// JSON is refused, no file or no app falls back to the key, and a name the reader refuses is refused when read
+test("review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does", () => {
+  const root = tmp();
+  try {
+    const ws = path.join(root, "ws");
+    fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+    const project = (text) => fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), text);
+    for (const app of [5, true, false, ["a"], { a: 1 }]) {
+      project(JSON.stringify({ autonomous: { app } }));
+      assert.throws(() => tokenAppFor("key", { workspace: ws }), /has autonomous\.app .*, not a name/, JSON.stringify(app));
+    }
+    for (const app of [undefined, null, ""]) {
+      project(JSON.stringify({ autonomous: app === undefined ? {} : { app } }));
+      assert.equal(tokenAppFor("key", { workspace: ws }), "key", JSON.stringify(app));
+    }
+    project("{ not json");
+    assert.throws(() => tokenAppFor("key", { workspace: ws }), /isn't valid JSON; fix it or remove "workspace" from key/);
+    assert.equal(tokenAppFor("key", { workspace: path.join(root, "none") }), "key");
+    project(JSON.stringify({ autonomous: { app: "café" } }));
+    const config = path.join(root, "apps.json");
+    fs.writeFileSync(config, JSON.stringify({ apps: { real: { mpr: "y", workspace: ws } } }));
+    assert.throws(() => planToken("real", { config, localAppData: root }), /"café" can't name a model-service token/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

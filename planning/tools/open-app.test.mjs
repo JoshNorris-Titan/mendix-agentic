@@ -278,6 +278,22 @@ test("on 11.17.0 another Studio Pro of the version open is no refusal, as in the
   });
 });
 
+// review round 3 (SPB-090): the token's writer keeps its reader's name rule, and a non-string autonomous.app is refused
+test("a token name the reader would refuse, or a non-string autonomous.app, stops the launch in one line before anything is written", () => {
+  for (const [auto, re] of [
+    [{ ...AUTO, app: "café" }, /^open-app: autonomous\.app 'caf[^']+' can't name a model-service token/m],
+    [{ ...AUTO, app: "../escape" }, /^open-app: autonomous\.app '\.\.\/escape' can't name a model-service token/m],
+    [{ ...AUTO, app: 5 }, /^open-app: .*mendix-project\.json has autonomous\.app 5, not a name/m],
+  ]) {
+    withFixture({ auto }, (f) => {
+      const { status, out } = whatIf(f, "real");
+      assert.equal(status, 1, out);
+      assert.match(out, re);
+      assert.doesNotMatch(out, /WhatIf: would/, "stops before the plan of writes");
+    });
+  }
+});
+
 // review of SPB-094: no Node.js on PATH is one plain line, not PowerShell's "The term 'node' is not recognized"
 test("node not on PATH stops with one line saying so", () => {
   withFixture({}, (f) => {

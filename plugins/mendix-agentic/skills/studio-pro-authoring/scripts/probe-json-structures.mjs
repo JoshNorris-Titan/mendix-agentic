@@ -1,10 +1,13 @@
 // JSON structure probe (SPB-027). Changes the app: every document goes into a throwaway module (default ZZ_Json),
 // deleted at the end through the model service. Run only on the throwaway or a proof copy, never on a real checkout.
-//   node probe-json-structures.mjs <port> --app <apps.json name> --dir <app folder> [--module ZZ_Json] [--out <file.json>] [--keep | --clean]
+//   node probe-json-structures.mjs <port> --app <token name> --dir <app folder> [--module ZZ_Json] [--out <file.json>] [--keep | --clean]
 // --keep leaves the documents in place (run mx check on a copy, then rerun with --clean, which only deletes them).
 //
-// --app names the model-service token (%LOCALAPPDATA%\mendix-agentic\<app>.model-token, lib/model-token.mjs tokenFileFor,
-// written by the suite's launchers and the plan's open-app.ps1 for an app with a modelPort); --dir is the app folder, searched for the new unit on disk.
+// --app is the model-service token's name, read as-is from %LOCALAPPDATA%\mendix-agentic\<name>.model-token
+// (lib/model-token.mjs): a workspace's autonomous.app, or for one of the plan's proof copies the name its open-app.ps1
+// gave the token (planning/tools/apps.mjs tokenAppFor: the workspace's autonomous.app, else the apps.json key). This
+// script ships in the plugin, where planning/ isn't, so it can't look the name up in apps.json itself.
+// --dir is the app folder, searched for the new unit on disk.
 //
 // MCP attempts, each recorded with the call, the reply, the MCP read-back, the model-service read-back of the tree,
 // ped_check_errors (11.15: by name prefix, so a later document named with that prefix is included too; 11.12.x:
@@ -32,7 +35,7 @@ const mod = opt("module", "ZZ_Json");
 const app = opt("app");
 const dir = opt("dir");
 const out = opt("out");
-if (!port || !app || !dir) { console.error("usage: node probe-json-structures.mjs <port> --app <name> --dir <app folder> [--module M] [--out file.json]"); process.exit(2); }
+if (!port || !app || !dir) { console.error("usage: node probe-json-structures.mjs <port> --app <token name> --dir <app folder> [--module M] [--out file.json]"); process.exit(2); }
 
 const { init, rpc } = await connect(port, { client: "mendix-agentic-probe", timeoutMs: 180000 });
 const tools = (await rpc("tools/list")).tools;

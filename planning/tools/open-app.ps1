@@ -15,8 +15,8 @@
 # autonomous.app), so the project file and apps.json can't drift apart (SPB-044). apps.json's own values are the
 # fallback for any the project file lacks, and the only source for proof copies, which name no "workspace".
 # Known limits (SPB-044 review): an argument that already contains inner quotes or ends in a backslash isn't escaped,
-# so use plain arguments; a studioProArgs given as a string is one argument, so give an array; a non-string
-# autonomous.app, and a modelPort written as 8895.0, are taken differently from the suite's launch.mjs; and the
+# so use plain arguments; a studioProArgs given as a string is one argument, so give an array; a modelPort
+# written as 8895.0 is taken differently from the suite's launch.mjs; and the
 # model-port clash check compares with apps.json's MCP port, not the project's mcpPort.
 [CmdletBinding(SupportsShouldProcess = $true)]
 param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config)
@@ -75,6 +75,8 @@ if ($a.workspace) {
       else { $modelPort = $mp; $from.modelPort = $projectFile }
     }
     if ($auto -and $null -ne $auto.studioProArgs) { $appArgs = @($auto.studioProArgs | Where-Object { $_ }); $from.args = $projectFile }
+    # a non-string autonomous.app (a number, a list) is refused, as apps.mjs tokenAppFor refuses it (review of SPB-090)
+    if ($auto -and $null -ne $auto.app -and $auto.app -isnot [string]) { Stop-OpenApp "$projectFile has autonomous.app $(ConvertTo-Json $auto.app -Compress), not a name; give it a name such as 'titan-time'" }
     if ($auto -and $auto.app) { $tokenApp = $auto.app; $from.tokenApp = $projectFile }
     if ($project.mcpPort -and $project.mcpPort -ne $a.port) { "WARN  $projectFile has mcpPort $($project.mcpPort) but apps.json opens $App on $($a.port); fix whichever is wrong" }
   } else { "WARN  $App names workspace $($a.workspace), which has no .claude\mendix-project.json; using apps.json's values" }
@@ -101,6 +103,8 @@ $launchMjs = ([Uri](Join-Path $core 'launch.mjs')).AbsoluteUri
 $sbs = node --no-warnings --input-type=module -e "const m = await import(process.argv[1]); console.log(m.sideBySide(process.argv[2]) ? 'yes' : 'no')" $launchMjs $version
 if ($LASTEXITCODE -ne 0 -or @('yes', 'no') -notcontains "$sbs") { throw "Couldn't ask launch.mjs whether Studio Pro $version runs side by side: $sbs" }
 $sideBySide = "$sbs" -eq 'yes'
+# the token file is named after $tokenApp: the same name rule as its reader (launch-core.ps1 Get-ModelAppNameProblem)
+if ($modelPort) { $bad = Get-ModelAppNameProblem $tokenApp; if ($bad) { Stop-OpenApp $bad } }
 $modelApp = if ($modelPort) { $tokenApp } else { '' }
 if ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
 else { "not side by side: Studio Pro $version refuses while another Studio Pro $version is open (they share one MCP port setting)" }

@@ -18,16 +18,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, writeGate } from "./approvals.mjs";
-import { tokenFileFor } from "../../../lib/model-token.mjs";
+import { readModelToken, tokenFileFor } from "../../../lib/model-token.mjs";
 
 // Where every launcher writes an app's model-service token: one file per app, named by the workspace's autonomous.app
 // (lib/model-token.mjs, which scripts outside a workspace import instead of this file; SPB-090).
 export { tokenFileFor };
 
 export function model(app = cfg.app) {
-  const tokenFile = tokenFileFor(app);
-  if (!fs.existsSync(tokenFile)) throw new Error(`no model service token for ${app}; open the app through the suite (the open-studio-pro skill, or open-app.ps1 in a hands-off run; the workspace's autonomous settings need an app and a modelPort)`);
-  const [port, token] = fs.readFileSync(tokenFile, "utf8").trim().split(" ");
+  if (app === undefined || app === null || app === "") throw new Error("no app for the model service: the workspace's autonomous settings need an app (autonomous.app in .claude/mendix-project.json) and a modelPort");
+  // the one reader (lib/model-token.mjs): a missing file, a bad name or a port that isn't 1-65535 each says so plainly
+  const { port, token } = readModelToken(app);
   async function req(method, p, body) {
     let r, text;
     try {

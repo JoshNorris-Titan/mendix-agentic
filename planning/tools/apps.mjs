@@ -46,15 +46,18 @@ export function loadApps(config = APPS_JSON, home) {
 }
 
 // The token's name for an apps.json entry, as open-app.ps1 picks it: autonomous.app from the workspace's
-// .claude/mendix-project.json when the entry names a workspace and that file sets it, else the key.
+// .claude/mendix-project.json when the entry names a workspace and that file sets it, else the key. A non-string
+// autonomous.app (a number, a list) or a file that isn't valid JSON is refused, as open-app.ps1 refuses them; no file
+// falls back to the key, as open-app.ps1 falls back to apps.json's values. The name itself is checked where the token is read (readModelToken).
 export function tokenAppFor(key, entry) {
-  if (entry?.workspace) {
-    try {
-      const app = readJson(path.join(entry.workspace, ".claude", "mendix-project.json"))?.autonomous?.app;
-      if (typeof app === "string" && app) return app;
-    } catch {}
-  }
-  return key;
+  if (!entry?.workspace) return key;
+  const file = path.join(entry.workspace, ".claude", "mendix-project.json");
+  let app;
+  if (!fs.existsSync(file)) return key;
+  try { app = readJson(file)?.autonomous?.app; } catch { throw new Error(`${file} isn't valid JSON; fix it or remove "workspace" from ${key} in apps.json`); }
+  if (app === undefined || app === null || app === "") return key;
+  if (typeof app !== "string") throw new Error(`${file} has autonomous.app ${JSON.stringify(app)}, not a name; give it a name such as "titan-time"`);
+  return app;
 }
 
 export function planToken(key, { config = APPS_JSON, localAppData } = {}) {

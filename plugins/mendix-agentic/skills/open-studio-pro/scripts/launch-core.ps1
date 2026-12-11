@@ -15,6 +15,14 @@ function Get-PathVersion([string]$ExePath) {
   if ($ExePath -match '\\(\d+\.\d+\.\d+)[^\\]*\\modeler\\') { $Matches[1] } else { $null }
 }
 
+# Why an app name can't name its model-service token file, as one line, or $null when it can: the rule model.mjs's
+# reader keeps (lib/model-token.mjs APP_NAME): ASCII letters, digits, "-", "_", "." and spaces, starting and ending with
+# a letter, digit, "-" or "_", and no ".." (review of SPB-090: the writers and the reader now agree).
+function Get-ModelAppNameProblem([string]$App) {
+  if ($App -cmatch '^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$' -and -not $App.Contains('..')) { return $null }
+  "autonomous.app '$App' can't name a model-service token: use letters, digits, '-', '_', '.' and spaces only (no '/', '\', ':' or '..'), as in 'titan-time'."
+}
+
 # Why this app can't be launched now, as a list (empty when it can): the app already open (in this version, or in
 # another, which must close without saving), a Studio Pro of the same version open (they share one port setting), or
 # one whose version can't be read.
@@ -27,6 +35,8 @@ function Get-PathVersion([string]$ExePath) {
 # the token file names (review of SPB-049). So it refuses while a running Studio Pro was started with that file's token.
 function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name, [bool]$SideBySide = $false, [string]$ModelApp = '') {
   $out = @()
+  # the token's file is named after the app, by the same rule its reader keeps (lib/model-token.mjs APP_NAME)
+  if ($ModelApp) { $bad = Get-ModelAppNameProblem $ModelApp; if ($bad) { $out += $bad } }
   $all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
   $held = Get-LockHolder $Mpr
   if ($held) {
@@ -186,6 +196,8 @@ function Set-VersionPort([string]$Version, [int]$Port) {
 # this user can see, so it keeps out other users and the network, not this user's own programs. Prints one line;
 # returns the switches to add. Josh's own launch and a hands-off run's both use it.
 function Get-ModelServiceArgs([string]$App, [int]$Port) {
+  $bad = Get-ModelAppNameProblem $App
+  if ($bad) { throw $bad }
   $token = [guid]::NewGuid().ToString()
   $dir = Join-Path $env:LOCALAPPDATA 'mendix-agentic'
   New-Item -ItemType Directory -Force $dir | Out-Null

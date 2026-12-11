@@ -18,16 +18,20 @@ export function checkAppName(app) {
   return app;
 }
 
+// A full path on this system: on Windows a drive and a root (C:\x) or a share (\\server\share); "C:x" and "\x" are
+// relative to the current drive or folder (review of SPB-090).
+export const isFullPath = (p) => typeof p === "string" && (process.platform === "win32" ? /^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+)/.test(p) : path.isAbsolute(p));
+
 export function tokenFileFor(app, localAppData = process.env.LOCALAPPDATA) {
   checkAppName(app);
   // unset or relative, the file would land under whatever folder the script runs in
-  if (typeof localAppData !== "string" || !localAppData || !path.isAbsolute(localAppData)) {
+  if (!isFullPath(localAppData)) {
     throw new Error(`LOCALAPPDATA isn't set to a full path (${JSON.stringify(localAppData ?? null)}), so the model-service token's file can't be found; run from a normal Windows session, or set LOCALAPPDATA`);
   }
   return path.join(localAppData, "mendix-agentic", `${app}.model-token`);
 }
 
-// { file, port, token } for an app, or a thrown error that says which file is missing or unreadable and what writes it.
+// { file, port (a number), token } for an app, or a thrown error that says which file is missing or unreadable and what writes it.
 export function readModelToken(app, localAppData) {
   const file = tokenFileFor(app, localAppData);
   const again = "open the app again through the suite (the open-studio-pro skill, or open-app.ps1) with a modelPort set, which writes a new one";
@@ -40,5 +44,5 @@ export function readModelToken(app, localAppData) {
   if (!token || !/^\d+$/.test(port ?? "") || !Number.isInteger(n) || n < 1 || n > 65535) {
     throw new Error(`${file} can't be read as "<port> <token>" with a port from 1 to 65535; ${again}`);
   }
-  return { file, port, token };
+  return { file, port: n, token };
 }

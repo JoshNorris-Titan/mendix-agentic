@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { tokenFileFor, readModelToken } from "../lib/model-token.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { tokenFileFor, readModelToken, APP_NAME } from "../lib/model-token.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -18,14 +19,14 @@ test("tokenFileFor names %LOCALAPPDATA%\\mendix-agentic\\<app>.model-token; read
     assert.throws(() => readModelToken("app1", dir), /no model service token for app1 at .*app1\.model-token/);
     fs.mkdirSync(path.join(dir, "mendix-agentic"));
     fs.writeFileSync(tokenFileFor("app1", dir), "8802 tok-123\r\n");
-    assert.deepEqual(readModelToken("app1", dir), { file: tokenFileFor("app1", dir), port: "8802", token: "tok-123" });
+    assert.deepEqual(readModelToken("app1", dir), { file: tokenFileFor("app1", dir), port: 8802, token: "tok-123" });
     // review of SPB-090: a file that isn't "<port> <token>" with a real port is unreadable, said plainly
     for (const bad of ["8802", "", "   \r\n", "abc def", "0 tok", "65536 tok", "-1 tok", "88.5 tok", "8802x tok"]) {
       fs.writeFileSync(tokenFileFor("app1", dir), bad);
       assert.throws(() => readModelToken("app1", dir), /can't be read as "<port> <token>" with a port from 1 to 65535; open the app again/, JSON.stringify(bad));
     }
     fs.writeFileSync(tokenFileFor("app1", dir), "\uFEFF65535\ttok\n");
-    assert.equal(readModelToken("app1", dir).port, "65535");
+    assert.equal(readModelToken("app1", dir).port, 65535, "the port is a number");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -52,6 +53,11 @@ test("review of SPB-090: LOCALAPPDATA unset, empty or relative is refused, not t
     process.env.LOCALAPPDATA = "";
     assert.throws(() => tokenFileFor("app1"), /LOCALAPPDATA isn't set to a full path \(""\)/);
     assert.throws(() => tokenFileFor("app1", "rel\\dir"), /LOCALAPPDATA isn't set to a full path \("rel\\\\dir"\)/);
+    if (process.platform === "win32") {
+      // review round 3: relative to the current drive ("C:x") or the current drive's root ("\x") isn't a full path either
+      for (const p of ["C:foo", "\\foo", "/foo"]) assert.throws(() => tokenFileFor("app1", p), /LOCALAPPDATA isn't set to a full path/, p);
+      assert.ok(tokenFileFor("app1", "\\\\server\\share\\Local").startsWith("\\\\server\\share\\Local"));
+    }
   } finally {
     if (saved === undefined) delete process.env.LOCALAPPDATA; else process.env.LOCALAPPDATA = saved;
   }
@@ -59,7 +65,7 @@ test("review of SPB-090: LOCALAPPDATA unset, empty or relative is refused, not t
 
 test("model.mjs and probe-json-structures.mjs take the token's place from lib/model-token.mjs", () => {
   const model = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "model.mjs"), "utf8");
-  assert.match(model, /import \{ tokenFileFor \} from "\.\.\/\.\.\/\.\.\/lib\/model-token\.mjs";/);
+  assert.match(model, /import \{ readModelToken, tokenFileFor \} from "\.\.\/\.\.\/\.\.\/lib\/model-token\.mjs";/);
   assert.match(model, /export \{ tokenFileFor \};/);
   const probe = fs.readFileSync(path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "probe-json-structures.mjs"), "utf8");
   assert.match(probe, /readModelToken\(app\)/);
@@ -81,4 +87,46 @@ test("no plugin script builds the old spb-box token path (comments may still nam
   };
   walk(PLUGIN);
   assert.deepEqual(hits, []);
+});
+
+// review round 3: the writers (launch-core.ps1, which both suite launchers and the plan's open-app.ps1 use) keep the
+// reader's name rule, so a token is never written under a name model.mjs then refuses to read
+test("launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, name by name", { skip: process.platform !== "win32", timeout: 60000 }, () => {
+  const names = ["titan-time", "ameristar-orion-x", "app_1", "v1.2", "My App", "café", "näme", "../escape", "x/y", "x\\y", "a:b", "a..b", " a", "a ", "a.", "-", "5", "Ünïcode"];
+  const core = path.join(PLUGIN, "skills", "open-studio-pro", "scripts", "launch-core.ps1");
+  const list = names.map((n) => `'${n.replace(/'/g, "''")}'`).join(", ");
+  const script = `. '${core}'\nforeach ($n in @(${list})) { if (Get-ModelAppNameProblem $n) { 'BAD' } else { 'OK' } }`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-names-"));
+  const file = path.join(dir, "t.ps1");
+  fs.writeFileSync(file, "﻿" + script, "utf8"); // a BOM so Windows PowerShell reads the non-ASCII names as UTF-8
+  try {
+    const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", file], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    const got = r.stdout.trim().split(/\r?\n/);
+    const want = names.map((n) => (APP_NAME.test(n) && !n.includes("..") ? "OK" : "BAD"));
+    assert.deepEqual(got, want, names.map((n, i) => `${n}: ps ${got[i]} js ${want[i]}`).join("\n"));
+    // and it refuses before anything is written: Get-OpenProblems lists it, Get-ModelServiceArgs throws
+    const src = fs.readFileSync(core, "utf8");
+    assert.match(src, /if \(\$ModelApp\) \{ \$bad = Get-ModelAppNameProblem \$ModelApp; if \(\$bad\) \{ \$out \+= \$bad \} \}/);
+    assert.match(src, /function Get-ModelServiceArgs\([^)]*\) \{\r?\n\s+\$bad = Get-ModelAppNameProblem \$App\r?\n\s+if \(\$bad\) \{ throw \$bad \}/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("model.mjs reads its token through readModelToken, and an unset autonomous.app says the settings need one", () => {
+  const src = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "model.mjs"), "utf8");
+  assert.match(src, /const \{ port, token \} = readModelToken\(app\);/);
+  assert.doesNotMatch(src, /\.trim\(\)\.split\(" "\)/, "no second parser");
+  // a workspace with the autonomous mode on but no app
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-noapp-"));
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"));
+    fs.writeFileSync(path.join(ws, "App.mpr"), "");
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: ".", mpr: "App.mpr", mcpPort: 7796, studioProVersion: "11.12.6", autonomous: {} }));
+    const mjs = pathToFileURL(path.join(PLUGIN, "skills", "autonomous", "scripts", "model.mjs")).href;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `const m = await import(${JSON.stringify(mjs)}); try { m.model(); } catch (e) { console.log(e.message); }`],
+      { encoding: "utf8", cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /no app for the model service: the workspace's autonomous settings need an app \(autonomous\.app in \.claude\/mendix-project\.json\) and a modelPort/);
+    assert.doesNotMatch(r.stdout, /undefined can't name/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
