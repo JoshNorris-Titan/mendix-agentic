@@ -79,7 +79,7 @@ test("a given app id or port that collides is refused and nothing is written", (
     refused(["--app", "orion-x"], /--app orion-x is already Orion X's app|--app orion-x is already Other's app/);
     refused(["--model-port", "7790"], /--model-port 7790 is already this workspace's mcpPort/);
     refused(["--model-port", "8790"], /--model-port 8790 is already Other's autonomous\.modelPort/);
-    refused(["--review-port", "8080"], /--review-port 8080 is already a port Mendix reserves/);
+    refused(["--review-port", "8080"], /--review-port 8080 is already a reserved port/);
     refused(["--model-port", "8800", "--review-port", "8800"], /--review-port 8800 is already this workspace's autonomous\.modelPort/);
   } finally { p.done(); }
 });
@@ -97,5 +97,90 @@ test("values kept from an earlier setup: a clash inside the workspace refuses, a
     r = p.setup(bad);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /autonomous\.modelPort 7793 is already this workspace's mcpPort; give it another/);
+  } finally { p.done(); }
+});
+
+// review round 3
+test("every port is checked, kept and default ones too: a kept 80 or \"x\", or mcpPort 65000, is refused with nothing written", () => {
+  const p = parent();
+  try {
+    const cases = [
+      [{ mcpPort: 7790, autonomous: { app: "a1", modelPort: 80, reviewPort: 8810 } }, /autonomous\.modelPort 80 isn't a port .*give --model-port/],
+      [{ mcpPort: 7791, autonomous: { app: "a2", modelPort: 8791, reviewPort: "x" } }, /autonomous\.reviewPort "x" isn't a port .*give --review-port/],
+      [{ mcpPort: 65000 }, /no free port for autonomous\.modelPort from 66000 up to 65535; give --model-port/],
+    ];
+    cases.forEach(([project, re], i) => {
+      const w = p.ws(`W${i}`, project);
+      const before = fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8");
+      const r = p.setup(w);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, re);
+      assert.equal(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8"), before);
+    });
+  } finally { p.done(); }
+});
+
+test("a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count", () => {
+  const p = parent();
+  try {
+    const broken = p.ws("Broken", { mcpPort: 7791 });
+    fs.writeFileSync(path.join(broken, ".claude", "mendix-project.json"), '{ "name": "Broken", "autonomous": { "app": "orion-x", "modelPort": 8790, ');
+    p.ws("Strings", { mcpPort: 7792, autonomous: { app: "s", modelPort: "8791", reviewPort: 8810 } });
+    const w = p.ws("Orion X", { mcpPort: 7790, reservedPorts: [8792] });
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    const a = p.auto(w);
+    assert.deepEqual([a.app, a.modelPort, a.reviewPort], ["orion-x-2", 8793, 8811]);
+    assert.match(r.stdout, /Broken's settings don't read .*any id or port in its text is avoided|Broken.*settings don't read/);
+  } finally { p.done(); }
+});
+
+test("tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too", () => {
+  const p = parent();
+  try {
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "elsewhere.model-token"), "8850 t");
+    const w = p.ws("Alpha", { mcpPort: 7790 });
+    let r = p.setup(w, "--app", "elsewhere");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--app elsewhere is already the app of a model-service token on this machine/);
+    r = p.setup(w, "--model-port", "8850");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--model-port 8850 is already the port of elsewhere's model-service token/);
+    r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(w).app, "alpha");
+    // its launch wrote a token; off and on again: still alpha, its own token isn't someone else's
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "alpha.model-token"), `${p.auto(w).modelPort} t`);
+    assert.equal(p.setup(w, "--off").status, 0);
+    assert.equal(p.auto(w), undefined);
+    r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(w).app, p.auto(w).modelPort], ["alpha", 8790]);
+    assert.doesNotMatch(r.stdout, /taken/);
+    // another workspace with the same name still can't take alpha (the token is alpha's)
+    const b = p.ws("alpha-copy", { name: "Alpha", mcpPort: 7795 });
+    r = p.setup(b);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(b).app, "alpha-2");
+  } finally { p.done(); }
+});
+
+test("--app must be able to name a token file; a key in a broken neighbour's text isn't an id in use", () => {
+  const p = parent();
+  try {
+    const broken = p.ws("Broken", { mcpPort: 7791 });
+    fs.writeFileSync(path.join(broken, ".claude", "mendix-project.json"), '{ "name": "Broken", "autonomous": { "app": "zeta", ');
+    const w = p.ws("App", { mcpPort: 7790 });
+    for (const bad of ["../evil", "a/b", "x:y", "a..b"]) {
+      const r = p.setup(w, "--app", bad);
+      assert.equal(r.status, 1, bad);
+      assert.match(r.stderr, /can't name a model-service token/);
+    }
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(w).app, "app", "the key \"app\" in Broken's text isn't the id app");
+    const z = p.ws("Zeta", { mcpPort: 7792 });
+    assert.equal(p.setup(z).status, 0);
+    assert.equal(p.auto(z).app, "zeta-2", "the value \"zeta\" in Broken's text is");
   } finally { p.done(); }
 });
