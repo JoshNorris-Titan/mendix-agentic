@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1 (2026-12-11)
+
+**What a project must do:** nothing. **scaffold-core-module's `migrations.md` no longer says to set a retrieve's range
+when you create it on 11.12.2** (SPB-134 found 11.12.2's connection drops it). It now says to build without the
+range and set it in Studio Pro; on 11.12.6 and 11.15 mf-build sets it.
+
 ## 2.3.0 (2026-12-11)
 
 **Needs mendix-agentic 2.28.0** (the dependency is now `^2.28.0`). Setup now runs the suite's

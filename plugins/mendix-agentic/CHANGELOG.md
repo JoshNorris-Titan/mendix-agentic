@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.30.0 (2026-12-11)
+
+**What a project must do:**
+- **On 11.12.2 (DataConnect, Purchasing, WebCoQuote): leave a retrieve's range out of an mf-build spec** (or use
+  `first: true`) and set the range in Studio Pro afterwards. mf-build now refuses a spec with a ranged retrieve there.
+- Nothing else.
+
+**mf-build is proven on 11.12.2 (SPB-134).** Tried on `tt-proof`, two things were wrong there:
+- Positions sent as x/y were ignored, and every object landed at 0,0. 11.12.2 now gets `relativeMiddlePoint`, as 11.12.6 does.
+- 11.12.2's connection can't set a retrieve's range: it refuses to replace the "all objects" range a retrieve starts
+  with, and drops a range given at creation. A spec with a ranged retrieve, anywhere including split branches, now
+  stops with `CAN'T BUILD on 11.12.2`, exit 2, before anything is written. `--compare` still runs.
+
+Every other step kind, a non-Void return and SPB-099's queued-call check are proven on 11.12.2, with `mx check` 0 errors.
+On another 11.12.x (not .2 or .6) a ranged retrieve builds with a NOTE that the range is unproven there.
+
+**save-app.ps1's File > Save All is proven on 11.12.2 with a really unsaved change (SPB-077).** On 11.12.2, Save All is
+enabled only while something is unsaved. Comment change only; the Ctrl+S fallback stays.
+
 ## 2.29.0 (2026-12-11)
 
 **What a project must do:**
