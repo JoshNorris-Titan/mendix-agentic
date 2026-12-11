@@ -151,3 +151,24 @@ File Not Found
     HEAD and origin/main b1f78fd, "## main...origin/main" (ahead 0), 179 status lines, model in v2.
     Uncommitted model changes left in place: nav home page + menu item -> RuntimeInstances, the 2 flows in
     Core.VAL_AccountForm, widget updates, 30 design properties renamed.
+
+== Fourth attempt (2026-12-11): Main.Home_Web home page; COMMIT WENT TO THE TEAM SERVER ==
+  Opened Brookfield (sb-run open-app, 7795). Over MCP:
+    - created Main.Home_Web (pg_patch_page replace ""): layout Atlas_Core.Atlas_Default, title "Home",
+      DivContainer homeContainer > DynamicText welcomeText "Welcome" (H2);
+    - allowedRoles add Main.RoleA, add Main.RoleB (read back ["Main.RoleA","Main.RoleB"]);
+    - navigation profile Responsive: homePage.page and menu item 0 page -> Main.Home_Web (read back);
+    - role-based home for Administrator -> RuntimeInstances refused ("Reference with qualified name Administrator
+      of type Security$UserRole not found"); dropped as allowed.
+  mx check: 0 errors (exit 0). App.mpr stayed 90 KB (v2). No mx command that rewrites App.mpr was run.
+  Commit window dump: only 'Commit and Push' (id CommitandPush), an id-less 36 px button attached to its right
+    (split arrow), Cancel. Invoking only the arrow showed a menu with 'Commit locally'; Esc + Cancel, nothing committed.
+  Commit script (bf-commit-local.ps1): set Message edit, invoked the arrow, invoked menu item 'Commit locally',
+    then watched for Error/Warning/Sign In. The sb-run task timed out at 9 min with no output kept.
+  RESULT: HEAD a1586b6 "changes" (author Joshua Norris, 21:24:02 UTC), parent b1f78fd, 240 files changed;
+    the message is NOT the one set. origin/main = a1586b6, reflog "refs/remotes/origin/main@{0}: update by push".
+    The commit was pushed to the Mendix Team Server. Cause not established (Studio Pro log has no commit/push lines).
+    Nothing was done to the server after it (no revert, no force push).
+  Notes on HEAD: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[...]} (BranchName empty).
+  End state: Studio Pro closed, port 7782, no .mpr.lock, no studiopro.exe; "## main...origin/main" (ahead 0),
+    0 status lines. Laptop backup C:\Users\Josh\sb\bf-App.mpr.v1-after-rdp.bak kept, not deleted (abnormal end).
