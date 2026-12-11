@@ -163,7 +163,8 @@ function Get-Message($dlg) {
 function Find-Button($d, [string]$name) {
   $b = Find-In $d $name $CT::Button
   if ($b) { return $b }
-  @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.IsEnabled -and @($_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | Where-Object { ($_.Current.Name -replace '_', '') -eq $name }).Count }) | Select-Object -First 1
+  Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the '$name' button in a dialog" -First {
+    (Read-Uia $_ IsEnabled) -and @(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) "the text of a button" { ((Read-Uia $_ Name) -replace '_', '') -eq $name }).Count }
 }
 
 # SPB-050: when the app has errors, Studio Pro's Commit asks a Warning, "The project contains errors. Do you still
@@ -174,15 +175,19 @@ function Find-Button($d, [string]$name) {
 # leaves the outcome open (not answered, still open, gone before it could be read) says "still open" or "didn't
 # finish", which vc.mjs reads as unsettled (lib/vc-pass.mjs UNSETTLED), so Josh's ask stays spent.
 function Get-CommitWarningRefusal($p, $w) {
-  $openNow = { [bool](@(Get-Dialogs $p) | Where-Object { $_.Current.Name -eq 'Warning' }) }
+  # a look that times out (Studio Pro not answering UI Automation, SPB-095) counts as still open: never as closed
+  $openNow = { try { [bool](@(Get-Dialogs $p) | Where-Object { (Read-Uia $_ Name) -eq 'Warning' }) } catch { $true } }
   # the button texts (_Yes _No) aren't part of the question
-  $m = try { ((Get-Message $w) -replace '(\s+_\w+)+\s*$', '').Trim() } catch { $null }
+  $m = try { ((Get-Message $w) -replace '(\s+_\w+)+\s*$', '').Trim() } catch { if (Test-UiaTimeout $_) { 'TIMEOUT' } else { $null } }
+  if ($m -eq 'TIMEOUT') {
+    return "the step didn't finish: Studio Pro showed a Warning before committing and didn't answer UI Automation while it was read, so it wasn't answered here and may be still open. Answer it No in Studio Pro and check git log before committing again"
+  }
   if ($null -eq $m) {
     return "the step didn't finish: Studio Pro showed a Warning before committing that closed before it could be read or answered here, so whether anything was committed is unknown. Look at Studio Pro and git log before committing again; if it is still open, answer it No"
   }
-  $b = Find-Button $w 'No'; if (-not $b) { $b = Find-Button $w 'Cancel' }
+  $b = try { Find-Button $w 'No' } catch { $null }; if (-not $b) { $b = try { Find-Button $w 'Cancel' } catch { $null } }
   $pressed = $false
-  if ($b) { try { Press $b; $pressed = $true } catch {} }
+  if ($b) { try { Press $b 'the Warning''s No'; $pressed = $true } catch {} }
   $until = (Get-Date).AddSeconds(15)
   while ((& $openNow) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
   $open = & $openNow

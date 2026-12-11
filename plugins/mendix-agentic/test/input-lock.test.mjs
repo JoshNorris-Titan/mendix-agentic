@@ -325,6 +325,11 @@ const REGISTRY = {
     kind: "not-studio-pro", proof: "if ($p.Name -eq 'studiopro.exe') { return 'Studio Pro' }",
     allow: Array.of("try { Stop-Process -Id $proc.Id -Force -ErrorAction Stop } catch {}", "if ($p.Name -eq 'conhost.exe') { try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch {}; continue }", "try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; \"left running, stopped: "),
   },
+  // SPB-105: kills only its own workspace-trust.mjs child (a node process it started) after 60 s; Studio Pro isn't touched
+  [`${AUTO}kickoff.ps1`]: {
+    kind: "not-studio-pro", proof: "$tp = New-Object Diagnostics.ProcessStartInfo 'node'",
+    allow: Array.of("try { $tproc.Kill() } catch {}"),
+  },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
   "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', 'else process.kill(-pid, "SIGKILL");') },
 };

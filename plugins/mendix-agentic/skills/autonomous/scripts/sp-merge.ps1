@@ -53,7 +53,7 @@ function Wait-CommitClosed {
     $all = @(Get-Dialogs $p)
     $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
     if ($err) { Fail "Studio Pro: $(Get-Message $err)" }
-    $warn = $all | Where-Object { $_.Current.Name -eq 'Warning' } | Select-Object -First 1
+    $warn = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
     if ($warn) { Refuse-CommitWarning $warn }
   } until (-not (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -or (Get-Date) -gt $until)
   if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) { Fail 'the Commit window was still open after 3 minutes' }
@@ -86,7 +86,7 @@ function Commit-Locally($d, $main) {
 function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }
 function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
   $d = Expect @('Commit', 'Warning') 90
-  if ($d.Current.Name -eq 'Warning') { Refuse-CommitWarning $d }
+  if ((Read-Uia $d Name 'the commit dialog''s name') -eq 'Warning') { Refuse-CommitWarning $d }
   # the ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by its name
   $e = Find-In $d 'Message' $CT::Edit
   if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
@@ -166,7 +166,7 @@ function Finish-Combine([string]$how, [switch]$local) {
     if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
     # SPB-050: the errors Warning, if Studio Pro asks it during the combine's commit. The merge clash's own Warning
     # (abort the merge?) only comes after this loop presses Abort, and is answered there.
-    $ew = $all | Where-Object { $_.Current.Name -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
+    $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
     if ($ew) { Refuse-CommitWarning $ew }
     $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
     if ($err) {

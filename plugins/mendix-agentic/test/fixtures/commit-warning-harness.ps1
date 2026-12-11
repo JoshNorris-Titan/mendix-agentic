@@ -4,7 +4,7 @@
 param([Parameter(Mandatory)][string]$Scripts)
 $ErrorActionPreference = 'Stop'
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
-foreach ($f in (Fns 'ui.ps1') | Where-Object Name -in 'Get-CommitWarningRefusal', 'Find-Button') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in (Fns 'ui.ps1') | Where-Object Name -in 'Get-CommitWarningRefusal', 'Find-Button', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
 foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Refuse-CommitWarning', 'Commit-Window', 'Wait-CommitClosed', 'Expect') { . ([scriptblock]::Create($f.Extent.Text)) }
 
 $CT = @{ Button = 'Button'; Text = 'Text'; Edit = 'Edit'; RadioButton = 'Radio' }
@@ -20,9 +20,18 @@ function El($name, $type, $kids = @(), $enabled = $true) {
     ,@($all | Where-Object { $_.Current.($c.prop) -eq $c.val }) }
   $o
 }
-function Find-In($dlg, [string]$name, $type = $null) { @($dlg.FindAll($Desc, $Any) | Where-Object { ($_.Current.AutomationId -eq $name -or $_.Current.Name -eq $name) -and $_.Current.IsEnabled -and (-not $type -or $_.Current.ControlType -eq $type) }) | Select-Object -First 1 }
-function Get-Message($d) { if ($script:msgThrows) { throw 'element not available' }; $script:msg }
-function Press($el) {
+# stand-ins for SPB-095's helpers (the real ones read GetCurrentPropertyValue, which the fakes don't have)
+function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = 2, [scriptblock]$sort = $null) {
+  $found = @($el.FindAll($scope, $cond)); if ($where) { $found = @($found | Where-Object $where) }
+  if ($First) { return ($found | Select-Object -First 1) }; $found
+}
+function Read-Uia($el, [string]$prop, [string]$what = '') { $el.Current.$prop }
+function Find-In($dlg, [string]$name, $type = $null) { Find-Uia $dlg $Desc $Any "'$name'" -First { ((Read-Uia $_ AutomationId) -eq $name -or (Read-Uia $_ Name) -eq $name) -and (Read-Uia $_ IsEnabled) -and (-not $type -or (Read-Uia $_ ControlType) -eq $type) } }
+function Get-Message($d) {
+  if ($script:msgTimesOut) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for the message of a dialog")) }
+  if ($script:msgThrows) { throw 'element not available' }; $script:msg
+}
+function Press($el, [string]$what = '') {
   if (-not $el) { throw 'nothing to press' }; if ($script:pressThrows) { throw 'no pattern' }
   $script:pressed += ((@($el.FindAll($Desc, (Cond 'ControlType' 'Text')) | ForEach-Object { $_.Current.Name }) -join '') + $el.Current.Name) -replace '_', ''
   if (-not $script:stuck) { $script:open = $false }
@@ -35,9 +44,9 @@ $p = $null
 $yes = { El '' 'Button' @((El '_Yes' 'Text')) }; $no = { El '' 'Button' @((El '_No' 'Text')) }
 $Q = 'The project contains errors. Do you still want to commit? _Yes _No'
 $out = @()
-function Case($name, $buttons, $msg, [scriptblock]$run, $others = @(), [switch]$pressThrows, [switch]$msgThrows, [switch]$stuck, [switch]$closed) {
+function Case($name, $buttons, $msg, [scriptblock]$run, $others = @(), [switch]$pressThrows, [switch]$msgThrows, [switch]$msgTimesOut, [switch]$stuck, [switch]$closed) {
   $script:warn = El 'Warning' 'Window' $buttons; $script:msg = $msg; $script:open = -not $closed; $script:pressed = @(); $script:others = $others
-  $script:pressThrows = [bool]$pressThrows; $script:msgThrows = [bool]$msgThrows; $script:stuck = [bool]$stuck
+  $script:pressThrows = [bool]$pressThrows; $script:msgThrows = [bool]$msgThrows; $script:msgTimesOut = [bool]$msgTimesOut; $script:stuck = [bool]$stuck
   $failed = try { & $run; $null } catch { "$_" }
   $script:out += [pscustomobject]@{ name = $name; pressed = @($script:pressed); failed = $failed }
 }
@@ -51,6 +60,7 @@ Case 'press-throws' @((& $yes), (& $no)) $Q $r -pressThrows
 Case 'stays-open' @((& $yes), (& $no)) $Q $r -stuck
 Case 'gone-before-read' @((& $yes), (& $no)) $Q $r -msgThrows -closed
 Case 'closed-unanswered' @((& $yes)) $Q $r -closed
+Case 'read-timed-out' @((& $yes), (& $no)) $Q $r -msgTimesOut
 Case 'commit-window-first' @((& $yes), (& $no)) $Q { Commit-Window 'm' }
 Case 'after-commit-button' @((& $yes), (& $no)) $Q { Wait-CommitClosed } -others @((El 'Commit' 'Window'))
 $out | ConvertTo-Json -Depth 4 -Compress
