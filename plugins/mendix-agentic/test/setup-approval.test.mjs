@@ -103,9 +103,9 @@ test("start refuses outside a new app's setup: no ledger, a hands-off run, ticke
     assert.match(e.stdout, /setup approval ended at /);
     s = setupCli(w, "start");
     assert.equal(s.status, 1);
-    assert.match(s.stderr, /ended at .*isn't started again/);
+    assert.match(s.stderr, /approval ended .*isn't started again/);
     assert.equal(writeGate(w).ok, false);
-    assert.match(writeGate(w).reason, /setup's approval ended at/);
+    assert.match(writeGate(w).reason, /setup's approval ended/);
   } finally { w.done(); }
 });
 
@@ -246,7 +246,7 @@ test("jobs.mjs event-new (the starter's own line) is refused before start and af
     assert.equal(setupCli(w, "end").status, 0);
     r = await jobs(w, ["event-new", "Core.Third", "Core.SCE_ChangeLog_Prune_Guarded", "--daily", "05:00"]);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /REFUSED: setup's approval ended at/);
+    assert.match(r.stderr, /REFUSED: setup's approval ended/);
     assert.equal(svc.posts.length, 1);
   } finally { svc.close(); w.done(); }
 });
@@ -283,10 +283,86 @@ test("the safety switch: any 'ended' key ends it; a record that doesn't read ref
     assert.equal(e.status, 0, e.stderr);
     assert.ok(Object.hasOwn(JSON.parse(fs.readFileSync(record(w), "utf8")), "ended"));
     assert.deepEqual(fs.readdirSync(path.dirname(record(w))).filter((n) => n.endsWith(".tmp")), []);
-    // a fresh start writes whole too
+    // a fresh start writes whole too (the end marker taken away by hand, as only a person would)
     fs.rmSync(record(w));
+    fs.rmSync(path.join(w.ws, ".claude", "state", "setup-approval.ended"));
     assert.equal(setupCli(w, "start").status, 0);
     assert.deepEqual(fs.readdirSync(path.dirname(record(w))).filter((n) => n.endsWith(".tmp")), []);
     assert.equal(JSON.parse(fs.readFileSync(record(w), "utf8")).scope, "setup");
+  } finally { w.done(); }
+});
+
+// review round 3: end wins for good, even racing a start; the ledger must be a file; only full times count
+const cliAsync = (w, cmd) => new Promise((resolve) => {
+  const p = spawn(process.execPath, [path.join(SCRIPTS, "setup-approval.mjs"), cmd], { cwd: w.ws, env: envOf(w) });
+  let err = "";
+  p.stderr.on("data", (d) => (err += d));
+  p.on("close", (status) => resolve({ status, stderr: err }));
+});
+
+test("an end that races a start wins every time: the gate stays closed and start refuses after", { timeout: 300000 }, async () => {
+  for (let round = 0; round < 12; round++) {
+    const w = workspace();
+    try {
+      const [s, e] = await Promise.all([cliAsync(w, "start"), cliAsync(w, "end")]);
+      assert.equal(e.status, 0, `round ${round}: end ${e.stderr}`);
+      assert.ok(fs.existsSync(path.join(w.ws, ".claude", "state", "setup-approval.ended")), `round ${round}: the end marker`);
+      const g = writeGate(w);
+      assert.equal(g.ok, false, `round ${round}: start ${s.status} ${s.stderr}`);
+      assert.match(g.reason, /setup's approval ended/);
+      assert.equal(setupCli(w, "start").status, 1);
+    } finally { w.done(); }
+  }
+});
+
+test("the end marker counts whatever the record says; end says exactly what to do when it can't end", () => {
+  const w = workspace();
+  try {
+    assert.equal(setupCli(w, "start").status, 0);
+    const live = fs.readFileSync(record(w), "utf8");
+    assert.equal(setupCli(w, "end").status, 0);
+    // the record rewritten as live by hand: the marker still ends it
+    fs.writeFileSync(record(w), live);
+    assert.match(writeGate(w).reason, /setup's approval ended \(\.claude\/state\/setup-approval\.ended\)/);
+    assert.match(setupCli(w, "start").stderr, /ended \(\.claude\/state\/setup-approval\.ended\); it isn't started again/);
+    // the record a folder: end still ends (the marker), and says the record wasn't rewritten
+    const w2 = workspace();
+    try {
+      fs.mkdirSync(record(w2), { recursive: true });
+      const e = setupCli(w2, "end");
+      assert.equal(e.status, 0, e.stderr);
+      assert.match(e.stdout, /the record itself couldn't be rewritten.*the end marker is what counts/);
+      assert.equal(setupCli(w2, "status").status, 1);
+    } finally { w2.done(); }
+    // the state folder a file: nothing can be made, and end says it is NOT ended and what to do
+    const w3 = workspace();
+    try {
+      fs.writeFileSync(path.join(w3.ws, ".claude", "state"), "not a folder");
+      const e = setupCli(w3, "end");
+      assert.equal(e.status, 1);
+      assert.match(e.stderr, /setup's approval is NOT ended: .*setup-approval\.ended couldn't be made .*Make that file by hand .*setup-approval\.mjs status: it must say closed/);
+    } finally { w3.done(); }
+  } finally { w.done(); }
+});
+
+test("a folder named setup.md is no ledger; date-only or numeric times count for nothing; a Gate 1 record in capitals is ticket work", () => {
+  const w = workspace();
+  try {
+    fs.rmSync(path.join(w.ws, "work", "setup.md"));
+    fs.mkdirSync(path.join(w.ws, "work", "setup.md"));
+    assert.match(setupCli(w, "start").stderr, /no work\/setup\.md \(a file\)/);
+    fs.rmSync(path.join(w.ws, "work", "setup.md"), { recursive: true });
+    fs.writeFileSync(path.join(w.ws, "work", "setup.md"), "# setup\n");
+    const now = Date.now();
+    fs.mkdirSync(path.dirname(record(w)), { recursive: true });
+    for (const [at, until] of [["2026-12-11", "2026-12-12"], [String(now - 1000), String(now + 3600000)], [new Date(now - 1000).toISOString().replace("Z", "+00:00"), new Date(now + 3600000).toISOString()]]) {
+      fs.writeFileSync(record(w), JSON.stringify({ scope: "setup", app: APP, at, until }));
+      assert.match(writeGate(w).reason, /isn't in its own shape/, `${at} .. ${until}`);
+    }
+    fs.writeFileSync(record(w), JSON.stringify({ scope: "setup", app: APP, at: new Date(now - 1000).toISOString(), until: new Date(now + 3600000).toISOString() }));
+    assert.equal(writeGate(w).ok, true);
+    fs.mkdirSync(path.join(w.ws, "work", "gate-1"), { recursive: true });
+    fs.writeFileSync(path.join(w.ws, "work", "gate-1", "T-7.JSON"), "{}");
+    assert.match(evalIn(w, "a.setupGate()").reason, /a Gate 1 record \(work\/gate-1\/T-7\.JSON\)/);
   } finally { w.done(); }
 });

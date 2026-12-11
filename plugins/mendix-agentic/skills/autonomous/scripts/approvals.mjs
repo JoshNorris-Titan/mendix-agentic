@@ -180,6 +180,14 @@ export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 export const SETUP_HOURS = 24;
 export const setupApprovalFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.json");
 const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
+// The end marker: made once by end (created exclusively, never removed by any script), honoured by start and the gate
+// before the record is even read, so an end that races a start still wins for good (review round 3).
+export const setupEndFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.ended");
+const endMarked = () => fs.existsSync(setupEndFile());
+// the ledger must be a file: a folder named setup.md is not a setup
+const hasLedger = () => { try { return fs.statSync(setupLedger()).isFile(); } catch { return false; } };
+// a full UTC time as toISOString writes it; a date alone or a number in a string isn't one
+const FULL_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
 
 // The ticket work that ends setup's approval, as a list of reasons (empty: none yet).
 export function ticketWork() {
@@ -187,7 +195,7 @@ export function ticketWork() {
   if (process.env.MENDIX_TICKET) found.push(`MENDIX_TICKET is set (${process.env.MENDIX_TICKET.trim()})`);
   if (currentTicket()) found.push(`a current ticket (${currentTicket()})`);
   const names = (dir, ok) => { try { return fs.readdirSync(dir).filter(ok); } catch { return []; } };
-  const records = names(gate1Dir(), (n) => n.endsWith(".json"));
+  const records = names(gate1Dir(), (n) => n.toLowerCase().endsWith(".json"));
   if (records.length) found.push(`a Gate 1 record (work/gate-1/${records[0]})`);
   const plans = names(plansDir(), (n) => n.toLowerCase().endsWith(".md"));
   if (plans.length) found.push(`a plan (work/plans/${plans[0]})`);
@@ -207,30 +215,39 @@ export function readSetupApproval() {
 }
 // any "ended" key counts, whatever its value ("", false, 0, null): the safety switch can't be half off
 const isEnded = (rec) => Object.prototype.hasOwnProperty.call(rec, "ended");
-// written whole or not at all: a temporary file beside it, then renamed over it
+// written whole or not at all: a temporary file beside it, then renamed over it. Windows refuses a rename for a moment
+// while another process (an editor, a virus scan, another start or end) has the file open: tried again a few times.
+const RENAME_TRIES = 5;
+const pauseMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 function writeSetupRecord(rec) {
   const file = setupApprovalFile();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  try { fs.writeFileSync(tmp, JSON.stringify(rec, null, 2) + "\n"); fs.renameSync(tmp, file); }
-  catch (e) { try { fs.rmSync(tmp, { force: true }); } catch {} throw e; }
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(rec, null, 2) + "\n");
+    for (let i = 1; ; i++) {
+      try { fs.renameSync(tmp, file); break; }
+      catch (e) { if (i >= RENAME_TRIES || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; pauseMs(100 * i); }
+    }
+  } catch (e) { try { fs.rmSync(tmp, { force: true }); } catch {} throw e; }
 }
 
 // Whether setup's approval opens the gate now: { ok, at, until } or { ok: false, reason }.
 export function setupGate(now = Date.now()) {
   if (handsOffRun()) return { ok: false, reason: "a hands-off run never takes setup's approval" };
+  if (endMarked()) return { ok: false, reason: "setup's approval ended (.claude/state/setup-approval.ended)" };
   const read = readSetupApproval();
   if (read.missing) return { ok: false, reason: "no setup approval (.claude/state/setup-approval.json)" };
   if (read.unreadable) return { ok: false, reason: `.claude/state/setup-approval.json doesn't read (${read.unreadable}), so it counts for nothing` };
   const rec = read.rec;
   if (isEnded(rec)) return { ok: false, reason: `setup's approval ended at ${rec.ended}` };
-  const at = Date.parse(rec.at), until = Date.parse(rec.until);
+  const at = FULL_TIME.test(rec.at ?? "") ? Date.parse(rec.at) : NaN, until = FULL_TIME.test(rec.until ?? "") ? Date.parse(rec.until) : NaN;
   if (rec.scope !== "setup" || rec.app !== cfg.app || !Number.isFinite(at) || !Number.isFinite(until) || until <= at || until - at > SETUP_HOURS * 3600000) {
     return { ok: false, reason: "the setup approval isn't in its own shape (or is for another app)" };
   }
   if (now < at) return { ok: false, reason: `the setup approval is dated in the future (${rec.at}), so it counts for nothing` };
   if (now >= until) return { ok: false, reason: `setup's approval ran out at ${rec.until}` };
-  if (!fs.existsSync(setupLedger())) return { ok: false, reason: "no setup ledger (work/setup.md)" };
+  if (!hasLedger()) return { ok: false, reason: "no setup ledger (work/setup.md, a file)" };
   const work = ticketWork();
   if (work.length) return { ok: false, reason: `setup's approval ends where ticket work starts: ${work.join(", ")}` };
   return { ok: true, at: rec.at, until: rec.until };
@@ -240,22 +257,38 @@ export function setupGate(now = Date.now()) {
 // once ticket work exists, and after end.
 export function startSetupApproval(now = Date.now()) {
   if (handsOffRun()) throw new Error("REFUSED: a hands-off run can't approve setup; its writes need the review page");
-  if (!fs.existsSync(setupLedger())) throw new Error("REFUSED: no work/setup.md; only a new app's setup (mendix-starter's new-mendix-project) records this approval");
+  if (!hasLedger()) throw new Error("REFUSED: no work/setup.md (a file); only a new app's setup (mendix-starter's new-mendix-project) records this approval");
   const work = ticketWork();
   if (work.length) throw new Error(`REFUSED: ticket work has started (${work.join(", ")}); model writes now wait for the ticket's own approval`);
+  if (endMarked()) throw new Error("REFUSED: setup's approval ended (.claude/state/setup-approval.ended); it isn't started again");
   const prev = readSetupApproval();
   if (prev.unreadable) throw new Error(`REFUSED: .claude/state/setup-approval.json is there but doesn't read (${prev.unreadable}); it may be an ended approval, so no new one is written over it. Look at it, and remove it by hand only if setup really hasn't ended`);
   if (prev.rec && isEnded(prev.rec)) throw new Error(`REFUSED: setup's approval ended at ${prev.rec.ended}; it isn't started again`);
   const rec = { scope: "setup", app: cfg.app, at: new Date(now).toISOString(), until: new Date(now + SETUP_HOURS * 3600000).toISOString() };
   writeSetupRecord(rec);
+  // an end that came while this was writing: its marker stands, and the record says so too
+  if (endMarked()) {
+    try { writeSetupRecord({ ...rec, ended: new Date().toISOString() }); } catch {}
+    throw new Error("REFUSED: setup's approval was ended while this start ran; it isn't started again");
+  }
   return rec;
 }
 
 // setup-approval.mjs end: marks it ended for good (kept, so start can't renew it).
 export function endSetupApproval(now = Date.now()) {
-  // a record that doesn't read is replaced by an ended one: end always ends
-  const rec = { ...(readSetupApproval().rec ?? { scope: "setup", app: cfg.app }), ended: new Date(now).toISOString() };
-  writeSetupRecord(rec);
+  const ended = new Date(now).toISOString();
+  // the marker first: once it exists, start and the gate refuse whatever the record says
+  const marker = setupEndFile();
+  try {
+    fs.mkdirSync(path.dirname(marker), { recursive: true });
+    fs.writeFileSync(marker, ended + "\n", { flag: "wx" });
+  } catch (e) {
+    // EEXIST only counts when it is the marker that exists (not a file where its folder should be)
+    if (e.code !== "EEXIST" || !endMarked()) throw new Error(`setup's approval is NOT ended: ${marker} couldn't be made (${e.code || e.message}). Make that file by hand (any content), or delete .claude/state/setup-approval.json, then run setup-approval.mjs status: it must say closed`);
+  }
+  // the record too, so it reads as ended; a record that doesn't read is replaced by an ended one
+  const rec = { ...(readSetupApproval().rec ?? { scope: "setup", app: cfg.app }), ended };
+  try { writeSetupRecord(rec); } catch (e) { rec.recordNotUpdated = `${e.code || e.message}`; }
   return rec;
 }
 
@@ -268,7 +301,7 @@ export function writeGate() {
   const s = setupGate();
   if (s.ok) return { ...s, ticket: "setup" };
   // in a new app's setup (its ledger there, no ticket work yet), say what setup's own approval lacks
-  if (fs.existsSync(setupLedger()) && !ticketWork().length) {
+  if (hasLedger() && !ticketWork().length) {
     return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan" };
   }
   return r;
