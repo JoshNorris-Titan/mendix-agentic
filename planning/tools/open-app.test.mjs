@@ -230,6 +230,12 @@ test("a ~/ entry with USERPROFILE empty or unset stops with one line naming USER
     const folder = whatIf(f, "homeOnly", { USERPROFILE: f.root });
     assert.equal(folder.status, 1, folder.out);
     assert.match(folder.out, /homeOnly's \.mpr isn't at/);
+    // review round 3: relative to a drive's current folder ("C:rel") or with no drive ("\foo") isn't a full path
+    for (const h of ["C:rel", "\\foo"]) {
+      const bad = whatIf(f, "home", { USERPROFILE: h });
+      assert.equal(bad.status, 1, bad.out);
+      assert.match(bad.out, /^open-app: USERPROFILE isn't set to a full path \('.*'\), so home's '~\/Real Project\/main\/App\.mpr'/m, h);
+    }
   });
 });
 

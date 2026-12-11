@@ -35,8 +35,9 @@ function Stop-OpenApp([string]$Message) { [Console]::Error.WriteLine("open-app: 
 $mprFromHome = $a.mpr -match '^~([\\/]|$)'
 function Resolve-Home([string]$p) {
   if ($p -notmatch '^~([\\/]|$)') { return $p }
-  # unset, empty or not a full path: name the variable rather than guess at a home folder (review of SPB-100)
-  if ([string]::IsNullOrEmpty($env:USERPROFILE) -or -not [IO.Path]::IsPathRooted($env:USERPROFILE)) {
+  # unset, empty or not a full path ("C:x" is relative to C:'s current folder, "\x" has no drive): name the variable
+  # rather than guess at a home folder (review of SPB-100; apps.mjs homeDir keeps the same rule)
+  if ($env:USERPROFILE -notmatch '^([A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+)') {
     Stop-OpenApp "USERPROFILE isn't set to a full path ('$($env:USERPROFILE)'), so $App's '$p' in $Config can't be resolved; run from a normal Windows session, or set USERPROFILE"
   }
   $rest = $p.Substring(1).TrimStart('\', '/')

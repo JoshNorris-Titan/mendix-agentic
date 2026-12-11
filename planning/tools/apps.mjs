@@ -9,24 +9,25 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readModelToken } from "../../plugins/mendix-agentic/lib/model-token.mjs";
+import { isFullPath, readModelToken } from "../../plugins/mendix-agentic/lib/model-token.mjs";
 
 export const APPS_JSON = path.join(path.dirname(fileURLToPath(import.meta.url)), "apps.json");
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
 // "~/x" or "~\x" in the user's own folder: USERPROFILE, as open-app.ps1 reads it. Unset, empty or not a full path, a
-// "~" path is refused and the variable named (no guessing at another home folder, which would blame apps.json).
+// "~" path is refused and the variable named; "C:x" (relative to C:'s current folder) and "\x" (no drive) aren't full
+// paths either (lib/model-token.mjs isFullPath). No guessing at another home folder, which would blame apps.json.
 const isHome = (p) => typeof p === "string" && /^~([\\/]|$)/.test(p);
 export function homeDir() {
   const h = process.env.USERPROFILE;
-  if (!h || !path.isAbsolute(h)) throw new Error(`USERPROFILE isn't set to a full path (${JSON.stringify(h ?? null)}), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE`);
+  if (!isFullPath(h)) throw new Error(`USERPROFILE isn't set to a full path (${JSON.stringify(h ?? null)}), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE`);
   return h;
 }
 export function expandHome(p, home) {
   if (!isHome(p)) return p;
   if (home === undefined) home = homeDir();
-  if (typeof home !== "string" || !home || !path.isAbsolute(home)) throw new Error(`can't resolve ${p}: the home folder ${JSON.stringify(home)} isn't a full path`);
+  if (!isFullPath(home)) throw new Error(`can't resolve ${p}: the home folder ${JSON.stringify(home)} isn't a full path`);
   return path.join(home, p.slice(1));
 }
 

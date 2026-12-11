@@ -138,3 +138,18 @@ test("review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a b
     assert.throws(() => planToken("real", { config, localAppData: root }), /"café" can't name a model-service token/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test("review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\\\foo') is refused by name", () => {
+  const saved = process.env.USERPROFILE;
+  try {
+    for (const h of ["C:rel", "\\foo", "/foo", "rel"]) {
+      process.env.USERPROFILE = h;
+      assert.throws(() => homeDir(), /USERPROFILE isn't set to a full path/, h);
+      assert.throws(() => expandHome("~/a", h), /isn't a full path/, h);
+    }
+    process.env.USERPROFILE = "C:\\Users\\josh52";
+    assert.equal(homeDir(), "C:\\Users\\josh52");
+  } finally {
+    if (saved === undefined) delete process.env.USERPROFILE; else process.env.USERPROFILE = saved;
+  }
+});
