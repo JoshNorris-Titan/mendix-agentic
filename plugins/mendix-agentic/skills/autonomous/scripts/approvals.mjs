@@ -166,9 +166,93 @@ export function handTicket() {
 
 export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 
+// ---- a new app's setup (mendix-starter's new-mendix-project; SPB-097) ----
+// Setup skips the gates: Josh starting /new-mendix-project approves its steps. Its model writes (the scheduled events
+// through jobs.mjs, the moves through restructure.mjs) go through the model service like any other, so setup records
+// that approval with setup-approval.mjs start, and ends it with setup-approval.mjs end after its final pass. It is
+// narrow on purpose: it only counts in a session Josh drives (never a hands-off run), only for the workspace's own app
+// (model.mjs's gate), only while work/setup.md exists and no ticket work has started (no Gate 1 record, no plan, no
+// current ticket, no MENDIX_TICKET: setup comes before any ticket, and from the first ticket on, the ticket's own
+// gates are the only way in), for at most SETUP_HOURS from its start, and never after end. Like the Gate 1 record, it
+// is a file a session could write by hand: it stops slips, not a determined session.
+export const SETUP_HOURS = 24;
+export const setupApprovalFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.json");
+const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
+
+// The ticket work that ends setup's approval, as a list of reasons (empty: none yet).
+export function ticketWork() {
+  const found = [];
+  if (process.env.MENDIX_TICKET) found.push(`MENDIX_TICKET is set (${process.env.MENDIX_TICKET.trim()})`);
+  if (currentTicket()) found.push(`a current ticket (${currentTicket()})`);
+  const names = (dir, ok) => { try { return fs.readdirSync(dir).filter(ok); } catch { return []; } };
+  const records = names(gate1Dir(), (n) => n.endsWith(".json"));
+  if (records.length) found.push(`a Gate 1 record (work/gate-1/${records[0]})`);
+  const plans = names(plansDir(), (n) => n.toLowerCase().endsWith(".md"));
+  if (plans.length) found.push(`a plan (work/plans/${plans[0]})`);
+  return found;
+}
+
+// The setup approval as recorded, or null when there is none (or it doesn't read).
+export function readSetupApproval() {
+  try { return JSON.parse(fs.readFileSync(setupApprovalFile(), "utf8").replace(/^﻿/, "")); } catch { return null; }
+}
+
+// Whether setup's approval opens the gate now: { ok, at, until } or { ok: false, reason }.
+export function setupGate(now = Date.now()) {
+  if (handsOffRun()) return { ok: false, reason: "a hands-off run never takes setup's approval" };
+  const rec = readSetupApproval();
+  if (!rec) return { ok: false, reason: "no setup approval (.claude/state/setup-approval.json)" };
+  if (rec.ended) return { ok: false, reason: `setup's approval ended at ${rec.ended}` };
+  const at = Date.parse(rec.at), until = Date.parse(rec.until);
+  if (rec.scope !== "setup" || rec.app !== cfg.app || !Number.isFinite(at) || !Number.isFinite(until) || until <= at || until - at > SETUP_HOURS * 3600000) {
+    return { ok: false, reason: "the setup approval isn't in its own shape (or is for another app)" };
+  }
+  if (now < at || now >= until) return { ok: false, reason: `setup's approval ran out at ${rec.until}` };
+  if (!fs.existsSync(setupLedger())) return { ok: false, reason: "no setup ledger (work/setup.md)" };
+  const work = ticketWork();
+  if (work.length) return { ok: false, reason: `setup's approval ends where ticket work starts: ${work.join(", ")}` };
+  return { ok: true, at: rec.at, until: rec.until };
+}
+
+// setup-approval.mjs start: records (or renews) setup's approval. Refused in a hands-off run, without work/setup.md,
+// once ticket work exists, and after end.
+export function startSetupApproval(now = Date.now()) {
+  if (handsOffRun()) throw new Error("REFUSED: a hands-off run can't approve setup; its writes need the review page");
+  if (!fs.existsSync(setupLedger())) throw new Error("REFUSED: no work/setup.md; only a new app's setup (mendix-starter's new-mendix-project) records this approval");
+  const work = ticketWork();
+  if (work.length) throw new Error(`REFUSED: ticket work has started (${work.join(", ")}); model writes now wait for the ticket's own approval`);
+  const prev = readSetupApproval();
+  if (prev?.ended) throw new Error(`REFUSED: setup's approval ended at ${prev.ended}; it isn't started again`);
+  const rec = { scope: "setup", app: cfg.app, at: new Date(now).toISOString(), until: new Date(now + SETUP_HOURS * 3600000).toISOString() };
+  fs.mkdirSync(path.dirname(setupApprovalFile()), { recursive: true });
+  fs.writeFileSync(setupApprovalFile(), JSON.stringify(rec, null, 2) + "\n");
+  return rec;
+}
+
+// setup-approval.mjs end: marks it ended for good (kept, so start can't renew it).
+export function endSetupApproval(now = Date.now()) {
+  const rec = { ...(readSetupApproval() ?? { scope: "setup", app: cfg.app }), ended: new Date(now).toISOString() };
+  fs.mkdirSync(path.dirname(setupApprovalFile()), { recursive: true });
+  fs.writeFileSync(setupApprovalFile(), JSON.stringify(rec, null, 2) + "\n");
+  return rec;
+}
+
 // The gate every model write checks (model.mjs, convert.mjs, gate.mjs with no ticket): a run's approval on the
-// review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written.
+// review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written, or, before any
+// ticket work, a new app's setup approval (setupGate).
 export function writeGate() {
+  const r = ticketWriteGate();
+  if (r.ok || handsOffRun()) return r;
+  const s = setupGate();
+  if (s.ok) return { ...s, ticket: "setup" };
+  // in a new app's setup (its ledger there, no ticket work yet), say what setup's own approval lacks
+  if (fs.existsSync(setupLedger()) && !ticketWork().length) {
+    return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan" };
+  }
+  return r;
+}
+
+function ticketWriteGate() {
   const current = currentTicket();
   if (handsOffRun()) {
     const run = checkGate(current, 3);

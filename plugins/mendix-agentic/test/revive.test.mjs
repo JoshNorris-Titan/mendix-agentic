@@ -150,3 +150,96 @@ test("the running Studio Pros are read from PowerShell's JSON (one, several, non
   assert.deepEqual(studioPros(out("")), []);
   assert.equal(studioPros(out("", 1)), null);
 });
+
+// --model-service (SPB-097): the starter's setup also needs the model service, which a Studio Pro Josh opened himself
+// doesn't serve. A fake model service and a throwaway LOCALAPPDATA token stand in; only dry runs reach the reopen.
+function withModelSettings(w, modelPort) {
+  const f = path.join(w.ws, ".claude", "mendix-project.json");
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), autonomous: { app: "demo", modelPort } }));
+}
+function fakeModelService(token) {
+  const srv = http.createServer((req, res) => {
+    if (req.headers.authorization !== `Bearer ${token}`) { res.writeHead(401).end("{}"); return; }
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ $ID: "m1", name: "Main" }]));
+  });
+  return new Promise((resolve) => srv.listen(0, "127.0.0.1", () => resolve({ port: srv.address().port, close: () => srv.close() })));
+}
+const tokenDir = () => {
+  const lad = fs.mkdtempSync(path.join(os.tmpdir(), "mx-revive-lad-"));
+  fs.mkdirSync(path.join(lad, "mendix-agentic"));
+  return { lad, put: (text) => fs.writeFileSync(path.join(lad, "mendix-agentic", "demo.model-token"), text), done: () => fs.rmSync(lad, { recursive: true, force: true }) };
+};
+
+test("--model-service: MCP and the model service both answer: 'answering', exit 0, nothing closed", async () => {
+  const { revive, modelPing } = await load();
+  const s = await server();
+  const svc = await fakeModelService("t0k");
+  const t = tokenDir();
+  const w = workspace(s.port);
+  const said = [];
+  try {
+    withModelSettings(w, svc.port);
+    t.put(`${svc.port} t0k`);
+    const pingModel = (app, port) => modelPing(app, port, { localAppData: t.lad });
+    assert.equal(await revive(w.ws, { ...calm, modelService: true, pingModel, procs: () => { throw new Error("nothing is looked up"); }, say: (l) => said.push(l) }), 0);
+    assert.deepEqual(said, [`answering: port ${s.port}; model service answering on ${svc.port}`]);
+  } finally { s.close(); svc.close(); t.done(); w.done(); }
+});
+
+test("--model-service: MCP answers but the model service doesn't: the holder is named for a reopen (dry run), exit 1", async () => {
+  const { revive, modelPing } = await load();
+  const s = await server();
+  const t = tokenDir();
+  const w = workspace(s.port, { lock: JSON.stringify({ ProcessId: 4242 }) });
+  const procs = () => [{ pid: 4242, exe: "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe", cmd: '"C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe"' }];
+  try {
+    const port = await freePort();
+    withModelSettings(w, port);
+    const pingModel = (app, p) => modelPing(app, p, { localAppData: t.lad });
+    // no token at all: Josh's own launch wrote none
+    let said = [];
+    assert.equal(await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
+    assert.match(said[0], new RegExp(`^answering: port ${s.port}, but not the model service \\(no model service token for demo at .*\\); Studio Pro was opened without it`));
+    assert.match(said[1], /dry run: would close studiopro pid 4242 .*open-studio-pro\.ps1/);
+    // a token from an earlier launch on another port: the same
+    t.put(`${port + 1} old`);
+    said = [];
+    assert.equal(await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
+    assert.match(said[0], new RegExp(`the model-service token is for port ${port + 1}, the settings say ${port}`));
+    // the right port, nothing listening: the same
+    t.put(`${port} t0k`);
+    said = [];
+    assert.equal(await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
+    assert.match(said[0], new RegExp(`the model service on ${port} didn't answer`));
+    // a launch check that would stop the reopen: nothing is closed
+    said = [];
+    assert.equal(await revive(w.ws, { ...calm, procs, modelService: true, pingModel, reopenCheck: async () => ["the model was saved by Studio Pro 11.15.0"], say: (l) => said.push(l) }), 1);
+    assert.match(said.at(-1), /not restarting: .*nothing was closed/);
+    // without --model-service, the same Studio Pro is fine as it is
+    said = [];
+    assert.equal(await revive(w.ws, { ...calm, procs, pingModel, say: (l) => said.push(l) }), 0);
+    assert.deepEqual(said, [`answering: port ${s.port}`]);
+  } finally { s.close(); t.done(); w.done(); }
+});
+
+test("--model-service with no model-service settings: exit 2 and what writes them, nothing pinged", async () => {
+  const { revive } = await load();
+  const w = workspace(1);
+  const said = [];
+  try {
+    assert.equal(await revive(w.ws, { ...calm, modelService: true, pingModel: () => { throw new Error("not pinged"); }, say: (l) => said.push(l) }), 2);
+    assert.match(said[0], /no model-service settings .*autonomous\.app and autonomous\.modelPort; the suite's autonomous\/scripts\/setup\.mjs writes them/);
+  } finally { w.done(); }
+});
+
+test("modelPing: a wrong token is not an answer", async () => {
+  const { modelPing } = await load();
+  const svc = await fakeModelService("right");
+  const t = tokenDir();
+  try {
+    t.put(`${svc.port} wrong`);
+    const r = await modelPing("demo", svc.port, { localAppData: t.lad });
+    assert.equal(r.ok, false);
+    assert.match(r.line, /answered 401/);
+  } finally { svc.close(); t.done(); }
+});

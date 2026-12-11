@@ -32,7 +32,11 @@
 // A session's connection picks the reopened Studio Pro up by itself: same port, no /mcp needed (proven
 // 2026-11-04 on 11.12.6 with a headless Claude Code session).
 //
-//   node revive.mjs [--workspace <dir>] [--dry-run]
+//   node revive.mjs [--workspace <dir>] [--dry-run] [--model-service]
+// --model-service (the starter's setup, SPB-097): answering also means the model service answers (autonomous.app and
+// autonomous.modelPort, its token from the suite's launch). A Studio Pro whose MCP answers but whose model service
+// doesn't (Josh opened it himself, at the new app's kickoff) is closed and reopened the same way, which starts it.
+// Exit 2 when the workspace has no model-service settings.
 // Exit 0: answering, or answering again after the restart. 1: still not answering, it wouldn't close Studio Pro
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
 // would do, and closes and starts nothing. Worst case about 9.5 minutes (pings 3 x 50 s + 2 x 20 s, the process list
@@ -47,6 +51,7 @@ import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
 import { plan, sideBySide } from "./launch.mjs";
 import { portOwner, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
+import { readModelToken } from "../../../lib/model-token.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PING = path.join(HERE, "..", "..", "autonomous", "scripts", "mcp-ping.mjs");
@@ -195,20 +200,45 @@ async function reopenProblems(ws, handsOff, holder, { owner = (port) => portOwne
   return p.refuse.filter((x) => !/^port \d+ is already listening/.test(x));
 }
 
-export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems } = {}) {
+// One read of the model service (SPB-097): the app's token file (lib/model-token.mjs), on the port the settings name,
+// answering a list of modules. { ok, line }.
+export async function modelPing(app, modelPort, { localAppData } = {}) {
+  let port, token;
+  try { ({ port, token } = readModelToken(app, localAppData)); } catch (e) { return { ok: false, line: e.message }; }
+  if (port !== modelPort) return { ok: false, line: `the model-service token is for port ${port}, the settings say ${modelPort}` };
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/model/units?documentType=${encodeURIComponent("Projects$Module")}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) });
+    const text = await r.text();
+    if (!r.ok) return { ok: false, line: `the model service on ${port} answered ${r.status}` };
+    return Array.isArray(JSON.parse(text)) ? { ok: true, line: `model service answering on ${port}` } : { ok: false, line: `the model service on ${port} didn't list the modules` };
+  } catch (e) { return { ok: false, line: `the model service on ${port} didn't answer (${e.cause?.code ?? e.name})` }; }
+}
+
+// modelService (--model-service, the starter's setup only): the app's Studio Pro must also serve the model service.
+// One Josh opened himself (the new app's kickoff) doesn't, so when MCP answers but the model service doesn't, it is
+// closed and reopened through the suite's launcher exactly as a silent one is, which starts the service.
+export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing } = {}) {
   const project = readSettings(ws);
   if (!project) { say(`no .claude/mendix-project.json in ${ws}`); return 2; }
   if (project.error) { say(project.error); return 2; }
   const port = project.mcpPort;
   if (!port || !project.mprPath) { say(`no "mcpPort" or no .mpr in ${ws}'s .claude/mendix-project.json`); return 2; }
+  const auto = project.autonomous;
+  const service = modelService && auto && typeof auto.app === "string" && auto.app && Number.isInteger(auto.modelPort) && auto.modelPort > 0 ? auto : null;
+  if (modelService && !service) { say(`no model-service settings in ${ws}'s .claude/mendix-project.json (autonomous.app and autonomous.modelPort; the suite's autonomous/scripts/setup.mjs writes them)`); return 2; }
 
   let p;
   for (let i = 0; i < PINGS; i++) {
     if (i) await sleep(pause);
     p = await ping(port);
-    if (p.ok) { say(`answering: port ${port}`); return 0; }
+    if (p.ok) break;
   }
-  say(`not answering: port ${port}, ${PINGS} tries ${pause / 1000} s apart (${p.line})`);
+  if (p.ok && !service) { say(`answering: port ${port}`); return 0; }
+  if (p.ok) {
+    const mp = await pingModel(service.app, service.modelPort);
+    if (mp.ok) { say(`answering: port ${port}; ${mp.line}`); return 0; }
+    say(`answering: port ${port}, but not the model service (${mp.line}); Studio Pro was opened without it, so it is reopened through the suite`);
+  } else say(`not answering: port ${port}, ${PINGS} tries ${pause / 1000} s apart (${p.line})`);
 
   // a hands-off run reopens with its own launcher and arguments (autonomous.studioProArgs), as it opened
   const handsOff = !!process.env.MENDIX_AUTONOMOUS_RUN && !!project.autonomous;
@@ -254,6 +284,11 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   if (open.status !== 0) { say(`reopening failed: ${String(open.stderr || "").trim().split("\n")[0] || (open.error ? open.error.message : `exit ${open.status}`)}`); return 1; }
   p = await ping(port);
   if (!p.ok) { say(`still not answering after the restart: port ${port} (${p.line})`); return 1; }
+  if (service) {
+    const mp = await pingModel(service.app, service.modelPort);
+    if (!mp.ok) { say(`restarted and answering on port ${port}, but the model service still doesn't (${mp.line})`); return 1; }
+    say(`${mp.line}`);
+  }
   say(`restarted: answering again on port ${port}; a running session's connection picks it up by itself`);
   return 0;
 }
@@ -266,5 +301,5 @@ if (cli) {
   const start = wi >= 0 ? args[wi + 1] : process.env.MENDIX_WORKSPACE || undefined;
   const ws = findWorkspace(start);
   if (!ws) { console.log(`no .claude/mendix-project.json from ${start || process.cwd()} up (or set MENDIX_WORKSPACE)`); process.exit(2); }
-  process.exit(await revive(ws, { dryRun: args.includes("--dry-run") }));
+  process.exit(await revive(ws, { dryRun: args.includes("--dry-run"), modelService: args.includes("--model-service") }));
 }
