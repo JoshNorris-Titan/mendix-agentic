@@ -1,0 +1,30 @@
+﻿lib: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\plugins\mendix-agentic\skills\autonomous\scripts\ui.ps1
+-- 1. a property read that times out inside the filter, read with Read-Uia (EAP Stop)
+threw System.TimeoutException: Studio Pro didn't answer UI Automation while looking for x (2 tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again.; FindAll calls 2; isTimeout True
+-- 1b. same with EAP Continue
+threw System.TimeoutException; FindAll calls 2
+-- 1c. run-app's dialog check shape: the filter inside Find-Uia with one try, caught by the wait loop as a timeout
+threw System.TimeoutException: Studio Pro didn't answer UI Automation while looking for the dialogs (1 try). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again. | isTimeout True
+-- 2. Open-Menu/Invoke-Menu shape: Find-Uia gives up, then the catch's Close-Menu (Collapse would time out too)
+caller sees: System.TimeoutException: Studio Pro didn't answer UI Automation while looking for Run > Stop (2 tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again. | Collapse calls 0
+-- 2b. not-found path: Close-Menu on a Collapse that times out doesn't throw
+Close-Menu returned quietly; Collapse calls 1
+-- 4. exit inside try / finally, as Test-StopEnabled: Fail after a timeout, finally guarded by $timedOut
+  FAILED: Studio Pro did not answer
+  outer finally ran; Collapse calls 0
+  exit code 1
+lib: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\plugins\mendix-agentic\skills\autonomous\scripts\run-app-ui.ps1
+-- 1. a property read that times out inside the filter, read with Read-Uia (EAP Stop)
+threw System.TimeoutException: Studio Pro didn't answer UI Automation while looking for x (2 tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again.; FindAll calls 2; isTimeout True
+-- 1b. same with EAP Continue
+threw System.TimeoutException; FindAll calls 2
+-- 1c. run-app's dialog check shape: the filter inside Find-Uia with one try, caught by the wait loop as a timeout
+threw System.TimeoutException: Studio Pro didn't answer UI Automation while looking for the dialogs (1 try). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again. | isTimeout True
+-- 2. Open-Menu/Invoke-Menu shape: Find-Uia gives up, then the catch's Close-Menu (Collapse would time out too)
+caller sees: System.TimeoutException: Studio Pro didn't answer UI Automation while looking for Run > Stop (2 tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again. | Collapse calls 0
+-- 2b. not-found path: Close-Menu on a Collapse that times out doesn't throw
+Close-Menu returned quietly; Collapse calls 1
+-- 4. exit inside try / finally, as Test-StopEnabled: Fail after a timeout, finally guarded by $timedOut
+  FAILED: Studio Pro did not answer
+  outer finally ran; Collapse calls 0
+  exit code 1

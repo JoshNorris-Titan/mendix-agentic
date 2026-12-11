@@ -1,0 +1,38 @@
+﻿== probe-findui.ps1 -Lib ui.ps1
+-- 1. property getter timing out inside the retried filter (.NET getter, EAP Stop): retried?
+returned 1 item(s), FindAll calls 1
+-- 1b. same with EAP Continue (as a caller might set)
+returned 1 item(s), FindAll calls 1
+-- 1c. property read OUTSIDE Find-Uia (run-app $others Where-Object), EAP Stop: caught by the outer try as timeout?
+no throw; got 1
+-- 2. Open-Menu/Invoke-Menu pattern: Find-Uia gives up, then the catch's Collapse() also times out
+caller sees: System.Management.Automation.MethodInvocationException: Exception calling "Collapse" with "0" argument(s): "Operation timed out. (Exception from HRESULT: 0x80131505)"
+-- 3. Find-TopMenu: first menu bar child empty, second has the name -> which is picked; and query timing out on bar 2
+Find-TopMenu returned 'a' after 2 FindAll calls (fake ignores condition)
+== probe-findui.ps1 -Lib run-app-ui.ps1
+-- 1. property getter timing out inside the retried filter (.NET getter, EAP Stop): retried?
+returned 1 item(s), FindAll calls 1
+-- 1b. same with EAP Continue (as a caller might set)
+returned 1 item(s), FindAll calls 1
+-- 1c. property read OUTSIDE Find-Uia (run-app $others Where-Object), EAP Stop: caught by the outer try as timeout?
+no throw; got 1
+-- 2. Open-Menu/Invoke-Menu pattern: Find-Uia gives up, then the catch's Collapse() also times out
+caller sees: System.Management.Automation.MethodInvocationException: Exception calling "Collapse" with "0" argument(s): "Operation timed out. (Exception from HRESULT: 0x80131505)"
+-- 3. Find-TopMenu: first menu bar child empty, second has the name -> which is picked; and query timing out on bar 2
+Find-TopMenu returned 'a' after 2 FindAll calls (fake ignores condition)
+== probe-getter.ps1
+direct assignment: no throw, value ''
+in -eq: no throw
+in Where-Object: no throw
+in ForEach-Object: no throw
+5.1.26100.10248
+== probe-exit-finally.ps1
+FAILED: Studio Pro did not answer
+outer finally ran
+Operation timed out.
+At C:\Users\josh52\AppData\Local\Temp\claude\s\040752957511\scratchpad\review-d\probe-exit-finally.ps1:5 char:67
++ ... } finally { throw (New-Object Runtime.InteropServices.COMException('O ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (:) [], COMException
+    + FullyQualifiedErrorId : Operation timed out.
+ 

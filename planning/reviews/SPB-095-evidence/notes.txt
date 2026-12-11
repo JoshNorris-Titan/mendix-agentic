@@ -13,3 +13,16 @@ run-app-start-1117.txt  patched run-app.ps1 -Action start: Run menu found, Run L
 ui-ps1-dialog-1117.txt  patched ui.ps1 (Wait-Dialog, Get-Message, Find-In, Get-Dialogs) read and dismissed that dialog.
 run-app-stop-1117.txt  patched run-app.ps1 -Action stop: Run > Stop found greyed out through Find-TopMenu/Find-Uia: exit 0.
 full-suite.txt  node --test plugins/mendix-agentic/test/*.test.mjs on the worktree.
+
+Round 2 (review fixes, 2026-12-11; fakes only, no Studio Pro opened, no process suspended):
+round2-uia-find.txt  node --test test/uia-find.test.mjs: 14/14.
+round2-affected-tests.txt  app-run, convert-flow, hands-off-1117, input-lock, instruction-texts, screen-demo: 45/45.
+round2-reviewer-probes.txt  the reviewer's own probes re-run. They exercise their inline patterns ($_.Current.Name in a
+  filter, a raw $m.Collapse(), an unguarded finally), so their output shows the PowerShell behaviour behind the findings,
+  unchanged by any fix: .NET getter exceptions become $null; a throwing Collapse replaces the error; a throw in finally
+  after exit adds a bare error record.
+round2-probes-fixed.txt  probe-round2.ps1: the same cases with the fixed patterns, against both libs: a timed-out filter
+  read now ends in the named TimeoutException after 2 tries (1 try in run-app's dialog check), Close-Menu leaves the
+  caller's error in place (and skips Collapse after a timeout), and Test-StopEnabled's guarded finally adds nothing after FAILED:.
+The ~2.5 minute figure for 2 tries is worked out (2 x 75 s measured single timeout + 1 s), not measured; the fake timing
+test measures the shape (2 x 300 ms + 1000 ms = ~1600 ms).

@@ -1,0 +1,22 @@
+﻿✔ ui.ps1 and run-app-ui.ps1 carry the same Find-Uia helpers (10.069ms)
+✔ run-app.ps1, run-app-ui.ps1 and ui.ps1 make no UI Automation query outside Find-Uia (4.2039ms)
+✔ the Run menu is looked for in the main window's menus before the whole tree (14.2693ms)
+✔ run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped, at most one timeout a round (0.7819ms)
+✔ filters read properties with Read-Uia, and every Collapse goes through Close-Menu (10.457ms)
+✔ Find-Uia retries a query that timed out and returns what the next try finds (2451.8052ms)
+✔ Find-Uia gives up after $UiaTries tries with a TimeoutException that names what it looked for (2466.1542ms)
+✔ Find-Uia throws any other error at once, without retrying (2137.9392ms)
+✔ Find-Uia filters inside the retried try, honours -First, and returns nothing when nothing matches (1800.9113ms)
+✔ a property read that times out in a filter is retried through Read-Uia; a .Current read is silently dropped (1990.461ms)
+✔ a filter read that never answers ends in Find-Uia's named TimeoutException; Read-Uia alone names its read (2042.8995ms)
+✔ Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen) (2743.5597ms)
+✔ Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout) (4071.7527ms)
+✔ Test-UiaTimeout knows the 11.17 timeout however PowerShell wraps it (3558.495ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24005.4583
