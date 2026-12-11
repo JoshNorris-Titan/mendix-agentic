@@ -87,17 +87,19 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
 
 - **The Studio Pro version picks the shapes** (SPB-055, SPB-056): `--version x.y.z`, else the workspace's
   `studioProVersion`. On 11.12.x the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
-  11.12.2 and 11.12.6 refuse a plain string) and each object's position is `relativeMiddlePoint: {x, y}`
-  (11.12.6 ignores `x` and `y` and puts every object at 0,0). On 11.15, and when no version is known, the return
-  type stays the string `"Void"` with the entity in `returnTypeEntity`, and positions are `x` and `y`.
+  11.12.2 and 11.12.6 refuse a plain string). On **11.12.6** each object's position is `relativeMiddlePoint: {x, y}`
+  (11.12.6 ignores `x` and `y` and puts every object at 0,0). Every other version, 11.12.2 included, gets `x` and `y`:
+  11.12.2 refuses keys it doesn't know and answers a refused create success-shaped, so it keeps the SPB-055 shape until
+  `tt-proof` proves `relativeMiddlePoint` there. On 11.15, and when no version is known, the return type stays the
+  string `"Void"` with the entity in `returnTypeEntity`.
 - **Proven, step kind by step kind** (SPB-056, `planning/tools/prove-mf-build-steps.mjs`, evidence
   `planning/reviews/SPB-056-evidence/`): every step kind (report, assert, plain call with `out`, queued call with
   a fixed retry, retrieve by query with XPath, range and two sorts, retrieve first, retrieve by association,
   create, change with refresh, commit with and without events, delete, count, log with level and two arguments,
   var, set, a split ending in an end with a value, a split that merges), Integer and Object parameters, and
   Integer and Boolean returns, sent over the connection: `mx check` 0 errors and `--compare` matched, on
-  **11.12.6** (throwaway) and **11.15.0** (an Ameristar Orion X copy). **11.12.2 is not proven** for these (only a
-  queued call, SPB-055): on 11.12.2 check the reply text and run `mx check` after `save-app.ps1`.
+  **11.12.6** (throwaway) and **11.15.0** (an Ameristar Orion X copy). **11.12.2 is not proven** for these (SPB-055
+  proved a queued call there, before the SPB-099 read): on 11.12.2 check the reply text and run `mx check` after `save-app.ps1`.
 - **On 11.12.2 the create reaches disk but the updates after it don't** until Studio Pro saves. The after-write
   note hands out `save-app.ps1` there; run it before anything reads the disk (`mx check`, lint, a commit).
 - **11.12.2 reports a refused create as a success-shaped reply:** not flagged an error, with
@@ -110,7 +112,9 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   before sending the ops.
 - `--compare` reads the existing flow (read-only) and lists every place it differs from the
   spec; `RESULT ... matches the spec` means the spec would build that flow. Flow wiring is
-  counted, not compared. On 11.12.x, whose read refuses `depth`, it reads the flow path by path; on 11.15 it
+  counted, not compared. Where the read refuses `depth` (11.12.6; 11.12.2 untried) it reads the flow path by path, level by level
+  within a budget (`lib/mcp.mjs`: 200 calls, 120 s, then a `ReadBudgetError`); a position the read leaves out is read
+  by path, and one that can't be read is a difference; on 11.15 it
   reads by path what a deep read leaves out (a variable's Integer type, a create's commit "No") before calling it
   a difference (SPB-056).
 - Proven by `--compare` against Ameristar's flows: the unit tests, `DS_Account_Rows` (parameter,
@@ -159,7 +163,9 @@ node ds-smoke.mjs --prefix ACT_
   role lacks. A role from another module is followed through the user roles that hold it.
 - `NO ROLES`: a `DS_`, `ACT_` or `NAV_` flow with no allowed roles. `UNKNOWN`: an object whose
   entity it could not tell; check by hand.
-- Exit 0 nothing flagged, 1 something flagged.
+- Exit 0 nothing flagged, 1 something flagged, 2 no connection or `READ FAILED`: a domain model that couldn't be
+  read (a connection error, or on 11.12.x a path-by-path read past its budget) stops the scan rather than turning
+  its entities into UNKNOWN (SPB-056 review). A module with no domain model still gives UNKNOWN.
 
 ## Delete, rename and move: restructure.mjs
 

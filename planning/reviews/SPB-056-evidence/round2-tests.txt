@@ -1,0 +1,30 @@
+SPB-056 round 2 (2026-12-11), fakes only, no Studio Pro.
+$ node --test plugins/mendix-agentic/test/mf-build.test.mjs
+✔ 11.12.2 and 11.12.6: the return type is an object, the entity inside it (308.8561ms)
+✔ no version says so on stderr; a bare --version is refused (148.1997ms)
+✔ 11.15.0, and no version at all: the return type stays a string, the entity beside it (312.6954ms)
+✔ queuedCalls finds queued calls in split branches too; returnTypeOf reads every shape a connection gives (0.4919ms)
+✔ queuedCallProblems: Void passes; a value, an unreadable type, an unknown microflow or an out is refused (0.5657ms)
+✔ readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down (75.2417ms)
+✔ readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name (71.1141ms)
+✔ mf-build on 11.12.x reads the called microflow without depth and refuses a value, writing nothing (363.8725ms)
+✔ mf-build on 11.15 reads the return type by path (a whole read leaves Void out) and refuses a value, writing nothing (1085.4835ms)
+✔ mf-build with a queued call and no port or no Studio Pro refuses and writes nothing (172.0384ms)
+✔ 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there); 11.12.2 (unproven) and 11.15 keep x and y (227.8717ms)
+✔ --compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association (368.2744ms)
+✔ --compare on 11.15: what a deep read leaves out is read by path before it counts as a difference (359.9286ms)
+✔ ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake) (356.4456ms)
+✔ --compare: a position missing from the read is read by path, and one that can't be read is a difference (536.8647ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4503.6064
+
+$ node --test plugins/mendix-agentic/test/mf-lisp.test.mjs
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0

@@ -95,7 +95,9 @@ const stub = (v) => (isObj(v) ? { $Type: v.$Type } : Array.isArray(v) ? v.map((x
 const oneLevel = (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, stub(x)])) : v);
 const shallow = (v) => (Array.isArray(v) ? v.map(oneLevel) : oneLevel(v));
 // `omit`: pointers a whole 11.15 read leaves out (as it leaves out a variable's Integer type and a create's commit "No").
-function fakeStudioPro(docs, like = "11.15", { omit = [] } = {}) {
+// A project-level document (no documentName) is docs.__project; `fail`: name -> a JSON-RPC error its reads answer.
+// ped_find_document lists docs whose key starts with "<module>.".
+function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {} } = {}) {
   const reads = [];
   const server = http.createServer((req, res) => {
     let body = "";
@@ -109,7 +111,9 @@ function fakeStudioPro(docs, like = "11.15", { omit = [] } = {}) {
       const a = msg.params.arguments || {};
       reads.push(`${msg.params.name} ${a.documentName}${a.paths ? ` ${a.paths}` : ""}`);
       if (like === "11.12" && "depth" in a) return reply({ error: { code: -32602, message: 'MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{"code":"unrecognized_keys","keys":["depth"],"message":"Unrecognized key: \\"depth\\""}]' } });
-      const d = docs[a.documentName];
+      if (msg.params.name === "ped_find_document") return send({ content: [{ type: "text", text: JSON.stringify({ foundDocuments: Object.keys(docs).filter((k) => k.startsWith(`${a.moduleName}.`)).map((qualifiedName) => ({ qualifiedName, folderPath: "" })) }) }] });
+      if (fail[a.documentName]) return reply({ error: { code: -32603, message: fail[a.documentName] } });
+      const d = docs[a.documentName ?? "__project"];
       if (!d) return send({ content: [{ type: "text", text: `ERROR: Could not find '${a.documentName}'` }], isError: false });
       // 11.15 leaves defaults out of a whole read: a Void return type is only there read by path
       let whole = like === "11.15" && d.microflowReturnType?.$Type === "DataTypes$VoidType" ? (({ microflowReturnType, ...rest }) => rest)(d) : d;
@@ -142,10 +146,32 @@ test("readDocument on 11.12.x: depth refused, so the document is read path by pa
     assert.deepEqual(full.result, doc);
     assert.equal(full.folderPath, "F");
     assert.ok(reads.includes("ped_read_document M.N /"), "the root read by path");
+    // one refused read, then one call per level (each level's paths in one call), not one per object
+    assert.ok(reads.length <= 9, `${reads.length} calls`);
     reads.length = 0;
     const top = await readDocumentFull(client, "Microflows$Microflow", "M.N", { depth: 1 });
     assert.deepEqual(top.result.microflowReturnType, { $Type: "DataTypes$BooleanType" });
-    assert.equal(reads.length, 2, "depth 1: the refused read, then the root");
+    assert.deepEqual(reads, ["ped_read_document M.N /"], "depth 1: the root only; the depth refusal is remembered per connection");
+  } finally { server.close(); }
+});
+
+test("readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name", async () => {
+  const { connect, readDocument, ReadBudgetError } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/mcp.mjs", import.meta.url).href);
+  // the reviewer's shape: 40 entities, 10 attributes and 3 access rules of 10 member accesses each
+  const dm = { $Type: "DomainModels$DomainModel", entities: Array.from({ length: 40 }, (_, e) => ({ $Type: "DomainModels$Entity", name: `E${e}`,
+    generalization: { $Type: "DomainModels$NoGeneralization", persistable: true },
+    attributes: Array.from({ length: 10 }, (_, i) => ({ $Type: "DomainModels$Attribute", name: `A${i}`, type: { $Type: "DomainModels$StringAttributeType", length: 200 } })),
+    accessRules: Array.from({ length: 3 }, () => ({ $Type: "DomainModels$AccessRule", moduleRoles: ["M.User"], memberAccesses: Array.from({ length: 10 }, (_, i) => ({ $Type: "DomainModels$MemberAccess", attribute: `M.E${e}.A${i}`, accessRights: "ReadWrite" })) })) })) };
+  const { server, reads, port } = await fakeStudioPro({ M: dm }, "11.12");
+  try {
+    const client = await connect(port);
+    assert.deepEqual(await readDocument(client, "DomainModels$DomainModel", "M", { depth: 5 }), dm);
+    assert.ok(reads.length < 120, `${reads.length} calls (one per object was over 1000)`);
+    reads.length = 0;
+    await assert.rejects(readDocument(client, "DomainModels$DomainModel", "M", { depth: 5, maxCalls: 5 }),
+      (e) => e instanceof ReadBudgetError && e.name === "ReadBudgetError" && /stopped after 5 call\(s\).*budget 5 calls/.test(e.message));
+    assert.equal(reads.length, 5, "it stops at the budget");
+    await assert.rejects(readDocument(client, "DomainModels$DomainModel", "Gone", { depth: 3 }), /Could not find 'Gone'/);
   } finally { server.close(); }
 });
 function build(spec, ...args) {
@@ -213,16 +239,16 @@ test("mf-build with a queued call and no port or no Studio Pro refuses and write
 });
 
 // ---- SPB-056: the shapes 11.12.6 needs, and how it reads them back ------------------------------------------------
-test("11.12.x: positions go in relativeMiddlePoint (x and y are ignored there); 11.15 keeps x and y", () => {
+test("11.12.6: positions go in relativeMiddlePoint (x and y are ignored there); 11.12.2 (unproven) and 11.15 keep x and y", () => {
   const spec = { name: "P", module: "M", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }] };
-  for (const v of ["11.12.2", "11.12.6"]) {
-    const objs = outline(spec, v).objects;
-    assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }]);
-    assert.ok(objs.every((o) => !("x" in o) && !("y" in o)));
+  const objs = outline(spec, "11.12.6").objects;
+  assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }]);
+  assert.ok(objs.every((o) => !("x" in o) && !("y" in o)));
+  for (const v of ["11.12.2", "11.15.0"]) {
+    const o2 = outline(spec, v).objects;
+    assert.deepEqual(o2.map((o) => [o.x, o.y]), [[100, 200], [100, 120], [250, 200], [400, 200]], v);
+    assert.ok(o2.every((o) => !("relativeMiddlePoint" in o)), v);
   }
-  const objs = outline(spec, "11.15.0").objects;
-  assert.deepEqual(objs.map((o) => [o.x, o.y]), [[100, 200], [100, 120], [250, 200], [400, 200]]);
-  assert.ok(objs.every((o) => !("relativeMiddlePoint" in o)));
 });
 
 test("--compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association", async () => {
@@ -284,4 +310,69 @@ test("--compare on 11.15: what a deep read leaves out is read by path before it 
     assert.equal(bad.status, 1, bad.out);
     assert.match(bad.out, /DIFFERENT \/objectCollection\/objects\/1\/action\/variableType: expected "Integer"/);
   } finally { server.close(); }
+});
+
+test("ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake)", async () => {
+  const DS = path.join(path.dirname(SCRIPT), "ds-smoke.mjs");
+  const flow = (entity) => ({ $Type: "Microflows$Microflow", applyEntityAccess: true, allowedModuleRoles: ["M.User"],
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [{ $Type: "Microflows$ActionActivity", action: { $Type: "Microflows$CreateObjectAction", entity, outputVariableName: "O", items: [] } }] } });
+  const docs = { __project: { $Type: "Security$ProjectSecurity", userRoles: [{ $Type: "Security$UserRole", name: "U", moduleRoles: ["M.User"] }] },
+    "M.DS_Make": flow("M.E"), "M.DS_Other": flow("Gone.E") };
+  const run = (port) => new Promise((resolve) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-test-"));
+    const p = spawn(process.execPath, [DS, "--mcp-port", String(port), "--modules", "M"], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  // the M domain model's read breaks part way (a connection error): exit 2, named, not "not in its module's domain model"
+  const broken = await fakeStudioPro(docs, "11.12", { fail: { M: "MCP error -32603: connection reset" } });
+  try {
+    const r = await run(broken.port);
+    assert.equal(r.status, 2, r.out);
+    assert.match(r.out, /READ FAILED the M domain model \(for M\.E\): Error: .*connection reset/);
+    assert.doesNotMatch(r.out, /not in its module's domain model/);
+  } finally { broken.server.close(); }
+  // a module with no domain model at all still reads as an unknown entity, as before
+  const ok = await fakeStudioPro({ ...docs, M: { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "E", accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: ["M.User"], allowCreate: true }] }] } }, "11.12");
+  try {
+    const r = await run(ok.port);
+    assert.doesNotMatch(r.out, /READ FAILED/, r.out);
+    assert.match(r.out, /Gone\.E \(not in its module's domain model\)/);
+  } finally { ok.server.close(); }
+});
+
+test("--compare: a position missing from the read is read by path, and one that can't be read is a difference", async () => {
+  const spec = { name: "Q", module: "M", steps: [{ kind: "var", name: "N", type: "String", value: "'a'" }] };
+  const at = (x, y) => ({ relativeMiddlePoint: { x, y } });
+  const stored = { $Type: "Microflows$Microflow", name: "Q", objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+    { $Type: "Microflows$StartEvent", ...at(100, 200) },
+    { $Type: "Microflows$ActionActivity", ...at(250, 200), action: { $Type: "Microflows$CreateVariableAction", variableName: "N", initialValue: "'a'" } },
+    { $Type: "Microflows$EndEvent", ...at(400, 200) }] },
+    flows: [1, 2].map((k) => ({ $Type: "Microflows$SequenceFlow", originConnectionIndex: k })) };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
+  const compare = (port) => new Promise((resolve) => {
+    const p = spawn(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--version", "11.15.0", "--mcp-port", String(port), "--compare"], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  const omit = ["/objectCollection/objects/1/relativeMiddlePoint"];
+  let f = await fakeStudioPro({ "M.Q": stored }, "11.15", { omit });
+  try {
+    const ok = await compare(f.port);
+    assert.equal(ok.status, 0, ok.out);
+    assert.ok(f.reads.some((r) => r.includes("/objectCollection/objects/1/relativeMiddlePoint")), "read by path");
+  } finally { f.server.close(); }
+  stored.objectCollection.objects[1].relativeMiddlePoint = { x: 0, y: 0 };
+  f = await fakeStudioPro({ "M.Q": stored }, "11.15", { omit });
+  try {
+    const moved = await compare(f.port);
+    assert.equal(moved.status, 1, moved.out);
+    assert.match(moved.out, /objects\/1: position 0,0, spec builds 250,200/);
+  } finally { f.server.close(); }
+  delete stored.objectCollection.objects[1].relativeMiddlePoint;
+  f = await fakeStudioPro({ "M.Q": stored }, "11.15");
+  try {
+    const none = await compare(f.port);
+    assert.equal(none.status, 1, none.out);
+    assert.match(none.out, /objects\/1: no position could be read, spec builds 250,200/);
+  } finally { f.server.close(); }
 });

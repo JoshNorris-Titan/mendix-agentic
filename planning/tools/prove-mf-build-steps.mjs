@@ -5,8 +5,13 @@
 // open-app.ps1 first. Everything is ZZ056_* in --module (entities, association, queue, flows) and is removed at the end,
 // except the entities and association, which stay until the copy's checkout is restored (git) after Studio Pro closes.
 // When the app has no UnitTesting module, a stand-in one is made (ReportStep, AssertUsingExpression), 20 s apart from
-// the next call, and removed at the end.
-//   node planning/tools/prove-mf-build-steps.mjs <app key in apps.json> [--module <writable module>] [--evidence <dir>] [--keep]
+// the next call, and removed at the end with its themesource/javasource/javascriptsource folders. A marker file
+// (%LOCALAPPDATA%\mendix-agentic\zz056-standin-<app>.json, naming the module's id) tells a later run that a UnitTesting
+// module it finds is a stand-in left behind, so that run removes it too.
+// Clean-up runs in a finally (paced), so a failure part way leaves nothing of the proof's own behind but the entities;
+// the evidence file is written then too. An apps.json entry that names a "workspace" is a real project checkout and is
+// refused unless --allow-real-checkout.
+//   node planning/tools/prove-mf-build-steps.mjs <app key in apps.json> [--module <writable module>] [--evidence <dir>] [--keep] [--allow-real-checkout]
 import { execFileSync, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -16,20 +21,26 @@ import { fileURLToPath } from "node:url";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
 import { writesSaveThemselves } from "../../plugins/mendix-agentic/hooks/lib.mjs";
+import { themesourceDir } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { loadApps, planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
 const evidence = flag("evidence", "SPB-056-evidence");
 const MOD = flag("module", "MyFirstModule");
-const keep = argv.includes("--keep") && !!argv.splice(argv.indexOf("--keep"), 1);
+const has = (n) => argv.includes(`--${n}`) && !!argv.splice(argv.indexOf(`--${n}`), 1);
+const keep = has("keep");
+const allowReal = has("allow-real-checkout");
 const [app] = argv;
-if (!app) { console.error("usage: node prove-mf-build-steps.mjs <app> [--module M] [--evidence dir] [--keep]"); process.exit(2); }
+if (!app) { console.error("usage: node prove-mf-build-steps.mjs <app> [--module M] [--evidence dir] [--keep] [--allow-real-checkout]"); process.exit(2); }
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MF_BUILD = path.join(here, "../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mf-build.mjs");
 const SAVE = path.join(here, "../../plugins/mendix-agentic/skills/autonomous/scripts/save-app.ps1");
 const apps = loadApps();
 const A = apps.apps[app];
+if (!A) { console.error(`no app '${app}' in apps.json`); process.exit(2); }
+// a real project's checkout (an entry naming its workspace, e.g. brookfield) is never a proof's target unless asked
+if (A.workspace && !allowReal) { console.error(`REFUSED: '${app}' is a real project checkout (apps.json names its workspace). Prove on the throwaway or a proof copy, or pass --allow-real-checkout.`); process.exit(2); }
 const version = A.version ?? apps.version;
 const [port, token] = planToken(app);
 const outDir = path.join(here, "..", "reviews", evidence);
@@ -62,6 +73,12 @@ function save(rec) {
 
 const rec = { app, version, module: MOD, at: new Date().toISOString(), steps: [] };
 const log = (what, detail) => { rec.steps.push({ what, ...detail }); console.log(`${detail.ok === false ? "FAIL" : "ok  "} ${what}${detail.note ? `: ${detail.note}` : ""}`); };
+const M = MOD;
+const MARKER = path.join(process.env.LOCALAPPDATA, "mendix-agentic", `zz056-standin-${app}.json`);
+const readMarker = () => { try { return JSON.parse(fs.readFileSync(MARKER, "utf8")); } catch { return null; } };
+let standIn = false;
+const flows = [];
+try {
 rec.baseline = (await mx()).summary;
 console.log(`${app} (${version}) baseline: ${rec.baseline}`);
 
@@ -94,11 +111,19 @@ const modId = (await list("Projects$Module")).find((u) => u.name === MOD).$ID;
 if (!(await find("Queues$Queue", `${MOD}.ZZ056_Q`))) await ms("POST", "/model/units", { unitJson: freshIds({ $ID: "q", $Type: "Queues$Queue", name: "ZZ056_Q", documentation: "", excluded: false, config: { $ID: "qc", $Type: "Queues$BasicQueueConfig", parallelismExpression: "1", clusterWide: false } }), containerId: modId });
 log("fixture queue ZZ056_Q (model service)", { ok: true });
 
-// a UnitTesting module for report and assert: the app's own, or a stand-in made here
-let standIn = false;
-if (!(await list("Projects$Module")).some((u) => u.name === "UnitTesting")) {
+// a UnitTesting module for report and assert: the app's own, a stand-in an earlier run left (the marker names its id),
+// or a stand-in made here
+const unitTesting = (await list("Projects$Module")).find((u) => u.name === "UnitTesting");
+if (unitTesting && readMarker()?.moduleId === unitTesting.$ID) {
+  standIn = true;
+  log("stand-in module UnitTesting left by an earlier run (marker), reused and removed at the end", { ok: true });
+} else if (!unitTesting) {
   const project = (await list("Projects$Project"))[0]?.$ID;
-  await ms("POST", "/model/units", { unitJson: { $ID: crypto.randomUUID(), $Type: "Projects$Module", name: "UnitTesting" }, containerId: project });
+  const id = crypto.randomUUID();
+  await ms("POST", "/model/units", { unitJson: { $ID: id, $Type: "Projects$Module", name: "UnitTesting" }, containerId: project });
+  const made = (await list("Projects$Module")).find((u) => u.name === "UnitTesting");
+  fs.mkdirSync(path.dirname(MARKER), { recursive: true });
+  fs.writeFileSync(MARKER, JSON.stringify({ moduleId: made?.$ID ?? id, app, mpr: A.mpr, at: new Date().toISOString() }));
   standIn = true;
   await wait(20); // module creates are paced (SPB-098)
   log("stand-in module UnitTesting (the app has none)", { ok: true });
@@ -129,8 +154,7 @@ async function send(spec, kinds) {
   return true;
 }
 
-const M = MOD, Item = `${M}.ZZ056_Item`, Tag = `${M}.ZZ056_Tag`;
-const flows = [];
+const Item = `${M}.ZZ056_Item`, Tag = `${M}.ZZ056_Tag`;
 if (standIn) {
   flows.push({ spec: { name: "ReportStep", module: "UnitTesting", params: [{ name: "Message", type: "String" }], steps: [{ kind: "log", node: "'UnitTesting'", text: "{1}", args: ["$Message"] }] }, kinds: "stand-in: String parameter, log" });
   flows.push({ spec: { name: "AssertUsingExpression", module: "UnitTesting", params: [{ name: "Name", type: "String" }, { name: "Expression", type: "Boolean" }, { name: "FailureMessage", type: "String" }, { name: "StopOnFailure", type: "Boolean" }], steps: [{ kind: "log", node: "'UnitTesting'", text: "{1}", args: ["$Name"] }] }, kinds: "stand-in: four parameters, log" });
@@ -192,15 +216,38 @@ for (const f of flows) {
   log(`compare ${f.spec.module}.${f.spec.name}`, { ok: c.status === 0, note: c.stdout.split("\n").filter((l) => /^(DIFFERENT|RESULT)/.test(l)).join(" | ") });
 }
 
-// ---- clean up --------------------------------------------------------------------------------------------------------
-if (!keep) {
-  for (const f of [...flows].reverse()) { const u = await find("Microflows$Microflow", `${f.spec.module}.${f.spec.name}`); if (u) await ms("DELETE", `/model/unit/by-id/${u.$ID}`); }
-  const q = await find("Queues$Queue", `${M}.ZZ056_Q`); if (q) await ms("DELETE", `/model/unit/by-id/${q.$ID}`);
-  if (standIn) { await wait(20); const u = (await list("Projects$Module")).find((x) => x.name === "UnitTesting"); if (u) await ms("DELETE", `/model/unit/by-id/${u.$ID}`); await wait(20); }
-  rec.cleanedUp = "flows, queue" + (standIn ? ", stand-in module" : "") + " removed; entities and association stay until the checkout is restored";
+} catch (e) {
+  log("the proof stopped", { ok: false, note: e.stack ?? e.message });
+} finally {
+  // ---- clean up, whatever happened (paced: 20 s either side of the module delete) --------------------------------
+  if (!keep) {
+    const done = [], failed = [];
+    const attempt = async (what, fn) => { try { if (await fn()) done.push(what); } catch (e) { failed.push(`${what}: ${e.message}`); } };
+    const del = async (t, q) => { const u = await find(t, q); if (!u) return false; await ms("DELETE", `/model/unit/by-id/${u.$ID}`); return true; };
+    const names = [`${M}.ZZ056_All`, `${M}.ZZ056_Helper`, `${M}.ZZ056_Void`, ...(standIn ? ["UnitTesting.AssertUsingExpression", "UnitTesting.ReportStep"] : [])];
+    for (const n of names) await attempt(n, () => del("Microflows$Microflow", n));
+    await attempt(`${M}.ZZ056_Q`, () => del("Queues$Queue", `${M}.ZZ056_Q`));
+    if (standIn) {
+      await wait(20);
+      await attempt("stand-in module UnitTesting", async () => {
+        const u = (await list("Projects$Module")).find((x) => x.name === "UnitTesting" && x.$ID === readMarker()?.moduleId);
+        if (u) await ms("DELETE", `/model/unit/by-id/${u.$ID}`);
+        return !!u;
+      });
+      await wait(20);
+      // Studio Pro leaves the deleted module's folders behind (SPB-098)
+      const mprDir = path.dirname(A.mpr);
+      for (const dir of [themesourceDir(mprDir, "UnitTesting"), path.resolve(mprDir, "javasource", "unittesting"), path.resolve(mprDir, "javascriptsource", "unittesting")]) {
+        await attempt(path.relative(mprDir, dir), () => { if (!fs.existsSync(dir)) return false; fs.rmSync(dir, { recursive: true, force: true }); return true; });
+      }
+      if (!failed.some((x) => x.startsWith("stand-in module"))) fs.rmSync(MARKER, { force: true });
+    }
+    rec.cleanedUp = { removed: done, failed, kept: "the entities ZZ056_Item, ZZ056_Tag and their association stay until the checkout is restored" };
+    if (failed.length) log("clean-up", { ok: false, note: failed.join("; ") });
+  }
+  rec.ok = rec.steps.every((s) => s.ok !== false);
+  const out = path.join(outDir, `mf-build-steps-${app}.json`);
+  fs.writeFileSync(out, JSON.stringify(rec, null, 1));
+  console.log(`${rec.ok ? "ALL PASS" : "FAILURES"}; evidence: ${out}`);
 }
-rec.ok = rec.steps.every((s) => s.ok !== false);
-const out = path.join(outDir, `mf-build-steps-${app}.json`);
-fs.writeFileSync(out, JSON.stringify(rec, null, 1));
-console.log(`${rec.ok ? "ALL PASS" : "FAILURES"}; evidence: ${out}`);
 process.exit(rec.ok ? 0 : 1);

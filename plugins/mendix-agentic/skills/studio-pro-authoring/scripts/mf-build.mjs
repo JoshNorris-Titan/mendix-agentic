@@ -11,7 +11,8 @@
 //            (an array of ped_update_document arguments: send them in order, one call each,
 //            re-reading before the first). Without --out both are printed.
 // --version  the Studio Pro version the payloads are for (else the workspace's studioProVersion). It picks the
-//            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055).
+//            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055); and positions: relativeMiddlePoint
+//            on 11.12.6, x and y elsewhere (SPB-056).
 // --compare  reads the existing document over the connection (read-only) and reports every
 //            place it differs from what the spec would build. Use it to prove a spec, or to
 //            check a finished flow against its spec. 11.12 and 11.15 only.
@@ -59,7 +60,8 @@
 //   in later calls (refused or dropped when nested in the action);
 // - never more than one add to the same array in one call.
 // Every step kind, splits and merges included, is proven on 11.12.6 and 11.15.0 (SPB-056,
-// planning/tools/prove-mf-build-steps.mjs); on 11.12.2 only a queued call is (SPB-055).
+// planning/tools/prove-mf-build-steps.mjs). Nothing in the current payloads is proven on 11.12.2: SPB-055 proved a
+// queued call there before the SPB-099 read; check the reply text and mx check after save-app.ps1.
 // Exit codes: 0 built (or compare matched); 1 compare found differences; 2 bad spec or usage.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -246,9 +248,11 @@ if (typeof version !== "string") {
 }
 const objectReturnType = /^11\.12\./.test(String(version ?? ""));
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
-// 11.12.x's constructors take a position as relativeMiddlePoint {x, y} and ignore x and y, which leaves every object at
-// 0,0 (SPB-056, 11.12.6); 11.15 takes x and y.
-const placed = objectReturnType ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
+// 11.12.6's constructors take a position as relativeMiddlePoint {x, y} and ignore x and y, which leaves every object at
+// 0,0 (SPB-056); 11.15 takes x and y. Only the version proven gets relativeMiddlePoint: 11.12.2 refuses keys it doesn't
+// know and answers a refused create success-shaped, so it keeps x and y until tt-proof is run.
+const RELATIVE_MIDDLE_POINT = new Set(["11.12.6"]);
+const placed = RELATIVE_MIDDLE_POINT.has(String(version ?? "")) ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects: placed, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
 
@@ -380,11 +384,22 @@ if (opts.compare) {
   const got = (doc.objectCollection && doc.objectCollection.objects) || [];
   if (spec.folder && read.folderPath !== spec.folder) diffs.push(`folder: expected ${spec.folder}, found ${read.folderPath}`);
   if (got.length !== objects.length) diffs.push(`objects: expected ${objects.length}, found ${got.length}`);
+  const missingPositions = [];
   objects.forEach((o, k) => {
     const g = got[k] || {};
     if (g.$Type !== o.$Type) diffs.push(`${P(k)}: expected ${o.$Type} (${labels[k]}), found ${g.$Type}`);
-    else if (g.relativeMiddlePoint && (g.relativeMiddlePoint.x !== o.x || g.relativeMiddlePoint.y !== o.y)) diffs.push(`${P(k)}: position ${g.relativeMiddlePoint.x},${g.relativeMiddlePoint.y}, spec builds ${o.x},${o.y} (layout only)`);
+    else if (!g.relativeMiddlePoint) missingPositions.push(k); // not in the read: read it by path below
+    else if (g.relativeMiddlePoint.x !== o.x || g.relativeMiddlePoint.y !== o.y) diffs.push(`${P(k)}: position ${g.relativeMiddlePoint.x},${g.relativeMiddlePoint.y}, spec builds ${o.x},${o.y} (layout only)`);
   });
+  if (missingPositions.length) {
+    const ps = missingPositions.map((k) => `${P(k)}/relativeMiddlePoint`);
+    const vals = await readProperties(client, "Microflows$Microflow", documentName, ps);
+    missingPositions.forEach((k, i) => {
+      const p = vals[ps[i]], o = objects[k];
+      if (!p) diffs.push(`${P(k)}: no position could be read, spec builds ${o.x},${o.y}`);
+      else if (p.x !== o.x || p.y !== o.y) diffs.push(`${P(k)}: position ${p.x},${p.y}, spec builds ${o.x},${o.y} (layout only)`);
+    });
+  }
   if ((doc.flows || []).length !== flows.length) diffs.push(`flows: expected ${flows.length}, found ${(doc.flows || []).length}`);
   const addsSeen = {};
   const missing = [];

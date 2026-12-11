@@ -16,7 +16,7 @@
 // Lines: OK (nothing to flag), FLAG (a role cannot do what the flow does), NO ROLES (a DS_, ACT_
 // or NAV_ flow with no allowed roles: a page cannot call it), INFO (a sub-flow without roles, as
 // expected), UNKNOWN (an object whose entity the scan could not tell).
-// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection.
+// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection, or a domain model that couldn't be read.
 
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument, findDocuments } from "./lib/mcp.mjs";
@@ -47,10 +47,16 @@ const domainCache = new Map();
 async function entityOf(qname) {
   const mod = qname.split(".")[0];
   if (!domainCache.has(mod)) {
-    try {
-      const dm = await readDocument(client, "DomainModels$DomainModel", mod, { depth: 5 });
-      domainCache.set(mod, new Map((dm.entities || []).map((e) => [`${mod}.${e.name}`, e])));
-    } catch { domainCache.set(mod, new Map()); }
+    // a read that fails (on 11.12.x a path-by-path read past its budget too) is a failure of the scan, not an entity
+    // that isn't there: say which and stop (SPB-056 review)
+    let dm;
+    try { dm = await readDocument(client, "DomainModels$DomainModel", mod, { depth: 5 }); }
+    catch (e) {
+      // no such domain model (not a module of this app): the entity is unknown, as before
+      if (/Could not find|not found/i.test(e.message) && e.name !== "ReadBudgetError") dm = { entities: [] };
+      else stop(2, `READ FAILED the ${mod} domain model (for ${qname}): ${e.name}: ${e.message.split("\n")[0]}. Nothing was scanned past this point.`);
+    }
+    domainCache.set(mod, new Map((dm.entities || []).map((e) => [`${mod}.${e.name}`, e])));
   }
   return domainCache.get(mod).get(qname) || null;
 }

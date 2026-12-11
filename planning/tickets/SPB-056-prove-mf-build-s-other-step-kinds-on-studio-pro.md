@@ -76,3 +76,25 @@ stayed 7790. Both checkouts restored with `git restore` (and the stand-in's `the
 **Follow-ups:** the 11.12.2 half on tt-proof (laptop); other scripts that send `depth` straight to
 `ped_read_document` (`app-run.mjs`, `find-affected-tests.mjs`'s documents path, `probe-*.mjs`) are still refused on
 11.12.6.
+
+**Round 2 (2026-12-11, no-context review of 67face0..202ce43; fakes only, no Studio Pro).** No blocker. Fixed:
+1. `relativeMiddlePoint` is sent on **11.12.6 only** (the version proven); 11.12.2 keeps `x`/`y` until tt-proof runs,
+   since it refuses unknown keys and answers a refused create success-shaped. Docs that said "11.12.x" now say 11.12.6,
+   and say nothing in mf-build's current payloads is proven on 11.12.2 (`scripts.md`, `microflows.md`,
+   `tested-limits.md`, the `mf-build.mjs` header, `research-notes.md`).
+2. `prove-mf-build-steps.mjs`: clean-up in a `finally` (paced 20 s either side of the module delete), each step caught
+   and recorded; the stand-in UnitTesting module is marked (`%LOCALAPPDATA%\mendix-agentic\zz056-standin-<app>.json`,
+   its module id) so a rerun recognises and removes one left behind; its `themesource` folder (restructure.mjs
+   `themesourceDir`) and any `javasource`/`javascriptsource` folder are removed; the evidence file is written on failure
+   too; an apps.json entry naming a `workspace` (a real checkout, e.g. brookfield) is refused unless
+   `--allow-real-checkout`. Only the refusal was run (no Studio Pro this round); the `finally` path is unrun live.
+3. `lib/mcp.mjs` path-by-path read: level by level, up to 25 paths per call, budget 200 calls / 120 s, past it a named
+   `ReadBudgetError`; the depth refusal is remembered per connection. The reviewer's 40-entity domain model at depth 5
+   went from 1043 calls to 45. `ds-smoke.mjs` now stops with exit 2 "READ FAILED" when a domain model read fails (a
+   module with no domain model still gives UNKNOWN). Multi-path reads were seen live with 4 paths only.
+6. `--compare` reads a position the read left out by path, and calls one it still can't read a difference.
+
+Evidence: `planning/reviews/SPB-056-evidence/round2-tests.txt` (`mf-build.test.mjs` 15 pass, 0 fail, new: budget and
+batching, cached refusal, 11.12.2 keeps x/y, missing position, ds-smoke read failure (fails on the old ds-smoke);
+`mf-lisp.test.mjs` 7 pass) and `round2-probes.txt` (the reviewer's probes re-run: 45 calls, shapes equal; the
+brookfield refusal).
