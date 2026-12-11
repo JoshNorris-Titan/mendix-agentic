@@ -216,3 +216,5 @@ Releases: end of wave 1, end of wave 2.
 - Reviewer M (093 11.15): no blocker, one-constant change read everywhere. Sent back: stale 11.17-only docs (open-studio-pro
   SKILL.md:133, CLAUDE.md:121 + Ameristar para), close-writes-port claim only proven for B, guard-never-fired note, a test assertion.
   For Josh: with 11.15 side-by-side, Ameristar + Talon can now be open together on the 8 GB box (1.5 GB floor checked at launch only).
+- SPB-093 11.12.6 round (dc8d800..37ac4ea): PROVEN on two throwaway copies; list now 11.12.6/11.15.0/11.17.0; review-M fixes in.
+  Peak this round 2.53 GB free. Reviewer N running. Titan Time reopened via its sign-in task (no other Studio Pro open).
