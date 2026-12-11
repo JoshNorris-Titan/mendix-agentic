@@ -120,10 +120,11 @@ test("only a studiopro whose command line names this .mpr is the holder; other S
   const { sortOut } = await load();
   const mpr = "C:/Apps/demo/main/Demo.mpr";
   const sp = (pid, ver, file) => ({ pid, exe: `C:/Program Files/Mendix/${ver}/modeler/studiopro.exe`, cmd: `"studiopro.exe" "${file}"` });
-  // the lock's pid reused by a Studio Pro on another app: not the holder, and it blocks the reopen
-  let r = sortOut([sp(4242, "11.12.6", "C:/Apps/other/Other.mpr")], { pid: 4242, mpr, version: "11.12.6" });
+  // the lock's pid reused by a Studio Pro on another app: not the holder, and it blocks the reopen (on a version that
+  // isn't side by side, launch.mjs SIDE_BY_SIDE_VERSIONS; 11.12.2 here, since 11.12.6 is side by side from SPB-093)
+  let r = sortOut([sp(4242, "11.12.2", "C:/Apps/other/Other.mpr")], { pid: 4242, mpr, version: "11.12.2" });
   assert.equal(r.holder, null);
-  assert.match(r.problems[0], /another Studio Pro 11\.12\.6 is open \(pid 4242\)/);
+  assert.match(r.problems[0], /another Studio Pro 11\.12\.2 is open \(pid 4242\)/);
   // the real holder (slashes and case differ), beside an 11.12.2 one: fine
   r = sortOut([sp(4242, "11.12.6", String.raw`c:\apps\demo\main\demo.mpr`), sp(7, "11.12.2", "C:/x/X.mpr")], { pid: 4242, mpr, version: "11.12.6" });
   assert.equal(r.holder.pid, 4242);

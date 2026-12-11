@@ -32,7 +32,9 @@ async function workspace(project = {}, { savedBy = "11.12.6", branch = "main" } 
   return { ws, app, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 // facts the machine would give, fixed so the plan doesn't depend on this computer
-const calm = { portHolder: null, freeRamGB: 8, installed: true };
+// knownMprs: [] keeps the machine's own Studio Pro settings out (on a side-by-side version, such as 11.12.6 from SPB-093,
+// plan() would otherwise read them and warn about a real workspace sharing the test's port)
+const calm = { portHolder: null, freeRamGB: 8, installed: true, knownMprs: [] };
 
 test("versions compare by number, part by part", async () => {
   const { compareVersions } = await load(CHECKOUT);

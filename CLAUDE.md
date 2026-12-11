@@ -40,6 +40,9 @@ Paths are in each project's `mendix-project.json`.
 user `josh52`, Workflow host `@studio-box`), at the same path, `C:\Users\Josh\Mendix\Titan Time`.
 Studio Pro 11.12.6 opens it on port 7782 at sign-in (`Open Studio Pro (Titan Time)` task, which runs
 `C:\Users\josh52\open-1112.ps1`). The throwaway on that box is on demand (`-App throwaway`, 7796).
+That opener doesn't refuse and takes no launch lock: it closes every other 11.12.6 Studio Pro (CloseMainWindow), then
+writes the port. So running the task while a throwaway or Brookfield session has its Studio Pro open closes that one,
+and a suite launch holding the port guard at that moment can lose its port. The suite's launchers open side by side.
 The laptop's copy is a backup at `C:\Users\Josh\Mendix\Titan Time.moved-2026-12-09`; don't work in it.
 
 **Ameristar Orion X runs on `studio-box` too (2026-12-09)**, at the same path,
