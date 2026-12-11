@@ -1,0 +1,84 @@
+{
+ "spec": {
+  "name": "ZZ056_Helper",
+  "module": "ZZ_SaveTest",
+  "params": [
+   {
+    "name": "Value",
+    "type": "Integer"
+   }
+  ],
+  "returnType": "Integer",
+  "steps": [
+   {
+    "kind": "end",
+    "value": "$Value + 1"
+   }
+  ]
+ },
+ "outline": {
+  "documents": [
+   {
+    "documentType": "Microflows$Microflow",
+    "moduleName": "ZZ_SaveTest",
+    "documentName": "ZZ056_Helper",
+    "documentContent": {
+     "$Type": "Microflows$Microflow",
+     "name": "ZZ056_Helper",
+     "returnType": {
+      "type": "Integer"
+     },
+     "objects": [
+      {
+       "$Type": "Microflows$StartEvent",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "Value",
+       "type": "Integer",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$EndEvent",
+       "relativeMiddlePoint": {
+        "x": 250,
+        "y": 200
+       }
+      }
+     ],
+     "flows": [
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/0)",
+       "destinationId": "$id(/objects/2)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ops": [
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "ZZ_SaveTest.ZZ056_Helper",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/2/returnValue",
+     "operation": {
+      "type": "set",
+      "value": "$Value + 1"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -103,13 +103,28 @@ association and a queue were made first. Evidence `planning/reviews/SPB-056-evid
 |---|---|---|
 | `ZZ056_All`: var (Integer, String), create (commit No), change with refresh, commit with and without events, retrieve by XPath with range 0/10 and two sorts, retrieve first, retrieve by association, count, log (Warning, two arguments), call with `out`, set, queued call with a fixed retry, report, assert, a split ending in an end with a value, a split that merges, delete; Integer and Object parameters; Boolean return value | Sent, `mx check` 0 errors, `--compare` matches (27 objects, 25 flows, 29 operations in 3 calls) | The same |
 | `ZZ056_Helper` (Integer parameter, Integer return, an end with a value) and `ZZ056_Void` (returns Nothing, documentation) | 0 errors, matches | 0 errors, matches |
-| **Positions sent as `x`, `y`** | **Ignored**: the flow was correct (0 errors) but every object read back at 0,0. The 11.12.6 constructor takes `relativeMiddlePoint: {x, y}`; mf-build now sends that on 11.12.6 only (11.12.2 keeps `x`/`y` until proven), and the positions read back as sent. | Taken as sent. |
+| **Positions sent as `x`, `y`** | **Ignored**: the flow was correct (0 errors) but every object read back at 0,0. The 11.12.6 constructor takes `relativeMiddlePoint: {x, y}`; mf-build now sends that on 11.12.6 (and on 11.12.2 since SPB-134, below), and the positions read back as sent. | Taken as sent. |
 | `ped_read_document` with `depth` | **Refused** (`Unrecognized key: "depth"`); a read gives one level below its path. `--compare` and `lib/mcp.mjs` `readDocument` now read path by path there (level by level, up to 25 paths a call, budget 120 s with 2000 calls as a backstop; answers matched by path; the refusal is remembered per connection). Seen live on 11.12.6 (2026-12-11): 25-path batches, 4 to 14 calls per microflow or domain model, a 27-object flow in 14 calls and 174 ms (`SPB-056-evidence/round2-live-reads.txt`). | Taken. A deep read leaves some stored values out (a `CreateVariableAction`'s Integer `variableType`, a create's `commit: "No"`, a Void `microflowReturnType`); each reads back by path. |
 | How a value reads back | A variable type as `{$Type: "DataTypes$IntegerType"}`; a by-association retrieve as `retrieveSource: AssociationRetrieveSource {startVariableName, association}`. `--compare` matches both. | — |
 | Writes save themselves | Yes (`save-app.ps1` not needed) | Yes |
 | **SPB-099: a queued call to `ZZ056_Helper` (returns Integer)** | `mf-build.mjs` refuses, exit 2, nothing written: "returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033)". A queued call to `ZZ056_Void` builds. | The same |
 
-**11.12.2 is not proven here** (`tt-proof` isn't on studio-box): SPB-055 proved a queued call there, with the payload mf-build still sends on 11.12.2 but before SPB-099's read of the called microflow, which is unproven there.
+## mf-build's step kinds on 11.12.2 (SPB-134, 2026-12-11)
+
+The same proof on `tt-proof` (a Titan Time copy, **11.12.2**, on the laptop), module `ZZ_SaveTest`, the app's own
+`UnitTesting`, saved with `save-app.ps1` after the sends (11.12.2's updates stay in memory until a save). Evidence
+`planning/reviews/SPB-134-evidence/`: round 1 with mf-build as it was (`*-round1.*`), the probe of the two shapes
+(`probe-mf-build-1112-2.mjs`, `probe-1112-2-tt-proof.json`), round 2 after the fix (`mf-build-steps-tt-proof.json`).
+
+| What | 11.12.2 |
+|---|---|
+| **Positions sent as `x`, `y`** (round 1) | **Ignored**, as on 11.12.6: every object read back at 0,0. Sent as `relativeMiddlePoint: {x, y}` (probe, then round 2) they read back as sent. mf-build now sends `relativeMiddlePoint` on 11.12.2 too. |
+| **A retrieve's range** | **Can't be set over the connection.** The `byDatabaseQuery` constructor gives the source a `Microflows$ConstantRange` (`singleObject: false`, all objects). Setting `range` to a `CustomRange` is refused ("Cannot set element-valued property 'range': it already has a non-null value", success-shaped, `failed (1 of 1)`); setting it to `null` first is refused too ("only allows new or detached elements"), in one call or two; a `range` key inside the constructor is accepted and dropped; a whole `RetrieveAction` element with a `DatabaseRetrieveSource` is accepted and becomes an empty by-association retrieve. In round 1 the failed range call took the log's second argument with it (`CE0720`). mf-build now refuses a range on 11.12.2, exit 2, nothing written. |
+| `ZZ056_All` without the range (round 2): every other step kind, sort items included, Integer and Object parameters, Boolean return | Sent (create + 3 update calls), saved, `mx check` 0 errors, `--compare` matches (27 objects, 25 flows, 28 operations in 3 calls; read path by path in 14 calls) |
+| `ZZ056_Helper`, `ZZ056_Void` | 0 errors, match |
+| `ped_read_document` with `depth` | Refused, as on 11.12.6; `--compare` reads path by path (4 to 14 calls a flow) |
+| **SPB-099: a queued call to `ZZ056_Helper` (returns Integer)** | Refused, exit 2, nothing written (the by-path read of `/microflowReturnType` works on 11.12.2); a queued call to `ZZ056_Void` builds, and `ZZ056_All`'s queued call with a fixed retry passes `mx check`. |
+| Deletes through the model service | Reached disk without a save: after the clean-up `mx check` (which reads the disk) was 0 errors with the flows gone. |
 
 ## A Call Java Action on a task queue, 11.12.6 and 11.15.0 (SPB-053, 2026-12-09; SPB-092, 2026-12-11)
 

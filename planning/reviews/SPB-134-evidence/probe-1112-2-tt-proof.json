@@ -1,0 +1,156 @@
+{
+ "app": "tt-proof",
+ "version": "11.12.2",
+ "at": "2026-12-11T20:13:56.066Z",
+ "positions": {
+  "create": {
+   "isError": false,
+   "text": "SUCCESS: Creating documents (1)"
+  },
+  "updates": [
+   {
+    "isError": false,
+    "text": "SUCCESS: Applying operations (1)"
+   }
+  ],
+  "sent": [
+   {
+    "x": 100,
+    "y": 200
+   },
+   {
+    "x": 250,
+    "y": 200
+   },
+   {
+    "x": 400,
+    "y": 200
+   }
+  ],
+  "read": [
+   {
+    "x": 100,
+    "y": 200
+   },
+   {
+    "x": 250,
+    "y": 200
+   },
+   {
+    "x": 400,
+    "y": 200
+   }
+  ],
+  "ok": true
+ },
+ "range": {
+  "create": {
+   "isError": false,
+   "text": "SUCCESS: Creating documents (1)"
+  },
+  "call1": {
+   "isError": false,
+   "text": "SUCCESS: Applying operations (1)"
+  },
+  "rangeOp": {
+   "path": "/objectCollection/objects/1/action/retrieveSource/range",
+   "operation": {
+    "type": "set",
+    "value": {
+     "$Type": "Microflows$CustomRange",
+     "offsetExpression": "0",
+     "limitExpression": "10"
+    }
+   }
+  },
+  "readAfterCall1": [
+   {
+    "$Type": "Microflows$ConstantRange",
+    "singleObject": false
+   },
+   {
+    "$Type": "Microflows$DatabaseRetrieveSource",
+    "range": {
+     "$Type": "Microflows$ConstantRange"
+    },
+    "sortItemList": {
+     "$Type": "Microflows$SortItemList"
+    },
+    "entity": "ZZ_SaveTest.ZZ056_Item",
+    "xPathConstraint": ""
+   }
+  ],
+  "setAsMfBuildSends": {
+   "isError": false,
+   "text": "Applying operations failed (1 of 1):\nERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot set element-valued property 'range': it already has a non-null value. Element properties can only be set when they are currently null or undefined.\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+  },
+  "nullThenSet": {
+   "isError": false,
+   "text": "Applying operations failed (2 of 2):\nERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot change property 'range': Property 'range' only allows new or detached elements as values\nERROR: '[1]/objectCollection/objects/1/action/retrieveSource/range': Cannot set element-valued property 'range': it already has a non-null value. Element properties can only be set when they are currently null or undefined.\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+  },
+  "readAfterNullThenSet": {
+   "$Type": "Microflows$ConstantRange",
+   "singleObject": false
+  },
+  "ok": false,
+  "twoCalls": {
+   "nullCall": {
+    "isError": false,
+    "text": "Applying operations failed (1 of 1):\nERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot change property 'range': Property 'range' only allows new or detached elements as values\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   },
+   "setCall": {
+    "isError": false,
+    "text": "Applying operations failed (1 of 1):\nERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot set element-valued property 'range': it already has a non-null value. Element properties can only be set when they are currently null or undefined.\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   },
+   "read": {
+    "$Type": "Microflows$ConstantRange",
+    "singleObject": false
+   }
+  }
+ },
+ "alternatives": {
+  "rangeInConstructor": {
+   "sent": {
+    "$Type": "Microflows$RetrieveAction",
+    "byDatabaseQuery": {
+     "entity": "ZZ_SaveTest.ZZ056_Item",
+     "xPathConstraint": "",
+     "range": {
+      "$Type": "Microflows$CustomRange",
+      "offsetExpression": "0",
+      "limitExpression": "10"
+     }
+    },
+    "outputVariableName": "Rows"
+   },
+   "reply": {
+    "isError": false,
+    "text": "SUCCESS: Applying operations (1)"
+   },
+   "range": {
+    "$Type": "Microflows$ConstantRange",
+    "singleObject": false
+   }
+  },
+  "fullElement": {
+   "sent": {
+    "$Type": "Microflows$RetrieveAction",
+    "retrieveSource": {
+     "$Type": "Microflows$DatabaseRetrieveSource",
+     "entity": "ZZ_SaveTest.ZZ056_Item",
+     "xPathConstraint": "",
+     "range": {
+      "$Type": "Microflows$CustomRange",
+      "offsetExpression": "0",
+      "limitExpression": "10"
+     }
+    },
+    "outputVariableName": "Rows"
+   },
+   "reply": {
+    "isError": false,
+    "text": "SUCCESS: Applying operations (1)"
+   }
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "app": "tt-proof",
+ "version": "11.12.2",
+ "module": "ZZ_SaveTest",
+ "at": "2026-12-11T20:19:57.298Z",
+ "steps": [
+  {
+   "what": "fixture entities ZZ056_Item, ZZ056_Tag and association ZZ056_Tag_Item",
+   "ok": true
+  },
+  {
+   "what": "fixture queue ZZ056_Q (model service)",
+   "ok": true
+  },
+  {
+   "what": "SPB-134: on 11.12.2 mf-build refuses ZZ056_All's ranged retrieve, nothing written",
+   "ok": true,
+   "note": "CAN'T BUILD on 11.12.2: the retrieve into $Items has a range, and 11.12.2's connection can't set one (its retrieve comes with an \"all objects\" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written."
+  },
+  {
+   "what": "send ZZ_SaveTest.ZZ056_Void (Void return, log with no arguments, documentation)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: Applying operations (2)"
+   ]
+  },
+  {
+   "what": "send ZZ_SaveTest.ZZ056_Helper (Integer parameter, Integer return, end with a value)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: Applying operations (1)"
+   ]
+  },
+  {
+   "what": "send ZZ_SaveTest.ZZ056_All (every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return)",
+   "ok": true,
+   "note": "create + 3 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: Applying operations (24)",
+    "SUCCESS: Applying operations (2)",
+    "SUCCESS: Applying operations (2)"
+   ]
+  },
+  {
+   "what": "SPB-099: mf-build refuses a queued call to ZZ056_Helper (Integer), nothing written",
+   "ok": true,
+   "note": "REFUSED   ZZ_SaveTest.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing."
+  },
+  {
+   "what": "SPB-099: mf-build accepts a queued call to ZZ056_Void (Nothing), payloads written",
+   "ok": true,
+   "note": "OUTLINE   C:\\Users\\Josh\\AppData\\Local\\Temp\\spb056-937u6J\\out\\outline.json  (3 objects, 2 flows)"
+  },
+  {
+   "what": "mx check after every flow",
+   "ok": true,
+   "note": "The app contains: 0 errors."
+  },
+  {
+   "what": "compare ZZ_SaveTest.ZZ056_Void",
+   "ok": true,
+   "note": "READ      ZZ_SaveTest.ZZ056_Void path by path (the read refuses depth): 5 call(s) | RESULT    ZZ_SaveTest.ZZ056_Void matches the spec (3 objects, 2 flows, 2 operations in 1 call(s))"
+  },
+  {
+   "what": "compare ZZ_SaveTest.ZZ056_Helper",
+   "ok": true,
+   "note": "READ      ZZ_SaveTest.ZZ056_Helper path by path (the read refuses depth): 4 call(s) | RESULT    ZZ_SaveTest.ZZ056_Helper matches the spec (3 objects, 1 flows, 1 operations in 1 call(s))"
+  },
+  {
+   "what": "compare ZZ_SaveTest.ZZ056_All",
+   "ok": true,
+   "note": "READ      ZZ_SaveTest.ZZ056_All path by path (the read refuses depth): 14 call(s) | RESULT    ZZ_SaveTest.ZZ056_All matches the spec (27 objects, 25 flows, 28 operations in 3 call(s))"
+  }
+ ],
+ "baseline": "The app contains: 0 errors.",
+ "rangeRefused": {
+  "status": 2,
+  "stdout": "CAN'T BUILD on 11.12.2: the retrieve into $Items has a range, and 11.12.2's connection can't set one (its retrieve comes with an \"all objects\" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written."
+ },
+ "saves": [
+  "saved: C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr (studiopro pid 37852) at 14:23:00 by File > Save All"
+ ],
+ "spb099": {
+  "refused": {
+   "status": 2,
+   "stdout": "REFUSED   ZZ_SaveTest.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.\nNothing written.",
+   "wrote": false
+  },
+  "accepted": {
+   "status": 0,
+   "wrote": true
+  }
+ },
+ "mx": "The app contains: 0 errors.",
+ "mxErrors": [],
+ "cleanedUp": {
+  "removed": [
+   "ZZ_SaveTest.ZZ056_All",
+   "ZZ_SaveTest.ZZ056_Helper",
+   "ZZ_SaveTest.ZZ056_Void",
+   "ZZ_SaveTest.ZZ056_Q"
+  ],
+  "failed": [],
+  "kept": "the entities ZZ056_Item, ZZ056_Tag and their association stay until the checkout is restored"
+ },
+ "afterCleanup": "The app contains: 0 errors.",
+ "standInMarkerLeft": false,
+ "ok": true
+}
