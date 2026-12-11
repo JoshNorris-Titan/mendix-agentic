@@ -80,7 +80,8 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
   (Josh may have closed and reopened it himself), run it for real only while nobody can be working in
   that Studio Pro, which the ledger says without asking anyone: Sitting A not handed out yet. Once
   Sitting A is out, never close it mid-run: the items that need the service wait (parked with that
-  reason) for the final pass, which reopens it after Josh says Sitting B is done.
+  reason) for the final pass, which reopens it only after Josh has confirmed his Studio Pro work is saved, and
+  never force-stops it (`reference/manual-steps.md` → the final pass).
 - **Ledger.** After each step, its row in `work/setup.md`: passed / parked (why, and what clears
   it) / failed, with the checks' one-line results. Settings that are placeholders (roles,
   objects) go under "Rename later".
@@ -103,7 +104,8 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
      - `mendix-agentic:release-runbook`: at the first release, then every release.
      - `mendix-agentic:design-options`: when a screen change needs several designs compared side
        by side (Gate 1).
-3. When Josh says Sitting B is done: the final pass in `reference/manual-steps.md` (whole-app
+3. When Josh says Sitting B is done: the final pass in `reference/manual-steps.md` (it may ask him one
+   thing first, whether his Studio Pro work is saved, before Studio Pro is closed politely; whole-app
    error check, every parked document, app run, unit tests, browser sign-in), and its result in
    `work/setup.md`. Then end setup's approval, so later model writes wait for a ticket's own:
 

@@ -77,7 +77,7 @@ test("setup's skills reopen Studio Pro with the model service and start and end 
   assert.ok(suiteCalls(setup).some(([p, a]) => p === "skills/autonomous/scripts/setup-approval.mjs" && a === "end"), "new-mendix-project ends setup's approval");
   assert.match(setup, /renew setup's approval \(`setup-approval\.mjs start`/);
   const manual = read("new-mendix-project", "reference", "manual-steps.md");
-  assert.match(manual, /final pass \(setup's approval renewed first/);
+  assert.match(manual, /Claude's final pass\. First setup's approval is renewed/);
   assert.match(manual, /`setup-approval\.mjs end` closes setup's approval/);
   // a resume and the final pass check the model service again (Josh may have reopened Studio Pro himself), and a
   // resume closes Studio Pro only before Sitting A is out (review round 2)
@@ -85,7 +85,13 @@ test("setup's skills reopen Studio Pro with the model service and start and end 
   assert.match(setup, /`revive\.mjs --model-service --dry-run`/);
   assert.match(setup, /only while nobody can be working in\s+that Studio Pro, which the ledger says without asking anyone: Sitting A not handed out yet/);
   assert.match(setup, /Once\s+Sitting A is out, never close it mid-run/);
-  assert.match(manual, /`setup-approval\.mjs start`, then `revive\.mjs --model-service`/);
+  // the final pass never force-closes a Studio Pro Josh may have unsaved work in (review round 3)
+  assert.match(manual, /`revive\.mjs --model-service --dry-run`/);
+  assert.match(manual, /Claude asks Josh to confirm his Sitting B work is saved, or to close Studio\s+Pro himself, and waits/);
+  assert.match(manual, /Only then `revive\.mjs --model-service --no-force`, which asks Studio Pro to close and\s+never force-stops it/);
+  assert.match(manual, /When you say Sitting B is done, save in Studio Pro first/);
+  assert.match(setup, /only after Josh has confirmed his Studio Pro work is saved, and\s+never force-stops it/);
+  assert.match(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "scripts", "revive.mjs"), "utf8"), /polite: args\.includes\("--no-force"\)/);
   // each named script is in the suite, and setup-approval.mjs takes the words used
   for (const p of NEEDED) assert.ok(fs.existsSync(path.join(SUITE, p)), `${p} is in the suite`);
   const usage = fs.readFileSync(path.join(SUITE, "skills", "autonomous", "scripts", "setup-approval.mjs"), "utf8");
