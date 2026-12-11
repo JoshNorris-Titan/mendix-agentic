@@ -1,0 +1,4 @@
+﻿ameristar-1115-proof (11.15.0) baseline: The app contains: 0 errors.
+PASS jobs.mjs queue-new Main.ZZ051_Q --parallel 2 --doc SPB-051 proof
+     task queue Main.ZZ051_Q created (e82eb138-6a9e-4ca9-b214-f3c1fb0bd678), parallelism 2, per node | The app contains: 0 errors.
+     {"parallelism":"2","clusterWide":false,"documentation":"SPB-051 proof","excluded":false,"ok":true}

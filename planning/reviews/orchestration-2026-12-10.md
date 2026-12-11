@@ -102,3 +102,9 @@ Releases: end of wave 1, end of wave 2.
 - SPB-106/109/110: I re-ran review-b probes on 76d4314: all A/B/C fixed. Known limit: tier text "cosmetic / logic" and
   "cosmetic, then logic after fix" read as cosmetic -> follow-up ticket. MERGED to main as 8943a6e. Full suite on main running.
 - A round 2 (62e99be, 0627906): reviewer A re-reviewing. C round 2 (d097dec 50f6fac 51e1705 36d8ec6): fresh full-range reviewer E.
+- Reviewer A round 2: N1 trust-lock infinite spin (must fix), N3 comment writes via other jira tools, N2 reads refused, N5 lock
+  takeover at 10 s, backup across calls. FINAL round sent to agent A. Known limits to document: N4 matcher anchoring, N6 microsecond gap,
+  6 byte-for-byte, 9 interactive CLAUDE_CONFIG_DIR.
+- Reviewer D round 2 on 4b9f7d9: regression — Read-Uia throws ElementNotAvailable for windows closing mid-check (kills good starts).
+  FINAL round sent to SPB-095 agent (plus NotSupported sentinel, stop wording, Invoke wrap). 11.17 re-proof of final commit needed
+  when the Studio Pro slot is free (one Studio Pro at a time). Follow-ups: Assert-Front/Front + Get-Message reads.
