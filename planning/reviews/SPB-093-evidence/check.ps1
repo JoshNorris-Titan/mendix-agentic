@@ -17,3 +17,9 @@ foreach ($ws in 'C:\Users\Josh\Mendix\spb-1115-proof', 'C:\Users\Josh\Mendix\spb
   "lock ($ws): studiopro pid $lp"
   if ($Prove) { Push-Location $ws; "which-app:"; node "$suite\studio-pro-authoring\scripts\which-app.mjs" 2>&1 | ForEach-Object { "  $_" }; "  exit $LASTEXITCODE"; Pop-Location }
 }
+# who serves each MCP and model port: Windows' HTTP listener table (both go through http.sys, so netstat shows pid 4)
+$q = netsh http show servicestate view=requestq verbose=no | Out-String
+foreach ($b in ($q -split '(?m)^Request queue name:')) {
+  $urls = @([regex]::Matches($b, 'HTTP://[^\s:]+:(7802|7803|8803|8804)[/:]\S*') | ForEach-Object { $_.Value })
+  if ($urls.Count) { "listener: pid $([regex]::Match($b, 'ID:\s*(\d+)').Groups[1].Value) -> $($urls -join ' ')" }
+}

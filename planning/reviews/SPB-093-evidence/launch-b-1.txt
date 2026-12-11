@@ -1,0 +1,15 @@
+﻿18:04:53 start C:\Users\Josh\Mendix\spb-1115-proof-b
+18:04:54 == Ameristar 11.15 second copy (SPB-093)
+18:04:54   checkout:   C:\Users\Josh\Mendix\spb-1115-proof-b\main (branch main; the project's is main)
+18:04:54   model:      C:\Users\Josh\Mendix\spb-1115-proof-b\main\App.mpr (last saved by Studio Pro 11.15.0)
+18:04:54   studio pro: C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe
+18:04:54   mcp port:   7803
+18:04:54   arguments:  (none)
+18:04:54   model svc:  127.0.0.1:8804 (a new token for ameristar-1115-b at launch)
+18:04:54   free RAM:   1.9 GB (needs 1.5 GB)
+18:04:55 port: {"version":"11.15.0","before":7802,"after":7803,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-04-55-926Z.bak"}
+18:04:56 model service: 127.0.0.1:8804, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1115-b.model-token
+18:05:32 lock: Ameristar 11.15 second copy (SPB-093) is held by studiopro pid 7720
+18:05:38 mcp: {"port":7803,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+18:05:40 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+18:05:40 exit 0
