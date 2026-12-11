@@ -179,3 +179,6 @@ Releases: end of wave 1, end of wave 2.
 - 097 round 3 (6a02f81 455d040 277855b 0e0a798 fb8aec5 4140a8d ae55a51): end marker wins races; ports validated; id kept across --off;
   revive --no-force (never force-stops; NOT-CLOSED handed to Josh); final pass asks Josh to confirm saved. 165 tests pass. Reviewer K on round 3.
   Live proof after merge: + an unsaved edit -> --no-force gives NOT-CLOSED.
+- 099/056 live on 11.12.6 (cc42023, fa42fd1): ALL PASS; path reads 4-14 calls/flow; forced throw cleaned up; crash + rerun removed
+  leftovers via marker; access-rules clean; ds-smoke can't run on 11.12.6 (no ProjectSecurity) -> NOT SUPPORTED exit 2. Studio Pro closed,
+  port 7782, throwaway clean. Reviewer L on round 2 commits. Studio Pro slot FREE.
