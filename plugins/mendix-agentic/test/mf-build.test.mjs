@@ -96,8 +96,8 @@ const oneLevel = (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).map(([k
 const shallow = (v) => (Array.isArray(v) ? v.map(oneLevel) : oneLevel(v));
 // `omit`: pointers a whole 11.15 read leaves out (as it leaves out a variable's Integer type and a create's commit "No").
 // A project-level document (no documentName) is docs.__project; `fail`: name -> a JSON-RPC error its reads answer.
-// ped_find_document lists docs whose key starts with "<module>.".
-function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {} } = {}) {
+// ped_find_document lists docs whose key starts with "<module>.". `mangle(results, args)`: rewrite a reply's answers.
+function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {}, mangle } = {}) {
   const reads = [];
   const server = http.createServer((req, res) => {
     let body = "";
@@ -122,11 +122,12 @@ function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {} } = {}) {
         whole = structuredClone(whole);
         for (const p of omit) { const ks = p.split("/").filter(Boolean); const last = ks.pop(); delete ks.reduce((x, k) => x?.[k], whole)?.[last]; }
       }
-      const results = (a.paths || ["/"]).map((p) => {
+      let results = (a.paths || ["/"]).map((p) => {
         const v = p === "/" ? whole : p.split("/").filter(Boolean).reduce((x, k) => x?.[k], d);
         if (v === undefined) return { path: p, error: `Property '${p.slice(1)}' not found at path: ` };
         return { path: p, result: like === "11.12" ? shallow(v) : v };
       });
+      if (mangle) results = mangle(results, a);
       send({ content: [{ type: "text", text: JSON.stringify({ folderPath: "F", results }) }], isError: false });
     });
   });
@@ -175,6 +176,40 @@ test("readDocument on 11.12.x: a large document is read in few calls, and past t
     await assert.rejects(readDocument(client, "DomainModels$DomainModel", "Gone", { depth: 3 }), /Could not find 'Gone'/);
   } finally { server.close(); }
 });
+test("path reads match answers by path: a dropped answer is an error, never another path's value", async () => {
+  const { connect, readDocument, readProperties } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/mcp.mjs", import.meta.url).href);
+  const doc = { $Type: "X", a: { $Type: "A", v: 1 }, b: { $Type: "B", v: 2 }, c: { $Type: "C", v: 3 } };
+  // the reply leaves out /a's answer from a multi-path call
+  const drop = await fakeStudioPro({ D: doc }, "11.12", { mangle: (rs) => (rs.length > 1 ? rs.filter((r) => r.path !== "/a") : rs) });
+  try {
+    const client = await connect(drop.port);
+    await assert.rejects(readDocument(client, "T", "D", { depth: 2 }), (e) => /read T D \/a: no answer for this path in the reply/.test(e.message) && e.path === "/a");
+    await assert.rejects(readProperties(client, "T", "D", ["/a", "/b"]), /T D \/a: no answer for this path in the reply/);
+  } finally { drop.server.close(); }
+  // answers with no paths at all are taken in order
+  const bare = await fakeStudioPro({ D: doc }, "11.12", { mangle: (rs) => rs.map(({ path, ...r }) => r) });
+  try {
+    const client = await connect(bare.port);
+    assert.deepEqual(await readDocument(client, "T", "D", { depth: 2 }), doc);
+    assert.deepEqual(await readProperties(client, "T", "D", ["/b/v", "/c/v"]), { "/b/v": 2, "/c/v": 3 });
+  } finally { bare.server.close(); }
+});
+
+test("readDocument on 11.12.x: the budget is time; a 400-entity domain model reads through", async () => {
+  const { connect, readDocumentFull } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/mcp.mjs", import.meta.url).href);
+  const dm = { $Type: "DomainModels$DomainModel", entities: Array.from({ length: 400 }, (_, e) => ({ $Type: "DomainModels$Entity", name: `E${e}`,
+    generalization: { $Type: "DomainModels$NoGeneralization", persistable: true },
+    attributes: Array.from({ length: 8 }, (_, i) => ({ $Type: "DomainModels$Attribute", name: `A${i}`, type: { $Type: "DomainModels$StringAttributeType", length: 200 } })),
+    accessRules: Array.from({ length: 3 }, () => ({ $Type: "DomainModels$AccessRule", moduleRoles: ["M.User"], memberAccesses: Array.from({ length: 8 }, (_, i) => ({ $Type: "DomainModels$MemberAccess", attribute: `M.E${e}.A${i}`, accessRights: "ReadWrite" })) })) })) };
+  const { server, port } = await fakeStudioPro({ M: dm }, "11.12");
+  try {
+    const client = await connect(port);
+    const r = await readDocumentFull(client, "DomainModels$DomainModel", "M", { depth: 5 });
+    assert.deepEqual(r.result, dm);
+    assert.ok(r.calls > 200, `${r.calls} calls: past the old 200-call cap, inside the default budget`);
+  } finally { server.close(); }
+});
+
 function build(spec, ...args) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
   fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
@@ -240,9 +275,23 @@ test("mf-build with a queued call and no port or no Studio Pro refuses and write
 });
 
 // ---- SPB-056: the shapes 11.12.6 needs, and how it reads them back ------------------------------------------------
+test("11.12.x other than 11.12.6: a stderr NOTE that positions go as x and y (unproven there)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(voidFlow));
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: dir };
+  const r = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", "11.12.2"], { cwd: dir, encoding: "utf8", env });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /NOTE: Studio Pro 11\.12\.2 gets positions as x and y \(unproven there; 11\.12\.6 ignores them and stacks every object at 0,0\)/);
+  for (const v of ["11.12.6", "11.15.0"]) {
+    const q = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", v], { cwd: dir, encoding: "utf8", env });
+    assert.doesNotMatch(q.stderr, /gets positions as x and y/, v);
+  }
+});
+
 test("11.12.6: positions go in relativeMiddlePoint (x and y are ignored there); 11.12.2 (unproven) and 11.15 keep x and y", () => {
   const spec = { name: "P", module: "M", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }] };
   const objs = outline(spec, "11.12.6").objects;
+  assert.deepEqual(outline(spec, "11.12.6.12345").objects.map((o) => o.relativeMiddlePoint), objs.map((o) => o.relativeMiddlePoint), "a build number on 11.12.6");
   assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }]);
   assert.ok(objs.every((o) => !("x" in o) && !("y" in o)));
   for (const v of ["11.12.2", "11.15.0"]) {
@@ -333,12 +382,27 @@ test("ds-smoke: a domain model read that fails is a failure, not an entity that 
     assert.match(r.out, /READ FAILED the M domain model \(for M\.E\): Error: .*connection reset/);
     assert.doesNotMatch(r.out, /not in its module's domain model/);
   } finally { broken.server.close(); }
+  // a child path the domain model read can't find part way is a failed read, not "no such module"
+  const partial = await fakeStudioPro({ ...docs, M: { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "E", accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: ["M.User"] }] }] } }, "11.12",
+    { mangle: (rs, a) => (a.documentName === "M" ? rs.map((r) => (/accessRules/.test(r.path) ? { path: r.path, error: `Property '${r.path.slice(1)}' not found at path: ` } : r)) : rs) });
+  try {
+    const r = await run(partial.port);
+    assert.equal(r.status, 2, r.out);
+    assert.match(r.out, /READ FAILED the M domain model \(for M\.E\): Error: read DomainModels\$DomainModel M \/entities\/0\/accessRules.*not found at path/);
+  } finally { partial.server.close(); }
+  // a flow that can't be read is exit 2, not "flagged"
+  const badFlow = await fakeStudioPro(docs, "11.12", { mangle: (rs, a) => (a.documentName === "M.DS_Make" ? rs.map((r) => (r.path.startsWith("/objectCollection") ? { path: r.path, error: "connection reset" } : r)) : rs) });
+  try {
+    const r = await run(badFlow.port);
+    assert.equal(r.status, 2, r.out);
+    assert.match(r.out, /READ FAILED M\.DS_Make: Error: .*connection reset/);
+  } finally { badFlow.server.close(); }
   // 11.12.6 can't read project security at all: a plain NOT SUPPORTED, not a crash
   const noSec = await fakeStudioPro(docs, "11.12", { fail: { __project: "ERROR: Unknown document type 'Security$ProjectSecurity'. " } });
   try {
     const r = await run(noSec.port);
     assert.equal(r.status, 2, r.out);
-    assert.match(r.out, /^NOT SUPPORTED: this Studio Pro's connection can't read Security\$ProjectSecurity/);
+    assert.match(r.out, /^NOT SUPPORTED: this Studio Pro's connection \(version not set\) answers "Unknown document type" for Security\$ProjectSecurity/);
   } finally { noSec.server.close(); }
   // a module with no domain model at all still reads as an unknown entity, as before
   const ok = await fakeStudioPro({ ...docs, M: { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "E", accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: ["M.User"], allowCreate: true }] }] } }, "11.12");
@@ -376,6 +440,14 @@ test("--compare: a position missing from the read is read by path, and one that 
     const moved = await compare(f.port);
     assert.equal(moved.status, 1, moved.out);
     assert.match(moved.out, /objects\/1: position 0,0, spec builds 250,200/);
+  } finally { f.server.close(); }
+  // the position read itself fails: exit 2 named, not 1 ("differences") with a stack trace
+  stored.objectCollection.objects[1].relativeMiddlePoint = { x: 250, y: 200 };
+  f = await fakeStudioPro({ "M.Q": stored }, "11.15", { omit, mangle: (rs, a) => (a.paths ? [] : rs) });
+  try {
+    const broke = await compare(f.port);
+    assert.equal(broke.status, 2, broke.out);
+    assert.match(broke.out, /NOT READABLE M\.Q's positions: Error: .*no answer for this path in the reply/);
   } finally { f.server.close(); }
   delete stored.objectCollection.objects[1].relativeMiddlePoint;
   f = await fakeStudioPro({ "M.Q": stored }, "11.15");

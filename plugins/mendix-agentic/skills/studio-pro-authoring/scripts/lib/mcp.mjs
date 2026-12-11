@@ -72,9 +72,10 @@ export async function readDocument(client, documentType, name, opts = {}) {
 // for a path-by-path read `calls`, the ped_read_document calls it took.
 // 11.12.x's ped_read_document refuses `depth` and reads one level below the path it is given (nested objects come back
 // as {$Type} stubs, or with a few of their values); there the document is read path by path, `depth` levels down
-// (SPB-056), level by level with many paths per call, within a budget (`maxCalls`, `maxMs`): past it the read stops
-// with a ReadBudgetError rather than run on. The refusal is remembered per connection, so it is paid once.
-export async function readDocumentFull(client, documentType, name, { depth = 4, maxCalls = 200, maxMs = 120000 } = {}) {
+// (SPB-056), level by level with many paths per call, within a budget: `maxMs` (120 s) is the real limit, `maxCalls`
+// (2000) only a backstop (a large domain model takes hundreds of calls in well under a second each). Past either the
+// read stops with a ReadBudgetError rather than run on. The refusal is remembered per connection, so it is paid once.
+export async function readDocumentFull(client, documentType, name, { depth = 4, maxCalls = 2000, maxMs = 120000 } = {}) {
   if ((await client.kind()) === "script") {
     const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, Math.max(1, depth))}))`);
     const r = readObjects(answer)[0];
@@ -98,9 +99,17 @@ export class ReadBudgetError extends Error {
   constructor(message) { super(message); this.name = "ReadBudgetError"; }
 }
 
-// Some properties of one document by JSON pointer: { [path]: value }, undefined for a path the read couldn't find. On
+// Some properties of one document by JSON pointer: { [path]: value }, undefined for a path the read couldn't find; a
+// reply with no answer for a path is an error. On
 // 11.17 (a script connection) the document is read and the paths looked up in it. 11.15 leaves defaults out of a whole
 // read (a Void microflowReturnType isn't there) but answers them read by path (SPB-056).
+// The answer to path p (the k-th asked) in a multi-path read: by its path when the answers carry paths (a dropped answer
+// is then missing, never another path's), by position only when none does. undefined: no answer at all.
+function answerFor(results, p, k) {
+  const list = Array.isArray(results) ? results : [];
+  return list.some((r) => r && typeof r === "object" && "path" in r) ? list.find((r) => r && r.path === p) : list[k];
+}
+
 export async function readProperties(client, documentType, name, paths) {
   const at = (doc, p) => p.split("/").filter(Boolean).reduce((v, k) => (v == null ? undefined : v[k]), doc);
   if ((await client.kind()) === "script") {
@@ -108,7 +117,11 @@ export async function readProperties(client, documentType, name, paths) {
     return Object.fromEntries(paths.map((p) => [p, at(doc, p)]));
   }
   const res = await client.json("ped_read_document", { documentType, ...(name ? { documentName: name } : {}), paths });
-  return Object.fromEntries(paths.map((p, i) => { const r = res.results.find((x) => x.path === p) ?? res.results[i]; return [p, r && !r.error ? r.result : undefined]; }));
+  return Object.fromEntries(paths.map((p, i) => {
+    const r = answerFor(res.results, p, i);
+    if (!r) throw new Error(`read ${documentType} ${name ?? ""} ${p}: no answer for this path in the reply`);
+    return [p, r.error ? undefined : r.result];
+  }));
 }
 
 const PATHS_PER_CALL = 25;
@@ -126,8 +139,8 @@ async function readByPaths(client, documentType, named, depth, { maxCalls, maxMs
       const res = await client.json("ped_read_document", { documentType, ...named, paths: chunk });
       folderPath ??= res.folderPath;
       chunk.forEach((p, k) => {
-        const r = res.results.find((x) => x.path === p) ?? res.results[k];
-        if (!r || r.error) throw new Error(`read ${what} ${p}: ${r ? r.error : "no answer"}`);
+        const r = answerFor(res.results, p, k);
+        if (!r || r.error) throw Object.assign(new Error(`read ${what} ${p}: ${r ? r.error : "no answer for this path in the reply"}`), { path: p });
         out.push(r.result);
       });
     }

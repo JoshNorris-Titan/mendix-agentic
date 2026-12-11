@@ -81,6 +81,8 @@ const M = MOD;
 const MARKER = path.join(process.env.LOCALAPPDATA, "mendix-agentic", `zz056-standin-${app}.json`);
 const readMarker = () => { try { return JSON.parse(fs.readFileSync(MARKER, "utf8")); } catch { return null; } };
 let standIn = false;
+// the folders a UnitTesting module brings; only those that weren't there before the stand-in are ever removed
+const standInDirs = (mprDir) => [themesourceDir(mprDir, "UnitTesting"), path.resolve(mprDir, "javasource", "unittesting"), path.resolve(mprDir, "javascriptsource", "unittesting")];
 const flows = [];
 try {
 rec.baseline = (await mx()).summary;
@@ -122,12 +124,14 @@ if (unitTesting && readMarker()?.moduleId === unitTesting.$ID) {
   standIn = true;
   log("stand-in module UnitTesting left by an earlier run (marker), reused and removed at the end", { ok: true });
 } else if (!unitTesting) {
+  const mprDir = path.dirname(A.mpr);
+  const before = standInDirs(mprDir).filter((d) => !fs.existsSync(d));
   const project = (await list("Projects$Project"))[0]?.$ID;
   const id = crypto.randomUUID();
   await ms("POST", "/model/units", { unitJson: { $ID: id, $Type: "Projects$Module", name: "UnitTesting" }, containerId: project });
   const made = (await list("Projects$Module")).find((u) => u.name === "UnitTesting");
   fs.mkdirSync(path.dirname(MARKER), { recursive: true });
-  fs.writeFileSync(MARKER, JSON.stringify({ moduleId: made?.$ID ?? id, app, mpr: A.mpr, at: new Date().toISOString() }));
+  fs.writeFileSync(MARKER, JSON.stringify({ moduleId: made?.$ID ?? id, app, mpr: A.mpr, at: new Date().toISOString(), folders: before.map((d) => path.relative(mprDir, d)) }));
   standIn = true;
   await wait(20); // module creates are paced (SPB-098)
   log("stand-in module UnitTesting (the app has none)", { ok: true });
@@ -240,18 +244,23 @@ for (const f of flows) {
     await attempt(`${M}.ZZ056_Q`, () => del("Queues$Queue", `${M}.ZZ056_Q`));
     if (standIn) {
       await wait(20);
+      const marker = readMarker();
       await attempt("stand-in module UnitTesting", async () => {
-        const u = (await list("Projects$Module")).find((x) => x.name === "UnitTesting" && x.$ID === readMarker()?.moduleId);
-        if (u) await ms("DELETE", `/model/unit/by-id/${u.$ID}`);
-        return !!u;
+        const u = (await list("Projects$Module")).find((x) => x.name === "UnitTesting" && x.$ID === marker?.moduleId);
+        if (!u) throw new Error(`no UnitTesting module with the marker's id ${marker?.moduleId ?? "(no marker)"}; the marker is kept`);
+        await ms("DELETE", `/model/unit/by-id/${u.$ID}`);
+        return true;
       });
       await wait(20);
-      // Studio Pro leaves the deleted module's folders behind (SPB-098)
+      const moduleGone = !failed.some((x) => x.startsWith("stand-in module"));
+      // Studio Pro leaves the deleted module's folders behind (SPB-098): remove the ones the stand-in brought, and only
+      // once the module is gone
       const mprDir = path.dirname(A.mpr);
-      for (const dir of [themesourceDir(mprDir, "UnitTesting"), path.resolve(mprDir, "javasource", "unittesting"), path.resolve(mprDir, "javascriptsource", "unittesting")]) {
-        await attempt(path.relative(mprDir, dir), () => { if (!fs.existsSync(dir)) return false; fs.rmSync(dir, { recursive: true, force: true }); return true; });
+      if (moduleGone) for (const rel of marker?.folders ?? []) {
+        const dir = path.resolve(mprDir, rel);
+        await attempt(rel, () => { if (!fs.existsSync(dir)) return false; fs.rmSync(dir, { recursive: true, force: true }); return true; });
       }
-      if (!failed.some((x) => x.startsWith("stand-in module"))) fs.rmSync(MARKER, { force: true });
+      if (moduleGone) fs.rmSync(MARKER, { force: true });
     }
     rec.cleanedUp = { removed: done, failed, kept: "the entities ZZ056_Item, ZZ056_Tag and their association stay until the checkout is restored" };
     if (failed.length) log("clean-up", { ok: false, note: failed.join("; ") });

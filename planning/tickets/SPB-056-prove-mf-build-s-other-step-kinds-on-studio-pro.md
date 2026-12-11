@@ -108,3 +108,14 @@ and the next run found it through the marker, reused it and removed it, with mx 
 `NOT SUPPORTED` (exit 2, with a test), and `scripts.md` says so. `access-rules.mjs` plan and check ran read-only and
 clean. Evidence: `planning/reviews/SPB-056-evidence/round2-live-reads.txt`, `round2-live-steps-*.json` and
 `round2-live-tests.txt` (15 pass, 0 fail). The throwaway was restored by git, and its port is back to 7782.
+
+**Round 3 (2026-12-11, fakes only).** Review fixes:
+- Path reads match answers by path, so an answer the reply drops is an error, never another path's value.
+- The read budget is time (120 s), with 2000 calls only as a backstop.
+- ds-smoke treats only the read's own `Could not find '<module>'` as "no domain model". It stops with exit 2 on a flow it can't read, and its NOT SUPPORTED message names the version.
+- `--compare` stops with exit 2 (`NOT READABLE`) when its by-path re-reads fail.
+- mf-build prints a stderr NOTE that positions go as x/y on 11.12.x other than 11.12.6, and a build-numbered 11.12.6 counts as 11.12.6.
+- The prove script removes only the stand-in folders it saw appear (kept in the marker), and only once the marker's module is deleted. If that module can't be found, it reports a failure and keeps the marker.
+- tested-limits.md records the live 25-path batches.
+
+Evidence: `planning/reviews/SPB-056-evidence/round3-tests-and-probes.txt` (`mf-build.test.mjs` 18 pass, 0 fail; the reviewer's three probes re-run). The prove-script change is not live-proven (no Studio Pro this round).

@@ -252,7 +252,9 @@ const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void
 // 0,0 (SPB-056); 11.15 takes x and y. Only the version proven gets relativeMiddlePoint: 11.12.2 refuses keys it doesn't
 // know and answers a refused create success-shaped, so it keeps x and y until tt-proof is run.
 const RELATIVE_MIDDLE_POINT = new Set(["11.12.6"]);
-const placed = RELATIVE_MIDDLE_POINT.has(String(version ?? "")) ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
+const release = String(version ?? "").split(".").slice(0, 3).join("."); // 11.12.6.12345 is 11.12.6
+if (/^11\.12\./.test(release) && !RELATIVE_MIDDLE_POINT.has(release)) console.error(`NOTE: Studio Pro ${version} gets positions as x and y (unproven there; 11.12.6 ignores them and stacks every object at 0,0). Run --compare after the create to see where they landed.`);
+const placed = RELATIVE_MIDDLE_POINT.has(release) ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects: placed, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
 
@@ -394,7 +396,9 @@ if (opts.compare) {
   });
   if (missingPositions.length) {
     const ps = missingPositions.map((k) => `${P(k)}/relativeMiddlePoint`);
-    const vals = await readProperties(client, "Microflows$Microflow", documentName, ps);
+    let vals;
+    try { vals = await readProperties(client, "Microflows$Microflow", documentName, ps); }
+    catch (e) { stop(2, `NOT READABLE ${documentName}'s positions: ${e.name}: ${e.message.split("\n")[0]}`); }
     missingPositions.forEach((k, i) => {
       const p = vals[ps[i]], o = objects[k];
       if (!p) diffs.push(`${P(k)}: no position could be read, spec builds ${o.x},${o.y}`);
@@ -415,7 +419,9 @@ if (opts.compare) {
   // what the deep read left out, read by path (11.15 leaves out a variable's Integer type and a create's commit "No",
   // both stored); a value still missing is a difference
   if (missing.length) {
-    const vals = await readProperties(client, "Microflows$Microflow", documentName, missing.map((m) => m.path));
+    let vals;
+    try { vals = await readProperties(client, "Microflows$Microflow", documentName, missing.map((m) => m.path)); }
+    catch (e) { stop(2, `NOT READABLE ${documentName}'s left-out values: ${e.name}: ${e.message.split("\n")[0]}`); }
     for (const m of missing) subset(m.exp, vals[m.path], m.path, diffs);
   }
   for (const d of diffs) console.log(`DIFFERENT ${d}`);

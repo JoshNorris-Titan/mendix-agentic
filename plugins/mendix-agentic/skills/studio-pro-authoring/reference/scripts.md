@@ -113,8 +113,9 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
 - `--compare` reads the existing flow (read-only) and lists every place it differs from the
   spec; `RESULT ... matches the spec` means the spec would build that flow. Flow wiring is
   counted, not compared. Where the read refuses `depth` (11.12.6; 11.12.2 untried) it reads the flow path by path, level by level
-  within a budget (`lib/mcp.mjs`: 200 calls, 120 s, then a `ReadBudgetError`); a position the read leaves out is read
-  by path, and one that can't be read is a difference; on 11.15 it
+  within a budget (`lib/mcp.mjs`: 120 s, with 2000 calls only as a backstop, then a `ReadBudgetError`), and prints
+  `READ ... N call(s)`; answers are matched by path, so one the reply leaves out is an error. A position the read leaves
+  out is read by path, and one that can't be read is a difference; a read that fails is `NOT READABLE`, exit 2. On 11.15 it
   reads by path what a deep read leaves out (a variable's Integer type, a create's commit "No") before calling it
   a difference (SPB-056).
 - Proven by `--compare` against Ameristar's flows: the unit tests, `DS_Account_Rows` (parameter,
@@ -166,9 +167,11 @@ node ds-smoke.mjs --prefix ACT_
 - Exit 0 nothing flagged, 1 something flagged, 2 no connection or `READ FAILED`: a domain model that couldn't be
   read (a connection error, or on 11.12.x a path-by-path read past its budget) stops the scan rather than turning
   its entities into UNKNOWN (SPB-056 review). A module with no domain model still gives UNKNOWN.
+- A flow that can't be read is `READ FAILED`, exit 2, never counted as flagged. Only the read's own
+  `Could not find '<module>'` means a module has no domain model; a path not found part way is `READ FAILED`.
 - Not on 11.12.6: its connection answers "Unknown document type" for `Security$ProjectSecurity`, so the
-  scan stops with `NOT SUPPORTED` (exit 2) before reading any flow (seen live 2026-12-11, SPB-056). Run it on
-  11.15 or later. `access-rules.mjs` plan and check do run on 11.12.6.
+  scan stops with `NOT SUPPORTED` (exit 2, naming the version from `--version` or the workspace) before reading any
+  flow (seen live 2026-12-11, SPB-056). 11.15 reads it. `access-rules.mjs` plan and check do run on 11.12.6.
 
 ## Delete, rename and move: restructure.mjs
 

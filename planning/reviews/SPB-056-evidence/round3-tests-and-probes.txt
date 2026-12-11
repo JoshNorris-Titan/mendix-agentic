@@ -1,0 +1,60 @@
+SPB-056 round 3 (fakes only, no Studio Pro), 2026-12-11
+
+== node --test plugins/mendix-agentic/test/mf-build.test.mjs
+✔ 11.12.2 and 11.12.6: the return type is an object, the entity inside it (327.0607ms)
+✔ no version says so on stderr; a bare --version is refused (147.6152ms)
+✔ 11.15.0, and no version at all: the return type stays a string, the entity beside it (306.9137ms)
+✔ queuedCalls finds queued calls in split branches too; returnTypeOf reads every shape a connection gives (0.4503ms)
+✔ queuedCallProblems: Void passes; a value, an unreadable type, an unknown microflow or an out is refused (0.5844ms)
+✔ readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down (75.5079ms)
+✔ readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name (67.4538ms)
+✔ path reads match answers by path: a dropped answer is an error, never another path's value (25.595ms)
+✔ readDocument on 11.12.x: the budget is time; a 400-entity domain model reads through (334.6027ms)
+✔ mf-build on 11.12.x reads the called microflow without depth and refuses a value, writing nothing (396.3328ms)
+✔ mf-build on 11.15 reads the return type by path (a whole read leaves Void out) and refuses a value, writing nothing (1173.6699ms)
+✔ mf-build with a queued call and no port or no Studio Pro refuses and writes nothing (177.1199ms)
+✔ 11.12.x other than 11.12.6: a stderr NOTE that positions go as x and y (unproven there) (233.4597ms)
+✔ 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there); 11.12.2 (unproven) and 11.15 keep x and y (323.0825ms)
+✔ --compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association (407.1051ms)
+✔ --compare on 11.15: what a deep read leaves out is read by path before it counts as a difference (395.875ms)
+✔ ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake) (906.7873ms)
+✔ --compare: a position missing from the read is read by path, and one that can't be read is a difference (737.3455ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+
+== the reviewer's probes (C:\Users\josh52\AppData\Local\Temp\review-l), re-run on this worktree
+-- probe-mcp
+1. dropped /a answer -> threw read T D /a: no answer for this path in the reply
+2. DM 60 entities depth 5: ok { calls: 71, maxPaths: 25 } 103 ms
+2. DM 100 entities depth 5: ok { calls: 115, maxPaths: 25 } 146 ms
+2. DM 150 entities depth 5: ok { calls: 171, maxPaths: 25 } 189 ms
+3. c1 _depthRefused true
+3. fresh client _depthRefused undefined
+-- probe-mfbuild
+version 11.12.6: exit 0, relativeMiddlePoint sent=true, returnType object=true
+version 11.12.10: exit 0, relativeMiddlePoint sent=false, returnType object=true
+version 11.12.6.12345: exit 0, relativeMiddlePoint sent=true, returnType object=true
+version 11.12.2: exit 0, relativeMiddlePoint sent=false, returnType object=true
+version 11.13.0: exit 0, relativeMiddlePoint sent=false, returnType object=false
+no version: exit 0, stderr: NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+compare, position read errors: exit 2
+NOT READABLE M.Q's positions: Error: ped_read_document: ERROR: Studio Pro is busy
+
+-- probe-dssmoke
+exit 2
+READ FAILED the M domain model (for M.E): Error: read DomainModels$DomainModel M /entities/0/generalization: Property 'generalization' not found at path: /entities/0. Nothing was scanned past this point.
+
+
+== node --check planning/tools/prove-mf-build-steps.mjs
+ok
+
+== git diff --stat
+ planning/tools/prove-mf-build-steps.mjs            | 25 ++++---
+ .../studio-pro-authoring/reference/scripts.md      | 11 +--
+ .../reference/tested-limits.md                     |  2 +-
+ .../studio-pro-authoring/scripts/ds-smoke.mjs      | 24 +++++--
+ .../studio-pro-authoring/scripts/lib/mcp.mjs       | 27 ++++++--
+ .../studio-pro-authoring/scripts/mf-build.mjs      | 12 +++-
+ plugins/mendix-agentic/test/mf-build.test.mjs      | 80 ++++++++++++++++++++--
+ 7 files changed, 147 insertions(+), 34 deletions(-)
