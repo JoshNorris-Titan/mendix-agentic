@@ -1,0 +1,48 @@
+$ node --test plugins/mendix-agentic/test/ticket-flow.test.mjs plugins/mendix-agentic/test/settings.test.mjs
+(exit 0)
+✔ settings: an empty file gets every approved default (6.4506ms)
+✔ six gates, every gate's skill exists, and only the plan stop can be left out (20.8794ms)
+✔ the steps command prints the six gates, the same in every project (1703.6954ms)
+✔ a key the reader doesn't know is ignored, never a failure (4.5169ms)
+✔ settings: an existing project's file with nothing new set keeps its values and gets the defaults (0.8983ms)
+✔ settings: a value of the wrong kind is reported and falls back to its default (0.6772ms)
+✔ settings: a block given as something else is reported, not silently replaced (1283.651ms)
+✔ naming: with no rule set named, a badly named write still gets its ledger entry and restore point (1327.1809ms)
+✔ settings: the hooks and the hands-off runner agree the checkout is main by default (954.481ms)
+✔ settings: nothing else in the suite parses the settings file itself (100.9924ms)
+✔ backup: the workspace is pushed only when backup.autoPush is on (3162.3776ms)
+✔ workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers (933.1475ms)
+✔ safety floor: no project setting turns a floor check off, except the named ones (2051.2388ms)
+✔ core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters (1.216ms)
+warning: in the working copy of 'f2.txt', LF will be replaced by CRLF the next time Git touches it
+✔ outward rules: defaults, and an empty or missing list limits nothing (3.9449ms)
+✔ outward words: whole words with plurals and possessives; a trailing * opens the ending (0.8203ms)
+✔ outward words: whole-word start, any ending, any case; the label line is exempt (0.5031ms)
+✔ inputText gathers every string in a tool call's input (0.208ms)
+✔ outward-wording hook: refuses a ticket comment with a forbidden word, on any server name (492.4165ms)
+✔ outward-wording hook: clean text, reads, other tools and workspaces with no list all pass (1228.0497ms)
+✔ outward-wording hook: a project file that doesn't parse refuses the write (220.2557ms)
+✔ jira.postComments: read by the settings reader, default true, a non-boolean is a problem (3.6997ms)
+✔ jira.postComments false: a Jira comment is refused by the hook, on any server name, even with clean text (920.0584ms)
+✔ jira.postComments false: reads (next-task, Gate 1) still pass; true, unset or null lets a clean comment through (1470.1348ms)
+✔ jira.postComments: a value that isn't true or false is read as false and the problem says so; null is the default (658.0641ms)
+✔ jira.postComments false: any server's Jira comment tool is refused; a read-named one is not (1000.3886ms)
+✔ jira.postComments false: an edit or transition carrying a comment is refused; without one, and worklogs, pass (994.8279ms)
+✔ with jira.postComments true, another server's Jira comment tool still gets the wording check (213.5446ms)
+✔ hooks.json sends every MCP tool with jira in its name to outward-wording.mjs (reads exit there), and nothing else new (1.0017ms)
+✔ jira.postComments false: a comment anywhere in a Jira write's input is refused, JSON text and any case included (1144.6891ms)
+✔ Jira reads are told apart by their leading verb, and skip both checks (1261.792ms)
+✔ gate-6-summary hands over the text to paste and makes no Jira write when jira.postComments is false (1.2216ms)
+✔ hooks.json sends the Atlassian write tools to outward-wording.mjs (0.4145ms)
+✔ commit-keys: every commit on the ticket branch carries the key (1397.934ms)
+✔ commit-keys: a commit missing the key is listed and exits 1; TT-6710 doesn't count as TT-671 (1486.2115ms)
+✔ commit-keys: no commits yet passes; on the base branch or outside git it can't tell (1274.6099ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14018.3424
+

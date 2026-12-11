@@ -25,3 +25,39 @@ PASS jobs.mjs rename queue Main.ZZ051_Q --to ZZ051_Q2
 PASS jobs.mjs queue-new Main.ZZ051_Other
      task queue Main.ZZ051_Other created (28201b1b-0205-464b-9c64-e24bc8ec2fa2), parallelism 1, per node | The app contains: 0 errors.
      {"ok":true}
+PASS jobs.mjs delete queue Main.ZZ051_Q2 --replace-with Main.ZZ051_Other
+      | The app contains: 0 errors.
+     {"queue":"Main.ZZ051_Other","retry":{"$Type":"Queues$QueueExponentialRetry","retries":4,"initialInterval":2,"maximumInterval":60,"intervalType":"Minutes"},"ok":true}
+PASS jobs.mjs delete queue Main.ZZ051_Other
+      | The app contains: 0 errors.
+     {"settings":null,"ok":true}
+PASS jobs.mjs queue-new Main.ZZ051_Q
+     task queue Main.ZZ051_Q created (572f25e0-7163-451d-858e-f1f9b6aba56e), parallelism 1, per node | The app contains: 0 errors.
+     {"ok":true}
+PASS jobs.mjs queue-use Main.ZZ051_Caller --call Main.ZZ051_Target --queue Main.ZZ051_Q
+     Main.ZZ051_Caller: the call to Main.ZZ051_Target runs on Main.ZZ051_Q, no retry | The app contains: 0 errors.
+     {"queue":"Main.ZZ051_Q","retry":null,"ok":true}
+PASS jobs.mjs queue-off Main.ZZ051_Caller --call Main.ZZ051_Target
+     Main.ZZ051_Caller: the call to Main.ZZ051_Target is off its queue; it runs the work right away | The app contains: 0 errors.
+     {"settings":null,"ok":true}
+PASS jobs.mjs queue-off Main.ZZ051_Caller --call Main.ZZ051_Target
+     refused: the call to Main.ZZ051_Target isn't on a queue | The app contains: 0 errors.
+PASS fixture Main.ZZ051_JaCallerRet -> FeedbackModule.XSS_Sanitizer | The app contains: 0 errors.
+PASS jobs.mjs queue-new Main.ZZ051_JQ
+     task queue Main.ZZ051_JQ created (7735b82f-be08-4ffc-9736-1e36b10a8dec), parallelism 1, per node | The app contains: 0 errors.
+     {"ok":true}
+PASS jobs.mjs queue-use Main.ZZ051_JaCallerRet --call FeedbackModule.XSS_Sanitizer --queue Main.ZZ051_JQ --retry fixed
+     refused: FeedbackModule.XSS_Sanitizer returns a String; only a Java action that returns Nothing can run on a task queue (Studio Pro: CE7038). Make it return Nothing, or queue a microflow that calls it and returns Nothing | The app contains: 0 errors.
+PASS fixture Main.ZZ051_JaCaller -> Main.ZZ053_JA_Void | The app contains: 0 errors.
+PASS jobs.mjs queue-new Main.ZZ051_JQ
+     task queue Main.ZZ051_JQ created (d2fe915d-64f3-4dd8-83e5-9becae7b82d3), parallelism 1, per node | The app contains: 0 errors.
+     {"ok":true}
+PASS jobs.mjs queue-use Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void --queue Main.ZZ051_JQ --retry fixed --retries 3 --interval 20
+     Main.ZZ051_JaCaller: the call to Main.ZZ053_JA_Void runs on Main.ZZ051_JQ, fixed retry, 3 tries | The app contains: 0 errors.
+     {"queue":"Main.ZZ051_JQ","retry":{"$Type":"Queues$QueueFixedRetry","retries":3,"interval":20,"intervalType":"Seconds"},"ok":true}
+PASS jobs.mjs queue-use Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void --queue Main.ZZ051_JQ --retry exponential --retries 5 --initial 1 --max 30 --unit minutes
+     Main.ZZ051_JaCaller: the call to Main.ZZ053_JA_Void runs on Main.ZZ051_JQ, exponential retry, 5 tries | The app contains: 0 errors.
+     {"queue":"Main.ZZ051_JQ","retry":{"$Type":"Queues$QueueExponentialRetry","retries":5,"initialInterval":1,"maximumInterval":30,"intervalType":"Minutes"},"ok":true}
+PASS jobs.mjs queue-off Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void
+     Main.ZZ051_JaCaller: the call to Main.ZZ053_JA_Void is off its queue; it runs the work right away | The app contains: 0 errors.
+     {"settings":null,"ok":true}

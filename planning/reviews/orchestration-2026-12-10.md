@@ -111,3 +111,12 @@ Releases: end of wave 1, end of wave 2.
 - Main full suite after 8943a6e: 703 tests, 697 pass, 0 fail, 6 skipped (SPB-106-evidence/main-after-merge-full-suite.txt).
 - SPB-095 round 3 (5eae5b1): I re-ran review-d probe-findui-2 (patched line 56): A-G all pass. MERGED to main. Affected tests on
   main 42/42. Still needed before release: run-app start/stop re-proof on 11.17 with the merged code when the slot is free.
+- Josh: I may close any Studio Pro on studio-box THIS SESSION ONLY (future sessions will compete) — not saved to memory.
+- SPB-104/105/108 round 3 (2ae6a64, 55492c9): I re-ran review-a probes (lock-spin error 1.1 s; held lock error 10 s; first backup
+  kept; all comment writes deny; reads allow). MERGED. Affected tests on main 64/64.
+- Reviewer E (full range 090/094/096/100): preflight deadline counted from preflight() not process start (~95-106 s > 90 s), open-app
+  no taken-port/RAM check on side-by-side versions, netsh skipped => misleading "nothing listening", model.mjs not using readModelToken,
+  writer/reader token-name mismatch, nits. FINAL round sent to agent C.
+- Titan Time's sign-in Studio Pro (pid 12072) never opened the app: "Oops! Access is denied" from FileLocker.IsLocked ->
+  Process.HasExited on the stale lock's PID after the crash (details orchestration-evidence/titan-time-oops-2026-12-11.txt).
+  Closed it; no lock left. FOLLOW-UP TICKET: sign-in opener after an unclean restart.

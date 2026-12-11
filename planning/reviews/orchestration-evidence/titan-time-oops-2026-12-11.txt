@@ -1,0 +1,15 @@
+﻿System.ComponentModel.Win32Exception (5): Access is denied.
+   at System.Diagnostics.ProcessManager.OpenProcess(Int32 processId, Int32 access, Boolean throwIfExited)
+   at System.Diagnostics.Process.GetProcessHandle(Int32 access, Boolean throwIfExited)
+   at System.Diagnostics.Process.UpdateHasExited()
+   at System.Diagnostics.Process.get_HasExited()
+   at Mendix.Modeler.Utility.FileLocker.IsLocked(String filePath, LockFileData& lockFileData) in Mendix.Modeler.Utility\FileLocker.cs:line 81
+   at Mendix.Modeler.ProjectHandling.View.Openers.ProjectFileOpenerUI.OpenProject() in Mendix.Modeler.ProjectHandling.View\Openers\ProjectFileOpenerUI.cs:line 208
+   at Mendix.Modeler.ProjectHandling.View.Openers.ProjectOpenerUI.OpenFileProject(String projectFilePath) in Mendix.Modeler.ProjectHandling.View\Openers\ProjectOpenerUI.cs:line 143
+   at Mendix.Modeler.ProjectHandling.View.Openers.ProjectOpenerUI.OpenOrImportProject(String projectPath) in Mendix.Modeler.ProjectHandling.View\Openers\ProjectOpenerUI.cs:line 118
+   at Mendix.Modeler.ProjectHandling.View.CommandLine.CommandLineHandler.HandleCommandLineOptions() in Mendix.Modeler.ProjectHandling.View\CommandLine\CommandLineHandler.cs:line 110
+   at Mendix.Modeler.MainWindow.MainWindow.OnShown(EventArgs e) in Mendix.Modeler.MainWindow\MainWindow.cs:line 210
+   at Eto.Forms.Control.Callback.OnShown(Control widget, EventArgs e)
+   at Eto.Wpf.Forms.WpfWindow`3.<AttachEvent>b__47_6()
+   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
+   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)

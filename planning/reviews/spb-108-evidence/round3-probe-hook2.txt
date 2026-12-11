@@ -1,0 +1,56 @@
+$ node C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/review-a/probe-hook2.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/hooks/outward-wording.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/hooks/hooks.json
+(exit 0)
+mcp__atlassian__addCommentToJiraIssue                matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__claude_ai_Atlassian__addCommentToJiraIssue      matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__jira__jira_add_comment                          matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__mcp-atlassian__jira_add_comment                 matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__jira__jira_edit_comment                         matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__jira__add_comment                               matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__jira__comment_on_issue                          matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__atlassian__updateJiraIssueComment               matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__jira__jira_upsert_comment                       matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__JIRA__ADD_COMMENT                               matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__atlassian__getJiraIssue                         matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__atlassian__searchJiraIssuesUsingJql             matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__atlassian__getJiraIssueComments                 matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_get_comments                         matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_list_comments                        matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_view_comments                        matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_show_comment                         matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_retrieve_comments                    matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_get_comment_update_history           matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_get_issue                            matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira__jira_comments                             matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+mcp__jira__download_comment_attachments              matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__atlassian__createConfluenceFooterComment        matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:deny
+mcp__atlassian__getConfluencePageFooterComments      matcher(unanch/anch)=n/n  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__slack__post_comment                             matcher(unanch/anch)=n/n  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira-comments__get_issue                        matcher(unanch/anch)=Y/Y  postComments=false:allow  unset:allow  forbid-hello:allow
+mcp__jira-sync__github_add_comment                   matcher(unanch/anch)=Y/Y  postComments=false:deny   unset:allow  forbid-hello:deny
+JiraComment                                          matcher(unanch/anch)=n/n  postComments=false:allow  unset:allow  forbid-hello:allow
+edit update.comment add                    postComments=false:deny   unset:allow
+edit fields.comment                        postComments=false:deny   unset:allow
+edit top-level comment                     postComments=false:deny   unset:allow
+edit update as JSON string                 postComments=false:deny   unset:allow
+edit fields as JSON string                 postComments=false:deny   unset:allow
+edit summary only                          postComments=false:allow  unset:allow
+edit update.comment []                     postComments=false:allow  unset:allow
+edit update.comment {}                     postComments=false:deny   unset:allow
+edit fields.comment 0                      postComments=false:deny   unset:allow
+edit fields.Comment (case)                 postComments=false:deny   unset:allow
+edit description (no comment)              postComments=false:allow  unset:allow
+transition update.comment                  postComments=false:deny   unset:allow
+transition plain                           postComments=false:allow  unset:allow
+sooperset jira_transition_issue comment    postComments=false:deny   unset:allow
+sooperset jira_update_issue comment        postComments=false:deny   unset:allow
+worklog with comment                       postComments=false:allow  unset:allow
+postComments=true     addComment:allow
+postComments=false    addComment:deny
+postComments="false"  addComment:deny
+postComments=0        addComment:deny
+postComments=null     addComment:allow
+postComments="true"   addComment:deny
+malformed settings addComment:deny read:allow sooperset read:allow
+no settings addComment:allow
+root C:\Users\josh52\AppData\Local\Temp\review-a-hook2-55Sgwm
+
