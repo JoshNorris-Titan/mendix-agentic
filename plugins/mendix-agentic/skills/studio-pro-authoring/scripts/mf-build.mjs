@@ -3,7 +3,8 @@
 // flow was built on 11.15.0: an outline create, then the deferred properties as set operations,
 // then nested lists one add per array per call. It only writes files; sending them is yours.
 //
-//   node mf-build.mjs --spec flow.json [--out <dir>] [--version 11.12.2]
+//   node mf-build.mjs --spec flow.json [--out <dir>] [--version 11.12.2] [--mcp-port 7790]
+//              (--mcp-port, or the workspace's mcpPort, and Studio Pro open: only for a spec with a queued call)
 //   node mf-build.mjs --spec flow.json --compare [--mcp-port 7790]
 //
 // --out      writes <dir>/outline.json (the ped_create_document arguments) and <dir>/ops.json
@@ -37,7 +38,8 @@
 //                                                     A queued call's microflow must return Nothing (CE7033) and a
 //                                                     queued call takes no out: mf-build reads each one over the
 //                                                     connection (--mcp-port, else the workspace's mcpPort) and
-//                                                     refuses before writing (SPB-099).
+//                                                     refuses before writing (SPB-099), even for the outline or
+//                                                     11.17's create.lisp. Unproven on 11.12.2.
 //   {kind:"retrieve", entity, xpath?, out, first?, range?:{offset, limit}, sort?:[{attribute, order}]}
 //   {kind:"retrieve", from, association, out}        by association
 //   {kind:"create", entity, out, commit?:"Yes"|"No", items:{Attr: expr}}

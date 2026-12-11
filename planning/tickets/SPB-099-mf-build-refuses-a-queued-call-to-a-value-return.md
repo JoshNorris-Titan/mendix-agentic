@@ -53,3 +53,11 @@ check after the version is known, before the 11.17 scripts and before `outline.j
   (`planning/reviews/SPB-099-evidence/mf-build-queue-throwaway.json`).
 - Not run on 11.12.2 or 11.17.0. On 11.17 `returnTypeOf` reads the `microflowReturnType` shape seen in the SPB-070
   fixture, but the script-connection read path isn't tested end to end.
+
+**Round 2 (2026-12-11, no-context review of 67face0..202ce43; no Studio Pro, docs only).** The refusal held on every
+shape the reviewer probed (an 11.17 fixture included). Fixed: the docs no longer imply a queued call through
+mf-build is still proven on 11.12.2 (SPB-055 proved the payload; the new by-path `/microflowReturnType` read is
+unproven there, and on 11.17 end to end), and they say a spec with a queued call needs Studio Pro open and the port
+even for `outline.json` / `create.lisp` (`scripts.md`, `studio-pro-11.17.md`, `mf-build.mjs` header,
+`research-notes.md`). Evidence: `planning/reviews/SPB-099-evidence/round2-docs.txt` (diff and `mf-build.test.mjs`
+12 pass, 0 fail).

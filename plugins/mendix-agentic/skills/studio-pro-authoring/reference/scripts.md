@@ -119,14 +119,18 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
 - A call step takes `queue` and, with it, `retry` (`{kind: "fixed", retries, interval, unit}` or
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
   left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through
-  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
+  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). Since then mf-build reads the called
+  microflow before it writes (SPB-099, below): that read is proven on 11.12.6 and 11.15.0 only, so on 11.12.2 a
+  queued call through mf-build is unproven again until `tt-proof` re-runs it. To put a step in an
   existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools). The called microflow
   or Java action must return Nothing: a queued call to one that returns a value is `CE7033` (microflow) or
   `CE7038` (Java action) at `mx check` (SPB-053). `queue-use` refuses it, and so does `mf-build.mjs` (SPB-099):
   with a queued call in the spec it reads each called microflow's return type over the connection
   (`--mcp-port`, else the workspace's `mcpPort`; read-only) and refuses, exit 2 with nothing written, a value, a
-  microflow it can't read, a queued call with `out`, or no port or no connection. Studio Pro must be open on the
-  app to build a spec with a queued call. Proven live on 11.12.6 and 11.15.0 (SPB-099 evidence).
+  microflow it can't read, a queued call with `out`, or no port or no connection. **Studio Pro must be open on the
+  app, and the port known, to build any spec with a queued call**, even just its `outline.json` (or 11.17's
+  `create.lisp`). The read is `/microflowReturnType` by path: proven live on 11.12.6 and 11.15.0 (SPB-099
+  evidence), **unproven on 11.12.2** and, end to end, on 11.17 (there it reads the document through a script).
 
 A spec, for the shape (step kinds are listed in the script's header):
 

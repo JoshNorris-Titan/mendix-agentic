@@ -50,6 +50,8 @@ its own (the skill shows how). The `mendix-microflow-format` skill's own placeme
 with `lisp_run_script`:
 
 1. `mf-build.mjs --spec flow.json --out <dir>` writes `create.lisp`: parameters, every object and every flow. Send it.
+   A spec with a queued call needs Studio Pro open and `--mcp-port` (or `mcpPort`) even for this step: mf-build first
+   reads each called microflow and refuses one that returns a value (SPB-099; not yet run end to end on 11.17).
 2. `mf-build.mjs --spec flow.json --update --out <dir>` reads the new flow (read-only) and writes `update.lisp`: every
    action, split condition, return value, the documentation and the allowed roles in one `update`, then the error
    check. Send it.
