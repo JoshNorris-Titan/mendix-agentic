@@ -4,13 +4,14 @@
 // out, the window couldn't be read, and only closing it helped. It could not be made to happen again on purpose, so
 // the defence is this check after each module creation in the starter's setup.
 //
-// It force-stops a Studio Pro, so anything unsaved in it is lost. Only the starter's setup of a new app runs it on its
-// own; anywhere else it runs only when Josh asks for it.
+// It force-stops a Studio Pro (unless --no-force), so anything unsaved in it is lost. Only the starter's setup of a new
+// app runs it on its own (after each module creation, at workspace check 3 and in the final pass); anywhere else it runs
+// only when Josh asks for it.
 //
 // What it does:
 //   1. Pings the MCP port (mcp-ping.mjs: initialize, tools/list, list_modules; 15 s per step) up to 3 times, 20 s
 //      apart, so a Studio Pro that is only busy or still loading isn't taken for a hung one. Any answer: prints
-//      "answering" and exits 0. Nothing else happens.
+//      "answering" and exits 0. Nothing else happens (with --model-service, the model service must answer too).
 //   2. Finds the Studio Pro holding this app (sortOut: the .mpr.lock's pid, a Studio Pro of the project's version
 //      that names this .mpr or no .mpr on its command line), and before touching anything checks it could open the
 //      app again: launch.mjs's checks (the port only if something other than this Studio Pro or Windows' HTTP
@@ -18,7 +19,7 @@
 //      (except on a side-by-side version, launch.mjs SIDE_BY_SIDE_VERSIONS: SPB-049), and not the app open in another
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
-//   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
+//   3. Asks the holder to close; after 20 s force-stops that process and its children (with --no-force it stops there). A hung Studio Pro doesn't
 //      close when asked. This step holds the machine-wide input lock: while another agent holds it, it
 //      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run

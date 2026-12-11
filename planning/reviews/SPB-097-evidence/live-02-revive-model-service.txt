@@ -1,0 +1,3 @@
+# Step 2: revive.mjs --model-service on the hand-opened Studio Pro (pid 10280)
+$ cd C:/Users/josh52/Mendix/spb-throwaway && node <repo>/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs --model-service
+started 2026-12-11T11:58:51-06:00

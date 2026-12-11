@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Build the payloads for a new microflow from a small spec, the way every Ameristar Orion X
 // flow was built on 11.15.0: an outline create, then the deferred properties as set operations,
-// then nested lists one add per array per call. It only writes files; sending them is yours.
+// then nested lists one add per array per call. It never writes to the model (sending is yours); a spec with a queued call
+// also reads the called microflow's return type over the connection (SPB-099).
 //
 //   node mf-build.mjs --spec flow.json [--out <dir>] [--version 11.12.2] [--mcp-port 7790]
 //              (--mcp-port, or the workspace's mcpPort, and Studio Pro open: only for a spec with a queued call)
@@ -62,7 +63,8 @@
 // Every step kind, splits and merges included, is proven on 11.12.6 and 11.15.0 (SPB-056,
 // planning/tools/prove-mf-build-steps.mjs). Nothing in the current payloads is proven on 11.12.2: SPB-055 proved a
 // queued call there before the SPB-099 read; check the reply text and mx check after save-app.ps1.
-// Exit codes: 0 built (or compare matched); 1 compare found differences; 2 bad spec or usage.
+// Exit codes: 0 built (or compare matched); 1 compare found differences; 2 bad spec or usage, NO PORT, NO CONNECTION,
+// a REFUSED queued call, or NOT READABLE.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

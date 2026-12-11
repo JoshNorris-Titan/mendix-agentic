@@ -127,7 +127,7 @@ steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own argum
 
 ## 5. When Studio Pro stops answering (new-app setup only)
 
-`scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
+`scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run] [--model-service] [--no-force]`) checks that this app's Studio Pro
 still answers on its port, and prints `answering` at once if it does. It tries 3 times, 20 s apart, so a busy
 or still-loading Studio Pro isn't taken for a hung one. If none of the tries answers, it first checks the app
 could be opened again (the launch checks; no other Studio Pro of the version, except on 11.17.0; the app not open in another
@@ -143,8 +143,10 @@ the lock is let go between them, so another agent taking it then leaves Studio P
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
 every wait at its limit about 36 minutes (40 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
-**It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
-on its own: its model-structure step runs it after every module creation. In any other project, or
+**It force-stops Studio Pro, and anything unsaved in it is lost** (unless `--no-force`). Only the starter's setup of a new
+app runs it on its own: its model-structure step runs it after every module creation, and its workspace check 3
+(`--model-service`, `--dry-run` on resume, then for real before Sitting A) and final pass (`--model-service --no-force`)
+run it too (SPB-097). In any other project, or
 any other step, run it only when Josh asks; otherwise tell him Studio Pro isn't answering and stop.
 
 **`--model-service` (the starter's setup, SPB-097).** Answering then also means the model service answers

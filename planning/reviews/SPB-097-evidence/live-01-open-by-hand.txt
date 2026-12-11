@@ -1,0 +1,15 @@
+# Step 1: Studio Pro opened by hand, without the model service
+$ node planning/tools/set-mcp-port.mjs 11.12.6 7796   (the port preference, as Josh sets it; Titan Time's Studio Pro closed first, no save prompt)
+{"version":"11.12.6","before":7782,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T17-56-55-480Z.bak"}
+exit: 0
+$ Start-Process "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" -ArgumentList '"C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr"'   (by hand: no suite launcher, no extra arguments)
+started pid 10280 at 2026-12-11T11:56:58-06:00
+command line: "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr" 
+--web-server-port on the command line: False
+.mpr.lock: {"SessionId":"3b878ffb-f47c-4345-b956-589fa78717fd","ProcessId":10280}
+$ node planning/tools/mcp-ping.mjs 7796
+{"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+exit: 0
+listening on 8796 (modelPort): 0
+token file %LOCALAPPDATA%\mendix-agentic\spb-throwaway.model-token exists: False
+window: SPB Throwaway (Main line ('main'), private server, Git)
