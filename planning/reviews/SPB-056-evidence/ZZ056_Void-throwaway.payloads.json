@@ -1,0 +1,99 @@
+{
+ "spec": {
+  "name": "ZZ056_Void",
+  "module": "MyFirstModule",
+  "documentation": "SPB-056: queued target, returns Nothing",
+  "steps": [
+   {
+    "kind": "log",
+    "node": "'ZZ056'",
+    "text": "queued"
+   }
+  ]
+ },
+ "outline": {
+  "documents": [
+   {
+    "documentType": "Microflows$Microflow",
+    "moduleName": "MyFirstModule",
+    "documentName": "ZZ056_Void",
+    "documentContent": {
+     "$Type": "Microflows$Microflow",
+     "name": "ZZ056_Void",
+     "returnType": {
+      "type": "Void"
+     },
+     "objects": [
+      {
+       "$Type": "Microflows$StartEvent",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 250,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$EndEvent",
+       "relativeMiddlePoint": {
+        "x": 400,
+        "y": 200
+       }
+      }
+     ],
+     "flows": [
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/0)",
+       "destinationId": "$id(/objects/1)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/1)",
+       "destinationId": "$id(/objects/2)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ops": [
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "MyFirstModule.ZZ056_Void",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/1/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$LogMessageAction",
+       "node": "'ZZ056'",
+       "messageTemplate": {
+        "$Type": "Microflows$StringTemplate",
+        "text": "queued",
+        "arguments": []
+       }
+      }
+     }
+    },
+    {
+     "path": "/documentation",
+     "operation": {
+      "type": "set",
+      "value": "SPB-056: queued target, returns Nothing"
+     }
+    }
+   ]
+  }
+ ]
+}

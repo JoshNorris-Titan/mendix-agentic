@@ -1,0 +1,125 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "module": "MyFirstModule",
+ "at": "2026-12-11T16:46:27.545Z",
+ "steps": [
+  {
+   "what": "fixture entities ZZ056_Item, ZZ056_Tag and association ZZ056_Tag_Item",
+   "ok": true
+  },
+  {
+   "what": "fixture queue ZZ056_Q (model service)",
+   "ok": true
+  },
+  {
+   "what": "stand-in module UnitTesting (the app has none)",
+   "ok": true
+  },
+  {
+   "what": "send UnitTesting.ReportStep (stand-in: String parameter, log)",
+   "ok": true,
+   "note": "create + 2 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send UnitTesting.AssertUsingExpression (stand-in: four parameters, log)",
+   "ok": true,
+   "note": "create + 2 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_Void (Void return, log with no arguments, documentation)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_Helper (Integer parameter, Integer return, end with a value)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_All (every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return)",
+   "ok": true,
+   "note": "create + 3 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "SPB-099: mf-build refuses a queued call to ZZ056_Helper (Integer), nothing written",
+   "ok": true,
+   "note": "REFUSED   MyFirstModule.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing."
+  },
+  {
+   "what": "SPB-099: mf-build accepts a queued call to ZZ056_Void (Nothing), payloads written",
+   "ok": true,
+   "note": "OUTLINE   C:\\Users\\josh52\\AppData\\Local\\Temp\\spb056-gXJIpt\\out\\outline.json  (3 objects, 2 flows)"
+  },
+  {
+   "what": "mx check after every flow",
+   "ok": true,
+   "note": "The app contains: 0 errors."
+  },
+  {
+   "what": "compare UnitTesting.ReportStep",
+   "ok": true,
+   "note": "RESULT    UnitTesting.ReportStep matches the spec (4 objects, 2 flows, 2 operations in 2 call(s))"
+  },
+  {
+   "what": "compare UnitTesting.AssertUsingExpression",
+   "ok": true,
+   "note": "RESULT    UnitTesting.AssertUsingExpression matches the spec (7 objects, 2 flows, 2 operations in 2 call(s))"
+  },
+  {
+   "what": "compare MyFirstModule.ZZ056_Void",
+   "ok": true,
+   "note": "RESULT    MyFirstModule.ZZ056_Void matches the spec (3 objects, 2 flows, 2 operations in 1 call(s))"
+  },
+  {
+   "what": "compare MyFirstModule.ZZ056_Helper",
+   "ok": true,
+   "note": "RESULT    MyFirstModule.ZZ056_Helper matches the spec (3 objects, 1 flows, 1 operations in 1 call(s))"
+  },
+  {
+   "what": "compare MyFirstModule.ZZ056_All",
+   "ok": true,
+   "note": "RESULT    MyFirstModule.ZZ056_All matches the spec (27 objects, 25 flows, 29 operations in 3 call(s))"
+  }
+ ],
+ "baseline": "The app contains: 0 errors.",
+ "spb099": {
+  "refused": {
+   "status": 2,
+   "stdout": "REFUSED   MyFirstModule.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.\nNothing written.",
+   "wrote": false
+  },
+  "accepted": {
+   "status": 0,
+   "wrote": true
+  }
+ },
+ "mx": "The app contains: 0 errors.",
+ "mxErrors": [],
+ "cleanedUp": "flows, queue, stand-in module removed; entities and association stay until the checkout is restored",
+ "ok": true
+}

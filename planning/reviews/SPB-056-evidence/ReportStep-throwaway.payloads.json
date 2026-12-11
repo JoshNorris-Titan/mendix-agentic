@@ -1,0 +1,125 @@
+{
+ "spec": {
+  "name": "ReportStep",
+  "module": "UnitTesting",
+  "params": [
+   {
+    "name": "Message",
+    "type": "String"
+   }
+  ],
+  "steps": [
+   {
+    "kind": "log",
+    "node": "'UnitTesting'",
+    "text": "{1}",
+    "args": [
+     "$Message"
+    ]
+   }
+  ]
+ },
+ "outline": {
+  "documents": [
+   {
+    "documentType": "Microflows$Microflow",
+    "moduleName": "UnitTesting",
+    "documentName": "ReportStep",
+    "documentContent": {
+     "$Type": "Microflows$Microflow",
+     "name": "ReportStep",
+     "returnType": {
+      "type": "Void"
+     },
+     "objects": [
+      {
+       "$Type": "Microflows$StartEvent",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "Message",
+       "type": "String",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 250,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$EndEvent",
+       "relativeMiddlePoint": {
+        "x": 400,
+        "y": 200
+       }
+      }
+     ],
+     "flows": [
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/0)",
+       "destinationId": "$id(/objects/2)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/2)",
+       "destinationId": "$id(/objects/3)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ops": [
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "UnitTesting.ReportStep",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/2/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$LogMessageAction",
+       "node": "'UnitTesting'",
+       "messageTemplate": {
+        "$Type": "Microflows$StringTemplate",
+        "text": "{1}",
+        "arguments": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "UnitTesting.ReportStep",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/2/action/messageTemplate/arguments",
+     "operation": {
+      "type": "add",
+      "value": {
+       "$Type": "Microflows$TemplateArgument",
+       "expression": "$Message"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

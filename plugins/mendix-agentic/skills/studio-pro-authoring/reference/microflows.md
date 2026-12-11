@@ -22,8 +22,9 @@ in up to three passes): read `studio-pro-11.17.md`, *Microflows*, and Studio Pro
 ## The 11.15 create sequence (used for every flow on Ameristar Orion X, 11.15.0)
 
 The constructor and the persisted element are different shapes. Constructors are shells:
-`Microflows$ActionActivity` takes only `x`, `y`, `caption`; `EndEvent` has no return value;
-`ExclusiveSplit` has no condition. So:
+`Microflows$ActionActivity` takes only `x`, `y`, `caption` (on 11.12.x the position is
+`relativeMiddlePoint: {x, y}`; `x` and `y` are ignored there and every object lands at 0,0, SPB-056);
+`EndEvent` has no return value; `ExclusiveSplit` has no condition. So:
 
 1. Create the outline: parameters, start/end events, activity shells, splits, merges, flows.
 2. Read the created flow. Use only that read for indexes.

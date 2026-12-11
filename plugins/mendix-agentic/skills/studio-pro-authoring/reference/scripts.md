@@ -85,10 +85,19 @@ node mf-build.mjs --spec work/flows/UT_X.json --out work/flows/UT_X
 node mf-build.mjs --spec work/flows/UT_X.json --compare
 ```
 
-- **The Studio Pro version picks the return type's shape** (SPB-055): `--version x.y.z`, else the workspace's
-  `studioProVersion`. On 11.12.x it is an object (`{type: "Void"}`, or `{type: "Object", entity}`); 11.12.2 and
-  11.12.6 refuse a plain string. On 11.15, and when no version is known, it stays the string `"Void"` with the
-  entity in `returnTypeEntity`.
+- **The Studio Pro version picks the shapes** (SPB-055, SPB-056): `--version x.y.z`, else the workspace's
+  `studioProVersion`. On 11.12.x the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
+  11.12.2 and 11.12.6 refuse a plain string) and each object's position is `relativeMiddlePoint: {x, y}`
+  (11.12.6 ignores `x` and `y` and puts every object at 0,0). On 11.15, and when no version is known, the return
+  type stays the string `"Void"` with the entity in `returnTypeEntity`, and positions are `x` and `y`.
+- **Proven, step kind by step kind** (SPB-056, `planning/tools/prove-mf-build-steps.mjs`, evidence
+  `planning/reviews/SPB-056-evidence/`): every step kind (report, assert, plain call with `out`, queued call with
+  a fixed retry, retrieve by query with XPath, range and two sorts, retrieve first, retrieve by association,
+  create, change with refresh, commit with and without events, delete, count, log with level and two arguments,
+  var, set, a split ending in an end with a value, a split that merges), Integer and Object parameters, and
+  Integer and Boolean returns, sent over the connection: `mx check` 0 errors and `--compare` matched, on
+  **11.12.6** (throwaway) and **11.15.0** (an Ameristar Orion X copy). **11.12.2 is not proven** for these (only a
+  queued call, SPB-055): on 11.12.2 check the reply text and run `mx check` after `save-app.ps1`.
 - **On 11.12.2 the create reaches disk but the updates after it don't** until Studio Pro saves. The after-write
   note hands out `save-app.ps1` there; run it before anything reads the disk (`mx check`, lint, a commit).
 - **11.12.2 reports a refused create as a success-shaped reply:** not flagged an error, with
@@ -101,10 +110,12 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   before sending the ops.
 - `--compare` reads the existing flow (read-only) and lists every place it differs from the
   spec; `RESULT ... matches the spec` means the spec would build that flow. Flow wiring is
-  counted, not compared.
+  counted, not compared. On 11.12.x, whose read refuses `depth`, it reads the flow path by path; on 11.15 it
+  reads by path what a deep read leaves out (a variable's Integer type, a create's commit "No") before calling it
+  a difference (SPB-056).
 - Proven by `--compare` against Ameristar's flows: the unit tests, `DS_Account_Rows` (parameter,
-  range, sort, roles) and `SUB_ChangeLog_PruneBatch` (log arguments, split, queued call). Sending
-  a split or merge from this outline is unverified on 11.15.
+  range, sort, roles) and `SUB_ChangeLog_PruneBatch` (log arguments, split, queued call). Sending splits and
+  merges from this outline is proven on 11.12.6 and 11.15.0 (SPB-056).
 - A call step takes `queue` and, with it, `retry` (`{kind: "fixed", retries, interval, unit}` or
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
   left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through

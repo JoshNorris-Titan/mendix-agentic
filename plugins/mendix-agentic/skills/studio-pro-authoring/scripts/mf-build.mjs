@@ -56,13 +56,14 @@
 // - a retrieve's range is set, and its sort items and a log's template arguments are added,
 //   in later calls (refused or dropped when nested in the action);
 // - never more than one add to the same array in one call.
-// Splits and merges in the outline are unverified on 11.15 (the 11 unit tests were linear).
+// Every step kind, splits and merges included, is proven on 11.12.6 and 11.15.0 (SPB-056,
+// planning/tools/prove-mf-build-steps.mjs); on 11.12.2 only a queued call is (SPB-055).
 // Exit codes: 0 built (or compare matched); 1 compare found differences; 2 bad spec or usage.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
-import { connect, readDocument, readProperties } from "./lib/mcp.mjs";
+import { connect, readDocument, readDocumentFull, readProperties } from "./lib/mcp.mjs";
 import { createScript, finishScript, idsFromRead, updateScript } from "./lib/mf-lisp.mjs";
 import { queuedCalls, queuedCallProblems } from "./lib/mf-queue-check.mjs";
 
@@ -243,7 +244,10 @@ if (typeof version !== "string") {
 }
 const objectReturnType = /^11\.12\./.test(String(version ?? ""));
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
-const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects, flows };
+// 11.12.x's constructors take a position as relativeMiddlePoint {x, y} and ignore x and y, which leaves every object at
+// 0,0 (SPB-056, 11.12.6); 11.15 takes x and y.
+const placed = objectReturnType ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
+const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects: placed, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
 
 // ---- Queued calls: the called microflow must return Nothing (SPB-099) -----------------------
@@ -259,7 +263,6 @@ if (!opts.compare && queuedCalls(spec.steps).length) {
   const problems = await queuedCallProblems(spec, async (name) => ({ microflowReturnType: (await readProperties(client, "Microflows$Microflow", name, ["/microflowReturnType"]))["/microflowReturnType"] }));
   if (problems.length) stop(2, problems.map((p) => `REFUSED   ${p}`).join("\n") + "\nNothing written.");
 }
-
 
 // ---- Studio Pro 11.17 and later: Lisp scripts ------------------------------------------------
 const vm = /^(\d+)\.(\d+)/.exec(String(version ?? ""));
@@ -313,22 +316,25 @@ const ops = batches.filter((b) => b.length).map((operations) => ({ documentType:
 
 // ---- Compare with the model ----------------------------------------------------------------
 const DEFAULTS = new Set([false, "", "Rollback", "Count", "Info", "Ascending"]);
-function subset(exp, got, path, out) {
+function subset(exp, got, path, out, missing) {
   if (Array.isArray(exp)) {
     if (!exp.length) return; // an empty list in a set is a shell; the adds after it are checked
     if (!Array.isArray(got)) { if (exp.length) out.push(`${path}: expected ${exp.length} item(s), found ${JSON.stringify(got)}`); return; }
     if (exp.length !== got.length) out.push(`${path}: expected ${exp.length} item(s), found ${got.length}`);
-    exp.forEach((e, k) => subset(e, got[k], `${path}/${k}`, out));
+    exp.forEach((e, k) => subset(e, got[k], `${path}/${k}`, out, missing));
     return;
   }
   if (exp && typeof exp === "object") {
     if (!got || typeof got !== "object") { out.push(`${path}: expected an object, found ${JSON.stringify(got)}`); return; }
     for (const [k, v] of Object.entries(exp)) {
       if (!(k in got) && (DEFAULTS.has(v) || (Array.isArray(v) && !v.length))) continue; // reads omit defaults
-      subset(v, got[k], `${path}/${k}`, out);
+      if (!(k in got) && missing) { missing.push({ path: `${path}/${k}`, exp: v }); continue; } // 11.15 leaves some out of a deep read (SPB-056): read it by path
+      subset(v, got[k], `${path}/${k}`, out, missing);
     }
     return;
   }
+  // a type sent as a name ("Integer") reads back on 11.12.x as {$Type: "DataTypes$IntegerType"} (SPB-056)
+  if (typeof exp === "string" && got && typeof got === "object" && got.$Type === `DataTypes$${exp}Type`) return;
   if (String(exp) !== String(got)) out.push(`${path}: expected ${JSON.stringify(exp)}, found ${JSON.stringify(got)}`);
 }
 // The constructor shapes that read back differently.
@@ -339,6 +345,10 @@ function persisted(a) {
     const src = { $Type: "Microflows$DatabaseRetrieveSource", entity: q.entity, xPathConstraint: q.xPathConstraint };
     if (q.takeOnlyFirst) src.range = { $Type: "Microflows$ConstantRange", singleObject: true };
     return { $Type: a.$Type, retrieveSource: src, outputVariableName: a.outputVariableName };
+  }
+  if (a.$Type === "Microflows$RetrieveAction" && a.byAssociation) { // read back on 11.12.6 (SPB-056)
+    const { startVariableName, association } = a.byAssociation;
+    return { $Type: a.$Type, retrieveSource: { $Type: "Microflows$AssociationRetrieveSource", startVariableName, association }, outputVariableName: a.outputVariableName };
   }
   if (a.$Type === "Microflows$CreateVariableAction" && a.variableType === "String") {
     const { variableType, ...rest } = a; // String is the default, so a read leaves it out
@@ -359,10 +369,11 @@ if (opts.compare) {
   const port = Number(opts["mcp-port"] || readProject(root).mcpPort);
   if (!port) stop(2, "NO PORT: pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
   const client = await connect(port);
+  // 11.12.x refuses depth: readDocumentFull reads it path by path there (SPB-056)
   let read;
-  try { read = await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName, depth: 8 }); }
+  try { read = await readDocumentFull(client, "Microflows$Microflow", documentName, { depth: 8 }); }
   catch (e) { stop(2, `NOT READABLE ${documentName}: ${e.message}`); }
-  const doc = read.results[0].result;
+  const doc = read.result;
   const diffs = [];
   const got = (doc.objectCollection && doc.objectCollection.objects) || [];
   if (spec.folder && read.folderPath !== spec.folder) diffs.push(`folder: expected ${spec.folder}, found ${read.folderPath}`);
@@ -374,13 +385,20 @@ if (opts.compare) {
   });
   if ((doc.flows || []).length !== flows.length) diffs.push(`flows: expected ${flows.length}, found ${(doc.flows || []).length}`);
   const addsSeen = {};
+  const missing = [];
   for (const b of ops) for (const op of b.operations) {
-    if (op.operation.type === "set") subset(persisted(op.operation.value), at(doc, op.path), op.path, diffs);
+    if (op.operation.type === "set") subset(persisted(op.operation.value), at(doc, op.path), op.path, diffs, missing);
     else {
       const k = (addsSeen[op.path] = (addsSeen[op.path] ?? -1) + 1);
       const arr = at(doc, op.path);
-      subset(op.operation.value, Array.isArray(arr) ? arr[k] : undefined, `${op.path}/${k}`, diffs);
+      subset(op.operation.value, Array.isArray(arr) ? arr[k] : undefined, `${op.path}/${k}`, diffs, missing);
     }
+  }
+  // what the deep read left out, read by path (11.15 leaves out a variable's Integer type and a create's commit "No",
+  // both stored); a value still missing is a difference
+  if (missing.length) {
+    const vals = await readProperties(client, "Microflows$Microflow", documentName, missing.map((m) => m.path));
+    for (const m of missing) subset(m.exp, vals[m.path], m.path, diffs);
   }
   for (const d of diffs) console.log(`DIFFERENT ${d}`);
   console.log(diffs.length ? `RESULT    ${diffs.length} difference(s) between ${documentName} and the spec` : `RESULT    ${documentName} matches the spec (${objects.length} objects, ${flows.length} flows, ${ops.reduce((n, b) => n + b.operations.length, 0)} operations in ${ops.length} call(s))`);

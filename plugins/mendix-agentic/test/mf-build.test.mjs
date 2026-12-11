@@ -128,6 +128,26 @@ function fakeStudioPro(docs, like = "11.15", { omit = [] } = {}) {
   return new Promise((resolve) => server.listen(0, () => resolve({ server, reads, port: server.address().port })));
 }
 
+test("readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down", async () => {
+  const { connect, readDocumentFull } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/mcp.mjs", import.meta.url).href);
+  const doc = { $Type: "Microflows$Microflow", name: "N", microflowReturnType: { $Type: "DataTypes$BooleanType" },
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+      { $Type: "Microflows$StartEvent", relativeMiddlePoint: { x: 1, y: 2 } },
+      { $Type: "Microflows$ActionActivity", action: { $Type: "Microflows$MicroflowCallAction", microflowCall: { $Type: "Microflows$MicroflowCall", microflow: "M.T", parameterMappings: [{ $Type: "Microflows$MicroflowCallParameterMapping", argument: "1" }] } } }] },
+    flows: [{ $Type: "Microflows$SequenceFlow", originConnectionIndex: 1 }] };
+  const { server, reads, port } = await fakeStudioPro({ "M.N": doc }, "11.12");
+  try {
+    const client = await connect(port);
+    const full = await readDocumentFull(client, "Microflows$Microflow", "M.N", { depth: 8 });
+    assert.deepEqual(full.result, doc);
+    assert.equal(full.folderPath, "F");
+    assert.ok(reads.includes("ped_read_document M.N /"), "the root read by path");
+    reads.length = 0;
+    const top = await readDocumentFull(client, "Microflows$Microflow", "M.N", { depth: 1 });
+    assert.deepEqual(top.result.microflowReturnType, { $Type: "DataTypes$BooleanType" });
+    assert.equal(reads.length, 2, "depth 1: the refused read, then the root");
+  } finally { server.close(); }
+});
 function build(spec, ...args) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
   fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
@@ -190,4 +210,78 @@ test("mf-build with a queued call and no port or no Studio Pro refuses and write
   assert.equal(closed.status, 2);
   assert.match(closed.stdout, /NO CONNECTION on port 1/);
   assert.equal(closed.wrote, false);
+});
+
+// ---- SPB-056: the shapes 11.12.6 needs, and how it reads them back ------------------------------------------------
+test("11.12.x: positions go in relativeMiddlePoint (x and y are ignored there); 11.15 keeps x and y", () => {
+  const spec = { name: "P", module: "M", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }] };
+  for (const v of ["11.12.2", "11.12.6"]) {
+    const objs = outline(spec, v).objects;
+    assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }]);
+    assert.ok(objs.every((o) => !("x" in o) && !("y" in o)));
+  }
+  const objs = outline(spec, "11.15.0").objects;
+  assert.deepEqual(objs.map((o) => [o.x, o.y]), [[100, 200], [100, 120], [250, 200], [400, 200]]);
+  assert.ok(objs.every((o) => !("relativeMiddlePoint" in o)));
+});
+
+test("--compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association", async () => {
+  const spec = { name: "C", module: "M", params: [{ name: "T", type: "Object", entity: "M.Tag" }],
+    steps: [{ kind: "var", name: "N", type: "Integer", value: "1" }, { kind: "retrieve", from: "T", association: "M.Tag_Item", out: "I" }] };
+  const at = (x, y, more = {}) => ({ relativeMiddlePoint: { x, y }, ...more });
+  // as 11.12.6 stores what mf-build sent (read live in SPB-056)
+  const stored = { $Type: "Microflows$Microflow", name: "C", microflowReturnType: { $Type: "DataTypes$VoidType" },
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+      { $Type: "Microflows$StartEvent", ...at(100, 200) },
+      { $Type: "Microflows$MicroflowParameterObject", ...at(100, 120), name: "T" },
+      { $Type: "Microflows$ActionActivity", ...at(250, 200), action: { $Type: "Microflows$CreateVariableAction", variableType: { $Type: "DataTypes$IntegerType" }, errorHandlingType: "Rollback", variableName: "N", initialValue: "1" } },
+      { $Type: "Microflows$ActionActivity", ...at(400, 200), action: { $Type: "Microflows$RetrieveAction", retrieveSource: { $Type: "Microflows$AssociationRetrieveSource", startVariableName: "T", association: "M.Tag_Item" }, errorHandlingType: "Rollback", outputVariableName: "I" } },
+      { $Type: "Microflows$EndEvent", ...at(550, 200), returnValue: "" }] },
+    flows: [1, 2, 3].map((k) => ({ $Type: "Microflows$SequenceFlow", originConnectionIndex: k })) };
+  const { server, port } = await fakeStudioPro({ "M.C": stored }, "11.12");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
+  const compare = () => new Promise((resolve) => {
+    const p = spawn(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--version", "11.12.6", "--mcp-port", String(port), "--compare"], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  try {
+    const ok = await compare();
+    assert.equal(ok.status, 0, ok.out);
+    assert.match(ok.out, /RESULT    M\.C matches the spec \(5 objects, 3 flows/);
+    stored.objectCollection.objects[3].action.retrieveSource.association = "M.Other";
+    stored.objectCollection.objects[2].action.variableType = { $Type: "DataTypes$StringType" };
+    const bad = await compare();
+    assert.equal(bad.status, 1, bad.out);
+    assert.match(bad.out, /DIFFERENT .*\/action\/variableType: expected "Integer"/);
+    assert.match(bad.out, /DIFFERENT .*association: expected "M\.Tag_Item", found "M\.Other"/);
+  } finally { server.close(); }
+});
+
+test("--compare on 11.15: what a deep read leaves out is read by path before it counts as a difference", async () => {
+  const spec = { name: "D", module: "M", steps: [{ kind: "var", name: "N", type: "Integer", value: "1" }, { kind: "create", entity: "M.E", out: "O", commit: "No", items: {} }] };
+  const at = (x, y, more = {}) => ({ relativeMiddlePoint: { x, y }, ...more });
+  const stored = { $Type: "Microflows$Microflow", name: "D", objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+    { $Type: "Microflows$StartEvent", ...at(100, 200) },
+    { $Type: "Microflows$ActionActivity", ...at(250, 200), action: { $Type: "Microflows$CreateVariableAction", variableType: { $Type: "DataTypes$IntegerType" }, variableName: "N", initialValue: "1" } },
+    { $Type: "Microflows$ActionActivity", ...at(400, 200), action: { $Type: "Microflows$CreateObjectAction", entity: "M.E", outputVariableName: "O", commit: "No", items: [] } },
+    { $Type: "Microflows$EndEvent", ...at(550, 200) }] },
+    flows: [1, 2, 3].map((k) => ({ $Type: "Microflows$SequenceFlow", originConnectionIndex: k })) };
+  const omit = ["/objectCollection/objects/1/action/variableType", "/objectCollection/objects/2/action/commit"];
+  const { server, reads, port } = await fakeStudioPro({ "M.D": stored }, "11.15", { omit });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
+  const compare = () => new Promise((resolve) => {
+    const p = spawn(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--version", "11.15.0", "--mcp-port", String(port), "--compare"], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  try {
+    const ok = await compare();
+    assert.equal(ok.status, 0, ok.out);
+    assert.ok(reads.some((r) => r.includes(omit.join(","))), "the left-out values read by path");
+    stored.objectCollection.objects[1].action.variableType = { $Type: "DataTypes$StringType" };
+    const bad = await compare();
+    assert.equal(bad.status, 1, bad.out);
+    assert.match(bad.out, /DIFFERENT \/objectCollection\/objects\/1\/action\/variableType: expected "Integer"/);
+  } finally { server.close(); }
 });
