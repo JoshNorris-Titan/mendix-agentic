@@ -3,13 +3,13 @@
 
 # Backlog
 
-_130 tickets, 31 open._
+_131 tickets, 32 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 27 |
+| backlog | 28 |
 | ready | 1 |
 | in-review | 3 |
 | done | 91 |
@@ -177,6 +177,7 @@ _done · 8/8 done_
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | backlog | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | backlog | P3 | S |
+| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | backlog | P2 | S |
 
 ## Closed
 
