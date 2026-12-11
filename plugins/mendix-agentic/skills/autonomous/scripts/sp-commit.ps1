@@ -27,11 +27,13 @@ function Stop-OnSignIn {
 }
 # SPB-050: an app with errors gets a Warning first ("The project contains errors. Do you still want to commit?"), or
 # after the button: answered No, never Yes, and the step fails naming why (ui.ps1 Get-CommitWarningRefusal)
-$dlg = Wait-Dialog $p { $_.Current.Name -in 'Commit', 'Error', 'Sign In', 'Warning' } 90
+# (names read with Read-Uia, SPB-095: a .Current getter that times out reads as $null in PowerShell 5.1)
+$dlg = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning' } 90
 if (-not $dlg) { throw 'No Commit window within 90 s' }
 Stop-OnSignIn
-if ($dlg.Current.Name -eq 'Error') { throw "Studio Pro: $(Get-Message $dlg)" }
-if ($dlg.Current.Name -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }
+$dlgName = Read-Uia $dlg Name 'the commit dialog''s name'
+if ($dlgName -eq 'Error') { throw "Studio Pro: $(Get-Message $dlg)" }
+if ($dlgName -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }
 $changes = ($dlg.FindAll($Desc, $Any) | Where-Object { $_.Current.Name -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { $_.Current.Name }) -join ', '
 "commit window: $changes"
 Set-Text (Find-In $dlg 'Message' $CT::Edit) $Message
@@ -42,7 +44,7 @@ do {
   Start-Sleep -Seconds 2
   $err = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
-  $warn = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Warning' } | Select-Object -First 1
+  $warn = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
   if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }
   Stop-OnSignIn
   $open = Get-Dialogs $p | Where-Object { $_.Current.Name -in 'Commit', 'Committing', 'Pushing' }

@@ -526,15 +526,20 @@ test("every Studio Pro commit wait refuses the errors Warning through the one sh
   // sp-merge: before the Commit window, after its button (Wait-CommitClosed: commit, commit locally, the merge bar's
   // Commit), and during a commit-and-combine
   const cw = merge.slice(merge.indexOf("function Commit-Window"));
-  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n\s+if \(\$d\.Current\.Name -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
+  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n\s+if \(\(Read-Uia \$d Name 'the commit dialog''s name'\) -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
   const wc = merge.slice(merge.indexOf("function Wait-CommitClosed"), merge.indexOf("function Commit-Locally"));
   assert.ok(wc.includes("if ($warn) { Refuse-CommitWarning $warn }"), "a Warning after the button");
   const fc = merge.slice(merge.indexOf("function Finish-Combine"));
   assert.ok(fc.includes("-like '*contains errors*'") && fc.includes("if ($ew) { Refuse-CommitWarning $ew }"), "during a combine");
   assert.ok(merge.includes("function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }"));
   // sp-commit (the hands-off commit.mjs route): before the window and while it closes
-  assert.ok(commit.includes("{ $_.Current.Name -in 'Commit', 'Error', 'Sign In', 'Warning' } 90"));
-  assert.ok(commit.includes("if ($dlg.Current.Name -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }"));
+  assert.ok(commit.includes("{ (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning' } 90"));
+  assert.ok(commit.includes("if ($dlgName -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }"));
+  // SPB-095: the new code reads names with Read-Uia (a .Current getter that times out is $null in PowerShell 5.1)
+  for (const s of [fn.slice(0, fn.indexOf("\n}")), ui.slice(ui.indexOf("function Find-Button"), ui.indexOf("function Get-CommitWarningRefusal"))]) {
+    assert.doesNotMatch(s, /\.Current\./, "no .Current read in the SPB-050 code");
+    assert.doesNotMatch(s, /\.Find(All|First)\(/, "queries through Find-Uia");
+  }
   assert.ok(commit.includes("if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }"));
 });
 
@@ -555,7 +560,9 @@ test("the errors Warning, run on fake windows: No pressed, never Yes, and the as
   assert.deepEqual(cases["other-warning"].pressed, ["Cancel"]);
   assert.equal(cases["other-warning"].failed, "FAILED: Studio Pro asked before committing: 'Something else?'. Answered No; nothing was committed.", "button texts stripped");
   // nothing answered, or still open, or gone unread: said so, never "answered No", and the ask stays spent
-  for (const n of ["yes-only", "no-disabled", "press-throws", "stays-open", "gone-before-read", "closed-unanswered"]) {
+  assert.match(cases["read-timed-out"].failed, /didn't finish: .*didn't answer UI Automation/);
+  assert.deepEqual(cases["read-timed-out"].pressed, [], "nothing pressed on a Warning it couldn't read");
+  for (const n of ["yes-only", "no-disabled", "press-throws", "stays-open", "gone-before-read", "closed-unanswered", "read-timed-out"]) {
     assert.doesNotMatch(cases[n].failed, /was answered No|Answered No/, n);
     assert.equal(given(cases[n]), false, `${n}: ask kept`);
   }
