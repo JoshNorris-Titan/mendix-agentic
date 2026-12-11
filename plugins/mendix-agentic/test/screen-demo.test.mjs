@@ -185,3 +185,53 @@ test("a flow ending on a page is demoed from every screen that can start it (SPB
   assert.match(read("skills", "gate-4-review", "SKILL.md"), /Documents\*\* sections and the \*\*Demo\*\* line, and nothing else in it/);
   assert.match(read("workflows", "model-review.js"), /Out of scope and Documents sections, and its Demo line\./);
 });
+
+// SPB-151: the video is cut so it opens where the first sign-in finished, with Playwright's own ffmpeg.
+test("cut: the ffmpeg Playwright installed, re-encoding with the VP8 or VP9 encoder it has (SPB-151)", async () => {
+  const { browsersDir, ffmpegRevision, ffmpegPath, cutArgs, cutStart } = await import("../skills/screen-demo/scripts/trim.mjs");
+  assert.equal(browsersDir({ PLAYWRIGHT_BROWSERS_PATH: "D:\\pw" }), "D:\\pw");
+  assert.equal(browsersDir({ LOCALAPPDATA: "C:\\L" }), path.join("C:\\L", "ms-playwright"));
+  assert.equal(browsersDir({ PLAYWRIGHT_BROWSERS_PATH: "0", MENDIX_PLAYWRIGHT_DIR: "D:\\pw" }), path.join("D:\\pw", "node_modules", "playwright-core", ".local-browsers"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trim-"));
+  try {
+    const pw = path.join(dir, "pw"), browsers = path.join(dir, "browsers");
+    const env = { MENDIX_PLAYWRIGHT_DIR: pw, PLAYWRIGHT_BROWSERS_PATH: browsers };
+    assert.equal(ffmpegRevision(env), null);
+    assert.equal(ffmpegPath(env), null);
+    fs.mkdirSync(path.join(pw, "node_modules", "playwright-core"), { recursive: true });
+    fs.writeFileSync(path.join(pw, "node_modules", "playwright-core", "browsers.json"), JSON.stringify({ browsers: [{ name: "chromium", revision: "1" }, { name: "ffmpeg", revision: "1011" }] }));
+    assert.equal(ffmpegRevision(env), "1011");
+    assert.equal(ffmpegPath(env), null, "not installed");
+    const video = path.join(dir, "v.webm");
+    fs.writeFileSync(video, "uncut");
+    assert.throws(() => cutStart(video, 8, env), /NO-FFMPEG/);
+    assert.equal(fs.readFileSync(video, "utf8"), "uncut", "a failed cut leaves the video as it was");
+    assert.throws(() => cutStart(video, 0, env), /nothing to cut/);
+    const exe = process.platform === "win32" ? "ffmpeg-win64.exe" : process.platform === "darwin" ? "ffmpeg-mac" : "ffmpeg-linux";
+    fs.mkdirSync(path.join(browsers, "ffmpeg-1011"), { recursive: true });
+    fs.writeFileSync(path.join(browsers, "ffmpeg-1011", exe), "");
+    assert.equal(ffmpegPath(env), path.join(browsers, "ffmpeg-1011", exe));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+
+  const vp8 = cutArgs("in.webm", "out.webm", 7.456, " V....D libvpx               libvpx VP8 (codec vp8)\n");
+  assert.deepEqual(vp8.slice(vp8.indexOf("-ss"), vp8.indexOf("-ss") + 4), ["-ss", "7.46", "-i", "in.webm"], "seek before the input: exact to the frame");
+  assert.ok(vp8.includes("libvpx") && !vp8.includes("libvpx-vp9") && !vp8.includes("copy"));
+  assert.equal(vp8.at(-1), "out.webm");
+  const vp9 = cutArgs("in.webm", "out.webm", 3, " V....D libvpx-vp9           libvpx VP9 (codec vp9)\n");
+  assert.ok(vp9.includes("libvpx-vp9"));
+  assert.throws(() => cutArgs("a", "b", 3, " V....D mjpeg  MJPEG\n"), /NO-ENCODER/);
+});
+
+test("cut: finish() cuts to where the first sign-in finished, or mark(); a failed cut keeps the video (SPB-151)", () => {
+  const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const lib = fs.readFileSync(path.join(PLUGIN, "skills", "screen-demo", "scripts", "demo-lib.mjs"), "utf8").replace(/\r\n/g, "\n");
+  // both sign-ins note the start after their caption is painted, so the video opens on that caption
+  assert.equal((lib.match(/if \(text !== undefined\) await caption\(text\);\n\s+signInDone\(\);/g) || []).length, 2);
+  assert.match(lib, /const why = String\(e\.stderr \|\| ""\)/, "NOT CUT gives ffmpeg's own reason");
+  assert.match(lib, /if \(cutSignIn && startAt === null\) startAt = elapsed\(\);/, "only the first sign-in, and never over mark()");
+  assert.match(lib, /if \(startAt > 0\.5\) \{\n\s+try \{ cutStart\(dest, startAt\); \} catch \(e\) \{\n[^\n]*\n\s+lines\.push\(`NOT CUT/);
+  assert.match(lib, /tab, mark, go,/);
+  const skill = fs.readFileSync(path.join(PLUGIN, "skills", "screen-demo", "SKILL.md"), "utf8");
+  assert.match(skill, /\*\*The sign-in is cut off:\*\*/);
+  assert.match(skill, /\*\*NOT CUT\*\*/);
+});

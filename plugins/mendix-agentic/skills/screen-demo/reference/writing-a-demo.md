@@ -2,8 +2,9 @@
 
 ## The helpers (`startDemo` returns these)
 
-`startDemo({ ticket, name, target?, base? })`: `target` (`"app"` or `"deployed"`) defaults to the
-project's `screenDemo.target`; `base` overrides the URL (deployed: must equal the setting).
+`startDemo({ ticket, name, target?, base?, cutSignIn? })`: `target` (`"app"` or `"deployed"`) defaults to the
+project's `screenDemo.target`; `base` overrides the URL (deployed: must equal the setting). `cutSignIn: false`
+keeps the sign-in at the start of the video (see `mark()`).
 
 | Helper | What it does |
 |---|---|
@@ -24,7 +25,9 @@ project's `screenDemo.target`; `base` overrides the URL (deployed: must equal th
 | `dbl(row)` | Double-clicks a Data grid 2 row (a Playwright locator). |
 | `ok()` | Dismisses a message box. |
 | `settle(ms?)` / `wait(ms)` | Wait for the client to finish / hold for reading time. |
-| `run(body)` | Runs the steps, then always signs out and saves; throws `STEP FAILED` with the partial video's path. |
+| `mark()` | The saved video starts here. Without it, the video starts where the first sign-in finished (the caption given to that `signIn` is the first thing shown); a later sign-in stays in. |
+| `finish()` | Signs out, saves, cuts the start off (to the first sign-in or `mark()`), returns the path. A `NOT CUT` line means the cut failed and the uncut video was kept; a `PAGE ERRORS` line lists errors the page threw. |
+| `run(body)` | Runs the steps, then always signs out and saves (`finish()`); throws `STEP FAILED` with the partial video's path. |
 | `page`, `modal()`, `base`, `outDir` | Raw Playwright page, the top popup (the page itself when none is open), the app URL, the folder the video goes to. |
 
 Widget names come from the page in the live model (`pg_read_page`);

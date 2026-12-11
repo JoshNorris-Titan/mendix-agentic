@@ -19,7 +19,11 @@
 // settings), the password from the caller or the env variable screenDemo.deployed.passwordEnv names. Look, don't
 // change: click() refuses a control that reads like a change (Approve, Submit, Save, ...) unless the account signed
 // in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check.
+// Start (SPB-151): finish() cuts the video so it opens where the first sign-in finished, not on the sign-in page.
+// d.mark() moves the start to now (before or after that); startDemo({ cutSignIn: false }) keeps the sign-in.
+// A later sign-in (switching people) stays in.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { cutStart } from "./trim.mjs";
 import {
   findWorkspace, readProject, resolveBase, stateAppUrl, resolveDeployedBase, deployedSettings, chooseTarget,
   checkName, recordingsDir, loadChromium, deployedClickAllowed,
@@ -44,7 +48,7 @@ export const selectors = {
   listOption: "[role=option]",
 };
 
-export async function startDemo({ ticket, name, base, target, width = 1440, height = 900, slowMo = 150 }) {
+export async function startDemo({ ticket, name, base, target, width = 1440, height = 900, slowMo = 150, cutSignIn = true }) {
   checkName("name", name);
   const root = findWorkspace();
   const project = readProject(root);
@@ -66,6 +70,13 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     await browser?.close().catch(() => {});
     throw e;
   }
+  // The video starts with the page; seconds since then, for the cut.
+  const t0 = Date.now();
+  const elapsed = () => (Date.now() - t0) / 1000;
+  let startAt = null;
+  /** Start the finished video here instead of where the first sign-in finished. */
+  function mark() { startAt = elapsed(); }
+  const signInDone = () => { if (cutSignIn && startAt === null) startAt = elapsed(); };
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e).split("\n")[0]));
   let signedIn = false;
@@ -180,6 +191,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     if (current) await paint(current);
     if (tabOn) await paintTab(true);
     if (text !== undefined) await caption(text);
+    signInDone();
   }
 
   /**
@@ -215,6 +227,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     account = email;
     await settle(1500);
     if (text !== undefined) await caption(text);
+    signInDone();
   }
 
   /** Sign out, which gives the session back. */
@@ -328,7 +341,10 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     await settle(600);
   }
 
-  /** Sign out, close the browser, save <recordings>/<project>/<ticket>/<name>.webm. Returns path and page errors. */
+  /**
+   * Sign out, close the browser, save <recordings>/<project>/<ticket>/<name>.webm, cut to the start (the first
+   * sign-in, or mark()). Returns the path, then a NOT CUT line if the cut failed (the uncut video is kept), then page errors.
+   */
   async function finish() {
     const video = p.video();
     try {
@@ -341,7 +357,15 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     rmSync(dest, { force: true });
     renameSync(await video.path(), dest);
     rmSync(raw, { recursive: true, force: true });
-    return errors.length ? `${dest}\nPAGE ERRORS: ${errors.join(" / ")}` : dest;
+    const lines = [dest];
+    if (startAt > 0.5) {
+      try { cutStart(dest, startAt); } catch (e) {
+        const why = String(e.stderr || "").trim().split("\n").pop() || String(e.message || e).split("\n")[0];
+        lines.push(`NOT CUT (the video still opens on the sign-in): ${why}`);
+      }
+    }
+    if (errors.length) lines.push(`PAGE ERRORS: ${errors.join(" / ")}`);
+    return lines.join("\n");
   }
 
   /** Run the demo body; always signs out and saves, even when a step throws. */
@@ -353,5 +377,5 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     return out;
   }
 
-  return { page: p, base, target, outDir, wait, settle, modal, caption, tab, go, signIn, signOut, click, type, pick, pickNth, radio, filter, clearFilter, sortBy, statusFilter, dbl, ok, finish, run };
+  return { page: p, base, target, outDir, wait, settle, modal, caption, tab, mark, go, signIn, signOut, click, type, pick, pickNth, radio, filter, clearFilter, sortBy, statusFilter, dbl, ok, finish, run };
 }

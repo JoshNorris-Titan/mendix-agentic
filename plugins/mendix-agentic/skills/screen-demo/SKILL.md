@@ -92,7 +92,12 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
    the path, then the edge case.
 4. **Run it** from the workspace root, so the library finds the workspace:
    `node "$CLAUDE_JOB_DIR/tmp/<name>.mjs"`. It prints the saved path and any page errors. Several
-   videos run one after another, never in parallel.
+   videos run one after another, never in parallel. **The sign-in is cut off:** once saved, the video
+   is cut so it opens where the first sign-in finished, on that sign-in's caption; which account
+   signed in isn't shown. A later sign-in (switching people) stays in. `d.mark()` starts the video
+   somewhere else; `startDemo({ cutSignIn: false })` keeps the sign-in. A `NOT CUT` line means the
+   cut failed and the uncut video was kept: say so in the report, or cut it by hand with
+   `node "${CLAUDE_PLUGIN_ROOT}/skills/screen-demo/scripts/trim.mjs" <video.webm> <seconds>`.
 5. **Check it.** One contact sheet per video:
    `node "${CLAUDE_PLUGIN_ROOT}/skills/screen-demo/scripts/contact.mjs" <video.webm> "$CLAUDE_JOB_DIR/tmp/<name>.png" 9`
    and Read the PNG (`frames.mjs <video.webm> <outDir> [N]` for single stills). Re-record when a step
@@ -128,4 +133,6 @@ recording has no browser frame". Works on every target.
 - **Wide grids hide the last columns** at 1440px: scroll the grid sideways before a caption talks
   about them (`reference/writing-a-demo.md`).
 - **Blank video**: the target was down or the URL was wrong; step 2.
-- MP4/GIF only if Josh asks (needs a full ffmpeg; Playwright's bundled one is VP8-only).
+- **NOT CUT**: Playwright's ffmpeg is missing (`npx playwright install ffmpeg` in the suite's Playwright
+  folder) or failed; the uncut video is kept. `trim.mjs` cuts it by hand.
+- MP4/GIF only if Josh asks (needs a full ffmpeg; Playwright's bundled one only reads and writes VP8 or VP9 WebM).

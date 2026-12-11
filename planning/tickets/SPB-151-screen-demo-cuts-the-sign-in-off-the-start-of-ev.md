@@ -46,3 +46,8 @@ Evidence:
 - Criterion 4: test "cut: the ffmpeg Playwright installed..." (no ffmpeg: NO-FFMPEG thrown, file left as "uncut").
 - `node --test plugins/mendix-agentic/test/screen-demo.test.mjs`: 14 pass, 0 fail.
 
+
+Review (fresh subagent, no context): no bugs. Fixed from it: the start is noted after the sign-in's caption is
+painted (it was just before); NOT CUT gives ffmpeg's own error; PLAYWRIGHT_BROWSERS_PATH=0 is followed; trim.mjs
+with bad arguments prints usage, exit 2. Speed re-measured idle: tt-851 copy cut at 8s in 12.3s (78s -> 70s; 4.9 MB ->
+7.2 MB); the reviewer's 48s was taken while the full test suite ran. Full suite: 817 pass, 0 fail, 6 skipped.

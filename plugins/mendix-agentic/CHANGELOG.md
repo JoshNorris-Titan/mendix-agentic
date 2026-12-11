@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.31.0 (2026-12-11)
+
+**What a project must do:**
+- Nothing.
+
+**Demo videos open where the demo starts, not on the sign-in page (SPB-151).** `screen-demo` notes when the first
+sign-in finishes and, once the video is saved, cuts everything before it, so the video opens on the first screen after
+signing in with that sign-in's caption already showing; which account signed in isn't shown. On a Titan Time recording
+that was the first 8 of 68 seconds. A later sign-in (switching people) stays in. `d.mark()` starts the video somewhere
+else; `startDemo({ cutSignIn: false })` keeps the sign-in. The cut re-encodes with the ffmpeg Playwright installs
+(12 seconds for a 70-second video on an idle laptop, longer under load; the cut video is somewhat larger) so it
+lands on the exact frame; if it fails, the uncut video is kept and
+`finish()` prints a `NOT CUT` line. `scripts/trim.mjs <video.webm> <seconds>` cuts one by hand.
+
 ## 2.30.0 (2026-12-11)
 
 **What a project must do:**
