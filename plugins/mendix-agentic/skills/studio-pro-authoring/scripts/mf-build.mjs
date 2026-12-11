@@ -267,6 +267,8 @@ const ranged = (steps) => (steps || []).flatMap((s) => (s.kind === "split" ? [..
 if (release === "11.12.2" && !opts.compare && ranged(spec.steps).length) {
   stop(2, `CAN'T BUILD on 11.12.2: ${ranged(spec.steps).map((s) => `the retrieve into $${s.out}`).join(", ")} has a range, and 11.12.2's connection can't set one (its retrieve comes with an "all objects" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written.`);
 }
+// another 11.12.x is built as 11.12.6 is, but its range is as unproven as its positions
+if (/^11\.12\./.test(release) && release !== "11.12.2" && release !== "11.12.6" && !opts.compare && ranged(spec.steps).length) console.error(`NOTE: Studio Pro ${version}: a retrieve's range is unproven there (11.12.2's connection can't set one; 11.12.6's can). Check the range call's reply and run --compare after the updates.`);
 const placed = RELATIVE_MIDDLE_POINT.has(release) ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects: placed, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;

@@ -3,8 +3,10 @@
 //    read the positions back by path.
 // 2. A retrieve's range: after call 1 sets the retrieve action, read .../retrieveSource/range (11.12.2 refused the set
 //    "it already has a non-null value"), then try setting it to null and then to the CustomRange, in one call.
-// Proof copies only; the flows (ZZ134_*) are deleted at the end. Save with save-app.ps1 afterwards on 11.12.2.
-//   node planning/tools/probe-mf-build-1112-2.mjs <app key in apps.json> [--module ZZ_SaveTest] [--entity Module.Entity]
+// 3. Two other shapes for the range in call 1: inside the constructor, and a whole RetrieveAction element.
+// Proof copies only; the flows (ZZ134_*) are deleted at the end unless --keep (the 2026-12-11 record was a --keep run,
+// so ZZ134_* flows sat in ZZ_SaveTest until deleted by hand after it). Save with save-app.ps1 afterwards on 11.12.2.
+//   node planning/tools/probe-mf-build-1112-2.mjs <app key in apps.json> [--module ZZ_SaveTest] [--entity Module.Entity] [--keep]
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -24,6 +26,10 @@ const apps = loadApps();
 const A = apps.apps[app];
 if (!A || A.workspace) { console.error("usage: a proof copy's apps.json key"); process.exit(2); }
 const version = A.version ?? apps.version;
+// The payloads are built with 11.12.6's shapes (object return type, relativeMiddlePoint, a range allowed): what this
+// probe sent on 11.12.2 on 2026-12-11, before mf-build learned 11.12.2. mf-build now refuses a range on 11.12.2 itself,
+// so building with the app's own version would stop at CAN'T BUILD. Re-runnable against today's mf-build.
+const SHAPE = "11.12.6";
 const [mport, token] = planToken(app);
 const ms = async (method, p) => { const r = await fetch(`http://127.0.0.1:${mport}${p}`, { method, headers: { Authorization: `Bearer ${token}` } }); const t = await r.text(); try { return JSON.parse(t); } catch { return t; } };
 const find = async (q) => (await ms("GET", "/model/units?documentType=Microflows%24Microflow")).find((u) => u.$QualifiedName === q);
@@ -43,10 +49,9 @@ try {
   // ---- 1. positions as relativeMiddlePoint ---------------------------------------------------------------------
   const pos = { name: "ZZ134_Pos", module: MOD, steps: [{ kind: "log", node: "'ZZ134'", text: "pos" }] };
   await del(`${MOD}.${pos.name}`);
-  const b1 = build(pos, version);
+  const b1 = build(pos, SHAPE);
   const objs = b1.outline.documents[0].documentContent.objects;
-  const want = objs.map((o) => ({ x: o.x, y: o.y }));
-  b1.outline.documents[0].documentContent.objects = objs.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } }));
+  const want = objs.map((o) => o.relativeMiddlePoint);
   const c1 = await raw("ped_create_document", b1.outline);
   const u1 = [];
   for (const o of b1.ops) u1.push(await raw("ped_update_document", o));
@@ -58,8 +63,7 @@ try {
   // ---- 2. a retrieve's range -----------------------------------------------------------------------------------
   const rs = { name: "ZZ134_Range", module: MOD, steps: [{ kind: "retrieve", entity: ENTITY, xpath: "", out: "Rows", range: { offset: 0, limit: 10 } }] };
   await del(`${MOD}.${rs.name}`);
-  const b2 = build(rs, version);
-  b2.outline.documents[0].documentContent.objects = b2.outline.documents[0].documentContent.objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } }));
+  const b2 = build(rs, SHAPE);
   const c2 = await raw("ped_create_document", b2.outline);
   const call1 = await raw("ped_update_document", b2.ops[0]);
   const rangeOp = b2.ops.flatMap((o) => o.operations).find((o) => /retrieveSource\/range$/.test(o.path));
@@ -94,8 +98,7 @@ try {
   for (const [k, shape] of Object.entries(shapes)) {
     const name = `ZZ134_Range_${k}`;
     await del(`${MOD}.${name}`);
-    const b = build({ ...rs, name }, version);
-    b.outline.documents[0].documentContent.objects = b.outline.documents[0].documentContent.objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } }));
+    const b = build({ ...rs, name }, SHAPE);
     await raw("ped_create_document", b.outline);
     const op1 = structuredClone(b.ops[0]);
     const actOp = op1.operations.find((o) => /\/action$/.test(o.path));
@@ -109,7 +112,9 @@ try {
 } catch (e) { out.error = e.stack; console.log(`STOPPED: ${e.stack}`); }
 finally {
   if (!argv.includes("--keep")) { await del(`${MOD}.ZZ134_Pos`); await del(`${MOD}.ZZ134_Range`); out.cleanedUp = true; }
-  const f = path.join(here, "..", "reviews", "SPB-134-evidence", `probe-1112-2-${app}.json`);
+  // the 2026-12-11 record is kept: a later run writes beside it, stamped
+  let f = path.join(here, "..", "reviews", "SPB-134-evidence", `probe-1112-2-${app}.json`);
+  if (fs.existsSync(f)) f = f.replace(/\.json$/, `-${out.at.replace(/[:.]/g, "-")}.json`);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify(out, null, 1));
   console.log(`evidence: ${f}`);

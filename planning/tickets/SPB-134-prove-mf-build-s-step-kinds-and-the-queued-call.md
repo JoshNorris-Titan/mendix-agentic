@@ -23,7 +23,7 @@ Split from SPB-056 (2026-12-11): its proof (planning/tools/prove-mf-build-steps.
 - [x] On tt-proof (11.12.2, `planning\tools\open-app.ps1 -App tt-proof`), `prove-mf-build-steps.mjs tt-proof` sends every step kind (and a non-Void return), saving with `save-app.ps1` (11.12.2 writes stay in memory), and `mx check` has 0 errors after every flow; evidence in `planning/reviews/`
 - [x] `mf-build --compare` matches the spec for every flow; the position shape for 11.12.2 is settled (x/y or `relativeMiddlePoint`) and mf-build sends it per version, with a test
 - [x] SPB-099's refusal works on 11.12.2: a queued call to an Integer-returning flow exits 2 with nothing written; one that returns Nothing builds
-- [x] `scripts.md`, `tested-limits.md` and `research-notes.md` say what is proven on 11.12.2 (a suite change ships as a release)
+- [ ] `scripts.md`, `tested-limits.md` and `research-notes.md` say what is proven on 11.12.2 (a suite change ships as a release)
 
 ## Notes
 - **2026-12-11, done on the laptop over SSH (autonomous session; Gate 1 and final approval skipped by Josh's
@@ -47,6 +47,17 @@ Split from SPB-056 (2026-12-11): its proof (planning/tools/prove-mf-build-steps.
   - SPB-099 on 11.12.2: a queued call to `ZZ056_Helper` (Integer) `REFUSED ... (Studio Pro: CE7033)`, exit 2, nothing
     written; a queued call to `ZZ056_Void` builds, and `ZZ056_All`'s queued call (fixed retry) passes `mx check`.
   - Docs: `scripts.md`, `tested-limits.md` (new 11.12.2 section), `research-notes.md` (+ html rebuilt). Ships in the
-    next suite release (changelog fragment handed to the orchestrator).
+    next suite release (changelog fragment handed to the orchestrator). Criterion 4 stays unticked until that
+    release (2.30.0) ships: the docs are written, the release is pending.
   - Clean-up: the proof's flows and queue removed by the script; the entities ZZ056_Item/ZZ056_Tag went with the
     tt-proof restore from a file backup.
+- **Review follow-up (2026-12-11).**
+  - The probe record `probe-1112-2-tt-proof.json` is from a `--keep` run (the last of three probe runs), so
+    `ZZ_SaveTest.ZZ134_Pos`, `ZZ134_Range`, `ZZ134_Range_rangeInConstructor` and `ZZ134_Range_fullElement` were left in
+    tt-proof until deleted through the model service (a small script, `del134.mjs`, DELETE by unit id; all 200). They
+    were deleted before round 2, so round 2 ran without them. The extra read of the whole-element flow was
+    `ped_read_document` on `ZZ_SaveTest.ZZ134_Range_fullElement` with paths `/objectCollection/objects/1/action`,
+    `.../action/retrieveSource` and `.../retrieveSource/range` (a one-off MCP call; its answer is in the run log
+    `probe-1112-2-run.txt`, last line).
+  - The probe now builds its payloads with 11.12.6's shapes (what it sent on 11.12.2 that day), so it re-runs against
+    the fixed mf-build, and a re-run writes a stamped file beside the record.

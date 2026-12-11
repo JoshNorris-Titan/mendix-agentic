@@ -32,3 +32,13 @@ vendorlib working-tree changes vs index:
 {"version":"11.12.2","before":7782,"after":7787}
 {"version":"11.12.6","before":7795,"after":7782}
 No studiopro.exe running; no .mpr.lock under tt-proof or Brookfield.
+
+== How to read the lines above (added after review)
+- "index same: False" compares the .git\index FILE's hash with a copy taken before the open. The file differs because
+  git and Studio Pro refresh its cached file data; the entries it records did not change: `git ls-files -s`
+  against the copy (idx-bf.ps1) gave "staged blobs identical" (2012 entries both), and git status is identical.
+- The robocopy /L list compares by time and size only, so "Older" means the backup's copy is older, not that the
+  content is the same. For vendorlib that content is confirmed unchanged (no working-tree diff against the index, and
+  the staged blobs are identical). For theme-cache\web\theme.compiled.css(.map) and project-settings.user.json the
+  content was not compared; the sizes match the backup's.
+- Scripts: check-bf.ps1 (status, index hash, App.mpr hash, robocopy /L), idx-bf.ps1 (staged blobs, vendorlib diff).

@@ -50,6 +50,19 @@ From SPB-044 (2026-12-10): Brookfield is the first real project where open-app.p
     Brookfield needs that first commit first (follow-up for Josh/orchestrator, not this ticket).
   - After (`close-and-after.txt`): closed with the clone's `close-app.ps1` (exit 0, lock gone). Git status identical (177
     lines), branch main at b1f78fd, staged blobs identical (`git ls-files -s` against a copy of the index taken
-    before), `App.mpr` hash unchanged. Studio Pro rewrote `theme-cache`, `project-settings.user.json` and
-    `vendorlib` files with the same content (times only), and the stale `App.mpr.lock` from an earlier session is
+    before; the index file's own hash differs, as git refreshes its cached file data, but its entries are identical), `App.mpr` hash unchanged. Studio Pro
+    rewrote `vendorlib` (content confirmed unchanged), `theme-cache` and `project-settings.user.json` (newer times,
+    same sizes; content not compared), and the stale `App.mpr.lock` from an earlier session is
     gone. 11.12.6 MCP port put back to 7782.
+- **Review follow-up (2026-12-11).** The dry run copies kickoff's checks by hand (`dry091.ps1`) rather than running
+  `kickoff.ps1`, so these kickoff refusals were not exercised: `disabledMcpjsonServers` naming mendix (only the
+  pre-approval lists were printed), the `.mcp.json` URL's port matching `mcpPort` (printed, `:7795`, not tested by
+  kickoff's own match), `-Branch` for a `commitVia: studio-pro` workspace (Brookfield commits via git), and Windows
+  Terminal's presence. `config.mjs`'s `proven` refusal was exercised (it passed, `proven=True`).
+- **Brookfield commit through Studio Pro, local only (Josh's choice, 2026-12-11): not made.** Version Control › Commit
+  showed "The project contains errors. Do you still want to commit?"; answered No and stopped. `mx check`: 2 errors,
+  `CE1613` "The selected page 'MyFirstModule.Home_Web' no longer exists." (navigation profile 'Responsive' and a menu
+  item). Preparing the commit, Studio Pro added its standard lines to `.gitignore` and took
+  `theme-cache/web/theme.compiled.css(.map)` out of the index; left as it made them. Nothing committed or pushed (HEAD
+  and origin/main b1f78fd), Studio Pro closed, port back to 7782. Evidence `SPB-091-evidence/brookfield-commit.txt`.
+  To finish: set a home page that exists, then commit with `bf-commit.ps1` (dump first for the commit-only button).

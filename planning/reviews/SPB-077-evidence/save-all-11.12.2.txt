@@ -9,7 +9,7 @@ UI Automation steps through sb-run.ps1 in Josh's desktop session). Clone: mendix
    lock: tt-proof is held by studiopro pid 37852
    mcp-ping 7782: {"port":7782,"server":"mendix-studio-pro 1.0.0","tools":17,...,"appOpen":true}
    (the sb-run task running open-app ended after the "lock:" line without writing its exit; Studio Pro, the lock and
-   MCP were all up. See the follow-up in the ticket.)
+   MCP were all up. Follow-up: SPB-149.)
 
 2. File menu before any write (probe-saveall.ps1: expands File, reads IsEnabled, collapses, presses nothing):
    item: 'Save' enabled=False

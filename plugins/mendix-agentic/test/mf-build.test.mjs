@@ -303,7 +303,7 @@ test("11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are igno
   }
 });
 
-test("11.12.2: a retrieve with a range is refused before anything is written, in a split too (SPB-134); other versions build it", () => {
+test("11.12.2: a retrieve with a range is refused before anything is written, in a split and with a build number too (SPB-134); other versions build it", () => {
   const retrieve = { kind: "retrieve", entity: "M.E", out: "Rows", range: { offset: 0, limit: 10 } };
   const run = (spec, v) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
@@ -313,8 +313,8 @@ test("11.12.2: a retrieve with a range is refused before anything is written, in
   };
   const flat = { name: "R", module: "M", steps: [retrieve] };
   const nested = { name: "S", module: "M", steps: [{ kind: "split", expression: "true", then: [], else: [retrieve] }] };
-  for (const spec of [flat, nested]) {
-    const r = run(spec, "11.12.2");
+  for (const [spec, v] of [[flat, "11.12.2"], [nested, "11.12.2"], [flat, "11.12.2.98765"]]) {
+    const r = run(spec, v);
     assert.equal(r.status, 2, r.stdout);
     assert.match(r.stdout, /CAN'T BUILD on 11\.12\.2: the retrieve into \$Rows has a range/);
     assert.match(r.stdout, /Nothing written\./);
@@ -322,7 +322,44 @@ test("11.12.2: a retrieve with a range is refused before anything is written, in
   }
   const ok = run({ name: "F", module: "M", steps: [{ ...retrieve, range: undefined, first: true }] }, "11.12.2");
   assert.equal(ok.status, 0, ok.stdout);
-  for (const v of ["11.12.6", "11.15.0"]) assert.equal(run(flat, v).status, 0, v);
+  for (const v of ["11.12.6", "11.15.0"]) {
+    const r = run(flat, v);
+    assert.equal(r.status, 0, v);
+    assert.doesNotMatch(r.stderr, /range is unproven/, v);
+  }
+  // another 11.12.x builds it, with a NOTE that its range is unproven
+  const other = run(flat, "11.12.0");
+  assert.equal(other.status, 0, other.stdout);
+  assert.match(other.stderr, /NOTE: Studio Pro 11\.12\.0: a retrieve's range is unproven there/);
+});
+
+test("--compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left", async () => {
+  const spec = { name: "G", module: "M", steps: [{ kind: "retrieve", entity: "M.E", out: "Rows", range: { offset: 0, limit: 10 } }] };
+  const at = (x, y, more = {}) => ({ relativeMiddlePoint: { x, y }, ...more });
+  const stored = { $Type: "Microflows$Microflow", name: "G", microflowReturnType: { $Type: "DataTypes$VoidType" },
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+      { $Type: "Microflows$StartEvent", ...at(100, 200) },
+      { $Type: "Microflows$ActionActivity", ...at(250, 200), action: { $Type: "Microflows$RetrieveAction", retrieveSource: { $Type: "Microflows$DatabaseRetrieveSource", entity: "M.E", xPathConstraint: "", range: { $Type: "Microflows$CustomRange", offsetExpression: "0", limitExpression: "10" } }, errorHandlingType: "Rollback", outputVariableName: "Rows" } },
+      { $Type: "Microflows$EndEvent", ...at(400, 200), returnValue: "" }] },
+    flows: [1, 2].map((k) => ({ $Type: "Microflows$SequenceFlow", originConnectionIndex: k })) };
+  const { server, port } = await fakeStudioPro({ "M.G": stored }, "11.12");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
+  const compare = () => new Promise((resolve) => {
+    const p = spawn(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--version", "11.12.2", "--mcp-port", String(port), "--compare"], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  try {
+    const ok = await compare();
+    assert.equal(ok.status, 0, ok.out);
+    assert.doesNotMatch(ok.out, /CAN'T BUILD/);
+    assert.match(ok.out, /RESULT    M\.G matches the spec/);
+    // what 11.12.2's connection leaves: the constructor's "all objects" range (SPB-134)
+    stored.objectCollection.objects[1].action.retrieveSource.range = { $Type: "Microflows$ConstantRange", singleObject: false };
+    const bad = await compare();
+    assert.equal(bad.status, 1, bad.out);
+    assert.match(bad.out, /DIFFERENT .*retrieveSource\/range/);
+  } finally { server.close(); }
 });
 
 test("--compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association", async () => {

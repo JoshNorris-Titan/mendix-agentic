@@ -3,13 +3,13 @@
 
 # Backlog
 
-_147 tickets, 44 open._
+_148 tickets, 45 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 38 |
+| backlog | 39 |
 | ready | 2 |
 | in-progress | 1 |
 | in-review | 3 |
@@ -197,6 +197,7 @@ _done · 8/8 done_
 | [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | backlog | P3 | S |
 | [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
+| [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog | P3 |  |
 
 ## Closed
 
