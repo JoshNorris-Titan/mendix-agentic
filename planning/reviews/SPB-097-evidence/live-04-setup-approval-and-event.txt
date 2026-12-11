@@ -1,0 +1,85 @@
+# Step 4: setup-approval.mjs start, then scheduled-jobs.md's commands (run from the workspace root, C:/Users/josh52/Mendix/spb-throwaway; <suite> = this repo's plugins/mendix-agentic at 6ffdef4)
+Studio Pro: pid 11532, opened by revive through the suite with the model service on 8796.
+started 2026-12-11T12:07:52-06:00
+
+## before start (expected: closed, and event-new refused)
+
+$ node <suite>/skills/autonomous/scripts/setup-approval.mjs status
+closed: no setup approval (.claude/state/setup-approval.json)
+exit: 1
+
+$ node <suite>/skills/autonomous/scripts/jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --doc Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.
+REFUSED: no setup approval (.claude/state/setup-approval.json). In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan
+exit: 1
+
+## start
+
+$ node <suite>/skills/autonomous/scripts/setup-approval.mjs start
+setup approval recorded for spb-throwaway until 2026-12-12T18:07:53.479Z: model writes through the model service pass until setup ends, ticket work starts, or then
+exit: 0
+
+$ node <suite>/skills/autonomous/scripts/setup-approval.mjs status
+open: setup approval since 2026-12-11T18:07:53.479Z, until 2026-12-12T18:07:53.479Z
+exit: 0
+
+## scheduled-jobs.md, Creating the event
+
+$ node <suite>/skills/autonomous/scripts/jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --doc Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.
+scheduled event Core.ChangeLog_Prune created (846424bb-d991-4ecd-bebf-de9e5eb27c8c): runs Core.SCE_ChangeLog_Prune_Guarded daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)
+exit: 0
+
+$ node <suite>/skills/autonomous/scripts/restructure.mjs plan move Core.ChangeLog_Prune --to Core/997. Scheduled Events --out work/move-changelog-prune.json
+MOVED
+  Core.ChangeLog_Prune -> Core/997. Scheduled Events/ChangeLog_Prune
+PLAN work/move-changelog-prune.json
+exit: 0
+
+$ node <suite>/skills/autonomous/scripts/restructure.mjs apply --plan work/move-changelog-prune.json
+done: copy Core.ChangeLog_Prune to Core/997. Scheduled Events
+done: delete the old document Core.ChangeLog_Prune
+APPLIED and checked clean.
+exit: 0
+
+$ node <suite>/skills/autonomous/scripts/jobs.mjs show event Core.ChangeLog_Prune
+{
+ "$ID": "31fc5655-54f5-4c4e-95a2-44cdb0033072",
+ "$Type": "ScheduledEvents$ScheduledEvent",
+ "$ModuleName": "Core",
+ "$QualifiedName": "Core.ChangeLog_Prune",
+ "schedule": {
+  "$ID": "1fab5c62-cf9a-4af0-97b5-0c55aef93111",
+  "$Type": "ScheduledEvents$DaySchedule",
+  "$UnitID": "31fc5655-54f5-4c4e-95a2-44cdb0033072",
+  "$BaseTypes": [
+   "ScheduledEvents$Schedule"
+  ],
+  "hourOfDay": 4,
+  "minuteOfHour": 0
+ },
+ "name": "ChangeLog_Prune",
+ "documentation": "Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.",
+ "excluded": false,
+ "exportLevel": "Hidden",
+ "startDateTime": "2026-12-11T18:07:53.85Z",
+ "timeZone": "Server",
+ "onOverlap": "SkipNext",
+ "interval": 1,
+ "intervalType": "Day",
+ "microflow": "Core.SCE_ChangeLog_Prune_Guarded",
+ "enabled": false,
+ "folder": "Core/997. Scheduled Events"
+}
+exit: 0
+
+## mx check
+
+$ /c/Program Files/Mendix/11.12.6/modeler/mx.exe check SPB Throwaway.mpr
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.6'.
+Loading the mpr file.
+The mpr file version is '11.12.6'.
+Checking app for errors...
+The app contains: 0 errors.
+exit: 0
+ended 2026-12-11T12:08:16-06:00
