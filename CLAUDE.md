@@ -113,9 +113,14 @@ browser, give the path, and wait for approval.
   on `studio-box` (apps.json writes it `~/Mendix/...`, which `open-app.ps1` and the prove scripts resolve per
   machine, SPB-100) (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
-  It refuses while another 11.12.6 Studio Pro is open (it uses the suite's launch checks, so on 11.17.0, which
-  runs side by side, it opens beside another 11.17.0 under the launch lock; SPB-094), sets the port (backing up
-  `Settings.sqlite` first), and confirms the lock file and MCP.
+  It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up `Settings.sqlite` first), and
+  confirms the lock file and MCP. Its checks are the suite's (SPB-094): `launch-core.ps1` Get-OpenProblems (the app
+  already open, a Studio Pro whose version can't be read, the app's model token served by another Studio Pro, another
+  Studio Pro of the same version open unless that version runs side by side) and `launch.mjs` machineProblems (the
+  MCP port already listening, less than 1.5 GB of memory free), run before and again inside the version's launch
+  lock. On 11.17.0, which runs side by side, it opens beside another 11.17.0 with the port guard on, then proves the
+  port is the new Studio Pro's and the others kept theirs. It doesn't make the suite's workspace checks (branch,
+  saved-by version).
   A copied checkout must keep a git remote: point it at a local bare repo
   (`git init --bare <copy>-remote.git`, then `git remote add origin <that path>`, or `set-url` if origin exists), never the
   team server. Without one, 11.15 shows "Oops: Unable to find 'system' property" and every MCP

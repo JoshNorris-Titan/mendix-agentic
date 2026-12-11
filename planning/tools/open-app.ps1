@@ -110,12 +110,26 @@ $modelApp = if ($modelPort) { $tokenApp } else { '' }
 if ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
 else { "not side by side: Studio Pro $version refuses while another Studio Pro $version is open (they share one MCP port setting)" }
 
+# The machine checks the suite's launchers make (launch.mjs machineProblems): the app's MCP port already listening (a
+# Studio Pro started on a taken port serves nothing, side by side or not) and too little free memory, as a list.
+# A -WhatIf run may give the free memory in SPB_OPEN_APP_FREE_RAM_GB (open-app.test.mjs, so a busy machine can't
+# change its results); a real launch always reads it.
+function Get-MachineProblems {
+  $ram = if ($dry -and $env:SPB_OPEN_APP_FREE_RAM_GB) { $env:SPB_OPEN_APP_FREE_RAM_GB } else { '' }
+  $js = "const m = await import(process.argv[1]); const os = await import('node:os'); const port = Number(process.argv[2]); " +
+    "const free = process.argv[3] ? Number(process.argv[3]) : os.freemem() / 1024 ** 3; " +
+    "console.log(JSON.stringify(m.machineProblems({ port, portHolder: m.portListener(port), freeRamGB: free, minFreeRamGB: m.MIN_FREE_RAM_GB })))"
+  $got = node --no-warnings --input-type=module -e $js $launchMjs $a.port $ram
+  if ($LASTEXITCODE -ne 0) { throw "Couldn't ask launch.mjs for the machine checks: $got" }
+  @(($got | Out-String | ConvertFrom-Json) | Where-Object { $_ })
+}
+
 $refusals = @()
 # open-app.test.mjs sets SPB_OPEN_APP_SKIP_PROCESS_CHECK=1 so a Studio Pro open on the machine can't change its
 # results; it counts only in a -WhatIf run, so a real launch always checks
 $skipProcs = $dry -and $env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'
-if ($skipProcs) { "WhatIf: skipping the open Studio Pro checks (SPB_OPEN_APP_SKIP_PROCESS_CHECK=1)" }
-else { $refusals += @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp) }
+if ($skipProcs) { "WhatIf: skipping the open Studio Pro and machine checks (SPB_OPEN_APP_SKIP_PROCESS_CHECK=1)" }
+else { $refusals += @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp) + @(Get-MachineProblems) }
 if ($refusals.Count -and -not $dry) { throw ($refusals -join ' ') }
 $lock = "$($a.mpr).lock"
 
@@ -142,7 +156,7 @@ if ($dry) {
 $launch = Enter-VersionLaunch $version (Get-LaunchWaitSeconds)
 $guard = $null
 try {
-$again = @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp)
+$again = @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp) + @(Get-MachineProblems)
 if ($again.Count) { throw ($again -join ' ') }
 $all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
 # the version's other Studio Pros and their MCP ports now (side by side), to show afterwards that none lost its port
@@ -217,10 +231,11 @@ foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
 if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $version $a.port) -join ' ')" }
 # side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
 # where it did (as the suite's launchers do; the listener table can take ~25 s to read, so only where another can be open)
+# a port this launch can't prove is its own fails the launch like any other failure here: the token file goes too
 if ($sideBySide) {
   $mine = Test-PortServedBy $a.port $owner.Id
-  if ($mine -eq $false) { throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
-  if ($null -eq $mine) { throw "Windows' listener table couldn't be read, so whether port $($a.port) is served by the Studio Pro that opened $App (pid $($owner.Id)) isn't known; don't write through it" }
+  if ($mine -eq $false) { Remove-TokenFiles; throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
+  if ($null -eq $mine) { Remove-TokenFiles; throw "Windows' listener table couldn't be read, so whether port $($a.port) is served by the Studio Pro that opened $App (pid $($owner.Id)) isn't known; don't write through it" }
 }
 $after = Get-VersionMcpPorts $version $owner.Id
 if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }

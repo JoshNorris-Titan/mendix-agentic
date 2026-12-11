@@ -183,7 +183,7 @@ test("a Studio Pro argument with whitespace in it is quoted, and one already quo
 
 test("the process-check switch counts only in a -WhatIf run, and says it was used", () => {
   withFixture({}, (f) => {
-    assert.match(whatIf(f, "real").out, /WhatIf: skipping the open Studio Pro checks/);
+    assert.match(whatIf(f, "real").out, /WhatIf: skipping the open Studio Pro and machine checks/);
     assert.match(fs.readFileSync(script, "utf8"), /\$skipProcs = \$dry -and \$env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'/);
   });
 });
@@ -247,10 +247,11 @@ test("apps.json's throwaway is written ~/Mendix/..., not one machine's user fold
 // ---------- SPB-094: the suite's open checks, side by side on 11.17.0 ----------
 // A -WhatIf run with the real process checks on, over a stand-in process list: a function named Get-CimInstance, defined
 // before the script runs, wins over the cmdlet in the script and in launch-core.ps1, so no real Studio Pro is looked at.
-function whatIfWithProcs(f, app, procs) {
+// the free memory is given (SPB_OPEN_APP_FREE_RAM_GB, a -WhatIf-only setting) so a busy machine can't refuse these
+function whatIfWithProcs(f, app, procs, extraEnv = {}) {
   const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; ExecutablePath = ${p.exe ? `'${p.exe}'` : "$null"}; CommandLine = $null }`).join(", ");
   const cmd = `function Get-CimInstance { @(${list}) }\n& '${script}' -App '${app}' -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`;
-  const env = { ...process.env, LOCALAPPDATA: f.local };
+  const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_FREE_RAM_GB: "64", ...extraEnv };
   delete env.SPB_OPEN_APP_SKIP_PROCESS_CHECK;
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env });
   return { status: r.status, out: r.stdout + r.stderr };
@@ -282,6 +283,33 @@ test("on 11.17.0 another Studio Pro of the version open is no refusal, as in the
     assert.equal(unknown.status, 1, unknown.out);
     assert.match(unknown.out, /REFUSE {2}A Studio Pro whose version can't be read is open \(pid 12/);
   });
+});
+
+// review round 3 (SPB-094): the suite's machine checks (launch.mjs machineProblems) run too, side by side or not
+test("an MCP port already listening, or too little free memory, refuses the launch, on 11.17.0 side by side too", async () => {
+  const net = await import("node:net");
+  const srv = net.createServer().listen(0, "127.0.0.1");
+  await new Promise((r) => srv.on("listening", r));
+  const held = srv.address().port;
+  try {
+    withSideBySide((f) => {
+      const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+      cfg.apps.v1117.port = held;
+      fs.writeFileSync(f.config, JSON.stringify(cfg));
+      const r = whatIfWithProcs(f, "v1117", [sp(10, "11.17.0")]);
+      assert.equal(r.status, 1, r.out);
+      assert.match(r.out, new RegExp(`REFUSE  port ${held} is already listening \\(pid ${process.pid}\\)\\. Close what holds it first`));
+      const low = whatIfWithProcs(f, "proof", [], { SPB_OPEN_APP_FREE_RAM_GB: "0.5" });
+      assert.equal(low.status, 1, low.out);
+      assert.match(low.out, /REFUSE  only 0\.5 GB of memory is free and a launch needs 1\.5 GB/);
+    });
+  } finally { srv.close(); }
+  // a real launch runs them before the lock and again inside it; the side-by-side port proof's failures remove the token
+  const src = fs.readFileSync(script, "utf8");
+  assert.match(src, /else \{ \$refusals \+= @\(Get-OpenProblems [^\n]*\) \+ @\(Get-MachineProblems\) \}/);
+  assert.match(src, /\$again = @\(Get-OpenProblems [^\n]*\) \+ @\(Get-MachineProblems\)/);
+  assert.match(src, /\$ram = if \(\$dry -and \$env:SPB_OPEN_APP_FREE_RAM_GB\)/, "the memory figure is taken only in a -WhatIf run");
+  for (const line of src.split(/\r?\n/).filter((l) => /\$mine/.test(l) && /throw/.test(l))) assert.match(line, /Remove-TokenFiles; throw/, line);
 });
 
 // review round 3 (SPB-090): the token's writer keeps its reader's name rule, and a non-string autonomous.app is refused
