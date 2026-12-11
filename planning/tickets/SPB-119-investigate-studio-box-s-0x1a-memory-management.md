@@ -25,3 +25,4 @@ studio-box crashed with bugcheck 0x1A (MEMORY_MANAGEMENT, 0x41792) three times o
 - [ ] Josh decides the fix (RAM swap, driver, BIOS); after it, studio-box runs a normal load (two Studio Pros) for a day without a 0x1A, or the limit stays and is said so
 
 ## Notes
+- 2026-12-11 ~11:27: 4th crash, same bugcheck 0x1A (0x41792), dump C:\WINDOWS\Minidump\121126-12078-01.dmp, about 30 s into a full `node --test` run with NO Studio Pro open and ~7.5 GB in use (C:\ProgramData\memlog and planning/reviews/load-test-2026-12-11/). So not memory exhaustion: points at faulty RAM or memory hardware, hit at moderate load. The crash zeroed files mid-write (main's git ref, the index, a just-created worktree's 428 files): repaired from git.
