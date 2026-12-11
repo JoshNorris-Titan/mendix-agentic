@@ -235,3 +235,6 @@ Releases: end of wave 1, end of wave 2.
 - Reviewer O on sb-laptop-tickets: no blockers; 3 should-fix (probe not re-runnable, SPB-134 crit 4 release not done, starter
   migrations.md range advice stale) + 9 nits. Sent back to laptop agent. Josh asked to commit Brookfield: chose "everything via Studio
   Pro, local only, no push". Laptop agent doing that first (commit-only button, never CommitandPush), then the fixes in a worktree here.
+- 2.30.0 + starter 2.3.1 shipped (e77aba6). SPB-077/134/091 done. Brookfield committed after clearing errors (new Main.Home_Web home,
+  IsValid flows, widgets, design props) BUT Studio Pro's "Commit locally" pushed it to the Team Server as a1586b6 "changes".
+  Josh: leave it. Bug ticket filed for the commit-locally route.

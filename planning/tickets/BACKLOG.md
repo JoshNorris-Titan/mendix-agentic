@@ -3,13 +3,13 @@
 
 # Backlog
 
-_148 tickets, 41 open._
+_149 tickets, 42 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 38 |
+| backlog | 39 |
 | ready | 2 |
 | blocked | 1 |
 | done | 99 |
@@ -198,6 +198,7 @@ _done · 8/8 done_
 | [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
 | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog | P3 | S |
+| [SPB-150](SPB-150-studio-pro-s-commit-commit-locally-pushed-on-11.md) | Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11) | bug | backlog | P2 | S |
 
 ## Closed
 
