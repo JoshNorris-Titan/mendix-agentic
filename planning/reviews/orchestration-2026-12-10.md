@@ -204,3 +204,7 @@ Releases: end of wave 1, end of wave 2.
 - Pre-release suite at 0f7fac3 (plugin+starter+planning, concurrency 2, under load): 867 / 861 / 0 fail / 6 skipped. No crash so far.
   Changelog reviewer: 16 findings taken in; doc/header fixes 92bd4c9 (reviewed). Filed SPB-132 (setup-approval scope), SPB-133
   (compare connect exit). Release 2.28.0 + starter 2.3.0 HELD for the SPB-097 live proof.
+- SPB-097 live proof on 11.12.6 throwaway: ALL PASS (revive --model-service reopen, --no-force left unsaved Studio Pro open,
+  event in Core/997 with mx check 0, end refuses). Titan Time's Studio Pro closed for it (to reopen at the end). Tokens redacted.
+- RELEASED mendix-agentic 2.28.0 + mendix-starter 2.3.0 (dependency ^2.28.0): 086160c = main = release = both tags.
+  Close-out agent for 056/099/097 running. Still running: SPB-093 on 11.15.
