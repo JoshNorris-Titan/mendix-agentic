@@ -33,7 +33,8 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
   word for word first, from the ticket system or from Josh's message): the reviewer reads it
   itself and forms its own view of the intent;
 - the plan file's path: the reviewer reads the **Gate 1 wording, Requirements, Out of scope and
-  Documents** sections, and nothing else in it;
+  Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
+  line lists every screen that can start a flow ending on a page);
 - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
   the reviewer can work out from history what this ticket changed;
 - the tier, the level and, at 4–5, its angle;
@@ -59,6 +60,8 @@ or the requirements.
 first when you show the reports. Driving with Josh: ask him whether to review again at that level.
 In a hands-off run: review again once at the recommended level (at 4–5, naming the angles it
 needs), and record the reason and the angles in `work/autonomous/<TICKET>-decisions.md`.
+In a hands-off run, also copy each reviewer's `TIER` line into that file as written (Gate 5 reads
+every tier recorded there: a change with no logic must be cosmetic in all of them).
 
 ## Judge the findings — dismissal costs evidence
 
@@ -67,6 +70,23 @@ Show every finding as the reviewer wrote it, unsoftened, with your verdict besid
 - **Fix it**: each fix its own edit, re-checked with `ped_check_errors`; or
 - **Refute it** with the exact live read that shows it is wrong (quote it); or
 - **Escalate it** to Josh under `# Questions`.
+
+**A fix that changes logic is re-run in the app before it counts as fixed.** A clean error check
+says the model compiles, not that the path still works. Whether a fix changes logic is decided
+by `rules/logic-or-wording.md` (in the suite's folder): a microflow, nanoflow, expression, rule or
+data source is logic; wording and styling aren't; when in doubt, it's logic. Such a fix is fixed
+only once the app has been saved, restarted on it (the ways `gate-5-prove` step 1 starts the app:
+`app-run.mjs --restart`, or `run-app.ps1 -Action stop` then `-Action start`) and the path the fix
+touches clicked through in the running app, as the role that uses it (the browser tools, or a
+short `screen-demo` script). Its verdict names **the path run and what was seen**:
+`fixed, re-run: <path, as which role> — <what the app did>`. Where Claude can't run the app
+(`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not re-run**, with the
+clicks that would prove it; those clicks go to Josh's list at Gate 5 (its `NOT RE-RUN` line).
+**In a hands-off run**, `role-screens.mjs` only signs in and reaches a screen: it never submits or
+saves. It re-runs a fix only when reaching the screen is the whole path. Where the path needs
+more (a submit, a save, a step through a flow) and no `screen-demo` script clicked it through,
+the verdict is **fixed, not re-run**, and the path goes on Gate 5's `NOT RE-RUN` line. A wording
+or styling fix counts once its error check is clean.
 
 The TEXT FILES, HYGIENE and ANONYMOUS ACCESS findings are judged the same way. The DEPLOY list
 is not a finding to fix: it goes unchanged into the summary (Gate 6), every item with its who and

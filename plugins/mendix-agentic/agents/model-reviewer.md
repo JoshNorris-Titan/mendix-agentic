@@ -27,8 +27,8 @@ first. A hook enforces this.
    holds it), and form your own view of what the change is for before reading anything the
    builder wrote. If there is no ticket file, say so in the report and review against the plan.
 3. Read the plan file the parent named: **only** the Gate 1 wording, Requirements, Out of scope
-   and Documents sections. Do not read the approach or decision log; they are the builder's
-   reasoning. Where the ticket asks for something the requirements leave out, or the other way
+   and Documents sections, and the **Demo** line under *How we'll know it worked*. Do not read
+   the approach or decision log; they are the builder's reasoning. Where the ticket asks for something the requirements leave out, or the other way
    round, that is a finding.
 4. **Say up front if the level is too low.** The level was picked for you. If what the ticket
    asks for, or what you find changed, deserves a deeper review (a security change reviewed at
@@ -183,6 +183,13 @@ path that answers the question.
 - Hard-coded values that belong in a constant.
 
 **UI**
+- **Every screen that can start a flow is in the demo.** When the change touches a flow that
+  opens a page or closes back to one at its end (a Show page or Close page at its end, or a
+  button that opens or closes a page after it), find from the live model every screen that can
+  start it: the flows that call it (and their callers, up to a page), the buttons and events on
+  pages and snippets that run it, menu items and the home page. The plan's **Demo** line must
+  list each one as a start screen. A screen missing from the list, or no list for such a flow, is
+  a finding (SHOULD FIX): the flow ends differently depending on where it started.
 - Every new widget has an explicit name.
 - No list sends an unbounded set of rows to the browser.
 - A widget rename breaks expression references to it; check them.

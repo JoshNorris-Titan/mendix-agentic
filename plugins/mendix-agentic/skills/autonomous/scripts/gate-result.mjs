@@ -8,7 +8,21 @@
 //                                                       (pre-commit-check/scripts/project-checks.mjs: lint, the
 //                                                       project's preCommit.checks) and `mx check` itself, and
 //                                                       records red instead if either fails, so a green Gate 5
-//                                                       can't skip them
+//                                                       can't skip them. First it asks whether the unit tests
+//                                                       ran clean after Gate 4 (run-unit-tests.mjs's record):
+//                                                       if not, Gate 5 is red and the run parks, unless the
+//                                                       change has no logic (SPB-106, unit-gate.mjs). A run
+//                                                       whose tests can't be proven (exit 3) passes, noted,
+//                                                       when the module counted at least one test.
+//   node gate-result.mjs 5 green --no-logic "<why>"     no clean unit-test run and the change is wording or
+//                                                       styling only (rules/logic-or-wording.md); refused unless
+//                                                       every recorded review tier is cosmetic: the plan's, and
+//                                                       work/autonomous/<T>-decisions.md's, which must exist,
+//                                                       hold a tier line, and name no logic or risk tier on any
+//                                                       line. Green, with "unit tests not run clean" and the
+//                                                       reason noted as "5_note". The reason is one quoted
+//                                                       argument, not starting with "-".
+// Any other words after green are refused.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
 // box-commit refuses a result recorded before the app last changed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -16,8 +30,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cfg, currentTicket } from "./approvals.mjs";
+import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES_VERSION } from "./gates-file.mjs";
+import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
 const MX = cfg.mx;
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -37,17 +52,47 @@ export const gatesFile = (ticket) => path.join(path.dirname(cfg.currentTicketFil
 
 const cli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (cli) {
-  const [gate, verdict, ...why] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const nl = argv.indexOf("--no-logic");
+  // the reason is the one argument after --no-logic; a missing one (or another flag in its place) is ""
+  const noLogic = nl < 0 ? undefined : (argv.splice(nl, 2)[1] ?? "");
+  const [gate, verdict, ...why] = argv;
   const reason = why.join(" ").trim();
   try {
     const ticket = currentTicket();
     if (!ticket) throw new Error("no current ticket (start.mjs)");
     if (!["4", "5"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 4|5 green | red "<reason>"');
     if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
+    if (noLogic !== undefined && !(gate === "5" && verdict === "green")) throw new Error("--no-logic goes only with gate-result.mjs 5 green");
+    if (noLogic !== undefined && (!noLogic.trim() || noLogic.trim().startsWith("-"))) throw new Error('--no-logic needs its reason, in quotes: --no-logic "<what the change touched, and why none of it is logic>"');
+    if (verdict === "green" && why.length) throw new Error(`unexpected words after green: ${why.join(" ")}${noLogic !== undefined ? '. Put the whole --no-logic reason in one pair of quotes' : ""}`);
     let result = verdict === "green" ? "green" : `red: ${reason}`;
+    const file = gatesFile(ticket);
+    const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+    // Gate 5 green needs the unit tests run since Gate 4, unless the change has no logic (SPB-106)
+    let note = null;
+    if (gate === "5" && verdict === "green") {
+      // every tier recorded for the change: the plan's forecast, then Gate 3's re-pick and the reviewers' TIER lines
+      // in the decisions file (read failing closed: a missing file, or a line naming a logic tier, refuses --no-logic)
+      const plan = planPath(ticket);
+      const decisionsFile = path.join(cfg.workspace, "work", "autonomous", `${ticket}-decisions.md`);
+      const u = unitTestVerdict({
+        unitOff: cfg.settings?.tests?.unit === false,
+        record: readRecord(cfg.workspace),
+        since: old && old.version === GATES_VERSION ? old["4_at"] ?? null : null,
+        planTiers: fs.existsSync(plan) ? tiers(fs.readFileSync(plan, "utf8")) : [],
+        decisions: fs.existsSync(decisionsFile) ? { from: `work/autonomous/${ticket}-decisions.md`, text: fs.readFileSync(decisionsFile, "utf8") } : null,
+        noLogic,
+      });
+      if (!u.ok) result = `red: ${u.reason}`;
+      else {
+        if (u.info) console.log(u.info);
+        if (u.note) { note = u.note; console.log(note); }
+      }
+    }
     // Gate 5 green also runs the checks that stop a commit: lint when the project turns it on, and its
     // own preCommit.checks. First, so anything they leave behind is in the fingerprint below.
-    if (gate === "5" && verdict === "green") {
+    if (gate === "5" && result === "green") {
       const pc = spawnSync(process.execPath, [path.join(here, "../../pre-commit-check/scripts/project-checks.mjs"), "--workspace", cfg.workspace], { encoding: "utf8" });
       process.stdout.write(pc.stdout || "");
       if (pc.status !== 0) {
@@ -60,18 +105,18 @@ if (cli) {
     if (gate === "5" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
       const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
-      const last = (r.stdout + r.stderr).trim().split("\n").pop();
+      // mx missing (Studio Pro not installed at that version) leaves no output: say so rather than crash
+      const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
       else if (fingerprint() !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run Gate 5 again";
       else console.log(`mx check: ${last}`);
     }
-    const file = gatesFile(ticket);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     // a file from before the six gates (no version marker) is started afresh, so an old "5" (the old review) can never
     // stand in for the new Gate 5 beside a new "4"
-    const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
     const gates = old && old.version === GATES_VERSION ? old : { version: GATES_VERSION };
     Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree });
+    if (note) gates[`${gate}_note`] = note; else delete gates[`${gate}_note`];
     fs.writeFileSync(file, JSON.stringify(gates, null, 2) + "\n");
     console.log(`${ticket} Gate ${gate}: ${result} (files ${gates[`${gate}_tree`].slice(0, 10)})`);
     if (result !== "green") process.exit(1);

@@ -94,6 +94,25 @@ When present:
 3. A failure caused by this change is fixed now (each fix re-checked); a failure that was already
    there is reported, not hidden.
 
+**In a hands-off run, a change with logic needs a clean unit-test run.** Whether the change has
+logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything beyond wording
+and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks this itself,
+from the record each `run-unit-tests.mjs` run leaves. A clean run is one after Gate 4's result,
+not a `--expect-red` run, that completed with exit 0 and ran at least one test. Exit 3 (the tests
+ran, but which ones can't be proven) also passes when the module counted at least one test, and
+the result notes that. Anything else makes Gate 5 red, and the run parks: no run, or none since
+Gate 4's result; a run that couldn't start or didn't complete (no password, no Unit Testing module
+or remote API, the app not answering or failing mid-run, a `TIMEOUT`; exit 2); a test that failed
+or didn't run (exit 1); no tests shown to have run; an unreadable record. A change with no logic
+passes with
+`gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
+unless every review tier recorded for it is cosmetic: the plan's, and those in
+`work/autonomous/<TICKET>-decisions.md` (Gate 3's re-pick and the reviewers' `TIER` lines). That
+file is read failing closed: it must exist and hold a tier line, and any line in it that names a
+logic or risk tier refuses. The result notes "unit tests not run clean" and the reason, and the
+report's `UNIT TESTS` line says the same. A session Josh
+drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
+
 ## 3. The changed screens, as each affected role, beside the approved design
 
 For every page in the plan's documents list, and every page that shows data the change affects:
@@ -221,7 +240,7 @@ never counts as passed.
 
 ```
 ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
-UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why> | none (this project has no unit tests)
+UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>; <the change has logic | no logic: why> | none (this project has no unit tests)
 CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
 SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
@@ -229,6 +248,7 @@ DESIGN       <the comparison page's path; per changed part: the differences name
 STYLE REACH  <style-reach.mjs RESULT line; the pages; before/after pictures, or the list for Josh when running the app is off> | no theme change
 NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>> | (tests.unit false) clicks to try
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
+NOT RE-RUN   <each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> | none
 ```
 
 Then Gate 6. Update the plan's **Status**.

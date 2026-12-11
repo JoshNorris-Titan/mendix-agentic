@@ -35,7 +35,7 @@ if (mode === 'review') {
       ``,
       `Ticket: ${a.ticket || '(none)'}`,
       `Ticket text: ${a.ticketFile || '(no ticket file: say so in your report)'}. Read it yourself first.`,
-      `Plan file: ${a.planPath}. Read only its Gate 1 wording, Requirements, Out of scope and Documents sections.`,
+      `Plan file: ${a.planPath}. Read only its Gate 1 wording, Requirements, Out of scope and Documents sections, and its Demo line.`,
       `Base (the commit the ticket started from): ${a.base || '(not given: work it out from the history)'}`,
       `Tier: ${a.tier}`,
       `Level: ${level}`,

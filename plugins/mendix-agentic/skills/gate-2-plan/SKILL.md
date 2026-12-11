@@ -86,7 +86,11 @@ With `Auto-approve: yes`:
    Then the **Demo** line: what `screen-demo` records (roles, path, one edge case): in the local
    app when Gate 4 closes (`screenDemo.target` `"app"`, the default), or in the deployed
    environment once the change is deployed (`"deployed"`), or "none" when nothing a user sees
-   changes.
+   changes. **A flow that opens a page or returns to one at its end** behaves differently
+   depending on where it was started, so one route proves little: the Demo line lists **every
+   screen that can start it**, found from the live model (the flows that call it, up to a page;
+   the buttons and events on pages and snippets that run it; menu items; the home page), and the
+   demo runs the flow once from each. Gate 4's reviewer checks the list is complete.
 5. **Set the review tier and a first review level** from the documents list. The level is
    picked again when the build ends, from what was actually built (`gate-3-build`); this one is
    the forecast. Take the highest tier any document hits:

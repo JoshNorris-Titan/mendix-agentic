@@ -181,7 +181,16 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    `node <scripts>/gate-result.mjs 5 green` (it runs the checks that stop a commit, lint and the
    project's `preCommit.checks`, then `mx check`), or `red "<reason>"` and park. A green that comes
    back red names what stopped it: fix it if it's the run's (a lint finding on what it built), then
-   Gate 4 and 5 again; otherwise park.
+   Gate 4 and 5 again; otherwise park. **No clean unit-test run since Gate 4** makes a green come
+   back red when the change has logic (`gate-5-prove` step 2, `rules/logic-or-wording.md`): no
+   run, one that couldn't start or complete (no password, no remote API, the app failing; exit 2),
+   a test that failed or didn't run (exit 1), or no tests shown to have run. A failure this run's
+   change caused is fixed, then Gate 4 and 5 again; otherwise park. Exit 3 (which tests ran
+   unproven) passes, noted, when the module counted at least one test. A change with no logic
+   (wording or styling only, every recorded tier cosmetic: the plan's and the decisions file's,
+   which must hold Gate 3's `**Tier:**` line and name no logic or risk tier anywhere) ends with
+   `gate-result.mjs 5 green --no-logic "<why>"`, and the summary says the unit tests weren't run
+   clean and why.
 5. **Commit:** `node <scripts>/commit.mjs`. It checks every gate, commits and pushes to
    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
    means the build didn't land: park, never go on to Gate 6.

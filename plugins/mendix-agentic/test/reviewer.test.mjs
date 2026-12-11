@@ -179,3 +179,29 @@ test("the workflow puts the project facts into each reviewer's and adjudicator's
   await run({ mode: "adjudicate", projectFacts: "House style: X", disputes: [{ id: "1", finding: "f", refutation: "r" }] });
   assert.match(prompts[0], /Project facts \(the project's rule files win[^\n]*\nHouse style: X/);
 });
+
+// SPB-109: a clean error check says the model compiles, not that the path works. A fix that changes logic counts
+// as fixed only once the app has been saved, restarted and the touched path clicked through; where Claude can't run
+// the app it is "fixed, not re-run" and the clicks go to Josh's list at Gate 5.
+test("Gate 4: a review fix that changes logic is re-run in the app before it counts as fixed", () => {
+  const judge = gate4.slice(gate4.indexOf("## Judge the findings"), gate4.indexOf("## Close the review"));
+  assert.match(judge, /\*\*A fix that changes logic is re-run in the app before it counts as fixed\.\*\*/);
+  assert.match(judge, /`rules\/logic-or-wording\.md`/);
+  assert.match(judge, /a microflow, nanoflow, expression, rule or\s+data source is logic; wording and styling aren't/);
+  assert.match(judge, /fixed\s+only once the app has been saved, restarted on it/);
+  assert.match(judge, /the path the fix\s+touches clicked through in the running app/);
+  assert.match(judge, /names \*\*the path run\s+and what was seen\*\*/);
+  assert.match(judge, /`fixed, re-run: <path, as which role> — <what the app did>`/);
+  assert.match(judge, /\(`allowRunApp` off, or no local run it can drive\), the verdict is \*\*fixed, not\s+re-run\*\*/);
+  assert.match(judge, /those clicks go to Josh's list at Gate 5/);
+  // a hands-off run's role-screens.mjs only reaches a screen: a path that needs a submit or save isn't re-run by it
+  assert.match(judge, /\*\*In a hands-off run\*\*, `role-screens\.mjs` only signs in and reaches a screen: it never submits or\s+saves/);
+  assert.match(judge, /Where the path needs\s+more \(a submit, a save, a step through a flow\) and no `screen-demo` script clicked it through,\s+the verdict is \*\*fixed, not re-run\*\*, and the path goes on Gate 5's `NOT RE-RUN` line/);
+  const prove = read(PLUGIN, "skills", "gate-5-prove", "SKILL.md");
+  assert.match(prove, /^NOT RE-RUN {3}<each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
+  // the line between logic and wording is drawn once, and names both gates that use it
+  const rule = read(PLUGIN, "rules", "logic-or-wording.md");
+  assert.match(rule, /\*\*Gate 4\*\* \(`gate-4-review`, \*Judge the findings\*\)/);
+  assert.match(rule, /\*\*Gate 5\*\* \(`gate-5-prove`, step 2\)/);
+  for (const w of ["microflow or nanoflow", "a rule", "an expression", "a data source"]) assert.ok(rule.includes(w), w);
+});
