@@ -1,0 +1,8 @@
+start 2026-12-11T14:28:34.7643471-06:00
+settings: model port 8795 from C:\Users\Josh\code\JoshNorris-Titan\Brookfield\.claude\mendix-project.json; args '--enable-automation-mode' from C:\Users\Josh\code\JoshNorris-Titan\Brookfield\.claude\mendix-project.json; token name brookfield-timesheet-isv from C:\Users\Josh\code\JoshNorris-Titan\Brookfield\.claude\mendix-project.json
+side by side: Studio Pro 11.12.6 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.12.6","before":7782,"after":7795,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T20-28-36-732Z.bak"}
+model service: 127.0.0.1:8795, token in C:\Users\Josh\AppData\Local\mendix-agentic\brookfield-timesheet-isv.model-token
+lock: brookfield is held by studiopro pid 33024
+mcp: {"port":7795,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+open-app exit: 0 (2026-12-11T14:31:31.6183871-06:00)

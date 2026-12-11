@@ -9,10 +9,10 @@ _147 tickets, 44 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 39 |
+| backlog | 38 |
 | ready | 2 |
 | in-progress | 1 |
-| in-review | 2 |
+| in-review | 3 |
 | done | 95 |
 | cancelled | 8 |
 
@@ -22,6 +22,7 @@ _147 tickets, 44 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | in-progress | P3 |  |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | in-review | P3 | S |
+| [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | in-review | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | in-review | P3 | M |
 
 ## Ready to pick up
@@ -138,7 +139,7 @@ _done · 8/8 done_
 | [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | cancelled | P2 | S |
 | [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | done | P3 | S |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
-| [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | backlog | P3 | S |
+| [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | in-review | P3 | S |
 | [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | done | P3 | S |
 | [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | done | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | done | P3 | S |

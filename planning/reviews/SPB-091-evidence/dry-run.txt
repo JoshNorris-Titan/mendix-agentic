@@ -1,0 +1,97 @@
+== git before
+main
+b1f78fd27408dbd7592ab62f3fff35a5692b404e
+177
+== config.mjs (kickoff's first check)
+exit 0
+{"workspace":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield","checkout":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\main","mpr":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\main\\App.mpr","version":"11.12.6","app":"brookfield-timesheet-isv","settings":{"suite":"2.8.1","_comment":"Project facts and settings the mendix-agentic suite reads. The checkout path is relative to the workspace root.","name":"Brookfield Timesheet ISV","checkout":"main","mpr":"App.mpr","mcpPort":7795,"studioProVersion":"11.12.6","allowRunApp":true,"backup":{"autoPush":true},"naming":{"rules":"starter"},"jira":{"site":"","project":"","server":"atlassian","cloudId":null,"postComments":true},"conventions":"starter","autonomous":{"app":"brookfield-timesheet-isv","reviewPort":8816,"modelPort":8795,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false},"localAppUrl":"http://localhost:8080","identity":{"modules":[],"marker":null},"workflow":{"rules":["CLAUDE.md"],"skip":[],"tests":null,"roleScreens":false},"standardMendixMode":false,"docs":{"emailCatalog":null},"keepInCheckout":[],"lint":{"enabled":false,"register":"docs/lint-register.md","exclude":["System"]},"tests":{"unit":true,"unitFolder":null,"newEndToEnd":true},"preCommit":{"checks":[]},"nextTask":{"from":"list"},"outward":{"forbid":[]},"cloud":{"appId":null,"subdomain":null,"proofOnDev":false},"screenDemo":{"target":"app","deployed":{"url":null,"changeAccounts":[]}},"reservedPorts":[],"trustWorkspace":true,"workspace":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield","checkoutDir":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\main","mprPath":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\main\\App.mpr","raw":{"suite":"2.8.1","_comment":"Project facts and settings the mendix-agentic suite reads. The checkout path is relative to the workspace root.","name":"Brookfield Timesheet ISV","checkout":"main","mpr":"App.mpr","mcpPort":7795,"studioProVersion":"11.12.6","allowRunApp":true,"backup":{"autoPush":true},"naming":{"rules":"starter"},"jira":{"site":"","project":""},"conventions":"starter","autonomous":{"app":"brookfield-timesheet-isv","reviewPort":8816,"modelPort":8795,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}},"problems":[]},"skip":[],"testsDir":null,"roleScreens":false,"runConfiguration":null,"commitVia":"git","loadPlugin":false,"mcpPort":7795,"modelPort":8795,"reviewPort":8816,"studioPro":"C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe","mx":"C:/Program Files/Mendix/11.12.6/modeler/mx.exe","studioProArgs":["--enable-automation-mode"],"stateDir":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\.claude\\state\\autonomous","servedDir":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\.claude\\state\\autonomous\\served","currentTicketFile":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\.claude\\state\\autonomous\\current-ticket","links":{"review":"http://127.0.0.1:8816"},"proven":true}
+app=brookfield-timesheet-isv version=11.12.6 proven=True mcpPort=7795 modelPort=8795 commitVia=git
+== kickoff: .mcp.json mendix server
+mendix url: http://localhost:7795/mcp
+== kickoff: pre-approval (interactive only)
+settings.json enabledMcpjsonServers=mendix enableAll=
+settings.local.json enabledMcpjsonServers=mendix enableAll=
+== kickoff: start.mjs NOT run (it would start a ticket and write state); its clean-checkout rule, read-only:
+start.mjs would refuse: the checkout has 177 uncommitted change(s)
+== mcp-ping (kickoff's MCP check)
+{"port":7795,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+exit 0
+== token file
+present: C:\Users\Josh\AppData\Local\mendix-agentic\brookfield-timesheet-isv.model-token, written 12/11/2026 14:28:36, port 8795
+== model.mjs list Projects$Module (finds the token, reads through the model service)
+exit 0
+[
+  {
+    "$ID": "5b243ade-c4d2-4084-b8cd-f1c24bfff00b",
+    "$Type": "Projects$Module",
+    "$UnitID": "",
+    "$BaseTypes": [
+      "Projects$FolderBase"
+    ],
+    "$QualifiedName": "Administration",
+    "sortIndex": -0.5,
+    "name": "Administration",
+    "fromAppStore": true,
+    "appStoreGuid": "d6d35b0e-c44b-4a28-987c-77aefcd027f5",
+    "appStoreVersionGuid": "d6d35b0e-c44b-4a28-987c-77aefcd027f5",
+    "appStoreVersion": "4.5.0",
+    "appStorePackageIdString": "23513",
+    "isThemeModule": false
+  },
+  {
+    "$ID": "2c29c7d2-a789-4017-8874-4b8b77afca63",
+    "$Type": "Projects$Module",
+    "$UnitID": "",
+    "$BaseTypes": [
+      "Projects$FolderBase"
+    ],
+    "$QualifiedName": "Atlas_Web_Content",
+    "sortIndex": 39,
+    "name": "Atlas_Web_Content",
+    "fromAppStore": true,
+    "appStoreGuid": "3bb40997-1175-4f44-9598-952b01f79179",
+    "appStoreVersionGuid": "3bb40997-1175-4f44-9598-952b01f79179",
+    "appStoreVersion": "4.3.0",
+    "appStorePackageIdString": "117183",
+    "isThemeModule": true
+  },
+  {
+    "$ID": "47deea1d-dc2a-4fb6-a5bf-094603a07628",
+    "$Type": "Projects$Module",
+    "$UnitID": "",
+    "$BaseTypes": [
+      "Projects$FolderBase"
+    ],
+    "$QualifiedName": "FeedbackModule",
+    "sortIndex": 4,
+    "name": "FeedbackModule",
+    "fromAppStore": true,
+    "appStoreGuid": "b744748a-81a0-4179-bc95-4d0bf637f0ae",
+    "appStoreVersionGuid": "b744748a-81a0-4179-bc95-4d0bf637f0ae",
+    "appStoreVersion
+== model.mjs list Microflows$Microflow (count)
+exit 0
+microflows: 61
+== workspace-doctor.mjs
+# Brookfield Timesheet ISV
+== ports ==
+  ok    ports mcpPort 7795, autonomous.reviewPort 8816, autonomous.modelPort 8795, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7795/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  ok    main is open in Studio Pro, pid 33024
+  ok    port 7795 is served by that same Studio Pro
+All clear.
+exit 0
+== git after
+main
+b1f78fd27408dbd7592ab62f3fff35a5692b404e
+177

@@ -1,0 +1,34 @@
+== close (clone's close-app.ps1 through sb-run)
+closed: brookfield-timesheet-isv (studiopro pid 33024); lock present: False
+close-app exit: 0
+lock present: False
+sb-run exit: 0
+
+== Brookfield checkout after (check-bf.ps1, idx-bf.ps1)
+git status: same as before (177 lines)
+index same: False
+mpr hash: 4C40627508DC931D452032229E70FCFAF18D672A8C46D768BF37F86D91AE6944
+branch main head b1f78fd27408dbd7592ab62f3fff35a5692b404e
+files differing from the backup (robocopy /L):
+	    New File  		      70	C:\Users\Josh\sb\brookfield-backup\App.mpr.lock
+	    Older     		     995	C:\Users\Josh\sb\brookfield-backup\project-settings.user.json
+	    Older     		  615722	C:\Users\Josh\sb\brookfield-backup\theme-cache\web\theme.compiled.css
+	    Older     		  869902	C:\Users\Josh\sb\brookfield-backup\theme-cache\web\theme.compiled.css.map
+	    Older     		  515978	C:\Users\Josh\sb\brookfield-backup\vendorlib\commons-io-2.17.0.jar
+	    Older     		  702952	C:\Users\Josh\sb\brookfield-backup\vendorlib\commons-lang3-3.18.0.jar
+	    Older     		   45024	C:\Users\Josh\sb\brookfield-backup\vendorlib\hamcrest-core-1.3.jar
+	    Older     		   1.0 m	C:\Users\Josh\sb\brookfield-backup\vendorlib\httpclient5-5.6.4.jar
+	    Older     		  955121	C:\Users\Josh\sb\brookfield-backup\vendorlib\httpcore5-5.4.3.jar
+	    Older     		  263675	C:\Users\Josh\sb\brookfield-backup\vendorlib\httpcore5-h2-5.4.3.jar
+	    Older     		  382708	C:\Users\Josh\sb\brookfield-backup\vendorlib\junit-4.13.1.jar
+	    Older     		   64579	C:\Users\Josh\sb\brookfield-backup\vendorlib\slf4j-api-2.0.9.jar
+	    Older     		   18597	C:\Users\Josh\sb\brookfield-backup\vendorlib\vendorlib-sbom.json
+studiopro: 0
+entries before 2012 now 2012
+staged blobs identical
+vendorlib working-tree changes vs index:
+
+== MCP port settings restored (set-mcp-port.mjs)
+{"version":"11.12.2","before":7782,"after":7787}
+{"version":"11.12.6","before":7795,"after":7782}
+No studiopro.exe running; no .mpr.lock under tt-proof or Brookfield.
