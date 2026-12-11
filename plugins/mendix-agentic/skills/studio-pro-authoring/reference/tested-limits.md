@@ -90,7 +90,7 @@ On `throwaway-1117` (MCP port 7800). `mx check` on a copy of the checkout afterw
 | JSON structure, import and export mapping | Created; `selectAllElements` + `mapAutomatically` through `call-method`: clean. Automatic mapping created entities `Root`, `Lines`, `Line` (and `Root_1`, … for the second mapping) in the domain model. |
 | `check-errors` after `call-method` in the same script | Stale: the export mapping's same-script check reported problems a check in its own call did not. The hooks don't let such a check clear anything (`after-tool.mjs`). |
 
-## A Call Java Action on a task queue, 11.12.6 (SPB-053, 2026-12-09)
+## A Call Java Action on a task queue, 11.12.6 and 11.15.0 (SPB-053, 2026-12-09; SPB-092, 2026-12-11)
 
 On the throwaway (11.12.6), module `MyFirstModule`, with `mx check` after every step
 (`planning/tools/prove-queue-commands.mjs` and `probe-queue-return-types.mjs`; evidence `planning/reviews/spb-053-evidence/`):
@@ -101,7 +101,7 @@ On the throwaway (11.12.6), module `MyFirstModule`, with `mx check` after every 
 | **A queued call to a Java action that returns a value** (`FeedbackModule.XSS_Sanitizer`, String) | **`CE7038`** "A Java action used for background execution must have a return type of 'Nothing'." The write itself is accepted and reads back. `queue-use` now refuses it. |
 | **A queued call to a microflow that returns a value** (Boolean) | **`CE7033`** "A microflow used for background execution must have a Microflow return type of 'Nothing'." `queue-use` refuses it too. |
 | Create a Java action (no parameters, returns Nothing) through the **model service** (`POST /model/units`, `JavaActions$JavaAction`) | Created, 0 errors (the connection refuses this, rows below). Not built or run; no `.java` was written. |
-| 11.15.0 | Not run (its Studio Pro was in use); a follow-up ticket. |
+| **11.15.0** (SPB-092, an Ameristar Orion X copy, module `Main`; evidence `planning/reviews/SPB-092-evidence/`) | The same as 11.12.6, every row above: the model service created `Main.ZZ053_JA_Void` (0 errors); `queue-use` with fixed and exponential retries, `queue-off` (and its refusal when not on a queue), `queue-use` again and `delete queue` all pass, 0 errors after each of 26 steps; `queue-use` refused `FeedbackModule.XSS_Sanitizer` (String) before writing; a queued call to a Boolean microflow is `CE7033`. |
 
 ## Queues, scheduled events and new microflows on 11.12.2 (SPB-055, 2026-11-19)
 
