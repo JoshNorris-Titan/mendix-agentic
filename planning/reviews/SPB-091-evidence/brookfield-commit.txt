@@ -122,3 +122,32 @@ remote: https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
 File Not Found
   The navigation fix is left in the checkout (mprcontents/b6/29/b62986ab-....mxunit modified, the 2 CE1613 gone).
   HEAD and origin/main b1f78fd; nothing committed or pushed; no .mpr.lock; no studiopro.exe.
+
+== Third attempt (2026-12-11): clear the 31 errors, keep home page RuntimeInstances ==
+  Opened Brookfield through sb-run (open-app -App brookfield, port 7795, MCP up).
+  CE0108 x5 ('IsValid' not in scope): microflow Core.VAL_AccountForm. Its StartEvent and the first activity
+    (Create variable IsValid = true) had no sequence flows at all; the flow began at Create variable EmailKey.
+    Fix: added 2 sequence flows over MCP (ped_update_document add /flows): Start -> Create IsValid -> Create EmailKey.
+    Read back: 26 flows, 0->2 and 2->3 present. The 5 CE0108 are gone.
+  CE0463 x25 (widgets): App > Tools > "Update Widgets..." opened a "Collecting widgets... / Searching Marketplace
+    for local widgets..." progress dialog; the script pressed its Cancel, and the dialog was later found gone.
+    On the next mx check all 25 CE0463 were gone (the update appears to have finished; nothing else was pressed).
+  CE6087 (design properties): with Studio Pro closed, `mx rename-design-properties <full path>\App.mpr`
+    -> "Renamed 30 Design Properties across 4 documents." CE6087 gone.
+    SIDE EFFECT: mx saved the app in the combined MPR v1 format (App.mpr 20.6 MB, mprcontents emptied).
+    (A relative path makes it throw ArgumentNullException 'path' before loading.) Backup of that v1 file:
+    laptop C:\Users\Josh\sb\bf-App.mpr.v1-after-rdp.bak. Reopening in Studio Pro 11.12.6 converted it back to
+    v2 by itself: App.mpr 90 KB, 531 .mxunit files, git status back to 179 lines with the same non-model entries.
+  mx check now: 16 errors, all [CE2729], exit 1. NEW kind, not one of the 31:
+    "No access to entity 'System.XASInstance'" and "No read access to attribute XASId / createdDate /
+    AllowedNumberOfConcurrentUsers / PartnerName / CustomerName" for user roles RoleA and RoleB, at Data grid 2
+    'dataGrid21' (Administration.RuntimeInstances). They showed up once the widgets were updated.
+    Cause: RuntimeInstances allows only Administration.Administrator, but as the profile's home page RoleA and
+    RoleB (Atlas_Core.User, System.User, Main.RoleX, Core.RoleX) reach it too, and they lack System.Administrator.
+    Not a template fix of the same kinds, and fixing it contradicts "keep RuntimeInstances" (options: per-role home
+    page with Administrator -> RuntimeInstances and another page as default; or a different default home page;
+    or grant RoleA/RoleB System.Administrator, a security change). STOPPED; no commit.
+  End state: Studio Pro closed (close-app), 11.12.6 port back to 7782, no .mpr.lock, no studiopro.exe.
+    HEAD and origin/main b1f78fd, "## main...origin/main" (ahead 0), 179 status lines, model in v2.
+    Uncommitted model changes left in place: nav home page + menu item -> RuntimeInstances, the 2 flows in
+    Core.VAL_AccountForm, widget updates, 30 design properties renamed.
