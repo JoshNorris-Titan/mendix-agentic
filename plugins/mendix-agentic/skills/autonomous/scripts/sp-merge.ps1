@@ -77,8 +77,23 @@ function Commit-Locally($d, $main) {
   Press $item
   Wait-CommitClosed
 }
+# SPB-050: when the app has errors, Studio Pro's Commit first asks a Warning, "The project contains errors. Do you
+# still want to commit?" (_Yes / _No, named only by their text; seen on 11.15). Nothing is ever committed over errors
+# (Josh, SPB-050): answer No, which commits nothing and frees Version Control, and fail naming the cause. Any other
+# Warning there is answered No (or Cancel) the same way and fails with its own words.
+function Refuse-CommitWarning($w) {
+  $m = Get-Message $w
+  $no = Find-Button $w 'No'; if (-not $no) { $no = Find-Button $w 'Cancel' }
+  if ($no) { try { Press $no } catch {} }
+  $until = (Get-Date).AddSeconds(15)
+  while ((Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Warning' }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+  $left = if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Warning' }) { " Studio Pro's Warning is still open: answer it No there." } else { '' }
+  if ($m -like '*contains errors*') { Fail "ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.$left" }
+  Fail "Studio Pro asked before committing: '$m'. Answered No; nothing was committed.$left"
+}
 function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
-  $d = Expect @('Commit') 90
+  $d = Expect @('Commit', 'Warning') 90
+  if ($d.Current.Name -eq 'Warning') { Refuse-CommitWarning $d }
   # the ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by its name
   $e = Find-In $d 'Message' $CT::Edit
   if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }

@@ -85,6 +85,12 @@ the workspace the command runs in, and a session in a workspace may run version 
   commit itself raises (the first one for this Windows user) can't be seen beforehand: the commit times out,
   the refusal names the box, and the commit may still land once he answers it, so never run it again. If the commit was made, only the push is missing:
   once he has signed in, run `push`, never commit twice.
+- **An app with errors is never committed** (SPB-050). When the app has errors, Studio Pro's Commit (seen on 11.15) asks "The project
+  contains errors. Do you still want to commit?" before its Commit window; `vc.mjs` answers **No**, nothing
+  is committed, and the refusal starts "ERRORS: the app has errors". That holds for a commit and for the
+  local commit a pull makes first (the pull then doesn't run). Fix the errors (`check-all.mjs`, `mx check`),
+  then run the step again; his ask is given back. If the refusal says the Warning is still open, Josh answers
+  it No in Studio Pro.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
 - **After a commit, merge or pull made outside Studio Pro** (git, another tool, or Josh in another window), Studio Pro
   still holds its own copy of the model in memory, and the next save writes that copy over what the merge put on

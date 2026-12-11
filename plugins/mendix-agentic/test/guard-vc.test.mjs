@@ -507,3 +507,35 @@ test("a commit goes ahead whatever Josh's latest message says, and spends none o
   assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).combine, "rebase");
   // a hands-off run or a subagent is still refused (tested above)
 });
+
+// SPB-050: Studio Pro asks "The project contains errors. Do you still want to commit?" before its Commit window when
+// the app has errors (11.15). sp-merge answers No, commits nothing and fails naming the cause; vc.mjs then gives the
+// ask back (nothing changed), unless the Warning couldn't be closed.
+test("a commit over model errors is answered No and fails naming the errors", async () => {
+  const { untouched } = await import("../lib/vc-pass.mjs");
+  const ps = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1"), "utf8");
+  const cw = ps.slice(ps.indexOf("function Commit-Window"), ps.indexOf("function Select-Radio"));
+  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n\s+if \(\$d\.Current\.Name -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/,
+    "the Commit window step waits for the Warning too, and refuses it before touching the window");
+  const rw = ps.slice(ps.indexOf("function Refuse-CommitWarning"), ps.indexOf("function Commit-Window"));
+  assert.ok(rw.includes("Find-Button $w 'No'"), "answers No");
+  assert.ok(!/'Yes'/.test(rw), "never answers Yes");
+  // the failure lines, as vc.mjs reads them: settled when the Warning closed, unsettled when it is still open
+  const fails = [...rw.matchAll(/Fail "([^"]+)"/g)].map((x) => x[1]);
+  assert.equal(fails.length, 2);
+  const errors = fails.find((f) => f.startsWith("ERRORS:"));
+  assert.ok(errors && /the app has errors/.test(errors) && /nothing was committed/.test(errors), "names the cause");
+  const left = (rw.match(/\{ " (Studio Pro's Warning is still open[^"]+)" \}/) ?? [])[1];
+  assert.ok(left, "says when the Warning is still open");
+  for (const f of fails) {
+    const closed = `FAILED: ${f.replace("$left", "")}`, open = `FAILED: ${f.replace("$left", ` ${left}`)}`;
+    assert.equal(untouched({ before: "abc", after: "abc", failed: closed }), true, `ask given back: ${closed}`);
+    assert.equal(untouched({ before: "abc", after: "abc", failed: open }), false, `ask kept while the Warning is open: ${open}`);
+  }
+});
+
+test("sp-merge.ps1 parses", { skip: process.platform !== "win32" }, () => {
+  const file = path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1").replace(/'/g, "''");
+  const r = spawnSync("powershell", ["-NoProfile", "-Command", `$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile('${file}', [ref]$null, [ref]$e); $e.Count`], { encoding: "utf8" });
+  assert.equal(r.stdout.trim(), "0", r.stderr);
+});
