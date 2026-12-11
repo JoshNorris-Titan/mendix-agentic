@@ -1,0 +1,94 @@
+// SPB-097: a new app's setup runs jobs.mjs itself, so it needs the model service and a write approval. These checks
+// keep that true: the workspace the starter makes gets the model-service settings (the suite's setup.mjs, run on a
+// throwaway workspace filled from the starter's template) and a launch that starts the service; and the setup skills
+// name the commands that reopen Studio Pro with it and start and end setup's approval, each a script the suite has.
+// Nothing here opens Studio Pro or reads the real ~/.claude.json. Run with: node --test plugins/mendix-starter/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { readSettings } from "../../mendix-agentic/lib/settings.mjs";
+import { launchSettings } from "../../mendix-agentic/skills/open-studio-pro/scripts/launch.mjs";
+
+const STARTER = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SUITE = path.join(STARTER, "..", "mendix-agentic");
+const SKILLS = path.join(STARTER, "skills");
+const read = (...p) => fs.readFileSync(path.join(SKILLS, ...p), "utf8");
+const SUITE_RUNNER = path.join(STARTER, "scripts", "suite.mjs");
+
+// A workspace as scaffold-workspace makes it: the templates filled, the checkout with its .mpr.
+function newWorkspace() {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-starter-ms-"));
+  const t = path.join(SKILLS, "scaffold-workspace", "templates");
+  const fill = (f) => fs.readFileSync(path.join(t, f), "utf8").replace(/\{\{PORT\}\}/g, "7790").replace(/\{\{NAME\}\}/g, "Orion X")
+    .replace(/\{\{CHECKOUT\}\}/g, "main").replace(/\{\{MPR\}\}/g, "OrionX.mpr").replace(/\{\{STUDIO_PRO_VERSION\}\}/g, "11.15.0");
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.mkdirSync(path.join(ws, "main"));
+  fs.writeFileSync(path.join(ws, "main", "OrionX.mpr"), "");
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), fill("mendix-project.json"));
+  fs.writeFileSync(path.join(ws, ".claude", "settings.json"), fill("settings.json"));
+  fs.writeFileSync(path.join(ws, ".mcp.json"), fill("mcp.json"));
+  fs.writeFileSync(path.join(ws, ".gitignore"), fs.readFileSync(path.join(t, "gitignore"), "utf8"));
+  return ws;
+}
+
+test("the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the model-service settings and a launch that starts the service", () => {
+  const ws = newWorkspace();
+  try {
+    // before: the template alone has no model service (what SPB-054 found)
+    assert.equal(launchSettings(readSettings(ws)).settings.modelApp, null);
+    const r = spawnSync(process.execPath, [SUITE_RUNNER, "skills/autonomous/scripts/setup.mjs"], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_AGENTIC_ROOT: SUITE, CLAUDE_PROJECT_DIR: ws } });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.doesNotMatch(r.stdout, /left for a person/, r.stdout);
+    const project = readSettings(ws);
+    assert.equal(project.autonomous.app, "orion-x");
+    assert.equal(project.autonomous.modelPort, 8790);
+    // the rest of the template is kept
+    assert.equal(project.conventions, "starter");
+    assert.equal(project.allowRunApp, true);
+    const s = launchSettings(project).settings;
+    assert.deepEqual([s.modelApp, s.modelPort, s.port], ["orion-x", 8790, 7790]);
+    assert.deepEqual(s.args, [], "Josh's own launch adds no automation mode");
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+// every `suite.mjs <path>` line in the starter's setup docs that names one of these scripts, as [file, path, args]
+const NEEDED = ["skills/autonomous/scripts/setup.mjs", "skills/open-studio-pro/scripts/revive.mjs", "skills/autonomous/scripts/setup-approval.mjs"];
+function suiteCalls(text) {
+  return [...text.matchAll(/scripts\/suite\.mjs"? (skills\/\S+?\.mjs)([^`\n]*)/g)].map((m) => [m[1], m[2].trim()]);
+}
+
+test("setup's skills reopen Studio Pro with the model service and start and end setup's approval, with scripts the suite has", () => {
+  const ws = read("scaffold-workspace", "SKILL.md");
+  const calls = suiteCalls(ws);
+  const has = (p, args) => calls.some(([cp, ca]) => cp === p && ca === args);
+  assert.ok(has("skills/autonomous/scripts/setup.mjs", ""), "scaffold-workspace runs setup.mjs");
+  assert.ok(has("skills/open-studio-pro/scripts/revive.mjs", "--model-service"), "scaffold-workspace runs revive.mjs --model-service");
+  assert.ok(has("skills/autonomous/scripts/setup-approval.mjs", "start"), "scaffold-workspace starts setup's approval");
+  // revive before the approval, both after the connection check (check 3)
+  assert.ok(ws.indexOf("revive.mjs --model-service") < ws.indexOf("setup-approval.mjs start"));
+  assert.ok(ws.indexOf("3. **Connection:**") < ws.indexOf("revive.mjs --model-service"));
+  const setup = read("new-mendix-project", "SKILL.md");
+  assert.ok(suiteCalls(setup).some(([p, a]) => p === "skills/autonomous/scripts/setup-approval.mjs" && a === "end"), "new-mendix-project ends setup's approval");
+  assert.match(setup, /renew setup's approval \(`setup-approval\.mjs start`/);
+  const manual = read("new-mendix-project", "reference", "manual-steps.md");
+  assert.match(manual, /final pass \(setup's approval renewed first/);
+  assert.match(manual, /`setup-approval\.mjs end` closes setup's approval/);
+  // each named script is in the suite, and setup-approval.mjs takes the words used
+  for (const p of NEEDED) assert.ok(fs.existsSync(path.join(SUITE, p)), `${p} is in the suite`);
+  const usage = fs.readFileSync(path.join(SUITE, "skills", "autonomous", "scripts", "setup-approval.mjs"), "utf8");
+  for (const w of ["start", "end", "status"]) assert.match(usage, new RegExp(`cmd === "${w}"`));
+  assert.match(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "scripts", "revive.mjs"), "utf8"), /args\.includes\("--model-service"\)/);
+});
+
+test("the scheduled events are parked only when jobs.mjs is still refused, not because setup lacks the service or the approval", () => {
+  const manual = read("new-mendix-project", "reference", "manual-steps.md");
+  assert.doesNotMatch(manual, /Only if `jobs\.mjs` is refused \(no model\s+service, or no write approval\)/);
+  assert.match(manual, /Only if `jobs\.mjs` is still refused/);
+  const jobs = read("scaffold-core-module", "reference", "scheduled-jobs.md");
+  assert.match(jobs, /A setup run has both from its workspace step/);
+  assert.match(read("scaffold-core-module", "SKILL.md"), /In a setup run both have what\s+they need from step 1/);
+});

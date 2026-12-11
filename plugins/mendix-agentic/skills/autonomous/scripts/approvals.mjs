@@ -8,6 +8,8 @@
 // other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan
 // approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).
 // The approval hook (the plugin's hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.
+// Model writes (writeGate, at the bottom) also pass in a session Josh drives on his Gate 1 approval, and in a new app's
+// setup, before any ticket work, on setup's own approval (setupGate, setup-approval.mjs; SPB-097).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";

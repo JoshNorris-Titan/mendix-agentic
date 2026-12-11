@@ -51,12 +51,15 @@ from the templates.
 
 There is no B2 any more: Claude creates the scheduled event `ChangeLog_Prune` itself with the suite's
 `jobs.mjs` (`scaffold-core-module` step 6, `scaffold-core-module/reference/scheduled-jobs.md`). The other
-numbers stay as they were, so every mention of B1 or B5–B8 still holds. Only if `jobs.mjs` is refused (no model
-service, or no write approval) is the event parked as a B6 row.
+numbers stay as they were, so every mention of B1 or B5–B8 still holds. Setup has what `jobs.mjs` needs (SPB-097):
+step 1 reopens Studio Pro once with the model service (`revive.mjs --model-service`) and records setup's write
+approval (`setup-approval.mjs start`). Only if `jobs.mjs` is still refused (the model service couldn't be started,
+or the approval ran out and couldn't be renewed) is the event parked as a B6 row.
 
-After Josh says Sitting B is done, Claude's final pass: whole-app `ped_check_errors` (below), app
+After Josh says Sitting B is done, Claude's final pass (setup's approval renewed first with
+`setup-approval.mjs start`, so a parked event can be made now): whole-app `ped_check_errors` (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
-and as one test account. The result goes in `work/setup.md`.
+and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval.
 
 ## The whole-app error check
 

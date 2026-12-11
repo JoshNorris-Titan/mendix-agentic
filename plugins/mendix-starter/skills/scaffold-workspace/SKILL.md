@@ -107,7 +107,18 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
    (`JoshNorris-Titan/mendix-agentic`). If it names a folder, stop and tell Josh. The suite's
    README (*Moving off the laptop folder*) has the fix, and it uninstalls the suite from every
    project, so it's his call.
-4. Create the private GitHub repo and set it as `origin`. It always pushes as
+4. Switch the model service's settings on, from the workspace root (SPB-097):
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup.mjs
+   ```
+
+   It writes the `autonomous` block into `.claude/mendix-project.json`: `app` (the app name in
+   kebab-case) and `modelPort` (`mcpPort + 1000`), which make the suite's launches start Studio Pro's
+   model service; it also pre-approves the `mendix` server and makes `work/tickets/`. The suite's
+   scripts that write through that service (`jobs.mjs` for the scheduled events, `restructure.mjs`
+   for moves, `security.mjs`, `settings.mjs`) need both. Nothing here starts a hands-off run.
+5. Create the private GitHub repo and set it as `origin`. It always pushes as
    JoshNorris-Titan, whichever GitHub login is active:
 
    ```
@@ -165,6 +176,28 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
    `mendix-project.json` to match. If this session was started outside the workspace, record
    "not run: start `claude` in <Workspace> and run `/new-mendix-project` again; it resumes from
    the ledger" and stop.
+
+   Then the **model service** (SPB-097). The Studio Pro Josh opened at the kickoff has none, so it is
+   reopened once through the suite, now, before Sitting A, while nobody is working in it:
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs --model-service
+   ```
+
+   It prints `answering: … model service answering on <modelPort>` when both answer, and otherwise
+   closes that Studio Pro and opens the app again on the same port with the model service (up to about
+   15 minutes; run it as a background command and wait). A new or freshly downloaded app has nothing
+   unsaved. If it refuses or still has no model service, record that in the ledger and go on: the
+   scripts that need it park their items (Sitting B6). Then record setup's approval for its model
+   writes:
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs start
+   ```
+
+   Josh starting `/new-mendix-project` is that approval. It covers only this app's setup: it ends at
+   `setup-approval.mjs end` after the final pass, after 24 hours (a resumed setup runs `start` again),
+   and the moment ticket work starts; a hands-off run never takes it.
 4. **Backup:** run the backup once by hand for the first push (`echo '{}' |
    CLAUDE_PROJECT_DIR="<Workspace>" node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" hooks/auto-push.mjs`), then
    confirm `git log origin/main -1` in the workspace shows it and `git ls-files` lists only

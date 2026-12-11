@@ -18,5 +18,11 @@ The setup steps call the suite's tools (running the app, reading units, the unit
 cloud reader, the hooks) through `scripts/suite.mjs`, which finds the installed suite and runs the
 script inside it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/app-run.mjs`.
 
+Setup also writes through Studio Pro's model service (the scheduled events, with the suite's `jobs.mjs`). Its
+workspace step switches the service's settings on (the suite's `setup.mjs`), reopens the Studio Pro Josh created the
+app in once through the suite so the service runs (`revive.mjs --model-service`), and records setup's own write
+approval (`setup-approval.mjs start`, ended with `end` after the final pass). That approval is for the app's setup
+only: never a hands-off run, never once ticket work starts, at most 24 hours at a time.
+
 Decisions behind every piece are in `docs/starter-decisions.md` at the repository root. History
 before 1.0.0, when the suite and the starter were one plugin, is in the suite's `CHANGELOG.md`.

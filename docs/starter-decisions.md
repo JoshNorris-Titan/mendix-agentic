@@ -134,6 +134,15 @@ End-to-end tests are left out of the starter on purpose.
   Time. *Superseded in part (2026-11-03, shipped in suite 1.12.0): Josh
   chose Titan Time's full lane, so the screenshot comparison is back: committed reference pictures
   per mirror page, compared on the screens a style change reaches, with one look from Josh.*
+- **Setup writes through the model service on its own approval (2026-12-11, SPB-097).** The workspace step
+  switches the model service's settings on (the suite's `setup.mjs`), reopens the Studio Pro Josh created the app in
+  once through the suite so the service runs (`revive.mjs --model-service`, before Sitting A), and records setup's
+  write approval (`setup-approval.mjs start`; `end` after the final pass). Starting `/new-mendix-project` is the
+  approval. It is narrow: a session Josh drives only (never a hands-off run), the workspace's own app, while
+  `work/setup.md` exists and before any ticket work, 24 hours at a time. So `jobs.mjs` makes the scheduled events in
+  setup, and Sitting B6 only gets them when the service can't be started. Rejected: a `jobs.mjs`-only approval (the
+  move into `997. Scheduled Events` is `restructure.mjs`), a fake Gate 1 record for setup (it would look like ticket
+  work and outlive setup), and asking Josh to open Studio Pro through the suite at the kickoff (one more step for him).
 
 ## Mendix practices we never follow
 

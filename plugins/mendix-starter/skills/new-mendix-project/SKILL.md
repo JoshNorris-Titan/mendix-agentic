@@ -36,7 +36,7 @@ subagents, so the main session launches every helper.
 
 | Phase | Who | What | Skill |
 |---|---|---|---|
-| 1 | main | Workspace, connection, project file, the two generated private values, `work/setup.md` with the resolved table | `scaffold-workspace` |
+| 1 | main | Workspace, connection, project file, the two generated private values, `work/setup.md` with the resolved table; the model service (Studio Pro reopened once through the suite) and setup's write approval (`setup-approval.mjs start`) | `scaffold-workspace` |
 | 2 | main | Connection re-test (only if `tested-limits.md` has no section for this Studio Pro version) | `studio-pro-authoring` → re-test |
 | 3 | main | Modules, folders, constants switch | `scaffold-model-structure` |
 | 4 | main | Security: project settings, module and user roles, Core.Account and its access rules | `scaffold-security` (model part) |
@@ -62,13 +62,19 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
   spread into later steps (a broken domain model, a security error); then say what failed and
   what fixes it.
 - **Quiet.** No messages between the kickoff summary, the Sitting A handout and the final
-  report. The gates do not apply to setup: starting the skill approves the setup steps.
+  report. The gates do not apply to setup: starting the skill approves the setup steps. For the
+  suite's scripts that write through the model service (`jobs.mjs`, `restructure.mjs`), whose gate
+  would otherwise wait for a ticket's approval, step 1 records that as setup's own approval
+  (`skills/autonomous/scripts/setup-approval.mjs start`, through `scripts/suite.mjs`). It covers this
+  app's setup only: never a hands-off run, never once ticket work starts, at most 24 hours from its
+  last `start`, and never after `end`.
 - **Claude runs the app.** Josh never presses F5; `allowRunApp` is true in a starter workspace.
 - **Every write is checked**, and setup itself commits nothing in the checkout. The first commit comes
   after setup, in the next session, through the suite's `version-control` skill (no ask needed), or
   Josh commits it himself; never plain git.
 - **Resume, never restart.** Each step finds before it creates. On a new session, read
-  `work/setup.md`, `park.mjs --list`, and carry on from the first step not passed.
+  `work/setup.md`, `park.mjs --list`, renew setup's approval (`setup-approval.mjs start`; it refuses once
+  setup has ended or ticket work has started), and carry on from the first step not passed.
 - **Ledger.** After each step, its row in `work/setup.md`: passed / parked (why, and what clears
   it) / failed, with the checks' one-line results. Settings that are placeholders (roles,
   objects) go under "Rename later".
@@ -93,4 +99,8 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
        by side (Gate 1).
 3. When Josh says Sitting B is done: the final pass in `reference/manual-steps.md` (whole-app
    error check, every parked document, app run, unit tests, browser sign-in), and its result in
-   `work/setup.md`.
+   `work/setup.md`. Then end setup's approval, so later model writes wait for a ticket's own:
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs end
+   ```

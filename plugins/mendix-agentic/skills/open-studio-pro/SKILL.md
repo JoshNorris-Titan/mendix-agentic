@@ -146,3 +146,10 @@ A running session's connection picks it up by itself, so no `/mcp` is needed. It
 **It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
 on its own: its model-structure step runs it after every module creation. In any other project, or
 any other step, run it only when Josh asks; otherwise tell him Studio Pro isn't answering and stop.
+
+**`--model-service` (the starter's setup, SPB-097).** Answering then also means the model service answers
+(`autonomous.app` and `autonomous.modelPort`, the token the suite's launch wrote, a list of modules read with it). The
+Studio Pro Josh opened himself at a new app's kickoff has no model service, so when MCP answers but the model service
+doesn't, it is closed and reopened the same way, which starts the service. Exit 2 when the workspace has no
+model-service settings. The starter's workspace step runs it once, before Sitting A, while nobody is working in that
+Studio Pro.
