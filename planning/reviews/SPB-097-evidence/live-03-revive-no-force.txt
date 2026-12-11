@@ -1,0 +1,37 @@
+# Step 3: revive.mjs --model-service --no-force with an unsaved edit in Studio Pro
+Setup: Studio Pro 11.12.6 closed politely (pid 1368, no prompt) and opened by hand again (pid 11796, no arguments, so no model service). In its editor, Core.SCE_ChangeLog_Prune_Guarded opened from App Explorer and an Action activity added (tab shows the unsaved dot; .mpr and the unit's .mxunit times unchanged at 12:01:57). Screenshot: live-03-unsaved-edit-before.png
+$ cd C:/Users/josh52/Mendix/spb-throwaway && node <repo>/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs --model-service --no-force
+started 2026-12-11T12:04:21-06:00; repo HEAD 1c06b61
+answering: port 7796, but not the model service (the model service on 8796 didn't answer (ECONNREFUSED); 3 tries 20 s apart); Studio Pro was opened without it, so it is reopened through the suite
+studiopro pid 11796 didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again
+exit: 1
+ended 2026-12-11T12:05:24-06:00
+--- after:
+11796 "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr" 
+4400 "C:\Program Files\Mendix\11.15.0\modeler\studiopro.exe" --web-server-port=8803 --web-server-host=127.0.0.1 --web-server-access-token=<redacted> "C:\Users\Josh\Mendix\spb-1115-proof\main\App.mpr" 
+7720 "C:\Program Files\Mendix\11.15.0\modeler\studiopro.exe" --web-server-port=8804 --web-server-host=127.0.0.1 --web-server-access-token=<redacted> "C:\Users\Josh\Mendix\spb-1115-proof-b\main\App.mpr" 
+.mpr.lock: {"SessionId":"802f73d7-6d7a-40f2-b44b-f1bd3d4e8b27","ProcessId":11796}
+Studio Pro left showing its own prompt 'Do you want to save the changes to SCE_ChangeLog_Prune_Guarded [Core]?' (Save / Discard / Cancel): live-03-save-prompt-left-open.png. The only top-level window is the main one; the prompt sits inside it.
+Then (by this proof, the edit being its own): clicked Discard; Studio Pro then finished the close revive had asked for and exited within 20 s; .mpr.lock gone; the .mpr's time still 12:01:57 (the edit never reached disk).
+
+# Then, as the NOT-CLOSED message says (Josh has closed it), run it again:
+$ node revive.mjs --model-service --no-force   (no Studio Pro holding the app)
+started 2026-12-11T12:06:21-06:00
+not answering: port 7796, 3 tries 20 s apart ({"port":7796,"error":"ECONNREFUSED"})
+SPB Throwaway.mpr isn't open in Studio Pro; opening it
+  == SPB Throwaway
+    checkout:   C:\Users\josh52\Mendix\spb-throwaway (branch main; the project's is main)
+    model:      C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr (last saved by Studio Pro 11.12.6)
+    studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+    mcp port:   7796
+    arguments:  (none)
+    model svc:  127.0.0.1:8796 (a new token for spb-throwaway at launch)
+    free RAM:   2.2 GB (needs 1.5 GB)
+  port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-07-03-651Z.bak"}
+  model service: 127.0.0.1:8796, token in C:\Users\josh52\AppData\Local\mendix-agentic\spb-throwaway.model-token
+  lock: SPB Throwaway is held by studiopro pid 11532
+  mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model service answering on 8796
+restarted: answering again on port 7796; a running session's connection picks it up by itself
+exit: 0
+ended 2026-12-11T12:07:37-06:00
