@@ -186,3 +186,12 @@ Releases: end of wave 1, end of wave 2.
   --off loses ports, workspace copy takes original's id; nits. Told the agent this is the last round; I check round 4 myself by probes.
 - Reviewer L (099/056 round 2): no blocker. Last round sent: ds-smoke regex swallows child read failure (exit 0); batch index fallback
   mis-assigns a dropped path; uncaught reads exit with the 'differences/flagged' code; 200-call cap too tight; nits. I verify by probes.
+- 056 round 3 (26d8050): I re-ran review-l probes: dropped path errors, 150-entity DM ok (171 calls), build-numbered 11.12.6 ok,
+  compare read failure exit 2, ds-smoke READ FAILED exit 2. mf-build 18/18. MERGED 23490ea. Waiting: 097 round 4.
+- 2026-12-11 11:09 studio-box blue-screened again (0x1A 0x41792, 4th; dump 121126-12078-01.dmp) while the 2.28.0 pre-release full
+  suite ran on main 7754303. The crash zeroed .git/refs/heads/main and .git/index: restored main from its reflog to 7754303
+  (fsck clean; broken copies in scratchpad/git-crash-backup), index rebuilt with git reset (working tree untouched).
+- PAUSED at Josh's request. State: main 7754303 = origin/main 44f10b3 + merges 23490ea (SPB-099/056) and 7754303 (SPB-097), NOT pushed,
+  NOT released. To resume: check no other zeroed files; full suite (plugin + planning/tools) on main; changelog for 2.28.0 + starter
+  release (dependency on 2.28.0); fresh changelog reviewer; release steps; live SPB-097 proof on the throwaway; close 056/099/097.
+  Held: SPB-093 (needs two Studio Pros). Laptop parts wait on SSH.
