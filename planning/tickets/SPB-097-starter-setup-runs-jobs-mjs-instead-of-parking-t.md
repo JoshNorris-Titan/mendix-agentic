@@ -150,3 +150,25 @@ Review round 2 (no-context reviewer, ea0fade..5d5fa4a; no blocker), fixed in rou
   starter 15/15, suite regression (six-gates, settings, input-lock, side-by-side, open-on-start, instruction-texts,
   core, model-token) 124/124; round3-reviewer-probes.txt is the reviewer's four probes re-run (the approval probe's
   last part stops on purpose: after its own `end`, `start` is now refused for good).
+
+### Review round 3 (5d5fa4a..ae55a51), fixed in round 4
+
+No blocker; the end marker, `--no-force` and the final pass held.
+
+- 1 a given `--app` equal to this workspace's own id is still refused when a neighbour (readable, or by its broken
+  text) has it; only this workspace's own token is exempt (probe P1/P1b: exit 1, "already B's app"). 823bfee.
+- 2 `--off` keeps the ports beside the id (`.claude/state/autonomous-app` is now JSON: workspace, app, modelPort,
+  reviewPort); on again they are kept values, with a note when this app's own token is on another port (probe P2:
+  9100/9101 kept). 823bfee.
+- 3 that record counts only for the workspace whose full path it records; a copy made elsewhere takes nothing from it
+  and notes it, so the original's token keeps its id (probe P3: note, app "copy"). 823bfee.
+- 4 the record's id must name a token file (APP_NAME, no ".."), otherwise it is ignored with a note; a plain-text
+  record doesn't read and is ignored with a note (probe P4: app "a"). 823bfee.
+- 5 after `end`, writeGate's fix says setup's approval has ended for good and model writes wait for a ticket's Gate 1
+  approval and plan. 6082613.
+- 6 a second `end` keeps the first ended time (probe A: same time after end 2). 6082613.
+- 7 `reviveWorstCaseS({ handsOff })` adds the hands-off run's own close (120 s); the header and open-studio-pro SKILL
+  say 36/40 is the starter's path and a hands-off run's close adds 2; the doc test checks both. 68bd42c.
+- Evidence: planning/reviews/SPB-097-evidence/round4-*.txt: touched tests (setup-ids 9, setup-approval 9, revive 18)
+  36/36; regression (six-gates, settings, input-lock, instruction-texts, starter setup-model-service) 57/57; the
+  reviewer's two probes re-run (round4-reviewer-probe-*.txt).
