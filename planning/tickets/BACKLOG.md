@@ -3,13 +3,13 @@
 
 # Backlog
 
-_131 tickets, 32 open._
+_132 tickets, 33 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 28 |
+| backlog | 29 |
 | ready | 1 |
 | in-review | 3 |
 | done | 91 |
@@ -178,6 +178,7 @@ _done · 8/8 done_
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | backlog | P3 | S |
 | [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | backlog | P2 | S |
+| [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | backlog | P3 | S |
 
 ## Closed
 

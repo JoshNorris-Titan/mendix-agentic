@@ -63,8 +63,9 @@
 // Every step kind, splits and merges included, is proven on 11.12.6 and 11.15.0 (SPB-056,
 // planning/tools/prove-mf-build-steps.mjs). Nothing in the current payloads is proven on 11.12.2: SPB-055 proved a
 // queued call there before the SPB-099 read; check the reply text and mx check after save-app.ps1.
-// Exit codes: 0 built (or compare matched); 1 compare found differences; 2 bad spec or usage, NO PORT, NO CONNECTION,
-// a REFUSED queued call, or NOT READABLE.
+// Exit codes: 0 built (or compare matched); 1 compare found differences (or, under --compare, no connection: that
+// connect isn't caught); 2 bad spec or usage, NO PORT, NO CONNECTION, a REFUSED queued call, NOT READABLE, or
+// CAN'T BUILD / a half-finished flow on 11.17.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

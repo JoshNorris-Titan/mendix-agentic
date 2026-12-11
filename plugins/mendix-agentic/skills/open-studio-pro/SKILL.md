@@ -144,9 +144,10 @@ A running session's connection picks it up by itself, so no `/mcp` is needed. It
 every wait at its limit about 36 minutes (40 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops Studio Pro, and anything unsaved in it is lost** (unless `--no-force`). Only the starter's setup of a new
-app runs it on its own: its model-structure step runs it after every module creation, and its workspace check 3
-(`--model-service`, `--dry-run` on resume, then for real before Sitting A) and final pass (`--model-service --no-force`)
-run it too (SPB-097). In any other project, or
+app runs it on its own: its model-structure step runs it after every module creation; its workspace check 3 runs it once
+with `--model-service` before Sitting A; on resume new-mendix-project runs `--model-service --dry-run`, and for real
+only while Sitting A isn't handed out yet; and its final pass runs `--model-service --dry-run`, then, once Josh has
+confirmed his work is saved, `--model-service --no-force` (SPB-097). In any other project, or
 any other step, run it only when Josh asks; otherwise tell him Studio Pro isn't answering and stop.
 
 **`--model-service` (the starter's setup, SPB-097).** Answering then also means the model service answers
