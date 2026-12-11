@@ -4,7 +4,7 @@
 // read fails at runtime with a security error the error check never shows (seen on Ameristar
 // Orion X: the account list's DS_ flow writing the holder's read-only TotalCount).
 //
-//   node ds-smoke.mjs [--mcp-port 7790] [--modules Main,Core] [--prefix DS_]
+//   node ds-smoke.mjs [--mcp-port 7790] [--version 11.12.6] [--modules Main,Core] [--prefix DS_]
 //
 // --modules  default: every writable module that is not from the Marketplace.
 // --prefix   flow name prefix to scan (default DS_; ACT_ works too).
@@ -16,7 +16,8 @@
 // Lines: OK (nothing to flag), FLAG (a role cannot do what the flow does), NO ROLES (a DS_, ACT_
 // or NAV_ flow with no allowed roles: a page cannot call it), INFO (a sub-flow without roles, as
 // expected), UNKNOWN (an object whose entity the scan could not tell).
-// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection.
+// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection, a domain model or project security that couldn't
+// be read, a flow that couldn't be read, or a Studio Pro whose connection can't read project security (11.12.6).
 
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument, findDocuments } from "./lib/mcp.mjs";
@@ -35,7 +36,17 @@ if (typeof opts.modules === "string") modules = opts.modules.split(",").map((s) 
 else modules = (await client.json("list_modules", {})).modules.filter((m) => m.writable && !m.fromMarketplace).map((m) => m.moduleName);
 
 // User roles: which module roles travel together.
-const security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 });
+// 11.12.6's connection can't read project security at all ("Unknown document type", seen live in the SPB-056 review
+// round): without it a role can't be followed across modules, so the scan stops rather than guess.
+let security;
+try { security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 }); }
+catch (e) {
+  if (/Unknown document type/i.test(e.message)) {
+    const v = opts.version || readProject(findWorkspace()).studioProVersion;
+    stop(2, `NOT SUPPORTED: this Studio Pro's connection (${v ? `Studio Pro ${v}` : "version not set"}) answers "Unknown document type" for Security$ProjectSecurity, and the scan needs it to follow a role across modules (11.12.6 does this; 11.15 reads it). Check the flows' entity access by hand, or run ds-smoke on a version that reads it.`);
+  }
+  stop(2, `READ FAILED project security: ${e.name}: ${e.message.split("\n")[0]}`);
+}
 const userRoles = (security.userRoles || []).map((u) => ({ name: u.name, moduleRoles: u.moduleRoles || [] }));
 // The entity-module roles a flow role carries, per user role that holds it.
 function carriers(flowRole, entityModule) {
@@ -47,10 +58,18 @@ const domainCache = new Map();
 async function entityOf(qname) {
   const mod = qname.split(".")[0];
   if (!domainCache.has(mod)) {
-    try {
-      const dm = await readDocument(client, "DomainModels$DomainModel", mod, { depth: 5 });
-      domainCache.set(mod, new Map((dm.entities || []).map((e) => [`${mod}.${e.name}`, e])));
-    } catch { domainCache.set(mod, new Map()); }
+    // a read that fails (on 11.12.x a path-by-path read past its budget too) is a failure of the scan, not an entity
+    // that isn't there: say which and stop (SPB-056 review)
+    let dm;
+    try { dm = await readDocument(client, "DomainModels$DomainModel", mod, { depth: 5 }); }
+    catch (e) {
+      // no such domain model (not a module of this app): the entity is unknown, as before. Only the read's own
+      // "Could not find '<module>'" answer means that; a child path that wasn't found part way is a failed read.
+      const gone = `Could not find '${mod}'`;
+      if (e.name !== "ReadBudgetError" && e.path === undefined && e.message.includes(gone)) dm = { entities: [] };
+      else stop(2, `READ FAILED the ${mod} domain model (for ${qname}): ${e.name}: ${e.message.split("\n")[0]}. Nothing was scanned past this point.`);
+    }
+    domainCache.set(mod, new Map((dm.entities || []).map((e) => [`${mod}.${e.name}`, e])));
   }
   return domainCache.get(mod).get(qname) || null;
 }
@@ -84,7 +103,12 @@ let flagged = 0;
 for (const q of flows) {
   // one read of the whole flow on 11.17 (no paths there); two path reads on 11.12/11.15, as before
   const script = (await client.kind()) === "script";
-  const full = script ? await readDocument(client, "Microflows$Microflow", q, { depth: 8 }) : null;
+  // a flow that can't be read stops the scan (exit 2), never reads as "flagged"
+  const readFlow = async () => {
+    try { return await readDocument(client, "Microflows$Microflow", q, { depth: 8 }); }
+    catch (e) { stop(2, `READ FAILED ${q}: ${e.name}: ${e.message.split("\n")[0]}. Nothing was scanned past this point.`); }
+  };
+  const full = script ? await readFlow() : null;
   const head = script ? null : (await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName: q, paths: ["/applyEntityAccess", "/allowedModuleRoles"] })).results;
   const access = script ? full.applyEntityAccess === true : head[0].result === true;
   const rawRoles = script ? full.allowedModuleRoles : head[1].result;
@@ -98,7 +122,7 @@ for (const q of flows) {
   }
   if (!access) { console.log(`OK        ${q}: entity access off; gated by its allowed roles (${roles.join(", ")})`); continue; }
 
-  const doc = full ?? (await readDocument(client, "Microflows$Microflow", q, { depth: 8 }));
+  const doc = full ?? (await readFlow());
   const objs = (doc.objectCollection && doc.objectCollection.objects) || [];
   const vars = new Map();
   for (const o of objs) {

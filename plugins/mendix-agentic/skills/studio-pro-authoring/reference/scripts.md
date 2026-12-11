@@ -85,10 +85,21 @@ node mf-build.mjs --spec work/flows/UT_X.json --out work/flows/UT_X
 node mf-build.mjs --spec work/flows/UT_X.json --compare
 ```
 
-- **The Studio Pro version picks the return type's shape** (SPB-055): `--version x.y.z`, else the workspace's
-  `studioProVersion`. On 11.12.x it is an object (`{type: "Void"}`, or `{type: "Object", entity}`); 11.12.2 and
-  11.12.6 refuse a plain string. On 11.15, and when no version is known, it stays the string `"Void"` with the
-  entity in `returnTypeEntity`.
+- **The Studio Pro version picks the shapes** (SPB-055, SPB-056): `--version x.y.z`, else the workspace's
+  `studioProVersion`. On 11.12.x the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
+  11.12.2 and 11.12.6 refuse a plain string). On **11.12.6** each object's position is `relativeMiddlePoint: {x, y}`
+  (11.12.6 ignores `x` and `y` and puts every object at 0,0). Every other version, 11.12.2 included, gets `x` and `y`:
+  11.12.2 refuses keys it doesn't know and answers a refused create success-shaped, so it keeps the SPB-055 shape until
+  `tt-proof` proves `relativeMiddlePoint` there. On 11.15, and when no version is known, the return type stays the
+  string `"Void"` with the entity in `returnTypeEntity`.
+- **Proven, step kind by step kind** (SPB-056, `planning/tools/prove-mf-build-steps.mjs`, evidence
+  `planning/reviews/SPB-056-evidence/`): every step kind (report, assert, plain call with `out`, queued call with
+  a fixed retry, retrieve by query with XPath, range and two sorts, retrieve first, retrieve by association,
+  create, change with refresh, commit with and without events, delete, count, log with level and two arguments,
+  var, set, a split ending in an end with a value, a split that merges), Integer and Object parameters, and
+  Integer and Boolean returns, sent over the connection: `mx check` 0 errors and `--compare` matched, on
+  **11.12.6** (throwaway) and **11.15.0** (an Ameristar Orion X copy). **11.12.2 is not proven** for these (SPB-055
+  proved a queued call there, before the SPB-099 read): on 11.12.2 check the reply text and run `mx check` after `save-app.ps1`.
 - **On 11.12.2 the create reaches disk but the updates after it don't** until Studio Pro saves. The after-write
   note hands out `save-app.ps1` there; run it before anything reads the disk (`mx check`, lint, a commit).
 - **11.12.2 reports a refused create as a success-shaped reply:** not flagged an error, with
@@ -101,17 +112,30 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   before sending the ops.
 - `--compare` reads the existing flow (read-only) and lists every place it differs from the
   spec; `RESULT ... matches the spec` means the spec would build that flow. Flow wiring is
-  counted, not compared.
+  counted, not compared. Where the read refuses `depth` (11.12.6; 11.12.2 untried) it reads the flow path by path, level by level
+  within a budget (`lib/mcp.mjs`: 120 s, with 2000 calls only as a backstop, then a `ReadBudgetError`), and prints
+  `READ ... N call(s)`; answers are matched by path, so one the reply leaves out is an error. A position the read leaves
+  out is read by path, and one that can't be read is a difference; a read that fails is `NOT READABLE`, exit 2. On 11.15 it
+  reads by path what a deep read leaves out (a variable's Integer type, a create's commit "No") before calling it
+  a difference (SPB-056).
 - Proven by `--compare` against Ameristar's flows: the unit tests, `DS_Account_Rows` (parameter,
-  range, sort, roles) and `SUB_ChangeLog_PruneBatch` (log arguments, split, queued call). Sending
-  a split or merge from this outline is unverified on 11.15.
+  range, sort, roles) and `SUB_ChangeLog_PruneBatch` (log arguments, split, queued call). Sending splits and
+  merges from this outline is proven on 11.12.6 and 11.15.0 (SPB-056).
 - A call step takes `queue` and, with it, `retry` (`{kind: "fixed", retries, interval, unit}` or
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
   left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through
-  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
+  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). Since then mf-build reads the called
+  microflow before it writes (SPB-099, below): that read is proven on 11.12.6 and 11.15.0 only, so on 11.12.2 a
+  queued call through mf-build is unproven again until `tt-proof` re-runs it. To put a step in an
   existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools). The called microflow
   or Java action must return Nothing: a queued call to one that returns a value is `CE7033` (microflow) or
-  `CE7038` (Java action) at `mx check` (SPB-053); `queue-use` refuses it, `mf-build.mjs` does not check it.
+  `CE7038` (Java action) at `mx check` (SPB-053). `queue-use` refuses it, and so does `mf-build.mjs` (SPB-099):
+  with a queued call in the spec it reads each called microflow's return type over the connection
+  (`--mcp-port`, else the workspace's `mcpPort`; read-only) and refuses, exit 2 with nothing written, a value, a
+  microflow it can't read, a queued call with `out`, or no port or no connection. **Studio Pro must be open on the
+  app, and the port known, to build any spec with a queued call**, even just its `outline.json` (or 11.17's
+  `create.lisp`). The read is `/microflowReturnType` by path: proven live on 11.12.6 and 11.15.0 (SPB-099
+  evidence), **unproven on 11.12.2** and, end to end, on 11.17 (there it reads the document through a script).
 
 A spec, for the shape (step kinds are listed in the script's header):
 
@@ -140,7 +164,14 @@ node ds-smoke.mjs --prefix ACT_
   role lacks. A role from another module is followed through the user roles that hold it.
 - `NO ROLES`: a `DS_`, `ACT_` or `NAV_` flow with no allowed roles. `UNKNOWN`: an object whose
   entity it could not tell; check by hand.
-- Exit 0 nothing flagged, 1 something flagged.
+- Exit 0 nothing flagged, 1 something flagged, 2 no connection or `READ FAILED`: a domain model that couldn't be
+  read (a connection error, or on 11.12.x a path-by-path read past its budget) stops the scan rather than turning
+  its entities into UNKNOWN (SPB-056 review). A module with no domain model still gives UNKNOWN.
+- A flow that can't be read is `READ FAILED`, exit 2, never counted as flagged. Only the read's own
+  `Could not find '<module>'` means a module has no domain model; a path not found part way is `READ FAILED`.
+- Not on 11.12.6: its connection answers "Unknown document type" for `Security$ProjectSecurity`, so the
+  scan stops with `NOT SUPPORTED` (exit 2, naming the version from `--version` or the workspace) before reading any
+  flow (seen live 2026-12-11, SPB-056). 11.15 reads it. `access-rules.mjs` plan and check do run on 11.12.6.
 
 ## Delete, rename and move: restructure.mjs
 

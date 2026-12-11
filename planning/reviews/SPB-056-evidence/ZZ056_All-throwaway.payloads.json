@@ -1,0 +1,1011 @@
+{
+ "spec": {
+  "name": "ZZ056_All",
+  "module": "MyFirstModule",
+  "documentation": "SPB-056: every step kind. \"double\" and 'single' quotes.",
+  "params": [
+   {
+    "name": "Start",
+    "type": "Integer"
+   },
+   {
+    "name": "Seed",
+    "type": "Object",
+    "entity": "MyFirstModule.ZZ056_Item"
+   }
+  ],
+  "returnType": "Boolean",
+  "returnValue": "$Counter > 1",
+  "roles": [],
+  "steps": [
+   {
+    "kind": "var",
+    "name": "Counter",
+    "type": "Integer",
+    "value": "$Start"
+   },
+   {
+    "kind": "var",
+    "name": "Label",
+    "type": "String",
+    "value": "'zz'"
+   },
+   {
+    "kind": "create",
+    "entity": "MyFirstModule.ZZ056_Item",
+    "out": "NewItem",
+    "commit": "No",
+    "items": {
+     "Name": "$Label",
+     "Qty": "$Counter"
+    }
+   },
+   {
+    "kind": "change",
+    "variable": "NewItem",
+    "entity": "MyFirstModule.ZZ056_Item",
+    "items": {
+     "Qty": "$Counter + 2"
+    },
+    "refresh": true
+   },
+   {
+    "kind": "commit",
+    "variable": "NewItem"
+   },
+   {
+    "kind": "commit",
+    "variable": "Seed",
+    "events": false
+   },
+   {
+    "kind": "create",
+    "entity": "MyFirstModule.ZZ056_Tag",
+    "out": "NewTag",
+    "items": {
+     "Label": "'t'"
+    }
+   },
+   {
+    "kind": "retrieve",
+    "entity": "MyFirstModule.ZZ056_Item",
+    "xpath": "[Qty > 0]",
+    "out": "Items",
+    "range": {
+     "offset": 0,
+     "limit": 10
+    },
+    "sort": [
+     {
+      "attribute": "Name"
+     },
+     {
+      "attribute": "Qty",
+      "order": "Descending"
+     }
+    ]
+   },
+   {
+    "kind": "retrieve",
+    "entity": "MyFirstModule.ZZ056_Item",
+    "out": "FirstItem",
+    "first": true
+   },
+   {
+    "kind": "retrieve",
+    "from": "NewTag",
+    "association": "MyFirstModule.ZZ056_Tag_Item",
+    "out": "TagItem"
+   },
+   {
+    "kind": "count",
+    "list": "Items",
+    "out": "ItemCount"
+   },
+   {
+    "kind": "log",
+    "level": "Warning",
+    "node": "'ZZ056'",
+    "text": "{1} items, counter {2}",
+    "args": [
+     "toString($ItemCount)",
+     "toString($Counter)"
+    ]
+   },
+   {
+    "kind": "call",
+    "microflow": "MyFirstModule.ZZ056_Helper",
+    "args": {
+     "Value": "$ItemCount"
+    },
+    "out": "Plus"
+   },
+   {
+    "kind": "set",
+    "variable": "Counter",
+    "value": "$Plus"
+   },
+   {
+    "kind": "call",
+    "microflow": "MyFirstModule.ZZ056_Void",
+    "queue": "MyFirstModule.ZZ056_Q",
+    "retry": {
+     "kind": "fixed",
+     "retries": 2,
+     "interval": 5,
+     "unit": "minutes"
+    }
+   },
+   {
+    "kind": "report",
+    "message": "Counter is set"
+   },
+   {
+    "kind": "assert",
+    "name": "Counter positive",
+    "expression": "$Counter > 0",
+    "failure": "'Counter was not positive'"
+   },
+   {
+    "kind": "split",
+    "expression": "$Counter > 100",
+    "caption": "Too big?",
+    "then": [
+     {
+      "kind": "end",
+      "value": "false"
+     }
+    ],
+    "else": []
+   },
+   {
+    "kind": "split",
+    "expression": "$Counter > 0",
+    "caption": "Positive?",
+    "then": [
+     {
+      "kind": "delete",
+      "variable": "NewItem"
+     }
+    ],
+    "else": [
+     {
+      "kind": "set",
+      "variable": "Counter",
+      "value": "0"
+     }
+    ]
+   }
+  ]
+ },
+ "outline": {
+  "documents": [
+   {
+    "documentType": "Microflows$Microflow",
+    "moduleName": "MyFirstModule",
+    "documentName": "ZZ056_All",
+    "documentContent": {
+     "$Type": "Microflows$Microflow",
+     "name": "ZZ056_All",
+     "returnType": {
+      "type": "Boolean"
+     },
+     "objects": [
+      {
+       "$Type": "Microflows$StartEvent",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "Start",
+       "type": "Integer",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "Seed",
+       "type": "Object",
+       "entity": "MyFirstModule.ZZ056_Item",
+       "relativeMiddlePoint": {
+        "x": 170,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 250,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 400,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 550,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 700,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 850,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1000,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1150,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1300,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1450,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1600,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1750,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 1900,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 2050,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 2200,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 2350,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 2500,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 2650,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ExclusiveSplit",
+       "caption": "Too big?",
+       "relativeMiddlePoint": {
+        "x": 2800,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$EndEvent",
+       "relativeMiddlePoint": {
+        "x": 2950,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ExclusiveSplit",
+       "caption": "Positive?",
+       "relativeMiddlePoint": {
+        "x": 3100,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 3250,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 3100,
+        "y": 440
+       }
+      },
+      {
+       "$Type": "Microflows$ExclusiveMerge",
+       "relativeMiddlePoint": {
+        "x": 3400,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$EndEvent",
+       "relativeMiddlePoint": {
+        "x": 3550,
+        "y": 200
+       }
+      }
+     ],
+     "flows": [
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/0)",
+       "destinationId": "$id(/objects/3)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/3)",
+       "destinationId": "$id(/objects/4)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/4)",
+       "destinationId": "$id(/objects/5)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/5)",
+       "destinationId": "$id(/objects/6)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/6)",
+       "destinationId": "$id(/objects/7)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/7)",
+       "destinationId": "$id(/objects/8)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/8)",
+       "destinationId": "$id(/objects/9)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/9)",
+       "destinationId": "$id(/objects/10)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/10)",
+       "destinationId": "$id(/objects/11)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/11)",
+       "destinationId": "$id(/objects/12)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/12)",
+       "destinationId": "$id(/objects/13)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/13)",
+       "destinationId": "$id(/objects/14)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/14)",
+       "destinationId": "$id(/objects/15)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/15)",
+       "destinationId": "$id(/objects/16)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/16)",
+       "destinationId": "$id(/objects/17)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/17)",
+       "destinationId": "$id(/objects/18)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/18)",
+       "destinationId": "$id(/objects/19)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/19)",
+       "destinationId": "$id(/objects/20)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/20)",
+       "destinationId": "$id(/objects/21)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left",
+       "caseValue": {
+        "enumerationCase": "true"
+       }
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/20)",
+       "destinationId": "$id(/objects/22)",
+       "originConnectionSide": "Bottom",
+       "destinationConnectionSide": "Top",
+       "caseValue": {
+        "enumerationCase": "false"
+       }
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/22)",
+       "destinationId": "$id(/objects/23)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left",
+       "caseValue": {
+        "enumerationCase": "true"
+       }
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/22)",
+       "destinationId": "$id(/objects/24)",
+       "originConnectionSide": "Bottom",
+       "destinationConnectionSide": "Top",
+       "caseValue": {
+        "enumerationCase": "false"
+       }
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/23)",
+       "destinationId": "$id(/objects/25)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/24)",
+       "destinationId": "$id(/objects/25)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Bottom"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/25)",
+       "destinationId": "$id(/objects/26)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ops": [
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "MyFirstModule.ZZ056_All",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/3/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CreateVariableAction",
+       "variableName": "Counter",
+       "variableType": "Integer",
+       "initialValue": "$Start"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/4/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CreateVariableAction",
+       "variableName": "Label",
+       "variableType": "String",
+       "initialValue": "'zz'"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/5/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CreateObjectAction",
+       "entity": "MyFirstModule.ZZ056_Item",
+       "outputVariableName": "NewItem",
+       "commit": "No",
+       "items": [
+        {
+         "$Type": "Microflows$MemberChange",
+         "attribute": "MyFirstModule.ZZ056_Item.Name",
+         "value": "$Label"
+        },
+        {
+         "$Type": "Microflows$MemberChange",
+         "attribute": "MyFirstModule.ZZ056_Item.Qty",
+         "value": "$Counter"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/6/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$ChangeObjectAction",
+       "changeVariableName": "NewItem",
+       "items": [
+        {
+         "$Type": "Microflows$MemberChange",
+         "attribute": "MyFirstModule.ZZ056_Item.Qty",
+         "value": "$Counter + 2"
+        }
+       ],
+       "refreshInClient": true
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/7/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CommitAction",
+       "commitVariableName": "NewItem"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/8/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CommitAction",
+       "commitVariableName": "Seed",
+       "withEvents": false
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/9/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CreateObjectAction",
+       "entity": "MyFirstModule.ZZ056_Tag",
+       "outputVariableName": "NewTag",
+       "commit": "Yes",
+       "items": [
+        {
+         "$Type": "Microflows$MemberChange",
+         "attribute": "MyFirstModule.ZZ056_Tag.Label",
+         "value": "'t'"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/10/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$RetrieveAction",
+       "byDatabaseQuery": {
+        "entity": "MyFirstModule.ZZ056_Item",
+        "xPathConstraint": "[Qty > 0]",
+        "takeOnlyFirst": false
+       },
+       "outputVariableName": "Items"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/11/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$RetrieveAction",
+       "byDatabaseQuery": {
+        "entity": "MyFirstModule.ZZ056_Item",
+        "xPathConstraint": "",
+        "takeOnlyFirst": true
+       },
+       "outputVariableName": "FirstItem"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/12/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$RetrieveAction",
+       "byAssociation": {
+        "startVariableName": "NewTag",
+        "association": "MyFirstModule.ZZ056_Tag_Item"
+       },
+       "outputVariableName": "TagItem"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/13/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$AggregateListAction",
+       "inputVariableName": "Items",
+       "expression": "",
+       "function": "Count",
+       "outputVariableName": "ItemCount"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/14/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$LogMessageAction",
+       "node": "'ZZ056'",
+       "messageTemplate": {
+        "$Type": "Microflows$StringTemplate",
+        "text": "{1} items, counter {2}",
+        "arguments": []
+       },
+       "level": "Warning"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/15/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$MicroflowCallAction",
+       "microflowCall": {
+        "$Type": "Microflows$MicroflowCall",
+        "microflow": "MyFirstModule.ZZ056_Helper",
+        "parameterMappings": [
+         {
+          "$Type": "Microflows$MicroflowCallParameterMapping",
+          "parameter": "MyFirstModule.ZZ056_Helper.Value",
+          "argument": "$ItemCount"
+         }
+        ]
+       },
+       "outputVariableName": "Plus"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/16/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$ChangeVariableAction",
+       "changeVariableName": "Counter",
+       "value": "$Plus"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/17/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$MicroflowCallAction",
+       "microflowCall": {
+        "$Type": "Microflows$MicroflowCall",
+        "microflow": "MyFirstModule.ZZ056_Void",
+        "parameterMappings": [],
+        "queueSettings": {
+         "$Type": "Queues$QueueSettings",
+         "queue": "MyFirstModule.ZZ056_Q",
+         "retry": {
+          "$Type": "Queues$QueueFixedRetry",
+          "retries": 2,
+          "interval": 5,
+          "intervalType": "Minutes"
+         }
+        }
+       },
+       "useReturnVariable": false
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/18/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$MicroflowCallAction",
+       "microflowCall": {
+        "$Type": "Microflows$MicroflowCall",
+        "microflow": "UnitTesting.ReportStep",
+        "parameterMappings": [
+         {
+          "$Type": "Microflows$MicroflowCallParameterMapping",
+          "parameter": "UnitTesting.ReportStep.Message",
+          "argument": "'Counter is set'"
+         }
+        ]
+       },
+       "useReturnVariable": false
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/19/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$MicroflowCallAction",
+       "microflowCall": {
+        "$Type": "Microflows$MicroflowCall",
+        "microflow": "UnitTesting.AssertUsingExpression",
+        "parameterMappings": [
+         {
+          "$Type": "Microflows$MicroflowCallParameterMapping",
+          "parameter": "UnitTesting.AssertUsingExpression.Name",
+          "argument": "'Counter positive'"
+         },
+         {
+          "$Type": "Microflows$MicroflowCallParameterMapping",
+          "parameter": "UnitTesting.AssertUsingExpression.Expression",
+          "argument": "$Counter > 0"
+         },
+         {
+          "$Type": "Microflows$MicroflowCallParameterMapping",
+          "parameter": "UnitTesting.AssertUsingExpression.FailureMessage",
+          "argument": "'Counter was not positive'"
+         },
+         {
+          "$Type": "Microflows$MicroflowCallParameterMapping",
+          "parameter": "UnitTesting.AssertUsingExpression.StopOnFailure",
+          "argument": "false"
+         }
+        ]
+       },
+       "useReturnVariable": false
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/20/splitCondition/expression",
+     "operation": {
+      "type": "set",
+      "value": "$Counter > 100"
+     }
+    },
+    {
+     "path": "/objectCollection/objects/21/returnValue",
+     "operation": {
+      "type": "set",
+      "value": "false"
+     }
+    },
+    {
+     "path": "/objectCollection/objects/22/splitCondition/expression",
+     "operation": {
+      "type": "set",
+      "value": "$Counter > 0"
+     }
+    },
+    {
+     "path": "/objectCollection/objects/23/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$DeleteAction",
+       "deleteVariableName": "NewItem"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/24/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$ChangeVariableAction",
+       "changeVariableName": "Counter",
+       "value": "0"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/26/returnValue",
+     "operation": {
+      "type": "set",
+      "value": "$Counter > 1"
+     }
+    },
+    {
+     "path": "/documentation",
+     "operation": {
+      "type": "set",
+      "value": "SPB-056: every step kind. \"double\" and 'single' quotes."
+     }
+    }
+   ]
+  },
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "MyFirstModule.ZZ056_All",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/10/action/retrieveSource/range",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$CustomRange",
+       "offsetExpression": "0",
+       "limitExpression": "10"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/10/action/retrieveSource/sortItemList/items",
+     "operation": {
+      "type": "add",
+      "value": {
+       "$Type": "Microflows$SortItem",
+       "attributeRef": {
+        "$Type": "DomainModels$AttributeRef",
+        "attribute": "MyFirstModule.ZZ056_Item.Name"
+       }
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/14/action/messageTemplate/arguments",
+     "operation": {
+      "type": "add",
+      "value": {
+       "$Type": "Microflows$TemplateArgument",
+       "expression": "toString($ItemCount)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "MyFirstModule.ZZ056_All",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/10/action/retrieveSource/sortItemList/items",
+     "operation": {
+      "type": "add",
+      "value": {
+       "$Type": "Microflows$SortItem",
+       "attributeRef": {
+        "$Type": "DomainModels$AttributeRef",
+        "attribute": "MyFirstModule.ZZ056_Item.Qty"
+       },
+       "sortOrder": "Descending"
+      }
+     }
+    },
+    {
+     "path": "/objectCollection/objects/14/action/messageTemplate/arguments",
+     "operation": {
+      "type": "add",
+      "value": {
+       "$Type": "Microflows$TemplateArgument",
+       "expression": "toString($Counter)"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

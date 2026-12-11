@@ -90,6 +90,27 @@ On `throwaway-1117` (MCP port 7800). `mx check` on a copy of the checkout afterw
 | JSON structure, import and export mapping | Created; `selectAllElements` + `mapAutomatically` through `call-method`: clean. Automatic mapping created entities `Root`, `Lines`, `Line` (and `Root_1`, … for the second mapping) in the domain model. |
 | `check-errors` after `call-method` in the same script | Stale: the export mapping's same-script check reported problems a check in its own call did not. The hooks don't let such a check clear anything (`after-tool.mjs`). |
 
+## mf-build's step kinds on 11.12.6 and 11.15.0 (SPB-056, SPB-099, 2026-12-11)
+
+`planning/tools/prove-mf-build-steps.mjs` built five flows with `mf-build.mjs` and sent them over the connection
+(create, then each update in order): on the throwaway (**11.12.6**, module `MyFirstModule`, with a stand-in
+`UnitTesting` module holding `ReportStep` and `AssertUsingExpression`, also built by mf-build) and on an Ameristar
+Orion X copy (**11.15.0**, module `Main`, its real `UnitTesting`). Test entities `ZZ056_Item` and `ZZ056_Tag`, an
+association and a queue were made first. Evidence `planning/reviews/SPB-056-evidence/` (the payloads sent and
+`mf-build-steps-<app>.json`). Everything was thrown away afterwards.
+
+| What | 11.12.6 | 11.15.0 |
+|---|---|---|
+| `ZZ056_All`: var (Integer, String), create (commit No), change with refresh, commit with and without events, retrieve by XPath with range 0/10 and two sorts, retrieve first, retrieve by association, count, log (Warning, two arguments), call with `out`, set, queued call with a fixed retry, report, assert, a split ending in an end with a value, a split that merges, delete; Integer and Object parameters; Boolean return value | Sent, `mx check` 0 errors, `--compare` matches (27 objects, 25 flows, 29 operations in 3 calls) | The same |
+| `ZZ056_Helper` (Integer parameter, Integer return, an end with a value) and `ZZ056_Void` (returns Nothing, documentation) | 0 errors, matches | 0 errors, matches |
+| **Positions sent as `x`, `y`** | **Ignored**: the flow was correct (0 errors) but every object read back at 0,0. The 11.12.6 constructor takes `relativeMiddlePoint: {x, y}`; mf-build now sends that on 11.12.6 only (11.12.2 keeps `x`/`y` until proven), and the positions read back as sent. | Taken as sent. |
+| `ped_read_document` with `depth` | **Refused** (`Unrecognized key: "depth"`); a read gives one level below its path. `--compare` and `lib/mcp.mjs` `readDocument` now read path by path there (level by level, up to 25 paths a call, budget 120 s with 2000 calls as a backstop; answers matched by path; the refusal is remembered per connection). Seen live on 11.12.6 (2026-12-11): 25-path batches, 4 to 14 calls per microflow or domain model, a 27-object flow in 14 calls and 174 ms (`SPB-056-evidence/round2-live-reads.txt`). | Taken. A deep read leaves some stored values out (a `CreateVariableAction`'s Integer `variableType`, a create's `commit: "No"`, a Void `microflowReturnType`); each reads back by path. |
+| How a value reads back | A variable type as `{$Type: "DataTypes$IntegerType"}`; a by-association retrieve as `retrieveSource: AssociationRetrieveSource {startVariableName, association}`. `--compare` matches both. | — |
+| Writes save themselves | Yes (`save-app.ps1` not needed) | Yes |
+| **SPB-099: a queued call to `ZZ056_Helper` (returns Integer)** | `mf-build.mjs` refuses, exit 2, nothing written: "returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033)". A queued call to `ZZ056_Void` builds. | The same |
+
+**11.12.2 is not proven here** (`tt-proof` isn't on studio-box): SPB-055 proved a queued call there, with the payload mf-build still sends on 11.12.2 but before SPB-099's read of the called microflow, which is unproven there.
+
 ## A Call Java Action on a task queue, 11.12.6 and 11.15.0 (SPB-053, 2026-12-09; SPB-092, 2026-12-11)
 
 On the throwaway (11.12.6), module `MyFirstModule`, with `mx check` after every step
@@ -99,7 +120,7 @@ On the throwaway (11.12.6), module `MyFirstModule`, with `mx check` after every 
 |---|---|
 | `jobs.mjs queue-use` on a Call Java Action (fixed retry, exponential retry), `queue-off`, `queue-use` again, `delete queue` | All pass, each read back as written, 0 errors after every step. The queue setting sits on the Java action call itself. |
 | **A queued call to a Java action that returns a value** (`FeedbackModule.XSS_Sanitizer`, String) | **`CE7038`** "A Java action used for background execution must have a return type of 'Nothing'." The write itself is accepted and reads back. `queue-use` now refuses it. |
-| **A queued call to a microflow that returns a value** (Boolean) | **`CE7033`** "A microflow used for background execution must have a Microflow return type of 'Nothing'." `queue-use` refuses it too. |
+| **A queued call to a microflow that returns a value** (Boolean) | **`CE7033`** "A microflow used for background execution must have a Microflow return type of 'Nothing'." `queue-use` refuses it too, and so does `mf-build.mjs` before writing (SPB-099). |
 | Create a Java action (no parameters, returns Nothing) through the **model service** (`POST /model/units`, `JavaActions$JavaAction`) | Created, 0 errors (the connection refuses this, rows below). Not built or run; no `.java` was written. |
 | **11.15.0** (SPB-092, an Ameristar Orion X copy, module `Main`; evidence `planning/reviews/SPB-092-evidence/`) | Observed: the model service created `Main.ZZ053_JA_Void` (no parameters, returns Nothing; 0 errors), and a queued call to it was 0 errors; `queue-use` with fixed and exponential retries, `queue-off` (and its refusal when not on a queue), `queue-use` again and `delete queue` all pass, 0 errors after each of 26 steps; a queued call to a Boolean microflow is `CE7033`. `queue-use` refused `FeedbackModule.XSS_Sanitizer` (String) by its own check, before writing, so **`CE7038` was not observed on 11.15.0**: no queued call to a value-returning Java action was written there. |
 

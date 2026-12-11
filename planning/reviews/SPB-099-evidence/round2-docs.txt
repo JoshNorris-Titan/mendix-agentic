@@ -1,0 +1,33 @@
+SPB-099 round 2 (2026-12-11): review findings 1 (queued-call claims) and 4 (needs Studio Pro open) - docs only, no Studio Pro.
+
+ planning/research-notes.md                                     |  2 +-
+ .../skills/studio-pro-authoring/reference/scripts.md           | 10 +++++++---
+ .../skills/studio-pro-authoring/reference/studio-pro-11.17.md  |  2 ++
+ .../skills/studio-pro-authoring/scripts/mf-build.mjs           |  6 ++++--
+ 4 files changed, 14 insertions(+), 6 deletions(-)
+
+-       - **New microflows on 11.12.x (SPB-055, 2026-11-19):** `ped_create_document` refuses a string `returnType` on 11.12.2 and 11.12.6 (`Expected an object, got string`) and answers the refusal without the error flag, so `mf-build.mjs` (built on 11.15) never worked on 11.12.x; it now sends `{type: "Void"}` there. On 11.12.2 the create reaches disk and the updates after it don't until `save-app.ps1` runs (first proof of that save on a really unsaved change); then `mx check` is clean. A queued call built by `mf-build.mjs` passes on all three versions. **Every step kind (SPB-056, 2026-12-11, 11.12.6 and 11.15.0):** a flow with every `mf-build.mjs` step kind, splits and merges, Integer and Object parameters and a Boolean return, plus helper flows, sent over the connection: `mx check` 0 errors and `--compare` matched on both. Three 11.12.6 differences found and fixed: its constructors take a position as `relativeMiddlePoint` and silently put every object at 0,0 when sent `x`/`y` (mf-build now sends `relativeMiddlePoint` on 11.12.x); its `ped_read_document` refuses `depth` (lib `readDocument` and `--compare` now read path by path there); it reads a type back as `{$Type: "DataTypes$IntegerType"}` and a by-association retrieve as a `retrieveSource`. 11.15's deep read leaves some stored values out (an Integer variable type, a create's commit "No", a Void return type); they read back by path. 11.12.2 is still only proven for a queued call. **mf-build refuses a queued call to a value-returning microflow (SPB-099):** it reads the called microflow's return type over the connection before writing, the same rule as `queue-use` (`CE7033`); proven live on 11.12.6 and 11.15.0. Evidence: `planning/reviews/SPB-056-evidence/`, `SPB-099-evidence/`.
++       - **New microflows on 11.12.x (SPB-055, 2026-11-19):** `ped_create_document` refuses a string `returnType` on 11.12.2 and 11.12.6 (`Expected an object, got string`) and answers the refusal without the error flag, so `mf-build.mjs` (built on 11.15) never worked on 11.12.x; it now sends `{type: "Void"}` there. On 11.12.2 the create reaches disk and the updates after it don't until `save-app.ps1` runs (first proof of that save on a really unsaved change); then `mx check` is clean. A queued call built by `mf-build.mjs` passes on all three versions. **Every step kind (SPB-056, 2026-12-11, 11.12.6 and 11.15.0):** a flow with every `mf-build.mjs` step kind, splits and merges, Integer and Object parameters and a Boolean return, plus helper flows, sent over the connection: `mx check` 0 errors and `--compare` matched on both. Three 11.12.6 differences found and fixed: its constructors take a position as `relativeMiddlePoint` and silently put every object at 0,0 when sent `x`/`y` (mf-build now sends `relativeMiddlePoint` on 11.12.x); its `ped_read_document` refuses `depth` (lib `readDocument` and `--compare` now read path by path there); it reads a type back as `{$Type: "DataTypes$IntegerType"}` and a by-association retrieve as a `retrieveSource`. 11.15's deep read leaves some stored values out (an Integer variable type, a create's commit "No", a Void return type); they read back by path. 11.12.2 is still only proven for a queued call. **mf-build refuses a queued call to a value-returning microflow (SPB-099):** it reads the called microflow's return type over the connection before writing, the same rule as `queue-use` (`CE7033`); proven live on 11.12.6 and 11.15.0, unproven on 11.12.2 (so a queued call through mf-build is unproven there again) and end to end on 11.17. A spec with a queued call now needs Studio Pro open and the port, even for the outline. Evidence: `planning/reviews/SPB-056-evidence/`, `SPB-099-evidence/`.
+-  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
++  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). Since then mf-build reads the called
++  microflow before it writes (SPB-099, below): that read is proven on 11.12.6 and 11.15.0 only, so on 11.12.2 a
++  queued call through mf-build is unproven again until `tt-proof` re-runs it. To put a step in an
+-  microflow it can't read, a queued call with `out`, or no port or no connection. Studio Pro must be open on the
+-  app to build a spec with a queued call. Proven live on 11.12.6 and 11.15.0 (SPB-099 evidence).
++  microflow it can't read, a queued call with `out`, or no port or no connection. **Studio Pro must be open on the
++  app, and the port known, to build any spec with a queued call**, even just its `outline.json` (or 11.17's
++  `create.lisp`). The read is `/microflowReturnType` by path: proven live on 11.12.6 and 11.15.0 (SPB-099
++  evidence), **unproven on 11.12.2** and, end to end, on 11.17 (there it reads the document through a script).
++   A spec with a queued call needs Studio Pro open and `--mcp-port` (or `mcpPort`) even for this step: mf-build first
++   reads each called microflow and refuses one that returns a value (SPB-099; not yet run end to end on 11.17).
+-//   node mf-build.mjs --spec flow.json [--out <dir>] [--version 11.12.2]
++//   node mf-build.mjs --spec flow.json [--out <dir>] [--version 11.12.2] [--mcp-port 7790]
++//              (--mcp-port, or the workspace's mcpPort, and Studio Pro open: only for a spec with a queued call)
+-//                                                     refuses before writing (SPB-099).
++//                                                     refuses before writing (SPB-099), even for the outline or
++//                                                     11.17's create.lisp. Unproven on 11.12.2.
+
+node --test plugins/mendix-agentic/test/mf-build.test.mjs
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0

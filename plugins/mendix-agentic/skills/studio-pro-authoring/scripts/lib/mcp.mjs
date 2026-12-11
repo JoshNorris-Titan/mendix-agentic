@@ -64,15 +64,113 @@ export async function connect(port, { timeoutMs = 120000 } = {}) {
 
 // One document as an object ({ $Type, <prop>: value, ... }), on either kind of connection. name: "Module.Doc", a module
 // for a module's domain model or security, or null for a project's settings, security or navigation.
-export async function readDocument(client, documentType, name, { depth = 4 } = {}) {
+export async function readDocument(client, documentType, name, opts = {}) {
+  return (await readDocumentFull(client, documentType, name, opts)).result;
+}
+
+// readDocument with the document's folder: { result, folderPath } (folderPath undefined on 11.17's script reads), and
+// for a path-by-path read `calls`, the ped_read_document calls it took.
+// 11.12.x's ped_read_document refuses `depth` and reads one level below the path it is given (nested objects come back
+// as {$Type} stubs, or with a few of their values); there the document is read path by path, `depth` levels down
+// (SPB-056), level by level with many paths per call, within a budget: `maxMs` (120 s) is the real limit, `maxCalls`
+// (2000) only a backstop (a large domain model takes hundreds of calls in well under a second each). Past either the
+// read stops with a ReadBudgetError rather than run on. The refusal is remembered per connection, so it is paid once.
+export async function readDocumentFull(client, documentType, name, { depth = 4, maxCalls = 2000, maxMs = 120000 } = {}) {
   if ((await client.kind()) === "script") {
     const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, Math.max(1, depth))}))`);
     const r = readObjects(answer)[0];
     if (!r) throw new Error(`read ${documentType} ${name}: ${String(answer).slice(0, 200)}`);
-    return r.value;
+    return { result: r.value, folderPath: undefined };
   }
-  const res = await client.json("ped_read_document", { documentType, ...(name ? { documentName: name } : {}), depth });
-  return res.results[0].result;
+  const named = name ? { documentName: name } : {};
+  if (client._depthRefused) return readByPaths(client, documentType, named, depth, { maxCalls, maxMs });
+  let res;
+  try { res = await client.json("ped_read_document", { documentType, ...named, depth }); }
+  catch (e) {
+    if (!/nrecognized key/.test(e.message) || !/depth/.test(e.message)) throw e;
+    client._depthRefused = true;
+    return readByPaths(client, documentType, named, depth, { maxCalls, maxMs });
+  }
+  return { result: res.results[0].result, folderPath: res.folderPath };
+}
+
+/** A path-by-path read (11.12.x) that went past its budget of calls or time. */
+export class ReadBudgetError extends Error {
+  constructor(message) { super(message); this.name = "ReadBudgetError"; }
+}
+
+// Some properties of one document by JSON pointer: { [path]: value }, undefined for a path the read couldn't find; a
+// reply with no answer for a path is an error. On
+// 11.17 (a script connection) the document is read and the paths looked up in it. 11.15 leaves defaults out of a whole
+// read (a Void microflowReturnType isn't there) but answers them read by path (SPB-056).
+// The answer to path p (the k-th asked) in a multi-path read: by its path when the answers carry paths (a dropped answer
+// is then missing, never another path's), by position only when none does. undefined: no answer at all.
+function answerFor(results, p, k) {
+  const list = Array.isArray(results) ? results : [];
+  return list.some((r) => r && typeof r === "object" && "path" in r) ? list.find((r) => r && r.path === p) : list[k];
+}
+
+export async function readProperties(client, documentType, name, paths) {
+  const at = (doc, p) => p.split("/").filter(Boolean).reduce((v, k) => (v == null ? undefined : v[k]), doc);
+  if ((await client.kind()) === "script") {
+    const doc = await readDocument(client, documentType, name, { depth: 3 });
+    return Object.fromEntries(paths.map((p) => [p, at(doc, p)]));
+  }
+  const res = await client.json("ped_read_document", { documentType, ...(name ? { documentName: name } : {}), paths });
+  return Object.fromEntries(paths.map((p, i) => {
+    const r = answerFor(res.results, p, i);
+    if (!r) throw new Error(`read ${documentType} ${name ?? ""} ${p}: no answer for this path in the reply`);
+    return [p, r.error ? undefined : r.result];
+  }));
+}
+
+const PATHS_PER_CALL = 25;
+async function readByPaths(client, documentType, named, depth, { maxCalls, maxMs }) {
+  const what = `${documentType} ${named.documentName ?? ""}`.trim();
+  const started = Date.now();
+  let calls = 0, folderPath;
+  // read many paths in as few calls as the batch size allows, inside the budget; a path the read can't find is an error
+  async function readMany(paths) {
+    const out = [];
+    for (let i = 0; i < paths.length; i += PATHS_PER_CALL) {
+      if (calls >= maxCalls || Date.now() - started > maxMs) throw new ReadBudgetError(`reading ${what} path by path stopped after ${calls} call(s) and ${Math.round((Date.now() - started) / 1000)} s (budget ${maxCalls} calls, ${Math.round(maxMs / 1000)} s): too much for 11.12.x's path reads at depth ${depth}; read less (a lower depth, or the paths you need with readProperties)`);
+      const chunk = paths.slice(i, i + PATHS_PER_CALL);
+      calls++;
+      const res = await client.json("ped_read_document", { documentType, ...named, paths: chunk });
+      folderPath ??= res.folderPath;
+      chunk.forEach((p, k) => {
+        const r = answerFor(res.results, p, k);
+        if (!r || r.error) throw Object.assign(new Error(`read ${what} ${p}: ${r ? r.error : "no answer for this path in the reply"}`), { path: p });
+        out.push(r.result);
+      });
+    }
+    return out;
+  }
+  const join = (p, k) => (p === "/" ? `/${k}` : `${p}/${k}`);
+  const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+  // a value as read at path p (its own values in full, its children partial): its child objects and lists of objects
+  // are read next level, `left` levels still to go
+  function children(v, p, left, next) {
+    if (left <= 0) return;
+    for (const [k, x] of Object.entries(v)) {
+      if (k.startsWith("$")) continue;
+      if (isObj(x) || (Array.isArray(x) && x.some(isObj))) next.push({ path: join(p, k), left: left - 1, put: (nv) => { v[k] = nv; } });
+    }
+  }
+  let root;
+  let level = [{ path: "/", left: depth - 1, put: (v) => { root = v; } }];
+  while (level.length) {
+    const values = await readMany(level.map((e) => e.path));
+    const next = [];
+    level.forEach((e, i) => {
+      const v = values[i];
+      e.put(v);
+      if (isObj(v)) children(v, e.path, e.left, next);
+      else if (Array.isArray(v)) v.forEach((item, j) => { if (isObj(item)) children(item, join(e.path, j), e.left, next); });
+    });
+    level = next;
+  }
+  return { result: root, folderPath, calls };
 }
 
 // The documents of one type in a module: [{ qualifiedName, name, folder }].

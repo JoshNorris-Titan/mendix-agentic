@@ -1,0 +1,164 @@
+{
+ "spec": {
+  "name": "AssertUsingExpression",
+  "module": "UnitTesting",
+  "params": [
+   {
+    "name": "Name",
+    "type": "String"
+   },
+   {
+    "name": "Expression",
+    "type": "Boolean"
+   },
+   {
+    "name": "FailureMessage",
+    "type": "String"
+   },
+   {
+    "name": "StopOnFailure",
+    "type": "Boolean"
+   }
+  ],
+  "steps": [
+   {
+    "kind": "log",
+    "node": "'UnitTesting'",
+    "text": "{1}",
+    "args": [
+     "$Name"
+    ]
+   }
+  ]
+ },
+ "outline": {
+  "documents": [
+   {
+    "documentType": "Microflows$Microflow",
+    "moduleName": "UnitTesting",
+    "documentName": "AssertUsingExpression",
+    "documentContent": {
+     "$Type": "Microflows$Microflow",
+     "name": "AssertUsingExpression",
+     "returnType": {
+      "type": "Void"
+     },
+     "objects": [
+      {
+       "$Type": "Microflows$StartEvent",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "Name",
+       "type": "String",
+       "relativeMiddlePoint": {
+        "x": 100,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "Expression",
+       "type": "Boolean",
+       "relativeMiddlePoint": {
+        "x": 170,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "FailureMessage",
+       "type": "String",
+       "relativeMiddlePoint": {
+        "x": 240,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$MicroflowParameterObject",
+       "name": "StopOnFailure",
+       "type": "Boolean",
+       "relativeMiddlePoint": {
+        "x": 310,
+        "y": 120
+       }
+      },
+      {
+       "$Type": "Microflows$ActionActivity",
+       "relativeMiddlePoint": {
+        "x": 250,
+        "y": 200
+       }
+      },
+      {
+       "$Type": "Microflows$EndEvent",
+       "relativeMiddlePoint": {
+        "x": 400,
+        "y": 200
+       }
+      }
+     ],
+     "flows": [
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/0)",
+       "destinationId": "$id(/objects/5)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      },
+      {
+       "$Type": "Microflows$SequenceFlow",
+       "originId": "$id(/objects/5)",
+       "destinationId": "$id(/objects/6)",
+       "originConnectionSide": "Right",
+       "destinationConnectionSide": "Left"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "ops": [
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "UnitTesting.AssertUsingExpression",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/5/action",
+     "operation": {
+      "type": "set",
+      "value": {
+       "$Type": "Microflows$LogMessageAction",
+       "node": "'UnitTesting'",
+       "messageTemplate": {
+        "$Type": "Microflows$StringTemplate",
+        "text": "{1}",
+        "arguments": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "documentType": "Microflows$Microflow",
+   "documentName": "UnitTesting.AssertUsingExpression",
+   "operations": [
+    {
+     "path": "/objectCollection/objects/5/action/messageTemplate/arguments",
+     "operation": {
+      "type": "add",
+      "value": {
+       "$Type": "Microflows$TemplateArgument",
+       "expression": "$Name"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

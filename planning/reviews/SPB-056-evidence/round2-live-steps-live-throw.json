@@ -1,0 +1,92 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "module": "MyFirstModule",
+ "at": "2026-12-11T17:09:22.946Z",
+ "steps": [
+  {
+   "what": "fixture entities ZZ056_Item, ZZ056_Tag and association ZZ056_Tag_Item",
+   "ok": true
+  },
+  {
+   "what": "fixture queue ZZ056_Q (model service)",
+   "ok": true
+  },
+  {
+   "what": "stand-in module UnitTesting (the app has none)",
+   "ok": true
+  },
+  {
+   "what": "send UnitTesting.ReportStep (stand-in: String parameter, log)",
+   "ok": true,
+   "note": "create + 2 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send UnitTesting.AssertUsingExpression (stand-in: four parameters, log)",
+   "ok": true,
+   "note": "create + 2 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_Void (Void return, log with no arguments, documentation)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_Helper (Integer parameter, Integer return, end with a value)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_All (every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return)",
+   "ok": true,
+   "note": "create + 3 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "the proof stopped",
+   "ok": false,
+   "note": "Error: ZZ056_FAIL=throw: a forced failure after the sends\n    at file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a50c0a8cb7fd9d3c3/planning/tools/prove-mf-build-steps.mjs:199:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+  }
+ ],
+ "baseline": "The app contains: 0 errors.",
+ "cleanedUp": {
+  "removed": [
+   "MyFirstModule.ZZ056_All",
+   "MyFirstModule.ZZ056_Helper",
+   "MyFirstModule.ZZ056_Void",
+   "UnitTesting.AssertUsingExpression",
+   "UnitTesting.ReportStep",
+   "MyFirstModule.ZZ056_Q",
+   "stand-in module UnitTesting",
+   "themesource\\unittesting"
+  ],
+  "failed": [],
+  "kept": "the entities ZZ056_Item, ZZ056_Tag and their association stay until the checkout is restored"
+ },
+ "afterCleanup": "The app contains: 0 errors.",
+ "standInMarkerLeft": false,
+ "ok": false
+}

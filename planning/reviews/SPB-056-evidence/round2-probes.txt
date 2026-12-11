@@ -1,0 +1,20 @@
+SPB-056 round 2: the reviewer's probes (C:\Users\josh52\AppData\Local\Temp\review-j) against the fixed tree, and the proof script's guards.
+
+$ node probe-readbypaths.mjs <worktree>   (was: DM depth 5: 1043 calls)
+DM depth 5: 45 calls, 76 ms, equal=true
+security depth 3 (null name): 2 calls, equal=true
+missing doc -> ped_read_document: ERROR: Could not find 'M.Gone'
+
+$ node probe-1117.mjs <worktree>
+Boolean (mf-small) {"/microflowReturnType":{"$Type":"DataTypes$BooleanType","$id":"fc98"}}
+  mf-build 11.17: exit 2: REFUSED   M.X returns a Boolean; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.
+Void (MyFirstLogic, no shapes) {}
+  mf-build 11.17: exit 2: REFUSED   M.X's return type couldn't be read, so it can't be shown to return Nothing; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033).
+Void with shapes {"/microflowReturnType":{"$Type":"DataTypes$VoidType","$id":"0ab5"}}
+  mf-build 11.17: exit 0: CREATE    <tmp>
+
+$ node planning/tools/prove-mf-build-steps.mjs brookfield
+REFUSED: 'brookfield' is a real project checkout (apps.json names its workspace). Prove on the throwaway or a proof copy, or pass --allow-real-checkout.
+exit 2
+
+The finally clean-up and the stand-in marker were not run live (no Studio Pro this round).
