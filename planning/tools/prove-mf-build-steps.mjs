@@ -27,6 +27,10 @@ import { loadApps, planToken } from "./apps.mjs";
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
 const evidence = flag("evidence", "SPB-056-evidence");
+const tag = flag("tag", ""); // the evidence file is mf-build-steps-<app>[-<tag>].json
+// ZZ056_FAIL=throw: a forced error after the sends (the finally cleans up); =crash: exit there with no clean-up, leaving
+// the flows, the queue and a stand-in UnitTesting module with its marker for the next run to find. Proof runs only.
+const forced = process.env.ZZ056_FAIL;
 const MOD = flag("module", "MyFirstModule");
 const has = (n) => argv.includes(`--${n}`) && !!argv.splice(argv.indexOf(`--${n}`), 1);
 const keep = has("keep");
@@ -192,6 +196,13 @@ flows.push({ spec: all, kinds: "every step kind: var, create, change (refresh), 
 const sent = {};
 for (const f of flows) sent[f.spec.name] = await send(f.spec, f.kinds);
 save(rec);
+if (forced === "throw") throw new Error("ZZ056_FAIL=throw: a forced failure after the sends");
+if (forced === "crash") {
+  rec.crashed = "ZZ056_FAIL=crash: exit after the sends, no clean-up";
+  fs.writeFileSync(path.join(outDir, `mf-build-steps-${app}${tag ? `-${tag}` : ""}.json`), JSON.stringify(rec, null, 1));
+  console.log(rec.crashed);
+  process.exit(3);
+}
 
 // ---- SPB-099 live: a queued call to a value-returning microflow is refused before anything is written -------------
 {
@@ -213,7 +224,7 @@ log("mx check after every flow", { ok: !after.errors.length, note: `${after.summ
 for (const f of flows) {
   if (!sent[f.spec.name]) continue;
   const c = mfBuild(f.spec, ["--compare"]);
-  log(`compare ${f.spec.module}.${f.spec.name}`, { ok: c.status === 0, note: c.stdout.split("\n").filter((l) => /^(DIFFERENT|RESULT)/.test(l)).join(" | ") });
+  log(`compare ${f.spec.module}.${f.spec.name}`, { ok: c.status === 0, note: c.stdout.split("\n").filter((l) => /^(READ|DIFFERENT|RESULT)/.test(l)).join(" | ") });
 }
 
 } catch (e) {
@@ -244,9 +255,12 @@ for (const f of flows) {
     }
     rec.cleanedUp = { removed: done, failed, kept: "the entities ZZ056_Item, ZZ056_Tag and their association stay until the checkout is restored" };
     if (failed.length) log("clean-up", { ok: false, note: failed.join("; ") });
+    try { const m = await mx(); rec.afterCleanup = m.summary; if (m.errors.length) log("mx check after clean-up", { ok: false, note: m.errors.join("; ") }); }
+    catch (e) { log("mx check after clean-up", { ok: false, note: e.message }); }
+    rec.standInMarkerLeft = fs.existsSync(MARKER);
   }
   rec.ok = rec.steps.every((s) => s.ok !== false);
-  const out = path.join(outDir, `mf-build-steps-${app}.json`);
+  const out = path.join(outDir, `mf-build-steps-${app}${tag ? `-${tag}` : ""}.json`);
   fs.writeFileSync(out, JSON.stringify(rec, null, 1));
   console.log(`${rec.ok ? "ALL PASS" : "FAILURES"}; evidence: ${out}`);
 }

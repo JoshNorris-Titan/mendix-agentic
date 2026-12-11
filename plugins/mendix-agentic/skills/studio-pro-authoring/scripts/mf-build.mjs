@@ -380,6 +380,7 @@ if (opts.compare) {
   try { read = await readDocumentFull(client, "Microflows$Microflow", documentName, { depth: 8 }); }
   catch (e) { stop(2, `NOT READABLE ${documentName}: ${e.message}`); }
   const doc = read.result;
+  if (read.calls !== undefined) console.log(`READ      ${documentName} path by path (the read refuses depth): ${read.calls} call(s)`);
   const diffs = [];
   const got = (doc.objectCollection && doc.objectCollection.objects) || [];
   if (spec.folder && read.folderPath !== spec.folder) diffs.push(`folder: expected ${spec.folder}, found ${read.folderPath}`);

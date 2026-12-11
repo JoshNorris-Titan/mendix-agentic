@@ -16,7 +16,8 @@
 // Lines: OK (nothing to flag), FLAG (a role cannot do what the flow does), NO ROLES (a DS_, ACT_
 // or NAV_ flow with no allowed roles: a page cannot call it), INFO (a sub-flow without roles, as
 // expected), UNKNOWN (an object whose entity the scan could not tell).
-// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection, or a domain model that couldn't be read.
+// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection, a domain model or project security that couldn't
+// be read, or a Studio Pro whose connection can't read project security (11.12.6).
 
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument, findDocuments } from "./lib/mcp.mjs";
@@ -35,7 +36,14 @@ if (typeof opts.modules === "string") modules = opts.modules.split(",").map((s) 
 else modules = (await client.json("list_modules", {})).modules.filter((m) => m.writable && !m.fromMarketplace).map((m) => m.moduleName);
 
 // User roles: which module roles travel together.
-const security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 });
+// 11.12.6's connection can't read project security at all ("Unknown document type", seen live in the SPB-056 review
+// round): without it a role can't be followed across modules, so the scan stops rather than guess.
+let security;
+try { security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 }); }
+catch (e) {
+  if (/Unknown document type/i.test(e.message)) stop(2, "NOT SUPPORTED: this Studio Pro's connection can't read Security$ProjectSecurity (11.12.6 answers \"Unknown document type\"), and the scan needs it to follow a role across modules. Run ds-smoke on 11.15 or later, or check the flows' entity access by hand.");
+  stop(2, `READ FAILED project security: ${e.name}: ${e.message.split("\n")[0]}`);
+}
 const userRoles = (security.userRoles || []).map((u) => ({ name: u.name, moduleRoles: u.moduleRoles || [] }));
 // The entity-module roles a flow role carries, per user role that holds it.
 function carriers(flowRole, entityModule) {

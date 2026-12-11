@@ -112,6 +112,7 @@ function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {} } = {}) {
       reads.push(`${msg.params.name} ${a.documentName}${a.paths ? ` ${a.paths}` : ""}`);
       if (like === "11.12" && "depth" in a) return reply({ error: { code: -32602, message: 'MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{"code":"unrecognized_keys","keys":["depth"],"message":"Unrecognized key: \\"depth\\""}]' } });
       if (msg.params.name === "ped_find_document") return send({ content: [{ type: "text", text: JSON.stringify({ foundDocuments: Object.keys(docs).filter((k) => k.startsWith(`${a.moduleName}.`)).map((qualifiedName) => ({ qualifiedName, folderPath: "" })) }) }] });
+      if (a.documentName === undefined && fail.__project) return send({ content: [{ type: "text", text: fail.__project }], isError: false });
       if (fail[a.documentName]) return reply({ error: { code: -32603, message: fail[a.documentName] } });
       const d = docs[a.documentName ?? "__project"];
       if (!d) return send({ content: [{ type: "text", text: `ERROR: Could not find '${a.documentName}'` }], isError: false });
@@ -275,6 +276,7 @@ test("--compare on 11.12.x: reads path by path, and matches a type read back as 
     const ok = await compare();
     assert.equal(ok.status, 0, ok.out);
     assert.match(ok.out, /RESULT    M\.C matches the spec \(5 objects, 3 flows/);
+    assert.match(ok.out, /READ      M\.C path by path \(the read refuses depth\): \d+ call\(s\)/);
     stored.objectCollection.objects[3].action.retrieveSource.association = "M.Other";
     stored.objectCollection.objects[2].action.variableType = { $Type: "DataTypes$StringType" };
     const bad = await compare();
@@ -331,6 +333,13 @@ test("ds-smoke: a domain model read that fails is a failure, not an entity that 
     assert.match(r.out, /READ FAILED the M domain model \(for M\.E\): Error: .*connection reset/);
     assert.doesNotMatch(r.out, /not in its module's domain model/);
   } finally { broken.server.close(); }
+  // 11.12.6 can't read project security at all: a plain NOT SUPPORTED, not a crash
+  const noSec = await fakeStudioPro(docs, "11.12", { fail: { __project: "ERROR: Unknown document type 'Security$ProjectSecurity'. " } });
+  try {
+    const r = await run(noSec.port);
+    assert.equal(r.status, 2, r.out);
+    assert.match(r.out, /^NOT SUPPORTED: this Studio Pro's connection can't read Security\$ProjectSecurity/);
+  } finally { noSec.server.close(); }
   // a module with no domain model at all still reads as an unknown entity, as before
   const ok = await fakeStudioPro({ ...docs, M: { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "E", accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: ["M.User"], allowCreate: true }] }] } }, "11.12");
   try {

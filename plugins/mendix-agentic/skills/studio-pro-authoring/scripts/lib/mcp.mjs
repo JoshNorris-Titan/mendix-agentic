@@ -68,7 +68,8 @@ export async function readDocument(client, documentType, name, opts = {}) {
   return (await readDocumentFull(client, documentType, name, opts)).result;
 }
 
-// readDocument with the document's folder: { result, folderPath } (folderPath undefined on 11.17's script reads).
+// readDocument with the document's folder: { result, folderPath } (folderPath undefined on 11.17's script reads), and
+// for a path-by-path read `calls`, the ped_read_document calls it took.
 // 11.12.x's ped_read_document refuses `depth` and reads one level below the path it is given (nested objects come back
 // as {$Type} stubs, or with a few of their values); there the document is read path by path, `depth` levels down
 // (SPB-056), level by level with many paths per call, within a budget (`maxCalls`, `maxMs`): past it the read stops
@@ -156,7 +157,7 @@ async function readByPaths(client, documentType, named, depth, { maxCalls, maxMs
     });
     level = next;
   }
-  return { result: root, folderPath };
+  return { result: root, folderPath, calls };
 }
 
 // The documents of one type in a module: [{ qualifiedName, name, folder }].

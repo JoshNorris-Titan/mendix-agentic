@@ -1,0 +1,71 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "module": "MyFirstModule",
+ "at": "2026-12-11T17:11:18.218Z",
+ "steps": [
+  {
+   "what": "fixture entities ZZ056_Item, ZZ056_Tag and association ZZ056_Tag_Item",
+   "ok": true
+  },
+  {
+   "what": "fixture queue ZZ056_Q (model service)",
+   "ok": true
+  },
+  {
+   "what": "stand-in module UnitTesting (the app has none)",
+   "ok": true
+  },
+  {
+   "what": "send UnitTesting.ReportStep (stand-in: String parameter, log)",
+   "ok": true,
+   "note": "create + 2 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send UnitTesting.AssertUsingExpression (stand-in: four parameters, log)",
+   "ok": true,
+   "note": "create + 2 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_Void (Void return, log with no arguments, documentation)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_Helper (Integer parameter, Integer return, end with a value)",
+   "ok": true,
+   "note": "create + 1 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  },
+  {
+   "what": "send MyFirstModule.ZZ056_All (every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return)",
+   "ok": true,
+   "note": "create + 3 update call(s)",
+   "replies": [
+    "SUCCESS: Creating documents (1)",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully.",
+    "SUCCESS: All operations have been performed successfully."
+   ]
+  }
+ ],
+ "baseline": "The app contains: 0 errors.",
+ "crashed": "ZZ056_FAIL=crash: exit after the sends, no clean-up"
+}

@@ -1,0 +1,54 @@
+SPB-056 round 2, live on the 11.12.6 throwaway (studio-box, 2026-12-11). Studio Pro opened with
+open-app.ps1 -App throwaway (pid 14528, port 7782 -> 7796), closed with close-app.ps1, lock gone, port back to 7782.
+
+== 1. prove-mf-build-steps.mjs throwaway --tag live   -> round2-live-steps-live.json: ALL PASS
+baseline 0 errors; mx check after every flow 0 errors; mx after clean-up 0 errors; marker left: false.
+--compare call counts (readDocumentFull, path by path, 25 paths per call; the first read's depth refusal is cached):
+  UnitTesting.ReportStep             6 calls   matches (4 objects, 2 flows)
+  UnitTesting.AssertUsingExpression  6 calls   matches (7 objects, 2 flows)
+  MyFirstModule.ZZ056_Void           5 calls   matches (3 objects, 2 flows)
+  MyFirstModule.ZZ056_Helper         4 calls   matches (3 objects, 1 flow)
+  MyFirstModule.ZZ056_All           14 calls   matches (27 objects, 25 flows, 29 operations in 3 calls)
+SPB-099 live: queued call to ZZ056_Helper (Integer) REFUSED, nothing written; to ZZ056_Void accepted.
+
+== 2a. ZZ056_FAIL=throw (forced error after the sends)   -> round2-live-steps-live-throw.json
+FAIL the proof stopped: Error: ZZ056_FAIL=throw ...; finally removed all 5 flows, the queue, the stand-in
+UnitTesting module and themesource\unittesting; failed: []; mx after clean-up 0 errors; marker left: false.
+
+== 2b. ZZ056_FAIL=crash (exit 3 after the sends, no clean-up)   -> round2-live-steps-live-crash.json
+left: 5 flows, ZZ056_Q, stand-in UnitTesting (themesource\unittesting present), marker
+%LOCALAPPDATA%\mendix-agentic\zz056-standin-throwaway.json {"moduleId":"cb8382b5-d43c-454e-89a8-e64d2472c724",...}
+
+== 2c. rerun --tag live-rerun   -> round2-live-steps-live-rerun.json: ALL PASS
+ok   stand-in module UnitTesting left by an earlier run (marker), reused and removed at the end
+baseline 0 errors (the leftover flows are valid), mx after every flow 0 errors, mx after clean-up 0 errors,
+removed: 5 flows, ZZ056_Q, stand-in module UnitTesting, themesource\unittesting; failed: []; marker left: false.
+
+== 3a. readDocument live call counts (one connection; probe wraps client.json; read-only)
+DomainModels$DomainModel MyFirstModule depth 5: 7 call(s) (1 depth refusal), 80 ms; 8 entities, 12 attributes, 4 access rules
+DomainModels$DomainModel ZZ_AccessRules depth 5: 1 call(s) (0 depth refusal), 6 ms; 0 entities, 0 attributes, 0 access rules
+Microflows$Microflow MyFirstModule.ZZ056_All depth 8: 14 call(s) (0 depth refusal), 174 ms; 27 objects
+DomainModels$DomainModel Administration depth 5: 4 call(s) (0 depth refusal), 28 ms; 2 entities, 6 attributes, 4 access rules
+(the refusal is paid once per connection; later reads go straight to paths. Budget: 200 calls / 120 s default,
+never approached; the budget error itself is proven by the fakes in mf-build.test.mjs.)
+
+== 3b. ds-smoke.mjs --mcp-port 7796
+Before the fix (all prefixes): uncaught "Error: ped_read_document: ERROR: Unknown document type
+'Security$ProjectSecurity'." exit 1 -- 11.12.6's connection can't read project security at all, by any path.
+After the fix:
+NOT SUPPORTED: this Studio Pro's connection can't read Security$ProjectSecurity (11.12.6 answers "Unknown document type"), and the scan needs it to follow a role across modules. Run ds-smoke on 11.15 or later, or check the flows' entity access by hand.
+exit 2
+
+== 3c. access-rules.mjs (read-only: plan prints calls, check re-reads; nothing sent)
+plan --entity Administration.Account --role Administration.Administrator --no-xpath --member FullName --rights ReadOnly --port 7796 --version 11.12.6
+== Administration.Account (entity 0), 3 rules, Studio Pro 11.12.6, port 7796
+MATCHED rule 0: roles Administration.Administrator; XPath (none)
+CALLS: 1 ... {"documentType":"DomainModels$DomainModel","documentName":"Administration","operations":[{"path":"/entities/0/accessRules/0/memberAccesses/0/accessRights","operation":{"type":"set","value":"ReadOnly"}}]}
+exit 0
+check --snapshot snap.json --expect none --port 7796
+no differences / ERROR CHECK clean / OK ... exit 0
+(access-rules reads 11.12.x by paths itself, not through readDocument; readDocument is only its 11.17 path.)
+
+== Clean-up
+throwaway: git restore -- "SPB Throwaway.mpr" mprcontents; status = only the pre-existing ?? .claude/ and ?? .mcp.json.
+Ports: 11.12.6 7782, 11.15.0 7790, 11.17.0 7800. No studiopro.exe running.

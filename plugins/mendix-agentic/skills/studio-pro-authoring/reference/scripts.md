@@ -166,6 +166,9 @@ node ds-smoke.mjs --prefix ACT_
 - Exit 0 nothing flagged, 1 something flagged, 2 no connection or `READ FAILED`: a domain model that couldn't be
   read (a connection error, or on 11.12.x a path-by-path read past its budget) stops the scan rather than turning
   its entities into UNKNOWN (SPB-056 review). A module with no domain model still gives UNKNOWN.
+- Not on 11.12.6: its connection answers "Unknown document type" for `Security$ProjectSecurity`, so the
+  scan stops with `NOT SUPPORTED` (exit 2) before reading any flow (seen live 2026-12-11, SPB-056). Run it on
+  11.15 or later. `access-rules.mjs` plan and check do run on 11.12.6.
 
 ## Delete, rename and move: restructure.mjs
 

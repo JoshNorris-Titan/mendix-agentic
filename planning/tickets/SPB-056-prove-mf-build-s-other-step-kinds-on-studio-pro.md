@@ -98,3 +98,13 @@ Evidence: `planning/reviews/SPB-056-evidence/round2-tests.txt` (`mf-build.test.m
 batching, cached refusal, 11.12.2 keeps x/y, missing position, ds-smoke read failure (fails on the old ds-smoke);
 `mf-lisp.test.mjs` 7 pass) and `round2-probes.txt` (the reviewer's probes re-run: 45 calls, shapes equal; the
 brookfield refusal).
+
+**Round 2 live (2026-12-11, 11.12.6 throwaway on studio-box).** The round-2 code ran end to end: ALL PASS, `--compare`
+matched on all five flows, each read path by path in 4 to 14 `ped_read_document` calls (mf-build now prints a `READ`
+line with the count). A forced error partway (`ZZ056_FAIL=throw`, a prove-script-only switch) was cleaned up by the
+finally, with mx 0 errors after. A forced exit with no clean-up (`ZZ056_FAIL=crash`) left the stand-in and its marker,
+and the next run found it through the marker, reused it and removed it, with mx 0 errors. Found live: 11.12.6 can't read
+`Security$ProjectSecurity` at all ("Unknown document type"), so `ds-smoke.mjs` crashed there. It now stops with
+`NOT SUPPORTED` (exit 2, with a test), and `scripts.md` says so. `access-rules.mjs` plan and check ran read-only and
+clean. Evidence: `planning/reviews/SPB-056-evidence/round2-live-reads.txt`, `round2-live-steps-*.json` and
+`round2-live-tests.txt` (15 pass, 0 fail). The throwaway was restored by git, and its port is back to 7782.
