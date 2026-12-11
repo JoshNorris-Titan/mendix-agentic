@@ -228,3 +228,7 @@ Releases: end of wave 1, end of wave 2.
   fresh clone mendix-agentic-sb used instead. sb-run.ps1 runs scripts in Josh's desktop session (scheduled task). Wi-Fi dropped once.
   SPB-039 DONE (DataConnect + Purchasing block removed, backups in Mendix\_sb-backups). SPB-117: postComments set; CLAUDE.md sections
   restored because WebCoQuote is on 2.25.0 (blocked until it takes >= 2.27.0). Agent running SPB-077 -> 134 -> 091 on the laptop.
+- Laptop agent: SPB-077 (Save All proven on 11.12.2), SPB-134 (11.12.2: relativeMiddlePoint; retrieve range refused; all else proven),
+  SPB-091 (Brookfield dry run: token found, doctor all clear; Brookfield untouched; 177 staged template files uncommitted there).
+  Laptop Studio Pros closed, ports restored (11.12.2 7787, 11.12.6 7782). Branch fetched by bundle (f8458d2 1ddfcaa 8793101).
+  Reviewer O running. Then merge, release 2.30.0, close 077/134/091.
