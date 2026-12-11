@@ -2,3 +2,27 @@
 $ cd C:/Users/josh52/Mendix/spb-throwaway && node <repo>/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs --model-service
 started 2026-12-11T11:58:51-06:00
 answering: port 7796, but not the model service (no model service token for spb-throwaway at C:\Users\josh52\AppData\Local\mendix-agentic\spb-throwaway.model-token; open the app again through the suite (the open-studio-pro skill, or open-app.ps1) with a modelPort set, which writes a new one; 3 tries 20 s apart); Studio Pro was opened without it, so it is reopened through the suite
+closed: studiopro pid 10280
+  == SPB Throwaway
+    checkout:   C:\Users\josh52\Mendix\spb-throwaway (branch main; the project's is main)
+    model:      C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr (last saved by Studio Pro 11.12.6)
+    studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+    mcp port:   7796
+    arguments:  (none)
+    model svc:  127.0.0.1:8796 (a new token for spb-throwaway at launch)
+    free RAM:   3.4 GB (needs 1.5 GB)
+  port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T17-59-46-695Z.bak"}
+  model service: 127.0.0.1:8796, token in C:\Users\josh52\AppData\Local\mendix-agentic\spb-throwaway.model-token
+  lock: SPB Throwaway is held by studiopro pid 1368
+  mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model service answering on 8796
+restarted: answering again on port 7796; a running session's connection picks it up by itself
+exit: 0
+ended 2026-12-11T12:01:40-06:00
+
+--- after: studiopro processes (pid, has --web-server-port):
+1368 C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe web-server-port=True
+--- second run, expect nothing done:
+$ node revive.mjs --model-service
+answering: port 7796; model service answering on 8796
+exit: 0
