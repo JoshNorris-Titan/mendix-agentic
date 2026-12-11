@@ -90,3 +90,15 @@ Releases: end of wave 1, end of wave 2.
 - Reviewer D (SPB-095): PS 5.1 swallows property-getter timeouts (filters never retry), Collapse() masks friendly error,
   run-app overruns TimeoutSec. Sent 1,2,4,5 back. Follow-ups: Find-TopMenu checked only for Run on 11.17; other scripts' raw FindAll;
   real-world trigger of the timeout never reproduced (only by suspending).
+
+## 2026-12-11
+- studio-box: 3 bugchecks 0x1A/0x41792 (12/09 23:50, 12/10 11:10, 12/10 12:28) -> RAM/driver suspect; restart 13:02 for a memory
+  diagnostic (Merger Doctor session); power-off 12/11 09:07; boot 09:09. No memtest result logged. Josh: carry on LIGHTER —
+  one Studio Pro at a time, agents run only affected test files, full suite once on main after each merge, commit early.
+- Lane states: 11.12.6: SPB-098 3d2147a, SPB-089 8ec9687 committed; SPB-101 findings uncommitted (fetch-log.mjs, evidence s1-s3).
+  11.15: SPB-045 01c53b4; SPB-092 evidence, uncommitted; SPB-050 in progress -> RESUMED (has the Studio Pro slot).
+  11.17 SPB-095 round-2 edits uncommitted -> RESUMED, no Studio Pro.
+  Titan Time open at sign-in (7782). 11.12.6 lane must wait for the slot + Titan Time close.
+- SPB-106/109/110: I re-ran review-b probes on 76d4314: all A/B/C fixed. Known limit: tier text "cosmetic / logic" and
+  "cosmetic, then logic after fix" read as cosmetic -> follow-up ticket. MERGED to main as 8943a6e. Full suite on main running.
+- A round 2 (62e99be, 0627906): reviewer A re-reviewing. C round 2 (d097dec 50f6fac 51e1705 36d8ec6): fresh full-range reviewer E.
