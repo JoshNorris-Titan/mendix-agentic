@@ -61,3 +61,6 @@ unproven there, and on 11.17 end to end), and they say a spec with a queued call
 even for `outline.json` / `create.lisp` (`scripts.md`, `studio-pro-11.17.md`, `mf-build.mjs` header,
 `research-notes.md`). Evidence: `planning/reviews/SPB-099-evidence/round2-docs.txt` (diff and `mf-build.test.mjs`
 12 pass, 0 fail).
+
+**Round 2 live (2026-12-11).** On the 11.12.6 throwaway, the round-2 proof refused a queued call to an Integer-returning
+flow with nothing written, and accepted one that returns Nothing: `planning/reviews/SPB-099-evidence/round2-live-refusal.txt`.

@@ -1,0 +1,27 @@
+Live, 11.12.6 throwaway, 2026-12-11 (from SPB-056-evidence/round2-live-steps-live.json):
+{
+ "version": "11.12.6",
+ "spb099": {
+  "refused": {
+   "status": 2,
+   "stdout": "REFUSED   MyFirstModule.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.\nNothing written.",
+   "wrote": false
+  },
+  "accepted": {
+   "status": 0,
+   "wrote": true
+  }
+ },
+ "steps": [
+  {
+   "what": "SPB-099: mf-build refuses a queued call to ZZ056_Helper (Integer), nothing written",
+   "ok": true,
+   "note": "REFUSED   MyFirstModule.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing."
+  },
+  {
+   "what": "SPB-099: mf-build accepts a queued call to ZZ056_Void (Nothing), payloads written",
+   "ok": true,
+   "note": "OUTLINE   C:\\Users\\josh52\\AppData\\Local\\Temp\\spb056-tlQ8Sh\\out\\outline.json  (3 objects, 2 flows)"
+  }
+ ]
+}
