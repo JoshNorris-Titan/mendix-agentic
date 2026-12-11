@@ -1,0 +1,63 @@
+
+### 1 path with spaces+apostrophe, real process list (proof, 99.0.0)
+exit 0
+settings: model port 8799 from apps.json; args '' from apps.json; token name proof from the apps.json key
+not side by side: Studio Pro 99.0.0 refuses while another Studio Pro 99.0.0 is open (they share one MCP port setting)
+WhatIf: would back up Settings.sqlite and set Studio Pro 99.0.0's MCP port to 7799
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\LocalAppData\mendix-agentic\proof.model-token
+WhatIf: would start "C:/Program Files/Mendix/99.0.0/modeler/studiopro.exe" --web-server-port=8799 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\Real Project\main\App.mpr"
+
+### 2 USERPROFILE='C:rel' (drive-relative)
+exit 1
+open-app: USERPROFILE isn't set to a full path ('C:rel'), so homeC's '~/Real Project/main/App.mpr' in C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\apps.json can't be resolved; run from a normal Windows session, or set USERPROFILE
+
+### 3 USERPROFILE with trailing slash
+exit 0
+settings: model port (none) from apps.json; args '' from apps.json; token name homeC from the apps.json key
+not side by side: Studio Pro 99.0.0 refuses while another Studio Pro 99.0.0 is open (they share one MCP port setting)
+WhatIf: would back up Settings.sqlite and set Studio Pro 99.0.0's MCP port to 7799
+WhatIf: would start "C:/Program Files/Mendix/99.0.0/modeler/studiopro.exe" "C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\Real Project\main\App.mpr"
+
+### 4 entry with no mpr
+exit 0
+C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tools\open-app.ps
+1 : Exception setting "mpr": "The property 'mpr' cannot be found on this object. Verify that the property exists and 
+can be set."
+At line:2 char:1
++ & 'C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktre ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [open-app.ps1], SetValueInvocationException
+    + FullyQualifiedErrorId : ExceptionWhenSetting,open-app.ps1
+
+### 5 11.17.0 side by side, MCP port 54470 already listening, another 11.17.0 open
+exit 1
+settings: model port 8810 from apps.json; args '' from apps.json; token name s1117 from the apps.json key
+side by side: Studio Pro 11.17.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+REFUSE  port 54470 is already listening (pid 5224). Close what holds it first: a Studio Pro started on a taken port serves nothing.
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.17.0's MCP port to 54470
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\LocalAppData\mendix-agentic\s1117.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --web-server-port=8810 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\Real Project\main\App.mpr"
+WhatIf: would not launch (1 reason(s) above).
+
+### 7 11.17.0 side by side, another 11.17 started with this app's token
+exit 1
+settings: model port 8810 from apps.json; args '' from apps.json; token name s1117 from the apps.json key
+side by side: Studio Pro 11.17.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+REFUSE  Studio Pro pid 10 serves s1117's model service (another checkout of the app?). Both would use C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\LocalAppData\mendix-agentic\s1117.model-token, so this launch would take that service's token and model.mjs would write into the wrong one. Close that Studio Pro first.
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.17.0's MCP port to 54470
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\LocalAppData\mendix-agentic\s1117.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --web-server-port=8810 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\Real Project\main\App.mpr"
+WhatIf: would not launch (1 reason(s) above).
+
+### 7b token file empty
+exit 0
+settings: model port 8810 from apps.json; args '' from apps.json; token name s1117 from the apps.json key
+side by side: Studio Pro 11.17.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.17.0's MCP port to 54470
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\LocalAppData\mendix-agentic\s1117.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --web-server-port=8810 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\AppData\Local\Temp\rv open'app J69erc\Real Project\main\App.mpr"
+
+### 8 node not on PATH
+exit 1
+settings: model port 8799 from apps.json; args '' from apps.json; token name proof from the apps.json key
+open-app: node isn't on PATH; open-app.ps1 needs Node.js for the suite's launch checks. Install it, or add its folder to PATH, and run this again
