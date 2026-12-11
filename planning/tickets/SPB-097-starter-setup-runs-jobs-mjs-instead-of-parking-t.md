@@ -2,7 +2,7 @@
 id: SPB-097
 title: Starter setup runs jobs.mjs instead of parking the scheduled events
 type: story
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: M
@@ -20,30 +20,81 @@ From SPB-054 (2026-12-10): a starter setup run has no model service (the workspa
 
 ## Acceptance criteria
 
-- [ ] **Model service settings.** `scaffold-workspace` switches the suite's model-service settings on for a new app
+- [x] **Model service settings.** `scaffold-workspace` switches the suite's model-service settings on for a new app
       (the suite's `autonomous/scripts/setup.mjs` from the workspace root), so `.claude/mendix-project.json` has
       `autonomous.app` and `autonomous.modelPort` (`mcpPort + 1000`), and the suite's launch plan (`launch.mjs`) for
       that workspace starts the model service. Proven on a temp workspace filled from the starter's template.
-- [ ] **Studio Pro opened with the model service.** The Studio Pro Josh opened at the kickoff has no model service, so
+- [x] **Studio Pro opened with the model service.** The Studio Pro Josh opened at the kickoff has no model service, so
       setup reopens it once through the suite before Sitting A: `revive.mjs --model-service` restarts a Studio Pro whose
       MCP answers but whose model service doesn't, and does nothing when both answer (or when the project has no
       model-service settings). Proven with a fake MCP server and a fake model service, dry runs only.
-- [ ] **A setup write approval.** A new suite command `autonomous/scripts/setup-approval.mjs start|end|status` records
+- [x] **A setup write approval.** A new suite command `autonomous/scripts/setup-approval.mjs start|end|status` records
       it in `.claude/state/setup-approval.json`; while it holds, `writeGate()` (and so `model.mjs`, `jobs.mjs`,
       `restructure.mjs`, `gate.mjs 3`) passes in a session Josh drives. `start` refuses in a hands-off run, without
       `work/setup.md`, once any ticket work exists, and after `end`.
-- [ ] **Narrowly scoped.** The setup approval never applies in a hands-off run (`MENDIX_AUTONOMOUS_RUN`); never once
+- [x] **Narrowly scoped.** The setup approval never applies in a hands-off run (`MENDIX_AUTONOMOUS_RUN`); never once
       ticket work exists (a Gate 1 record, a plan in `work/plans`, a current ticket, or `MENDIX_TICKET`); not past its
       24-hour limit or after `end`; never for an app other than the workspace's own; and a malformed record counts for
       nothing. Every existing hand-session and hands-off gate test still passes unchanged.
-- [ ] **jobs.mjs runs in setup.** With fakes only (a temp workspace, a temp `LOCALAPPDATA` token, a fake model service):
+- [x] **jobs.mjs runs in setup.** With fakes only (a temp workspace, a temp `LOCALAPPDATA` token, a fake model service):
       `jobs.mjs event-new Core.ChangeLog_Prune …` (the starter's own line) is refused before `start` and after `end`, and
       writes the event (read back) while the setup approval holds.
-- [ ] **Starter docs.** `new-mendix-project` starts the approval after step 1 and ends it after the final pass;
+- [x] **Starter docs.** `new-mendix-project` starts the approval after step 1 and ends it after the final pass;
       `scaffold-workspace` runs `setup.mjs` and `revive.mjs --model-service`; `scheduled-jobs.md`, `manual-steps.md`
       and `scaffold-core-module` say setup runs `jobs.mjs` itself, with Sitting B6 only as the fallback when the model
       service can't be reached. A starter test keeps those commands present and runnable.
-- [ ] **Suite docs.** `autonomous/reference/tools.md`, `approvals.mjs`'s header and `open-studio-pro` (revive) describe the
+- [x] **Suite docs.** `autonomous/reference/tools.md`, `approvals.mjs`'s header and `open-studio-pro` (revive) describe the
       setup route and its limits.
 
 ## Notes
+
+2026-12-11 (autonomous session; Gate 1 and final approval skipped, recommended answers pre-approved):
+
+- Decision 1, the model service settings: scaffold-workspace runs the suite's `setup.mjs` (one writer for the
+  `autonomous` block: app = kebab-case name, modelPort = mcpPort + 1000, reviewPort 8810; also pre-approves the
+  `mendix` server and makes `work/tickets/`). Alternative not taken: an `autonomous` block in the starter's
+  `mendix-project.json` template (a second place that has to agree with setup.mjs's defaults).
+- Decision 2, Studio Pro with the model service: the Studio Pro Josh opens at the kickoff has none, so
+  `revive.mjs --model-service` reopens it once, in scaffold-workspace check 3, before Sitting A (nobody working in
+  it; a new or downloaded app has nothing unsaved). It reuses revive's close/reopen path and checks. Alternatives
+  not taken: have Josh open the app through the suite at the kickoff (one more step for him); reopen just before
+  step 6 (Josh may be in Sitting A by then).
+- Decision 3, the write approval: `approvals.mjs setupGate`, recorded by the new `setup-approval.mjs start|end|status`
+  in `.claude/state/setup-approval.json`. It passes `writeGate()` only in a session Josh drives, only for the
+  workspace's own app, only while `work/setup.md` exists and no ticket work exists (Gate 1 record, plan, current
+  ticket, MENDIX_TICKET), for at most 24 hours from its last `start`, never after `end`. `start` refuses in a
+  hands-off run, without the ledger, with ticket work, after `end`. Alternatives not taken: a `jobs.mjs`-only
+  approval (the move into `997. Scheduled Events` is `restructure.mjs`, and setup's other model-service scripts
+  would still park); a synthetic Gate 1 record and plan for setup (looks like ticket work, outlives setup);
+  no time limit (a forgotten approval would stay open until the first ticket). Known limit, the same as the Gate 1
+  record's: the record is a file a session could write by hand; the gate stops slips, not a determined session.
+- Code: 8b6b9ad (suite: approvals.mjs setupGate/startSetupApproval/endSetupApproval/ticketWork, setup-approval.mjs,
+  revive.mjs --model-service + modelPing, tests), e59fcc1 (starter docs: scaffold-workspace step 5.4 and check 3,
+  new-mendix-project, manual-steps.md, scaffold-core-module + scheduled-jobs.md, README; suite docs tools.md,
+  open-studio-pro SKILL.md; docs/starter-decisions.md; starter test).
+- Evidence (planning/reviews/SPB-097-evidence/), fakes and temp folders only, no Studio Pro opened:
+  - Criterion 1: `starter-tests.txt`, "the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the
+    model-service settings…": template alone gives launchSettings modelApp null; after setup.mjs, autonomous.app
+    "orion-x", modelPort 8790, launch modelApp/modelPort set, no automation-mode args.
+  - Criterion 2: `revive.test.txt`, four `--model-service`/modelPing tests: both answer → exit 0, nothing looked up;
+    MCP answers but no token / a token on another port / nothing listening → dry run names pid 4242 for a reopen
+    through open-studio-pro.ps1; a launch refusal closes nothing; without the flag the same Studio Pro is fine;
+    no settings → exit 2; a wrong token is not an answer. The 8 existing revive tests unchanged and passing.
+  - Criteria 3 and 4: `setup-approval.test.txt` (4 tests): start/status/gate.mjs 3 "for setup", `--app other`
+    refused; start refused without the ledger, in a hands-off run, with MENDIX_TICKET, with a Gate 1 record, after
+    end; the gate closed in a hands-off run, with each kind of ticket work, past 24 h, claiming > 24 h, for another
+    app, another scope, a future start, malformed JSON, and once the ledger is gone. `suite-regression-tests.txt`:
+    six-gates (the existing hand-session and hands-off gate tests), instruction-texts, core, input-lock,
+    model-token, 63/63.
+  - Criterion 5: `setup-approval.test.txt`, last test: the starter's own `jobs.mjs event-new Core.ChangeLog_Prune …`
+    line against a fake model service with a temp LOCALAPPDATA token: refused before start (nothing posted), writes
+    and reads back the event (Server, disabled, daily 04:00) after start, refused for another app's token, in a
+    hands-off run, and after end; one post in all.
+  - Criterion 6: `starter-tests.txt`, "setup's skills reopen Studio Pro…" and "the scheduled events are parked
+    only when jobs.mjs is still refused…"; the existing starter tests 12/12 still pass (15/15 with the new file).
+  - Criterion 7: tools.md "A new app's setup", approvals.mjs header, open-studio-pro SKILL.md `--model-service`.
+- Live proof still owed (not run: the box's one Studio Pro slot is taken): on the throwaway, a copy of a starter
+  workspace with the autonomous block, Studio Pro opened by hand (no model service), then
+  `revive.mjs --model-service` (expect one close and reopen, then `model service answering`), `setup-approval.mjs
+  start`, the scheduled-jobs.md commands for `Core.ChangeLog_Prune`, `mx check` 0 errors, `setup-approval.mjs end`,
+  and `jobs.mjs event-new` refused after.
