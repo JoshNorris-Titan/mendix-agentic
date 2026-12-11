@@ -74,7 +74,13 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
   Josh commits it himself; never plain git.
 - **Resume, never restart.** Each step finds before it creates. On a new session, read
   `work/setup.md`, `park.mjs --list`, renew setup's approval (`setup-approval.mjs start`; it refuses once
-  setup has ended or ticket work has started), and carry on from the first step not passed.
+  setup has ended or ticket work has started), check the model service, and carry on from the first step
+  not passed. The check: `revive.mjs --model-service --dry-run` (through `scripts/suite.mjs`). It prints
+  `answering: … model service answering` when Studio Pro still has it. If it would reopen Studio Pro
+  (Josh may have closed and reopened it himself), run it for real only while nobody can be working in
+  that Studio Pro, which the ledger says without asking anyone: Sitting A not handed out yet. Once
+  Sitting A is out, never close it mid-run: the items that need the service wait (parked with that
+  reason) for the final pass, which reopens it after Josh says Sitting B is done.
 - **Ledger.** After each step, its row in `work/setup.md`: passed / parked (why, and what clears
   it) / failed, with the checks' one-line results. Settings that are placeholders (roles,
   objects) go under "Rename later".

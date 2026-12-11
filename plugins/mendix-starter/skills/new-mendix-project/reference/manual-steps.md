@@ -57,7 +57,9 @@ approval (`setup-approval.mjs start`). Only if `jobs.mjs` is still refused (the 
 or the approval ran out and couldn't be renewed) is the event parked as a B6 row.
 
 After Josh says Sitting B is done, Claude's final pass (setup's approval renewed first with
-`setup-approval.mjs start`, so a parked event can be made now): whole-app `ped_check_errors` (below), app
+`setup-approval.mjs start`, then `revive.mjs --model-service`, so a parked event can be made now: Josh
+has said he is done in Studio Pro, so it may be reopened if he opened it himself and it lacks the model
+service): whole-app `ped_check_errors` (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
 and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval.
 
