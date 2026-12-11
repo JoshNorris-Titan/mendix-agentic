@@ -85,12 +85,16 @@ the workspace the command runs in, and a session in a workspace may run version 
   commit itself raises (the first one for this Windows user) can't be seen beforehand: the commit times out,
   the refusal names the box, and the commit may still land once he answers it, so never run it again. If the commit was made, only the push is missing:
   once he has signed in, run `push`, never commit twice.
-- **An app with errors is never committed** (SPB-050). When the app has errors, Studio Pro's Commit (seen on 11.15) asks "The project
-  contains errors. Do you still want to commit?" before its Commit window; `vc.mjs` answers **No**, nothing
+- **An app with errors isn't committed through Studio Pro's Commit window** (SPB-050). When the app has errors,
+  Studio Pro's Commit (seen on 11.15) asks "The project contains errors. Do you still want to commit?". On 11.12
+  and 11.15, where `vc.mjs` uses that window, it answers **No** (before the window or after its button), nothing
   is committed, and the refusal starts "ERRORS: the app has errors". That holds for a commit and for the
   local commit a pull makes first (the pull then doesn't run). Fix the errors (`check-all.mjs`, `mx check`),
-  then run the step again; his ask is given back. If the refusal says the Warning is still open, Josh answers
-  it No in Studio Pro.
+  then run the step again; his ask is given back. If the refusal says the Warning is still open, wasn't
+  answered, or the step didn't finish, his ask stays spent: Josh answers it No in Studio Pro and checks
+  `git log`. **Unproven on 11.17**, where the commit goes through Studio Pro's connection (`vc_commit`) and no
+  window: whether that commits over errors hasn't been checked. Errors Studio Pro counts that `mx check`
+  doesn't include private constant values with nothing entered (a copy, a new machine).
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
 - **After a commit, merge or pull made outside Studio Pro** (git, another tool, or Josh in another window), Studio Pro
   still holds its own copy of the model in memory, and the next save writes that copy over what the merge put on

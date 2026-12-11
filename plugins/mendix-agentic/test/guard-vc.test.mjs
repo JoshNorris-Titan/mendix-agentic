@@ -508,34 +508,66 @@ test("a commit goes ahead whatever Josh's latest message says, and spends none o
   // a hands-off run or a subagent is still refused (tested above)
 });
 
-// SPB-050: Studio Pro asks "The project contains errors. Do you still want to commit?" before its Commit window when
-// the app has errors (11.15). sp-merge answers No, commits nothing and fails naming the cause; vc.mjs then gives the
-// ask back (nothing changed), unless the Warning couldn't be closed.
-test("a commit over model errors is answered No and fails naming the errors", async () => {
-  const { untouched } = await import("../lib/vc-pass.mjs");
-  const ps = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1"), "utf8");
-  const cw = ps.slice(ps.indexOf("function Commit-Window"), ps.indexOf("function Select-Radio"));
-  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n\s+if \(\$d\.Current\.Name -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/,
-    "the Commit window step waits for the Warning too, and refuses it before touching the window");
-  const rw = ps.slice(ps.indexOf("function Refuse-CommitWarning"), ps.indexOf("function Commit-Window"));
-  assert.ok(rw.includes("Find-Button $w 'No'"), "answers No");
-  assert.ok(!/'Yes'/.test(rw), "never answers Yes");
-  // the failure lines, as vc.mjs reads them: settled when the Warning closed, unsettled when it is still open
-  const fails = [...rw.matchAll(/Fail "([^"]+)"/g)].map((x) => x[1]);
-  assert.equal(fails.length, 2);
-  const errors = fails.find((f) => f.startsWith("ERRORS:"));
-  assert.ok(errors && /the app has errors/.test(errors) && /nothing was committed/.test(errors), "names the cause");
-  const left = (rw.match(/\{ " (Studio Pro's Warning is still open[^"]+)" \}/) ?? [])[1];
-  assert.ok(left, "says when the Warning is still open");
-  for (const f of fails) {
-    const closed = `FAILED: ${f.replace("$left", "")}`, open = `FAILED: ${f.replace("$left", ` ${left}`)}`;
-    assert.equal(untouched({ before: "abc", after: "abc", failed: closed }), true, `ask given back: ${closed}`);
-    assert.equal(untouched({ before: "abc", after: "abc", failed: open }), false, `ask kept while the Warning is open: ${open}`);
+// SPB-050: Studio Pro asks "The project contains errors. Do you still want to commit?" when the app has errors (11.15),
+// before its Commit window or after. ui.ps1's Get-CommitWarningRefusal answers No (never Yes) for sp-merge.ps1 (vc.mjs)
+// and sp-commit.ps1 (commit.mjs); vc.mjs gives the ask back only when it closed after the No.
+const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
+const src = (f) => fs.readFileSync(path.join(SCRIPTS, f), "utf8");
+test("every Studio Pro commit wait refuses the errors Warning through the one shared answer", () => {
+  const ui = src("ui.ps1"), merge = src("sp-merge.ps1"), commit = src("sp-commit.ps1");
+  const fn = ui.slice(ui.indexOf("function Get-CommitWarningRefusal"));
+  assert.ok(fn.includes("Find-Button $w 'No'"), "answers No");
+  assert.ok(!/'Yes'/.test(fn.slice(0, fn.indexOf("\n}"))), "never answers Yes");
+  // one copy: the function and Find-Button live in ui.ps1, which both scripts load
+  for (const [name, s] of [["sp-merge.ps1", merge], ["sp-commit.ps1", commit]]) {
+    assert.ok(s.includes(". (Join-Path $PSScriptRoot 'ui.ps1')"), `${name} loads ui.ps1`);
+    assert.ok(!/function (Get-CommitWarningRefusal|Find-Button)\b/.test(s), `${name} has no copy of its own`);
   }
+  // sp-merge: before the Commit window, after its button (Wait-CommitClosed: commit, commit locally, the merge bar's
+  // Commit), and during a commit-and-combine
+  const cw = merge.slice(merge.indexOf("function Commit-Window"));
+  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n\s+if \(\$d\.Current\.Name -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
+  const wc = merge.slice(merge.indexOf("function Wait-CommitClosed"), merge.indexOf("function Commit-Locally"));
+  assert.ok(wc.includes("if ($warn) { Refuse-CommitWarning $warn }"), "a Warning after the button");
+  const fc = merge.slice(merge.indexOf("function Finish-Combine"));
+  assert.ok(fc.includes("-like '*contains errors*'") && fc.includes("if ($ew) { Refuse-CommitWarning $ew }"), "during a combine");
+  assert.ok(merge.includes("function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }"));
+  // sp-commit (the hands-off commit.mjs route): before the window and while it closes
+  assert.ok(commit.includes("{ $_.Current.Name -in 'Commit', 'Error', 'Sign In', 'Warning' } 90"));
+  assert.ok(commit.includes("if ($dlg.Current.Name -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }"));
+  assert.ok(commit.includes("if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }"));
 });
 
-test("sp-merge.ps1 parses", { skip: process.platform !== "win32" }, () => {
-  const file = path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1").replace(/'/g, "''");
-  const r = spawnSync("powershell", ["-NoProfile", "-Command", `$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile('${file}', [ref]$null, [ref]$e); $e.Count`], { encoding: "utf8" });
-  assert.equal(r.stdout.trim(), "0", r.stderr);
+test("the errors Warning, run on fake windows: No pressed, never Yes, and the ask kept unless it closed", { skip: process.platform !== "win32" }, async () => {
+  const { untouched } = await import("../lib/vc-pass.mjs");
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "test", "fixtures", "commit-warning-harness.ps1"), "-Scripts", SCRIPTS], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const cases = Object.fromEntries(JSON.parse(r.stdout.trim()).map((c) => [c.name, c]));
+  const given = (c) => untouched({ before: "abc", after: "abc", failed: c.failed });
+  for (const c of Object.values(cases)) {
+    assert.ok(c.failed?.startsWith("FAILED: "), `${c.name} fails: ${c.failed}`);
+    assert.ok(!c.pressed.includes("Yes"), `${c.name} never presses Yes`);
+  }
+  const SETTLED = "FAILED: ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.";
+  for (const n of ["text-buttons", "named-buttons", "commit-window-first", "after-commit-button"]) {
+    assert.deepEqual(cases[n].pressed, ["No"], n); assert.equal(cases[n].failed, SETTLED, n); assert.equal(given(cases[n]), true, `${n}: ask given back`);
+  }
+  assert.deepEqual(cases["other-warning"].pressed, ["Cancel"]);
+  assert.equal(cases["other-warning"].failed, "FAILED: Studio Pro asked before committing: 'Something else?'. Answered No; nothing was committed.", "button texts stripped");
+  // nothing answered, or still open, or gone unread: said so, never "answered No", and the ask stays spent
+  for (const n of ["yes-only", "no-disabled", "press-throws", "stays-open", "gone-before-read", "closed-unanswered"]) {
+    assert.doesNotMatch(cases[n].failed, /was answered No|Answered No/, n);
+    assert.equal(given(cases[n]), false, `${n}: ask kept`);
+  }
+  assert.match(cases["yes-only"].failed, /NOT answered .* still open/);
+  assert.match(cases["stays-open"].failed, /No was pressed but the Warning is still open/);
+  assert.match(cases["gone-before-read"].failed, /didn't finish: .*closed before it could be read/);
+});
+
+test("sp-merge.ps1, sp-commit.ps1 and ui.ps1 parse", { skip: process.platform !== "win32" }, () => {
+  for (const f of ["sp-merge.ps1", "sp-commit.ps1", "ui.ps1"]) {
+    const file = path.join(SCRIPTS, f).replace(/'/g, "''");
+    const r = spawnSync("powershell", ["-NoProfile", "-Command", `$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile('${file}', [ref]$null, [ref]$e); $e.Count`], { encoding: "utf8" });
+    assert.equal(r.stdout.trim(), "0", `${f}: ${r.stderr}`);
+  }
 });

@@ -44,13 +44,17 @@ function Bar-Button([string]$name) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   $main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq $name -and $_.Current.AutomationId -eq 'button' } | Select-Object -First 1
 }
-# the Commit window gone, failing on an Error box Studio Pro shows instead
+# the Commit window gone, failing on an Error box Studio Pro shows instead, and refusing a Warning it asks after the
+# button was pressed (SPB-050: never answered Yes)
 function Wait-CommitClosed {
   $until = (Get-Date).AddMinutes(3)
   do {
     Start-Sleep -Seconds 2
-    $err = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+    $all = @(Get-Dialogs $p)
+    $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
     if ($err) { Fail "Studio Pro: $(Get-Message $err)" }
+    $warn = $all | Where-Object { $_.Current.Name -eq 'Warning' } | Select-Object -First 1
+    if ($warn) { Refuse-CommitWarning $warn }
   } until (-not (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -or (Get-Date) -gt $until)
   if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) { Fail 'the Commit window was still open after 3 minutes' }
 }
@@ -77,20 +81,9 @@ function Commit-Locally($d, $main) {
   Press $item
   Wait-CommitClosed
 }
-# SPB-050: when the app has errors, Studio Pro's Commit first asks a Warning, "The project contains errors. Do you
-# still want to commit?" (_Yes / _No, named only by their text; seen on 11.15). Nothing is ever committed over errors
-# (Josh, SPB-050): answer No, which commits nothing and frees Version Control, and fail naming the cause. Any other
-# Warning there is answered No (or Cancel) the same way and fails with its own words.
-function Refuse-CommitWarning($w) {
-  $m = Get-Message $w
-  $no = Find-Button $w 'No'; if (-not $no) { $no = Find-Button $w 'Cancel' }
-  if ($no) { try { Press $no } catch {} }
-  $until = (Get-Date).AddSeconds(15)
-  while ((Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Warning' }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
-  $left = if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Warning' }) { " Studio Pro's Warning is still open: answer it No there." } else { '' }
-  if ($m -like '*contains errors*') { Fail "ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.$left" }
-  Fail "Studio Pro asked before committing: '$m'. Answered No; nothing was committed.$left"
-}
+# SPB-050: Studio Pro's "The project contains errors. Do you still want to commit?" Warning, before or after the
+# Commit window: answered No and the step fails naming why (ui.ps1's Get-CommitWarningRefusal, shared with sp-commit.ps1)
+function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }
 function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
   $d = Expect @('Commit', 'Warning') 90
   if ($d.Current.Name -eq 'Warning') { Refuse-CommitWarning $d }
@@ -124,12 +117,7 @@ function Select-Radio($d, [string]$name) {
   Start-Sleep -Milliseconds 500
   if (-not $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { Fail "couldn't pick $name" }
 }
-# a button by its own name or, when 11.12.6 gives it none, by the text inside it ("_Yes" for Yes)
-function Find-Button($d, [string]$name) {
-  $b = Find-In $d $name $CT::Button
-  if ($b) { return $b }
-  @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.IsEnabled -and @($_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | Where-Object { ($_.Current.Name -replace '_', '') -eq $name }).Count }) | Select-Object -First 1
-}
+# Find-Button (a button by its name, or by the text inside it) is in ui.ps1
 # the merge bar across the top of Studio Pro: its message, and the buttons in it (no ids on 11.12.6), found by its Abort Merge
 function Merge-Bar {
   $main = $AE::FromHandle($p.MainWindowHandle)
@@ -176,6 +164,10 @@ function Finish-Combine([string]$how, [switch]$local) {
     $all = @(Get-Dialogs $p)
     $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
     if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
+    # SPB-050: the errors Warning, if Studio Pro asks it during the combine's commit. The merge clash's own Warning
+    # (abort the merge?) only comes after this loop presses Abort, and is answered there.
+    $ew = $all | Where-Object { $_.Current.Name -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
+    if ($ew) { Refuse-CommitWarning $ew }
     $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
     if ($err) {
       $m = Get-Message $err; try { Close-Message $err } catch {}
