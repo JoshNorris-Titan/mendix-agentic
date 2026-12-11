@@ -1,0 +1,7 @@
+﻿SPB-092 round 2 (review item 3): tested-limits.md's 11.15.0 row now says only what was observed.
+Source: queue-commands-ameristar-1115-proof.json, the step
+  jobs.mjs queue-use Main.ZZ051_JaCallerRet --call FeedbackModule.XSS_Sanitizer --queue Main.ZZ051_JQ --retry fixed
+  refused: "FeedbackModule.XSS_Sanitizer returns a String; only a Java action that returns Nothing can run on a task queue (Studio Pro: CE7038). ..."
+  mx after: The app contains: 0 errors.
+queue-use's own check refused it before writing, so no queued call to a value-returning Java action reached the model:
+CE7038 itself was not observed on 11.15.0. CE7033 (Boolean microflow) was observed (queue-return-types-ameristar-1115-proof.log).
