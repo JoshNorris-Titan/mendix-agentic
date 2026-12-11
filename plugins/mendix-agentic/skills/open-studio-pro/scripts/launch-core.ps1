@@ -27,7 +27,7 @@ function Get-ModelAppNameProblem([string]$App) {
 # another, which must close without saving), a Studio Pro of the same version open (they share one port setting), or
 # one whose version can't be read.
 # -SideBySide (launch.mjs's sideBySide, a version in SIDE_BY_SIDE_VERSIONS): two Studio Pros of this version are proven
-# to run side by side, each on its own port (SPB-049, 11.17.0; SPB-093, 11.15.0), so another one open is no reason to refuse; the launch
+# to run side by side, each on its own port (SPB-049, 11.17.0; SPB-093, 11.15.0 and 11.12.6), so another one open is no reason to refuse; the launch
 # is serialised by Enter-VersionLaunch instead. Every other refusal stays.
 # -ModelApp (the launch's model-service app, when it starts that service): side by side, another checkout of the same
 # app can be open in another Studio Pro of the version, and both use %LOCALAPPDATA%\mendix-agentic\<app>.model-token:

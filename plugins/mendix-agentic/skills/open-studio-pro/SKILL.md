@@ -1,6 +1,6 @@
 ---
 name: open-studio-pro
-description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open (except on 11.15.0 and 11.17.0, where two run side by side, one launch at a time); warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
+description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open (except on 11.12.6, 11.15.0 and 11.17.0, where two run side by side, one launch at a time); warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
 ---
 
 # Open Studio Pro
@@ -35,8 +35,8 @@ won't launch. It writes and starts nothing. Give Josh its output.
 - **Another Studio Pro of the same version is open.** Every Studio Pro of one version shares a
   single MCP port setting, and a running one writes its settings back when it closes. Josh closes
   it first. (A Studio Pro whose version can't be read, usually one run as administrator, stops it
-  too.) **Not on 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a running
-  11.15 or 11.17 Studio Pro reads the port only as it starts and never follows a later write, so two apps open
+  too.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
+  running Studio Pro of these versions reads the port only as it starts and never follows a later write, so two apps open
   side by side, each on its own `mcpPort`. Every other version keeps this refusal until it is proven
   the same way. Two workspaces on one version need different `mcpPort`s; the listening-port check
   below catches a clash while the other is open.
@@ -105,7 +105,7 @@ it: `%LOCALAPPDATA%\Mendix\log\<version>\log.txt`, a last `MCP server started` l
 that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Server, switch it off
 and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
 again. The log is one file per version, shared by every Studio Pro of it, and its lines carry no
-process id: with two 11.15 or 11.17 Studio Pros open, only `MCP server started on port <n>` says which one a
+process id: with two Studio Pros of one version open, only `MCP server started on port <n>` says which one a
 line is about (SPB-049).
 
 **A session opens it when its work needs it (SPB-107).** Session start (`hooks/open-on-start.mjs`, on new, resumed,
@@ -130,7 +130,7 @@ steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own argum
 `scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
 still answers on its port, and prints `answering` at once if it does. It tries 3 times, 20 s apart, so a busy
 or still-loading Studio Pro isn't taken for a hung one. If none of the tries answers, it first checks the app
-could be opened again (the launch checks; no other Studio Pro of the version, except on 11.17.0; the app not open in another
+could be opened again (the launch checks; no other Studio Pro of the version, except on a side-by-side version, `SIDE_BY_SIDE_VERSIONS`; the app not open in another
 version; the port held by nothing but this Studio Pro); any refusal stops it there with nothing closed. Then it
 asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never

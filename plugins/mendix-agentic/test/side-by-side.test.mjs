@@ -1,5 +1,5 @@
 // SPB-049: two apps open on the same Studio Pro version at once, on the versions proven for it (launch.mjs
-// SIDE_BY_SIDE_VERSIONS, 11.15.0 and 11.17.0). The launchers stop refusing another Studio Pro of such a version, every launch
+// SIDE_BY_SIDE_VERSIONS, 11.12.6, 11.15.0 and 11.17.0). The launchers stop refusing another Studio Pro of such a version, every launch
 // of a version holds its launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers,
 // and a launch proves its port is its own Studio Pro's and that the version's others still serve theirs.
 // Nothing here opens or closes a Studio Pro: Get-OpenProblems runs on a stand-in process list, the lock in a temp folder.
@@ -20,16 +20,17 @@ const load = (f) => import(pathToFileURL(f).href);
 const win = process.platform === "win32";
 const read = (f) => fs.readFileSync(f, "utf8");
 
-test("side by side is proven on 11.15.0 and 11.17.0 only; every other version keeps the refusal", async () => {
+test("side by side is proven on 11.12.6, 11.15.0 and 11.17.0 only; every other version keeps the refusal", async () => {
   const { SIDE_BY_SIDE_VERSIONS, sideBySide, launchSettings } = await load(path.join(OSP, "launch.mjs"));
-  // 11.17.0: SPB-049; 11.15.0: SPB-093 (two copies of Ameristar Orion X, own ports, close either, joint launch)
-  assert.deepEqual(SIDE_BY_SIDE_VERSIONS, ["11.15.0", "11.17.0"]);
-  for (const v of ["11.15.0", "11.17.0"]) assert.equal(sideBySide(v), true, v);
-  for (const v of ["11.12.6", "11.12.2", "11.15", "11.15.1", "11.17", "11.17.1", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
+  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch)
+  assert.deepEqual(SIDE_BY_SIDE_VERSIONS, ["11.12.6", "11.15.0", "11.17.0"]);
+  for (const v of ["11.12.6", "11.15.0", "11.17.0"]) assert.equal(sideBySide(v), true, v);
+  for (const v of ["11.12.2", "11.12", "11.12.7", "11.15", "11.15.1", "11.17", "11.17.1", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
   const project = (v) => ({ studioProVersion: v, mcpPort: 7801, mprPath: "C:/x/App.mpr", checkoutDir: "C:/x", workspace: "C:/w" });
   assert.equal(launchSettings(project("11.17.0")).settings.sideBySide, true);
   assert.equal(launchSettings(project("11.15.0")).settings.sideBySide, true);
-  assert.equal(launchSettings(project("11.12.6")).settings.sideBySide, false);
+  assert.equal(launchSettings(project("11.12.6")).settings.sideBySide, true);
+  assert.equal(launchSettings(project("11.12.2")).settings.sideBySide, false);
 });
 
 // Get-OpenProblems over a stand-in process list (a function named Get-CimInstance wins over the cmdlet) and a stand-in
@@ -53,7 +54,7 @@ test("Get-OpenProblems: another 11.17.0 open is no refusal when side by side; th
   // another Studio Pro of the version open
   assert.deepEqual(openProblems({ version: "11.17.0", sideBySide: true, procs: [sp(10, "11.17.0")] }), []);
   assert.match(openProblems({ version: "11.17.0", sideBySide: false, procs: [sp(10, "11.17.0")] })[0], /A Studio Pro 11\.17\.0 is already open \(pid 10\)/);
-  assert.match(openProblems({ version: "11.12.6", sideBySide: false, procs: [sp(10, "11.12.6")] })[0], /share one MCP port setting/);
+  assert.match(openProblems({ version: "11.12.2", sideBySide: false, procs: [sp(10, "11.12.2")] })[0], /share one MCP port setting/);
   // 11.15.0 (SPB-093): another one open is no refusal side by side, and the app already open still is
   assert.deepEqual(openProblems({ version: "11.15.0", sideBySide: true, procs: [sp(10, "11.15.0"), sp(20, "11.12.6")] }), []);
   assert.match(openProblems({ version: "11.15.0", sideBySide: true, procs: [sp(10, "11.15.0")], holder: 10 })[0], /B is already open \(studiopro pid 10\)/);
@@ -507,8 +508,8 @@ test("revive: another Studio Pro of a side-by-side version doesn't stop a reopen
   let r = sortOut([p(1, "11.17.0", mpr), p(2, "11.17.0", "C:/Apps/a/App.mpr")], { pid: 1, mpr, version: "11.17.0" });
   assert.equal(r.holder.pid, 1);
   assert.deepEqual(r.problems, []);
-  r = sortOut([p(1, "11.12.6", mpr), p(2, "11.12.6", "C:/Apps/a/App.mpr")], { pid: 1, mpr, version: "11.12.6" });
-  assert.match(r.problems[0], /another Studio Pro 11\.12\.6 is open \(pid 2\)/);
+  r = sortOut([p(1, "11.12.2", mpr), p(2, "11.12.2", "C:/Apps/a/App.mpr")], { pid: 1, mpr, version: "11.12.2" });
+  assert.match(r.problems[0], /another Studio Pro 11\.12\.2 is open \(pid 2\)/);
 });
 
 test("open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time)", async () => {
@@ -520,8 +521,8 @@ test("open-on-start: a side-by-side version's session-start lock is per workspac
     assert.notEqual(lockPath("11.17.0", "C:/w/a"), lockPath("11.17.0", "C:/w/b"));
     assert.equal(lockPath("11.17.0", "C:/w/a"), lockPath("11.17.0", "c:\\w\\a\\"));
     // every other version: one lock for the version, whatever the workspace
-    assert.equal(lockPath("11.12.6", "C:/w/a"), lockPath("11.12.6", "C:/w/b"));
-    assert.equal(lockPath("11.12.6", "C:/w/a"), lockPath("11.12.6"));
+    assert.equal(lockPath("11.12.2", "C:/w/a"), lockPath("11.12.2", "C:/w/b"));
+    assert.equal(lockPath("11.12.2", "C:/w/a"), lockPath("11.12.2"));
   } finally {
     if (before === undefined) delete process.env.OPEN_ON_START_LOCK_DIR; else process.env.OPEN_ON_START_LOCK_DIR = before;
     fs.rmSync(dir, { recursive: true, force: true });

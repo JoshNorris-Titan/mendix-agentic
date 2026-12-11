@@ -65,7 +65,7 @@ export const inputLockName = (env = process.env) => {
 
 // The launch lock is per Studio Pro version, not per workspace: every Studio Pro of a version shares one MCP port
 // setting, so two workspaces on one version (Brookfield and the throwaway on 11.12.6) must not launch at once.
-// On a side-by-side version (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.15.0 and 11.17.0: SPB-049, SPB-093) two apps may be open together, so the
+// On a side-by-side version (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.12.6, 11.15.0 and 11.17.0: SPB-049, SPB-093) two apps may be open together, so the
 // lock is per version and workspace: a session for app B isn't told "another launch is already running" because of
 // app A's. Two sessions starting together still don't launch together: each launch holds the machine-wide input lock
 // (locked-launch.mjs, Assert-UiInputLock, now or a refusal, never a wait), so while A's launch runs, B's is refused

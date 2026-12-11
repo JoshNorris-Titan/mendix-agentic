@@ -1,6 +1,6 @@
 # Opens one app from apps.json in Studio Pro with that app's MCP port. All apps on one Studio Pro version share a
 # single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open,
-# unless the version is proven to run two side by side (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.15.0 and 11.17.0; SPB-094).
+# unless the version is proven to run two side by side (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.12.6, 11.15.0 and 11.17.0; SPB-094).
 # Steps: refuse on the suite's checks (launch-core.ps1 Get-OpenProblems: the app already open, a Studio Pro of the
 # version open on a version that isn't side by side, one whose version can't be read); take the version's launch lock
 # (Enter-VersionLaunch) and check again; back up Settings.sqlite and set the port (set-mcp-port.mjs), with the port
@@ -92,7 +92,7 @@ $tokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'mendix-agentic') "$tokenApp
 # SPB-094: the open-app checks and the launch lock are the suite's own (launch-core.ps1), so this opener and the suite's
 # launchers agree: the app already open, a Studio Pro whose version can't be read, the app's model-service token served
 # by another open Studio Pro, and another Studio Pro of the version open, except on a version proven to run two side by
-# side (launch.mjs SIDE_BY_SIDE_VERSIONS: 11.15.0 and 11.17.0), where every launch holds the version's launch lock from the port
+# side (launch.mjs SIDE_BY_SIDE_VERSIONS: 11.12.6, 11.15.0 and 11.17.0), where every launch holds the version's launch lock from the port
 # write until its MCP answers instead, with the port guard.
 # every step from here asks Node.js (launch.mjs, set-mcp-port.mjs, mcp-ping.mjs): say so in one line if it's missing
 if (-not (Get-Command node -CommandType Application -ErrorAction SilentlyContinue)) {

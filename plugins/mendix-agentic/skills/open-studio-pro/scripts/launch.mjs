@@ -29,12 +29,12 @@ export function installDir(project) {
 // Josh's own launch: the branch the checkout should be on, and the free memory a launch needs. Fixed, not settings.
 export const LAUNCH_BRANCH = "main";
 export const MIN_FREE_RAM_GB = 1.5;
-// Studio Pro versions on which two Studio Pros run side by side, each on its own MCP port (SPB-049 on 11.17.0, SPB-093 on 11.15.0:
+// Studio Pro versions on which two Studio Pros run side by side, each on its own MCP port (SPB-049 on 11.17.0, SPB-093 on 11.15.0 and 11.12.6:
 // a running Studio Pro reads the port setting only as it starts, so a launch can write another app's port while one is
 // open). On these the launchers don't refuse because another Studio Pro of the version is open; every launch holds the
 // version's launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers instead. Every
 // other version keeps the refusal until it is proven the same way.
-export const SIDE_BY_SIDE_VERSIONS = ["11.15.0", "11.17.0"];
+export const SIDE_BY_SIDE_VERSIONS = ["11.12.6", "11.15.0", "11.17.0"];
 export const sideBySide = (version) => SIDE_BY_SIDE_VERSIONS.includes(String(version ?? ""));
 
 // The launch settings for one read project (readSettings's result). `handsOff` picks the hands-off run's arguments.

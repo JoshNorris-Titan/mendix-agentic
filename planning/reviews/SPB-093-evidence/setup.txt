@@ -15,3 +15,11 @@ apps.json: ameristar-1115-a (7802/8803), ameristar-1115-b (7803/8804).
 Launcher used: this worktree's plugins\mendix-agentic\skills\open-studio-pro\scripts\open-studio-pro.ps1, with 11.15.0
 added to launch.mjs SIDE_BY_SIDE_VERSIONS for the trial (committed only once the proof held).
 Machine at start: 7.97 GB RAM, ~3.4 GB free; another agent's Studio Pro 11.12.6 (pid 11296, Titan Time) open throughout.
+
+Review notes on the 11.15 runs (added after the no-context review):
+- "Each close wrote its own port back": proven only for B (row 7802 -> 7803 when B closed). A's close changed nothing
+  visible: the row already held A's 7802 after A's Preferences OK.
+- The port guard (hold-mcp-port.mjs) never fired: no "guard: put back" line in any launch log. In the joint launch B, after waiting on the
+  lock, wrote its port at 18:18:19.98Z, 1.7 s after A's last row save (log 12:18:18.29 local), so the lock alone held.
+  The reviewer's probe C:\Users\josh52\AppData\Local\Temp\claude\s\040752957511\scratchpad\review-m\probe-guard-1115.mjs
+  ran the guard on a copy of the real 11.15.0 row: "after overwrite to 7790, row says 52777 within 105 ms".

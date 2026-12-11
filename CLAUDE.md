@@ -45,14 +45,16 @@ The laptop's copy is a backup at `C:\Users\Josh\Mendix\Titan Time.moved-2026-12-
 **Ameristar Orion X runs on `studio-box` too (2026-12-09)**, at the same path,
 `C:\Users\Josh\Mendix\Ameristar Orion X` (Workflow `Ameristar Orion X @studio-box`). Studio Pro 11.15.0
 opens it on demand on port 7790 (`Open Studio Pro (Ameristar)` task, `C:\Users\josh52\openaox.ps1`). It
-shares 11.15's one port setting with Talon Scheduler (7791), so each opener refuses while any 11.15 is open.
+shares 11.15's one port setting with Talon Scheduler (7791). The box's own openers (`openaox.ps1`, `opentalon.ps1`)
+refuse while any 11.15 is open; the suite's launchers and session start open it beside Talon, since 11.15.0 runs
+side by side (SPB-093).
 Its sessions from all three accounts are in the box's titan history. The laptop's copy is a backup at
 `C:\Users\Josh\Mendix\Ameristar Orion X.moved-2026-12-09`; don't work in it.
 
 **Talon Scheduler runs on `studio-box` too (2026-12-09)**, at the same path,
 `C:\Users\Josh\Mendix\Talon Scheduler` (Workflow `Talon Scheduler @studio-box`). Studio Pro 11.15.0 opens
 it on demand on port 7791 with `--enable-automation-mode` (`Open Studio Pro (Talon)` task,
-`C:\Users\josh52\opentalon.ps1`, which refuses while any 11.15 is open; `Close Studio Pro (Talon)` closes it). The laptop forwards its app,
+`C:\Users\josh52\opentalon.ps1`, which refuses while any 11.15 is open, though the suite's launchers don't; `Close Studio Pro (Talon)` closes it). The laptop forwards its app,
 review pages and optimizer as `localhost:18081`, `18810` and `18000`. Its talon-px documents and POC moved to the
 same paths under `C:\Users\Josh\Documents\Titan`. The laptop's copy is a backup at
 `C:\Users\Josh\Mendix\Talon Scheduler.moved-2026-12-09`; don't work in it.
@@ -113,12 +115,12 @@ browser, give the path, and wait for approval.
   on `studio-box` (apps.json writes it `~/Mendix/...`, which `open-app.ps1` and the prove scripts resolve per
   machine, SPB-100) (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
-  It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up `Settings.sqlite` first), and
+  It opens beside another 11.12.6 Studio Pro (side by side since SPB-093), sets the port (backing up `Settings.sqlite` first), and
   confirms the lock file and MCP. Its checks are the suite's (SPB-094): `launch-core.ps1` Get-OpenProblems (the app
   already open, a Studio Pro whose version can't be read, the app's model token served by another Studio Pro, another
   Studio Pro of the same version open unless that version runs side by side) and `launch.mjs` machineProblems (the
   MCP port already listening, less than 1.5 GB of memory free), run before and again inside the version's launch
-  lock. On 11.17.0, which runs side by side, it opens beside another 11.17.0 with the port guard on, then proves the
+  lock. On a side-by-side version (11.12.6, 11.15.0 and 11.17.0) it opens beside another of the version with the port guard on, then proves the
   port is the new Studio Pro's and the others kept theirs. It doesn't make the suite's workspace checks (branch,
   saved-by version).
   A copied checkout must keep a git remote: point it at a local bare repo
