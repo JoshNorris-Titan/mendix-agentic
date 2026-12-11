@@ -122,3 +122,31 @@ Review round 1 (no-context reviewer, 67face0..ea0fade; no blocker), fixed in rou
 - Evidence: planning/reviews/SPB-097-evidence/round2-*.txt: setup-approval 5/5, setup-ids 4/4, revive 16/16,
   starter 15/15, suite regression (six-gates, settings, input-lock, side-by-side, instruction-texts, core,
   model-token) 99/99.
+
+Review round 2 (no-context reviewer, ea0fade..5d5fa4a; no blocker), fixed in round 3:
+- 1 the final pass never force-closes: Sitting B tells Josh to save first; the final pass runs `revive.mjs
+  --model-service --dry-run`, and if it would close Studio Pro asks Josh to confirm his work is saved (or close it
+  himself), then runs `revive.mjs --model-service --no-force`. `--no-force` (revive `polite`, locked-launch `polite`,
+  closeScript `polite`) asks Studio Pro to close and, if it is still open after 20 s, prints NOT-CLOSED, stops nothing,
+  reopens nothing and says to hand it to Josh. 277855b, 0e0a798.
+- 2 every port (given, kept, default) is a whole number 1024-65535 again; a kept 80 or "x" and mcpPort 65000 refuse
+  with nothing written. 455d040.
+- 3 end wins for good: `end` first creates `.claude/state/setup-approval.ended` (exclusively); `start` and the gate
+  honour it before reading the record, and a `start` that finds it after its own write marks the record ended and
+  refuses. 6a02f81.
+- 4 setup-ids: a neighbour whose settings don't read is avoided by its text (quoted values, port-like numbers) with a
+  note; given and kept `--app` and given ports are checked against token files (name and port); this workspace's own
+  token is its own, and `--off` keeps the id in `.claude/state/autonomous-app` so on-again keeps it; `--app` must
+  name a token file (probe: `../evil` was accepted). 455d040.
+- 5 the record's rename is retried on EPERM/EBUSY/EACCES; `end` still ends through the marker when the record can't
+  be rewritten (probe: record held open → end exit 0, status closed), and when even the marker can't be made it says
+  it is NOT ended and exactly what to do (tools.md too). 6a02f81.
+- 6 `reviveWorstCaseS` counts the reopen at REOPEN_TIMEOUT_MS: about 36 minutes, 40 with `--model-service`; docs
+  follow through the existing test. 277855b.
+- 7 the ledger must be a file; only full ISO times count; `.JSON` Gate 1 records count; a blank MENDIX_TICKET isn't
+  ticket work; string ports and `reservedPorts` count; scaffold-workspace's paragraph split; starter-decisions says
+  what setup.mjs does. 6a02f81, 455d040, fb8aec5, the MENDIX_TICKET commit.
+- Evidence: planning/reviews/SPB-097-evidence/round3-*.txt: setup-approval 8/8, setup-ids 8/8, revive 18/18,
+  starter 15/15, suite regression (six-gates, settings, input-lock, side-by-side, open-on-start, instruction-texts,
+  core, model-token) 124/124; round3-reviewer-probes.txt is the reviewer's four probes re-run (the approval probe's
+  last part stops on purpose: after its own `end`, `start` is now refused for good).

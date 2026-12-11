@@ -1,0 +1,16 @@
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (106.1502ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (258.2636ms)
+✔ a given app id or port that collides is refused and nothing is written (367.3615ms)
+✔ values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes (154.8289ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (246.1978ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (95.5065ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (454.5684ms)
+✔ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (456.3059ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2240.5377
