@@ -132,3 +132,7 @@ Releases: end of wave 1, end of wave 2.
 - 11.12.6 lane done: 3d2147a SPB-098, 8ec9687 SPB-089, fa65551 SPB-101 (verdict: fetch not shown either way; 15 s gap stays).
   Studio Pro closed, port 7782. Reviewer G running. Follow-ups: spike with auto git fetch off; repro/prove scripts use paced().
 - SPB-095 11.17 re-proof agent launched (has the Studio Pro slot).
+- Reviewer F (045/092/050): no blocker, Yes never pressed. Sent back: sp-commit.ps1 (hands-off commit.mjs route) still stalls on the
+  Warning; Warning after Commit window unhandled; tested-limits 11.15 row overclaims CE7038; wording nits. 045 and 092 met.
+  Follow-ups: SPB-050 on 11.12.6 + vc.mjs end to end with Josh's pass; does 11.17 connection commit go through over errors.
+  Release TODO: regenerate research-notes.html.
