@@ -176,3 +176,6 @@ Releases: end of wave 1, end of wave 2.
 - 099/056 round 2 (14cf41c, c839f0f): relativeMiddlePoint 11.12.6 only; prove script finally + stand-in marker + real-checkout refusal;
   readDocument batched (25 paths/call, 200 calls/120 s budget, ReadBudgetError; 1043 -> 45 calls); ds-smoke READ FAILED. 15/15 + 7/7.
   Sent back for a LIVE 11.12.6 proof of the batched read, forced-failure cleanup, ds-smoke/access-rules (Studio Pro slot free).
+- 097 round 3 (6a02f81 455d040 277855b 0e0a798 fb8aec5 4140a8d ae55a51): end marker wins races; ports validated; id kept across --off;
+  revive --no-force (never force-stops; NOT-CLOSED handed to Josh); final pass asks Josh to confirm saved. 165 tests pass. Reviewer K on round 3.
+  Live proof after merge: + an unsaved edit -> --no-force gives NOT-CLOSED.
