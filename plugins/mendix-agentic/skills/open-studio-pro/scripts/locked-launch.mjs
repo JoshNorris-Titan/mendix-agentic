@@ -10,7 +10,9 @@
 // anything is closed or started; LOCK_ERROR_EXIT (4) when the lock couldn't be taken for another reason;
 // STILL_RUNNING_EXIT (5) when the Studio Pro to close outlived the force-stop (nothing is launched); otherwise the
 // launcher's own code, with 3, 4 and 5 turned into 1 so they can't be mistaken for the above (review round 2).
-// The close step prints CLOSED, FORCING, FORCED or STILL-RUNNING on lines of their own.
+// The close step prints CLOSED, FORCING, FORCED or STILL-RUNNING on lines of their own. A polite close (polite: true;
+// revive --no-force, the starter's final pass, SPB-097) never force-stops: a Studio Pro still open after the wait (a save
+// prompt, or someone still in it) prints NOT-CLOSED and exits STILL_RUNNING_EXIT with nothing stopped or launched.
 //
 // No path is written into the PowerShell text (review round 1): PowerShell also takes U+2018-U+201B as single quotes,
 // so a workspace named like "Josh’s App" could end a quoted string and inject code. The input-lock script, the
@@ -33,7 +35,7 @@ export const UNDER_INPUT_LOCK_ENV = "MENDIX_LAUNCH_UNDER_INPUT_LOCK";
 
 // The PowerShell text: fixed, whatever the paths are. withTestLock: read a test lock name from the environment.
 // withClose: close the Studio Pro named by the environment's pid first.
-export function lockedLaunchScript({ withTestLock = false, withClose = false } = {}) {
+export function lockedLaunchScript({ withTestLock = false, withClose = false, polite = false } = {}) {
   return [
     "$ErrorActionPreference = 'Stop'",
     `. $env:${E}INPUT_LOCK`,
@@ -45,6 +47,7 @@ export function lockedLaunchScript({ withTestLock = false, withClose = false } =
       "  $alive = { [bool](Get-Process -Id $id -ErrorAction SilentlyContinue) }",
       "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
       "  for ($i = 0; $i -lt $n -and (& $alive); $i++) { Start-Sleep -Seconds 2 }",
+      ...(polite ? [`  if (& $alive) { 'NOT-CLOSED'; exit ${STILL_RUNNING_EXIT} }`] : []),
       "  if (& $alive) {",
       "    'FORCING'",
       "    $null = & taskkill.exe /PID $id /T /F 2>&1",
@@ -63,13 +66,13 @@ export function lockedLaunchScript({ withTestLock = false, withClose = false } =
 // What to spawn: powershell.exe's arguments and the environment variables to add to the child's environment.
 // lockName is for the tests only and must be a test mutex name. closePid: a Studio Pro to close first (waitSeconds for
 // the polite close, and again after the force-stop).
-export function lockedLaunch(launcher, workspace, { lockName = null, closePid = null, waitSeconds = 20 } = {}) {
+export function lockedLaunch(launcher, workspace, { lockName = null, closePid = null, waitSeconds = 20, polite = false } = {}) {
   if (lockName != null && !TEST_LOCK_NAME.test(lockName)) throw new Error(`not a test lock name: ${lockName}`);
   if (closePid != null && !(Number.isInteger(closePid) && closePid > 0)) throw new Error(`not a process id: ${closePid}`);
   const env = { [`${E}INPUT_LOCK`]: INPUT_LOCK, [`${E}LAUNCHER`]: String(launcher), [`${E}WORKSPACE`]: String(workspace), [UNDER_INPUT_LOCK_ENV]: "1" };
   if (lockName) env[`${E}TEST_LOCK`] = lockName;
   if (closePid) { env[`${E}CLOSE_PID`] = String(closePid); env[`${E}CLOSE_TRIES`] = String(Math.max(1, Math.round(waitSeconds / 2))); }
   const args = Array.of("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
-    Buffer.from(lockedLaunchScript({ withTestLock: !!lockName, withClose: !!closePid }), "utf16le").toString("base64"));
+    Buffer.from(lockedLaunchScript({ withTestLock: !!lockName, withClose: !!closePid, polite: !!polite }), "utf16le").toString("base64"));
   return { args, env };
 }

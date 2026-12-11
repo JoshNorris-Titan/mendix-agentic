@@ -141,7 +141,7 @@ Both steps hold the machine-wide input lock: while another agent holds it, nothi
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
 the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
-every wait at its limit about 28 minutes (32 with `--model-service`; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
+every wait at its limit about 36 minutes (40 with `--model-service`; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
 on its own: its model-structure step runs it after every module creation. In any other project, or
@@ -152,4 +152,9 @@ any other step, run it only when Josh asks; otherwise tell him Studio Pro isn't 
 Studio Pro Josh opened himself at a new app's kickoff has no model service, so when MCP answers but the model service
 doesn't, it is closed and reopened the same way, which starts the service. Exit 2 when the workspace has no
 model-service settings. The starter's workspace step runs it once, before Sitting A, while nobody is working in that
-Studio Pro.
+Studio Pro. It is asked 3 times, 20 s apart, like MCP, and Studio Pro is closed only when the app check (lock and port)
+proves it is this app's.
+
+**`--no-force` (the starter's final pass).** Close politely only: a Studio Pro still open after 20 s (a save prompt,
+or someone still in it) is left as it is, nothing is reopened, and it says to hand it to Josh (exit 1). Use it
+whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved.

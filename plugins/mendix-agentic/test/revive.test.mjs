@@ -311,3 +311,44 @@ test("the worst case the docs quote is the one revive.mjs adds up", async () => 
   assert.match(doc("mendix-starter", "skills", "scaffold-model-structure", "SKILL.md"), new RegExp(`up to about ${plain} minutes with every wait at its limit`));
   assert.match(doc("mendix-starter", "skills", "scaffold-workspace", "SKILL.md"), new RegExp(`at worst about ${model};`));
 });
+
+// review round 3: --no-force (the starter's final pass) never force-stops a Studio Pro Josh may have unsaved work in.
+// The target is a windowless node process this test starts, never a Studio Pro; the lock is a test mutex.
+test("--no-force: the close step asks only; a target still open is left running and handed to Josh", { skip: process.platform !== "win32", timeout: 120000 }, async () => {
+  const { closeStudioPro, closeScript } = await load();
+  const { spawn } = await import("node:child_process");
+  const crypto = await import("node:crypto");
+  const s = closeScript(4242, { polite: true });
+  assert.ok(s.indexOf("NOT-CLOSED") > s.indexOf("CloseMainWindow") && s.indexOf("NOT-CLOSED") < s.indexOf("taskkill"), "it gives up before any force-stop");
+  const target = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120000)"], { windowsHide: true, stdio: "ignore" });
+  try {
+    const said = [];
+    const ok = await closeStudioPro(target.pid, (m) => said.push(m), { lockName: `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`, waitSeconds: 2, polite: true });
+    assert.equal(ok, false);
+    assert.match(said.join("\n"), /didn't close when asked \(a save prompt.*nothing was force-stopped or reopened\. Hand it to Josh/);
+    let alive = true;
+    try { process.kill(target.pid, 0); } catch { alive = false; }
+    assert.equal(alive, true, "the target was not force-stopped");
+  } finally { target.kill(); }
+});
+
+test("--no-force: the locked reopen's close gives up before any force-stop, and a dry run says it only asks", async () => {
+  const { revive } = await load();
+  const { lockedLaunchScript, lockedLaunch } = await import(pathToFileURL(path.join(ROOT, "skills", "open-studio-pro", "scripts", "locked-launch.mjs")).href);
+  const polite = lockedLaunchScript({ withClose: true, polite: true });
+  assert.ok(polite.indexOf("'NOT-CLOSED'; exit 5") > 0 && polite.indexOf("'NOT-CLOSED'; exit 5") < polite.indexOf("taskkill"));
+  assert.ok(!lockedLaunchScript({ withClose: true }).includes("NOT-CLOSED"), "without it, unchanged");
+  const enc = lockedLaunch("x.ps1", "C:/ws", { closePid: 7, polite: true }).args.at(-1);
+  assert.match(Buffer.from(enc, "base64").toString("utf16le"), /NOT-CLOSED/);
+  const s = await server();
+  const w = workspace(s.port, { lock: JSON.stringify({ ProcessId: 4242 }) });
+  const procs = () => [{ pid: 4242, exe: "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe", cmd: '"C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe"' }];
+  try {
+    withModelSettings(w, 8799);
+    const said = [];
+    const r = await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, polite: true, pingModel: async () => ({ ok: false, line: "no token" }),
+      prove: async () => ({ status: "proven", lines: [], lockPid: 4242, portPid: 4242 }), say: (l) => said.push(l) });
+    assert.equal(r, 1);
+    assert.match(said.at(-1), /would close studiopro pid 4242 \(asking only, never force-stopping it\)/);
+  } finally { s.close(); w.done(); }
+});

@@ -32,16 +32,18 @@
 // A session's connection picks the reopened Studio Pro up by itself: same port, no /mcp needed (proven
 // 2026-11-04 on 11.12.6 with a headless Claude Code session).
 //
-//   node revive.mjs [--workspace <dir>] [--dry-run] [--model-service]
+//   node revive.mjs [--workspace <dir>] [--dry-run] [--model-service] [--no-force]
+// --no-force (the starter's final pass, SPB-097): close politely only. A Studio Pro still open after 20 s (a save prompt,
+// or Josh still in it) is left as it is, nothing is reopened, and it says to hand it to Josh; exit 1.
 // --model-service (the starter's setup, SPB-097): answering also means the model service answers (autonomous.app and
 // autonomous.modelPort, its token from the suite's launch). A Studio Pro whose MCP answers but whose model service
 // doesn't (Josh opened it himself, at the new app's kickoff) is closed and reopened the same way, which starts it.
 // Exit 2 when the workspace has no model-service settings.
 // Exit 0: answering, or answering again after the restart. 1: still not answering, it wouldn't close Studio Pro
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
-// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 28 minutes,
-// 32 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
-// app check; the process list 30 s; the launch checks; the reopen, REOPEN_WORST_CASE_S; the pings again). Usually a few
+// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 36 minutes,
+// 40 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
+// app check; the process list 30 s; the launch checks; the reopen up to REOPEN_TIMEOUT_MS, where it is cut; the pings again). Usually a few
 // minutes. The reopen is cut at REOPEN_TIMEOUT_MS (exit 1; it may still finish). Run it as a background command.
 import path from "node:path";
 import fs from "node:fs";
@@ -85,7 +87,8 @@ export function reviveWorstCaseS({ modelService = false } = {}) {
   const modelPings = modelService ? PINGS * MODEL_PING_S + (PINGS - 1) * PAUSE_S : 0;
   const prove = modelService ? NETSH_S + 8 + 2 * 8 : 0; // netsh, then netstat; tasklist for the lock's and the port's pid
   const reopenCheck = REOPEN_STEPS_S.launchChecks / 2 + NETSH_S; // one launch check and the side-by-side port owner
-  return pings + modelPings + prove + PROCESS_LIST_S + reopenCheck + REOPEN_WORST_CASE_S + PING_S + modelPings;
+  // the reopen is cut at REOPEN_TIMEOUT_MS, so that is its ceiling (review round 3)
+  return pings + modelPings + prove + PROCESS_LIST_S + reopenCheck + REOPEN_TIMEOUT_MS / 1000 + PING_S + modelPings;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
@@ -147,7 +150,7 @@ export function sortOut(procs, { pid, mpr, version }) {
 // must not happen while another agent is using the mouse and keyboard. Held by another agent: nothing is closed.
 // lockName and waitSeconds are for the tests only (a test mutex, a short wait).
 const INPUT_LOCK = path.join(HERE, "..", "..", "autonomous", "scripts", "input-lock.ps1");
-export function closeScript(pid, { lockName = null, waitSeconds = 20 } = {}) {
+export function closeScript(pid, { lockName = null, waitSeconds = 20, polite = false } = {}) {
   // PowerShell also ends a single-quoted string at U+2018-U+201B, so those are doubled too (review round 1)
   const q = (s) => `'${String(s).replace(/['\u2018-\u201B]/g, "$&$&")}'`;
   const n = Math.max(1, Math.round(waitSeconds / 2));
@@ -162,6 +165,7 @@ export function closeScript(pid, { lockName = null, waitSeconds = 20 } = {}) {
     "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
     `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
     "  if (-not (& $alive)) { 'CLOSED'; exit 0 }",
+    polite ? "  'NOT-CLOSED'; exit 1" : "",
     "  'FORCING'",
     "  $null = & taskkill.exe /PID $id /T /F 2>&1",
     `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
@@ -180,6 +184,7 @@ export async function closeStudioPro(pid, say, opts = {}) {
   const err = lines.find((l) => l.startsWith("LOCK-ERROR"));
   if (err) { say(`not closing studiopro pid ${pid}: ${err.replace(/^LOCK-ERROR /, "")}`); return false; }
   if (lines.includes("CLOSED")) { say(`closed: studiopro pid ${pid}`); return true; }
+  if (lines.includes("NOT-CLOSED")) { say(notClosed(pid)); return false; }
   if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children`);
   if (lines.includes("FORCED")) { say(`force-stopped: studiopro pid ${pid}`); return true; }
   say(`studiopro pid ${pid} is still running after the force-stop${lines.length ? "" : " (the close step printed nothing)"}`);
@@ -246,7 +251,10 @@ async function proveHolder(project) {
   return proveApp({ ...project, identity: undefined }, { owner: (port) => portOwner(port, undefined, NETSH_SLOW_MS) });
 }
 
-export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing, prove = proveHolder } = {}) {
+// a polite close that didn't close: nothing was force-stopped or reopened, and it is handed to Josh
+export const notClosed = (pid) => `studiopro pid ${pid} didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again`;
+
+export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing, prove = proveHolder, polite = false } = {}) {
   const project = readSettings(ws);
   if (!project) { say(`no .claude/mendix-project.json in ${ws}`); return 2; }
   if (project.error) { say(project.error); return 2; }
@@ -291,19 +299,19 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   }
   const mprName = path.basename(project.mprPath);
   if (dryRun) {
-    say(holder ? `dry run: would close studiopro pid ${holder.pid} (force-stopping it after 20 s), then open the app again with ${launcher}`
+    say(holder ? `dry run: would close studiopro pid ${holder.pid} (${polite ? "asking only, never force-stopping it" : "force-stopping it after 20 s"}), then open the app again with ${launcher}`
                : `dry run: ${mprName} isn't open in Studio Pro; would open it with ${launcher}`);
     return 1;
   }
   // A hands-off run closes (closeStudioPro, holding the lock) and then reopens with open-app.ps1, which takes the lock
   // again itself: another agent can take it in between and leave Studio Pro closed (a known limit). Outside hands-off
   // runs the close and the reopen are one locked PowerShell process (locked-launch.mjs with closePid, review round 2).
-  if (handsOff && holder && !(await closeStudioPro(holder.pid, say))) return 1;
+  if (handsOff && holder && !(await closeStudioPro(holder.pid, say, { polite }))) return 1;
   if (!holder) say(`${mprName} isn't open in Studio Pro; opening it`);
   // REOPEN_TIMEOUT_MS outlasts the whole reopen (REOPEN_WORST_CASE_S: the close, the launch lock, which waits only
   // 2 minutes under the input lock, the app's lock, MCP and the side-by-side checks), so the reopen isn't killed while
   // it holds the input lock (review rounds 1 and SPB-049).
-  const locked = handsOff ? null : lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null });
+  const locked = handsOff ? null : lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite });
   const open = handsOff
     ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS })
     : spawnSync("powershell", locked.args, { env: { ...process.env, ...locked.env }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS, windowsHide: true });
@@ -312,6 +320,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
     const l = line.trim();
     if (!l || /^Open\. A session started before this/.test(l)) continue;
     if (!handsOff && holder && l === "CLOSED") say(`closed: studiopro pid ${holder.pid}`);
+    else if (!handsOff && holder && l === "NOT-CLOSED") say(notClosed(holder.pid));
     else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children`);
     else if (!handsOff && holder && l === "FORCED") say(`force-stopped: studiopro pid ${holder.pid}`);
     else if (!handsOff && holder && l === "STILL-RUNNING") say(`studiopro pid ${holder.pid} is still running after the force-stop`);
@@ -338,5 +347,5 @@ if (cli) {
   const start = wi >= 0 ? args[wi + 1] : process.env.MENDIX_WORKSPACE || undefined;
   const ws = findWorkspace(start);
   if (!ws) { console.log(`no .claude/mendix-project.json from ${start || process.cwd()} up (or set MENDIX_WORKSPACE)`); process.exit(2); }
-  process.exit(await revive(ws, { dryRun: args.includes("--dry-run"), modelService: args.includes("--model-service") }));
+  process.exit(await revive(ws, { dryRun: args.includes("--dry-run"), modelService: args.includes("--model-service"), polite: args.includes("--no-force") }));
 }
