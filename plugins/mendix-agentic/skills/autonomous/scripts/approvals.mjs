@@ -194,22 +194,42 @@ export function ticketWork() {
   return found;
 }
 
-// The setup approval as recorded, or null when there is none (or it doesn't read).
+// The setup approval as recorded: { rec } (an object), { missing: true }, or { unreadable: "<why>" } for a file that is
+// there but doesn't read as one record (truncated, not JSON, not an object): never taken for "no approval yet", since it
+// may be an ended one.
 export function readSetupApproval() {
-  try { return JSON.parse(fs.readFileSync(setupApprovalFile(), "utf8").replace(/^﻿/, "")); } catch { return null; }
+  let text;
+  try { text = fs.readFileSync(setupApprovalFile(), "utf8"); }
+  catch (e) { return e.code === "ENOENT" ? { missing: true } : { unreadable: e.message }; }
+  let rec;
+  try { rec = JSON.parse(text.replace(/^\uFEFF/, "")); } catch (e) { return { unreadable: e.message }; }
+  return rec && typeof rec === "object" && !Array.isArray(rec) ? { rec } : { unreadable: "not one record" };
+}
+// any "ended" key counts, whatever its value ("", false, 0, null): the safety switch can't be half off
+const isEnded = (rec) => Object.prototype.hasOwnProperty.call(rec, "ended");
+// written whole or not at all: a temporary file beside it, then renamed over it
+function writeSetupRecord(rec) {
+  const file = setupApprovalFile();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  try { fs.writeFileSync(tmp, JSON.stringify(rec, null, 2) + "\n"); fs.renameSync(tmp, file); }
+  catch (e) { try { fs.rmSync(tmp, { force: true }); } catch {} throw e; }
 }
 
 // Whether setup's approval opens the gate now: { ok, at, until } or { ok: false, reason }.
 export function setupGate(now = Date.now()) {
   if (handsOffRun()) return { ok: false, reason: "a hands-off run never takes setup's approval" };
-  const rec = readSetupApproval();
-  if (!rec) return { ok: false, reason: "no setup approval (.claude/state/setup-approval.json)" };
-  if (rec.ended) return { ok: false, reason: `setup's approval ended at ${rec.ended}` };
+  const read = readSetupApproval();
+  if (read.missing) return { ok: false, reason: "no setup approval (.claude/state/setup-approval.json)" };
+  if (read.unreadable) return { ok: false, reason: `.claude/state/setup-approval.json doesn't read (${read.unreadable}), so it counts for nothing` };
+  const rec = read.rec;
+  if (isEnded(rec)) return { ok: false, reason: `setup's approval ended at ${rec.ended}` };
   const at = Date.parse(rec.at), until = Date.parse(rec.until);
   if (rec.scope !== "setup" || rec.app !== cfg.app || !Number.isFinite(at) || !Number.isFinite(until) || until <= at || until - at > SETUP_HOURS * 3600000) {
     return { ok: false, reason: "the setup approval isn't in its own shape (or is for another app)" };
   }
-  if (now < at || now >= until) return { ok: false, reason: `setup's approval ran out at ${rec.until}` };
+  if (now < at) return { ok: false, reason: `the setup approval is dated in the future (${rec.at}), so it counts for nothing` };
+  if (now >= until) return { ok: false, reason: `setup's approval ran out at ${rec.until}` };
   if (!fs.existsSync(setupLedger())) return { ok: false, reason: "no setup ledger (work/setup.md)" };
   const work = ticketWork();
   if (work.length) return { ok: false, reason: `setup's approval ends where ticket work starts: ${work.join(", ")}` };
@@ -224,18 +244,18 @@ export function startSetupApproval(now = Date.now()) {
   const work = ticketWork();
   if (work.length) throw new Error(`REFUSED: ticket work has started (${work.join(", ")}); model writes now wait for the ticket's own approval`);
   const prev = readSetupApproval();
-  if (prev?.ended) throw new Error(`REFUSED: setup's approval ended at ${prev.ended}; it isn't started again`);
+  if (prev.unreadable) throw new Error(`REFUSED: .claude/state/setup-approval.json is there but doesn't read (${prev.unreadable}); it may be an ended approval, so no new one is written over it. Look at it, and remove it by hand only if setup really hasn't ended`);
+  if (prev.rec && isEnded(prev.rec)) throw new Error(`REFUSED: setup's approval ended at ${prev.rec.ended}; it isn't started again`);
   const rec = { scope: "setup", app: cfg.app, at: new Date(now).toISOString(), until: new Date(now + SETUP_HOURS * 3600000).toISOString() };
-  fs.mkdirSync(path.dirname(setupApprovalFile()), { recursive: true });
-  fs.writeFileSync(setupApprovalFile(), JSON.stringify(rec, null, 2) + "\n");
+  writeSetupRecord(rec);
   return rec;
 }
 
 // setup-approval.mjs end: marks it ended for good (kept, so start can't renew it).
 export function endSetupApproval(now = Date.now()) {
-  const rec = { ...(readSetupApproval() ?? { scope: "setup", app: cfg.app }), ended: new Date(now).toISOString() };
-  fs.mkdirSync(path.dirname(setupApprovalFile()), { recursive: true });
-  fs.writeFileSync(setupApprovalFile(), JSON.stringify(rec, null, 2) + "\n");
+  // a record that doesn't read is replaced by an ended one: end always ends
+  const rec = { ...(readSetupApproval().rec ?? { scope: "setup", app: cfg.app }), ended: new Date(now).toISOString() };
+  writeSetupRecord(rec);
   return rec;
 }
 

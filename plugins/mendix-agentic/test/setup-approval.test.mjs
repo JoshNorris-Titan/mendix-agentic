@@ -158,9 +158,9 @@ test("narrow: never in a hands-off run, never once ticket work exists, not past 
     put({ scope: "ticket", app: APP, at: new Date(now - hour).toISOString(), until: new Date(now + hour).toISOString() });
     assert.equal(writeGate(w).ok, false);
     put({ scope: "setup", app: APP, at: new Date(now + hour).toISOString(), until: new Date(now + 2 * hour).toISOString() });
-    assert.match(writeGate(w).reason, /ran out/);
+    assert.match(writeGate(w).reason, /dated in the future \(/);
     put("not json");
-    assert.match(writeGate(w).reason, /no setup approval/);
+    assert.match(writeGate(w).reason, /setup-approval\.json doesn't read .*counts for nothing/);
     put({ scope: "setup", app: APP, at: new Date(now - hour).toISOString(), until: new Date(now + hour).toISOString() });
     assert.equal(writeGate(w).ok, true);
     // the ledger gone: not a setup any more
@@ -249,4 +249,44 @@ test("jobs.mjs event-new (the starter's own line) is refused before start and af
     assert.match(r.stderr, /REFUSED: setup's approval ended at/);
     assert.equal(svc.posts.length, 1);
   } finally { svc.close(); w.done(); }
+});
+
+test("the safety switch: any 'ended' key ends it; a record that doesn't read refuses start; records are written whole (review round 2)", () => {
+  const w = workspace();
+  try {
+    const hour = 3600000, now = Date.now();
+    const live = { scope: "setup", app: APP, at: new Date(now - hour).toISOString(), until: new Date(now + hour).toISOString() };
+    const put = (rec) => fs.writeFileSync(record(w), typeof rec === "string" ? rec : JSON.stringify(rec));
+    fs.mkdirSync(path.dirname(record(w)), { recursive: true });
+    put(live);
+    assert.equal(writeGate(w).ok, true);
+    for (const ended of ["", false, 0, null, "2026-12-11T00:00:00Z"]) {
+      put({ ...live, ended });
+      const r = writeGate(w);
+      assert.equal(r.ok, false, `ended: ${JSON.stringify(ended)} keeps it closed`);
+      assert.match(r.reason, /setup's approval ended at/);
+      const s = setupCli(w, "start");
+      assert.equal(s.status, 1, `start refused after ended: ${JSON.stringify(ended)}`);
+      assert.match(s.stderr, /isn't started again/);
+    }
+    // a truncated, empty or non-record file: the gate closed, start refuses and leaves it as it was
+    for (const bad of ['{"scope": "setup", "app": "set', "", "[]", "null", "42"]) {
+      put(bad);
+      assert.equal(writeGate(w).ok, false);
+      const s = setupCli(w, "start");
+      assert.equal(s.status, 1, `start refused over ${JSON.stringify(bad)}`);
+      assert.match(s.stderr, /is there but doesn't read .*may be an ended approval/);
+      assert.equal(fs.readFileSync(record(w), "utf8"), bad);
+    }
+    // end over a record that doesn't read: an ended record, written whole, no temporary file left
+    const e = setupCli(w, "end");
+    assert.equal(e.status, 0, e.stderr);
+    assert.ok(Object.hasOwn(JSON.parse(fs.readFileSync(record(w), "utf8")), "ended"));
+    assert.deepEqual(fs.readdirSync(path.dirname(record(w))).filter((n) => n.endsWith(".tmp")), []);
+    // a fresh start writes whole too
+    fs.rmSync(record(w));
+    assert.equal(setupCli(w, "start").status, 0);
+    assert.deepEqual(fs.readdirSync(path.dirname(record(w))).filter((n) => n.endsWith(".tmp")), []);
+    assert.equal(JSON.parse(fs.readFileSync(record(w), "utf8")).scope, "setup");
+  } finally { w.done(); }
 });
