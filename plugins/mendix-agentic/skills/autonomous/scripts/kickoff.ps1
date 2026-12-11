@@ -6,7 +6,8 @@
 # (or -Unproven, for an onboarding's own proof runs), its .mcp.json has a server named mendix on the app's port and,
 # for an interactive session, its settings pre-approve that server; start.mjs (skipped with -Resume, which instead
 # needs the ticket already started and current); if the app is already open its MCP must answer, else open it with
-# open-app.ps1; check MCP once more with mcp-ping.mjs; start the session, marked as a run's (MENDIX_AUTONOMOUS_RUN, which
+# open-app.ps1; check MCP once more with mcp-ping.mjs; trust the workspace in Claude Code unless it opts out
+# (lib/workspace-trust.mjs, trustWorkspace); start the session, marked as a run's (MENDIX_AUTONOMOUS_RUN, which
 # the approval hook binds to) and, for a workspace that doesn't enable the plugin itself, with the plugin loaded.
 # Settings come from the workspace's .claude/mendix-project.json (config.mjs), as for every script here. Run it from
 # the workspace, or set MENDIX_WORKSPACE.
@@ -101,6 +102,25 @@ $ping = Native { node (Join-Path $tools 'mcp-ping.mjs') $a.port }
 if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro's MCP on port $($a.port) isn't answering with $($cfg.app) open ($ping); $rerun" }
 "mcp: $ping"
 
+# Trust the workspace in Claude Code before the session starts (claude reads trust at startup), unless the project
+# opts out with trustWorkspace: false. workspace-trust.mjs is the suite's one writer of ~/.claude.json: it changes
+# only this workspace's entry and keeps a backup. A failure is only a warning: the run's own --allowedTools below
+# still gives a run what it needs, and claude prints which allow entries it ignored.
+# It gets 60 s (its lock wait is 10 s); past that it is stopped, so it can never hang a run.
+$trustScript = Join-Path $here '..\..\..\lib\workspace-trust.mjs'
+$tp = New-Object Diagnostics.ProcessStartInfo 'node'
+$tp.Arguments = "--no-warnings `"$trustScript`" --workspace `"$($cfg.workspace)`""
+$tp.UseShellExecute = $false; $tp.RedirectStandardOutput = $true; $tp.RedirectStandardError = $true; $tp.CreateNoWindow = $true
+$tproc = [Diagnostics.Process]::Start($tp)
+$tout = $tproc.StandardOutput.ReadToEndAsync(); $terr = $tproc.StandardError.ReadToEndAsync()
+if (-not $tproc.WaitForExit(60000)) {
+  try { $tproc.Kill() } catch {}
+  "trust: workspace-trust.mjs didn't finish in 60 s and was stopped (WARNING: going on; the project's permissions.allow won't apply to this session)"
+} else {
+  $trust = ("$($tout.Result)$($terr.Result)").Trim()
+  if ($tproc.ExitCode -ne 0) { "$trust (WARNING: going on; the project's permissions.allow won't apply to this session)" } else { $trust }
+}
+
 $logDir = Join-Path $cfg.stateDir 'kickoff'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $stamp = "$Ticket-$(Get-Date -Format yyyyMMdd-HHmmss)"
@@ -134,10 +154,14 @@ if ($Print) {
   # permissions.allow (and, per the docs, permissions.additionalDirectories) (stderr, shown in this script's output: "Ignoring N
   # permissions.allow entries ... has not been trusted") and keeps the rest of its settings: ask and deny rules,
   # defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
-  # Never trust the workspace from here: that writes Josh's global ~/.claude.json and would hand every unattended
-  # session the project's whole allow list (WebFetch, WebSearch...), widening what a run may do (SPB-084,
-  # planning/reviews/spb-084-evidence/finding.md).
-  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,Workflow(mendix-agentic:model-review)'
+  # The trust step above (lib/workspace-trust.mjs) trusts the workspace unless it opts out (trustWorkspace: false), so
+  # the project's own allow list applies on top of this one: Josh's decision (SPB-103, SPB-105), reversing SPB-084's
+  # "never trust from here". An opted-out workspace gets this list alone, as before.
+  # WebSearch: Josh approved web searches in hands-off runs (SPB-102, SPB-104); an untrusted workspace's allow list
+  # can't grant it (SPB-084 E8), so it is on the run's own list. WebFetch is not on this list (SPB-084 found this
+  # claude's -p sessions didn't offer it). A trusted workspace whose own allow list has WebFetch (the starter's
+  # settings.json does) still grants it to a run through that list; opt out with trustWorkspace: false to keep it off.
+  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,Workflow(mendix-agentic:model-review)'
   # claude writes its stream-json (UTF-8, no BOM) straight into the log. session.ps1 returns when the session exits,
   # even if something it started is still running, stops what it left running and prints a line for each
   $claudeArgs = @('-p', $Prompt) + $cont + $plugin + @('--allowedTools', $allowed, '--output-format', 'stream-json', '--verbose', '--include-hook-events')

@@ -21,7 +21,7 @@
         ]
       },
       {
-        "matcher": "mcp__.*__(addCommentToJiraIssue|createJiraIssue|editJiraIssue|addWorklogToJiraIssue|transitionJiraIssue|createConfluencePage|updateConfluencePage|createConfluenceFooterComment|createConfluenceInlineComment)",
+        "matcher": "mcp__.*__(addCommentToJiraIssue|createJiraIssue|editJiraIssue|addWorklogToJiraIssue|transitionJiraIssue|createConfluencePage|updateConfluencePage|createConfluenceFooterComment|createConfluenceInlineComment)|mcp__.*[Jj][Ii][Rr][Aa].*",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/outward-wording.mjs\"", "onFailure": "block", "timeout": 30 }
         ]

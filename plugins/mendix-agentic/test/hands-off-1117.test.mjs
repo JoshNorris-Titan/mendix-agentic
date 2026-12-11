@@ -47,7 +47,7 @@ test("11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2
 test("a run's unattended sessions may run Gate 4's model-review workflow, and no other workflow", () => {
   const m = read("kickoff.ps1").match(/\$allowed = '([^']+)'/);
   assert.ok(m);
-  assert.deepEqual(m[1].split(","), ["mcp__mendix", "Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "Workflow(mendix-agentic:model-review)"]);
+  assert.deepEqual(m[1].split(","), ["mcp__mendix", "Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "WebSearch", "Workflow(mendix-agentic:model-review)"]);
   assert.ok(!m[1].split(",").includes("Workflow"), "never every workflow");
 });
 

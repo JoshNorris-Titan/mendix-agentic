@@ -122,6 +122,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `jira.site`, `jira.project` | none | the ticket board for `next-task` (its Jira path and list-mine mode) and Gate 6's comment |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
+| `jira.postComments` | `true` | `false`: Claude never comments on the board. Gate 6 gives its approved summary in a fenced block to paste, and the `outward-wording` hook refuses Jira comment writes on any server: a Jira tool (one with "jira" in its name, server included) that isn't a read, by its leading verb (get, list, search, read, fetch, find, lookup, query, view, show, retrieve, download), and has "comment" in its name or carries a comment anywhere in its input (an issue edit or transition that adds one, JSON text included). Worklogs and other writes aren't refused (the `outward.forbid` wording check still applies to them). A value that isn't `true` or `false` counts as `false`; unset or `null` takes the default. `next-task` and reading tickets still work |
 | `nextTask.from` | `"list"` | where `next-task` takes the next task from: `"list"` the project's own list file, `"jira"` the board's To Do column (its Jira path) |
 | `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
 | `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
@@ -133,6 +134,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `screenDemo.deployed.changeAccounts` | `[]` | test accounts that may press buttons that change data there; anyone else only looks |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
+| `trustWorkspace` | `true` | the hands-off kickoff trusts the workspace in Claude Code before it starts a session, so the project's own `permissions.allow` applies there (it writes only this workspace's entry in `~/.claude.json`, keeping a `.mendix-agentic.bak` copy; `node lib/workspace-trust.mjs` does the same by hand, `--check` only looks). `false`, or a value that isn't `true` or `false` (read as `false`; unset or `null` takes the default): the suite never trusts it. It never takes away trust given earlier |
 | `autonomous` | off | the block that switches hands-off runs on (`skills/autonomous/scripts/setup.mjs` writes it; `reference/run.md`). Without it no run starts |
 | `autonomous.app` | the project's name, as kebab-case | the run's name for the app (state, logs, the app list the PowerShell scripts read) |
 | `autonomous.reviewPort` | `8810` | the port of the run's local review page |
