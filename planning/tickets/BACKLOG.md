@@ -3,15 +3,15 @@
 
 # Backlog
 
-_129 tickets, 31 open._
+_129 tickets, 30 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 29 |
-| ready | 2 |
-| done | 90 |
+| ready | 1 |
+| done | 91 |
 | cancelled | 8 |
 
 ## Now
@@ -23,7 +23,6 @@ _Nothing in progress._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
-| [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | ready | P2 |  |
 
 ## By epic
 
@@ -171,7 +170,7 @@ _done · 8/8 done_
 | [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | backlog | P3 |  |
 | [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | backlog | P3 |  |
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | backlog | P3 |  |
-| [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | ready | P2 |  |
+| [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 
 ## Closed
 
@@ -275,3 +274,4 @@ _done · 8/8 done_
 | [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | done | P2 | S |
 | [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | done | P2 | S |
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | done | P2 | S |
+| [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
