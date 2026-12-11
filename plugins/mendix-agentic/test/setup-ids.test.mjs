@@ -184,3 +184,50 @@ test("--app must be able to name a token file; a key in a broken neighbour's tex
     assert.equal(p.auto(z).app, "zeta-2", "the value \"zeta\" in Broken's text is");
   } finally { p.done(); }
 });
+
+test("--off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's", () => {
+  const p = parent();
+  try {
+    const state = (w) => path.join(w, ".claude", "state", "autonomous-app");
+    // custom ports survive off and on again, and the record names this workspace
+    const w = p.ws("A", { mcpPort: 7790 });
+    assert.equal(p.setup(w, "--model-port", "9100", "--review-port", "9101").status, 0);
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "a.model-token"), "9100 t");
+    assert.equal(p.setup(w, "--off").status, 0);
+    const rec = JSON.parse(fs.readFileSync(state(w), "utf8"));
+    assert.deepEqual(rec, { workspace: path.resolve(w), app: "a", modelPort: 9100, reviewPort: 9101 });
+    let r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(w).app, p.auto(w).modelPort, p.auto(w).reviewPort], ["a", 9100, 9101]);
+    assert.doesNotMatch(r.stdout, /notes:/);
+    // its own token on another port than the kept one: a note
+    fs.writeFileSync(path.join(p.lad, "mendix-agentic", "a.model-token"), "9200 t");
+    r = p.setup(w);
+    assert.match(r.stdout, /a's model-service token is for port 9200, not 9100/);
+    // --app equal to its own id, while a neighbour has it too: refused (only its own token is its own)
+    p.ws("B", { mcpPort: 7791, autonomous: { app: "a", modelPort: 8791, reviewPort: 8811 } });
+    r = p.setup(w, "--app", "a");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--app a is already B's app/);
+    assert.equal(p.setup(w, "--off").status, 0);
+    r = p.setup(w, "--app", "a");
+    assert.equal(r.status, 1, "after --off too");
+    assert.match(r.stderr, /--app a is already B's app/);
+    // a copy made elsewhere carrying the record takes nothing from it: the id stays the token's
+    const away = fs.mkdtempSync(path.join(p.dir, "away-"));
+    const c = path.join(away, "A");
+    fs.cpSync(w, c, { recursive: true });
+    r = p.setup(c);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(c).app, "a-2", "a is the token's (and B's)");
+    assert.match(r.stdout, /autonomous-app was written for .*, not this one \(a copy\?\)/);
+    // a record whose id can't name a token file is ignored
+    const d = p.ws("D", { mcpPort: 7793 });
+    fs.mkdirSync(path.join(d, ".claude", "state"), { recursive: true });
+    fs.writeFileSync(state(d), JSON.stringify({ workspace: path.resolve(d), app: "..\\..\\evil", modelPort: 9300 }));
+    r = p.setup(d);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(d).app, p.auto(d).modelPort], ["d", 8793]);
+    assert.match(r.stdout, /can't name a model-service token; it is ignored/);
+  } finally { p.done(); }
+});

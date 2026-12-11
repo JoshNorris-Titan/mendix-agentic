@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { decodeText } from "../../../lib/settings.mjs";
-import { offAppFile, pickIds } from "./setup-ids.mjs";
+import { pickIds, writeOff } from "./setup-ids.mjs";
 
 const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
@@ -45,8 +45,9 @@ const writeJson = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj, null
 const done = [];
 
 if (args.includes("--off")) {
-  // the app id is kept aside (gitignored state), so switching on again keeps it and its model-service token
-  if (project.autonomous?.app) { fs.mkdirSync(path.dirname(offAppFile(ws)), { recursive: true }); fs.writeFileSync(offAppFile(ws), String(project.autonomous.app) + "\n"); }
+  // the app id and ports are kept aside (gitignored state, with this workspace's path), so switching on again keeps
+  // them and the model-service token
+  if (project.autonomous?.app) writeOff(ws, project.autonomous);
   delete project.autonomous;
   writeJson(projectFile, project);
   console.log("autonomous mode off: the block is gone from .claude/mendix-project.json; settings left as they were");

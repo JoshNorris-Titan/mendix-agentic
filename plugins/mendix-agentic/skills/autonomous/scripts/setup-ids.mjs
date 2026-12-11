@@ -8,8 +8,10 @@
 //     number that could be a port);
 //   - every model-service token on this machine: its app name and its port, except this workspace's own app's.
 // A workspace elsewhere that has never been opened with the service isn't seen (a known limit).
-// This workspace's own app: the "autonomous" block's, or, after `setup.mjs --off`, the one --off left in
-// .claude/state/autonomous-app, so switching off and on again keeps the same id and its token.
+// This workspace's own app and ports: the "autonomous" block's, or, after `setup.mjs --off`, the ones --off left in
+// .claude/state/autonomous-app (with the workspace's full path), so switching off and on again keeps the same id,
+// its token and its ports. That file counts only for the workspace it names (a copy made elsewhere takes nothing from
+// it) and only with an id that can name a token file.
 //   pickIds({ ws, project, prev, given, localAppData }) -> { ids: { app, modelPort, reviewPort }, refuse: [...], warn: [...] }
 // Every port, given, kept or default, is a whole number from 1024 to 65535. A given value that collides is refused; a
 // default that would collide moves on to the next free one; a kept value is refused when it clashes inside this
@@ -26,7 +28,29 @@ export const isPort = (n) => Number.isInteger(n) && n >= 1024 && n <= 65535;
 const asPort = (v) => (typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : null);
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
-export const offAppFile = (ws) => path.join(ws, ".claude", "state", "autonomous-app");
+export const offFile = (ws) => path.join(ws, ".claude", "state", "autonomous-app");
+// what --off keeps: { workspace, app, modelPort, reviewPort }
+export function writeOff(ws, auto) {
+  fs.mkdirSync(path.dirname(offFile(ws)), { recursive: true });
+  fs.writeFileSync(offFile(ws), JSON.stringify({ workspace: path.resolve(ws), app: auto.app, modelPort: auto.modelPort, reviewPort: auto.reviewPort }, null, 2) + "\n");
+}
+// --off's record for this workspace, or null (with a note when there is one that doesn't count)
+function readOff(ws, warn) {
+  let rec;
+  try { rec = JSON.parse(fs.readFileSync(offFile(ws), "utf8").replace(/^\uFEFF/, "")); } catch (e) {
+    if (e.code !== "ENOENT") warn.push(`.claude/state/autonomous-app doesn't read (${String(e.message).split("\n")[0]}); nothing is kept from it`);
+    return null;
+  }
+  if (!rec || typeof rec !== "object" || typeof rec.workspace !== "string" || !same(rec.workspace, ws)) {
+    warn.push(`.claude/state/autonomous-app was written for ${rec?.workspace ?? "another workspace"}, not this one (a copy?); its id and ports are not this workspace's`);
+    return null;
+  }
+  if (typeof rec.app !== "string" || !APP_NAME.test(rec.app) || rec.app.includes("..")) {
+    warn.push(`.claude/state/autonomous-app's app ${JSON.stringify(rec.app)} can't name a model-service token; it is ignored`);
+    return null;
+  }
+  return { app: rec.app, modelPort: rec.modelPort, reviewPort: rec.reviewPort };
+}
 
 // [{ ws, name, mcpPort, app, modelPort, reviewPort }] for readable neighbours, [{ ws, name, text, why }] for the rest
 export function otherWorkspaces(ws) {
@@ -70,10 +94,12 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData } = {
   const readable = others.filter((o) => !o.text && o.text !== "");
   const unreadable = others.filter((o) => o.text !== undefined);
   for (const o of unreadable) warn.push(`${o.ws}'s settings don't read (${o.why}); any id or port in its text is avoided`);
-  let offApp = null;
-  try { offApp = fs.readFileSync(offAppFile(ws), "utf8").trim() || null; } catch {}
-  const own = (prev.app || offApp || "").toLowerCase();
-  const machine = tokens(localAppData).filter((t) => t.app.toLowerCase() !== own);
+  // kept values: the block's, else --off's for this very workspace
+  const kept = prev && Object.keys(prev).length ? prev : (readOff(ws, warn) ?? {});
+  const own = (kept.app || "").toLowerCase();
+  const allTokens = tokens(localAppData);
+  const ownToken = allTokens.find((t) => t.app.toLowerCase() === own && own);
+  const machine = allTokens.filter((t) => t.app.toLowerCase() !== own);
   const lc = (s) => String(s).toLowerCase();
   // every string in a text that follows a colon (a value, not a key), lower case
   const quotedValues = (text) => new Set([...String(text).matchAll(/:\s*"([^"\\]*)"/g)].map((m) => lc(m[1])));
@@ -91,13 +117,14 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData } = {
     // it names the token file: one plain file-name part (lib/model-token.mjs), never a path
     if (!APP_NAME.test(app) || app.includes("..")) { refuse.push(`--app ${JSON.stringify(app)} can't name a model-service token: letters, digits, "-", "_", "." and spaces only`); return { ids: {}, refuse, warn }; }
     const u = appUsers(app);
-    if (u.length && lc(app) !== own) refuse.push(`--app ${app} is already ${u.join(", ")}; they would share one model-service token`);
-  } else if (prev.app) {
-    app = prev.app;
+    // this workspace's own token is excluded from appUsers already (machine); a neighbour with the same id never is
+    if (u.length) refuse.push(`--app ${app} is already ${u.join(", ")}; they would share one model-service token`);
+  } else if (kept.app) {
+    app = kept.app;
     const u = appUsers(app);
     if (u.length) warn.push(`autonomous.app ${app} is also ${u.join(", ")}; give one of them another with --app`);
   } else {
-    const base = offApp || slug(project.name ?? path.basename(ws)) || "app";
+    const base = slug(project.name ?? path.basename(ws)) || "app";
     app = base;
     for (let i = 2; appUsers(app).length; i++) app = `${base}-${i}`;
     if (app !== base) warn.push(`app id ${base} is taken (${appUsers(base).join(", ")}), so this one is ${app}`);
@@ -142,7 +169,9 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData } = {
     return port;
   };
   const mcp = asPort(project.mcpPort);
-  const modelPort = pick("modelPort", given.modelPort, prev.modelPort, mcp + 1000);
-  const reviewPort = pick("reviewPort", given.reviewPort, prev.reviewPort, DEFAULT_REVIEW_PORT);
+  const modelPort = pick("modelPort", given.modelPort, kept.modelPort, mcp + 1000);
+  const reviewPort = pick("reviewPort", given.reviewPort, kept.reviewPort, DEFAULT_REVIEW_PORT);
+  // this app's own token (its last launch) on another port: a running model service may still be there
+  if (ownToken?.port && modelPort && ownToken.port !== modelPort && lc(app) === own) warn.push(`${app}'s model-service token is for port ${ownToken.port}, not ${modelPort}: reopen Studio Pro through the suite so the service moves`);
   return { ids: { app, modelPort, reviewPort }, refuse, warn };
 }
