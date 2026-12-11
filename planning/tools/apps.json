@@ -96,6 +96,22 @@
       "version": "11.17.0",
       "studioPro": "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe",
       "modelPort": 8802
+    },
+    "ameristar-1115-a": {
+      "mpr": "C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr",
+      "port": 7802,
+      "args": [],
+      "version": "11.15.0",
+      "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe",
+      "modelPort": 8803
+    },
+    "ameristar-1115-b": {
+      "mpr": "C:/Users/Josh/Mendix/spb-1115-proof-b/main/App.mpr",
+      "port": 7803,
+      "args": [],
+      "version": "11.15.0",
+      "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe",
+      "modelPort": 8804
     }
   }
 }
