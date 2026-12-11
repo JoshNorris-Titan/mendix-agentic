@@ -115,7 +115,9 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
 
    It writes the `autonomous` block into `.claude/mendix-project.json`: `app` (the app name in
    kebab-case) and `modelPort` (`mcpPort + 1000`), which make the suite's launches start Studio Pro's
-   model service; it also pre-approves the `mendix` server and makes `work/tickets/`. The suite's
+   model service, and `reviewPort` (8810). An id or port another workspace beside this one (or a
+   model-service token on this machine) already uses moves on to the next free one, and its output
+   says so under `notes:`; record those in the ledger; it also pre-approves the `mendix` server and makes `work/tickets/`. The suite's
    scripts that write through that service (`jobs.mjs` for the scheduled events, `restructure.mjs`
    for moves, `security.mjs`, `settings.mjs`) need both. Nothing here starts a hands-off run.
 5. Create the private GitHub repo and set it as `origin`. It always pushes as
