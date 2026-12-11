@@ -220,13 +220,19 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
     - **exit 4**, `UNDO INCOMPLETE`: the undo failed too. Close Studio Pro, discard the checkout's
       changes and reopen.
 - **Module calls are spaced out** (SPB-098): after a module delete (or, in undo, a module create) the
-  next write waits until 15 s have passed, and `apply` and `undo` return only once they have, so the
-  checks and whatever the session sends next are clear of it too (the hang below). A module delete
-  adds up to 15 s to the run.
+  next write waits until 15 s have passed, and `apply` and `undo` return only once they have, also when
+  they fail, so the checks, a rollback and whatever the session sends next are clear of it too (the
+  hang below). A module delete adds up to 15 s to the run.
 - **A deleted module's `themesource/<module>` folder** (which the model service leaves on disk) is moved
   out of the checkout into `<plan file>.held/themesource/<module>` (in `.claude/state/`, kept out of
-  git). `undo`, and a rollback, put it back in place of the default folder Studio Pro gives the module
-  made again. Library callers with no plan file hold it in the temp folder.
+  git). It is copied and recorded in the plan before the checkout's copy is removed; if that removal
+  stops partway (a file held open), the folder is put back whole and left in the checkout, and the run
+  says so. A hold folder is never written over: a second plan saved to the same file holds into
+  `<module>-2`. `undo`, and a rollback, put it back in place of the default folder Studio Pro gives the
+  module made again; if that folder has a file the held one hasn't, it is moved aside into the hold
+  folder (`SET ASIDE`, with its path), not deleted.
+  **Known limit:** a library caller with no plan file holds it in the system temp folder, which a
+  cleanup can empty before an undo; the undo then stops with `UNDO INCOMPLETE` naming the folder.
 - **`undo` puts it all back while Studio Pro stays open.** Deleted units come back with their own ids,
   and each change is reversed in reverse order. A module comes back under a new id, with its domain
   model, security and settings refilled and its place in the App Explorer restored. Studio Pro gives a

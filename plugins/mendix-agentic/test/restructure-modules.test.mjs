@@ -170,6 +170,85 @@ test("a deleted module with no themesource folder, or one whose name a module st
   assert.equal(fs.existsSync(themesourceDir(s.dir, "A")), true);
 });
 
+// review round 2 (SPB-098)
+test("the checkout's folder can't all be removed (a file held open): it is put back whole, and nothing is left held", async () => {
+  const { dir, m } = moduleScenario();
+  fs.writeFileSync(path.join(themesourceDir(dir, "A"), "web", "locked.scss"), "locked\n");
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  P.holdDir = path.join(dir, "plan.json.held");
+  const saved = [];
+  const realRm = fs.rmSync;
+  fs.rmSync = (p, o) => {
+    if (path.resolve(p) === themesourceDir(dir, "A")) {
+      saved.push(clone(P.held)); // recorded before the removal starts
+      realRm(path.join(p, "web", "main.scss"));
+      throw Object.assign(new Error("EBUSY: resource busy or locked"), { code: "EBUSY" });
+    }
+    return realRm(p, o);
+  };
+  try { await applyChecked(m, P, dir, () => {}, checks()); } finally { fs.rmSync = realRm; }
+  assert.equal(P.outcome, "clean", "the module delete itself stands");
+  assert.equal(saved[0].length, 1, "the hold was in the plan before the checkout's copy was touched");
+  assert.equal(fs.readFileSync(path.join(themesourceDir(dir, "A"), "web", "main.scss"), "utf8"), "// A's own styles\n", "the removed file is back");
+  assert.deepEqual(P.held, []);
+  assert.equal(fs.existsSync(path.join(P.holdDir, "themesource", "a")), false, "no orphaned copy");
+  assert.match(P.why.join("\n"), /left in the checkout as it was/);
+});
+
+test("apply and undo wait out the gap even when they fail", async () => {
+  const { dir, m } = moduleScenario();
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  P.holdDir = path.join(dir, "plan.json.held");
+  const all = m.all;
+  let reads = 0;
+  m.all = async () => { if (++reads === 2) throw new Error("read-back timed out"); return all(); }; // the read-back after the delete
+  const made = m.createAs;
+  m.createAs = async (u, c) => { if (u.$Type === "Projects$Module") { await made(u, c); throw new Error("no answer in 90 s"); } return made(u, c); };
+  await applyChecked(m, P, dir, () => {}, checks());
+  assert.equal(P.outcome, "undo-incomplete");
+  const last = m.calls.filter(([k, w]) => (k === "create" || k === "remove") && w === "A").at(-1);
+  assert.equal(last[0], "create");
+  assert.ok(clock >= last[2] + 15000, "returned 15 s after the failed module create");
+});
+
+test("undo over a folder with files the module's own hasn't: that folder is set aside, not deleted", async () => {
+  const { dir, m } = moduleScenario();
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  P.holdDir = path.join(dir, "plan.json.held");
+  await applyChecked(m, P, dir, () => {}, checks());
+  fs.mkdirSync(path.join(themesourceDir(dir, "A"), "web"), { recursive: true });
+  fs.writeFileSync(path.join(themesourceDir(dir, "A"), "web", "main.scss"), "// default\n");
+  fs.writeFileSync(path.join(themesourceDir(dir, "A"), "user-new.txt"), "mine\n");
+  await undoPlan(m, P, () => {});
+  assert.equal(fs.readFileSync(path.join(themesourceDir(dir, "A"), "web", "main.scss"), "utf8"), "// A's own styles\n");
+  assert.equal(fs.existsSync(path.join(themesourceDir(dir, "A"), "user-new.txt")), false);
+  assert.equal(P.setAside.length, 1);
+  assert.deepEqual(P.setAside[0].files, ["user-new.txt"]);
+  assert.equal(fs.readFileSync(path.join(P.setAside[0].to, "user-new.txt"), "utf8"), "mine\n");
+});
+
+test("a second plan holding into the same hold folder doesn't write over the first's copy; a relative hold folder is made absolute", async () => {
+  const { dir, m } = moduleScenario();
+  const cwd = process.cwd();
+  process.chdir(dir);
+  try {
+    const P = await makePlan(m, dir, { action: "delete", target: "A" });
+    P.holdDir = "plan.json.held";
+    await applyChecked(m, P, dir, () => {}, checks());
+    assert.ok(path.isAbsolute(P.holdDir) && path.isAbsolute(P.held[0].to));
+    await m.createAs(mod("A"), "project");
+    fs.mkdirSync(themesourceDir(dir, "A"), { recursive: true });
+    fs.writeFileSync(path.join(themesourceDir(dir, "A"), "second.scss"), "second\n");
+    const Q = await makePlan(m, dir, { action: "delete", target: "A" });
+    Q.holdDir = "plan.json.held";
+    clock += 20000;
+    await applyChecked(m, Q, dir, () => {}, checks());
+    assert.notEqual(Q.held[0].to, P.held[0].to);
+    assert.equal(fs.readFileSync(path.join(P.held[0].to, "web", "main.scss"), "utf8"), "// A's own styles\n", "the first plan's copy is untouched");
+    assert.equal(fs.readFileSync(path.join(Q.held[0].to, "second.scss"), "utf8"), "second\n");
+  } finally { process.chdir(cwd); }
+});
+
 test("a document delete starts no wait and holds no folder", async () => {
   const { dir, m } = moduleScenario();
   const P = await makePlan(m, dir, { action: "delete", target: "A.SUB_Old" });
