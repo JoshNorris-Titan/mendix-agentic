@@ -143,6 +143,12 @@ End-to-end tests are left out of the starter on purpose.
   setup, and Sitting B6 only gets them when the service can't be started. Rejected: a `jobs.mjs`-only approval (the
   move into `997. Scheduled Events` is `restructure.mjs`), a fake Gate 1 record for setup (it would look like ticket
   work and outlive setup), and asking Josh to open Studio Pro through the suite at the kickoff (one more step for him).
+  What the new `autonomous` block changes in a starter workspace (review round 2): on 11.12.x `app-run.mjs` names
+  `run-app.ps1` to run the app instead of "ask Josh to run the app (F5)"; the approval hook's always-on protections
+  (no tool call writes a plan approval line or edits a plan's Approvals section) apply to Josh's own sessions there;
+  the workspace doctor checks `autonomous.modelPort` and `reviewPort` against `mcpPort` and Mendix's reserved ports;
+  and `setup.mjs` picks an app id and ports that no workspace beside it, nor a model-service token on the machine,
+  already uses. No hands-off run starts: that still needs the kickoff (`kickoff.ps1`) on a proven Studio Pro version.
 
 ## Mendix practices we never follow
 
