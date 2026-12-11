@@ -57,12 +57,31 @@ test("the Run menu is looked for in the main window's menus before the whole tre
   assert.match(read("ui.ps1"), /\$m = Find-TopMenu \$main \$menu/);
 });
 
-test("run-app.ps1 skips a dialog check Studio Pro doesn't answer instead of failing, and says so at the end", () => {
+test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped, at most one timeout a round", () => {
   const s = read("run-app.ps1");
-  assert.match(s, /\$w = try \{ & \$others \} catch \{ if \(-not \(Test-UiaTimeout \$_\)\) \{ throw \}; \$uiaMissed\+\+; \$null \}/);
+  assert.match(s, /\$w = try \{ & \$others 1 \} catch \{ if \(-not \(Test-UiaTimeout \$_\)\) \{ throw \}; \$uiaMissed\+\+; \$missedNow = \$true; \$null \}/);
   assert.match(s, /didn't answer UI Automation for \$uiaMissed of the checks/);
-  // the Run menu and Run > Stop lookups end in FAILED: with Find-Uia's message, not a bare exception
-  assert.equal((s.match(/catch \{ if \(Test-UiaTimeout \$_\) \{ Fail \$_\.Exception\.Message \}; throw \}/g) || []).length, 2);
+  // stop: no Run-menu look in a round whose dialog check timed out or that is past the deadline, and then one try
+  assert.match(s, /elseif \(-not \$missedNow -and \(\(Get-Date\) - \$t0\)\.TotalSeconds -lt \$TimeoutSec -and -not \(& \$listening\) -and -not \(Test-StopEnabled 1\)\)/);
+  assert.match(s, /# Time: the wait ends within -TimeoutSec plus about one UI Automation timeout/);
+  // the Run menu, Run > Stop and its IsEnabled end in FAILED: with the plain message, not a bare exception
+  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 3);
+  // and after a timeout the menu isn't collapsed (another 75 s and a bare COMException after FAILED:)
+  assert.match(s, /\} finally \{ if \(-not \$timedOut\) \{ Close-Menu \$pat \} \}/);
+});
+
+test("filters read properties with Read-Uia, and every Collapse goes through Close-Menu", () => {
+  for (const f of ["ui.ps1", "run-app-ui.ps1", "run-app.ps1"]) {
+    const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
+    // PowerShell 5.1 turns a .NET getter's exception into $null: $_.Current.X in a filter hides a timeout
+    const getterInFilter = lines.filter(([, l]) => /Find-Uia[^|\n]*\{[^}]*\.Current\./.test(l) || /Where-Object \{[^}]*\.Current\./.test(l));
+    assert.deepEqual(getterInFilter, [], `${f} reads .Current in a filter`);
+    const rawCollapse = lines.filter(([, l]) => /\.Collapse\(\)/.test(l) && !l.includes("try { $pat.Collapse() } catch { }"));
+    assert.deepEqual(rawCollapse, [], `${f} collapses a menu outside Close-Menu`);
+  }
+  const isDialog = read("run-app.ps1").match(/\$isDialog = \{[\s\S]*?\}\n/)[0];
+  assert.doesNotMatch(isDialog, /\.Current\./);
+  assert.match(isDialog, /Read-Uia \$_ Name/);
 });
 
 // Find-Uia on stand-ins. $calls counts FindAll calls; $plan says what each call does: 't' throws the 11.17 timeout,
@@ -78,6 +97,25 @@ function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 ${helpers("ui.ps1")}
 $UiaRetryMs = 10
 $script:calls = 0
+# a stand-in for an AutomationElement in C#, so its property getter throws the way a real one does (PowerShell 5.1
+# turns that into $null) while GetCurrentPropertyValue, a method, throws. Stuck: every read times out; StuckReads: that
+# many GetCurrentPropertyValue reads time out, then it answers. FindAll returns Kids (or times out, after DelayMs).
+Add-Type @'
+using System; using System.Threading; using System.Runtime.InteropServices;
+public class FakeCur { public FakeEl Owner; public string Name { get { if (Owner.Stuck) throw FakeEl.T(); return Owner.N; } } }
+public class FakeEl {
+  public static int Calls, Collapses, Reads;
+  public static COMException T() { return new COMException("Operation timed out. (Exception from HRESULT: 0x80131505)", unchecked((int)0x80131505)); }
+  public string N; public bool Stuck; public int StuckReads; public int DelayMs; public bool FindTimesOut;
+  public FakeEl[] Kids = new FakeEl[0];
+  public FakeEl(string n) { N = n; }
+  public FakeCur Current { get { return new FakeCur { Owner = this }; } }
+  public object GetCurrentPropertyValue(object p) { Reads++; if (Stuck) throw T(); if (StuckReads > 0) { StuckReads--; throw T(); } return N; }
+  public FakeEl[] FindAll(object s, object c) { Calls++; if (DelayMs > 0) Thread.Sleep(DelayMs); if (FindTimesOut) throw T(); return Kids; }
+  public void Collapse() { Collapses++; throw T(); }
+}
+'@
+function New-Tree([string[]]$names) { $p = New-Object FakeEl 'parent'; $p.Kids = @($names | ForEach-Object { New-Object FakeEl $_ }); $p }
 function New-Fake([string[]]$plan) {
   $o = [pscustomobject]@{ Plan = $plan }
   $o | Add-Member ScriptMethod FindAll {
@@ -125,11 +163,66 @@ test("Find-Uia filters inside the retried try, honours -First, and returns nothi
     $out.first = Find-Uia (New-Fake 'ok') $Desc $Any 'x' -First
     $out.filtered = @(Find-Uia (New-Fake 'ok') $Desc $Any 'x' { $_ -eq 'b' })
     $out.none = @(Find-Uia (New-Fake 'ok') $Desc $Any 'x' { $_ -eq 'zzz' }).Count
-    # a timeout while reading the results (the filter asks Studio Pro too) is retried like one in FindAll
-    $script:flt = 0
-    $out.fromFilter = @(Find-Uia (New-Fake 'ok') $Desc $Any 'x' { $script:flt++; if ($script:flt -eq 1) { throw (New-Object TimeoutException('slow')) }; $true })`));
+    $out.sorted = @(Find-Uia (New-Fake 'ok') $Desc $Any 'x' -sort { if ($_ -eq 'b') { 0 } else { 1 } })`));
   assert.equal(r.code, 0, r.err);
-  assert.deepEqual(r.json, { first: "a", filtered: ["b"], none: 0, fromFilter: ["a", "b"], calls: 5 });
+  assert.deepEqual(r.json, { first: "a", filtered: ["b"], none: 0, sorted: ["b", "a"], calls: 4 });
+});
+
+test("a property read that times out in a filter is retried through Read-Uia; a .Current read is silently dropped", { skip: !win }, () => {
+  const r = ps(harness(`
+    $t = New-Tree 'a','b'; $t.Kids[1].StuckReads = 1
+    $out.viaRead = @(Find-Uia $t $Desc $Any 'x' { (Read-Uia $_ Name) -eq 'b' } | ForEach-Object { $_.N })
+    $out.findAllCalls = [FakeEl]::Calls
+    # what the scripts did before: the getter's timeout becomes $null, no retry, and the element is quietly left out
+    $t2 = New-Tree 'c'; $t2.Kids[0].Stuck = $true
+    $out.viaGetter = @(Find-Uia $t2 $Desc $Any 'x' { $_.Current.Name -eq 'c' }).Count`));
+  assert.equal(r.code, 0, r.err);
+  assert.deepEqual(r.json, { viaRead: ["b"], findAllCalls: 2, viaGetter: 0, calls: 0 });
+});
+
+test("a filter read that never answers ends in Find-Uia's named TimeoutException; Read-Uia alone names its read", { skip: !win }, () => {
+  const r = ps(harness(`
+    $t = New-Tree 'a'; $t.Kids[0].Stuck = $true
+    try { Find-Uia $t $Desc $Any 'the Run menu' { (Read-Uia $_ Name) -eq 'a' } } catch { $out.find = $_.Exception.Message; $out.findType = $_.Exception.GetType().FullName }
+    $out.findAllCalls = [FakeEl]::Calls
+    try { Read-Uia $t.Kids[0] IsEnabled 'whether Run > Stop is enabled' } catch { $out.read = $_.Exception.Message; $out.readTimeout = Test-UiaTimeout $_ }`));
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.json.findType, "System.TimeoutException");
+  assert.match(r.json.find, /looking for the Run menu \(2 tries, 0x80131505 each time\)/);
+  assert.equal(r.json.findAllCalls, 2);
+  assert.match(r.json.read, /^Studio Pro didn't answer UI Automation while reading whether Run > Stop is enabled \(0x80131505\)\.$/);
+  assert.equal(r.json.readTimeout, true);
+});
+
+test("Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen)", { skip: !win }, () => {
+  const r = ps(harness(`
+    $m = New-Object FakeEl 'Run'
+    Close-Menu $m; $out.plain = [FakeEl]::Collapses
+    Close-Menu $m (New-Object InvalidOperationException('x')); $out.afterOther = [FakeEl]::Collapses
+    try { throw (New-Object TimeoutException('t')) } catch { Close-Menu $m $_ }; $out.afterTimeout = [FakeEl]::Collapses
+    # the Invoke-Menu / Open-Menu shape: the lookup times out, the menu is closed, the caller sees Find-Uia's message
+    $m.FindTimesOut = $true
+    try { try { Find-Uia $m $Desc $Any 'Run > Stop' -First } catch { Close-Menu $m $_; throw } } catch { $out.seen = $_.Exception.Message }`));
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.json.plain, 1);
+  assert.equal(r.json.afterOther, 2);
+  assert.equal(r.json.afterTimeout, 2);
+  assert.match(r.json.seen, /^Studio Pro didn't answer UI Automation while looking for Run > Stop \(2 tries/);
+});
+
+test("Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout)", { skip: !win }, () => {
+  const r = ps(harness(`
+    $UiaRetryMs = 1000
+    $t = New-Object FakeEl 'main'; $t.FindTimesOut = $true; $t.DelayMs = 300
+    $sw = [Diagnostics.Stopwatch]::StartNew(); try { Find-Uia $t $Desc $Any 'x' } catch { }; $out.twoTriesMs = $sw.ElapsedMilliseconds
+    $sw.Restart(); try { Find-Uia $t $Desc $Any 'x' -tries 1 } catch { $out.oneTry = $_.Exception.Message }; $out.oneTryMs = $sw.ElapsedMilliseconds
+    $out.findAllCalls = [FakeEl]::Calls`));
+  assert.equal(r.code, 0, r.err);
+  // 2 x 300 ms + 1000 ms pause = 1600 ms; with the 75 s 11.17 timeout that is 2 x 75 + 1 = 151 s (worked out, not measured)
+  assert.ok(r.json.twoTriesMs >= 1550 && r.json.twoTriesMs < 2600, `two tries took ${r.json.twoTriesMs} ms`);
+  assert.ok(r.json.oneTryMs >= 280 && r.json.oneTryMs < 1000, `one try took ${r.json.oneTryMs} ms`);
+  assert.match(r.json.oneTry, /\(1 try\)/);
+  assert.equal(r.json.findAllCalls, 3);
 });
 
 test("Test-UiaTimeout knows the 11.17 timeout however PowerShell wraps it", { skip: !win }, () => {

@@ -12,11 +12,14 @@ function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($pr
 function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 
 # SPB-095 (the same helpers as run-app-ui.ps1; keep the two alike, test/uia-find.test.mjs checks): every UI Automation query
-# here goes through Find-Uia. When Studio Pro doesn't answer a query in time (busy starting the app, or held by a dialog), the UI Automation client gives up with a TimeoutException (0x80131505); on
-# 11.17 a search of the main window's whole tree did that. That timeout is the bound on one try (75 s on 11.17 with
-# Studio Pro frozen); Find-Uia tries $UiaTries times in all (1 s apart), so a frozen Studio Pro costs about 2.5 minutes,
-# and then throws a TimeoutException that names what it was looking for, so a caller can tell a slow Studio Pro from a missing element. $where filters the results inside the same
-# try, because reading an element's properties asks Studio Pro too. Any other error is thrown at once.
+# here goes through Find-Uia. When Studio Pro doesn't answer in time (busy starting the app, or held by a dialog), the
+# UI Automation client gives up with 0x80131505 (a COMException); on 11.17 a search of the main window's whole tree did
+# that. That timeout bounds one try (75 s measured on 11.17 with Studio Pro frozen). Find-Uia tries $UiaTries times
+# ($UiaRetryMs apart) and then throws a TimeoutException that names what it was looking for, so a caller can tell a
+# slow Studio Pro from a missing element; worked out from those figures, a frozen Studio Pro costs about 2.5 minutes
+# a query. $where (a filter) and $sort run inside the same try. They read properties with Read-Uia, never
+# $e.Current.X: PowerShell 5.1 turns an exception from a .NET property getter into $null, so a .Current read that times
+# out waits the 75 s and then quietly gives nothing, and the filter drops the element. Any other error is thrown at once.
 # Returns the matches (nothing when there are none); $First returns only the first.
 $UiaTries = 2; $UiaRetryMs = 1000
 function Test-UiaTimeout($err) {
@@ -26,32 +29,48 @@ function Test-UiaTimeout($err) {
   }
   $false
 }
-function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries) {
+# an element's property (Name, AutomationId, ControlType, IsEnabled, NativeWindowHandle, BoundingRectangle, IsOffscreen,
+# ...) through GetCurrentPropertyValue, a method, so a timeout is thrown (as a TimeoutException) instead of becoming $null
+function Read-Uia($el, [string]$prop, [string]$what = "an element's $prop") {
+  try { $el.GetCurrentPropertyValue($AE::"$($prop)Property") } catch {
+    if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while reading $what (0x80131505).")) }
+    throw
+  }
+}
+function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries, [scriptblock]$sort = $null) {
   for ($n = 1; ; $n++) {
     try {
       $found = @($el.FindAll($scope, $cond))
       if ($where) { $found = @($found | Where-Object $where) }
+      if ($sort) { $found = @($found | Sort-Object $sort) }
       if ($First) { return ($found | Select-Object -First 1) }
       return $found
     } catch {
       if (-not (Test-UiaTimeout $_)) { throw }
       if ($n -ge $tries) {
-        throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for $what ($n tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
+        $times = if ($n -eq 1) { '1 try' } else { "$n tries, 0x80131505 each time" }
+        throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for $what ($times). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
       }
       Start-Sleep -Milliseconds ($UiaRetryMs * $n)
     }
   }
 }
+# Closes a menu opened with Expand(), never throwing, so the error that led here is the one the caller sees. After a
+# timeout ($err) Studio Pro isn't answering, so it doesn't try (that would only wait out another timeout).
+function Close-Menu($pat, $err = $null) {
+  if ($err -and (Test-UiaTimeout $err)) { return }
+  try { $pat.Collapse() } catch { }
+}
 # Studio Pro's top menu item by name, looked for in the menus that are children of the main window (on 11.17 the menu
 # bar is a Menu there, and the main window has two), so a lookup reads a handful of elements, not the whole tree. A
 # search of the whole tree, what the scripts did before SPB-095, is the fallback for a Studio Pro laid out otherwise.
-function Find-TopMenu($main, [string]$menu) {
+function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries) {
   $isMenu = Both (Cond $AE::NameProperty $menu) (Cond $AE::ControlTypeProperty $CT::MenuItem)
-  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window")) {
-    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First
+  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window" -tries $tries)) {
+    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First -tries $tries
     if ($m) { return $m }
   }
-  Find-Uia $main $Desc $isMenu "the $menu menu" -First
+  Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries
 }
 
 function Get-AppStudioPro([string]$App) {
@@ -76,9 +95,9 @@ function Get-MprStudioPro([string]$Mpr) {
 function Get-Dialogs($p) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" {
-      $_.Current.NativeWindowHandle -ne $p.MainWindowHandle -and $_.Current.Name -and $_.Current.Name -ne 'Notification Stack' }) +
+      (Read-Uia $_ NativeWindowHandle) -ne $p.MainWindowHandle -and ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' }) +
     @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" {
-      $_.Current.Name -and $_.Current.Name -ne 'Notification Stack' })
+      ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' })
 }
 function Wait-Dialog($p, [scriptblock]$match, [int]$seconds = 30) {
   $until = (Get-Date).AddSeconds($seconds)
@@ -90,19 +109,23 @@ function Invoke-Menu($p, [string]$menu, [string]$itemLike) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   $m = Find-TopMenu $main $menu
   if (-not $m) { throw "$menu menu not found" }
-  $ec = $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); $ec.Expand()
+  $ec = $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
+  try { $ec.Expand() } catch { if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while opening the $menu menu (0x80131505).")) }; throw }
   $until = (Get-Date).AddSeconds(5)
   try {
-    do { Start-Sleep -Milliseconds 400; $i = Find-Uia $m $Desc $Any "$menu > $itemLike" { $_.Current.Name -like $itemLike } -First } until ($i -or (Get-Date) -gt $until)
-  } catch { $ec.Collapse(); throw }
-  if (-not $i) { $ec.Collapse(); throw "$menu > $itemLike not found" }
-  if (-not $i.Current.IsEnabled) { $ec.Collapse(); throw "$menu > $itemLike is disabled" }
+    do { Start-Sleep -Milliseconds 400; $i = Find-Uia $m $Desc $Any "$menu > $itemLike" { (Read-Uia $_ Name) -like $itemLike } -First } until ($i -or (Get-Date) -gt $until)
+    if ($i) { $enabled = Read-Uia $i IsEnabled "whether $menu > $itemLike is enabled" }
+  } catch { Close-Menu $ec $_; throw }
+  if (-not $i) { Close-Menu $ec; throw "$menu > $itemLike not found" }
+  if (-not $enabled) { Close-Menu $ec; throw "$menu > $itemLike is disabled" }
   $i.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 # an element in a dialog by AutomationId or name, buttons first: a heading can share a button's name and id
 function Find-In($dlg, [string]$name, $type = $null) {
-  @(Find-Uia $dlg $Desc $Any "'$name' in '$($dlg.Current.Name)'" { ($_.Current.AutomationId -eq $name -or $_.Current.Name -eq $name) -and $_.Current.IsEnabled -and (-not $type -or $_.Current.ControlType -eq $type) }) |
-    Sort-Object { if ($_.Current.ControlType -eq $CT::Button) { 0 } else { 1 } } | Select-Object -First 1
+  # (the dialog's own name isn't read for the message: on a Studio Pro that doesn't answer, that read would wait too)
+  Find-Uia $dlg $Desc $Any "'$name' in a dialog" -First `
+    { ((Read-Uia $_ AutomationId) -eq $name -or (Read-Uia $_ Name) -eq $name) -and (Read-Uia $_ IsEnabled) -and (-not $type -or (Read-Uia $_ ControlType) -eq $type) } `
+    -sort { if ((Read-Uia $_ ControlType) -eq $CT::Button) { 0 } else { 1 } }
 }
 function Press($el) { if (-not $el) { throw 'nothing to press' }; $el.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 function Set-Text($el, [string]$text) {
@@ -189,7 +212,7 @@ function Test-ClickPoint($p, $e) {
     }
     if ($ok) {
       $top = $AE::FromHandle([BoxInput]::RootOf($targetRoot))
-      $over = Find-Uia $top $Desc (Cond $AE::ControlTypeProperty $CT::Window) "Studio Pro's inner windows" { -not $_.Current.IsOffscreen -and $_.Current.BoundingRectangle.Contains($x, $y) -and -not $mine[$_.GetRuntimeId() -join '.'] }
+      $over = Find-Uia $top $Desc (Cond $AE::ControlTypeProperty $CT::Window) "Studio Pro's inner windows" { -not (Read-Uia $_ IsOffscreen) -and (Read-Uia $_ BoundingRectangle).Contains($x, $y) -and -not $mine[$_.GetRuntimeId() -join '.'] }
       if ($over) { $ok = $false }
     }
   }
