@@ -2,7 +2,7 @@
 id: SPB-134
 title: "Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2)"
 type: task
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: M
@@ -23,7 +23,7 @@ Split from SPB-056 (2026-12-11): its proof (planning/tools/prove-mf-build-steps.
 - [x] On tt-proof (11.12.2, `planning\tools\open-app.ps1 -App tt-proof`), `prove-mf-build-steps.mjs tt-proof` sends every step kind (and a non-Void return), saving with `save-app.ps1` (11.12.2 writes stay in memory), and `mx check` has 0 errors after every flow; evidence in `planning/reviews/`
 - [x] `mf-build --compare` matches the spec for every flow; the position shape for 11.12.2 is settled (x/y or `relativeMiddlePoint`) and mf-build sends it per version, with a test
 - [x] SPB-099's refusal works on 11.12.2: a queued call to an Integer-returning flow exits 2 with nothing written; one that returns Nothing builds
-- [ ] `scripts.md`, `tested-limits.md` and `research-notes.md` say what is proven on 11.12.2 (a suite change ships as a release)
+- [x] `scripts.md`, `tested-limits.md` and `research-notes.md` say what is proven on 11.12.2 (a suite change ships as a release)
 
 ## Notes
 - **2026-12-11, done on the laptop over SSH (autonomous session; Gate 1 and final approval skipped by Josh's
@@ -62,3 +62,4 @@ Split from SPB-056 (2026-12-11): its proof (planning/tools/prove-mf-build-steps.
   - The probe now builds its payloads with 11.12.6's shapes (what it sent on 11.12.2 that day), so it re-runs against
     the fixed mf-build, and a re-run writes a stamped file beside the record.
 - 2026-12-11 review of the fix commit: the starter's `migrations.md` change ships as mendix-starter 2.3.1 alongside mendix-agentic 2.30.0. `del134.mjs` (the ZZ134_* clean-up) wasn't kept; it was a one-off delete of those flows through the model service.
+- 2026-12-11: shipped in mendix-agentic 2.30.0 and mendix-starter 2.3.1 (e77aba6; main, release and both tags equal). Full suite 821 tests, 815 pass, 0 fail, 6 skipped; starter 15/15; planning 33/33 (planning/reviews/release-2.30.0/full-suite-main.txt).

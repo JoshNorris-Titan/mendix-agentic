@@ -2,7 +2,7 @@
 id: SPB-077
 title: "Prove save-app's File › Save All on 11.12.2 with a really unsaved change"
 type: task
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S
