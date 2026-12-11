@@ -218,3 +218,6 @@ Releases: end of wave 1, end of wave 2.
   For Josh: with 11.15 side-by-side, Ameristar + Talon can now be open together on the 8 GB box (1.5 GB floor checked at launch only).
 - SPB-093 11.12.6 round (dc8d800..37ac4ea): PROVEN on two throwaway copies; list now 11.12.6/11.15.0/11.17.0; review-M fixes in.
   Peak this round 2.53 GB free. Reviewer N running. Titan Time reopened via its sign-in task (no other Studio Pro open).
+- Reviewer N: 2 blockers (revive + open-studio-pro tests assumed 11.12.6 not side by side / read the machine row), docs, and the box's
+  open-1112.ps1 closing other 11.12.6 Studio Pros (filed SPB-144). Fixed 7e2cf31 (I re-ran: 53/53). MERGED 7245e55.
+  Full suite at default concurrency running (load test, Titan Time open); 2.29.0 changelog with fresh reviewer.

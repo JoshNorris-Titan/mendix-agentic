@@ -1,0 +1,16 @@
+7245e5530be5ea08d4891fc6b8cf7ad05cb96d5b
+Fri Dec 11 12:51:38 CST 2026
+node --test plugins/mendix-agentic/test/ plugins/mendix-starter/test/ planning/tools/*.test.mjs
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (38.8918ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (1006.1683ms)
+✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (10.1516ms)
+✔ review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at (12.7771ms)
+✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (49.1105ms)
+✔ review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does (55.627ms)
+✔ review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\foo') is refused by name (0.5473ms)
+✔ automatic fetches with their end and outcome; other git processes only counted (7.6286ms)
+✔ --since and --until keep only the fetches in the range (0.9046ms)
+✔ a fetch running across a range edge is listed with its real end, marked (4.6788ms)
+✔ a fetch with no end line from before the range is left out once a later one started (0.5141ms)
+✔ the range is compared as times, not text (3.2808ms)
+✔ a fatal: on a line of its own after the failure line is the reason (3.5059ms)
