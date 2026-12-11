@@ -1,5 +1,48 @@
 # Changelog
 
+## 2.3.0 (2026-12-11)
+
+**Needs mendix-agentic 2.28.0** (the dependency is now `^2.28.0`). Setup now runs the suite's
+`setup-approval.mjs`, which older suites don't have (`suite.mjs` refuses a script that isn't there), and
+`revive.mjs --model-service`/`--no-force`, which older suites ignore (an older suite would force-stop Studio Pro in the final pass). **What a project must do:** nothing; the starter
+only sets up new apps. A setup already under way doesn't get the model service on resume unless `setup.mjs` is run first (its
+workspace step has already passed); without it, the approval and the service check refuse and the scheduled event is
+parked under Sitting B6 as before.
+
+**Setup makes the scheduled events itself instead of parking them (SPB-097).** Before, setup had no model service
+and no write approval, so `jobs.mjs` was refused and `Core.ChangeLog_Prune` landed under Sitting B6. Now:
+- **`scaffold-workspace` step 5.4** runs the suite's `autonomous/scripts/setup.mjs`, which writes the `autonomous`
+  block into `.claude/mendix-project.json`: `app` (the app name in kebab-case), `modelPort` (`mcpPort + 1000`),
+  `reviewPort` (8810), each moved on to a free one when a workspace beside it or a model-service token on the machine
+  already uses it (listed under `notes:`, recorded in the ledger). It also pre-approves the `mendix` server and makes
+  `work/tickets/`. No hands-off run starts from this. What else the block changes in a starter workspace (on 11.12.x
+  `app-run.mjs` names `run-app.ps1`; the approval hook's plan protections; the workspace doctor's port checks) is in
+  `docs/starter-decisions.md`. The GitHub repo step that was 5.4 is now 5.5.
+- **Check 3**, after the connection test and before Sitting A, runs `revive.mjs --model-service` once: the Studio Pro
+  Josh opened at the kickoff has no model service, so it is closed and reopened through the suite (usually a few
+  minutes, at worst about 40; run in the background). If it refuses or the service still doesn't answer, the ledger
+  says so and the scripts that need it park their items (Sitting B6) as before. Then `setup-approval.mjs start`
+  records setup's write approval: this app's setup only, never a hands-off run, never once ticket work starts, at
+  most 24 hours from its last `start`.
+- **`new-mendix-project`**: on resume, `setup-approval.mjs start` again and `revive.mjs --model-service --dry-run`; it
+  reopens Studio Pro for real only while the ledger shows Sitting A not handed out. After that, items needing the
+  service wait for the final pass.
+- **The final pass** (`manual-steps.md`) renews the approval and runs `revive.mjs --model-service --dry-run`. If that
+  would close Studio Pro, Claude first asks Josh whether his Sitting B work is saved (the final pass's one question),
+  then runs `revive.mjs --model-service --no-force`, which never force-stops; a Studio Pro that doesn't close is handed
+  back to Josh. Sitting B now opens by telling Josh to save first. The pass ends with `setup-approval.mjs end`, after
+  which model writes wait for a ticket's Gate 1 approval and plan.
+- `scaffold-core-module`, `scheduled-jobs.md` and the README say setup has both things `jobs.mjs` and
+  `restructure.mjs` need; Sitting B6 is only the fallback when the service can't be reached or the approval can't be
+  renewed. `scaffold-model-structure` now quotes revive's worst case as about 36 minutes (was about 15).
+- A new test, `test/setup-model-service.test.mjs`, runs `setup.mjs` on a workspace filled from the starter's
+  templates (the block and the launch's model service come out set) and keeps the setup skills' commands present and
+  pointing at scripts the suite has.
+- **Proven live on Studio Pro 11.12.6** (the suite's throwaway made starter-style): Studio Pro opened by hand reopened
+  with the model service, the event made under setup's approval landed in `Core/997. Scheduled Events` with `mx check`
+  0 errors, `--no-force` left an unsaved Studio Pro open, and `end` closed the approval for good. Not run as one full
+  new-app setup from the kickoff.
+
 ## 2.2.0 (2026-12-10)
 
 **Needs mendix-agentic 2.25.0** (the dependency is now `^2.25.0`). Nothing for an existing project to do; templates

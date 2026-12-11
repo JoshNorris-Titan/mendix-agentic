@@ -1,5 +1,108 @@
 # Changelog
 
+## 2.28.0 (2026-12-11)
+
+**What a project must do:**
+- **To build a spec with a queued call through `mf-build.mjs`, have Studio Pro open on the app and its port known**
+  (`--mcp-port`, else the workspace's `mcpPort`), for any build of such a spec, printed or with `--out`
+  (`outline.json`/`ops.json`), and on 11.17 both `create.lisp` and `--update` (SPB-099). Without them it stops with
+  exit 2 (`NO PORT` / `NO CONNECTION`) and writes nothing. A spec with no queued call needs nothing new; `--compare`
+  doesn't make this check.
+- **Re-running `autonomous/scripts/setup.mjs` can now refuse where it used to write** (SPB-097): a given `--app` that can't
+  name a token file (letters, digits, `-`, `_`, `.`, spaces; no `..`), or that a workspace beside this one or another
+  app's model-service token already uses; a given `--model-port`/`--review-port` that equals this workspace's `mcpPort`
+  or its other port, a reserved port (8080, 8090, the project's `reservedPorts`), or a port a neighbour or a token
+  uses; and a kept `autonomous.modelPort`/`reviewPort` that clashes with this workspace's own ports.
+  Each refusal is `REFUSED: ...` with nothing changed; give another value. A kept `app` or port shared with a
+  neighbour is only noted. Projects that don't re-run it: nothing.
+- Nothing else. `mendix-starter` 2.3.0 needs this version (it runs `setup-approval.mjs` and
+  `revive.mjs --model-service`/`--no-force`; an older suite ignores `--no-force` and would force-stop Studio Pro).
+
+**`mf-build.mjs` refuses a queued call that can't run on a queue (SPB-099).** With a queued call anywhere in the spec
+(split branches included), mf-build reads each called microflow's `/microflowReturnType` over the connection
+(read-only, by path) before writing any payload, and refuses with exit 2, `REFUSED ...` lines and "Nothing written."
+when the called microflow returns a value ("returns an Integer; only a microflow that returns Nothing can run on a
+task queue (Studio Pro: CE7033)"), can't be read, or has a return type it can't read; or when the queued call has an
+`out`. A queued call to a microflow that returns Nothing builds as before. Java action calls aren't built by
+mf-build, so CE7038 isn't checked here (`jobs.mjs queue-use` still checks it). Proven live on 11.12.6 (throwaway)
+and 11.15.0 (an Ameristar Orion X copy): the Integer-returning call refused with nothing written, the Nothing one
+built, `mx check` 0 errors. **Unproven on 11.12.2** (so a queued call through mf-build is unproven there again,
+though SPB-055 proved its payload) and, end to end, on 11.17 (there the return type is read from the whole document
+through the script connection, a shape seen only in a fixture).
+
+**mf-build's step kinds proven on 11.12.6 and 11.15.0 (SPB-056).** Every step kind (var, create, change with refresh,
+commit with and without events, retrieve by XPath with range and two sorts, retrieve first, retrieve by association,
+count, log with level and arguments, call with `out`, set, queued call with a fixed retry, report, assert, a split
+ending in an end with a value, a split that merges, delete), Integer and Object parameters, and Integer and Boolean
+returns were sent over the connection on the 11.12.6 throwaway and an 11.15.0 Ameristar copy: `mx check` 0 errors and
+`--compare` matched every flow (`ZZ056_All`: 27 objects, 25 flows, 29 operations in 3 calls). What that changed:
+- **Positions on 11.12.6.** 11.12.6 ignores `x`/`y` and put every object at 0,0; mf-build now sends
+  `relativeMiddlePoint: {x, y}` when the version (`--version`, else `studioProVersion`) is 11.12.6, a build-numbered
+  11.12.6 included. Every other version keeps `x`/`y`. On any other 11.12.x it prints a stderr `NOTE` that positions
+  go as `x`/`y` there unproven, and to run `--compare` after the create.
+- **Reads on 11.12.x.** 11.12.6's `ped_read_document` refuses `depth`. `lib/mcp.mjs` `readDocument` now falls back to
+  reading path by path, level by level, up to 25 paths a call, answers matched by path (a dropped answer is an
+  error), within 120 s (2000 calls as a backstop), then a `ReadBudgetError`; the refusal is remembered per
+  connection. This is the read `mf-build --compare`, `ds-smoke.mjs` and `access-rules.mjs` use; `access-rules.mjs`
+  plan and check ran read-only and clean on 11.12.6. Live on 11.12.6: 4 to 14 calls per flow or domain model. New
+  `readProperties` reads chosen paths (on 11.17, looked up in a read at depth 3).
+- **`--compare`** prints `READ ... N call(s)` when it read path by path; reads by path what a deep read left out (on
+  11.15 a variable's Integer type and a create's `commit: "No"`; a position missing from the read), counting one it
+  still can't read as a difference; matches 11.12.6's read-back shapes (`DataTypes$IntegerType`,
+  `AssociationRetrieveSource`); and stops with exit 2 `NOT READABLE` when those re-reads fail.
+- **`ds-smoke.mjs`** now exits 2 rather than guessing: `READ FAILED` for project security, a domain model (only the
+  read's own `Could not find '<module>'` still counts as "no domain model", giving UNKNOWN as before) or a flow it
+  can't read; and on 11.12.6, whose connection answers "Unknown document type" for `Security$ProjectSecurity`,
+  `NOT SUPPORTED` before reading any flow (naming the version from the new `--version` or the workspace). Before, it
+  crashed there.
+- **11.12.2 is not proven** for any of this (tt-proof wasn't on studio-box); check the reply text and run `mx check`
+  after `save-app.ps1` there. The round-3 review fixes to `lib/mcp.mjs`, `--compare` and `ds-smoke.mjs` (path-matched
+  answers, the time budget, `NOT READABLE`, the stricter "no domain model") were tested with fakes only. Other scripts
+  that send `depth` straight to `ped_read_document` (`app-run.mjs`, `find-affected-tests.mjs`, `probe-*.mjs`) are
+  still refused on 11.12.6.
+
+**A new app's setup can write through the model service (SPB-097).** For `mendix-starter`'s setup, which skips the
+gates:
+- **`autonomous/scripts/setup-approval.mjs start|end|status`** records setup's own write approval in
+  `.claude/state/setup-approval.json`. While it holds, `writeGate()` passes for every write through the model
+  service (`model.mjs`, so `jobs`, `restructure`, `security`, `settings`, `layout`, `nanoflow`, `json`; and
+  `convert.mjs`), and `gate.mjs 3` reports it as `setup`. It counts only in a session Josh drives (never with
+  `MENDIX_AUTONOMOUS_RUN`), only for the workspace's own `autonomous.app`, only while `work/setup.md` is a file and no
+  ticket work exists (a Gate 1 record, a plan in `work/plans`, a current ticket, a non-blank `MENDIX_TICKET`), for at
+  most 24 hours from its last `start`, and never after `end`. `start` refuses in a hands-off run, without `work/setup.md` (a
+  file), once ticket work exists, after `end`, and over a record that doesn't read; an expired or other-app record is
+  replaced with a fresh 24 hours for this app. `end` creates `.claude/state/setup-approval.ended`, which `start` and the gate check
+  first, so an end racing a start still wins; if it can't make that file it says the approval is NOT ended and what to
+  do by hand. A malformed, future-dated or other-app record counts for nothing. Exit 0 done/open, 1 refused/closed.
+  In a setup workspace the write gate's refusal now says to run `setup-approval.mjs start`, or after `end` that setup's
+  approval has ended for good and Gate 1 applies. Known limits: like the Gate 1 record, it is a file a session could
+  write by hand; and nothing but `work/setup.md` ties `start` to the starter, so any workspace with that file and no
+  ticket work yet (a starter workspace that kept its ledger, say) can open all model writes for 24 hours with it.
+- **`revive.mjs --model-service`**: answering also means the model service answers (the app's token, on
+  `autonomous.modelPort`, listing modules; asked 3 times, 20 s apart). When MCP answers but the service doesn't,
+  Studio Pro is closed and reopened through the suite, which starts it, but only when the app check (lock and port)
+  proves the answering Studio Pro is this app's; otherwise it refuses. A token for another port counts as not answering. If the service
+  still doesn't answer after the reopen, exit 1. Exit 2 with no `autonomous.app`, or a `modelPort` that isn't a whole
+  number.
+- **`revive.mjs --no-force`**: close politely only. A Studio Pro still open after 20 s is left as it is: revive says it
+  didn't close, that nothing was force-stopped or reopened, and to hand it to Josh (exit 1).
+- **`setup.mjs` picks ids and ports that don't collide** (new `setup-ids.mjs`): a default app id or port already used by
+  a workspace beside this one (read through the settings reader, or by its text when that fails) or by another app's
+  model-service token moves on to the next free one (`orion-x-2`, the next port), listed under `notes:`. `--off` keeps
+  the id and ports in `.claude/state/autonomous-app` (with the workspace's full path), so switching on again keeps
+  them; a copy elsewhere takes nothing from it. Known limit: a workspace not beside this one is seen only through its
+  token file.
+- `autonomous/reference/tools.md` describes setup's approval, how to end it by hand, and to check `status` says closed.
+- Docs: `open-studio-pro` and `revive.mjs` now give revive's worst case as computed (`reviveWorstCaseS`): about 36
+  minutes, 40 with `--model-service`, plus 2 for a hands-off run's own close (they said about 15, and 9.5). Usually a
+  few minutes.
+- Proven with fakes and temp folders only (setup-approval 9, setup-ids 9, revive 10 new of 18 tests; mf-build 15 new; suite regression passing).
+  **Proven live on the 11.12.6 throwaway:** a Studio Pro opened by hand (MCP only) was closed politely and reopened by
+  `--model-service`, which then answered; `--no-force` against an unsaved edit left it open (its own save prompt
+  showing) and reopened nothing, exit 1; under `start`, `jobs.mjs event-new`, `restructure` move and `show event` put
+  the event in `Core/997. Scheduled Events` with `mx check` 0 errors; after `end` both `event-new` and `start` were
+  refused. A Studio Pro left open by `--no-force` closes as soon as Josh answers its save prompt.
+
 ## 2.27.0 (2026-12-11)
 
 **What a project must do:**
