@@ -1,0 +1,48 @@
+SPB-077 evidence: save-app.ps1's File > Save All on Studio Pro 11.12.2, tt-proof, 2026-12-11 (laptop, run over SSH,
+UI Automation steps through sb-run.ps1 in Josh's desktop session). Clone: mendix-agentic-sb, branch sb-laptop-tickets.
+
+1. Open: planning\tools\open-app.ps1 -App tt-proof
+   settings: model port 8782 from apps.json; args '' from apps.json; token name tt-proof from the apps.json key
+   not side by side: Studio Pro 11.12.2 refuses while another Studio Pro 11.12.2 is open (they share one MCP port setting)
+   port: {"version":"11.12.2","before":7787,"after":7782,"backup":"...\\settings-backups\\Settings.sqlite.2026-12-11T19-48-07-274Z.bak"}
+   model service: 127.0.0.1:8782, token in ...\mendix-agentic\tt-proof.model-token
+   lock: tt-proof is held by studiopro pid 37852
+   mcp-ping 7782: {"port":7782,"server":"mendix-studio-pro 1.0.0","tools":17,...,"appOpen":true}
+   (the sb-run task running open-app ended after the "lock:" line without writing its exit; Studio Pro, the lock and
+   MCP were all up. See the follow-up in the ticket.)
+
+2. File menu before any write (probe-saveall.ps1: expands File, reads IsEnabled, collapses, presses nothing):
+   item: 'Save' enabled=False
+   item: 'Save All' enabled=False
+   mpr time: 13:52:15.678 (2026-11-19)
+   SAVE ALL ENABLED: False
+
+3. Connection write (spb077-write.mjs): ped_update_document on Main.ACT_Email_Remind, /documentation set
+   update isError: false reply: SUCCESS: Applying operations (1)
+   read after: {"folderPath":"800. Email/Calling Flows","results":[{"path":"/documentation","result":"SPB-077 proof: documentation changed over the connection, unsaved"}]}
+   {"mprBefore":"2026-11-19T19:52:15.678Z","mprAfter8s":"2026-11-19T19:52:15.678Z","unchanged":true}
+   No file under mprcontents\ written in the last 30 minutes either.
+
+4. File menu with only that connection write unsaved:
+   item: 'Save' enabled=True
+   item: 'Save All' enabled=True
+   mpr time: 13:52:15.678
+   SAVE ALL ENABLED: True
+
+5. save-app.ps1 -Mpr "C:\Users\Josh\Mendix\tt-proof\main\Titan Timee.mpr"
+   mpr before: 13:52:15.678
+   saved: C:\Users\Josh\Mendix\tt-proof\main\Titan Timee.mpr (studiopro pid 37852) at 14:00:15 by File > Save All
+   save-app exit: 0
+   mpr after: 14:00:15.617
+
+6. File menu after the save:
+   SAVE ALL ENABLED: False
+
+7. mx check "C:\Users\Josh\Mendix\tt-proof\main\Titan Timee.mpr" (11.12.2)
+   mx exit: 0
+   Checking app for errors...
+   The app contains: 0 errors.
+
+Finding: on 11.12.2, File > Save All is greyed out with nothing unsaved, turns on as soon as a connection write is
+unsaved, and greys out again after the save. So a greyed-out Save All means nothing is unsaved on 11.12.2 (as on 11.17),
+and save-app.ps1 may skip its Ctrl+S fallback there.
