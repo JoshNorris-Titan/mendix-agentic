@@ -201,3 +201,6 @@ Releases: end of wave 1, end of wave 2.
 - 11:47 Josh removed one RAM stick (now 1x8 GB, ChannelB DIMM1) and asked to load the box to test for crashes: lighter rule LIFTED.
   Running together: pre-release suite (concurrency 2), changelog reviewer, SPB-097 live proof (throwaway 11.12.6; may close Titan
   Time), SPB-093 side-by-side on 11.15 (two Ameristar copies). Memory logged by C:\ProgramData\memlog. Reopen Titan Time at the end.
+- Pre-release suite at 0f7fac3 (plugin+starter+planning, concurrency 2, under load): 867 / 861 / 0 fail / 6 skipped. No crash so far.
+  Changelog reviewer: 16 findings taken in; doc/header fixes 92bd4c9 (reviewed). Filed SPB-132 (setup-approval scope), SPB-133
+  (compare connect exit). Release 2.28.0 + starter 2.3.0 HELD for the SPB-097 live proof.
