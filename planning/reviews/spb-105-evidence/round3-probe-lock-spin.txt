@@ -1,0 +1,4 @@
+$ node --stack-size=2000 C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/review-a/probe-lock-spin.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/lib/workspace-trust.mjs
+(exit 0)
+{"status":"error","ms":1109,"rmCalls":11}
+

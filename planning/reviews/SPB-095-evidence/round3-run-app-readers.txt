@@ -1,0 +1,33 @@
+﻿✔ on a connection with no execute_handler (11.12.x) it says in one line what runs the app instead, exit 2 (1407.0723ms)
+✔ an unexpected failure is one line and exit 2, not a stack trace (537.8601ms)
+✔ run-app.ps1 clears .claude/state/app-url before a start and on a confirmed stop, and writes it once a start is proven (3.7566ms)
+✔ live: Clear-AppUrl removes the file, and is quiet when there is none (748.9011ms)
+✔ 11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2 (1.4499ms)
+✔ a run's unattended sessions may run Gate 4's model-review workflow, and no other workflow (1.4754ms)
+✔ page.mjs reads a manifest with a BOM (Windows PowerShell 5.1) and a summaryFile relative to the workspace (1.1633ms)
+✔ input-lock.ps1 is the shared mutex and defines functions only (8.3294ms)
+✔ the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash (1.2235ms)
+✔ ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fronts check it first (6.0746ms)
+✔ every file in the plugin that drives Studio Pro is listed, and each listing holds (1169.5126ms)
+✔ the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (36.34ms)
+✔ the rule's own check catches every form the old check missed, before the lock, and passes it after (3.9485ms)
+✔ the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (1.3558ms)
+✔ the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (0.697ms)
+✔ the scan sees an unlisted file's other ways to start or stop Studio Pro, in every scanned file type (review round 2) (0.5918ms)
+✔ the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (0.5067ms)
+✔ Assert-UiInputLock refuses while another process holds the mutex, then takes it once free (1949.4889ms)
+✔ a failure that isn't another agent holding the lock is reported as itself (375.3243ms)
+✔ an entry script's finally releases the lock however it ends, so the next Enter isn't Abandoned (4454.0067ms)
+✔ the order check judges the main body: a helper defined above it may drive Studio Pro, a lock inside one doesn't count (0.3997ms)
+✔ revive's close step takes the lock before it closes or kills anything and releases it after (0.4964ms)
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (527.5174ms)
+✔ revive's close step: input lock held by another agent -> nothing is closed (1530.3524ms)
+✔ revive's close step: lock free -> it closes (here force-stops) the target and releases the lock (5859.8895ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16104.0868

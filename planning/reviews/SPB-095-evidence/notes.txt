@@ -26,3 +26,13 @@ round2-probes-fixed.txt  probe-round2.ps1: the same cases with the fixed pattern
   caller's error in place (and skips Collapse after a timeout), and Test-StopEnabled's guarded finally adds nothing after FAILED:.
 The ~2.5 minute figure for 2 tries is worked out (2 x 75 s measured single timeout + 1 s), not measured; the fake timing
 test measures the shape (2 x 300 ms + 1000 ms = ~1600 ms).
+
+Round 3 (re-review fixes, 2026-12-11; fakes only, no Studio Pro, no process suspended):
+round3-uia-find.txt  uia-find.test.mjs 17/17 (new: Read-Uia gives $null for ElementNotAvailableException and for
+  NotSupported, the dialog-check shape drops a closed window without throwing; Invoke-Uia names a timed-out press;
+  run-app's stop messages when the port closed but Stop isn't confirmed).
+round3-run-app-readers.txt  hands-off-1117, app-run, input-lock (they read run-app.ps1 / the libs): 25/25.
+round3-reviewer-probes.txt  probe-findui-2.ps1: A named TimeoutException; B closed window dropped ("Information" kept);
+  C no escape (w2 = the kept element); D Read-Uia now returns $null for an unsupported property, so the probe's own
+  $v.GetType() fails on $null and the probe (EAP Stop) ends there, before E-G. probe-getter-gone.ps1 unchanged (it
+  checks a plain getter, not the scripts).

@@ -109,3 +109,5 @@ Releases: end of wave 1, end of wave 2.
   FINAL round sent to SPB-095 agent (plus NotSupported sentinel, stop wording, Invoke wrap). 11.17 re-proof of final commit needed
   when the Studio Pro slot is free (one Studio Pro at a time). Follow-ups: Assert-Front/Front + Get-Message reads.
 - Main full suite after 8943a6e: 703 tests, 697 pass, 0 fail, 6 skipped (SPB-106-evidence/main-after-merge-full-suite.txt).
+- SPB-095 round 3 (5eae5b1): I re-ran review-d probe-findui-2 (patched line 56): A-G all pass. MERGED to main. Affected tests on
+  main 42/42. Still needed before release: run-app start/stop re-proof on 11.17 with the merged code when the slot is free.

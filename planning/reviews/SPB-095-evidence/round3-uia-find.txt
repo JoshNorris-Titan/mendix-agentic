@@ -1,0 +1,25 @@
+﻿✔ ui.ps1 and run-app-ui.ps1 carry the same Find-Uia helpers (2.4126ms)
+✔ run-app.ps1, run-app-ui.ps1 and ui.ps1 make no UI Automation query outside Find-Uia (1.9199ms)
+✔ the Run menu is looked for in the main window's menus before the whole tree (1.574ms)
+✔ run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped, at most one timeout a round (0.3826ms)
+✔ filters read properties with Read-Uia, and every Collapse goes through Close-Menu (2.0322ms)
+✔ Find-Uia retries a query that timed out and returns what the next try finds (971.7868ms)
+✔ Find-Uia gives up after $UiaTries tries with a TimeoutException that names what it looked for (938.5398ms)
+✔ Find-Uia throws any other error at once, without retrying (912.7306ms)
+✔ Find-Uia filters inside the retried try, honours -First, and returns nothing when nothing matches (1060.8196ms)
+✔ a property read that times out in a filter is retried through Read-Uia; a .Current read is silently dropped (1195.2135ms)
+✔ a filter read that never answers ends in Find-Uia's named TimeoutException; Read-Uia alone names its read (1197.178ms)
+✔ Read-Uia gives $null for an element that went away and for an unsupported property, so a filter drops it (1229.3576ms)
+✔ Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't answer; other errors pass through (1242.3119ms)
+✔ run-app.ps1 -Action stop: a closed port with Stop unconfirmed says so, not 'still running' (0.4177ms)
+✔ Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen) (1260.0022ms)
+✔ Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout) (3508.9633ms)
+✔ Test-UiaTimeout knows the 11.17 timeout however PowerShell wraps it (1367.6416ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15003.3998

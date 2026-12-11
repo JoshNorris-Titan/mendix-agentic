@@ -1,0 +1,19 @@
+﻿== probe-findui-2.ps1
+-- A. finding 1 retest: a Name read that times out inside a Read-Uia filter
+threw TimeoutException: Studio Pro didn't answer UI Automation while looking for x (1 try). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again.
+-- B. NEW: a window that closes between FindAll and the read (ElementNotAvailableException), Get-Dialogs/$isDialog shape
+returned: Information
+   the same with the old getter-style filter (before this commit):
+   returned: Information
+-- C. run-app wait-loop catch on that error: rethrown (script ends without FAILED:)?
+w2=F2
+-- D. Read-Uia on a property the element doesn't support returns NotSupported (truthy?)
+You cannot call a method on a null-valued expression.
+At C:\Users\josh52\AppData\Local\Temp\claude\s\040752957511\scratchpad\review-d\probe-findui-2.ps1:56 char:71
++ ... ead-Uia $e AutomationId; "value type: $($v.GetType().FullName); truth ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+== probe-getter-gone.ps1
+getter filter: no throw, kept 0

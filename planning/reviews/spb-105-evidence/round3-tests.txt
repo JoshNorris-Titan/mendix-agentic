@@ -1,0 +1,48 @@
+$ node --test plugins/mendix-agentic/test/workspace-trust-write.test.mjs plugins/mendix-agentic/test/workspace-trust.test.mjs plugins/mendix-agentic/test/settings.test.mjs
+(exit 0)
+✔ settings: an empty file gets every approved default (4.637ms)
+✔ six gates, every gate's skill exists, and only the plan stop can be left out (20.5869ms)
+✔ the steps command prints the six gates, the same in every project (975.471ms)
+✔ a key the reader doesn't know is ignored, never a failure (0.7952ms)
+✔ settings: an existing project's file with nothing new set keeps its values and gets the defaults (0.8678ms)
+✔ settings: a value of the wrong kind is reported and falls back to its default (0.7386ms)
+✔ settings: a block given as something else is reported, not silently replaced (841.3153ms)
+✔ naming: with no rule set named, a badly named write still gets its ledger entry and restore point (926.0615ms)
+✔ settings: the hooks and the hands-off runner agree the checkout is main by default (598.1776ms)
+✔ settings: nothing else in the suite parses the settings file itself (40.7462ms)
+✔ backup: the workspace is pushed only when backup.autoPush is on (2843.836ms)
+✔ workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers (756.704ms)
+✔ safety floor: no project setting turns a floor check off, except the named ones (2395.0795ms)
+✔ core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters (1.1586ms)
+✔ the config file: CLAUDE_CONFIG_DIR's .claude.json when set, else ~/.claude.json (3.1686ms)
+✔ the key is the folder as claude writes it: forward slashes, upper-case drive, no trailing slash (0.5286ms)
+✔ trusts an untrusted workspace: only its entry changes, a backup is kept, and no temp file is left (56.5203ms)
+✔ an existing entry keeps its other fields; on Windows it is found whatever its case (21.5104ms)
+✔ a workspace under a trusted folder is already trusted, and nothing is written (15.6013ms)
+✔ a missing or unreadable config is never written or created (15.1781ms)
+✔ a config with a UTF-8 byte-order mark is read (45.8781ms)
+✔ the step: trusted by default (unset or null too); false, or a value that isn't true or false, opts out and writes nothing (275.986ms)
+✔ the step: an opted-out workspace already trusted is reported, never untrusted (31.0846ms)
+✔ the step: no settings file, or one that doesn't parse, trusts nothing (32.8165ms)
+✔ the command line: --config, --check, and a bad option; the real ~/.claude.json is never touched (663.9311ms)
+✔ another writer between the read and the rename: its write is kept, ours is redone on top, the backup is the original (28.6347ms)
+✔ a file that keeps changing is given up on: an error, our entry never written, the backup still the original (39.5019ms)
+✔ claude's config lock: a held lock means no write; a stale one is cleared; ours is released (461.0164ms)
+✔ an existing entry that isn't an object is replaced and reported as trusted; keys that aren't absolute paths are ignored (38.3353ms)
+✔ settings: trustWorkspace that isn't true or false is read as false, and the problem says so; null is the default (1.3354ms)
+✔ a stale lock that can't be removed ends in an error at the deadline, not a spin; nothing is written (562.6706ms)
+✔ a lock younger than 30 s is a live one: waited on, then an error; never taken over (345.9284ms)
+✔ the first-ever backup is never overwritten; each call keeps its own, the last 5 of them (163.983ms)
+✔ the comment stripper and the trust-write pattern do what the checks below rely on (1.4763ms)
+✔ only lib/workspace-trust.mjs trusts a workspace; kickoff runs it and never touches ~/.claude.json itself (448.4482ms)
+✔ kickoff's --allowedTools is the run's only grant, and it is exactly this list (1.8254ms)
+✔ run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do (1.7752ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9621.0188
+

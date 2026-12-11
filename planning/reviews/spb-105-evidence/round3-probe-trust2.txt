@@ -1,0 +1,32 @@
+$ node C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/review-a/probe-trust2.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/lib/workspace-trust.mjs
+(exit 0)
+F1 race before rename: {"status":"trusted","newKept":true,"numStartups":2,"trusted":true,"backupNum":1}
+F1b keeps changing: {"status":"error","numStartups":4,"ourEntry":false,"tmpLeft":[],"lockLeft":false,"backupNum":1}
+F2 rewrite after rename: {"status":"trusted","numStartups":5,"trusted":true,"backupNum":1}
+F2b writer keeps our entry after each rename: {"status":"already","trusted":true,"msg":"C:/A/App is trusted in Claude Code"}
+F2c backup after 2nd workspace holds 1st's trust: false
+F3 trustWorkspace='true': {"code":0,"trusted":false,"why":"trustWorkspace is \"true\", which isn't true or false and counts as false"}
+F3 trustWorkspace='false': {"code":0,"trusted":false,"why":"trustWorkspace is \"false\", which isn't true or false and counts as false"}
+F3 trustWorkspace=0: {"code":0,"trusted":false,"why":"trustWorkspace is 0, which isn't true or false and counts as false"}
+F3 trustWorkspace=null: {"code":0,"trusted":true,"why":"-"}
+F3 trustWorkspace=missing: {"code":0,"trusted":true,"why":"-"}
+F3 trustWorkspace=false: {"code":0,"trusted":false,"why":"trustWorkspace is false"}
+F3 trustWorkspace=true: {"code":0,"trusted":true,"why":"-"}
+F6 bom/crlf/bigint kept: [false,false,false]
+F7 relative key: trusted
+F7b UNC parent: already
+F8 non-object entry: {"status":"trusted","backup":true}
+sibling App2 trusted, ws App: trusted
+parent c:\a\ trusted: already
+case/slash entry: ["trusted",{"c:\\a\\app\\":{"allowedTools":["x"],"hasTrustDialogAccepted":true}}]
+LOCK fresh held: {"status":"error","ms":548,"lockStill":true,"written":false}
+LOCK stale cleared: {"status":"trusted","lockLeft":false}
+LOCK default wait with held fresh lock: {"status":"error","ms":10068}
+  read-only file rmSync removable?: true
+LOCK unremovable stale read-only file: {"status":"trusted","ms":115}
+LOCK stale dir with an open file inside: {"status":"trusted","ms":122}
+lock left after parse error: false
+read-only config: {"status":"error","lockLeft":false,"msg":"couldn't write C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust2-xDue1n\\c33\\.cl"}
+large: {"status":"trusted","ms":1327}
+root C:\Users\josh52\AppData\Local\Temp\review-a-trust2-xDue1n
+
