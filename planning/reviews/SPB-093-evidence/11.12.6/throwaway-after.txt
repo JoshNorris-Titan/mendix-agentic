@@ -1,0 +1,11 @@
+﻿after 2026-12-11T18:37:51.2322594Z
+git status:
+?? .claude/
+?? .mcp.json
+HEAD 76d44041c9f5b068311d6018bb555e25fcfcfd0a
+mpr sha256 489A0A1EF12A7DA852A8362EF757A32617F94C75AA39CE9B58F8BA55BA766A18
+project-settings.user.json sha256 E7F57A0CF98A02F6D4234FD685909B5E4B56037F3F23954D6A38D497C8C2BC52
+config: { "name": "SPB Throwaway", "checkout": ".", "studioProVersion": "11.12.6", "mcpPort": 7796, "suite": "2.22.0" } 
+mcp.json: { "mcpServers": { "mendix": { "type": "http", "url": "http://localhost:7796/mcp" } } } 
+lock files: (none if empty)
+studiopro running: (none if empty)
