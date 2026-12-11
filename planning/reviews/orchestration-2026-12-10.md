@@ -164,3 +164,8 @@ Releases: end of wave 1, end of wave 2.
   resume/final pass don't re-run revive --model-service; ended:""/false and a truncated record can reopen the approval; port 8810
   collision (mcpPort 7810); app id uniqueness; revive close on stale lock in the MCP-answers path; doc nits.
   (Scratchpad withdrawn by the harness: this repo file is now the only copy of these notes.)
+- SPB-097 round 2 (9167a84 2ae8f32 c9e6b6e 9b9f704 18e3b3f 4bec44d 5d5fa4a): all 9 points fixed; reviewer I re-reviewing new code.
+- SPB-099 (471fb8f) + SPB-056 (202ce43) done: queued value-returning call refused (reads return type live; spec needs mcp port);
+  mf-build proven per step kind on 11.12.6 + 11.15.0; fixes: relativeMiddlePoint on 11.12.x, depth fallback in readDocument, --compare.
+  tt-proof (11.12.2) unmet -> laptop follow-up. Studio Pro closed, ports 7782/7790. Reviewer J running.
+  Follow-ups: scripts still sending depth (app-run, find-affected-tests, probe-*); re-prove access-rules/ds-smoke on 11.12.6; SPB-099 on 11.17.
