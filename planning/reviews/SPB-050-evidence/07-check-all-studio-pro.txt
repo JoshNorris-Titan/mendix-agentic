@@ -1,0 +1,2 @@
+﻿usage: node check-all.mjs --docs Module.Doc,Module.Doc2 [--mcp-port 7790] [--type <$Type>]
+

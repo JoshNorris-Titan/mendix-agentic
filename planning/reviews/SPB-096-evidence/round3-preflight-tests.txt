@@ -1,0 +1,33 @@
+✔ which app: the listener table and netstat name the process on the connection port (3.387ms)
+✔ which app: proven, another app, not open, and the optional module and marker checks (853.8603ms)
+✔ checkout current: current, ahead, behind, unreachable; read-only (2610.8056ms)
+✔ preflight hook: behind stops (a retired whenBehind: warn too), unreachable asks until an allowed write runs, a refused write leaves the error gate alone (4955.2275ms)
+✔ builder brief: a builder may write only its brief's documents; others are untouched (1900.9378ms)
+✔ pre-write: one hook runs the brief check, the ledger and restore point, and the preflight (2186.6431ms)
+✔ page facts: each kind of loss is reported, additions and an identical page are quiet (20.5995ms)
+✔ page facts: a text's {1}, a field's events and its editability are seen (3.7558ms)
+✔ page revert: only the changed parts, each at its own path; the page comes back exactly (18.7253ms)
+✔ page guard self-test passes (93.0765ms)
+✔ who sees what: compiled gates are read, compared and can go red (5.7329ms)
+✔ workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports (1023.4013ms)
+✔ workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (2379.7246ms)
+✔ workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (1211.4331ms)
+✔ workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns (1724.0009ms)
+✔ who sees what: a written page with no build before is NOT COMPARED, never a pass (825.3751ms)
+✔ the connection port follows Claude Code's scopes: local, then .mcp.json, then user (794.1266ms)
+✔ a write Josh is asked about keeps its ledger entry, whoever saves the ledger meanwhile (1721.7335ms)
+✔ an asked page write still gets its before-record (1163.4793ms)
+✔ builder shell guard: ordinary routes refused, reads allowed (1275.9439ms)
+✔ who sees what: a page new in the change shows its gates as ADDED (880.1942ms)
+✔ pre-write hook: netsh and the checkout run against a hard deadline under the hook's limit, wherever the read starts (5.4912ms)
+✔ pre-write hook: the deadline and the budget count from the process's start, time before preflight() included (1.1355ms)
+✔ checkoutCurrent: an ls-remote killed at its time limit reads as out of time, not as git's message (0.3518ms)
+✔ checkoutCurrent with a deadline: none left means unreachable (asked), never behind, and no git call runs (587.31ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26356.4364

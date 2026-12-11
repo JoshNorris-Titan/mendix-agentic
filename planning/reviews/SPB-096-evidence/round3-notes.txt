@@ -1,0 +1,17 @@
+Round 3 (2026-12-11), on the reviewer's probe-preflight-budget.mjs output (round3-probe-preflight-budget.txt):
+
+The probe adds the time before preflight() to HARD_MS (`pre + HARD_MS`), which modelled the round-2 code, where the
+deadline counted from preflight()'s own start. Since commit (SPB-096 round 3) the deadline, the netsh limit and the
+75 s budget timer all count from the hook PROCESS's start: pre-write.mjs and model-preflight.mjs's own main call
+preflight(event, { startedAt: processStartedAt() }), processStartedAt() = Date.now() - process.uptime() * 1000.
+So time spent before preflight (node start-up, builder-scope, before-write's `git stash create` up to 20 s) comes
+OFF the deadline instead of adding to it: the blocking steps end by process start + 85 s whatever came first, 5 s
+under hooks.json's 90 s. The probe's "before preflight N ms -> up to 85000+N" lines no longer describe the code; the
+test "pre-write hook: the deadline and the budget count from the process's start, time before preflight() included"
+(round3-preflight-tests.txt) checks worstCaseMs(e) <= 85000 for reads starting 0-75 s after process start, with
+0/1/5/21/30 s spent before preflight, and that pre-write.mjs passes processStartedAt().
+
+netsh under 8 s / skipped: the hook still tries netsh with 1-7 s left (netsh answers in under 1 s on a fast machine),
+but when it is skipped or stopped at its limit the proof now says "the listener table wasn't read ..." / "reading the
+listener table ran out of time (N s) ... isn't proven; the app on the connection isn't proven", never "nothing is
+listening on port X" (preflight.test.mjs, the hard-deadline test).

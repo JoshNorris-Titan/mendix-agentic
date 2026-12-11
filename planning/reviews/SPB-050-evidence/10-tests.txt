@@ -1,0 +1,10 @@
+﻿node --test plugins/mendix-agentic/test/guard-vc.test.mjs
+
+â„¹ tests 32
+â„¹ pass 32
+â„¹ fail 0
+
+
+
+[exited with code 0]
+

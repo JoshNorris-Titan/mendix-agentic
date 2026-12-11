@@ -1,0 +1,3 @@
+﻿[{"config":"Default","constant":"Core.CONST_TestAccountPassword","kind":"Settings$PrivateValue"},{"config":"Default","constant":"UnitTesting.RemoteApiPassword","kind":"Settings$PrivateValue"}]
+removed 2
+No errors found.

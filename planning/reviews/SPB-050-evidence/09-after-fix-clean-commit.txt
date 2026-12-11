@@ -1,0 +1,11 @@
+﻿fixed sp-merge -Step commit, Studio Pro reports no errors (exit 0, 24 s):
+committed
+
+dialogs after:
+dialog 'Crash Report': message 'We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)'; buttons [name='' id='' text=''] [name='Yes' id='' text='Yes/Yes'] [name='No' id='' text='No/No'] [name='Send Report' id='' text='Send Report/Send Report']
+
+HEAD before 6e630f98c47286510c4e6884637c4c9589a06f14, after c25fde6f86a4074fbf989d417b044f5d484923cb; server main c25fde6f86a4074fbf989d417b044f5d484923cb
+note on HEAD: {"BranchName":"","ModelerVersion":"11.15.0","ModelChanges":[{"Status":"Modified","UnitID":"4e70063d-53e1-477a-ab92-6b763330c293","UnitType":"Settings$ProjectSettings","UnitName":"","Module":""},{"Status":"Added","UnitID":"7b8d145b-484c-44c2-b012-54082331c647","UnitType":"JavaActions$JavaAction","UnitName":"ZZ053_JA_Void","Module":"Main"}],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"Version2","HasModelerVersion":true}
+c25fde6 SPB-050 proof commit, no errors
+6e630f9 Automatic commit of changes for cloud deployment.
+

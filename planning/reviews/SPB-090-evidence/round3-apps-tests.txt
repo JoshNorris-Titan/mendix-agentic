@@ -1,0 +1,14 @@
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (16.636ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (3.6183ms)
+✔ review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at (3.8707ms)
+✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (3.577ms)
+✔ review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does (19.8574ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.0929

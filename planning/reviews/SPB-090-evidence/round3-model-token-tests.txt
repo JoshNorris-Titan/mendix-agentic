@@ -1,0 +1,15 @@
+✔ tokenFileFor names %LOCALAPPDATA%\mendix-agentic\<app>.model-token; readModelToken reads it or says what's missing (21.346ms)
+✔ review of SPB-090: an app name that isn't one plain file-name part is refused, so the file stays in mendix-agentic (1.414ms)
+✔ review of SPB-090: LOCALAPPDATA unset, empty or relative is refused, not turned into a relative path (0.7144ms)
+✔ model.mjs and probe-json-structures.mjs take the token's place from lib/model-token.mjs (0.7256ms)
+✔ no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+✔ launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, name by name (442.1894ms)
+✔ model.mjs reads its token through readModelToken, and an unset autonomous.app says the settings need one (86.2193ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 682.1169

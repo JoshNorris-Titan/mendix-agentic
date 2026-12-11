@@ -1,0 +1,6 @@
+﻿Listing problems 1-1 (out of 1). Check ID: 8
+Project-level 'Settings$ProjectSettings':
+- [error] The active configuration contains private constant values that require a value to be entered: 'Core.CONST_TestAccountPassword', 'UnitTesting.RemoteApiPassword' (at locations: Configuration 'Default')
+Listing problems 1-1 (out of 1). Check ID: 8
+Project-level 'Settings$ProjectSettings':
+- [error] The active configuration contains private constant values that require a value to be entered: 'Core.CONST_TestAccountPassword', 'UnitTesting.RemoteApiPassword' (at locations: Configuration 'Default')

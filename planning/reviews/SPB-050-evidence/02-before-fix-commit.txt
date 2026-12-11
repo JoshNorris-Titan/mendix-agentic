@@ -1,0 +1,24 @@
+﻿pre-fix sp-merge -Step commit (exit 1, 93 s):
+powershell : FAILED: none of 'Commit' within 90 s
+At line:1 char:513
++ ... ate; $out = powershell -NoProfile -ExecutionPolicy Bypass -File "$s\o ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAILED: none of 'Commit' within 90 s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+dialogs after:
+dialog 'Warning': message 'The project contains errors. Do you still want to commit? _Yes _No'; buttons [name='' id='MaximizeWindow' text=''] [name='' id='CloseWindow' text=''] [name='' id='' text='/_Yes'] [name='' id='' text='/_No']
+dialog 'Prepare commit': message 'Optimizing project storage Generate files Handle changes on disk Check working copy Check for errors Check for large files Check for large MPR file Synchronize commit content Checking for errors...'; buttons [name='Cancel' id='' text='Cancel/Cancel']
+dialog 'Crash Report': message 'We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)'; buttons [name='' id='' text=''] [name='Yes' id='' text='Yes/Yes'] [name='No' id='' text='No/No'] [name='Send Report' id='' text='Send Report/Send Report']
+
+HEAD: 6e630f98c47286510c4e6884637c4c9589a06f14
+answered by hand (helper) after the pre-fix run:
+dialog 'Warning': message 'The project contains errors. Do you still want to commit? _Yes _No'; buttons [name='' id='MaximizeWindow' text=''] [name='' id='CloseWindow' text=''] [name='' id='' text='/_Yes'] [name='' id='' text='/_No']
+dialog 'Prepare commit': message 'Optimizing project storage Generate files Handle changes on disk Check working copy Check for errors Check for large files Check for large MPR file Synchronize commit content Checking for errors...'; buttons [name='Cancel' id='' text='Cancel/Cancel']
+dialog 'Crash Report': message 'We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)'; buttons [name='' id='' text=''] [name='Yes' id='' text='Yes/Yes'] [name='No' id='' text='No/No'] [name='Send Report' id='' text='Send Report/Send Report']
+pressed No in 'Warning'
+
+dialogs after:
+dialog 'Crash Report': message 'We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)'; buttons [name='' id='' text=''] [name='Yes' id='' text='Yes/Yes'] [name='No' id='' text='No/No'] [name='Send Report' id='' text='Send Report/Send Report']
+

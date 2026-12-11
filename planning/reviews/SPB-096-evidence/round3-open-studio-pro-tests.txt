@@ -1,0 +1,21 @@
+✔ versions compare by number, part by part (4.3672ms)
+✔ a model saved by another Studio Pro version is refused, in either direction (2.5082ms)
+✔ the branch warning: only on another branch, and a detached checkout counts (0.3337ms)
+✔ the machine checks: a listening port and too little free memory each refuse (0.7477ms)
+✔ the launch settings need no autonomous block, and Josh's launch adds no arguments, not a run's (477.7777ms)
+✔ Josh's launch turns on the model service, and only that, for a project set up for it (SPB-057) (1516.799ms)
+✔ the launchers share one model-service step (launch-core.ps1 Get-ModelServiceArgs) (2.042ms)
+✔ the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught (847.6351ms)
+✔ on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named (637.0772ms)
+✔ a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node (0.6628ms)
+✔ the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged (338.6534ms)
+✔ the launcher's command line: settings without an autonomous block print a plan, not a refusal to read them (312.9771ms)
+✔ checkout check: the branch it should be on comes from the workspace, and unsaved edits are named on older versions (671.3631ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4908.2689

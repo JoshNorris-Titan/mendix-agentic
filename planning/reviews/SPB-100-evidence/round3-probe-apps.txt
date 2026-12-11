@@ -1,0 +1,38 @@
+expandHome("~/Mendix/x.mpr", home) => "C:\\Users\\josh52\\Mendix\\x.mpr"
+expandHome("~\\Mendix\\x.mpr", home) => "C:\\Users\\josh52\\Mendix\\x.mpr"
+expandHome("~", home) => "C:\\Users\\josh52"
+expandHome("~/", home) => "C:\\Users\\josh52\\"
+expandHome("~//Mendix", home) => "C:\\Users\\josh52\\Mendix"
+expandHome("~user/x", home) => "~user/x"
+expandHome("a/~/b", home) => "a/~/b"
+expandHome("C:/x/~/y", home) => "C:/x/~/y"
+expandHome("~~/x", home) => "~~/x"
+expandHome(" ~/x", home) => " ~/x"
+expandHome("~/../escape", home) => "C:\\Users\\escape"
+expandHome("", home) => ""
+expandHome(null, home) => null
+expandHome(5, home) => 5
+USERPROFILE=undefined expandHome(~/Mendix/a) => THROW USERPROFILE isn't set to a full path (null), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+USERPROFILE=undefined expandHome(C:/abs) non-~ => "C:/abs"
+USERPROFILE="" expandHome(~/Mendix/a) => THROW USERPROFILE isn't set to a full path (""), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+USERPROFILE="" expandHome(C:/abs) non-~ => "C:/abs"
+USERPROFILE="C:\\Users\\josh52\\" expandHome(~/Mendix/a) => "C:\\Users\\josh52\\Mendix\\a"
+USERPROFILE="C:\\Users\\josh52\\" expandHome(C:/abs) non-~ => "C:/abs"
+USERPROFILE="C:/Users/josh52/" expandHome(~/Mendix/a) => "C:\\Users\\josh52\\Mendix\\a"
+USERPROFILE="C:/Users/josh52/" expandHome(C:/abs) non-~ => "C:/abs"
+USERPROFILE="\\Users\\x" expandHome(~/Mendix/a) => THROW USERPROFILE isn't set to a full path ("\\Users\\x"), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+USERPROFILE="\\Users\\x" expandHome(C:/abs) non-~ => "C:/abs"
+USERPROFILE="rel" expandHome(~/Mendix/a) => THROW USERPROFILE isn't set to a full path ("rel"), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+USERPROFILE="rel" expandHome(C:/abs) non-~ => "C:/abs"
+USERPROFILE="C:rel" expandHome(~/Mendix/a) => THROW USERPROFILE isn't set to a full path ("C:rel"), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+USERPROFILE="C:rel" expandHome(C:/abs) non-~ => "C:/abs"
+loadApps (USERPROFILE unset) .apps.b.mpr => "C:/b.mpr"
+loadApps (USERPROFILE unset) .apps.a.mpr => THROW USERPROFILE isn't set to a full path (null), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+JSON.stringify(loadApps) unset => THROW USERPROFILE isn't set to a full path (null), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+planToken('a') unset => THROW USERPROFILE isn't set to a full path (null), so apps.json's "~/" paths can't be resolved; run from a normal Windows session, or set USERPROFILE
+planToken('b') unset => THROW no model service token for b at C:\Users\josh52\AppData\Local\Temp\rv-apps-IF2mzx\mendix-agentic\b.model-token; open the app again through the suite (the open-s
+planToken('zzz' unknown key) => THROW no model service token for zzz at C:\Users\josh52\AppData\Local\Temp\rv-apps-IF2mzx\mendix-agentic\zzz.model-token; open the app again through the suite (the op
+tokenAppFor workspace autonomous.app="../x" => "../x"
+tokenAppFor workspace autonomous.app=5 => THROW C:\Users\josh52\AppData\Local\Temp\rv-apps-IF2mzx\ws\.claude\mendix-project.json has autonomous.app 5, not a name; give it a name such as "titan-time"
+tokenAppFor workspace autonomous.app="" => "key"
+tokenAppFor workspace autonomous.app="ok-app" => "ok-app"

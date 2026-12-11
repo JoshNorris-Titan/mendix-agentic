@@ -120,3 +120,9 @@ Releases: end of wave 1, end of wave 2.
 - Titan Time's sign-in Studio Pro (pid 12072) never opened the app: "Oops! Access is denied" from FileLocker.IsLocked ->
   Process.HasExited on the stale lock's PID after the crash (details orchestration-evidence/titan-time-oops-2026-12-11.txt).
   Closed it; no lock left. FOLLOW-UP TICKET: sign-in opener after an unclean restart.
+- 11.15 lane reported: 01c53b4 SPB-045, 60ae6b9 SPB-092, cb02f15 SPB-050 (answer No + refuse; proven on 11.15 via sp-merge.ps1).
+  !! The agent's attempt to give itself a guard pass for vc.mjs end-to-end was REFUSED by the permission check; it did not work
+  around it. Tell Josh; do not redo. Proof copy C:\Users\Josh\Mendix\spb-1115-proof (+ bare remote), apps.json entry ameristar-1115-proof.
+  Follow-ups: SPB-050 on 11.12.6 + vc.mjs end to end with Josh's real pass; private constants with no value count as commit errors
+  but mx check/check-all miss them; 15 s gap between module creates (SPB-042 hang seen on 11.15).
+  Reviewer F running. 11.12.6 lane resumed with the Studio Pro slot (SPB-101 to finish).

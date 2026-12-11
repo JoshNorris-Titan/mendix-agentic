@@ -61,3 +61,13 @@ PASS jobs.mjs queue-use Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void --queue Ma
 PASS jobs.mjs queue-off Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void
      Main.ZZ051_JaCaller: the call to Main.ZZ053_JA_Void is off its queue; it runs the work right away | The app contains: 0 errors.
      {"settings":null,"ok":true}
+PASS jobs.mjs queue-off Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void
+     refused: the call to Main.ZZ053_JA_Void isn't on a queue | The app contains: 0 errors.
+PASS jobs.mjs queue-use Main.ZZ051_JaCaller --call Main.ZZ053_JA_Void --queue Main.ZZ051_JQ --retry fixed
+     Main.ZZ051_JaCaller: the call to Main.ZZ053_JA_Void runs on Main.ZZ051_JQ, fixed retry, 3 tries | The app contains: 0 errors.
+     {"queue":"Main.ZZ051_JQ","retry":{"$Type":"Queues$QueueFixedRetry","retries":3,"interval":10,"intervalType":"Seconds"},"ok":true}
+PASS jobs.mjs delete queue Main.ZZ051_JQ
+      | The app contains: 0 errors.
+     {"settings":null,"ok":true}
+cleaned up: The app contains: 0 errors.
+ALL PASS; evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-092-evidence\queue-commands-ameristar-1115-proof.json

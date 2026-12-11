@@ -1,0 +1,7 @@
+﻿fixed sp-merge -Step commit  (exit 1, 5 s):
+FAILED: ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.
+
+dialogs after:
+dialog 'Crash Report': message 'We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)'; buttons [name='' id='' text=''] [name='Yes' id='' text='Yes/Yes'] [name='No' id='' text='No/No'] [name='Send Report' id='' text='Send Report/Send Report']
+
+HEAD before 6e630f98c47286510c4e6884637c4c9589a06f14, after 6e630f98c47286510c4e6884637c4c9589a06f14; server main 6e630f98c47286510c4e6884637c4c9589a06f14
