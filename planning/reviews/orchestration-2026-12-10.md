@@ -146,3 +146,11 @@ Releases: end of wave 1, end of wave 2.
 - 098/089/101 round 2 (cd48595 b7be34a f165494): I re-ran review-g probes: P1 checkout whole + clean, P2 gap 0, P3 set aside,
   P4 distinct paths, P5 holdDir saved; fetch-log edges fixed. MERGED (6f5b167; research-notes conflict: kept both lanes' entries).
   Tests 97/97. Waiting: 050 agent fixing uia-find/input-lock clash; then full suite, release 2.27.0.
+- 050 round 3 (666fc72) MERGED (2d602a4). Full suite on main c203baf: 776 / 770 pass / 0 fail / 6 skipped.
+- Changelog reviewed by fresh agent (21 findings, all taken in). RELEASED mendix-agentic 2.27.0: 67face0 = main = release = tag.
+  research-notes.html regenerated. Next: close wave-1 tickets with evidence + file follow-ups (ticket agent), then wave 2.
+- Wave 1 close-out agent launched (17 tickets + 18 follow-ups).
+- Wave 2: laptop SSH still closed. Launched SPB-056+099 lane (holds the Studio Pro slot; 11.12.6 + 11.15; tt-proof 11.12.2 is laptop-only)
+  and SPB-097 lane (fakes only). SPB-093 HELD: needs two Studio Pros at once, against Josh's one-at-a-time rule after the crashes.
+- SPB-039: Ameristar done on local branch ticket/SPB-039-drop-checkoutwrites (3f98a56), not pushed (team remote); Ameristar back on main.
+  Titan Time already clean. WebCoQuote, DataConnect, Purchasing are laptop-only.
