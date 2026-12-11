@@ -196,24 +196,26 @@ test("--model-service: MCP answers but the model service doesn't: the holder is 
     const port = await freePort();
     withModelSettings(w, port);
     const pingModel = (app, p) => modelPing(app, p, { localAppData: t.lad });
+    const proven = async () => ({ status: "proven", lines: ["ok    open", "ok    served"], lockPid: 4242, portPid: 4242 });
+    const calm2 = { ...calm, prove: proven };
     // no token at all: Josh's own launch wrote none
     let said = [];
-    assert.equal(await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
+    assert.equal(await revive(w.ws, { ...calm2, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
     assert.match(said[0], new RegExp(`^answering: port ${s.port}, but not the model service \\(no model service token for demo at .*\\); Studio Pro was opened without it`));
     assert.match(said[1], /dry run: would close studiopro pid 4242 .*open-studio-pro\.ps1/);
     // a token from an earlier launch on another port: the same
     t.put(`${port + 1} old`);
     said = [];
-    assert.equal(await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
+    assert.equal(await revive(w.ws, { ...calm2, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
     assert.match(said[0], new RegExp(`the model-service token is for port ${port + 1}, the settings say ${port}`));
     // the right port, nothing listening: the same
     t.put(`${port} t0k`);
     said = [];
-    assert.equal(await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
+    assert.equal(await revive(w.ws, { ...calm2, procs, dryRun: true, modelService: true, pingModel, say: (l) => said.push(l) }), 1);
     assert.match(said[0], new RegExp(`the model service on ${port} didn't answer`));
     // a launch check that would stop the reopen: nothing is closed
     said = [];
-    assert.equal(await revive(w.ws, { ...calm, procs, modelService: true, pingModel, reopenCheck: async () => ["the model was saved by Studio Pro 11.15.0"], say: (l) => said.push(l) }), 1);
+    assert.equal(await revive(w.ws, { ...calm2, procs, modelService: true, pingModel, reopenCheck: async () => ["the model was saved by Studio Pro 11.15.0"], say: (l) => said.push(l) }), 1);
     assert.match(said.at(-1), /not restarting: .*nothing was closed/);
     // without --model-service, the same Studio Pro is fine as it is
     said = [];
@@ -242,4 +244,70 @@ test("modelPing: a wrong token is not an answer", async () => {
     assert.equal(r.ok, false);
     assert.match(r.line, /answered 401/);
   } finally { svc.close(); t.done(); }
+});
+
+// review round 2: the model service is asked as patiently as MCP, and only a Studio Pro proven to be this app's is closed
+test("--model-service: a slow model service that answers on its third try is not closed", async () => {
+  const { revive } = await load();
+  const s = await server();
+  const w = workspace(s.port, { lock: JSON.stringify({ ProcessId: 4242 }) });
+  const said = [];
+  let tries = 0;
+  try {
+    withModelSettings(w, 8799);
+    const pingModel = async () => (++tries < 3 ? { ok: false, line: "the model service on 8799 didn't answer (TimeoutError)" } : { ok: true, line: "model service answering on 8799" });
+    const r = await revive(w.ws, { ...calm, modelService: true, pingModel, procs: () => { throw new Error("nothing is looked up"); }, prove: () => { throw new Error("nothing is proven"); }, say: (l) => said.push(l) });
+    assert.equal(r, 0);
+    assert.equal(tries, 3);
+    assert.deepEqual(said, [`answering: port ${s.port}; model service answering on 8799`]);
+  } finally { s.close(); w.done(); }
+});
+
+test("pingModelPatiently: up to 3 tries, the pause between them, the last answer", async () => {
+  const { pingModelPatiently } = await load();
+  const svc = { app: "demo", modelPort: 1 };
+  let n = 0;
+  const t0 = Date.now();
+  let r = await pingModelPatiently(async () => ({ ok: false, line: `no ${++n}` }), svc, 50);
+  assert.deepEqual([r.ok, r.line, n], [false, "no 3", 3]);
+  assert.ok(Date.now() - t0 >= 95, "two pauses between three tries");
+  n = 0;
+  r = await pingModelPatiently(async () => ({ ok: ++n === 2, line: String(n) }), svc, 0);
+  assert.deepEqual([r.ok, n], [true, 2]);
+});
+
+test("--model-service: an answering Studio Pro not proven to be this app's is never closed (stale lock, another process on the port)", async () => {
+  const { revive } = await load();
+  const s = await server();
+  const w = workspace(s.port, { lock: JSON.stringify({ ProcessId: 4242 }) });
+  const procs = () => [{ pid: 4242, exe: "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe", cmd: '"C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe"' }];
+  const pingModel = async () => ({ ok: false, line: "no token" });
+  try {
+    withModelSettings(w, 8799);
+    const cases = [
+      [{ status: "unknown", lines: ["--    the .mpr lock names pid 4242, which is not running (a stale lock)"], lockPid: 4242, portPid: null }, /a stale lock/],
+      [{ status: "wrong", lines: ["ok    open in 4242", `WRONG port ${s.port} is served by Studio Pro pid 777, which does not have this checkout open`], lockPid: 4242, portPid: 777 }, /served by Studio Pro pid 777/],
+      [{ status: "proven", lines: ["ok    a", "ok    b"], lockPid: 5555, portPid: 5555 }, /the proven Studio Pro is pid 5555, not the holder pid 4242/],
+    ];
+    for (const [proof, re] of cases) {
+      const said = [];
+      const r = await revive(w.ws, { ...calm, procs, dryRun: true, modelService: true, pingModel, prove: async () => proof, say: (l) => said.push(l) });
+      assert.equal(r, 1);
+      const refuse = said.find((l) => /REFUSE/.test(l));
+      assert.match(refuse, /isn't proven to be this app's/);
+      assert.match(refuse, re);
+      assert.match(said.at(-1), /not restarting: .*nothing was closed/);
+      assert.ok(!said.some((l) => /would close/.test(l)));
+    }
+  } finally { s.close(); w.done(); }
+});
+
+test("the worst case the docs quote is the one revive.mjs adds up", async () => {
+  const { reviveWorstCaseS } = await load();
+  const plain = Math.round(reviveWorstCaseS() / 60), model = Math.round(reviveWorstCaseS({ modelService: true }) / 60);
+  const doc = (...p) => fs.readFileSync(path.join(ROOT, "..", ...p), "utf8");
+  assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`about ${plain} minutes,\\n// ${model} with --model-service`));
+  assert.match(doc("mendix-agentic", "skills", "open-studio-pro", "SKILL.md"), new RegExp(`about ${plain} minutes \\(${model} with \`--model-service\``));
+  assert.match(doc("mendix-starter", "skills", "scaffold-model-structure", "SKILL.md"), new RegExp(`up to about ${plain} minutes with every wait at its limit`));
+  assert.match(doc("mendix-starter", "skills", "scaffold-workspace", "SKILL.md"), new RegExp(`at worst about ${model};`));
 });

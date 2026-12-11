@@ -39,9 +39,10 @@
 // Exit 2 when the workspace has no model-service settings.
 // Exit 0: answering, or answering again after the restart. 1: still not answering, it wouldn't close Studio Pro
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
-// would do, and closes and starts nothing. Worst case about 9.5 minutes (pings 3 x 50 s + 2 x 20 s, the process list
-// 30 s, the launch checks about 10 s, the close 80 s, the reopen 210 s, the last ping 50 s; a reopen that takes
-// longer exits 1 and may still finish); run it with a 10-minute command timeout.
+// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 28 minutes,
+// 32 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
+// app check; the process list 30 s; the launch checks; the reopen, REOPEN_WORST_CASE_S; the pings again). Usually a few
+// minutes. The reopen is cut at REOPEN_TIMEOUT_MS (exit 1; it may still finish). Run it as a background command.
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
@@ -49,7 +50,7 @@ import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
 import { plan, sideBySide } from "./launch.mjs";
-import { portOwner, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
+import { portOwner, proveApp, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
 import { readModelToken } from "../../../lib/model-token.mjs";
 
@@ -77,13 +78,22 @@ export const REOPEN_STEPS_S = {
 };
 export const REOPEN_WORST_CASE_S = Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0);
 export const REOPEN_TIMEOUT_MS = 30 * 60 * 1000;
+// revive's own worst case in seconds, every wait to its limit (the docs quote it in minutes; a test keeps them equal)
+const PING_S = 50, MODEL_PING_S = 15, PAUSE_S = 20, PROCESS_LIST_S = 30;
+export function reviveWorstCaseS({ modelService = false } = {}) {
+  const pings = PINGS * PING_S + (PINGS - 1) * PAUSE_S;
+  const modelPings = modelService ? PINGS * MODEL_PING_S + (PINGS - 1) * PAUSE_S : 0;
+  const prove = modelService ? NETSH_S + 8 + 2 * 8 : 0; // netsh, then netstat; tasklist for the lock's and the port's pid
+  const reopenCheck = REOPEN_STEPS_S.launchChecks / 2 + NETSH_S; // one launch check and the side-by-side port owner
+  return pings + modelPings + prove + PROCESS_LIST_S + reopenCheck + REOPEN_WORST_CASE_S + PING_S + modelPings;
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
 
 // One ping: { ok, line }. Asynchronous, so the caller's own process keeps running while it waits.
 export function ping(port) {
   return new Promise((resolve) => {
-    execFile(process.execPath, [PING, String(port)], { encoding: "utf8", timeout: 50000 }, (err, stdout, stderr) => {
+    execFile(process.execPath, [PING, String(port)], { encoding: "utf8", timeout: PING_S * 1000 }, (err, stdout, stderr) => {
       resolve({ ok: !err, line: String(stdout || stderr || "").trim().split("\n").pop() || "(no answer)" });
     });
   });
@@ -98,7 +108,7 @@ export function lockPid(mpr) {
 // null when the list itself couldn't be read.
 export function studioPros(run = spawnSync) {
   const ps = "@(Get-CimInstance Win32_Process -Filter \"Name='studiopro.exe'\" | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; exe = $_.ExecutablePath; cmd = $_.CommandLine; ws = $_.WorkingSetSize } }) | ConvertTo-Json -Compress";
-  const r = run("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 30000 });
+  const r = run("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 30000 }); // PROCESS_LIST_S
   if (r.status !== 0) return null;
   const text = String(r.stdout || "").trim();
   if (!text) return [];
@@ -207,7 +217,7 @@ export async function modelPing(app, modelPort, { localAppData } = {}) {
   try { ({ port, token } = readModelToken(app, localAppData)); } catch (e) { return { ok: false, line: e.message }; }
   if (port !== modelPort) return { ok: false, line: `the model-service token is for port ${port}, the settings say ${modelPort}` };
   try {
-    const r = await fetch(`http://127.0.0.1:${port}/model/units?documentType=${encodeURIComponent("Projects$Module")}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(`http://127.0.0.1:${port}/model/units?documentType=${encodeURIComponent("Projects$Module")}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(MODEL_PING_S * 1000) });
     const text = await r.text();
     if (!r.ok) return { ok: false, line: `the model service on ${port} answered ${r.status}` };
     return Array.isArray(JSON.parse(text)) ? { ok: true, line: `model service answering on ${port}` } : { ok: false, line: `the model service on ${port} didn't list the modules` };
@@ -217,7 +227,26 @@ export async function modelPing(app, modelPort, { localAppData } = {}) {
 // modelService (--model-service, the starter's setup only): the app's Studio Pro must also serve the model service.
 // One Josh opened himself (the new app's kickoff) doesn't, so when MCP answers but the model service doesn't, it is
 // closed and reopened through the suite's launcher exactly as a silent one is, which starts the service.
-export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing } = {}) {
+// The model service asked up to PINGS times, pause apart, as MCP is: a busy Studio Pro, or a service that starts a few
+// seconds after MCP, isn't taken for one without it (review round 2). The last answer.
+export async function pingModelPatiently(pingModel, service, pause) {
+  let mp;
+  for (let i = 0; i < PINGS; i++) {
+    if (i) await sleep(pause);
+    mp = await pingModel(service.app, service.modelPort);
+    if (mp.ok) break;
+  }
+  return mp;
+}
+
+// In the MCP-answers path, the Studio Pro about to be closed must be this app's: the .mpr lock names a live Studio Pro
+// and the MCP port is served by that same process (app-identity.mjs proveApp, lock and port only). A stale lock, or a
+// port served by another process, refuses (review round 2).
+async function proveHolder(project) {
+  return proveApp({ ...project, identity: undefined }, { owner: (port) => portOwner(port, undefined, NETSH_SLOW_MS) });
+}
+
+export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing, prove = proveHolder } = {}) {
   const project = readSettings(ws);
   if (!project) { say(`no .claude/mendix-project.json in ${ws}`); return 2; }
   if (project.error) { say(project.error); return 2; }
@@ -235,9 +264,9 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   }
   if (p.ok && !service) { say(`answering: port ${port}`); return 0; }
   if (p.ok) {
-    const mp = await pingModel(service.app, service.modelPort);
+    const mp = await pingModelPatiently(pingModel, service, pause);
     if (mp.ok) { say(`answering: port ${port}; ${mp.line}`); return 0; }
-    say(`answering: port ${port}, but not the model service (${mp.line}); Studio Pro was opened without it, so it is reopened through the suite`);
+    say(`answering: port ${port}, but not the model service (${mp.line}; ${PINGS} tries ${pause / 1000} s apart); Studio Pro was opened without it, so it is reopened through the suite`);
   } else say(`not answering: port ${port}, ${PINGS} tries ${pause / 1000} s apart (${p.line})`);
 
   // a hands-off run reopens with its own launcher and arguments (autonomous.studioProArgs), as it opened
@@ -246,6 +275,14 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   const list = procs();
   if (!list) { say("couldn't list the running Studio Pros; closing nothing"); return 1; }
   const { holder, problems } = sortOut(list, { pid: lockPid(project.mprPath), mpr: project.mprPath, version: project.studioProVersion });
+  // MCP answers, so a Studio Pro is serving it: close it only once it is proven to be this app's
+  if (p.ok) {
+    const proof = await prove(project);
+    if (proof.status !== "proven" || !holder || proof.lockPid !== holder.pid || proof.portPid !== holder.pid) {
+      const why = proof.lines.filter((l) => !l.startsWith("ok")).map((l) => l.replace(/^\S+\s+/, "")).join("; ") || (holder ? `the proven Studio Pro is pid ${proof.lockPid}, not the holder pid ${holder.pid}` : "no Studio Pro holding this app was found");
+      problems.push(`the Studio Pro answering on port ${port} isn't proven to be this app's (${why}), so it isn't closed`);
+    }
+  }
   problems.push(...(await reopenCheck(ws, handsOff, holder)));
   if (problems.length) {
     for (const r of problems) say(`  REFUSE  ${r}`);
@@ -285,8 +322,8 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   p = await ping(port);
   if (!p.ok) { say(`still not answering after the restart: port ${port} (${p.line})`); return 1; }
   if (service) {
-    const mp = await pingModel(service.app, service.modelPort);
-    if (!mp.ok) { say(`restarted and answering on port ${port}, but the model service still doesn't (${mp.line})`); return 1; }
+    const mp = await pingModelPatiently(pingModel, service, pause);
+    if (!mp.ok) { say(`restarted and answering on port ${port}, but the model service still doesn't (${mp.line}; ${PINGS} tries ${pause / 1000} s apart)`); return 1; }
     say(`${mp.line}`);
   }
   say(`restarted: answering again on port ${port}; a running session's connection picks it up by itself`);

@@ -185,8 +185,8 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
    ```
 
    It prints `answering: … model service answering on <modelPort>` when both answer, and otherwise
-   closes that Studio Pro and opens the app again on the same port with the model service (up to about
-   15 minutes; run it as a background command and wait). A new or freshly downloaded app has nothing
+   closes that Studio Pro and opens the app again on the same port with the model service (usually a few
+   minutes, at worst about 32; run it as a background command and wait). A new or freshly downloaded app has nothing
    unsaved. If it refuses or still has no model service, record that in the ledger and go on: the
    scripts that need it park their items (Sitting B6). Then record setup's approval for its model
    writes:
