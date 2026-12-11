@@ -1,3 +1,4 @@
 # Step 2: revive.mjs --model-service on the hand-opened Studio Pro (pid 10280)
 $ cd C:/Users/josh52/Mendix/spb-throwaway && node <repo>/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs --model-service
 started 2026-12-11T11:58:51-06:00
+answering: port 7796, but not the model service (no model service token for spb-throwaway at C:\Users\josh52\AppData\Local\mendix-agentic\spb-throwaway.model-token; open the app again through the suite (the open-studio-pro skill, or open-app.ps1) with a modelPort set, which writes a new one; 3 tries 20 s apart); Studio Pro was opened without it, so it is reopened through the suite
