@@ -169,3 +169,5 @@ Releases: end of wave 1, end of wave 2.
   mf-build proven per step kind on 11.12.6 + 11.15.0; fixes: relativeMiddlePoint on 11.12.x, depth fallback in readDocument, --compare.
   tt-proof (11.12.2) unmet -> laptop follow-up. Studio Pro closed, ports 7782/7790. Reviewer J running.
   Follow-ups: scripts still sending depth (app-run, find-affected-tests, probe-*); re-prove access-rules/ds-smoke on 11.12.6; SPB-099 on 11.17.
+- Reviewer J (099/056): no blocker; refusal holds on all shapes. Sent back: relativeMiddlePoint sent to unproven 11.12.2 (limit to 11.12.6,
+  fix overclaims); prove-mf-build-steps no cleanup on failure; readByPaths unbounded (1043 calls) + ds-smoke swallows; 11.17 doc; compare nit.
