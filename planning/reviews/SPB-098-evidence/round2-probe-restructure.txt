@@ -1,0 +1,25 @@
+﻿== P1 rmSync(from) fails partway during hold
+outcome: clean
+P.held: []
+P.outcome: clean
+why: ["themesource/a left in the checkout as it was: it couldn't all be moved out (EBUSY: resource busy or locked, unlink 'locked.scss')"]
+checkout themesource/a: ["web","web\\locked.scss","web\\main.scss"]
+hold copy: (absent)
+module A in model: ["B"]
+== P2 undo-incomplete skips the final settle
+outcome: clean
+module recreated at: undefined
+returned at: 1030000
+gap left when apply returned (ms): null
+held after: [{"module":"A","from":"C:\\Users\\josh52\\AppData\\Local\\Temp\\rg-probe-QBVkJq\\themesource\\a","to":"C:\\Users\\josh52\\AppData\\Local\\Temp\\rg-probe-QBVkJq\\plan.json.held\\themesource\\a"}]
+== P3 restore over a folder with other content
+after undo: ["web","web\\locked.scss","web\\main.scss"]
+== P4 same holdDir reused by a later plan
+first plan's held copy now: ["web","web\\locked.scss","web\\main.scss"]
+first plan held entry points at same path as second: false
+== P5 library caller with no holdDir
+held to: C:\Users\josh52\AppData\Local\Temp\mendix-agentic-restructure\1797005453953\themesource\a
+holdDir saved in plan: C:\Users\josh52\AppData\Local\Temp\mendix-agentic-restructure\1797005453953
+== P6 odd module name
+themesourceDir('..'): C:\Users\josh52\AppData\Local\Temp\rg-probe-GXZeLF
+themesourceDir('A/../../x'): C:\Users\josh52\AppData\Local\Temp\rg-probe-GXZeLF\x

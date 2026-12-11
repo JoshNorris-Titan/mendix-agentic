@@ -1,0 +1,7 @@
+﻿steps [ 'delete:delete module A' ]
+outcome undo-incomplete | why [
+  'apply stopped partway: read-back timed out',
+  'UNDO INCOMPLETE: Projects$Module A into project: module create: no answer in 90 s'
+]
+calls [["remove","A",1000000],["create","A",1015000]]
+last module call at 1015000 returned at 1030000 => gap not waited (ms): 0

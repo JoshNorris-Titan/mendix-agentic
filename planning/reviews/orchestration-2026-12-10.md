@@ -140,3 +140,6 @@ Releases: end of wave 1, end of wave 2.
 - Reviewer G (098/089/101): SPB-089 met; SPB-101 verdict supported (Fisher p=0.209). SPB-098: partial rmSync loses themesource
   (near-blocker), settle skipped on error paths, reused/relative hold dir overwrites, restore deletes user files; doc overstatements.
   Sent back to the 11.12.6 lane agent (fakes only).
+- 045/092/050 round 2 (0377cd3, a84d53f): I re-ran the 13-case fake-window probe: Yes never pressed, messages honest. MERGED.
+  CLASH on main: SPB-050's ui.ps1 code breaks SPB-095's rules -> 3 failures (uia-find x2, input-lock). Agent merging main + fixing.
+  DO NOT release until main is green. Follow-up: sp-commit Wait-Dialog reads .Current.Name (folded into the fix).
