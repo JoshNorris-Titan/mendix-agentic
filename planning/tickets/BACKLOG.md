@@ -3,17 +3,16 @@
 
 # Backlog
 
-_143 tickets, 41 open._
+_147 tickets, 44 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 37 |
+| backlog | 41 |
 | ready | 2 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 94 |
+| done | 95 |
 | cancelled | 8 |
 
 ## Now
@@ -21,7 +20,6 @@ _143 tickets, 41 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | in-progress | P3 |  |
-| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | in-review | P3 | M |
 
 ## Ready to pick up
 
@@ -139,7 +137,7 @@ _done · 8/8 done_
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
 | [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | backlog | P3 | S |
 | [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | done | P3 | S |
-| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | in-review | P3 | M |
+| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | done | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | done | P3 | S |
 | [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | done | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | done | P3 | S |
@@ -191,6 +189,10 @@ _done · 8/8 done_
 | [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | backlog | P3 | M |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
 | [SPB-144](SPB-144-studio-box-s-titan-time-opener-closes-other-11-1.md) | studio-box's Titan Time opener closes other 11.12.6 Studio Pros now that 11.12.6 runs side by side | bug | backlog | P2 | S |
+| [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | backlog | P3 | S |
+| [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | backlog | P3 | S |
+| [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
+| [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
 
 ## Closed
 
@@ -280,6 +282,7 @@ _done · 8/8 done_
 | [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | done | P3 | S |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
 | [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | done | P3 | S |
+| [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | done | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | done | P3 | S |
 | [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | done | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | done | P3 | S |

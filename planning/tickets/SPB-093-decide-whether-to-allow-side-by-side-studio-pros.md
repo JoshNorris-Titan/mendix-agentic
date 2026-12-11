@@ -2,7 +2,7 @@
 id: SPB-093
 title: Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15
 type: spike
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: M
@@ -58,3 +58,4 @@ Two rounds: 11.15.0, then 11.12.6.
 - End: both closed, no .mpr.lock, 11.12.6 McpServerPort back at 7782 (backup Settings.sqlite.2026-12-11T18-37-50-356Z.bak), no Studio Pro running. The throwaway matches its baseline: git status, HEAD 76d4404, .mpr and project-settings.user.json hashes, and the restored config (throwaway-baseline.txt, throwaway-after.txt). The four proof model-token files under %LOCALAPPDATA%\mendix-agentic were removed.
 - Tests: open-on-start.test.mjs and side-by-side.test.mjs used 11.12.6 as their example of a version that isn't side by side; they now use 11.12.2 (not proven; installed on the laptop only). side-by-side + open-on-start 47/47; open-app + apps 27/27.
 - Review 2 (no-context reviewer on df87ae7..37ac4ea): revive.test.mjs and open-studio-pro.test.mjs used 11.12.6 as a version that is not side by side, or read the machine's real settings row. revive.test now uses 11.12.2; open-studio-pro.test's machine facts now pass knownMprs: [], so the real throwaway sharing 7796 can't add a warning. research-notes now says planning/tools/open-app.ps1 opens 11.12.6 beside another one, and the 11.12.6 wording no longer reads as a joint launch. Root CLAUDE.md now says the box's sign-in opener open-1112.ps1 closes every other 11.12.6 and writes the port without the launch lock. Tests: every test file under plugins/mendix-agentic/test and planning/tools naming 11.12.6, 11.15.0 or side by side (29 files) passes 407/407 (11.12.6/node-test-review2-matching-files.txt); revive.test.mjs 18/18 and open-studio-pro.test.mjs 13/13 on their own.
+- 2026-12-11 close-out: shipped in mendix-agentic 2.29.0 (tag mendix-agentic--v2.29.0 = release = 689fa49; CHANGELOG 2.29.0). Full suite at 7245e55 (plugin, starter, planning tools, default concurrency): 867 tests, 861 pass, 0 fail, 6 skipped (planning/reviews/release-2.29.0/full-suite-main.txt). Fresh no-context reviewers M (11.15 round) and N (11.12.6 round) found no blocker after review 2 (7e2cf31); the orchestrator re-ran revive/open-studio-pro/side-by-side tests 53/53. Follow-ups: SPB-144 (box opener), SPB-145..148.
