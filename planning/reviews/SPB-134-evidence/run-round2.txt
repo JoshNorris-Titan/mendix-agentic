@@ -1,0 +1,18 @@
+tt-proof (11.12.2) baseline: The app contains: 0 errors.
+ok   fixture entities ZZ056_Item, ZZ056_Tag and association ZZ056_Tag_Item
+ok   fixture queue ZZ056_Q (model service)
+ok   SPB-134: on 11.12.2 mf-build refuses ZZ056_All's ranged retrieve, nothing written: CAN'T BUILD on 11.12.2: the retrieve into $Items has a range, and 11.12.2's connection can't set one (its retrieve comes with an "all objects" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written.
+ok   send ZZ_SaveTest.ZZ056_Void (Void return, log with no arguments, documentation): create + 1 update call(s)
+ok   send ZZ_SaveTest.ZZ056_Helper (Integer parameter, Integer return, end with a value): create + 1 update call(s)
+ok   send ZZ_SaveTest.ZZ056_All (every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return): create + 3 update call(s)
+saved: C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr (studiopro pid 37852) at 14:23:00 by File > Save All
+ok   SPB-099: mf-build refuses a queued call to ZZ056_Helper (Integer), nothing written: REFUSED   ZZ_SaveTest.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.
+ok   SPB-099: mf-build accepts a queued call to ZZ056_Void (Nothing), payloads written: OUTLINE   C:\Users\Josh\AppData\Local\Temp\spb056-937u6J\out\outline.json  (3 objects, 2 flows)
+ok   mx check after every flow: The app contains: 0 errors.
+ok   compare ZZ_SaveTest.ZZ056_Void: READ      ZZ_SaveTest.ZZ056_Void path by path (the read refuses depth): 5 call(s) | RESULT    ZZ_SaveTest.ZZ056_Void matches the spec (3 objects, 2 flows, 2 operations in 1 call(s))
+ok   compare ZZ_SaveTest.ZZ056_Helper: READ      ZZ_SaveTest.ZZ056_Helper path by path (the read refuses depth): 4 call(s) | RESULT    ZZ_SaveTest.ZZ056_Helper matches the spec (3 objects, 1 flows, 1 operations in 1 call(s))
+ok   compare ZZ_SaveTest.ZZ056_All: READ      ZZ_SaveTest.ZZ056_All path by path (the read refuses depth): 14 call(s) | RESULT    ZZ_SaveTest.ZZ056_All matches the spec (27 objects, 25 flows, 28 operations in 3 call(s))
+ALL PASS; evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-134-evidence\mf-build-steps-tt-proof.json
+prove exit: 0
+sb-run exit: 0
+

@@ -275,30 +275,91 @@ test("mf-build with a queued call and no port or no Studio Pro refuses and write
 });
 
 // ---- SPB-056: the shapes 11.12.6 needs, and how it reads them back ------------------------------------------------
-test("11.12.x other than 11.12.6: a stderr NOTE that positions go as x and y (unproven there)", () => {
+test("11.12.x other than 11.12.2 and 11.12.6: a stderr NOTE that positions go as x and y (unproven there)", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
   fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(voidFlow));
   const env = { ...process.env, CLAUDE_PROJECT_DIR: dir };
-  const r = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", "11.12.2"], { cwd: dir, encoding: "utf8", env });
+  const r = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", "11.12.0"], { cwd: dir, encoding: "utf8", env });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /NOTE: Studio Pro 11\.12\.2 gets positions as x and y \(unproven there; 11\.12\.6 ignores them and stacks every object at 0,0\)/);
-  for (const v of ["11.12.6", "11.15.0"]) {
+  assert.match(r.stderr, /NOTE: Studio Pro 11\.12\.0 gets positions as x and y \(unproven there; 11\.12\.2 and 11\.12\.6 ignore them and stack every object at 0,0\)/);
+  for (const v of ["11.12.2", "11.12.6", "11.15.0"]) {
     const q = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", v], { cwd: dir, encoding: "utf8", env });
     assert.doesNotMatch(q.stderr, /gets positions as x and y/, v);
   }
 });
 
-test("11.12.6: positions go in relativeMiddlePoint (x and y are ignored there); 11.12.2 (unproven) and 11.15 keep x and y", () => {
+test("11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.12.0 and 11.15 keep x and y", () => {
   const spec = { name: "P", module: "M", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }] };
-  const objs = outline(spec, "11.12.6").objects;
-  assert.deepEqual(outline(spec, "11.12.6.12345").objects.map((o) => o.relativeMiddlePoint), objs.map((o) => o.relativeMiddlePoint), "a build number on 11.12.6");
-  assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }]);
-  assert.ok(objs.every((o) => !("x" in o) && !("y" in o)));
-  for (const v of ["11.12.2", "11.15.0"]) {
+  for (const v of ["11.12.2", "11.12.6"]) {
+    const objs = outline(spec, v).objects;
+    assert.deepEqual(outline(spec, `${v}.12345`).objects.map((o) => o.relativeMiddlePoint), objs.map((o) => o.relativeMiddlePoint), `a build number on ${v}`);
+    assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }], v);
+    assert.ok(objs.every((o) => !("x" in o) && !("y" in o)), v);
+  }
+  for (const v of ["11.12.0", "11.15.0"]) {
     const o2 = outline(spec, v).objects;
     assert.deepEqual(o2.map((o) => [o.x, o.y]), [[100, 200], [100, 120], [250, 200], [400, 200]], v);
     assert.ok(o2.every((o) => !("relativeMiddlePoint" in o)), v);
   }
+});
+
+test("11.12.2: a retrieve with a range is refused before anything is written, in a split and with a build number too (SPB-134); other versions build it", () => {
+  const retrieve = { kind: "retrieve", entity: "M.E", out: "Rows", range: { offset: 0, limit: 10 } };
+  const run = (spec, v) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+    fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
+    const r = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", path.join(dir, "out"), "--version", v], { cwd: dir, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    return { ...r, wrote: fs.existsSync(path.join(dir, "out")) };
+  };
+  const flat = { name: "R", module: "M", steps: [retrieve] };
+  const nested = { name: "S", module: "M", steps: [{ kind: "split", expression: "true", then: [], else: [retrieve] }] };
+  for (const [spec, v] of [[flat, "11.12.2"], [nested, "11.12.2"], [flat, "11.12.2.98765"]]) {
+    const r = run(spec, v);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /CAN'T BUILD on 11\.12\.2: the retrieve into \$Rows has a range/);
+    assert.match(r.stdout, /Nothing written\./);
+    assert.equal(r.wrote, false);
+  }
+  const ok = run({ name: "F", module: "M", steps: [{ ...retrieve, range: undefined, first: true }] }, "11.12.2");
+  assert.equal(ok.status, 0, ok.stdout);
+  for (const v of ["11.12.6", "11.15.0"]) {
+    const r = run(flat, v);
+    assert.equal(r.status, 0, v);
+    assert.doesNotMatch(r.stderr, /range is unproven/, v);
+  }
+  // another 11.12.x builds it, with a NOTE that its range is unproven
+  const other = run(flat, "11.12.0");
+  assert.equal(other.status, 0, other.stdout);
+  assert.match(other.stderr, /NOTE: Studio Pro 11\.12\.0: a retrieve's range is unproven there/);
+});
+
+test("--compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left", async () => {
+  const spec = { name: "G", module: "M", steps: [{ kind: "retrieve", entity: "M.E", out: "Rows", range: { offset: 0, limit: 10 } }] };
+  const at = (x, y, more = {}) => ({ relativeMiddlePoint: { x, y }, ...more });
+  const stored = { $Type: "Microflows$Microflow", name: "G", microflowReturnType: { $Type: "DataTypes$VoidType" },
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+      { $Type: "Microflows$StartEvent", ...at(100, 200) },
+      { $Type: "Microflows$ActionActivity", ...at(250, 200), action: { $Type: "Microflows$RetrieveAction", retrieveSource: { $Type: "Microflows$DatabaseRetrieveSource", entity: "M.E", xPathConstraint: "", range: { $Type: "Microflows$CustomRange", offsetExpression: "0", limitExpression: "10" } }, errorHandlingType: "Rollback", outputVariableName: "Rows" } },
+      { $Type: "Microflows$EndEvent", ...at(400, 200), returnValue: "" }] },
+    flows: [1, 2].map((k) => ({ $Type: "Microflows$SequenceFlow", originConnectionIndex: k })) };
+  const { server, port } = await fakeStudioPro({ "M.G": stored }, "11.12");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
+  const compare = () => new Promise((resolve) => {
+    const p = spawn(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--version", "11.12.2", "--mcp-port", String(port), "--compare"], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  try {
+    const ok = await compare();
+    assert.equal(ok.status, 0, ok.out);
+    assert.doesNotMatch(ok.out, /CAN'T BUILD/);
+    assert.match(ok.out, /RESULT    M\.G matches the spec/);
+    // what 11.12.2's connection leaves: the constructor's "all objects" range (SPB-134)
+    stored.objectCollection.objects[1].action.retrieveSource.range = { $Type: "Microflows$ConstantRange", singleObject: false };
+    const bad = await compare();
+    assert.equal(bad.status, 1, bad.out);
+    assert.match(bad.out, /DIFFERENT .*retrieveSource\/range/);
+  } finally { server.close(); }
 });
 
 test("--compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association", async () => {

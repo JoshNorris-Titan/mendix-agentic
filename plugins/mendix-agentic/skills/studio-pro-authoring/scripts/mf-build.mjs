@@ -13,7 +13,8 @@
 //            re-reading before the first). Without --out both are printed.
 // --version  the Studio Pro version the payloads are for (else the workspace's studioProVersion). It picks the
 //            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055); and positions: relativeMiddlePoint
-//            on 11.12.6, x and y elsewhere (SPB-056).
+//            on 11.12.2 and 11.12.6, x and y elsewhere (SPB-056, SPB-134). On 11.12.2 a retrieve with a range
+//            is refused, exit 2 (SPB-134: the connection can't set one there).
 // --compare  reads the existing document over the connection (read-only) and reports every
 //            place it differs from what the spec would build. Use it to prove a spec, or to
 //            check a finished flow against its spec. 11.12 and 11.15 only.
@@ -41,8 +42,9 @@
 //                                                     queued call takes no out: mf-build reads each one over the
 //                                                     connection (--mcp-port, else the workspace's mcpPort) and
 //                                                     refuses before writing (SPB-099), even for the outline or
-//                                                     11.17's create.lisp. Unproven on 11.12.2.
+//                                                     11.17's create.lisp. Proven on 11.12.2 too (SPB-134).
 //   {kind:"retrieve", entity, xpath?, out, first?, range?:{offset, limit}, sort?:[{attribute, order}]}
+//                                                     (no range on 11.12.2: refused there, exit 2; SPB-134)
 //   {kind:"retrieve", from, association, out}        by association
 //   {kind:"create", entity, out, commit?:"Yes"|"No", items:{Attr: expr}}
 //   {kind:"change", variable, entity?, items:{Attr: expr}, commit?, refresh?}
@@ -61,8 +63,10 @@
 //   in later calls (refused or dropped when nested in the action);
 // - never more than one add to the same array in one call.
 // Every step kind, splits and merges included, is proven on 11.12.6 and 11.15.0 (SPB-056,
-// planning/tools/prove-mf-build-steps.mjs). Nothing in the current payloads is proven on 11.12.2: SPB-055 proved a
-// queued call there before the SPB-099 read; check the reply text and mx check after save-app.ps1.
+// planning/tools/prove-mf-build-steps.mjs), and on 11.12.2 (SPB-134) except a retrieve's range: 11.12.2's retrieve
+// constructor gives the source a ConstantRange (all objects) that the connection can't replace or clear ("Cannot set
+// element-valued property 'range': it already has a non-null value"; a range inside the constructor is dropped, and a
+// whole RetrieveAction element turns into an empty by-association retrieve), so mf-build refuses a range there.
 // Exit codes: 0 built (or compare matched); 1 compare found differences (or, under --compare, no connection: that
 // connect isn't caught); 2 bad spec or usage, NO PORT, NO CONNECTION, a REFUSED queued call, NOT READABLE, or
 // CAN'T BUILD / a half-finished flow on 11.17.
@@ -251,12 +255,20 @@ if (typeof version !== "string") {
 }
 const objectReturnType = /^11\.12\./.test(String(version ?? ""));
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
-// 11.12.6's constructors take a position as relativeMiddlePoint {x, y} and ignore x and y, which leaves every object at
-// 0,0 (SPB-056); 11.15 takes x and y. Only the version proven gets relativeMiddlePoint: 11.12.2 refuses keys it doesn't
-// know and answers a refused create success-shaped, so it keeps x and y until tt-proof is run.
-const RELATIVE_MIDDLE_POINT = new Set(["11.12.6"]);
+// 11.12.2's and 11.12.6's constructors take a position as relativeMiddlePoint {x, y} and ignore x and y, which leaves
+// every object at 0,0 (SPB-056 on 11.12.6, SPB-134 on 11.12.2); 11.15 takes x and y. Only the versions proven get
+// relativeMiddlePoint: another 11.12.x keeps x and y, and --compare shows where they landed.
+const RELATIVE_MIDDLE_POINT = new Set(["11.12.2", "11.12.6"]);
 const release = String(version ?? "").split(".").slice(0, 3).join("."); // 11.12.6.12345 is 11.12.6
-if (/^11\.12\./.test(release) && !RELATIVE_MIDDLE_POINT.has(release)) console.error(`NOTE: Studio Pro ${version} gets positions as x and y (unproven there; 11.12.6 ignores them and stacks every object at 0,0). Run --compare after the create to see where they landed.`);
+if (/^11\.12\./.test(release) && !RELATIVE_MIDDLE_POINT.has(release)) console.error(`NOTE: Studio Pro ${version} gets positions as x and y (unproven there; 11.12.2 and 11.12.6 ignore them and stack every object at 0,0). Run --compare after the create to see where they landed.`);
+// 11.12.2's connection can't set a retrieve's range (SPB-134): refuse it before anything is written, rather than build a
+// flow whose range call fails part way. --compare only reads, so it still compares.
+const ranged = (steps) => (steps || []).flatMap((s) => (s.kind === "split" ? [...ranged(s.then), ...ranged(s.else)] : s.kind === "retrieve" && s.range ? [s] : []));
+if (release === "11.12.2" && !opts.compare && ranged(spec.steps).length) {
+  stop(2, `CAN'T BUILD on 11.12.2: ${ranged(spec.steps).map((s) => `the retrieve into $${s.out}`).join(", ")} has a range, and 11.12.2's connection can't set one (its retrieve comes with an "all objects" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written.`);
+}
+// another 11.12.x is built as 11.12.6 is, but its range is as unproven as its positions
+if (/^11\.12\./.test(release) && release !== "11.12.2" && release !== "11.12.6" && !opts.compare && ranged(spec.steps).length) console.error(`NOTE: Studio Pro ${version}: a retrieve's range is unproven there (11.12.2's connection can't set one; 11.12.6's can). Check the range call's reply and run --compare after the updates.`);
 const placed = RELATIVE_MIDDLE_POINT.has(release) ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects: placed, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;

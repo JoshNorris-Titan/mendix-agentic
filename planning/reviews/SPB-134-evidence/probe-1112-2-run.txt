@@ -1,0 +1,15 @@
+positions as relativeMiddlePoint: TAKEN; create reply: SUCCESS: Creating documents (1); read: [{"x":100,"y":200},{"x":250,"y":200},{"x":400,"y":200}]
+range after call 1: {"$Type":"Microflows$ConstantRange","singleObject":false}
+set as mf-build sends it: isError false: Applying operations failed (1 of 1):
+ERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot set element-valued property 'range': it already has a non-null value. Element properties can only be set when they are currently null or undefined.
+null then set, one call: isError false: Applying operations failed (2 of 2):
+ERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot change property 'range': Property 'range' only allows new or detached elements as values
+ERROR: '[1]/objectCollection/objects/1/action/retrieveSource/range': Cannot set element-valued pro; read: {"$Type":"Microflows$ConstantRange","singleObject":false}
+null, then set, two calls: Applying operations failed (1 of 1):
+ERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot change property 'range': Property 'ra / Applying operations failed (1 of 1):
+ERROR: '[0]/objectCollection/objects/1/action/retrieveSource/range': Cannot set element-valued property 'range': ; read: {"$Type":"Microflows$ConstantRange","singleObject":false}
+rangeInConstructor: SUCCESS: Applying operations (1); range read: {"$Type":"Microflows$ConstantRange","singleObject":false}
+fullElement: SUCCESS: Applying operations (1); range read: undefined
+evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-134-evidence\probe-1112-2-tt-proof.json
+{"folderPath":"","results":[{"path":"/objectCollection/objects/1/action","result":{"$Type":"Microflows$RetrieveAction","retrieveSource":{"startVariableName":"","$Type":"Microflows$AssociationRetrieveSource"},"errorHandlingType":"Rollback","outputVariableName":"Rows"}},{"path":"/objectCollection/objects/1/action/retrieveSource","result":{"$Type":"Microflows$AssociationRetrieveSource","startVariableName":"","association":""}},{"path":"/objectCollection/objects/1/action/retrieveSource/range","error":"Property 'range' not found at path: objectCollection/objects/1/action/retrieveSource"}]}
+

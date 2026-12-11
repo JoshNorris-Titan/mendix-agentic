@@ -1,0 +1,71 @@
+Brookfield commit through Studio Pro (Version Control > Commit, commit only, no push): NOT MADE. 2026-12-11, laptop,
+over SSH; UI steps through sb-run.ps1 in Josh's desktop session. Script: bf-commit.ps1 (modelled on the suite's
+sp-commit.ps1, dot-sourcing the clone's ui.ps1; -Mode dump first, which lists the Commit dialog and cancels).
+
+== Before (bf-before.ps1)
+studiopro running: 0
+status --short lines: 177
+staged-only (X set, Y blank): 146; with unstaged edits (Y set): 22; untracked: 9
+HEAD: b1f78fd27408dbd7592ab62f3fff35a5692b404e
+origin/main: b1f78fd27408dbd7592ab62f3fff35a5692b404e
+## main...origin/main
+notes on HEAD: {"BranchName":"main","ModelerVersion":"11.12.6","ModelChanges":[],"RelatedStories":[],"isWebModelerCommit":false}
+remote: https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+11.12.6 "McpServerPort":7782
+  (untracked 9 = 9 untracked folders, the module files inside them)
+
+== Open: clone's open-app.ps1 -App brookfield (sb-run)
+port: {"version":"11.12.6","before":7782,"after":7795,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T20-43-43-710Z.bak"}
+model service: 127.0.0.1:8795, token in C:\Users\Josh\AppData\Local\mendix-agentic\brookfield-timesheet-isv.model-token
+lock: brookfield is held by studiopro pid 21868
+mcp: {"port":7795,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+open-app exit: 0
+
+== Version Control > Commit (bf-commit.ps1 -Mode dump)
+STOP: Studio Pro showed 'Warning': The project contains errors. Do you still want to commit?
+sb-run exit: 4
+  Studio Pro's "project contains errors" Warning came before the Commit dialog. Answered No (the script's close step
+  presses Cancel/No); no dialog left open afterwards (UI Automation list of Studio Pro's windows). No commit-only
+  button was looked for or pressed; nothing was committed or pushed. Stopped here, as instructed.
+
+== mx check (11.12.6) on App.mpr
+mx exit: 1
+Checking app for errors...
+[error] [CE1613] "The selected page 'MyFirstModule.Home_Web' no longer exists." at Navigation profile 'Responsive'
+[error] [CE1613] "The selected page 'MyFirstModule.Home_Web' no longer exists." at Menu item
+The app contains: 2 errors.
+errors: 2
+
+== After: clone's close-app.ps1, 11.12.6 MCP port put back, state (bf-before.ps1 again)
+closed: brookfield-timesheet-isv (studiopro pid 21868); lock present: False
+close-app exit: 0
+lock present: False
+sb-run exit: 0
+{"version":"11.12.6","before":7795,"after":7782,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T20-45-29-668Z.bak"}
+studiopro running: 0
+status --short lines: 178
+staged-only (X set, Y blank): 148; with unstaged edits (Y set): 21; untracked: 9
+HEAD: b1f78fd27408dbd7592ab62f3fff35a5692b404e
+origin/main: b1f78fd27408dbd7592ab62f3fff35a5692b404e
+## main...origin/main
+notes on HEAD: {"BranchName":"main","ModelerVersion":"11.12.6","ModelChanges":[],"RelatedStories":[],"isWebModelerCommit":false}
+remote: https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+File Not Found
+  No .mpr.lock (File Not Found above). HEAD and origin/main still b1f78fd; nothing committed or pushed.
+
+== What Studio Pro changed in the checkout while preparing the commit (bf-diff.ps1, status against the copy taken
+   before SPB-091's first open)
+=>  M .gitignore
+=> D  theme-cache/web/theme.compiled.css
+=> D  theme-cache/web/theme.compiled.css.map
+<=  M theme-cache/web/theme.compiled.css
+<=  M theme-cache/web/theme.compiled.css.map
+  Studio Pro added its standard ignore lines to .gitignore (/app.mpr.bak, /app.mpr.lock, /nativemobile/builds/,
+  /.svn/, /mprcontents/mprjournal*, theme-cache/web/theme.compiled.css(.map), modules/javasource/*/proxies/*,
+  modules/javasource/system/*) and took the two compiled theme files out of the index (files still on disk). Left as
+  Studio Pro made them: they are what its commit would carry, and undoing them means editing the real checkout's
+  index. Status is now 178 lines (148 staged, 21 with unstaged edits, 9 untracked folders).
+
+To commit: fix the two CE1613 errors (navigation profile 'Responsive' and a menu item point at the deleted
+MyFirstModule.Home_Web: set a home page that exists), then rerun bf-commit.ps1 -Mode dump to find the commit-only
+button, and -Mode commit -CommitButton <its name or id>.

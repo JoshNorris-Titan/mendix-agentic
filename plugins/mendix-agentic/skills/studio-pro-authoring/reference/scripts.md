@@ -87,19 +87,24 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
 
 - **The Studio Pro version picks the shapes** (SPB-055, SPB-056): `--version x.y.z`, else the workspace's
   `studioProVersion`. On 11.12.x the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
-  11.12.2 and 11.12.6 refuse a plain string). On **11.12.6** each object's position is `relativeMiddlePoint: {x, y}`
-  (11.12.6 ignores `x` and `y` and puts every object at 0,0). Every other version, 11.12.2 included, gets `x` and `y`:
-  11.12.2 refuses keys it doesn't know and answers a refused create success-shaped, so it keeps the SPB-055 shape until
-  `tt-proof` proves `relativeMiddlePoint` there. On 11.15, and when no version is known, the return type stays the
+  11.12.2 and 11.12.6 refuse a plain string). On **11.12.2 and 11.12.6** each object's position is
+  `relativeMiddlePoint: {x, y}` (both ignore `x` and `y` and put every object at 0,0; 11.12.2 proven by SPB-134 on
+  `tt-proof`). Every other version gets `x` and `y`. On 11.15, and when no version is known, the return type stays the
   string `"Void"` with the entity in `returnTypeEntity`.
+- **No retrieve range on 11.12.2** (SPB-134): its retrieve constructor gives the source an "all objects"
+  `ConstantRange` that the connection won't replace or clear, drops a `range` put inside the constructor, and turns a
+  whole `RetrieveAction` element into an empty by-association retrieve. So on 11.12.2 mf-build refuses a retrieve
+  with `range` (`CAN'T BUILD on 11.12.2`, exit 2, nothing written); leave the range out (or use `first: true`) and
+  set it in Studio Pro.
 - **Proven, step kind by step kind** (SPB-056, `planning/tools/prove-mf-build-steps.mjs`, evidence
   `planning/reviews/SPB-056-evidence/`): every step kind (report, assert, plain call with `out`, queued call with
   a fixed retry, retrieve by query with XPath, range and two sorts, retrieve first, retrieve by association,
   create, change with refresh, commit with and without events, delete, count, log with level and two arguments,
   var, set, a split ending in an end with a value, a split that merges), Integer and Object parameters, and
   Integer and Boolean returns, sent over the connection: `mx check` 0 errors and `--compare` matched, on
-  **11.12.6** (throwaway) and **11.15.0** (an Ameristar Orion X copy). **11.12.2 is not proven** for these (SPB-055
-  proved a queued call there, before the SPB-099 read): on 11.12.2 check the reply text and run `mx check` after `save-app.ps1`.
+  **11.12.6** (throwaway) and **11.15.0** (an Ameristar Orion X copy), and on **11.12.2** (`tt-proof`, SPB-134,
+  evidence `planning/reviews/SPB-134-evidence/`) with every step kind but a retrieve's range (refused there, above),
+  saved with `save-app.ps1`. On 11.12.2 still check the reply text and run `mx check` after `save-app.ps1`.
 - **On 11.12.2 the create reaches disk but the updates after it don't** until Studio Pro saves. The after-write
   note hands out `save-app.ps1` there; run it before anything reads the disk (`mx check`, lint, a commit).
 - **11.12.2 reports a refused create as a success-shaped reply:** not flagged an error, with
@@ -112,7 +117,7 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   before sending the ops.
 - `--compare` reads the existing flow (read-only) and lists every place it differs from the
   spec; `RESULT ... matches the spec` means the spec would build that flow. Flow wiring is
-  counted, not compared. Where the read refuses `depth` (11.12.6; 11.12.2 untried) it reads the flow path by path, level by level
+  counted, not compared. Where the read refuses `depth` (11.12.6 and 11.12.2) it reads the flow path by path, level by level
   within a budget (`lib/mcp.mjs`: 120 s, with 2000 calls only as a backstop, then a `ReadBudgetError`), and prints
   `READ ... N call(s)`; answers are matched by path, so one the reply leaves out is an error. A position the read leaves
   out is read by path, and one that can't be read is a difference; a read that fails is `NOT READABLE`, exit 2. On 11.15 it
@@ -125,8 +130,8 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
   left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through
   `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). Since then mf-build reads the called
-  microflow before it writes (SPB-099, below): that read is proven on 11.12.6 and 11.15.0 only, so on 11.12.2 a
-  queued call through mf-build is unproven again until `tt-proof` re-runs it. To put a step in an
+  microflow before it writes (SPB-099, below): that read is proven on 11.12.6, 11.15.0 and 11.12.2 (SPB-134), and a
+  queued call through mf-build passes `mx check` on all three again. To put a step in an
   existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools). The called microflow
   or Java action must return Nothing: a queued call to one that returns a value is `CE7033` (microflow) or
   `CE7038` (Java action) at `mx check` (SPB-053). `queue-use` refuses it, and so does `mf-build.mjs` (SPB-099):
@@ -135,7 +140,7 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   microflow it can't read, a queued call with `out`, or no port or no connection. **Studio Pro must be open on the
   app, and the port known, to build any spec with a queued call**, even just its `outline.json` (or 11.17's
   `create.lisp`). The read is `/microflowReturnType` by path: proven live on 11.12.6 and 11.15.0 (SPB-099
-  evidence), **unproven on 11.12.2** and, end to end, on 11.17 (there it reads the document through a script).
+  evidence) and 11.12.2 (SPB-134 evidence); unproven end to end on 11.17 (there it reads the document through a script).
 
 A spec, for the shape (step kinds are listed in the script's header):
 

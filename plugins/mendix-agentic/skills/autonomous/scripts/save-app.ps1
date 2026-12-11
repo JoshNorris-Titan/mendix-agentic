@@ -23,8 +23,9 @@ foreach ($try in 1, 2) {
   $open = @(Get-Dialogs $p | ForEach-Object { $_.Current.Name })
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
   if (-not $menuFailed) {
-    # a greyed-out Save All falls back too: whether it greys out while a connection write is unsaved isn't proven on
-    # 11.12.2 (SPB-077), and callers take exit 0 as a restore point
+    # a greyed-out Save All falls back too, though on 11.12.2 it means nothing is unsaved: there it was greyed out with
+    # nothing unsaved, enabled with only a connection write unsaved, and greyed out again after the save (SPB-077); the
+    # fallback is kept because callers take exit 0 as a restore point
     try { Invoke-Menu $p 'File' 'Save All*'; $route = 'File > Save All' } catch { $menuFailed = $_.Exception.Message }
   }
   if ($menuFailed) {

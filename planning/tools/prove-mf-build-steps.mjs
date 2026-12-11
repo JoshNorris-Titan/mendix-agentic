@@ -195,7 +195,16 @@ const all = {
     { kind: "split", expression: "$Counter > 0", caption: "Positive?", then: [{ kind: "delete", variable: "NewItem" }], else: [{ kind: "set", variable: "Counter", value: "0" }] },
   ],
 };
-flows.push({ spec: all, kinds: "every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return" });
+// 11.12.2's connection can't set a retrieve's range, so mf-build refuses one there (SPB-134): prove the refusal, then
+// send the flow without the range
+if (version === "11.12.2") {
+  const r = mfBuild(all);
+  const ok = r.status === 2 && /CAN'T BUILD on 11\.12\.2: the retrieve into \$Items has a range/.test(r.stdout) && !fs.existsSync(r.dir);
+  rec.rangeRefused = { status: r.status, stdout: r.stdout };
+  log("SPB-134: on 11.12.2 mf-build refuses ZZ056_All's ranged retrieve, nothing written", { ok, note: r.stdout.split("\n")[0] });
+  delete all.steps.find((s) => s.range).range;
+}
+flows.push({ spec: all, kinds: `every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, ${version === "11.12.2" ? "no range on 11.12.2" : "range"}, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return` });
 
 const sent = {};
 for (const f of flows) sent[f.spec.name] = await send(f.spec, f.kinds);

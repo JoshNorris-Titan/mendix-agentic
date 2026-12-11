@@ -3,21 +3,26 @@
 
 # Backlog
 
-_147 tickets, 43 open._
+_148 tickets, 44 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 40 |
+| backlog | 38 |
 | ready | 2 |
+| in-review | 3 |
 | blocked | 1 |
 | done | 96 |
 | cancelled | 8 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | in-review | P3 | S |
+| [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | in-review | P3 | S |
+| [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | in-review | P3 | M |
 
 ## Blocked
 
@@ -125,7 +130,7 @@ _done · 8/8 done_
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | done | P3 | S |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
 | [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
-| [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | backlog | P3 | S |
+| [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | in-review | P3 | S |
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | done | P3 | S |
 | [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | backlog | P3 | S |
 | [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | backlog | P3 | S |
@@ -139,7 +144,7 @@ _done · 8/8 done_
 | [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | cancelled | P2 | S |
 | [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | done | P3 | S |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
-| [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | backlog | P3 | S |
+| [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | in-review | P3 | S |
 | [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | done | P3 | S |
 | [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | done | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | done | P3 | S |
@@ -182,7 +187,7 @@ _done · 8/8 done_
 | [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | backlog | P3 | S |
 | [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | backlog | P2 | S |
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | backlog | P3 | S |
-| [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | backlog | P3 | M |
+| [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | in-review | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | backlog | P3 | S |
 | [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | backlog | P3 | S |
 | [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | backlog | P3 | S |
@@ -197,6 +202,7 @@ _done · 8/8 done_
 | [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | backlog | P3 | S |
 | [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
+| [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog | P3 | S |
 
 ## Closed
 

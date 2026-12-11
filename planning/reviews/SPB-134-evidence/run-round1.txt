@@ -1,0 +1,18 @@
+tt-proof (11.12.2) baseline: The app contains: 0 errors.
+ok   fixture entities ZZ056_Item, ZZ056_Tag and association ZZ056_Tag_Item
+ok   fixture queue ZZ056_Q (model service)
+ok   send ZZ_SaveTest.ZZ056_Void (Void return, log with no arguments, documentation): create + 1 update call(s)
+ok   send ZZ_SaveTest.ZZ056_Helper (Integer parameter, Integer return, end with a value): create + 1 update call(s)
+FAIL send ZZ_SaveTest.ZZ056_All (every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, range, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return): ped_update_document: Applying operations partially succeeded (2 of 3). Failures:
+ERROR: '[0]/objectCollection/objects/10/action/retrieveSource/range': Cannot set element-valued property 'range': it already has a non-null value. Element properties can only be set when they are currently null or undefined.
+saved: C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr (studiopro pid 37852) at 14:03:29 by File > Save All
+ok   SPB-099: mf-build refuses a queued call to ZZ056_Helper (Integer), nothing written: REFUSED   ZZ_SaveTest.ZZ056_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.
+ok   SPB-099: mf-build accepts a queued call to ZZ056_Void (Nothing), payloads written: OUTLINE   C:\Users\Josh\AppData\Local\Temp\spb056-RViDga\out\outline.json  (3 objects, 2 flows)
+FAIL mx check after every flow: The app contains: 1 errors.
+  [error] [CE0720] "Place holder index 2 is greater than 1, the number of parameter(s)." at Log message activity 'Log message (warning)'
+FAIL compare ZZ_SaveTest.ZZ056_Void: READ      ZZ_SaveTest.ZZ056_Void path by path (the read refuses depth): 5 call(s) | DIFFERENT /objectCollection/objects/0: position 0,0, spec builds 100,200 (layout only) | DIFFERENT /objectCollection/objects/1: position 0,0, spec builds 250,200 (layout only) | DIFFERENT /objectCollection/objects/2: position 0,0, spec builds 400,200 (layout only) | RESULT    3 difference(s) between ZZ_SaveTest.ZZ056_Void and the spec
+FAIL compare ZZ_SaveTest.ZZ056_Helper: READ      ZZ_SaveTest.ZZ056_Helper path by path (the read refuses depth): 4 call(s) | DIFFERENT /objectCollection/objects/0: position 0,0, spec builds 100,200 (layout only) | DIFFERENT /objectCollection/objects/1: position 0,0, spec builds 100,120 (layout only) | DIFFERENT /objectCollection/objects/2: position 0,0, spec builds 250,200 (layout only) | RESULT    3 difference(s) between ZZ_SaveTest.ZZ056_Helper and the spec
+FAILURES; evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-134-evidence\mf-build-steps-tt-proof.json
+prove exit: 1
+sb-run exit: 1
+

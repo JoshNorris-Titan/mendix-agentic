@@ -104,8 +104,11 @@ is queued from start-up rather than run inside it.
   still needing the change, the queue runs one task at a time, and `MarkApplied` never writes
   a second row.
 
-Set the range when you create the retrieve: on 11.12.2 a range could not be replaced once set,
-and the 11.15 schema offers `CustomRange` directly. Unverified as a write on 11.15.
+The batch's range can't be set over the connection on 11.12.2 (SPB-134): its retrieve comes with an
+"all objects" range the connection won't replace or clear, and a range put in the retrieve's
+constructor is dropped, so `mf-build.mjs` refuses a range there. On 11.12.2 build the retrieve
+without it and set the range in Studio Pro. 11.12.6 and 11.15 take `mf-build.mjs`'s range
+(a `CustomRange` set after the retrieve, proven by SPB-056).
 
 ## Destructive migrations
 
