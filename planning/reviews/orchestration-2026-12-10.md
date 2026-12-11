@@ -160,3 +160,7 @@ Releases: end of wave 1, end of wave 2.
 - SPB-097 done on branch (3312af4 8b6b9ad e59fcc1 ea0fade): setup approval for model writes, revive --model-service, starter docs.
   Fresh reviewer H running. Live proof needed on throwaway after merge (open w/o model service, revive, approval start, jobs, end).
   Starter release needed too (dependency raised to the suite version that ships it).
+- Reviewer H (097): no blocker; write gate held every limit. Sent back: revive closes a slow-but-alive model service (single 15 s ping);
+  resume/final pass don't re-run revive --model-service; ended:""/false and a truncated record can reopen the approval; port 8810
+  collision (mcpPort 7810); app id uniqueness; revive close on stale lock in the MCP-answers path; doc nits.
+  (Scratchpad withdrawn by the harness: this repo file is now the only copy of these notes.)
