@@ -143,3 +143,6 @@ Releases: end of wave 1, end of wave 2.
 - 045/092/050 round 2 (0377cd3, a84d53f): I re-ran the 13-case fake-window probe: Yes never pressed, messages honest. MERGED.
   CLASH on main: SPB-050's ui.ps1 code breaks SPB-095's rules -> 3 failures (uia-find x2, input-lock). Agent merging main + fixing.
   DO NOT release until main is green. Follow-up: sp-commit Wait-Dialog reads .Current.Name (folded into the fix).
+- 098/089/101 round 2 (cd48595 b7be34a f165494): I re-ran review-g probes: P1 checkout whole + clean, P2 gap 0, P3 set aside,
+  P4 distinct paths, P5 holdDir saved; fetch-log edges fixed. MERGED (6f5b167; research-notes conflict: kept both lanes' entries).
+  Tests 97/97. Waiting: 050 agent fixing uia-find/input-lock clash; then full suite, release 2.27.0.
