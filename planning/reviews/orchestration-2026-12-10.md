@@ -195,3 +195,6 @@ Releases: end of wave 1, end of wave 2.
   NOT released. To resume: check no other zeroed files; full suite (plugin + planning/tools) on main; changelog for 2.28.0 + starter
   release (dependency on 2.28.0); fresh changelog reviewer; release steps; live SPB-097 proof on the throwaway; close 056/099/097.
   Held: SPB-093 (needs two Studio Pros). Laptop parts wait on SSH.
+- RESUMED. Zeroed-file scan: only a just-created worktree (agent-af78..., 0 own commits, 428 zeroed tracked files) -> restored from git.
+  4th crash had no Studio Pro and ~7.5 GB used -> hardware, noted on SPB-119 (0f7fac3). Pre-release suite re-running at
+  --test-concurrency=2 (plugin + starter + planning tools). Changelog drafter running for 2.28.0 + starter.

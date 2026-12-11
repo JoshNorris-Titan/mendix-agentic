@@ -1,15 +1,16 @@
-77543035df804034d15e9e048a2719834b98a8f6
-Fri Dec 11 11:27:28 CST 2026
-✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (43.4076ms)
-✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (186.7208ms)
-✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (5.8011ms)
-✔ review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at (7.6659ms)
-✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (7.4578ms)
-✔ review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does (48.0004ms)
-✔ review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\foo') is refused by name (0.4978ms)
-✔ automatic fetches with their end and outcome; other git processes only counted (11.0717ms)
-✔ --since and --until keep only the fetches in the range (0.4058ms)
-✔ a fetch running across a range edge is listed with its real end, marked (1.2733ms)
-✔ a fetch with no end line from before the range is left out once a later one started (0.3802ms)
-✔ the range is compared as times, not text (0.6377ms)
-✔ a fatal: on a line of its own after the failure line is the reason (0.1836ms)
+0f7fac3194473482cec3da219773ce84c0e0b3cb
+Fri Dec 11 11:51:43 CST 2026
+node --test --test-concurrency=2 plugins/mendix-agentic/test/ plugins/mendix-starter/test/ planning/tools/*.test.mjs
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (57.08ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (258.6154ms)
+✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (3.6047ms)
+✔ review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at (4.7777ms)
+✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (19.2229ms)
+✔ review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does (20.0477ms)
+✔ review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\foo') is refused by name (0.4309ms)
+✔ automatic fetches with their end and outcome; other git processes only counted (33.1164ms)
+✔ --since and --until keep only the fetches in the range (0.9556ms)
+✔ a fetch running across a range edge is listed with its real end, marked (3.6205ms)
+✔ a fetch with no end line from before the range is left out once a later one started (0.823ms)
+✔ the range is compared as times, not text (2.2519ms)
+✔ a fatal: on a line of its own after the failure line is the reason (0.3976ms)
