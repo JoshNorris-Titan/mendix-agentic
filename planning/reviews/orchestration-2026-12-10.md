@@ -108,3 +108,4 @@ Releases: end of wave 1, end of wave 2.
 - Reviewer D round 2 on 4b9f7d9: regression — Read-Uia throws ElementNotAvailable for windows closing mid-check (kills good starts).
   FINAL round sent to SPB-095 agent (plus NotSupported sentinel, stop wording, Invoke wrap). 11.17 re-proof of final commit needed
   when the Studio Pro slot is free (one Studio Pro at a time). Follow-ups: Assert-Front/Front + Get-Message reads.
+- Main full suite after 8943a6e: 703 tests, 697 pass, 0 fail, 6 skipped (SPB-106-evidence/main-after-merge-full-suite.txt).
