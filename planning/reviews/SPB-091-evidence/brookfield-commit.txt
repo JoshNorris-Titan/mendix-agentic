@@ -69,3 +69,56 @@ File Not Found
 To commit: fix the two CE1613 errors (navigation profile 'Responsive' and a menu item point at the deleted
 MyFirstModule.Home_Web: set a home page that exists), then rerun bf-commit.ps1 -Mode dump to find the commit-only
 button, and -Mode commit -CommitButton <its name or id>.
+
+======================================================================================================================
+Second attempt, 2026-12-11 ~14:50 (Josh: "just choose anything that clears errors"): STOPPED again, nothing committed.
+
+== Open: clone's open-app.ps1 -App brookfield (sb-run): exit 0, MCP 7795 answering.
+
+== Home page chosen: Administration.RuntimeInstances
+  The app has no page in a Brookfield/Main module and none named Home*/Dashboard*/Main* (17 pages, all in
+  Administration, FeedbackModule, UnitTesting). Rule used: the first web page with no page parameters, in the model
+  service's page order: Administration.RuntimeInstances (0 parameters, layout Atlas_Core.Atlas_Default, not excluded).
+  (Administration.Account_Overview also qualifies, if a different landing page is wanted.)
+  Navigation before (ped_read_document, Navigation$NavigationDocument):
+    /profiles/0/homePage = {"page":"MyFirstModule.Home_Web","microflow":""}
+    /profiles/0/menuItemCollection/items/0/action/pageSettings/page = "MyFirstModule.Home_Web"  (the only menu item)
+  Written over MCP (ped_update_document, 11.12.6 saves its own writes):
+SUCCESS: All operations have been performed successfully.
+{"folderPath":"","results":[{"path":"/profiles/0/homePage","result":{"$Type":"Navigation$HomePage","page":"Administration.RuntimeInstances","microflow":""}},{"path":"/profiles/0/menuItemCollection/items/0/action/pageSettings/page","result":"Administration.RuntimeInstances"}]}
+
+== mx check (11.12.6) after the fix: the 2 CE1613 errors are gone, but 31 others now show (mx check had stopped at
+   the navigation errors before, it seems; nothing else was written):
+The app contains: 31 errors.
+[error] [CE0108] "Variable 'IsValid' is defined but not in scope at this location." at Change variable activity 'Change variable IsValid'
+[error] [CE0108] "Variable 'IsValid' is defined but not in scope at this location." at End event
+[error] [CE6087] "Design properties have been renamed in your theme and need to be updated. Right-click to see more options." at 
+mx exit: 1
+  plus 25 x [CE0463] "The definition of this widget has changed. Update this widget ... 'Update all widgets'" (Images, a Tree node)
+  Not fixable by "pointing at a page": CE0463 needs Studio Pro's Update all widgets, CE6087 its design-property
+  update, and CE0108 is a microflow whose Change variable activities use IsValid out of its scope. Stopped here as
+  instructed ("If anything else blocks, stop and report"); bf-commit.ps1 was not run.
+
+== After: clone's close-app.ps1, 11.12.6 port back to 7782, state
+closed: brookfield-timesheet-isv (studiopro pid 37400); lock present: False
+close-app exit: 0
+lock present: False
+sb-run exit: 0
+{"version":"11.12.6","before":7795,"after":7782,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T20-57-00-975Z.bak"}
+studiopro running: 0
+status --short lines: 179
+staged-only (X set, Y blank): 148; with unstaged edits (Y set): 22; untracked: 9
+HEAD: b1f78fd27408dbd7592ab62f3fff35a5692b404e
+origin/main: b1f78fd27408dbd7592ab62f3fff35a5692b404e
+## main...origin/main
+notes on HEAD: {"BranchName":"main","ModelerVersion":"11.12.6","ModelChanges":[],"RelatedStories":[],"isWebModelerCommit":false}
+remote: https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+=>  M .gitignore
+=>  M mprcontents/b6/29/b62986ab-1ec9-5c84-9d33-1f0829ffce9b.mxunit
+=> D  theme-cache/web/theme.compiled.css
+=> D  theme-cache/web/theme.compiled.css.map
+<=  M theme-cache/web/theme.compiled.css
+<=  M theme-cache/web/theme.compiled.css.map
+File Not Found
+  The navigation fix is left in the checkout (mprcontents/b6/29/b62986ab-....mxunit modified, the 2 CE1613 gone).
+  HEAD and origin/main b1f78fd; nothing committed or pushed; no .mpr.lock; no studiopro.exe.
