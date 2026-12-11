@@ -1,0 +1,7 @@
+{
+    "name":  "SPB Throwaway",
+    "checkout":  ".",
+    "studioProVersion":  "11.12.6",
+    "mcpPort":  7796,
+    "suite":  "2.22.0"
+}
