@@ -141,7 +141,7 @@ Both steps hold the machine-wide input lock: while another agent holds it, nothi
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
 the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
-every wait at its limit about 36 minutes (40 with `--model-service`; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
+every wait at its limit about 36 minutes (40 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
 on its own: its model-structure step runs it after every module creation. In any other project, or

@@ -307,6 +307,10 @@ test("the worst case the docs quote is the one revive.mjs adds up", async () => 
   const plain = Math.round(reviveWorstCaseS() / 60), model = Math.round(reviveWorstCaseS({ modelService: true }) / 60);
   const doc = (...p) => fs.readFileSync(path.join(ROOT, "..", ...p), "utf8");
   assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`about ${plain} minutes,\\n// ${model} with --model-service`));
+  // a hands-off run's close (REOPEN_STEPS_S.close) comes before the reopen's limit: the header says what it adds
+  const handsOff = Math.round(reviveWorstCaseS({ handsOff: true }) / 60);
+  assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`for a session Josh drives \\(the starter's path\\); a hands-off run's own close comes first and adds ${handsOff - plain} \\(about ${handsOff}\\)`));
+  assert.match(doc("mendix-agentic", "skills", "open-studio-pro", "SKILL.md"), new RegExp(`a hands-off run's own close adds ${handsOff - plain}`));
   assert.match(doc("mendix-agentic", "skills", "open-studio-pro", "SKILL.md"), new RegExp(`about ${plain} minutes \\(${model} with \`--model-service\``));
   assert.match(doc("mendix-starter", "skills", "scaffold-model-structure", "SKILL.md"), new RegExp(`up to about ${plain} minutes with every wait at its limit`));
   assert.match(doc("mendix-starter", "skills", "scaffold-workspace", "SKILL.md"), new RegExp(`at worst about ${model};`));

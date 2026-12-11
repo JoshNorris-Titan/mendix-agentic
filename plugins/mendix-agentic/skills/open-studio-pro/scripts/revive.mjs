@@ -43,7 +43,8 @@
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
 // would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 36 minutes,
 // 40 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
-// app check; the process list 30 s; the launch checks; the reopen up to REOPEN_TIMEOUT_MS, where it is cut; the pings again). Usually a few
+// app check; the process list 30 s; the launch checks; the reopen up to REOPEN_TIMEOUT_MS, where it is cut; the pings again),
+// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 2 (about 38). Usually a few
 // minutes. The reopen is cut at REOPEN_TIMEOUT_MS (exit 1; it may still finish). Run it as a background command.
 import path from "node:path";
 import fs from "node:fs";
@@ -82,13 +83,16 @@ export const REOPEN_WORST_CASE_S = Object.values(REOPEN_STEPS_S).reduce((a, b) =
 export const REOPEN_TIMEOUT_MS = 30 * 60 * 1000;
 // revive's own worst case in seconds, every wait to its limit (the docs quote it in minutes; a test keeps them equal)
 const PING_S = 50, MODEL_PING_S = 15, PAUSE_S = 20, PROCESS_LIST_S = 30;
-export function reviveWorstCaseS({ modelService = false } = {}) {
+// handsOff: a hands-off run closes Studio Pro itself (closeStudioPro, up to REOPEN_STEPS_S.close) before the reopen,
+// outside REOPEN_TIMEOUT_MS; a session Josh drives (the starter's path) closes inside the reopen.
+export function reviveWorstCaseS({ modelService = false, handsOff = false } = {}) {
   const pings = PINGS * PING_S + (PINGS - 1) * PAUSE_S;
   const modelPings = modelService ? PINGS * MODEL_PING_S + (PINGS - 1) * PAUSE_S : 0;
   const prove = modelService ? NETSH_S + 8 + 2 * 8 : 0; // netsh, then netstat; tasklist for the lock's and the port's pid
   const reopenCheck = REOPEN_STEPS_S.launchChecks / 2 + NETSH_S; // one launch check and the side-by-side port owner
   // the reopen is cut at REOPEN_TIMEOUT_MS, so that is its ceiling (review round 3)
-  return pings + modelPings + prove + PROCESS_LIST_S + reopenCheck + REOPEN_TIMEOUT_MS / 1000 + PING_S + modelPings;
+  const close = handsOff ? REOPEN_STEPS_S.close : 0;
+  return pings + modelPings + prove + PROCESS_LIST_S + reopenCheck + close + REOPEN_TIMEOUT_MS / 1000 + PING_S + modelPings;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
