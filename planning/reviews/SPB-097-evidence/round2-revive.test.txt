@@ -1,0 +1,24 @@
+✔ a Studio Pro that answers: 'answering', exit 0, nothing else happens (207.2241ms)
+✔ nothing on the port and the app not open: a dry run says it would open it, exit 1 (386.523ms)
+✔ a server that accepts and never answers counts as not answering, and the holder is named (dry run) (45231.4058ms)
+✔ a launch check that would stop the reopen: nothing is closed, exit 1 (383.7696ms)
+✔ no settings: exit 2 (1.1414ms)
+✔ the lock's pid is read (a BOM too) (4.8737ms)
+✔ only a studiopro whose command line names this .mpr is the holder; other Studio Pros of the version refuse (0.6072ms)
+✔ the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure) (0.4192ms)
+✔ --model-service: MCP and the model service both answer: 'answering', exit 0, nothing closed (209.756ms)
+✔ --model-service: MCP answers but the model service doesn't: the holder is named for a reopen (dry run), exit 1 (993.8093ms)
+✔ --model-service with no model-service settings: exit 2 and what writes them, nothing pinged (5.0148ms)
+✔ modelPing: a wrong token is not an answer (8.5768ms)
+✔ --model-service: a slow model service that answers on its third try is not closed (202.4752ms)
+✔ pingModelPatiently: up to 3 tries, the pause between them, the last answer (141.4198ms)
+✔ --model-service: an answering Studio Pro not proven to be this app's is never closed (stale lock, another process on the port) (590.365ms)
+✔ the worst case the docs quote is the one revive.mjs adds up (1.2111ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48487.1359

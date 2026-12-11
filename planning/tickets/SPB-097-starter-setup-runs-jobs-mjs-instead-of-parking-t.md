@@ -98,3 +98,27 @@ From SPB-054 (2026-12-10): a starter setup run has no model service (the workspa
   `revive.mjs --model-service` (expect one close and reopen, then `model service answering`), `setup-approval.mjs
   start`, the scheduled-jobs.md commands for `Core.ChangeLog_Prune`, `mx check` 0 errors, `setup-approval.mjs end`,
   and `jobs.mjs event-new` refused after.
+
+Review round 1 (no-context reviewer, 67face0..ea0fade; no blocker), fixed in round 2:
+- 1 revive's model-service check is as patient as MCP's (3 tries, 20 s apart), before deciding to close and again
+  after the reopen (`pingModelPatiently`). 9b9f704's parent c9e6b6e.
+- 2 a resume runs `revive.mjs --model-service --dry-run`, and reopens for real only while the ledger shows Sitting A
+  not handed out (nobody can be in that Studio Pro, nothing asked); after that, items needing the service wait for
+  the final pass, which runs `revive.mjs --model-service` after Josh says Sitting B is done. 9b9f704.
+- 3 any `ended` key ends the approval ("", false, 0, null too); a record that is there but doesn't read closes the gate
+  and makes `start` refuse (it may be an ended one); records are written to a temp file and renamed. 9167a84.
+- 4 a future-dated record says "dated in the future". 9167a84.
+- 5 and 6 `setup.mjs` takes its app id and ports from the new `setup-ids.mjs`: a default another workspace beside it
+  (or a model-service token on the machine) uses moves on (`orion-x-2`; mcpPort 7810 gives modelPort 8810 and
+  reviewPort 8811); a given one that collides is refused with nothing written; values kept from an earlier setup
+  refuse only on a clash inside the workspace, else a note. Known limit: workspaces not beside this one are seen only
+  through their token files. 2ae8f32, 4bec44d.
+- 7 in the MCP-answers path the Studio Pro is closed only when app-identity's `proveApp` (lock and port) proves it is
+  this app's, and it is the holder; a stale lock or another process on the port refuses. c9e6b6e.
+- 8 the worst case is computed in code (`reviveWorstCaseS`: about 28 minutes, 32 with `--model-service`, every wait at
+  its limit) and the revive header, open-studio-pro, scaffold-model-structure and scaffold-workspace quote it; a test
+  keeps them equal. c9e6b6e.
+- 9 docs/starter-decisions.md says what the `autonomous` block changes in a starter workspace. 18e3b3f.
+- Evidence: planning/reviews/SPB-097-evidence/round2-*.txt: setup-approval 5/5, setup-ids 4/4, revive 16/16,
+  starter 15/15, suite regression (six-gates, settings, input-lock, side-by-side, instruction-texts, core,
+  model-token) 99/99.
