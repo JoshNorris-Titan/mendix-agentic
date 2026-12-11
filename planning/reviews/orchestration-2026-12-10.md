@@ -136,3 +136,4 @@ Releases: end of wave 1, end of wave 2.
   Warning; Warning after Commit window unhandled; tested-limits 11.15 row overclaims CE7038; wording nits. 045 and 092 met.
   Follow-ups: SPB-050 on 11.12.6 + vc.mjs end to end with Josh's pass; does 11.17 connection commit go through over errors.
   Release TODO: regenerate research-notes.html.
+- SPB-095 re-proven on real 11.17 with main's code (plugins unchanged 79fac2d..1c05c75): menu lookup 28-84 ms vs 308-462 ms, start reports the errors dialog (exit 1, 24 s), ui.ps1 closes it, stop 'already stopped' exit 0. Studio Pro closed. Evidence SPB-095-evidence/main-1117-*. Studio Pro slot free.

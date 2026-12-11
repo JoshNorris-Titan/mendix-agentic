@@ -1,0 +1,4 @@
+﻿--- Refuse-CommitWarning (sp-merge.ps1, vc.mjs route)
+11.15 shape (_Yes/_No by text)                             pressed:_No | FAILED: ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.
+named Yes/No buttons                                       pressed:No | FAILED: ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.
+other Warning, Yes + Cancel only                           pressed:Cancel | FAILED: Studio Pro asked before committing: 'Something else?'. Answered No; nothing was committed.

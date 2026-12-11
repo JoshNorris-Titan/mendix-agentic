@@ -1,0 +1,17 @@
+﻿SPB-095 re-proof on main (studio-box, Studio Pro 11.17.0, proof copy C:\Users\Josh\Mendix\spb-072-proof, branch ticket/AOX-1186, MCP 7800), 2026-12-11
+Commit: started at 79fac2d9c3960582e330bff91b67000a89898b40 (merge of SPB-090/094/096/100, which includes SPB-095's run-app.ps1 / ui.ps1 /
+run-app-ui.ps1); HEAD moved to 1c05c75c885f3be1dd697c145fb5f149e99750d6 during the run through background auto-update commits to
+planning/ only (git diff --stat 79fac2d 1c05c75 -- plugins: empty), so the scripts tested are the same in both.
+Scripts run straight from plugins/mendix-agentic/skills/autonomous/scripts with MENDIX_WORKSPACE=the proof copy.
+
+Opened: open-app.ps1 -App ameristar-1117 -> exit 0 in 55 s (studiopro pid 16264, MCP 7800 answered, app open).
+main-1117-menu-lookup-timing.txt  probe-menu.ps1 against both libs: old whole-tree search ~310-460 ms, Find-TopMenu ~28-84 ms,
+  same element each round (exit 0 both). Same shape as menu-lookup-timing-1117.txt.
+main-1117-run-app-start.txt  run-app.ps1 -Action start: Run Locally pressed, 'Information' dialog ("cannot be deployed ... contains
+  errors") reported with its text and a screenshot: exit 1 after 24 s (was 55 s before), as designed.
+main-1117-ui-ps1-dialog.txt  close-info-dialog.ps1 with ui.ps1 (Wait-Dialog, Get-Message, Find-In, Press, Get-Dialogs): read the
+  dialog and pressed OK; no dialogs left: exit 0.
+main-1117-run-app-stop.txt  run-app.ps1 -Action stop: "already stopped: Run > Stop is greyed out ...": exit 0 after 10 s (was 46 s).
+Closed: close-app.ps1 -> "closed: ameristar-1117 (studiopro pid 16264)", exit 0; App.mpr.lock gone; no studiopro running.
+Proof copy: opening staged 38 vendorlib jar bumps (2.60.3 -> 2.60.4), no .mpr change; discarded with git reset --hard HEAD (clean).
+No UIA timeout seen; nothing differed from the earlier evidence except shorter run times.

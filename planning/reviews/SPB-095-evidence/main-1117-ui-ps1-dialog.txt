@@ -1,0 +1,5 @@
+﻿close-info-dialog.ps1 with ui.ps1 (main 1c05c75)
+studio pro: 16264 C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe
+dialog: 'Information'; message: The app cannot be deployed at this time because it contains errors. Please solve the errors listed in the Errors window.
+after OK, dialogs left: 
+exit 0
