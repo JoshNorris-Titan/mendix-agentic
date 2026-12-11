@@ -39,7 +39,7 @@ Split from SPB-056 (2026-12-11): its proof (planning/tools/prove-mf-build-steps.
     element (accepted, becomes an empty by-association retrieve) all fail to set it.
   - Decision (recommended option): mf-build sends `relativeMiddlePoint` on 11.12.2 (as on 11.12.6) and refuses a
     retrieve with `range` on 11.12.2 (`CAN'T BUILD on 11.12.2`, exit 2, nothing written; a split's branches too);
-    tests in `test/mf-build.test.mjs` (19/19 pass). The prove script proves the refusal on 11.12.2 and sends
+    tests in `test/mf-build.test.mjs` (20/20 pass after the review fixes). The prove script proves the refusal on 11.12.2 and sends
     `ZZ056_All` without the range there.
   - Round 2 (`run-round2.txt`, `mf-build-steps-tt-proof.json`): ALL PASS. Refusal of the ranged spec ok; Void, Helper,
     All sent (All: create + 3 update calls), saved by `save-app.ps1` (`by File > Save All`), `mx check` 0 errors;
@@ -61,3 +61,4 @@ Split from SPB-056 (2026-12-11): its proof (planning/tools/prove-mf-build-steps.
     `probe-1112-2-run.txt`, last line).
   - The probe now builds its payloads with 11.12.6's shapes (what it sent on 11.12.2 that day), so it re-runs against
     the fixed mf-build, and a re-run writes a stamped file beside the record.
+- 2026-12-11 review of the fix commit: the starter's `migrations.md` change ships as mendix-starter 2.3.1 alongside mendix-agentic 2.30.0. `del134.mjs` (the ZZ134_* clean-up) wasn't kept; it was a one-off delete of those flows through the model service.

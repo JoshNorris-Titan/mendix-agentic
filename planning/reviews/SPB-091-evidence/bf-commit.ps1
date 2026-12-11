@@ -36,6 +36,9 @@ try {
   Set-Text (Find-In $dlg 'Message' $CT::Edit) $Message
   $b = Find-In $dlg $CommitButton $CT::Button
   if (-not $b) { "STOP: button '$CommitButton' not found"; Close-All $p; exit 6 }
+  # never push: check the button actually found, by both its name and its id, not just the string passed in
+  $bn = "$(Read-Uia $b Name)"; $bid = "$(Read-Uia $b AutomationId)"
+  if ($bn -match 'Push' -or $bid -match 'Push' -or $bid -eq '') { "STOP: found button name='$bn' id='$bid' could push (or has no id)"; Close-All $p; exit 9 }
   "pressing '$(Read-Uia $b Name)' id='$(Read-Uia $b AutomationId)'"
   Press $b
   $until = (Get-Date).AddMinutes(4)
