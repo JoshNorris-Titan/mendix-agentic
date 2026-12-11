@@ -266,19 +266,23 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
   brought back sits at the end of the App Explorer. A second `undo` after a half-done one carries on
   from where it stopped (the plan file records progress); that is untested against Studio Pro.
-- **Two module creates or deletes back to back can hang Studio Pro** (11.12.6, SPB-042, cause not
-  found): the second of two module calls of the same kind in a row (create then create, or delete then
-  delete) never answered in 2 of 8 such rounds. In 19 rounds without that (5 that created a module and
-  deleted it straight after, 14 with a document create, a `check-all.mjs` MCP client or `mx check`
-  between) it never stalled, nor in 6 such rounds with 15 s between the module calls. The change is made
+- **Module creates or deletes close together can hang Studio Pro** (11.12.6, SPB-042 and SPB-101, cause
+  not found): in rounds of create M, create N, delete M, delete N, a module call never answered in 3 of
+  60 rounds: the second create, the second delete, and once a create of the next round 2 s after its
+  delete, so the kind doesn't matter. In 19 rounds that made only one module call at a time (5 that
+  created a module and deleted it straight after, 14 with a document create, a `check-all.mjs` MCP client
+  or `mx check` between) it never stalled, nor in 6 rounds with 15 s between the module calls. The change is made
   (reads show it, the `.mpr` is written that second), but that call never returns, MCP stops answering,
   model-service reads still answer and no dialog is open; it didn't clear in 10 minutes. So, as an
   unproven precaution, **leave about 15 seconds after a module create or delete before the next module
-  call** (6 clean rounds would happen by chance about 18% of the time at the 2-in-8 rate, and they ran
-  with the machine less loaded), and treat a module call with no answer in 2 minutes as this hang.
-  Recover by force-stopping Studio Pro, discarding the checkout's changes and reopening: anything not yet
-  saved is lost. A lead not yet followed: both stalls came near Studio Pro's failing background
-  `git fetch` (one about 2 minutes after a fetch, when the next was due; one 16 s after a fetch). A
+  call** (6 clean rounds prove little at a rate this low), and treat a module call with no answer in 2
+  minutes as this hang. Recover by force-stopping Studio Pro, discarding the checkout's changes and
+  reopening: anything not yet saved is lost. **Not Studio Pro's failing background `git fetch`, as far as
+  can be told** (SPB-101): with the remote given `refs/notes/mx_metadata`, so every fetch succeeded,
+  24 rounds didn't stall; without it 1 of 28 did that day. The difference is within chance (a one-sided
+  test across all 60 rounds gives about 0.21), and no stall came while a fetch was running (fetches take
+  about 1 s, every ~3 minutes; the last one ended 97 s before). A copy's remote still needs that ref for
+  Studio Pro's own commits (SPB-072). A
   module deleted through the model service leaves its `themesource/<module>` folder on disk;
   `restructure.mjs` moves it out and waits the 15 s itself (above), so this matters only for module
   calls made some other way.
