@@ -198,3 +198,6 @@ Releases: end of wave 1, end of wave 2.
 - RESUMED. Zeroed-file scan: only a just-created worktree (agent-af78..., 0 own commits, 428 zeroed tracked files) -> restored from git.
   4th crash had no Studio Pro and ~7.5 GB used -> hardware, noted on SPB-119 (0f7fac3). Pre-release suite re-running at
   --test-concurrency=2 (plugin + starter + planning tools). Changelog drafter running for 2.28.0 + starter.
+- 11:47 Josh removed one RAM stick (now 1x8 GB, ChannelB DIMM1) and asked to load the box to test for crashes: lighter rule LIFTED.
+  Running together: pre-release suite (concurrency 2), changelog reviewer, SPB-097 live proof (throwaway 11.12.6; may close Titan
+  Time), SPB-093 side-by-side on 11.15 (two Ameristar copies). Memory logged by C:\ProgramData\memlog. Reopen Titan Time at the end.
