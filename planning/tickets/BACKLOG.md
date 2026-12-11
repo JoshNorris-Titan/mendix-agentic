@@ -3,23 +3,27 @@
 
 # Backlog
 
-_147 tickets, 44 open._
+_147 tickets, 43 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 41 |
+| backlog | 40 |
 | ready | 2 |
-| in-progress | 1 |
-| done | 95 |
+| blocked | 1 |
+| done | 96 |
 | cancelled | 8 |
 
 ## Now
 
+_Nothing in progress._
+
+## Blocked
+
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | in-progress | P3 |  |
+| [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | blocked | P2 |  |
 
 ## Ready to pick up
 
@@ -93,7 +97,7 @@ _done · 8/8 done_
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | done | P1 | L |
 | [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
-| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | in-progress | P3 |  |
+| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | done | P3 |  |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | done | P3 | S |
@@ -161,7 +165,7 @@ _done · 8/8 done_
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | backlog | P3 |  |
 | [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | backlog | P3 |  |
-| [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | backlog | P2 |  |
+| [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | blocked | P2 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | backlog | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | backlog | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | backlog | P2 |  |
@@ -235,6 +239,7 @@ _done · 8/8 done_
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | done | P1 | L |
 | [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
+| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | done | P3 |  |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | done | P3 | S |
