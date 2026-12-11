@@ -153,3 +153,121 @@ listener: pid 1536 -> HTTP://127.0.0.1:8805:127.0.0.1/
 listener: pid 1536 -> HTTP://LOCALHOST:7804/MCP/
 listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
 listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
+=== held both open, check 2 (A +11 min, B +10 min) 2026-12-11T18:35:00.4667810Z
+memory: free 3995 MB of 7966 MB
+studiopro pid 1536 11.12.6 ws 115 MB
+studiopro pid 9100 11.12.6 ws 131 MB
+row: {"at":"2026-12-11T18:35:00.689Z","version":"11.12.6","McpServerPort":7804,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr":""},"keys":110}
+mcp 7804 : {"port":7804,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+mcp 7805 : {"port":7805,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model throwaway-1126-a : {"app":"throwaway-1126-a","port":8805,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model throwaway-1126-b : {"app":"throwaway-1126-b","port":8806,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model listener: TCP 127.0.0.1:8805 0.0.0.0:0 LISTENING 4
+model listener: TCP 127.0.0.1:8806 0.0.0.0:0 LISTENING 4
+lock (C:\Users\josh52\Mendix\spb-throwaway): studiopro pid 1536
+which-app:
+  == SPB Throwaway: C:\Users\josh52\Mendix\spb-throwaway
+    ok    . is open in Studio Pro, pid 1536
+    ok    port 7804 is served by that same Studio Pro
+  PROVEN
+  exit 0
+lock (C:\Users\josh52\Mendix\spb-throwaway-b): studiopro pid 9100
+which-app:
+  == SPB Throwaway second copy (SPB-093): C:\Users\josh52\Mendix\spb-throwaway-b
+    ok    . is open in Studio Pro, pid 9100
+    ok    port 7805 is served by that same Studio Pro
+  PROVEN
+  exit 0
+listener: pid 1536 -> HTTP://127.0.0.1:8805:127.0.0.1/
+listener: pid 1536 -> HTTP://LOCALHOST:7804/MCP/
+listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
+listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
+## close A (pid 1536) with B open
+2026-12-11T18:35:12.3605420Z closing studiopro pid 1536 (C:\Users\josh52\Mendix\spb-throwaway)
+closed: pid 1536; lock present: False
+=== after closing A 2026-12-11T18:35:19.4949103Z
+memory: free 3958 MB of 7966 MB
+studiopro pid 9100 11.12.6 ws 118 MB
+row: {"at":"2026-12-11T18:35:19.711Z","version":"11.12.6","McpServerPort":7804,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr":""},"keys":110}
+mcp 7804 : {"port":7804,"error":"ECONNREFUSED"}
+mcp 7805 : {"port":7805,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model throwaway-1126-a : {"app":"throwaway-1126-a","error":"ECONNREFUSED"}
+model throwaway-1126-b : {"app":"throwaway-1126-b","port":8806,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model listener: TCP 127.0.0.1:8806 0.0.0.0:0 LISTENING 4
+lock (C:\Users\josh52\Mendix\spb-throwaway): studiopro pid none
+which-app:
+  == SPB Throwaway: C:\Users\josh52\Mendix\spb-throwaway
+    --    . is not open in Studio Pro (no .mpr lock)
+    --    nothing is listening on port 7804 (or it can't be read on this system)
+  NOT PROVEN
+  exit 2
+lock (C:\Users\josh52\Mendix\spb-throwaway-b): studiopro pid 9100
+which-app:
+  == SPB Throwaway second copy (SPB-093): C:\Users\josh52\Mendix\spb-throwaway-b
+    ok    . is open in Studio Pro, pid 9100
+    ok    port 7805 is served by that same Studio Pro
+  PROVEN
+  exit 0
+listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
+listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
+## A relaunched beside B (launch-a-2.txt)
+18:35:20 start C:\Users\josh52\Mendix\spb-throwaway
+18:35:21 == SPB Throwaway
+18:35:21   checkout:   C:\Users\josh52\Mendix\spb-throwaway (branch main; the project's is main)
+18:35:21   model:      C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr (last saved by Studio Pro 11.12.6)
+18:35:21   studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+18:35:21   mcp port:   7804
+18:35:21   arguments:  (none)
+18:35:21   model svc:  127.0.0.1:8805 (a new token for throwaway-1126-a at launch)
+18:35:21   free RAM:   3.8 GB (needs 1.5 GB)
+18:35:21 port: {"version":"11.12.6","before":7804,"after":7804,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-11T18-35-21-756Z.bak"}
+18:35:21 model service: 127.0.0.1:8805, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway-1126-a.model-token
+18:35:43 lock: SPB Throwaway is held by studiopro pid 12404
+18:35:51 mcp: {"port":7804,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+18:35:52 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+18:35:52 exit 0
+=== A relaunched beside B 2026-12-11T18:35:52.6954019Z
+memory: free 3052 MB of 7966 MB
+studiopro pid 9100 11.12.6 ws 113 MB
+studiopro pid 12404 11.12.6 ws 606 MB
+row: {"at":"2026-12-11T18:35:52.861Z","version":"11.12.6","McpServerPort":7804,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr":""},"keys":110}
+mcp 7804 : {"port":7804,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+mcp 7805 : {"port":7805,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model throwaway-1126-a : {"app":"throwaway-1126-a","port":8805,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model throwaway-1126-b : {"app":"throwaway-1126-b","port":8806,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model listener: TCP 127.0.0.1:8805 0.0.0.0:0 LISTENING 4
+model listener: TCP 127.0.0.1:8806 0.0.0.0:0 LISTENING 4
+lock (C:\Users\josh52\Mendix\spb-throwaway): studiopro pid 12404
+lock (C:\Users\josh52\Mendix\spb-throwaway-b): studiopro pid 9100
+listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
+listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
+listener: pid 12404 -> HTTP://127.0.0.1:8805:127.0.0.1/
+listener: pid 12404 -> HTTP://LOCALHOST:7804/MCP/
+## close B with A open
+2026-12-11T18:35:53.8005535Z closing studiopro pid 9100 (C:\Users\josh52\Mendix\spb-throwaway-b)
+closed: pid 9100; lock present: False
+=== after closing B 2026-12-11T18:36:00.8796780Z
+memory: free 3311 MB of 7966 MB
+studiopro pid 12404 11.12.6 ws 623 MB
+row: {"at":"2026-12-11T18:36:01.022Z","version":"11.12.6","McpServerPort":7805,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr":"","C:\\Users\\josh52\\Mendix\\spb-throwaway-b\\SPB Throwaway.mpr":""},"keys":110}
+mcp 7804 : {"port":7804,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+mcp 7805 : {"port":7805,"error":"ECONNREFUSED"}
+model throwaway-1126-a : {"app":"throwaway-1126-a","port":8805,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model throwaway-1126-b : {"app":"throwaway-1126-b","error":"ECONNREFUSED"}
+model listener: TCP 127.0.0.1:8805 0.0.0.0:0 LISTENING 4
+lock (C:\Users\josh52\Mendix\spb-throwaway): studiopro pid 12404
+which-app:
+  == SPB Throwaway: C:\Users\josh52\Mendix\spb-throwaway
+    ok    . is open in Studio Pro, pid 12404
+    ok    port 7804 is served by that same Studio Pro
+  PROVEN
+  exit 0
+lock (C:\Users\josh52\Mendix\spb-throwaway-b): studiopro pid none
+which-app:
+  == SPB Throwaway second copy (SPB-093): C:\Users\josh52\Mendix\spb-throwaway-b
+    --    . is not open in Studio Pro (no .mpr lock)
+    --    nothing is listening on port 7805 (or it can't be read on this system)
+  NOT PROVEN
+  exit 2
+listener: pid 12404 -> HTTP://127.0.0.1:8805:127.0.0.1/
+listener: pid 12404 -> HTTP://LOCALHOST:7804/MCP/
