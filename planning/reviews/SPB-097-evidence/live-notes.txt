@@ -1,0 +1,56 @@
+SPB-097 live proof on Studio Pro 11.12.6 (studio-box, Windows user josh52), 2026-12-11 11:56-12:09 CST
+
+Commit tested: c16e74a (main at the start). During the run, other sessions' commits on main changed only comments in
+revive.mjs and mf-build.mjs and the open-studio-pro SKILL.md text (485d904, 92bd4c9; no code line changed, checked with
+git diff c16e74a..HEAD over plugins/). The scripts were run straight from this repository's plugins/mendix-agentic
+(not through an installed plugin's suite.mjs), so they are exactly the commit's code.
+
+Where: the 11.12.6 throwaway, C:\Users\josh52\Mendix\spb-throwaway (MCP port 7796), made starter-style in place:
+its .claude/mendix-project.json given the autonomous block by setup.mjs (app spb-throwaway, modelPort 8796,
+reviewPort 8810), work/setup.md (a stand-in ledger), and Core.SCE_ChangeLog_Prune_Guarded (start -> end stand-in from
+fixtures/spb051-flows-11.12.6.json, made through the model service as prove-starter-events.mjs makes it; Core was
+already in the throwaway). Everything changed was backed up first (C:\Users\josh52\Mendix\spb097-live-backup) and
+restored at the end: the .mpr from git, the three new .mxunit folders and work/ removed, .claude/ copied back;
+git status and HEAD are as before, mx check 0 errors. The run's model token file was removed.
+
+What ran and what it showed
+0 setup.mjs (live-00-setup.txt): exit 0, autonomous block written; launch.mjs plan for the workspace: modelApp
+  spb-throwaway, modelPort 8796, args none, nothing refused.
+1 Opened by hand (live-01-open-by-hand.txt): port preference set to 7796, then studiopro.exe "<.mpr>" with no
+  arguments, as Josh would. MCP answered on 7796; no --web-server-port on its command line, nothing on 8796, no token.
+2 revive.mjs --model-service (live-02-revive-model-service.txt): exit 0 in 2 m 49 s. "answering: port 7796, but not
+  the model service (no model service token ...)", one close ("closed: studiopro pid 10280", asked, not force-stopped),
+  one reopen through open-studio-pro.ps1 (pid 1368, --web-server-port=8796), "model service answering on 8796",
+  "restarted: answering again". A second run: "answering: port 7796; model service answering on 8796", exit 0,
+  nothing done.
+3 revive.mjs --model-service --no-force with an unsaved edit (live-03-revive-no-force.txt, two screenshots): Studio
+  Pro closed politely and reopened by hand (pid 11796, no service); in its editor an Action activity added to
+  Core.SCE_ChangeLog_Prune_Guarded (tab dot, nothing on disk). Exit 1 in 63 s: "studiopro pid 11796 didn't close when
+  asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: save
+  and close it in Studio Pro, then run this again". Studio Pro stayed up showing its own "Do you want to save the
+  changes to SCE_ChangeLog_Prune_Guarded [Core]?" (Save / Discard / Cancel). The edit being this proof's own, Discard
+  was clicked; Studio Pro then finished the close revive had asked for. Running it again with no Studio Pro open:
+  "not answering ... isn't open in Studio Pro; opening it", opened with the model service (pid 11532), exit 0.
+4 setup-approval.mjs start and scheduled-jobs.md's commands (live-04-setup-approval-and-event.txt): before start,
+  status closed and event-new REFUSED (exit 1). start exit 0 (24 h); event-new exit 0 (daily 04:00, Server, disabled);
+  restructure plan move --out work/move-changelog-prune.json exit 0; apply --plan exit 0 "APPLIED and checked clean";
+  show event exit 0 with "folder": "Core/997. Scheduled Events", enabled false, timeZone Server, hourOfDay 4;
+  mx check 0 errors.
+5 setup-approval.mjs end (live-05-setup-approval-end.txt): exit 0; status "closed: setup's approval ended"; jobs.mjs
+  event-new Core.X ... REFUSED exit 1 ("Setup's approval has ended for good ..."); show event Core.X: none; start
+  REFUSED exit 1; mx check 0 errors.
+
+Differences from the docs, and things worth knowing
+- The --no-force message is the plain sentence above; the literal "NOT-CLOSED" is only the close step's internal
+  marker (revive.mjs closeScript), not something the user sees. The behaviour matches the docs.
+- After NOT-CLOSED, Studio Pro's close request stays pending behind its save prompt: answering Save or Discard closes
+  Studio Pro at once (Discard did, within 20 s), not only Cancel leaving it open. So "hand it to Josh" really means
+  "Josh answers the prompt", and Studio Pro then closes by itself. Worth a line in the final-pass docs.
+- In step 3 the model-service check said ECONNREFUSED (the token file from step 2 was still there), in step 2 "no
+  model service token"; both were taken as "no service", as intended.
+- Titan Time's real Studio Pro (pid 11296) was closed first with CloseMainWindow: no save prompt, exited, lock gone.
+  It was not reopened. The 11.12.6 MCP port setting is back at 7782 (set-mcp-port.mjs; backups in
+  %LOCALAPPDATA%\Mendix\settings-backups).
+- A process listing in step 3's file caught other sessions' 11.15 Studio Pros' model-service tokens on their
+  command lines; they were redacted before the file was committed.
+- No bug found.
