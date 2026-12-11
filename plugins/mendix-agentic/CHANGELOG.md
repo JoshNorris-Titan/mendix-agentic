@@ -1,5 +1,107 @@
 # Changelog
 
+## 2.27.0 (2026-12-11)
+
+**What a project must do:**
+- **Unit tests for hands-off runs (SPB-106).** A hands-off run whose change has logic now needs a clean unit-test run
+  recorded after Gate 4's result, or it parks at Gate 5. So the app needs the Unit Testing module, its remote API and
+  at least one test, and the run needs the remote API password (`MX_UNITTEST_PASSWORD`, or
+  `.claude/state/unittest-password` in the workspace). **A project with no unit tests sets
+  `"tests": { "unit": false }`**; otherwise every logic change parks.
+- **Kickoff now trusts the workspace in Claude Code (SPB-105), reversing 2.25.0's "kickoff never trusts a workspace".**
+  It writes the trust into the user's Claude Code config (`~/.claude.json`, or `$CLAUDE_CONFIG_DIR/.claude.json`), so
+  interactive sessions in that folder are trusted too, and get the project's own `permissions.allow`. To keep the old
+  behaviour, set `"trustWorkspace": false` **before the first 2.27.0 kickoff**: the suite never takes trust away. A
+  value other than `true` or `false` counts as `false`.
+- **A project whose Jira board Claude must not touch sets `"jira": { "postComments": false }` (SPB-108).** WebCoQuote
+  should set it. A value other than `true` counts as `false`.
+- **Check `autonomous.app` uses only letters, digits, `-`, `_`, `.` and spaces (no `..`)** (SPB-090). The launch and
+  the model-service token now refuse any other name. The default kebab-case name is fine.
+- Nothing else.
+
+**Hands-off runs: unit tests before green (SPB-106).**
+- `gate-result.mjs 5 green` checks `.claude/state/unit-tests-last.json`, which `run-unit-tests.mjs` now writes after
+  every run. Green is blocked by: no Gate 4 result on record; a run from before Gate 4's result, or with
+  `--expect-red`; an unreadable record; a run that couldn't start or complete (no password, the remote API refusing,
+  the app failing mid-run: exit 2, or a `TIMEOUT`); a failed test (exit 1); or no test shown to have run. Exit 3
+  (which tests ran is unproven) passes, noted, when at least one test was counted. `run-unit-tests.mjs` now reports
+  "START FAILED" and "STOPPED ANSWERING" (exit 2) where it used to crash.
+- A change that is only wording or styling finishes with `gate-result.mjs 5 green --no-logic "<why>"`, refused unless
+  the plan and `work/autonomous/<T>-decisions.md` both hold a tier line and every tier is cosmetic. In a hands-off run
+  Gate 3 now writes a `**Tier:**` line to the decisions file and Gate 4 copies each reviewer's `TIER` line there. A
+  missing decisions file, or any line in it naming a logic or risk tier, refuses it. The result and the report then
+  say the unit tests weren't run clean, and why. Known limit: a tier written as "cosmetic / logic" or "cosmetic, then
+  logic after the fix" is read as cosmetic.
+- A new rule file, `rules/logic-or-wording.md`, says what counts as logic for Gates 4 and 5.
+- Any other words after `green` are refused. A missing `mx` is reported instead of crashing.
+
+**Gates 4 and 5, every session (SPB-109, SPB-110).**
+- At Gate 4, a fix that changes logic counts as fixed only after the app is restarted on it and the path is clicked
+  through as the role that uses it. Otherwise it is "fixed, not re-run" and goes on Gate 5's new `NOT RE-RUN` line for
+  Josh. In a hands-off run, `role-screens.mjs` only reaches a screen, so a fix that needs a submit or save counts as
+  re-run only when a `screen-demo` script clicked it through.
+- Gate 5's `UNIT TESTS` line can now read "NOT RUN: <why>; <the change has logic | no logic: why>".
+- A flow that opens or returns to a page at its end gets a start-screens list on the plan's Demo line, and the demo
+  records it once from each. Gate 4's model reviewer reads the Demo line and flags a missing start screen as SHOULD FIX.
+
+**Workspace trust and tools for hands-off runs (SPB-104, SPB-105).**
+- Kickoff allows WebSearch.
+- The trust step writes only the workspace's entry (nothing when a folder above it is already trusted), under the
+  config's lock (waits at most 10 s; a stale lock is cleared after 30 s), keeping the first-ever `.mendix-agentic.bak`
+  and the last five timestamped backups. Kickoff stops it after 60 s; a failure is a warning and the run goes on with
+  only kickoff's `--allowedTools`. `node lib/workspace-trust.mjs [--check]` trusts a workspace, or checks it, by hand.
+- A trusted workspace started from the starter gets WebFetch through the starter's settings.
+- Known limits: the rewrite of `.claude.json` isn't byte-for-byte (BOM, line endings); an interactive window under a
+  different `CLAUDE_CONFIG_DIR` may not see the trust.
+
+**Jira (SPB-108).**
+- With `jira.postComments: false`, Gate 6 makes no Jira write (comment, edit, transition or worklog) and gives the
+  approved summary, opening with `AI Generated Summary`, in a fenced block to paste. The `outward-wording` hook refuses
+  any Jira write (an MCP tool with "jira" in its server or tool name that isn't a read by its leading verb) whose name
+  has "comment" in it or whose input carries a comment anywhere. Worklogs and reads pass.
+- The `outward-wording` hook now runs on any Jira MCP tool, not only the listed Atlassian write tools, so
+  `outward.forbid`'s wording check covers Jira writes from other Jira servers too. Jira reads skip it.
+
+**A commit over model errors is refused, not stalled (SPB-050).** On 11.12 and 11.15, when Studio Pro asks "The
+project contains errors. Do you still want to commit?" (before its Commit window or after the button), `vc.mjs commit`
+(including a commit that combines with the server's work), the local commit `vc.mjs pull` makes, and a hands-off
+`commit.mjs` with `commitVia: "studio-pro"` answer **No**. Nothing is committed and the step refuses with "ERRORS: the
+app has errors": fix them, then commit again. A clean refusal gives Josh's ask back. Before, the step timed out (90 s,
+or 3 minutes after the button) and left the question open. If the question couldn't be answered, couldn't be read or
+stays open, the refusal says so and the ask stays spent: Josh answers it No in Studio Pro and checks `git log`.
+Private constants with no value entered count as errors here, though `mx check` doesn't report them. 11.17's
+connection commit hasn't been checked for this. `version-control/SKILL.md` has a new section on it.
+
+**Studio Pro's UI scripts report a Studio Pro that doesn't answer, rather than quietly missing what they look for
+(SPB-095).** `run-app.ps1`, `run-app-ui.ps1` and `ui.ps1` make every UI Automation search through one helper (75 s a
+try, two tries) and read properties so a timeout is reported, not swallowed. A frozen Studio Pro now costs about 2.5
+minutes a query and then fails with a named timeout. Top menus are found from the main window's menus (about 30-85 ms
+on 11.17, from about 310-460 ms). `run-app.ps1`'s wait skips a timed-out dialog check, ends within `-TimeoutSec` plus
+about 75 s, and says "port closed, but Run > Stop was still enabled" or "Studio Pro never answered UI Automation to
+confirm Run > Stop" where it used to say "still running". Proven on 11.17.0.
+
+**Model-service tokens and the pre-write check (SPB-090, SPB-096).**
+- The model-service token is read from `%LOCALAPPDATA%\mendix-agentic\` through one reader with one name rule, not
+  the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+  missing `LOCALAPPDATA` or a bad port is refused; `model.mjs` says so clearly when there is no `autonomous.app`.
+- The pre-write hook's listener-table read now gets up to 60 s (was 8 s), within an 85 s deadline counted from the
+  hook's start, under the hook's 90 s limit. The checkout's git calls share that deadline, and one that runs out says
+  so rather than reporting the checkout as behind. A listener table it couldn't read says the port "isn't proven".
+  `workspace-doctor.mjs` waits up to 60 s for the listener table too.
+
+**restructure.mjs paces module calls and keeps the leftover theme folder (SPB-098, SPB-101).** After a module create
+or delete (a failed or timed-out call counts too), the next write waits until 15 s have passed, and `apply` and `undo`
+return only once they have, also when they fail; a module delete adds up to 15 s to a run. A module deleted through
+the model service leaves `themesource/<module>`: `apply` holds it in `<plan file>.held/` from the command line, or the
+system temp folder for a library caller (recorded before anything is removed; a folder that can't all be moved stays
+as it was), and `undo` puts it back, setting aside anything new it finds there. SPB-101 couldn't show that Studio Pro's
+failing background git fetch causes the module hang (3 stalls in 36 rounds with the fetch failing, 0 in 24 with it succeeding; and not
+only two module calls of the same kind), so the gap stays; `scripts.md` has the updated finding.
+
+**Docs.** 11.12.6's refused-create replies are recorded and are now hook test fixtures (SPB-089). Restructure's
+self-undo and queue-use on a Call Java Action step are proven on 11.15.0 (SPB-045, SPB-092); 11.15.0 hung once on
+back-to-back module creates. SPB-094 and SPB-100 changed only the planning repo's tools.
+
 ## 2.26.0 (2026-12-10)
 
 **What a project must do:** nothing. Sessions stop opening Studio Pro the moment they start.
