@@ -147,8 +147,10 @@ End-to-end tests are left out of the starter on purpose.
   `run-app.ps1` to run the app instead of "ask Josh to run the app (F5)"; the approval hook's always-on protections
   (no tool call writes a plan approval line or edits a plan's Approvals section) apply to Josh's own sessions there;
   the workspace doctor checks `autonomous.modelPort` and `reviewPort` against `mcpPort` and Mendix's reserved ports;
-  and `setup.mjs` picks an app id and ports that no workspace beside it, nor a model-service token on the machine,
-  already uses. No hands-off run starts: that still needs the kickoff (`kickoff.ps1`) on a proven Studio Pro version.
+  and `setup.mjs` moves a default app id or port on when a workspace beside it (by its settings, or by its text when
+  they don't read) or another app's model-service token on the machine already uses it, refuses a given one that
+  collides, keeps this workspace's own id across `--off`, and only notes a kept value that a neighbour shares (a
+  workspace elsewhere that never ran the model service isn't seen). No hands-off run starts: that still needs the kickoff (`kickoff.ps1`) on a proven Studio Pro version.
 
 ## Mendix practices we never follow
 

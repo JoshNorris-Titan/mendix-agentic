@@ -115,10 +115,15 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
 
    It writes the `autonomous` block into `.claude/mendix-project.json`: `app` (the app name in
    kebab-case) and `modelPort` (`mcpPort + 1000`), which make the suite's launches start Studio Pro's
-   model service, and `reviewPort` (8810). An id or port another workspace beside this one (or a
-   model-service token on this machine) already uses moves on to the next free one, and its output
-   says so under `notes:`; record those in the ledger; it also pre-approves the `mendix` server and makes `work/tickets/`. The suite's
-   scripts that write through that service (`jobs.mjs` for the scheduled events, `restructure.mjs`
+   model service, and `reviewPort` (8810). It also pre-approves the `mendix` server and makes
+   `work/tickets/`.
+
+   A default id or port that is already in use moves on to the next free one. In use means: another
+   workspace beside this one uses it (one whose settings don't read is avoided by its text), or a
+   model-service token on this machine does. The output lists each move under `notes:`; record
+   those in the ledger. A refusal (`REFUSED:`, nothing written) names the setting to fix.
+
+   The suite's scripts that write through that service (`jobs.mjs` for the scheduled events, `restructure.mjs`
    for moves, `security.mjs`, `settings.mjs`) need both. Nothing here starts a hands-off run.
 5. Create the private GitHub repo and set it as `origin`. It always pushes as
    JoshNorris-Titan, whichever GitHub login is active:
