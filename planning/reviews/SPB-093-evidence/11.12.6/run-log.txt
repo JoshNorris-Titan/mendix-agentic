@@ -109,3 +109,47 @@ listener: pid 1536 -> HTTP://127.0.0.1:8805:127.0.0.1/
 listener: pid 1536 -> HTTP://LOCALHOST:7804/MCP/
 listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
 listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
+## Preferences in A (pid 1536): Cancel at 2026-12-11T18:25:01.5920469Z
+studiopro pid 1536: opening Preferences
+via Edit menu
+dialog: Preferences
+pressed Cancel; dialogs left: 
+=== after A Preferences Cancel 2026-12-11T18:25:10.7234532Z
+memory: free 2585 MB of 7966 MB
+studiopro pid 1536 11.12.6 ws 533 MB
+studiopro pid 9100 11.12.6 ws 605 MB
+row: {"at":"2026-12-11T18:25:10.969Z","version":"11.12.6","McpServerPort":7805,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr":"","C:\\Users\\josh52\\Mendix\\spb-throwaway-b\\SPB Throwaway.mpr":""},"keys":110}
+mcp 7804 : {"port":7804,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+mcp 7805 : {"port":7805,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model throwaway-1126-a : {"app":"throwaway-1126-a","port":8805,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model throwaway-1126-b : {"app":"throwaway-1126-b","port":8806,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model listener: TCP 127.0.0.1:8805 0.0.0.0:0 LISTENING 4
+model listener: TCP 127.0.0.1:8806 0.0.0.0:0 LISTENING 4
+lock (C:\Users\josh52\Mendix\spb-throwaway): studiopro pid 1536
+lock (C:\Users\josh52\Mendix\spb-throwaway-b): studiopro pid 9100
+listener: pid 1536 -> HTTP://127.0.0.1:8805:127.0.0.1/
+listener: pid 1536 -> HTTP://LOCALHOST:7804/MCP/
+listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
+listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
+## Preferences in A (pid 1536): OK (no change) at 2026-12-11T18:25:11.7438152Z
+studiopro pid 1536: opening Preferences
+via Edit menu
+dialog: Preferences
+pressed OK; dialogs left: 
+=== after A Preferences OK 2026-12-11T18:25:19.2430286Z
+memory: free 2502 MB of 7966 MB
+studiopro pid 1536 11.12.6 ws 533 MB
+studiopro pid 9100 11.12.6 ws 600 MB
+row: {"at":"2026-12-11T18:25:19.420Z","version":"11.12.6","McpServerPort":7804,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr":"","C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr":""},"keys":110}
+mcp 7804 : {"port":7804,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+mcp 7805 : {"port":7805,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+model throwaway-1126-a : {"app":"throwaway-1126-a","port":8805,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model throwaway-1126-b : {"app":"throwaway-1126-b","port":8806,"status":200,"modules":20,"sample":["WebActions","Atlas_Web_Content","Administration","FeedbackModule"]}
+model listener: TCP 127.0.0.1:8805 0.0.0.0:0 LISTENING 4
+model listener: TCP 127.0.0.1:8806 0.0.0.0:0 LISTENING 4
+lock (C:\Users\josh52\Mendix\spb-throwaway): studiopro pid 1536
+lock (C:\Users\josh52\Mendix\spb-throwaway-b): studiopro pid 9100
+listener: pid 1536 -> HTTP://127.0.0.1:8805:127.0.0.1/
+listener: pid 1536 -> HTTP://LOCALHOST:7804/MCP/
+listener: pid 9100 -> HTTP://127.0.0.1:8806:127.0.0.1/
+listener: pid 9100 -> HTTP://LOCALHOST:7805/MCP/
