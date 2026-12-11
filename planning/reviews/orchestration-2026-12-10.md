@@ -154,3 +154,5 @@ Releases: end of wave 1, end of wave 2.
   and SPB-097 lane (fakes only). SPB-093 HELD: needs two Studio Pros at once, against Josh's one-at-a-time rule after the crashes.
 - SPB-039: Ameristar done on local branch ticket/SPB-039-drop-checkoutwrites (3f98a56), not pushed (team remote); Ameristar back on main.
   Titan Time already clean. WebCoQuote, DataConnect, Purchasing are laptop-only.
+- Wave 1 CLOSED (c441f30): 17 done, follow-ups SPB-112..130. SPB-130 (prove-module-pace old token path; planning tests 2 fail on main)
+  fixed by me (uncommitted, 33/33 planning tests), fresh reviewer running. Lesson: release check must also run planning/tools tests.

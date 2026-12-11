@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makePlan, applyChecked, cliChecks, undoPlan, themesourceDir } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
+import { loadApps, planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
@@ -23,11 +24,11 @@ const mprFlag = flag("mpr");
 const [app] = argv;
 if (!app) { console.error("usage: node prove-module-pace.mjs <app> [--mpr <path>] [--evidence <dir>]"); process.exit(2); }
 const here = path.dirname(fileURLToPath(import.meta.url));
-const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+const apps = loadApps();
 const A = { ...apps.apps[app], ...(mprFlag && { mpr: mprFlag }) };
 const version = A.version ?? apps.version;
 const mprDir = path.dirname(A.mpr);
-const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const [port, token] = planToken(app);
 
 const log = { app, version, at: new Date().toISOString(), calls: [], steps: {} };
 const out = path.join(here, "..", "reviews", evidence, `module-pace-${app}-${Date.now()}.json`);
