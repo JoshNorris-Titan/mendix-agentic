@@ -1,3 +1,6 @@
 ﻿baseline The app contains: 0 errors.
 create Java action ZZ053_JA_Void (returns Nothing) through the model service | The app contains: 0 errors.
 a queued call to the Nothing-returning Java action | The app contains: 0 errors.
+a microflow returning Boolean (not queued yet) | The app contains: 0 errors.
+a queued call to the Boolean-returning microflow | The app contains: 1 errors.
+  [error] [CE7033] "A microflow used for background execution must have a Microflow return type of 'Nothing'." at Call microflow activity 'ZZ053_MfBool'
