@@ -3,24 +3,21 @@
 
 # Backlog
 
-_152 tickets, 43 open._
+_153 tickets, 43 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 38 |
-| ready | 3 |
-| in-progress | 1 |
+| ready | 4 |
 | blocked | 1 |
-| done | 100 |
+| done | 101 |
 | cancelled | 9 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | in-progress | P2 | M |
+_Nothing in progress._
 
 ## Blocked
 
@@ -35,6 +32,7 @@ _152 tickets, 43 open._
 | [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | ready | P3 | S |
+| [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
 
 ## By epic
 
@@ -205,7 +203,8 @@ _done · 8/8 done_
 | [SPB-150](SPB-150-studio-pro-s-commit-commit-locally-pushed-on-11.md) | Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11) | bug | backlog | P2 | S |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | ready | P3 | S |
-| [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | in-progress | P2 | M |
+| [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
+| [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
 
 ## Closed
 
@@ -320,3 +319,4 @@ _done · 8/8 done_
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
+| [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
