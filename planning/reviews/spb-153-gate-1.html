@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-153 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>On Studio Pro 11.17, Claude commits and pushes by asking Studio Pro directly</h1><div class="tag">SPB-153 · Story · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, when Claude commits or pushes an app on Studio Pro 11.17, it hands the job to our own helper. The helper runs its checks and then asks Studio Pro to do it. Claude isn't allowed to ask Studio Pro itself.</p>
+<p>After this change, on 11.17 Claude asks Studio Pro to commit and push itself, the same way it already asks Studio Pro to change the app. The safety checks stay, but they run automatically in the background each time Claude asks, instead of inside the helper. Those checks are:</p>
+<ul>
+<li>the message doesn't use words the project bans</li>
+<li>none of Claude's own working files are swept into the commit</li>
+<li>the branch exists on the server</li>
+<li>Studio Pro isn't sitting on its sign-in box</li>
+<li>the server doesn't have newer work that would first need combining</li>
+</ul>
+<p>If a check fails, nothing is sent and Claude is told why. Once the push finishes, a second check confirms the work actually reached the server and tells Claude if it was only saved locally.</p>
+<p>Nothing changes for you. Commits and pushes still need no ask from you, and the commit messages, branches and history look the same as today. Pulling, combining with newer work on the server, switching branches and making a new branch stay as they are, because Studio Pro offers no direct way to do those.</p></section>
+
+<section><h2>1. When the server has newer work, what should Claude do?</h2>
+<label><input type="radio" name="q1" value="Stop and use today's route" checked> Stop the direct commit and use today's route, which pulls in and combines the newer work first <i>(recommended: Studio Pro's direct push can't combine, and today's route already handles it)</i></label>
+<label><input type="radio" name="q1" value="Stop and tell Josh"> Stop and tell you</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. Hands-off runs (the ones that work a ticket without you) also commit and push. Change them too?</h2>
+<label><input type="radio" name="q2" value="Leave hands-off runs as they are" checked> Leave them as they are <i>(recommended: the run's own commit step already uses Studio Pro's commit on 11.17, and it only ever pushes to the ticket's branch)</i></label>
+<label><input type="radio" name="q2" value="Change them too"> Change them too, so Claude asks Studio Pro directly there as well</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. Older Studio Pro versions (11.12, 11.15)?</h2>
+<label><input type="radio" name="q3" value="11.17 and later only" checked> 11.17 and later only; older versions keep today's route <i>(recommended: on 11.15 Studio Pro's direct commit got stuck behind its sign-in box and never finished)</i></label>
+<label><input type="radio" name="q3" value="11.15 as well"> 11.15 as well</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-153 Gate 1\n1. Server has newer work: ${g('q1')}\n2. Hands-off runs: ${g('q2')}\n3. Older versions: ${g('q3')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>

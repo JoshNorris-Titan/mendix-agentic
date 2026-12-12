@@ -3,13 +3,13 @@
 
 # Backlog
 
-_151 tickets, 42 open._
+_152 tickets, 43 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 38 |
+| backlog | 39 |
 | ready | 3 |
 | blocked | 1 |
 | done | 100 |
@@ -202,6 +202,7 @@ _done · 8/8 done_
 | [SPB-150](SPB-150-studio-pro-s-commit-commit-locally-pushed-on-11.md) | Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11) | bug | backlog | P2 | S |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | ready | P3 | S |
+| [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | backlog | P2 | M |
 
 ## Closed
 
