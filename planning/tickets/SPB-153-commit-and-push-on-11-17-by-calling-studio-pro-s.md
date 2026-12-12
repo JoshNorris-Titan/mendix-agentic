@@ -31,3 +31,11 @@ Gate 1 approved 2026-12-11 with the recommended answers: the server ahead stops 
 - [ ] A fresh no-context review of the diff, its findings dealt with; released as a plugin version with `release` moved.
 
 ## Notes
+
+**Evidence (2026-12-11)**, all in `planning/reviews/SPB-153-evidence/`:
+- Route and checks: `lib/direct-vc.mjs` (checkBefore / checkAfter), `hooks/guard-handlers.mjs` (lets vc_commit / vc_push through on 11.17+ after the checks; denies on 11.12/11.15, hands-off, subagent; other vc_* denied), `hooks/after-vc.mjs` (PostToolUse and PostToolUseFailure). Josh's-message reading moved to `lib/vc-words.mjs` (guard-vc's tests pass unchanged).
+- Tests: `test/direct-vc.test.mjs`, 14 tests (each check, the version gate, hands-off and subagent, the branch Josh names, the sign-in box, after-reports incl. timeout, the review fixes). Full plugin suite: `full-suite.txt`.
+- Live, SPB-072's Ameristar 11.17.0 copy (port 7800, local bare server), through the real hooks around the real calls (`prove-direct-vc.mjs`): `live-proof.txt` (round 1) and `live-proof-round2.txt` (after the review fixes). Each round: a model change, then a guarded vc_commit ("Committed successfully.", 28.5 s / 23.1 s) reported "committed … Studio Pro note: yes"; a guarded vc_push ("Push succeeded.") reported "level with the checkout"; git confirms HEAD = server with the mx_metadata note; a push with nothing to push denied; a commit after another clone pushed denied ("server has 1 commit(s) … use vc.mjs"), nothing sent.
+- Docs: core.md, the settings.mjs floor rule, version-control SKILL.md, studio-pro-authoring SKILL.md, microflows.md, studio-pro-11.17.md, tested-limits.md, research-notes.md (+ html regenerated).
+- Review: a fresh no-context subagent found no important bugs and three nits, all fixed. (1) after-push checked the server branch by local name instead of the upstream; it now uses the upstream, tested with "fix" tracking origin/ticket/ABC-1. (2) The commit and push shared one state note; there is now one per handler. (3) STEP lookup accepted inherited names like "constructor"; it now uses Object.hasOwn.
+- Seen: vc_commit takes 23–28 s on the Ameristar copy, close to the connection's 30 s limit; a timeout is reported as "may still land, never again".
