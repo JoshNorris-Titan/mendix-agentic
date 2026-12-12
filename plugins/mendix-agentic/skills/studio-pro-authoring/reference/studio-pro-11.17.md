@@ -22,7 +22,7 @@ resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp f
 | Delete | (none; Josh in Studio Pro) | `(delete-document Type Module.Name)`: only when Josh asked for that document to go; the restore point is the whole app |
 | Error check | `ped_check_errors` with `filters.documentNamePrefix` | `(check-errors :type Microflows$Microflow :document MyModule.ACT_X)`; neither filter = whole app |
 | Save | `save-app.ps1` / Studio Pro's save | not needed: every create, update and delete saves itself |
-| Commit, push | Studio Pro's Commit window (`vc.mjs`) | `vc.mjs` still; it uses Studio Pro's own commit and push with no window (`vc_commit` / `vc_push`, which Claude never calls itself) |
+| Commit, push | Studio Pro's Commit window (`vc.mjs`) | Claude calls `vc_commit` then `vc_push` itself (`execute_handler`), no window; the guard checks first and the suite reports from git after (SPB-153). The server ahead: `vc.mjs` |
 | Run the app | `app-run.mjs` | `app-run.mjs` (the `mendix_app` handler; refuses while the model has errors) |
 
 ## Traps found on 11.17.0

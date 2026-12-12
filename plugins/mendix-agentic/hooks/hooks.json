@@ -29,7 +29,7 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 30 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 90 }
         ]
       },
       {
@@ -40,6 +40,12 @@
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 60 }
+        ]
+      },
       {
         "matcher": "^ToolSearch$",
         "hooks": [
@@ -60,6 +66,12 @@
       }
     ],
     "PostToolUseFailure": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 60 }
+        ]
+      },
       {
         "matcher": "^mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script)$",
         "hooks": [

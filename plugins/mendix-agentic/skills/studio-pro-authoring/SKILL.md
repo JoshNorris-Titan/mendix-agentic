@@ -82,10 +82,13 @@ current record is `reference/tested-limits.md`.
   unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
   changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
   on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
-- **Never call `vc_commit` or `vc_push` yourself.** A direct call (through `execute_handler`) is
-  blocked by the guard. Commits, pushes and pulls of the app go through the `version-control` skill
-  (`vc.mjs`), which presses Studio Pro's own Version Control (on 11.17, those same handlers, after its own
-  checks) and needs no ask: commit and push a finished change once its review and checks are done.
+- **Commit and push: on 11.17 and later, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+  On 11.17+ the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
+  then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
+  reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the
+  commit was made and the push reached the server. Tell Josh that. On 11.12 and 11.15 a direct call is
+  blocked: commits and pushes go through the `version-control` skill (`vc.mjs`). Pull and branch changes
+  always do. Neither needs an ask: commit and push a finished change once its review and checks are done.
   Never commit, push or pull the checkout with plain git. Helper agents don't commit; a hands-off run
   commits through its own `commit.mjs`.
 - **Running and stopping the app is allowed** where the workspace allows it

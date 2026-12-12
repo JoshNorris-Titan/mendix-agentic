@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.32.0 (2026-12-11)
+
+**What a project must do:**
+- Nothing. Projects on 11.12 and 11.15 see no change.
+
+**On Studio Pro 11.17 and later, Claude commits and pushes by calling Studio Pro directly (SPB-153).** Claude now
+calls the connection's `vc_commit` and then `vc_push` itself. Before, it ran `vc.mjs`, which made the same calls.
+Before each call, the handler guard runs the checks `vc.mjs` makes:
+- the message (no dash first, nothing `outward.forbid` bans)
+- a branch Josh's latest message names must be the one checked out
+- no agent files among the changes
+- the branch is on the server, the server can be reached, and it has nothing the branch lacks
+- a push has something to push
+- Studio Pro isn't showing its sign-in box
+
+A failed check is a deny with the reason, and nothing is sent. After each call, `after-vc.mjs` reads git and tells
+Claude whether the commit was made (with Studio Pro's note) and whether the push reached the server. A call that
+timed out is reported as "may still land, never send it again".
+- **The server has newer work:** the direct call is denied and points to `vc.mjs commit` / `vc.mjs pull`, which
+  combine through Studio Pro. Pull, switch and new branch always go through `vc.mjs`.
+- **Unchanged:** 11.12 and 11.15 (direct calls still denied; `vc.mjs` as before), hands-off runs (`commit.mjs`),
+  and subagents (no commits).
+- Proven on an Ameristar 11.17 copy through the real hooks. `vc_commit` took 28.5 s there, close to the connection's
+  30 s limit; a timeout is reported as above.
+- Josh's-message reading moved from `guard-vc.mjs` into `lib/vc-words.mjs`, shared by both guards; no change in
+  behaviour.
+
 ## 2.31.0 (2026-12-11)
 
 **What a project must do:**

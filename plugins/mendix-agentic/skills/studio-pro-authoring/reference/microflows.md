@@ -122,8 +122,8 @@ silently. No `Events` folder: there are no event handlers.
   `mendix-nanoflows` skill, and check `tested-limits.md` for the current version's result.
 - Ignore `microflow-common`'s output format ("a single completion line"). The starter's gates
   decide what you report.
-- Never call the `vc_commit` or `vc_push` handlers yourself. Commits and pushes of the app go
-  through the `version-control` skill (`vc.mjs`).
+- Commits and pushes of the app: `vc_commit` then `vc_push` yourself on 11.17 and later (the guard checks
+  first); on 11.12 and 11.15 the `version-control` skill (`vc.mjs`).
 
 ## After the write
 

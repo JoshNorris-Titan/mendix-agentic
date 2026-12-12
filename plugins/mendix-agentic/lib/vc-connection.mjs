@@ -5,8 +5,8 @@
 // handlers, and on 11.15 vc_commit outlasts the connection's 30 s limit on a call and makes no commit (SPB-069, tried
 // twice on an Ameristar copy; the spike for 11.15 is its own ticket). MIN_VERSION is the first version proven.
 //
-// Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude itself never calls
-// vc_* (hooks/guard-handlers.mjs denies it); these two scripts are the route, after their own checks.
+// Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude's own direct
+// vc_commit / vc_push (11.17 on, SPB-153) are checked by hooks/guard-handlers.mjs with lib/direct-vc.mjs instead.
 //
 // open(port, { mpr }) → null when the connection doesn't answer or has no vc_commit and vc_push; else
 //   { changes(), commits(), commit(message), push() }.

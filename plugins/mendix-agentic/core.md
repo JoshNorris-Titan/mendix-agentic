@@ -26,8 +26,8 @@ setting below loosens one, or Josh's word for that session only.
   loosens this.
 - **Review agents can't write.** No setting loosens this.
 - **The command line never writes the model** (mxcli, mx). No setting loosens this.
-- **Claude never calls `vc_commit` or `vc_push` on the Studio Pro connection directly.** Commits and
-  pushes of the app go through the `version-control` skill (`vc.mjs`) or a hands-off run's `commit.mjs`.
+- **Claude calls `vc_commit` / `vc_push` directly only on 11.17+, after the suite's checks.** Elsewhere
+  (11.12, 11.15, a hands-off run, a subagent) commits go through `vc.mjs` or the run's `commit.mjs`.
   Named exception: `autonomous.commitVia: "studio-pro"`, which has a hands-off run's `commit.mjs` commit
   and push through Studio Pro's own Version Control instead of git.
 - **Before the first model write, the connection is proven to be this checkout's app, and the

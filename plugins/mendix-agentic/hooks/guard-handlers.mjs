@@ -3,17 +3,24 @@
 // 11.15 exposes extra handlers behind execute_handler, among them vc_commit and vc_push
 // (commit and push the Mendix app through Studio Pro) and mendix_app (run, stop, status).
 // No shell hook sees these, so this hook applies the suite's rules to them:
-//   * vc_commit / vc_push: denied to Claude directly. The version-control skill's vc.mjs (and a hands-off run's
-//     commit.mjs) call them themselves, after their own checks (lib/vc-connection.mjs); this is the only route.
+//   * vc_commit / vc_push on Studio Pro 11.17 and later: Claude calls them itself (SPB-153), in the main session of a
+//     session Josh drives, after lib/direct-vc.mjs's checks (vc.mjs's checks for a commit and a push); a refusal is a
+//     deny with the reason. It notes HEAD for hooks/after-vc.mjs, which says afterwards what really happened.
+//     Denied everywhere else: on 11.12 and 11.15 (version-control's vc.mjs is the route), in a hands-off run (its
+//     commit.mjs), and to a subagent (version control is the main session's).
+//   * Any other vc_* handler: denied; pull, combine and branch changes go through version-control (vc.mjs).
 //   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
 //     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise asks. status passes.
 //   * Anything else (translation, knowledge base, Marketplace search/install) passes;
 //     before-write takes a restore point before a Marketplace install.
 // Fails closed: an execute_handler call this hook cannot read is denied.
-import { readEvent, reply, loadProject, projectDir } from "./lib.mjs";
+import fs from "node:fs";
+import { readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";
+import { checkBefore, directRoute, noteFile, stepOf } from "../lib/direct-vc.mjs";
+import { latestWords } from "../lib/vc-words.mjs";
 
-const out = (decision, reason) =>
-  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } });
+const out = (decision, reason, context) =>
+  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", ...(decision ? { permissionDecision: decision, permissionDecisionReason: reason } : {}), ...(context ? { additionalContext: context } : {}) } });
 
 const event = readEvent();
 if (!event) {
@@ -23,11 +30,31 @@ if (!event) {
 const input = event.tool_input || {};
 const name = String(input.name || "").toLowerCase();
 const action = String((input.payload && input.payload.action) || "").toLowerCase();
+const VIA_VC = "Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push";
 
 if (!name) {
   out("deny", "BLOCKED: execute_handler call without a handler name.");
-} else if (name === "vc_commit" || name === "vc_push" || /^vc_/.test(name)) {
-  out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push; don't call the handler directly.`);
+} else if (stepOf(name)) {
+  const dir = projectDir(event);
+  const project = loadProject(dir);
+  const step = stepOf(name);
+  if (process.env.MENDIX_AUTONOMOUS_RUN) out("deny", `BLOCKED: a hands-off run commits and pushes through its commit.mjs, not '${name}'.`);
+  else if (event.agent_id || event.agent_type) out("deny", "BLOCKED: a subagent doesn't commit or push; the main session does.");
+  else if (!project) out("deny", `BLOCKED: '${name}' changes the Mendix app's version control, and this isn't a suite workspace (no readable .claude/mendix-project.json). ${VIA_VC}.`);
+  else if (!directRoute(project)) out("deny", `BLOCKED: '${name}' is called directly only on Studio Pro 11.17 and later; this project is on ${project.studioProVersion || "an unknown version"}. ${VIA_VC}; don't call the handler directly.`);
+  else {
+    const said = event.transcript_path ? (latestWords(event.transcript_path)?.text ?? null) : null;
+    let r;
+    try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
+    if (!r.ok) out("deny", `BLOCKED: ${r.reason}. Nothing was sent to Studio Pro.`);
+    else {
+      // what HEAD was, for after-vc.mjs to tell a commit made from one that wasn't
+      try { stateDir(dir); fs.writeFileSync(noteFile(dir, name), JSON.stringify({ toolUseId: event.tool_use_id ?? null, handler: name, head: r.head, branch: r.branch, at: new Date().toISOString() })); } catch {}
+      out(null, null, `guard-handlers: the ${step} on ${r.branch} passed the suite's checks${r.notes.length ? ` (${r.notes.join("; ")})` : ""}.${step === "commit" ? " A commit doesn't push: call vc_push next." : ""} After Studio Pro answers, the suite checks git and says what happened; tell Josh that.`);
+    }
+  }
+} else if (/^vc_/.test(name)) {
+  out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. ${VIA_VC}; don't call the handler directly.`);
 } else if (name === "mendix_app" && action !== "status") {
   const project = loadProject(projectDir(event));
   if (!(project && project.allowRunApp === true)) {
