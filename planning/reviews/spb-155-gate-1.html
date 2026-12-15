@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-155 Gate 1 — screen demos for tutorials and feature demos</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Screen demos that work as tutorials and feature demos, not only as proof</h1><div class="tag">SPB-155 (SPB-156 to SPB-165) · Feature, plus fixes to bugs found on the way · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today the video Claude records is built to prove to you that a change works. Used for anything else, it falls short. Watching the 66 videos already made shows why:</p>
+<ul>
+<li>You can't see what was clicked.</li>
+<li>Test names, a real colleague's email address, the chat bubble and the update banner are on screen.</li>
+<li>The caption covers the very button it talks about.</li>
+<li>Videos open on the sign-in page and end on Cancel or a blank page.</li>
+<li>Many run close to two minutes, with long stretches where nothing moves.</li>
+</ul>
+<p>The help-page tutorials only got made by working around the recorder, and one of them really sent an email to seven people.</p>
+<p>After this work, Claude can be asked for three kinds of video: proof for you (as today), a feature demo for a client or sprint review, or a how-to tutorial for the people who use the app. All three get:</p>
+<ul>
+<li>a pointer that moves to each thing clicked, and a way to circle or zoom on what matters;</li>
+<li>captions that move out of the way and disappear when their screen does;</li>
+<li>a sharper picture;</li>
+<li>a check on the finished video that catches a sign-in opening, a frozen stretch, a video that runs too long, or an ending on a blank page, before you ever see it.</li>
+</ul>
+<p>Demos and tutorials also get:</p>
+<ul>
+<li>a title card and an end card;</li>
+<li>one task per video, kept short;</li>
+<li>test data, the chat bubble and the banner kept off camera;</li>
+<li>a subtitle file and a written step list with pictures, to go under the video on a help page;</li>
+<li>a copy that plays in PowerPoint and Teams.</li>
+</ul>
+<p>They go to a folder meant for sharing instead of the private one. Several feature videos can be joined into one release video with a chapter card between each, and a change can be shown before and after.</p>
+<p>Underneath, the recorder becomes much less fragile, which is why the earlier sessions stopped using it. Today a typo freezes the video for 30 seconds, it doesn't notice the app's error messages, and a cut-off run leaves a sign-in hanging. Claude can also look around the app without leaving a video behind, which is what produced most of the stray videos for TT-852.</p>
+<p><b>Where this differs from the audit:</b> I'd leave a spoken voice-over out of this round. The subtitle file makes it easy to add later. I'd also keep re-recording the 30 Titan Time help videos as your decision, since that's work in Titan Time, not in the suite. Both are questions below.</p>
+<p><b>Two existing videos need a look whatever we decide:</b> a WebCoQuote proof video says a column is hidden while it is plainly showing, and the Titan Time help videos on dev show a real colleague's name and email.</p></section>
+
+<section><h2>The plan (this session, in this order)</h2>
+<ol class="plan">
+<li><span class="id">SPB-156</span> Make the recorder fail fast and fit how Mendix screens behave, so nothing has to work around it.</li>
+<li><span class="id">SPB-157</span> Let Claude look at a screen, take stills and try phone size without recording a video.</li>
+<li><span class="id">SPB-158</span> Show the pointer, click marks, a highlight, hover and zoom.</li>
+<li><span class="id">SPB-159</span> Captions that move out of the way, clear on their own, hold for as long as they take to read, and leave a subtitle file and a step list.</li>
+<li><span class="id">SPB-160</span> The three kinds of video, with title and end cards, length limits, the sharing folder, and instructions that trigger on "tutorial", "how-to" and "demo the feature".</li>
+<li><span class="id">SPB-161</span> Keep test data and clutter off camera, and prepare and clean up demo data out of shot.</li>
+<li><span class="id">SPB-162</span> Check every finished video automatically and trim the ending.</li>
+<li><span class="id">SPB-163</span> A sharper picture, a tutorial size, and copies that play in PowerPoint and Teams.</li>
+<li><span class="id">SPB-164</span> Before/after videos, joined release videos, and bring the release-summary skill up to date.</li>
+<li><span class="id">SPB-165</span> The two existing videos above, as you choose below.</li>
+</ol>
+<p>Each step is proven by recording on the throwaway app and reviewed by a fresh reviewer with no context. Everything ships at the end as one suite release.</p></section>
+
+<section><h2>1. Where should shareable tutorials and demos be saved?</h2>
+<label><input type="radio" name="q1" value="Desktop artifacts, tutorials and demos folders per project" checked> In the artifacts folder, in separate tutorials and demos folders for each project <i>(recommended: on studio-box that folder already gives you a link, and proof videos keep their private folder)</i></label>
+<label><input type="radio" name="q1" value="Inside the project's own folder"> Inside the project's own folder</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. A copy that plays in PowerPoint and Teams needs a free video tool on each computer. How should it get there?</h2>
+<label><input type="radio" name="q2" value="Install it automatically into the suite's own folder" checked> The suite installs it once, into its own folder, the first time a copy is asked for <i>(recommended: nothing for you to do, and it stays out of the rest of the computer)</i></label>
+<label><input type="radio" name="q2" value="Only use it if already installed"> Only when you've installed it yourself; otherwise say how</label>
+<label><input type="radio" name="q2" value="Skip the PowerPoint copy"> Skip that copy for now</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. Spoken voice-over?</h2>
+<label><input type="radio" name="q3" value="Leave voice-over out; subtitle file only" checked> Leave it out this round; write the subtitle file so it can be added later <i>(recommended: a computer voice adds a lot of work, and help videos usually play muted)</i></label>
+<label><input type="radio" name="q3" value="Add Windows' built-in voice"> Add it now with Windows' own built-in voice</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>4. Should the pointer and click marks show in proof videos too?</h2>
+<label><input type="radio" name="q4" value="Yes, all three kinds" checked> Yes, in all three kinds <i>(recommended: the TT-852 and WebCoQuote proofs were hard to follow without it)</i></label>
+<label><input type="radio" name="q4" value="Only demos and tutorials"> Only in demos and tutorials</label>
+<label><input type="radio" name="q4" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>5. Besides the throwaway app, should I re-record one existing Titan Time help video on dev as a before/after?</h2>
+<label><input type="radio" name="q5" value="Yes, one help video on dev, look-only" checked> Yes, one video, recorded look-only so nothing is saved or sent on dev <i>(recommended: it shows the improvement on a real screen you already know)</i></label>
+<label><input type="radio" name="q5" value="Throwaway app only"> No, the throwaway app only</label>
+<label><input type="radio" name="q5" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>6. The two existing videos (SPB-165)</h2>
+<label><input type="radio" name="q6" value="Check the WebCoQuote caption now; leave the Titan Time help videos to Josh" checked> Check the WebCoQuote caption this session. Leave the Titan Time help videos for you to decide once the new version ships <i>(recommended: re-recording 30 videos is Titan Time work, not suite work)</i></label>
+<label><input type="radio" name="q6" value="Also re-record all Titan Time help videos this session"> Also re-record all 30 Titan Time help videos this session with the new tutorial kind</label>
+<label><input type="radio" name="q6" value="Leave both for later"> Leave both for later</label>
+<label><input type="radio" name="q6" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-155 Gate 1\n1. Where shareable videos go: ${g('q1')}\n2. PowerPoint/Teams copy: ${g('q2')}\n3. Voice-over: ${g('q3')}\n4. Pointer in proofs: ${g('q4')}\n5. Titan Time before/after: ${g('q5')}\n6. Existing videos: ${g('q6')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>

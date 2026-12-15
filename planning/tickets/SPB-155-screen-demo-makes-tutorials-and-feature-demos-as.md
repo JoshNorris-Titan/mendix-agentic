@@ -1,0 +1,29 @@
+---
+id: SPB-155
+title: screen-demo makes tutorials and feature demos as well as proof
+type: epic
+status: backlog
+priority: P2
+epic: 
+estimate: XL
+assignee: josh
+labels: [screen-demo]
+depends_on: []
+requested_by: 
+---
+
+# SPB-155 — screen-demo makes tutorials and feature demos as well as proof
+
+## Context
+
+Josh asked (2026-12-15) to improve the screen-demo skill so it can make end-user tutorials and stakeholder feature demos, not only proof of a ticket's change. Audit of 2026-12-15: ten no-context agents, five on the skill (tutorial lens, stakeholder-demo lens, scripts, instructions, outside practice) and five that watched the 66 recordings in studio-box's Desktop\artifacts\recordings (30 Titan Time help-page tutorials, ticket proofs for TT-728/851/852/854/855 and WebCoQuote JJ4784-63). Contact sheets from that review: C:\Users\josh52\AppData\Local\Temp\claude\s\654228338010\scratchpad\recordings-review\.
+
+The headline finding: the skill is built to prove a change to Josh. Every tutorial and demo problem traces back to that — no visible pointer, test data and clutter on screen, captions covering the buttons they describe, long videos with dead time, stale captions, sign-in filmed, text too small for a help page. The help-page set worked around it with hand-made captions, highlights and helpers that bypassed the library (and its look-only check).
+
+## Acceptance criteria
+
+- [ ] Every child ticket is done or cancelled with a reason
+- [ ] Released as one mendix-agentic plugin version with `release` moved
+
+## Notes
+

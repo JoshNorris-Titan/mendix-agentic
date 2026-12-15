@@ -3,13 +3,13 @@
 
 # Backlog
 
-_153 tickets, 43 open._
+_164 tickets, 54 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 38 |
+| backlog | 49 |
 | ready | 4 |
 | blocked | 1 |
 | done | 101 |
@@ -62,6 +62,23 @@ _done · 8/8 done_
 | [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | done | P1 | M |
 | [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15 | spike | done | P3 | S |
 | [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | done | P2 | M |
+
+### SPB-155 — screen-demo makes tutorials and feature demos as well as proof
+
+_backlog · 0/10 done_
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-156](SPB-156-recording-helpers-fail-fast-and-fit-mendix.md) | Recording helpers fail fast and fit Mendix | story | backlog | P2 | M |
+| [SPB-157](SPB-157-look-at-a-screen-without-recording-it-probe-stil.md) | Look at a screen without recording it — probe, stills and device sizes | story | backlog | P2 | S |
+| [SPB-158](SPB-158-show-the-viewer-what-is-clicked-pointer-highligh.md) | Show the viewer what is clicked — pointer, highlight, hover and zoom | story | backlog | P2 | M |
+| [SPB-159](SPB-159-captions-that-stay-out-of-the-way-and-leave-a-su.md) | Captions that stay out of the way and leave a subtitle file | story | backlog | P2 | M |
+| [SPB-160](SPB-160-three-kinds-of-recording-proof-feature-demo-and.md) | Three kinds of recording — proof, feature demo and tutorial | story | backlog | P2 | M |
+| [SPB-161](SPB-161-keep-test-data-and-clutter-off-camera.md) | Keep test data and clutter off camera | story | backlog | P2 | M |
+| [SPB-162](SPB-162-check-every-finished-video-automatically.md) | Check every finished video automatically | story | backlog | P2 | M |
+| [SPB-163](SPB-163-sharper-video-and-formats-people-can-play.md) | Sharper video and formats people can play | story | backlog | P2 | M |
+| [SPB-164](SPB-164-before-and-after-release-reels-and-deployment-su.md) | Before and after, release reels and deployment-summary catch-up | story | backlog | P2 | M |
+| [SPB-165](SPB-165-existing-recordings-webcoquote-close-line-captio.md) | Existing recordings — WebCoQuote close-line caption and the Titan Time help videos' real data | bug | backlog | P2 | M |
 
 ### No epic
 
