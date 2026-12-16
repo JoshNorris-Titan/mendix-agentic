@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, statSync, existsSync } from "node:fs";
 import { dirname, join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
+import { subtitlesBeside, trackTag, vttDataUrl } from "../../../lib/video-subtitles.mjs";
 
 const specPath = process.argv[2];
 if (!specPath) { console.error("usage: node build-page.mjs <spec.json>"); process.exit(2); }
@@ -14,16 +15,19 @@ const out = join(dir, spec.output || "changes.html");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// Each video is embedded once, as its <video> src; the download link copies it at load time.
+// Each video is embedded once, as its <video> src; the download link copies it at load time. Its subtitles go in
+// with it (SPB-175): the video's `subtitles` file, else the .vtt beside it with the same name.
 const missing = [];
 const video = (v) => {
   const p = join(dir, v.file);
   if (!existsSync(p)) { missing.push(v.file); return ""; }
   const type = /\.mp4$/i.test(v.file) ? "video/mp4" : "video/webm";
   const data = `data:${type};base64,` + readFileSync(p).toString("base64");
+  const subs = v.subtitles ? join(dir, v.subtitles) : subtitlesBeside(p);
+  if (v.subtitles && !existsSync(subs)) { missing.push(v.subtitles); return ""; }
   return `
         <figure>
-          <video controls preload="metadata" src="${data}"></video>
+          <video controls preload="metadata" src="${data}">${subs ? trackTag(vttDataUrl(subs)) : ""}</video>
           <figcaption><span>${v.label ? esc(v.label) + " · " : ""}<span class="dur"></span></span><a class="dl" href="#" download="${esc(v.download || basename(v.file))}">Download video</a></figcaption>
         </figure>`;
 };

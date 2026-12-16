@@ -113,11 +113,13 @@ is also the fallback when the browser's frames can't be had (a `CAPTURE` line sa
   `NO-PASSWORD`; `reference/writing-a-demo.md` says what to do. Every sign-in is signed out again.
 - **Look, don't change.** Unless an account in `screenDemo.deployed.changeAccounts` is signed in
   (never on production), a deployed run is look only, in two layers:
-  - **At the network.** The app's requests that change data are refused before they leave the
-    browser: a commit, a delete, and a call to a microflow whose name reads as a change
-    (`ACT_Week_Save`). Whatever caused them (a click, an on-change action, a pick, `d.page`), the
-    step fails with `LOOK-ONLY` naming the request, and nothing is saved. Reads, sign-in and
-    sign-out go ahead.
+  - **At the network.** A commit, a delete or an offline sync carrying changes is refused before it
+    leaves the browser, whatever caused it, and the step fails with `LOOK-ONLY` naming the request.
+    Reads, sign-in and sign-out go ahead. Mendix 10 and 11 call microflows by an id with no name, so
+    an unnamed microflow call goes ahead only while a step is acting or within 5 s after; one that
+    no step started is refused. **The limit:** a microflow that an allowed step starts can still
+    save on the server, where the browser can't see it. The word check on the control below is
+    what guards that, so it matters.
   - **On the control.** `click()` refuses a control whose caption or widget name reads as a change,
     and any control with no caption; `type()`, `pick()` and `radio()` refuse a widget whose name
     does; `ok()` refuses a box that asks a question. The full word list is in
@@ -240,8 +242,8 @@ dot) also gets a still of just that part (`d.shot(file, { target })`).
   retries once. (Deployed) wrong account or password, or the sign-in fields in settings don't match
   the environment's sign-in page.
 - **LOOK-ONLY**: the step would change data on a deployed environment: the control reads as a change,
-  the box asks a question, or the app's save or delete request was refused at the network (the
-  request is named). Show it with `hover()` and a caption, use a change account (not on production),
+  the box asks a question, or a request was refused at the network (named: a save, a delete, or a
+  microflow call no step started, such as a timer's). Show it with `hover()` and a caption, use a change account (not on production),
   or leave the step out.
 - **MUST NOT APPEAR** (production): a `screenDemo.mustNotAppear` entry was on screen; the run stopped
   and no MP4 was made. Mask or hide it, or leave that screen out.

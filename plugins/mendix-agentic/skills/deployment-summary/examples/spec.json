@@ -15,7 +15,7 @@
       "key": "EX-112", "who": ["Sales"],
       "title": "Quotes open on the most recent first",
       "body": "The quote list now opens with the newest quote at the top, so the one a salesperson is working on is the first thing they see.",
-      "videos": [{ "file": "EX-112 - Newest quotes first.webm", "download": "EX-112.webm" }]
+      "videos": [{ "file": "EX-112 - Newest quotes first.mp4", "download": "EX-112.mp4" }]
     },
     {
       "key": "EX-118", "who": ["Managers"],
@@ -23,8 +23,8 @@
       "body": "Managers can approve a quote straight from the list. Opening it still works for a closer look.",
       "note": "The button is not pressed in the video, to avoid changing test data.",
       "videos": [
-        { "file": "EX-118 (1 of 2) - Approve from the list.webm", "label": "Part 1: the list", "download": "EX-118-part1.webm" },
-        { "file": "EX-118 (2 of 2) - Opening a quote.webm", "label": "Part 2: opening a quote", "download": "EX-118-part2.webm" }
+        { "file": "EX-118 (1 of 2) - Approve from the list.mp4", "label": "Part 1: the list", "download": "EX-118-part1.mp4" },
+        { "file": "EX-118 (2 of 2) - Opening a quote.mp4", "label": "Part 2: opening a quote", "download": "EX-118-part2.mp4" }
       ]
     }
   ],

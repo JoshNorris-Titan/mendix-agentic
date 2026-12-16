@@ -43,9 +43,10 @@ mendix-starter; its history is in `CHANGELOG.md`.
   lets the plan and the review level go through unless the plan finds something Gate 1 never
   mentioned (`gate-2-plan`). Beside them: `next-task` (the top of the list the project keeps, or
   its board, or in list-mine mode every board ticket assigned to Josh; read-only on the board),
-  `screen-demo` (a
-  captioned recording of the change: the local app when review closes, or a deployed
-  environment once deployed, by `screenDemo.target`), `handoff`,
+  `screen-demo` (captioned videos made in a hidden browser: proof that a ticket's change
+  works, recorded on the local app when review closes or on a deployed environment once deployed,
+  by `screenDemo.target`; feature demos and how-to tutorials to share; release videos and
+  before-and-after videos), `handoff`,
   `design-options` (the helper workflow behind Gate 1's design levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos). The cloud skills
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
@@ -129,11 +130,15 @@ the workspace doctor and session start name each one to delete or rename.
 | `cloud.subdomain` | none | the app's Cloud subdomain, another way logs and builds find the app |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
 | `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run after the work, `"deployed"` a deployed development, sandbox or test environment once the change is deployed |
-| `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment not named production or prod, or `<app>-sandbox.mxapps.io`); without it nothing is recorded there |
+| `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment with no production word in it (prod, production, prd, live), or `<app>-sandbox.mxapps.io`; any address when `screenDemo.deployed.production` is on); without it nothing is recorded there |
+| `screenDemo.deployed.production` | `false` | `true`: the deployed address is production. It is then always look only (change accounts too), and it is the only place the name checks run; dev and test hold test data and are never checked |
+| `screenDemo.deployed.environment` | none | the deployed environment's name (`"acceptance"`); a production word in it makes the address count as production, so it is refused unless `production` is on |
 | `screenDemo.deployed.signInPath`, `usernameField`, `passwordField`, `signInButton`, `passwordEnv` | Mendix's standard `/login.html`, `#usernameInput`, `#passwordInput`, `#loginButton`, `MX_DEV_PASSWORD` | the deployed environment's sign-in page, for an app with its own (Titan Time) |
-| `screenDemo.deployed.changeAccounts` | `[]` | test accounts that may press buttons that change data there; anyone else only looks |
+| `screenDemo.deployed.changeAccounts` | `[]` | test accounts that may press buttons that change data there (never on production); anyone else only looks |
+| `screenDemo.capture` | `"screencast"` | how a video is made: `"screencast"` the browser's own frames, encoded sharp by the suite; `"playwright"` Playwright's recorder (blurrier; also the fallback) |
+| `screenDemo.mustNotAppear` | `[]` | names and details that must never be on screen on production (plain text, or `/pattern/flags`); one that shows stops the run and no MP4 is made. Checked on production only |
 | `screenDemo.hide` | `[]` | selectors hidden in every recording: clutter a viewer shouldn't see (a chat bubble, a release banner, a feedback tab) |
-| `screenDemo.mask` | `{}` | text swapped in every recording, `{ "<text>": "<shown instead>" }`; a key written `/pattern/flags` is a regular expression. For test names and real addresses (`{ "manual_consultant": "Jordan Smith" }`) |
+| `screenDemo.mask` | `{}` | text swapped in every demo and tutorial (a proof shows the app as it is), `{ "<text>": "<shown instead>" }`; a key written `/pattern/flags` is a regular expression. To dress a video (`{ "manual_consultant": "Jordan Smith" }`) |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
 | `trustWorkspace` | `true` | the hands-off kickoff trusts the workspace in Claude Code before it starts a session, so the project's own `permissions.allow` applies there (it writes only this workspace's entry in `~/.claude.json`, keeping a `.mendix-agentic.bak` copy; `node lib/workspace-trust.mjs` does the same by hand, `--check` only looks). `false`, or a value that isn't `true` or `false` (read as `false`; unset or `null` takes the default): the suite never trusts it. It never takes away trust given earlier |

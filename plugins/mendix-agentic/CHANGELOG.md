@@ -35,8 +35,9 @@
 - **Joining and formats.** `reel.mjs` joins videos (its own list or a `deployment-summary` spec) into one MP4 with a
   card before each, and makes a before-and-after video, one after the other or side by side. `export.mjs` makes an MP4
   or a GIF of any recording.
-- `deployment-summary` records with the demo kind, can record the deployed environment, and links one video for the
-  whole release; its page plays `.mp4` files. `role-screens.mjs` no longer leaves a video behind.
+- `deployment-summary` records with the demo kind, can record the deployed environment, and can join every ticket's
+  video into one release video beside the page (`reel.mjs`; the page itself doesn't link it); its page plays `.mp4`
+  files. `role-screens.mjs` no longer leaves a video behind.
 - Tested against a stand-in Mendix page (`test/fixtures/screen-demo-app`) in the suite's Chromium; those tests skip
   when Playwright isn't installed.
 

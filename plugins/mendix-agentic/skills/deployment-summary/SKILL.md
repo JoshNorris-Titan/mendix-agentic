@@ -83,9 +83,10 @@ Each ticket's Gate 4 `screen-demo` recording is the first choice:
 `Desktop\artifacts\recordings\<project>\<ticket>\`. Watch its contact sheet before using it; a
 recording from before a later fix is out of date.
 
-A ticket with no recording gets one through `screen-demo` as a **demo** (`kind: "demo"`,
-`folder: "<app>-<environment>-<yyyy-mm-dd>"`, a `title` per video): the app drawn larger, title and end
-cards, subtitles and an `.mp4`. Record the environment being summarised (`target: "deployed"`, its
+A ticket with no recording gets one through `screen-demo` as a **demo** (`kind: "demo"`, a `title` per
+video, and a `folder` in kebab-case, lower case with dashes, such as `"titan-time-acceptance-2026-12-15"`;
+a name with capitals or spaces is refused): the app drawn larger, title and end cards, subtitles and an
+`.mp4`. Record the environment being summarised (`target: "deployed"`, its
 *A deployed environment* rules) when `screenDemo.deployed.url` names it; otherwise the local run,
 which must hold the new build (the checkout at `<new>` or later): say which in the page's footer.
 Follow `screen-demo`'s own rules; the ones that matter most here:
@@ -93,21 +94,28 @@ Follow `screen-demo`'s own rules; the ones that matter most here:
 - **Probe before recording**, with `startDemo({ record: false })` and `d.probe()`: it leaves no video.
 - **Look, don't change** when the data matters to someone: `d.hover()` the button that writes, caption
   what it does, and say it is not pressed; the page repeats that as the ticket's `note`.
-- **Keep test names off camera** with the project's `screenDemo.mask` and `screenDemo.hide`; read the
-  `ON SCREEN` line each run prints.
+- **Test data is fine off production.** A development or test environment holds test data, and nothing
+  there is flagged. `screenDemo.mask` and `screenDemo.hide` can still dress the video (a believable
+  name, no chat bubble). On production (only with `screenDemo.deployed.production`), names in
+  `screenDemo.mustNotAppear` stop the run, and the `ON SCREEN` line lists test-looking names.
 - **Changes outside the page** (a favicon, a tab title): `d.tab()` draws the tab; say so in the caption.
 - Run the scripts one after another and Read each contact sheet (`CONTACT` line).
 
 **One video for the whole release:** once the spec (step 7) is written,
 `node "${CLAUDE_PLUGIN_ROOT}/skills/screen-demo/scripts/reel.mjs" <spec.json>` joins every ticket's
-videos, each after a card with its title, into `<output>-reel.mp4` beside the page. Link it in the
-page's intro and the folder's `README.txt`.
+videos, each after a card with its title, into `<output>-reel.mp4` beside the page, and prints its
+contact sheet and checks. Name it in the folder's `README.txt`, and say in the page's intro that one
+video of every change is in the folder. The page doesn't link it: the page travels on its own, and the
+reel would double its size.
 
 ## 6. The folder
 
-`Desktop\artifacts\<app>-<environment>-demos-<yyyy-mm-dd>\`. Copy each video in as
-`<KEY>-<n> - <plain title>.mp4` (the `.webm` where there is no MP4; `… (1 of 2) - …` when there are two), and write a `README.txt` with
-one plain line per ticket. The originals stay where `screen-demo` put them.
+`Desktop\artifacts\<app>-<environment>-demos-<yyyy-mm-dd>\`, in kebab-case
+(`titan-time-acceptance-demos-2026-12-15`). Copy each video in as `<KEY>-<n> - <plain title>.mp4`
+(`… (1 of 2) - …` when there are two), and its subtitles beside it under the same name with `.vtt`, so
+the page shows them. A recording with no MP4 gets one first:
+`node "${CLAUDE_PLUGIN_ROOT}/skills/screen-demo/scripts/export.mjs" <video.webm> mp4`. Write a `README.txt`
+with one plain line per ticket. The originals stay where `screen-demo` put them.
 
 ## 7. The page
 
@@ -125,7 +133,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/deployment-summary/scripts/check-page.mjs" <p
 ```
 
 `build-page` embeds each video **once** (its `<video>` src; the download link copies it at load,
-which halves the file), fills in each video's length from the file, and zips the page beside it.
+which halves the file) with its subtitles (the `.vtt` of the same name beside it, or the video's
+`subtitles` field), fills in each video's length from the file, and zips the page beside it.
 `check-page` (run from the workspace root; it uses the suite's Playwright, as `screen-demo` does) confirms every video
 loads, every download link is wired, no script error, and no sideways scroll at 400 px. Fix and
 rebuild once if it fails.
@@ -139,9 +148,10 @@ page with video is far past the 16 MB publish limit.
 Start-Process "<page.html>"; explorer.exe /select,"<page.zip>"
 ```
 
-"Compress it" means **zip it**, not re-encode the videos (Playwright's bundled ffmpeg cannot decode
-the VP8 it records). If the zip is over 25 MB, say it is too big for most email and suggest a shared
-drive or Teams.
+"Compress it" means **zip it**. The MP4s are already small: screen-demo encodes them at a quality that
+keeps small text readable and takes still stretches out. Re-encoding them smaller would blur the text,
+so don't, even though the suite's full ffmpeg could. If the zip is over 25 MB, say it is too big for
+most email and suggest a shared drive or Teams, or fewer videos on the page.
 
 Report in the quiet-mode shape: the page and zip paths, which videos were reused and which recorded,
 any video that describes a step instead of showing it, and ticket statuses that don't match the

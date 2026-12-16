@@ -137,8 +137,22 @@ A probe looks at a screen and leaves no video. Write one before every recording.
 On a deployed environment, unless the signed-in account is in `screenDemo.deployed.changeAccounts`, and
 always on production:
 
-- The app's requests that change data are refused at the network: a commit, a delete, and a call to a
-  microflow whose name reads as a change. The step fails with `LOOK-ONLY` naming the request.
+- At the network, the app's requests to the server are sorted like this. A refusal fails the step
+  with `LOOK-ONLY` naming the request.
+  - A commit, a delete, and an offline sync (`synchronize_objects`) carrying changes or deletes:
+    always refused.
+  - A data source's read (a `runtimeOperation` with `options`): always goes ahead.
+  - A microflow call. Mendix 10 and 11 send it as a `runtimeOperation` with an operation id and no
+    name (it carries `validationGuids` or `asyncid`), so it can't be read. It goes ahead only while a
+    step is acting on the page (a click, a pick, typing, a radio button, a filter, `go()`, the
+    sign-in's page load and the other actions), or within 5 s after that step ends. Any other is
+    refused: `runtimeOperation <id> (a microflow call no step started)`.
+  - A microflow call that does carry a name is refused when the name reads as a change
+    (`ACT_Week_Save`).
+- **What this can't stop.** A microflow that an allowed step starts can still save on the server,
+  and the browser can't see that. The word check on the control (next point) is what guards it. So
+  a control whose caption doesn't say what it does (a vague "Done" or "Next"; an icon with no
+  caption is refused already) is the risk: on a deployed environment, point at it rather than press it.
 - `click()` and `dbl()` refuse a control whose caption, label, title or widget name reads as a change,
   and any control with no caption at all (an icon can't be told apart). `type()`, `pick()`,
   `pickNth()` and `radio()` refuse a widget whose name reads as a change. `ok()` refuses a box with
