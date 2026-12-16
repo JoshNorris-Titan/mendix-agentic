@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>screen-demo — what eight reviewers found</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --muted:#5f5f5a; --line:#e2e1dc; --accent:#2f6fdb; --ok:#1f7a4a; --warn:#9a5b00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#1f1f1d; --ink:#ececea; --muted:#a3a39d; --line:#33332f; --accent:#7aa5ee; --ok:#5fc08a; --warn:#e2a64a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; } h2 { font-size: 20px; margin: 36px 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 14px 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+  video, img { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
+  img { background: transparent; }
+  .label { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  ul { padding-left: 20px; margin: 8px 0; } li { margin: 4px 0; }
+  .ok { color: var(--ok); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; }
+  a { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Screen demos can now be tutorials and feature demos</h1>
+  <p class="lede">What changed in the screen-demo skill (mendix-agentic 2.33.0, tickets SPB-156 to SPB-164), shown on a real Titan Time help video recorded again on dev, plus the WebCoQuote caption check.</p>
+<main>
+  <h1>screen-demo after 2.33.0 — what eight reviewers found</h1>
+  <p class="lede">Eight agents with no knowledge of this session each read the skill from one angle: the recording code, the video processing, the instructions, a viewer watching the two re-made Titan Time videos, the tests, privacy and safety, outside practice, and how it fits the rest of the plugin. About 95 findings came back. They are grouped below by what they mean, with duplicates merged. <b>Mine:</b> marks my own view.</p>
+
+  <div class="card" style="border-color:var(--warn)">
+    <p class="label warn">Act on now</p>
+    <ul>
+      <li><b>The “find a timesheet” video shows real names.</b> For about a second at 21 s, the consultant dropdown lists “Norris, Joshua”, “prabhath”, “rishika”, “QA Tester TT” and “PDF document renderer”. My masks didn’t cover them, and the automatic check only looks for test words. It has only been on this tailnet page. <b>Mine:</b> confirmed with a still; re-record it before anyone shares it.</li>
+      <li><b>A deployed sign-in that hits an app error can leave the session signed in.</b> The “signed in” flag is set after the wait that throws, so the sign-out is skipped. Stopping mid-sign-in (time limit or Ctrl-C) does the same. <b>Mine:</b> real; it’s the seat problem the suite already fights.</li>
+      <li><b>“Look, don’t change” on dev only guards clicks.</b> Typing, picking from a list and radio buttons can fire Mendix on-change actions that save, and none are checked. It also blocks harmless “Close” and “Cancel”, and misses word forms like “Approved” or “Paid”. <b>Mine:</b> real. The sturdy fix is blocking save calls at the network level for look-only accounts.</li>
+      <li><b>Trimming a video can destroy it.</b> A start past the end writes an empty file over the original and reports success. Trimming an MP4 writes a WebM under the .mp4 name. <b>Mine:</b> real, reproduced by the agent; small fix.</li>
+    </ul>
+  </div>
+
+  <h2>1. What can leak into a shared video</h2>
+  <div class="card"><ul>
+    <li><b>Masks miss whole surfaces:</b> the tab title in the tab overlay, editable inputs, text areas, tooltips, placeholders, the avatar’s initials (“MH” for Manual HR), images and charts.</li>
+    <li><b>The name check only warns, and only knows test words.</b> Real people and customer names pass it. It also skips proof recordings. Suggested: a project list of words that must never appear, checked over text, inputs and titles. If any match, no MP4 is made.</li>
+    <li><b>Your own text isn’t masked:</b> captions, cards, subtitles, step lists and contact-sheet labels.</li>
+    <li><b>Stale files sit beside the shareable ones:</b> old step stills from earlier takes (found in the invoice folder), the uncut raw video if a run is killed, and the checks folder. The step list names the WebM, not the MP4.</li>
+    <li><b>If the cut fails, the uncut video still becomes the MP4,</b> sign-in page and typed user name included. A second sign-in (switching person) stays on camera.</li>
+    <li><b>Masks in project settings would commit real client and colleague names to the repo.</b> Suggested: a git-ignored masks file.</li>
+    <li><b>“Production” is matched exactly,</b> so environment names like “app-prod-eu” are treated as test.</li>
+    <li><b>The served artifacts folder exposes private proof recordings to the tailnet,</b> with a directory listing.</li>
+    <li><b>Deployment-summary sends proof recordings to management.</b> Those are meant to be private and aren’t checked for test names. Project masks also change Gate 5’s evidence, which compares against the design.</li>
+  </ul></div>
+
+  <h2>2. Whether the videos teach well</h2>
+  <div class="card"><ul>
+    <li><b>“Find a timesheet” never finds it.</b> The old one ended on “There it is” with the row boxed. The new one drops the filter and ends somewhere else. It also explains things without pointing at them, and dropped the week filter and “Load more weeks”.</li>
+    <li><b>The invoice video goes 13 s with no caption</b> (29–43 s), through a wrong default month, an empty “No items found” table, and a year change. Step 1’s caption stays up for 18 s over three different actions. One caption about July stays up after August is showing.</li>
+    <li><b>Text is small at normal player size.</b> 1920-wide frames put table text near 10 px in an embedded player. Zoom exists but wasn’t used.</li>
+    <li><b>The subtitle file says “Your HR dashboard” over the title card</b> and leaves out the end card. The end card’s fade lets its text ghost over the table.</li>
+    <li><b>The library’s own reading-time holds trip its own “nothing moves” check.</b> A long caption’s hold is over 8 s.</li>
+    <li>Suggested rules for the checker: fail any stretch with an action but no caption; flag captions with no highlight on what they name; end a caption when the screen changes; keep the pointer on the subject.</li>
+    <li><b>Mine:</b> agreed. Most of these are my script choices, not the library, but the checker could catch them, and that is the cheap win.</li>
+  </ul></div>
+
+  <h2>3. Reliability of the recorder</h2>
+  <div class="card"><ul>
+    <li><b>After a time-out or Ctrl-C, the script keeps clicking</b> while the end card and sign-out run. Ctrl-C skips teardown, so demo data stays.</li>
+    <li><b>A missing widget waits 2–3 times the timeout</b> (about 24 s, not 8) before saying NOT FOUND.</li>
+    <li><b><code>cutSignIn:false</code> silently drops the title card,</b> and <code>mark()</code> before sign-in is overridden.</li>
+    <li><b>Re-running a name leaves old files.</b> A locked WebM loses track of where the raw video is.</li>
+    <li>A stuck request count can make every wait run its full 15 s. Old app errors can be blamed on a later step.</li>
+    <li>Errors are vague: “the element” for rows, raw Playwright timeouts on the dev sign-in page, “STEP FAILED: STEP FAILED” inside setup.</li>
+    <li>The caption side is chosen before scrolling. One bad <code>hide</code> selector silently turns off every hide.</li>
+    <li>Unconfirmed: a closed popup left in the page could send pick() to the wrong place. Apps with their own sign-in page aren’t supported locally.</li>
+  </ul></div>
+
+  <h2>4. The video files</h2>
+  <div class="card"><ul>
+    <li><b>Reels and side-by-sides lose their colour tag,</b> so Titan red shifts in browsers.</li>
+    <li><b>The side-by-side wastes half the frame.</b> The two halves are at different sizes and heights, and the old video ends on the sign-in page with nothing to say so. Nothing checks reels at all.</li>
+    <li><b>WebMs are 3–4 times the MP4’s size</b> (17–24 MB) from a keyframe on every faded frame. The MP4 is encoded twice.</li>
+    <li><b>GIFs have no size limit</b> (a 58 s GIF is 15 MB) and loop forever.</li>
+    <li>Missing: a poster image, subtitles and chapters inside the MP4, a chapter for the title card, and safe escaping in subtitle text. Keyframes every 10 s make chapter jumps slow. Reels and MP4s use different quality settings.</li>
+  </ul></div>
+
+  <h2>5. Instructions for the agent writing a demo</h2>
+  <div class="card"><ul>
+    <li><b>The tutorial example breaks the skill’s own rules.</b> It clicks Submit on dev, which either saves for real or is refused.</li>
+    <li><b>Before/after has no recipe:</b> when to record “before” (before the change is built), different names so it isn’t overwritten, and the <code>--title</code> option.</li>
+    <li><b>No example runs as written</b> (no import line). The version-path advice contradicts itself.</li>
+    <li>No help for NO-PASSWORD on dev; the agent might ask for the password in chat. The full look-only word list isn’t shown. There’s no per-action time cost, so the 60 s budget is found by trial (about 8 steps fit).</li>
+    <li>Plugin-wide:
+      <ul>
+        <li>The README still calls screen-demo proof-only.</li>
+        <li>Deployment-summary’s folder name fails the kebab-case check.</li>
+        <li>Deployment-summary says re-encoding is impossible, which is no longer true.</li>
+        <li>No gate says when to record a “before”.</li>
+        <li>The review pages drop the subtitle files.</li>
+        <li>The CHANGELOG says the release video is linked, but nothing links it.</li>
+      </ul>
+    </li>
+  </ul></div>
+
+  <h2>6. Tests</h2>
+  <div class="card"><ul>
+    <li>All 33 screen-demo tests pass (live ones included, 133 s). But:
+      <ul>
+        <li>no test runs the dev look-only guard live;</li>
+        <li>none checks a sign-out actually happened;</li>
+        <li>the cut is tested by matching source text, not the video;</li>
+        <li>reels, before/after, MP4 and GIF export never actually run.</li>
+      </ul>
+    </li>
+    <li>The test app is unlike real Mendix in the places that matter:
+      <ul>
+        <li>page changes without a reload;</li>
+        <li>Data grid 2;</li>
+        <li>combo boxes that load options or stay open;</li>
+        <li>names in editable inputs;</li>
+        <li>a sign-in that accepts anything.</li>
+      </ul>
+    </li>
+  </ul></div>
+
+  <h2>7. New ideas from other tools</h2>
+  <div class="card"><ul>
+    <li><b>Spoken narration from the captions</b> (local text-to-speech), so videos aren’t silent. This is the accessibility rule for video.</li>
+    <li><b>Sharper capture:</b> Playwright records at about 1 Mbit/s VP8, which blurs small text. Taking the browser’s own frames and encoding them ourselves would fix that.</li>
+    <li><b>A page per video</b> with the video, subtitles, chapters and a clickable transcript made from the step list.</li>
+    <li><b>A click-through walkthrough</b> (like Arcade) from the same run, one screen per step with a hotspot.</li>
+    <li><b>Speed up dead time automatically.</b> Gentle automatic zoom toward each action.</li>
+    <li><b>Caption rules</b> (two lines, reading speed). <b>Key-press badges.</b> <b>Short clips per step</b> for help pages. <b>Other languages</b> from one script.</li>
+    <li><b>Mine:</b> narration and sharper capture would change the videos most. The per-video page and per-step clips fit the Titan Time help page well.</li>
+  </ul></div>
+
+  <h2>Suggested next step</h2>
+  <div class="card">
+    <p>File it as one new epic, in this order:</p>
+    <ol>
+      <li><b>Safety and leaks:</b> group 1 and “act on now”.</li>
+      <li><b>Recorder reliability and files:</b> groups 3 and 4.</li>
+      <li><b>Teaching checks and instructions:</b> groups 2 and 5.</li>
+      <li><b>Tests:</b> group 6.</li>
+      <li><b>New features:</b> group 7, each as its own story so you can pick.</li>
+    </ol>
+    <p>Also re-record the “find a timesheet” video with the real names masked.</p>
+  </div>
+</main>
+</body>
+</html>
