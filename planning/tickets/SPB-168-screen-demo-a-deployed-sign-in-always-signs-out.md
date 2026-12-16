@@ -2,7 +2,7 @@
 id: SPB-168
 title: screen-demo — a deployed sign-in always signs out and a stopped run stops
 type: bug
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-167
 estimate: M

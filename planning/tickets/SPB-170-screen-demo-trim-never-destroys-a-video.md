@@ -2,7 +2,7 @@
 id: SPB-170
 title: screen-demo — trim never destroys a video
 type: bug
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-167
 estimate: S

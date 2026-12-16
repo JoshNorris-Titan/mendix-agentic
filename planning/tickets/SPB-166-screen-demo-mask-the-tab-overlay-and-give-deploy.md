@@ -2,7 +2,7 @@
 id: SPB-166
 title: "screen-demo — mask the tab overlay and give deployment-summary's example spec mp4"
 type: chore
-status: ready
+status: cancelled
 priority: P3
 epic: SPB-155
 estimate: S
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: []
 requested_by: 
 ---
+
 
 
 # SPB-166 — screen-demo — mask the tab overlay and give deployment-summary's example spec mp4
@@ -28,3 +29,5 @@ From the SPB-155 review (2026-12-15): two small findings were left unfixed in 2.
 ## Notes
 
 From re-recording hr-which-invoice-month-a-week-belongs-to (2026-12-15): d.highlight(name, "label") showed the label on screen but left a 14 s gap in the .vtt; worked around with highlight() plus say().
+
+Cancelled 2026-12-15 (Josh, SPB-167 Gate 1): its three items moved into SPB-171 (tab overlay masks, production only), SPB-174 (highlight label in the subtitle file) and SPB-175 (deployment-summary example spec names .mp4).

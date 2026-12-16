@@ -2,15 +2,16 @@
 id: SPB-177
 title: "screen-demo — sharper capture from the browser's own frames"
 type: story
-status: backlog
+status: ready
 priority: P2
 epic: SPB-167
 estimate: L
 assignee: josh
 labels: [screen-demo]
-depends_on: []
+depends_on: [SPB-176]
 requested_by: 
 ---
+
 
 # SPB-177 — screen-demo — sharper capture from the browser's own frames
 

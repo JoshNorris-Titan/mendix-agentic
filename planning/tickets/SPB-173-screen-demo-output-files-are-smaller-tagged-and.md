@@ -2,7 +2,7 @@
 id: SPB-173
 title: screen-demo — output files are smaller, tagged and complete
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-167
 estimate: M

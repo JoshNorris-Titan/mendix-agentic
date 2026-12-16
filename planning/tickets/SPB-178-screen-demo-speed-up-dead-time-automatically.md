@@ -2,15 +2,16 @@
 id: SPB-178
 title: screen-demo — speed up dead time automatically
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-167
 estimate: M
 assignee: josh
 labels: [screen-demo]
-depends_on: []
+depends_on: [SPB-176]
 requested_by: 
 ---
+
 
 # SPB-178 — screen-demo — speed up dead time automatically
 

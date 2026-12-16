@@ -2,7 +2,7 @@
 id: SPB-167
 title: screen-demo audit 2 — safer, steadier, sharper videos that never get longer
 type: epic
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: XL
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-167 — screen-demo audit 2 — safer, steadier, sharper videos that never get longer
 

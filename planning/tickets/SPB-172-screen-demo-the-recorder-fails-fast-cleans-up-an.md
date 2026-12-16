@@ -2,7 +2,7 @@
 id: SPB-172
 title: screen-demo — the recorder fails fast, cleans up and says what went wrong
 type: story
-status: backlog
+status: ready
 priority: P2
 epic: SPB-167
 estimate: M

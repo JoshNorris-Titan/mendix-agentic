@@ -2,7 +2,7 @@
 id: SPB-176
 title: screen-demo — a test app that behaves like Mendix
 type: chore
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-167
 estimate: M
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-176 — screen-demo — a test app that behaves like Mendix
 

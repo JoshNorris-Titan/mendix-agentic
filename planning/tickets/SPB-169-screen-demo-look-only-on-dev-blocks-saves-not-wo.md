@@ -2,7 +2,7 @@
 id: SPB-169
 title: screen-demo — look only on dev blocks saves, not words
 type: bug
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-167
 estimate: M

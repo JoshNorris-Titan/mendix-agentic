@@ -2,7 +2,7 @@
 id: SPB-171
 title: screen-demo — name checks and masks run only on production, and production is recognised reliably
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-167
 estimate: M
