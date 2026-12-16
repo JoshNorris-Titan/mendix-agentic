@@ -3,13 +3,13 @@
 
 # Backlog
 
-_165 tickets, 45 open._
+_183 tickets, 63 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 39 |
+| backlog | 57 |
 | ready | 4 |
 | in-progress | 1 |
 | blocked | 1 |
@@ -83,6 +83,30 @@ _in-progress · 9/11 done_
 | [SPB-164](SPB-164-before-and-after-release-reels-and-deployment-su.md) | Before and after, release reels and deployment-summary catch-up | story | done | P2 | M |
 | [SPB-165](SPB-165-existing-recordings-webcoquote-close-line-captio.md) | Existing recordings — WebCoQuote close-line caption and the Titan Time help videos' real data | bug | backlog | P2 | M |
 | [SPB-166](SPB-166-screen-demo-mask-the-tab-overlay-and-give-deploy.md) | screen-demo — mask the tab overlay and give deployment-summary's example spec mp4 | chore | ready | P3 | S |
+
+### SPB-167 — screen-demo audit 2 — safer, steadier, sharper videos that never get longer
+
+_backlog · 0/17 done_
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-168](SPB-168-screen-demo-a-deployed-sign-in-always-signs-out.md) | screen-demo — a deployed sign-in always signs out and a stopped run stops | bug | backlog | P1 | M |
+| [SPB-169](SPB-169-screen-demo-look-only-on-dev-blocks-saves-not-wo.md) | screen-demo — look only on dev blocks saves, not words | bug | backlog | P1 | M |
+| [SPB-170](SPB-170-screen-demo-trim-never-destroys-a-video.md) | screen-demo — trim never destroys a video | bug | backlog | P1 | S |
+| [SPB-171](SPB-171-screen-demo-name-checks-and-masks-run-only-on-pr.md) | screen-demo — name checks and masks run only on production, and production is recognised reliably | story | backlog | P1 | M |
+| [SPB-172](SPB-172-screen-demo-the-recorder-fails-fast-cleans-up-an.md) | screen-demo — the recorder fails fast, cleans up and says what went wrong | story | backlog | P2 | M |
+| [SPB-173](SPB-173-screen-demo-output-files-are-smaller-tagged-and.md) | screen-demo — output files are smaller, tagged and complete | story | backlog | P2 | M |
+| [SPB-174](SPB-174-screen-demo-the-checker-catches-teaching-gaps-wi.md) | screen-demo — the checker catches teaching gaps without adding time | story | backlog | P2 | M |
+| [SPB-175](SPB-175-screen-demo-instructions-an-agent-can-follow-fir.md) | screen-demo — instructions an agent can follow first time | chore | backlog | P2 | M |
+| [SPB-176](SPB-176-screen-demo-a-test-app-that-behaves-like-mendix.md) | screen-demo — a test app that behaves like Mendix | chore | backlog | P2 | M |
+| [SPB-177](SPB-177-screen-demo-sharper-capture-from-the-browser-s-o.md) | screen-demo — sharper capture from the browser's own frames | story | backlog | P2 | L |
+| [SPB-178](SPB-178-screen-demo-speed-up-dead-time-automatically.md) | screen-demo — speed up dead time automatically | story | backlog | P2 | M |
+| [SPB-179](SPB-179-screen-demo-a-page-per-video-with-a-clickable-tr.md) | screen-demo — a page per video with a clickable transcript | story | backlog | P3 | M |
+| [SPB-180](SPB-180-screen-demo-short-clips-per-step-for-help-pages.md) | screen-demo — short clips per step for help pages | story | backlog | P3 | S |
+| [SPB-181](SPB-181-screen-demo-gentle-automatic-zoom-toward-each-ac.md) | screen-demo — gentle automatic zoom toward each action | story | backlog | P3 | M |
+| [SPB-182](SPB-182-screen-demo-a-click-through-walkthrough-from-the.md) | screen-demo — a click-through walkthrough from the same run | story | backlog | P3 | M |
+| [SPB-183](SPB-183-screen-demo-key-press-badges-and-two-line-captio.md) | screen-demo — key-press badges and two-line captions | story | backlog | P3 | S |
+| [SPB-184](SPB-184-screen-demo-one-script-several-languages.md) | screen-demo — one script, several languages | story | backlog | P3 | M |
 
 ### No epic
 

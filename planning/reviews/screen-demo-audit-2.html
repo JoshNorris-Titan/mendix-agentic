@@ -28,23 +28,22 @@
 </head>
 <body>
 <main>
-  <h1>Screen demos can now be tutorials and feature demos</h1>
-  <p class="lede">What changed in the screen-demo skill (mendix-agentic 2.33.0, tickets SPB-156 to SPB-164), shown on a real Titan Time help video recorded again on dev, plus the WebCoQuote caption check.</p>
-<main>
   <h1>screen-demo after 2.33.0 — what eight reviewers found</h1>
   <p class="lede">Eight agents with no knowledge of this session each read the skill from one angle: the recording code, the video processing, the instructions, a viewer watching the two re-made Titan Time videos, the tests, privacy and safety, outside practice, and how it fits the rest of the plugin. About 95 findings came back. They are grouped below by what they mean, with duplicates merged. <b>Mine:</b> marks my own view.</p>
 
   <div class="card" style="border-color:var(--warn)">
     <p class="label warn">Act on now</p>
     <ul>
-      <li><b>The “find a timesheet” video shows real names.</b> For about a second at 21 s, the consultant dropdown lists “Norris, Joshua”, “prabhath”, “rishika”, “QA Tester TT” and “PDF document renderer”. My masks didn’t cover them, and the automatic check only looks for test words. It has only been on this tailnet page. <b>Mine:</b> confirmed with a still; re-record it before anyone shares it.</li>
+      <li><s><b>The “find a timesheet” video shows real names.</b></s> <b>Dropped (Josh, 2026-12-15):</b> it was recorded on dev, which holds only test data. Personal-data checks run only on production.</li>
       <li><b>A deployed sign-in that hits an app error can leave the session signed in.</b> The “signed in” flag is set after the wait that throws, so the sign-out is skipped. Stopping mid-sign-in (time limit or Ctrl-C) does the same. <b>Mine:</b> real; it’s the seat problem the suite already fights.</li>
       <li><b>“Look, don’t change” on dev only guards clicks.</b> Typing, picking from a list and radio buttons can fire Mendix on-change actions that save, and none are checked. It also blocks harmless “Close” and “Cancel”, and misses word forms like “Approved” or “Paid”. <b>Mine:</b> real. The sturdy fix is blocking save calls at the network level for look-only accounts.</li>
       <li><b>Trimming a video can destroy it.</b> A start past the end writes an empty file over the original and reports success. Trimming an MP4 writes a WebM under the .mp4 name. <b>Mine:</b> real, reproduced by the agent; small fix.</li>
     </ul>
   </div>
 
+  <p><b>Josh, 2026-12-15:</b> nothing that makes a video longer. Those items are struck through below.</p>
   <h2>1. What can leak into a shared video</h2>
+  <p><b>Josh, 2026-12-15:</b> personal-data checks run only when the app is production. Dev and test hold only test data, so they are not checked. This group now applies to production recordings only. That makes the last item, how production is recognised, the one that matters most.</p>
   <div class="card"><ul>
     <li><b>Masks miss whole surfaces:</b> the tab title in the tab overlay, editable inputs, text areas, tooltips, placeholders, the avatar’s initials (“MH” for Manual HR), images and charts.</li>
     <li><b>The name check only warns, and only knows test words.</b> Real people and customer names pass it. It also skips proof recordings. Suggested: a project list of words that must never appear, checked over text, inputs and titles. If any match, no MP4 is made.</li>
@@ -59,12 +58,12 @@
 
   <h2>2. Whether the videos teach well</h2>
   <div class="card"><ul>
-    <li><b>“Find a timesheet” never finds it.</b> The old one ended on “There it is” with the row boxed. The new one drops the filter and ends somewhere else. It also explains things without pointing at them, and dropped the week filter and “Load more weeks”.</li>
-    <li><b>The invoice video goes 13 s with no caption</b> (29–43 s), through a wrong default month, an empty “No items found” table, and a year change. Step 1’s caption stays up for 18 s over three different actions. One caption about July stays up after August is showing.</li>
+    <li><s><b>“Find a timesheet” never finds it.</b> The old one ended on “There it is” with the row boxed. The new one drops the filter and ends somewhere else. It also explains things without pointing at them, and dropped the week filter and “Load more weeks”.</s> <b>Dropped (Josh, 2026-12-15): it would make the video longer.</b></li>
+    <li><b>The invoice video goes 13 s with no caption</b> (fix by cutting that stretch, not by adding captions over it) (29–43 s), through a wrong default month, an empty “No items found” table, and a year change. Step 1’s caption stays up for 18 s over three different actions. One caption about July stays up after August is showing.</li>
     <li><b>Text is small at normal player size.</b> 1920-wide frames put table text near 10 px in an embedded player. Zoom exists but wasn’t used.</li>
     <li><b>The subtitle file says “Your HR dashboard” over the title card</b> and leaves out the end card. The end card’s fade lets its text ghost over the table.</li>
-    <li><b>The library’s own reading-time holds trip its own “nothing moves” check.</b> A long caption’s hold is over 8 s.</li>
-    <li>Suggested rules for the checker: fail any stretch with an action but no caption; flag captions with no highlight on what they name; end a caption when the screen changes; keep the pointer on the subject.</li>
+    <li><b>The library’s own reading-time holds trip its own “nothing moves” check.</b> A long caption’s hold is over 8 s. Fix by shortening the caption, not loosening the check.</li>
+    <li>Suggested rules for the checker: fail any stretch with an action but no caption; end a caption when the screen changes; keep the pointer on the subject. None of these may add time.</li>
     <li><b>Mine:</b> agreed. Most of these are my script choices, not the library, but the checker could catch them, and that is the cheap win.</li>
   </ul></div>
 
@@ -130,26 +129,26 @@
 
   <h2>7. New ideas from other tools</h2>
   <div class="card"><ul>
-    <li><b>Spoken narration from the captions</b> (local text-to-speech), so videos aren’t silent. This is the accessibility rule for video.</li>
+    <li><s><b>Spoken narration from the captions</b> (local text-to-speech), so videos aren’t silent. This is the accessibility rule for video.</s> <b>Dropped (Josh, 2026-12-15): it would make the video longer.</b></li>
     <li><b>Sharper capture:</b> Playwright records at about 1 Mbit/s VP8, which blurs small text. Taking the browser’s own frames and encoding them ourselves would fix that.</li>
     <li><b>A page per video</b> with the video, subtitles, chapters and a clickable transcript made from the step list.</li>
     <li><b>A click-through walkthrough</b> (like Arcade) from the same run, one screen per step with a hotspot.</li>
     <li><b>Speed up dead time automatically.</b> Gentle automatic zoom toward each action.</li>
-    <li><b>Caption rules</b> (two lines, reading speed). <b>Key-press badges.</b> <b>Short clips per step</b> for help pages. <b>Other languages</b> from one script.</li>
-    <li><b>Mine:</b> narration and sharper capture would change the videos most. The per-video page and per-step clips fit the Titan Time help page well.</li>
+    <li><b>Caption rules</b> (two lines at most). <s>Minimum reading speed</s> dropped: it would lengthen videos. <b>Key-press badges.</b> <b>Short clips per step</b> for help pages. <b>Other languages</b> from one script.</li>
+    <li><b>Mine:</b> sharper capture and speeding up dead time would change the videos most. The per-video page and per-step clips fit the Titan Time help page well.</li>
   </ul></div>
 
   <h2>Suggested next step</h2>
   <div class="card">
     <p>File it as one new epic, in this order:</p>
     <ol>
-      <li><b>Safety and leaks:</b> group 1 and “act on now”.</li>
+      <li><b>Safety:</b> “act on now”, then group 1 for production only, starting with recognising production reliably and turning the name checks off everywhere else.</li>
       <li><b>Recorder reliability and files:</b> groups 3 and 4.</li>
       <li><b>Teaching checks and instructions:</b> groups 2 and 5.</li>
       <li><b>Tests:</b> group 6.</li>
       <li><b>New features:</b> group 7, each as its own story so you can pick.</li>
     </ol>
-    <p>Also re-record the “find a timesheet” video with the real names masked.</p>
+    <p>The “find a timesheet” video doesn’t need re-recording for names; it is dev test data.</p>
   </div>
 </main>
 </body>

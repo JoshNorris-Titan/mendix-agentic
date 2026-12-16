@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-167 Gate 1 — screen-demo audit 2: safer, steadier, sharper, never longer</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Screen demos that are safer, steadier and sharper, and never longer</h1><div class="tag">SPB-167 (SPB-168 to SPB-184) · Mostly bug fixes, plus a few features you pick · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>The new recorder works, but eight fresh reviewers found places where it can still go wrong for you or for the app.</p>
+<ul>
+<li>A run that stops at a bad moment can leave a person signed in to dev, holding one of the app's few sign-in places.</li>
+<li>"Look, don't change" on dev only watches button clicks. Picking from a list or typing can still save something.</li>
+<li>Cutting a video down can wipe it out and still say it worked.</li>
+</ul>
+<p>After this work, every run signs out however it ends. A look-only run can't save anything on dev, whatever it touches. And a video is never lost while it's being trimmed.</p>
+<p><b>Your two rules are built in.</b> Checks for real names and private details run only when the app is production. On dev and test nothing is checked or flagged, because it is all test data. Production also gets recognised reliably; today a name like "app-prod-eu" passes as test. No change may make a video longer: gaps get cut, not filled, and long captions get shorter, not held longer. The final proof is re-recording the invoice-month help video and showing it is no longer than today's 58 seconds.</p>
+<p>Underneath, the recorder will:</p>
+<ul>
+<li>report a missing button in 8 seconds, not 24;</li>
+<li>clear out old files when a video is recorded again;</li>
+<li>give clearer error messages.</li>
+</ul>
+<p>The finished files get:</p>
+<ul>
+<li>smaller video files;</li>
+<li>correct Titan red in joined videos;</li>
+<li>a side-by-side that fills the screen;</li>
+<li>a cover picture, with the subtitles inside the video.</li>
+</ul>
+<p>The automatic check also catches a stretch with no caption, and a caption left up after its screen has gone. The instructions get fixed so that each example works as written and none of them saves anything on dev. The practice app the tests use is made to behave like real Mendix, so the tests catch what breaks on real screens.</p>
+<p><b>Where this differs from the reviewers:</b> I've dropped the spoken voice-over, the minimum reading time and the longer "found it" ending, because each would make videos longer. I've also dropped the real-name worry about the dev videos. Eight new ideas are filed as their own stories, for you to pick below.</p></section>
+
+<section><h2>The plan (this session, in this order)</h2>
+<ol class="plan">
+<li><span class="id">SPB-176</span> First, make the practice app behave like Mendix, so every fix after it can be tested properly.</li>
+<li><span class="id">SPB-168</span> Every run signs out, and a stopped run really stops.</li>
+<li><span class="id">SPB-169</span> Look only on dev refuses saves, not just certain button words.</li>
+<li><span class="id">SPB-170</span> Trimming never destroys a video.</li>
+<li><span class="id">SPB-171</span> Name checks only on production; production recognised reliably; nothing is shared if the sign-in can't be cut out.</li>
+<li><span class="id">SPB-172</span> The recorder fails fast, cleans up and says what went wrong.</li>
+<li><span class="id">SPB-173</span> Smaller, correctly tagged, complete video files, with no change to running time.</li>
+<li><span class="id">SPB-174</span> The check catches teaching gaps without adding time.</li>
+<li><span class="id">SPB-175</span> Instructions and examples an agent can follow the first time.</li>
+<li>The new ideas you pick below.</li>
+<li>One fresh reviewer, with no context, reviews the whole change. Its findings get fixed. Then everything ships as one suite release, 2.34.0.</li>
+<li>Re-record the invoice-month video on dev with the new release, look only, and show you the before and after.</li>
+</ol>
+<p>I'll do the recorder steps (2 to 4 and 7) myself, because they all change the same file. The file, trimming and instruction steps (3, 6, 8) can go to separate agents working side by side, each in its own copy.</p></section>
+
+<section><h2>1. Which new ideas should be built this session?</h2>
+<label><input type="radio" name="q1" value="Sharper capture and speeding up dead time (SPB-177, SPB-178)" checked> Sharper picture and automatic speeding-up of still stretches <i>(recommended: the two that most improve every video, and the speed-up makes them shorter)</i></label>
+<label><input type="radio" name="q1" value="Those two plus a page per video and per-step clips (SPB-177 to SPB-180)"> Those two, plus a web page per video with a clickable transcript and a short clip for each step (good for the Titan Time help page)</label>
+<label><input type="radio" name="q1" value="All eight (SPB-177 to SPB-184)"> All eight, including auto-zoom, a click-through walkthrough, key-press badges and other languages</label>
+<label><input type="radio" name="q1" value="None this session"> None this session; fixes only</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. The small leftover ticket from last round (SPB-166)</h2>
+<label><input type="radio" name="q2" value="Cancel SPB-166; its three items moved into SPB-171, SPB-174, SPB-175" checked> Cancel it: its three items are now part of the stories above <i>(recommended: no duplicate work)</i></label>
+<label><input type="radio" name="q2" value="Keep SPB-166 separate"> Keep it as its own ticket</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. The other 29 Titan Time help videos (SPB-165)</h2>
+<label><input type="radio" name="q3" value="Close SPB-165: no re-record, dev data is test data" checked> Don't re-record them. Close the ticket: the worry was names on dev, which is test data <i>(recommended: re-recording 29 videos is a lot of dev sign-ins for no safety gain)</i></label>
+<label><input type="radio" name="q3" value="Re-record all 29 after 2.34.0 for quality"> Re-record all 29 after the release, so they're shorter and clearer</label>
+<label><input type="radio" name="q3" value="Leave SPB-165 open for later"> Leave it open for later</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-167 Gate 1\n1. New ideas: ${g('q1')}\n2. SPB-166: ${g('q2')}\n3. Titan Time help videos: ${g('q3')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
