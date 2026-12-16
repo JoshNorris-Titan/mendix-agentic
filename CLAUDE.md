@@ -36,8 +36,8 @@ Two goals:
 **The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, then DataConnect (2026-11-06; workspace `C:\Users\Josh\Mendix\DataConnect`), then Purchasing (2026-11-15; workspace `C:\Users\Josh\Mendix\Purchasing`).
 Paths are in each project's `mendix-project.json`.
 
-**Titan Time runs on `studio-box` (2026-12-09)**, the HP ProDesk reached over Tailscale (`ssh studio-box`,
-user `josh52`, Workflow host `@studio-box`), at the same path, `C:\Users\Josh\Mendix\Titan Time`.
+**Titan Time runs on `studio-box-1` (2026-12-09)**, the HP ProDesk reached over Tailscale (`ssh studio-box-1`,
+user `josh52`, Workflow host `@studio-box-1`), at the same path, `C:\Users\Josh\Mendix\Titan Time`.
 Studio Pro 11.12.6 opens it on port 7782 at sign-in (`Open Studio Pro (Titan Time)` task, which runs
 `C:\Users\josh52\open-1112.ps1`). The throwaway on that box is on demand (`-App throwaway`, 7796).
 That opener doesn't refuse and takes no launch lock: it closes every other 11.12.6 Studio Pro (CloseMainWindow), then
@@ -45,8 +45,8 @@ writes the port. So running the task while a throwaway or Brookfield session has
 and a suite launch holding the port guard at that moment can lose its port. The suite's launchers open side by side.
 The laptop's copy is a backup at `C:\Users\Josh\Mendix\Titan Time.moved-2026-12-09`; don't work in it.
 
-**Ameristar Orion X runs on `studio-box` too (2026-12-09)**, at the same path,
-`C:\Users\Josh\Mendix\Ameristar Orion X` (Workflow `Ameristar Orion X @studio-box`). Studio Pro 11.15.0
+**Ameristar Orion X runs on `studio-box-1` too (2026-12-09)**, at the same path,
+`C:\Users\Josh\Mendix\Ameristar Orion X` (Workflow `Ameristar Orion X @studio-box-1`). Studio Pro 11.15.0
 opens it on demand on port 7790 (`Open Studio Pro (Ameristar)` task, `C:\Users\josh52\openaox.ps1`). It
 shares 11.15's one port setting with Talon Scheduler (7791). The box's own openers (`openaox.ps1`, `opentalon.ps1`)
 refuse while any 11.15 is open; the suite's launchers and session start open it beside Talon, since 11.15.0 runs
@@ -54,13 +54,20 @@ side by side (SPB-093).
 Its sessions from all three accounts are in the box's titan history. The laptop's copy is a backup at
 `C:\Users\Josh\Mendix\Ameristar Orion X.moved-2026-12-09`; don't work in it.
 
-**Talon Scheduler runs on `studio-box` too (2026-12-09)**, at the same path,
-`C:\Users\Josh\Mendix\Talon Scheduler` (Workflow `Talon Scheduler @studio-box`). Studio Pro 11.15.0 opens
+**Talon Scheduler runs on `studio-box-1` too (2026-12-09)**, at the same path,
+`C:\Users\Josh\Mendix\Talon Scheduler` (Workflow `Talon Scheduler @studio-box-1`). Studio Pro 11.15.0 opens
 it on demand on port 7791 with `--enable-automation-mode` (`Open Studio Pro (Talon)` task,
 `C:\Users\josh52\opentalon.ps1`, which refuses while any 11.15 is open, though the suite's launchers don't; `Close Studio Pro (Talon)` closes it). The laptop forwards its app,
 review pages and optimizer as `localhost:18081`, `18810` and `18000`. Its talon-px documents and POC moved to the
 same paths under `C:\Users\Josh\Documents\Titan`. The laptop's copy is a backup at
 `C:\Users\Josh\Mendix\Talon Scheduler.moved-2026-12-09`; don't work in it.
+
+**`studio-box-2` is a full copy of `studio-box-1` (2026-12-16).** A second HP ProDesk (`ssh studio-box-2`, Tailscale
+100.119.77.82, user `josh52`, Workflow host `@studio-box-2`) with every project above at the same paths, the same
+Studio Pro versions and MCP ports, the same opener and close tasks, and the same scripts in `C:\Users\josh52`. Titan Time
+opens at sign-in on 7782 there too. `studio-box` was renamed `studio-box-1` the same day. Both boxes push to the same
+repos and the Stop hook only pushes (it never pulls), so work on a project on one box at a time, and pull before
+switching boxes. The laptop forwards box 2's ports at +20000 (`localhost:28080`, `27796`, `28081`, `28810`, `28000`).
 
 **The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work
 unless Josh brings it back.
@@ -115,7 +122,7 @@ browser, give the path, and wait for approval.
   Tests and spikes use the throwaway app, or a proof copy of the project
   (as with `tt-proof` and `wq-proof`). The throwaway is `~\Mendix\spb-throwaway` in the Windows
   user's own folder: `C:\Users\Josh\Mendix\spb-throwaway` on the laptop, `C:\Users\josh52\Mendix\spb-throwaway`
-  on `studio-box` (apps.json writes it `~/Mendix/...`, which `open-app.ps1` and the prove scripts resolve per
+  on `studio-box-1` (apps.json writes it `~/Mendix/...`, which `open-app.ps1` and the prove scripts resolve per
   machine, SPB-100) (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
   It opens beside another 11.12.6 Studio Pro (side by side since SPB-093), sets the port (backing up `Settings.sqlite` first), and
