@@ -76,8 +76,12 @@ export function cutStart(file, seconds, env = process.env) {
   return cutRange(file, seconds, null, env);
 }
 
-/** How far past the video's end an end may be and still mean "to the end" (a frame and a little). */
-export const END_SLACK = 0.25;
+/**
+ * How far past the video's end an end may be and still mean "to the end". The recorder's clock starts a little
+ * before the video's, so its end mark runs about 0.4-0.5 s past the last frame; a second covers that, and a
+ * larger overshoot is still refused as a wrong number.
+ */
+export const END_SLACK = 1;
 
 /**
  * Replace file with itself from `start` to `end` (null: to the end). Refuses (file untouched) a start or end past

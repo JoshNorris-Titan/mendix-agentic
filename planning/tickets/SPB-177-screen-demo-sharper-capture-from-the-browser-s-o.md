@@ -2,7 +2,7 @@
 id: SPB-177
 title: "screen-demo — sharper capture from the browser's own frames"
 type: story
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-167
 estimate: L

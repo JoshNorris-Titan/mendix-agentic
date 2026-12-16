@@ -2,7 +2,7 @@
 id: SPB-169
 title: screen-demo — look only on dev blocks saves, not words
 type: bug
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-167
 estimate: M
@@ -13,6 +13,7 @@ requested_by:
 ---
 
 
+
 # SPB-169 — screen-demo — look only on dev blocks saves, not words
 
 ## Context
@@ -21,9 +22,15 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 
 ## Acceptance criteria
 
-- [ ] On a look-only run the client's save and delete requests to the app are refused at the network level and the run fails with LOOK-ONLY naming the action, shown by a fixture test
-- [ ] type, pick and radio on a look-only run go through the same guard, shown by a test where an on-change save is refused
-- [ ] Close and Cancel are allowed; Approved and Paid style word forms are caught, shown by a unit test of the word check
-- [ ] The skill and writing-a-demo.md describe the guard as it now works, with its full word list
+- [x] On a look-only run the client's save and delete requests to the app are refused at the network level and the run fails with LOOK-ONLY naming the action, shown by a fixture test
+- [x] type, pick and radio on a look-only run go through the same guard, shown by a test where an on-change save is refused
+- [x] Close and Cancel are allowed; Approved and Paid style word forms are caught, shown by a unit test of the word check
+- [x] The skill and writing-a-demo.md describe the guard as it now works, with its full word list
 
 ## Notes
+
+Evidence (2026-12-15, 57/57 twice):
+- Look-only deployed runs (accounts not in changeAccounts, everyone on production) refuse client commits, deletes and change-named microflow calls in the browser before they leave; LOOK-ONLY names the request (e.g. commit Fixture.Week). Service workers blocked on deployed runs. Test "look only on a deployed environment..." covers click, type, pick and radio on-change saves; a change account still saves.
+- Word list: Close/Cancel removed; -ed/-ing forms and irregulars (Paid, Sent, Approval) caught; commit, rename, set, void, finalize, transfer, refund added. Unit tests "the look-only word check..." and "the look-only network check...".
+- SKILL.md "Look, don't change" and writing-a-demo.md rows describe it, with the full list.
+- Gap filed: newer Mendix calls microflows by operation id, unreadable by name, so those pass the guard (new ticket).

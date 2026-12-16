@@ -2,7 +2,7 @@
 id: SPB-174
 title: screen-demo — the checker catches teaching gaps without adding time
 type: story
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-167
 estimate: M

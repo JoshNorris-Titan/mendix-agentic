@@ -2,7 +2,7 @@
 id: SPB-176
 title: screen-demo — a test app that behaves like Mendix
 type: chore
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-167
 estimate: M
@@ -13,6 +13,7 @@ requested_by:
 ---
 
 
+
 # SPB-176 — screen-demo — a test app that behaves like Mendix
 
 ## Context
@@ -21,9 +22,14 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 
 ## Acceptance criteria
 
-- [ ] The fixture changes pages without a reload and has a Data grid 2, a loading combo box, editable inputs holding names, a strict sign-in and save and delete requests the guard can see
-- [ ] Reel, before/after, MP4 and GIF export run end to end in tests and their outputs are checked with ffprobe
-- [ ] The sign-in cut is tested on a real recording (the first frame after the cut is not the sign-in page)
-- [ ] The full screen-demo suite passes twice in a row
+- [x] The fixture changes pages without a reload and has a Data grid 2, a loading combo box, editable inputs holding names, a strict sign-in and save and delete requests the guard can see
+- [x] Reel, before/after, MP4 and GIF export run end to end in tests and their outputs are checked with ffprobe
+- [x] The sign-in cut is tested on a real recording (the first frame after the cut is not the sign-in page)
+- [x] The full screen-demo suite passes twice in a row
 
 ## Notes
+
+Evidence (2026-12-15; node --test plugins/mendix-agentic/test/screen-demo*.test.mjs run twice, 57/57 pass both times):
+- Fixture (test/fixtures/screen-demo-app/server.mjs, rewritten): page changes without reload, Data grid 2 with server rows/filter/sort, loading single and multi-select combo boxes, radios, editable inputs/textarea/placeholders/tooltips/aria/alt/title holding names, strict sign-in, Mendix-style save/delete requests logged. Tests "helpers on a Mendix-like page..." and "the stand-in's sign-in is strict..." pass.
+- Reel, before/after, MP4 and GIF export run end to end in test/screen-demo-media.test.mjs (13/13), outputs checked with fileInfo (ffmpeg -i; ffmpeg-static has no ffprobe).
+- Sign-in cut tested on a real recording: "the sign-in cut on a real recording..." checks the first frame after the cut is the weeks page, and "keeping the sign-in" asserts the opposite.

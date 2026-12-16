@@ -2,7 +2,7 @@
 id: SPB-168
 title: screen-demo — a deployed sign-in always signs out and a stopped run stops
 type: bug
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-167
 estimate: M
@@ -13,6 +13,7 @@ requested_by:
 ---
 
 
+
 # SPB-168 — screen-demo — a deployed sign-in always signs out and a stopped run stops
 
 ## Context
@@ -21,9 +22,16 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 
 ## Acceptance criteria
 
-- [ ] A sign-in that hits an app error after the credentials are sent still signs out, shown by a fixture test whose app errors after sign-in
-- [ ] After TOO LONG the body stops acting (no click lands after the time-out), shown by a test
-- [ ] Ctrl-C (SIGINT) runs teardown and sign-out before the process exits, shown by a test that sends SIGINT mid-run
-- [ ] A test asserts the sign-out request reached the app in each of those three cases
+- [x] A sign-in that hits an app error after the credentials are sent still signs out, shown by a fixture test whose app errors after sign-in
+- [x] After TOO LONG the body stops acting (no click lands after the time-out), shown by a test
+- [x] Ctrl-C (SIGINT) runs teardown and sign-out before the process exits, shown by a test that sends SIGINT mid-run
+- [x] A test asserts the sign-out request reached the app in each of those three cases
 
 ## Notes
+
+Evidence (2026-12-15, 57/57 twice):
+- Signed in counts from the moment credentials are sent (deployed and local): test "a deployed sign-in that hits an app error after the credentials are sent still signs out".
+- "TOO LONG: the body stops acting; no click lands while the end card and sign-out run" (late click refused with STOPPED).
+- "Ctrl-C: the run stops, signs out, saves..., runs the teardown, then exits 130" (fires process.emit("SIGINT"); Windows can't deliver a real SIGINT to a child). Fixed: emitted SIGINT has no signal name, so the stop never ran.
+- Each test checks the fixture's request log for the sign-out.
+- Can fail: mutants (signed-in after the wait, stop check off, no teardown on Ctrl-C) each fail their test.
