@@ -3,16 +3,16 @@
 
 # Backlog
 
-_186 tickets, 63 open._
+_187 tickets, 64 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 46 |
+| backlog | 47 |
 | ready | 3 |
-| in-progress | 5 |
-| in-review | 8 |
+| in-progress | 4 |
+| in-review | 9 |
 | blocked | 1 |
 | done | 113 |
 | cancelled | 10 |
@@ -29,7 +29,7 @@ _186 tickets, 63 open._
 | [SPB-172](SPB-172-screen-demo-the-recorder-fails-fast-cleans-up-an.md) | screen-demo — the recorder fails fast, cleans up and says what went wrong | story | in-review | P2 | M |
 | [SPB-173](SPB-173-screen-demo-output-files-are-smaller-tagged-and.md) | screen-demo — output files are smaller, tagged and complete | story | in-review | P2 | M |
 | [SPB-174](SPB-174-screen-demo-the-checker-catches-teaching-gaps-wi.md) | screen-demo — the checker catches teaching gaps without adding time | story | in-progress | P2 | M |
-| [SPB-175](SPB-175-screen-demo-instructions-an-agent-can-follow-fir.md) | screen-demo — instructions an agent can follow first time | chore | in-progress | P2 | M |
+| [SPB-175](SPB-175-screen-demo-instructions-an-agent-can-follow-fir.md) | screen-demo — instructions an agent can follow first time | chore | in-review | P2 | M |
 | [SPB-176](SPB-176-screen-demo-a-test-app-that-behaves-like-mendix.md) | screen-demo — a test app that behaves like Mendix | chore | in-review | P2 | M |
 | [SPB-177](SPB-177-screen-demo-sharper-capture-from-the-browser-s-o.md) | screen-demo — sharper capture from the browser's own frames | story | in-progress | P2 | L |
 | [SPB-178](SPB-178-screen-demo-speed-up-dead-time-automatically.md) | screen-demo — speed up dead time automatically | story | in-progress | P2 | M |
@@ -98,7 +98,7 @@ _done · 10/11 done_
 
 ### SPB-167 — screen-demo audit 2 — safer, steadier, sharper videos that never get longer
 
-_in-progress · 0/20 done_
+_in-progress · 0/21 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ _in-progress · 0/20 done_
 | [SPB-172](SPB-172-screen-demo-the-recorder-fails-fast-cleans-up-an.md) | screen-demo — the recorder fails fast, cleans up and says what went wrong | story | in-review | P2 | M |
 | [SPB-173](SPB-173-screen-demo-output-files-are-smaller-tagged-and.md) | screen-demo — output files are smaller, tagged and complete | story | in-review | P2 | M |
 | [SPB-174](SPB-174-screen-demo-the-checker-catches-teaching-gaps-wi.md) | screen-demo — the checker catches teaching gaps without adding time | story | in-progress | P2 | M |
-| [SPB-175](SPB-175-screen-demo-instructions-an-agent-can-follow-fir.md) | screen-demo — instructions an agent can follow first time | chore | in-progress | P2 | M |
+| [SPB-175](SPB-175-screen-demo-instructions-an-agent-can-follow-fir.md) | screen-demo — instructions an agent can follow first time | chore | in-review | P2 | M |
 | [SPB-176](SPB-176-screen-demo-a-test-app-that-behaves-like-mendix.md) | screen-demo — a test app that behaves like Mendix | chore | in-review | P2 | M |
 | [SPB-177](SPB-177-screen-demo-sharper-capture-from-the-browser-s-o.md) | screen-demo — sharper capture from the browser's own frames | story | in-progress | P2 | L |
 | [SPB-178](SPB-178-screen-demo-speed-up-dead-time-automatically.md) | screen-demo — speed up dead time automatically | story | in-progress | P2 | M |
@@ -122,6 +122,7 @@ _in-progress · 0/20 done_
 | [SPB-185](SPB-185-screen-demo-look-only-holds-against-real-mendix.md) | screen-demo — look only holds against real Mendix requests | bug | in-review | P1 | M |
 | [SPB-186](SPB-186-screen-demo-a-masked-field-can-t-be-saved-with-i.md) | screen-demo — a masked field can't be saved with its mask | bug | backlog | P3 | S |
 | [SPB-187](SPB-187-screen-demo-look-only-knows-which-microflows-sav.md) | screen-demo — look only knows which microflows save, from the app's model | spike | backlog | P3 | M |
+| [SPB-188](SPB-188-screen-demo-a-gate-says-when-to-record-the-befor.md) | screen-demo — a gate says when to record the before, and the time table is measured | chore | backlog | P3 | S |
 
 ### No epic
 
