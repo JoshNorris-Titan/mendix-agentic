@@ -10,7 +10,9 @@ import { fileURLToPath } from "node:url";
 import {
   KINDS, chooseKind, BUDGET, PRESETS, DEVICES, frameFor, outputDir, plainText, holdFor, captionSide, vttTime, cuesFrom,
   toVtt, chaptersVtt, stepsMarkdown, parseMasks, applyMasks, testDataIn, analyseFrames, checkLines,
+  teachingLines, uncaptioned, MAX_HOLD,
 } from "../skills/screen-demo/scripts/lib/present.mjs";
+import { framesBetween, concatList, encodeArgs } from "../skills/screen-demo/scripts/lib/capture.mjs";
 import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
@@ -55,7 +57,9 @@ test("sizes: each kind's preset, zoom draws the app larger in a larger video; de
 test("captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159)", () => {
   assert.equal(plainText("It\u2019s \u201Cdone\u201D \u2014 really\u2026"), "It's \"done\" - really...");
   assert.equal(holdFor("Short"), 2500);
-  assert.equal(holdFor(Array(20).fill("word").join(" ")), 8600);
+  // capped (SPB-174): a hold never trips the 8 s nothing-moves check; a longer caption is flagged instead
+  assert.equal(holdFor(Array(20).fill("word").join(" ")), 6000);
+  assert.equal(holdFor(Array(12).fill("word").join(" ")), 5400);
   // the thing acted on is low on the screen: the caption goes up; high: down; unknown: stays
   assert.equal(captionSide({ y: 1000, height: 30 }, 1080), "top");
   assert.equal(captionSide({ y: 100, height: 30 }, 1080, "top"), "bottom");
@@ -170,4 +174,37 @@ test("an old copy of the library is named, a source checkout or the newest is no
   assert.equal(olderLibrary(lib("2.33.0"), list), null);
   assert.equal(olderLibrary(path.join("C:\\code", "plugins", "mendix-agentic", "skills", "screen-demo", "scripts", "demo-lib.mjs"), list), null);
   assert.equal(olderLibrary(), null, "this checkout");
+});
+
+test("the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174)", () => {
+  const cues = [{ start: 0, end: 3, text: "Open the grid" }, { start: 11, end: 14, text: "Save" }];
+  assert.deepEqual(uncaptioned(cues, 16), [{ from: 3, to: 11 }, { from: 14, to: 16 }]);
+  // 8 s with two actions and no caption: fails
+  const bad = teachingLines({ cues, actions: [4, 7], length: 16 });
+  assert.equal(bad.length, 1);
+  assert.match(bad[0], /^CHECK FAILED: 3 s to 11 s has 2 actions and no caption/);
+  // the same stretch with no actions (a still screen) is the nothing-moves check's business, not this one
+  assert.deepEqual(teachingLines({ cues, actions: [], length: 16 }), []);
+  // 6 s or less is fine
+  assert.deepEqual(teachingLines({ cues: [{ start: 0, end: 3, text: "a" }, { start: 9, end: 12, text: "b" }], actions: [5], length: 12 }), []);
+  // a caption too long to read in MAX_HOLD is flagged; a short one is not
+  const long = Array(16).fill("word").join(" ");
+  assert.match(teachingLines({ texts: [long, "Short"] }).join("\n"), /too long to read in 6 s/);
+  assert.equal(teachingLines({ texts: ["Short"] }).length, 0);
+  assert.equal(MAX_HOLD, 6000);
+});
+
+test("the screencast's frames are cut on their own clock (SPB-177)", () => {
+  const frames = [{ file: "a.jpg", at: 0.1 }, { file: "b.jpg", at: 2.0 }, { file: "c.jpg", at: 5.0 }];
+  // the frame showing at the cut opens the video, held until the next frame; the last is held to the end
+  assert.deepEqual(framesBetween(frames, 1, 6).map((f) => [f.file, +f.duration.toFixed(3)]), [["a.jpg", 1], ["b.jpg", 3], ["c.jpg", 1]]);
+  // the total is exactly to - from: the cut video is no longer than the steps
+  assert.equal(+framesBetween(frames, 1, 6).reduce((n, f) => n + f.duration, 0).toFixed(6), 5);
+  assert.deepEqual(framesBetween(frames, 2.5, 4).map((f) => f.file), ["b.jpg"]);
+  assert.deepEqual(framesBetween(frames, 4, 4), []);
+  const list = concatList(framesBetween(frames, 1, 6));
+  assert.match(list, /^ffconcat version 1.0\nfile 'a.jpg'\nduration 1.0000\n/);
+  assert.match(list, /file 'c.jpg'\n$/);   // the last file twice, as the concat reader needs
+  const args = encodeArgs("l.txt", "o.webm", { width: 1920, height: 1080, length: 5 });
+  assert.ok(args.includes("libvpx-vp9") && args.includes("5.000"));
 });

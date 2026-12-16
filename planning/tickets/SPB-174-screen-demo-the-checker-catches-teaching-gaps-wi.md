@@ -21,11 +21,19 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 
 ## Acceptance criteria
 
-- [ ] The checker fails a stretch of more than 6 s with actions but no caption, shown by a test
-- [ ] A caption ends when the screen changes to a new page, shown by a test
+- [x] The checker fails a stretch of more than 6 s with actions but no caption, shown by a test
+- [x] A caption ends when the screen changes to a new page, shown by a test
 - [ ] The subtitle file shows the title over the title card and includes the end card, and the end card no longer ghosts over the page
-- [ ] A highlight label is written to the subtitle file (replaces SPB-166 second criterion)
-- [ ] A caption hold the library sets never trips the nothing-moves check; long captions are flagged as too long to read rather than held longer
-- [ ] No new check adds running time to a passing video
+- [x] A highlight label is written to the subtitle file (replaces SPB-166 second criterion)
+- [x] A caption hold the library sets never trips the nothing-moves check; long captions are flagged as too long to read rather than held longer
+- [x] No new check adds running time to a passing video
 
 ## Notes
+
+Evidence (2026-12-15, 70/70 twice; mutants fail):
+- >6 s with actions and no caption fails CHECK FAILED (unit + live).
+- A new page heading (no address change, fixture btnDetails) ends the caption.
+- Subtitle file: title over the title card, end card included, highlight label written; caption resumes after a card.
+- Holds capped at 6 s (MAX_HOLD) under the 8 s still check; longer captions flagged too long to read. holdFor unit test now 6000 ms for 20 words.
+- No time added: checks read the finished recording; the only new waits (flash, end hold) are cut off.
+- Criterion 3's end-card ghosting part is fixed by construction (end card shows at once, no fade) but the fixture shows no fade either way, so it is checked on the dev re-record.

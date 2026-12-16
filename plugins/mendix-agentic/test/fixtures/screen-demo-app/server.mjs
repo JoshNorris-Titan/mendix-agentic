@@ -44,7 +44,8 @@ const HOME = `
   <div class="mx-name-filterWeek"><input placeholder="Search weeks"></div></div><div role="columnheader" title="Owner"><div class="column-header">Owner</div></div></div>
   <div id="rows"></div></div></div>
 <button class="mx-name-btnNew">New</button> <button class="mx-name-btnSlow">Refresh</button> <button class="mx-name-btnError">Break</button> <button class="mx-name-btnFail">Fail</button>
-<button class="mx-name-btnNext">Next</button> <button class="mx-name-btnTidy">Tidy</button> <button class="mx-name-btnAfter">Look again</button>
+<button class="mx-name-btnNext">Next</button> <button class="mx-name-btnTidy">Tidy</button> <button class="mx-name-btnAfter">Look again</button> <button class="mx-name-btnOpenReport">Open report</button> <button class="mx-name-btnTimer">Remind me</button>
+<button class="mx-name-btnHang">Watch</button> <button class="mx-name-btnLate">Later</button> <button class="mx-name-btnDetails">Details</button>
 <button class="mx-name-btnTwin" style="display:none">Hidden twin</button><button class="mx-name-btnTwin">Visible twin</button>
 <div class="mx-name-cbProject" style="margin-top:12px;width:300px"><div class="widget-combobox-input-container" style="border:1px solid #999;padding:6px">Pick a project</div>
 <div id="menu" class="widget-combobox-menu" style="display:none;position:fixed"><div class="widget-combobox-item">Alpha Project</div><div class="widget-combobox-item">Alpha</div><div class="widget-combobox-item">Beta</div></div></div>
@@ -57,7 +58,8 @@ const HOME = `
 <div class="mx-name-txtDelegate"><input id="delegate" placeholder="e.g. Renamed Consultant Two"></div>
 <div class="mx-name-txtComments"><textarea id="comments">Checked by Renamed Consultant Two</textarea></div>
 <span class="mx-name-avatar" title="Renamed Consultant Two" aria-label="Renamed Consultant Two">RC</span>
-<img class="mx-name-imgOwner" alt="Renamed Consultant Two" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/>">`;
+<img class="mx-name-imgOwner" alt="Renamed Consultant Two" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/>">
+<div style="height:2400px"></div><button class="mx-name-btnFar">Far down</button><div style="height:1400px"></div>`;
 
 const REPORTS = `<h2>Reports</h2><div class="mx-name-txtReport">Hours by week for Renamed Consultant Two</div><button class="mx-name-btnBack">Back</button>`;
 
@@ -111,7 +113,16 @@ function wireHome() {
   // buttons whose captions don't read as a change, but which save or delete
   $(".mx-name-btnNext").onclick = async () => { if (await xas({ action: "commit", params: { entity: "Fixture.Week" } })) state.textContent = "committed"; };
   $(".mx-name-btnTidy").onclick = async () => { if (await xas({ action: "delete", params: { entity: "Fixture.Week" } })) state.textContent = "deleted"; };
+  // a call that never answers and shows no progress bar (a long poll), and one that fails a moment after its click
+  $(".mx-name-btnHang").onclick = () => { fetch("/xas/", { method: "POST", headers: { "content-type": "application/json" }, body: '{"action":"executeaction","params":{"actionname":"Fixture.ACT_Poll"},"hang":true}' }).catch(() => {}); };
+  $(".mx-name-btnLate").onclick = () => setTimeout(() => fetch("/xas/fail").catch(() => {}), 1500);
+  // a page shown without a new address or title (Mendix's content-only page change)
+  $(".mx-name-btnDetails").onclick = () => { main.innerHTML = '<h2>Week details</h2><div class="mx-name-txtDetails">Week 13</div>'; };
+  $(".mx-name-btnFar").onclick = () => { state.textContent = "far"; };
   $(".mx-name-btnAfter").onclick = () => xas({ action: "executeaction", params: { actionname: "Fixture.ACT_LookAgain" } });
+  // Mendix 10/11: a microflow call by operation id only (no name), started by a click, and one a timer starts later
+  $(".mx-name-btnOpenReport").onclick = () => xas({ action: "runtimeOperation", operationId: "opOpenReport", params: {}, validationGuids: [], changes: {}, objects: [] });
+  $(".mx-name-btnTimer").onclick = () => setTimeout(() => xas({ action: "runtimeOperation", operationId: "opTimerTick", params: {}, validationGuids: [], changes: {}, objects: [] }), 9000);
   // an on-change action that saves
   $("#note").onchange = async (e) => { if (await xas({ action: "executeaction", params: { actionname: "Fixture.OCH_Note_Save" } })) state.textContent = "committed:" + e.target.value; };
   // like Mendix's combo box: the menu is placed with position fixed from the input's on-screen rectangle; a pick commits
@@ -166,7 +177,7 @@ export async function startFixture() {
     if (u.pathname === "/xas/" && req.method === "POST") {
       let body = {};
       try { body = JSON.parse(await readBody(req)); } catch {}
-      const entry = { path: u.pathname, action: body.action, name: body.params?.actionname || "", user: s?.user ?? "", at: Date.now() };
+      const entry = { path: u.pathname, action: body.action, name: body.params?.actionname || body.operationId || "", user: s?.user ?? "", at: Date.now() };
       log.push(entry);
       if (body.action === "login") {
         const { username = "", password = "" } = body.params || {};
@@ -181,6 +192,7 @@ export async function startFixture() {
         return json(res, 200, {}, { "set-cookie": "XASSESSIONID=; Path=/; Max-Age=0" });
       }
       if (!s) return json(res, 401, { error: "no session" });
+      if (body.hang) return;   // never answers
       if (s.failNext) { s.failNext = false; res.writeHead(500); return res.end("boom"); }
       const answer = () => {
         if (body.action === "retrieve_by_xpath" && body.params?.entity === "Fixture.Person") return json(res, 200, { people: PEOPLE });

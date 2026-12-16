@@ -32,7 +32,7 @@
 // d.mark() moves the start to now (before or after that); startDemo({ cutSignIn: false }) keeps the sign-in.
 // A later sign-in (switching people) stays in. End (SPB-162): the video ends where the steps ended, before the
 // sign-out.
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -43,17 +43,20 @@ import {
 } from "./lib/env.mjs";
 import {
   chooseKind, frameFor, outputDir, plainText, holdFor, captionSide, cuesFrom, toVtt, chaptersVtt, stepsMarkdown,
-  parseMasks, testDataIn, analyseFrames, checkLines, parseMustNotAppear, mustNotAppearIn,
+  parseMasks, testDataIn, analyseFrames, checkLines, parseMustNotAppear, mustNotAppearIn, teachingLines,
 } from "./lib/present.mjs";
 import { INSPECT_LAUNCH, openVideo, greyFrames, contactSheet } from "./lib/inspect.mjs";
-import { ensureFullFfmpeg, runFfmpeg, mp4Args } from "./lib/ffmpeg.mjs";
+import { ensureFullFfmpeg, findFullFfmpeg } from "./lib/ffmpeg.mjs";
+import { finishMp4, cuesToVtt } from "./lib/media.mjs";
+import { startScreencast, encodeFrames, recorderLag, framesBetween } from "./lib/capture.mjs";
 
 /**
- * For the suite's tests only: cutRange (so a test can make the cut fail), and routeTo, an address on this machine
+ * For the suite's tests only: cutRange (so a test can make the cut fail), startScreencast (so a test can make the
+ * screencast fail and see the fallback), and routeTo, an address on this machine
  * that a deployed environment's requests are answered from (the stand-in app), so the deployed paths can be tested
  * without signing in anywhere real. routeTo is refused unless it is this machine.
  */
-export const testHooks = { cutRange, routeTo: null };
+export const testHooks = { cutRange, routeTo: null, startScreencast, lastLag: null };
 
 /** The Core 996 OneAccountPerRole account for a user role. */
 export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@example.invalid`;
@@ -153,7 +156,11 @@ function pageRuntime(cfg) {
     if (!document.getElementById("__demo_style")) {
       const st = document.createElement("style");
       st.id = "__demo_style";
-      st.textContent = css + (cfg.hide?.length ? `\n${cfg.hide.join(",")}{display:none!important}` : "");
+      // one rule per selector, so a bad one is skipped (and reported) without turning off the others (SPB-172)
+      const good = [], bad = [];
+      for (const s of cfg.hide || []) { try { document.querySelector(s); good.push(s); } catch { bad.push(s); } }
+      st.textContent = css + good.map((s) => `\n${s}{display:none!important}`).join("");
+      if (bad.length) try { window.__demoEvent?.({ type: "badHide", bad }); } catch {}
       (document.head || document.documentElement).appendChild(st);
     }
     if (masks.length && document.body) {
@@ -209,7 +216,12 @@ function pageRuntime(cfg) {
   }
 
   const modalCount = () => [...document.querySelectorAll(".modal-dialog")].filter((m) => m.offsetParent !== null || m.getClientRects().length).length;
-  const sig = () => `${location.pathname}${location.hash}|${document.title}|${modalCount()}`;
+  // a new page: its address, title, popups, or (a page shown without a new address) its heading (SPB-174)
+  const heading = () => {
+    const h = [...document.querySelectorAll("h1, h2, .mx-title, .pageheader-title")].find((n) => !ours(n) && !n.closest(".modal-dialog") && (n.offsetParent !== null || n.getClientRects().length));
+    return h ? h.textContent.trim().slice(0, 80) : "";
+  };
+  const sig = () => `${location.pathname}${location.hash}|${document.title}|${modalCount()}|${heading()}`;
   let shownAt = null, pinned = false, hlEl = null, hlTimer = null;
   // getBoundingClientRect gives zoomed (on-screen) pixels; a fixed overlay inside the zoomed page is placed in
   // unzoomed ones, so divide by the zoom (SPB-163's presets zoom the page)
@@ -286,13 +298,15 @@ function pageRuntime(cfg) {
       }, 480);
       return { x, y };
     },
-    card({ title = "", subtitle = "", tag = "" } = {}) {
+    card({ title = "", subtitle = "", tag = "", instant = false } = {}) {
       document.getElementById("__demo_card")?.remove();
       if (!title && !subtitle) return;
       const c = document.createElement("div"); c.id = "__demo_card";
       if (tag) { const t = document.createElement("small"); t.textContent = tag; c.appendChild(t); }
       const h = document.createElement("h1"); h.textContent = title; c.appendChild(h);
       if (subtitle) { const p = document.createElement("p"); p.textContent = subtitle; c.appendChild(p); }
+      // instant (the end card): no fade, so the page never shows through it (SPB-174)
+      if (instant) { c.style.transition = "none"; c.classList.add("on"); document.body.appendChild(c); return; }
       document.body.appendChild(c); requestAnimationFrame(() => c.classList.add("on"));
     },
     uncard() { const c = document.getElementById("__demo_card"); if (c) { c.classList.remove("on"); setTimeout(() => c.remove(), 450); } },
@@ -339,7 +353,7 @@ export async function startDemo(options = {}) {
   const {
     ticket, name, base: baseIn, target: targetIn, kind: kindIn, folder, preset, device, width, height, zoom: pageZoom,
     slowMo, cutSignIn = true, pointer = true, record = true, timeout = 8000, maxSeconds = 300,
-    captionPosition = "auto", hide = [], mask = {}, title, subtitle, end, setup, teardown, mp4,
+    captionPosition = "auto", hide = [], mask = {}, title, subtitle, end, setup, teardown, mp4, speedUp = true,
   } = options;
   checkName("name", name);
   const kind = chooseKind(kindIn);
@@ -365,7 +379,15 @@ export async function startDemo(options = {}) {
 
   let browser, ctx, p;
   const events = [];
+  const badHides = new Set();   // hide selectors that aren't valid CSS (SPB-172)
+  const hideLine = () => `HIDE SKIPPED: ${[...badHides].map(quoted).join(", ")} ${badHides.size > 1 ? "are not valid selectors" : "is not a valid selector"}; the other hide selectors still apply.`;
   const refused = [];        // requests the look-only guard refused (SPB-169)
+  // when a step last acted on the page (SPB-185): an unnamed microflow call goes ahead on a look-only run only while a
+  // step that passed the change-word check is acting, or within ACTED_WINDOW of it ending (its page and data loading)
+  let acting = 0, lastActed = 0;
+  const ACTED_WINDOW = 5000;
+  const recentlyActed = () => acting > 0 || Date.now() - lastActed < ACTED_WINDOW;
+  const acted = async (fn) => { acting++; try { return await fn(); } finally { acting--; lastActed = Date.now(); } };
   let signedIn = false, account = "";
   // look only: a deployed environment, unless a change account is signed in; production, always
   const changeAccount = () => !!account && (devSet.changeAccounts || []).map((a) => String(a).toLowerCase()).includes(account.toLowerCase());
@@ -377,7 +399,7 @@ export async function startDemo(options = {}) {
     const req = route.request();
     const url = req.url();
     if (req.method() === "POST" && /\/xas\//.test(url) && lookOnlyNow()) {
-      const change = xasChange(req.postData());
+      const change = xasChange(req.postData(), { recentAction: recentlyActed() });
       if (change) { refused.push(change); return route.abort("blockedbyclient"); }
     }
     if (routeTo && (url === base || url.startsWith(base + "/"))) {
@@ -392,28 +414,59 @@ export async function startDemo(options = {}) {
     }
     return route.continue().catch(() => {});
   }
+  // A re-run of the same name starts clean (SPB-172): the last run's step stills and side files go first.
+  if (record) {
+    for (const f of [`${name}-steps`, `raw-${name}`, `${name}.vtt`, `${name}.chapters.vtt`, `${name}.md`, `${name}.mp4`, `${name}.poster.jpg`, `${name}.uncut.webm`, `.checks\\${name}.png`]) {
+      try { rmSync(`${outDir}${f}`, { recursive: true, force: true }); } catch {}
+    }
+  }
+  // How the video is captured (SPB-177): "screencast", the browser's own frames encoded by the suite (sharp, and on
+  // the same clock as the steps), or "playwright", Playwright's recorder; the fallback when the screencast can't start.
+  const capture = options.capture ?? projectSd.capture ?? "screencast";
+  if (!["screencast", "playwright"].includes(capture)) throw new Error(`REFUSED: capture must be "screencast" or "playwright", not ${capture}.`);
+  let cast = null, captureNote = "", markerAt = null;
+  // The video starts with the page; seconds since then, for the cut and the subtitle file.
+  let t0 = Date.now();
+  const elapsed = () => (Date.now() - t0) / 1000;
+  const makeContext = async (video) => {
+    const c = await browser.newContext({
+      viewport: { width: frame.width, height: frame.height }, isMobile: frame.isMobile, hasTouch: frame.hasTouch,
+      // a service worker's requests would pass the look-only guard unseen (a Mendix PWA registers one)
+      ...(dev ? { serviceWorkers: "block" } : {}),
+      ...(video ? { recordVideo: { dir: raw, size: frame.video } } : {}),
+    });
+    c.setDefaultTimeout(timeout);
+    await c.addInitScript(pageRuntime, { hide: hidden, masks, zoom: frame.zoom });
+    await c.exposeBinding("__demoEvent", (_src, ev) => {
+      if (ev?.type === "badHide") { for (const b of ev.bad || []) badHides.add(String(b)); return; }
+      events.push({ ...ev, when: Date.now() });
+    });
+    if (dev) await c.route("**/*", networkGuard);
+    return c;
+  };
   try {
     if (raw) mkdirSync(raw, { recursive: true });
     // Playwright's own Ctrl-C handler would close the browser (and exit) before run() signs out: run() handles signals
     browser = await chromium.launch({ slowMo: slowMo ?? (kind === "tutorial" ? 200 : 150), handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
-    ctx = await browser.newContext({
-      viewport: { width: frame.width, height: frame.height }, isMobile: frame.isMobile, hasTouch: frame.hasTouch,
-      // a service worker's requests would pass the look-only guard unseen (a Mendix PWA registers one)
-      ...(dev ? { serviceWorkers: "block" } : {}),
-      ...(record ? { recordVideo: { dir: raw, size: frame.video } } : {}),
-    });
-    ctx.setDefaultTimeout(timeout);
-    await ctx.addInitScript(pageRuntime, { hide: hidden, masks, zoom: frame.zoom });
-    await ctx.exposeBinding("__demoEvent", (_src, ev) => events.push({ ...ev, when: Date.now() }));
-    if (dev) await ctx.route("**/*", networkGuard);
+    const useCast = record && capture === "screencast";
+    ctx = await makeContext(record && !useCast);
     p = await ctx.newPage();
+    t0 = Date.now();
+    if (useCast) {
+      try {
+        cast = await testHooks.startScreencast(ctx, p, { dir: `${raw}frames`, width: frame.video.width, height: frame.video.height, t0 });
+      } catch (e) {
+        captureNote = `CAPTURE: the browser's screencast didn't start (${String(e.message || e).split("\n")[0]}); recorded with Playwright's recorder instead.`;
+        await ctx.close().catch(() => {});
+        ctx = await makeContext(true);
+        p = await ctx.newPage();
+        t0 = Date.now();
+      }
+    }
   } catch (e) {
     await browser?.close().catch(() => {});
     throw e;
   }
-  // The video starts with the page; seconds since then, for the cut and the subtitle file.
-  const t0 = Date.now();
-  const elapsed = () => (Date.now() - t0) / 1000;
   let startAt = null, startUrl = "", cardDue = false;
   const log = [];            // { at, text, step } caption changes
   const marks = [];          // { at, title } steps and chapters, for the chapters file
@@ -422,26 +475,66 @@ export async function startDemo(options = {}) {
   const appErrors = [];
   let pageErrors = [];
   p.on("pageerror", (e) => pageErrors.push(String(e).split("\n")[0]));
-  let inflight = 0;
+  // The app's server calls in flight, with when each started. One that hasn't answered in STUCK_MS (a long poll, or
+  // an answer the browser never reported) stops counting, so it can't make every later wait run its limit (SPB-172).
+  const STUCK_MS = 4000;
+  const pending = new Map();
   const xas = (r) => /\/xas\//.test(r.url());
-  p.on("request", (r) => { if (xas(r)) inflight++; });
-  p.on("requestfinished", (r) => { if (xas(r)) inflight = Math.max(0, inflight - 1); });
+  p.on("request", (r) => { if (xas(r)) pending.set(r, Date.now()); });
+  p.on("requestfinished", (r) => { pending.delete(r); });
   p.on("requestfailed", (r) => {
     if (!xas(r)) return;
-    inflight = Math.max(0, inflight - 1);
+    pending.delete(r);
     const why = r.failure()?.errorText || "no answer";
-    if (!/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/i.test(why)) appErrors.push(`a server call failed (${why})`); // aborted: a navigation cancelled it
+    if (!/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/i.test(why)) appError(`a server call failed (${why})`); // aborted: a navigation cancelled it
   });
+  const inFlight = () => {
+    const now = Date.now();
+    for (const [r, at] of pending) if (now - at > STUCK_MS) pending.delete(r);
+    return pending.size;
+  };
+  // What the body is doing, so an app error names the action and step it arrived in, not the one that found it
+  // (SPB-172). actions: when each action started, for the checker's uncaptioned stretches (SPB-174).
+  let doing = null;
+  const actions = [];
+  const stepName = () => { const s = steps.find((x) => x.n === currentStep); return s ? `step ${s.n} "${s.text}"` : ""; };
+  function begin(what) { doing = { what, step: stepName(), done: false }; actions.push(elapsed()); }
+  // the step showing when the error arrived, and the action it came during or after
+  const where = () => {
+    const step = stepName() || doing?.step;
+    const act = doing ? `${doing.done ? "after" : "during"} ${doing.what}` : "before the first action";
+    return step ? `${act}, in ${step}` : act;
+  };
+  function appError(msg) { appErrors.push({ msg, where: where() }); }
   // with no cut, the video starts at the first page, not the blank one before it
   let firstPageAt = null;
   p.on("load", () => { if (firstPageAt === null && !/^about:/.test(p.url())) firstPageAt = elapsed(); });
-  p.on("response", (r) => { if (xas(r.request()) && r.status() >= 500) appErrors.push(`the server answered ${r.status()}`); });
+  p.on("response", (r) => { if (xas(r.request()) && r.status() >= 500) appError(`the server answered ${r.status()}`); });
   let current = "", currentStep = null, pinned = false, side = captionPosition === "top" ? "top" : "bottom";
   let tabOn = false, signOutProblem = "";
 
   /** Start the finished video here instead of where the first sign-in finished. A title card shows here. */
-  function mark() { startAt = elapsed(); startUrl = p.url(); if (story && title) cardDue = true; }
-  const signInDone = () => { if (cutSignIn && startAt === null) mark(); };
+  let cardShown = false;
+  function mark() { startAt = elapsed(); startUrl = p.url(); if (story && title && !cardShown) cardDue = true; }
+  // the first sign-in starts the video; with cutSignIn false the sign-in stays in, and the title card still shows
+  // after it (SPB-172). A mark() made before it is kept.
+  const signInDone = () => {
+    if (startAt !== null) return;
+    if (cutSignIn) mark();
+    else if (story && title && !cardShown) cardDue = true;
+  };
+  // Playwright's recorder runs a little behind this clock (SPB-172). Before the first sign-in (which is cut off) the
+  // page flashes magenta for a moment; finish() finds the flash in the video and moves the cut by how late it was.
+  async function flashMarker() {
+    if (!record || cast || !cutSignIn || markerAt !== null || startAt !== null) return;
+    const ms = await p.evaluate(() => new Promise((done) => {
+      const f = document.createElement("div");
+      f.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#f0f";
+      document.documentElement.appendChild(f);
+      requestAnimationFrame(() => requestAnimationFrame(() => { const at = Date.now(); setTimeout(() => { f.remove(); done(at); }, 160); }));
+    })).catch(() => null);
+    if (ms) markerAt = (ms - t0) / 1000;
+  }
 
   // Stopped (TOO LONG, Ctrl-C, SPB-168): the body's next step throws instead of acting, while finish() signs out and
   // saves. Every helper the body can call checks it before it acts, and a wait ends at once.
@@ -464,19 +557,26 @@ export async function startDemo(options = {}) {
   async function flushCard() {
     if (!cardDue) return;
     cardDue = false;
+    cardShown = true;
     await card(title, subtitle, { tag: kind === "tutorial" ? "How to" : "What's new", opens: true });
   }
 
   /** A full-screen card for `seconds` (title and end cards, chapter cards). */
   async function card(cardTitle, cardSubtitle = "", { seconds = 3, tag = "", keep = false, opens = false } = {}) {
     if (!record) return;
-    if (keep && current) { drainEvents(); if (current) { logCaption(""); current = ""; } } // the subtitle ends where the end card covers it
-    await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag }).catch(() => {});
-    // the title card opens the video: it starts once the card has faded in, not on the page before it
+    // a card is in the subtitle file too: its words while it is up (SPB-174)
+    const words = [plainText(cardTitle), plainText(cardSubtitle)].filter(Boolean).join(" - ");
+    drainEvents();
+    if (keep) current = ""; // the caption ends where the end card covers it
+    // the end card appears at once: a fade would show the page through it at the very end (SPB-174)
+    await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag, instant: keep }).catch(() => {});
+    // the title card opens the video: it starts once the card has faded in, not on the page before it (unless the
+    // sign-in is kept: then the video starts at the first page)
     // (sleep, not wait: the end card is shown by finish(), after a stop too)
-    if (opens) { await sleep(450); startAt = elapsed(); await sleep(Math.max(0, seconds * 1000 - 450)); }
-    else await sleep(seconds * 1000);
+    if (opens) { await sleep(450); if (startAt !== null) startAt = elapsed(); logCaption(words); await sleep(Math.max(0, seconds * 1000 - 450)); }
+    else { logCaption(words); await sleep(seconds * 1000); }
     if (keep) return; // the end card stays up: the video ends on it
+    logCaption(current);
     await p.evaluate(() => window.__demo?.uncard()).catch(() => {});
     await sleep(450);
   }
@@ -494,7 +594,7 @@ export async function startDemo(options = {}) {
     const limit = Date.now() + (dev ? 20000 : 15000);
     while (Date.now() < limit) {
       // .mx-progress only: an underlay also sits behind every open popup, so waiting on it waited out the limit there
-      const busy = inflight > 0 || await p.evaluate(() => !!document.querySelector(".mx-progress")).catch(() => false);
+      const busy = inFlight() > 0 || await p.evaluate(() => !!document.querySelector(".mx-progress")).catch(() => false);
       if (!busy) break;
       await wait(150);
     }
@@ -510,7 +610,10 @@ export async function startDemo(options = {}) {
 
   async function checkErrors() {
     if (refused.length) throw lookOnlyError();
-    if (appErrors.length){ const e = appErrors.splice(0); throw new Error(`APP ERROR: ${e.join(" / ")}`); }
+    if (appErrors.length) {
+      const e = appErrors.splice(0);
+      throw new Error(`APP ERROR: ${e.map((x) => x.msg).join(" / ")} (${[...new Set(e.map((x) => x.where))].join("; ")})`);
+    }
     const box = await p.evaluate(({ sel, re }) => {
       const r = new RegExp(re, "i");
       const vis = (n) => n && (n.offsetParent !== null || n.getClientRects().length);
@@ -519,7 +622,7 @@ export async function startDemo(options = {}) {
       const m = [...document.querySelectorAll(".modal-dialog")].filter(vis).find((d) => r.test(d.innerText));
       return m ? m.innerText.trim().slice(0, 200) : "";
     }, { sel: selectors.errorBox, re: APP_ERROR_TEXT.source }).catch(() => "");
-    if (box) throw new Error(`APP ERROR: the app showed an error: ${box.replace(/\s+/g, " ")}`);
+    if (box) throw new Error(`APP ERROR: the app showed an error: ${box.replace(/\s+/g, " ")} (${where()})`);
   }
 
   // Production only (SPB-171): the project's mustNotAppear list over the page's text, its inputs' values, its titles,
@@ -578,6 +681,15 @@ export async function startDemo(options = {}) {
       window.__demoTabTimer = setInterval(draw, 500);
     }, on).catch(() => {});
   }
+  // a page in another process can end the screencast: start it again there
+  let lastOrigin = "";
+  p.on("framenavigated", (f) => {
+    if (f !== p.mainFrame()) return;
+    let o = "";
+    try { o = new URL(f.url()).origin; } catch {}
+    if (cast && lastOrigin && o !== lastOrigin) cast.restart();
+    lastOrigin = o;
+  });
   // A full page load wipes the overlays. A pinned caption and the tab come back; any other caption described the
   // screen before the load, so it stays gone.
   p.on("load", () => {
@@ -624,8 +736,10 @@ export async function startDemo(options = {}) {
   }
 
   /** Caption, then hold it as long as it takes to read (about 2.5 words a second). */
+  const heldTexts = [];   // captions held for reading time, for the too-long-to-read check (SPB-174)
   async function say(text, { hold, pin } = {}) {
     await caption(text, { pin });
+    if (hold === undefined) heldTexts.push(plainText(text));
     await wait(hold ?? holdFor(text));
   }
 
@@ -637,13 +751,22 @@ export async function startDemo(options = {}) {
     steps.push({ n, text: plainText(text) });
     marks.push({ at: elapsed(), title: `Step ${n}: ${plainText(text)}` });
     await caption(text, { step: n });
+    if (hold === undefined) heldTexts.push(plainText(text));
     await wait(hold ?? holdFor(text));
   }
 
   // The caption goes to the top when the thing being acted on is low on the screen, and back when it isn't.
-  async function placeFor(loc) {
+  // It is also the one wait for the element (SPB-172): NOT FOUND comes within the step's time limit, not after
+  // every later call has waited its own; and the side is chosen once the element is scrolled into view.
+  async function placeFor(loc, ms = timeout) {
+    await loc.waitFor({ state: "visible", timeout: ms });
+    // off screen: brought to the middle, so the click, the pointer and the caption's side all see where it ends up
+    await loc.evaluate((n) => {
+      const r = n.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) n.scrollIntoView({ block: "center", inline: "nearest" });
+    }, null, { timeout: 1000 }).catch(() => {});
     if (captionPosition !== "auto" || !current) return;
-    const box = await loc.boundingBox().catch(() => null);
+    const box = await loc.boundingBox({ timeout: 1000 }).catch(() => null);
     const next = captionSide(box, vh, side);
     if (next !== side) { side = next; await p.evaluate((s) => window.__demo?.side(s), side).catch(() => {}); }
   }
@@ -652,7 +775,7 @@ export async function startDemo(options = {}) {
   let lastPoint = null;
   async function showPointer(el, click = true) {
     if (!pointer || !record) return;
-    const at = await el.evaluate((n, o) => window.__demo?.pointTo(n, o), { click, from: lastPoint }).catch(() => null);
+    const at = await el.evaluate((n, o) => window.__demo?.pointTo(n, o), { click, from: lastPoint }, { timeout: 1000 }).catch(() => null);
     if (at) { lastPoint = at; await wait(click ? 650 : 550); }
   }
 
@@ -665,11 +788,11 @@ export async function startDemo(options = {}) {
   const label = (t) => (typeof t === "string" ? t : "the element");
   async function act(t, opts, fn) {
     await flushCard();
-    try { guard(); return await fn(); } catch (e) {
+    try { guard(); return await acted(fn); } catch (e) {
       if (e?.name === "TimeoutError") {
         // Playwright's call log says why it waited (not visible, covered by another element, ...): keep its last line
         const why = String(e.message || "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("- ")).pop();
-        throw new Error(`NOT FOUND: no visible ${quoted(label(t))}${opts.inModal ? " in the popup" : ""} within ${(opts.timeout ?? timeout) / 1000} s${why ? ` (${why.slice(2)})` : ""}`);
+        throw new Error(`NOT FOUND: no visible ${quoted(label(t))}${opts.inModal ? " in the popup" : ""} within ${(opts.timeout ?? timeout) / 1000} s${stepName() ? `, in ${stepName()}` : ""}${why ? ` (${why.slice(2)})` : ""}`);
       }
       throw e;
     }
@@ -680,8 +803,7 @@ export async function startDemo(options = {}) {
     if (opts.user || opts.role || opts.case) throw new Error("go's { user, role, case } were for the retired mirror; sign in with signIn().");
     await flushCard();
     guard();
-    await p.goto(urlFor(base, path));
-    await settle(1200);
+    await acted(async () => { await p.goto(urlFor(base, path)); await settle(1200); });
     if (text !== undefined) await caption(text);
   }
 
@@ -694,6 +816,9 @@ export async function startDemo(options = {}) {
     const button = devSet.signInButton || "#loginButton";
     await p.goto(urlFor(base, devSet.signInPath || "/login.html"));
     await p.waitForSelector(button, { timeout: 30000 });
+    await flashMarker();
+    // a mark() made before the sign-in shows its title card on the sign-in page, and the sign-in stays in (SPB-172)
+    await flushCard();
     await settle(800);
     if (current) await paint();
     if (tabOn) await paintTab(true);
@@ -708,8 +833,11 @@ export async function startDemo(options = {}) {
     // the credentials are sent: from here a sign-out is owed, whatever happens next (an app error, a stop; SPB-168)
     signedIn = true;
     account = username;
-    await p.waitForFunction((b) => !document.querySelector(b), button, { timeout: 15000 }).catch(() => {});
-    await settle(1500);
+    // the home page's own loading (its on-load microflows) counts as started by this step (SPB-185)
+    await acted(async () => {
+      await p.waitForFunction((b) => !document.querySelector(b), button, { timeout: 15000 }).catch(() => {});
+      await settle(1500);
+    });
     if ((await p.locator(button).count()) > 0) { signedIn = false; account = ""; throw new Error(`SIGN-IN FAILED as ${username} on the deployed environment.`); }
     if (finishing) { await signOut().catch(() => {}); throw new Error("STOPPED: the run had already ended"); }
     if (tabOn) await paintTab(true);
@@ -732,6 +860,8 @@ export async function startDemo(options = {}) {
     if (signedIn) await signOut();
     const attempt = async () => {
       await p.goto(urlFor(base, "/login.html"));
+      await flashMarker();
+      await flushCard();
       await p.fill("#usernameInput", email);
       await p.fill("#passwordInput", password);
       guard();
@@ -795,7 +925,7 @@ export async function startDemo(options = {}) {
       const el = resolve(t, opts);
       await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });
       await lookOnly(el, t);
-      await placeFor(el);
+      await placeFor(el, opts.timeout ?? timeout);
       await el.scrollIntoViewIfNeeded().catch(() => {});
       await showPointer(el);
       guard();
@@ -809,7 +939,7 @@ export async function startDemo(options = {}) {
     const { hold = 1200 } = opts;
     return act(t, opts, async () => {
       const el = resolve(t, opts);
-      await placeFor(el);
+      await placeFor(el, opts.timeout ?? timeout);
       await showPointer(el, false);
       await el.hover({ timeout: opts.timeout ?? timeout });
       await wait(hold);
@@ -817,16 +947,27 @@ export async function startDemo(options = {}) {
   }
   const point = hover;
 
+  let hlLabel = "";
   /** Outline a widget (with a label, and { spot: true } to dim everything else) until highlight(false) or the next highlight. */
   async function highlight(t, text = "", opts = {}) {
     await flushCard();
-    if (t === false || t === null) { await p.evaluate(() => window.__demo?.highlight(null)).catch(() => {}); return; }
+    if (t === false || t === null) {
+      await p.evaluate(() => window.__demo?.highlight(null)).catch(() => {});
+      if (hlLabel) { hlLabel = ""; drainEvents(); logCaption(current); }
+      return;
+    }
     return act(t, opts, async () => {
       const el = resolve(t, opts);
       await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });
       await el.scrollIntoViewIfNeeded().catch(() => {});
-      await placeFor(el);
+      await placeFor(el, opts.timeout ?? timeout);
       await el.evaluate((n, o) => window.__demo?.highlight(n, o), { text: plainText(text), spot: !!opts.spot });
+      // the label is in the subtitle file as well as on screen (SPB-174)
+      if (plainText(text) || hlLabel) {
+        drainEvents();
+        hlLabel = plainText(text);
+        logCaption(hlLabel ? (current ? `${current} - ${hlLabel}` : hlLabel) : current);
+      }
       if (opts.hold) await wait(opts.hold);
     });
   }
@@ -851,7 +992,7 @@ export async function startDemo(options = {}) {
     return act(t, opts, async () => {
       lookOnlyName(t, "typing into");
       const box = typeof t === "string" ? resolve(t, { ...opts, sub: ":is(input, textarea)" }) : t;
-      await placeFor(box);
+      await placeFor(box, opts.timeout ?? timeout);
       await showPointer(box);
       guard();
       await box.click({ timeout: opts.timeout ?? timeout });
@@ -877,7 +1018,7 @@ export async function startDemo(options = {}) {
     return act(t, { ...opts, inModal }, async () => {
       lookOnlyName(t, "picking in");
       const open = typeof t === "string" ? (inModal ? modal() : p).locator(selectors.comboOpen(t)).filter({ visible: true }).first() : t;
-      await placeFor(open);
+      await placeFor(open, opts.timeout ?? timeout);
       await showPointer(open);
       await open.click({ timeout: opts.timeout ?? timeout });
       await wait(700);
@@ -905,7 +1046,7 @@ export async function startDemo(options = {}) {
     return act(t, { ...opts, inModal }, async () => {
       lookOnlyName(t, "picking in");
       const open = (inModal ? modal() : p).locator(selectors.comboOpen(t)).filter({ visible: true }).first();
-      await placeFor(open);
+      await placeFor(open, opts.timeout ?? timeout);
       await showPointer(open);
       await open.click();
       await wait(600);
@@ -921,7 +1062,7 @@ export async function startDemo(options = {}) {
     return act(t, { ...opts, inModal }, async () => {
       lookOnlyName(t, "choosing in");
       const el = (inModal ? modal() : p).locator(selectors.radioLabel(t), { hasText: text }).filter({ visible: true }).first();
-      await placeFor(el);
+      await placeFor(el, opts.timeout ?? timeout);
       await showPointer(el);
       guard();
       await el.click();
@@ -933,7 +1074,7 @@ export async function startDemo(options = {}) {
   async function filter(t, text, opts = {}) {
     return act(t, opts, async () => {
       const box = p.locator(selectors.filterInput(t)).filter({ visible: true }).nth(opts.nth ?? 0);
-      await placeFor(box);
+      await placeFor(box, opts.timeout ?? timeout);
       await showPointer(box);
       await box.click();
       await box.fill("");
@@ -954,6 +1095,7 @@ export async function startDemo(options = {}) {
   async function sortBy(header, { grid } = {}) {
     return act(header, {}, async () => {
       const h = p.locator(selectors.scope(grid)).locator(selectors.columnHeader(header)).filter({ visible: true }).first();
+      await placeFor(h, timeout);
       await showPointer(h);
       await h.click();
       await settle(1200);
@@ -978,7 +1120,7 @@ export async function startDemo(options = {}) {
   /** Double-click a Data grid 2 row (a locator, or row(grid, text)): opens its popup. */
   async function dbl(r) {
     return act(r, {}, async () => {
-      await placeFor(r);
+      await placeFor(r, timeout);
       await showPointer(r);
       guard();
       await r.dblclick();
@@ -1049,8 +1191,9 @@ export async function startDemo(options = {}) {
 
   async function doFinish() {
     const lines = [];
-    let endAt = null, endUrl = "";
-    const video = record ? p.video() : null;
+    if (captureNote) lines.push(captureNote);
+    let endAt = null, endUrl = "", frames = null;
+    const video = record && !cast ? p.video() : null;
     try {
       if (record && !p.isClosed()) {
         if (story && end) {
@@ -1061,83 +1204,136 @@ export async function startDemo(options = {}) {
         drainEvents();
         endAt = elapsed() + 0.3;
         endUrl = p.url();
+        // the recorder drops its last moments when the browser closes: keep the end inside what it wrote (cut off,
+        // so the video is no longer)
+        if (!cast) await sleep(700).catch(() => {});
       }
+      if (cast) frames = await cast.stop().catch(() => null);
       await signOut().catch(() => {});
       await ctx.close().catch(() => {});
     } finally {
       await browser.close().catch(() => {});
     }
     if (signOutProblem) lines.push(signOutProblem);
+    if (badHides.size) lines.push(hideLine());
     if (!record) {
       if (pageErrors.length) lines.push(`PAGE ERRORS: ${pageErrors.join(" / ")}`);
       return ["LOOKED: no video kept", ...lines].join("\n");
     }
-    const dest = `${outDir}${name}.webm`;
-    rmSync(dest, { force: true });
-    renameSync(await video.path(), dest);
-    rmSync(raw, { recursive: true, force: true });
-    const head = [dest];
-    const from = startAt > 0.5 ? startAt : (firstPageAt ?? 0);
-    let cut = true, startNotCut = "";
-    try {
-      // the video's clock starts a moment after ours: an end a little past its last frame cuts the start alone
-      try { testHooks.cutRange(dest, from, endAt); } catch (e) {
-        if (!(from > 0 && endAt !== null && /^PAST-THE-END: the end\b/.test(String(e.message)))) throw e;
-        testHooks.cutRange(dest, from, null);
-      }
-    } catch (e) {
-      cut = from === 0;
-      const why = String(e.stderr || "").trim().split("\n").pop() || String(e.message || e).split("\n")[0];
-      if (from > 0) startNotCut = why;
-      lines.push(`NOT CUT (${from > 0 ? "the video still opens on the sign-in" : "the end was not trimmed"}): ${why}`);
-    }
-    const offset = cut ? from : 0;
-    const length = endAt !== null ? (cut ? endAt - from : endAt) : Infinity;
-    // subtitles, chapters, the step list
-    const cues = cuesFrom(log, offset, offset + length);
     const stem = `${outDir}${name}`;
-    if (cues.length) { writeFileSync(`${stem}.vtt`, toVtt(cues)); head.push(`${stem}.vtt`); }
-    const shifted = marks.filter((m) => m.at >= offset - 0.5).map((m) => ({ ...m, at: Math.max(0, m.at - offset) }));
-    if (shifted.length) { writeFileSync(`${stem}.chapters.vtt`, chaptersVtt(shifted, length === Infinity ? shifted.at(-1).at + 5 : length)); head.push(`${stem}.chapters.vtt`); }
-    if (steps.length) { writeFileSync(`${stem}.md`, stepsMarkdown({ title: title || name, steps, video: `${name}.webm` })); head.push(`${stem}.md`); }
-    // the checks and the contact sheet
+    const uncut = `${stem}.uncut.webm`;
+    let dest = `${stem}.webm`, keepRaw = false;
     try {
-      const b = await loadChromium(root).launch(INSPECT_LAUNCH);
+      // a WebM open in a player can't be replaced: save beside it and say so, rather than lose the recording
+      try { rmSync(dest, { force: true }); } catch (e) {
+        const alt = `${stem}.${Date.now()}.webm`;
+        lines.push(`NOT REPLACED: ${dest} could not be replaced (${e.code || String(e.message).split("\n")[0]}; open in a player?); this recording is ${alt}`);
+        dest = alt;
+      }
+      const head = [dest];
+      // the steps' clock: where the video starts (the first sign-in, or mark(); else the first page) and ends
+      const fromClock = startAt > 0.5 ? startAt : (firstPageAt ?? 0);
+      let cut = true, startNotCut = "", cutFrom = fromClock, cutTo = endAt, mp4Source = dest;
+      if (cast) {
+        // the screencast's frames are on the steps' clock: the cut video is encoded once, exactly from..to
+        const fs = frames || cast.frames;
+        const to = endAt ?? ((fs.at(-1)?.at ?? fromClock) + 0.3);
+        try {
+          const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
+          if (!framesBetween(fs, fromClock, to).length) return [`NO VIDEO: nothing was drawn on screen to record`, ...lines].join("\n");
+        encodeFrames(ff, fs, dest, { from: fromClock, to, width: frame.video.width, height: frame.video.height });
+        } catch (e) {
+          keepRaw = true;   // the frames are the recording: keep them
+          throw new Error(`NO VIDEO: the screencast's frames could not be encoded (${String(e.message || e).split("\n")[0]}); they are kept in ${raw}frames. startDemo({ capture: "playwright" }) records with Playwright's recorder.`);
+        }
+        cutTo = to;
+      } else {
+        renameSync(await video.path(), dest);
+        // the recorder runs behind the steps' clock: move the cut by what it lagged (SPB-172)
+        const lag = recorderLag(findFullFfmpeg(), dest, markerAt);
+        testHooks.lastLag = lag;
+        cutFrom = Math.max(0, fromClock - lag);
+        cutTo = endAt !== null ? endAt - lag : null;
+        if (mp4 ?? story) { copyFileSync(dest, uncut); mp4Source = uncut; }
+        try {
+          // an end a little past the last frame the recorder wrote is clamped by the cut; past that, cut the start alone
+          try { testHooks.cutRange(dest, cutFrom, cutTo); } catch (e) {
+            if (!(cutFrom > 0 && cutTo !== null && /^PAST-THE-END: the end\b/.test(String(e.message)))) throw e;
+            testHooks.cutRange(dest, cutFrom, null);
+            cutTo = null;
+          }
+        } catch (e) {
+          cut = fromClock === 0;
+          mp4Source = dest;
+          const why = String(e.stderr || "").trim().split("\n").pop() || String(e.message || e).split("\n")[0];
+          if (fromClock > 0) startNotCut = why;
+          lines.push(`NOT CUT (${fromClock > 0 ? "the video still opens on the sign-in" : "the end was not trimmed"}): ${why}`);
+        }
+      }
+      const offset = cut ? fromClock : 0;
+      const length = endAt !== null ? (cut ? endAt - fromClock : endAt) : Infinity;
+      // subtitles (escaped), chapters
+      const cues = cuesFrom(log, offset, offset + length);
+      if (cues.length) { writeFileSync(`${stem}.vtt`, cuesToVtt(cues)); head.push(`${stem}.vtt`); }
+      const shifted = marks.filter((m) => m.at >= offset - 0.5).map((m) => ({ ...m, at: Math.max(0, m.at - offset) }));
+      if (shifted.length) { writeFileSync(`${stem}.chapters.vtt`, chaptersVtt(shifted, length === Infinity ? shifted.at(-1).at + 5 : length)); head.push(`${stem}.chapters.vtt`); }
+      // the checks and the contact sheet
       try {
-        const opened = await openVideo(b, dest);
-        const frames = await greyFrames(opened, { fps: 2, w: 160, h: 90 });
-        await opened.page.close();
-        const analysis = analyseFrames(frames, { fps: 2, stillSeconds: 8 });
-        const checkDir = `${outDir}.checks\\`;
-        mkdirSync(checkDir, { recursive: true });
-        const sheet = `${checkDir}${name}.png`;
-        const pick = cues.length >= 4 ? cues.slice(0, 12) : [];
-        await contactSheet(b, dest, sheet, pick.length ? { times: pick.map((c) => (c.start + c.end) / 2), labels: pick.map((c) => c.text) } : { count: 9 });
-        lines.push(`CONTACT ${sheet}`);
-        const verdict = checkLines({ analysis, kind, startUrl: cut ? startUrl : "", endUrl, cut, signInCut: cutSignIn && from > 0, title: story ? title : "x" });
-        lines.push(...(verdict.length ? verdict : ["CHECKS OK"]));
-      } finally { await b.close().catch(() => {}); }
-    } catch (e) {
-      lines.push(`CHECKS NOT RUN: ${String(e.message || e).split("\n")[0]}`);
+        const b = await loadChromium(root).launch(INSPECT_LAUNCH);
+        try {
+          const opened = await openVideo(b, dest);
+          const grey = await greyFrames(opened, { fps: 2, w: 160, h: 90 });
+          await opened.page.close();
+          const analysis = analyseFrames(grey, { fps: 2, stillSeconds: 8 });
+          const checkDir = `${outDir}.checks\\`;
+          mkdirSync(checkDir, { recursive: true });
+          const sheet = `${checkDir}${name}.png`;
+          const pick = cues.length >= 4 ? cues.slice(0, 12) : [];
+          await contactSheet(b, dest, sheet, pick.length ? { times: pick.map((c) => (c.start + c.end) / 2), labels: pick.map((c) => c.text) } : { count: 9 });
+          lines.push(`CONTACT ${sheet}`);
+          const verdict = [
+            ...checkLines({ analysis, kind, startUrl: cut ? startUrl : "", endUrl, cut, signInCut: cutSignIn && fromClock > 0, title: story ? title : "x" }),
+            ...teachingLines({ cues, actions: actions.filter((a) => a >= offset && a <= offset + length).map((a) => a - offset), length: Math.min(length, analysis.duration), texts: heldTexts }),
+          ];
+          lines.push(...(verdict.length ? verdict : ["CHECKS OK"]));
+        } finally { await b.close().catch(() => {}); }
+      } catch (e) {
+        lines.push(`CHECKS NOT RUN: ${String(e.message || e).split("\n")[0]}`);
+      }
+      // production only (seen is filled there and nowhere else)
+      if (prod && story && seen.size) lines.push(`ON SCREEN (test data or addresses; mask or hide them): ${[...seen.keys()].join(" | ")}`);
+      if (pageErrors.length) lines.push(`PAGE ERRORS: ${pageErrors.join(" / ")}`);
+      // a copy that plays in PowerPoint and Teams, with its subtitles, chapters and a poster, still stretches sped up;
+      // never one that still opens on the sign-in, or shows a name that must not appear (SPB-171)
+      const held = [
+        startNotCut && `the sign-in could not be cut out (${startNotCut}), so the video still opens on it`,
+        nameHits.length && `${nameHits.map(quoted).join(", ")} appeared on screen on production (screenDemo.mustNotAppear)`,
+      ].filter(Boolean).join(", and ");
+      let mp4Made = false;
+      if ((mp4 ?? story) && held) lines.push(`NO MP4: ${held}; no copy to share was made. Fix that and record it again.`);
+      else if (mp4 ?? story) {
+        try {
+          const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
+          const fromUncut = mp4Source === uncut;
+          const r = finishMp4({
+            ffmpeg: ff, source: mp4Source, out: `${stem}.mp4`, start: fromUncut ? cutFrom : 0, end: fromUncut ? cutTo : null,
+            vtt: cues.length ? `${stem}.vtt` : null, chapters: shifted.length ? `${stem}.chapters.vtt` : null,
+            title: story ? title || "" : "", speedUp,
+          });
+          head.push(r.out);
+          if (r.poster) head.push(r.poster);
+          mp4Made = true;
+          if (r.saved >= 0.5) lines.push(`SPED UP: ${r.saved.toFixed(1)} s of still screen taken out of the MP4 (startDemo({ speedUp: false }) keeps it)`);
+        } catch (e) { lines.push(`NO MP4: ${String(e.message || e).split("\n")[0]}`); }
+      }
+      // the step list names the copy that is shared: the MP4 when there is one
+      if (steps.length) { writeFileSync(`${stem}.md`, stepsMarkdown({ title: title || name, steps, video: `${basename(mp4Made ? `${stem}.mp4` : dest)}` })); head.push(`${stem}.md`); }
+      return [...head, ...lines].join("\n");
+    } finally {
+      // nothing a failed or stopped run leaves behind
+      rmSync(uncut, { force: true });
+      if (!keepRaw) rmSync(raw, { recursive: true, force: true });
     }
-    // production only (seen is filled there and nowhere else)
-    if (prod && story && seen.size) lines.push(`ON SCREEN (test data or addresses; mask or hide them): ${[...seen.keys()].join(" | ")}`);
-    if (pageErrors.length) lines.push(`PAGE ERRORS: ${pageErrors.join(" / ")}`);
-    // a copy that plays in PowerPoint and Teams; never one that still opens on the sign-in, or shows a name that
-    // must not appear (SPB-171)
-    const held = [
-      startNotCut && `the sign-in could not be cut out (${startNotCut}), so the video still opens on it`,
-      nameHits.length && `${nameHits.map(quoted).join(", ")} appeared on screen on production (screenDemo.mustNotAppear)`,
-    ].filter(Boolean).join(", and ");
-    if ((mp4 ?? story) && held) lines.push(`NO MP4: ${held}; no copy to share was made. Fix that and record it again.`);
-    else if (mp4 ?? story) {
-      try {
-        const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
-        runFfmpeg(ff, mp4Args(dest, `${stem}.mp4`));
-        head.push(`${stem}.mp4`);
-      } catch (e) { lines.push(`NO MP4: ${String(e.message || e).split("\n")[0]}`); }
-    }
-    return [...head, ...lines].join("\n");
   }
 
   /**
@@ -1203,8 +1399,23 @@ export async function startDemo(options = {}) {
 
   // what the body calls: each refuses to act once the run is stopped (SPB-168); finish() and run() are not stopped
   const stoppable = { wait, settle, caption, say, step, chapter, card, tab, go, signIn, click, hover, point, highlight, zoom, type, pick, pickNth, radio, filter, clearFilter, sortBy, statusFilter, dbl, scrollSideways, ok, probe, shot };
-  for (const [k, fn] of Object.entries(stoppable)) stoppable[k] = async (...a) => { guard(); return fn(...a); };
+  // what each action is called in an error, with its widget (SPB-172)
+  const VERBS = {
+    click: "click", hover: "point at", point: "point at", highlight: "highlight", zoom: "zoom in on", type: "type into",
+    pick: "pick in", pickNth: "pick in", radio: "choose in", filter: "filter", clearFilter: "clear the filter", sortBy: "sort by",
+    statusFilter: "filter", dbl: "double-click", scrollSideways: "scroll", ok: "answer the box", go: "go to", signIn: "sign in as",
+  };
+  const named = (x) => (typeof x === "string" ? ` ${quoted(x)}` : x && typeof x === "object" ? " an element" : "");
+  for (const [k, fn] of Object.entries(stoppable)) {
+    stoppable[k] = async (...a) => {
+      guard();
+      if (!VERBS[k] || (k === "highlight" && (a[0] === false || a[0] === null))) return fn(...a);
+      begin(`${VERBS[k]}${named(a[0])}`);
+      const mine = doing;
+      try { return await fn(...a); } finally { mine.done = true; }
+    };
+  }
   return {
-    page: p, base, target, kind, outDir, frame, modal, row, mark, signOut, finish, run, production: prod, ...stoppable,
+    page: p, base, target, kind, outDir, frame, modal, row, mark, signOut, finish, run, production: prod, clock: elapsed, ...stoppable,
   };
 }

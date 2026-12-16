@@ -6,11 +6,14 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { startFixture, PASSWORD } from "./fixtures/screen-demo-app/server.mjs";
 import { loadChromium } from "../skills/screen-demo/scripts/lib/env.mjs";
 import { INSPECT_LAUNCH, openVideo, greyFrames } from "../skills/screen-demo/scripts/lib/inspect.mjs";
+import { fileInfo, durationOf } from "../skills/screen-demo/scripts/lib/media.mjs";
+import { findFullFfmpeg } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 
 let playwright = true;
 try { loadChromium(null); } catch { playwright = false; }
@@ -272,6 +275,16 @@ test("look only on a deployed environment: saves and deletes are refused at the 
       await assert.rejects(() => d.type("txtNote", "abc"), /LOOK-ONLY: the app tried to change data \(executeaction Fixture\.OCH_Note_Save\)/);
       await assert.rejects(() => d.pick("cbProject", "Beta", { inModal: false }), /LOOK-ONLY: the app tried to change data \(commit Fixture\.Project\)/);
       await assert.rejects(() => d.radio("rbKind", "Internal", { inModal: false }), /LOOK-ONLY: the app tried to change data \(executeaction Fixture\.OCH_Kind_Save\)/);
+      // Mendix 10/11's unnamed microflow call: a click that passed the word check may start one (SPB-185) ...
+      const opens = app.calls("runtimeOperation").filter((c) => c.name === "opOpenReport").length;
+      await d.click("btnOpenReport");
+      await d.wait(300);
+      assert.equal(app.calls("runtimeOperation").filter((c) => c.name === "opOpenReport").length - opens, 1, "the click's microflow call reached the app");
+      // ... but one no step started (a timer firing long after its click) is refused
+      await d.click("btnTimer");
+      await d.wait(10000);
+      await assert.rejects(() => d.click("btnAfter"), /LOOK-ONLY: the app tried to change data \(runtimeOperation opTimerTick \(a microflow call no step started\)\)/);
+      assert.equal(app.calls("runtimeOperation").filter((c) => c.name === "opTimerTick").length, 0, "the timer's call never reached the app");
       // reads go ahead: the grid's filter is answered
       await d.filter("filterWeek", "Week 13");
       assert.equal(await d.page.locator("#rows [role=row]").count(), 1);
@@ -368,7 +381,8 @@ test("the sign-in cut fails: no MP4 is made, and the run says why (SPB-171)", op
   const real = testHooks.cutRange;
   testHooks.cutRange = () => { throw new Error("the cut broke"); };
   try {
-    const d = await startDemo({ kind: "demo", folder: "fx", name: "cut-fails", title: "Weeks" });
+    // the cut is Playwright's recorder's (the screencast's video is encoded already cut)
+    const d = await startDemo({ kind: "demo", folder: "fx", name: "cut-fails", title: "Weeks", capture: "playwright" });
     const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks"); });
     assert.match(out, /NOT CUT \(the video still opens on the sign-in\): the cut broke/);
     assert.match(out, /NO MP4: the sign-in could not be cut out \(the cut broke\), so the video still opens on it; no copy to share was made/);
@@ -412,4 +426,239 @@ test("a recorded tutorial: cut to the steps, title and end cards, subtitles, cha
   assert.match(vtt, /Press New to start a week/);
   assert.match(fs.readFileSync(path.join(dir, "add-a-week.md"), "utf8"), /^# How to add a week\n/);
   assert.match(fs.readFileSync(path.join(dir, "add-a-week.chapters.vtt"), "utf8"), /Step 2: Type a name and save it/);
+});
+
+// SPB-172: the recorder fails fast, cleans up and says what went wrong.
+const readVtt = (out, ext = ".vtt") => {
+  const f = out.split("\n").find((l) => l.endsWith(ext));
+  assert.ok(f, `no ${ext} in:\n${out}`);
+  return [...fs.readFileSync(f, "utf8").matchAll(/(\d\d):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})\n([^\n]+)/g)]
+    .map((m) => ({ start: +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000, end: +m[5] * 3600 + +m[6] * 60 + +m[7] + +m[8] / 1000, text: m[9] }));
+};
+
+test("NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172)", opts, async () => {
+  const d = await startDemo({ kind: "demo", name: "not-found", record: false });
+  await d.run(async () => {
+    await d.signIn("Consultant");
+    await d.step("Fill in the week");
+    for (const go of [() => d.type("txtMissing", "x"), () => d.hover("btnMissing"), () => d.pick("cbMissing", "Beta", { inModal: false })]) {
+      const { ms, err } = await time(go);
+      assert.match(String(err), /NOT FOUND: no visible "\w+Missing"( in the popup)? within 8 s, in step 1 "Fill in the week"/);
+      assert.ok(ms < 9000, `${ms} ms: the default 8 s limit, within 1 s`);
+    }
+  });
+});
+
+test("a re-run of the same name removes the earlier run's step stills and side files first (SPB-172)", opts, async () => {
+  const dir = path.join(artifacts, "demos", "fixture-app", "fx");
+  fs.mkdirSync(path.join(dir, "rerun-steps"), { recursive: true });
+  const stale = ["rerun-steps/step-09.png", "rerun.vtt", "rerun.chapters.vtt", "rerun.md", "rerun.mp4", "rerun.poster.jpg", "rerun.uncut.webm"];
+  for (const f of stale) fs.writeFileSync(path.join(dir, f), "old");
+  const d = await startDemo({ kind: "demo", folder: "fx", name: "rerun", mp4: false });
+  try {
+    for (const f of stale) assert.ok(!fs.existsSync(path.join(dir, f)), `${f} is left from the earlier run`);
+  } finally { await d.finish(); }
+  // a run that doesn't record leaves another run's files alone
+  fs.writeFileSync(path.join(dir, "rerun.md"), "kept");
+  const look = await startDemo({ kind: "demo", folder: "fx", name: "rerun", record: false });
+  await look.finish();
+  assert.ok(fs.existsSync(path.join(dir, "rerun.md")));
+});
+
+test("a stuck server call doesn't make every later wait run its limit (SPB-172)", opts, async () => {
+  const d = await startDemo({ kind: "demo", name: "stuck", record: false });
+  await d.run(async () => {
+    await d.signIn("Consultant");
+    await d.click("btnHang");   // never answers, shows no progress bar
+    const { ms, err } = await time(async () => { for (let i = 0; i < 3; i++) { await d.click("btnReports"); await d.click("btnBack"); } });
+    assert.equal(err, null);
+    // before: each of the six clicks waited the 15 s limit (90 s); now only the first wait sees it as busy
+    assert.ok(ms < 15000, `${ms} ms`);
+  });
+});
+
+test("an app error names the action it came after and the step it arrived in (SPB-172)", opts, async () => {
+  const d = await startDemo({ kind: "demo", name: "late-error", record: false });
+  await d.run(async () => {
+    await d.signIn("Consultant");
+    await d.step("Ask for it later");
+    await d.click("btnLate");   // fails 1.5 s after the click
+    await d.step("Look at the list", { hold: 2500 });
+    await assert.rejects(() => d.click("btnReports"), /APP ERROR: the server answered 500 \(after click "btnLate", in step 2 "Look at the list"\)/);
+  });
+});
+
+test("the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172)", opts, async () => {
+  const d = await startDemo({ kind: "demo", name: "far", record: false, hide: ["a[[", ".mx-name-btnSlow"] });
+  const out = await d.run(async () => {
+    await d.signIn("Consultant");
+    await d.say("Scroll down to the far button", { hold: 100 });
+    await d.click("btnFar");
+    // far down the page it was low on the screen; scrolled into view it is in the middle, so the caption stays down
+    assert.equal(await d.page.evaluate(() => document.getElementById("__demo_caption").className.includes("bottom")), true);
+    assert.equal(await d.page.locator(".mx-name-btnSlow").isVisible(), false, "the good hide selector still applies");
+  });
+  assert.match(out, /HIDE SKIPPED: "a\[\[" is not a valid selector; the other hide selectors still apply\./);
+});
+
+test("cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172)", opts, async () => {
+  const kept = await startDemo({ kind: "demo", folder: "fx", name: "keep-card", title: "Weeks at a glance", cutSignIn: false, mp4: false });
+  const a = await kept.run(async () => { await kept.signIn("Consultant", "Signed in"); });
+  const ca = readVtt(a);
+  // the sign-in is in the video (its caption comes after it), and the title card follows it
+  assert.ok(ca[0].text === "Signed in" && ca[0].start > 1, JSON.stringify(ca));
+  assert.ok(ca.some((c) => /^Weeks at a glance/.test(c.text)), `the title card: ${JSON.stringify(ca)}`);
+  const marked = await startDemo({ kind: "demo", folder: "fx", name: "mark-first", title: "Weeks", mp4: false });
+  const b = await marked.run(async () => { marked.mark(); await marked.signIn("Consultant"); await marked.say("The weeks list", { hold: 600 }); });
+  const cb = readVtt(b);
+  assert.match(cb[0].text, /^Weeks/);
+  // the sign-in stays in: the first caption after it comes after the title card and the sign-in, not straight after the card
+  const next = cb.find((c) => c.text === "The weeks list");
+  assert.ok(next && next.start > cb[0].end + 0.8, JSON.stringify(cb));
+});
+
+test("Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172)", opts, async () => {
+  const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
+  testHooks.lastLag = null;
+  const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list"); });
+  assert.ok(!/NOT CUT/.test(out), out);
+  assert.ok(testHooks.lastLag > 0.02 && testHooks.lastLag < 0.6 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
+  const b = await loadChromium(null).launch(INSPECT_LAUNCH);
+  try {
+    const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 10, w: 64, h: 36 });
+    const level = (f) => f.reduce((x, v) => x + v, 0) / f.length;
+    const card = level(grey[15]);   // 1.5 s: the title card
+    // the first frame is the card already, not the sign-in page under it, nor the card fading in
+    assert.ok(Math.abs(level(grey[0]) - card) < 4, `first ${level(grey[0]).toFixed(1)} vs card ${card.toFixed(1)}`);
+    // the card's full time is there: the light page shows only after it
+    const firstLight = grey.findIndex((f) => level(f) > 160);
+    assert.ok(firstLight >= 25, `the page showed at ${firstLight / 10} s`);
+  } finally { await b.close(); }
+});
+
+// SPB-174: the checker catches teaching gaps; the subtitle file has the cards and labels.
+test("subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174)", opts, async () => {
+  const d = await startDemo({ kind: "demo", folder: "fx", name: "teach", title: "Weeks", end: "That's it", mp4: false });
+  const out = await d.run(async () => {
+    await d.signIn("Consultant", "Your weeks");
+    await d.highlight("btnNew", "Press New", { hold: 800 });
+    await d.highlight(false);
+    await d.say("Week details are one click away", { hold: 800 });
+    await d.click("btnDetails");   // a new page, without a new address or title
+    await d.hover("txtDetails", { hold: 1500 });
+    await d.click("btnReports");
+    for (let i = 0; i < 3; i++) await d.hover("btnBack", { hold: 1800 });
+  });
+  const cues = readVtt(out);
+  assert.equal(cues[0].start, 0);
+  assert.match(cues[0].text, /^Weeks/);
+  assert.ok(cues.some((c) => /Press New/.test(c.text)), JSON.stringify(cues));
+  assert.match(cues.at(-1).text, /^That's it/);
+  const det = cues.find((c) => c.text === "Week details are one click away");
+  assert.ok(det.end - det.start < 2.5, `the caption ended with the page: ${JSON.stringify(det)}`);
+  assert.match(out, /CHECK FAILED: \d+ s to \d+ s has \d+ actions? and no caption/);
+  // the end card is up at once: the frame just after it starts is the last frame (no page showing through)
+  const end = cues.at(-1);
+  const b = await loadChromium(null).launch(INSPECT_LAUNCH);
+  try {
+    const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 10, w: 64, h: 36 });
+    const level = (f) => f.reduce((x, v) => x + v, 0) / f.length;
+    const at = Math.min(grey.length - 1, Math.ceil((end.start + 0.1) * 10));
+    assert.ok(Math.abs(level(grey[at]) - level(grey.at(-1))) < 4, `${level(grey[at]).toFixed(1)} vs ${level(grey.at(-1)).toFixed(1)}`);
+  } finally { await b.close(); }
+});
+
+// SPB-177: the browser's own frames, encoded by the suite; Playwright's recorder when the screencast won't start.
+test("capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177)", opts, async () => {
+  const ff = findFullFfmpeg();
+  testHooks.lastLag = null;
+  const d = await startDemo({ kind: "demo", folder: "fx", name: "cast", preset: "hd", mp4: false });
+  const t = {};
+  const out = await d.run(async () => { await d.signIn("Consultant"); t.from = d.clock(); await d.say("The weeks list", { hold: 1500 }); t.to = d.clock(); });
+  const info = fileInfo(ff, out.split("\n")[0]);
+  assert.equal(info.video.codec, "vp9");
+  assert.deepEqual([info.video.width, info.video.height], [1920, 1080]);
+  assert.ok(!/CAPTURE:/.test(out), out);
+  assert.equal(testHooks.lastLag, null, "the screencast's video needs no recorder lag measured: it was not Playwright's recorder");
+  // the video is as long as the steps after the sign-in, plus the end's 0.3 s (within a frame or two)
+  const length = durationOf(ff, out.split("\n")[0]);
+  assert.ok(Math.abs(length - (t.to - t.from + 0.3)) < 0.5, `${length} vs ${t.to - t.from + 0.3}`);
+  // the fallback
+  const real = testHooks.startScreencast;
+  testHooks.startScreencast = async () => { throw new Error("no screencast here"); };
+  testHooks.lastLag = null;
+  try {
+    const f = await startDemo({ kind: "demo", folder: "fx", name: "cast-fallback", preset: "standard", mp4: false });
+    const o = await f.run(async () => { await f.signIn("Consultant"); await f.say("The weeks list", { hold: 800 }); });
+    assert.match(o, /CAPTURE: the browser's screencast didn't start \(no screencast here\); recorded with Playwright's recorder instead\./);
+    assert.ok(fs.existsSync(o.split("\n")[0]) && testHooks.lastLag !== null, "recorded and cut by the Playwright path");
+  } finally { testHooks.startScreencast = real; }
+  await assert.rejects(() => startDemo({ name: "x", ticket: "fx-1", capture: "film" }), /capture must be "screencast" or "playwright"/);
+});
+
+// The MP4 made by finish(): encoded once from the recording, sped up where the screen is still, its side files named.
+test("finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left", opts, async () => {
+  for (const capture of ["screencast", "playwright"]) {
+    const d = await startDemo({ kind: "demo", folder: "fx", name: `mp4-${capture}`, title: "Weeks", capture });
+    const out = await d.run(async () => {
+      await d.signIn("Consultant");
+      await d.step("Look at <Week 12> & the rest", { hold: 6000 });
+    });
+    const lines = out.split("\n");
+    const dir = path.dirname(lines[0]);
+    const mp4 = lines.find((l) => l.endsWith(".mp4"));
+    assert.ok(mp4 && fs.existsSync(mp4), out);
+    assert.ok(lines.some((l) => l.endsWith(".poster.jpg") && fs.existsSync(l)), out);
+    assert.match(out, /SPED UP: \d+\.\d s of still screen taken out of the MP4 \(startDemo\(\{ speedUp: false \}\) keeps it\)/);
+    assert.match(fs.readFileSync(lines.find((l) => l.endsWith(".vtt") && !l.endsWith(".chapters.vtt")), "utf8"), /Look at &lt;Week 12&gt; &amp; the rest/);
+    assert.match(fs.readFileSync(lines.find((l) => l.endsWith(".md")), "utf8"), new RegExp(`mp4-${capture}\\.mp4`));
+    assert.ok(!fs.existsSync(path.join(dir, `mp4-${capture}.uncut.webm`)), "no uncut copy left");
+    assert.ok(!fs.existsSync(path.join(dir, `raw-mp4-${capture}`)), "no raw folder left");
+  }
+});
+
+// SPB-172 / SPB-177: the video lines up with the steps' clock (the subtitles' clock), on either capture: a screen
+// change lands in the video where the subtitles say it happened, to within a frame or two.
+test("the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)", opts, async () => {
+  const ff = findFullFfmpeg();
+  for (const capture of ["playwright", "screencast"]) {
+    const d = await startDemo({ kind: "demo", folder: "fx", name: `line-up-${capture}`, capture, mp4: false, end: "That's it" });
+    // four flashes, so the recorder's 25 frames a second don't decide it: the mean is compared
+    const gaps = [];
+    const out = await d.run(async () => {
+      await d.signIn("Consultant");
+      await d.say("The weeks list", { hold: 1000 });
+      for (let i = 1; i <= 4; i++) {
+        const a = d.clock();
+        await d.say(`Now ${i}`, { hold: 100 });
+        await d.page.evaluate(() => new Promise((r) => {
+          const f = document.createElement("div");
+          f.id = "black";
+          f.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#000";
+          document.documentElement.appendChild(f);
+          requestAnimationFrame(() => r());
+        }));
+        gaps.push(d.clock() - a);
+        await d.page.waitForTimeout(500);
+        await d.page.evaluate(() => document.getElementById("black").remove());
+        await d.page.waitForTimeout(500);
+      }
+    });
+    const cues = readVtt(out);
+    const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", out.split("\n")[0], "-vf", "fps=50,scale=1:1:flags=area,format=gray", "-f", "rawvideo", "-"], { maxBuffer: 1 << 24 });
+    const errs = gaps.map((gap, i) => {
+      const now = cues.find((c) => c.text === `Now ${i + 1}`);
+      const black = [...r.stdout].findIndex((v, k) => k / 50 > now.start - 0.3 && v < 60) / 50;
+      return black - (now.start + gap);
+    });
+    const mean = errs.reduce((x, e) => x + e, 0) / errs.length;
+    // Playwright's recorder lags its clock by about 0.1 s: uncorrected, the black lands that much early
+    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})`);
+    // the end is all there: the end card's 3 s and the 0.3 s after it (the recorder drops its last moments at close)
+    const endCard = readVtt(out).at(-1);
+    assert.match(endCard.text, /^That's it/);
+    const tail = durationOf(ff, out.split("\n")[0]) - endCard.start;
+    assert.ok(tail > 3.15, `${capture}: ${tail.toFixed(2)} s of the end card`);
+    assert.ok(!/NOT CUT/.test(out), out);
+  }
 });

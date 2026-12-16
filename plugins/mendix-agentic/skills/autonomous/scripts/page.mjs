@@ -5,7 +5,8 @@
 // Manifests (paths are absolute, or relative to the manifest; one not found there is tried relative to the workspace,
 // as run.md names them, e.g. "work/summaries/<ticket>.md"; a leading BOM is ignored):
 //   plan    { ticket, title }   shows the workspace plan file (<workspace>/work/plans/<ticket>.md) as written
-//   summary { ticket, title, summaryFile, recording, commit: { repo, sha } }   recording may be null
+//   summary { ticket, title, summaryFile, recording, subtitles?, commit: { repo, sha } }   recording may be null;
+//           its subtitles (default: the .vtt beside it) are copied next to it as demo.vtt and shown with it
 //   parked  { ticket, step, why, evidence, restore, discarded, parkedAt }
 // Writes <servedDir>/<ticket>/<kind>.html, copies images and video next to it, and rewrites <servedDir>/index.html.
 // The plan page carries the hash of what it shows (approvals.mjs), which the Approve button sends.
@@ -14,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { cfg, planPath, planTextHash } from "./approvals.mjs";
+import { subtitlesBeside, trackTag } from "../../../lib/video-subtitles.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [kind, manifestPath] = process.argv.slice(2);
@@ -99,8 +101,12 @@ if (kind === "plan") {
   const subject = git("log", "-1", "--format=%s", sha);
   const branches = git("branch", "-r", "--contains", sha).split("\n").map((s) => s.trim()).filter(Boolean);
   const stat = git("show", "--stat", "--format=", sha);
+  // the recording's subtitles go beside it as demo.vtt (SPB-175): the manifest's subtitles, else <stem>.vtt beside it
+  fs.rmSync(path.join(outDir, "demo.vtt"), { force: true });
+  const subs = m.recording ? (m.subtitles ? abs(m.subtitles) : subtitlesBeside(abs(m.recording))) : null;
+  if (subs) fs.copyFileSync(subs, path.join(outDir, "demo.vtt"));
   const video = m.recording
-    ? `<video controls preload="metadata" src="${publish(m.recording, "demo")}"></video>`
+    ? `<video controls preload="metadata" src="${publish(m.recording, "demo")}">${subs ? trackTag("demo.vtt") : ""}</video>`
     : `<p class="muted">No recording yet.</p>`;
   // Gate 5's screens as each role, when role-screens.mjs has written them beside the page
   const shotsFile = path.join(outDir, "screens.json");

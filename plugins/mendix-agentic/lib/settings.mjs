@@ -136,12 +136,31 @@ function defaults(home) {
     "cloud.subdomain": { value: null, kind: "string" },
     "cloud.proofOnDev": { value: false, kind: "boolean" },
     // What screen-demo records: "app" the local run after the work (the default), or "deployed" a
-    // deployed environment (development, sandbox or test) at deployed.url, signed in through Mendix's standard
-    // login page (/login.html, password in MX_DEV_PASSWORD). Recordings go under Desktop, artifacts, recordings.
+    // deployed environment at deployed.url (development, sandbox or test; production only with deployed.production),
+    // signed in through its sign-in page. Proof recordings go under Desktop, artifacts, recordings.
     "screenDemo.target": { value: "app", kind: ["app", "deployed"] },
     "screenDemo.deployed.url": { value: null, kind: "string" },
+    // The deployed environment's own sign-in page, for an app with its own (SPB-175). Checked here but not filled
+    // in: screen-demo uses Mendix's standard login.html (#usernameInput, #passwordInput, #loginButton) and the
+    // password in MX_DEV_PASSWORD when a field isn't set.
+    "screenDemo.deployed.signInPath": { value: undefined, kind: "string" },
+    "screenDemo.deployed.usernameField": { value: undefined, kind: "string" },
+    "screenDemo.deployed.passwordField": { value: undefined, kind: "string" },
+    "screenDemo.deployed.signInButton": { value: undefined, kind: "string" },
+    "screenDemo.deployed.passwordEnv": { value: undefined, kind: "string" },
     // Test accounts that may press buttons that change data there; for everyone else a demo there only looks.
     "screenDemo.deployed.changeAccounts": { value: [], kind: "strings" },
+    // true: deployed.url is production (SPB-171). It is then always look only (change accounts too), and the only
+    // place the name checks run. Opt-in: a value that isn't true or false counts as false (wrongIs).
+    "screenDemo.deployed.production": { value: false, kind: "boolean", wrongIs: false },
+    // The deployed environment's name ("acceptance"); a production word in it (prod, production, prd, live) makes
+    // the address production, so it is refused unless deployed.production is true.
+    "screenDemo.deployed.environment": { value: null, kind: "string" },
+    // How the video is captured (SPB-177): the browser's own frames encoded by the suite, or Playwright's recorder.
+    "screenDemo.capture": { value: "screencast", kind: ["screencast", "playwright"] },
+    // Names and details that must never be on screen on production (plain text or /pattern/flags); checked on
+    // production only, since every other environment holds test data.
+    "screenDemo.mustNotAppear": { value: [], kind: "strings" },
     // Kept off camera in every recording (SPB-161): selectors hidden on every page (a chat bubble, a banner), and
     // text swapped for something believable ({ "manual_consultant": "Jordan Smith", "/E2E [A-Z0-9]+/": "Northwind" }).
     "screenDemo.hide": { value: [], kind: "strings" },

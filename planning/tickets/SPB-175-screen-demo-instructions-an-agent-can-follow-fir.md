@@ -2,7 +2,7 @@
 id: SPB-175
 title: screen-demo — instructions an agent can follow first time
 type: chore
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-167
 estimate: M

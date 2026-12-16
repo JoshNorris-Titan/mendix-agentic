@@ -80,10 +80,48 @@ export function plainText(s) {
     .replace(/ /g, " ");
 }
 
-/** How long to hold a caption so it can be read: about 2.5 words a second, never under 2.5 s. */
-export function holdFor(text, { min = 2500, wordsPerSecond = 2.5 } = {}) {
+// The longest a caption is held (SPB-174): under the checks' 8 s nothing-moves limit, so a hold never trips it. A
+// caption that needs longer to read is flagged as too long, not held longer (no video gets longer).
+export const MAX_HOLD = 6000;
+
+/** How long to hold a caption so it can be read: about 2.5 words a second, never under 2.5 s, never over MAX_HOLD. */
+export function holdFor(text, { min = 2500, wordsPerSecond = 2.5, max = MAX_HOLD } = {}) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(min, Math.round((words / wordsPerSecond) * 1000) + 600);
+  return Math.min(max, Math.max(min, Math.round((words / wordsPerSecond) * 1000) + 600));
+}
+
+// The longest stretch with things happening and no caption before the checker fails it (SPB-174).
+export const NO_CAPTION_SECONDS = 6;
+
+/** The stretches of 0..length with no cue showing: [{ from, to }]. */
+export function uncaptioned(cues, length) {
+  const out = [];
+  let at = 0;
+  for (const c of [...cues].sort((a, b) => a.start - b.start)) {
+    if (c.start > at) out.push({ from: at, to: Math.min(c.start, length) });
+    at = Math.max(at, c.end);
+  }
+  if (length > at) out.push({ from: at, to: length });
+  return out.filter((g) => g.to - g.from > 0);
+}
+
+/**
+ * The teaching checks (SPB-174), from what was recorded, adding no time: a stretch of more than
+ * NO_CAPTION_SECONDS with actions (seconds on the video's clock) but no caption fails; a caption held for reading
+ * time that needs longer than MAX_HOLD to read is flagged.
+ */
+export function teachingLines({ cues = [], actions = [], length = 0, texts = [] }) {
+  const out = [];
+  for (const g of uncaptioned(cues, length)) {
+    const n = actions.filter((a) => a >= g.from && a <= g.to).length;
+    if (g.to - g.from > NO_CAPTION_SECONDS && n) {
+      out.push(`CHECK FAILED: ${g.from.toFixed(0)} s to ${g.to.toFixed(0)} s has ${n} action${n > 1 ? "s" : ""} and no caption; say what is happening (a caption, not a longer hold).`);
+    }
+  }
+  for (const t of new Set(texts.filter(Boolean))) {
+    if (holdFor(t, { max: Infinity }) > MAX_HOLD) out.push(`CHECK: ${JSON.stringify(t.length > 60 ? t.slice(0, 57) + "..." : t)} is too long to read in ${MAX_HOLD / 1000} s; shorten the caption (it is not held longer).`);
+  }
+  return out;
 }
 
 /** Top or bottom: away from the thing being acted on. box is { y, height } in CSS pixels; null keeps the current spot. */

@@ -193,6 +193,26 @@ test("the look-only network check: commits, deletes and microflows that read as 
   }
 });
 
+test("the look-only network check on Mendix 10/11 request shapes, as Titan Time dev sends them (SPB-185)", () => {
+  const j = (o) => JSON.stringify(o);
+  // a data source's read: runtimeOperation with options, always fine
+  const read = j({ action: "runtimeOperation", operationId: "N4tSsYWZ4lqqvlCEV2GBqg", params: { MonthlyHoursReport: {} }, options: {}, changes: {}, objects: [] });
+  assert.equal(xasChange(read), "");
+  assert.equal(xasChange(read, { recentAction: false }), "");
+  // a microflow call (an on-change, a button): validationGuids, no options, no name
+  const call = j({ action: "runtimeOperation", operationId: "lEm9quGViF6/qlIX7u7qnA", params: { MonthlyHoursReport: {} }, validationGuids: [], changes: {}, objects: [] });
+  assert.equal(xasChange(call, { recentAction: true }), "", "a step that passed the word check started it");
+  assert.match(xasChange(call, { recentAction: false }), /^runtimeOperation lEm9quGViF6\/qlIX7u7qnA \(a microflow call no step started\)$/);
+  assert.match(xasChange(j({ action: "runtimeOperation", operationId: "x", params: {}, asyncid: "a1", changes: {}, objects: [] })), /no step started/);
+  // the client's own commit and delete (params.guids), and an offline sync with changes or deletes
+  assert.equal(xasChange(j({ action: "commit", params: { guids: ["1"] }, changes: {}, objects: [{ objectType: "Main.Week" }] }), { recentAction: true }), "commit Main.Week");
+  assert.equal(xasChange(j({ action: "delete", params: { guids: ["1"] }, changes: {}, objects: [] }), { recentAction: true }), "delete");
+  assert.match(xasChange(j({ action: "synchronize_objects", changes: { 1: {} }, deletes: [] })), /synchronize_objects/);
+  assert.equal(xasChange(j({ action: "synchronize_objects", changes: {}, deletes: [] })), "");
+  // sign-in, session data, sign-out
+  for (const a of ["login", "get_session_data", "logout", "keepalive"]) assert.equal(xasChange(j({ action: a, params: {} })), "", a);
+});
+
 test("production is recognised by the project setting and production words in the address or environment name (SPB-171)", () => {
   const at = (url, sub, deployed = {}) => ({ screenDemo: { deployed: { url, ...deployed } }, ...(sub ? { cloud: { subdomain: sub } } : {}) });
   // a production word as a part of the name, anywhere in the address
@@ -289,8 +309,8 @@ test("cut: finish() cuts to where the first sign-in finished, or mark(); a faile
   // both sign-ins note the start after their caption is painted, so the video opens on that caption
   assert.equal((lib.match(/if \(text !== undefined\) await caption\(text\);\n\s+signInDone\(\);/g) || []).length, 2);
   assert.match(lib, /const why = String\(e\.stderr \|\| ""\)/, "NOT CUT gives ffmpeg's own reason");
-  assert.match(lib, /const signInDone = \(\) => \{ if \(cutSignIn && startAt === null\) mark\(\); \};/, "only the first sign-in, and never over mark()");
-  assert.match(lib, /const from = startAt > 0\.5 \? startAt : \(firstPageAt \?\? 0\);/);
+  assert.match(lib, /const signInDone = \(\) => \{\n\s+if \(startAt !== null\) return;\n\s+if \(cutSignIn\) mark\(\);/, "only the first sign-in, and never over mark()");
+  assert.match(lib, /const fromClock = startAt > 0\.5 \? startAt : \(firstPageAt \?\? 0\);/);
   assert.match(lib, /modal, row, mark, signOut,/, "mark() is returned as it is (sync)");
   const skill = fs.readFileSync(path.join(PLUGIN, "skills", "screen-demo", "SKILL.md"), "utf8");
   assert.match(skill, /\*\*The sign-in is cut off:\*\*/);

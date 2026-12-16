@@ -213,18 +213,31 @@ export function deployedClickAllowed(text, account, changeAccounts = [], name = 
 }
 
 /**
- * What a request to the Mendix runtime (/xas/, a JSON body) would change, or "" when it only reads (SPB-169). A
- * commit or a delete always changes; a call to a microflow does when its name reads as a change (ACT_Week_Save,
- * OCH_Note_Save). A call by operation id alone can't be read, so it goes ahead. A body that isn't JSON goes ahead.
+ * What a request to the Mendix runtime (/xas/, a JSON body) would change, or "" when it only reads (SPB-169,
+ * SPB-185). A commit, a delete, or an offline sync carrying changes or deletes always changes. A call to a named
+ * microflow does when its name reads as a change (ACT_Week_Save, OCH_Note_Save).
+ *
+ * Mendix 10 and 11 send every server call as runtimeOperation with an operation id and no name, in two shapes (read
+ * from the client, mxui's yd and Ls, and seen on Titan Time dev): a data source's read carries `options`; a microflow
+ * call carries `validationGuids` or `asyncid` instead. A read always goes ahead. A microflow call can't be read, so it
+ * goes ahead only when `recentAction` says a step of the script, already checked for change words, has just started
+ * it (a click, a pick, a page opening); one nobody started (a timer, a stray handler) is refused. What a microflow
+ * does on the server can't be seen from the browser. A body that isn't JSON goes ahead.
  */
-export function xasChange(body) {
+export function xasChange(body, { recentAction = false } = {}) {
   let j;
   try { j = JSON.parse(String(body || "")); } catch { return ""; }
   if (!j || typeof j !== "object") return "";
   const action = String(j.action || "");
   if (/^(commit|delete|remove|deleteobject|commitobject)$/i.test(action)) {
-    const what = j.params?.entity || j.params?.objects?.[0]?.objectType || "";
+    const what = j.params?.entity || j.params?.objects?.[0]?.objectType || j.objects?.[0]?.objectType || "";
     return `${action}${what ? ` ${what}` : ""}`;
+  }
+  if (/^synchronize_objects$/i.test(action) && ((j.changes && Object.keys(j.changes).length) || (Array.isArray(j.deletes) && j.deletes.length))) {
+    return "synchronize_objects (offline changes)";
+  }
+  if (/^runtimeoperation$/i.test(action) && j.operationId && !("options" in j) && !j.params?.actionname && !j.params?.name && !j.operationName) {
+    return recentAction ? "" : `runtimeOperation ${j.operationId} (a microflow call no step started)`;
   }
   if (/^(executeaction|executemicroflow|runtimeoperation|callmicroflow)$/i.test(action)) {
     const name = String(j.params?.actionname || j.params?.name || j.operationName || "");

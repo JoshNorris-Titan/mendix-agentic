@@ -143,6 +143,33 @@ test("settings: a value of the wrong kind is reported and falls back to its defa
   assert.ok(S.sessionNotes(s).some((l) => /backup\.autoPush/.test(l)));
 });
 
+test("settings: screen-demo's deployed sign-in fields and its newer keys are read and checked (SPB-175)", () => {
+  const deployed = {
+    url: "https://tt-test.mendixcloud.com", signInPath: "/sso/login", usernameField: "#user", passwordField: "#pass",
+    signInButton: "#go", passwordEnv: "TT_TEST_PASSWORD", changeAccounts: ["manual_admin"], environment: "test", production: false,
+  };
+  const s = S.normalize({ screenDemo: { deployed, capture: "playwright", mustNotAppear: ["Jane Real", "/\\d{3}-\\d{2}-\\d{4}/"] } }, null);
+  assert.deepEqual(s.problems, []);
+  for (const [k, v] of Object.entries(deployed)) assert.deepEqual(S.getPath(s, `screenDemo.deployed.${k}`), v, k);
+  assert.equal(S.getPath(s, "screenDemo.capture"), "playwright");
+  assert.deepEqual(S.getPath(s, "screenDemo.mustNotAppear"), ["Jane Real", "/\\d{3}-\\d{2}-\\d{4}/"]);
+  // the defaults: production off, the screencast, nothing to look for; the sign-in fields are left to screen-demo's own defaults
+  const d = S.normalize({}, null);
+  assert.equal(S.getPath(d, "screenDemo.deployed.production"), false);
+  assert.equal(S.getPath(d, "screenDemo.deployed.environment"), null);
+  assert.equal(S.getPath(d, "screenDemo.capture"), "screencast");
+  assert.deepEqual(S.getPath(d, "screenDemo.mustNotAppear"), []);
+  for (const f of ["signInPath", "usernameField", "passwordField", "signInButton", "passwordEnv"]) assert.equal(S.getPath(d, `screenDemo.deployed.${f}`), undefined, f);
+  // wrong kinds are named; production is opt-in, so anything but true counts as false
+  const w = S.normalize({ screenDemo: { capture: "camera", mustNotAppear: "Jane", deployed: { production: "yes", signInButton: "", passwordEnv: 7 } } }, null);
+  assert.equal(S.getPath(w, "screenDemo.deployed.production"), false);
+  assert.equal(S.getPath(w, "screenDemo.capture"), "screencast");
+  assert.deepEqual(S.getPath(w, "screenDemo.mustNotAppear"), []);
+  for (const f of ["screenDemo.capture", "screenDemo.mustNotAppear", "screenDemo.deployed.production", "screenDemo.deployed.signInButton", "screenDemo.deployed.passwordEnv"]) {
+    assert.ok(w.problems.some((p) => p.startsWith(`${f} in `)), `${f} reported: ${w.problems.join(" | ")}`);
+  }
+});
+
 test("settings: a block given as something else is reported, not silently replaced", () => {
   const s = S.normalize({ backup: true, naming: "starter", identity: ["Main"], tests: "none" }, null);
   assert.equal(s.backup.autoPush, false);
