@@ -2,7 +2,7 @@
 id: SPB-161
 title: Keep test data and clutter off camera
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: M

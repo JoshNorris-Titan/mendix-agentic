@@ -2,7 +2,7 @@
 id: SPB-163
 title: Sharper video and formats people can play
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: M

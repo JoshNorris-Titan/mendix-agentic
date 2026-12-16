@@ -2,7 +2,7 @@
 id: SPB-156
 title: Recording helpers fail fast and fit Mendix
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: M

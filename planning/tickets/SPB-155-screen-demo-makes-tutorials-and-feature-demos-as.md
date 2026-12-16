@@ -23,8 +23,10 @@ The headline finding: the skill is built to prove a change to Josh. Every tutori
 ## Acceptance criteria
 
 - [ ] Every child ticket is done or cancelled with a reason
-- [ ] Released as one mendix-agentic plugin version with `release` moved
+- [x] Released as one mendix-agentic plugin version with `release` moved
 
 ## Notes
 
 Gate 1 approved 2026-12-15 (planning/reviews/spb-155-gate-1.html), with the recommended answers: Q1 artifacts tutorials/demos folders per project; Q2 install the full ffmpeg once into the suite's Playwright folder; Q3 subtitles only, no voice-over; Q4 pointer in all three kinds; Q5 re-record one Titan Time help video on dev, look only, as a before/after; Q6 check the WebCoQuote caption now, leave the Titan Time help videos to Josh once shipped.
+
+Release (2026-12-15): mendix-agentic 2.33.0, commit c2c6169, tag mendix-agentic--v2.33.0; git ls-remote shows refs/heads/release at c2c6169. SPB-156..164 closed with evidence (approved). Still open: SPB-165 (Josh's Q6 call on the Titan Time help videos) and SPB-166 (two review nits).

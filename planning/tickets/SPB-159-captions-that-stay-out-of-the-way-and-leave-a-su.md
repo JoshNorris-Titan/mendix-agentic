@@ -2,7 +2,7 @@
 id: SPB-159
 title: Captions that stay out of the way and leave a subtitle file
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: M

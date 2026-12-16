@@ -3,7 +3,7 @@
 
 # Backlog
 
-_164 tickets, 54 open._
+_165 tickets, 45 open._
 
 ## Status
 
@@ -12,9 +12,8 @@ _164 tickets, 54 open._
 | backlog | 39 |
 | ready | 4 |
 | in-progress | 1 |
-| in-review | 9 |
 | blocked | 1 |
-| done | 101 |
+| done | 111 |
 | cancelled | 9 |
 
 ## Now
@@ -22,15 +21,6 @@ _164 tickets, 54 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-155](SPB-155-screen-demo-makes-tutorials-and-feature-demos-as.md) | screen-demo makes tutorials and feature demos as well as proof | epic | in-progress | P2 | XL |
-| [SPB-156](SPB-156-recording-helpers-fail-fast-and-fit-mendix.md) | Recording helpers fail fast and fit Mendix | story | in-review | P2 | M |
-| [SPB-157](SPB-157-look-at-a-screen-without-recording-it-probe-stil.md) | Look at a screen without recording it — probe, stills and device sizes | story | in-review | P2 | S |
-| [SPB-158](SPB-158-show-the-viewer-what-is-clicked-pointer-highligh.md) | Show the viewer what is clicked — pointer, highlight, hover and zoom | story | in-review | P2 | M |
-| [SPB-159](SPB-159-captions-that-stay-out-of-the-way-and-leave-a-su.md) | Captions that stay out of the way and leave a subtitle file | story | in-review | P2 | M |
-| [SPB-160](SPB-160-three-kinds-of-recording-proof-feature-demo-and.md) | Three kinds of recording — proof, feature demo and tutorial | story | in-review | P2 | M |
-| [SPB-161](SPB-161-keep-test-data-and-clutter-off-camera.md) | Keep test data and clutter off camera | story | in-review | P2 | M |
-| [SPB-162](SPB-162-check-every-finished-video-automatically.md) | Check every finished video automatically | story | in-review | P2 | M |
-| [SPB-163](SPB-163-sharper-video-and-formats-people-can-play.md) | Sharper video and formats people can play | story | in-review | P2 | M |
-| [SPB-164](SPB-164-before-and-after-release-reels-and-deployment-su.md) | Before and after, release reels and deployment-summary catch-up | story | in-review | P2 | M |
 
 ## Blocked
 
@@ -44,8 +34,8 @@ _164 tickets, 54 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
-| [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | ready | P3 | S |
 | [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
+| [SPB-166](SPB-166-screen-demo-mask-the-tab-overlay-and-give-deploy.md) | screen-demo — mask the tab overlay and give deployment-summary's example spec mp4 | chore | ready | P3 | S |
 
 ## By epic
 
@@ -78,20 +68,21 @@ _done · 8/8 done_
 
 ### SPB-155 — screen-demo makes tutorials and feature demos as well as proof
 
-_in-progress · 0/10 done_
+_in-progress · 9/11 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-156](SPB-156-recording-helpers-fail-fast-and-fit-mendix.md) | Recording helpers fail fast and fit Mendix | story | in-review | P2 | M |
-| [SPB-157](SPB-157-look-at-a-screen-without-recording-it-probe-stil.md) | Look at a screen without recording it — probe, stills and device sizes | story | in-review | P2 | S |
-| [SPB-158](SPB-158-show-the-viewer-what-is-clicked-pointer-highligh.md) | Show the viewer what is clicked — pointer, highlight, hover and zoom | story | in-review | P2 | M |
-| [SPB-159](SPB-159-captions-that-stay-out-of-the-way-and-leave-a-su.md) | Captions that stay out of the way and leave a subtitle file | story | in-review | P2 | M |
-| [SPB-160](SPB-160-three-kinds-of-recording-proof-feature-demo-and.md) | Three kinds of recording — proof, feature demo and tutorial | story | in-review | P2 | M |
-| [SPB-161](SPB-161-keep-test-data-and-clutter-off-camera.md) | Keep test data and clutter off camera | story | in-review | P2 | M |
-| [SPB-162](SPB-162-check-every-finished-video-automatically.md) | Check every finished video automatically | story | in-review | P2 | M |
-| [SPB-163](SPB-163-sharper-video-and-formats-people-can-play.md) | Sharper video and formats people can play | story | in-review | P2 | M |
-| [SPB-164](SPB-164-before-and-after-release-reels-and-deployment-su.md) | Before and after, release reels and deployment-summary catch-up | story | in-review | P2 | M |
+| [SPB-156](SPB-156-recording-helpers-fail-fast-and-fit-mendix.md) | Recording helpers fail fast and fit Mendix | story | done | P2 | M |
+| [SPB-157](SPB-157-look-at-a-screen-without-recording-it-probe-stil.md) | Look at a screen without recording it — probe, stills and device sizes | story | done | P2 | S |
+| [SPB-158](SPB-158-show-the-viewer-what-is-clicked-pointer-highligh.md) | Show the viewer what is clicked — pointer, highlight, hover and zoom | story | done | P2 | M |
+| [SPB-159](SPB-159-captions-that-stay-out-of-the-way-and-leave-a-su.md) | Captions that stay out of the way and leave a subtitle file | story | done | P2 | M |
+| [SPB-160](SPB-160-three-kinds-of-recording-proof-feature-demo-and.md) | Three kinds of recording — proof, feature demo and tutorial | story | done | P2 | M |
+| [SPB-161](SPB-161-keep-test-data-and-clutter-off-camera.md) | Keep test data and clutter off camera | story | done | P2 | M |
+| [SPB-162](SPB-162-check-every-finished-video-automatically.md) | Check every finished video automatically | story | done | P2 | M |
+| [SPB-163](SPB-163-sharper-video-and-formats-people-can-play.md) | Sharper video and formats people can play | story | done | P2 | M |
+| [SPB-164](SPB-164-before-and-after-release-reels-and-deployment-su.md) | Before and after, release reels and deployment-summary catch-up | story | done | P2 | M |
 | [SPB-165](SPB-165-existing-recordings-webcoquote-close-line-captio.md) | Existing recordings — WebCoQuote close-line caption and the Titan Time help videos' real data | bug | backlog | P2 | M |
+| [SPB-166](SPB-166-screen-demo-mask-the-tab-overlay-and-give-deploy.md) | screen-demo — mask the tab overlay and give deployment-summary's example spec mp4 | chore | ready | P3 | S |
 
 ### No epic
 
@@ -232,7 +223,7 @@ _in-progress · 0/10 done_
 | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog | P3 | S |
 | [SPB-150](SPB-150-studio-pro-s-commit-commit-locally-pushed-on-11.md) | Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11) | bug | backlog | P2 | S |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
-| [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | ready | P3 | S |
+| [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | done | P3 | S |
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
 | [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
 
@@ -349,4 +340,14 @@ _in-progress · 0/10 done_
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
+| [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | done | P3 | S |
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
+| [SPB-156](SPB-156-recording-helpers-fail-fast-and-fit-mendix.md) | Recording helpers fail fast and fit Mendix | story | done | P2 | M |
+| [SPB-157](SPB-157-look-at-a-screen-without-recording-it-probe-stil.md) | Look at a screen without recording it — probe, stills and device sizes | story | done | P2 | S |
+| [SPB-158](SPB-158-show-the-viewer-what-is-clicked-pointer-highligh.md) | Show the viewer what is clicked — pointer, highlight, hover and zoom | story | done | P2 | M |
+| [SPB-159](SPB-159-captions-that-stay-out-of-the-way-and-leave-a-su.md) | Captions that stay out of the way and leave a subtitle file | story | done | P2 | M |
+| [SPB-160](SPB-160-three-kinds-of-recording-proof-feature-demo-and.md) | Three kinds of recording — proof, feature demo and tutorial | story | done | P2 | M |
+| [SPB-161](SPB-161-keep-test-data-and-clutter-off-camera.md) | Keep test data and clutter off camera | story | done | P2 | M |
+| [SPB-162](SPB-162-check-every-finished-video-automatically.md) | Check every finished video automatically | story | done | P2 | M |
+| [SPB-163](SPB-163-sharper-video-and-formats-people-can-play.md) | Sharper video and formats people can play | story | done | P2 | M |
+| [SPB-164](SPB-164-before-and-after-release-reels-and-deployment-su.md) | Before and after, release reels and deployment-summary catch-up | story | done | P2 | M |

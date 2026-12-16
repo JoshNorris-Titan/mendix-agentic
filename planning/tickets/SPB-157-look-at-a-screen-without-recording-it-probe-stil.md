@@ -2,7 +2,7 @@
 id: SPB-157
 title: Look at a screen without recording it — probe, stills and device sizes
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: S

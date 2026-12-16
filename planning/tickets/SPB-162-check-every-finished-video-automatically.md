@@ -2,7 +2,7 @@
 id: SPB-162
 title: Check every finished video automatically
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: M

@@ -2,7 +2,7 @@
 id: SPB-164
 title: Before and after, release reels and deployment-summary catch-up
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-155
 estimate: M
