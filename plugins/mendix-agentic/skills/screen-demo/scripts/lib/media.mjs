@@ -86,7 +86,8 @@ export const MP4_QUALITY = { preset: "slow", crf: 18 };
 /** At most this many seconds between key frames, so a chapter or a seek starts at once. */
 export const KEYFRAME_SECONDS = 2;
 /** Convert to the BT.709 matrix (HD video) and limited range, in a filter chain. */
-export const TO_BT709 = "scale=in_color_matrix=auto:in_range=auto:out_color_matrix=bt709:out_range=tv,format=yuv420p";
+// accurate rounding: without it white comes out as Y 234, U/V 127 (a faint green) instead of 235/128/128
+export const TO_BT709 = "scale=in_color_matrix=auto:in_range=auto:out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p";
 /** The output tags that say so, so browsers don't shift colours (Titan red). */
 export const BT709_TAGS = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"];
 

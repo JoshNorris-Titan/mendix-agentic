@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.34.1 (2026-12-15)
+
+**What a project must do:** nothing.
+
+- **Colours are exact again.** 2.34.0's colour conversion rounded white to a faint green (Y 234, U and V 127) in every
+  MP4, reel and trimmed MP4. It now rounds accurately, and a test holds white at Y 235, U and V 128. Found on the
+  Titan Time invoice-month video recorded again with 2.34.0.
+
 ## 2.34.0 (2026-12-15)
 
 **What a project must do:**

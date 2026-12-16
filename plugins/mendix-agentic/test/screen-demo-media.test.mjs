@@ -40,7 +40,7 @@ function recording(file, parts, size = "640x360") {
   const inputs = [], chains = [];
   parts.forEach((p, i) => {
     const [kind, secs] = Object.entries(p)[0];
-    if (kind === "flat") inputs.push("-f", "lavfi", "-i", `color=c=0x2050a0:size=${size}:rate=25:duration=${secs}`);
+    if (kind === "flat" || kind === "white") inputs.push("-f", "lavfi", "-i", `color=c=${kind === "white" ? "white" : "0x2050a0"}:size=${size}:rate=25:duration=${secs}`);
     else inputs.push("-f", "lavfi", "-i", `testsrc2=size=${size}:rate=25:duration=${secs}`);
     const fade = kind === "fade" ? `,fade=t=out:st=0:d=${secs / 2},fade=t=in:st=${secs / 2}:d=${secs / 2}`
       : kind === "still" ? `,trim=end_frame=1,loop=loop=${Math.round(secs * 25) - 1}:size=1,setpts=N/25/TB` : "";
@@ -158,6 +158,13 @@ test("the MP4 is encoded straight from the uncut recording, so it is encoded onc
   assert.equal(r.poster, null);
   const flat = spawnSync(FF, ["-hide_banner", "-i", r.out, "-vf", "freezedetect=d=0.5", "-f", "null", "-"], { encoding: "utf8" }).stderr;
   assert.doesNotMatch(flat, /freeze_start: 0\b/, "it opens on the moving part, not the still before the cut");
+});
+
+test("white stays white in the MP4: the bt709 conversion rounds accurately (2.34.1)", needs, () => {
+  const v = recording(at("white.webm"), [{ white: 2 }]);
+  const r = finishMp4({ ffmpeg: FF, source: v, out: at("white.mp4"), speedUp: false, poster: null });
+  const yuv = spawnSync(FF, ["-hide_banner", "-loglevel", "error", "-ss", "1", "-i", r.out, "-frames:v", "1", "-vf", "crop=40:40:300:160,scale=1:1:flags=area", "-f", "rawvideo", "-pix_fmt", "yuv444p", "-"]).stdout;
+  assert.deepEqual([...yuv], [235, 128, 128], "white is Y 235, U and V 128, not a faint green");
 });
 
 test("a poster that can't be made leaves the checked MP4 standing (review of 2.34.0)", needs, () => {
