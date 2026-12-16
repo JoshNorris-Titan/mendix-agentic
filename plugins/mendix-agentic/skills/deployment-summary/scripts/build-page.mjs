@@ -19,7 +19,8 @@ const missing = [];
 const video = (v) => {
   const p = join(dir, v.file);
   if (!existsSync(p)) { missing.push(v.file); return ""; }
-  const data = "data:video/webm;base64," + readFileSync(p).toString("base64");
+  const type = /\.mp4$/i.test(v.file) ? "video/mp4" : "video/webm";
+  const data = `data:${type};base64,` + readFileSync(p).toString("base64");
   return `
         <figure>
           <video controls preload="metadata" src="${data}"></video>

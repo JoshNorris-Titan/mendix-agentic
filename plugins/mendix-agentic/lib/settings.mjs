@@ -142,6 +142,10 @@ function defaults(home) {
     "screenDemo.deployed.url": { value: null, kind: "string" },
     // Test accounts that may press buttons that change data there; for everyone else a demo there only looks.
     "screenDemo.deployed.changeAccounts": { value: [], kind: "strings" },
+    // Kept off camera in every recording (SPB-161): selectors hidden on every page (a chat bubble, a banner), and
+    // text swapped for something believable ({ "manual_consultant": "Jordan Smith", "/E2E [A-Z0-9]+/": "Northwind" }).
+    "screenDemo.hide": { value: [], kind: "strings" },
+    "screenDemo.mask": { value: {}, kind: "textMap" },
     reservedPorts: { value: [], kind: "ports" },
     // Trust the workspace in Claude Code (lib/workspace-trust.mjs, run by kickoff), so a session there gets the
     // project's permissions.allow. On by default, unlike other new settings: Josh's decision (SPB-103, SPB-105).
@@ -168,6 +172,7 @@ const KINDS = {
   skip: (v) => Array.isArray(v) && v.every((k) => SKIPPABLE.includes(k)),
   unitFolder: (v) => nonEmpty(v) && /^[^/\\]+[/\\]\S/.test(v.trim()),
   checks: (v) => Array.isArray(v) && v.every((c) => isObj(c) && nonEmpty(c.name) && nonEmpty(c.run) && (c.cwd === undefined || nonEmpty(c.cwd))),
+  textMap: (v) => isObj(v) && Object.entries(v).every(([k, t]) => k !== "" && typeof t === "string"),
 };
 const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
 const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
@@ -175,6 +180,7 @@ const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.strin
   strings: "a list of non-empty texts", marker: '{ "path", "contains" }',
   skip: `a list of ${SKIPPABLE.join(", ")}`,
   unitFolder: '"<Module>/<folder path>", for example "Core/995. Unit Tests"', checks: 'a list of { "name", "run", "cwd" }',
+  textMap: '{ "<text or /pattern/>": "<shown instead>" }',
 }[kind]);
 
 export function getPath(obj, dotted) {

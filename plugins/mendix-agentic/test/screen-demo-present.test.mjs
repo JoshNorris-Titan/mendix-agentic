@@ -1,0 +1,173 @@
+// screen-demo's presentation helpers (SPB-155..164): kinds and folders, size presets, caption timing and placement,
+// subtitle and chapter files, the step list, masks, the test-data scan, the checks, the cut's quality, the full
+// ffmpeg's arguments and the reel's plan. Pure: no browser. Run with:
+//   node --test plugins/mendix-agentic/test/screen-demo-present.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import {
+  KINDS, chooseKind, BUDGET, PRESETS, DEVICES, frameFor, outputDir, plainText, holdFor, captionSide, vttTime, cuesFrom,
+  toVtt, chaptersVtt, stepsMarkdown, parseMasks, applyMasks, testDataIn, analyseFrames, checkLines,
+} from "../skills/screen-demo/scripts/lib/present.mjs";
+import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
+import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
+import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
+import { exactText, urlFor, olderLibrary } from "../skills/screen-demo/scripts/demo-lib.mjs";
+
+const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+test("kinds: proof by default; demo and tutorial; anything else refused (SPB-160)", () => {
+  assert.deepEqual(KINDS, ["proof", "demo", "tutorial"]);
+  assert.equal(chooseKind(), "proof");
+  assert.equal(chooseKind("tutorial"), "tutorial");
+  assert.throws(() => chooseKind("video"), /REFUSED: kind/);
+  assert.deepEqual(BUDGET, { proof: 90, demo: 120, tutorial: 60 });
+});
+
+test("folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160)", () => {
+  const home = "C:\\Users\\Someone", env = {};
+  const project = { name: "Titan Time" };
+  assert.equal(outputDir({ kind: "proof", project, ticket: "tt-12", home, env }), path.join(home, "Desktop", "artifacts", "recordings", "titan-time", "tt-12") + "\\");
+  assert.throws(() => outputDir({ kind: "proof", project, home, env }), /ticket is required/);
+  assert.equal(outputDir({ kind: "tutorial", project, home, env }), path.join(home, "Desktop", "artifacts", "tutorials", "titan-time") + "\\");
+  assert.equal(outputDir({ kind: "demo", project, folder: "release-4-2", home, env }), path.join(home, "Desktop", "artifacts", "demos", "titan-time", "release-4-2") + "\\");
+  assert.equal(outputDir({ kind: "demo", project, ticket: "tt-12", home, env }), path.join(home, "Desktop", "artifacts", "demos", "titan-time", "tt-12") + "\\");
+  assert.throws(() => outputDir({ kind: "demo", project, folder: "Release 4", home, env }), /kebab-case/);
+  assert.equal(outputDir({ kind: "tutorial", project, home, env: { MENDIX_ARTIFACTS_DIR: "D:\\a" } }), path.join("D:\\a", "tutorials", "titan-time") + "\\");
+});
+
+test("sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163)", () => {
+  assert.deepEqual(frameFor({ kind: "proof" }), { width: 1440, height: 900, zoom: 1, isMobile: false, hasTouch: false, video: { width: 1440, height: 900 } });
+  assert.equal(frameFor({ kind: "tutorial" }).zoom, 1.5);
+  assert.deepEqual(frameFor({ kind: "tutorial" }).video, { width: 1920, height: 1080 });
+  assert.equal(frameFor({ kind: "demo" }).zoom, 1.25);
+  assert.equal(frameFor({ kind: "proof", preset: "tutorial" }).zoom, 1.5);
+  assert.deepEqual(frameFor({ width: 1281, height: 721 }).video, { width: 1282, height: 722 }, "even sizes");
+  assert.deepEqual(frameFor({ device: "phone" }).video, { width: 390, height: 844 });
+  assert.equal(frameFor({ device: "phone" }).isMobile, true);
+  assert.throws(() => frameFor({ preset: "4k" }), /REFUSED: preset/);
+  assert.throws(() => frameFor({ device: "watch" }), /REFUSED: device/);
+  assert.ok(PRESETS.standard && DEVICES.tablet);
+});
+
+test("captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159)", () => {
+  assert.equal(plainText("It\u2019s \u201Cdone\u201D \u2014 really\u2026"), "It's \"done\" - really...");
+  assert.equal(holdFor("Short"), 2500);
+  assert.equal(holdFor(Array(20).fill("word").join(" ")), 8600);
+  // the thing acted on is low on the screen: the caption goes up; high: down; unknown: stays
+  assert.equal(captionSide({ y: 1000, height: 30 }, 1080), "top");
+  assert.equal(captionSide({ y: 100, height: 30 }, 1080, "top"), "bottom");
+  assert.equal(captionSide(null, 1080, "top"), "top");
+});
+
+test("subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159)", () => {
+  assert.equal(vttTime(3.25), "00:00:03.250");
+  assert.equal(vttTime(3725.5), "01:02:05.500");
+  const log = [{ at: 2, text: "Signed in" }, { at: 5, text: "Press New", step: 1 }, { at: 9, text: "" }, { at: 10, text: "Type a name", step: 2 }, { at: 30, text: "After the end" }];
+  const cues = cuesFrom(log, 4, 20);
+  assert.deepEqual(cues.map((c) => [c.start, c.end, c.text]), [[0, 1, "Signed in"], [1, 5, "Press New"], [6, 16, "Type a name"]]);
+  const vtt = toVtt(cues);
+  assert.match(vtt, /^WEBVTT\n\n1\n00:00:00\.000 --> 00:00:01\.000\nSigned in\n/);
+  assert.match(chaptersVtt([{ at: 0, title: "Step 1: Open" }, { at: 6, title: "Step 2: Save" }], 16), /00:00:06\.000 --> 00:00:16\.000\nStep 2: Save/);
+  const md = stepsMarkdown({ title: "How to add a week", steps: [{ text: "Press New", still: "x-steps/01.png" }, { text: "Save" }], video: "x.webm" });
+  assert.match(md, /^# How to add a week\n\nVideo: x\.webm\n\n1\. Press New\n\n {3}!\[Step 1\]\(x-steps\/01\.png\)\n\n2\. Save\n$/);
+});
+
+test("masks and the test-data scan (SPB-161)", () => {
+  const m = parseMasks({ manual_consultant: "Jordan Smith", "/E2E [A-Z0-9]+ \\d+/": "Northwind", "a@b.co": "someone@example.com" });
+  assert.equal(applyMasks("Hi manual_consultant, see E2E TT729 1788 and a@b.co", m), "Hi Jordan Smith, see Northwind and someone@example.com");
+  assert.equal(applyMasks("xmanual_consultantx", m), "xmanual_consultantx", "plain words match whole words only");
+  assert.throws(() => parseMasks({ "/(/": "x" }), /Invalid regular expression/);
+  // a replacement the mask matches again would grow every time the page redraws it
+  assert.throws(() => parseMasks({ Example: "Example Ltd" }), /REFUSED: mask "Example".*matches it again/);
+  assert.throws(() => parseMasks({ "/Test \\w+/": "Test User" }), /matches it again/);
+  const seen = testDataIn("Timesheets\nWeek 12 - Renamed Consultant Two\nmanual_consultant\nApprover: jnorris+tt@titanconsulting.net\nHello there");
+  assert.ok(seen.includes("Week 12 - Renamed Consultant Two"));
+  assert.ok(seen.includes("manual_consultant"));
+  assert.ok(seen.includes("jnorris+tt@titanconsulting.net"));
+  assert.ok(!seen.includes("Hello there") && !seen.includes("Timesheets"));
+});
+
+test("checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162)", () => {
+  const W = 160 * 90;
+  const flat = (v) => new Uint8Array(W).fill(v);
+  const busy = (seed) => Uint8Array.from({ length: W }, (_, i) => (i * 7 + seed * 13) % 200);
+  const typed = (base, n) => { const f = Uint8Array.from(base); for (let i = 0; i < n; i++) f[1000 + i] = 255; return f; };
+  const b = busy(1);
+  // 2 fps: blank, then 10 s of one screen, then typing (a few pixels each frame) for 10 s, then a change
+  const frames = [flat(255), ...Array(20).fill(b), ...Array.from({ length: 20 }, (_, i) => typed(b, 4 * (i + 1))), busy(2), busy(3)];
+  const a = analyseFrames(frames, { fps: 2, stillSeconds: 8 });
+  assert.equal(a.blankStart, true);
+  assert.equal(a.blankEnd, false);
+  assert.deepEqual(a.still, [{ from: 0.5, to: 10.5 }], "the typing stretch is not frozen");
+  const lines = checkLines({ analysis: { ...a, duration: 75 }, kind: "tutorial", startUrl: "http://x/login.html", endUrl: "http://x/login.html", title: "" });
+  assert.ok(lines.some((l) => /^CHECK FAILED: the video opens on the sign-in page/.test(l)));
+  assert.ok(lines.some((l) => /^CHECK FAILED: the first frame is blank/.test(l)));
+  assert.ok(lines.some((l) => /ends on a blank or sign-in screen/.test(l)));
+  assert.ok(lines.some((l) => /75 s is over the 60 s a tutorial should take/.test(l)));
+  assert.ok(lines.some((l) => /nothing moves from 1 s to 11 s/.test(l)));
+  assert.ok(lines.some((l) => /a tutorial has no title card/.test(l)));
+  // a sparse white page with a little text is not blank
+  const sparse = new Uint8Array(W).fill(255); for (let i = 0; i < W * 0.02; i++) sparse[i * 50] = 40;
+  assert.equal(analyseFrames([sparse, sparse], { fps: 2 }).blankStart, false);
+  assert.deepEqual(checkLines({ analysis: { duration: 30, blankStart: false, blankEnd: false, still: [] }, kind: "proof", startUrl: "http://x/p/home", title: "x" }), []);
+  assert.ok(checkLines({ analysis: null, cut: false, signInCut: true }).some((l) => /start was not cut/.test(l)));
+});
+
+test("the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163)", () => {
+  const vp8 = cutArgs("in.webm", "out.webm", 4, " V....D libvpx  VP8\n", 30);
+  assert.deepEqual(vp8.slice(vp8.indexOf("-t"), vp8.indexOf("-t") + 2), ["-t", "26.00"]);
+  assert.equal(vp8[vp8.indexOf("-b:v") + 1], "6M", "not the 1 Mb/s that blurred text again");
+  assert.equal(vp8[vp8.indexOf("-crf") + 1], "4");
+  const vp9 = cutArgs("in.webm", "out.webm", 4, " V....D libvpx-vp9  VP9\n");
+  assert.ok(!vp9.includes("-t"), "no end: to the end");
+  assert.equal(vp9[vp9.indexOf("-deadline") + 1], "good", "not realtime");
+  assert.ok(cutArgs("a", "b", 0, " V....D libvpx  VP8\n", 12).includes("-t"), "an end alone");
+});
+
+test("the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163)", () => {
+  assert.equal(fullFfmpegPath({ MENDIX_PLAYWRIGHT_DIR: "D:\\pw" }, "win32"), path.join("D:\\pw", "node_modules", "ffmpeg-static", "ffmpeg.exe"));
+  assert.equal(fullFfmpegPath({ MENDIX_FFMPEG: "E:\\ff.exe" }), "E:\\ff.exe");
+  assert.match(ffmpegInstallHint({ MENDIX_PLAYWRIGHT_DIR: "D:\\pw" }), /Set-Location "D:\\pw"; npm install ffmpeg-static@5/);
+  const mp4 = mp4Args("a.webm", "a.mp4");
+  for (const x of ["libx264", "yuv420p", "+faststart"]) assert.ok(mp4.includes(x), x);
+  assert.match(gifArgs("a.webm", "a.gif").join(" "), /palettegen.*paletteuse/);
+});
+
+test("reels: their own spec or a deployment-summary spec; one size for every part (SPB-164)", () => {
+  const own = reelPlan({ out: "r.mp4", title: "Sprint 12", items: [{ video: "a.webm", title: "A" }] }, "C:\\specs\\reel.json");
+  assert.equal(own.out, path.join("C:\\specs", "r.mp4"));
+  assert.equal(own.items[0].video, path.join("C:\\specs", "a.webm"));
+  const ds = reelPlan(JSON.parse(fs.readFileSync(path.join(PLUGIN, "skills", "deployment-summary", "examples", "spec.json"), "utf8")), "x.json");
+  assert.equal(ds.items.length, 3);
+  assert.equal(ds.items[0].title, "Quotes open on the most recent first");
+  assert.equal(ds.items[0].subtitle, "EX-112 - Sales");
+  assert.equal(ds.items[2].title, "Part 2: opening a quote");
+  assert.match(ds.out, /example-app-november-changes-reel\.mp4$/);
+  assert.throws(() => reelPlan({}), /REEL/);
+  const f = joinFilter(3);
+  assert.equal((f.match(/scale=1920:1080:force_original_aspect_ratio=decrease/g) || []).length, 3);
+  assert.match(f, /\[v0\]\[v1\]\[v2\]concat=n=3:v=1:a=0\[out\]$/);
+  assert.match(sideFilter(), /hstack=inputs=2:shortest=0.*vstack=inputs=2:shortest=1/, "the looped label bar ends with the videos");
+});
+
+test("helpers: exact text matching and paths with or without a slash (SPB-156)", () => {
+  assert.ok(exactText("OK").test("  ok "));
+  assert.ok(!exactText("OK").test("Book"));
+  assert.ok(!exactText("OK").test("Lookup"));
+  const re = /Alpha/;
+  assert.equal(exactText(re), re);
+  assert.equal(urlFor("http://localhost:8080", "p/home"), "http://localhost:8080/p/home");
+  assert.equal(urlFor("http://localhost:8080/", "/p/home"), "http://localhost:8080/p/home");
+});
+
+test("an old copy of the library is named, a source checkout or the newest is not (SPB-160)", () => {
+  const lib = (v) => path.join("C:\\cache", "mkt", "mendix-agentic", v, "skills", "screen-demo", "scripts", "demo-lib.mjs");
+  const list = () => ["2.22.0", "2.33.0", "2.9.1", "README"];
+  assert.deepEqual(olderLibrary(lib("2.22.0"), list), { mine: "2.22.0", newest: "2.33.0" });
+  assert.equal(olderLibrary(lib("2.33.0"), list), null);
+  assert.equal(olderLibrary(path.join("C:\\code", "plugins", "mendix-agentic", "skills", "screen-demo", "scripts", "demo-lib.mjs"), list), null);
+  assert.equal(olderLibrary(), null, "this checkout");
+});

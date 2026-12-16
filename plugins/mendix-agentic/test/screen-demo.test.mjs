@@ -34,7 +34,7 @@ test("app URL: the address the last local run answered on (.claude/state/app-url
     assert.equal(stateAppUrl(dir), "http://localhost:8082/");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-  assert.match(fs.readFileSync(path.join(plugin, "skills", "screen-demo", "scripts", "demo-lib.mjs"), "utf8"), /resolveBase\(base, project, process\.env, stateAppUrl\(root\)\)/);
+  assert.match(fs.readFileSync(path.join(plugin, "skills", "screen-demo", "scripts", "demo-lib.mjs"), "utf8"), /resolveBase\(baseIn, project, process\.env, stateAppUrl\(root\)\)/);
   assert.match(fs.readFileSync(path.join(plugin, "skills", "autonomous", "scripts", "run-app.ps1"), "utf8"), /WriteAllText\(\$appUrlFile, "\$url`n"\)/, "run-app.ps1 records where the app answered");
 });
 
@@ -228,8 +228,9 @@ test("cut: finish() cuts to where the first sign-in finished, or mark(); a faile
   // both sign-ins note the start after their caption is painted, so the video opens on that caption
   assert.equal((lib.match(/if \(text !== undefined\) await caption\(text\);\n\s+signInDone\(\);/g) || []).length, 2);
   assert.match(lib, /const why = String\(e\.stderr \|\| ""\)/, "NOT CUT gives ffmpeg's own reason");
-  assert.match(lib, /if \(cutSignIn && startAt === null\) startAt = elapsed\(\);/, "only the first sign-in, and never over mark()");
-  assert.match(lib, /if \(startAt > 0\.5\) \{\n\s+try \{ cutStart\(dest, startAt\); \} catch \(e\) \{\n[^\n]*\n\s+lines\.push\(`NOT CUT/);
+  assert.match(lib, /const signInDone = \(\) => \{ if \(cutSignIn && startAt === null\) mark\(\); \};/, "only the first sign-in, and never over mark()");
+  assert.match(lib, /const from = startAt > 0\.5 \? startAt : \(firstPageAt \?\? 0\);/);
+  assert.match(lib, /try \{ cutRange\(dest, from, endAt\); \} catch \(e\) \{\n[^\n]*\n[^\n]*\n\s+lines\.push\(`NOT CUT/);
   assert.match(lib, /tab, mark, go,/);
   const skill = fs.readFileSync(path.join(PLUGIN, "skills", "screen-demo", "SKILL.md"), "utf8");
   assert.match(skill, /\*\*The sign-in is cut off:\*\*/);

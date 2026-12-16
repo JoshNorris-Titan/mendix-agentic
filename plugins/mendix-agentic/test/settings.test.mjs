@@ -56,6 +56,7 @@ test("settings: an empty file gets every approved default", () => {
     "jira.site": "", "jira.project": "", "jira.server": "atlassian", "jira.postComments": true,
     "outward.forbid": [], "cloud.proofOnDev": false,
     "screenDemo.target": "app", "screenDemo.deployed.url": null, "screenDemo.deployed.changeAccounts": [],
+    "screenDemo.hide": [], "screenDemo.mask": {},
     "identity.modules": [], "identity.marker": null, trustWorkspace: true,
   };
   // SPB-009: settings no project set are fixed now, so the reader fills in nothing for them

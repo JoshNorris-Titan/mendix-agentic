@@ -2,7 +2,7 @@
 id: SPB-157
 title: Look at a screen without recording it — probe, stills and device sizes
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-155
 estimate: S
@@ -22,10 +22,13 @@ TT-852 left nine videos for one change: seven were probes, screenshot runs and a
 
 ## Acceptance criteria
 
-- [ ] A no-video mode (`startDemo({ record: false })` or a `look` entry point) signs in and out the same way and writes no .webm
-- [ ] A probe helper lists the `mx-name-*` widgets and visible text on the current screen and saves a screenshot
-- [ ] `d.shot(file, { name | region })` saves a still; `d.device("phone" | "tablet")` opens a correctly sized context instead of shrinking the page
-- [ ] SKILL.md says a probe is not a demo and uses the no-video mode; only demo videos land in `recordings\<project>\<ticket>\`
+- [x] A no-video mode (`startDemo({ record: false })` or a `look` entry point) signs in and out the same way and writes no .webm
+- [x] A probe helper lists the `mx-name-*` widgets and visible text on the current screen and saves a screenshot
+- [x] `d.shot(file, { name | region })` saves a still; `d.device("phone" | "tablet")` opens a correctly sized context instead of shrinking the page
+- [x] SKILL.md says a probe is not a demo and uses the no-video mode; only demo videos land in `recordings\<project>\<ticket>\`
 
 ## Notes
 
+Evidence (2026-12-15): `startDemo({ record: false })` ends with `LOOKED: no video kept` (live test "helpers on a Mendix-like page", which also checks `probe()`'s widget list, masked text and screenshot). Used for real: three probes of Titan Time dev's HR dashboard before recording (no videos). `role-screens.mjs` now uses record: false. `d.shot(file, { target, region, fullPage })`.
+Deviation: the device is a `startDemo({ device: "phone" | "tablet" })` option, not a `d.device()` call; a new context mid-run would lose the sign-in. present.mjs DEVICES 390x844 / 820x1180, isMobile + hasTouch (screen-demo-present.test.mjs "sizes"). SKILL.md step 3 "Probe, don't record".
+Evidence page: http://studio-box:8765/spb-155-evidence.html (files in C:\Users\josh52\Desktop\artifacts\spb-155\). Tests: `node --test plugins/mendix-agentic/test/` (log: C:\Users\josh52\Desktop\artifacts\spb-155\full-suite.txt).

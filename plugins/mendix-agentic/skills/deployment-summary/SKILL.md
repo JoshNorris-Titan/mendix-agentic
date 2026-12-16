@@ -83,25 +83,30 @@ Each ticket's Gate 4 `screen-demo` recording is the first choice:
 `Desktop\artifacts\recordings\<project>\<ticket>\`. Watch its contact sheet before using it; a
 recording from before a later fix is out of date.
 
-A ticket with no recording gets one through `screen-demo`, which records **the local run only** — a
-Cloud environment is refused, and this skill does not change that. The local run must hold the new
-build (the checkout at `<new>` or later); say so in the page's footer. Rules that matter here:
+A ticket with no recording gets one through `screen-demo` as a **demo** (`kind: "demo"`,
+`folder: "<app>-<environment>-<yyyy-mm-dd>"`, a `title` per video): the app drawn larger, title and end
+cards, subtitles and an `.mp4`. Record the environment being summarised (`target: "deployed"`, its
+*A deployed environment* rules) when `screenDemo.deployed.url` names it; otherwise the local run,
+which must hold the new build (the checkout at `<new>` or later): say which in the page's footer.
+Follow `screen-demo`'s own rules; the ones that matter most here:
 
-- **Probe before recording.** One throwaway script per role that signs in, screenshots and dumps the
-  `mx-name-*` classes, to find data in the state the ticket needs. Delete the probe videos
-  afterwards.
-- **Look, don't change** when the data matters to someone. Hover a button that writes, caption what
-  it does, and say it is not pressed; the page repeats that as the ticket's `note`.
-- **Changes outside the page** (a favicon, a tab title) have nothing to film in a headless browser:
-  draw a tab over the page from the live `<link rel=icon>` and `document.title`, and say so in the
-  caption.
-- Write scripts with the **Write** tool, not a shell heredoc (an apostrophe in a caption breaks one).
-  Run them one after another; contact-sheet each.
+- **Probe before recording**, with `startDemo({ record: false })` and `d.probe()`: it leaves no video.
+- **Look, don't change** when the data matters to someone: `d.hover()` the button that writes, caption
+  what it does, and say it is not pressed; the page repeats that as the ticket's `note`.
+- **Keep test names off camera** with the project's `screenDemo.mask` and `screenDemo.hide`; read the
+  `ON SCREEN` line each run prints.
+- **Changes outside the page** (a favicon, a tab title): `d.tab()` draws the tab; say so in the caption.
+- Run the scripts one after another and Read each contact sheet (`CONTACT` line).
+
+**One video for the whole release:** once the spec (step 7) is written,
+`node "${CLAUDE_PLUGIN_ROOT}/skills/screen-demo/scripts/reel.mjs" <spec.json>` joins every ticket's
+videos, each after a card with its title, into `<output>-reel.mp4` beside the page. Link it in the
+page's intro and the folder's `README.txt`.
 
 ## 6. The folder
 
 `Desktop\artifacts\<app>-<environment>-demos-<yyyy-mm-dd>\`. Copy each video in as
-`<KEY>-<n> - <plain title>.webm` (`… (1 of 2) - …` when there are two), and write a `README.txt` with
+`<KEY>-<n> - <plain title>.mp4` (the `.webm` where there is no MP4; `… (1 of 2) - …` when there are two), and write a `README.txt` with
 one plain line per ticket. The originals stay where `screen-demo` put them.
 
 ## 7. The page

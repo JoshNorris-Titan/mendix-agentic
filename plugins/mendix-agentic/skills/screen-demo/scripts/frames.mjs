@@ -1,31 +1,27 @@
-// Pull N still frames out of a .webm (evenly spaced) so the recording can be checked before handing it over.
-// Playwright's bundled ffmpeg can't write PNGs, so this plays the video in a headless page and screenshots it.
-//   node frames.mjs <video.webm> <outDir> [N=8]
+// Pull N still frames out of a video (evenly spaced, or at given times) so the recording can be checked before
+// handing it over. Playwright's bundled ffmpeg can't write images, so this plays the video in a headless page.
+//   node frames.mjs <video.webm> <outDir> [N=8] [--at 3.5,10,22]
 import { findWorkspace, loadChromium } from "./lib/env.mjs";
-import { mkdirSync, readFileSync } from "node:fs";
+import { INSPECT_LAUNCH, openVideo, evenTimes, writeStills } from "./lib/inspect.mjs";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 
-const chromium = loadChromium(findWorkspace());
-
-const [file, outDir, count = "8"] = process.argv.slice(2);
-if (!file || !outDir) throw new Error("usage: node frames.mjs <video.webm> <outDir> [N]");
-mkdirSync(outDir, { recursive: true });
-const n = Number(count);
-
-const b = await chromium.launch();
-const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-await p.setContent(`<video id=v muted style="width:1440px;height:900px" src="data:video/webm;base64,${readFileSync(file).toString("base64")}"></video>`);
-// A recorded webm reports Infinity until it has been seeked to the end once.
-const dur = await p.evaluate(() => new Promise((r) => {
-  const v = document.getElementById("v");
-  const go = () => { v.currentTime = 1e9; setTimeout(() => r(v.duration), 500); };
-  if (v.readyState >= 1) go(); else v.onloadedmetadata = go;
-}));
-console.log(`duration ${dur.toFixed(1)}s`);
-for (let i = 0; i < n; i++) {
-  const t = (dur * (i + 0.5)) / n;
-  await p.evaluate((t) => new Promise((r) => { const v = document.getElementById("v"); v.onseeked = () => r(); v.currentTime = t; }), t);
-  const path = `${outDir}/f${String(i).padStart(2, "0")}.png`;
-  await p.screenshot({ path });
-  console.log(`${t.toFixed(1)}s ${path}`);
+const args = process.argv.slice(2);
+const atIdx = args.indexOf("--at");
+const at = atIdx >= 0 ? String(args[atIdx + 1] || "").split(",").map(Number).filter((n) => n >= 0) : null;
+const [file, outDir, count = "8"] = atIdx >= 0 ? args.filter((_, i) => i !== atIdx && i !== atIdx + 1) : args;
+if (!file || !outDir || !(Number(count) > 0)) {
+  console.error("usage: node frames.mjs <video.webm> <outDir> [N=8] [--at t1,t2,...]");
+  process.exit(2);
 }
-await b.close();
+mkdirSync(outDir, { recursive: true });
+const b = await loadChromium(findWorkspace()).launch(INSPECT_LAUNCH);
+try {
+  const o = await openVideo(b, file);
+  const times = at?.length ? at : evenTimes(o.duration, Number(count));
+  await o.page.close();
+  console.log(`duration ${o.duration.toFixed(1)}s ${o.width}x${o.height}`);
+  const files = times.map((_, i) => join(outDir, `f${String(i).padStart(2, "0")}.jpg`));
+  await writeStills(b, file, files, times);
+  times.forEach((t, i) => console.log(`${t.toFixed(1)}s ${files[i]}`));
+} finally { await b.close(); }

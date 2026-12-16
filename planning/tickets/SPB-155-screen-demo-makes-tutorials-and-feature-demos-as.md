@@ -2,7 +2,7 @@
 id: SPB-155
 title: screen-demo makes tutorials and feature demos as well as proof
 type: epic
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: XL
@@ -27,3 +27,4 @@ The headline finding: the skill is built to prove a change to Josh. Every tutori
 
 ## Notes
 
+Gate 1 approved 2026-12-15 (planning/reviews/spb-155-gate-1.html), with the recommended answers: Q1 artifacts tutorials/demos folders per project; Q2 install the full ffmpeg once into the suite's Playwright folder; Q3 subtitles only, no voice-over; Q4 pointer in all three kinds; Q5 re-record one Titan Time help video on dev, look only, as a before/after; Q6 check the WebCoQuote caption now, leave the Titan Time help videos to Josh once shipped.

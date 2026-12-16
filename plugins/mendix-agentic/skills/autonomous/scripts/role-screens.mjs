@@ -25,8 +25,8 @@ fs.mkdirSync(out, { recursive: true });
 fs.rmSync(path.join(out, "screens.json"), { force: true });
 const { startDemo } = await import(pathToFileURL(path.join(PLUGIN, "skills/screen-demo/scripts/demo-lib.mjs")).href);
 const results = [];
-// the library wants kebab-case names; its own recording of this run is deleted below (only the screenshots are kept)
-const d = await startDemo({ ticket: ticket.toLowerCase(), name: `role-screens-${Date.now()}`, slowMo: 0 });
+// the library wants kebab-case names; nothing is recorded (record: false, SPB-157): only the screenshots are kept
+const d = await startDemo({ ticket: ticket.toLowerCase(), name: `role-screens-${Date.now()}`, slowMo: 0, record: false });
 try {
   for (const role of roles) {
     // a role that can't sign in is recorded as missing on every screen, so no earlier run's picture stands in for it
@@ -53,10 +53,8 @@ try {
     await d.signOut();
   }
 } finally {
-  // finish() returns the saved .webm's path as text (with PAGE ERRORS after a newline); this run's own recording
-  // isn't the demo, so only the screenshots are kept
-  const fin = await d.finish().catch(() => "");
-  try { if (fin) fs.rmSync(String(fin).split(/\r?\n/)[0], { force: true }); } catch {}
+  // signs out and closes the browser; with record: false there is no video to delete
+  await d.finish().catch(() => "");
   // written even when the run dies part-way, with every role and screen it didn't reach marked missing
   for (const role of roles) for (const s of screens)
     if (!results.some((r) => r.role === role && r.screen === s.name)) results.push({ role, screen: s.name, missing: "not reached: the run stopped before it" });

@@ -4,30 +4,46 @@
 // Import from a per-demo script in $CLAUDE_JOB_DIR/tmp, as a file:/// URL:
 //   import { startDemo } from "file:///<plugin root>/skills/screen-demo/scripts/demo-lib.mjs";
 //   const d = await startDemo({ ticket: "orx-12", name: "rolea-approve-order" });
-//   await d.signIn("RoleA", "Signed in as a team member");
-//   await d.click("btnApprove"); await d.caption("Approve the order"); await d.wait(3000);
-//   console.log(await d.finish());   // signs out, saves, prints the .webm path
+//   console.log(await d.run(async () => {
+//     await d.signIn("RoleA", "Signed in as a team member");
+//     await d.say("Approve the order"); await d.click("btnApprove");
+//   }));   // signs out, saves, cuts, checks; prints the .webm path and what the checks found
+//
+// Kinds (SPB-160): "proof" (default) shows Josh a ticket's change; "demo" shows stakeholders a feature; "tutorial"
+// teaches the people who use the app one task. Demo and tutorial need no ticket, take a title and end card, are
+// saved where they can be shared, and get an MP4 copy.
 //
 // Seats: an unlicensed local run allows 5 sessions at once, and a browser that closes without
 // signing out keeps its session until it times out (measured on 11.15, Ameristar Orion X,
 // 2026-10-22). So every sign-in here is paired with a sign-out, finish() signs out even after a
-// failed step, and roles switch in the same browser.
+// failed step (and on Ctrl-C), and roles switch in the same browser.
 // Password: MX_TEST_PASSWORD when set, otherwise <workspace>/.claude/state/test-account-password
 // (generated at setup, gitignored; the same value as the private Core.CONST_TestAccountPassword).
 // Never printed, logged or captioned.
 // Deployed: signIn(username, caption, { password }) on the environment's own sign-in page (the fields are
 // settings), the password from the caller or the env variable screenDemo.deployed.passwordEnv names. Look, don't
 // change: click() refuses a control that reads like a change (Approve, Submit, Save, ...) unless the account signed
-// in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check.
+// in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check. click()
+// takes a Playwright locator as well as a widget name, so it is never needed.
 // Start (SPB-151): finish() cuts the video so it opens where the first sign-in finished, not on the sign-in page.
 // d.mark() moves the start to now (before or after that); startDemo({ cutSignIn: false }) keeps the sign-in.
-// A later sign-in (switching people) stays in.
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { cutStart } from "./trim.mjs";
+// A later sign-in (switching people) stays in. End (SPB-162): the video ends where the steps ended, before the
+// sign-out.
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join, dirname, basename } from "node:path";
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { cutRange } from "./trim.mjs";
 import {
   findWorkspace, readProject, resolveBase, stateAppUrl, resolveDeployedBase, deployedSettings, chooseTarget,
-  checkName, recordingsDir, loadChromium, deployedClickAllowed,
+  checkName, loadChromium, deployedClickAllowed,
 } from "./lib/env.mjs";
+import {
+  chooseKind, frameFor, outputDir, plainText, holdFor, captionSide, cuesFrom, toVtt, chaptersVtt, stepsMarkdown,
+  parseMasks, testDataIn, analyseFrames, checkLines,
+} from "./lib/present.mjs";
+import { INSPECT_LAUNCH, openVideo, greyFrames, contactSheet } from "./lib/inspect.mjs";
+import { ensureFullFfmpeg, runFfmpeg, mp4Args } from "./lib/ffmpeg.mjs";
 
 /** The Core 996 OneAccountPerRole account for a user role. */
 export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@example.invalid`;
@@ -36,80 +52,390 @@ export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@exa
 export const MODAL_OR_PAGE = ":is(.modal-dialog, body:not(:has(.modal-dialog)))";
 const OPTION = ".widget-combobox-item:not(.widget-combobox-menu-header):visible";
 const quoted = (s) => JSON.stringify(String(s));
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Text matching exactly (trimmed, any case), or the RegExp itself. */
+export const exactText = (t) => (t instanceof RegExp ? t : new RegExp(`^\\s*${escapeRe(t)}\\s*$`, "i"));
 
 /** Selectors the grid and form helpers use; pure, so they can be tested. */
 export const selectors = {
   scope: (name) => (name ? `.mx-name-${name}` : "body"),
+  widget: (name) => `.mx-name-${name}`,
   filterInput: (name) => `.mx-name-${name} input`,
   columnHeader: (header) => `[role=columnheader][title=${quoted(header)}] .column-header`,
   comboOpen: (name) => `.mx-name-${name} .widget-combobox-input-container`,
   option: OPTION,
   radioLabel: (name) => `.mx-name-${name} label`,
   listOption: "[role=option]",
+  // Mendix's message box for an error, and the generic text of an unhandled one
+  errorBox: ".mx-dialog-error, .modal-dialog.mx-dialog-error, .modal-dialog:has(.mx-dialog-error)",
 };
+export const APP_ERROR_TEXT = /An error occurred, please contact your system administrator|An unexpected error occurred/i;
 
-export async function startDemo({ ticket, name, base, target, width = 1440, height = 900, slowMo = 150, cutSignIn = true }) {
+/** A path joined to the app's address, with or without its leading slash. */
+export const urlFor = (base, path) => new URL(String(base).replace(/\/+$/, "") + "/" + String(path || "").replace(/^\/+/, "")).href;
+
+// Kept on the page across loads (an init script): the overlays, the hidden clutter, the masks and the caption's
+// automatic clearing. Node keeps the state and repaints what must survive a full load.
+function pageRuntime(cfg) {
+  if (window.__demo) return;
+  const ACCENT = "#2f6fdb";
+  const css = `
+    #__demo_caption{position:fixed;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(20,20,20,.9);color:#fff;
+      font:600 20px/1.4 "Segoe UI",system-ui,sans-serif;padding:12px 22px;border-radius:10px;max-width:min(1100px,86vw);min-width:min(520px,80vw);
+      text-align:center;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:top .25s,bottom .25s}
+    #__demo_caption.bottom{bottom:28px;top:auto}#__demo_caption.top{top:20px;bottom:auto}
+    #__demo_caption b.step{display:inline-block;background:${ACCENT};color:#fff;border-radius:999px;padding:0 10px;margin-right:10px;font-size:.85em}
+    #__demo_hl{position:fixed;z-index:2147483645;pointer-events:none;border:3px solid ${ACCENT};border-radius:8px;transition:all .25s;
+      box-shadow:0 0 0 4px rgba(47,111,219,.25)}
+    #__demo_hl.spot{box-shadow:0 0 0 4px rgba(47,111,219,.35),0 0 0 9999px rgba(0,0,0,.45)}
+    #__demo_hl span{position:absolute;left:0;white-space:nowrap;background:${ACCENT};color:#fff;font:600 16px "Segoe UI",sans-serif;padding:4px 10px;border-radius:6px}
+    #__demo_ptr{position:fixed;z-index:2147483646;pointer-events:none;width:30px;height:30px;margin:-3px 0 0 -6px;transition:left .5s ease-in-out,top .5s ease-in-out;
+      filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+    .__demo_ripple{position:fixed;z-index:2147483646;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+      border:3px solid ${ACCENT};background:rgba(47,111,219,.25);animation:__demo_rip .7s ease-out forwards}
+    @keyframes __demo_rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+    #__demo_card{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+      background:linear-gradient(135deg,#0f2747,#1f4f96);color:#fff;font-family:"Segoe UI",system-ui,sans-serif;text-align:center;padding:40px;
+      opacity:0;transition:opacity .4s}
+    #__demo_card h1,#__demo_card p,#__demo_card small{color:#fff!important;font-family:"Segoe UI",system-ui,sans-serif!important;text-align:center}
+    #__demo_card.on{opacity:1}#__demo_card h1{font-weight:700;font-size:44px;line-height:1.2;margin:0;max-width:80vw}
+    #__demo_card p{font-weight:400;font-size:24px;line-height:1.4;margin:0;opacity:.85;max-width:70vw}#__demo_card small{font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}`;
+  // the app drawn larger in a larger video (presets): zoom the whole page, overlays included
+  // (at document start there is no <html> element yet: set it as soon as there is)
+  const applyZoom = () => { if (cfg.zoom && cfg.zoom !== 1 && document.documentElement) document.documentElement.style.zoom = String(cfg.zoom); };
+  if (document.documentElement) applyZoom();
+  else new MutationObserver((_, o) => { if (document.documentElement) { applyZoom(); o.disconnect(); } }).observe(document, { childList: true });
+  const masks = (cfg.masks || []).map((m) => ({ re: new RegExp(m.source, m.flags), to: m.to }));
+  const ours = (n) => n && n.closest && n.closest("[id^=__demo_]");
+  const maskText = (root) => {
+    if (!masks.length || !root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (ours(n.parentElement) || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement?.tagName)) continue;
+      let t = n.nodeValue, u = t;
+      for (const m of masks) u = u.replace(m.re, m.to);
+      if (u !== t) n.nodeValue = u;
+    }
+    for (const el of root.querySelectorAll ? root.querySelectorAll("input[readonly],input[disabled]") : []) {
+      let u = el.value;
+      for (const m of masks) u = u.replace(m.re, m.to);
+      if (u !== el.value) el.value = u;
+    }
+  };
+  const boot = () => {
+    if (!document.getElementById("__demo_style")) {
+      const st = document.createElement("style");
+      st.id = "__demo_style";
+      st.textContent = css + (cfg.hide?.length ? `\n${cfg.hide.join(",")}{display:none!important}` : "");
+      (document.head || document.documentElement).appendChild(st);
+    }
+    if (masks.length && document.body) {
+      maskText(document.body);
+      // only the nodes that changed, and with the observer off while writing: our own writes never come back to it
+      const mo = new MutationObserver((list) => {
+        mo.disconnect();
+        try {
+          for (const r of list) {
+            if (r.type === "characterData") maskText(r.target.parentElement);
+            else for (const n of r.addedNodes) maskText(n.nodeType === 1 ? n : n.parentElement);
+          }
+        } finally { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+
+  // Under the page zoom, a menu the app places itself (Mendix's combo box: position fixed, left/top/width from the
+  // input's on-screen rectangle) lands zoom times too far: on-screen pixels, scaled again. Put such pixel values back
+  // into the page's own pixels as the app writes them; what was put back is remembered so it is never done twice.
+  if (cfg.zoom && cfg.zoom !== 1) {
+    const PROPS = ["left", "top", "right", "bottom", "width", "min-width", "max-width", "max-height"];
+    const fixed = new WeakMap();
+    const unzoom = (el) => {
+      if (!(el instanceof HTMLElement) || ours(el) || el.style.position !== "fixed") return;
+      // placed by script: both left and top written in px (a fixed bar or toast styled by the theme is left alone)
+      const placed = (k) => /^-?[\d.]+px$/.test(el.style.getPropertyValue(k));
+      if (!(placed("left") && placed("top")) && !fixed.has(el)) return;
+      const was = fixed.get(el) || {};
+      const now = {};
+      let changed = false;
+      for (const k of PROPS) {
+        const v = el.style.getPropertyValue(k);
+        if (!/^-?[\d.]+px$/.test(v)) continue;
+        if (was[k] === v) { now[k] = v; continue; }   // still the value put back last time
+        const back = `${parseFloat(v) / cfg.zoom}px`;
+        el.style.setProperty(k, back, el.style.getPropertyPriority(k));
+        now[k] = el.style.getPropertyValue(k); changed = true;   // as the browser stored it (it rounds)
+      }
+      if (changed || Object.keys(now).length) fixed.set(el, now);
+    };
+    const watch = () => new MutationObserver((list) => {
+      for (const r of list) {
+        if (r.type === "attributes") unzoom(r.target);
+        else for (const n of r.addedNodes) if (n.nodeType === 1) { unzoom(n); n.querySelectorAll?.("[style*=fixed]").forEach(unzoom); }
+      }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+    if (document.body) watch(); else document.addEventListener("DOMContentLoaded", watch);
+  }
+
+  const modalCount = () => [...document.querySelectorAll(".modal-dialog")].filter((m) => m.offsetParent !== null || m.getClientRects().length).length;
+  const sig = () => `${location.pathname}${location.hash}|${document.title}|${modalCount()}`;
+  let shownAt = null, pinned = false, hlEl = null, hlTimer = null;
+  // getBoundingClientRect gives zoomed (on-screen) pixels; a fixed overlay inside the zoomed page is placed in
+  // unzoomed ones, so divide by the zoom (SPB-163's presets zoom the page)
+  const z = () => document.documentElement?.currentCSSZoom || Number(document.documentElement?.style.zoom) || 1;
+  const cap = () => document.getElementById("__demo_caption");
+  setInterval(() => {
+    // a caption describes one screen: when the screen changes (a new page, a popup opens or closes) it goes
+    if (shownAt !== null && !pinned && cap() && sig() !== shownAt) {
+      cap().remove(); shownAt = null;
+      try { window.__demoEvent?.({ type: "cleared" }); } catch {}
+    }
+  }, 200);
+  window.__demo = {
+    caption(text, { side = "bottom", step = null, pin = false } = {}) {
+      let el = cap();
+      if (!text) { el?.remove(); shownAt = null; return; }
+      if (!el) { el = document.createElement("div"); el.id = "__demo_caption"; document.body.appendChild(el); }
+      el.className = side;
+      el.textContent = "";
+      if (step) { const b = document.createElement("b"); b.className = "step"; b.textContent = `Step ${step}`; el.appendChild(b); }
+      el.appendChild(document.createTextNode(text));
+      pinned = pin; shownAt = sig();
+    },
+    side(side) { const el = cap(); if (el) el.className = side; },
+    highlight(el, { text = "", spot = false } = {}) {
+      document.getElementById("__demo_hl")?.remove(); clearInterval(hlTimer); hlEl = el;
+      if (!el) return;
+      const box = document.createElement("div"); box.id = "__demo_hl"; if (spot) box.className = "spot";
+      if (text) { const s = document.createElement("span"); s.textContent = text; box.appendChild(s); }
+      document.body.appendChild(box);
+      const place = () => {
+        if (!hlEl || !hlEl.isConnected) { box.remove(); clearInterval(hlTimer); return; }
+        const k = z(), b = hlEl.getBoundingClientRect(), pad = 6;
+        const r = { left: b.left / k, top: b.top / k, width: b.width / k, height: b.height / k };
+        Object.assign(box.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
+        const s = box.querySelector("span");
+        if (s) Object.assign(s.style, r.top > 60 ? { top: "-36px", bottom: "auto" } : { bottom: "-36px", top: "auto" });
+      };
+      place(); hlTimer = setInterval(place, 120);
+    },
+    zoom(el, factor = 1.6) {
+      const kids = [...document.body.children].filter((k) => !k.id?.startsWith("__demo_"));
+      if (!el) { for (const k of kids) { k.style.transform = ""; } setTimeout(() => { for (const k of kids) { k.style.transition = ""; k.style.transformOrigin = ""; } }, 800); return; }
+      const q = z(), r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // never so far that the element itself leaves the screen
+      // (innerWidth and the rect are both in on-screen pixels, page zoom included)
+      factor = Math.min(factor, (innerWidth * 0.9) / r.width, (innerHeight * 0.9) / r.height);
+      if (!(factor > 1.05)) return false;
+      for (const k of kids) {
+        const kr = k.getBoundingClientRect();
+        k.style.transition = "transform .7s ease-in-out";
+        k.style.transformOrigin = `${(cx - kr.left) / q}px ${(cy - kr.top) / q}px`;
+        k.style.transform = `scale(${factor})`;
+      }
+      return factor;
+    },
+    // The pointer: glides to the middle of el (from where it last was), and with click, a ripple there.
+    pointTo(el, { click = false, from = null } = {}) {
+      const k = z(), b = el.getBoundingClientRect();
+      const x = (b.left + b.width / 2) / k, y = (b.top + b.height / 2) / k;
+      let ptr = document.getElementById("__demo_ptr");
+      if (!ptr) {
+        ptr = document.createElement("div"); ptr.id = "__demo_ptr";
+        ptr.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.6-7L4 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+        Object.assign(ptr.style, { left: `${from ? from.x : x - 120}px`, top: `${from ? from.y : y + 80}px` });
+        document.body.appendChild(ptr);
+        ptr.getBoundingClientRect(); // so the move below animates
+      }
+      Object.assign(ptr.style, { left: `${x}px`, top: `${y}px` });
+      if (click) setTimeout(() => {
+        const r = document.createElement("div"); r.className = "__demo_ripple"; r.id = "__demo_ripple";
+        Object.assign(r.style, { left: `${x}px`, top: `${y}px` });
+        document.body.appendChild(r); setTimeout(() => r.remove(), 800);
+      }, 480);
+      return { x, y };
+    },
+    card({ title = "", subtitle = "", tag = "" } = {}) {
+      document.getElementById("__demo_card")?.remove();
+      if (!title && !subtitle) return;
+      const c = document.createElement("div"); c.id = "__demo_card";
+      if (tag) { const t = document.createElement("small"); t.textContent = tag; c.appendChild(t); }
+      const h = document.createElement("h1"); h.textContent = title; c.appendChild(h);
+      if (subtitle) { const p = document.createElement("p"); p.textContent = subtitle; c.appendChild(p); }
+      document.body.appendChild(c); requestAnimationFrame(() => c.classList.add("on"));
+    },
+    uncard() { const c = document.getElementById("__demo_card"); if (c) { c.classList.remove("on"); setTimeout(() => c.remove(), 450); } },
+    text() {
+      if (!document.body) return "";
+      let t = document.body.innerText;
+      for (const o of document.querySelectorAll("[id^=__demo_]")) if (o.innerText) t = t.replace(o.innerText, "");
+      return t;
+    },
+  };
+}
+
+/**
+ * A script that imports an old copy of this library (a versioned path copied from an older script) misses later
+ * fixes. Installed plugins sit in <cache>/<marketplace>/mendix-agentic/<version>/: name a newer version beside this
+ * one, or null. Pure apart from reading that folder.
+ */
+export function olderLibrary(libFile = fileURLToPath(import.meta.url), list = (d) => readdirSync(d)) {
+  const root = dirname(dirname(dirname(dirname(libFile))));   // <version>/skills/screen-demo/scripts/demo-lib.mjs
+  const mine = basename(root);
+  const semver = /^(\d+)\.(\d+)\.(\d+)$/;
+  if (!semver.test(mine)) return null;   // a source checkout, not an installed copy
+  const key = (v) => v.split(".").map(Number).reduce((a, n) => a * 1000 + n, 0);
+  let names = [];
+  try { names = list(dirname(root)); } catch { return null; }
+  const newest = names.filter((n) => semver.test(n)).sort((a, b) => key(b) - key(a))[0];
+  return newest && key(newest) > key(mine) ? { mine, newest } : null;
+}
+
+export async function startDemo(options = {}) {
+  const old = olderLibrary();
+  if (old) console.error(`OLD LIBRARY: this script imports mendix-agentic ${old.mine}'s screen-demo; ${old.newest} is installed. Import from that one's folder.`);
+  const {
+    ticket, name, base: baseIn, target: targetIn, kind: kindIn, folder, preset, device, width, height, zoom: pageZoom,
+    slowMo, cutSignIn = true, pointer = true, record = true, timeout = 8000, maxSeconds = 300,
+    captionPosition = "auto", hide = [], mask = {}, title, subtitle, end, setup, teardown, mp4,
+  } = options;
   checkName("name", name);
+  const kind = chooseKind(kindIn);
   const root = findWorkspace();
   const project = readProject(root);
-  target = chooseTarget(target, project);
+  const target = chooseTarget(targetIn, project);
   const dev = target === "deployed";
   const devSet = deployedSettings(project);
-  base = dev ? resolveDeployedBase(base, project) : resolveBase(base, project, process.env, stateAppUrl(root));
-  const outDir = recordingsDir(project, ticket);
+  const base = dev ? resolveDeployedBase(baseIn, project) : resolveBase(baseIn, project, process.env, stateAppUrl(root));
+  const outDir = record ? outputDir({ kind, project, ticket, folder }) : null;
+  const frame = frameFor({ kind, preset, device, width, height, zoom: pageZoom });
   const chromium = loadChromium(root);
-  const raw = `${outDir}raw-${name}\\`;
+  const raw = record ? `${outDir}raw-${name}\\` : null;
+  const projectSd = project.screenDemo || {};
+  const masks = parseMasks({ ...(projectSd.mask || {}), ...mask });
+  const hidden = [...(projectSd.hide || []), ...[].concat(hide)];
+  const story = kind !== "proof";
 
   let browser, ctx, p;
+  const events = [];
   try {
-    mkdirSync(raw, { recursive: true });
-    browser = await chromium.launch({ slowMo });
-    ctx = await browser.newContext({ viewport: { width, height }, recordVideo: { dir: raw, size: { width, height } } });
+    if (raw) mkdirSync(raw, { recursive: true });
+    // Playwright's own Ctrl-C handler would close the browser (and exit) before run() signs out: run() handles signals
+    browser = await chromium.launch({ slowMo: slowMo ?? (kind === "tutorial" ? 200 : 150), handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+    ctx = await browser.newContext({
+      viewport: { width: frame.width, height: frame.height }, isMobile: frame.isMobile, hasTouch: frame.hasTouch,
+      ...(record ? { recordVideo: { dir: raw, size: frame.video } } : {}),
+    });
+    ctx.setDefaultTimeout(timeout);
+    await ctx.addInitScript(pageRuntime, { hide: hidden, masks, zoom: frame.zoom });
+    await ctx.exposeBinding("__demoEvent", (_src, ev) => events.push({ ...ev, when: Date.now() }));
     p = await ctx.newPage();
   } catch (e) {
     await browser?.close().catch(() => {});
     throw e;
   }
-  // The video starts with the page; seconds since then, for the cut.
+  // The video starts with the page; seconds since then, for the cut and the subtitle file.
   const t0 = Date.now();
   const elapsed = () => (Date.now() - t0) / 1000;
-  let startAt = null;
-  /** Start the finished video here instead of where the first sign-in finished. */
-  function mark() { startAt = elapsed(); }
-  const signInDone = () => { if (cutSignIn && startAt === null) startAt = elapsed(); };
-  const errors = [];
-  p.on("pageerror", (e) => errors.push(String(e).split("\n")[0]));
-  let signedIn = false;
-  let account = "";
-  let current = "";
-  let tabOn = false;
+  let startAt = null, startUrl = "", cardDue = false;
+  const log = [];            // { at, text, step } caption changes
+  const marks = [];          // { at, title } steps and chapters, for the chapters file
+  const steps = [];          // { n, text, still }
+  const seen = new Map();    // test-looking text on screen -> first time seen
+  const appErrors = [];
+  let pageErrors = [];
+  p.on("pageerror", (e) => pageErrors.push(String(e).split("\n")[0]));
+  let inflight = 0;
+  const xas = (r) => /\/xas\//.test(r.url());
+  p.on("request", (r) => { if (xas(r)) inflight++; });
+  p.on("requestfinished", (r) => { if (xas(r)) inflight = Math.max(0, inflight - 1); });
+  p.on("requestfailed", (r) => {
+    if (!xas(r)) return;
+    inflight = Math.max(0, inflight - 1);
+    const why = r.failure()?.errorText || "no answer";
+    if (!/ERR_ABORTED/i.test(why)) appErrors.push(`a server call failed (${why})`); // aborted: a navigation cancelled it
+  });
+  // with no cut, the video starts at the first page, not the blank one before it
+  let firstPageAt = null;
+  p.on("load", () => { if (firstPageAt === null && !/^about:/.test(p.url())) firstPageAt = elapsed(); });
+  p.on("response", (r) => { if (xas(r.request()) && r.status() >= 500) appErrors.push(`the server answered ${r.status()}`); });
+  let signedIn = false, account = "", current = "", currentStep = null, pinned = false, side = captionPosition === "top" ? "top" : "bottom";
+  let tabOn = false, signOutProblem = "";
+
+  /** Start the finished video here instead of where the first sign-in finished. A title card shows here. */
+  function mark() { startAt = elapsed(); startUrl = p.url(); if (story && title) cardDue = true; }
+  const signInDone = () => { if (cutSignIn && startAt === null) mark(); };
 
   const wait = (ms) => p.waitForTimeout(ms);
   const modal = () => p.locator(MODAL_OR_PAGE).last();
+  const vh = frame.height;
 
-  /** Wait for the page: the app clears its progress bar and underlay. Then a short pause. */
+  /** Show the title card when the video has just started (after the first sign-in or mark()). */
+  async function flushCard() {
+    if (!cardDue) return;
+    cardDue = false;
+    await card(title, subtitle, { tag: kind === "tutorial" ? "How to" : "What's new", opens: true });
+  }
+
+  /** A full-screen card for `seconds` (title and end cards, chapter cards). */
+  async function card(cardTitle, cardSubtitle = "", { seconds = 3, tag = "", keep = false, opens = false } = {}) {
+    if (!record) return;
+    if (keep && current) { drainEvents(); if (current) { logCaption(""); current = ""; } } // the subtitle ends where the end card covers it
+    await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag }).catch(() => {});
+    // the title card opens the video: it starts once the card has faded in, not on the page before it
+    if (opens) { await wait(450); startAt = elapsed(); await wait(Math.max(0, seconds * 1000 - 450)); }
+    else await wait(seconds * 1000);
+    if (keep) return; // the end card stays up: the video ends on it
+    await p.evaluate(() => window.__demo?.uncard()).catch(() => {});
+    await wait(450);
+  }
+
+  /** A chapter card, and a chapter in the chapters file. */
+  async function chapter(chapterTitle, chapterSubtitle = "", { seconds = 2.5 } = {}) {
+    await flushCard();
+    marks.push({ at: elapsed(), title: plainText(chapterTitle) });
+    await card(chapterTitle, chapterSubtitle, { seconds });
+  }
+
+  /** Wait for the page: no server call in flight, the progress bar and underlay gone; then a short pause. Stops on an app error. */
   async function settle(pause = 600) {
-    await p.waitForFunction(() => !document.querySelector(".mx-progress, .mx-underlay"), null, { timeout: dev ? 20000 : 15000 }).catch(() => {});
+    await wait(150); // Mendix shows its progress bar after a moment; don't pass before it can appear
+    const limit = Date.now() + (dev ? 20000 : 15000);
+    while (Date.now() < limit) {
+      // .mx-progress only: an underlay also sits behind every open popup, so waiting on it waited out the limit there
+      const busy = inflight > 0 || await p.evaluate(() => !!document.querySelector(".mx-progress")).catch(() => false);
+      if (!busy) break;
+      await wait(150);
+    }
     await wait(pause);
+    await checkErrors();
+    if (story && record) await scanScreen();
   }
 
-  function paint(t) {
-    return p.evaluate((t) => {
-      let el = document.getElementById("__demo_caption");
-      if (!t) { el?.remove(); return; }
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "__demo_caption";
-        Object.assign(el.style, {
-          position: "fixed", left: "50%", bottom: "28px", transform: "translateX(-50%)", zIndex: 2147483647,
-          background: "rgba(20,20,20,0.88)", color: "#fff", font: "600 20px/1.35 Segoe UI, sans-serif",
-          padding: "12px 22px", borderRadius: "8px", maxWidth: "1100px", textAlign: "center", pointerEvents: "none",
-        });
-        document.body.appendChild(el);
-      }
-      el.textContent = t;
-    }, t).catch(() => {});
+  async function checkErrors() {
+    if (appErrors.length) { const e = appErrors.splice(0); throw new Error(`APP ERROR: ${e.join(" / ")}`); }
+    const box = await p.evaluate(({ sel, re }) => {
+      const r = new RegExp(re, "i");
+      const vis = (n) => n && (n.offsetParent !== null || n.getClientRects().length);
+      const err = [...document.querySelectorAll(sel)].find(vis);
+      if (err) return err.innerText.trim().slice(0, 200);
+      const m = [...document.querySelectorAll(".modal-dialog")].filter(vis).find((d) => r.test(d.innerText));
+      return m ? m.innerText.trim().slice(0, 200) : "";
+    }, { sel: selectors.errorBox, re: APP_ERROR_TEXT.source }).catch(() => "");
+    if (box) throw new Error(`APP ERROR: the app showed an error: ${box.replace(/\s+/g, " ")}`);
   }
+
+  async function scanScreen() {
+    const text = await p.evaluate(() => window.__demo?.text() || "").catch(() => "");
+    for (const t of testDataIn(text)) if (!seen.has(t)) seen.set(t, elapsed());
+  }
+
+  async function paint() {
+    await p.evaluate(({ text, side, step, pin }) => window.__demo?.caption(text, { side, step, pin }), { text: current, side, step: currentStep, pin: pinned }).catch(() => {});
+  }
+
   // Headless recordings have no browser frame: draw the tab (the page's own icon and title) over the page.
   function paintTab(on) {
     return p.evaluate((on) => {
@@ -147,19 +473,108 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
       window.__demoTabTimer = setInterval(draw, 500);
     }, on).catch(() => {});
   }
-  // A full page load (sign-in, sign-out, go) wipes the bar and the tab; put them back.
-  p.on("load", () => { if (current) paint(current); if (tabOn) paintTab(true); });
+  // A full page load wipes the overlays. A pinned caption and the tab come back; any other caption described the
+  // screen before the load, so it stays gone.
+  p.on("load", () => {
+    if (current && pinned) paint();
+    else if (current) { logCaption(""); current = ""; currentStep = null; }
+    if (tabOn) paintTab(true);
+  });
+
+  function logCaption(text, at = elapsed()) { log.push({ at, text, step: currentStep }); }
+  // the page cleared the caption (the screen changed): log it when it happened, not when Node next looks
+  function drainEvents() {
+    while (events.length) {
+      const ev = events.shift();
+      if (ev.type === "cleared" && current) { logCaption("", (ev.when - t0) / 1000); current = ""; }
+    }
+  }
 
   /** Draw the browser tab (the page's icon and title) over the page, kept current until tab(false). Say so in a caption. */
   async function tab(on = true) { tabOn = on; await paintTab(on); }
 
-  /** Show (or replace) the caption bar; "" hides it. */
-  async function caption(text) { current = text; await paint(text); }
+  // A step's still is taken when the step is over (the next caption, or the end): it shows what the step did.
+  async function closeStep() {
+    if (currentStep === null || !record) return;
+    const s = steps.find((x) => x.n === currentStep);
+    if (s && !s.still) {
+      const dir = `${outDir}${name}-steps\\`;
+      mkdirSync(dir, { recursive: true });
+      const file = `${String(s.n).padStart(2, "0")}.png`;
+      await p.screenshot({ path: dir + file }).then(() => { s.still = `${name}-steps/${file}`; }).catch(() => {});
+    }
+  }
 
-  /** Navigate to a path, settle, optionally caption. Sign in with signIn() first. */
+  /** Show (or replace) the caption; "" hides it. It clears itself when the screen changes, unless { pin: true }. */
+  async function caption(text, { pin = false, step = null } = {}) {
+    await flushCard();
+    // the clearing happened on the page; note it in the log at the right time
+    drainEvents();
+    if (currentStep !== null && step === null) await closeStep();
+    current = plainText(text);
+    currentStep = step;
+    pinned = pin;
+    logCaption(current);
+    await paint();
+  }
+
+  /** Caption, then hold it as long as it takes to read (about 2.5 words a second). */
+  async function say(text, { hold, pin } = {}) {
+    await caption(text, { pin });
+    await wait(hold ?? holdFor(text));
+  }
+
+  /** A numbered step: "Step 2" and its text, held to read, with a still and a line in the step list. */
+  async function step(text, { hold } = {}) {
+    await flushCard();
+    await closeStep();
+    const n = steps.length + 1;
+    steps.push({ n, text: plainText(text) });
+    marks.push({ at: elapsed(), title: `Step ${n}: ${plainText(text)}` });
+    await caption(text, { step: n });
+    await wait(hold ?? holdFor(text));
+  }
+
+  // The caption goes to the top when the thing being acted on is low on the screen, and back when it isn't.
+  async function placeFor(loc) {
+    if (captionPosition !== "auto" || !current) return;
+    const box = await loc.boundingBox().catch(() => null);
+    const next = captionSide(box, vh, side);
+    if (next !== side) { side = next; await p.evaluate((s) => window.__demo?.side(s), side).catch(() => {}); }
+  }
+
+  // The drawn pointer (a headless recording has none): glide to the element, and for a click, a ripple as it lands.
+  let lastPoint = null;
+  async function showPointer(el, click = true) {
+    if (!pointer || !record) return;
+    const at = await el.evaluate((n, o) => window.__demo?.pointTo(n, o), { click, from: lastPoint }).catch(() => null);
+    if (at) { lastPoint = at; await wait(click ? 650 : 550); }
+  }
+
+  /** The element for a widget name (visible, the nth match) or a Playwright locator as it is. */
+  function resolve(targetName, { inModal = false, nth = 0, sub = "" } = {}) {
+    if (targetName && typeof targetName === "object" && typeof targetName.click === "function") return targetName;
+    const scope = inModal ? modal() : p;
+    return scope.locator(`${selectors.widget(targetName)}${sub ? " " + sub : ""}`).filter({ visible: true }).nth(nth);
+  }
+  const label = (t) => (typeof t === "string" ? t : "the element");
+  async function act(t, opts, fn) {
+    await flushCard();
+    try { return await fn(); } catch (e) {
+      if (e?.name === "TimeoutError") {
+        // Playwright's call log says why it waited (not visible, covered by another element, ...): keep its last line
+        const why = String(e.message || "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("- ")).pop();
+        throw new Error(`NOT FOUND: no visible ${quoted(label(t))}${opts.inModal ? " in the popup" : ""} within ${(opts.timeout ?? timeout) / 1000} s${why ? ` (${why.slice(2)})` : ""}`);
+      }
+      throw e;
+    }
+  }
+
+  /** Navigate to a path (with or without its leading slash), settle, optionally caption. Sign in with signIn() first. */
   async function go(path, text, opts = {}) {
     if (opts.user || opts.role || opts.case) throw new Error("go's { user, role, case } were for the retired mirror; sign in with signIn().");
-    await p.goto(new URL(base + path).href);
+    await flushCard();
+    await p.goto(urlFor(base, path));
     await settle(1200);
     if (text !== undefined) await caption(text);
   }
@@ -171,10 +586,10 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     if (!password) throw new Error(`NO-PASSWORD: pass { password } from the caller or set ${envName}; never a caption.`);
     if (signedIn) await signOut();
     const button = devSet.signInButton || "#loginButton";
-    await p.goto(base + (devSet.signInPath || "/login.html"));
+    await p.goto(urlFor(base, devSet.signInPath || "/login.html"));
     await p.waitForSelector(button, { timeout: 30000 });
     await settle(800);
-    if (current) await paint(current);
+    if (current) await paint();
     if (tabOn) await paintTab(true);
     const user = p.locator(devSet.usernameField || "#usernameInput").first();
     await user.click();
@@ -187,11 +602,12 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     await settle(1500);
     if ((await p.locator(button).count()) > 0) throw new Error(`SIGN-IN FAILED as ${username} on the deployed environment.`);
     signedIn = true;
+    if (finishing) { await signOut().catch(() => {}); throw new Error("STOPPED: the run had already ended"); }
     account = username;
-    if (current) await paint(current);
     if (tabOn) await paintTab(true);
     if (text !== undefined) await caption(text);
     signInDone();
+    await flushCard();
   }
 
   /**
@@ -207,7 +623,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     if (!password) throw new Error("NO-PASSWORD: set MX_TEST_PASSWORD or write .claude/state/test-account-password (the local value of Core.CONST_TestAccountPassword).");
     if (signedIn) await signOut();
     const attempt = async () => {
-      await p.goto(base + "/login.html");
+      await p.goto(urlFor(base, "/login.html"));
       await p.fill("#usernameInput", email);
       await p.fill("#passwordInput", password);
       await p.click("#loginButton");
@@ -216,7 +632,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     await attempt();
     // Just after a start the page is served before the runtime takes sign-ins: no message, no
     // redirect. One retry covers it; a "Sign in failed." message is not retried.
-    if (p.url().endsWith("/login.html") && !(await p.locator("#loginMessage").innerText().catch(() => "")).trim()) {
+    if (p.url().endsWith("/login.html") && !(await p.locator("#loginMessage").innerText({ timeout: 1000 }).catch(() => "")).trim()) {
       await wait(5000);
       await attempt();
     }
@@ -224,158 +640,402 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
       throw new Error(`SIGN-IN FAILED as ${email}: the account is not seeded (Core 996 OneAccountPerRole), the password is wrong, or 5 sessions are already open (restart the local app).`);
     }
     signedIn = true;
+    if (finishing) { await signOut().catch(() => {}); throw new Error("STOPPED: the run had already ended"); }
     account = email;
     await settle(1500);
     if (text !== undefined) await caption(text);
     signInDone();
+    await flushCard();
   }
 
-  /** Sign out, which gives the session back. */
+  /** Sign out, which gives the session back. Returns false (and finish() reports it) when the sign-in page never came back. */
   async function signOut() {
-    if (!signedIn) return;
+    if (!signedIn) return true;
     await p.evaluate(() => window.mx?.logout()).catch(() => {});
-    if (dev) await p.waitForSelector(devSet.signInButton || "#loginButton", { timeout: 15000 }).catch(() => {});
-    else await p.waitForURL((u) => u.pathname.endsWith("/login.html"), { timeout: 10000 }).catch(() => {});
+    let ok = true;
+    if (dev) await p.waitForSelector(devSet.signInButton || "#loginButton", { timeout: 15000 }).catch(() => { ok = false; });
+    else await p.waitForURL((u) => u.pathname.endsWith("/login.html"), { timeout: 10000 }).catch(() => { ok = false; });
+    if (!ok) signOutProblem = `SIGN-OUT: ${account} did not reach the sign-in page; that seat may be held until the session times out.`;
     signedIn = false;
     account = "";
+    return ok;
   }
 
-  /** Click a widget by its Mendix name (`mx-name-<name>`), inside the top popup when inModal. Deployed: look only (see the top). */
-  async function click(name, { inModal = false, pause = 900 } = {}) {
-    const el = (inModal ? modal() : p).locator(`.mx-name-${name}`).first();
-    if (dev) {
-      const text = await el.evaluate((n) => [n.innerText, n.getAttribute("aria-label"), n.title, n.value].filter(Boolean).join(" ")).catch(() => "");
-      if (!deployedClickAllowed(text, account, devSet.changeAccounts, name)) {
-        throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${name}) may change data on the deployed environment, and ${account || "nobody signed in"} is not in screenDemo.deployed.changeAccounts. Navigate with go() instead, or leave the step out.`);
-      }
+  async function lookOnly(el, what) {
+    if (!dev) return;
+    const text = await el.evaluate((n) => [n.innerText, n.getAttribute("aria-label"), n.title, n.value].filter(Boolean).join(" ")).catch(() => "");
+    if (!deployedClickAllowed(text, account, devSet.changeAccounts, typeof what === "string" ? what : "")) {
+      throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${label(what)}) may change data on the deployed environment, and ${account || "nobody signed in"} is not in screenDemo.deployed.changeAccounts. Navigate with go() instead, or leave the step out.`);
     }
-    await el.click();
-    await settle(pause);
   }
 
-  /** Type into a text box or text area by widget name, visibly. */
-  async function type(name, text, { inModal = false } = {}) {
-    const box = (inModal ? modal() : p).locator(`.mx-name-${name} input, .mx-name-${name} textarea`).first();
-    await box.click();
-    await box.fill("");
-    await box.pressSequentially(text, { delay: 60 });
-    await settle(500);
+  /** Click a widget by its Mendix name (`mx-name-<name>`) or a locator, inside the top popup when inModal. Deployed: look only (see the top). */
+  async function click(t, opts = {}) {
+    const { pause = 900 } = opts;
+    return act(t, opts, async () => {
+      const el = resolve(t, opts);
+      await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });
+      await lookOnly(el, t);
+      await placeFor(el);
+      await el.scrollIntoViewIfNeeded().catch(() => {});
+      await showPointer(el);
+      await el.click({ timeout: opts.timeout ?? timeout });
+      await settle(pause);
+    });
   }
 
-  /** Pick an option in a Combo box (single or multi). hasText narrows the option; omitted = first. */
-  async function pick(name, hasText, { inModal = true } = {}) {
-    const scope = inModal ? modal() : p;
-    await scope.locator(selectors.comboOpen(name)).click();
-    await wait(700);
-    await (hasText ? p.locator(OPTION, { hasText }) : p.locator(OPTION)).first().click();
-    await wait(600);
-    // A multi-select menu stays open on Escape; clicking the popup header closes it.
+  /** Move the pointer onto a widget without clicking (it shows in the video), and hold. */
+  async function hover(t, opts = {}) {
+    const { hold = 1200 } = opts;
+    return act(t, opts, async () => {
+      const el = resolve(t, opts);
+      await placeFor(el);
+      await showPointer(el, false);
+      await el.hover({ timeout: opts.timeout ?? timeout });
+      await wait(hold);
+    });
+  }
+  const point = hover;
+
+  /** Outline a widget (with a label, and { spot: true } to dim everything else) until highlight(false) or the next highlight. */
+  async function highlight(t, text = "", opts = {}) {
+    await flushCard();
+    if (t === false || t === null) { await p.evaluate(() => window.__demo?.highlight(null)).catch(() => {}); return; }
+    return act(t, opts, async () => {
+      const el = resolve(t, opts);
+      await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });
+      await el.scrollIntoViewIfNeeded().catch(() => {});
+      await placeFor(el);
+      await el.evaluate((n, o) => window.__demo?.highlight(n, o), { text: plainText(text), spot: !!opts.spot });
+      if (opts.hold) await wait(opts.hold);
+    });
+  }
+
+  /** Ease in on a widget, hold, ease back out. */
+  async function zoom(t, factor = 1.6, opts = {}) {
+    const { hold = 2500 } = opts;
+    return act(t, opts, async () => {
+      const el = resolve(t, opts);
+      await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });
+      const zoomed = await el.evaluate((n, f) => window.__demo?.zoom(n, f), factor);
+      if (!zoomed) { await wait(hold); return; } // already as big as the screen allows
+      await wait(700 + hold);
+      await p.evaluate(() => window.__demo?.zoom(null)).catch(() => {});
+      await wait(800);
+    });
+  }
+
+  /** Type into a text box or text area visibly, then Tab so Mendix takes the value ({ commit: false } stays in the box). */
+  async function type(t, text, opts = {}) {
+    const { commit = true } = opts;
+    return act(t, opts, async () => {
+      const box = typeof t === "string" ? resolve(t, { ...opts, sub: ":is(input, textarea)" }) : t;
+      await placeFor(box);
+      await showPointer(box);
+      await box.click({ timeout: opts.timeout ?? timeout });
+      await box.fill("");
+      await box.pressSequentially(String(text), { delay: 60 });
+      if (commit) await box.press("Tab");
+      await settle(500);
+    });
+  }
+
+  // Close a Combo box menu: Escape, then (a multi-select stays open) the popup's header or a blur.
+  async function closeMenu() {
     await p.keyboard.press("Escape");
-    if (inModal && await p.locator(".modal-dialog").count()) await modal().locator(".modal-header").click({ timeout: 2000 }).catch(() => {});
-    await settle(400);
+    if (!(await p.locator(OPTION).count().catch(() => 0))) return;
+    if (await p.locator(".modal-dialog").filter({ visible: true }).count()) await modal().locator(".modal-header").click({ timeout: 2000 }).catch(() => {});
+    else await p.evaluate(() => document.activeElement?.blur()).catch(() => {});
+  }
+
+  /** Pick an option in a Combo box (single or multi). text: part of the option's text, a RegExp, or { exact: true } for the whole text; omitted = first. */
+  async function pick(t, text, opts = {}) {
+    const { inModal = true, exact = false } = opts;
+    return act(t, { ...opts, inModal }, async () => {
+      const open = typeof t === "string" ? (inModal ? modal() : p).locator(selectors.comboOpen(t)).filter({ visible: true }).first() : t;
+      await placeFor(open);
+      await showPointer(open);
+      await open.click({ timeout: opts.timeout ?? timeout });
+      await wait(700);
+      const hasText = text === undefined ? undefined : exact || text instanceof RegExp ? exactText(text) : text;
+      const option = (hasText ? p.locator(OPTION, { hasText }) : p.locator(OPTION)).first();
+      try { await option.waitFor({ state: "visible", timeout: opts.timeout ?? timeout }); } catch (e) {
+        if (e?.name !== "TimeoutError") throw e;
+        // the box opened but the option isn't there: say so, with what is, rather than "no visible <box>"
+        const seen = await p.locator(OPTION).allInnerTexts().catch(() => []);
+        throw new Error(`NOT FOUND: no option ${quoted(String(text ?? "(any)"))} in ${quoted(label(t))}; it offers: ${seen.slice(0, 12).map((x) => x.trim()).join(", ") || "nothing"}`);
+      }
+      await option.scrollIntoViewIfNeeded().catch(() => {});
+      await showPointer(option);
+      await option.click({ timeout: opts.timeout ?? timeout });
+      await wait(600);
+      await closeMenu();
+      await settle(400);
+    });
   }
 
   /** Pick the nth options (0-based) of a multi-select Combo box. */
-  async function pickNth(name, indexes, { inModal = true } = {}) {
-    await (inModal ? modal() : p).locator(selectors.comboOpen(name)).click();
-    await wait(600);
-    for (const i of [].concat(indexes)) { await p.locator(OPTION).nth(i).click(); await wait(400); }
-    await p.keyboard.press("Escape");
-    if (inModal && await p.locator(".modal-dialog").count()) await modal().locator(".modal-header").click({ timeout: 2000 }).catch(() => {});
-    await settle(400);
+  async function pickNth(t, indexes, opts = {}) {
+    const { inModal = true } = opts;
+    return act(t, { ...opts, inModal }, async () => {
+      const open = (inModal ? modal() : p).locator(selectors.comboOpen(t)).filter({ visible: true }).first();
+      await placeFor(open);
+      await showPointer(open);
+      await open.click();
+      await wait(600);
+      for (const i of [].concat(indexes)) { await p.locator(OPTION).nth(i).click(); await wait(400); }
+      await closeMenu();
+      await settle(400);
+    });
   }
 
   /** Pick a Radio buttons option by its caption. */
-  async function radio(name, text, { inModal = true } = {}) {
-    await (inModal ? modal() : p).locator(selectors.radioLabel(name), { hasText: text }).first().click();
-    await settle(600);
+  async function radio(t, text, opts = {}) {
+    const { inModal = true } = opts;
+    return act(t, { ...opts, inModal }, async () => {
+      const el = (inModal ? modal() : p).locator(selectors.radioLabel(t), { hasText: text }).filter({ visible: true }).first();
+      await placeFor(el);
+      await showPointer(el);
+      await el.click();
+      await settle(600);
+    });
   }
 
   /** Type into a Data grid 2 header filter by its widget name. */
-  async function filter(name, text) {
-    const box = p.locator(selectors.filterInput(name)).first();
-    await box.click();
-    await box.fill("");
-    await box.pressSequentially(text, { delay: 60 });
-    await settle(900);
+  async function filter(t, text, opts = {}) {
+    return act(t, opts, async () => {
+      const box = p.locator(selectors.filterInput(t)).filter({ visible: true }).nth(opts.nth ?? 0);
+      await placeFor(box);
+      await showPointer(box);
+      await box.click();
+      await box.fill("");
+      await box.pressSequentially(String(text), { delay: 60 });
+      await settle(900);
+    });
   }
 
   /** Clear a header filter. */
-  async function clearFilter(name) {
-    await p.locator(selectors.filterInput(name)).first().fill("");
-    await settle(900);
+  async function clearFilter(t, opts = {}) {
+    return act(t, opts, async () => {
+      await p.locator(selectors.filterInput(t)).filter({ visible: true }).nth(opts.nth ?? 0).fill("");
+      await settle(900);
+    });
   }
 
   /** Sort a Data grid 2 by a column header's caption, in the grid named `grid` (else the first match). */
   async function sortBy(header, { grid } = {}) {
-    await p.locator(selectors.scope(grid)).locator(selectors.columnHeader(header)).first().click();
-    await settle(1200);
+    return act(header, {}, async () => {
+      const h = p.locator(selectors.scope(grid)).locator(selectors.columnHeader(header)).filter({ visible: true }).first();
+      await showPointer(h);
+      await h.click();
+      await settle(1200);
+    });
   }
 
   /** Pick a value in a drop-down filter whose options are [role=option] (a status filter). */
-  async function statusFilter(name, text) {
-    await p.locator(`.mx-name-${name}`).first().click();
-    await wait(600);
-    await p.locator(selectors.listOption, { hasText: text }).first().click();
-    await wait(1200);
-    await p.keyboard.press("Escape");
-    await settle(400);
+  async function statusFilter(t, text) {
+    return act(t, {}, async () => {
+      await p.locator(selectors.widget(t)).filter({ visible: true }).first().click();
+      await wait(600);
+      await p.locator(selectors.listOption, { hasText: text }).first().click();
+      await wait(1200);
+      await p.keyboard.press("Escape");
+      await settle(400);
+    });
   }
 
-  /** Double-click a Data grid 2 row (opens its popup). */
-  async function dbl(row) {
-    await row.click();
-    await wait(250);
-    await row.dblclick().catch(() => {});
-    await settle(1200);
+  /** A Data grid 2 row by its text, in the grid named `grid`. */
+  const row = (grid, text) => p.locator(`${selectors.widget(grid)} [role=row]`, { hasText: text }).filter({ visible: true }).first();
+
+  /** Double-click a Data grid 2 row (a locator, or row(grid, text)): opens its popup. */
+  async function dbl(r) {
+    return act(r, {}, async () => {
+      await placeFor(r);
+      await showPointer(r);
+      await r.dblclick();
+      await settle(1200);
+    });
   }
 
-  /** Dismiss a message box (Information / Warning) by its OK button, if one is open. */
-  async function ok() {
+  /** Scroll a wide grid (or any widget) sideways to its far right ("right") or back ("left"). */
+  async function scrollSideways(t, to = "right") {
+    return act(t, {}, async () => {
+      await resolve(t).evaluate((g, to) => {
+        for (const el of [g, ...g.querySelectorAll("*")]) if (el.scrollWidth > el.clientWidth + 20) el.scrollTo({ left: to === "right" ? el.scrollWidth : 0, behavior: "smooth" });
+      }, to);
+      await wait(900);
+    });
+  }
+
+  /** Dismiss a message box by its OK button (or `text`), if one is open. Returns whether it clicked. */
+  async function ok(text = "OK") {
+    await flushCard();
+    const box = p.locator(".modal-dialog").filter({ visible: true }).last();
+    if (!(await box.count())) return false;
+    const btn = box.locator("button").filter({ hasText: exactText(text) }).filter({ visible: true }).last();
+    if (!(await btn.count())) return false;
     // Deployed, a box with more than one button is a question (a confirmation), not a message: look only.
-    if (dev && (await p.locator(".modal-dialog").last().locator(".modal-footer button").count().catch(() => 0)) > 1
-        && !deployedClickAllowed("", account, devSet.changeAccounts)) {
+    if (dev && (await box.locator(".modal-footer button").count().catch(() => 0)) > 1 && !deployedClickAllowed("", account, devSet.changeAccounts)) {
       throw new Error("LOOK-ONLY: the open box asks a question on the deployed environment; answering it may change data.");
     }
-    await p.locator(".modal-dialog button", { hasText: "OK" }).last().click().catch(() => {});
+    await showPointer(btn);
+    await btn.click();
     await settle(600);
+    return true;
   }
 
+  /** The widgets and text on the current screen, and a screenshot when `file` is given. For finding names and data. */
+  async function probe(file) {
+    await settle(300).catch(() => {});
+    const r = await p.evaluate(() => {
+      const vis = (n) => n.offsetParent !== null || n.getClientRects().length;
+      const names = new Set();
+      for (const el of document.querySelectorAll("[class*=mx-name-]")) {
+        if (!vis(el)) continue;
+        for (const c of el.classList) if (c.startsWith("mx-name-")) names.add(c.slice(8));
+      }
+      return { url: location.href, title: document.title, widgets: [...names], text: (window.__demo?.text() || document.body.innerText).slice(0, 4000) };
+    });
+    if (file) await p.screenshot({ path: file });
+    return r;
+  }
+
+  /** Save a still: the page, one widget ({ target }), a region ({ region: { x, y, width, height } }) or the full page. */
+  async function shot(file, { target: tgt, region, fullPage = false, inModal = false } = {}) {
+    await flushCard();
+    if (tgt) return act(tgt, { inModal }, () => resolve(tgt, { inModal }).screenshot({ path: file }));
+    return p.screenshot({ path: file, ...(region ? { clip: region } : {}), fullPage });
+  }
+
+  let finishing = null;
   /**
-   * Sign out, close the browser, save <recordings>/<project>/<ticket>/<name>.webm, cut to the start (the first
-   * sign-in, or mark()). Returns the path, then a NOT CUT line if the cut failed (the uncut video is kept), then page errors.
+   * Sign out, close the browser, save the video, cut it to the steps (from the first sign-in or mark(), to where the
+   * steps ended), write the subtitle and chapter files and the step list, check it, and (demo, tutorial) make an MP4.
+   * Returns the lines to report: the path first. Safe to call twice.
    */
-  async function finish() {
-    const video = p.video();
+  // an old copy of the library is named on the result's last line, after the video and the checks
+  const oldLine = old ? `\nOLD LIBRARY: this script imports mendix-agentic ${old.mine}'s screen-demo; ${old.newest} is installed. Import from that one's folder.` : "";
+  function finish() { return (finishing ||= doFinish().then((out) => out + oldLine)); }
+
+  async function doFinish() {
+    const lines = [];
+    let endAt = null, endUrl = "";
+    const video = record ? p.video() : null;
     try {
+      if (record && !p.isClosed()) {
+        if (story && end) {
+          const e = typeof end === "string" ? { title: end } : end;
+          await closeStep().catch(() => {});
+          await card(e.title, e.subtitle || "", { seconds: e.seconds ?? 3, keep: true }).catch(() => {});
+        } else await closeStep().catch(() => {});
+        drainEvents();
+        endAt = elapsed() + 0.3;
+        endUrl = p.url();
+      }
       await signOut().catch(() => {});
-      await ctx.close();
+      await ctx.close().catch(() => {});
     } finally {
       await browser.close().catch(() => {});
+    }
+    if (signOutProblem) lines.push(signOutProblem);
+    if (!record) {
+      if (pageErrors.length) lines.push(`PAGE ERRORS: ${pageErrors.join(" / ")}`);
+      return ["LOOKED: no video kept", ...lines].join("\n");
     }
     const dest = `${outDir}${name}.webm`;
     rmSync(dest, { force: true });
     renameSync(await video.path(), dest);
     rmSync(raw, { recursive: true, force: true });
-    const lines = [dest];
-    if (startAt > 0.5) {
-      try { cutStart(dest, startAt); } catch (e) {
-        const why = String(e.stderr || "").trim().split("\n").pop() || String(e.message || e).split("\n")[0];
-        lines.push(`NOT CUT (the video still opens on the sign-in): ${why}`);
-      }
+    const head = [dest];
+    const from = startAt > 0.5 ? startAt : (firstPageAt ?? 0);
+    let cut = true;
+    try { cutRange(dest, from, endAt); } catch (e) {
+      cut = from === 0;
+      const why = String(e.stderr || "").trim().split("\n").pop() || String(e.message || e).split("\n")[0];
+      lines.push(`NOT CUT (${from > 0 ? "the video still opens on the sign-in" : "the end was not trimmed"}): ${why}`);
     }
-    if (errors.length) lines.push(`PAGE ERRORS: ${errors.join(" / ")}`);
-    return lines.join("\n");
+    const offset = cut ? from : 0;
+    const length = endAt !== null ? (cut ? endAt - from : endAt) : Infinity;
+    // subtitles, chapters, the step list
+    const cues = cuesFrom(log, offset, offset + length);
+    const stem = `${outDir}${name}`;
+    if (cues.length) { writeFileSync(`${stem}.vtt`, toVtt(cues)); head.push(`${stem}.vtt`); }
+    const shifted = marks.filter((m) => m.at >= offset - 0.5).map((m) => ({ ...m, at: Math.max(0, m.at - offset) }));
+    if (shifted.length) { writeFileSync(`${stem}.chapters.vtt`, chaptersVtt(shifted, length === Infinity ? shifted.at(-1).at + 5 : length)); head.push(`${stem}.chapters.vtt`); }
+    if (steps.length) { writeFileSync(`${stem}.md`, stepsMarkdown({ title: title || name, steps, video: `${name}.webm` })); head.push(`${stem}.md`); }
+    // the checks and the contact sheet
+    try {
+      const b = await loadChromium(root).launch(INSPECT_LAUNCH);
+      try {
+        const opened = await openVideo(b, dest);
+        const frames = await greyFrames(opened, { fps: 2, w: 160, h: 90 });
+        await opened.page.close();
+        const analysis = analyseFrames(frames, { fps: 2, stillSeconds: 8 });
+        const checkDir = `${outDir}.checks\\`;
+        mkdirSync(checkDir, { recursive: true });
+        const sheet = `${checkDir}${name}.png`;
+        const pick = cues.length >= 4 ? cues.slice(0, 12) : [];
+        await contactSheet(b, dest, sheet, pick.length ? { times: pick.map((c) => (c.start + c.end) / 2), labels: pick.map((c) => c.text) } : { count: 9 });
+        lines.push(`CONTACT ${sheet}`);
+        const verdict = checkLines({ analysis, kind, startUrl: cut ? startUrl : "", endUrl, cut, signInCut: cutSignIn && from > 0, title: story ? title : "x" });
+        lines.push(...(verdict.length ? verdict : ["CHECKS OK"]));
+      } finally { await b.close().catch(() => {}); }
+    } catch (e) {
+      lines.push(`CHECKS NOT RUN: ${String(e.message || e).split("\n")[0]}`);
+    }
+    if (story && seen.size) lines.push(`ON SCREEN (test data or addresses; mask or hide them): ${[...seen.keys()].join(" | ")}`);
+    if (pageErrors.length) lines.push(`PAGE ERRORS: ${pageErrors.join(" / ")}`);
+    // a copy that plays in PowerPoint and Teams
+    if (mp4 ?? story) {
+      try {
+        const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
+        runFfmpeg(ff, mp4Args(dest, `${stem}.mp4`));
+        head.push(`${stem}.mp4`);
+      } catch (e) { lines.push(`NO MP4: ${String(e.message || e).split("\n")[0]}`); }
+    }
+    return [...head, ...lines].join("\n");
   }
 
-  /** Run the demo body; always signs out and saves, even when a step throws. */
+  /** Run the demo body (after setup, off camera); always signs out and saves, even when a step throws, the run takes too long, or on Ctrl-C. Then teardown, off camera. */
   async function run(body) {
     let failed = null;
-    try { await body(); } catch (e) { failed = String(e.message || e).split("\n")[0]; }
-    const out = await finish();
+    const onSignal = async () => { try { console.log(await finish()); } finally { process.exit(130); } };
+    const signals = ["SIGINT", "SIGTERM", "SIGBREAK"].filter((s) => process.platform === "win32" || s !== "SIGBREAK");
+    for (const s of signals) process.once(s, onSignal);
+    let timer;
+    try {
+      if (setup) await offCamera(setup, "setup");
+      // a body stopped by the time limit fails later, when its browser closes; that failure is expected, not a crash
+      const work = Promise.resolve().then(body);
+      work.catch(() => {});
+      await Promise.race([
+        work,
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`TOO LONG: the steps ran past ${maxSeconds} s (startDemo({ maxSeconds }))`)), maxSeconds * 1000); }),
+      ]);
+    } catch (e) { failed = String(e.message || e).split("\n")[0]; }
+    clearTimeout(timer);
+    let out;
+    try { out = await finish(); } catch (e) {
+      out = `SAVE FAILED: ${String(e.message || e).split("\n")[0]}`;
+    } finally {
+      for (const s of signals) process.removeListener(s, onSignal);
+    }
+    if (teardown) {
+      try { await offCamera(teardown, "teardown"); } catch (e) { out += `\nTEARDOWN FAILED: ${String(e.message || e).split("\n")[0]}`; }
+    }
     if (failed) throw new Error(`STEP FAILED: ${failed}\nPartial video: ${out}`);
     return out;
   }
 
-  return { page: p, base, target, outDir, wait, settle, modal, caption, tab, mark, go, signIn, signOut, click, type, pick, pickNth, radio, filter, clearFilter, sortBy, statusFilter, dbl, ok, finish, run };
+  // setup and teardown run in their own browser with no video, so nothing they do is seen.
+  async function offCamera(fn, what) {
+    const s = await startDemo({ ...options, name: `${name}-${what}`, record: false, setup: undefined, teardown: undefined });
+    await s.run(() => fn(s));
+  }
+
+  return {
+    page: p, base, target, kind, outDir, frame, wait, settle, modal, caption, say, step, chapter, card, tab, mark, go,
+    signIn, signOut, click, hover, point, highlight, zoom, type, pick, pickNth, radio, filter, clearFilter, sortBy,
+    statusFilter, row, dbl, scrollSideways, ok, probe, shot, finish, run,
+  };
 }

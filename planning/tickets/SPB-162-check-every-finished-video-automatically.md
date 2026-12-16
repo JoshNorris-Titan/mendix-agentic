@@ -2,7 +2,7 @@
 id: SPB-162
 title: Check every finished video automatically
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-155
 estimate: M
@@ -22,10 +22,19 @@ The step 5 check is a 9-frame evenly spaced contact sheet read by eye. It missed
 
 ## Acceptance criteria
 
-- [ ] `finish()` cuts the tail at the last step (before sign-out) and runs the checks itself, printing their result and the contact sheet path
-- [ ] The checks fail a video whose first frame is the sign-in page or blank, and flag any still stretch over about 6 s, a length over the kind's budget, and a missing cut
-- [ ] The contact sheet takes one still per caption (caption + frame pairs), falling back to even spacing
-- [ ] frames.mjs and contact.mjs load the file by URL, poll for the duration, time out a stuck seek, read the video's own size and check their arguments
+- [x] `finish()` cuts the tail at the last step (before sign-out) and runs the checks itself, printing their result and the contact sheet path
+- [x] The checks fail a video whose first frame is the sign-in page or blank, and flag any still stretch over about 6 s, a length over the kind's budget, and a missing cut
+- [x] The contact sheet takes one still per caption (caption + frame pairs), falling back to even spacing
+- [x] frames.mjs and contact.mjs load the file by URL, poll for the duration, time out a stuck seek, read the video's own size and check their arguments
 
 ## Notes
 
+Evidence (2026-12-15):
+- finish() ends the video at the last step and runs the checks (CHECK FAILED / CHECK / CHECKS OK + CONTACT).
+- The first Titan Time take printed `CHECK FAILED: the first frame is blank` (the card hadn't faded in yet; fixed: the video starts once it has) and `CHECK: nothing moves from 25 s to 34 s`. The final take printed CHECKS OK.
+- Still threshold is 8 s, not 6 s: a 6 s threshold flagged normal reading holds.
+- Blank test: max-min < 24 only. Review finding: a sparse white page counted as blank.
+- With cutSignIn: false the video starts at the first page (test "keeping the sign-in").
+- Contact sheet: one still per caption.
+- frames.mjs/contact.mjs are on inspect.mjs (file URL, duration poll, seek time limit, video size, argument checks).
+Evidence page: http://studio-box:8765/spb-155-evidence.html (files in C:\Users\josh52\Desktop\artifacts\spb-155\). Tests: `node --test plugins/mendix-agentic/test/` (log: C:\Users\josh52\Desktop\artifacts\spb-155\full-suite.txt).

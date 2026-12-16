@@ -2,7 +2,7 @@
 id: SPB-164
 title: Before and after, release reels and deployment-summary catch-up
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-155
 estimate: M
@@ -22,9 +22,16 @@ Improvements are only claimed in captions ("Before this change the tab listed 1"
 
 ## Acceptance criteria
 
-- [ ] A before/after video can be made from two recordings (side by side or one after the other with labels)
-- [ ] A reel joins several videos with chapter cards between them into one file, reading deployment-summary's spec when given one
-- [ ] deployment-summary's screen-demo section points at screen-demo's rules, allows the deployed target, and uses `d.tab()` and `d.hover()`
+- [x] A before/after video can be made from two recordings (side by side or one after the other with labels)
+- [x] A reel joins several videos with chapter cards between them into one file, reading deployment-summary's spec when given one
+- [x] deployment-summary's screen-demo section points at screen-demo's rules, allows the deployed target, and uses `d.tab()` and `d.hover()`
 
 ## Notes
 
+Evidence (2026-12-15):
+- reel.mjs before/after side by side: fixture-side.mp4 and the Titan Time before-after-side.mp4. The review found the looped label bar never ended; fixed with vstack shortest=1 (test).
+- One after the other with labels: seq.
+- Reel with cards from its own spec: fixture-reel.mp4. Card text was unstyled (invalid `font` shorthand); fixed.
+- deployment-summary spec read: test "reels".
+- deployment-summary §5 rewritten: points at screen-demo's rules, allows target "deployed", uses d.tab()/d.hover(), links the reel; build-page plays .mp4.
+Evidence page: http://studio-box:8765/spb-155-evidence.html (files in C:\Users\josh52\Desktop\artifacts\spb-155\). Tests: `node --test plugins/mendix-agentic/test/` (log: C:\Users\josh52\Desktop\artifacts\spb-155\full-suite.txt).

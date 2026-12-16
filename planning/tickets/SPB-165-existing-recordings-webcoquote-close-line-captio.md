@@ -22,8 +22,15 @@ Found in recordings already made: (1) WebCoQuote JJ4784-63 salesassociate-close-
 
 ## Acceptance criteria
 
-- [ ] The WebCoQuote caption is checked against the app and the finding recorded (caption wrong, or a bug filed in WebCoQuote)
+- [x] The WebCoQuote caption is checked against the app and the finding recorded (caption wrong, or a bug filed in WebCoQuote)
 - [ ] Josh decides whether to re-record the Titan Time help videos with the tutorial kind; the decision is recorded here
 
 ## Notes
 
+WebCoQuote check (2026-12-15), from the recording's frames (webcoquote-urgency.png on the evidence page):
+- At 117 s the column chooser is open with Urgency unticked.
+- At 118 s the Urgency column is in the grid, and the caption "the Urgency column is still hidden" stays up until 121 s.
+- So the recording's own click on the chooser turned Urgency on. The caption is wrong; the app did what it was told. No WebCoQuote bug filed.
+- The test account's saved column settings on that environment may now have Urgency on.
+
+Titan Time: one help video re-recorded on dev with the tutorial kind, look only (hr-find-a-timesheet-not-where-expected): 88.6 s at 1440x900 with the sign-in and test names, down to 48.5 s at 1920x1080 with none, CHECKS OK. The side by side is on the evidence page. Waiting for Josh's decision on the other 29 (Q6).

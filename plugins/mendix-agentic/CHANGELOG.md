@@ -1,5 +1,45 @@
 # Changelog
 
+## 2.33.0 (2026-12-15)
+
+**What a project must do:**
+- Nothing to keep working. To keep test names and clutter out of demos and tutorials, set `screenDemo.hide` (selectors)
+  and `screenDemo.mask` (`{ "<text>": "<shown instead>" }`) in `.claude/mendix-project.json`.
+- The first MP4, GIF or reel installs a full ffmpeg (`ffmpeg-static@5`, about 81 MB) into the suite's Playwright folder.
+
+**`screen-demo` makes tutorials and feature demos, not only proof (SPB-155..164).**
+- **Three kinds.** `kind: "proof"` (the default, as before: private, under `recordings\<project>\<ticket>\`),
+  `"demo"` for a client or sprint review and `"tutorial"` for the people who use the app. Demos and tutorials need no
+  ticket, save under `Desktop\artifacts\demos\` or `tutorials\<project>\`, and get a title and an end card and an
+  `.mp4` copy.
+- **Larger, sharper video.** Demos record at 1920x1080 with the app at 125 %, tutorials at 150 %; `device: "phone"` or
+  `"tablet"` records the narrow layout. The cut keeps the recording's quality (it used to blur text).
+- **The viewer sees what is clicked.** A drawn pointer glides to each control and marks the click; `hover()`,
+  `highlight()` (with a spotlight) and `zoom()` show a control without clicking it.
+- **Captions stay out of the way.** They move to the top when the control is low on the screen, clear themselves when
+  the screen changes, and stay up as long as it takes to read them. `step()` numbers the steps. Each video gets a
+  subtitle file, chapters, and a step list with a still for each step.
+- **Test data stays off camera.** `hide` and `mask` (project settings or per video), `setup`/`teardown` to make and
+  remove demo data with no video, and an `ON SCREEN` line listing the test-looking names and addresses still seen.
+- **Every video is checked.** It's read back after it's saved: a blank or sign-in opening, a still stretch of 8 s or
+  more, a video over its kind's length, a missing title, each one named. A contact sheet with one still per caption
+  goes beside it.
+- **Fails fast and tidies up.** A step that can't find its widget fails in 8 s (it was 30 s) and names it; only
+  visible widgets match; the app's error box or a failed server call stops the run (`APP ERROR`); `type()` commits
+  the value; `ok()` returns at once when no box is open; `pick(..., { exact: true })`; the whole run has a time limit
+  and signs out on Ctrl-C. `startDemo({ record: false })` and `probe()` look at a screen without leaving a video.
+- **The app drawn larger keeps its menus in place.** Under the page zoom, a menu the app places itself (Mendix's combo
+  box) is moved back under its box.
+- **An old copy of the library is named.** A script that imports an older installed version's `demo-lib.mjs` gets an
+  `OLD LIBRARY` line.
+- **Joining and formats.** `reel.mjs` joins videos (its own list or a `deployment-summary` spec) into one MP4 with a
+  card before each, and makes a before-and-after video, one after the other or side by side. `export.mjs` makes an MP4
+  or a GIF of any recording.
+- `deployment-summary` records with the demo kind, can record the deployed environment, and links one video for the
+  whole release; its page plays `.mp4` files. `role-screens.mjs` no longer leaves a video behind.
+- Tested against a stand-in Mendix page (`test/fixtures/screen-demo-app`) in the suite's Chromium; those tests skip
+  when Playwright isn't installed.
+
 ## 2.32.0 (2026-12-11)
 
 **What a project must do:**

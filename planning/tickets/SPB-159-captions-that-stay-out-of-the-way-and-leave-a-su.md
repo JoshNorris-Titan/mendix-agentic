@@ -2,7 +2,7 @@
 id: SPB-159
 title: Captions that stay out of the way and leave a subtitle file
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-155
 estimate: M
@@ -22,11 +22,19 @@ In most help-page and proof videos the caption bar — fixed bottom centre — c
 
 ## Acceptance criteria
 
-- [ ] The caption moves to the top when the element being acted on (or highlighted) is in the lower part of the screen; `captionPosition` can force top or bottom
-- [ ] A caption clears when the screen changes (navigation, popup open or close) unless pinned
-- [ ] `d.say(text)` captions and holds for a time set by word count; `d.step(text)` numbers it ("Step 2")
-- [ ] Quotes and dashes render correctly (or are normalised)
-- [ ] `finish()` writes `<name>.vtt` (captions, timed to the cut video) and, when steps or chapters were used, `<name>.chapters.vtt` and a `<name>.md` step list with one still per step
+- [x] The caption moves to the top when the element being acted on (or highlighted) is in the lower part of the screen; `captionPosition` can force top or bottom
+- [x] A caption clears when the screen changes (navigation, popup open or close) unless pinned
+- [x] `d.say(text)` captions and holds for a time set by word count; `d.step(text)` numbers it ("Step 2")
+- [x] Quotes and dashes render correctly (or are normalised)
+- [x] `finish()` writes `<name>.vtt` (captions, timed to the cut video) and, when steps or chapters were used, `<name>.chapters.vtt` and a `<name>.md` step list with one still per step
 
 ## Notes
 
+Evidence (2026-12-15):
+- Caption moves top/bottom: present.mjs captionSide + test; seen in fixture frames ("The footer's button is low on the screen, so the caption moves up").
+- Clears on a screen change: the page runtime polls path/title/popup count. The clear time is stamped when it happens (exposeBinding arrival time).
+- `say` holds for holdFor(words); `step` adds the "Step n" badge.
+- plainText normalises curly quotes and dashes.
+- finish() writes .vtt, .chapters.vtt and .md with a still per step: live test "a recorded tutorial", and on Titan Time dev (C:\Users\josh52\Desktop\artifacts\tutorials\titan-time\help-page\hr-find-a-timesheet-not-where-expected.{vtt,chapters.vtt,md}, -steps\01..04.png).
+- The last subtitle ends at the end card.
+Evidence page: http://studio-box:8765/spb-155-evidence.html (files in C:\Users\josh52\Desktop\artifacts\spb-155\). Tests: `node --test plugins/mendix-agentic/test/` (log: C:\Users\josh52\Desktop\artifacts\spb-155\full-suite.txt).

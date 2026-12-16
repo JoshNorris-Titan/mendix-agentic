@@ -2,7 +2,7 @@
 id: SPB-158
 title: Show the viewer what is clicked — pointer, highlight, hover and zoom
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-155
 estimate: M
@@ -22,10 +22,13 @@ The biggest gap found by every lens: the hidden browser draws no pointer, so scr
 
 ## Acceptance criteria
 
-- [ ] Every `click`, `type`, `pick`, `dbl` and `radio` shows a pointer moving to the target and a click mark; on by default, `pointer: false` turns it off
-- [ ] `d.highlight(name, text?)` outlines (or spotlights) a widget with an optional callout until cleared; `d.point(name)` moves the pointer without clicking; `d.hover(name)` hovers through the look-only check
-- [ ] `d.zoom(name, factor)` eases in on a widget and back out
-- [ ] The helpers are in the reference table and proven in a recording whose contact sheet shows the pointer and a highlight
+- [x] Every `click`, `type`, `pick`, `dbl` and `radio` shows a pointer moving to the target and a click mark; on by default, `pointer: false` turns it off
+- [x] `d.highlight(name, text?)` outlines (or spotlights) a widget with an optional callout until cleared; `d.point(name)` moves the pointer without clicking; `d.hover(name)` hovers through the look-only check
+- [x] `d.zoom(name, factor)` eases in on a widget and back out
+- [x] The helpers are in the reference table and proven in a recording whose contact sheet shows the pointer and a highlight
 
 ## Notes
 
+Evidence (2026-12-15): Playwright's showActions pointer was misplaced under the page zoom, so the suite draws its own (`pointTo`: glide + ripple). Every acting helper calls it; `pointer: false` turns it off. `highlight(name, label, { spot })` / `highlight(false)`, `hover`/`point`, `zoom(name, factor)`.
+Contact sheets: fixture-zoom-and-end.png (zoom on the New button, pointer on Submit) and new-contact.png (Titan Time dev: pointer on Manager approval, the consultant box, Weekly to process). Zoom bug found on the way: the limit double-counted the page zoom; fixed and re-recorded. Reference table in reference/writing-a-demo.md.
+Evidence page: http://studio-box:8765/spb-155-evidence.html (files in C:\Users\josh52\Desktop\artifacts\spb-155\). Tests: `node --test plugins/mendix-agentic/test/` (log: C:\Users\josh52\Desktop\artifacts\spb-155\full-suite.txt).

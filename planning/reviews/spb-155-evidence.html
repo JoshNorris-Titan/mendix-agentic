@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="http://studio-box:8765/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPB-155 — screen-demo makes tutorials and feature demos</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --muted:#5f5f5a; --line:#e2e1dc; --accent:#2f6fdb; --ok:#1f7a4a; --warn:#9a5b00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#1f1f1d; --ink:#ececea; --muted:#a3a39d; --line:#33332f; --accent:#7aa5ee; --ok:#5fc08a; --warn:#e2a64a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; } h2 { font-size: 20px; margin: 36px 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 14px 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+  video, img { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
+  img { background: transparent; }
+  .label { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  ul { padding-left: 20px; margin: 8px 0; } li { margin: 4px 0; }
+  .ok { color: var(--ok); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; }
+  a { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Screen demos can now be tutorials and feature demos</h1>
+  <p class="lede">What changed in the screen-demo skill (mendix-agentic 2.33.0, tickets SPB-156 to SPB-164), shown on a real Titan Time help video recorded again on dev, plus the WebCoQuote caption check.</p>
+
+  <h2>One Titan Time help video, before and after</h2>
+  <div class="card">
+    <p>“Find a timesheet that isn't where you expected”, for HR, recorded again on dev. It only looks: it opens tabs and filters and presses nothing that saves.</p>
+    <table>
+      <tr><th></th><th>Before</th><th>After</th></tr>
+      <tr><td>Length</td><td>88.6 s</td><td>48.5 s</td></tr>
+      <tr><td>Size</td><td>1440×900, app at normal size</td><td>1920×1080, app at 150 %</td></tr>
+      <tr><td>Sign-in</td><td>filmed (account name typed on screen)</td><td>cut; opens on a title card</td></tr>
+      <tr><td>Test names on screen</td><td>“Renamed Consultant Two”, “E2E …”, “Manual …”</td><td>none (swapped for believable names)</td></tr>
+      <tr><td>What is clicked</td><td>no pointer</td><td>pointer glides to each control</td></tr>
+      <tr><td>Steps</td><td>captions only</td><td>numbered steps, subtitles, chapters, a step list with a picture per step, an MP4</td></tr>
+      <tr><td>Automatic checks</td><td>none</td><td class="ok">passed</td></tr>
+    </table>
+    <p class="label" style="margin-top:14px">Side by side</p>
+    <video controls preload="metadata" src="spb-155/before-after-side.mp4"></video>
+    <p class="label" style="margin-top:14px">The new video on its own</p>
+    <video controls preload="metadata" src="tutorials/titan-time/help-page/hr-find-a-timesheet-not-where-expected.mp4">
+      <track kind="subtitles" src="tutorials/titan-time/help-page/hr-find-a-timesheet-not-where-expected.vtt" srclang="en" label="English" default>
+    </video>
+    <div class="pair" style="margin-top:14px">
+      <div><p class="label">Before: contact sheet</p><img src="spb-155/old-contact.png" alt="Stills from the old video"></div>
+      <div><p class="label">After: one still per caption</p><img src="spb-155/new-contact.png" alt="Stills from the new video"></div>
+    </div>
+  </div>
+
+  <h2>Sharper video</h2>
+  <div class="card">
+    <p>One recording cut two ways. On top, the old settings, which left blocky smudges around text. Below, the new settings.</p>
+    <img src="spb-155/sharpness-old-top-new-bottom.png" alt="Old cut above, new cut below">
+  </div>
+
+  <h2>Joining videos, before and after, GIFs</h2>
+  <div class="card">
+    <p>Made from two recordings of a stand-in test page: a release video with a card before each part, the same two side by side, and a GIF.</p>
+    <div class="pair">
+      <div><p class="label">Release video</p><video controls preload="metadata" src="spb-155/fixture-reel.mp4"></video></div>
+      <div><p class="label">Side by side</p><video controls preload="metadata" src="spb-155/fixture-side.mp4"></video></div>
+    </div>
+    <p class="label" style="margin-top:14px">Zoom on a small button, and the video ending on its end card</p>
+    <img src="spb-155/fixture-zoom-and-end.png" alt="Zoom and end card stills">
+  </div>
+
+  <h2>The WebCoQuote caption (SPB-165)</h2>
+  <div class="card">
+    <p>In the WebCoQuote “close a line from the quote” video, the column chooser is open at 117 s with Urgency unticked. At 118 s Urgency shows in the grid, and the caption “the Urgency column is still hidden” stays up until 121 s. <span class="warn">The video's own click turned the column on, so the caption is wrong.</span> The app did what it was told, and no WebCoQuote bug was filed. One side effect: the test account's saved columns on that environment may now include Urgency.</p>
+    <img src="spb-155/webcoquote-urgency.png" alt="Stills from 108 to 127 seconds">
+  </div>
+
+  <h2>Tests and review</h2>
+  <div class="card">
+    <ul>
+      <li>The plugin's full test suite: results in <a href="spb-155/full-suite.txt">full-suite.txt</a>.</li>
+      <li>New tests drive a stand-in Mendix page in the suite's own browser: fast failures, waiting for the server, error boxes, Ctrl-C, too-long runs, masks, menus under the zoom, and a whole recorded tutorial with its subtitles, chapters, step list and checks.</li>
+      <li>A reviewer with no context read the whole change. It found three important problems and six smaller ones, all fixed: Ctrl-C didn't sign out, a mask could grow without end, and keeping the sign-in always failed the blank-start check.</li>
+    </ul>
+  </div>
+
+  <h2>Still yours to decide</h2>
+  <div class="card">
+    <p>Whether to re-record the other 29 Titan Time help videos this way (your answer to question 6). The old ones show real names and the sign-in, and one of them really sent an email.</p>
+  </div>
+</main>
+</body>
+</html>
