@@ -22,6 +22,9 @@ From the SPB-155 review (2026-12-15): two small findings were left unfixed in 2.
 ## Acceptance criteria
 
 - [ ] Text in the d.tab() overlay goes through the same hide and mask rules as the page, shown by a live test that masks a word in a tab title
+- [ ] A highlight's label is written to the subtitle file (today only captions and steps are), shown by a test that reads the .vtt
 - [ ] deployment-summary's example spec names .mp4 files, and its tests still pass
 
 ## Notes
+
+From re-recording hr-which-invoice-month-a-week-belongs-to (2026-12-15): d.highlight(name, "label") showed the label on screen but left a 14 s gap in the .vtt; worked around with highlight() plus say().
