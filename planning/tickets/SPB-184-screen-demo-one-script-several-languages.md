@@ -2,7 +2,7 @@
 id: SPB-184
 title: screen-demo — one script, several languages
 type: story
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-189
 estimate: M
@@ -25,3 +25,5 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 - [ ] A missing translation fails the run before recording
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").

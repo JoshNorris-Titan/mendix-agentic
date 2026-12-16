@@ -3,17 +3,17 @@
 
 # Backlog
 
-_188 tickets, 52 open._
+_188 tickets, 42 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 48 |
+| backlog | 38 |
 | ready | 3 |
 | blocked | 1 |
 | done | 126 |
-| cancelled | 10 |
+| cancelled | 20 |
 
 ## Now
 
@@ -101,19 +101,19 @@ _done · 12/12 done_
 
 ### SPB-189 — screen-demo — later ideas from audit 2
 
-_backlog · 0/9 done_
+_cancelled · 0/9 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-179](SPB-179-screen-demo-a-page-per-video-with-a-clickable-tr.md) | screen-demo — a page per video with a clickable transcript | story | backlog | P3 | M |
-| [SPB-180](SPB-180-screen-demo-short-clips-per-step-for-help-pages.md) | screen-demo — short clips per step for help pages | story | backlog | P3 | S |
-| [SPB-181](SPB-181-screen-demo-gentle-automatic-zoom-toward-each-ac.md) | screen-demo — gentle automatic zoom toward each action | story | backlog | P3 | M |
-| [SPB-182](SPB-182-screen-demo-a-click-through-walkthrough-from-the.md) | screen-demo — a click-through walkthrough from the same run | story | backlog | P3 | M |
-| [SPB-183](SPB-183-screen-demo-key-press-badges-and-two-line-captio.md) | screen-demo — key-press badges and two-line captions | story | backlog | P3 | S |
-| [SPB-184](SPB-184-screen-demo-one-script-several-languages.md) | screen-demo — one script, several languages | story | backlog | P3 | M |
-| [SPB-186](SPB-186-screen-demo-a-masked-field-can-t-be-saved-with-i.md) | screen-demo — a masked field can't be saved with its mask | bug | backlog | P3 | S |
-| [SPB-187](SPB-187-screen-demo-look-only-knows-which-microflows-sav.md) | screen-demo — look only knows which microflows save, from the app's model | spike | backlog | P3 | M |
-| [SPB-188](SPB-188-screen-demo-a-gate-says-when-to-record-the-befor.md) | screen-demo — a gate says when to record the before, and the time table is measured | chore | backlog | P3 | S |
+| [SPB-179](SPB-179-screen-demo-a-page-per-video-with-a-clickable-tr.md) | screen-demo — a page per video with a clickable transcript | story | cancelled | P3 | M |
+| [SPB-180](SPB-180-screen-demo-short-clips-per-step-for-help-pages.md) | screen-demo — short clips per step for help pages | story | cancelled | P3 | S |
+| [SPB-181](SPB-181-screen-demo-gentle-automatic-zoom-toward-each-ac.md) | screen-demo — gentle automatic zoom toward each action | story | cancelled | P3 | M |
+| [SPB-182](SPB-182-screen-demo-a-click-through-walkthrough-from-the.md) | screen-demo — a click-through walkthrough from the same run | story | cancelled | P3 | M |
+| [SPB-183](SPB-183-screen-demo-key-press-badges-and-two-line-captio.md) | screen-demo — key-press badges and two-line captions | story | cancelled | P3 | S |
+| [SPB-184](SPB-184-screen-demo-one-script-several-languages.md) | screen-demo — one script, several languages | story | cancelled | P3 | M |
+| [SPB-186](SPB-186-screen-demo-a-masked-field-can-t-be-saved-with-i.md) | screen-demo — a masked field can't be saved with its mask | bug | cancelled | P3 | S |
+| [SPB-187](SPB-187-screen-demo-look-only-knows-which-microflows-sav.md) | screen-demo — look only knows which microflows save, from the app's model | spike | cancelled | P3 | M |
+| [SPB-188](SPB-188-screen-demo-a-gate-says-when-to-record-the-befor.md) | screen-demo — a gate says when to record the before, and the time table is measured | chore | cancelled | P3 | S |
 
 ### No epic
 
@@ -397,4 +397,14 @@ _backlog · 0/9 done_
 | [SPB-176](SPB-176-screen-demo-a-test-app-that-behaves-like-mendix.md) | screen-demo — a test app that behaves like Mendix | chore | done | P2 | M |
 | [SPB-177](SPB-177-screen-demo-sharper-capture-from-the-browser-s-o.md) | screen-demo — sharper capture from the browser's own frames | story | done | P2 | L |
 | [SPB-178](SPB-178-screen-demo-speed-up-dead-time-automatically.md) | screen-demo — speed up dead time automatically | story | done | P2 | M |
+| [SPB-179](SPB-179-screen-demo-a-page-per-video-with-a-clickable-tr.md) | screen-demo — a page per video with a clickable transcript | story | cancelled | P3 | M |
+| [SPB-180](SPB-180-screen-demo-short-clips-per-step-for-help-pages.md) | screen-demo — short clips per step for help pages | story | cancelled | P3 | S |
+| [SPB-181](SPB-181-screen-demo-gentle-automatic-zoom-toward-each-ac.md) | screen-demo — gentle automatic zoom toward each action | story | cancelled | P3 | M |
+| [SPB-182](SPB-182-screen-demo-a-click-through-walkthrough-from-the.md) | screen-demo — a click-through walkthrough from the same run | story | cancelled | P3 | M |
+| [SPB-183](SPB-183-screen-demo-key-press-badges-and-two-line-captio.md) | screen-demo — key-press badges and two-line captions | story | cancelled | P3 | S |
+| [SPB-184](SPB-184-screen-demo-one-script-several-languages.md) | screen-demo — one script, several languages | story | cancelled | P3 | M |
 | [SPB-185](SPB-185-screen-demo-look-only-holds-against-real-mendix.md) | screen-demo — look only holds against real Mendix requests | bug | done | P1 | M |
+| [SPB-186](SPB-186-screen-demo-a-masked-field-can-t-be-saved-with-i.md) | screen-demo — a masked field can't be saved with its mask | bug | cancelled | P3 | S |
+| [SPB-187](SPB-187-screen-demo-look-only-knows-which-microflows-sav.md) | screen-demo — look only knows which microflows save, from the app's model | spike | cancelled | P3 | M |
+| [SPB-188](SPB-188-screen-demo-a-gate-says-when-to-record-the-befor.md) | screen-demo — a gate says when to record the before, and the time table is measured | chore | cancelled | P3 | S |
+| [SPB-189](SPB-189-screen-demo-later-ideas-from-audit-2.md) | screen-demo — later ideas from audit 2 | epic | cancelled | P3 |  |

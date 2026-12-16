@@ -2,7 +2,7 @@
 id: SPB-181
 title: screen-demo — gentle automatic zoom toward each action
 type: story
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-189
 estimate: M
@@ -25,3 +25,5 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 - [ ] The pointer and highlight stay on the subject while zoomed, shown by a fixture recording
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").

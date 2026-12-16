@@ -2,7 +2,7 @@
 id: SPB-179
 title: screen-demo — a page per video with a clickable transcript
 type: story
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-189
 estimate: M
@@ -26,3 +26,7 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 - [ ] The page passes the artifact design rules (dark mode, mobile)
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").

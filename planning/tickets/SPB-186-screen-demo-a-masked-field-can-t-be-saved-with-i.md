@@ -2,7 +2,7 @@
 id: SPB-186
 title: "screen-demo — a masked field can't be saved with its mask"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-189
 estimate: S
@@ -24,3 +24,5 @@ From SPB-171 (2026-12-15): masks now rewrite editable input values on screen. If
 - [ ] Typing into a masked field restores its real value first, or the save of a masked value is refused, shown by a fixture test
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").

@@ -2,7 +2,7 @@
 id: SPB-183
 title: screen-demo — key-press badges and two-line captions
 type: story
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-189
 estimate: S
@@ -25,3 +25,5 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 - [ ] Captions wrap to at most two lines; longer ones are flagged by the checker
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").

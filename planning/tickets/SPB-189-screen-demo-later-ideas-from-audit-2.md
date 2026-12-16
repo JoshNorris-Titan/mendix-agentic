@@ -2,7 +2,7 @@
 id: SPB-189
 title: screen-demo — later ideas from audit 2
 type: epic
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ Holds the screen-demo ideas and follow-ups not built in SPB-167 (Josh's Gate 1 a
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").

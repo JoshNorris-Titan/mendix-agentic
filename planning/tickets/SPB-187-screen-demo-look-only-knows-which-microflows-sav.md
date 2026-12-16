@@ -2,7 +2,7 @@
 id: SPB-187
 title: "screen-demo — look only knows which microflows save, from the app's model"
 type: spike
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-189
 estimate: M
@@ -23,3 +23,5 @@ From SPB-185 (2026-12-15): on Mendix 10/11 the browser sees a microflow call onl
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-12-16: Josh dropped all the remaining screen-demo tickets ("Drop all of those screen demo tickets").
