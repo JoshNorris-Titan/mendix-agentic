@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-167 — screen-demo 2.34.1: before and after</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--muted:#5f5f5a;--line:#e2e1dc;--accent:#2f6fdb;--ok:#1f7a4a;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ececea;--muted:#a3a39d;--line:#33332f;--accent:#7aa5ee;--ok:#5fc08a;--warn:#e2a64a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:34px 0 10px}
+.lede{color:var(--muted);margin:0 0 22px;max-width:800px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:760px){.pair{grid-template-columns:1fr}}
+video,img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}video{background:#000}
+.label{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}ul{padding-left:20px}li{margin:4px 0}code{font-family:Consolas,ui-monospace,monospace;font-size:.92em}
+</style></head><body><main>
+<h1>Screen demos: safer, steadier, sharper, and shorter</h1>
+<p class="lede">mendix-agentic 2.34.0 and 2.34.1 (epic SPB-167). The same Titan Time help video, "Which invoice month does a week belong to?", recorded on dev with the same script before and after. It was recorded as manual_hr, look only, with nothing saved.</p>
+
+<h2>Before and after</h2>
+<div class="pair">
+  <div class="card"><p class="label">Before: 2.33.0</p>
+    <video controls preload="metadata" src="spb-167/invoice-2.33.0.mp4"><track kind="subtitles" src="spb-167/invoice-2.33.0.vtt" srclang="en" label="Captions" default></video></div>
+  <div class="card"><p class="label">After: 2.34.1</p>
+    <video controls preload="metadata" poster="spb-167/invoice-2.34.1-poster.jpg" src="spb-167/invoice-2.34.1.mp4"><track kind="subtitles" src="spb-167/invoice-2.34.1.vtt" srclang="en" label="Captions" default></video></div>
+</div>
+
+<div class="card"><table>
+<tr><th></th><th>2.33.0</th><th>2.34.1</th></tr>
+<tr><td>Length</td><td>58.0 s</td><td class="ok">53.3 s (5.9 s of still screen sped up; caption reading time kept)</td></tr>
+<tr><td>MP4 size</td><td>7.1 MB</td><td class="ok">5.5 MB, with a cover picture and the subtitles and chapters inside</td></tr>
+<tr><td>WebM size</td><td>about 24 MB</td><td class="ok">3.9 MB</td></tr>
+<tr><td>Stretch with no caption</td><td class="warn">13 s (29 to 43 s), not flagged</td><td class="ok">Flagged by the new check on the first take; the script was fixed by moving a caption, adding no time</td></tr>
+<tr><td>Checks</td><td>CHECKS OK</td><td class="ok">CHECKS OK, under the stricter checks</td></tr>
+<tr><td>Colour (white)</td><td>exact</td><td class="ok">exact. 2.34.0 turned white a faint green, Y 234 U/V 127; 2.34.1 fixed it, 235/128/128</td></tr>
+</table></div>
+
+<h2>Small text, same table</h2>
+<p class="lede">The same Monthly Hours rows cropped at full size. The new video is captured from the browser's own frames, not Playwright's recorder. On text this size the gain is modest; the old take shows faint smudges near the lines.</p>
+<div class="pair">
+  <div class="card"><p class="label">Before</p><img src="spb-167/crop-old.png" alt="Report rows from the 2.33.0 take"></div>
+  <div class="card"><p class="label">After</p><img src="spb-167/crop-new.png" alt="Report rows from the 2.34.1 take"></div>
+</div>
+
+<h2>The new take, one still per caption</h2>
+<div class="card"><img src="spb-167/invoice-2.34.1-contact.png" alt="Contact sheet of the 2.34.1 take"></div>
+
+<h2>What else changed (not visible in this video)</h2>
+<div class="card"><ul>
+<li><b>Every run signs out.</b> That includes an app error straight after sign-in, a run over its time limit, and Ctrl-C.</li>
+<li><b>Look only holds on Mendix 10 and 11.</b> The browser refuses the app's saves and deletes, and any server action that no step started or that typing started. The run of these same steps on dev logged 34 server calls and none were refused. The limit: a server action that an allowed click starts can still save on the server. The words on the button are what guard that, and "Close ticket" is now refused while a bare "Close" goes ahead.</li>
+<li><b>Name checks only on production.</b> Production can only be recorded when a project turns it on, and then it is always look only.</li>
+<li><b>Nothing is lost.</b> A trim past the end is refused. A re-run puts the last video back if it saves no new one.</li>
+<li>The full plugin test suite passed (902 tests: 896 pass, 0 fail, 6 usual skips), then 79/79 screen-demo tests for 2.34.1. A fresh reviewer with no context checked the change: one important finding and three minor ones, all fixed with tests.</li>
+</ul></div>
+</main></body></html>

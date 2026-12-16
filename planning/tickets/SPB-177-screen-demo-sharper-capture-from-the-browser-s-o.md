@@ -2,7 +2,7 @@
 id: SPB-177
 title: "screen-demo — sharper capture from the browser's own frames"
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-167
 estimate: L
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: [SPB-176]
 requested_by: 
 ---
+
 
 
 # SPB-177 — screen-demo — sharper capture from the browser's own frames
@@ -22,7 +23,7 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 ## Acceptance criteria
 
 - [x] Recordings are captured from the browser's own screencast frames and encoded by the suite, with the Playwright recorder as fallback
-- [ ] Small table text is legible in a still from the fixture recording at 1920x1080 (contact sheet on the evidence page)
+- [x] Small table text is legible in a still from the fixture recording at 1920x1080 (contact sheet on the evidence page)
 - [x] Running time is unchanged against the old capture of the same script
 
 ## Notes
@@ -31,3 +32,5 @@ Evidence (2026-12-15, 70/70 twice):
 - Default capture is CDP screencast frames encoded by the suite (VP9 1920x1080), lib/capture.mjs; restarts on cross-site navigation; setting startDemo({capture}) / screenDemo.capture; on failure CAPTURE line and Playwright fallback (mutants fail). Frame stamps within about 10 ms of the steps' clock.
 - Running time: same script 10.28/10.32 s (Playwright) vs 10.20/10.28 s (screencast); files about 850 KB vs 400 KB (scratchpad evid/timing.json).
 - Legibility stills: scratchpad evid/side-by-side.png (old above, new below), still-playwright.png, still-screencast.png. Criterion 2 is ticked once on the evidence page.
+
+Legibility: report table crops from the 2.33.0 and 2.34.1 Titan Time takes side by side on the evidence page (modest gain on small text; old shows smudges). Fixture stills in scratchpad evid/side-by-side.png. Evidence page: C:\Users\josh52\Desktop\artifacts\spb-167-evidence.html (copy in planning/reviews/).

@@ -2,7 +2,7 @@
 id: SPB-174
 title: screen-demo — the checker catches teaching gaps without adding time
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-167
 estimate: M
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: [SPB-176]
 requested_by: 
 ---
+
 
 
 # SPB-174 — screen-demo — the checker catches teaching gaps without adding time
@@ -23,7 +24,7 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 
 - [x] The checker fails a stretch of more than 6 s with actions but no caption, shown by a test
 - [x] A caption ends when the screen changes to a new page, shown by a test
-- [ ] The subtitle file shows the title over the title card and includes the end card, and the end card no longer ghosts over the page
+- [x] The subtitle file shows the title over the title card and includes the end card, and the end card no longer ghosts over the page
 - [x] A highlight label is written to the subtitle file (replaces SPB-166 second criterion)
 - [x] A caption hold the library sets never trips the nothing-moves check; long captions are flagged as too long to read rather than held longer
 - [x] No new check adds running time to a passing video
@@ -37,3 +38,5 @@ Evidence (2026-12-15, 70/70 twice; mutants fail):
 - Holds capped at 6 s (MAX_HOLD) under the 8 s still check; longer captions flagged too long to read. holdFor unit test now 6000 ms for 20 words.
 - No time added: checks read the finished recording; the only new waits (flash, end hold) are cut off.
 - Criterion 3's end-card ghosting part is fixed by construction (end card shows at once, no fade) but the fixture shows no fade either way, so it is checked on the dev re-record.
+
+Dev re-record with 2.34.1 (2026-12-16): the subtitle file shows the title over the title card and includes the end card; the contact sheet's end card (57.1 s) is clean with nothing showing through. The new uncaptioned-stretch check failed the first 2.34.0 take (30-43 s, 4 actions); the script was fixed by moving a caption, no time added. Evidence page: C:\Users\josh52\Desktop\artifacts\spb-167-evidence.html (copy in planning/reviews/).
