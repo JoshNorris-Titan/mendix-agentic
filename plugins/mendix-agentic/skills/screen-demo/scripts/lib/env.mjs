@@ -170,8 +170,10 @@ export function loadChromium(_root, env = process.env) {
 // Words on a control (its caption, label, title or widget name) that change data, in their usual forms (SPB-169):
 // "Approve" also catches Approved, Approving and Approval; "Pay" catches Paid. In a deployed environment, a click on
 // a control that reads like this, or that has no caption at all (an icon: it can't be told apart), is refused unless
-// the signed-in account is one of screenDemo.deployed.changeAccounts (never on production). Close and Cancel only
-// leave a screen, so they go ahead. A seatbelt: the network guard (xasChange) is what stops a save.
+// the signed-in account is one of screenDemo.deployed.changeAccounts (never on production). A bare Close or Cancel
+// only leaves a screen, so it goes ahead; Close or Cancel followed by a thing ("Close ticket", btnCancelOrder) is a
+// change. The network guard (xasChange) stops the client's own saves; a microflow a permitted step starts is guarded
+// only by these words (SPB-185).
 export const CHANGE_BASE = [
   "approve", "submit", "reject", "decline", "accept", "save", "delete", "remove", "export", "import", "upload", "send",
   "process", "confirm", "complete", "post", "publish", "forgot", "reset", "register", "sign up", "new", "create", "add",
@@ -200,7 +202,9 @@ export const CHANGE_WORDS = new RegExp(`\\b(${[...CHANGE_BASE.flatMap(wordForms)
   .sort((a, b) => b.length - a.length).map((x) => x.replace(/ /g, "\\s+")).join("|")})\\b`, "i");
 
 /** Whether text (a caption, a widget name's words, a microflow name's words) reads as a change. */
-export const readsAsChange = (text) => CHANGE_WORDS.test(String(text || "").replace(/_/g, " "));
+// Close or Cancel followed by a thing: "Close ticket", "btn cancel order" (not "Close", "btn close", "Close popup")
+const CLOSE_THING = /\b(closes?|closing|cancels?|cancell?ing)\s+(?!(?:btn|button|popup|pop|up|dialog|window|page|modal|form|x|menu|panel|this|it|and|or|btn\w*)\b)[a-z]/i;
+export const readsAsChange = (text) => { const t = String(text || "").replace(/_/g, " "); return CHANGE_WORDS.test(t) || CLOSE_THING.test(t); };
 
 /** A widget name's words: "btnApproveWeek" -> "btn approve week". */
 export const nameWords = (name) => String(name || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_\-.]+/g, " ").toLowerCase();

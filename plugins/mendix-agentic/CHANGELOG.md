@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.34.0 (2026-12-15)
+
+**What a project must do:**
+- Nothing to keep working. Production can now be recorded only if the project turns it on with
+  `screenDemo.deployed.production: true`; it is then always look only. Without it, an address or environment that
+  reads as production (`prod`, `production`, `prd`, `live`, or the app's own `.mendixcloud.com` address) is refused, as before.
+- A project that wants names checked on production lists them in `screenDemo.mustNotAppear`.
+
+**`screen-demo` is safer, steadier and sharper, and never makes a video longer (SPB-167: SPB-168..178, SPB-185).**
+- **Every run signs out.** A sign-in counts the moment the credentials are sent, so an app error right after it, a
+  run over its time limit, or Ctrl-C still signs out and runs the teardown. A stopped run stops acting.
+- **Look only holds on Mendix 10 and 11.** On a deployed environment, an account that isn't a change account can't
+  save: the client's commits and deletes and offline syncs are refused before they leave the browser, and so is an
+  unnamed microflow call that no step started or that typing started. Typing, picks and radio buttons are checked
+  like clicks. A bare Close or Cancel goes ahead; "Close ticket" doesn't; Approved, Paid and other word forms are
+  caught. What a microflow does on the server can't be seen from the browser, so the words on the control still guard it.
+- **Name checks only on production.** On local, dev and test nothing is checked or flagged: it is test data. On
+  production, `mustNotAppear` is checked over text, input values, titles and labels, and a match means no MP4.
+  Masks (demos and tutorials only, never proof) now also cover the tab, inputs, tooltips, alt text and the page title.
+- **Nothing is lost.** Trimming refuses a range past the video's end and keeps the format; a re-run sets the last
+  run's files aside and puts them back if it saves no video; a sign-in that can't be cut out means no MP4.
+- **Sharper and smaller.** Video is captured from the browser's own frames (`capture: "playwright"` keeps the old
+  recorder). WebMs are about a third of their old size. MP4s get a cover picture and their subtitles and chapters
+  inside; reels and side-by-sides keep Titan's colours and fill the frame; GIFs are capped at 8 MB and play once.
+- **Still stretches are sped up** in the MP4, never a caption's reading time (`speedUp: false` keeps them).
+- **Fails fast and says why.** A missing control fails within its 8 s limit, naming the step; an app error names the
+  step it came in; a bad `hide` selector is skipped and named. The check fails a stretch of over 6 s with actions and
+  no caption, ends a caption when the page changes, and caps a caption's hold at 6 s.
+- **The instructions work as written.** Every example runs, none saves on dev, and there's a before-and-after recipe.
+  Review pages carry the subtitle file beside each video.
+
 ## 2.33.0 (2026-12-15)
 
 **What a project must do:**

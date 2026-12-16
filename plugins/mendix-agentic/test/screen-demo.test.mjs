@@ -177,7 +177,13 @@ test("the look-only word check: Close and Cancel go ahead; Approved and Paid sty
   // widget and microflow names are read as words
   assert.equal(readsAsChange(nameWords("btnApproveWeek")), true);
   assert.equal(readsAsChange(nameWords("OCH_Note_Save")), true);
-  assert.equal(readsAsChange(nameWords("btnCloseWeek")), false);
+  // a bare Close or Cancel leaves a screen; Close or Cancel followed by a thing is a change (review of 2.34.0)
+  for (const t of ["Close ticket", "Cancel order", "Closing the week", "Cancel booking request"]) assert.equal(readsAsChange(t), true, t);
+  assert.equal(readsAsChange(nameWords("btnCloseWeek")), true);
+  assert.equal(readsAsChange(nameWords("btnClose")), false);
+  assert.equal(readsAsChange("Closed tickets"), false, "a view named for a state, not a command");
+  assert.equal(deployedClickAllowed("Close", "viewer", [], "btnCloseTicket"), false);
+  assert.equal(deployedClickAllowed("Close", "viewer", [], "btnClose"), true);
 });
 
 test("the look-only network check: commits, deletes and microflows that read as a change (SPB-169)", () => {

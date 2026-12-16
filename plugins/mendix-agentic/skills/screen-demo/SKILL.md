@@ -117,13 +117,13 @@ is also the fallback when the browser's frames can't be had (a `CAPTURE` line sa
     leaves the browser, whatever caused it, and the step fails with `LOOK-ONLY` naming the request.
     Reads, sign-in and sign-out go ahead. Mendix 10 and 11 call microflows by an id with no name, so
     an unnamed microflow call goes ahead only while a step is acting or within 5 s after; one that
-    no step started is refused. **The limit:** a microflow that an allowed step starts can still
+    no step started, or that typing started, is refused. **The limit:** a microflow that an allowed step starts can still
     save on the server, where the browser can't see it. The word check on the control below is
     what guards that, so it matters.
   - **On the control.** `click()` refuses a control whose caption or widget name reads as a change,
     and any control with no caption; `type()`, `pick()` and `radio()` refuse a widget whose name
     does; `ok()` refuses a box that asks a question. The full word list is in
-    `reference/writing-a-demo.md`, *Look only*. Close and Cancel go ahead.
+    `reference/writing-a-demo.md`, *Look only*. A bare Close or Cancel goes ahead; "Close ticket" or "Cancel order" does not.
 
   So on a deployed environment, show a save with `hover()` or `highlight()` on the button and a
   caption saying what pressing it does. Navigate with `go()` where a click is refused.

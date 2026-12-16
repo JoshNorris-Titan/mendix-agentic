@@ -144,9 +144,10 @@ always on production:
   - A data source's read (a `runtimeOperation` with `options`): always goes ahead.
   - A microflow call. Mendix 10 and 11 send it as a `runtimeOperation` with an operation id and no
     name (it carries `validationGuids` or `asyncid`), so it can't be read. It goes ahead only while a
-    step is acting on the page (a click, a pick, typing, a radio button, a filter, `go()`, the
-    sign-in's page load and the other actions), or within 5 s after that step ends. Any other is
-    refused: `runtimeOperation <id> (a microflow call no step started)`.
+    step is acting on the page (a click, a pick, a radio button, a filter, `go()`, the sign-in's
+    page load and the other actions), or within 5 s after that step ends. Typing never licenses
+    one: an on-change microflow behind a text box is usually a save, so one sent while typing is
+    refused. Any other is refused: `runtimeOperation <id> (a microflow call no step started)`.
   - A microflow call that does carry a name is refused when the name reads as a change
     (`ACT_Week_Save`).
 - **What this can't stop.** A microflow that an allowed step starts can still save on the server,
@@ -157,7 +158,7 @@ always on production:
   and any control with no caption at all (an icon can't be told apart). `type()`, `pick()`,
   `pickNth()` and `radio()` refuse a widget whose name reads as a change. `ok()` refuses a box with
   more than one button: it is asking a question.
-- Close and Cancel only leave a screen, so they go ahead.
+- A bare Close or Cancel only leaves a screen, so it goes ahead. Close or Cancel followed by a thing ("Close ticket", `btnCancelOrder`) is a change and is refused.
 
 A caption or name reads as a change when it holds one of these words, in any case, as a whole word,
 with its -ed and -ing forms (Approved, Approving; Submitted, Submitting; Copied, Copies):

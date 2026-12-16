@@ -97,6 +97,10 @@ test("the hands-off summary page copies the recording's subtitles beside it and 
     out = page({ ...base, recording: path.join(rec, "x.webm") });
     assert.ok(!fs.existsSync(path.join(out, "demo.vtt")));
     assert.doesNotMatch(fs.readFileSync(path.join(out, "summary.html"), "utf8"), /<track/);
+    // a manifest naming a subtitles file that isn't there: the page is still written, without a track
+    out = page({ ...base, recording: path.join(rec, "x.webm"), subtitles: path.join(rec, "missing.vtt") });
+    assert.ok(fs.existsSync(path.join(out, "summary.html")));
+    assert.doesNotMatch(fs.readFileSync(path.join(out, "summary.html"), "utf8"), /<track/);
     // serve.mjs serves it as a subtitle file
     assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "serve.mjs"), "utf8"), /"\.vtt": "text\/vtt; charset=utf-8"/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }

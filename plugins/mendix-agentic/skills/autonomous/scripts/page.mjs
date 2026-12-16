@@ -103,7 +103,9 @@ if (kind === "plan") {
   const stat = git("show", "--stat", "--format=", sha);
   // the recording's subtitles go beside it as demo.vtt (SPB-175): the manifest's subtitles, else <stem>.vtt beside it
   fs.rmSync(path.join(outDir, "demo.vtt"), { force: true });
-  const subs = m.recording ? (m.subtitles ? abs(m.subtitles) : subtitlesBeside(abs(m.recording))) : null;
+  let subs = m.recording ? (m.subtitles ? abs(m.subtitles) : subtitlesBeside(abs(m.recording))) : null;
+  // a named subtitles file that isn't there: say so and carry on without it (the page still shows the video)
+  if (subs && !fs.existsSync(subs)) { console.error(`page: no subtitles at ${subs}; the video is shown without them`); subs = null; }
   if (subs) fs.copyFileSync(subs, path.join(outDir, "demo.vtt"));
   const video = m.recording
     ? `<video controls preload="metadata" src="${publish(m.recording, "demo")}">${subs ? trackTag("demo.vtt") : ""}</video>`

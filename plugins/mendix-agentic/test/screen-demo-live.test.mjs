@@ -280,6 +280,9 @@ test("look only on a deployed environment: saves and deletes are refused at the 
       await d.click("btnOpenReport");
       await d.wait(300);
       assert.equal(app.calls("runtimeOperation").filter((c) => c.name === "opOpenReport").length - opens, 1, "the click's microflow call reached the app");
+      // ... typing licenses none: an unnamed on-change microflow behind a text box is refused (review of 2.34.0)
+      await assert.rejects(() => d.type("txtRemark", "abc"), /LOOK-ONLY: the app tried to change data \(runtimeOperation opRemarkSave \(a microflow call no step started\)\)/);
+      assert.equal(app.calls("runtimeOperation").filter((c) => c.name === "opRemarkSave").length, 0, "the typed on-change call never reached the app");
       // ... but one no step started (a timer firing long after its click) is refused
       await d.click("btnTimer");
       await d.wait(10000);
@@ -455,9 +458,20 @@ test("a re-run of the same name removes the earlier run's step stills and side f
   const stale = ["rerun-steps/step-09.png", "rerun.vtt", "rerun.chapters.vtt", "rerun.md", "rerun.mp4", "rerun.poster.jpg", "rerun.uncut.webm"];
   for (const f of stale) fs.writeFileSync(path.join(dir, f), "old");
   const d = await startDemo({ kind: "demo", folder: "fx", name: "rerun", mp4: false });
+  let out = "";
   try {
     for (const f of stale) assert.ok(!fs.existsSync(path.join(dir, f)), `${f} is left from the earlier run`);
-  } finally { await d.finish(); }
+  } finally { out = await d.finish(); }
+  // nothing was recorded, so no new video: the last run's files come back rather than being lost (review of 2.34.0)
+  assert.match(out, /NO VIDEO/);
+  for (const f of stale.filter((x) => !x.includes("uncut"))) assert.equal(fs.readFileSync(path.join(dir, f), "utf8"), "old", `${f} is back`);
+  assert.ok(!fs.existsSync(path.join(dir, ".previous-rerun")));
+  // a run that saves a video: the last run's files are gone for good
+  const d2 = await startDemo({ kind: "demo", folder: "fx", name: "rerun", mp4: false });
+  await d2.run(async () => { await d2.signIn("Consultant"); await d2.step("Look", { hold: 1200 }); });
+  for (const f of stale) assert.notEqual(fs.existsSync(path.join(dir, f)) && fs.readFileSync(path.join(dir, f), "utf8"), "old", `${f} is left from the earlier run`);
+  assert.ok(fs.statSync(path.join(dir, "rerun.webm")).size > 0);
+  assert.ok(!fs.existsSync(path.join(dir, ".previous-rerun")));
   // a run that doesn't record leaves another run's files alone
   fs.writeFileSync(path.join(dir, "rerun.md"), "kept");
   const look = await startDemo({ kind: "demo", folder: "fx", name: "rerun", record: false });

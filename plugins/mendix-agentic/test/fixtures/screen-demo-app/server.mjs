@@ -54,6 +54,7 @@ const HOME = `
 <div class="mx-name-rbKind" style="margin-top:12px"><label><input type="radio" name="kind" value="billable">Billable</label><label><input type="radio" name="kind" value="internal">Internal</label></div>
 <div id="picked"></div><div id="state"></div><div id="peoplePicked"></div>
 <div class="mx-name-txtNote" style="margin-top:12px"><input id="note"></div>
+<div class="mx-name-txtRemark" style="margin-top:12px"><input id="remark"></div>
 <div class="mx-name-txtOwner"><input id="owner" value="Renamed Consultant Two"></div>
 <div class="mx-name-txtDelegate"><input id="delegate" placeholder="e.g. Renamed Consultant Two"></div>
 <div class="mx-name-txtComments"><textarea id="comments">Checked by Renamed Consultant Two</textarea></div>
@@ -122,6 +123,8 @@ function wireHome() {
   $(".mx-name-btnAfter").onclick = () => xas({ action: "executeaction", params: { actionname: "Fixture.ACT_LookAgain" } });
   // Mendix 10/11: a microflow call by operation id only (no name), started by a click, and one a timer starts later
   $(".mx-name-btnOpenReport").onclick = () => xas({ action: "runtimeOperation", operationId: "opOpenReport", params: {}, validationGuids: [], changes: {}, objects: [] });
+  // Mendix 10/11: a text box whose on-change microflow saves, called by operation id only
+  $("#remark").onchange = () => xas({ action: "runtimeOperation", operationId: "opRemarkSave", params: {}, validationGuids: [], changes: {}, objects: [] });
   $(".mx-name-btnTimer").onclick = () => setTimeout(() => xas({ action: "runtimeOperation", operationId: "opTimerTick", params: {}, validationGuids: [], changes: {}, objects: [] }), 9000);
   // an on-change action that saves
   $("#note").onchange = async (e) => { if (await xas({ action: "executeaction", params: { actionname: "Fixture.OCH_Note_Save" } })) state.textContent = "committed:" + e.target.value; };

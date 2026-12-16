@@ -160,6 +160,13 @@ test("the MP4 is encoded straight from the uncut recording, so it is encoded onc
   assert.doesNotMatch(flat, /freeze_start: 0\b/, "it opens on the moving part, not the still before the cut");
 });
 
+test("a poster that can't be made leaves the checked MP4 standing (review of 2.34.0)", needs, () => {
+  const v = recording(at("poster-src.webm"), [{ move: 2 }]);
+  const r = finishMp4({ ffmpeg: FF, source: v, out: at("poster.mp4"), speedUp: false, poster: path.join(at("no-such-dir"), "deeper", "p.jpg") });
+  assert.equal(r.poster, null);
+  assert.ok(fs.existsSync(r.out) && Math.abs(r.duration - 2) < 0.2, `${r.duration}`);
+});
+
 test("none of this changes a video's running time: MP4, trimmed WebM, GIF, reel and side by side (SPB-173)", needs, async () => {
   const a = recording(at("dur-a.webm"), [{ move: 3 }]);
   const b = recording(at("dur-b.webm"), [{ move: 2 }], "1280x720");

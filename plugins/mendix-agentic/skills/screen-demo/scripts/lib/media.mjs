@@ -327,7 +327,9 @@ export function finishMp4({ ffmpeg, source, out, start = 0, end = null, vtt = nu
   if (poster !== null) {
     posterFile = poster || out.replace(/\.mp4$/i, "") + ".poster.jpg";
     const at = posterAt ?? Math.min(1, duration / 2);
-    run(ffmpeg, ["-ss", at.toFixed(3), "-i", out, "-frames:v", "1", "-q:v", "3", "-update", "1", posterFile]);
+    // a poster is a nicety: if it can't be made, the checked MP4 still stands (review of 2.34.0)
+    try { run(ffmpeg, ["-ss", at.toFixed(3), "-i", out, "-frames:v", "1", "-q:v", "3", "-update", "1", posterFile]); }
+    catch { rmSync(posterFile, { force: true }); posterFile = null; }
   }
   return { out, poster: posterFile, duration, sourceDuration: length, saved: Math.max(0, length - duration), segments, cues: cuesOut, chapters: chaptersOut };
 }

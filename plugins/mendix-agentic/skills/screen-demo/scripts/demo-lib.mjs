@@ -25,14 +25,17 @@
 // change (SPB-169), unless the account signed in is one of screenDemo.deployed.changeAccounts (never on production):
 // the app's save and delete requests are refused at the network (a commit, a delete, a microflow whose name reads as
 // a change) and the run fails with LOOK-ONLY; click() also refuses a control that reads like a change (Approve,
-// Approved, Paid, Save, ...), and type(), pick() and radio() a widget whose name does. Close and Cancel go ahead.
+// Approved, Paid, Save, ...), and type(), pick() and radio() a widget whose name does. A bare Close or Cancel goes
+// ahead; "Close ticket", "Cancel order" don't. Mendix 10/11 call microflows by operation id only (SPB-185): such a
+// call goes ahead only while a click, pick or page load that passed those checks is acting (never after typing); what
+// the microflow then does on the server can't be seen from the browser, so the word check is what guards it.
 // Production (SPB-171): only with screenDemo.deployed.production: true; always look only, and the name checks
 // (screenDemo.mustNotAppear, the ON SCREEN scan) run there and nowhere else.
 // Start (SPB-151): finish() cuts the video so it opens where the first sign-in finished, not on the sign-in page.
 // d.mark() moves the start to now (before or after that); startDemo({ cutSignIn: false }) keeps the sign-in.
 // A later sign-in (switching people) stays in. End (SPB-162): the video ends where the steps ended, before the
 // sign-out.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -386,7 +389,10 @@ export async function startDemo(options = {}) {
   // step that passed the change-word check is acting, or within ACTED_WINDOW of it ending (its page and data loading)
   let acting = 0, lastActed = 0;
   const ACTED_WINDOW = 5000;
-  const recentlyActed = () => acting > 0 || Date.now() - lastActed < ACTED_WINDOW;
+  // typing licenses no unnamed microflow call: an on-change microflow behind a text box is usually a save (a note,
+  // a comment), so one sent while typing (Mendix sends it as the box loses focus) is refused on a look-only run
+  let typing = 0;
+  const recentlyActed = () => typing === 0 && (acting > 0 || Date.now() - lastActed < ACTED_WINDOW);
   const acted = async (fn) => { acting++; try { return await fn(); } finally { acting--; lastActed = Date.now(); } };
   let signedIn = false, account = "";
   // look only: a deployed environment, unless a change account is signed in; production, always
@@ -414,11 +420,32 @@ export async function startDemo(options = {}) {
     }
     return route.continue().catch(() => {});
   }
-  // A re-run of the same name starts clean (SPB-172): the last run's step stills and side files go first.
+  // A re-run of the same name starts clean (SPB-172), without losing the last good run (review of 2.34.0): its video,
+  // step stills and side files are moved aside into .previous-<name>, deleted once this run has saved its video, and
+  // put back if it doesn't. Frames a failed encode kept are moved to raw-<name>.kept-<time>, never deleted.
+  const previous = `${outDir}.previous-${name}`;
+  const lastRun = [`${name}.webm`, `${name}-steps`, `${name}.vtt`, `${name}.chapters.vtt`, `${name}.md`, `${name}.mp4`, `${name}.poster.jpg`, `.checks\\${name}.png`];
+  const asidePath = (f) => `${previous}\\${f.replace(/[\\/]/g, "~")}`;
   if (record) {
-    for (const f of [`${name}-steps`, `raw-${name}`, `${name}.vtt`, `${name}.chapters.vtt`, `${name}.md`, `${name}.mp4`, `${name}.poster.jpg`, `${name}.uncut.webm`, `.checks\\${name}.png`]) {
-      try { rmSync(`${outDir}${f}`, { recursive: true, force: true }); } catch {}
+    if (existsSync(`${outDir}raw-${name}\\frames`)) {
+      const kept = `${outDir}raw-${name}.kept-${Date.now()}`;
+      try { renameSync(`${outDir}raw-${name}`, kept); process.stderr.write(`KEPT: the last run's unencoded frames are now in ${kept}\n`); } catch {}
     }
+    for (const f of [`raw-${name}`, `${name}.uncut.webm`]) { try { rmSync(`${outDir}${f}`, { recursive: true, force: true }); } catch {} }
+    try { rmSync(previous, { recursive: true, force: true }); } catch {}
+    for (const f of lastRun) {
+      if (!existsSync(`${outDir}${f}`)) continue;
+      try { mkdirSync(previous, { recursive: true }); renameSync(`${outDir}${f}`, asidePath(f)); } catch {} // a WebM open in a player stays; finish says NOT REPLACED
+    }
+  }
+  /** After the run: the last run's files go once this run saved a video, else come back where they were. */
+  function settlePrevious(saved) {
+    if (!existsSync(previous)) return;
+    if (!saved) {
+      for (const f of lastRun) { if (existsSync(asidePath(f)) && !existsSync(`${outDir}${f}`)) { try { renameSync(asidePath(f), `${outDir}${f}`); } catch {} } }
+      process.stderr.write(`KEPT: no new video was saved, so the last run's files for ${name} are back in place\n`);
+    }
+    try { rmSync(previous, { recursive: true, force: true }); } catch {}
   }
   // How the video is captured (SPB-177): "screencast", the browser's own frames encoded by the suite (sharp, and on
   // the same clock as the steps), or "playwright", Playwright's recorder; the fallback when the screencast can't start.
@@ -989,7 +1016,7 @@ export async function startDemo(options = {}) {
   /** Type into a text box or text area visibly, then Tab so Mendix takes the value ({ commit: false } stays in the box). */
   async function type(t, text, opts = {}) {
     const { commit = true } = opts;
-    return act(t, opts, async () => {
+    return act(t, opts, async () => { typing++; try {
       lookOnlyName(t, "typing into");
       const box = typeof t === "string" ? resolve(t, { ...opts, sub: ":is(input, textarea)" }) : t;
       await placeFor(box, opts.timeout ?? timeout);
@@ -1001,7 +1028,7 @@ export async function startDemo(options = {}) {
       guard();
       if (commit) await box.press("Tab");
       await settle(500);
-    });
+    } finally { typing--; } });
   }
 
   // Close a Combo box menu: Escape, then (a multi-select stays open) the popup's header or a blur.
@@ -1333,6 +1360,9 @@ export async function startDemo(options = {}) {
       // nothing a failed or stopped run leaves behind
       rmSync(uncut, { force: true });
       if (!keepRaw) rmSync(raw, { recursive: true, force: true });
+      let saved = false;
+      try { saved = statSync(dest).size > 0; } catch {}
+      settlePrevious(saved);
     }
   }
 
