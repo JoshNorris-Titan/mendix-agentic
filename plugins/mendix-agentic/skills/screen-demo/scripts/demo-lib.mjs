@@ -398,6 +398,8 @@ export async function startDemo(options = {}) {
     browser = await chromium.launch({ slowMo: slowMo ?? (kind === "tutorial" ? 200 : 150), handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
     ctx = await browser.newContext({
       viewport: { width: frame.width, height: frame.height }, isMobile: frame.isMobile, hasTouch: frame.hasTouch,
+      // a service worker's requests would pass the look-only guard unseen (a Mendix PWA registers one)
+      ...(dev ? { serviceWorkers: "block" } : {}),
       ...(record ? { recordVideo: { dir: raw, size: frame.video } } : {}),
     });
     ctx.setDefaultTimeout(timeout);

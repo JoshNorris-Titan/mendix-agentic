@@ -44,11 +44,11 @@ of the name.
 | `step(text, { hold }?)` | A numbered step: "Step n" badge, held to read, a still when it's done, a line in the step list and the chapters. |
 | `chapter(title, subtitle?)` | A chapter card for 2.5 s, and a chapter. |
 | `card(title, subtitle?, { seconds })` | Any full-screen card. |
-| `click(name, { inModal, nth, pause, timeout }?)` | Pointer, click, then waits for the app (server calls and progress bar). **Deployed:** refuses (`LOOK-ONLY`) a control that reads like a change unless a `changeAccounts` account is signed in. |
+| `click(name, { inModal, nth, pause, timeout }?)` | Pointer, click, then waits for the app (server calls and progress bar). **Deployed:** look only unless a `changeAccounts` account is signed in: refuses (`LOOK-ONLY`) a control that reads like a change (the word list is in SKILL.md, *Look, don't change*), and every step's save or delete request to the app is refused at the network, whatever caused it. Close and Cancel go ahead. |
 | `hover(name)` / `point(name)` | Moves the pointer onto it without clicking, and holds. |
 | `highlight(name, label?, { spot, hold }?)` / `highlight(false)` | Outlines it (and with `spot`, dims the rest) until cleared. |
 | `zoom(name, factor = 1.6, { hold }?)` | Eases in on it, holds, eases back. Never further than keeps it on screen. |
-| `type(name, text, { inModal, commit = true }?)` | Types visibly, then Tab so Mendix takes the value. |
+| `type(name, text, { inModal, commit = true }?)` | Types visibly, then Tab so Mendix takes the value. **Deployed, look only:** a widget whose name reads as a change is refused, and an on-change save is refused at the network (`LOOK-ONLY`); so for `pick`, `pickNth` and `radio`. |
 | `pick(name, text?, { inModal = true, exact }?)` | Combo box option by part of its text, `{ exact: true }` for the whole text, or a RegExp; first when omitted. Closes the menu. |
 | `pickNth(name, indexes, { inModal = true })` | The nth options (0-based) of a multi-select Combo box. |
 | `radio(name, text, { inModal = true })` | A Radio buttons option by its caption. |

@@ -100,14 +100,27 @@ needed (`npm install ffmpeg-static@5`); `MENDIX_FFMPEG` names another.
   standard `login.html`). `signIn(username, caption, { password })` types the username visibly; the
   password comes from the caller or the env variable `screenDemo.deployed.passwordEnv` names
   (default `MX_DEV_PASSWORD`). Every sign-in is signed out again by `finish()`/`run()`.
-- **Look, don't change.** `click()` refuses, with `LOOK-ONLY`, a control whose caption or widget name
-  reads like a change (Approve, Submit, Save, Delete, New, Cancel, Yes, Proceed, Export, Send, Forgot
-  password, ...) and any control with no caption (an icon can't be told apart); `ok()` refuses a box
-  that asks a question. Both go ahead for an account in `screenDemo.deployed.changeAccounts` (the
-  project's own test accounts). Navigate with `go()` where a click is refused. It is a seatbelt, not
-  a sandbox: `type`, `pick`, `radio` and `dbl` aren't checked (a field's on-change action can save),
-  and **`d.page` bypasses it: never click through it there**. `click()` takes a locator as well as a
-  widget name, so `d.page` is never needed to click. Everyone else's data there is real.
+- **Look, don't change.** Unless an account in `screenDemo.deployed.changeAccounts` (the project's
+  own test accounts) is signed in, a deployed run is look only, in two layers:
+  - **At the network.** The app's own requests that change data are refused before they leave the
+    browser: a commit, a delete, and a call to a microflow whose name reads as a change
+    (`ACT_Week_Save`, `OCH_Note_Save`). It doesn't matter what caused them (a click, typing into a
+    field whose on-change action saves, a pick, a radio button, a double-click, even `d.page`). The step
+    fails with `LOOK-ONLY` naming the request (`commit Module.Week`), and nothing is saved. Reads,
+    sign-in and sign-out go ahead. A microflow called by operation id alone can't be read, so it goes ahead.
+  - **On the control.** `click()` refuses a control whose caption or widget name reads as a change,
+    and any control with no caption (an icon can't be told apart); `type()`, `pick()` and `radio()`
+    refuse a widget whose name does; `ok()` refuses a box that asks a question. The words, with their
+    -ed and -ing forms (Approved, Approving, Submitted, Copied): approve, submit, reject, decline,
+    accept, save, delete, remove, export, import, upload, send, process, confirm, complete, post,
+    publish, forgot, reset, register, sign up, new, create, add, update, apply, generate, run, execute,
+    clock, yes, proceed, assign, unassign, archive, restore, deactivate, activate, lock, unlock, copy,
+    duplicate, merge, move, pay, order, book, commit, rename, set, void, finalize, finalise, transfer,
+    refund; and paid, sent, ran, approval, removal, submission, deletion, creation, rejection,
+    cancellation. Close and Cancel only leave a screen, so they go ahead.
+
+  Navigate with `go()` where a click is refused. `click()` takes a locator as well as a widget name,
+  so `d.page` is never needed to click. Everyone else's data there is real.
 - An "An error occurred" box is a finding: the library stops with `APP ERROR`; pull the environment's
   log (`check-logs`) and report it rather than recording around it.
 
@@ -210,8 +223,9 @@ which shows it better than the whole-screen video.
   5 sessions open. With no message right after a start, the runtime wasn't ready; the library
   retries once. (Deployed) wrong account or password, or the sign-in fields in settings don't match
   the environment's sign-in page.
-- **LOOK-ONLY**: the click would change data in the deployed environment. Use a change account, or
-  don't show that step.
+- **LOOK-ONLY**: the step would change data in the deployed environment: the control reads as a
+  change, or the app's save or delete request was refused at the network (the request is named). Use
+  a change account, or don't show that step.
 - **APP ERROR**: the app showed its error box or a server call failed. Report it (deployed: with the
   log); don't record around it.
 - **TOO LONG**: the steps ran past `maxSeconds` (300); the browser still signed out and saved.
