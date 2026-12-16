@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { findWorkspace, loadChromium } from "./lib/env.mjs";
 import { ensureFullFfmpeg, runFfmpeg } from "./lib/ffmpeg.mjs";
 import { plainText } from "./lib/present.mjs";
+import { TO_BT709, mp4Codec, durationOf, finishedChecks } from "./lib/media.mjs";
 
 export const REEL = { width: 1920, height: 1080, fps: 25, card: 3, background: "0x0f2747" };
 
@@ -46,16 +47,26 @@ export function reelPlan(spec, specPath = "") {
 export function joinFilter(n, { width, height, fps, background } = REEL) {
   const parts = [];
   for (let i = 0; i < n; i++) {
-    parts.push(`[${i}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=${background},setsar=1,fps=${fps},format=yuv420p[v${i}]`);
+    parts.push(`[${i}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=${background},setsar=1,fps=${fps},${TO_BT709}[v${i}]`);
   }
   return `${parts.join(";")};${Array.from({ length: n }, (_, i) => `[v${i}]`).join("")}concat=n=${n}:v=1:a=0[out]`;
 }
 
-/** Side by side, each half as wide, with a label bar above (input 2, a picture of the labels). */
-export function sideFilter({ width, height, fps, background } = REEL, bar = 90) {
-  const w = width / 2, h = height - bar;
+/**
+ * The side by side's size: two 16:9 halves, each half as wide as the reel, under the label bar. Both halves are the
+ * same size and nothing is padded for a 16:9 recording (SPB-173: they were letterboxed into a full-height frame).
+ */
+export function sideSize({ width } = REEL, bar = 90) {
+  const half = { w: width / 2, h: Math.round((width / 2) * 9 / 16 / 2) * 2 };
+  return { width, height: half.h + bar, half };
+}
+
+/** Side by side, both halves scaled to one size, with a label bar above (input 2, a picture of the labels). */
+export function sideFilter(opts = REEL, bar = 90) {
+  const { fps, background } = opts;
+  const { half: { w, h } } = sideSize(opts, bar);
   const fit = (i) => `[${i}:v]scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:color=${background},setsar=1,fps=${fps}[s${i}]`;
-  return `${fit(0)};${fit(1)};[s0][s1]hstack=inputs=2:shortest=0[pair];[2:v]scale=${width}:${bar},setsar=1[bar];[bar][pair]vstack=inputs=2:shortest=1,format=yuv420p[out]`;
+  return `${fit(0)};${fit(1)};[s0][s1]hstack=inputs=2:shortest=0[pair];[2:v]scale=${opts.width}:${bar},setsar=1[bar];[bar][pair]vstack=inputs=2:shortest=1,${TO_BT709}[out]`;
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -83,7 +94,16 @@ async function drawCards(cards, dir, { width, height }) {
   } finally { await b.close(); }
 }
 
-/** Build a reel: a title card (when titled), then a card and the video for each item, then an end card. Returns the path. */
+/** The check lines for a finished reel or side by side, with a contact sheet in .checks beside it. */
+function check(ff, out, expected) {
+  const dir = join(dirname(out), ".checks");
+  return finishedChecks(ff, out, { expected, sheet: join(dir, basename(out).replace(/\.mp4$/i, "") + ".png") });
+}
+
+/**
+ * Build a reel: a title card (when titled), then a card and the video for each item, then an end card. The suite's
+ * MP4 setting (bt709, same quality as a single MP4), then checked like a single video. Returns { out, lines }.
+ */
 export async function buildReel(plan, opts = REEL) {
   const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
   const tmp = mkdtempSync(join(tmpdir(), "reel-"));
@@ -96,28 +116,30 @@ export async function buildReel(plan, opts = REEL) {
     }
     if (plan.end) seq.push({ card: { title: plan.end } });
     const cards = seq.filter((s) => s.card).map((s) => s.card);
-    const files = await drawCards(cards, tmp, opts);
+    const files = cards.length ? await drawCards(cards, tmp, opts) : [];
     let ci = 0;
     const inputs = [];
     for (const s of seq) {
       if (s.card) inputs.push("-loop", "1", "-framerate", String(opts.fps), "-t", String(opts.card), "-i", files[ci++]);
       else inputs.push("-i", s.video);
     }
-    runFfmpeg(ff, [...inputs, "-filter_complex", joinFilter(seq.length, opts), "-map", "[out]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-movflags", "+faststart", "-an", plan.out]);
-    return plan.out;
+    const expected = seq.reduce((n, s) => n + (s.card ? opts.card : durationOf(ff, s.video)), 0);
+    runFfmpeg(ff, [...inputs, "-filter_complex", joinFilter(seq.length, opts), "-map", "[out]", ...mp4Codec(), "-an", plan.out]);
+    return { out: plan.out, lines: check(ff, plan.out, expected) };
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
-/** Before and after: one after the other with a card before each, or (side) next to each other under a label bar. */
-export async function buildBeforeAfter({ before, after, out, side = false, title = "", labels = ["Before", "After"] }, opts = REEL) {
+/** Before and after: one after the other with a card before each, or (side) next to each other under a label bar. Returns { out, lines }. */
+export async function buildBeforeAfter({ before, after, out, side = false, title = "", labels = ["Before", "After"], barImage = null }, opts = REEL) {
   if (!side) return buildReel({ out, title, subtitle: "", end: "", items: [{ video: before, title: labels[0] }, { video: after, title: labels[1] }] }, opts);
   const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
   const tmp = mkdtempSync(join(tmpdir(), "ba-"));
   try {
-    const [bar] = await drawCards([{ bar: labels }], tmp, { width: opts.width, height: 90 });
+    const [bar] = barImage ? [barImage] : await drawCards([{ bar: labels }], tmp, { width: opts.width, height: 90 });
+    const expected = Math.max(durationOf(ff, before), durationOf(ff, after));
     runFfmpeg(ff, ["-i", before, "-i", after, "-loop", "1", "-i", bar, "-filter_complex", sideFilter(opts, 90), "-map", "[out]", "-shortest",
-      "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-movflags", "+faststart", "-an", out]);
-    return out;
+      ...mp4Codec(), "-an", out]);
+    return { out, lines: check(ff, out, expected) };
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
@@ -128,12 +150,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (a.includes("--before")) {
       const before = val("--before"), after = val("--after"), out = val("--out");
       if (!before || !after || !out) throw new Error("usage: node reel.mjs --before <a> --after <b> --out <x.mp4> [--side] [--title \"...\" (one after the other only)]");
-      console.log(await buildBeforeAfter({ before, after, out, side: a.includes("--side"), title: val("--title") || "" }));
+      const r = await buildBeforeAfter({ before, after, out, side: a.includes("--side"), title: val("--title") || "" });
+      console.log([r.out, ...r.lines].join("\n"));
     } else {
       if (!a[0]) throw new Error("usage: node reel.mjs <spec.json>");
       const plan = reelPlan(JSON.parse(readFileSync(a[0], "utf8").replace(/^﻿/, "")), a[0]);
       if (!plan.items.length) throw new Error("REEL: no videos in the spec.");
-      console.log(await buildReel(plan));
+      const r = await buildReel(plan);
+      console.log([r.out, ...r.lines].join("\n"));
       console.log(`${plan.items.length} video(s): ${plan.items.map((i) => basename(i.video)).join(", ")}`);
     }
   } catch (e) { console.error(String(e.message || e)); process.exitCode = 1; }

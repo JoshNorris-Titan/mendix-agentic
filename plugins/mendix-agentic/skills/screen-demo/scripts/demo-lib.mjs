@@ -22,9 +22,12 @@
 // Never printed, logged or captioned.
 // Deployed: signIn(username, caption, { password }) on the environment's own sign-in page (the fields are
 // settings), the password from the caller or the env variable screenDemo.deployed.passwordEnv names. Look, don't
-// change: click() refuses a control that reads like a change (Approve, Submit, Save, ...) unless the account signed
-// in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check. click()
-// takes a Playwright locator as well as a widget name, so it is never needed.
+// change (SPB-169), unless the account signed in is one of screenDemo.deployed.changeAccounts (never on production):
+// the app's save and delete requests are refused at the network (a commit, a delete, a microflow whose name reads as
+// a change) and the run fails with LOOK-ONLY; click() also refuses a control that reads like a change (Approve,
+// Approved, Paid, Save, ...), and type(), pick() and radio() a widget whose name does. Close and Cancel go ahead.
+// Production (SPB-171): only with screenDemo.deployed.production: true; always look only, and the name checks
+// (screenDemo.mustNotAppear, the ON SCREEN scan) run there and nowhere else.
 // Start (SPB-151): finish() cuts the video so it opens where the first sign-in finished, not on the sign-in page.
 // d.mark() moves the start to now (before or after that); startDemo({ cutSignIn: false }) keeps the sign-in.
 // A later sign-in (switching people) stays in. End (SPB-162): the video ends where the steps ended, before the
@@ -36,14 +39,21 @@ import { fileURLToPath } from "node:url";
 import { cutRange } from "./trim.mjs";
 import {
   findWorkspace, readProject, resolveBase, stateAppUrl, resolveDeployedBase, deployedSettings, chooseTarget,
-  checkName, loadChromium, deployedClickAllowed,
+  checkName, loadChromium, deployedClickAllowed, isProduction, xasChange, readsAsChange, nameWords,
 } from "./lib/env.mjs";
 import {
   chooseKind, frameFor, outputDir, plainText, holdFor, captionSide, cuesFrom, toVtt, chaptersVtt, stepsMarkdown,
-  parseMasks, testDataIn, analyseFrames, checkLines,
+  parseMasks, testDataIn, analyseFrames, checkLines, parseMustNotAppear, mustNotAppearIn,
 } from "./lib/present.mjs";
 import { INSPECT_LAUNCH, openVideo, greyFrames, contactSheet } from "./lib/inspect.mjs";
 import { ensureFullFfmpeg, runFfmpeg, mp4Args } from "./lib/ffmpeg.mjs";
+
+/**
+ * For the suite's tests only: cutRange (so a test can make the cut fail), and routeTo, an address on this machine
+ * that a deployed environment's requests are answered from (the stand-in app), so the deployed paths can be tested
+ * without signing in anywhere real. routeTo is refused unless it is this machine.
+ */
+export const testHooks = { cutRange, routeTo: null };
 
 /** The Core 996 OneAccountPerRole account for a user role. */
 export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@example.invalid`;
@@ -116,11 +126,28 @@ function pageRuntime(cfg) {
       for (const m of masks) u = u.replace(m.re, m.to);
       if (u !== t) n.nodeValue = u;
     }
-    for (const el of root.querySelectorAll ? root.querySelectorAll("input[readonly],input[disabled]") : []) {
-      let u = el.value;
-      for (const m of masks) u = u.replace(m.re, m.to);
+    maskFields(root);
+  };
+  // SPB-171: inputs and text areas (not the one being typed in, never a password), tooltips, placeholders,
+  // aria-labels, alt text and the page title (which the drawn tab shows)
+  const maskStr = (t) => { let u = String(t); for (const m of masks) u = u.replace(m.re, m.to); return u; };
+  const ATTRS = ["title", "placeholder", "aria-label", "alt"];
+  const maskFields = (root) => {
+    if (!masks.length || !root) return;
+    const all = (q) => [...(root.matches?.(q) ? [root] : []), ...(root.querySelectorAll ? root.querySelectorAll(q) : [])];
+    for (const el of all("input, textarea")) {
+      if (ours(el) || el === document.activeElement || el.type === "password") continue;
+      const u = maskStr(el.value);
       if (u !== el.value) el.value = u;
     }
+    for (const el of all("[title], [placeholder], [aria-label], [alt]")) {
+      if (ours(el)) continue;
+      for (const a of ATTRS) {
+        const v = el.getAttribute(a);
+        if (v) { const u = maskStr(v); if (u !== v) el.setAttribute(a, u); }
+      }
+    }
+    if (document.title) { const u = maskStr(document.title); if (u !== document.title) document.title = u; }
   };
   const boot = () => {
     if (!document.getElementById("__demo_style")) {
@@ -142,6 +169,8 @@ function pageRuntime(cfg) {
         } finally { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }
       });
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+      // a value, an attribute or the title the app sets later (no text changes to see): look again, often
+      setInterval(() => maskFields(document.documentElement), 200);
     }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
@@ -273,6 +302,17 @@ function pageRuntime(cfg) {
       for (const o of document.querySelectorAll("[id^=__demo_]")) if (o.innerText) t = t.replace(o.innerText, "");
       return t;
     },
+    mask: (t) => (masks.length ? maskStr(t) : String(t)),
+    // the text, and what else a screen shows: values, titles, placeholders, aria-labels, alt texts, the page title
+    allText() {
+      const extra = [document.title];
+      for (const el of document.querySelectorAll("input, textarea, select")) if (!ours(el) && el.type !== "password") extra.push(el.value);
+      for (const el of document.querySelectorAll("[title], [placeholder], [aria-label], [alt]")) {
+        if (ours(el)) continue;
+        for (const a of ATTRS) { const v = el.getAttribute(a); if (v) extra.push(v); }
+      }
+      return { text: this.text(), extra: extra.filter(Boolean).join("\n") };
+    },
   };
 }
 
@@ -314,12 +354,44 @@ export async function startDemo(options = {}) {
   const chromium = loadChromium(root);
   const raw = record ? `${outDir}raw-${name}\\` : null;
   const projectSd = project.screenDemo || {};
-  const masks = parseMasks({ ...(projectSd.mask || {}), ...mask });
-  const hidden = [...(projectSd.hide || []), ...[].concat(hide)];
   const story = kind !== "proof";
+  // masks dress a demo or tutorial; a proof shows the app as it is (SPB-171)
+  const masks = story ? parseMasks({ ...(projectSd.mask || {}), ...mask }) : [];
+  const hidden = [...(projectSd.hide || []), ...[].concat(hide)];
+  // production: look only for everyone, and the name checks run there and nowhere else (SPB-171)
+  const prod = dev && isProduction(base, project);
+  const mustNot = prod ? parseMustNotAppear(projectSd.mustNotAppear) : [];
+  const routeTo = dev && testHooks.routeTo ? resolveBase(testHooks.routeTo) : null;
 
   let browser, ctx, p;
   const events = [];
+  const refused = [];        // requests the look-only guard refused (SPB-169)
+  let signedIn = false, account = "";
+  // look only: a deployed environment, unless a change account is signed in; production, always
+  const changeAccount = () => !!account && (devSet.changeAccounts || []).map((a) => String(a).toLowerCase()).includes(account.toLowerCase());
+  const lookOnlyNow = () => dev && (prod || !changeAccount());
+
+  // Look only (SPB-169): the app's save and delete requests to the app never leave the browser. Tests: a deployed
+  // address answered from the stand-in app (testHooks.routeTo).
+  async function networkGuard(route) {
+    const req = route.request();
+    const url = req.url();
+    if (req.method() === "POST" && /\/xas\//.test(url) && lookOnlyNow()) {
+      const change = xasChange(req.postData());
+      if (change) { refused.push(change); return route.abort("blockedbyclient"); }
+    }
+    if (routeTo && (url === base || url.startsWith(base + "/"))) {
+      try {
+        const r = await fetch(routeTo + url.slice(base.length), { method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer() ?? undefined, redirect: "manual" });
+        const headers = {};
+        r.headers.forEach((v, k) => { if (!["set-cookie", "content-encoding", "content-length"].includes(k)) headers[k] = v; });
+        const cookies = r.headers.getSetCookie?.() || [];
+        if (cookies.length) headers["set-cookie"] = cookies.join("\n");
+        return await route.fulfill({ status: r.status, headers, body: Buffer.from(await r.arrayBuffer()) });
+      } catch { return route.abort("failed").catch(() => {}); }
+    }
+    return route.continue().catch(() => {});
+  }
   try {
     if (raw) mkdirSync(raw, { recursive: true });
     // Playwright's own Ctrl-C handler would close the browser (and exit) before run() signs out: run() handles signals
@@ -331,6 +403,7 @@ export async function startDemo(options = {}) {
     ctx.setDefaultTimeout(timeout);
     await ctx.addInitScript(pageRuntime, { hide: hidden, masks, zoom: frame.zoom });
     await ctx.exposeBinding("__demoEvent", (_src, ev) => events.push({ ...ev, when: Date.now() }));
+    if (dev) await ctx.route("**/*", networkGuard);
     p = await ctx.newPage();
   } catch (e) {
     await browser?.close().catch(() => {});
@@ -355,21 +428,34 @@ export async function startDemo(options = {}) {
     if (!xas(r)) return;
     inflight = Math.max(0, inflight - 1);
     const why = r.failure()?.errorText || "no answer";
-    if (!/ERR_ABORTED/i.test(why)) appErrors.push(`a server call failed (${why})`); // aborted: a navigation cancelled it
+    if (!/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/i.test(why)) appErrors.push(`a server call failed (${why})`); // aborted: a navigation cancelled it
   });
   // with no cut, the video starts at the first page, not the blank one before it
   let firstPageAt = null;
   p.on("load", () => { if (firstPageAt === null && !/^about:/.test(p.url())) firstPageAt = elapsed(); });
   p.on("response", (r) => { if (xas(r.request()) && r.status() >= 500) appErrors.push(`the server answered ${r.status()}`); });
-  let signedIn = false, account = "", current = "", currentStep = null, pinned = false, side = captionPosition === "top" ? "top" : "bottom";
+  let current = "", currentStep = null, pinned = false, side = captionPosition === "top" ? "top" : "bottom";
   let tabOn = false, signOutProblem = "";
 
   /** Start the finished video here instead of where the first sign-in finished. A title card shows here. */
   function mark() { startAt = elapsed(); startUrl = p.url(); if (story && title) cardDue = true; }
   const signInDone = () => { if (cutSignIn && startAt === null) mark(); };
 
-  const wait = (ms) => p.waitForTimeout(ms);
-  const modal = () => p.locator(MODAL_OR_PAGE).last();
+  // Stopped (TOO LONG, Ctrl-C, SPB-168): the body's next step throws instead of acting, while finish() signs out and
+  // saves. Every helper the body can call checks it before it acts, and a wait ends at once.
+  let stopped = "", onStop;
+  const stopSignal = new Promise((r) => { onStop = r; });
+  function stop(why) { if (!stopped) { stopped = why; onStop(); } }
+  function guard() { if (stopped) throw new Error(`STOPPED (${stopped}): nothing more is done on screen`); }
+  const sleep = (ms) => p.waitForTimeout(ms);
+  async function wait(ms) {
+    guard();
+    const s = sleep(ms);
+    s.catch(() => {});
+    await Promise.race([s, stopSignal]);
+    guard();
+  }
+  const modal =() => p.locator(MODAL_OR_PAGE).last();
   const vh = frame.height;
 
   /** Show the title card when the video has just started (after the first sign-in or mark()). */
@@ -385,11 +471,12 @@ export async function startDemo(options = {}) {
     if (keep && current) { drainEvents(); if (current) { logCaption(""); current = ""; } } // the subtitle ends where the end card covers it
     await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag }).catch(() => {});
     // the title card opens the video: it starts once the card has faded in, not on the page before it
-    if (opens) { await wait(450); startAt = elapsed(); await wait(Math.max(0, seconds * 1000 - 450)); }
-    else await wait(seconds * 1000);
+    // (sleep, not wait: the end card is shown by finish(), after a stop too)
+    if (opens) { await sleep(450); startAt = elapsed(); await sleep(Math.max(0, seconds * 1000 - 450)); }
+    else await sleep(seconds * 1000);
     if (keep) return; // the end card stays up: the video ends on it
     await p.evaluate(() => window.__demo?.uncard()).catch(() => {});
-    await wait(450);
+    await sleep(450);
   }
 
   /** A chapter card, and a chapter in the chapters file. */
@@ -411,11 +498,17 @@ export async function startDemo(options = {}) {
     }
     await wait(pause);
     await checkErrors();
-    if (story && record) await scanScreen();
+    if (prod) await scanScreen();
+  }
+
+  function lookOnlyError() {
+    const r = refused.splice(0);
+    return new Error(`LOOK-ONLY: the app tried to change data (${r.join(" / ")}) on the ${prod ? "production" : "deployed"} environment, and ${prod ? "production is always look only" : `${account || "nobody signed in"} is not in screenDemo.deployed.changeAccounts`}; the request was refused. Leave the step out, or use a change account (not on production).`);
   }
 
   async function checkErrors() {
-    if (appErrors.length) { const e = appErrors.splice(0); throw new Error(`APP ERROR: ${e.join(" / ")}`); }
+    if (refused.length) throw lookOnlyError();
+    if (appErrors.length){ const e = appErrors.splice(0); throw new Error(`APP ERROR: ${e.join(" / ")}`); }
     const box = await p.evaluate(({ sel, re }) => {
       const r = new RegExp(re, "i");
       const vis = (n) => n && (n.offsetParent !== null || n.getClientRects().length);
@@ -427,10 +520,20 @@ export async function startDemo(options = {}) {
     if (box) throw new Error(`APP ERROR: the app showed an error: ${box.replace(/\s+/g, " ")}`);
   }
 
+  // Production only (SPB-171): the project's mustNotAppear list over the page's text, its inputs' values, its titles,
+  // placeholders, aria-labels and alt texts and the page title (a match stops the run, and no MP4 is made); and for a
+  // demo or tutorial, test-looking names and addresses, listed under ON SCREEN.
+  const nameHits = [];
   async function scanScreen() {
-    const text = await p.evaluate(() => window.__demo?.text() || "").catch(() => "");
-    for (const t of testDataIn(text)) if (!seen.has(t)) seen.set(t, elapsed());
+    const s = await p.evaluate(() => window.__demo?.allText() || { text: "", extra: "" }).catch(() => ({ text: "", extra: "" }));
+    if (story) for (const t of testDataIn(s.text)) if (!seen.has(t)) seen.set(t, elapsed());
+    const hits = mustNotAppearIn(`${s.text}\n${s.extra}`, mustNot);
+    if (hits.length) {
+      for (const h of hits) if (!nameHits.includes(h)) nameHits.push(h);
+      throw mustNotError();
+    }
   }
+  const mustNotError = () => new Error(`MUST NOT APPEAR: ${nameHits.map(quoted).join(", ")} on screen on production (screenDemo.mustNotAppear); the run stops and no MP4 is made. Mask or hide it, or leave that screen out.`);
 
   async function paint() {
     await p.evaluate(({ text, side, step, pin }) => window.__demo?.caption(text, { side, step, pin }), { text: current, side, step: currentStep, pin: pinned }).catch(() => {});
@@ -466,7 +569,7 @@ export async function startDemo(options = {}) {
         }
         const [img, title] = el.firstChild.children;
         if (icon) { if (img.src !== icon) img.src = icon; img.style.visibility = "visible"; } else img.style.visibility = "hidden";
-        title.textContent = document.title;
+        title.textContent = window.__demo?.mask(document.title) ?? document.title;
       };
       draw();
       clearInterval(window.__demoTabTimer);
@@ -560,7 +663,7 @@ export async function startDemo(options = {}) {
   const label = (t) => (typeof t === "string" ? t : "the element");
   async function act(t, opts, fn) {
     await flushCard();
-    try { return await fn(); } catch (e) {
+    try { guard(); return await fn(); } catch (e) {
       if (e?.name === "TimeoutError") {
         // Playwright's call log says why it waited (not visible, covered by another element, ...): keep its last line
         const why = String(e.message || "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("- ")).pop();
@@ -574,6 +677,7 @@ export async function startDemo(options = {}) {
   async function go(path, text, opts = {}) {
     if (opts.user || opts.role || opts.case) throw new Error("go's { user, role, case } were for the retired mirror; sign in with signIn().");
     await flushCard();
+    guard();
     await p.goto(urlFor(base, path));
     await settle(1200);
     if (text !== undefined) await caption(text);
@@ -597,13 +701,15 @@ export async function startDemo(options = {}) {
     await user.pressSequentially(username, { delay: 80 });
     await p.locator(devSet.passwordField || "#passwordInput").first().fill(password);
     await wait(600);
+    guard();
     await p.locator(button).first().click();
+    // the credentials are sent: from here a sign-out is owed, whatever happens next (an app error, a stop; SPB-168)
+    signedIn = true;
+    account = username;
     await p.waitForFunction((b) => !document.querySelector(b), button, { timeout: 15000 }).catch(() => {});
     await settle(1500);
-    if ((await p.locator(button).count()) > 0) throw new Error(`SIGN-IN FAILED as ${username} on the deployed environment.`);
-    signedIn = true;
+    if ((await p.locator(button).count()) > 0) { signedIn = false; account = ""; throw new Error(`SIGN-IN FAILED as ${username} on the deployed environment.`); }
     if (finishing) { await signOut().catch(() => {}); throw new Error("STOPPED: the run had already ended"); }
-    account = username;
     if (tabOn) await paintTab(true);
     if (text !== undefined) await caption(text);
     signInDone();
@@ -626,7 +732,11 @@ export async function startDemo(options = {}) {
       await p.goto(urlFor(base, "/login.html"));
       await p.fill("#usernameInput", email);
       await p.fill("#passwordInput", password);
+      guard();
       await p.click("#loginButton");
+      // the credentials are sent: from here a sign-out is owed (SPB-168)
+      signedIn = true;
+      account = email;
       await p.waitForURL((u) => !u.pathname.endsWith("/login.html"), { timeout: 15000 }).catch(() => {});
     };
     await attempt();
@@ -637,11 +747,11 @@ export async function startDemo(options = {}) {
       await attempt();
     }
     if (p.url().endsWith("/login.html")) {
+      signedIn = false;
+      account = "";
       throw new Error(`SIGN-IN FAILED as ${email}: the account is not seeded (Core 996 OneAccountPerRole), the password is wrong, or 5 sessions are already open (restart the local app).`);
     }
-    signedIn = true;
     if (finishing) { await signOut().catch(() => {}); throw new Error("STOPPED: the run had already ended"); }
-    account = email;
     await settle(1500);
     if (text !== undefined) await caption(text);
     signInDone();
@@ -661,12 +771,19 @@ export async function startDemo(options = {}) {
     return ok;
   }
 
+  const whoMayNot = () => (prod ? "production is always look only" : `${account || "nobody signed in"} is not in screenDemo.deployed.changeAccounts`);
   async function lookOnly(el, what) {
-    if (!dev) return;
+    if (!lookOnlyNow()) return;
     const text = await el.evaluate((n) => [n.innerText, n.getAttribute("aria-label"), n.title, n.value].filter(Boolean).join(" ")).catch(() => "");
-    if (!deployedClickAllowed(text, account, devSet.changeAccounts, typeof what === "string" ? what : "")) {
-      throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${label(what)}) may change data on the deployed environment, and ${account || "nobody signed in"} is not in screenDemo.deployed.changeAccounts. Navigate with go() instead, or leave the step out.`);
+    if (!deployedClickAllowed(text, account, [], typeof what === "string" ? what : "")) {
+      throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${label(what)}) may change data on the ${prod ? "production" : "deployed"} environment, and ${whoMayNot()}. Navigate with go() instead, or leave the step out.`);
     }
+  }
+  // type(), pick(), radio() (SPB-169): a widget whose name reads as a change is refused; what is typed or picked is
+  // the viewer's choice, not a command. An on-change action that saves is stopped by the network guard.
+  function lookOnlyName(t, what) {
+    if (!lookOnlyNow() || typeof t !== "string" || !readsAsChange(nameWords(t))) return;
+    throw new Error(`LOOK-ONLY: ${what} "${t}" may change data on the ${prod ? "production" : "deployed"} environment, and ${whoMayNot()}. Leave the step out.`);
   }
 
   /** Click a widget by its Mendix name (`mx-name-<name>`) or a locator, inside the top popup when inModal. Deployed: look only (see the top). */
@@ -679,6 +796,7 @@ export async function startDemo(options = {}) {
       await placeFor(el);
       await el.scrollIntoViewIfNeeded().catch(() => {});
       await showPointer(el);
+      guard();
       await el.click({ timeout: opts.timeout ?? timeout });
       await settle(pause);
     });
@@ -729,12 +847,15 @@ export async function startDemo(options = {}) {
   async function type(t, text, opts = {}) {
     const { commit = true } = opts;
     return act(t, opts, async () => {
+      lookOnlyName(t, "typing into");
       const box = typeof t === "string" ? resolve(t, { ...opts, sub: ":is(input, textarea)" }) : t;
       await placeFor(box);
       await showPointer(box);
+      guard();
       await box.click({ timeout: opts.timeout ?? timeout });
       await box.fill("");
       await box.pressSequentially(String(text), { delay: 60 });
+      guard();
       if (commit) await box.press("Tab");
       await settle(500);
     });
@@ -752,6 +873,7 @@ export async function startDemo(options = {}) {
   async function pick(t, text, opts = {}) {
     const { inModal = true, exact = false } = opts;
     return act(t, { ...opts, inModal }, async () => {
+      lookOnlyName(t, "picking in");
       const open = typeof t === "string" ? (inModal ? modal() : p).locator(selectors.comboOpen(t)).filter({ visible: true }).first() : t;
       await placeFor(open);
       await showPointer(open);
@@ -767,6 +889,7 @@ export async function startDemo(options = {}) {
       }
       await option.scrollIntoViewIfNeeded().catch(() => {});
       await showPointer(option);
+      guard();
       await option.click({ timeout: opts.timeout ?? timeout });
       await wait(600);
       await closeMenu();
@@ -778,12 +901,13 @@ export async function startDemo(options = {}) {
   async function pickNth(t, indexes, opts = {}) {
     const { inModal = true } = opts;
     return act(t, { ...opts, inModal }, async () => {
+      lookOnlyName(t, "picking in");
       const open = (inModal ? modal() : p).locator(selectors.comboOpen(t)).filter({ visible: true }).first();
       await placeFor(open);
       await showPointer(open);
       await open.click();
       await wait(600);
-      for (const i of [].concat(indexes)) { await p.locator(OPTION).nth(i).click(); await wait(400); }
+      for (const i of [].concat(indexes)) { guard(); await p.locator(OPTION).nth(i).click(); await wait(400); }
       await closeMenu();
       await settle(400);
     });
@@ -793,9 +917,11 @@ export async function startDemo(options = {}) {
   async function radio(t, text, opts = {}) {
     const { inModal = true } = opts;
     return act(t, { ...opts, inModal }, async () => {
+      lookOnlyName(t, "choosing in");
       const el = (inModal ? modal() : p).locator(selectors.radioLabel(t), { hasText: text }).filter({ visible: true }).first();
       await placeFor(el);
       await showPointer(el);
+      guard();
       await el.click();
       await settle(600);
     });
@@ -852,6 +978,7 @@ export async function startDemo(options = {}) {
     return act(r, {}, async () => {
       await placeFor(r);
       await showPointer(r);
+      guard();
       await r.dblclick();
       await settle(1200);
     });
@@ -875,10 +1002,11 @@ export async function startDemo(options = {}) {
     const btn = box.locator("button").filter({ hasText: exactText(text) }).filter({ visible: true }).last();
     if (!(await btn.count())) return false;
     // Deployed, a box with more than one button is a question (a confirmation), not a message: look only.
-    if (dev && (await box.locator(".modal-footer button").count().catch(() => 0)) > 1 && !deployedClickAllowed("", account, devSet.changeAccounts)) {
-      throw new Error("LOOK-ONLY: the open box asks a question on the deployed environment; answering it may change data.");
+    if (lookOnlyNow() && (await box.locator(".modal-footer button").count().catch(() => 0)) > 1) {
+      throw new Error(`LOOK-ONLY: the open box asks a question on the ${prod ? "production" : "deployed"} environment; answering it may change data.`);
     }
     await showPointer(btn);
+    guard();
     await btn.click();
     await settle(600);
     return true;
@@ -948,10 +1076,17 @@ export async function startDemo(options = {}) {
     rmSync(raw, { recursive: true, force: true });
     const head = [dest];
     const from = startAt > 0.5 ? startAt : (firstPageAt ?? 0);
-    let cut = true;
-    try { cutRange(dest, from, endAt); } catch (e) {
+    let cut = true, startNotCut = "";
+    try {
+      // the video's clock starts a moment after ours: an end a little past its last frame cuts the start alone
+      try { testHooks.cutRange(dest, from, endAt); } catch (e) {
+        if (!(from > 0 && endAt !== null && /^PAST-THE-END: the end\b/.test(String(e.message)))) throw e;
+        testHooks.cutRange(dest, from, null);
+      }
+    } catch (e) {
       cut = from === 0;
       const why = String(e.stderr || "").trim().split("\n").pop() || String(e.message || e).split("\n")[0];
+      if (from > 0) startNotCut = why;
       lines.push(`NOT CUT (${from > 0 ? "the video still opens on the sign-in" : "the end was not trimmed"}): ${why}`);
     }
     const offset = cut ? from : 0;
@@ -983,10 +1118,17 @@ export async function startDemo(options = {}) {
     } catch (e) {
       lines.push(`CHECKS NOT RUN: ${String(e.message || e).split("\n")[0]}`);
     }
-    if (story && seen.size) lines.push(`ON SCREEN (test data or addresses; mask or hide them): ${[...seen.keys()].join(" | ")}`);
+    // production only (seen is filled there and nowhere else)
+    if (prod && story && seen.size) lines.push(`ON SCREEN (test data or addresses; mask or hide them): ${[...seen.keys()].join(" | ")}`);
     if (pageErrors.length) lines.push(`PAGE ERRORS: ${pageErrors.join(" / ")}`);
-    // a copy that plays in PowerPoint and Teams
-    if (mp4 ?? story) {
+    // a copy that plays in PowerPoint and Teams; never one that still opens on the sign-in, or shows a name that
+    // must not appear (SPB-171)
+    const held = [
+      startNotCut && `the sign-in could not be cut out (${startNotCut}), so the video still opens on it`,
+      nameHits.length && `${nameHits.map(quoted).join(", ")} appeared on screen on production (screenDemo.mustNotAppear)`,
+    ].filter(Boolean).join(", and ");
+    if ((mp4 ?? story) && held) lines.push(`NO MP4: ${held}; no copy to share was made. Fix that and record it again.`);
+    else if (mp4 ?? story) {
       try {
         const ff = ensureFullFfmpeg(process.env, { log: (m) => process.stderr.write(m + "\n") });
         runFfmpeg(ff, mp4Args(dest, `${stem}.mp4`));
@@ -996,33 +1138,57 @@ export async function startDemo(options = {}) {
     return [...head, ...lines].join("\n");
   }
 
-  /** Run the demo body (after setup, off camera); always signs out and saves, even when a step throws, the run takes too long, or on Ctrl-C. Then teardown, off camera. */
+  /**
+   * Run the demo body (after setup, off camera); always signs out and saves, even when a step throws, the run takes too
+   * long, or on Ctrl-C. Then teardown, off camera (on Ctrl-C too). A stopped run stops: the body's next step throws.
+   */
   async function run(body) {
-    let failed = null;
-    const onSignal = async () => { try { console.log(await finish()); } finally { process.exit(130); } };
+    let failed = null, signalled = null;
+    let tornDown = null;
+    const tearDown = () => (tornDown ||= (async () => {
+      if (!teardown) return "";
+      try { await offCamera(teardown, "teardown"); return ""; } catch (e) { return `\nTEARDOWN FAILED: ${String(e.message || e).split("\n")[0]}`; }
+    })());
+    const saved = () => finish().catch((e) => `SAVE FAILED: ${String(e.message || e).split("\n")[0]}`);
+    // Ctrl-C (SPB-168): stop the body, sign out and save, run the teardown, then exit
+    const onSignal = (sig) => (signalled ||= (async () => {
+      stop(sig === "SIGTERM" || sig === "SIGBREAK" ? sig : "Ctrl-C");
+      let out = await saved();
+      out += await tearDown();
+      console.log(out);
+      process.exit(130);
+    })());
     const signals = ["SIGINT", "SIGTERM", "SIGBREAK"].filter((s) => process.platform === "win32" || s !== "SIGBREAK");
-    for (const s of signals) process.once(s, onSignal);
+    const handlers = signals.map((s) => [s, () => onSignal(s)]);
+    for (const [s, h] of handlers) process.once(s, h);
     let timer;
     try {
       if (setup) await offCamera(setup, "setup");
-      // a body stopped by the time limit fails later, when its browser closes; that failure is expected, not a crash
+      // a body stopped by the time limit throws at its next step; that failure is expected, not a crash
       const work = Promise.resolve().then(body);
       work.catch(() => {});
       await Promise.race([
         work,
-        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`TOO LONG: the steps ran past ${maxSeconds} s (startDemo({ maxSeconds }))`)), maxSeconds * 1000); }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            const why = `TOO LONG: the steps ran past ${maxSeconds} s (startDemo({ maxSeconds }))`;
+            stop(why);
+            reject(new Error(why));
+          }, maxSeconds * 1000);
+        }),
       ]);
     } catch (e) { failed = String(e.message || e).split("\n")[0]; }
     clearTimeout(timer);
+    // a refused save or a name seen after the last step's checks still fails the run
+    if (!failed && refused.length) failed = lookOnlyError().message;
+    if (!failed && nameHits.length) failed = mustNotError().message;
+    // after Ctrl-C the signal handler finishes, tears down and exits; nothing here may end the process first
+    if (signalled) await new Promise(() => {});
     let out;
-    try { out = await finish(); } catch (e) {
-      out = `SAVE FAILED: ${String(e.message || e).split("\n")[0]}`;
-    } finally {
-      for (const s of signals) process.removeListener(s, onSignal);
+    try { out = await saved(); } finally {
+      for (const [s, h] of handlers) process.removeListener(s, h);
     }
-    if (teardown) {
-      try { await offCamera(teardown, "teardown"); } catch (e) { out += `\nTEARDOWN FAILED: ${String(e.message || e).split("\n")[0]}`; }
-    }
+    out += await tearDown();
     if (failed) throw new Error(`STEP FAILED: ${failed}\nPartial video: ${out}`);
     return out;
   }
@@ -1033,9 +1199,10 @@ export async function startDemo(options = {}) {
     await s.run(() => fn(s));
   }
 
+  // what the body calls: each refuses to act once the run is stopped (SPB-168); finish() and run() are not stopped
+  const stoppable = { wait, settle, caption, say, step, chapter, card, tab, go, signIn, click, hover, point, highlight, zoom, type, pick, pickNth, radio, filter, clearFilter, sortBy, statusFilter, dbl, scrollSideways, ok, probe, shot };
+  for (const [k, fn] of Object.entries(stoppable)) stoppable[k] = async (...a) => { guard(); return fn(...a); };
   return {
-    page: p, base, target, kind, outDir, frame, wait, settle, modal, caption, say, step, chapter, card, tab, mark, go,
-    signIn, signOut, click, hover, point, highlight, zoom, type, pick, pickNth, radio, filter, clearFilter, sortBy,
-    statusFilter, row, dbl, scrollSideways, ok, probe, shot, finish, run,
+    page: p, base, target, kind, outDir, frame, modal, row, mark, signOut, finish, run, production: prod, ...stoppable,
   };
 }

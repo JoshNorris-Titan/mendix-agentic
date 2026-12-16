@@ -173,7 +173,29 @@ export function applyMasks(text, masks) {
   return t;
 }
 
-// Words that give away test data, and email addresses. A demo or tutorial lists what it saw so it can be masked.
+/**
+ * The project's screenDemo.mustNotAppear list (SPB-171): names and details that must never be in a production
+ * recording. Each entry is plain text (any case; whole words when it starts and ends with a letter or digit) or
+ * /pattern/flags. Returns [{ label, re }].
+ */
+export function parseMustNotAppear(list = []) {
+  return [].concat(list || []).filter((x) => typeof x === "string" && x.trim()).map((x) => {
+    const m = /^\/(.+)\/([a-z]*)$/.exec(x);
+    if (m) return { label: x, re: new RegExp(m[1], m[2].replace("g", "")) };
+    const esc = x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const word = /^\w/.test(x) && /\w$/.test(x);
+    return { label: x, re: new RegExp(word ? `\\b${esc}\\b` : esc, "i") };
+  });
+}
+
+/** The entries of a parsed mustNotAppear list found in text (labels, in list order). */
+export function mustNotAppearIn(text, rules) {
+  const t = String(text || "");
+  return rules.filter((r) => r.re.test(t)).map((r) => r.label);
+}
+
+// Words that give away test data, and email addresses. A demo or tutorial on production lists what it saw so it can
+// be masked; on any other target nothing is checked (SPB-171: dev and test hold test data).
 export const TEST_WORDS = /\b(e2e|test(?:ing)?|tester|demo|dummy|manual|seed(?:ed)?|renamed|lorem|ipsum|blah|asdf|qwerty|qa|regression|load test)\b/i;
 export const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 

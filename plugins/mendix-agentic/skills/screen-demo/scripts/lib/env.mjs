@@ -53,15 +53,43 @@ export function deployedSettings(project = {}) {
 /**
  * A deployed environment: screenDemo.deployed.url and nothing else. An explicit base must be that same address.
  * Refused: no address set, plain http, this machine, a user name or password in it, and anything that may be
- * production. A Mendix Cloud environment other than production is <subdomain>-<environment>.mendixcloud.com, where
- * <subdomain> is the project's cloud.subdomain (required for a mendixcloud.com address: without it production, which
- * is <subdomain>.mendixcloud.com, can't be told apart, since an app name may itself hold a dash) and <environment> is
- * not production or prod. A free sandbox is <app>-sandbox.mxapps.io. A custom domain can't be told apart from
- * production, so it is refused. The address is used as its origin: any path, query or fragment is dropped.
+ * production, unless the project says it is production (screenDemo.deployed.production: true, SPB-171). A Mendix
+ * Cloud environment other than production is <subdomain>-<environment>.mendixcloud.com, where <subdomain> is the
+ * project's cloud.subdomain (required for a mendixcloud.com address: without it production, which is
+ * <subdomain>.mendixcloud.com, can't be told apart, since an app name may itself hold a dash) and <environment>
+ * holds no production word (prod, production, prd, live: "prod-eu" counts). A free sandbox is
+ * <app>-sandbox.mxapps.io. A custom domain can't be told apart from production, so it is refused. The address is
+ * used as its origin: any path, query or fragment is dropped.
  */
-const PRODUCTION_ENV = /^(production|prod|prd|live)$/;
+// a production word as a whole part of a name: "prod", "app-prod-eu", "live"; not "product" or "delivery"
+const PRODUCTION_WORD = /(^|[^a-z0-9])(production|prod|prd|live)([^a-z0-9]|$)/i;
+
+/**
+ * Whether a deployed address is production (SPB-171): the project says so (screenDemo.deployed.production: true),
+ * or a production word is a part of the environment's name (screenDemo.deployed.environment, or the part of a
+ * mendixcloud.com address after cloud.subdomain) or of the address itself, or it is <cloud.subdomain>.mendixcloud.com.
+ * Only a deployed address can be production; this machine never is.
+ */
+export function isProduction(base, project = {}) {
+  const d = deployedSettings(project);
+  if (d.production === true) return true;
+  if (PRODUCTION_WORD.test(String(d.environment || ""))) return true;
+  let host = "";
+  try { host = hostOf(new URL(String(base))); } catch { return false; }
+  if (!host || LOCAL.includes(host)) return false;
+  const sub = String(project.cloud?.subdomain ?? "").toLowerCase();
+  if (sub && host.endsWith(".mendixcloud.com")) {
+    const name = host.slice(0, -".mendixcloud.com".length);
+    if (name === sub) return true;
+    // the app's own name may hold a production-looking word; only the environment's part counts
+    if (name.startsWith(`${sub}-`)) return PRODUCTION_WORD.test(name.slice(sub.length + 1));
+  }
+  return PRODUCTION_WORD.test(host);
+}
+
 export function resolveDeployedBase(explicit, project = {}) {
-  const set = deployedSettings(project).url;
+  const settings = deployedSettings(project);
+  const set = settings.url;
   if (!set) throw new Error('NO-DEPLOYED-URL: set "screenDemo": { "deployed": { "url": "https://<app>-<env>.mendixcloud.com" } } in .claude/mendix-project.json.');
   const u = parse(String(set).trim());
   const shown = String(set).trim();
@@ -71,17 +99,21 @@ export function resolveDeployedBase(explicit, project = {}) {
   const base = u.origin;
   const host = hostOf(u);
   if (LOCAL.includes(host)) throw new Error(`REFUSED: ${base} is this machine; that is target "app".`);
-  const cloud = host.endsWith(".mendixcloud.com") ? host.slice(0, -".mendixcloud.com".length) : null;
-  const sandbox = host.endsWith(".mxapps.io") ? host.slice(0, -".mxapps.io".length) : null;
-  if (cloud !== null) {
-    const sub = String(project.cloud?.subdomain ?? "").toLowerCase();
-    if (!sub) throw new Error(`REFUSED: ${base} may be production: set "cloud": { "subdomain": "<app>" } in .claude/mendix-project.json, so a deployed environment (<app>-<environment>.mendixcloud.com) can be told from production (<app>.mendixcloud.com).`);
-    if (cloud === sub) throw new Error(`REFUSED: ${base} is production. screen-demo records a deployed development, sandbox or test environment only.`);
-    const env = cloud.startsWith(`${sub}-`) ? cloud.slice(sub.length + 1) : null;
-    if (!env || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(env)) throw new Error(`REFUSED: ${base} is not one of this app's environments (${sub}-<environment>.mendixcloud.com); it may be production.`);
-    if (PRODUCTION_ENV.test(env)) throw new Error(`REFUSED: ${base} names a production environment ("${env}").`);
-  } else if (sandbox === null || !/^[a-z0-9][a-z0-9-]*-sandbox$/.test(sandbox) || /--/.test(sandbox)) {
-    throw new Error(`REFUSED: ${base} is not a non-production Mendix Cloud address (<app>-<environment>.mendixcloud.com, or <app>-sandbox.mxapps.io); it may be production.`);
+  // production only when the project says so: then it is recorded look only, and the name checks run
+  if (settings.production !== true) {
+    const cloud = host.endsWith(".mendixcloud.com") ? host.slice(0, -".mendixcloud.com".length) : null;
+    const sandbox = host.endsWith(".mxapps.io") ? host.slice(0, -".mxapps.io".length) : null;
+    if (cloud !== null) {
+      const sub = String(project.cloud?.subdomain ?? "").toLowerCase();
+      if (!sub) throw new Error(`REFUSED: ${base} may be production: set "cloud": { "subdomain": "<app>" } in .claude/mendix-project.json, so a deployed environment (<app>-<environment>.mendixcloud.com) can be told from production (<app>.mendixcloud.com).`);
+      if (cloud === sub) throw new Error(`REFUSED: ${base} is production. screen-demo records a deployed development, sandbox or test environment only, unless "screenDemo": { "deployed": { "production": true } } says it is production.`);
+      const env = cloud.startsWith(`${sub}-`) ? cloud.slice(sub.length + 1) : null;
+      if (!env || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(env)) throw new Error(`REFUSED: ${base} is not one of this app's environments (${sub}-<environment>.mendixcloud.com); it may be production.`);
+      if (PRODUCTION_WORD.test(env)) throw new Error(`REFUSED: ${base} names a production environment ("${env}").`);
+    } else if (sandbox === null || !/^[a-z0-9][a-z0-9-]*-sandbox$/.test(sandbox) || /--/.test(sandbox)) {
+      throw new Error(`REFUSED: ${base} is not a non-production Mendix Cloud address (<app>-<environment>.mendixcloud.com, or <app>-sandbox.mxapps.io); it may be production.`);
+    }
+    if (isProduction(base, project)) throw new Error(`REFUSED: ${base} may be production (a production word in its address or screenDemo.deployed.environment).`);
   }
   if (explicit) {
     let other = null;
@@ -135,10 +167,40 @@ export function loadChromium(_root, env = process.env) {
   return createRequire(pkg)("playwright").chromium;
 }
 
-// Words on a button (its caption, label, title or widget name) that change data. In a deployed environment, a click
-// on a control that reads like this, or that has no caption at all (an icon: it can't be told apart), is refused
-// unless the signed-in account is one of screenDemo.deployed.changeAccounts. A seatbelt, not a sandbox: d.page bypasses it.
-export const CHANGE_WORDS = /\b(approve|submit|reject|decline|accept|save|delete|remove|export|import|upload|send|process|confirm|complete|post|publish|forgot|reset|register|sign up|new|create|add|update|apply|generate|run|execute|clock|close|cancel|yes|proceed|assign|unassign|archive|restore|deactivate|activate|lock|unlock|copy|duplicate|merge|move|pay|order|book)\b/i;
+// Words on a control (its caption, label, title or widget name) that change data, in their usual forms (SPB-169):
+// "Approve" also catches Approved, Approving and Approval; "Pay" catches Paid. In a deployed environment, a click on
+// a control that reads like this, or that has no caption at all (an icon: it can't be told apart), is refused unless
+// the signed-in account is one of screenDemo.deployed.changeAccounts (never on production). Close and Cancel only
+// leave a screen, so they go ahead. A seatbelt: the network guard (xasChange) is what stops a save.
+export const CHANGE_BASE = [
+  "approve", "submit", "reject", "decline", "accept", "save", "delete", "remove", "export", "import", "upload", "send",
+  "process", "confirm", "complete", "post", "publish", "forgot", "reset", "register", "sign up", "new", "create", "add",
+  "update", "apply", "generate", "run", "execute", "clock", "yes", "proceed", "assign", "unassign", "archive", "restore",
+  "deactivate", "activate", "lock", "unlock", "copy", "duplicate", "merge", "move", "pay", "order", "book", "commit",
+  "rename", "set", "void", "finalize", "finalise", "transfer", "refund",
+];
+// irregular forms and nouns the rules below don't make
+const CHANGE_EXTRA = ["paid", "sent", "ran", "approval", "removal", "submission", "deletion", "creation", "rejection", "cancellation"];
+
+/** A word's forms: approve -> approve, approved, approving; submit -> submitted, submitting; copy -> copied, copies. */
+export function wordForms(w) {
+  if (/\s/.test(w)) return [w];
+  const out = new Set([w]);
+  if (/[^aeiou]y$/.test(w)) { out.add(w.slice(0, -1) + "ied"); out.add(w.slice(0, -1) + "ies"); out.add(w + "ing"); }
+  else {
+    const stem = w.endsWith("e") ? w.slice(0, -1) : w;
+    out.add(stem + "ed"); out.add(stem + "ing");
+    // a short final syllable doubles its last letter: submitted, running, setting
+    if (/[^aeiou][aeiou][bdgklmnprt]$/.test(w)) { out.add(w + w.at(-1) + "ed"); out.add(w + w.at(-1) + "ing"); }
+  }
+  return [...out];
+}
+
+export const CHANGE_WORDS = new RegExp(`\\b(${[...CHANGE_BASE.flatMap(wordForms), ...CHANGE_EXTRA]
+  .sort((a, b) => b.length - a.length).map((x) => x.replace(/ /g, "\\s+")).join("|")})\\b`, "i");
+
+/** Whether text (a caption, a widget name's words, a microflow name's words) reads as a change. */
+export const readsAsChange = (text) => CHANGE_WORDS.test(String(text || "").replace(/_/g, " "));
 
 /** A widget name's words: "btnApproveWeek" -> "btn approve week". */
 export const nameWords = (name) => String(name || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_\-.]+/g, " ").toLowerCase();
@@ -147,5 +209,26 @@ export const nameWords = (name) => String(name || "").replace(/([a-z0-9])([A-Z])
 export function deployedClickAllowed(text, account, changeAccounts = [], name = "") {
   if (account && changeAccounts.map((a) => a.toLowerCase()).includes(String(account).toLowerCase())) return true;
   if (!String(text || "").trim()) return false;
-  return !CHANGE_WORDS.test(`${text} ${nameWords(name)}`);
+  return !readsAsChange(`${text} ${nameWords(name)}`);
+}
+
+/**
+ * What a request to the Mendix runtime (/xas/, a JSON body) would change, or "" when it only reads (SPB-169). A
+ * commit or a delete always changes; a call to a microflow does when its name reads as a change (ACT_Week_Save,
+ * OCH_Note_Save). A call by operation id alone can't be read, so it goes ahead. A body that isn't JSON goes ahead.
+ */
+export function xasChange(body) {
+  let j;
+  try { j = JSON.parse(String(body || "")); } catch { return ""; }
+  if (!j || typeof j !== "object") return "";
+  const action = String(j.action || "");
+  if (/^(commit|delete|remove|deleteobject|commitobject)$/i.test(action)) {
+    const what = j.params?.entity || j.params?.objects?.[0]?.objectType || "";
+    return `${action}${what ? ` ${what}` : ""}`;
+  }
+  if (/^(executeaction|executemicroflow|runtimeoperation|callmicroflow)$/i.test(action)) {
+    const name = String(j.params?.actionname || j.params?.name || j.operationName || "");
+    if (name && readsAsChange(nameWords(name.split(".").pop()))) return `${action} ${name}`;
+  }
+  return "";
 }

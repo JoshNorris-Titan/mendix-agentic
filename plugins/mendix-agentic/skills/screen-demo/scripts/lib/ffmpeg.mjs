@@ -6,6 +6,7 @@ import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { playwrightDir } from "./env.mjs";
+import { TO_BT709, mp4Codec, gifTryArgs } from "./media.mjs";
 
 export const FFMPEG_STATIC = "ffmpeg-static@5";
 
@@ -63,13 +64,16 @@ export function runFfmpeg(ffmpeg, args, { timeout = 900000 } = {}) {
   }
 }
 
-/** An H.264 MP4 that plays in PowerPoint, Teams, email and every browser. */
+/**
+ * An H.264 MP4 that plays in PowerPoint, Teams, email and every browser: the suite's one MP4 setting (lib/media.mjs:
+ * bt709, key frames every 2 s). The finished recording's MP4 is media.mjs finishMp4, which adds subtitles, chapters
+ * and a poster.
+ */
 export function mp4Args(input, output) {
-  return ["-i", input, "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", output];
+  return ["-i", input, "-vf", TO_BT709, ...mp4Codec(), "-an", output];
 }
 
-/** A GIF for a ticket or a doc: 10 frames a second, at most 960 wide, with its own palette (two passes in one). */
-export function gifArgs(input, output, { fps = 10, width = 960 } = {}) {
-  const f = `fps=${fps},scale='min(${width},iw)':-2:flags=lanczos`;
-  return ["-i", input, "-filter_complex", `[0:v]${f},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4`, "-loop", "0", output];
+/** A GIF for a ticket or a doc: 10 frames a second, at most 960 wide, its own palette; plays once unless loop. */
+export function gifArgs(input, output, { fps = 10, width = 960, loop = false } = {}) {
+  return gifTryArgs(input, output, { fps, width, loop });
 }

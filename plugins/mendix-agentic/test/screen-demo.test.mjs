@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   resolveBase, stateAppUrl, checkName, recordingsDir, loadChromium, playwrightDir, installHint, PLAYWRIGHT_VERSION,
   resolveDeployedBase, deployedSettings, chooseTarget, deployedClickAllowed, CHANGE_WORDS, nameWords, TARGETS,
+  isProduction, readsAsChange, wordForms, xasChange,
 } from "../skills/screen-demo/scripts/lib/env.mjs";
 import { MODAL_OR_PAGE, selectors } from "../skills/screen-demo/scripts/demo-lib.mjs";
 import { normalize } from "../lib/settings.mjs";
@@ -145,11 +146,11 @@ test("deployed URL: the configured https address only, never production or this 
 
 test("deployed: look only, except for the listed change accounts", () => {
   for (const t of ["Approve", "Submit week", "Save", "Delete", "Export to Excel", "Forgot password?", "Reject", "Send",
-    "Yes", "Proceed", "Create", "Accept", "Decline", "Update", "Apply", "Close ticket", "Cancel order", "Generate", "Run", "Clock in", "New", "Cancel"]) {
+    "Yes", "Proceed", "Create", "Accept", "Decline", "Update", "Apply", "Cancel order", "Generate", "Run", "Clock in", "New"]) {
     assert.equal(deployedClickAllowed(t, "someone", ["manual_pm"]), false, t);
     assert.equal(deployedClickAllowed(t, "Manual_PM", ["manual_pm"]), true, t);
   }
-  for (const t of ["Reports", "Open", "View details", "Next week", "Back", "Search", "Docs", "Show tasks"]) assert.equal(deployedClickAllowed(t, "someone", []), true, t);
+  for (const t of ["Reports", "Open", "View details", "Next week", "Back", "Search", "Docs", "Show tasks", "Close", "Cancel", "Address", "Settings"]) assert.equal(deployedClickAllowed(t, "someone", []), true, t);
   // no caption (an icon): can't be told apart, refused
   assert.equal(deployedClickAllowed("", "someone", [], "btnHome"), false);
   assert.equal(deployedClickAllowed("  ", "someone", []), false);
@@ -160,6 +161,66 @@ test("deployed: look only, except for the listed change accounts", () => {
   assert.equal(nameWords("btnApproveWeek"), "btn approve week");
   assert.equal(deployedClickAllowed("Approve", "", []), false);
   assert.ok(CHANGE_WORDS instanceof RegExp);
+});
+
+test("the look-only word check: Close and Cancel go ahead; Approved and Paid style forms are caught (SPB-169)", () => {
+  for (const t of ["Close", "Cancel", "Close window", "Cancel and go back", "OK", "Back", "Reports", "Address", "Products", "Delivery", "Settings", "Overview"]) {
+    assert.equal(readsAsChange(t), false, t);
+  }
+  for (const t of ["Approved", "Approving", "Approval", "Paid", "Pay now", "Submitted", "Submitting", "Saved", "Deleted", "Removed",
+    "Copied", "Applied", "Sent", "Running", "Ordered", "Booked", "Committed", "Mark as paid", "Send for approval", "Archived"]) {
+    assert.equal(readsAsChange(t), true, t);
+    assert.equal(deployedClickAllowed(t, "someone", []), false, t);
+  }
+  assert.deepEqual(wordForms("approve").sort(), ["approve", "approved", "approving"]);
+  assert.ok(wordForms("submit").includes("submitted") && wordForms("copy").includes("copied"));
+  // widget and microflow names are read as words
+  assert.equal(readsAsChange(nameWords("btnApproveWeek")), true);
+  assert.equal(readsAsChange(nameWords("OCH_Note_Save")), true);
+  assert.equal(readsAsChange(nameWords("btnCloseWeek")), false);
+});
+
+test("the look-only network check: commits, deletes and microflows that read as a change (SPB-169)", () => {
+  const j = (o) => JSON.stringify(o);
+  assert.equal(xasChange(j({ action: "commit", params: { entity: "Mod.Week" } })), "commit Mod.Week");
+  assert.equal(xasChange(j({ action: "delete" })), "delete");
+  assert.equal(xasChange(j({ action: "executeaction", params: { actionname: "Mod.OCH_Note_Save" } })), "executeaction Mod.OCH_Note_Save");
+  assert.equal(xasChange(j({ action: "executeaction", params: { actionname: "Mod.ACT_Week_Approve" } })), "executeaction Mod.ACT_Week_Approve");
+  // reads, sign-in and sign-out, and microflows that read as looking, go ahead
+  for (const b of [j({ action: "retrieve_by_xpath", params: { entity: "Mod.Week" } }), j({ action: "login" }), j({ action: "logout" }),
+    j({ action: "executeaction", params: { actionname: "Mod.DS_Weeks" } }), j({ action: "executeaction", params: { actionname: "Mod.ACT_Week_Open" } }), "not json", ""]) {
+    assert.equal(xasChange(b), "", b);
+  }
+});
+
+test("production is recognised by the project setting and production words in the address or environment name (SPB-171)", () => {
+  const at = (url, sub, deployed = {}) => ({ screenDemo: { deployed: { url, ...deployed } }, ...(sub ? { cloud: { subdomain: sub } } : {}) });
+  // a production word as a part of the name, anywhere in the address
+  assert.equal(isProduction("https://app-prod-eu.mendixcloud.com", at(null, "app")), true);
+  assert.equal(isProduction("https://app-prod-eu.mendixcloud.com", {}), true);
+  for (const host of ["app-production.mendixcloud.com", "app-live.mendixcloud.com", "app-prd.mendixcloud.com", "prod.example.com", "time.live.example.com", "app.mendixcloud.com"]) {
+    assert.equal(isProduction(`https://${host}`, at(null, "app")), true, host);
+  }
+  // not a whole part: product, delivery, the app's own name
+  for (const host of ["app-test.mendixcloud.com", "app-accp.mendixcloud.com", "productapp-test.mendixcloud.com", "delivery-dev.mendixcloud.com", "app-sandbox.mxapps.io"]) {
+    assert.equal(isProduction(`https://${host}`, at(null, "app")), false, host);
+  }
+  assert.equal(isProduction("https://prod-tracker-test.mendixcloud.com", at(null, "prod-tracker")), false, "the app's own name may hold the word");
+  // the project's settings: production: true, or an environment name
+  assert.equal(isProduction("https://app-test.mendixcloud.com", at(null, "app", { production: true })), true);
+  assert.equal(isProduction("https://app-test.mendixcloud.com", at(null, "app", { environment: "Production-EU" })), true);
+  assert.equal(isProduction("https://app-test.mendixcloud.com", at(null, "app", { environment: "Acceptance" })), false);
+  // this machine never is
+  assert.equal(isProduction("http://localhost:8080", {}), false);
+  // and a deployed address recognised as production is refused unless the project says it is production
+  assert.throws(() => resolveDeployedBase(undefined, at("https://app-prod-eu.mendixcloud.com", "app")), /production environment \("prod-eu"\)/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://app-test.mendixcloud.com", "app", { environment: "live" })), /may be production/);
+  assert.equal(resolveDeployedBase(undefined, at("https://app.mendixcloud.com", "app", { production: true })), "https://app.mendixcloud.com");
+  assert.equal(resolveDeployedBase(undefined, at("https://time.example.com", null, { production: true })), "https://time.example.com");
+  // production: true still refuses plain http, this machine and a user name in the address
+  assert.throws(() => resolveDeployedBase(undefined, at("http://app.mendixcloud.com", "app", { production: true })), /https/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://localhost", null, { production: true })), /this machine/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://u:p@app.mendixcloud.com", "app", { production: true })), /user name or password/);
 });
 
 
@@ -230,8 +291,7 @@ test("cut: finish() cuts to where the first sign-in finished, or mark(); a faile
   assert.match(lib, /const why = String\(e\.stderr \|\| ""\)/, "NOT CUT gives ffmpeg's own reason");
   assert.match(lib, /const signInDone = \(\) => \{ if \(cutSignIn && startAt === null\) mark\(\); \};/, "only the first sign-in, and never over mark()");
   assert.match(lib, /const from = startAt > 0\.5 \? startAt : \(firstPageAt \?\? 0\);/);
-  assert.match(lib, /try \{ cutRange\(dest, from, endAt\); \} catch \(e\) \{\n[^\n]*\n[^\n]*\n\s+lines\.push\(`NOT CUT/);
-  assert.match(lib, /tab, mark, go,/);
+  assert.match(lib, /modal, row, mark, signOut,/, "mark() is returned as it is (sync)");
   const skill = fs.readFileSync(path.join(PLUGIN, "skills", "screen-demo", "SKILL.md"), "utf8");
   assert.match(skill, /\*\*The sign-in is cut off:\*\*/);
   assert.match(skill, /\*\*NOT CUT\*\*/);

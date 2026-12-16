@@ -2,7 +2,7 @@
 id: SPB-170
 title: screen-demo — trim never destroys a video
 type: bug
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-167
 estimate: S
@@ -13,6 +13,7 @@ requested_by:
 ---
 
 
+
 # SPB-170 — screen-demo — trim never destroys a video
 
 ## Context
@@ -21,8 +22,14 @@ Audit of 2026-12-15 by eight no-context agents after 2.33.0; findings page plann
 
 ## Acceptance criteria
 
-- [ ] A start or end past the video's length is refused with a non-zero exit and the original is untouched, shown by a test
-- [ ] Trimming an .mp4 gives a real MP4 and a .webm a real WebM, checked with ffprobe in a test
-- [ ] The trimmed file is written beside the original and only replaces it after it is checked
+- [x] A start or end past the video's length is refused with a non-zero exit and the original is untouched, shown by a test
+- [x] Trimming an .mp4 gives a real MP4 and a .webm a real WebM, checked with ffprobe in a test
+- [x] The trimmed file is written beside the original and only replaces it after it is checked
 
 ## Notes
+
+Evidence (2026-12-15, test/screen-demo-media.test.mjs 13/13 pass):
+- Past-the-end start/end and end-before-start refused with PAST-THE-END / BAD-RANGE, non-zero exit from trim.mjs; test checks the original's bytes are identical (function and CLI).
+- .mp4 trims to H.264 MP4 and .webm to WebM, checked with fileInfo (ffmpeg -i parse).
+- Cut written to <name>.cut.<ext>, checked (container, codec, length within 0.5 s) before replacing; else CUT REFUSED, nothing left behind.
+- Can fail: HEAD trim.mjs makes all 3 trim tests fail (Missing expected exception; Matroska under .mp4).
