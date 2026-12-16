@@ -2,7 +2,7 @@
 id: SPB-158
 title: Show the viewer what is clicked — pointer, highlight, hover and zoom
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-155
 estimate: M
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: [SPB-156]
 requested_by: 
 ---
+
 
 # SPB-158 — Show the viewer what is clicked — pointer, highlight, hover and zoom
 

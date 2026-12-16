@@ -2,7 +2,7 @@
 id: SPB-160
 title: Three kinds of recording — proof, feature demo and tutorial
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-155
 estimate: M
@@ -11,6 +11,7 @@ labels: [screen-demo]
 depends_on: [SPB-159, SPB-158]
 requested_by: 
 ---
+
 
 # SPB-160 — Three kinds of recording — proof, feature demo and tutorial
 
