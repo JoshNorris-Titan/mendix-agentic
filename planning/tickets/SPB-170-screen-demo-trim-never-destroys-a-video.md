@@ -2,7 +2,7 @@
 id: SPB-170
 title: screen-demo — trim never destroys a video
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: SPB-167
 estimate: S
@@ -33,3 +33,5 @@ Evidence (2026-12-15, test/screen-demo-media.test.mjs 13/13 pass):
 - .mp4 trims to H.264 MP4 and .webm to WebM, checked with fileInfo (ffmpeg -i parse).
 - Cut written to <name>.cut.<ext>, checked (container, codec, length within 0.5 s) before replacing; else CUT REFUSED, nothing left behind.
 - Can fail: HEAD trim.mjs makes all 3 trim tests fail (Missing expected exception; Matroska under .mp4).
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

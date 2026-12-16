@@ -2,7 +2,7 @@
 id: SPB-168
 title: screen-demo — a deployed sign-in always signs out and a stopped run stops
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: SPB-167
 estimate: M
@@ -35,3 +35,5 @@ Evidence (2026-12-15, 57/57 twice):
 - "Ctrl-C: the run stops, signs out, saves..., runs the teardown, then exits 130" (fires process.emit("SIGINT"); Windows can't deliver a real SIGINT to a child). Fixed: emitted SIGINT has no signal name, so the stop never ran.
 - Each test checks the fixture's request log for the sign-out.
 - Can fail: mutants (signed-in after the wait, stop check off, no teardown on Ctrl-C) each fail their test.
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

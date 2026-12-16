@@ -2,7 +2,7 @@
 id: SPB-169
 title: screen-demo — look only on dev blocks saves, not words
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: SPB-167
 estimate: M
@@ -34,3 +34,5 @@ Evidence (2026-12-15, 57/57 twice):
 - Word list: Close/Cancel removed; -ed/-ing forms and irregulars (Paid, Sent, Approval) caught; commit, rename, set, void, finalize, transfer, refund added. Unit tests "the look-only word check..." and "the look-only network check...".
 - SKILL.md "Look, don't change" and writing-a-demo.md rows describe it, with the full list.
 - Gap filed: newer Mendix calls microflows by operation id, unreadable by name, so those pass the guard (new ticket).
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

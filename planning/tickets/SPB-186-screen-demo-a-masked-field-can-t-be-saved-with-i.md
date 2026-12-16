@@ -4,13 +4,14 @@ title: "screen-demo — a masked field can't be saved with its mask"
 type: bug
 status: backlog
 priority: P3
-epic: SPB-167
+epic: SPB-189
 estimate: S
 assignee: josh
 labels: [screen-demo]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-186 — screen-demo — a masked field can't be saved with its mask
 

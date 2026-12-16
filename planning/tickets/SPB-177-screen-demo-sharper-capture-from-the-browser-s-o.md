@@ -2,7 +2,7 @@
 id: SPB-177
 title: "screen-demo — sharper capture from the browser's own frames"
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-167
 estimate: L
@@ -34,3 +34,5 @@ Evidence (2026-12-15, 70/70 twice):
 - Legibility stills: scratchpad evid/side-by-side.png (old above, new below), still-playwright.png, still-screencast.png. Criterion 2 is ticked once on the evidence page.
 
 Legibility: report table crops from the 2.33.0 and 2.34.1 Titan Time takes side by side on the evidence page (modest gain on small text; old shows smudges). Fixture stills in scratchpad evid/side-by-side.png. Evidence page: C:\Users\josh52\Desktop\artifacts\spb-167-evidence.html (copy in planning/reviews/).
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

@@ -2,7 +2,7 @@
 id: SPB-178
 title: screen-demo — speed up dead time automatically
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-167
 estimate: M
@@ -35,3 +35,5 @@ Evidence (2026-12-15, test/screen-demo-media.test.mjs):
 - Note: the .vtt beside the WebM is not re-timed (the WebM isn't sped up).
 
 Invoice-month video re-recorded on dev with 2.34.1: 53.3 s MP4 against 58.0 s for 2.33.0 (5.9 s of still screen sped up), CHECKS OK. Evidence page: C:\Users\josh52\Desktop\artifacts\spb-167-evidence.html (copy in planning/reviews/).
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

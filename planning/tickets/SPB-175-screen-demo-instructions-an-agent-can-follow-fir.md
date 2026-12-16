@@ -2,7 +2,7 @@
 id: SPB-175
 title: screen-demo — instructions an agent can follow first time
 type: chore
-status: in-review
+status: done
 priority: P2
 epic: SPB-167
 estimate: M
@@ -36,3 +36,5 @@ Evidence (2026-12-15; full plugin suite node --test plugins/mendix-agentic/test/
 - README: screen-demo described as proof, demos, tutorials, reels and before/after; settings rows for screenDemo.deployed.production, .environment, screenDemo.capture, screenDemo.mustNotAppear. deployment-summary folder was already kebab-case; its folder placeholder and Desktop folder now say kebab-case; re-encoding text rewritten; examples/spec.json names .mp4; CHANGELOG 2.33.0 release-video claim corrected.
 - Review pages carry the .vtt: lib/video-subtitles.mjs used by autonomous page.mjs (demo.vtt plus a track) and deployment-summary build-page.mjs (data: track); serve.mjs serves text/vtt. lib/settings.mjs knows the deployed sign-in fields, deployed.production, deployed.environment, capture, mustNotAppear. Tests test/video-subtitles.test.mjs and a settings.test.mjs case fail on c2c6169's code.
 - The look-only text covers the SPB-185 guard and its limit.
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

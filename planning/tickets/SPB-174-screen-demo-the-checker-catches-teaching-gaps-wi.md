@@ -2,7 +2,7 @@
 id: SPB-174
 title: screen-demo — the checker catches teaching gaps without adding time
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-167
 estimate: M
@@ -40,3 +40,5 @@ Evidence (2026-12-15, 70/70 twice; mutants fail):
 - Criterion 3's end-card ghosting part is fixed by construction (end card shows at once, no fade) but the fixture shows no fade either way, so it is checked on the dev re-record.
 
 Dev re-record with 2.34.1 (2026-12-16): the subtitle file shows the title over the title card and includes the end card; the contact sheet's end card (57.1 s) is clean with nothing showing through. The new uncaptioned-stretch check failed the first 2.34.0 take (30-43 s, 4 actions); the script was fixed by moving a caption, no time added. Evidence page: C:\Users\josh52\Desktop\artifacts\spb-167-evidence.html (copy in planning/reviews/).
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

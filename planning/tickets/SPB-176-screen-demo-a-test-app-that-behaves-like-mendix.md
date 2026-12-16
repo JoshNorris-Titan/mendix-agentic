@@ -2,7 +2,7 @@
 id: SPB-176
 title: screen-demo — a test app that behaves like Mendix
 type: chore
-status: in-review
+status: done
 priority: P2
 epic: SPB-167
 estimate: M
@@ -33,3 +33,5 @@ Evidence (2026-12-15; node --test plugins/mendix-agentic/test/screen-demo*.test.
 - Fixture (test/fixtures/screen-demo-app/server.mjs, rewritten): page changes without reload, Data grid 2 with server rows/filter/sort, loading single and multi-select combo boxes, radios, editable inputs/textarea/placeholders/tooltips/aria/alt/title holding names, strict sign-in, Mendix-style save/delete requests logged. Tests "helpers on a Mendix-like page..." and "the stand-in's sign-in is strict..." pass.
 - Reel, before/after, MP4 and GIF export run end to end in test/screen-demo-media.test.mjs (13/13), outputs checked with fileInfo (ffmpeg -i; ffmpeg-static has no ffprobe).
 - Sign-in cut tested on a real recording: "the sign-in cut on a real recording..." checks the first frame after the cut is the weeks page, and "keeping the sign-in" asserts the opposite.
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

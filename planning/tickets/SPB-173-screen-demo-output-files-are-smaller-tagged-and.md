@@ -2,7 +2,7 @@
 id: SPB-173
 title: screen-demo — output files are smaller, tagged and complete
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-167
 estimate: M
@@ -38,3 +38,5 @@ Evidence (2026-12-15, test/screen-demo-media.test.mjs 13/13 pass; each check sho
 - GIF: 8 MB cap stepping fps/width down, GIF-TOO-BIG if it can't fit; plays once unless --loop.
 - finishMp4: poster <stem>.poster.jpg, embedded subtitles and chapters, title-card chapter, keyframes every 2 s and at chapter starts, escaped subtitle text (A & B <now> survives).
 - Durations: test compares MP4 (speed-up off), GIF, reel, side-by-side and trim against sources; finishMp4 refuses an output longer than its source.
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).

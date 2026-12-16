@@ -4,13 +4,14 @@ title: screen-demo — gentle automatic zoom toward each action
 type: story
 status: backlog
 priority: P3
-epic: SPB-167
+epic: SPB-189
 estimate: M
 assignee: josh
 labels: [screen-demo]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-181 — screen-demo — gentle automatic zoom toward each action
 

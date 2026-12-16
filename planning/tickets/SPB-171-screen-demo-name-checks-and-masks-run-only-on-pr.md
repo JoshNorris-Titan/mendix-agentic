@@ -2,7 +2,7 @@
 id: SPB-171
 title: screen-demo — name checks and masks run only on production, and production is recognised reliably
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-167
 estimate: M
@@ -38,3 +38,5 @@ Evidence (2026-12-15, 57/57 twice):
 - Production: screenDemo.mustNotAppear (text or /regex/) checked over text, input values, title/placeholder/aria-label/alt and page title after every settle; a match fails the run with no MP4. Test "production: mustNotAppear is checked over...".
 - Masks cover the drawn tab, input/textarea values (not the field being typed in, never passwords), placeholders, titles, aria, alt and page title, including no-reload page changes; demo and tutorial only, never proof. Test "masks cover the drawn tab, input values...". Masks stay on every target: they are the author's dressing, not a check.
 - Failed sign-in cut: NOT CUT plus "NO MP4: the sign-in could not be cut out" and no .mp4. Test "the sign-in cut fails: no MP4 is made...".
+
+Close-out (2026-12-16, approved by Josh on planning/reviews/spb-167-evidence.html; shipped in 2.34.0 and 2.34.1). Discovered: work found on the way is filed as SPB-186 (masked field saved with its mask), SPB-187 (spike: read which microflows save from the model) and SPB-188 (before-recording gate, measured time table). Invalidated: none; SPB-166 was already cancelled at Gate 1 and folded into SPB-171/174/175. Deferrable: the ready queue (SPB-111, SPB-143, SPB-154) is unrelated and stays. Assumptions: no decision records exist (planning/decisions/ is absent).
