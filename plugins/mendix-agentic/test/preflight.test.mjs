@@ -1,7 +1,7 @@
 // which app, checkout current, workspace doctor, page checks, who-sees-what, the
 // builder's brief, and refused writes leaving the error gate alone.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -16,6 +16,11 @@ const { ASK_RULES } = await import(new URL("../lib/git-ask.mjs", import.meta.url
 const lib = (f) => import(path.join(SCRIPTS, "lib", f).replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+// The workspace doctor reads the machine's list of workspaces (SPB-140); every doctor() here reads an empty one of its
+// own instead, never this machine's.
+const LIST_HOME = tmp("mx-pf-lad-");
+const NO_LIST = { localAppData: path.join(LIST_HOME, "lad") };
+after(() => fs.rmSync(LIST_HOME, { recursive: true, force: true }));
 
 function hook(name, event, env = {}) {
   const r = spawnSync("node", [path.join(HOOKS, name)], { input: JSON.stringify(event), encoding: "utf8", env: { ...process.env, ...env } });
@@ -417,7 +422,7 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
     fs.mkdirSync(path.join(w.app, ".claude"));
     fs.writeFileSync(path.join(w.app, "CLAUDE.md"), "x");
-    const alone = { localAppData: path.join(w.ws, "no-list") }; // not this machine's own workspaces
+    const alone = NO_LIST;
     const r = doctor(w.ws, project, alone);
     const text = r.lines.join("\n");
     assert.match(text, /autonomous.reviewPort 7796 is the same port as mcpPort/);
@@ -496,7 +501,7 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
     fs.writeFileSync(path.join(w.app, ".ai-context", "a.md"), "x");
     git(w.app, "add", "-A");
     git(w.app, "commit", "-q", "-m", "agent files");
-    let r = doctor(w.ws, project);
+    let r = doctor(w.ws, project, NO_LIST);
     let text = r.lines.join("\n");
     assert.equal(r.bad, 0, text);
     assert.match(text, /kept inside the checkout on purpose: CLAUDE\.md \(keepInCheckout\)/);
@@ -505,13 +510,13 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
     assert.match(text, /ok    no stray agent settings inside the checkout/);
     // a real stray stands out: .cursorrules, neither kept nor ignored
     fs.writeFileSync(path.join(w.app, ".cursorrules"), "x");
-    r = doctor(w.ws, project);
+    r = doctor(w.ws, project, NO_LIST);
     text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
     assert.match(text, /WARN  agent settings inside the checkout: \.cursorrules/);
     // without the setting, the tracked ones warn again
     fs.rmSync(path.join(w.app, ".cursorrules"));
-    r = doctor(w.ws, { ...project, keepInCheckout: undefined });
+    r = doctor(w.ws, { ...project, keepInCheckout: undefined }, NO_LIST);
     text = r.lines.join("\n");
     assert.equal(r.bad, 2, text);
     assert.match(text, /WARN  agent settings inside the checkout: CLAUDE\.md/);
@@ -528,19 +533,19 @@ test("workspace doctor: a missing git ask rule warns, naming it; one still denie
     const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
     const settings = path.join(w.ws, ".claude", "settings.json");
-    let r = doctor(w.ws, project);
+    let r = doctor(w.ws, project, NO_LIST);
     assert.equal(r.bad, 0, r.lines.join("\n"));
     assert.match(r.lines.join("\n"), /== git ask rules ==\n  ok    \.claude\/settings\.json asks before git reset, checkout, restore, clean, stash and switch/);
     // one rule taken out: one warning, naming exactly that rule
     fs.writeFileSync(settings, JSON.stringify({ permissions: { allow: ["Bash(npm *)"], ask: ASK_RULES.filter((x) => x !== "PowerShell(git stash:*)") } }));
-    r = doctor(w.ws, project);
+    r = doctor(w.ws, project, NO_LIST);
     let text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
     assert.match(text, /WARN  \.claude\/settings\.json is missing 1 of the suite's 12 git ask rules \(permissions\.ask\): PowerShell\(git stash:\*\)\. Only this shared file counts.*settings\.local\.json or user settings don.t\. Run the upgrade/);
     assert.doesNotMatch(text, /still denies/);
     // 2.1.0's form: all twelve in deny, none in ask: two warnings, the leftover one naming only the suite's rules
     fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: ["Bash(git push --force:*)", ...ASK_RULES] } }));
-    r = doctor(w.ws, project);
+    r = doctor(w.ws, project, NO_LIST);
     text = r.lines.join("\n");
     assert.equal(r.bad, 2, text);
     assert.match(text, /missing 12 of the suite's 12 git ask rules/);
@@ -548,29 +553,29 @@ test("workspace doctor: a missing git ask rule warns, naming it; one still denie
     assert.doesNotMatch(text, /git push --force/);
     // asked for and one also still denied: only the leftover warns
     fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["Bash(git switch:*)"] } }));
-    r = doctor(w.ws, project);
+    r = doctor(w.ws, project, NO_LIST);
     text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
     assert.match(text, /still denies 1 of the suite's git rules \(permissions\.deny\): Bash\(git switch:\*\)\./);
     assert.doesNotMatch(text, /own deny rules/, "the suite's own rule is the leftover warning, not the info line");
     // the project's own deny rules for a form of the six: shown as info, not warned; other git deny rules not shown
     fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["Bash(git reset --hard:*)", "PowerShell(git stash drop:*)", "Bash(git push --force:*)", "Bash(git resetx:*)", "Read(.env)"] } }));
-    r = doctor(w.ws, project);
+    r = doctor(w.ws, project, NO_LIST);
     text = r.lines.join("\n");
     assert.equal(r.bad, 0, text);
     assert.match(text, /ok    \.claude\/settings\.json asks before git reset/);
     assert.match(text, /--    \.claude\/settings\.json's own deny rules still refuse these outright, with no prompt \(the project's rule, kept by the upgrade\): Bash\(git reset --hard:\*\), PowerShell\(git stash drop:\*\)$/m);
     // no settings file at all: all twelve missing
     fs.rmSync(settings);
-    text = doctor(w.ws, project).lines.join("\n");
+    text = doctor(w.ws, project, NO_LIST).lines.join("\n");
     assert.match(text, /missing 12 of the suite's 12 git ask rules/);
     // a file that isn't JSON can't be checked, and says so
     fs.writeFileSync(settings, "{ not json");
-    text = doctor(w.ws, project).lines.join("\n");
+    text = doctor(w.ws, project, NO_LIST).lines.join("\n");
     assert.match(text, /WARN  \.claude\/settings\.json isn't valid JSON .*so the git ask rules can't be checked/);
     // a permissions.ask that isn't a list can't be checked either
     fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: "Bash(git reset:*)" } }));
-    text = doctor(w.ws, project).lines.join("\n");
+    text = doctor(w.ws, project, NO_LIST).lines.join("\n");
     assert.match(text, /WARN  \.claude\/settings\.json "permissions\.ask" isn't a list, so the git ask rules can't be checked/);
   } finally {
     w.done();
@@ -580,7 +585,10 @@ test("workspace doctor: a missing git ask rule warns, naming it; one still denie
 test("workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns", async () => {
   const { doctor, gitIgnored } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
   // a checkout with no .git of its own, inside a workspace repo that ignores the whole checkout folder
-  const ws = tmp("mx-doc-parent-");
+  // in a parent folder of its own, so the doctor doesn't look at other tests' workspaces in the temp folder
+  const box = tmp("mx-doc-parent-");
+  const ws = path.join(box, "ws");
+  fs.mkdirSync(ws);
   try {
     repo(ws);
     fs.writeFileSync(path.join(ws, ".gitignore"), "app/\n");
@@ -590,10 +598,10 @@ test("workspace doctor: only the checkout's own git counts as ignoring, and a tr
     fs.writeFileSync(path.join(app, "AGENTS.md"), "x");
     fs.writeFileSync(path.join(ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
     assert.equal(gitIgnored(app, "AGENTS.md"), false, "the parent repo's ignore doesn't count");
-    const r = doctor(ws, { name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 7796 });
+    const r = doctor(ws, { name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 7796 }, NO_LIST);
     assert.match(r.lines.join("\n"), /WARN  agent settings inside the checkout: AGENTS\.md/);
   } finally {
-    fs.rmSync(ws, { recursive: true, force: true });
+    fs.rmSync(box, { recursive: true, force: true });
   }
   // the checkout's own repo ignores .ai-context/, but a file inside it is force-added and tracked
   const w = workspace({ mcpPort: 7796 });
@@ -607,7 +615,7 @@ test("workspace doctor: only the checkout's own git counts as ignoring, and a tr
     assert.equal(gitIgnored(w.app, ".ai-context"), false, "a tracked file lives under it");
     assert.equal(gitIgnored(w.app, "AGENTS.md"), true);
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
-    const text = doctor(w.ws, JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"))).lines.join("\n");
+    const text = doctor(w.ws, JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8")), NO_LIST).lines.join("\n");
     assert.match(text, /WARN  agent settings inside the checkout: \.ai-context/);
     assert.match(text, /ignored by its git so they don't ship: AGENTS\.md/);
   } finally {

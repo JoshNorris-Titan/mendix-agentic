@@ -19,12 +19,14 @@ const AUTH = path.join(PLUGIN, "skills", "studio-pro-authoring");
 const { doctor } = await import(pathToFileURL(path.join(AUTH, "scripts", "workspace-doctor.mjs")).href);
 
 function workspace(settings) {
-  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-standard-"));
-  fs.mkdirSync(path.join(ws, ".claude"));
+  // in a parent folder of its own, with an empty list of the machine's workspaces: the doctor reads both (SPB-140)
+  const box = fs.mkdtempSync(path.join(os.tmpdir(), "mx-standard-"));
+  const ws = path.join(box, "ws");
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.mkdirSync(path.join(ws, "main"));
   fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
-  return { ws, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  return { ws, noList: { localAppData: path.join(box, "lad") }, done: () => fs.rmSync(box, { recursive: true, force: true }) };
 }
 const cli = (ws, ...args) => spawnSync(process.execPath, [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", ws, ...args], { encoding: "utf8" });
 
@@ -67,7 +69,7 @@ test("the workspace doctor says which mode the project is in, and warns on a wro
     const w = workspace(settings);
     try {
       fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
-      const r = doctor(w.ws, S.readSettings(w.ws));
+      const r = doctor(w.ws, S.readSettings(w.ws), w.noList);
       const text = r.lines.join("\n");
       assert.match(text, /== widgets ==/);
       assert.match(text, want);
