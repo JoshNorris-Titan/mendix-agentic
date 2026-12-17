@@ -40,7 +40,12 @@ function Expect([string[]]$names, [int]$seconds) {
   # cancelled, Studio Pro goes on to open the step's window anyway (SPB-150): close that and the step's own windows too,
   # so nothing is left holding it. Only the Commit window comes before anything is done; after a push, merge, revert or
   # combine has been asked for, Studio Pro may still carry it out, so that failure says the step didn't finish
-  if ($d.Current.Name -eq 'Sign In') { Fail (Get-SignInRefusal (Close-AfterSignIn $p $names) -Started:($names -notcontains 'Commit')) }
+  # Only a window that asks before anything is done (Commit, Merge, Revert) is closed with the box; for any other step
+  # (a push's result, a combine's windows) only the box is cancelled, and what is left open is named
+  if ($d.Current.Name -eq 'Sign In') {
+    $r = if (@($names | Where-Object { $_ -in 'Commit', 'Merge', 'Revert Committed Changes' })) { Close-AfterSignIn $p $names } else { Close-AfterSignIn $p -only 'Sign In' }
+    Fail (Get-SignInRefusal $r -Started:($names -notcontains 'Commit'))
+  }
   # an Error box: close it (it has OK or Close) and fail with Studio Pro's own words
   if ($d.Current.Name -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
   $d
@@ -177,8 +182,9 @@ function Finish-Combine([string]$how, [switch]$local) {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
     $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
-    # a box during the combine: everything it opened is cancelled, and the combine may still finish (unsettled)
-    if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p @('Pull', 'Update')) -Started) }
+    # a box during the combine: only the box is cancelled (never Pushing, Rebase complete...), and the combine may
+    # still finish (unsettled); what is left open is named
+    if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
     # SPB-050: the errors Warning, if Studio Pro asks it during the combine's commit. The merge clash's own Warning
     # (abort the merge?) only comes after this loop presses Abort, and is answered there.
     $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
@@ -282,7 +288,7 @@ switch ($Step) {
     do {
       $all = @(Get-Dialogs $p)
       $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
-      if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p @('Pull', 'Update')) -Started) }
+      if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
       $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
       if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
       $q = $all | Where-Object { $_.Current.Name -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1

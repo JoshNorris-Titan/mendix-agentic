@@ -37,7 +37,7 @@ test("a cancelled Sign In box: the Commit window Studio Pro opens after it is cl
 test("a window that won't close is named as still open, which vc.mjs reads as unsettled", { skip: !win }, () => {
   const c = cases()["commit-window-stuck"];
   assert.deepEqual(c.open, ["Commit"]);
-  assert.match(c.failed, /Commit window is still open: press Cancel there first/);
+  assert.match(c.failed, /Commit window is still open: look at Studio Pro/);
   assert.match(c.failed, UNSETTLED);
 });
 
@@ -65,14 +65,19 @@ test("sp-commit.ps1 uses the same close-out", () => {
 });
 
 // Every place sp-merge.ps1 meets the Sign In box goes through Close-AfterSignIn with the step's own windows
-test("Expect closes the step's own window too (Merge, a push's Information) and, the step asked for, fails as not finished", { skip: !win }, () => {
-  for (const [name, w] of [["merge-window", "Merge"], ["push-information", "Information"]]) {
-    const c = cases()[name];
-    assert.deepEqual(c.open, [], `${name}: ${c.failed}`);
-    assert.ok(c.pressed.some((p) => p.startsWith(`${w}:`)), `${name}: ${c.pressed.join(", ")}`);
-    assert.match(c.failed, /^FAILED: the step didn't finish: Studio Pro asked to sign in/);
-    assert.equal(settled(c.failed), false, name);
-  }
+test("Expect closes a window that asks before anything is done (Merge) with the box, and fails as not finished", { skip: !win }, () => {
+  const c = cases()["merge-window"];
+  assert.deepEqual(c.open, [], c.failed);
+  assert.ok(c.pressed.includes("Merge:Cancel"), c.pressed.join(", "));
+  assert.match(c.failed, /^FAILED: the step didn't finish: Studio Pro asked to sign in/);
+  assert.equal(settled(c.failed), false);
+});
+
+test("a push under way: only the box is cancelled, the result window is named, not pressed", { skip: !win }, () => {
+  const c = cases()["push-information"];
+  assert.deepEqual(c.pressed, ["Sign In:Cancel"]);
+  assert.match(c.failed, /^FAILED: the step didn't finish[^]*Information window may be still open/);
+  assert.equal(settled(c.failed), false);
 });
 
 test("Wait-CommitClosed: a Sign In box after the button is cancelled, Studio Pro's own Commit window never, and a commit that settles ends normally", { skip: !win }, () => {
@@ -91,10 +96,36 @@ test("Wait-CommitClosed: a commit that doesn't settle after the box fails as not
   assert.equal(settled(c.failed), false);
 });
 
-test("Finish-Combine closes the box and the Pull window, and the combine counts as not finished", { skip: !win }, () => {
-  const c = cases().combine;
-  assert.deepEqual(c.open, []);
-  assert.ok(c.pressed.includes("Sign In:Cancel") && c.pressed.includes("Pull:Cancel"), c.pressed.join(", "));
+test("Finish-Combine cancels only the box and names the windows left (Pull, Rebase complete), pressing nothing else", { skip: !win }, () => {
+  for (const [name, left] of [["combine", /Pull window may be still open/], ["rebasedone", /Rebase complete, Pull window may be still open/]]) {
+    const c = cases()[name];
+    assert.deepEqual(c.pressed, ["Sign In:Cancel"], name);
+    assert.match(c.failed, left, name);
+    assert.equal(settled(c.failed), false, name);
+  }
+});
+
+test("mid-operation, Studio Pro's own Commit, Committing and Pushing windows are never pressed (Finish-Combine, sp-commit.ps1 after Commit and Push)", { skip: !win }, () => {
+  for (const name of ["midcombine", "sp-commit-after-button"]) {
+    const c = cases()[name];
+    assert.deepEqual(c.pressed, ["Sign In:Cancel"], name);
+    assert.deepEqual(c.open, ["Commit", "Committing", "Pushing"], name);
+    assert.match(c.failed, /the step didn't finish[^]*check git log[^]*Commit, Committing, Pushing window may be still open/, name);
+    assert.equal(settled(c.failed.replace(/^FAILED: /, "")), false, name);
+  }
+});
+
+test("a Warning is never closed by the close-out (its answer is never Yes): it is named", { skip: !win }, () => {
+  const c = cases()["warning-left"];
+  assert.ok(!c.pressed.some((p) => p.startsWith("Warning:")), c.pressed.join(", "));
+  assert.deepEqual(c.open, ["Warning"]);
+  assert.match(c.failed, /Warning window may be still open/);
+  assert.equal(settled(c.failed), false);
+});
+
+test("Studio Pro closing while its windows are closed is unsettled, not an unread error", { skip: !win }, () => {
+  const c = cases()["studio-pro-gone"];
+  assert.match(c.failed, /^FAILED: Studio Pro asks to sign in[^]*went away while they were being closed[^]*didn't finish/);
   assert.equal(settled(c.failed), false);
 });
 
@@ -103,6 +134,6 @@ test("every Sign In in sp-merge.ps1 goes through Close-AfterSignIn; no single Ca
   const s = fs.readFileSync(path.join(SCRIPTS, "sp-merge.ps1"), "utf8");
   assert.doesNotMatch(s, /Press \(Find-In \$s 'Cancel'/);
   const pull = s.slice(s.indexOf("'pull' {"), s.indexOf("'merge' {"));
-  assert.match(pull, /if \(\$s\) \{ Fail \(Get-SignInRefusal \(Close-AfterSignIn \$p @\('Pull', 'Update'\)\) -Started\) \}/);
-  assert.equal((s.match(/Close-AfterSignIn \$p/g) || []).length, 4);
+  assert.match(pull, /if \(\$s\) \{ Fail \(Get-SignInRefusal \(Close-AfterSignIn \$p -only 'Sign In'\) -Started\) \}/);
+  assert.equal((s.match(/Close-AfterSignIn \$p/g) || []).length, 5);
 });

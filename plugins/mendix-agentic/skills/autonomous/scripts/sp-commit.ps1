@@ -12,13 +12,15 @@ Invoke-Menu $p 'Version Control' 'Commit*'
 # Commit first shows "Prepare commit" while it fetches, which can end in an error box instead
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
 # the remote, seen in testing): only a person can answer that, once, with "Keep me signed in"; cancel it and say so
-function Stop-OnSignIn {
+function Stop-OnSignIn([switch]$Started) {
   $s = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
   if (-not $s) { return }
-  # cancelled, it goes on to its Commit window (and may ask again); close them all, or Studio Pro won't close later
-  # (ui.ps1 Close-AfterSignIn, shared with sp-merge.ps1: it waits until nothing more has opened, SPB-150)
+  # before the button: cancelled, it goes on to its Commit window (and may ask again); close them all, or Studio Pro
+  # won't close later (ui.ps1 Close-AfterSignIn, shared with sp-merge.ps1: it waits until nothing more has opened,
+  # SPB-150). After Commit and Push: only the box, never Studio Pro's Commit, Committing or Pushing windows mid-commit
+  if ($Started) { throw (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
   $r = Close-AfterSignIn $p
-  $still = if ($r.Why) { " $($r.Why): press Cancel there first." } else { '' }
+  $still = if ($r.Why) { " $($r.Why): look at Studio Pro and deal with it there first." } else { '' }
   throw "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in' (a run can't). If the commit was already made, only the push is missing: push from Studio Pro, don't commit again.$still"
 }
 # SPB-050: an app with errors gets a Warning first ("The project contains errors. Do you still want to commit?"), or
@@ -42,7 +44,7 @@ do {
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
   $warn = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
   if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }
-  Stop-OnSignIn
+  Stop-OnSignIn -Started
   $open = Get-Dialogs $p | Where-Object { $_.Current.Name -in 'Commit', 'Committing', 'Pushing' }
 } until (-not $open -or (Get-Date) -gt $until)
 if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($($open.Current.Name -join ', ') still open)" }
