@@ -3,7 +3,7 @@
 # unless the version is proven to run two side by side (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.12.6, 11.15.0 and 11.17.0; SPB-094).
 # Steps: refuse on the suite's checks (launch-core.ps1 Get-OpenProblems: the app already open, a Studio Pro of the
 # version open on a version that isn't side by side, one whose version can't be read); take the version's launch lock
-# (Enter-VersionLaunch) and check again; back up Settings.sqlite and set the port (set-mcp-port.mjs), with the port
+# (Enter-VersionLaunch) and check again; remove a stale .mpr.lock, one a crash left (Remove-StaleLock, SPB-120); back up Settings.sqlite and set the port (set-mcp-port.mjs), with the port
 # guard side by side; launch; wait until the app's .mpr.lock is rewritten after the launch and names a
 # live studiopro process, clicking "Sign In Later" if Studio Pro's sign-in window shows (SPB-022); wait until the MCP port answers with the app open (mcp-ping.mjs);
 # side by side, prove the port is the new Studio Pro's own and the version's others kept theirs; release the lock.
@@ -144,6 +144,8 @@ if ($dry) {
     "WhatIf: would write a new model service token to $tokenFile"
     $extra += @("--web-server-port=$modelPort", '--web-server-host=127.0.0.1', '--web-server-access-token=<token>')
   }
+  $lockState = Get-LockState $a.mpr
+  if ($lockState.state -eq 'stale') { "WhatIf: would remove the app's stale lock: $($lockState.why)" }
   $cmd = (@("`"$studioPro`"") + @(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + @("`"$($a.mpr)`"")) -join ' '
   "WhatIf: would start $cmd"
   if ($refusals.Count) { "WhatIf: would not launch ($($refusals.Count) reason(s) above)."; exit 1 }
@@ -158,6 +160,8 @@ $guard = $null
 try {
 $again = @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp) + @(Get-MachineProblems)
 if ($again.Count) { throw ($again -join ' ') }
+# a lock left by a crash stops Studio Pro with "Access is denied" (SPB-120): the suite's own check, before anything is written
+Remove-StaleLock $a.mpr $App
 $all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
 # the version's other Studio Pros and their MCP ports now (side by side), to show afterwards that none lost its port
 $others = Get-VersionMcpPorts $version

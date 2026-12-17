@@ -10,6 +10,94 @@ function Get-LockHolder([string]$Mpr) {
   if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
 }
 
+# Windows' process list for a WMI filter (Win32_Process), asked again a few times before giving up: at sign-in WMI can
+# answer late (review of SPB-120). Throws when it never answers, so a caller refuses rather than seeing no processes.
+$script:ProcessQueryTries = 7
+$script:ProcessQueryPauseSeconds = 5
+function Get-ProcessList([string]$Filter = "Name='studiopro.exe'") {
+  for ($i = 1; ; $i++) {
+    try { return @(Get-CimInstance Win32_Process -Filter $Filter -ErrorAction Stop) }
+    catch {
+      if ($i -ge $script:ProcessQueryTries) { throw "Windows' process list couldn't be read ($Filter; $i tries over about $(($i - 1) * $script:ProcessQueryPauseSeconds) s): $($_.Exception.Message)" }
+      Start-Sleep -Seconds $script:ProcessQueryPauseSeconds
+    }
+  }
+}
+
+# Whether a Studio Pro's command line names this app's .mpr: by its file name (and its 8.3 short name), after a path
+# separator, a double or single quote, a space or '=', and before a quote (or a quote after a backslash), a space or the
+# end, so a full, relative or short path to it, quoted either way, all count (reviews of SPB-120). Another app
+# with the same file name counts too: that only makes a lock look less stale, never more.
+function Test-CommandLineNamesApp([string]$CommandLine, [string]$Mpr) {
+  $leaves = @([IO.Path]::GetFileName($Mpr))
+  try { $short = (New-Object -ComObject Scripting.FileSystemObject).GetFile($Mpr).ShortName; if ($short) { $leaves += $short } } catch {}
+  foreach ($l in $leaves) { if ($CommandLine -match ('(?i)(^|[\\/"''\s=])' + [regex]::Escape($l) + '(\\?["'']|\s|$)')) { return $true } }
+  $false
+}
+
+# A lock file's text, '' when it is empty (Get-Content gives nothing for an empty file). Throws when it can't be read.
+function Read-LockText([string]$Path) { $t = Get-Content -LiteralPath $Path -Raw -ErrorAction Stop; if ($null -eq $t) { '' } else { [string]$t } }
+
+# What the app's .mpr.lock says now (SPB-120): @{ state; pid; text; why }, where state is
+#   none     there is no lock file;
+#   live     its process is a running studiopro (any user's, elevated or not);
+#   stale    it names a process that isn't running, or one that isn't Studio Pro (Windows gave the number to another
+#            program after a crash), or it is empty or all zero bytes (what a power loss leaves), and no running Studio
+#            Pro of any version names this app's .mpr on its command line (Test-CommandLineNamesApp). Studio Pro 11.12.6 asks such a process
+#            whether it has exited, and one it may not open (a Windows service's) stops the app with "Oops! Access is denied";
+#   unknown  it can't be told: the file can't be read or names no process (but isn't empty), Windows' process list can't be read, or a
+#            running Studio Pro may have the app although the lock names another process. Never treated as stale.
+# The process is looked up by name only, which Windows gives for every process; nothing is asked of the process itself,
+# which is what an elevated one or another user's refuses. Two sources must agree that it isn't Studio Pro.
+function Get-LockState([string]$Mpr) {
+  $lock = "$Mpr.lock"
+  $s = @{ state = 'none'; pid = $null; text = $null; why = '' }
+  $unknown = { param($why) $s.state = 'unknown'; $s.why = $why; $s }
+  try { $s.text = Read-LockText $lock }
+  catch [System.Management.Automation.ItemNotFoundException] { return $s }
+  catch { return (& $unknown "$lock can't be read ($($_.Exception.Message))") }
+  $empty = -not $s.text.Trim([char[]]@(" ", "`t", "`r", "`n", [char]0, [char]0xFEFF))
+  $names = @()
+  if ($empty) { $what = "$lock is empty (what a power loss leaves)" }
+  else {
+    $id = try { ($s.text | ConvertFrom-Json -ErrorAction Stop).ProcessId } catch { $null }
+    if (-not (($id -is [int] -or $id -is [long]) -and $id -gt 0)) { return (& $unknown "$lock names no process") }
+    $s.pid = $id
+    try { $names += @(Get-ProcessList "ProcessId=$id" | Where-Object { $_.ProcessId -eq $id } | ForEach-Object { "$($_.Name)" }) }
+    catch { return (& $unknown "$lock names pid $id, and $($_.Exception.Message)") }
+    try { $names += @(Get-Process -Id $id -ErrorAction Stop | ForEach-Object { "$($_.ProcessName)" }) }
+    catch { if ($_.FullyQualifiedErrorId -notlike 'NoProcessFoundForGivenId*') { return (& $unknown "$lock names pid $id, which can't be looked up ($($_.Exception.Message))") } }
+    $names = @($names | ForEach-Object { $_ -replace '\.exe$', '' })
+    if ($names -contains 'studiopro') { $s.state = 'live'; $s.why = "$lock names a running Studio Pro (pid $id)"; return $s }
+    if ($names -contains '') { return (& $unknown "$lock names pid $id, whose name can't be read") }
+    $what = "$lock names pid $id, which $(if ($names.Count) { "is now $($names[0]), not Studio Pro" } else { "isn't running" })"
+  }
+  # a Studio Pro that has this app open some other way, or is stopped on a message about it, keeps the lock where it is
+  try { $open = @(Get-ProcessList) }
+  catch { return (& $unknown "$what, and the running Studio Pros can't be listed: $($_.Exception.Message)") }
+  foreach ($p in $open) {
+    if (-not $p.CommandLine) { return (& $unknown "$what, but Studio Pro pid $($p.ProcessId) doesn't show which app it was started on (elevated, or another user's?)") }
+    if (Test-CommandLineNamesApp "$($p.CommandLine)" $Mpr) { return (& $unknown "$what, but Studio Pro pid $($p.ProcessId) was started on this app (or one with the same file name). Close that one first") }
+  }
+  $s.state = 'stale'
+  $s.why = $what
+  $s
+}
+
+# Removes the app's .mpr.lock when it is stale, saying so (Write-Host: Start-AppInStudioPro's output is its answer), just
+# before a launch and inside the version's launch lock. Does nothing without a lock file; throws on a live one, on one it
+# can't tell about, on one that changed while it was looked at, and when the file can't be removed.
+function Remove-StaleLock([string]$Mpr, [string]$Name) {
+  $s = Get-LockState $Mpr
+  if ($s.state -eq 'none') { return }
+  if ($s.state -ne 'stale') { throw "Not launching ${Name}: $($s.why)." }
+  $now = try { Read-LockText "$Mpr.lock" } catch { $null }
+  if ($now -cne $s.text) { throw "Not launching ${Name}: $Mpr.lock changed while it was being checked; something else is opening or closing the app." }
+  try { Remove-Item -LiteralPath "$Mpr.lock" -Force -ErrorAction Stop }
+  catch { throw "Not launching ${Name}: its stale lock couldn't be removed ($($s.why); $($_.Exception.Message))." }
+  Write-Host "stale lock: removed $($s.why) (left by a Studio Pro that didn't close cleanly)"
+}
+
 # The Studio Pro version in an install path (...\Mendix\11.12.6\modeler\studiopro.exe), or $null.
 function Get-PathVersion([string]$ExePath) {
   if ($ExePath -match '\\(\d+\.\d+\.\d+)[^\\]*\\modeler\\') { $Matches[1] } else { $null }
@@ -37,7 +125,7 @@ function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name, [bool]$
   $out = @()
   # the token's file is named after the app, by the same rule its reader keeps (lib/model-token.mjs APP_NAME)
   if ($ModelApp) { $bad = Get-ModelAppNameProblem $ModelApp; if ($bad) { $out += $bad } }
-  $all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
+  $all = @(Get-ProcessList)
   $held = Get-LockHolder $Mpr
   if ($held) {
     $p = $all | Where-Object { $_.ProcessId -eq $held.Id } | Select-Object -First 1
@@ -45,6 +133,11 @@ function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name, [bool]$
     if ($v -and $v -ne $Version) {
       $out += "$Name is open in Studio Pro $v (pid $($held.Id)), not $Version. Close it there WITHOUT saving: saving would convert the model to $v."
     } else { $out += "$Name is already open (studiopro pid $($held.Id))." }
+  }
+  # no Studio Pro holds the app, but its lock can't be shown to be stale: don't guess (a stale one is removed by the launch)
+  if (-not $held) {
+    $lockState = Get-LockState $Mpr
+    if (@('live', 'unknown') -contains $lockState.state) { $out += "$Name may be open: $($lockState.why). If no Studio Pro has it open, delete that file and launch again." }
   }
   # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
   $unknown = @($all | Where-Object { -not $_.ExecutablePath })
@@ -212,9 +305,10 @@ function Get-ModelServiceArgs([string]$App, [int]$Port) {
 
 # Starts Studio Pro on the app and waits until its .mpr.lock is rewritten after the launch and names a live studiopro.
 # The started process can hand over to another, so the lock is trusted, not the PID Start-Process returns; a lock
-# left from an earlier session doesn't count. Returns the owning process.
+# left from an earlier session doesn't count. Returns the owning process. A stale lock is removed first (SPB-120).
 function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$Mpr, [string]$Name) {
   $lock = "$Mpr.lock"
+  Remove-StaleLock $Mpr $Name
   $launched = Get-Date
   Start-Process $StudioPro -ArgumentList (@($ArgList) + "`"$Mpr`"") | Out-Null
   $deadline = (Get-Date).AddMinutes(5); $owner = $null
