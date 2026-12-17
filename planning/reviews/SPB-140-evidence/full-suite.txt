@@ -1,0 +1,21 @@
+$ node --test plugins/mendix-agentic/test/*.test.mjs   # at 69eb5a1, machine shared with other agents' test runs
+ℹ duration_ms 2417749.1112
+ℹ fail 4
+ℹ pass 911
+ℹ tests 922
+✖ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (22610.0918ms)
+✖ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (240042.1955ms)
+✖ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (27204.285ms)
+✖ failing tests:
+✖ run(): steps that run too long are stopped, and the browser still signs out and closes (11823.8284ms)
+✖ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (53270.6877ms)
+
+# the four failures re-run alone
+re1.txt:✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (14606.8423ms)
+re1.txt:✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (14098.4779ms)
+re2.txt:✖ run(): steps that run too long are stopped, and the browser still signs out and closes (6301.7476ms)
+re2.txt:✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (157523.6129ms)
+re2.txt:✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (82650.5007ms)
+re2.txt:✖ failing tests:
+re2.txt:✖ run(): steps that run too long are stopped, and the browser still signs out and closes (6301.7476ms)
+# 'steps that run too long' again, alone, twice: passed both times (2465 ms, 2515 ms); none of the four is in a file this work touched
