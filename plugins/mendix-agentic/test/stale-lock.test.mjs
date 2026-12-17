@@ -141,7 +141,7 @@ test("an empty or all-zero lock is stale and removed; one a running Studio Pro m
   const dir = path.join(root, `Titan Time ${++n}`); fs.mkdirSync(path.join(dir, "main"), { recursive: true });
   const mpr = path.join(dir, "main", "Titan Timee.mpr"); fs.writeFileSync(mpr, "");
   const short = ps([`(New-Object -ComObject Scripting.FileSystemObject).GetFile('${mpr}').ShortPath`]).out.trim();
-  const cmds = [`studiopro.exe "${mpr}"`, 'studiopro.exe "main\\Titan Timee.mpr"', `studiopro.exe --enable-automation-mode ${short}`, `studiopro.exe "${mpr.replaceAll("\\", "/").toUpperCase()}"`];
+  const cmds = [`studiopro.exe "${mpr}"`, `studiopro.exe '${mpr}'`, `studiopro.exe "${mpr}\\"`, 'studiopro.exe "main\\Titan Timee.mpr"', `studiopro.exe --enable-automation-mode ${short}`, `studiopro.exe "${mpr.replaceAll("\\", "/").toUpperCase()}"`];
   // one PowerShell per lock text, each Studio Pro command line in turn (the last stand-in defined wins)
   for (const text of ["", JSON.stringify({ ProcessId: deadPid() })]) {
     fs.writeFileSync(`${mpr}.lock`, text);

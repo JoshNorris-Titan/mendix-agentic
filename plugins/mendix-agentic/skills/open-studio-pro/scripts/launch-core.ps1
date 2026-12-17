@@ -25,12 +25,13 @@ function Get-ProcessList([string]$Filter = "Name='studiopro.exe'") {
 }
 
 # Whether a Studio Pro's command line names this app's .mpr: by its file name (and its 8.3 short name), after a path
-# separator, a quote or a space, so a full, relative or short path to it all count (review of SPB-120). Another app
+# separator, a double or single quote, a space or '=', and before a quote (or a quote after a backslash), a space or the
+# end, so a full, relative or short path to it, quoted either way, all count (reviews of SPB-120). Another app
 # with the same file name counts too: that only makes a lock look less stale, never more.
 function Test-CommandLineNamesApp([string]$CommandLine, [string]$Mpr) {
   $leaves = @([IO.Path]::GetFileName($Mpr))
   try { $short = (New-Object -ComObject Scripting.FileSystemObject).GetFile($Mpr).ShortName; if ($short) { $leaves += $short } } catch {}
-  foreach ($l in $leaves) { if ($CommandLine -match ('(?i)(^|[\\/"\s])' + [regex]::Escape($l) + '("|\s|$)')) { return $true } }
+  foreach ($l in $leaves) { if ($CommandLine -match ('(?i)(^|[\\/"''\s=])' + [regex]::Escape($l) + '(\\?["'']|\s|$)')) { return $true } }
   $false
 }
 
