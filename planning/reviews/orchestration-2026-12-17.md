@@ -89,3 +89,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   to PT1H by the installer, empty/zeroed lock stale unless a Studio Pro names the app, MCP switched on under the launch lock, "already open" needs the
   .mpr on the command line, 8.3/relative match, 7-try process list). Re-review running. Note: the sign-in open gets SPB-120's lock fix only once
   Titan Time's workspace installs the new release.
+- MERGED SPB-150/190 (a968449). Full tests on main after the second merge (7a0d0fb): 991 tests, 985 pass, 0 fail, 6 skipped. Third full run running.
