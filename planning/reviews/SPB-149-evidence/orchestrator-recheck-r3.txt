@@ -1,0 +1,62 @@
+hash: F3468BF7805CB85B9B9341F5402F96576A81AAA9B229511C4F68C06B867262FC
+== sb-run.ps1 -Script 'C:\Users\Josh\AppData\Local\Temp\rv149\r2-requires.ps1'
+   | & : The script 'r2-requires.ps1' cannot be run because it contained a "#requires" statement for Windows PowerShell 
+   | 7.0. The version of Windows PowerShell that is required by the script does not match the currently running version of 
+   | Windows PowerShell 5.1.26100.10248.
+   | At C:\Users\Josh\AppData\Local\Temp\sb-run-e8d9f1e0.script.ps1:14 char:3
+   | + & 'C:\Users\Josh\AppData\Local\Temp\rv149\r2-requires.ps1'
+   | +   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : ResourceUnavailable: (r2-requires.ps1:String) [], ScriptRequiresException
+   |     + FullyQualifiedErrorId : ScriptRequiresUnmatchedPSVersion
+   |  
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 12.7 s
+   left: tasks 0, temp files: 
+== sb-run.ps1 -Script 'C:\Users\Josh\AppData\Local\Temp\rv149\r2-batch.cmd'
+   | from cmd
+   | sb-run task: last result 0x4 (4)
+   | sb-run exit: 4
+   took 13.3 s
+   left: tasks 0, temp files: 
+== sb-run.ps1 -Script 'C:\Users\Josh\AppData\Local\Temp\rv149\rv-parse.ps1'
+   | sb-run: the script has syntax errors: C:\Users\Josh\AppData\Local\Temp\rv149\rv-parse.ps1
+   |   line 2: Missing closing '}' in statement block or type definition.
+   |   line 3: Missing closing ')' after expression in 'if' statement.
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 12.9 s
+   left: tasks 0, temp files: 
+== sb-run.ps1 -Script 'C:\Users\Josh\AppData\Local\Temp\rv149\r2-order.ps1'
+   | out 1
+   | err 2
+   | out 3
+   | err 4 
+   | out 5
+   | C:\Users\Josh\AppData\Local\Temp\rv149\r2-order.ps1 : err 6
+   | At C:\Users\Josh\AppData\Local\Temp\sb-run-22945c91.script.ps1:14 char:1
+   | + & 'C:\Users\Josh\AppData\Local\Temp\rv149\r2-order.ps1'
+   | + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+   |     + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,r2-order.ps1
+   |  
+   | out 7
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   took 13.5 s
+   left: tasks 0, temp files: 
+== kill task of sb-run-43a52dc1 pid 33580 at 12 s
+   | first line before the kill
+   | second line, pid 35956
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run: the task ended without an exit file after 20 s (last result 0xFFFFFFFF (4294967295)); stopped the script's process it left behind (pid 16460, 35956)
+== kill-outer: task sb-run-c77bd16e; run processes: 12024 powershell.exe, 28464 cmd.exe, 5904 powershell.exe
+killed sb-run pid 27388 at 12 s
+at 75 s (runner limit 60 s): task Ready, last result 0x102
+   pid 12024 powershell.exe: gone
+   pid 28464 cmd.exe: gone
+   pid 5904 powershell.exe: gone
+   temp files: sb-run-c77bd16e.done, sb-run-c77bd16e.log; done says: timeout
+   log: start pid 5904
+left: tasks 0, files 
+ALLDONE

@@ -71,3 +71,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 - SPB-120/144 review 1: no path deletes a live lock; SPB-120 AC1-2, SPB-144 AC1-2 met. Sent back: opener ran the checkout's working tree (now: the
   installed plugin release + an installed copy of the opener), task limit 15 min vs launcher worst case (installer sets it), empty/zeroed lock refused,
   EnableMcpServer no longer switched on, "already open" for the wrong app, 8.3/relative path miss, CIM failure at sign-in, relative -Repo.
+- CLOSED SPB-149 (done) after my re-check of the reviewer's probes on r3 (orchestrator-recheck-r3.txt). Filed SPB-194 (sb-run's own exit code). Optional, needs Josh: sb-run printing UTF-8 over SSH.

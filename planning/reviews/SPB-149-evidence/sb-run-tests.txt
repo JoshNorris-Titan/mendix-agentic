@@ -321,3 +321,222 @@ test folder left: False
 sb-run.ps1 8990 AD36AEC342EE1BE3A9B04E061BDC8E5AB0CD7AE1861D5B8BBB67E8529C15F73F
 sb-run.ps1.2026-12-17-r1.bak 5627 C7A66751EFB83B7A51080445417C7E697B85F9AEF2AEB16B370425585C4A87BC
 sb-run.ps1.2026-12-17.bak 1742 FD69B7AE475C15B94D970BCB7FE37EFFA93553EE08642A31EA712D890377CC97
+
+======================================================================================================================
+REVISION 3 (2026-12-17 16:40-16:51), after the second review. Installed C:\Users\Josh\sb-run.ps1: SHA-256
+F3468BF7805CB85B9B9341F5402F96576A81AAA9B229511C4F68C06B867262FC (10712 bytes), same as sb-run.ps1 in this folder.
+Backup of revision 2: C:\Users\Josh\sb-run.ps1.2026-12-17-r2.bak (AD36AEC3...F73F).
+ 1. The log stream has no buffer (bufferSize 1): each piece of output reaches the file as it arrives, so it survives
+    the runner being killed (r3-fix1: both lines kept).
+ 2. If the call to the script failed ($? false) and set no exit code, the exit is 1 (r3-fix2: a script that needs
+    PowerShell 7.0).
+ 3. Only .ps1 files are parse-checked; a .cmd or a path without .ps1 runs as with the original (r3-fix3).
+ 4. -TimeoutMin 0 means what it meant in the original: no Task Scheduler limit, sb-run reports "timed out after 0 min"
+    after 1 min and leaves the script running (r3-fix4; the test then stopped its own processes by pid).
+ 5. The copy is cancelled and awaited (errors caught) before the log is closed (r3-fix5: a helper writing after the
+    script's exit; its lines up to the grace end are kept, no runner error, exit 0).
+ 6. The timeout stop also requires the script PowerShell's creation time to be after cmd's, and stops cmd through its
+    own process handle (r3-fix6-timeout: all three run processes gone).
+== launch-1 (2026-12-17 16:41:42): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 36240
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.5 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-2 (2026-12-17 16:42:06): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 28268
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 18.4 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-3 (2026-12-17 16:42:32): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 27896
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.4 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-4 (2026-12-17 16:42:56): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 4408
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 14.9 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-5 (2026-12-17 16:43:18): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 11240
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.6 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== killed-task (2026-12-17 16:43:43): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 60 -Kill task
+   process 34820 (parent 3656) powershell.exe
+   process 28300 (parent 34820) cmd.exe
+   process 13800 (parent 28300) powershell.exe
+   killed the task process, pid 34820, at 8 s
+   | start pid 13800
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run: the task ended without an exit file after 11 s (last result 0xFFFFFFFF (4294967295)); stopped the script's process it left behind (pid 28300, 
+   took 16.6 s, 9 s after the kill; sb-run's own exit code 0
+   afterwards pid 34820: gone
+   afterwards pid 28300: gone
+   afterwards pid 13800: gone
+   left: tasks 0, temp files 0
+== killed-script (2026-12-17 16:44:07): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 60 -Kill script
+   process 35736 (parent 3656) powershell.exe
+   process 6180 (parent 35736) cmd.exe
+   process 7096 (parent 6180) powershell.exe
+   killed the script process, pid 7096, at 9 s
+   | start pid 7096
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run exit: -1
+   took 15.2 s, 6.6 s after the kill; sb-run's own exit code 0
+   afterwards pid 35736: gone
+   afterwards pid 6180: gone
+   afterwards pid 7096: gone
+   left: tasks 0, temp files 0
+== stderr (2026-12-17 16:44:29): sb-run.ps1 -Script spb149-stderr.ps1 -TimeoutMin 1
+   | lock: stand-in line
+   | connection refused (test)
+   | mcp: after the native call that wrote to stderr
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.8 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== throw (2026-12-17 16:44:50): sb-run.ps1 -Script spb149-throw.ps1 -TimeoutMin 1
+   | line before the throw
+   | deliberate test throw
+   | At C:\Users\Josh\AppData\Local\Temp\spb149\spb149-throw.ps1:3 char:1
+   | + throw "deliberate test throw"
+   | + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : OperationStopped: (deliberate test throw:String) [], RuntimeException
+   |     + FullyQualifiedErrorId : deliberate test throw
+   |  
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 12.9 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== missing (2026-12-17 16:45:10): sb-run.ps1 -Script spb149-no-such-script.ps1 -TimeoutMin 1
+   | sb-run: no script at C:\Users\Josh\AppData\Local\Temp\spb149\spb149-no-such-script.ps1
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.5 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== syntax (2026-12-17 16:45:31): sb-run.ps1 -Script spb149-syntax.ps1 -TimeoutMin 1
+   | sb-run: the script has syntax errors: C:\Users\Josh\AppData\Local\Temp\spb149\spb149-syntax.ps1
+   |   line 2: Missing closing '}' in statement block or type definition.
+   |   line 3: Missing closing ')' after expression in 'if' statement.
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.3 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== helper-holds-output (2026-12-17 16:45:52): sb-run.ps1 -Script spb149-grandchild.ps1 -TimeoutMin 1
+   | started helper pid 34040, exiting 0
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   took 19.9 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+   test helper pid 34040 still running, stopped now
+== query-fail (2026-12-17 16:46:16): sb-run.ps1 -Script spb149-ok.ps1, queries 1, 2 and 4 fail
+   | start pid 34200
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.4 s; Get-ScheduledTask calls for its task: 5
+   left: tasks 0, temp files 0
+== r3-fix1-task-killed-output-kept (2026-12-17 16:46:41): sb-run.ps1 -Script spb149-twolines.ps1 -TimeoutMin 60 -Kill task
+   process 19704 (parent 3656) powershell.exe
+   process 36700 (parent 19704) cmd.exe
+   process 2540 (parent 36700) powershell.exe
+   killed the task process, pid 19704, at 9 s
+   | line one (before the kill)
+   | line two (before the kill)
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run: the task ended without an exit file after 12 s (last result 0xFFFFFFFF (4294967295)); stopped the script's process it left behind (pid 36700, 
+   took 17.9 s, 9.1 s after the kill; sb-run's own exit code 0
+   afterwards pid 19704: gone
+   afterwards pid 36700: gone
+   afterwards pid 2540: gone
+   left: tasks 0, temp files 0
+== r3-fix2-requires (2026-12-17 16:47:07): sb-run.ps1 -Script spb149-requires.ps1 -TimeoutMin 1
+   | & : The script 'spb149-requires.ps1' cannot be run because it contained a "#requires" statement for Windows PowerShell 
+   | 7.0. The version of Windows PowerShell that is required by the script does not match the currently running version of 
+   | Windows PowerShell 5.1.26100.10248.
+   | At C:\Users\Josh\AppData\Local\Temp\sb-run-2e9e8111.script.ps1:14 char:3
+   | + & 'C:\Users\Josh\AppData\Local\Temp\spb149\spb149-requires.ps1'
+   | +   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : ResourceUnavailable: (spb149-requires.ps1:String) [], ScriptRequiresException
+   |     + FullyQualifiedErrorId : ScriptRequiresUnmatchedPSVersion
+   |  
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.8 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== r3-fix3-cmd-file (2026-12-17 16:47:27): sb-run.ps1 -Script spb149-batch.cmd -TimeoutMin 1
+   | from cmd
+   | sb-run task: last result 0x4 (4)
+   | sb-run exit: 4
+   took 13.1 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== r3-fix3-path-without-ps1 (2026-12-17 16:47:47): sb-run.ps1 -Script spb149-ok -TimeoutMin 1
+   | start pid 35420
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.3 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== r3-fix5-helper-writes-after-exit (2026-12-17 16:48:11): sb-run.ps1 -Script spb149-chatty.ps1 -TimeoutMin 1
+   | started writing helper pid 31508, exiting 0
+   | helper line 1
+   | helper line 2
+   | helper line 3
+   | helper line 4
+   | helper line 5
+   | helper line 6
+   | helper line 7
+   | helper line 8
+   | helper line 9
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   took 14.4 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+   test helper pid 31508 still running, stopped now
+== r3-fix6-timeout (2026-12-17 16:48:32): sb-run.ps1 -Script spb149-long150.ps1 -TimeoutMin 1 -Kill none
+   process 6612 (parent 3656) powershell.exe
+   process 36416 (parent 6612) cmd.exe
+   process 25204 (parent 36416) powershell.exe
+   | start pid 25204
+   | sb-run task: last result 0x102 (258)
+   | sb-run: timed out after 1 min
+   took 73.7 s; sb-run's own exit code 0
+   afterwards pid 6612: gone
+   afterwards pid 36416: gone
+   afterwards pid 25204: gone
+   left: tasks 0, temp files 0
+== r3-fix4-timeoutmin-0 (2026-12-17 16:49:54): sb-run.ps1 -Script spb149-long150.ps1 -TimeoutMin 0 -Kill none
+   process 23996 (parent 3656) powershell.exe
+   process 34312 (parent 23996) cmd.exe
+   process 29008 (parent 34312) powershell.exe
+   | start pid 29008
+   | sb-run task: last result 0x41301, still running
+   | sb-run: timed out after 0 min
+   took 67.8 s; sb-run's own exit code 0
+   afterwards pid 23996: STILL RUNNING
+   afterwards pid 34312: STILL RUNNING
+   afterwards pid 29008: STILL RUNNING
+   test cleanup: stopped pid 23996
+   test cleanup: stopped pid 34312
+   test cleanup: stopped pid 29008
+   test cleanup: files of sb-run-74f6a61f left: 0
+   left: tasks 0, temp files 0
+
+== Cleanup after revision 3
+sb-run tasks: 0; sb-run temp files: 0; test processes: 0
+test folder left: False
+sb-run.ps1 10712 F3468BF7805CB85B9B9341F5402F96576A81AAA9B229511C4F68C06B867262FC
+sb-run.ps1.2026-12-17-r1.bak 5627 C7A66751EFB83B7A51080445417C7E697B85F9AEF2AEB16B370425585C4A87BC
+sb-run.ps1.2026-12-17-r2.bak 8990 AD36AEC342EE1BE3A9B04E061BDC8E5AB0CD7AE1861D5B8BBB67E8529C15F73F
+sb-run.ps1.2026-12-17.bak 1742 FD69B7AE475C15B94D970BCB7FE37EFFA93553EE08642A31EA712D890377CC97
