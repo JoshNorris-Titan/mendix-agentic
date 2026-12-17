@@ -35,3 +35,8 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Release notes: remove the 2.27.0 known-limit sentence (CHANGELOG lines 335-336); starter's scaffold-workspace doc changed, so the starter needs a note.
   Follow-ups to file: setup.mjs re-run drops autonomous keys it doesn't write (reviewLink, runConfiguration); decisions-file suspect check reads only
   "tier ... logic" in that order; spb-1115-proof still has Ameristar's ports and spb-072-proof Titan Time's 8811 (retire or re-port).
+- SPB-112/140/148 review 1: criteria met (CHANGELOG parts are the release's). Sent back (fix round 1): self-clash under other path
+  spellings (realpath), concurrent setups sharing a port, BOM entries skipped, NFKC + re-tiered suspects, docs vs the word rule,
+  tests reading the real LOCALAPPDATA. Mine: the proof copies spb-1115-proof (Ameristar's 8810) and spb-072-proof (Titan Time's 8811)
+  will make the doctor warn on every upgrade on this box (and likely the laptop's *.moved-2026-12-09 backups) -> ticket / tell Josh.
+  Known limits to document: Cyrillic look-alikes; mixed tiers naming no logic word. Follow-up: prune the machine list.
