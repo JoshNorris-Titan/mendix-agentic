@@ -67,3 +67,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   0a0774b, 33f964a, 803d861, 9dcf261, d2300ea. Re-review running. Lane free.
   Follow-up: close-app.ps1 refuses the throwaway (no workspace / no autonomous block); the agent closed its own Studio Pro by the lock's pid,
   CloseMainWindow. Needs a planning/tools close-app or an apps.json route.
+- MERGED SPB-112/140/148 (adf1c99) after review round 2 and my own re-run of the reviewer's probes (stale-race 0 overlaps x3, race 4 distinct ports, tier/nfkc probes as expected). Full tests on main running. Known limits documented: look-alike letters; markdown-wrapped `cosmetic` refuses (fail closed).
