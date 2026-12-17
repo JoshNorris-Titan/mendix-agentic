@@ -82,6 +82,9 @@ current record is `reference/tested-limits.md`.
   unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
   changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
   on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
+  `NOT SAVED: DISCONNECTED` (Remote Desktop closed or dropped) or `LOCKED` is different: nothing was confirmed on disk and
+  the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
+  Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
 - **Commit and push: on 11.17 and later, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
   On 11.17+ the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
   then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the

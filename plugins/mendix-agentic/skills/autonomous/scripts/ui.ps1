@@ -125,6 +125,7 @@ function Wait-Dialog($p, [scriptblock]$match, [int]$seconds = 30) {
 }
 # a menu item by name; refuses a disabled one
 function Invoke-Menu($p, [string]$menu, [string]$itemLike) {
+  Assert-DesktopConnected $p
   $main = $AE::FromHandle($p.MainWindowHandle)
   $m = Find-TopMenu $main $menu
   if (-not $m) { throw "$menu menu not found" }
@@ -135,7 +136,13 @@ function Invoke-Menu($p, [string]$menu, [string]$itemLike) {
     do { Start-Sleep -Milliseconds 400; $i = Find-Uia $m $Desc $Any "$menu > $itemLike" { (Read-Uia $_ Name) -like $itemLike } -First } until ($i -or (Get-Date) -gt $until)
     if ($i) { $enabled = Read-Uia $i IsEnabled "whether $menu > $itemLike is enabled" }
   } catch { Close-Menu $ec $_; throw }
-  if (-not $i) { Close-Menu $ec; throw "$menu > $itemLike not found" }
+  if (-not $i) {
+    # a menu that never opened has no items to find, which isn't the same as an item that isn't there
+    $shut = "$($ec.Current.ExpandCollapseState)" -eq 'Collapsed'
+    Close-Menu $ec
+    if ($shut) { throw "the $menu menu didn't open, so $itemLike couldn't be looked for" }
+    throw "$menu > $itemLike not found"
+  }
   if (-not $enabled) { Close-Menu $ec; throw "$menu > $itemLike is disabled" }
   Invoke-Uia $i "$menu > $itemLike"
 }
@@ -227,6 +234,7 @@ public static class BoxInput {
 [BoxInput]::SetProcessDPIAware() | Out-Null  # physical pixels
 # The machine-wide input lock shared with studio-agentic: one agent at a time on the mouse and keyboard.
 . (Join-Path $PSScriptRoot 'input-lock.ps1')
+. (Join-Path $PSScriptRoot 'desktop-state.ps1')   # whether the session Studio Pro runs in has a desktop to drive
 Assert-UiInputLock   # taken as this file loads, so a script that loads it has the lock before its first UI
                      # Automation call or click, and refuses while another agent holds it
 # Brings Studio Pro to the front (an Alt tap lets a background process take focus, then Esc disarms the menu bar),
@@ -235,6 +243,7 @@ Assert-UiInputLock   # taken as this file loads, so a script that loads it has t
 # these scripts comes after an Assert-Front.
 function Assert-Front($p) {
   Assert-UiInputLock
+  Assert-DesktopUsable $p
   # a minimized window keeps its UI Automation tree, but nothing is drawn where it says, so clicks and hit tests land
   # elsewhere; bringing it forward doesn't un-minimize it, so restore it first
   if ([BoxInput]::IsIconic($p.MainWindowHandle)) { [BoxInput]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }

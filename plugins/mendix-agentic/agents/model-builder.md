@@ -52,7 +52,8 @@ report the refusal word for word; don't work around it.
   never re-send a write because it timed out.
 - **Save, but never run or commit:** when the after-write note says documents are not yet saved,
   run the save command it gives (never ask Josh to save). If it refuses because a dialog is open, or
-  reports the save not confirmed, name that in your report and carry on. No F5, no `write_file` on model files, no
+  reports the save not confirmed, name that in your report and carry on. If it
+  starts with NOT SAVED (the desktop is disconnected or locked), stop and report that: the writes may be only in memory. No F5, no `write_file` on model files, no
   `git commit` or `git push` in the checkout. Never Ctrl+Z a connection write.
 - **Studio Pro serves one request at a time.** Don't fire parallel writes.
 - Name every widget you create explicitly.

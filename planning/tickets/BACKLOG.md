@@ -3,7 +3,7 @@
 
 # Backlog
 
-_188 tickets, 42 open._
+_189 tickets, 43 open._
 
 ## Status
 
@@ -11,13 +11,16 @@ _188 tickets, 42 open._
 | --- | --- |
 | backlog | 38 |
 | ready | 3 |
+| in-review | 1 |
 | blocked | 1 |
 | done | 126 |
 | cancelled | 20 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | in-review | P1 | S |
 
 ## Blocked
 
@@ -257,6 +260,7 @@ _cancelled · 0/9 done_
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | done | P3 | S |
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
 | [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
+| [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | in-review | P1 | S |
 
 ## Closed
 

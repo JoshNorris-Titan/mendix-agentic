@@ -89,6 +89,10 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   refused outside a hands-off run.
 - **Studio Pro open or closed:** ask Josh to open or close it (`open-studio-pro` opens it). Don't kill
   Studio Pro to make a step possible.
+- **`DISCONNECTED`** means the Windows session Studio Pro runs in has no desktop (Remote Desktop was closed or
+  dropped), so its menus can't open. Nothing was done. Tell Josh to connect to that machine and stay connected, then
+  run the step again. Never get round it yourself (`tscon`, a saved password, a restart). On 11.17 a commit or push
+  over the connection isn't checked for this; a pull, or either of them when the server is ahead, is.
 - **A Sign In box** means Studio Pro has no saved sign-in for the server: only Josh can answer it, once,
   with "Keep me signed in". The step fails and says so. On 11.17, where the commit and push go through
   Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it): a box already
