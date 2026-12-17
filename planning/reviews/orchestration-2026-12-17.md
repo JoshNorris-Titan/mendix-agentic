@@ -83,3 +83,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 - SPB-133/135 review 2: findings 1,3,4,7 fixed, 2 fixed (over-count only). Last round: live run again on d2300ea's code, static check
   catches next-line argument objects and .sh, over-count comment. Then merge.
 - MERGED SPB-133/135 (7a0d0fb) after review round 2 + final live run (live-run-final.txt on d2300ea's code) and d99b4d7. 65/65 touched tests pass on main. Full run next.
+- SPB-150/190 review 2: fixes 1-6 confirmed. Last round: name unlisted windows left open (Rebase complete), only the Sign In box once a step is under way (Finish-Combine, push Expect, sp-commit Stop-OnSignIn), never close a Warning, catch Studio Pro exiting mid close-out. Then I re-run the probes and merge.
