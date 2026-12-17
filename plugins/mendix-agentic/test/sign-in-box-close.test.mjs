@@ -63,3 +63,39 @@ test("sp-commit.ps1 uses the same close-out", () => {
   const s = fs.readFileSync(path.join(SCRIPTS, "sp-commit.ps1"), "utf8");
   assert.match(s, /Close-AfterSignIn \$p/);
 });
+
+// Every place sp-merge.ps1 meets the Sign In box goes through Close-AfterSignIn with the step's own windows
+test("Expect closes the step's own window too (Merge, a push's Information) and, the step asked for, fails as not finished", { skip: !win }, () => {
+  for (const [name, w] of [["merge-window", "Merge"], ["push-information", "Information"]]) {
+    const c = cases()[name];
+    assert.deepEqual(c.open, [], `${name}: ${c.failed}`);
+    assert.ok(c.pressed.some((p) => p.startsWith(`${w}:`)), `${name}: ${c.pressed.join(", ")}`);
+    assert.match(c.failed, /^FAILED: the step didn't finish: Studio Pro asked to sign in/);
+    assert.equal(settled(c.failed), false, name);
+  }
+});
+
+test("Wait-CommitClosed notices a Sign In box after the button at once, instead of timing out after 3 minutes", { skip: !win }, () => {
+  const c = cases()["after-commit-button"];
+  assert.ok(c.seconds < 60, `took ${c.seconds} s`);
+  assert.deepEqual(c.open, []);
+  assert.match(c.failed, /the step didn't finish[^]*may still finish it: check git log/);
+  assert.doesNotMatch(c.failed, /after 3 minutes/);
+  assert.equal(settled(c.failed), false);
+});
+
+test("Finish-Combine closes the box and the Pull window, and the combine counts as not finished", { skip: !win }, () => {
+  const c = cases().combine;
+  assert.deepEqual(c.open, []);
+  assert.ok(c.pressed.includes("Sign In:Cancel") && c.pressed.includes("Pull:Cancel"), c.pressed.join(", "));
+  assert.equal(settled(c.failed), false);
+});
+
+// the pull loop sits inside the script's switch, so the stand-ins can't run it: its source is checked instead
+test("every Sign In in sp-merge.ps1 goes through Close-AfterSignIn; no single Cancel-then-fail is left", () => {
+  const s = fs.readFileSync(path.join(SCRIPTS, "sp-merge.ps1"), "utf8");
+  assert.doesNotMatch(s, /Press \(Find-In \$s 'Cancel'/);
+  const pull = s.slice(s.indexOf("'pull' {"), s.indexOf("'merge' {"));
+  assert.match(pull, /if \(\$s\) \{ Fail \(Get-SignInRefusal \(Close-AfterSignIn \$p @\('Pull', 'Update'\)\) -Started\) \}/);
+  assert.equal((s.match(/Close-AfterSignIn \$p/g) || []).length, 4);
+});

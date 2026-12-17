@@ -37,8 +37,10 @@ if ($Step -notin 'abort', 'conclude') { try { Assert-DesktopConnected $p } catch
 function Expect([string[]]$names, [int]$seconds) {
   $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }
-  # cancelled, Studio Pro goes on to open the step's window anyway (SPB-150): close that too, so nothing is left holding it
-  if ($d.Current.Name -eq 'Sign In') { Fail (Get-SignInRefusal (Close-AfterSignIn $p)) }
+  # cancelled, Studio Pro goes on to open the step's window anyway (SPB-150): close that and the step's own windows too,
+  # so nothing is left holding it. Only the Commit window comes before anything is done; after a push, merge, revert or
+  # combine has been asked for, Studio Pro may still carry it out, so that failure says the step didn't finish
+  if ($d.Current.Name -eq 'Sign In') { Fail (Get-SignInRefusal (Close-AfterSignIn $p $names) -Started:($names -notcontains 'Commit')) }
   # an Error box: close it (it has OK or Close) and fail with Studio Pro's own words
   if ($d.Current.Name -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
   $d
@@ -60,6 +62,9 @@ function Wait-CommitClosed {
     if ($err) { Fail "Studio Pro: $(Get-Message $err)" }
     $warn = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
     if ($warn) { Refuse-CommitWarning $warn }
+    # SPB-150: the box can come again after the button (seen after Commit locally on 11.12.6). Cancelled, Studio Pro may
+    # still make the commit, so the step fails as not finished: vc.mjs then reads git, and never commits again
+    if ($all | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' }) { Fail (Get-SignInRefusal (Close-AfterSignIn $p) -Started) }
   } until (-not (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -or (Get-Date) -gt $until)
   if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) { Fail 'the Commit window was still open after 3 minutes' }
 }
@@ -168,7 +173,8 @@ function Finish-Combine([string]$how, [switch]$local) {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
     $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
-    if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
+    # a box during the combine: everything it opened is cancelled, and the combine may still finish (unsettled)
+    if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p @('Pull', 'Update')) -Started) }
     # SPB-050: the errors Warning, if Studio Pro asks it during the combine's commit. The merge clash's own Warning
     # (abort the merge?) only comes after this loop presses Abort, and is answered there.
     $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
@@ -272,7 +278,7 @@ switch ($Step) {
     do {
       $all = @(Get-Dialogs $p)
       $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
-      if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
+      if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p @('Pull', 'Update')) -Started) }
       $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
       if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
       $q = $all | Where-Object { $_.Current.Name -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
