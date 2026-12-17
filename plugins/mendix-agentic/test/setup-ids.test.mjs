@@ -137,6 +137,45 @@ test("the machine's list: an entry written with a byte-order mark still counts",
   } finally { p.done(); }
 });
 
+// SPB-140 review: setups that run at the same moment take turns, so none share a review port
+test("six setups at once, each in its own folder, get six different review ports", async () => {
+  const p = parent();
+  try {
+    const ws = [0, 1, 2, 3, 4, 5].map((i) => p.ws(path.join(`d${i}`, `W${i}`), { name: `W${i}`, mcpPort: 7700 + i }));
+    const run = (w) => new Promise((done) => {
+      const c = spawn(process.execPath, [SETUP], { cwd: w, env: { ...process.env, LOCALAPPDATA: p.lad } });
+      let out = "";
+      c.stdout.on("data", (d) => { out += d; });
+      c.on("exit", (code) => done({ code, out }));
+    });
+    const results = await Promise.all(ws.map(run));
+    for (const r of results) { assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /without the machine's setup lock/); }
+    const ports = ws.map((w) => p.auto(w).reviewPort);
+    assert.equal(new Set(ports).size, 6, `review ports ${ports}`);
+    assert.equal(fs.existsSync(path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock")), false, "the lock is let go");
+  } finally { p.done(); }
+});
+
+test("the setup lock: a stale one is taken over; one held past the wait runs without it, noted", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    const first = ids.lockMachine(p.lad);
+    assert.equal(first.why, null);
+    const waited = ids.lockMachine(p.lad, { waitMs: 200 });
+    assert.match(waited.why, /another setup has held .*setup\.lock/);
+    first.release();
+    assert.equal(fs.existsSync(lockFile), false);
+    fs.writeFileSync(lockFile, "1\n");
+    const old = new Date(Date.now() - 120000);
+    fs.utimesSync(lockFile, old, old);
+    const taken = ids.lockMachine(p.lad, { waitMs: 200 });
+    assert.equal(taken.why, null);
+    taken.release();
+  } finally { p.done(); }
+});
+
 test("a given app id or port that collides is refused and nothing is written", () => {
   const p = parent();
   try {

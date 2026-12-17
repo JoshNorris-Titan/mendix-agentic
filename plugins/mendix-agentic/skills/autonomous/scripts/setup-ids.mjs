@@ -80,6 +80,30 @@ export function listWorkspace(ws, localAppData = process.env.LOCALAPPDATA) {
     return null;
   } catch (e) { return e.message; }
 }
+// Setups on one machine take turns (SPB-140 review): each picks its ids, writes its settings and lists itself while it
+// holds this lock, so two at once can't both take the free review port. A lock older than staleMs is a setup that died.
+// Returns { release, why }: why is set when it ran without the lock (no LOCALAPPDATA, a folder it can't write, a wait
+// past waitMs), which is never a reason to stop.
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export function lockMachine(localAppData = process.env.LOCALAPPDATA, { waitMs = 30000, staleMs = 60000 } = {}) {
+  const none = (why) => ({ release() {}, why });
+  if (!isFullPath(localAppData)) return none("LOCALAPPDATA isn't set to a full path");
+  const file = path.join(listDir(localAppData), "setup.lock");
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch (e) { return none(e.message); }
+  const until = Date.now() + waitMs;
+  for (;;) {
+    try {
+      fs.writeFileSync(file, `${process.pid}\n`, { flag: "wx" });
+      let held = true;
+      return { release() { if (held) { held = false; try { fs.rmSync(file, { force: true }); } catch {} } }, why: null };
+    } catch (e) {
+      if (e.code !== "EEXIST") return none(e.message);
+    }
+    try { if (Date.now() - fs.statSync(file).mtimeMs > staleMs) { fs.rmSync(file, { force: true }); continue; } } catch { continue; }
+    if (Date.now() > until) return none(`another setup has held ${file} for over ${Math.round(waitMs / 1000)} s`);
+    pause(25 + Math.floor(Math.random() * 75));
+  }
+}
 export function listedWorkspaces(localAppData = process.env.LOCALAPPDATA) {
   if (!isFullPath(localAppData)) return [];
   let names = [];
