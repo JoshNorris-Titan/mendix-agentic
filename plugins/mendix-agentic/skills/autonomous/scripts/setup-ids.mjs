@@ -58,10 +58,21 @@ function readOff(ws, warn) {
 // The machine's list of workspaces: one small file each, holding only the folder's path. The ports are read from the
 // workspace's own settings every time, so the list can't go stale when one changes; a folder that is gone is skipped.
 const listDir = (localAppData) => path.join(localAppData, "mendix-agentic", "workspaces");
+// A folder by its real path: a junction, an 8.3 short name or a \\?\ spelling resolved (the path as given when it can't be).
+const realDir = (p) => { const full = path.resolve(p); try { return fs.realpathSync.native(full); } catch { return full; } };
+// What makes two spellings one folder: its volume and file id when it can be read (that also covers \\localhost\c$\...),
+// else its real path, lower case.
+export function folderKey(p) {
+  try {
+    const st = fs.statSync(p, { bigint: true });
+    if (st.ino) return `id:${st.dev}:${st.ino}`;
+  } catch {}
+  return `path:${realDir(p).toLowerCase()}`;
+}
 // Adds this workspace to the list (again is harmless). Returns null, or why it couldn't: never a reason to stop.
 export function listWorkspace(ws, localAppData = process.env.LOCALAPPDATA) {
   if (!isFullPath(localAppData)) return "LOCALAPPDATA isn't set to a full path";
-  const full = path.resolve(ws);
+  const full = realDir(ws);
   const file = path.join(listDir(localAppData), `${crypto.createHash("sha256").update(full.toLowerCase()).digest("hex").slice(0, 16)}.json`);
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -75,7 +86,7 @@ export function listedWorkspaces(localAppData = process.env.LOCALAPPDATA) {
   try { names = fs.readdirSync(listDir(localAppData)).filter((n) => n.endsWith(".json")); } catch { return []; }
   return names.flatMap((n) => {
     try {
-      const dir = JSON.parse(fs.readFileSync(path.join(listDir(localAppData), n), "utf8")).workspace;
+      const dir = JSON.parse(fs.readFileSync(path.join(listDir(localAppData), n), "utf8").replace(/^\uFEFF/, "")).workspace;
       return isFullPath(dir) ? [path.resolve(dir)] : [];
     } catch { return []; }
   });
@@ -88,10 +99,12 @@ export function otherWorkspaces(ws, localAppData = process.env.LOCALAPPDATA) {
   let beside = [];
   try { beside = fs.readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(parent, e.name)); } catch {}
   const out = [];
-  const seen = new Set([path.resolve(ws).toLowerCase()]);
+  // one folder under several spellings (a junction, a short name, \\?\ or a share) is one workspace, and never this one
+  const seen = new Set([folderKey(ws)]);
   for (const dir of [...beside, ...listedWorkspaces(localAppData)]) {
-    if (seen.has(dir.toLowerCase())) continue;
-    seen.add(dir.toLowerCase());
+    const key = folderKey(dir);
+    if (seen.has(key)) continue;
+    seen.add(key);
     const n = path.basename(dir);
     const file = path.join(dir, ".claude", "mendix-project.json");
     if (!fs.existsSync(file)) continue;

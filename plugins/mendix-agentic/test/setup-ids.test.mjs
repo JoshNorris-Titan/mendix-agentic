@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { execSync, spawn, spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SETUP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "autonomous", "scripts", "setup.mjs");
 
@@ -94,6 +94,46 @@ test("two workspaces on one machine, not beside each other, get different review
     const rd = p.setup(d);
     assert.equal(rd.status, 0, rd.stderr);
     assert.match(rd.stdout, /couldn't be listed on this machine/);
+  } finally { p.done(); }
+});
+
+// SPB-140 review: one folder under another spelling is itself, not a clash; an entry with a byte-order mark reads
+test("the machine's list: a workspace listed under another spelling is itself", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const a = p.ws(path.join("one", "Alpha"), { name: "Alpha", mcpPort: 7790, autonomous: { app: "alpha", reviewPort: 8810, modelPort: 8790 } });
+    const junction = path.join(p.dir, "via-junction");
+    fs.symlinkSync(a, junction, "junction");
+    const spellings = [junction, `\\\\?\\${a}`, a.toUpperCase()];
+    try {
+      const short = execSync(`cmd /c for %I in ("${a}") do @echo %~sI`).toString().trim();
+      if (short.toLowerCase() !== a.toLowerCase()) spellings.push(short); // 8.3 names can be off on a volume
+    } catch {}
+    for (const s of spellings) {
+      const lad = fs.mkdtempSync(path.join(p.dir, "lad-"));
+      assert.equal(ids.listWorkspace(s, lad), null, s);
+      assert.deepEqual(ids.otherWorkspaces(a, lad).map((o) => o.ws), [], s);
+    }
+    // the same folder listed twice under two spellings is one other workspace, not two
+    const b = p.ws(path.join("two", "Beta"), { name: "Beta", mcpPort: 7791 });
+    const lad = fs.mkdtempSync(path.join(p.dir, "lad-"));
+    ids.listWorkspace(a, lad);
+    ids.listWorkspace(junction, lad);
+    assert.equal(ids.otherWorkspaces(b, lad).length, 1);
+  } finally { p.done(); }
+});
+
+test("the machine's list: an entry written with a byte-order mark still counts", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const a = p.ws(path.join("one", "Alpha"), { name: "Alpha", mcpPort: 7790 });
+    // an entry written with a UTF-8 byte-order mark (PowerShell's Set-Content -Encoding utf8)
+    const bom = fs.mkdtempSync(path.join(p.dir, "lad-"));
+    fs.mkdirSync(path.join(bom, "mendix-agentic", "workspaces"), { recursive: true });
+    fs.writeFileSync(path.join(bom, "mendix-agentic", "workspaces", "x.json"), "\uFEFF" + JSON.stringify({ workspace: a }));
+    assert.deepEqual(ids.listedWorkspaces(bom), [a]);
   } finally { p.done(); }
 });
 
