@@ -1,0 +1,29 @@
+# touched test files after review round 2 (at e5affaa), run side by side
+$ node --test unit-gate
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0
+$ node --test setup-ids
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+$ node --test preflight
+ℹ tests 26
+ℹ pass 26
+ℹ fail 0
+$ node --test standard-mode
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+$ node --test settings
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+$ node --test setup-approval
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+$ node --test starter
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
