@@ -35,11 +35,15 @@ test("review tiers are read from any Tier line; only the word cosmetic right aft
     "TIER   logic — the reviewer's", "1. **Tier:** logic — numbered", "> TIER   logic — quoted", "Tier: logic — plain",
     "**TIER:** logic", "TIER   cosmetic (no logic: captions only)",
   ].join("\n")), ["cosmetic", "logic", "cosmetic", "cosmetic", "logic", "logic", "logic", "logic", "logic", "cosmetic (no logic: captions only)"]);
-  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only", "cosmetic (no logic: captions only)"]) assert.equal(U.isCosmetic(t), true, t);
-  for (const t of ["logic", "risk surface", "cosmetic | logic | risk surface", "cosmetic-ish", "cosmetics", "", "— why only", null]) assert.equal(U.isCosmetic(t), false, String(t));
+  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only", "cosmetic, two captions", "cosmetic (chronological order label, asterisk on required fields)"]) assert.equal(U.isCosmetic(t), true, t);
+  for (const t of ["logic", "risk surface", "cosmetic | logic | risk surface", "cosmetic-ish", "cosmetics", "", "— why only", null,
+    // SPB-112: any mention of logic or risk after the word, a denial included
+    "cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic + risk surface", "Cosmetic (LOGIC after the fix)", "cosmetic: no logic touched", "cosmetic (no logic: captions only)"]) assert.equal(U.isCosmetic(t), false, String(t));
   assert.equal(U.isCosmetic(U.planTier("**Tier:** cosmetic-ish - x")), false);
   // the decisions file fails closed: any line naming a logic or risk tier is a suspect unless it is a cosmetic tier line
-  assert.deepEqual(U.decisionTiers("Level: 3 — tier logic, a microflow\nTIER   cosmetic (no logic: captions only)\n").suspect, ["Level: 3 — tier logic, a microflow"]);
+  assert.deepEqual(U.decisionTiers("Level: 3 — tier logic, a microflow\nTIER   cosmetic (captions only)\n").suspect, ["Level: 3 — tier logic, a microflow"]);
+  // the why after the dash counts too, and comes back with the tier so a refusal can show it; otherwise it is left out
+  assert.deepEqual(U.tiers("**Tier:** cosmetic — captions, then logic after the fix\n**Tier:** cosmetic — captions\n**Tier:** logic — risk"), ["cosmetic — captions, then logic after the fix", "cosmetic", "logic"]);
 });
 
 test("a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted", () => {
@@ -88,8 +92,8 @@ test("a change with no logic passes with the reason noted; --no-logic is refused
   assert.match(ok.note, /^unit tests not run clean: NO-PASSWORD.*; no logic: captions and a style class only$/);
   // a failing run on a cosmetic change passes the same way, noted
   assert.match(U.unitTestVerdict({ ...base, ...cosmetic, record: ran(AFTER, { exit: 1 }), noLogic: "x" }).note, /exit 1\); no logic: x$/);
-  // a reviewer's TIER line whose note says "no logic" is still cosmetic
-  assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — a\nTIER   cosmetic (no logic: captions only)\n"), noLogic: "x" }).ok, true);
+  // a tier line with a note that names neither logic nor risk is still cosmetic, in the plan and in the decisions file
+  assert.equal(U.unitTestVerdict({ ...base, planTiers: U.tiers("**Tier:** cosmetic (captions only) — two labels"), decisions: dec("**Tier:** cosmetic — a\nTIER   cosmetic (captions only)\n"), noLogic: "x" }).ok, true);
   const refused = (extra, re) => {
     const v = U.unitTestVerdict({ ...base, ...cosmetic, ...extra, noLogic: "captions" });
     assert.equal(v.ok, false, JSON.stringify(extra));
@@ -100,6 +104,11 @@ test("a change with no logic passes with the reason noted; --no-logic is refused
   refused({ planTiers: ["risk surface"] }, /not cosmetic/);
   refused({ planTiers: ["cosmetic | logic | risk surface"] }, /not cosmetic/);
   refused({ planTiers: [] }, /the plan has no review tier line/);
+  // SPB-112: a mixed tier line, in the plan or in the decisions file, before or after the dash; "no logic" refuses too
+  for (const tier of ["cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic — captions, then logic after the fix", "cosmetic / risk surface", "cosmetic: no logic touched"]) {
+    refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /the plan records the review tier "cosmetic.*", not cosmetic\. A cosmetic tier line can't use the words logic or risk/);
+    for (const line of [`**Tier:** ${tier}`, `TIER   ${tier}`]) refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /T-1-decisions\.md names a tier that isn't cosmetic: ".*"\. A cosmetic tier line can't use the words/);
+  }
   // the decisions file: missing, no tier line, or any line naming a logic or risk tier, however it is written
   refused({ decisions: null }, /there is no decisions file/);
   refused({ decisions: dec("Level 1, nothing else.\n") }, /T-1-decisions\.md has no tier line \(Gate 3 writes one/);
@@ -297,6 +306,20 @@ test("gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmet
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(gates(ws)["5"], /--no-logic is refused: work\/autonomous\/T-1-decisions\.md names a tier that isn't cosmetic: "\*\*Tier:\*\* logic — a data source changed"/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112)", async () => {
+  for (const [planTier, decTier] of [["cosmetic / logic", "cosmetic — captions only"], ["cosmetic", "cosmetic, then logic after the fix"]]) {
+    const ws = workspace(planTier, { studioProVersion: "11.99.9" });
+    try {
+      fs.mkdirSync(path.join(ws, "work", "autonomous"), { recursive: true });
+      fs.writeFileSync(path.join(ws, "work", "autonomous", "T-1-decisions.md"), `**Tier:** ${decTier}\n`);
+      await runUnitTests(ws);
+      const r = gateResult(ws, "5", "green", "--no-logic", "captions only");
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(gates(ws)["5"], /^red: .*--no-logic is refused: .*"[^"]*cosmetic(?: \/|, then) logic/);
+    } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+  }
 });
 
 test("gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted", async () => {

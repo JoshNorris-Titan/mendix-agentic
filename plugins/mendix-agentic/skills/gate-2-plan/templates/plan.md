@@ -64,7 +64,7 @@ One entry per call that was genuinely open. A decision with no alternative is no
 
 ## Review
 
-**Tier:** cosmetic | logic | risk surface — {{why}}
+**Tier:** cosmetic | logic | risk surface — {{why; for cosmetic, what is touched, without the words logic or risk (Gate 5)}}
 **Level:** 1–5 — {{why}}; at 4–5, the angles.
 **Plan critique:** not needed | done (findings below)
 

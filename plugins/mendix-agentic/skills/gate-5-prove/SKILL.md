@@ -109,7 +109,9 @@ passes with
 unless every review tier recorded for it is cosmetic: the plan's, and those in
 `work/autonomous/<TICKET>-decisions.md` (Gate 3's re-pick and the reviewers' `TIER` lines). That
 file is read failing closed: it must exist and hold a tier line, and any line in it that names a
-logic or risk tier refuses. The result notes "unit tests not run clean" and the reason, and the
+logic or risk tier refuses. A tier line that starts with cosmetic refuses too when the words logic or
+risk come anywhere after it ("cosmetic / logic", and also "cosmetic: no logic touched"), so a cosmetic
+line says what was touched ("cosmetic — captions only"). The result notes "unit tests not run clean" and the reason, and the
 report's `UNIT TESTS` line says the same. A session Josh
 drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
 

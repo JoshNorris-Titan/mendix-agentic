@@ -248,7 +248,7 @@ Plain language; never paste raw tool payloads. The report must stand on its own:
 relays it as written, so no "see above" and nothing that points at work you did not show.
 
 ```
-TIER   <tier> — <why; say if you re-tiered>
+TIER   <tier> — <why; say if you re-tiered; for cosmetic, name what was touched without the words logic or risk>
 LEVEL  <1–5> <angle at 4–5> — <blocks skipped as a result>
        <only if too low: recommend level N, because …; reviewed at the level given>
 TICKET <read: your one-line view of what it asks for | not read: no ticket file>

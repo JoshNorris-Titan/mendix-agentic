@@ -24,27 +24,41 @@ export function readRecord(workspace) {
 
 // Every review tier recorded in a text: the plan's "**Tier:**" line (gate-2-plan), the "**Tier:**" line Gate 3 writes
 // to the decisions file, a reviewer's "TIER" line. Any case, bold or not, with or without a colon, and indented,
-// quoted (>), bulleted or numbered. Each is the words before its "—"; only its first word is judged.
+// quoted (>), bulleted or numbered. Each is the words before its "—", except a cosmetic one whose "why" names logic or
+// risk ("cosmetic — captions, then logic after the fix"): that is the whole text, so isCosmetic sees it (SPB-112).
 const TIER_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tier\b(?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(.*)$/i;
-const tierOf = (line) => { const m = TIER_LINE.exec(line); return m ? m[1].split(/\s+[—–-]\s+/)[0].trim() : null; };
+// "logic" or "risk" starting a word: "logical" and "risky" count, "chronological" and "asterisk" don't.
+const NAMES_LOGIC = /(?<![a-z])(?:logic|risk)/i;
+const tierOf = (line) => {
+  const m = TIER_LINE.exec(line);
+  if (!m) return null;
+  const tier = m[1].split(/\s+[—–-]\s+/)[0].trim();
+  return isCosmetic(tier) && NAMES_LOGIC.test(m[1]) ? m[1].trim() : tier;
+};
 export function tiers(text) {
   return String(text || "").split(/\r?\n/).map(tierOf).filter((t) => t !== null);
 }
 // The first one, or null.
 export function planTier(text) { return tiers(text)[0] || null; }
-// cosmetic, alone or followed by a note ("cosmetic (captions only)", "cosmetic: ..."); the note isn't judged. Anything
-// else is not cosmetic, the unfilled template ("cosmetic | logic | risk surface") included.
-export const isCosmetic = (tier) => /^cosmetic(?!\s*\|)(?=$|[\s(:,;.—–])/i.test(String(tier || ""));
+// cosmetic, alone or followed by a note that names neither logic nor risk ("cosmetic (captions only)"). Anything else
+// is not cosmetic: "cosmetic / logic", "cosmetic, then logic after the fix", the unfilled template ("cosmetic | logic |
+// risk surface"). "cosmetic: no logic touched" isn't either (SPB-112): telling a denial from a mixed tier means reading
+// the sentence ("no logic at first, then a microflow"), and a wrong guess lets untested logic through, while a refusal
+// only costs a rewording, which it asks for.
+export const isCosmetic = (tier) => /^cosmetic(?!\s*\|)(?=$|[\s(:,;.—–])/i.test(String(tier || "")) && !NAMES_LOGIC.test(String(tier));
+const REWORD = '. A cosmetic tier line can\'t use the words logic or risk, not even "no logic": if the change really has none, say what was touched instead ("cosmetic — captions only")';
+const reword = (tier) => (/^cosmetic\b(?!\s*\|)/i.test(tier) ? REWORD : "");
 
 // What a decisions file (work/autonomous/<T>-decisions.md) says about the tier, failing closed: its tier lines, and
-// every other line that names a tier with logic or risk in it ("Level: 3 — tier logic") as a suspect.
+// every line that names a tier with logic or risk after it ("Level: 3 — tier logic") as a suspect.
 export function decisionTiers(text) {
   const found = [];
   const suspect = [];
   for (const line of String(text || "").split(/\r?\n/)) {
     const t = tierOf(line);
     if (t !== null) found.push(t);
-    if (/\btier\b.*\b(logic|risk)\b/i.test(line) && !(t !== null && isCosmetic(t))) suspect.push(line.trim());
+    const named = /\btier\b(.*)$/i.exec(line);
+    if (named && NAMES_LOGIC.test(named[1])) suspect.push(line.trim());
   }
   return { tiers: found, suspect };
 }
@@ -79,10 +93,10 @@ export function unitTestVerdict({ unitOff = false, record = null, since = null, 
   const refuse = (what) => ({ ok: false, reason: `${head}, and --no-logic is refused: ${what}` });
   if (!planTiers.length) return refuse("the plan has no review tier line");
   const planNot = planTiers.find((t) => !isCosmetic(t));
-  if (planNot !== undefined) return refuse(`the plan records the review tier "${planNot}", not cosmetic`);
+  if (planNot !== undefined) return refuse(`the plan records the review tier "${planNot}", not cosmetic${reword(planNot)}`);
   if (!decisions) return refuse("there is no decisions file, so the tier Gate 3 picked from what was built is unknown");
   const d = decisionTiers(decisions.text);
-  if (d.suspect.length) return refuse(`${decisions.from} names a tier that isn't cosmetic: "${d.suspect[0]}"`);
+  if (d.suspect.length) return refuse(`${decisions.from} names a tier that isn't cosmetic: "${d.suspect[0]}"${reword(tierOf(d.suspect[0]) ?? "")}`);
   if (!d.tiers.length) return refuse(`${decisions.from} has no tier line (Gate 3 writes one: **Tier:** <tier> — <why>)`);
   const decNot = d.tiers.find((t) => !isCosmetic(t));
   if (decNot !== undefined) return refuse(`${decisions.from} records the review tier "${decNot}", not cosmetic`);
