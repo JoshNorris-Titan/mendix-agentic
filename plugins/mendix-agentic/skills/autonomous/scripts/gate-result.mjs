@@ -19,7 +19,8 @@
 //                                                       every recorded review tier is cosmetic: the plan's, and
 //                                                       work/autonomous/<T>-decisions.md's, which must exist,
 //                                                       hold a tier line, and name no logic or risk tier on any
-//                                                       line. Green, with "unit tests not run clean" and the
+//                                                       line ("cosmetic / logic" and "cosmetic: no logic" both
+//                                                       refuse, SPB-112). Green, with "unit tests not run clean" and the
 //                                                       reason noted as "5_note". The reason is one quoted
 //                                                       argument, not starting with "-".
 // Any other words after green are refused.

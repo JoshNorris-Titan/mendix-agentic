@@ -89,7 +89,9 @@ heading with nothing above it.
     it, the why, the angles at levels 4–5 and the plan's level to
     `work/autonomous/<TICKET>-decisions.md`, with the tier from what was built as a line of its
     own, `**Tier:** <cosmetic | logic | risk surface> — <why>` (Gate 5 reads it), and go straight
-    on. The summary shows it.
+    on. A cosmetic line's why says what was touched ("captions only") and never uses a word that
+    starts with logic or risk ("logical", "riskless" and "at-risk" count too), not even "no logic": Gate 5
+    refuses those. A re-tier to cosmetic is "re-tiered from the higher tier". The summary shows it.
 
 If both kinds of block are open, send both headings, `# Questions` first.
 

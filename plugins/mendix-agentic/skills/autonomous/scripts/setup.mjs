@@ -8,14 +8,15 @@
 // work/tickets/, and checks the .gitignore keeps .claude/state/ (where runs, approvals and review pages live) out of
 // the backup. Tool permissions are left alone: kickoff.ps1 gives its unattended sessions the tools they need itself.
 // Both files are read before either is written, so a file that won't parse changes nothing.
-// The app id and the two ports come from setup-ids.mjs: a default that another workspace beside this one (or a
-// model-service token on this machine) already uses moves on to a free one; a given one that collides is refused.
+// The app id and the two ports come from setup-ids.mjs: a default that another workspace beside this one, one listed on
+// this machine (or a model-service token) already uses moves on to a free one; a given one that collides is refused.
+// It then lists this workspace on the machine (%LOCALAPPDATA%\mendix-agentic\workspaces), so the next one sees it.
 // Off: removes the block; the approval hook and the run scripts then leave the workspace alone. Settings stay.
 // Changes nothing else; prints what it did and anything left for a person.
 import fs from "node:fs";
 import path from "node:path";
 import { decodeText } from "../../../lib/settings.mjs";
-import { pickIds, writeOff } from "./setup-ids.mjs";
+import { listWorkspace, lockMachine, pickIds, writeOff } from "./setup-ids.mjs";
 
 const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
@@ -61,7 +62,11 @@ const num = (v, d) => { const n = Number(v ?? d); if (!Number.isInteger(n) || n 
 const prev = project.autonomous ?? {};
 // the app id and the two ports, clear of each other, MCP's and the other workspaces' (setup-ids.mjs)
 const given = { app: opt("app"), modelPort: opt("model-port") === undefined ? undefined : num(opt("model-port")), reviewPort: opt("review-port") === undefined ? undefined : num(opt("review-port")) };
+// held from the pick until this workspace is listed, so setups running at once can't take the same port
+const lock = lockMachine();
+process.on("exit", () => lock.release());
 const picked = pickIds({ ws, project, prev, given });
+if (lock.why) picked.warn.push(`setup ran without the machine's setup lock (${lock.why}), so another setup running at the same moment could have picked the same port; the workspace doctor would show it`);
 if (picked.refuse.length) { console.error(picked.refuse.map((x) => `REFUSED: ${x}`).join("\n") + "\nnothing was changed"); process.exit(1); }
 project.autonomous = {
   app: picked.ids.app,
@@ -74,6 +79,9 @@ project.autonomous = {
 if (!["git", "studio-pro"].includes(project.autonomous.commitVia)) { console.error(`REFUSED: --commit-via is git or studio-pro, not ${project.autonomous.commitVia}`); process.exit(1); }
 writeJson(projectFile, project);
 done.push(`.claude/mendix-project.json: autonomous ${JSON.stringify(project.autonomous)}`);
+const unlisted = listWorkspace(ws);
+if (unlisted) picked.warn.push(`this workspace couldn't be listed on this machine (${unlisted}), so one set up in another folder won't see its ports`);
+lock.release();
 
 settings.enabledMcpjsonServers = [...new Set([...(settings.enabledMcpjsonServers ?? []), "mendix"])];
 writeJson(settingsFile, settings);

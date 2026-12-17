@@ -22,7 +22,11 @@ You are the run. Read `reference/run.md` and do that phase only, then end your t
 `node <scripts>/setup.mjs [--review-port <n>]`. It writes the `autonomous` block into
 `.claude/mendix-project.json`, pre-approves the `mendix` MCP server, and makes `work/tickets/`.
 It leaves tool permissions alone: the kickoff gives its unattended sessions the tools a run needs.
-Give each workspace its own review port (8810, 8811, …) so two can run at once. `--off` switches
+Each workspace needs its own review port (8810, 8811, …) so two can run at once: setup moves on from
+one that a workspace it knows uses (beside this one, or listed on this machine by setup or the review
+page server), and the workspace doctor warns about a clash. Setups on one machine take turns; one that
+was killed mid-run leaves its lock, so the next setup waits 30 s and then runs without it, with a note:
+delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock` to skip the wait. `--off` switches
 it off again; with it off the approval hook and the scripts leave the workspace alone and the
 gates behave as before.
 

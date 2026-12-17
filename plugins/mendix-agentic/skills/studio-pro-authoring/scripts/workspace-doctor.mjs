@@ -2,7 +2,9 @@
 //   node workspace-doctor.mjs
 // Checks:
 //   ports       the project's own ports are unique and not reserved (Mendix's own defaults,
-//               plus any the project lists in "reservedPorts")
+//               plus any the project lists in "reservedPorts"), and no other workspace this machine knows
+//               (beside this one, or listed by setup.mjs or serve.mjs) clashes with its review port, or has a
+//               review port on one of its ports
 //   connection  .mcp.json's mendix server points at mcpPort
 //   widgets     which widgets the suite builds with: the default, or standard Mendix mode (standardMendixMode)
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
@@ -20,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
+import { otherWorkspaces, reviewPortClashes } from "../../autonomous/scripts/setup-ids.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules, ASK_RULES, ASKED_GIT } from "../../../lib/git-ask.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath, portOwner, NETSH_SLOW_MS } from "./lib/app-identity.mjs";
@@ -52,7 +55,8 @@ export function gitIgnored(checkoutDir, rel) {
   }
 }
 
-export function doctor(root, project) {
+// localAppData: where the machine's list of workspaces is (tests pass their own)
+export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA } = {}) {
   // settings straight from the file get the shared reader's defaults (checkoutDir among them)
   if (!project.checkoutDir) project = normalize(project, root);
   const lines = [];
@@ -76,6 +80,10 @@ export function doctor(root, project) {
     if (k !== "localAppUrl" && reserved.includes(p)) warn(`${k} ${p} is a reserved port`);
   }
   if (!bad) ok(`ports ${ports.filter(([, p]) => p).map(([k, p]) => `${k} ${p}`).join(", ") || "(none)"} are unique and not reserved`);
+
+  for (const c of reviewPortClashes(project, otherWorkspaces(root, localAppData))) {
+    warn(`${c.key} ${c.port} is also ${c.with}: the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json`);
+  }
 
   lines.push("== connection settings ==");
   const mcpFile = path.join(root, ".mcp.json");

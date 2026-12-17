@@ -35,11 +35,15 @@ test("review tiers are read from any Tier line; only the word cosmetic right aft
     "TIER   logic — the reviewer's", "1. **Tier:** logic — numbered", "> TIER   logic — quoted", "Tier: logic — plain",
     "**TIER:** logic", "TIER   cosmetic (no logic: captions only)",
   ].join("\n")), ["cosmetic", "logic", "cosmetic", "cosmetic", "logic", "logic", "logic", "logic", "logic", "cosmetic (no logic: captions only)"]);
-  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only", "cosmetic (no logic: captions only)"]) assert.equal(U.isCosmetic(t), true, t);
-  for (const t of ["logic", "risk surface", "cosmetic | logic | risk surface", "cosmetic-ish", "cosmetics", "", "— why only", null]) assert.equal(U.isCosmetic(t), false, String(t));
+  for (const t of ["cosmetic", "Cosmetic", "cosmetic (captions only)", "cosmetic: captions only", "cosmetic, two captions", "cosmetic (chronological order label, asterisk on required fields)"]) assert.equal(U.isCosmetic(t), true, t);
+  for (const t of ["logic", "risk surface", "cosmetic | logic | risk surface", "cosmetic-ish", "cosmetics", "", "— why only", null,
+    // SPB-112: any mention of logic or risk after the word, a denial included
+    "cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic + risk surface", "Cosmetic (LOGIC after the fix)", "cosmetic: no logic touched", "cosmetic (no logic: captions only)"]) assert.equal(U.isCosmetic(t), false, String(t));
   assert.equal(U.isCosmetic(U.planTier("**Tier:** cosmetic-ish - x")), false);
   // the decisions file fails closed: any line naming a logic or risk tier is a suspect unless it is a cosmetic tier line
-  assert.deepEqual(U.decisionTiers("Level: 3 — tier logic, a microflow\nTIER   cosmetic (no logic: captions only)\n").suspect, ["Level: 3 — tier logic, a microflow"]);
+  assert.deepEqual(U.decisionTiers("Level: 3 — tier logic, a microflow\nTIER   cosmetic (captions only)\n").suspect, ["Level: 3 — tier logic, a microflow"]);
+  // the why after the dash counts too, and comes back with the tier so a refusal can show it; otherwise it is left out
+  assert.deepEqual(U.tiers("**Tier:** cosmetic — captions, then logic after the fix\n**Tier:** cosmetic — captions\n**Tier:** logic — risk"), ["cosmetic — captions, then logic after the fix", "cosmetic", "logic"]);
 });
 
 test("a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted", () => {
@@ -88,8 +92,8 @@ test("a change with no logic passes with the reason noted; --no-logic is refused
   assert.match(ok.note, /^unit tests not run clean: NO-PASSWORD.*; no logic: captions and a style class only$/);
   // a failing run on a cosmetic change passes the same way, noted
   assert.match(U.unitTestVerdict({ ...base, ...cosmetic, record: ran(AFTER, { exit: 1 }), noLogic: "x" }).note, /exit 1\); no logic: x$/);
-  // a reviewer's TIER line whose note says "no logic" is still cosmetic
-  assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — a\nTIER   cosmetic (no logic: captions only)\n"), noLogic: "x" }).ok, true);
+  // a tier line with a note that names neither logic nor risk is still cosmetic, in the plan and in the decisions file
+  assert.equal(U.unitTestVerdict({ ...base, planTiers: U.tiers("**Tier:** cosmetic (captions only) — two labels"), decisions: dec("**Tier:** cosmetic — a\nTIER   cosmetic (captions only)\n"), noLogic: "x" }).ok, true);
   const refused = (extra, re) => {
     const v = U.unitTestVerdict({ ...base, ...cosmetic, ...extra, noLogic: "captions" });
     assert.equal(v.ok, false, JSON.stringify(extra));
@@ -100,6 +104,28 @@ test("a change with no logic passes with the reason noted; --no-logic is refused
   refused({ planTiers: ["risk surface"] }, /not cosmetic/);
   refused({ planTiers: ["cosmetic | logic | risk surface"] }, /not cosmetic/);
   refused({ planTiers: [] }, /the plan has no review tier line/);
+  // SPB-112 review: full-width letters are read as plain ones; tiered, retier and re-tiered name a tier
+  for (const tier of ["cosmetic (ＬＯＧＩＣ after the fix)", "ｃｏｓｍｅｔｉｃ — ｌｏｇｉｃ too", "cosmetic — riskless", "cosmetic — at-risk banner"]) {
+    refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /not cosmetic\. A cosmetic tier line can't use any word that starts with logic or risk \("logical", "riskless" and "at-risk" count too\)/);
+  }
+  for (const line of ["Tiered: logic", "Retier: logic", "Gate 3 re-tiered to logic", "Re-tiered to risk surface", "Tiers: logic", "Gate 3 re-tiered to ＬＯＧＩＣ"]) {
+    refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /names a tier that isn't cosmetic/);
+  }
+  assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — captions\nTIER   cosmetic — re-tiered from the higher tier: captions only\nFrontier text on the home page\n"), noLogic: "x" }).ok, true, "a re-tier written without the word, and 'frontier', pass");
+  // SPB-112 review 2: only a line that states a tier counts; an app's own tiers or risk scores in an honest note don't
+  for (const line of ["Captions on the pricing tier page; logical order kept", "Gold tier label renamed; the Risk Score caption too",
+    "Renamed 'Tiers' caption, risk column header moved", "multi-tier layout; logic untouched", "Tiered pricing banner text; no logic"]) {
+    assert.deepEqual(U.decisionTiers(line).suspect, [], line);
+    assert.equal(U.unitTestVerdict({ ...base, ...cosmetic, decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`), noLogic: "x" }).ok, true, line);
+  }
+  for (const line of ["Level: 3 — tier logic, a microflow", "Re‑tiered to logic", "re tiered to logic", "Tier2 logic", "- Tiers: risk surface", "Tiered as logic after Gate 4", "Retier → logic"]) {
+    refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /names a tier that isn't cosmetic/);
+  }
+  // SPB-112: a mixed tier line, in the plan or in the decisions file, before or after the dash; "no logic" refuses too
+  for (const tier of ["cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic — captions, then logic after the fix", "cosmetic / risk surface", "cosmetic: no logic touched"]) {
+    refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /the plan records the review tier "cosmetic.*", not cosmetic\. A cosmetic tier line can't use any word that starts with logic or risk/);
+    for (const line of [`**Tier:** ${tier}`, `TIER   ${tier}`]) refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /T-1-decisions\.md names a tier that isn't cosmetic: ".*"\. A cosmetic tier line can't use any word/);
+  }
   // the decisions file: missing, no tier line, or any line naming a logic or risk tier, however it is written
   refused({ decisions: null }, /there is no decisions file/);
   refused({ decisions: dec("Level 1, nothing else.\n") }, /T-1-decisions\.md has no tier line \(Gate 3 writes one/);
@@ -299,6 +325,20 @@ test("gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmet
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+test("gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112)", async () => {
+  for (const [planTier, decTier] of [["cosmetic / logic", "cosmetic — captions only"], ["cosmetic", "cosmetic, then logic after the fix"]]) {
+    const ws = workspace(planTier, { studioProVersion: "11.99.9" });
+    try {
+      fs.mkdirSync(path.join(ws, "work", "autonomous"), { recursive: true });
+      fs.writeFileSync(path.join(ws, "work", "autonomous", "T-1-decisions.md"), `**Tier:** ${decTier}\n`);
+      await runUnitTests(ws);
+      const r = gateResult(ws, "5", "green", "--no-logic", "captions only");
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(gates(ws)["5"], /^red: .*--no-logic is refused: .*"[^"]*cosmetic(?: \/|, then) logic/);
+    } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+  }
+});
+
 test("gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted", async () => {
   // a Studio Pro version that isn't installed, so mx check ends at once rather than checking an empty model
   const ws = workspace("cosmetic", { studioProVersion: "11.99.9" });
@@ -334,6 +374,16 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
   assert.match(run, /\*\*No clean unit-test run since Gate 4\*\*[\s\S]*a test that failed or didn't run \(exit 1\), or no tests shown to have run[\s\S]*Exit 3 \(which tests ran\s+unproven\) passes, noted, when the module counted at least one test[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
   assert.match(read("skills", "gate-3-build", "SKILL.md"), /`\*\*Tier:\*\* <cosmetic \| logic \| risk surface> — <why>` \(Gate 5 reads it\)/);
   assert.match(read("skills", "gate-4-review", "SKILL.md"), /copy each reviewer's `TIER` line into that file as written/);
+  // SPB-112 review: the docs state the rule as Gate 5 applies it, and a copied definition of cosmetic can't trip it
+  assert.match(step2, /any word that\s+starts with logic or risk[\s\S]{0,120}"logical", "riskless" or "at-risk"/);
+  assert.match(step2, /Known limits: letters from another alphabet[\s\S]{0,600}"cosmetic, then a microflow change"/);
+  assert.match(read("skills", "gate-3-build", "SKILL.md"), /never uses a word that\s+starts with logic or risk \("logical", "riskless" and "at-risk" count too\)/);
+  assert.match(read("skills", "gate-2-plan", "templates", "plan.md"), /for cosmetic, what is touched, with no word that starts with logic or risk/);
+  const reviewer = read("agents", "model-reviewer.md");
+  assert.match(reviewer, /^TIER .*write a re-tier as "re-tiered from the higher tier">$/m);
+  for (const text of [reviewer.match(/^\| cosmetic \|.*$/m)[0], read("skills", "gate-2-plan", "SKILL.md").match(/\*\*cosmetic\*\* \([^)]*\)/)[0]]) {
+    assert.equal(U.isCosmetic(`cosmetic — ${text}`), true, text);
+  }
   const rule = read("rules", "logic-or-wording.md");
   assert.match(rule, /^## Logic$/m);
   assert.match(rule, /^## Not logic: wording and styling$/m);

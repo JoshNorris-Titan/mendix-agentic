@@ -151,8 +151,18 @@ End-to-end tests are left out of the starter on purpose.
   they don't read) or another app's model-service token on the machine already uses it, refuses a given one that
   collides (even one equal to this workspace's own id, when a neighbour has it too), keeps this workspace's own
   id and ports across `--off` (in `.claude/state/autonomous-app`, which counts only for the workspace whose path it
-  records, so a copy made elsewhere takes nothing from it), and only notes a kept value that a neighbour shares (a
-  workspace elsewhere that never ran the model service isn't seen). No hands-off run starts: that still needs the kickoff (`kickoff.ps1`) on a proven Studio Pro version.
+  records, so a copy made elsewhere takes nothing from it), and only notes a kept value that a neighbour shares. No hands-off run starts: that still needs the kickoff (`kickoff.ps1`) on a proven Studio Pro version.
+- **Review ports are kept apart per machine, and the doctor checks them too (SPB-140, SPB-148, 2026-12-17).** Both
+  halves, because each misses a case: allocation only helps a workspace being set up, the doctor only one that already
+  clashes. `setup.mjs` and the review page server (`serve.mjs`) list the workspace in
+  `%LOCALAPPDATA%\mendix-agentic\workspaces`, one file holding only its path; `setup.mjs` moves a default on from any
+  id or port a listed workspace uses, wherever it is, as it already did for the ones beside it. The workspace doctor
+  warns when a known workspace's review port is one of this one's ports, or uses this one's review port; it never
+  changes a setting, and stays read-only (it doesn't list the workspace). Rejected: keeping the port numbers themselves
+  in the machine folder (a second copy that goes stale when a project edits its settings), and moving an existing
+  project's port automatically (its setting, and its forwards and links may name it). A leftover proof copy with the
+  original's ports is warned about too: both can't run at once. Known limit: a workspace elsewhere that has run neither
+  `setup.mjs` nor a hands-off run since this release isn't seen until it does.
 
 ## Mendix practices we never follow
 

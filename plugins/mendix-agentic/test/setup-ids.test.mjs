@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { execSync, spawn, spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SETUP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "autonomous", "scripts", "setup.mjs");
 
@@ -61,6 +61,168 @@ test("a neighbour's app id and ports, or an app's token on this machine, are nev
     r = p.setup(w);
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual([p.auto(w).app, p.auto(w).modelPort, p.auto(w).reviewPort], ["orion-x-2", 8791, 8811]);
+  } finally { p.done(); }
+});
+
+// SPB-140
+test("two workspaces on one machine, not beside each other, get different review ports", () => {
+  const p = parent();
+  try {
+    const a = p.ws(path.join("one", "Alpha"), { name: "Alpha", mcpPort: 7790 });
+    const b = p.ws(path.join("two", "Beta"), { name: "Beta", mcpPort: 7791 });
+    assert.equal(p.setup(a).status, 0);
+    const r = p.setup(b);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(a).reviewPort, p.auto(b).reviewPort], [8810, 8811]);
+    assert.match(r.stdout, /autonomous\.reviewPort 8810 is taken \(Alpha's autonomous\.reviewPort \(.*Alpha\)\), so it is 8811/);
+    // again: kept, one entry each, its own entry is no clash
+    const again = p.setup(b);
+    assert.equal(p.auto(b).reviewPort, 8811);
+    assert.doesNotMatch(again.stdout, /notes:/);
+    const list = path.join(p.lad, "mendix-agentic", "workspaces");
+    assert.equal(fs.readdirSync(list).length, 2);
+    // a junk entry and a folder that is gone are skipped
+    fs.writeFileSync(path.join(list, "junk.json"), "{ not json");
+    fs.rmSync(a, { recursive: true });
+    const c = p.ws(path.join("three", "Gamma"), { name: "Gamma", mcpPort: 7792 });
+    assert.equal(p.setup(c).status, 0);
+    assert.equal(p.auto(c).reviewPort, 8810);
+    // a list that can't be written doesn't stop the setup
+    fs.rmSync(list, { recursive: true });
+    fs.writeFileSync(list, "a file");
+    const d = p.ws(path.join("four", "Delta"), { name: "Delta", mcpPort: 7793 });
+    const rd = p.setup(d);
+    assert.equal(rd.status, 0, rd.stderr);
+    assert.match(rd.stdout, /couldn't be listed on this machine/);
+  } finally { p.done(); }
+});
+
+// SPB-140 review: one folder under another spelling is itself, not a clash; an entry with a byte-order mark reads
+test("the machine's list: a workspace listed under another spelling is itself", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const a = p.ws(path.join("one", "Alpha"), { name: "Alpha", mcpPort: 7790, autonomous: { app: "alpha", reviewPort: 8810, modelPort: 8790 } });
+    const junction = path.join(p.dir, "via-junction");
+    fs.symlinkSync(a, junction, "junction");
+    const spellings = [junction, `\\\\?\\${a}`, a.toUpperCase()];
+    try {
+      const short = execSync(`cmd /c for %I in ("${a}") do @echo %~sI`).toString().trim();
+      if (short.toLowerCase() !== a.toLowerCase()) spellings.push(short); // 8.3 names can be off on a volume
+    } catch {}
+    for (const s of spellings) {
+      const lad = fs.mkdtempSync(path.join(p.dir, "lad-"));
+      assert.equal(ids.listWorkspace(s, lad), null, s);
+      assert.deepEqual(ids.otherWorkspaces(a, lad).map((o) => o.ws), [], s);
+    }
+    // the same folder listed twice under two spellings is one other workspace, not two
+    const b = p.ws(path.join("two", "Beta"), { name: "Beta", mcpPort: 7791 });
+    const lad = fs.mkdtempSync(path.join(p.dir, "lad-"));
+    ids.listWorkspace(a, lad);
+    ids.listWorkspace(junction, lad);
+    assert.equal(ids.otherWorkspaces(b, lad).length, 1);
+  } finally { p.done(); }
+});
+
+test("the machine's list: an entry written with a byte-order mark still counts", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const a = p.ws(path.join("one", "Alpha"), { name: "Alpha", mcpPort: 7790 });
+    // an entry written with a UTF-8 byte-order mark (PowerShell's Set-Content -Encoding utf8)
+    const bom = fs.mkdtempSync(path.join(p.dir, "lad-"));
+    fs.mkdirSync(path.join(bom, "mendix-agentic", "workspaces"), { recursive: true });
+    fs.writeFileSync(path.join(bom, "mendix-agentic", "workspaces", "x.json"), "\uFEFF" + JSON.stringify({ workspace: a }));
+    assert.deepEqual(ids.listedWorkspaces(bom), [a]);
+  } finally { p.done(); }
+});
+
+// SPB-140 review: setups that run at the same moment take turns, so none share a review port
+test("six setups at once, each in its own folder, get six different review ports", async () => {
+  const p = parent();
+  try {
+    const ws = [0, 1, 2, 3, 4, 5].map((i) => p.ws(path.join(`d${i}`, `W${i}`), { name: `W${i}`, mcpPort: 7700 + i }));
+    const run = (w) => new Promise((done) => {
+      const c = spawn(process.execPath, [SETUP], { cwd: w, env: { ...process.env, LOCALAPPDATA: p.lad } });
+      let out = "";
+      c.stdout.on("data", (d) => { out += d; });
+      c.on("exit", (code) => done({ code, out }));
+    });
+    const results = await Promise.all(ws.map(run));
+    for (const r of results) { assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /without the machine's setup lock/); }
+    const ports = ws.map((w) => p.auto(w).reviewPort);
+    assert.equal(new Set(ports).size, 6, `review ports ${ports}`);
+    assert.equal(fs.existsSync(path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock")), false, "the lock is let go");
+  } finally { p.done(); }
+});
+
+test("the setup lock: a stale one is taken over; one held past the wait runs without it, noted", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    const first = ids.lockMachine(p.lad);
+    assert.equal(first.why, null);
+    const waited = ids.lockMachine(p.lad, { waitMs: 200 });
+    assert.match(waited.why, /another setup has held .*setup\.lock/);
+    first.release();
+    assert.equal(fs.existsSync(lockFile), false);
+    fs.writeFileSync(lockFile, "1\n");
+    const old = new Date(Date.now() - 120000);
+    fs.utimesSync(lockFile, old, old);
+    const taken = ids.lockMachine(p.lad, { waitMs: 200 });
+    assert.equal(taken.why, null);
+    taken.release();
+  } finally { p.done(); }
+});
+
+// SPB-140 review round 2: a stale lock is taken over by one waiter only, and a taken-over owner can't remove the new one
+test("the setup lock: six waiters on a stale lock hold it one at a time", async () => {
+  const p = parent();
+  const IDS = pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href;
+  try {
+    let overlaps = 0;
+    for (let round = 0; round < 3; round++) {
+      const lad = fs.mkdtempSync(path.join(p.dir, "lad-"));
+      const lockFile = path.join(lad, "mendix-agentic", "workspaces", "setup.lock");
+      fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+      fs.writeFileSync(lockFile, "1\n");
+      const old = new Date(Date.now() - 120000);
+      fs.utimesSync(lockFile, old, old);
+      const go = Date.now() + 1500;
+      const holds = await Promise.all([...Array(6)].map(() => new Promise((done) => {
+        let out = "";
+        const c = spawn(process.execPath, ["--input-type=module", "-e", `const ids = await import(${JSON.stringify(IDS)}); while (Date.now() < ${go}) {} const l = ids.lockMachine(${JSON.stringify(lad)}); const a = Date.now(); while (Date.now() < a + 200) {} console.log(JSON.stringify({ a, b: Date.now(), why: l.why })); l.release();`]);
+        c.stdout.on("data", (d) => { out += d; });
+        c.on("exit", () => done(JSON.parse(out)));
+      })));
+      const got = holds.filter((h) => !h.why).sort((x, y) => x.a - y.a);
+      assert.equal(got.length, 6);
+      for (let i = 1; i < got.length; i++) if (got[i].a < got[i - 1].b) overlaps++;
+    }
+    assert.equal(overlaps, 0, "two setups held the lock at once");
+  } finally { p.done(); }
+});
+
+test("the setup lock: an owner that was taken over lets the new owner's lock be", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    const a = ids.lockMachine(p.lad, { staleMs: 300 });
+    assert.equal(a.why, null);
+    await new Promise((r) => setTimeout(r, 500));
+    const b = ids.lockMachine(p.lad, { staleMs: 300, waitMs: 2000 });
+    assert.equal(b.why, null);
+    a.release();
+    assert.equal(fs.existsSync(lockFile), true, "a's release left b's lock");
+    assert.match(ids.lockMachine(p.lad, { waitMs: 200 }).why, /another setup has held/);
+    b.release();
+    assert.equal(fs.existsSync(lockFile), false);
+    // a lock this process never held isn't removed by a release that didn't get it
+    fs.writeFileSync(lockFile, "999999 x\n");
+    ids.lockMachine(p.lad, { waitMs: 100 }).release();
+    assert.equal(fs.existsSync(lockFile), true);
   } finally { p.done(); }
 });
 
