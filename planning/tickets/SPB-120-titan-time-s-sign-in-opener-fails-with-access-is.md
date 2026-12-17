@@ -2,7 +2,7 @@
 id: SPB-120
 title: "Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

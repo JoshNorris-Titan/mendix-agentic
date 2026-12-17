@@ -2,7 +2,7 @@
 id: SPB-140
 title: Two starter workspaces both default to reviewPort 8810 and workspace-doctor checks clashes in one workspace only
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

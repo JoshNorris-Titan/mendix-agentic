@@ -2,7 +2,7 @@
 id: SPB-135
 title: Route the remaining direct depth reads through readDocument so they work on 11.12.6
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

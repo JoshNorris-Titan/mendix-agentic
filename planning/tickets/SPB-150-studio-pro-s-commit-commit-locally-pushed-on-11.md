@@ -2,7 +2,7 @@
 id: SPB-150
 title: "Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11)"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

@@ -118,6 +118,12 @@ function cmdIndex() {
   const { tickets, problems } = loadAll();
   fs.writeFileSync(INDEX_FILE, buildIndex(tickets), "utf8");
   console.log(`Wrote planning/${path.relative(L.ROOT, INDEX_FILE).split(path.sep).join("/")} — ${tickets.length} tickets.`);
+  // Josh's backlog page follows the board. A page that can't be built never stops a ticket change, and an agent's
+  // worktree (an older copy of the board) never overwrites it.
+  if (!/[\\/]\.claude[\\/]worktrees[\\/]/.test(L.ROOT)) {
+    try { console.log(`Wrote ${require("../../../planning/tools/backlog-page/build.js").build(tickets)}`); }
+    catch (e) { console.log(`The backlog page wasn't rebuilt: ${e.message}`); }
+  }
   if (problems.length) {
     console.log(`\n${problems.length} file problem(s) — run validate:`);
     problems.forEach((p) => console.log(`  ${p}`));

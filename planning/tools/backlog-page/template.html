@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mendix suite backlog</title>
+<meta name="claude:search" content="The open tickets for the mendix-agentic suite, drawn as a wall of blocks grouped by area. Filter by kind, priority or status, search the text, and open any block to read the ticket's context, acceptance criteria and notes. A snapshot of a file-based backlog board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--ink:light-dark(#0c0e10,#eef1f3);--soft:light-dark(#3d464d,#aeb8bf);--panel:light-dark(#fff,#262c31);--line:light-dark(#8f9ba4,#56626b);--red:#d41f14}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,48px);padding-inline:max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,50px)}h2{font-size:clamp(24px,2.6vw,32px)}h3{font-size:19px;line-height:1.2}
+p{margin:0}
+button,input{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.tools button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools svg{width:20px;height:20px}
+.tools input{flex:1 1 200px;max-width:340px;min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.count{font-size:14px;color:var(--soft);min-height:1.5em}
+.wall{margin-top:12px}
+.row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 20px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row h3 span{color:var(--soft);font-weight:400;font-family:Inter,sans-serif;font-size:15px;margin-left:4px}
+.blocks{display:flex;flex-wrap:wrap;gap:6px}
+.blk{position:relative;width:74px;height:64px;border:0;border-radius:4px;background:var(--panel);display:grid;place-items:center;align-content:center;gap:4px;font-size:14px;padding:0;transition:transform .12s,opacity .15s}
+.blk svg{width:25px;height:25px}.blk:hover{transform:translateY(-3px)}
+.rd{background:var(--ink)!important;color:var(--bg)!important}
+.p2{background:var(--red)!important;color:#fff!important}
+.ip{background:light-dark(#1f5fbf,#3f83e6)!important;color:#fff!important}
+.bl{background:repeating-linear-gradient(135deg,#d41f14 0 9px,#a3150c 9px 18px)!important;color:#fff!important}
+.off{opacity:.16}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:14px}
+.key span{display:flex;align-items:center;gap:8px}.key i{width:26px;height:20px;border-radius:3px;background:var(--panel)}
+.white{background:light-dark(#fff,#0c0e10)}
+.next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:22px}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;align-items:center;font-weight:400;line-height:1.35}
+.card:hover b{text-decoration:underline}
+.card .pic{width:64px;height:56px;border-radius:4px;display:grid;place-items:center;background:light-dark(#e6eaed,#262c31)}
+.card svg{width:28px}.card small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.next h3{margin-bottom:10px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:18px}
+.none{padding:20px 0}
+dialog{width:min(760px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:8px;padding:0;background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0c0e10b0}
+.top{position:sticky;top:0;display:flex;gap:10px;align-items:center;padding:12px 18px;background:#0c0e10;color:#f2f4f5;font-weight:600}
+.top svg{width:26px}.top span{flex:1}
+.top button{min-height:44px;min-width:44px;background:#2a3136;color:#fff;border:0;border-radius:4px;padding:8px 12px}
+.doc{padding:20px 22px 28px;overflow-wrap:anywhere}.doc h2{font-size:25px;margin-bottom:12px}.doc h3{margin:22px 0 8px}
+.doc p{margin:0 0 10px;max-width:70ch}.doc ul{margin:0;padding-left:20px}.doc li{margin:6px 0;max-width:70ch}
+.doc .ac{list-style:none;padding:0}.doc .ac li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
+.box{width:20px;height:20px;border:2px solid var(--ink);border-radius:3px;margin-top:2px;display:grid;place-items:center;font-size:14px;line-height:1}
+.facts{font-size:15px;color:var(--soft)}
+code{font:.9em ui-monospace,Consolas,monospace}
+.foot{font-size:14px;color:var(--soft);max-width:80ch}
+@media(max-width:760px){.row,.next,.list{grid-template-columns:minmax(0,1fr)}.blk{width:62px;height:58px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="band"><div class="in">
+<h1 id="head"></h1>
+<div class="tools" id="tools" role="group" aria-label="Filter tickets"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<div class="wall" id="wall"></div>
+<div class="key"><span><i class="p2"></i>Higher priority (P1, P2)</span><span><i class="rd"></i>Ready to start</span><span><i class="ip"></i>Being worked on or in review</span><span><i class="bl"></i>Blocked</span><span><i></i>Backlog</span></div>
+</div></section>
+<section class="band white"><div class="in">
+<h2>Where to look first</h2>
+<div class="next"><div><h3>Higher priority</h3><div id="hi"></div></div><div><h3>Being worked on</h3><div id="act"></div><h3 style="margin-top:28px">Ready to start</h3><div id="rdy"></div></div></div>
+</div></section>
+<section class="band"><div class="in">
+<h2>Every open ticket</h2>
+<div class="list" id="list"></div>
+<p class="foot" style="margin-top:28px">Built from <code>planning/tickets/</code> <span id="when"></span>. It is rebuilt whenever a ticket changes on this machine, and an open page reloads itself. The areas come from <code>planning/tools/backlog-page/areas.json</code>.</p>
+</div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+{
+const T=/*DATA*/,WHEN=/*WHEN*/;
+const G=/*GROUPS*/;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const s=(p)=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const K={bug:['Bug',s('<ellipse cx="16" cy="18" rx="7" ry="9"/><path d="M16 10v17M11 9l-3-4M21 9l3-4M9 16H3M9 22l-5 3M23 16h6M23 22l5 3"/>')],
+task:['Task',s('<rect x="5" y="5" width="22" height="22" rx="3"/><path d="M11 16l4 4 7-8"/>')],
+story:['Feature',s('<path d="M16 3l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z"/>')],
+spike:['Question',s('<circle cx="14" cy="14" r="9"/><path d="M21 21l8 8M11.500 12a2.800 2.800 0 1 1 3.500 3v1.500"/>')],
+chore:['Chore',s('<path d="M20 4L14 17M8 17h13l3 11H5zM12 28v-5M18 28v-5"/>')]};
+const hp=t=>t.priority<'P3';
+const P=['P0','P1','P2','P3'],size={S:'Small',M:'Medium',L:'Large',XL:'Extra large'};
+const n=t=>+t.id.slice(4),by=new Map(T.map(t=>[n(t),t]));
+const cls=t=>t.status==='blocked'?'bl':t.status.startsWith('in-')?'ip':t.status==='ready'?'rd':P.indexOf(t.priority)<3?'p2':'';
+const st=t=>(t.status[0].toUpperCase()+t.status.slice(1)).replace('-',' ');
+const facts=t=>[K[t.type][0],t.priority,st(t),size[t.estimate]||'No size yet'].join(', ');
+$('head').textContent=`${T.length} open tickets: ${T.filter(t=>t.status.startsWith('in-')).length} in progress, ${T.filter(hp).length} higher priority`;
+const F={kind:'',flag:'',q:''};
+const hit=t=>(!F.kind||t.type===F.kind)&&(!F.flag||({P2:hp(t),active:t.status.startsWith('in-')}[F.flag]??t.status===F.flag))&&(!F.q||(t.id+' '+t.title+' '+t.context+' '+t.notes+' '+t.labels.join(' ')+' '+t.ac.map(a=>a[1]).join(' ')).toLowerCase().includes(F.q));
+$('tools').innerHTML=Object.entries(K).map(([k,[l,i]])=>`<button type="button" id="k-${k}" data-g="kind" data-v="${k}" aria-pressed="false">${i}${l} ${T.filter(t=>t.type===k).length}</button>`).join('')+[['P2','Higher priority'],['ready','Ready'],['active','Being worked on']].map(([v,l])=>`<button type="button" id="f-${v}" data-g="flag" data-v="${v}" aria-pressed="false">${l}</button>`).join('')+'<input id="q" type="search" placeholder="Search tickets" aria-label="Search tickets">';
+const card=t=>`<button type="button" class="card" data-id="${n(t)}"><span class="pic ${cls(t)}">${K[t.type][1]}</span><span><b>${esc(t.title)}</b><small>${t.id}, ${facts(t)}</small></span></button>`;
+$('wall').innerHTML=G.map(([g,ids])=>`<div class="row"><h3>${g} <span>${ids.length}</span></h3><div class="blocks">${ids.map(i=>by.get(i)).filter(Boolean).map(t=>`<button type="button" class="blk ${cls(t)}" data-id="${n(t)}" title="${esc(t.title)}" aria-label="${t.id}: ${esc(t.title)}. ${facts(t)}">${K[t.type][1]}${n(t)}</button>`).join('')}</div></div>`).join('');
+$('hi').innerHTML=T.filter(hp).sort((a,b)=>a.priority.localeCompare(b.priority)).map(card).join('');
+$('rdy').innerHTML=T.filter(t=>t.status==='ready').map(card).join('')||'<p>Nothing is marked ready.</p>';
+$('act').innerHTML=T.filter(t=>t.status.startsWith('in-')).map(card).join('')||'<p>Nothing right now.</p>';
+$('when').textContent=new Date(WHEN).toLocaleString([],{dateStyle:'long',timeStyle:'short'});
+const show=()=>{
+ const v=T.filter(hit);
+ document.querySelectorAll('.blk').forEach(b=>b.classList.toggle('off',!hit(by.get(+b.dataset.id))));
+ document.querySelectorAll('.tools button').forEach(b=>b.setAttribute('aria-pressed',F[b.dataset.g]===b.dataset.v));
+ $('count').textContent=v.length===T.length?'':`Showing ${v.length} of ${T.length}`;
+ $('list').innerHTML=v.map(card).join('')||'<p class="none">No tickets match. Clear the search or a filter.</p>';
+};
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;F[g]=F[g]===b.dataset.v?'':b.dataset.v;show()});
+$('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();show()});
+// light markdown: code, bold, bullets
+const inl=x=>esc(x).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const md=x=>{let h='',u=[];const end=()=>{if(u.length){h+='<ul>'+u.map(i=>`<li>${inl(i)}</li>`).join('')+'</ul>';u=[]}};
+ for(const b of x.split(/\n\s*\n/)){let para='';for(const l of b.split('\n')){const m=l.match(/^\s*[-*] (.*)/);if(m){if(para){end();h+=`<p>${inl(para)}</p>`;para=''}u.push(m[1])}else if(u.length&&/^\s+/.test(l))u[u.length-1]+=' '+l.trim();else para+=(para?' ':'')+l.trim()}if(para){end();h+=`<p>${inl(para)}</p>`}}end();return h};
+const D=$('dlg');
+const open=i=>{const t=by.get(i);if(!t)return;
+ D.innerHTML=`<div class="top">${K[t.type][1]}<span>${t.id}</span><button type="button" id="copy">Copy ID</button><button type="button" id="shut">Close</button></div><div class="doc"><h2 id="dt">${esc(t.title)}</h2><p class="facts">${facts(t)}${t.depends_on.length?'. Waits on '+t.depends_on.map(esc).join(', '):''}</p>${t.context?'<h3>Why</h3>'+md(t.context):''}<h3>Done when</h3>${t.ac.length?'<ul class="ac">'+t.ac.map(a=>`<li><span class="box" role="img" aria-label="${a[0]?'Done':'Not done'}">${a[0]?'✓':''}</span><span>${inl(a[1])}</span></li>`).join('')+'</ul>':'<p>No checklist written yet.</p>'}${t.notes?'<h3>Notes</h3>'+md(t.notes):''}</div>`;
+ $('shut').onclick=()=>D.close();
+ $('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.id)}catch{const a=document.createElement('textarea');a.value=t.id;D.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent='Copied'};
+ if(!D.open)D.showModal();D.scrollTop=0};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(+b.dataset.id)});
+D.addEventListener('click',e=>{if(e.target===D)D.close()});
+show();
+setInterval(()=>{if(!D.open&&!F.kind&&!F.flag&&!F.q&&scrollY<200)location.reload()},60000);
+const go=()=>{const m=location.hash.match(/^#SPB-(\d+)$/i);if(m)open(+m[1])};go();addEventListener('hashchange',go);
+}
+</script>
+</body>
+</html>
