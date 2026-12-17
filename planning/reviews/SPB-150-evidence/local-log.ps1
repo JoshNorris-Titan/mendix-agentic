@@ -1,5 +1,5 @@
 # Commit locally, one UI step at a time, with HEAD and the remote's branch read (git, read-only) after every step.
-param([string]$Mpr, [string]$Message, [string]$Ui)
+param([string]$Mpr, [string]$Message, [string]$Ui, [switch]$AndPush, [switch]$NoMessage)
 . $Ui
 try {
 $p = Get-MprStudioPro $Mpr; $co = Split-Path -Parent $Mpr
@@ -21,10 +21,11 @@ $e = Find-In $d 'Message' $CT::Edit
 if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | ? { $_.Current.IsEnabled }); L "no edit named Message; $($es.Count) enabled edit(s)"; $e = $es[0] }
 $vp = $e.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
 L "message box id='$($e.Current.AutomationId)' was '$($vp.Current.Value)'"
-Set-Text $e $Message; L "message set, reads back '$($vp.Current.Value)'"; S 'message set'
+if ($NoMessage) { L 'leaving the message as Studio Pro gave it' } else { Set-Text $e $Message }; L "message set, reads back '$($vp.Current.Value)'"; S 'message set'
 foreach ($b in $d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button))) { $r = $b.Current.BoundingRectangle; L "   button name='$($b.Current.Name)' id='$($b.Current.AutomationId)' enabled=$($b.Current.IsEnabled) left=$($r.Left) right=$($r.Right) top=$($r.Top)" }
 $main = Find-In $d 'Commit and Push' $CT::Button; if (-not $main) { $main = Find-In $d 'Commit and combine' $CT::Button }
 $r = $main.Current.BoundingRectangle; L "main button: $($main.Current.Name)"
+if ($AndPush) { Press $main; L "pressed $($main.Current.Name)" } else {
 $arrow = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | ? { -not $_.Current.Name -and [math]::Abs($_.Current.BoundingRectangle.Top - $r.Top) -lt 4 -and [math]::Abs($_.Current.BoundingRectangle.Left - $r.Right) -lt 4 })[0]
 Press $arrow; L 'pressed the arrow'
 $item = $null; $until = (Get-Date).AddSeconds(10)
@@ -32,7 +33,7 @@ while (-not $item -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 300; $
 S 'arrow pressed, menu open'
 L "message box with the menu open: '$($vp.Current.Value)'; Commit locally enabled: $($item.Current.IsEnabled)"
 if (-not $item) { L 'NO Commit locally'; exit 1 }
-Press $item; L 'pressed Commit locally'
+Press $item; L 'pressed Commit locally' }
 $until = (Get-Date).AddMinutes(3)
 do { Start-Sleep -Milliseconds 300; Cancel-SignIn; $all = @(Get-Dialogs $p | % { $_.Current.Name }); if ("$all" -ne $last) { $last = "$all"; S 'watching' } } until (('Commit' -notin $all -and 'Committing' -notin $all) -or (Get-Date) -gt $until)
 S 'Commit window closed'; Start-Sleep -Seconds 10; S '10 s later'

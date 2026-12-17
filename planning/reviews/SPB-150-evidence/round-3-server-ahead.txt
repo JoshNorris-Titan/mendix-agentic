@@ -1,0 +1,31 @@
+15:29:46.685  Studio Pro pid 3988, remote C:\Users\josh52\Mendix\spb-throwaway-b-remote.git, message 'SPB-150 round three with the server ahead'
+15:29:47.929     state after [start]: HEAD be7ba94934 | bare main 28232d2587 | origin/main 76d44041c9 | windows: 
+15:29:48.756  pressed Version Control > Commit
+15:30:00.078  Sign In box: pressed Cancel
+15:30:11.824     state after [Commit window open]: HEAD be7ba94934 | bare main 28232d2587 | origin/main 28232d2587 | windows: Commit
+15:30:12.450  no edit named Message; 1 enabled edit(s)
+15:30:12.469  message box id='' was ''
+15:30:12.492  message set, reads back 'SPB-150 round three with the server ahead'
+15:30:13.211     state after [message set]: HEAD be7ba94934 | bare main 28232d2587 | origin/main 28232d2587 | windows: Commit
+15:30:13.387     button name='' id='MaximizeWindow' enabled=True left=1027 right=1073 top=38
+15:30:13.393     button name='' id='CloseWindow' enabled=True left=1073 right=1119 top=38
+15:30:13.397     button name='' id='' enabled=True left=489 right=513 top=703
+15:30:13.400     button name='Commit and combine' id='' enabled=True left=875 right=1004 top=703
+15:30:13.410     button name='' id='' enabled=True left=1004 right=1028 top=703
+15:30:13.414     button name='Cancel' id='' enabled=True left=1036 right=1111 top=703
+15:30:14.360  main button: Commit and combine
+15:30:14.531  pressed the arrow
+15:30:16.767     state after [arrow pressed, menu open]: HEAD be7ba94934 | bare main 28232d2587 | origin/main 28232d2587 | windows: Commit
+15:30:16.773  message box with the menu open: 'SPB-150 round three with the server ahead'; Commit locally enabled: True
+15:30:16.792  pressed Commit locally
+15:30:18.970     state after [watching]: HEAD be7ba94934 | bare main 28232d2587 | origin/main 28232d2587 | windows: Commit
+15:30:27.225  Sign In box: pressed Cancel
+15:30:42.074     state after [watching]: HEAD 809019dce2 | bare main 28232d2587 | origin/main 28232d2587 | windows: 
+15:30:43.469     state after [Commit window closed]: HEAD 809019dce2 | bare main 28232d2587 | origin/main 28232d2587 | windows: 
+15:30:56.443     state after [10 s later]: HEAD 809019dce2 | bare main 28232d2587 | origin/main 28232d2587 | windows: 
+15:30:56.851  commit: 809019d parent be7ba94 | Joshua Norris | SPB-150 round three with the server ahead
+15:30:57.678  full message: [SPB-150 round three with the server ahead\n]
+15:30:58.962  ahead/behind origin (asked of the bare): 3	1
+15:30:59.382  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitTest"}],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"Version2","HasModelerVersion":true}
+15:30:59.735  origin/main reflog top: 28232d2 refs/remotes/origin/main@{0}: fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata: fast-forward
+15:31:00.244  bare has HEAD: False

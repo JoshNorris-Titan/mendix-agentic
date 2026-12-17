@@ -1,0 +1,27 @@
+## open-studio-pro.ps1 -WhatIf on Titan Time (read-only)
+== Titan Time
+  checkout:   C:\Users\Josh\Mendix\Titan Time\main (branch main; the project's is main)
+  model:      C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr (last saved by Studio Pro 11.12.6)
+  studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+  mcp port:   7782
+  arguments:  (none)
+  model svc:  127.0.0.1:8782 (a new token for titan-time at launch)
+  free RAM:   7.3 GB (needs 1.5 GB)
+  REFUSE  Titan Time is already open (studiopro pid 8332).
+  REFUSE  port 7782 is already listening (pid 4, Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running). Close what holds it first: a Studio Pro started on a taken port serves nothing.
+WhatIf: would not launch (2 reason(s) above).
+## open-app.ps1 -App throwaway -WhatIf (read-only)
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway from the apps.json key
+side by side: Studio Pro 11.12.6 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.12.6's MCP port to 7796
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe" --enable-automation-mode --web-server-port=8797 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr"
+## installer into a temp file
+installed: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\installed-opener.ps1 calls C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-aae660ba230a4edd6\planning\tools\studio-box\open-1112.ps1
+already installed: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\installed-opener.ps1 calls C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-aae660ba230a4edd6\planning\tools\studio-box\open-1112.ps1
+﻿# Written by planning\tools\studio-box\install.ps1 in the mendix-agentic checkout; change the opener there, not here.
+param([ValidateSet('tt', 'throwaway')][string]$App = 'tt')
+$opener = 'C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-aae660ba230a4edd6\planning\tools\studio-box\open-1112.ps1'
+if (-not (Test-Path -LiteralPath $opener)) { "$(Get-Date -f s) open-1112 ${App}: not opened, no opener at $opener (is the mendix-agentic checkout there?)"; exit 1 }
+& $opener -App $App
+exit $LASTEXITCODE

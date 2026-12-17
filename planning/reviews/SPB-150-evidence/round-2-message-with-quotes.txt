@@ -1,0 +1,30 @@
+15:28:51.321  Studio Pro pid 3988, remote C:\Users\josh52\Mendix\spb-throwaway-b-remote.git, message 'SPB-150: round two, it's a 'quoted' message & more (100%)'
+15:28:52.537     state after [start]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:28:52.619  the Commit window was already open
+15:28:53.271     state after [Commit window open]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:28:53.837  no edit named Message; 1 enabled edit(s)
+15:28:53.860  message box id='' was ''
+15:28:53.894  message set, reads back 'SPB-150: round two, it's a 'quoted' message & more (100%)'
+15:28:55.025     state after [message set]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:28:55.149     button name='' id='MaximizeWindow' enabled=True left=1027 right=1073 top=151
+15:28:55.151     button name='' id='CloseWindow' enabled=True left=1073 right=1119 top=151
+15:28:55.155     button name='' id='' enabled=True left=489 right=513 top=589
+15:28:55.156     button name='Commit and Push' id='' enabled=True left=896 right=1004 top=589
+15:28:55.161     button name='' id='' enabled=True left=1004 right=1028 top=589
+15:28:55.165     button name='Cancel' id='' enabled=True left=1036 right=1111 top=589
+15:28:55.554  main button: Commit and Push
+15:28:55.674  pressed the arrow
+15:28:57.479     state after [arrow pressed, menu open]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:28:57.481  message box with the menu open: 'SPB-150: round two, it's a 'quoted' message & more (100%)'; Commit locally enabled: True
+15:28:57.497  pressed Commit locally
+15:28:59.019     state after [watching]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:29:02.392  Sign In box: pressed Cancel
+15:29:12.224     state after [watching]: HEAD be7ba94934 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: 
+15:29:13.113     state after [Commit window closed]: HEAD be7ba94934 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: 
+15:29:24.013     state after [10 s later]: HEAD be7ba94934 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: 
+15:29:24.532  commit: be7ba94 parent bda2b76 | Joshua Norris | SPB-150: round two, it's a 'quoted' message & more (100%)
+15:29:24.969  full message: [SPB-150: round two, it's a 'quoted' message & more (100%)\n]
+15:29:25.584  ahead/behind origin (asked of the bare): 2	0
+15:29:26.092  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitTest"}],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"Version2","HasModelerVersion":true}
+15:29:26.378  origin/main reflog top: 
+15:29:27.090  bare has HEAD: False

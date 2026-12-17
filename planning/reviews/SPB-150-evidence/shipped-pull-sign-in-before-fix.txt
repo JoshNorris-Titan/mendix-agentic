@@ -1,0 +1,11 @@
+== shipped sp-merge.ps1 -Step pull -Combine Rebase, server 1 ahead, 3 local commits, no saved sign-in
+FAILED: Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again
+exit 1
+15:32:05.231 windows: Rebase complete
+left open: Rebase complete
+09b9ccf SPB-150 round three with the server ahead
+8005d64 SPB-150: round two, it's a 'quoted' message & more (100%)
+a468229 SPB-150 round one: add an entity, keep this whole message
+28232d2 server: spb150-server-a.txt
+76d4404 local changes saved before pull
+## main...origin/main [ahead 3]

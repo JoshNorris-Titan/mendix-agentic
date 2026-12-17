@@ -7,3 +7,11 @@ look 1
 look 2
 == Commit
 look 3
+== Commit
+look 4
+== Commit
+look 5
+== Commit
+look 6
+bda2b76 SPB-150 round one: add an entity, keep this whole message
+76d4404 local changes saved before pull
