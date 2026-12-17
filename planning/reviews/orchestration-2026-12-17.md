@@ -95,3 +95,5 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Note for Josh: the reviewer's attempt to run the real opener with -App throwaway was blocked by the auto-mode check; it used a copy instead
   (nothing redone on its behalf). SPB-120's fix reaches the sign-in open only once Titan Time's workspace installs 2.35.0.
 - SPB-120/144 last round: 1d6c363, efbfac4. My re-run of the reviewer's opener probes (with launch.mjs added to its stand-in plugins, which the final opener requires): S1-S4b, Q1-Q2, M1 all as wanted (orchestrator-recheck-round3.txt). Merge after the running full test.
+- MERGED SPB-120/144 (72b64d7). Full tests after the third merge (20e36fd): 1006 tests, 1000 pass, 0 fail. Opener tests 40/40 on main. Lane -> opener agent for the live proof.
+- Filed follow-ups SPB-195..205 (205 Talon laptop forward; 201 Studio Pro sign-in on box 2 needs Josh; 203 split from SPB-190, depends on 201, 202). Release 2.35.0 / starter 2.3.2 prepared on main under the release lock; waiting on SPB-144's live proof.

@@ -1,13 +1,118 @@
 {
   "_comment": "Which area of the backlog page a ticket shows under. A ticket not listed goes by its first matching label, else Other.",
   "areas": [
-    { "name": "Ideas from Concord", "labels": ["concord-ideas"], "tickets": [191, 192, 193] },
-    { "name": "Commits", "labels": ["version-control"], "tickets": [190, 150, 125] },
-    { "name": "Opening Studio Pro", "labels": ["launch"], "tickets": [120, 144, 149] },
-    { "name": "Building in the app", "labels": ["authoring", "mf-build", "nanoflows", "error-check"], "tickets": [34, 75, 118, 128, 133, 135, 136] },
-    { "name": "Hands-off runs", "labels": ["autonomous"], "tickets": [112, 113, 115, 116, 148] },
-    { "name": "New-app starter", "labels": ["starter"], "tickets": [132, 139, 140] },
-    { "name": "Screen demos", "labels": ["screen-demo"], "tickets": [] },
-    { "name": "Docs and upkeep", "labels": ["docs", "planning-tools", "release", "webcoquote", "proof"], "tickets": [117, 121, 122, 129, 131, 143, 147] }
+    {
+      "name": "Ideas from Concord",
+      "labels": [
+        "concord-ideas"
+      ],
+      "tickets": [
+        191,
+        192,
+        193
+      ]
+    },
+    {
+      "name": "Commits",
+      "labels": [
+        "version-control"
+      ],
+      "tickets": [
+        190,
+        150,
+        125,
+        200,
+        201,
+        202,
+        203
+      ]
+    },
+    {
+      "name": "Opening Studio Pro",
+      "labels": [
+        "launch"
+      ],
+      "tickets": [
+        120,
+        144,
+        149,
+        194,
+        199,
+        204
+      ]
+    },
+    {
+      "name": "Building in the app",
+      "labels": [
+        "authoring",
+        "mf-build",
+        "nanoflows",
+        "error-check"
+      ],
+      "tickets": [
+        34,
+        75,
+        118,
+        128,
+        133,
+        135,
+        136
+      ]
+    },
+    {
+      "name": "Hands-off runs",
+      "labels": [
+        "autonomous"
+      ],
+      "tickets": [
+        112,
+        113,
+        115,
+        116,
+        148,
+        195,
+        196,
+        197,
+        205
+      ]
+    },
+    {
+      "name": "New-app starter",
+      "labels": [
+        "starter"
+      ],
+      "tickets": [
+        132,
+        139,
+        140
+      ]
+    },
+    {
+      "name": "Screen demos",
+      "labels": [
+        "screen-demo"
+      ],
+      "tickets": []
+    },
+    {
+      "name": "Docs and upkeep",
+      "labels": [
+        "docs",
+        "planning-tools",
+        "release",
+        "webcoquote",
+        "proof"
+      ],
+      "tickets": [
+        117,
+        121,
+        122,
+        129,
+        131,
+        143,
+        147,
+        198
+      ]
+    }
   ]
 }

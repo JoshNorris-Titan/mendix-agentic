@@ -3,13 +3,13 @@
 
 # Backlog
 
-_193 tickets, 31 open._
+_204 tickets, 42 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 20 |
+| backlog | 31 |
 | ready | 1 |
 | in-progress | 9 |
 | blocked | 1 |
@@ -271,6 +271,17 @@ _cancelled · 0/9 done_
 | [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | backlog | P3 | L |
 | [SPB-193](SPB-193-keep-an-automatic-log-of-what-failed-in-each-pro.md) | Keep an automatic log of what failed in each project and use it | story | backlog | P3 | M |
 | [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | backlog | P3 | S |
+| [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | backlog | P3 | S |
+| [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | backlog | P3 | S |
+| [SPB-197](SPB-197-old-proof-copies-on-studio-box-2-share-ameristar.md) | Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports | chore | backlog | P3 | S |
+| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | backlog | P3 | S |
+| [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | backlog | P3 | S |
+| [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | backlog | P3 | S |
+| [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | backlog | P2 | S |
+| [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | backlog | P3 | S |
+| [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | backlog | P3 | M |
+| [SPB-204](SPB-204-retire-sp1112-port-mjs-on-both-studio-boxes.md) | Retire sp1112-port.mjs on both studio boxes | chore | backlog | P3 | S |
+| [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | backlog | P3 | S |
 
 ## Closed
 

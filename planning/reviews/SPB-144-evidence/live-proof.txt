@@ -1,0 +1,103 @@
+== 1. before (2026-12-17T17:55:41-06:00)
+DESKTOP-7AKO0SC
+8332  "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" "C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr" 
+pid 8332 title [Titan Time (Main line ('main'), Git)] responding True
+-- which-app (Titan Time)
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 8332
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+exit 0
+-- tasks
+Open Studio Pro (Titan Time): limit PT15M; action powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "& 'C:\Users\josh52\open-1112.ps1' -App tt *>> 'C:\Users\josh52\open-1112.log'"
+Open Studio Pro (throwaway): limit PT15M; action powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "& 'C:\Users\josh52\open-1112.ps1' -App throwaway *>> 'C:\Users\josh52\open-1112.log'"
+
+== 2. install from the main checkout (2026-12-17T17:55:55-06:00)
+backed up: C:\Users\josh52\open-1112.ps1.before-20261217-175556-683.bak
+installed: C:\Users\josh52\open-1112.ps1 (from C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\studio-box\open-1112.ps1)
+task 'Open Studio Pro (Titan Time)': time limit PT15M -> PT1H
+task 'Open Studio Pro (throwaway)': time limit PT15M -> PT1H
+exit 0
+-rw-r--r-- 1 josh52 197121 13001 Dec 17 17:53 /c/Users/josh52/open-1112.ps1
+-rw-r--r-- 1 josh52 197121  1650 Dec  9 20:55 /c/Users/josh52/open-1112.ps1.before-20261217-175556-683.bak
+Open Studio Pro (Titan Time): limit PT1H
+Open Studio Pro (throwaway): limit PT1H
+
+== 3. close Titan Time normally (2026-12-17T17:56:20-06:00)
+title: [Titan Time (Main line ('main'), Git)]
+no unsaved marker and no other window; asking it to close (CloseMainWindow)
+closed after about 4 s; lock present: False
+exit 0
+
+== 4. open the throwaway (2026-12-17T17:56:29-06:00)
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway from the apps.json key
+side by side: Studio Pro 11.12.6 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.12.6","before":7782,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-56-32-723Z.bak"}
+model service: 127.0.0.1:8797, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
+lock: throwaway is held by studiopro pid 20476
+mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+exit 0
+
+== 5. run the task (2026-12-17T17:57:09-06:00)
+ERROR: Invalid argument/option - 'C:/Program Files/Git/run'.
+Type "SCHTASKS /QUERY /?" for usage.
+task state: Ready after ~5 s
+
+
+LastRunTime    : 12/17/2026 2:09:42 AM
+LastTaskResult : 0
+
+
+
+
+-- open-1112.log (this run)
+2026-12-16T15:21:48 open-1112 tt
+11.12.6 MCP: "EnableMcpServer":true "McpServerPort":7782
+port 7782 listening: True
+2026-12-16T15:33:50 open-1112 tt
+11.12.6 MCP: "EnableMcpServer":true "McpServerPort":7782
+port 7782 listening: True
+2026-12-16T16:04:13 open-1112 tt
+11.12.6 MCP: "EnableMcpServer":true "McpServerPort":7782
+port 7782 listening: True
+2026-12-16T16:05:40 open-1112 tt
+11.12.6 MCP: "EnableMcpServer":true "McpServerPort":7782
+port 7782 listening: True
+2026-12-16T16:54:17 open-1112 tt
+11.12.6 MCP: "EnableMcpServer":true "McpServerPort":7782
+port 7782 listening: True
+2026-12-17T02:09:54 open-1112 tt
+11.12.6 MCP: "EnableMcpServer":true "McpServerPort":7782
+port 7782 listening: True
+(Git Bash turned /run into a path, so the task didn't start; started it with Start-ScheduledTask, the same thing in PowerShell)
+== 5. run the task, retried (2026-12-17T17:57:28-06:00)
+task state Ready; last run 12/17/2026 17:57:34; result 1; took about 8 s
+-- open-1112.log (this run)
+2026-12-17T17:57:36 open-1112 tt
+suite: mendix-agentic 2.34.2 at C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2 (installed for C:\Users\Josh\Mendix\Titan Time (C:\Users\josh52\.claude))
+MCP server: already on for Studio Pro 11.12.6
+== Titan Time
+  checkout:   C:\Users\Josh\Mendix\Titan Time\main (branch main; the project's is main)
+  model:      C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr (last saved by Studio Pro 11.12.6)
+  studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+  mcp port:   7782
+  arguments:  (none)
+  model svc:  127.0.0.1:8782 (a new token for titan-time at launch)
+  free RAM:   9.0 GB (needs 1.5 GB)
+  REFUSE  A Studio Pro whose version can't be read is open (pid 20476; elevated?). Close it first.
+Not launching Titan Time (1 reason(s) above).
+At C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2\skills\open-studio-pro\scripts\
+open-studio-pro.ps1:44 char:3
++   throw "Not launching $name ($($refuse.Count) reason(s) above)."
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Not launching T...ason(s) above).:String) [], RuntimeExcept 
+   ion
+    + FullyQualifiedErrorId : Not launching Titan Time (1 reason(s) above).
+ 
+2026-12-17T17:57:39 open-1112 tt: NOT opened as asked (exit 1, reasons above)
+
+== stopped at step 5 (2026-12-17T17:58:00): the task refused because the throwaway's Studio Pro (pid 20476) was started from this agent session, which runs elevated (High Mandatory Level), so the task (a normal sign-in session) can't read its path: the suite's 'version can't be read' refusal. Titan Time is closed; restoring it: close the throwaway, then run the task again.
+closing the throwaway: lock pid 20476, command line names spb-throwaway\SPB Throwaway.mpr, title [SPB Throwaway (Main line ('main'), private server, Git)]
+throwaway closed: True; its lock present: False
