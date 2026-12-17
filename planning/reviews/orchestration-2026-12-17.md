@@ -78,3 +78,7 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   close whether to split the rest into a ticket that waits for Josh's one-time Studio Pro sign-in on box 2.
 - SPB-150/190 fix round 1 done: 3bc22ee, 3c2506c, 58f1688 (15 s quiet, cap never clean, UIA timeout unsettled, all sign-in sites, docs name ui-override.ps1, 11.12.2 save corrected). Asked for one more: Wait-CommitClosed cancels only the Sign In box, never Studio Pro's own commit windows. Then re-review.
 - SPB-150/190: c784cd4 (Wait-CommitClosed cancels only the Sign In box). Re-review running.
+- Full tests on main after the first merge (a6f5fe4): 976 tests, 968 pass, 2 fail (screen-demo-live "steps that run too long" and the
+  SPB-172 recorder lag); both pass alone (2/2). Load-dependent, as in the baseline.
+- SPB-133/135 review 2: findings 1,3,4,7 fixed, 2 fixed (over-count only). Last round: live run again on d2300ea's code, static check
+  catches next-line argument objects and .sh, over-count comment. Then merge.
