@@ -1,0 +1,13 @@
+== round 5: the suite's sp-merge.ps1 -Step commit -Local (proof copy: HEAD's scripts plus ui-override.ps1, which only declines the Sign In box), server 1 ahead, a model change, a multi-word message
+SUCCESS: All operations have been performed successfully.
+server main now a4ee60848fc3c63eed9a698e8c40da0fc2266439
+before: HEAD da0aacf593 | bare main a4ee60848f | changed 2
+(proof copy: declined a Sign In box)
+(proof copy: declined a Sign In box)
+committed locally
+exit 0
+after: HEAD 911e0a0b01 | bare main a4ee60848f | changed 0
+10 s later: HEAD 911e0a0b01 | bare main a4ee60848f | changed 0
+commit 911e0a0 parent da0aacf | SPB-150 round five: the suite's own Commit locally, server ahead
+bare has it: fatal: git cat-file: could not get object info
+note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fe

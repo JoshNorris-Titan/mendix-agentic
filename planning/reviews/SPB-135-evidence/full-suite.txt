@@ -632,3 +632,5 @@ warning: in the working copy of 'main/javasource/Thing.java', LF will be replace
 ✔ the sign-in cut on a real recording: the first frame after the cut is not the sign-in page (SPB-176) (91529.9881ms)
 ✖ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (22023.2436ms)
 ✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (23797.1762ms)
+✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (158672.8018ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (90425.6053ms)

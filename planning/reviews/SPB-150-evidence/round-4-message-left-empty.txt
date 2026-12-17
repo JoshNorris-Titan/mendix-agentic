@@ -20,3 +20,56 @@
 15:44:20.896  message box with the menu open: ''; Commit locally enabled: True
 15:44:20.907  pressed Commit locally
 15:44:22.774     state after [watching]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit
+15:47:22.458     state after [Commit window closed]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit
+15:47:33.476     state after [10 s later]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit
+15:47:33.746  commit: da0aacf parent 5dca56d | Joshua Norris | local changes saved before pull
+15:47:34.257  full message: [local changes saved before pull\n]
+15:47:35.506  ahead/behind origin (asked of the bare): 0	0
+15:47:36.048  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitTest"}],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"Version2","HasModelerVersion":true}
+15:47:36.656  origin/main reflog top: da0aacf refs/remotes/origin/main@{0}: update by push
+15:47:37.163  bare has HEAD: True
+== the Commit window left by round 4 (Commit locally with an empty message did nothing for 3 minutes): look, then Cancel
+== Commit
+  ControlType.Window id='' name='Error' enabled=True value=''
+  ControlType.Button id='MaximizeWindow' name='' enabled=True value=''
+  ControlType.Button id='CloseWindow' name='' enabled=True value=''
+  ControlType.Image id='' name='' enabled=True value=''
+  ControlType.Text id='' name='The following errors were found.
+
+Message: Please enter a descriptive commit message.' enabled=True value=''
+  ControlType.Text id='' name='The following errors were found.
+
+Message: Please enter a descriptive commit message.' enabled=True value=''
+  ControlType.Button id='' name='OK' enabled=True value=''
+  ControlType.Text id='' name='OK' enabled=True value=''
+  ControlType.Text id='' name='OK' enabled=True value=''
+  ControlType.Button id='MaximizeWindow' name='' enabled=True value=''
+  ControlType.Button id='CloseWindow' name='' enabled=True value=''
+  ControlType.Image id='' name='' enabled=True value=''
+  ControlType.Text id='' name='Main line ('main')' enabled=True value=''
+  ControlType.Text id='' name='Main line ('main')' enabled=True value=''
+  ControlType.ComboBox id='' name='' enabled=True value=''
+  ControlType.Edit id='' name='' enabled=True value=''
+  ControlType.Tab id='' name='' enabled=True value=''
+  ControlType.TabItem id='' name='System.Windows.Controls.TabItem Header: Content:' enabled=True value=''
+  ControlType.Image id='' name='' enabled=True value=''
+  ControlType.Text id='' name='Changes in model (1)' enabled=True value=''
+  ControlType.DataGrid id='' name='' enabled=True value=''
+  ControlType.Header id='PART_ColumnHeadersPresenter' name='' enabled=True value=''
+  ControlType.HeaderItem id='' name='' enabled=True value=''
+  ControlType.Text id='' name='' enabled=True value=''
+  ControlType.HeaderItem id='' name='Status' enabled=True value=''
+  ControlType.Text id='' name='Status' enabled=True value=''
+  ControlType.HeaderItem id='' name='Item' enabled=True value=''
+  ControlType.Text id='' name='Item' enabled=True value=''
+  ControlType.Thumb id='PART_RightHeaderGripper' name='' enabled=True value=''
+  ControlType.HeaderItem id='' name='Module' enabled=True value=''
+  ControlType.Text id='' name='Module' enabled=True value=''
+  ControlType.Thumb id='PART_LeftHeaderGripper' name='' enabled=True value=''
+  ControlType.Thumb id='PART_RightHeaderGripper' name='' enabled=True value=''
+  ControlType.Image id='' name='' enabled=True value=''
+  ControlType.Text id='' name='Modified' enabled=True value=''
+Commit says: The following errors were found.
+
+Message: Please enter a descriptive commit message. Main line ('main') Changes in model (1) Status Item Module Modified Domain model SPCommitTest Changes on disk (0)
+left open: 

@@ -124,7 +124,8 @@ power: battery status 1 (1 = on battery)
 == Output streams with the new script (earlier trial, same script before the leftover-process stop was added)
 spb149-streams.ps1 (Write-Host, warning, Write-Error, a statement-terminating error at the default preference,
 [Console]::Error, a native exit 5): every stream reached the log, the script carried on after the errors as it does
-when run directly, "sb-run exit: 5", 14.5 s. A non-ASCII line shows as '?' (see follow-ups).
+when run directly, "sb-run exit: 5", 14.5 s. Its non-ASCII line showed as "caf? -" there, but that came from the test
+driver, which read sb-run's code-page-437 stdout as UTF-8. See "Non-ASCII output" below: sb-run's own output is unchanged.
 
 == Cleanup
 temp test folder there: False
@@ -134,3 +135,19 @@ test processes: 0
 sb-run.ps1 5627 C7A66751EFB83B7A51080445417C7E697B85F9AEF2AEB16B370425585C4A87BC
 sb-run.ps1.2026-12-17.bak 1742 FD69B7AE475C15B94D970BCB7FE37EFFA93553EE08642A31EA712D890377CC97
 
+== Non-ASCII output, old vs new sb-run (2026-12-17, laptop, OEM code page 437)
+Stand-in spb149-utf8.ps1 prints e-acute, en dash and i-diaeresis from the script's text, from Write-Host, from node and from cmd.
+Both sb-runs were run directly over SSH (`ssh codingjosh powershell -File <sb-run> -Script spb149-utf8.ps1`), raw bytes kept:
+  old (sb-run.ps1.2026-12-17.bak)          new (sb-run.ps1)
+  script text: cafe' - naive    (same)     script text: same bytes as the old sb-run: True
+  host text:   cafe' -          (same)     host text:   same bytes as the old sb-run: True
+  native (cmd):  cafe' -        (same)     native (cmd): same bytes as the old sb-run: True
+  native (node): garbled: U+251C U+2310 / U+0393 U+00C7 U+00F4 / U+251C U+00BB in place of the three characters
+                                           native (node): cafe' - naive  (now right; old decoded node's UTF-8 as 437)
+  bytes of the new script-text line: 73 63 72 69 70 74 20 74 65 78 74 3A 20 63 61 66 82 20 2D 20 6E 61 8B 76 65
+  (0x82 = e-acute and 0x8B = i-diaeresis in 437; the en dash is 0x2D "-" from both: sb-run writes to the SSH session in
+  437, which has no en dash. That is how the old script gave it too.)
+The log itself, before sb-run prints it, is correct UTF-8 in the new script (checked on the laptop: the task-style
+cmd redirect gives "caf<U+00E9> <U+2013> na<U+00EF>ve" for all four sources).
+No change to sb-run.ps1 was needed: installed hash still C7A66751...4A87BC. The five launches and kill cases above were
+run with this same file. The test folder was removed afterwards; no tasks or sb-run temp files are left.
