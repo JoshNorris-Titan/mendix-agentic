@@ -1,0 +1,15 @@
+$ node probe-static.mjs   (the reviewer's cases, the OLD rule from b10da3c depth-reads.test.mjs:71-75)
+FLAGGED  js object, depth shorthand
+missed   quoted JSON key (python / mcp-call arg)
+missed   mcp-call.mjs JSON string arg in ps1
+missed   multi-line object
+missed   args built elsewhere
+missed   python kwarg
+missed   ps1 hashtable
+missed   ps1 hashtable inline
+FLAGGED  comment, harmless
+FLAGGED  string mention, harmless
+missed   a lisp read after the name, harmless
+exit 0
+
+New rule: depth-reads.test.mjs "the depth check finds every form..." asserts the same sending cases are FLAGGED and the comment/message cases are not (passes, review-tests-new-code.txt). Known misses, in its comment: arguments built elsewhere and passed by name; a trailing comment inside the block.

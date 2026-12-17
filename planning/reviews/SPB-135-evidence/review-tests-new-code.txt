@@ -1,0 +1,48 @@
+$ node --test plugins/mendix-agentic/test/depth-reads.test.mjs plugins/mendix-agentic/test/mf-build.test.mjs   at d2300ea
+✔ the depth check finds every form of a depth key in a ped_read_document call, and skips comments and messages (1.66ms)
+✔ only lib/mcp.mjs sends depth in a ped_read_document call (47.63ms)
+✔ app-run: the configured port is read where depth is refused, and where it is taken (495.5505ms)
+✔ find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken (438.4757ms)
+✔ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (273.1921ms)
+✔ probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded (4782.2562ms)
+✔ probe-writes: its read-backs work where depth is refused and still show the refusal (6092.911ms)
+✔ readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read (94.4353ms)
+✔ readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer (1.5948ms)
+✔ review 1: a whole-document read whose answer is an error, or empty, fails with the connection's words (451.8941ms)
+✔ review 4: "" and "/" read the whole document on every connection; a path ending in "/" is refused on every one (26.4591ms)
+✔ review 3: keys with "/" or "~" are escaped in path reads and decoded in an 11.17 path (RFC 6901) (12.3273ms)
+✔ review 2: on 11.17 a depth past the script's cap of 8 is reported in cut, which callers warn on (0.3416ms)
+✔ review 6: find-affected-tests lists its exit codes, and nothing answering is exit 2, NO CONNECTION (138.9743ms)
+NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+✔ 11.12.2 and 11.12.6: the return type is an object, the entity inside it (363.3998ms)
+✔ no version says so on stderr; a bare --version is refused (215.3591ms)
+✔ 11.15.0, and no version at all: the return type stays a string, the entity beside it (365.8424ms)
+✔ queuedCalls finds queued calls in split branches too; returnTypeOf reads every shape a connection gives (0.5043ms)
+✔ queuedCallProblems: Void passes; a value, an unreadable type, an unknown microflow or an out is refused (0.6551ms)
+✔ readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down (99.9179ms)
+✔ readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name (116.942ms)
+✔ path reads match answers by path: a dropped answer is an error, never another path's value (41.1261ms)
+✔ readDocument on 11.12.x: the budget is time; a 400-entity domain model reads through (581.61ms)
+✔ mf-build on 11.12.x reads the called microflow without depth and refuses a value, writing nothing (1050.3256ms)
+✔ mf-build on 11.15 reads the return type by path (a whole read leaves Void out) and refuses a value, writing nothing (3871.0526ms)
+NOTE: Studio Pro 11.12.0 gets positions as x and y (unproven there; 11.12.2 and 11.12.6 ignore them and stack every object at 0,0). Run --compare after the create to see where they landed.
+✔ mf-build with a queued call and no port or no Studio Pro refuses and writes nothing (658.407ms)
+✔ 11.12.x other than 11.12.2 and 11.12.6: a stderr NOTE that positions go as x and y (unproven there) (792.9184ms)
+✔ 11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.12.0 and 11.15 keep x and y (1138.9931ms)
+✔ 11.12.2: a retrieve with a range is refused before anything is written, in a split and with a build number too (SPB-134); other versions build it (1466.3154ms)
+✔ --compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left (674.688ms)
+✔ --compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association (628.0268ms)
+✔ --compare on 11.15: what a deep read leaves out is read by path before it counts as a difference (429.3921ms)
+✔ ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake) (998.7633ms)
+✔ --compare: a position missing from the read is read by path, and one that can't be read is a difference (769.143ms)
+✔ --compare with nothing listening exits 2 with one NO CONNECTION line, never 1 (differences) or a stack trace (136.5435ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14550.3329
+exit 0

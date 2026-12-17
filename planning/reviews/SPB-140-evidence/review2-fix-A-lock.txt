@@ -20,3 +20,30 @@ $ same, new code
 ## lock of c63149d
 overlapping lock holds in 5 rounds of 6: 2
 overlapping lock holds in 5 rounds of 6: 1
+overlapping lock holds in 5 rounds of 6: 3
+## new code
+overlapping lock holds in 5 rounds of 6: 0
+overlapping lock holds in 5 rounds of 6: 0
+overlapping lock holds in 5 rounds of 6: 0
+
+# the overlap on the old lock is a race, so it shows in some runs only; the taken-over-owner test fails on it every time
+# the reviewer's lock-probe.mjs on the new code (plugin passed by absolute path, so the setup.mjs steps run):
+stale lock: { why: null, ms: 5, content: false }
+released: true
+crashed-holder fresh lock: {
+  why: 'another setup has held C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\lock-Xdoxxi\\lad\\mendix-agentic\\workspaces\\setup.lock for over 3 s',
+  ms: 3008
+}
+release of not-held removes other's lock? false
+slow holder 4s: { why: null, ms: 4026 }
+lock left after kill: true
+after kill, waitMs 2000: {
+  why: 'another setup has held C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\lock-Xdoxxi\\lad\\mendix-agentic\\workspaces\\setup.lock for over 2 s',
+  ms: 2044
+}
+b got lock after stale: null
+after a.release, b's lock file exists? true
+c got lock while b believes it holds: false
+refused setup status 1 lock left: false
+bad settings.json status 1 REFUSED: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\lock-Xdoxxi\W\.claude\settings.json isn't valid JSON (Expected property name or '}' in JSON at position 2 (line 1 column 3)); nothing was changed lock left: false
+held lock: setup status 0 ms 30083 note: setup ran without the machine's setup lock (another setup has held C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\lock-Xdoxxi\lad\mendix-agentic\workspaces\setup.lock for over 30 s), so another setup running at the same moment could have picked the same port; the workspace doctor would show it | foreign lock removed? false

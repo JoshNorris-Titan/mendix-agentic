@@ -3,11 +3,12 @@
 # studio-box autonomous session, 2026-12-11.
 #   powershell -File sb-run.ps1 -Script <path.ps1> [-TimeoutMin 60]
 # The last line says how it went:
-#   sb-run exit: <code>                              the script ended with that code: 1 when an error stopped it or
-#                                                    the script is missing or doesn't parse, -1 or 1 when its
-#                                                    process was killed
+#   sb-run exit: <code>                              the script ended with that code: 1 when an error stopped it,
+#                                                    it couldn't run, or it is missing or (a .ps1) doesn't parse;
+#                                                    -1 or 1 when its process was killed
 #   sb-run: the task ended without an exit file ...  the task's own process was killed; reported at once
 #   sb-run: timed out after <n> min
+# -TimeoutMin 0 means no limit, as before: sb-run stops waiting after 1 min and reports a timeout; the script runs on.
 # SPB-149 (2026-12-17): the task runs a small runner. The runner starts the script in a process of its own, writes
 # its output (stdout and stderr together) to the log, stops it at the time limit, and writes the exit file from a
 # finally. Before, PowerShell's *>&1 sent the output to the log, and a script with ErrorActionPreference Stop was
@@ -28,48 +29,61 @@ $runner = Join-Path $env:TEMP "$name.task.ps1"     # what the task runs: starts 
 $inner = Join-Path $env:TEMP "$name.script.ps1"    # runs the script
 function Format-Quoted([string]$s) { "'" + $s.Replace("'", "''") + "'" }
 
-# A missing script, or one that doesn't parse, is an error (1). The script itself isn't run inside a try: that would
-# turn errors it carries on after into ones that stop it.
+# A script that can't be found, a .ps1 that doesn't parse, and one that can't run (a #requires it doesn't meet, a
+# blocked file) are errors (1). Anything else -Script names (a .cmd, a path without .ps1) runs as it did before.
+# The script itself isn't run inside a try: that would turn errors it carries on after into ones that stop it.
 @"
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding `$false
-if (-not (Test-Path -LiteralPath $(Format-Quoted $Script) -PathType Leaf)) { [Console]::Error.WriteLine('sb-run: no script at ' + $(Format-Quoted $Script)); exit 1 }
-`$sbRunParseErrors = `$null; `$null = [Management.Automation.Language.Parser]::ParseFile($(Format-Quoted $Script), [ref]`$null, [ref]`$sbRunParseErrors)
-if (`$sbRunParseErrors) {
-  [Console]::Error.WriteLine('sb-run: the script has syntax errors: ' + $(Format-Quoted $Script))
-  foreach (`$e in `$sbRunParseErrors) { [Console]::Error.WriteLine("  line `$(`$e.Extent.StartLineNumber): `$(`$e.Message)") }
-  exit 1
+`$sbRunIsFile = Test-Path -LiteralPath $(Format-Quoted $Script) -PathType Leaf
+if (-not `$sbRunIsFile -and -not (Get-Command -Name $(Format-Quoted $Script) -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine('sb-run: no script at ' + $(Format-Quoted $Script)); exit 1 }
+if (`$sbRunIsFile -and $(Format-Quoted $Script) -like '*.ps1') {
+  `$sbRunParseErrors = `$null; `$null = [Management.Automation.Language.Parser]::ParseFile($(Format-Quoted $Script), [ref]`$null, [ref]`$sbRunParseErrors)
+  if (`$sbRunParseErrors) {
+    [Console]::Error.WriteLine('sb-run: the script has syntax errors: ' + $(Format-Quoted $Script))
+    foreach (`$e in `$sbRunParseErrors) { [Console]::Error.WriteLine("  line `$(`$e.Extent.StartLineNumber): `$(`$e.Message)") }
+    exit 1
+  }
 }
-Remove-Variable sbRunParseErrors
-`$global:LASTEXITCODE = 0
+Remove-Variable sbRunIsFile, sbRunParseErrors -ErrorAction SilentlyContinue
+`$global:LASTEXITCODE = `$null
 & $(Format-Quoted $Script)
-exit `$LASTEXITCODE
+# no exit code set: 0, or 1 when the call itself failed (the script couldn't run, or its last command failed)
+if (`$?) { `$sbRunOk = `$true } else { `$sbRunOk = `$false }
+if (`$null -eq `$global:LASTEXITCODE) { if (`$sbRunOk) { exit 0 } else { exit 1 } }
+exit `$global:LASTEXITCODE
 "@ | Set-Content -LiteralPath $inner -Encoding UTF8
 # The runner stops the script at $TimeoutMin min itself, so that holds even when sb-run isn't waiting any more. It
 # stops only the processes it started (cmd and the script's PowerShell, by pid), never a program the script started.
-# Task Scheduler's own limit, 2 min later, is a backstop. The exit file is written under another name first, so it's
-# never seen half written: a number, or "timeout".
+# Task Scheduler's own limit, 2 min later, is a backstop. -TimeoutMin 0 means no limit, as it always has.
+# The log has no buffer: each piece of output reaches the file as it arrives, so it survives the runner being killed.
+# The exit file is written under another name first, so it's never seen half written: a number, or "timeout".
 @"
-`$code = '1'; `$out = `$null; `$p = `$null
-`$deadline = (Get-Date).AddMinutes($TimeoutMin)
+`$code = '1'; `$out = `$null; `$p = `$null; `$copy = `$null; `$cts = New-Object Threading.CancellationTokenSource
+`$limitMin = $TimeoutMin
 try {
-  `$out = New-Object IO.FileStream($(Format-Quoted $log), [IO.FileMode]::Create, [IO.FileAccess]::Write, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+  `$out = New-Object IO.FileStream($(Format-Quoted $log), [IO.FileMode]::Create, [IO.FileAccess]::Write, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete), 1)
   `$si = New-Object Diagnostics.ProcessStartInfo 'cmd.exe', ('/d /c powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $(Format-Quoted $inner) + '" 2>&1')
   `$si.UseShellExecute = `$false; `$si.RedirectStandardOutput = `$true
   `$p = [Diagnostics.Process]::Start(`$si)
-  `$copy = `$p.StandardOutput.BaseStream.CopyToAsync(`$out)
-  `$ms = [int][Math]::Max(0, [Math]::Min([int]::MaxValue, (`$deadline - (Get-Date)).TotalMilliseconds))
+  `$cmdStart = `$p.StartTime
+  `$copy = `$p.StandardOutput.BaseStream.CopyToAsync(`$out, 4096, `$cts.Token)
+  `$ms = if (`$limitMin -le 0) { -1 } else { [int][Math]::Min([int]::MaxValue, `$limitMin * 60000.0) }
   if (`$p.WaitForExit(`$ms)) { `$code = "`$(`$p.ExitCode)" }
   else {
     `$code = 'timeout'
-    foreach (`$k in @(Get-CimInstance Win32_Process -Filter "ParentProcessId=`$(`$p.Id) AND Name='powershell.exe'")) { Stop-Process -Id `$k.ProcessId -Force -ErrorAction SilentlyContinue }
-    Stop-Process -Id `$p.Id -Force -ErrorAction SilentlyContinue
+    # its own PowerShell: a child of this cmd, started after it (a pid alone can have been reused)
+    foreach (`$k in @(Get-CimInstance Win32_Process -Filter "ParentProcessId=`$(`$p.Id) AND Name='powershell.exe'")) {
+      if (`$k.CreationDate -ge `$cmdStart) { Stop-Process -Id `$k.ProcessId -Force -ErrorAction SilentlyContinue } }
+    try { `$p.Kill() } catch { }
   }
-  # a program the script started can hold the pipe open: give the output a moment, then close the log anyway
-  `$null = `$copy.Wait(3000)
+  # a program the script started can hold the pipe open: give the output a moment, then stop the copy
+  `$copied = try { `$copy.Wait(3000) } catch { `$true }
+  if (-not `$copied) { `$cts.Cancel(); try { `$null = `$copy.Wait(2000) } catch { } }
 } catch {
-  try { `$b = [Text.Encoding]::UTF8.GetBytes("sb-run runner: `$(`$_.Exception.Message)``r``n"); `$out.Write(`$b, 0, `$b.Length) } catch { }
+  try { `$b = [Text.Encoding]::UTF8.GetBytes("sb-run runner: `$(`$_.Exception.InnerException.Message) `$(`$_.Exception.Message)``r``n"); `$out.Write(`$b, 0, `$b.Length) } catch { }
 } finally {
-  if (`$out) { try { `$out.Flush(); `$out.Dispose() } catch { } }
+  if (`$copy -and -not `$copy.IsCompleted) { try { `$cts.Cancel() } catch { } }
+  if (`$out) { try { `$out.Dispose() } catch { } }
   [IO.File]::WriteAllText($(Format-Quoted "$done.tmp"), `$code)
   [IO.File]::Move($(Format-Quoted "$done.tmp"), $(Format-Quoted $done))
   Remove-Item -LiteralPath $(Format-Quoted $inner), $(Format-Quoted $runner) -ErrorAction SilentlyContinue
@@ -104,17 +118,20 @@ function Stop-Leftover {
 
 $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$runner`""
 $p = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-$s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes ($TimeoutMin + 2)) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+# -TimeoutMin 0, as before: no Task Scheduler limit (a zero limit means none), and sb-run stops waiting after 1 min,
+# reports a timeout and leaves the script running
+$limit = if ($TimeoutMin -le 0) { New-TimeSpan } else { New-TimeSpan -Minutes ($TimeoutMin + 2) }
+$s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit $limit -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 try {
   Register-ScheduledTask -TaskName $name -Action $a -Principal $p -Settings $s | Out-Null
   $started = Get-Date
   Start-ScheduledTask -TaskName $name
-  $deadline = $started.AddMinutes($TimeoutMin + 3)
+  $deadline = if ($TimeoutMin -le 0) { $started.AddMinutes(1) } else { $started.AddMinutes($TimeoutMin + 3) }
   $end = [pscustomobject]@{ Result = $null; Ended = $false }
   do { Start-Sleep 2; $end = Get-TaskEnd } until ($end.Ended -or (Test-Path $done) -or (Get-Date) -ge $deadline)
   # the exit file comes just before the task ends: give it a moment, so its own result can be read
   if (Test-Path $done) { for ($i = 0; $i -lt 10 -and -not $end.Ended; $i++) { Start-Sleep -Milliseconds 500; $end = Get-TaskEnd } }
-  if (-not (Test-Path $done)) { $left = Stop-Leftover }
+  if (-not (Test-Path $done) -and ($TimeoutMin -gt 0 -or $end.Ended)) { $left = Stop-Leftover }
   if (Test-Path $log) { Get-Content $log -Encoding UTF8 }
   "sb-run task: last result $(Format-Result $end.Result)"
   $code = if (Test-Path $done) { Get-Content $done | Select-Object -First 1 }

@@ -1,0 +1,182 @@
+$ node --test plugins/mendix-agentic/test/depth-reads.test.mjs   (review tests, code at b10da3c)
+✔ the depth check finds every form of a depth key in a ped_read_document call, and skips comments and messages (1.7576ms)
+✔ only lib/mcp.mjs sends depth in a ped_read_document call (189.3897ms)
+✔ app-run: the configured port is read where depth is refused, and where it is taken (506.2042ms)
+✔ find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken (456.4351ms)
+✔ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (294.2553ms)
+✔ probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded (5051.3213ms)
+✔ probe-writes: its read-backs work where depth is refused and still show the refusal (5994.3663ms)
+✔ readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read (86.1139ms)
+✔ readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer (1.63ms)
+✖ review 1: a whole-document read whose answer is an error, or empty, fails with the connection's words (17.3793ms)
+✖ review 4: "" and "/" read the whole document on every connection; a path ending in "/" is refused on every one (20.1118ms)
+✖ review 3: keys with "/" or "~" are escaped in path reads and decoded in an 11.17 path (RFC 6901) (13.7875ms)
+✖ review 2: on 11.17 a depth past the script's cap of 8 is reported in cut, which callers warn on (1.0245ms)
+✖ review 6: find-affected-tests lists its exit codes, and nothing answering is exit 2, NO CONNECTION (1.8758ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 9
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12768.0705
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:262:1
+✖ review 1: a whole-document read whose answer is an error, or empty, fails with the connection's words (17.3793ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/test/depth-reads.test.mjs:268:7)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Something broke/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:277:1
+✖ review 4: "" and "/" read the whole document on every connection; a path ending in "/" is refused on every one (20.1118ms)
+  AssertionError [ERR_ASSERTION]: 11.12: no path "" sent: [{"documentType":"T","documentName":"D","depth":3},{"documentType":"T","documentName":"D","paths":[""]},{"documentType":"T","documentName":"D","paths":["/a"]},{"documentType":"T","documentName":"D","paths":["/a/b"]},{"documentType":"T","documentName":"D","paths":["/"]},{"documentType":"T","documentName":"D","paths":["/a"]},{"documentType":"T","documentName":"D","paths":["/a/b"]}]
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/test/depth-reads.test.mjs:285:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:292:1
+✖ review 3: keys with "/" or "~" are escaped in path reads and decoded in an 11.17 path (RFC 6901) (13.7875ms)
+  Error: read T D /a/b: Property '/a/b' not found
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:150:48
+      at Array.forEach (<anonymous>)
+      at readMany (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:148:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async readByPaths (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:170:20)
+      at async TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/test/depth-reads.test.mjs:314:23)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    path: '/a/b'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:326:1
+✖ review 2: on 11.17 a depth past the script's cap of 8 is reported in cut, which callers warn on (1.0245ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/test/depth-reads.test.mjs:330:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:335:1
+✖ review 6: find-affected-tests lists its exit codes, and nothing answering is exit 2, NO CONNECTION (1.8758ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\/\/ Exit codes: 0 .*\n\/\/ 2 usage .*NO CONNECTION.*couldn't be listed.*\n\/\/ .*/m. Input:
+  
+  '#!/usr/bin/env node\n' +
+    '// Which unit tests touch the things a change touched? Reads every test microflow over the\n' +
+    "// Studio Pro connection (read-only) and searches each one's full definition for the names given.\n" +
+    "// This replaces mxcli's callers/refs sweep; the live model is the source.\n" +
+    '//\n' +
+    '//   node find-affected-tests.mjs [--port 7790] [--module <M>] [--folder "<path>"]   (default: tests.unitFolder)\n' +
+    '//                                [--literal <text>]... <QualifiedName> [<QualifiedName> ...]\n' +
+    '//\n' +
+    '// Names are qualified: flows (Main.SUB_Order_Recalculate), entities (Main.Order), attributes\n' +
+    '// (Main.Order.Status), associations, enumerations (Main.OrderStatus), constants.\n' +
+    '// --all reads every microflow in the folder, not only UT_/TEST_/Setup/TearDown.\n' +
+    '// --literal (one flag; several values comma-separated)\n' +
+    '// lists tests whose definition contains that exact text: the BLIND-test check for a literal\n' +
+    '// (a cutoff, an offset, a threshold) that appears in the changed flow.\n' +
+    '//\n' +
+    '// Prints, per name, the tests that mention it, then the tests that mention none.\n' +
+    '// Matches are leads: read each hit (ped_read_document, or read on 11.17) before giving it a verdict.\n' +
+    '\n' +
+    'import { connect, listMicroflows, readDocumentFull } from "./lib/mcp.mjs";\n' +
+    'import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";\n' +
+    'import { unitTestFolder } from "../../../lib/settings.mjs";\n' +
+    '\n' +
+    'const { opts, rest } = parseArgs(process.argv.slice(2), ["all"]);\n' +
+    'const project = readProject(findWorkspace());\n' +
+    'const port = Number(opts.port || project.mcpPort);\n' +
+    'if (!port) { console.log("usage: find-affected-tests.mjs --port <mcp port> <QualifiedName>..."); process.exit(2); }\n' +
+    "// where the tests sit: --module/--folder, else tests.unitFolder (the starter's Core/995. Unit Tests for a\n" +
+    "// starter-style project), else the starter's layout as a guess, said so\n" +
+    'const where = unitTestFolder(project);\n' +
+    'if (project.tests && project.tests.unit === false) { console.log("NO UNIT TESTS this project has none (tests.unit: false); nothing to search"); process.exit(0); }\n' +
+    'const moduleName = opts.module || (where ? where.module : "Core");\n' +
+    'const folder = opts.folder !== undefined && opts.folder !== true ? opts.folder : where ? where.folder : "995. Unit Tests";\n' +
+    `if (!where && !opts.module && !opts.folder) console.log("FOLDER   tests.unitFolder isn't set; looking in Core / 995. Unit Tests (pass --module and --folder, or set it)");\n` +
+    'const literals = typeof opts.literal === "string" ? opts.literal.split(",").map((s) => s.trim()).filter(Boolean) : [];\n' +
+    'if (!rest.length && !literals.length) { console.log("give at least one qualified name or --literal"); process.exit(2); }\n' +
+    '\n' +
+    'const client = await connect(port);\n' +
+    'let flows;\n' +
+    'try {\n' +
+    '  flows = (await listMicroflows(client, moduleName, folder)).filter((f) => (opts.all ? true : /^(ut_|test_)/i.test(f.name) || /^(setup|teardown)$/i.test(f.name)));\n' +
+    '} catch (e) {\n' +
+    '  console.log(`could not list ${moduleName} / ${folder}: ${e.message}`);\n' +
+    '  process.exit(2);\n' +
+    '}\n' +
+    'console.log(`SOURCE   live model over the connection on port ${port}; ${flows.length} test microflows under ${moduleName} / ${folder}`);\n' +
+    '\n' +
+    'const bodies = new Map();\n' +
+    'for (const f of flows) {\n' +
+    '  // the same object on every connection (11.17 a script, 11.12.x path by path); the body searched is its JSON text\n' +
+    '  let read;\n' +
+    '  try { read = await readDocumentFull(client, "Microflows$Microflow", f.qualifiedName, { depth: 8 }); }\n' +
+    '  catch (e) { console.log(`could not read ${f.qualifiedName}: ${e.message}. Nothing was searched.`); process.exit(2); }\n' +
+    '  const text = JSON.stringify(read.result);\n' +
+    '  if (read.cut || /"\\$stub":\\s*true/.test(text)) console.log(`WARNING  ${f.qualifiedName} was not fully read at depth 8; read its stubs by path before trusting a miss`);\n' +
+    '  bodies.set(f.qualifiedName, text);\n' +
+    '}\n' +
+    '\n' +
+    '// A name matches as a whole qualified name: Main.Order must not match Main.OrderLine.\n' +
+    'const escape = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");\n' +
+    'const touched = new Set();\n' +
+    'for (const name of rest) {\n' +
+    '  const rx = new RegExp(`(^|[^A-Za-z0-9_.])${escape(name)}($|[^A-Za-z0-9_])`);\n' +
+    '  const hits = [...bodies].filter(([, body]) => rx.test(body)).map(([q]) => q);\n' +
+    '  hits.forEach((h) => touched.add(h));\n' +
+    '  console.log(`\\n${name}: ${hits.length ? hits.length + " test(s)" : "no test mentions it (MISSING unless the change ships uncovered on purpose)"}`);\n' +
+    '  for (const h of hits) console.log(`  ${h}`);\n' +
+    '}\n' +
+    'for (const lit of literals) {\n' +
+    '  const hits = [...bodies].filter(([, body]) => body.includes(lit)).map(([q]) => q);\n' +
+    '  console.log(`\\nliteral "${lit}": ${hits.length ? hits.length + " test(s) contain it (possible BLIND: check the test calls the flow rather than restating the value)" : "no test contains it"}`);\n' +
+    '  for (const h of hits) console.log(`  ${h}`);\n' +
+    '}\n' +
+    'if (rest.length) console.log(`\\n${flows.length - touched.size} test(s) mention none of the names.`);\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old-b10/plugins/mendix-agentic/test/depth-reads.test.mjs:337:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '#!/usr/bin/env node\n// Which unit tests touch the things a change touched? Reads every test microflow over the\n// Studio Pro connection (read-only) and searches each one\'s full definition for the names given.\n// This replaces mxcli\'s callers/refs sweep; the live model is the source.\n//\n//   node find-affected-tests.mjs [--port 7790] [--module <M>] [--folder "<path>"]   (default: tests.unitFolder)\n//                                [--literal <text>]... <QualifiedName> [<QualifiedName> ...]\n//\n// Names are qualified: flows (Main.SUB_Order_Recalculate), entities (Main.Order), attributes\n// (Main.Order.Status), associations, enumerations (Main.OrderStatus), constants.\n// --all reads every microflow in the folder, not only UT_/TEST_/Setup/TearDown.\n// --literal (one flag; several values comma-separated)\n// lists tests whose definition contains that exact text: the BLIND-test check for a literal\n// (a cutoff, an offset, a threshold) that appears in the changed flow.\n//\n// Prints, per name, the tests that mention it, then the tests that mention none.\n// Matches are leads: read each hit (ped_read_document, or read on 11.17) before giving it a verdict.\n\nimport { connect, listMicroflows, readDocumentFull } from "./lib/mcp.mjs";\nimport { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";\nimport { unitTestFolder } from "../../../lib/settings.mjs";\n\nconst { opts, rest } = parseArgs(process.argv.slice(2), ["all"]);\nconst project = readProject(findWorkspace());\nconst port = Number(opts.port || project.mcpPort);\nif (!port) { console.log("usage: find-affected-tests.mjs --port <mcp port> <QualifiedName>..."); process.exit(2); }\n// where the tests sit: --module/--folder, else tests.unitFolder (the starter\'s Core/995. Unit Tests for a\n// starter-style project), else the starter\'s layout as a guess, said so\nconst where = unitTestFolder(project);\nif (project.tests && project.tests.unit === false) { console.log("NO UNIT TESTS this project has none (tests.unit: false); nothing to search"); process.exit(0); }\nconst moduleName = opts.module || (where ? where.module : "Core");\nconst folder = opts.folder !== undefined && opts.folder !== true ? opts.folder : where ? where.folder : "995. Unit Tests";\nif (!where && !opts.module && !opts.folder) console.log("FOLDER   tests.unitFolder isn\'t set; looking in Core / 995. Unit Tests (pass --module and --folder, or set it)");\nconst literals = typeof opts.literal === "string" ? opts.literal.split(",").map((s) => s.trim()).filter(Boolean) : [];\nif (!rest.length && !literals.length) { console.log("give at least one qualified name or --literal"); process.exit(2); }\n\nconst client = await connect(port);\nlet flows;\ntry {\n  flows = (await listMicroflows(client, moduleName, folder)).filter((f) => (opts.all ? true : /^(ut_|test_)/i.test(f.name) || /^(setup|teardown)$/i.test(f.name)));\n} catch (e) {\n  console.log(`could not list ${moduleName} / ${folder}: ${e.message}`);\n  process.exit(2);\n}\nconsole.log(`SOURCE   live model over the connection on port ${port}; ${flows.length} test microflows under ${moduleName} / ${folder}`);\n\nconst bodies = new Map();\nfor (const f of flows) {\n  // the same object on every connection (11.17 a script, 11.12.x path by path); the body searched is its JSON text\n  let read;\n  try { read = await readDocumentFull(client, "Microflows$Microflow", f.qualifiedName, { depth: 8 }); }\n  catch (e) { console.log(`could not read ${f.qualifiedName}: ${e.message}. Nothing was searched.`); process.exit(2); }\n  const text = JSON.stringify(read.result);\n  if (read.cut || /"\\$stub":\\s*true/.test(text)) console.log(`WARNING  ${f.qualifiedName} was not fully read at depth 8; read its stubs by path before trusting a miss`);\n  bodies.set(f.qualifiedName, text);\n}\n\n// A name matches as a whole qualified name: Main.Order must not match Main.OrderLine.\nconst escape = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");\nconst touched = new Set();\nfor (const name of rest) {\n  const rx = new RegExp(`(^|[^A-Za-z0-9_.])${escape(name)}($|[^A-Za-z0-9_])`);\n  const hits = [...bodies].filter(([, body]) => rx.test(body)).map(([q]) => q);\n  hits.forEach((h) => touched.add(h));\n  console.log(`\\n${name}: ${hits.length ? hits.length + " test(s)" : "no test mentions it (MISSING unless the change ships uncovered on purpose)"}`);\n  for (const h of hits) console.log(`  ${h}`);\n}\nfor (const lit of literals) {\n  const hits = [...bodies].filter(([, body]) => body.includes(lit)).map(([q]) => q);\n  console.log(`\\nliteral "${lit}": ${hits.length ? hits.length + " test(s) contain it (possible BLIND: check the test calls the flow rather than restating the value)" : "no test contains it"}`);\n  for (const h of hits) console.log(`  ${h}`);\n}\nif (rest.length) console.log(`\\n${flows.length - touched.size} test(s) mention none of the names.`);\n',
+    expected: /^\/\/ Exit codes: 0 .*\n\/\/ 2 usage .*NO CONNECTION.*couldn't be listed.*\n\/\/ .*/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit 1

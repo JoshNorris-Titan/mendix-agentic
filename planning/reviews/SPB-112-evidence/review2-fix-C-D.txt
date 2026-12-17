@@ -1,0 +1,38 @@
+# review round 2, fixes C and D: only lines that state a tier are suspects; known limits named
+$ node --test plugins/mendix-agentic/test/unit-gate.test.mjs   # unit-gate.mjs of b9e6df6 (same as c63149d)
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (6.6798ms)
+ℹ pass 13
+ℹ fail 1
+✖ failing tests:
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (6.6798ms)
+  AssertionError [ERR_ASSERTION]: Captions on the pricing tier page; logical order kept
+
+$ same, new code
+ℹ pass 14
+ℹ fail 0
+
+# the reviewer's probe review-112/nfkc-retier.mjs: each line in a decisions file, does --no-logic pass?  old | new
+"**Tier:** cosmetic — caption “ﬁle” → “File”"                          true|true
+"**Tier:** cosmetic — label ½ width, ™ sign"                           true|true
+"**Tier:** cosmetic — ①②③ step labels"                                 true|true
+"**Tier:** cosmetic — captions"                                        true|true
+"**Tier:** ｃｏｓｍｅｔｉｃ — captions"                                        true|true
+"**Tier:** cosmetic — ⅼogic"                                           false|false
+"**Tier:** cosmetic — ªlogic"                                          true|true
+"**Tier:** cosmetic — 𝐥𝐨𝐠𝐢𝐜"                                      false|false
+"**Tier:** cosmetic — ʀɪsᴋ"                                            true|true
+"**Tier:** cosmetic — ℓogic"                                           false|false
+"Captions on the pricing tier page; logical order kept"                false|true
+"Gold tier label renamed; the Risk Score caption too"                  false|true
+"Renamed 'Tiers' caption, risk column header moved"                    false|true
+"Frontier logic"                                                       true|true
+"multi-tier layout; logic untouched"                                   false|true
+"Tiered pricing banner text; no logic"                                 false|true
+"tierlist logic"                                                       true|true
+"Level: 2 — angles: logic skipped"                                     true|true
+"**Level:** 2 — cosmetic; the logic block is skipped"                  true|true
+"Re-tiered from the higher tier: captions only"                        true|true
+"Re‑tiered to logic"                                                   false|false
+"re tiered to logic"                                                   false|false
+"Tier2 logic"                                                          true|false
+# changed: the five honest lines now pass; Tier2 logic now refuses (read as a label). ª and small capitals stay passing: known limit (D).

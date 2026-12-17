@@ -63,3 +63,7 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Release: correct the 2.34.2 CHANGELOG note that says app-run, find-affected-tests and probe-*.mjs are still refused on 11.12.6.
 - SPB-149 review 2: earlier findings fixed, both criteria met. Last fix round: output lost when the task process is killed (buffered log),
   #requires/blocked script exits 0, .cmd scripts refused by the parse check, -TimeoutMin 0, grace-period race, parent-PID reuse.
+- SPB-135 live run done on the 11.12.6 throwaway (live-run.txt: every changed script's read succeeded path by path). Fix round 1 done: 5406666,
+  0a0774b, 33f964a, 803d861, 9dcf261, d2300ea. Re-review running. Lane free.
+  Follow-up: close-app.ps1 refuses the throwaway (no workspace / no autonomous block); the agent closed its own Studio Pro by the lock's pid,
+  CloseMainWindow. Needs a planning/tools close-app or an apps.json route.

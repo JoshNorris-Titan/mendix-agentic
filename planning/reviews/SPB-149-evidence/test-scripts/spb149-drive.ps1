@@ -1,4 +1,4 @@
-param([string]$SbRun, [string]$Case, [string]$TestScript, [int]$TimeoutMin = 60, [string]$Kill = '', [int]$CheckAt = 0)
+param([string]$SbRun, [string]$Case, [string]$TestScript, [int]$TimeoutMin = 60, [string]$Kill = '', [int]$CheckAt = 0, [switch]$StopLeft)
 # Starts sb-run hidden on a harmless test script, kills one test process by its own pid when asked
 # (-Kill task | script | sbrun | none), and reports timings, the output and anything left behind.
 $d = "$env:TEMP\spb149"; $out = "$d\out-$Case.txt"; $before = @(Get-ScheduledTask -TaskName 'sb-run-*' -ErrorAction SilentlyContinue)
@@ -32,6 +32,13 @@ if ($Kill -ne 'sbrun') {
   Get-Content $out -Encoding Oem | ForEach-Object { "   | $($_.Substring(0, [Math]::Min(150, $_.Length)))" }; Get-Content "$out.err" | ForEach-Object { "   err| $_" }
   "   took $([Math]::Round($sw.Elapsed.TotalSeconds,1)) s$(if ($k) { ", $([Math]::Round($sw.Elapsed.TotalSeconds - $k,1)) s after the kill" }); sb-run's own exit code $($p.ExitCode)"
   foreach ($t in $tree) { $l = Get-Process -Id $t.ProcessId -ErrorAction SilentlyContinue; "   afterwards pid $($t.ProcessId): $(if ($l) { 'STILL RUNNING' } else { 'gone' })" }
+  if ($StopLeft) {
+    # this test's own processes, by the pids recorded at its start (still the same processes: same start time)
+    $task = ([regex]::Match(($tree.CommandLine -join ' '), 'sb-run-[0-9a-f]{8}')).Value
+    foreach ($t in $tree) { $l = Get-Process -Id $t.ProcessId -EA 0; if ($l -and [Math]::Abs(($l.StartTime - $t.CreationDate).TotalSeconds) -lt 1) { Stop-Process -Id $t.ProcessId -Force; "   test cleanup: stopped pid $($t.ProcessId)" } }
+    Start-Sleep 3; Unregister-ScheduledTask -TaskName $task -Confirm:$false -EA 0; Remove-Item "$env:TEMP\$task.*" -EA 0
+    "   test cleanup: files of $task left: $(@(Get-ChildItem "$env:TEMP\$task.*" -EA 0).Count)"
+  }
 }
 "   left: tasks $(@(Get-ScheduledTask -TaskName 'sb-run-*' -ErrorAction SilentlyContinue).Count), temp files $(@(Get-ChildItem "$env:TEMP\sb-run-*").Count)"
 # a test script that starts a helper writes its pid here; stop it by that pid
