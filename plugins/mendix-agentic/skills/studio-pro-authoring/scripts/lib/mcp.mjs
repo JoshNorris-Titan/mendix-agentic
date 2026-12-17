@@ -97,8 +97,10 @@ export async function readDocumentFull(client, documentType, name, { depth = 4, 
     client._depthRefused = e.message;
     return readByPaths(client, documentType, named, depth, { path, maxCalls, maxMs });
   }
-  if (steps.length && (!res.results[0] || res.results[0].error)) throw new Error(`read ${documentType} ${name ?? ""} ${path}: ${res.results[0] ? res.results[0].error : "no answer for this path in the reply"}`);
-  return { result: res.results[0].result, folderPath: res.folderPath };
+  // the connection's own words when the read failed, whole document or path (an empty answer is a failure too)
+  const first = Array.isArray(res.results) ? res.results[0] : undefined;
+  if (!first || first.error) throw new Error(`read ${documentType} ${name ?? ""} ${path}: ${first ? first.error : "no answer in the reply"}`);
+  return { result: first.result, folderPath: res.folderPath };
 }
 
 /** A path-by-path read (11.12.x) that went past its budget of calls or time. */

@@ -190,3 +190,38 @@ test("readDocument from a path on 11.17: the script reads that much deeper and t
   assert.deepEqual(scripts, ["(read (DomainModels$DomainModel M :depth 5))"]);
   await assert.rejects(readDocumentFull(client, "DomainModels$DomainModel", "M", { path: "/entities/1", depth: 2 }), /\/entities\/1: not in the answer/);
 });
+
+// ---- the fresh review of SPB-135 -------------------------------------------------------------------------------------
+// a connection that answers every read with `results` as given
+function answering(results) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        const msg = body ? JSON.parse(body) : {};
+        const reply = (o) => { res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" }); res.end(msg.id === undefined ? "" : JSON.stringify({ jsonrpc: "2.0", id: msg.id, ...o })); };
+        if (msg.method === "tools/list") return reply({ result: { tools: [{ name: "ped_read_document" }, { name: "ped_list_folder" }] } });
+        if (msg.method !== "tools/call") return reply({ result: {} });
+        const text = msg.params.name === "ped_list_folder" ? JSON.stringify({ documents: [{ type: "Microflows$Microflow", name: "UT_A" }] }) : JSON.stringify({ results });
+        reply({ result: { content: [{ type: "text", text }], isError: false } });
+      });
+    });
+    server.listen(0, () => resolve({ server, port: server.address().port }));
+  });
+}
+
+test("review 1: a whole-document read whose answer is an error, or empty, fails with the connection's words", async () => {
+  const { probeRead } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/probe-read.mjs", import.meta.url).href);
+  for (const [results, words] of [[[{ path: "/", error: "Something broke" }], /Something broke/], [[], /no answer in the reply/]]) {
+    const s = await answering(results);
+    const ws = workspace({});
+    try {
+      await assert.rejects(readDocumentFull(await connect(s.port), "Security$ProjectSecurity", null, { depth: 1 }), words);
+      assert.match(await probeRead(s.port, { documentType: "Security$ProjectSecurity", depth: 1 }), new RegExp(`^ERROR \\(\\d+ ms\\) .*${words.source}`));
+      const r = await run("find-affected-tests.mjs", ["--port", s.port, "--module", "M", "--folder", "T", "M.SUB_X"], ws);
+      assert.equal(r.status, 2, r.out);
+      assert.match(r.out, new RegExp(`could not read M\\.UT_A: .*${words.source}`));
+    } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+  }
+});
