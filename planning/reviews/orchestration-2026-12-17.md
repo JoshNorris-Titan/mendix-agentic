@@ -51,3 +51,10 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   (in the agent's report). studio-box-1 command after pull: powershell -NoProfile -ExecutionPolicy Bypass -File
   "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\studio-box\install.ps1". Follow-ups: task ExecutionTimeLimit 15 -> 30 min on both
   boxes; retire sp1112-port.mjs after proof; the opener takes no input lock. Behaviour change: Titan Time now also gets the model service (8782).
+- SPB-150/190: branch worktree-agent-a2173ce676e3c50f1, 11eb0e1 (150: Close-AfterSignIn fix + docs), 46033bc (190: research note). Review running.
+  SPB-150 both criteria met (Commit locally never pushed in 5 rounds; message kept). SPB-190: connected met on 11.12.6; 11.12.2 save/push/pull ok,
+  commit refused by machine setup (CE6208 JDK pref, CE9803) -> split into a follow-up; 11.15 and 11.17 not checked (said so).
+  Needs Josh: studio-box-2 (josh52) has no saved Studio Pro version-control sign-in: every Studio Pro commit/pull/push stops at the Sign In box.
+  Follow-ups: Brookfield "changes"+pushed commit unexplained; Sign In box after a step started (Wait-CommitClosed, pull) times out with wrong reason;
+  11.12.2 JDK preference vs Java 21 on box 2 (likely WebCoQuote too); SPB-190 on 11.15/11.17. Left: spb-190-proof(+remote.git), 11.12.6 MCP port setting 7805.
+- Lane: SPB-135 live read-only run now; then SPB-120/144 live proof after its review.
