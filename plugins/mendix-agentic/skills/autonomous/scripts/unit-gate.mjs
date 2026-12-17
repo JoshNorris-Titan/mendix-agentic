@@ -27,9 +27,15 @@ export function readRecord(workspace) {
 // quoted (>), bulleted or numbered. Each is the words before its "—", except a cosmetic one whose "why" names logic or
 // risk ("cosmetic — captions, then logic after the fix"): that is the whole text, so isCosmetic sees it (SPB-112).
 const TIER_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tier\b(?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(.*)$/i;
-// "logic" or "risk" starting a word: "logical" and "risky" count, "chronological" and "asterisk" don't.
+// A word that starts with "logic" or "risk": "logical", "riskless" and "at-risk" count, "chronological" and "asterisk"
+// don't. Text is read after NFKC, so full-width letters ("ＬＯＧＩＣ") are plain ones.
+// Known limits (SPB-112 review): letters from another alphabet that only look Latin (a Cyrillic "о" in "lоgic") aren't
+// read as these words, and a mixed tier that names no such word ("cosmetic, then a microflow change") reads as
+// cosmetic. Gate 4's reviewers tier from what was built, and their TIER lines are read here too.
 const NAMES_LOGIC = /(?<![a-z])(?:logic|risk)/i;
-const tierOf = (line) => {
+const plain = (s) => String(s ?? "").normalize("NFKC");
+const tierOf = (raw) => {
+  const line = plain(raw);
   const m = TIER_LINE.exec(line);
   if (!m) return null;
   const tier = m[1].split(/\s+[—–-]\s+/)[0].trim();
@@ -45,19 +51,21 @@ export function planTier(text) { return tiers(text)[0] || null; }
 // risk surface"). "cosmetic: no logic touched" isn't either (SPB-112): telling a denial from a mixed tier means reading
 // the sentence ("no logic at first, then a microflow"), and a wrong guess lets untested logic through, while a refusal
 // only costs a rewording, which it asks for.
-export const isCosmetic = (tier) => /^cosmetic(?!\s*\|)(?=$|[\s(:,;.—–])/i.test(String(tier || "")) && !NAMES_LOGIC.test(String(tier));
-const REWORD = '. A cosmetic tier line can\'t use the words logic or risk, not even "no logic": if the change really has none, say what was touched instead ("cosmetic — captions only")';
+export const isCosmetic = (tier) => /^cosmetic(?!\s*\|)(?=$|[\s(:,;.—–])/i.test(plain(tier)) && !NAMES_LOGIC.test(plain(tier));
+const REWORD = '. A cosmetic tier line can\'t use any word that starts with logic or risk ("logical", "riskless" and "at-risk" count too), not even "no logic": if the change really has none, say what was touched instead ("cosmetic — captions only"), and write a re-tier as "re-tiered from the higher tier"';
 const reword = (tier) => (/^cosmetic\b(?!\s*\|)/i.test(tier) ? REWORD : "");
 
 // What a decisions file (work/autonomous/<T>-decisions.md) says about the tier, failing closed: its tier lines, and
-// every line that names a tier with logic or risk after it ("Level: 3 — tier logic") as a suspect.
+// every line that names a tier ("tier", "tiered", "retier", "re-tiered") with logic or risk after it ("Level: 3 — tier
+// logic", "Gate 3 re-tiered to logic") as a suspect.
 export function decisionTiers(text) {
   const found = [];
   const suspect = [];
-  for (const line of String(text || "").split(/\r?\n/)) {
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const line = plain(raw);
     const t = tierOf(line);
     if (t !== null) found.push(t);
-    const named = /\btier\b(.*)$/i.exec(line);
+    const named = /(?<![a-z])(?:re-?)?tier(?:ed|s)?\b(.*)$/i.exec(line);
     if (named && NAMES_LOGIC.test(named[1])) suspect.push(line.trim());
   }
   return { tiers: found, suspect };

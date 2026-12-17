@@ -104,10 +104,18 @@ test("a change with no logic passes with the reason noted; --no-logic is refused
   refused({ planTiers: ["risk surface"] }, /not cosmetic/);
   refused({ planTiers: ["cosmetic | logic | risk surface"] }, /not cosmetic/);
   refused({ planTiers: [] }, /the plan has no review tier line/);
+  // SPB-112 review: full-width letters are read as plain ones; tiered, retier and re-tiered name a tier
+  for (const tier of ["cosmetic (ＬＯＧＩＣ after the fix)", "ｃｏｓｍｅｔｉｃ — ｌｏｇｉｃ too", "cosmetic — riskless", "cosmetic — at-risk banner"]) {
+    refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /not cosmetic\. A cosmetic tier line can't use any word that starts with logic or risk \("logical", "riskless" and "at-risk" count too\)/);
+  }
+  for (const line of ["Tiered: logic", "Retier: logic", "Gate 3 re-tiered to logic", "Re-tiered to risk surface", "Tiers: logic", "Gate 3 re-tiered to ＬＯＧＩＣ"]) {
+    refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /names a tier that isn't cosmetic/);
+  }
+  assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — captions\nTIER   cosmetic — re-tiered from the higher tier: captions only\nFrontier text on the home page\n"), noLogic: "x" }).ok, true, "a re-tier written without the word, and 'frontier', pass");
   // SPB-112: a mixed tier line, in the plan or in the decisions file, before or after the dash; "no logic" refuses too
   for (const tier of ["cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic — captions, then logic after the fix", "cosmetic / risk surface", "cosmetic: no logic touched"]) {
-    refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /the plan records the review tier "cosmetic.*", not cosmetic\. A cosmetic tier line can't use the words logic or risk/);
-    for (const line of [`**Tier:** ${tier}`, `TIER   ${tier}`]) refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /T-1-decisions\.md names a tier that isn't cosmetic: ".*"\. A cosmetic tier line can't use the words/);
+    refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /the plan records the review tier "cosmetic.*", not cosmetic\. A cosmetic tier line can't use any word that starts with logic or risk/);
+    for (const line of [`**Tier:** ${tier}`, `TIER   ${tier}`]) refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /T-1-decisions\.md names a tier that isn't cosmetic: ".*"\. A cosmetic tier line can't use any word/);
   }
   // the decisions file: missing, no tier line, or any line naming a logic or risk tier, however it is written
   refused({ decisions: null }, /there is no decisions file/);
@@ -357,6 +365,16 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
   assert.match(run, /\*\*No clean unit-test run since Gate 4\*\*[\s\S]*a test that failed or didn't run \(exit 1\), or no tests shown to have run[\s\S]*Exit 3 \(which tests ran\s+unproven\) passes, noted, when the module counted at least one test[\s\S]*`gate-result\.mjs 5 green --no-logic "<why>"`/);
   assert.match(read("skills", "gate-3-build", "SKILL.md"), /`\*\*Tier:\*\* <cosmetic \| logic \| risk surface> — <why>` \(Gate 5 reads it\)/);
   assert.match(read("skills", "gate-4-review", "SKILL.md"), /copy each reviewer's `TIER` line into that file as written/);
+  // SPB-112 review: the docs state the rule as Gate 5 applies it, and a copied definition of cosmetic can't trip it
+  assert.match(step2, /any word that\s+starts with logic or risk[\s\S]{0,120}"logical", "riskless" or "at-risk"/);
+  assert.match(step2, /Known limits: letters from another alphabet[\s\S]{0,200}"cosmetic, then a microflow change"/);
+  assert.match(read("skills", "gate-3-build", "SKILL.md"), /never uses a word that\s+starts with logic or risk \("logical", "riskless" and "at-risk" count too\)/);
+  assert.match(read("skills", "gate-2-plan", "templates", "plan.md"), /for cosmetic, what is touched, with no word that starts with logic or risk/);
+  const reviewer = read("agents", "model-reviewer.md");
+  assert.match(reviewer, /^TIER .*write a re-tier as "re-tiered from the higher tier">$/m);
+  for (const text of [reviewer.match(/^\| cosmetic \|.*$/m)[0], read("skills", "gate-2-plan", "SKILL.md").match(/\*\*cosmetic\*\* \([^)]*\)/)[0]]) {
+    assert.equal(U.isCosmetic(`cosmetic — ${text}`), true, text);
+  }
   const rule = read("rules", "logic-or-wording.md");
   assert.match(rule, /^## Logic$/m);
   assert.match(rule, /^## Not logic: wording and styling$/m);

@@ -83,7 +83,7 @@ this ticket's but missing from the plan's documents list is `NOT IN PLAN`.
 
 | Tier | Change | Blocks to walk |
 |---|---|---|
-| cosmetic | layout, styling, captions, widget names; no logic, data, security, constant, data source | Gate, read-back of each document, Naming and house style, UI, Text files, Hygiene, Deploy |
+| cosmetic | layout, styling, captions, widget names; nothing that changes behaviour, data, security, a constant or a data source | Gate, read-back of each document, Naming and house style, UI, Text files, Hygiene, Deploy |
 | logic | microflows, entities, attributes, associations, pages with data sources, enumerations, Java/JS actions | Gate, Contract, Naming and house style, Logic, UI, Data, Text files, Hygiene, Deploy |
 | risk surface | security, access rules, role grants, scheduled events, constants, Marketplace modules, cross-module, money | every block, in full; Anonymous access after any security change |
 
@@ -248,7 +248,7 @@ Plain language; never paste raw tool payloads. The report must stand on its own:
 relays it as written, so no "see above" and nothing that points at work you did not show.
 
 ```
-TIER   <tier> — <why; say if you re-tiered; for cosmetic, name what was touched without the words logic or risk>
+TIER   <tier> — <why; a re-tier says "re-tiered from <the earlier tier>". For cosmetic, name what was touched with no word that starts with logic or risk ("logical", "riskless", "at-risk" too), and write a re-tier as "re-tiered from the higher tier">
 LEVEL  <1–5> <angle at 4–5> — <blocks skipped as a result>
        <only if too low: recommend level N, because …; reviewed at the level given>
 TICKET <read: your one-line view of what it asks for | not read: no ticket file>

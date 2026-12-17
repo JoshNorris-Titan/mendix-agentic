@@ -94,7 +94,7 @@ With `Auto-approve: yes`:
 5. **Set the review tier and a first review level** from the documents list. The level is
    picked again when the build ends, from what was actually built (`gate-3-build`); this one is
    the forecast. Take the highest tier any document hits:
-   - **cosmetic** (layout, styling, captions, widget names; no logic, data, security, constant or
+   - **cosmetic** (layout, styling, captions, widget names; nothing that changes behaviour, data, security, a constant or
      data source) → level 1–2;
    - **logic** (microflows, entities, attributes, associations, pages with data sources,
      enumerations, Java/JS actions) → level 2–3;
