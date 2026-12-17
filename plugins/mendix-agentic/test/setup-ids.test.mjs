@@ -64,6 +64,39 @@ test("a neighbour's app id and ports, or an app's token on this machine, are nev
   } finally { p.done(); }
 });
 
+// SPB-140
+test("two workspaces on one machine, not beside each other, get different review ports", () => {
+  const p = parent();
+  try {
+    const a = p.ws(path.join("one", "Alpha"), { name: "Alpha", mcpPort: 7790 });
+    const b = p.ws(path.join("two", "Beta"), { name: "Beta", mcpPort: 7791 });
+    assert.equal(p.setup(a).status, 0);
+    const r = p.setup(b);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([p.auto(a).reviewPort, p.auto(b).reviewPort], [8810, 8811]);
+    assert.match(r.stdout, /autonomous\.reviewPort 8810 is taken \(Alpha's autonomous\.reviewPort \(.*Alpha\)\), so it is 8811/);
+    // again: kept, one entry each, its own entry is no clash
+    const again = p.setup(b);
+    assert.equal(p.auto(b).reviewPort, 8811);
+    assert.doesNotMatch(again.stdout, /notes:/);
+    const list = path.join(p.lad, "mendix-agentic", "workspaces");
+    assert.equal(fs.readdirSync(list).length, 2);
+    // a junk entry and a folder that is gone are skipped
+    fs.writeFileSync(path.join(list, "junk.json"), "{ not json");
+    fs.rmSync(a, { recursive: true });
+    const c = p.ws(path.join("three", "Gamma"), { name: "Gamma", mcpPort: 7792 });
+    assert.equal(p.setup(c).status, 0);
+    assert.equal(p.auto(c).reviewPort, 8810);
+    // a list that can't be written doesn't stop the setup
+    fs.rmSync(list, { recursive: true });
+    fs.writeFileSync(list, "a file");
+    const d = p.ws(path.join("four", "Delta"), { name: "Delta", mcpPort: 7793 });
+    const rd = p.setup(d);
+    assert.equal(rd.status, 0, rd.stderr);
+    assert.match(rd.stdout, /couldn't be listed on this machine/);
+  } finally { p.done(); }
+});
+
 test("a given app id or port that collides is refused and nothing is written", () => {
   const p = parent();
   try {

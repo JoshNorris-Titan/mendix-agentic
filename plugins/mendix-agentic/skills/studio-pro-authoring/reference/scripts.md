@@ -420,7 +420,9 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
 - `checkout-current.mjs` compares HEAD with the server's head of the same branch by
   `git ls-remote` (nothing fetched, nothing written) and lists uncommitted files.
 - `workspace-doctor.mjs`: the project's ports are unique and not Mendix's own (8080, 8090, plus
-  `reservedPorts`); `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
+  `reservedPorts`); no other workspace this machine knows (beside this one, or listed in
+  `%LOCALAPPDATA%\mendix-agentic\workspaces` by `setup.mjs` or `serve.mjs`) clashes over a review
+  port; `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
   `CLAUDE.md`, `AGENTS.md`, `.claude`, `.mcp.json`, `.ai-context`, `.cursor*` or Copilot file
   inside it;
   then `which-app`.

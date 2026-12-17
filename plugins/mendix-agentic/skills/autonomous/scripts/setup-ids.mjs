@@ -3,11 +3,13 @@
 // sharing one would let one app's scripts write into the other's Studio Pro; and the model service, the review page
 // and the MCP server each need a port of their own.
 // In use elsewhere:
-//   - the workspaces beside this one (workspaces live side by side, C:\Users\Josh\Mendix\<App>): their settings, read
-//     through the suite's one reader; one whose settings don't read is avoided by its text (any id in quotes, any
-//     number that could be a port);
+//   - the workspaces beside this one (workspaces live side by side, C:\Users\Josh\Mendix\<App>) and the ones listed on
+//     this machine (%LOCALAPPDATA%\mendix-agentic\workspaces, SPB-140), wherever they are: their settings, read through
+//     the suite's one reader; one whose settings don't read is avoided by its text (any id in quotes, any number that
+//     could be a port);
 //   - every model-service token on this machine: its app name and its port, except this workspace's own app's.
-// A workspace elsewhere that has never been opened with the service isn't seen (a known limit).
+// A workspace lists itself when setup.mjs switches the mode on and when its review page server starts (serve.mjs). One
+// elsewhere that has done neither since SPB-140, nor ever been opened with the service, isn't seen (a known limit).
 // This workspace's own app and ports: the "autonomous" block's, or, after `setup.mjs --off`, the ones --off left in
 // .claude/state/autonomous-app (with the workspace's full path), so switching off and on again keeps the same id,
 // its token and its ports. That file counts only for the workspace it names (a copy made elsewhere takes nothing from
@@ -16,10 +18,11 @@
 // Every port, given, kept or default, is a whole number from 1024 to 65535. A given value that collides is refused; a
 // default that would collide moves on to the next free one; a kept value is refused when it clashes inside this
 // workspace (or is no port) and only noted when it clashes with a neighbour's.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readSettings } from "../../../lib/settings.mjs";
-import { APP_NAME } from "../../../lib/model-token.mjs";
+import { APP_NAME, isFullPath } from "../../../lib/model-token.mjs";
 
 export const RESERVED_PORTS = [8080, 8090]; // Mendix's own (workspace-doctor.mjs MENDIX_RESERVED)
 const DEFAULT_REVIEW_PORT = 8810;
@@ -52,15 +55,44 @@ function readOff(ws, warn) {
   return { app: rec.app, modelPort: rec.modelPort, reviewPort: rec.reviewPort };
 }
 
-// [{ ws, name, mcpPort, app, modelPort, reviewPort }] for readable neighbours, [{ ws, name, text, why }] for the rest
-export function otherWorkspaces(ws) {
-  const parent = path.dirname(path.resolve(ws));
+// The machine's list of workspaces: one small file each, holding only the folder's path. The ports are read from the
+// workspace's own settings every time, so the list can't go stale when one changes; a folder that is gone is skipped.
+const listDir = (localAppData) => path.join(localAppData, "mendix-agentic", "workspaces");
+// Adds this workspace to the list (again is harmless). Returns null, or why it couldn't: never a reason to stop.
+export function listWorkspace(ws, localAppData = process.env.LOCALAPPDATA) {
+  if (!isFullPath(localAppData)) return "LOCALAPPDATA isn't set to a full path";
+  const full = path.resolve(ws);
+  const file = path.join(listDir(localAppData), `${crypto.createHash("sha256").update(full.toLowerCase()).digest("hex").slice(0, 16)}.json`);
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ workspace: full }) + "\n");
+    return null;
+  } catch (e) { return e.message; }
+}
+export function listedWorkspaces(localAppData = process.env.LOCALAPPDATA) {
+  if (!isFullPath(localAppData)) return [];
   let names = [];
-  try { names = fs.readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { return []; }
+  try { names = fs.readdirSync(listDir(localAppData)).filter((n) => n.endsWith(".json")); } catch { return []; }
+  return names.flatMap((n) => {
+    try {
+      const dir = JSON.parse(fs.readFileSync(path.join(listDir(localAppData), n), "utf8")).workspace;
+      return isFullPath(dir) ? [path.resolve(dir)] : [];
+    } catch { return []; }
+  });
+}
+
+// The other workspaces this machine knows: those beside this one, then the listed ones.
+// [{ ws, name, mcpPort, app, modelPort, reviewPort }] for readable ones, [{ ws, name, text, why }] for the rest
+export function otherWorkspaces(ws, localAppData = process.env.LOCALAPPDATA) {
+  const parent = path.dirname(path.resolve(ws));
+  let beside = [];
+  try { beside = fs.readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(parent, e.name)); } catch {}
   const out = [];
-  for (const n of names) {
-    const dir = path.join(parent, n);
-    if (same(dir, ws)) continue;
+  const seen = new Set([path.resolve(ws).toLowerCase()]);
+  for (const dir of [...beside, ...listedWorkspaces(localAppData)]) {
+    if (seen.has(dir.toLowerCase())) continue;
+    seen.add(dir.toLowerCase());
+    const n = path.basename(dir);
     const file = path.join(dir, ".claude", "mendix-project.json");
     if (!fs.existsSync(file)) continue;
     let p, why;
@@ -88,9 +120,26 @@ export function tokens(localAppData = process.env.LOCALAPPDATA) {
   });
 }
 
+// The doctor's check: every known workspace whose review port is one of this one's ports, or that uses this one's
+// review port. Only clashes with a review port in them: two workspaces' review pages are what can be up at once.
+// [{ key, port, with }], nothing when there is none.
+export function reviewPortClashes(project, others) {
+  const auto = project.autonomous ?? {};
+  const mine = [["mcpPort", asPort(project.mcpPort)], ["autonomous.modelPort", asPort(auto.modelPort)], ["autonomous.reviewPort", asPort(auto.reviewPort)]].filter(([, p]) => p);
+  const review = asPort(auto.reviewPort);
+  return others.flatMap((o) => {
+    if (o.text !== undefined) return review && inText(o.text, review) ? [{ key: "autonomous.reviewPort", port: review, with: `in the text of ${o.ws}'s settings, which don't read` }] : [];
+    return mine.flatMap(([key, port]) => [["mcpPort", o.mcpPort], ["autonomous.modelPort", o.modelPort], ["autonomous.reviewPort", o.reviewPort]]
+      .filter(([k, p]) => p === port && [key, k].includes("autonomous.reviewPort"))
+      .map(([k]) => ({ key, port, with: `${o.name}'s ${k} (${o.ws})` })));
+  });
+}
+
+const inText = (text, port) => new RegExp(`(^|[^0-9])${port}([^0-9]|$)`).test(text);
+
 export function pickIds({ ws, project, prev = {}, given = {}, localAppData } = {}) {
   const refuse = [], warn = [];
-  const others = otherWorkspaces(ws);
+  const others = otherWorkspaces(ws, localAppData);
   const readable = others.filter((o) => !o.text && o.text !== "");
   const unreadable = others.filter((o) => o.text !== undefined);
   for (const o of unreadable) warn.push(`${o.ws}'s settings don't read (${o.why}); any id or port in its text is avoided`);
@@ -134,7 +183,6 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData } = {
   // project's reservedPorts, as the workspace doctor), the neighbours' and the tokens' ports
   const reserved = [...RESERVED_PORTS, ...(Array.isArray(project.reservedPorts) ? project.reservedPorts.map(asPort).filter(Boolean) : [])];
   const mine = [["mcpPort", asPort(project.mcpPort)]];
-  const inText = (text, port) => new RegExp(`(^|[^0-9])${port}([^0-9]|$)`).test(text);
   const clash = (port) => [
     ...mine.filter(([, p]) => p === port).map(([k]) => `this workspace's ${k}`),
     ...(reserved.includes(port) ? ["a reserved port"] : []),

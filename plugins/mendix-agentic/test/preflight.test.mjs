@@ -32,7 +32,10 @@ function repo(dir) {
 
 // A workspace whose checkout is a clone of a local bare "server".
 function workspace(project = {}) {
-  const ws = tmp("mx-pf-");
+  // in a parent folder of its own: the doctor looks at the workspaces beside it, and other tests' share the temp folder
+  const box = tmp("mx-pf-");
+  const ws = path.join(box, "ws");
+  fs.mkdirSync(ws);
   const server = path.join(ws, "server.git");
   const seed = path.join(ws, "seed");
   repo(seed);
@@ -56,7 +59,7 @@ function workspace(project = {}) {
   };
   const cfg = path.join(ws, "config");
   fs.mkdirSync(cfg);
-  return { ws, app, server, cfg, advanceServer, env: { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  return { ws, app, server, cfg, advanceServer, env: { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg }, done: () => fs.rmSync(box, { recursive: true, force: true }) };
 }
 
 test("which app: the listener table and netstat name the process on the connection port", async () => {
@@ -414,7 +417,8 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
     fs.mkdirSync(path.join(w.app, ".claude"));
     fs.writeFileSync(path.join(w.app, "CLAUDE.md"), "x");
-    const r = doctor(w.ws, project);
+    const alone = { localAppData: path.join(w.ws, "no-list") }; // not this machine's own workspaces
+    const r = doctor(w.ws, project, alone);
     const text = r.lines.join("\n");
     assert.match(text, /autonomous.reviewPort 7796 is the same port as mcpPort/);
     assert.match(text, /autonomous.modelPort 8080 is a reserved port/);
@@ -427,8 +431,50 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
     fs.rmSync(path.join(w.app, ".claude"), { recursive: true });
     fs.rmSync(path.join(w.app, "CLAUDE.md"));
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
-    assert.equal(doctor(w.ws, { ...project, autonomous: {} }).bad, 0);
+    assert.equal(doctor(w.ws, { ...project, autonomous: {} }, alone).bad, 0);
   } finally {
+    w.done();
+  }
+});
+
+// SPB-140, SPB-148: review ports across workspaces
+test("workspace doctor: a review port another known workspace uses warns, beside this one or listed elsewhere on the machine", async () => {
+  const { doctor } = await import(new URL("../skills/studio-pro-authoring/scripts/workspace-doctor.mjs", import.meta.url));
+  const ids = await import(new URL("../skills/autonomous/scripts/setup-ids.mjs", import.meta.url));
+  const w = workspace({ name: "Talon", mcpPort: 7791, autonomous: { app: "talon", reviewPort: 8810, modelPort: 8791 } });
+  const away = tmp("mx-pf-away-");
+  const lad = path.join(away, "lad");
+  try {
+    const file = path.join(w.ws, ".claude", "mendix-project.json");
+    const project = JSON.parse(fs.readFileSync(file, "utf8"));
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7791/mcp" } } }));
+    const other = (dir, p) => { fs.mkdirSync(path.join(dir, ".claude"), { recursive: true }); fs.writeFileSync(path.join(dir, ".claude", "mendix-project.json"), typeof p === "string" ? p : JSON.stringify(p)); return dir; };
+    const run = (p = project) => { const r = doctor(w.ws, p, { localAppData: lad }); return { bad: r.bad, text: r.lines.join("\n") }; };
+    assert.equal(run().bad, 0);
+    // beside it, as Talon Scheduler and Ameristar were; a shared mcpPort or model port alone isn't this check's
+    const beside = other(path.join(path.dirname(w.ws), "Ameristar"), { name: "Ameristar", mcpPort: 7791, autonomous: { app: "a", reviewPort: 8810, modelPort: 8791 } });
+    let r = run();
+    assert.equal(r.bad, 1, r.text);
+    assert.match(r.text, /WARN  autonomous\.reviewPort 8810 is also Ameristar's autonomous\.reviewPort \(.*Ameristar\): the two can't run at the same time/);
+    other(beside, { name: "Ameristar", mcpPort: 7790, autonomous: { app: "a", reviewPort: 8811, modelPort: 8790 } });
+    assert.equal(run().bad, 0);
+    // elsewhere: unseen until it is listed, then flagged; its review port on this one's MCP port is a clash as well
+    const far = other(path.join(away, "far", "Far"), { name: "Far", mcpPort: 7799, autonomous: { app: "f", reviewPort: "8810" } });
+    assert.equal(run().bad, 0);
+    assert.equal(ids.listWorkspace(far, lad), null);
+    ids.listWorkspace(w.ws, lad); // its own entry is never a clash
+    r = run();
+    assert.equal(r.bad, 1, r.text);
+    assert.match(r.text, /8810 is also Far's autonomous\.reviewPort/);
+    other(far, { name: "Far", mcpPort: 7799, autonomous: { app: "f", reviewPort: 7791 } });
+    assert.match(run().text, /WARN  mcpPort 7791 is also Far's autonomous\.reviewPort/);
+    // settings that don't read: by their text; a folder that is gone: nothing
+    other(far, '{ "autonomous": { "reviewPort": 8810, ');
+    assert.match(run().text, /WARN  autonomous\.reviewPort 8810 is also in the text of .*Far's settings, which don't read/);
+    fs.rmSync(far, { recursive: true });
+    assert.equal(run().bad, 0);
+  } finally {
+    fs.rmSync(away, { recursive: true, force: true });
     w.done();
   }
 });

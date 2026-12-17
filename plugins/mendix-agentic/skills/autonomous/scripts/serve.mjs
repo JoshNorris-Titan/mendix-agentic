@@ -9,14 +9,18 @@
 // itself (Origin is this server, Sec-Fetch-Site same-origin). Pages are served with a Content-Security-Policy that
 // runs only this server's scripts and the pinned CDN libraries, so HTML inside a plan can't run a script.
 // A program on the box could still fake all of this; it stops an approval by mistake, not on purpose.
+// Starting it also lists the workspace on this machine (setup-ids.mjs), so the workspace doctor and setup.mjs elsewhere see
+// its review port, one set up before SPB-140 included.
 // Usage: node serve.mjs
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { cfg, record, status, validTicket } from "./approvals.mjs";
+import { listWorkspace } from "./setup-ids.mjs";
 
 const root = path.resolve(cfg.servedDir);
 fs.mkdirSync(root, { recursive: true });
+listWorkspace(cfg.workspace); // best effort
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png",
   ".jpg": "image/jpeg", ".webm": "video/webm", ".mp4": "video/mp4", ".vtt": "text/vtt; charset=utf-8", ".json": "application/json" };
 const CSP = "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://fonts.googleapis.com; " +

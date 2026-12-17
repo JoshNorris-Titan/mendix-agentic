@@ -119,8 +119,8 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
    `work/tickets/`.
 
    A default id or port that is already in use moves on to the next free one. In use means: another
-   workspace beside this one uses it (one whose settings don't read is avoided by its text), or a
-   model-service token on this machine does. The output lists each move under `notes:`; record
+   workspace beside this one, or one listed on this machine, uses it (one whose settings don't read is
+   avoided by its text), or a model-service token on this machine does. The output lists each move under `notes:`; record
    those in the ledger. A refusal (`REFUSED:`, nothing written) names the setting to fix.
 
    The suite's scripts that write through that service (`jobs.mjs` for the scheduled events, `restructure.mjs`
