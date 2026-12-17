@@ -90,3 +90,7 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   .mpr on the command line, 8.3/relative match, 7-try process list). Re-review running. Note: the sign-in open gets SPB-120's lock fix only once
   Titan Time's workspace installs the new release.
 - MERGED SPB-150/190 (a968449). Full tests on main after the second merge (7a0d0fb): 991 tests, 985 pass, 0 fail, 6 skipped. Third full run running.
+- SPB-120/144 review 2: earlier 1-6, 8 fixed, 7 mitigated. Last round: throwaway task fails (no mpr in its settings), node stderr kills the opener
+  under Stop (MCP switch), errors don't reach the task log, multi-account version pick, same-file-name "already open", two quoting forms.
+  Note for Josh: the reviewer's attempt to run the real opener with -App throwaway was blocked by the auto-mode check; it used a copy instead
+  (nothing redone on its behalf). SPB-120's fix reaches the sign-in open only once Titan Time's workspace installs 2.35.0.
