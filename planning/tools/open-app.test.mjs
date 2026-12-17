@@ -348,7 +348,10 @@ test("-WhatIf says it would remove a stale .mpr.lock and leaves it; a lock that 
     const stale = whatIfWithProcs(f, "proof", []);
     assert.equal(stale.status, 0, stale.out);
     assert.match(stale.out, new RegExp(`WhatIf: would remove the app's stale lock: .*names pid ${process.pid}, which is now node, not Studio Pro`));
+    // an empty lock is what a power loss leaves: stale too (review of SPB-120); one that isn't JSON can't be told
     fs.writeFileSync(lock, "");
+    assert.match(whatIfWithProcs(f, "proof", []).out, /WhatIf: would remove the app's stale lock: .* is empty/);
+    fs.writeFileSync(lock, "not json");
     const unknown = whatIfWithProcs(f, "proof", []);
     assert.equal(unknown.status, 1, unknown.out);
     assert.match(unknown.out, /REFUSE {2}proof may be open: .*names no process/);
