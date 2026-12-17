@@ -1,3 +1,5 @@
+NOTE (added 2026-12-17 after review): every vc.mjs step below ran through a proof copy of the plugin, the 2.34.2 scripts plus ui-override.ps1 (in this folder), which cancels Studio Pro's Sign In box and hides it from the scripts: this Windows user has no saved version-control sign-in, and the shipped scripts stop at that box. save-app.ps1 (step 5) ran as shipped. On 11.12.6 every connection write saves itself, so step 5 had nothing unsaved to save.
+
 == 1. commit (Commit and Push) with a model change
 SUCCESS: All operations have been performed successfully.
 before: HEAD 09b9ccf400 server 28232d2587 changed 2

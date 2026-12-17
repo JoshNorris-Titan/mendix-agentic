@@ -1,0 +1,226 @@
+✖ with another 11.12.6 Studio Pro open, Titan Time is handed to the installed suite's launcher and the other one is left running (3584.207ms)
+✖ the opener holds no way to close a Studio Pro or write the port, and nothing of this repository (0.7403ms)
+✖ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (4006.3662ms)
+✖ a launcher's refusal is in the output and the exit code (3941.9736ms)
+✖ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (5847.6891ms)
+✖ the process list is asked again before refusing: failing twice still opens, failing every time refuses (5070.0187ms)
+✖ 11.12.6's MCP server is switched on when it is off, with a backup, under the launch lock, and left alone when on (4549.5559ms)
+✖ install.ps1 copies the opener (backing up a different one once), sets both tasks' time limit to an hour, and changes nothing the second time (2845.0098ms)
+✖ the installed opener is a copy that works with the checkout gone, and the task's output reaches its log (4071.5586ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34058.1248
+
+✖ failing tests:
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:55:1
+✖ with another 11.12.6 Studio Pro open, Titan Time is handed to the installed suite's launcher and the other one is left running (3584.207ms)
+  AssertionError [ERR_ASSERTION]: 2026-12-17T17:02:29 open-1112 tt
+  already open (studiopro pid 8332)
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:60:12
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:55:148)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:67:1
+✖ the opener holds no way to close a Studio Pro or write the port, and nothing of this repository (0.7403ms)
+  AssertionError [ERR_ASSERTION]: it runs from %USERPROFILE%, not the checkout
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:70:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'param([ValidateSet(\'tt\', \'throwaway\')][string]$App = \'tt\', [string]$Config)\n$repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot \'..\\..\\..\'))\n$core = Join-Path $repo \'plugins\\mendix-agentic\\skills\\open-studio-pro\\scripts\'\n$env:PATH = "C:\\Program Files\\nodejs;$env:PATH"\n"$(Get-Date -f s) open-1112 $App"\ntry {\n  if (-not $Config) { $Config = Join-Path $PSScriptRoot \'open-1112.json\' }\n  $cfg = Get-Content -LiteralPath $Config -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop\n  $a = $cfg.apps.$App\n  $mpr = "$($a.mpr)" -replace \'^~(?=[\\\\/])\', $env:USERPROFILE.Replace(\'$\', \'$$\')\n  . (Join-Path $core \'launch-core.ps1\')\n  $held = Get-LockHolder $mpr\n  if ($held -and (Get-PathVersion $held.Path) -eq $cfg.version) { "already open (studiopro pid $($held.Id))"; exit 0 }\n  $want = $mpr.Replace(\'/\', \'\\\')\n  $started = @(Get-CimInstance Win32_Process -Filter "Name=\'studiopro.exe\'" -ErrorAction Stop |\n    Where-Object { "$($_.CommandLine)".Replace(\'/\', \'\\\').IndexOf($want, [StringComparison]::OrdinalIgnoreCase) -ge 0 })\n  if (-not $held -and $started) { "not opening ${App}: Studio Pro pid $($started.ProcessId -join \', \') was started on it and doesn\'t hold its lock (still loading, or stopped on a message). Look at that one first"; exit 1 }\n} catch { "not opening ${App}: $($_.Exception.Message)"; exit 1 }\n\n$run = if ($a.workspace) { @((Join-Path $core \'open-studio-pro.ps1\'), \'-Workspace\', $a.workspace) }\n  else { @((Join-Path $repo \'planning\\tools\\open-app.ps1\'), \'-App\', $a.openApp) }\n& powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File @run 2>&1 | ForEach-Object { "$_" }\n$code = $LASTEXITCODE\n"$(Get-Date -f s) open-1112 ${App}: $(if ($code) { "NOT opened as asked (exit $code, reasons above)" } else { \'open\' })"\nexit $(if ($code) { 1 } else { 0 })\n',
+    expected: /PSScriptRoot|planning\\tools|\.\.\\\.\./,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:73:1
+✖ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (4006.3662ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /suite: mendix-agentic 2\.0\.0 at .*2\.0\.0 \(the version .*mendix-project\.json names\)/. Input:
+  
+  '2026-12-17T17:02:33 open-1112 tt\r\nalready open (studiopro pid 8332)\r\n'
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:74:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:73:143)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-17T17:02:33 open-1112 tt\r\nalready open (studiopro pid 8332)\r\n',
+    expected: /suite: mendix-agentic 2\.0\.0 at .*2\.0\.0 \(the version .*mendix-project\.json names\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:97:1
+✖ a launcher's refusal is in the output and the exit code (3941.9736ms)
+  AssertionError [ERR_ASSERTION]: 2026-12-17T17:02:36 open-1112 tt
+  already open (studiopro pid 8332)
+  
+  
+  0 !== 1
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:99:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:97:77)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:104:1
+✖ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (5847.6891ms)
+  AssertionError [ERR_ASSERTION]: 2026-12-17T17:02:42 open-1112 tt
+  already open (studiopro pid 8332)
+  
+  
+  0 !== 1
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:108:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:104:164)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:126:1
+✖ the process list is asked again before refusing: failing twice still opens, failing every time refuses (5070.0187ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /LAUNCHER/. Input:
+  
+  '2026-12-17T17:02:47 open-1112 tt\r\nalready open (studiopro pid 8332)\r\n'
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:130:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:126:124)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-17T17:02:47 open-1112 tt\r\nalready open (studiopro pid 8332)\r\n',
+    expected: /LAUNCHER/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:137:1
+✖ 11.12.6's MCP server is switched on when it is off, with a backup, under the launch lock, and left alone when on (4549.5559ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /MCP server: switched ON for Studio Pro 11\.12\.6 \(it was off; backup .*settings-backups/. Input:
+  
+  '2026-12-17T17:02:52 open-1112 tt\r\nalready open (studiopro pid 8332)\r\n'
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:140:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:137:134)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-17T17:02:52 open-1112 tt\r\nalready open (studiopro pid 8332)\r\n',
+    expected: /MCP server: switched ON for Studio Pro 11\.12\.6 \(it was off; backup .*settings-backups/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:157:1
+✖ install.ps1 copies the opener (backing up a different one once), sets both tasks' time limit to an hour, and changes nothing the second time (2845.0098ms)
+  AssertionError [ERR_ASSERTION]: LIMITS PT15M PT15M
+  LIMITS PT15M PT15M
+  install: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3 is a git worktree or no checkout; run this from the main checkout, or name one with -Repo
+  install: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3 is a git worktree or no checkout; run this from the main checkout, or name one with -Repo
+  
+  
+  1 !== 0
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:162:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:157:162)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old3\planning\tools\studio-box.test.mjs:179:1
+✖ the installed opener is a copy that works with the checkout gone, and the task's output reaches its log (4071.5586ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:181:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:44:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old3/planning/tools/studio-box.test.mjs:179:125)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

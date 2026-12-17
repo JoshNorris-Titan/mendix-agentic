@@ -1,3 +1,6 @@
+NOTE (added 2026-12-17 after review): the vc.mjs steps below (commit, push, pull) ran through the same proof copy of the plugin with ui-override.ps1 (in this folder), which cancels Studio Pro's Sign In box; the shipped scripts stop at that box for this Windows user. save-app.ps1 ran as shipped.
+CORRECTION to section 1: the .mpr time had already moved at the MCP writes (16:01:00, the module create saves itself) before save-app.ps1 ran, so this does NOT show a save of a really unsaved change on 11.12.2; it shows only that save-app.ps1 ran and reported saved. SPB-077's laptop proof is still the evidence for a real unsaved save on 11.12.2.
+
 == Studio Pro 11.12.2, proof copy C:/Users/josh52/Mendix/spb-190-proof (cloned from WebCoQuote Sales-main, remote = local bare spb-190-proof-remote.git only), MCP 7808
 origin	C:/Users/josh52/Mendix/spb-190-proof-remote.git (fetch)
 origin	C:/Users/josh52/Mendix/spb-190-proof-remote.git (push)
