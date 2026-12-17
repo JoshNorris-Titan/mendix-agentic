@@ -72,3 +72,7 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   installed plugin release + an installed copy of the opener), task limit 15 min vs launcher worst case (installer sets it), empty/zeroed lock refused,
   EnableMcpServer no longer switched on, "already open" for the wrong app, 8.3/relative path miss, CIM failure at sign-in, relative -Repo.
 - CLOSED SPB-149 (done) after my re-check of the reviewer's probes on r3 (orchestrator-recheck-r3.txt). Filed SPB-194 (sb-run's own exit code). Optional, needs Josh: sb-run printing UTF-8 over SSH.
+- SPB-150/190 review 1: SPB-150 AC1 met, AC2 met with caveat. Sent back: late window (>8 s) and reopening window reported clean, only Expect covered
+  (Finish-Combine, pull loop, Wait-CommitClosed, other steps' windows not), docs claim results only ui-override.ps1 made happen, 11.12.2 save on a
+  real unsaved change not shown, UIA timeout escapes. SPB-190 "connected" evidence ran through ui-override.ps1 (cancels the Sign In box): decide at
+  close whether to split the rest into a ticket that waits for Josh's one-time Studio Pro sign-in on box 2.

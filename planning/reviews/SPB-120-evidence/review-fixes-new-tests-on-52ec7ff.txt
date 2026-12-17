@@ -1,0 +1,63 @@
+✖ an empty or all-zero lock is stale and removed; one a running Studio Pro may hold (by full, relative or short path) is refused (6787.1218ms)
+✖ the process list is asked again before refusing: two failures then an answer opens; failing every time refuses (6137.3837ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20526.1943
+
+✖ failing tests:
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old2\plugins\mendix-agentic\test\stale-lock.test.mjs:131:1
+✖ an empty or all-zero lock is stale and removed; one a running Studio Pro may hold (by full, relative or short path) is refused (6787.1218ms)
+  AssertionError [ERR_ASSERTION]: STATE unknown
+  P: the app may be open: C:\Users\josh52\AppData\Local\Temp\spb-120-c7iZC2\app 1\App.mpr.lock names no process. If no Studio Pro has it open, delete that file and launch again.
+  Not launching the app: C:\Users\josh52\AppData\Local\Temp\spb-120-c7iZC2\app 1\App.mpr.lock names no process.
+  At C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old2\plugins\mendix-agentic\skills\open-studio-p
+  ro\scripts\launch-core.ps1:60 char:31
+  + ...  ($s.state -ne 'stale') { throw "Not launching ${Name}: $($s.why)." }
+  +                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      + CategoryInfo          : OperationStopped: (Not launching t...mes no process.:String) [], RuntimeException
+      + FullyQualifiedErrorId : Not launching the app: C:\Users\josh52\AppData\Local\Temp\spb-120-c7iZC2\app 1\App.mpr.l 
+     ock names no process.
+   
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old2/plugins/mendix-agentic/test/stale-lock.test.mjs:135:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old2\plugins\mendix-agentic\test\stale-lock.test.mjs:161:1
+✖ the process list is asked again before refusing: two failures then an answer opens; failing every time refuses (6137.3837ms)
+  AssertionError [ERR_ASSERTION]: Invalid class
+  At line:4 char:72
+  + ... $script:calls++; if ($script:calls -le 2) { throw 'Invalid class' } }
+  +                                                 ~~~~~~~~~~~~~~~~~~~~~
+      + CategoryInfo          : OperationStopped: (Invalid class:String) [], RuntimeException
+      + FullyQualifiedErrorId : Invalid class
+   
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old2/plugins/mendix-agentic/test/stale-lock.test.mjs:165:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "Invalid class\r\nAt line:4 char:72\r\n+ ... $script:calls++; if ($script:calls -le 2) { throw 'Invalid class' } }\r\n+                                                 ~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (Invalid class:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : Invalid class\r\n \r\n",
+    expected: /PROBLEMS 0 after 3/,
+    operator: 'match',
+    diff: 'simple'
+  }
