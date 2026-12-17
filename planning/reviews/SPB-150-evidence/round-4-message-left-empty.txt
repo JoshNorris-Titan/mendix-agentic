@@ -1,0 +1,22 @@
+15:43:50.309  Studio Pro pid 3988, remote C:\Users\josh52\Mendix\spb-throwaway-b-remote.git, message ''
+15:43:52.974     state after [start]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: 
+15:43:55.901  pressed Version Control > Commit
+15:44:05.258  Sign In box: pressed Cancel
+15:44:14.681     state after [Commit window open]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit
+15:44:15.947  no edit named Message; 1 enabled edit(s)
+15:44:16.104  message box id='' was ''
+15:44:16.148  leaving the message as Studio Pro gave it
+15:44:16.164  message set, reads back ''
+15:44:17.053     state after [message set]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit
+15:44:17.371     button name='' id='MaximizeWindow' enabled=True left=1027 right=1073 top=151
+15:44:17.495     button name='' id='CloseWindow' enabled=True left=1073 right=1119 top=151
+15:44:17.497     button name='' id='' enabled=True left=489 right=513 top=589
+15:44:17.537     button name='Commit and Push' id='' enabled=True left=896 right=1004 top=589
+15:44:17.568     button name='' id='' enabled=True left=1004 right=1028 top=589
+15:44:17.618     button name='Cancel' id='' enabled=True left=1036 right=1111 top=589
+15:44:18.654  main button: Commit and Push
+15:44:18.862  pressed the arrow
+15:44:20.895     state after [arrow pressed, menu open]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit
+15:44:20.896  message box with the menu open: ''; Commit locally enabled: True
+15:44:20.907  pressed Commit locally
+15:44:22.774     state after [watching]: HEAD da0aacf593 | bare main da0aacf593 | origin/main da0aacf593 | windows: Commit

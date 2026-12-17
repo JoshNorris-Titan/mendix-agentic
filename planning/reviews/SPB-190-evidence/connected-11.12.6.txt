@@ -14,3 +14,59 @@ after: HEAD 802897354e server 802897354e changed 0; ahead/behind 0/0
   09b9ccf Joshua Norris | SPB-150 round three with the server ahead
   8005d64 Joshua Norris | SPB-150: round two, it's a 'quoted' message & more (100%)
   note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT
+
+== 2. pull, server 1 ahead (a file), checkout clean
+server main now 031725e9f802c5020bd2ff3fd8966a4ff940d4de
+before: HEAD 802897354e server 031725e9f8 changed 0
+Doing: PULL the latest from the server into main through Studio Pro
+Project: SPB Throwaway second copy (SPB-093)
+Checkout: C:\Users\josh52\Mendix\spb-throwaway-b
+Branch now: main
+updated
+pulled 1 commit(s); main at 031725e9f8; nothing pushed; Studio Pro note: MISSING
+exit=0
+after: HEAD 031725e9f8 server 031725e9f8 changed 0; ahead/behind 0/0
+  031725e Joshua Norris | server: spb190-server-a.txt
+  8028973 Joshua Norris | SPB-190 connected check: commit and push a new entity
+  09b9ccf Joshua Norris | SPB-150 round three with the server ahead
+error: no note found for object 031725e9f802c5020bd2ff3fd8966a4ff940d4de.
+  note: 
+C:/Users/josh52/Mendix/spb-throwaway-b/spb190-server-a.txt
+
+== 3. pull, server 1 ahead and an unsaved-to-git model change here: commit locally, pull, rebase
+server main now 5dca56d49d02ef4be9c91ccd1944e5e3462524d2
+SUCCESS: All operations have been performed successfully.
+before: HEAD 031725e9f8 server 5dca56d49d changed 2
+Doing: on main through Studio Pro: COMMIT your 2 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: SPB Throwaway second copy (SPB-093)
+Checkout: C:\Users\josh52\Mendix\spb-throwaway-b
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 75c7e7785a (not pushed)
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at da0aacf593; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: HEAD da0aacf593 server 5dca56d49d changed 0; ahead/behind 1/0
+  da0aacf Joshua Norris | local changes saved before pull
+  5dca56d Joshua Norris | server: spb190-server-b.txt
+  031725e Joshua Norris | server: spb190-server-a.txt
+  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT
+
+== 4. push the commit(s) waiting
+before: HEAD da0aacf593 server 5dca56d49d changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro
+Project: SPB Throwaway second copy (SPB-093)
+Checkout: C:\Users\josh52\Mendix\spb-throwaway-b
+Branch now: main
+pushed
+pushed 1 commit(s) on main
+exit=0
+after: HEAD da0aacf593 server da0aacf593 changed 0; ahead/behind 0/0
+  da0aacf Joshua Norris | local changes saved before pull
+  5dca56d Joshua Norris | server: spb190-server-b.txt
+  031725e Joshua Norris | server: spb190-server-a.txt
+  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT
+
+== 5. save (save-app.ps1, the shipped script): on 11.12.6 every connection write saves itself (a model-service write moved the .mpr time at once), so there is nothing unsaved to save
+saved: C:/Users/josh52/Mendix/spb-throwaway-b/SPB Throwaway.mpr (studiopro pid 3988) at 15:43:14 by File > Save All
+exit 0

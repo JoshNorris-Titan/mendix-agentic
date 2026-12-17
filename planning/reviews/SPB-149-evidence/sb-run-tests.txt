@@ -1,0 +1,136 @@
+﻿SPB-149 evidence: sb-run.ps1 on the laptop (codingjosh, C:\Users\Josh\sb-run.ps1), 2026-12-17, run over SSH from studio-box-2.
+Test scripts are in test-scripts\ (harmless: short sleeps and lines, no Studio Pro). spb149-drive.ps1 starts sb-run
+hidden, kills a test process by its own pid when asked, and reports timings and what was left behind.
+
+== Root cause, reproduced with the OLD sb-run (before the change)
+The old task ran: & { & '<script>' *>&1 | Out-File <log>; $LASTEXITCODE | Out-File <done> }
+Under *>&1, a script with $ErrorActionPreference = 'Stop' (open-app.ps1 has it) is stopped by the first native command
+that writes anything to stderr (NativeCommandError), and a throw stops it the same way. The exit-file statement never
+runs, and the error itself isn't in the log. That matches SPB-077 step 1: output stopped after the "lock:" line, with
+no exit file. open-app's next statement is the MCP wait loop, which runs node mcp-ping.mjs. What wrote to stderr on
+11 December isn't known. mcp-ping reports its own errors on stdout, and 60 runs against a refused port wrote nothing
+to stderr. But any stderr line from node, or any throw, gives exactly this symptom.
+Locally (studio-box-2) the old command line with a throw and with a node stderr write: the log ends early, no exit file.
+On the laptop, old sb-run with spb149-stderr.ps1 (a stand-in for open-app: a line, then a native command writing stderr):
+== before-stderr (2026-12-17 15:27:06): sb-run.ps1 (old) -Script spb149-stderr.ps1 -TimeoutMin 1
+   | lock: stand-in line
+   | sb-run: timed out after 1 min
+   took 127.1 s; sb-run's own exit code 0
+== AFTER the change: C:\Users\Josh\sb-run.ps1 (SHA-256 C7A66751...4A87BC, same as sb-run.ps1 here)
+Backup of the old script: C:\Users\Josh\sb-run.ps1.2026-12-17.bak (SHA-256 FD69B7AE...7CC97, 1742 bytes, same as before)
+Five launches in a row, a killed task process, a killed script process, the stderr and throw cases, a timeout, then
+the start race:
+== launch-1 (2026-12-17 15:38:38): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 28308
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 15.2 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-2 (2026-12-17 15:39:00): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 31012
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 14.6 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-3 (2026-12-17 15:39:21): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 11668
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 15.2 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-4 (2026-12-17 15:39:43): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 2292
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 14.8 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-5 (2026-12-17 15:40:06): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 28664
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 15.4 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== killed-task (2026-12-17 15:40:28): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 60
+   process 23988 (parent 3656) powershell.exe
+   process 28188 (parent 23988) cmd.exe
+   process 30968 (parent 28188) powershell.exe
+   killed the task process, pid 23988, at 8 s
+   | start pid 30968
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run: the task ended without an exit file after 12 s (last result 0xFFFFFFFF (4294967295)); stopped the script's process it left behind (pid 30968)
+   took 18 s, 10.3 s after the kill; sb-run's own exit code 0
+   afterwards pid 23988: gone
+   afterwards pid 28188: gone
+   afterwards pid 30968: gone
+   left: tasks 0, temp files 0
+== killed-script (2026-12-17 15:40:54): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 60
+   process 28000 (parent 3656) powershell.exe
+   process 27036 (parent 28000) cmd.exe
+   process 29060 (parent 27036) powershell.exe
+   killed the script process, pid 29060, at 7 s
+   | start pid 29060
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run exit: -1
+   took 13.7 s, 6.3 s after the kill; sb-run's own exit code 0
+   afterwards pid 28000: gone
+   afterwards pid 27036: gone
+   afterwards pid 29060: gone
+   left: tasks 0, temp files 0
+== after-stderr (2026-12-17 15:41:15): sb-run.ps1 -Script spb149-stderr.ps1 -TimeoutMin 1
+   | lock: stand-in line
+   | connection refused (test)
+   | mcp: after the native call that wrote to stderr
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.5 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== after-throw (2026-12-17 15:41:35): sb-run.ps1 -Script spb149-throw.ps1 -TimeoutMin 1
+   | line before the throw
+   | deliberate test throw
+   | At C:\Users\Josh\AppData\Local\Temp\spb149\spb149-throw.ps1:3 char:1
+   | + throw "deliberate test throw"
+   | + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : OperationStopped: (deliberate test throw:String) [], RuntimeException
+   |     + FullyQualifiedErrorId : deliberate test throw
+   |  
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.8 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== after-timeout (2026-12-17 15:41:57): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 1
+   process 19020 (parent 3656) powershell.exe
+   process 25460 (parent 19020) cmd.exe
+   process 26892 (parent 25460) powershell.exe
+   | start pid 26892
+   | sb-run task: last result 0x41306, stopped by Task Scheduler
+   | sb-run: timed out after 1 min
+   took 72.2 s; sb-run's own exit code 0
+   afterwards pid 19020: gone
+   afterwards pid 25460: gone
+   afterwards pid 26892: gone
+   left: tasks 0, temp files 0
+
+== start race, re-run with sb-run's own task settings (2026-12-17 15:44:28)
+power: battery status 1 (1 = on battery)
+   registered, not started: state Ready, last result 0x41303, counts as ended: False
+   just after the start: state Running, last result 0x41301, counts as ended: False
+   running: state Ready, last result 0x3, counts as ended: False   (the check read Running; this line reads the state again a moment later)
+   after it exited 3: state Ready, last result 0x3, counts as ended: True
+== Output streams with the new script (earlier trial, same script before the leftover-process stop was added)
+spb149-streams.ps1 (Write-Host, warning, Write-Error, a statement-terminating error at the default preference,
+[Console]::Error, a native exit 5): every stream reached the log, the script carried on after the errors as it does
+when run directly, "sb-run exit: 5", 14.5 s. A non-ASCII line shows as '?' (see follow-ups).
+
+== Cleanup
+temp test folder there: False
+sb-run/spb149 tasks: 0
+sb-run temp files: 0
+test processes: 0
+sb-run.ps1 5627 C7A66751EFB83B7A51080445417C7E697B85F9AEF2AEB16B370425585C4A87BC
+sb-run.ps1.2026-12-17.bak 1742 FD69B7AE475C15B94D970BCB7FE37EFFA93553EE08642A31EA712D890377CC97
+
