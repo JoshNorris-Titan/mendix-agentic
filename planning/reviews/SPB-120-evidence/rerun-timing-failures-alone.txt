@@ -33,6 +33,28 @@
 ✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (63858.8859ms)
 ✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (13480.3694ms)
 ✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (39159.9743ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (26272.9552ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (154150.1396ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (29820.331ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (7225.1014ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (17409.2674ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (10980.2051ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (4660.7548ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (33786.3903ms)
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (27780.9574ms)
+✔ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (83840.957ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (16193.6618ms)
+✔ finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left (101892.0728ms)
+✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (43971.4481ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 996895.5887
 ✔ side by side is proven on 11.12.6, 11.15.0 and 11.17.0 only; every other version keeps the refusal (11.8273ms)
 ✔ Get-OpenProblems: another 11.17.0 open is no refusal when side by side; the other refusals still fire (16706.1887ms)
 ✔ two launches on one version started together run one after the other; another version doesn't wait (12098.6305ms)

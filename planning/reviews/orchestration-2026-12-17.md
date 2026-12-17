@@ -46,3 +46,8 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   read-only run (live-run.sh, port 7796) waits for the Studio Pro lane after SPB-150/190. Follow-up: screen-demo-live and phase-exit
   timing tests fail under load (one flaky-tests ticket).
 - SPB-112/140/148 review 2: earlier findings fixed; criteria met but CHANGELOG (release). Fix round 2 (last): stale-lock takeover race + release() deleting another's lock, doc line for a lock left by a killed setup, decisions-file suspect pattern refusing honest pricing-tier / Risk Score lines. After it: I re-run the reviewer's probes myself, then merge.
+- SPB-120/144: branch worktree-agent-aae660ba230a4edd6, 52ec7ff (120), 56ee814 (144). Review running. READY FOR THE LANE (live proof: throwaway
+  open, Titan Time closed normally, install from main after merge, run the task, both PROVEN). Release: CLAUDE.md Titan Time paragraph replacement
+  (in the agent's report). studio-box-1 command after pull: powershell -NoProfile -ExecutionPolicy Bypass -File
+  "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\studio-box\install.ps1". Follow-ups: task ExecutionTimeLimit 15 -> 30 min on both
+  boxes; retire sp1112-port.mjs after proof; the opener takes no input lock. Behaviour change: Titan Time now also gets the model service (8782).
