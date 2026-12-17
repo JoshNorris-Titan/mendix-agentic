@@ -78,8 +78,9 @@ export async function readDocument(client, documentType, name, opts = {}) {
 // (SPB-056), level by level with many paths per call, within a budget: `maxMs` (120 s) is the real limit, `maxCalls`
 // (2000) only a backstop (a large domain model takes hundreds of calls in well under a second each). Past either the
 // read stops with a ReadBudgetError rather than run on. The refusal is remembered per connection, so it is paid once.
-export async function readDocumentFull(client, documentType, name, { depth = 4, path = "/", maxCalls = 2000, maxMs = 120000 } = {}) {
-  const steps = path.split("/").filter(Boolean);
+export async function readDocumentFull(client, documentType, name, { depth = 4, path: asked = "/", maxCalls = 2000, maxMs = 120000 } = {}) {
+  const steps = pointerSteps(asked, `${documentType} ${name ?? ""}`.trim());
+  const path = steps.length ? asked : "/";
   if ((await client.kind()) === "script") {
     const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, Math.max(1, depth + steps.length))}))`);
     const r = readObjects(answer)[0];
@@ -101,6 +102,14 @@ export async function readDocumentFull(client, documentType, name, { depth = 4, 
   const first = Array.isArray(res.results) ? res.results[0] : undefined;
   if (!first || first.error) throw new Error(`read ${documentType} ${name ?? ""} ${path}: ${first ? first.error : "no answer in the reply"}`);
   return { result: first.result, folderPath: res.folderPath };
+}
+
+// A read's starting path as its keys. "" and "/" are the whole document on every connection; a path ending in "/" is
+// refused rather than read as a key named "" (11.15 and 11.12.x answer it differently).
+function pointerSteps(path, what) {
+  if (path == null || path === "" || path === "/") return [];
+  if (!String(path).startsWith("/") || String(path).endsWith("/")) throw new Error(`read ${what} ${path}: a path is a JSON pointer such as "/" or "/entities/0", with no "/" at the end`);
+  return String(path).slice(1).split("/");
 }
 
 /** A path-by-path read (11.12.x) that went past its budget of calls or time. */

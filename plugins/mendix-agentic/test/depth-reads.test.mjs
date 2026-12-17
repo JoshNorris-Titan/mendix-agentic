@@ -225,3 +225,18 @@ test("review 1: a whole-document read whose answer is an error, or empty, fails 
     } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
   }
 });
+
+test("review 4: \"\" and \"/\" read the whole document on every connection; a path ending in \"/\" is refused on every one", async () => {
+  const doc = { $Type: "T", a: { $Type: "A", b: { $Type: "B", v: 1 } } };
+  const script = { kind: async () => "script", script: async () => ['(read-result (T D) (T (id "1")))'] };
+  for (const like of ["11.12", "11.15"]) {
+    const s = await fake({ "T D": doc }, like);
+    try {
+      const client = await connect(s.port);
+      for (const p of ["", "/"]) assert.deepEqual((await readDocumentFull(client, "T", "D", { path: p, depth: 3 })).result, doc, `${like} ${JSON.stringify(p)}`);
+      assert.ok(s.reads.every((r) => !r.paths || r.paths.every((x) => x === "/" || x.startsWith("/a"))), `${like}: no path "" sent: ${JSON.stringify(s.reads)}`);
+      await assert.rejects(readDocumentFull(client, "T", "D", { path: "/a/", depth: 2 }), /\/a\/: a path is a JSON pointer/, like);
+    } finally { s.server.close(); }
+  }
+  await assert.rejects(readDocumentFull(script, "T", "D", { path: "/a/", depth: 2 }), /\/a\/: a path is a JSON pointer/);
+});
