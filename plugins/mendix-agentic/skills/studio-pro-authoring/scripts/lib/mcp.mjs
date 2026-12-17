@@ -82,7 +82,8 @@ export async function readDocumentFull(client, documentType, name, { depth = 4, 
   const steps = pointerSteps(asked, `${documentType} ${name ?? ""}`.trim());
   const path = steps.length ? asked : "/";
   if ((await client.kind()) === "script") {
-    // a script reads at most 8 levels: what the cap leaves out of the depth asked for counts in `cut`
+    // a script reads at most 8 levels: what the cap leaves out of the depth asked for counts in `cut`. A path's array
+    // indexes count as levels here, so `cut` can over-count (a warning that wasn't needed), never under-count.
     const levels = Math.max(1, depth + steps.length);
     const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, levels)}))`);
     const r = readObjects(answer)[0];
