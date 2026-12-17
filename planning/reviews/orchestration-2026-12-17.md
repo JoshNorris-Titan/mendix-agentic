@@ -22,3 +22,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 
 ## Log
 
+- Talon Scheduler's reviewPort is 8812 (its own commit, pushed). Its laptop forward (18810 / 28810 -> 8810) still points at the old port: see the final report.

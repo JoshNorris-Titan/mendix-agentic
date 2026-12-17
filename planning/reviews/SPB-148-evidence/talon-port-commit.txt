@@ -1,0 +1,21 @@
+commit 2f990f545becf666e3b571c70d401a68afd6ffc1
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Thu Dec 17 15:18:09 2026 -0600
+
+    Review page port 8812, so a hands-off run doesn't collide with Ameristar Orion X's 8810 (SPB-148)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/.claude/mendix-project.json b/.claude/mendix-project.json
+index 06da169..5f604bd 100644
+--- a/.claude/mendix-project.json
++++ b/.claude/mendix-project.json
+@@ -27,7 +27,7 @@
+   },
+   "autonomous": {
+     "app": "talon-scheduler",
+-    "reviewPort": 8810,
++    "reviewPort": 8812,
+     "modelPort": 8791,
+     "studioProArgs": [
+       "--enable-automation-mode"
