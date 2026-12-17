@@ -2,7 +2,7 @@
 id: SPB-124
 title: "Check whether 11.17's connection commit goes through over model errors"
 type: spike
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -24,3 +24,5 @@ From SPB-050 (2.27.0): on 11.12 and 11.15 Studio Pro's Commit window asks 'The p
 - [ ] If it commits over errors, the suite refuses first (ticket or change), with the same 'ERRORS' wording
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the experiment tickets. The question here was not answered.

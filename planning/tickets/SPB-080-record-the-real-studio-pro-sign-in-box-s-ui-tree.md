@@ -2,7 +2,7 @@
 id: SPB-080
 title: "Record the real Studio Pro sign-in box's UI tree for the pre-commit check"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -23,3 +23,5 @@ From SPB-074 (2026-12-09): the read-only check (lib/sign-in-box.mjs) matches a '
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the experiment tickets. The question here was not answered.

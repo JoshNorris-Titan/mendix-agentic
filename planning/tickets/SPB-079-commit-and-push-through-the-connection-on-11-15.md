@@ -2,7 +2,7 @@
 id: SPB-079
 title: Commit and push through the connection on 11.15, with the sign-in box answered once
 type: spike
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -23,3 +23,5 @@ From SPB-074 (2026-12-09): the sign-in box looks like a once-per-Windows-user pr
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the experiment tickets. The question here was not answered.

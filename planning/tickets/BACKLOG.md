@@ -3,18 +3,18 @@
 
 # Backlog
 
-_192 tickets, 36 open._
+_192 tickets, 31 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 33 |
+| backlog | 28 |
 | ready | 1 |
 | in-review | 1 |
 | blocked | 1 |
 | done | 126 |
-| cancelled | 30 |
+| cancelled | 35 |
 
 ## Now
 
@@ -182,8 +182,8 @@ _cancelled · 0/9 done_
 | [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | done | P3 | S |
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | done | P3 | S |
-| [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | backlog | P3 | S |
-| [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | backlog | P3 | S |
+| [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | cancelled | P3 | S |
+| [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | cancelled | P3 | S |
 | [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | done | P3 | S |
 | [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | done | P3 | S |
 | [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | done | P3 | S |
@@ -227,10 +227,10 @@ _cancelled · 0/9 done_
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | backlog | P3 |  |
 | [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | backlog | P3 |  |
 | [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
-| [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | backlog | P3 |  |
+| [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | cancelled | P3 |  |
 | [SPB-125](SPB-125-name-private-constants-with-no-value-before-a-co.md) | Name private constants with no value before a commit | story | backlog | P3 |  |
 | [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | cancelled | P3 |  |
-| [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | backlog | P3 |  |
+| [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | cancelled | P3 |  |
 | [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | backlog | P3 |  |
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | backlog | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
@@ -249,7 +249,7 @@ _cancelled · 0/9 done_
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
 | [SPB-144](SPB-144-studio-box-s-titan-time-opener-closes-other-11-1.md) | studio-box's Titan Time opener closes other 11.12.6 Studio Pros now that 11.12.6 runs side by side | bug | backlog | P2 | S |
 | [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | cancelled | P3 | S |
-| [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | backlog | P3 | S |
+| [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | cancelled | P3 | S |
 | [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
 | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog | P3 | S |
@@ -342,6 +342,8 @@ _cancelled · 0/9 done_
 | [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | done | P2 | M |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | done | P3 | S |
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | done | P3 | S |
+| [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | cancelled | P3 | S |
+| [SPB-080](SPB-080-record-the-real-studio-pro-sign-in-box-s-ui-tree.md) | Record the real Studio Pro sign-in box's UI tree for the pre-commit check | task | cancelled | P3 | S |
 | [SPB-081](SPB-081-gate-5-goes-green-in-a-hands-off-run-when-unit-t.md) | Gate 5 goes green in a hands-off run when unit tests can't run (NO-PASSWORD) | spike | done | P3 | S |
 | [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | done | P3 | S |
 | [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | done | P3 | S |
@@ -376,7 +378,9 @@ _cancelled · 0/9 done_
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
+| [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | cancelled | P3 |  |
 | [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | cancelled | P3 |  |
+| [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | cancelled | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
@@ -384,6 +388,7 @@ _cancelled · 0/9 done_
 | [SPB-141](SPB-141-confirm-live-that-app-run-mjs-runs-a-starter-app.md) | Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block | task | cancelled | P3 | S |
 | [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | cancelled | P3 | M |
 | [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | cancelled | P3 | S |
+| [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | cancelled | P3 | S |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | done | P3 | S |
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |

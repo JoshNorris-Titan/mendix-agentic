@@ -2,7 +2,7 @@
 id: SPB-146
 title: "Measure Titan Time plus the throwaway side by side on studio-box's 8 GB"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -22,3 +22,5 @@ From SPB-093 (2026-12-11): 11.12.6 now runs side by side; memory with Titan Time
 
 - [ ] Free memory logged with both open through a model read and an app run; result recorded in research-notes
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the experiment tickets. The question here was not answered.

@@ -2,7 +2,7 @@
 id: SPB-127
 title: "Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off"
 type: spike
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -24,3 +24,5 @@ From SPB-101 (verdict: the failing background fetch isn't shown to cause the mod
 - [ ] research-notes and scripts.md updated with the result; the 15 s gap kept or dropped accordingly
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the experiment tickets. The question here was not answered.
