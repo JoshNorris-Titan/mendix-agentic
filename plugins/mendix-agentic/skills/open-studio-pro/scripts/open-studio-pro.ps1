@@ -49,6 +49,8 @@ if ($dry) {
   "WhatIf: would take Studio Pro $($p.version)'s launch lock ($(Get-VersionLaunchLockFile $p.version); waits up to $(Get-LaunchWaitSeconds) s while another launch of the version holds it) and run every check above again inside it$(if ($p.sideBySide) { "; side by side: another Studio Pro $($p.version) may stay open" })"
   "WhatIf: would back up $env:LOCALAPPDATA\Mendix\Settings.sqlite to $env:LOCALAPPDATA\Mendix\settings-backups\ and set Studio Pro $($p.version)'s MCP port to $($p.port)"
   if ($p.modelPort) { "WhatIf: would write a new model service token to $env:LOCALAPPDATA\mendix-agentic\$($p.modelApp).model-token and add --web-server-port=$($p.modelPort) --web-server-host=127.0.0.1 --web-server-access-token=<token>" }
+  $lockState = Get-LockState $p.mpr
+  if ($lockState.state -eq 'stale') { "WhatIf: would remove the app's stale lock: $($lockState.why)" }
   $cmd = (@("`"$($p.studioPro)`"") + @($p.args) + @("`"$($p.mpr)`"")) -join ' '
   "WhatIf: would start $cmd"
   "WhatIf: would wait up to 5 min for $name's .mpr.lock to name the new studiopro, then up to 4 min for MCP on port $($p.port) with the app open"

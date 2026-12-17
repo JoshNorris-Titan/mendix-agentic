@@ -340,6 +340,22 @@ test("node not on PATH stops with one line saying so", () => {
   });
 });
 
+// SPB-120: a lock a crash left (its process isn't Studio Pro any more) is no refusal, and the dry run says it would go
+test("-WhatIf says it would remove a stale .mpr.lock and leaves it; a lock that names no process refuses", () => {
+  withFixture({}, (f) => {
+    const lock = `${f.mpr}.lock`;
+    fs.writeFileSync(lock, JSON.stringify({ SessionId: "x", ProcessId: process.pid }));
+    const stale = whatIfWithProcs(f, "proof", []);
+    assert.equal(stale.status, 0, stale.out);
+    assert.match(stale.out, new RegExp(`WhatIf: would remove the app's stale lock: .*names pid ${process.pid}, which is now node, not Studio Pro`));
+    fs.writeFileSync(lock, "");
+    const unknown = whatIfWithProcs(f, "proof", []);
+    assert.equal(unknown.status, 1, unknown.out);
+    assert.match(unknown.out, /REFUSE {2}proof may be open: .*names no process/);
+    assert.equal(fs.existsSync(lock), true, "a dry run removes nothing");
+  });
+});
+
 test("the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check", () => {
   const s = fs.readFileSync(script, "utf8");
   assert.match(s, /\. \(Join-Path \$core 'launch-core\.ps1'\)/);
@@ -347,7 +363,7 @@ test("the side-by-side answer is launch.mjs's own, and a real launch holds the v
   assert.match(s, /\$refusals \+= @\(Get-OpenProblems \$version \$a\.mpr \$App \$sideBySide \$modelApp\)/);
   assert.doesNotMatch(s, /function Get-LockHolder/, "the suite's Get-LockHolder, not a copy");
   const at = (re) => { const m = re.exec(s); assert.ok(m, String(re)); return m.index; };
-  const order = [/\$launch = Enter-VersionLaunch \$version/, /\$again = @\(Get-OpenProblems /, /set-mcp-port\.mjs'\) \$version \$a\.port/,
+  const order = [/\$launch = Enter-VersionLaunch \$version/, /\$again = @\(Get-OpenProblems /, /\nRemove-StaleLock \$a\.mpr \$App/, /set-mcp-port\.mjs'\) \$version \$a\.port/,
     /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-Process \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
     /Compare-VersionMcpPorts /, /finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/].map(at);
   assert.deepEqual([...order].sort((x, y) => x - y), order);
