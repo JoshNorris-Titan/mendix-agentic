@@ -67,9 +67,8 @@
 // constructor gives the source a ConstantRange (all objects) that the connection can't replace or clear ("Cannot set
 // element-valued property 'range': it already has a non-null value"; a range inside the constructor is dropped, and a
 // whole RetrieveAction element turns into an empty by-association retrieve), so mf-build refuses a range there.
-// Exit codes: 0 built (or compare matched); 1 compare found differences (or, under --compare, no connection: that
-// connect isn't caught); 2 bad spec or usage, NO PORT, NO CONNECTION, a REFUSED queued call, NOT READABLE, or
-// CAN'T BUILD / a half-finished flow on 11.17.
+// Exit codes: 0 built (or compare matched); 1 compare found differences; 2 bad spec or usage, NO PORT, NO CONNECTION,
+// a REFUSED queued call, NOT READABLE, or CAN'T BUILD / a half-finished flow on 11.17.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -391,7 +390,9 @@ if (opts.compare) {
   const root = findWorkspace();
   const port = Number(opts["mcp-port"] || readProject(root).mcpPort);
   if (!port) stop(2, "NO PORT: pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
-  const client = await connect(port);
+  let client;
+  try { client = await connect(port); }
+  catch (e) { stop(2, `NO CONNECTION on port ${port} (${e.message}): --compare reads the flow from the open app. Open the app in Studio Pro first.`); }
   // 11.12.x refuses depth: readDocumentFull reads it path by path there (SPB-056)
   let read;
   try { read = await readDocumentFull(client, "Microflows$Microflow", documentName, { depth: 8 }); }

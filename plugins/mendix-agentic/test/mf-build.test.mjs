@@ -518,3 +518,17 @@ test("--compare: a position missing from the read is read by path, and one that 
     assert.match(none.out, /objects\/1: no position could be read, spec builds 250,200/);
   } finally { f.server.close(); }
 });
+
+// SPB-133: --compare's connect wasn't caught, so a closed Studio Pro exited 1, the "differences found" code.
+test("--compare with nothing listening exits 2 with one NO CONNECTION line, never 1 (differences) or a stack trace", async () => {
+  const closed = http.createServer();
+  const port = await new Promise((resolve) => closed.listen(0, "127.0.0.1", () => resolve(closed.address().port)));
+  await new Promise((resolve) => closed.close(resolve));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
+  fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(voidFlow));
+  const r = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--version", "11.15.0", "--mcp-port", String(port), "--compare"], { cwd: dir, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stdout.trim(), new RegExp(`^NO CONNECTION on port ${port} \\(.+\\).*$`));
+  assert.equal(r.stdout.trim().split(/\r?\n/).length, 1, r.stdout);
+  assert.equal(r.stderr, "");
+});
