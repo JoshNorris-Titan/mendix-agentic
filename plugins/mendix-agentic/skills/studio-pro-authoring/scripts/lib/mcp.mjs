@@ -69,30 +69,53 @@ export async function readDocument(client, documentType, name, opts = {}) {
 }
 
 // readDocument with the document's folder: { result, folderPath } (folderPath undefined on 11.17's script reads), and
-// for a path-by-path read `calls`, the ped_read_document calls it took.
+// for a path-by-path read `calls`, the ped_read_document calls it took, `refused`, the connection's own words refusing
+// `depth`, and `cut`, how many values had more below the last level read (11.15 marks those "$stub": true in the answer;
+// a path read marks nothing; on 11.17, the levels its cap of 8 left out of the depth asked for). `path` (a JSON pointer, default the whole document) is where the read starts; `depth`
+// counts from there.
 // 11.12.x's ped_read_document refuses `depth` and reads one level below the path it is given (nested objects come back
 // as {$Type} stubs, or with a few of their values); there the document is read path by path, `depth` levels down
 // (SPB-056), level by level with many paths per call, within a budget: `maxMs` (120 s) is the real limit, `maxCalls`
 // (2000) only a backstop (a large domain model takes hundreds of calls in well under a second each). Past either the
 // read stops with a ReadBudgetError rather than run on. The refusal is remembered per connection, so it is paid once.
-export async function readDocumentFull(client, documentType, name, { depth = 4, maxCalls = 2000, maxMs = 120000 } = {}) {
+export async function readDocumentFull(client, documentType, name, { depth = 4, path: asked = "/", maxCalls = 2000, maxMs = 120000 } = {}) {
+  const steps = pointerSteps(asked, `${documentType} ${name ?? ""}`.trim());
+  const path = steps.length ? asked : "/";
   if ((await client.kind()) === "script") {
-    const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, Math.max(1, depth))}))`);
+    // a script reads at most 8 levels: what the cap leaves out of the depth asked for counts in `cut`. A path's array
+    // indexes count as levels here, so `cut` can over-count (a warning that wasn't needed), never under-count.
+    const levels = Math.max(1, depth + steps.length);
+    const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, levels)}))`);
     const r = readObjects(answer)[0];
     if (!r) throw new Error(`read ${documentType} ${name}: ${String(answer).slice(0, 200)}`);
-    return { result: r.value, folderPath: undefined };
+    const value = steps.reduce((v, k) => (v == null ? undefined : v[k]), r.value);
+    if (value === undefined) throw new Error(`read ${documentType} ${name ?? ""} ${path}: not in the answer`);
+    return { result: value, folderPath: undefined, cut: Math.max(0, levels - 8) };
   }
   const named = name ? { documentName: name } : {};
-  if (client._depthRefused) return readByPaths(client, documentType, named, depth, { maxCalls, maxMs });
+  if (client._depthRefused) return readByPaths(client, documentType, named, depth, { path, maxCalls, maxMs });
   let res;
-  try { res = await client.json("ped_read_document", { documentType, ...named, depth }); }
+  try { res = await client.json("ped_read_document", { documentType, ...named, ...(steps.length ? { paths: [path] } : {}), depth }); }
   catch (e) {
     if (!/nrecognized key/.test(e.message) || !/depth/.test(e.message)) throw e;
-    client._depthRefused = true;
-    return readByPaths(client, documentType, named, depth, { maxCalls, maxMs });
+    client._depthRefused = e.message;
+    return readByPaths(client, documentType, named, depth, { path, maxCalls, maxMs });
   }
-  return { result: res.results[0].result, folderPath: res.folderPath };
+  // the connection's own words when the read failed, whole document or path (an empty answer is a failure too)
+  const first = Array.isArray(res.results) ? res.results[0] : undefined;
+  if (!first || first.error) throw new Error(`read ${documentType} ${name ?? ""} ${path}: ${first ? first.error : "no answer in the reply"}`);
+  return { result: first.result, folderPath: res.folderPath };
 }
+
+// A read's starting path as its keys, each decoded (RFC 6901: "~1" is "/", "~0" is "~"). "" and "/" are the whole document on every connection; a path ending in "/" is
+// refused rather than read as a key named "" (11.15 and 11.12.x answer it differently).
+function pointerSteps(path, what) {
+  if (path == null || path === "" || path === "/") return [];
+  if (!String(path).startsWith("/") || String(path).endsWith("/")) throw new Error(`read ${what} ${path}: a path is a JSON pointer such as "/" or "/entities/0", with no "/" at the end`);
+  return String(path).slice(1).split("/").map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
+}
+// one key as a JSON pointer token (RFC 6901): "~" is "~0", "/" is "~1"
+const token = (k) => String(k).replace(/~/g, "~0").replace(/\//g, "~1");
 
 /** A path-by-path read (11.12.x) that went past its budget of calls or time. */
 export class ReadBudgetError extends Error {
@@ -125,10 +148,10 @@ export async function readProperties(client, documentType, name, paths) {
 }
 
 const PATHS_PER_CALL = 25;
-async function readByPaths(client, documentType, named, depth, { maxCalls, maxMs }) {
+async function readByPaths(client, documentType, named, depth, { path, maxCalls, maxMs }) {
   const what = `${documentType} ${named.documentName ?? ""}`.trim();
   const started = Date.now();
-  let calls = 0, folderPath;
+  let calls = 0, cut = 0, folderPath;
   // read many paths in as few calls as the batch size allows, inside the budget; a path the read can't find is an error
   async function readMany(paths) {
     const out = [];
@@ -146,19 +169,19 @@ async function readByPaths(client, documentType, named, depth, { maxCalls, maxMs
     }
     return out;
   }
-  const join = (p, k) => (p === "/" ? `/${k}` : `${p}/${k}`);
+  const join = (p, k) => (p === "/" ? `/${token(k)}` : `${p}/${token(k)}`);
   const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
   // a value as read at path p (its own values in full, its children partial): its child objects and lists of objects
   // are read next level, `left` levels still to go
   function children(v, p, left, next) {
-    if (left <= 0) return;
     for (const [k, x] of Object.entries(v)) {
-      if (k.startsWith("$")) continue;
-      if (isObj(x) || (Array.isArray(x) && x.some(isObj))) next.push({ path: join(p, k), left: left - 1, put: (nv) => { v[k] = nv; } });
+      if (k.startsWith("$") || !(isObj(x) || (Array.isArray(x) && x.some(isObj)))) continue;
+      if (left <= 0) cut++;
+      else next.push({ path: join(p, k), left: left - 1, put: (nv) => { v[k] = nv; } });
     }
   }
   let root;
-  let level = [{ path: "/", left: depth - 1, put: (v) => { root = v; } }];
+  let level = [{ path, left: depth - 1, put: (v) => { root = v; } }];
   while (level.length) {
     const values = await readMany(level.map((e) => e.path));
     const next = [];
@@ -170,7 +193,7 @@ async function readByPaths(client, documentType, named, depth, { maxCalls, maxMs
     });
     level = next;
   }
-  return { result: root, folderPath, calls };
+  return { result: root, folderPath, calls, cut, refused: client._depthRefused };
 }
 
 // The documents of one type in a module: [{ qualifiedName, name, folder }].

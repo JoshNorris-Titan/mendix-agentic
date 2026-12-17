@@ -15,8 +15,11 @@
 //
 // Prints, per name, the tests that mention it, then the tests that mention none.
 // Matches are leads: read each hit (ped_read_document, or read on 11.17) before giving it a verdict.
+// Exit codes: 0 searched (a name no test mentions is reported, not an error), or the project has no unit tests;
+// 2 usage (no port, no name), NO CONNECTION, the test folder couldn't be listed, or a test flow couldn't be read
+// (nothing is searched then).
 
-import { connect, listMicroflows, readDocument } from "./lib/mcp.mjs";
+import { connect, listMicroflows, readDocumentFull } from "./lib/mcp.mjs";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { unitTestFolder } from "../../../lib/settings.mjs";
 
@@ -34,7 +37,9 @@ if (!where && !opts.module && !opts.folder) console.log("FOLDER   tests.unitFold
 const literals = typeof opts.literal === "string" ? opts.literal.split(",").map((s) => s.trim()).filter(Boolean) : [];
 if (!rest.length && !literals.length) { console.log("give at least one qualified name or --literal"); process.exit(2); }
 
-const client = await connect(port);
+let client;
+try { client = await connect(port); }
+catch (e) { console.log(`NO CONNECTION on port ${port} (${e.message}): open the app in Studio Pro first.`); process.exit(2); }
 let flows;
 try {
   flows = (await listMicroflows(client, moduleName, folder)).filter((f) => (opts.all ? true : /^(ut_|test_)/i.test(f.name) || /^(setup|teardown)$/i.test(f.name)));
@@ -46,11 +51,12 @@ console.log(`SOURCE   live model over the connection on port ${port}; ${flows.le
 
 const bodies = new Map();
 for (const f of flows) {
-  // on 11.17 the read is a script answer, turned into the same object; either way the body searched is its JSON text
-  const text = (await client.kind()) === "script"
-    ? JSON.stringify(await readDocument(client, "Microflows$Microflow", f.qualifiedName, { depth: 8 }))
-    : await client.call("ped_read_document", { documentType: "Microflows$Microflow", documentName: f.qualifiedName, depth: 8 });
-  if (/"\$stub":\s*true/.test(text)) console.log(`WARNING  ${f.qualifiedName} was not fully read at depth 8; read its stubs by path before trusting a miss`);
+  // the same object on every connection (11.17 a script, 11.12.x path by path); the body searched is its JSON text
+  let read;
+  try { read = await readDocumentFull(client, "Microflows$Microflow", f.qualifiedName, { depth: 8 }); }
+  catch (e) { console.log(`could not read ${f.qualifiedName}: ${e.message}. Nothing was searched.`); process.exit(2); }
+  const text = JSON.stringify(read.result);
+  if (read.cut || /"\$stub":\s*true/.test(text)) console.log(`WARNING  ${f.qualifiedName} was not fully read at depth 8; read its stubs by path before trusting a miss`);
   bodies.set(f.qualifiedName, text);
 }
 

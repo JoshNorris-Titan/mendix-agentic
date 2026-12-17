@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "nod
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
+import { connect, readDocument } from "./lib/mcp.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["status", "restart"]);
 const root = findWorkspace();
@@ -58,7 +59,7 @@ if (!["login", "unittests"].includes(waitFor)) stop(2, `BAD --wait ${waitFor}: u
 const timeoutMs = Number(opts.timeout || 600) * 1000;
 const checkout = root && project.checkout ? resolve(root, project.checkout) : null;
 
-// ---- The connection (execute_handler is needed, so not the read-only lib) ------------------
+// ---- The connection (execute_handler is needed, so not the read-only lib; the settings read below uses that) -----
 const mcpUrl = `http://localhost:${port}/mcp`;
 let session = null; let nextId = 1;
 async function post(body, ms = 120000) {
@@ -134,13 +135,8 @@ function newestBuildFile() {
 
 async function configuredPortUrl() {
   try {
-    let settings;
-    if (scriptKind) {
-      const { results, readObjects } = await import("../../../lib/lisp.mjs");
-      settings = readObjects(results(await tool("lisp_run_script", { script: "(read (Settings$ProjectSettings nil :depth 4))" }))[0])[0].value;
-    } else {
-      settings = JSON.parse(await tool("ped_read_document", { documentType: "Settings$ProjectSettings", depth: 3 })).results[0].result;
-    }
+    // readDocument, not a depth read of its own: a connection that refuses depth is read path by path (SPB-135)
+    const settings = await readDocument(await connect(port), "Settings$ProjectSettings", null, { depth: scriptKind ? 4 : 3 });
     const parts = settings.settingsParts || [];
     const conf = parts.find((p) => p.$Type === "Settings$ConfigurationSettings");
     const c = conf && (conf.configurations || []).find((x) => x.name === "Default") || (conf && conf.configurations[0]);

@@ -368,7 +368,8 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
 
 - `park.mjs`: park a document the error check cannot clear now (stale checker, waits on Josh).
 - `mcp-call.mjs <port> tools | <tool> '<json>'`: one raw connection call, for diagnosis.
-- `probe-readonly.mjs`, `probe-writes.mjs`: the connection re-test (`tested-limits.md`).
+- `probe-readonly.mjs`, `probe-writes.mjs`: the connection re-test (`tested-limits.md`). Their document reads work on every
+  version and say how the connection took them: depth accepted, `DEPTH REFUSED` (its own words) and read path by path, or a script.
 - `access-rules.mjs plan --entity Mod.Entity --role Mod.Role [--xpath-is <exact> | --xpath-has <text> | --no-xpath] <change> [--out f.json]`
   and `access-rules.mjs check --snapshot f.json [--expect none]`: read-only helper for one access-rule change
   (SPB-016). Change is one of `--member A,B --rights X`, `--default-rights X`, `--xpath "<new>"`,
