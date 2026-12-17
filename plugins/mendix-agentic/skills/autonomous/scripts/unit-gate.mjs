@@ -29,8 +29,8 @@ export function readRecord(workspace) {
 const TIER_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tier\b(?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(.*)$/i;
 // A word that starts with "logic" or "risk": "logical", "riskless" and "at-risk" count, "chronological" and "asterisk"
 // don't. Text is read after NFKC, so full-width letters ("ＬＯＧＩＣ") are plain ones.
-// Known limits (SPB-112 review): letters from another alphabet that only look Latin (a Cyrillic "о" in "lоgic") aren't
-// read as these words, and a mixed tier that names no such word ("cosmetic, then a microflow change") reads as
+// Known limits (SPB-112 review): letters from another alphabet that only look Latin (a Cyrillic "о" in "lоgic"), and
+// letters NFKC leaves alone or maps to something else (small capitals "ʀɪsᴋ", "ª"), aren't read as these words, and a mixed tier that names no such word ("cosmetic, then a microflow change") reads as
 // cosmetic. Gate 4's reviewers tier from what was built, and their TIER lines are read here too.
 const NAMES_LOGIC = /(?<![a-z])(?:logic|risk)/i;
 const plain = (s) => String(s ?? "").normalize("NFKC");
@@ -56,8 +56,18 @@ const REWORD = '. A cosmetic tier line can\'t use any word that starts with logi
 const reword = (tier) => (/^cosmetic\b(?!\s*\|)/i.test(tier) ? REWORD : "");
 
 // What a decisions file (work/autonomous/<T>-decisions.md) says about the tier, failing closed: its tier lines, and
-// every line that names a tier ("tier", "tiered", "retier", "re-tiered") with logic or risk after it ("Level: 3 — tier
-// logic", "Gate 3 re-tiered to logic") as a suspect.
+// every line that states a tier with logic or risk after it as a suspect. Stating a tier is: a tier label at the start
+// of a line or list item ("Tier:", "**Tier:**", "TIER", "Tiers:", and "Tier2"), a re-tier ("re-tiered to/as …",
+// "retier: …", "tiered as/to …"), or "tier" right before the word ("tier logic", "tier: risk surface"). A line that
+// only mentions an app's own tiers ("Captions on the pricing tier page; logical order kept") isn't one.
+// Known limits: a line that starts with the word Tier or Tiers is always read as a label ("Tiers on the pricing page:
+// logical order" refuses), and a re-tier said another way ("moved up a tier: logic") isn't read as one.
+const SUSPECT = [
+  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tiers?(?![a-z])(.*)$/i,
+  /(?<![a-z])re[-‐ ]?tier(?:ed)?\s*(?::|=|→|->|\bto\b|\bas\b)(.*)$/i,
+  /(?<![a-z])tiered\s*(?::|=|→|->|\bto\b|\bas\b)(.*)$/i,
+  /(?<![a-z])tiers?\s*[:=]?\s*(?:\*\*)?\s*((?:logic|risk).*)$/i,
+];
 export function decisionTiers(text) {
   const found = [];
   const suspect = [];
@@ -65,8 +75,7 @@ export function decisionTiers(text) {
     const line = plain(raw);
     const t = tierOf(line);
     if (t !== null) found.push(t);
-    const named = /(?<![a-z])(?:re-?)?tier(?:ed|s)?\b(.*)$/i.exec(line);
-    if (named && NAMES_LOGIC.test(named[1])) suspect.push(line.trim());
+    if (SUSPECT.some((re) => { const m = re.exec(line); return m && NAMES_LOGIC.test(m[1]); })) suspect.push(line.trim());
   }
   return { tiers: found, suspect };
 }

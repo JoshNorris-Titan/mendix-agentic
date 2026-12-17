@@ -112,6 +112,15 @@ test("a change with no logic passes with the reason noted; --no-logic is refused
     refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /names a tier that isn't cosmetic/);
   }
   assert.equal(U.unitTestVerdict({ ...base, planTiers: ["cosmetic"], decisions: dec("**Tier:** cosmetic — captions\nTIER   cosmetic — re-tiered from the higher tier: captions only\nFrontier text on the home page\n"), noLogic: "x" }).ok, true, "a re-tier written without the word, and 'frontier', pass");
+  // SPB-112 review 2: only a line that states a tier counts; an app's own tiers or risk scores in an honest note don't
+  for (const line of ["Captions on the pricing tier page; logical order kept", "Gold tier label renamed; the Risk Score caption too",
+    "Renamed 'Tiers' caption, risk column header moved", "multi-tier layout; logic untouched", "Tiered pricing banner text; no logic"]) {
+    assert.deepEqual(U.decisionTiers(line).suspect, [], line);
+    assert.equal(U.unitTestVerdict({ ...base, ...cosmetic, decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`), noLogic: "x" }).ok, true, line);
+  }
+  for (const line of ["Level: 3 — tier logic, a microflow", "Re‑tiered to logic", "re tiered to logic", "Tier2 logic", "- Tiers: risk surface", "Tiered as logic after Gate 4", "Retier → logic"]) {
+    refused({ decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) }, /names a tier that isn't cosmetic/);
+  }
   // SPB-112: a mixed tier line, in the plan or in the decisions file, before or after the dash; "no logic" refuses too
   for (const tier of ["cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic — captions, then logic after the fix", "cosmetic / risk surface", "cosmetic: no logic touched"]) {
     refused({ planTiers: U.tiers(`**Tier:** ${tier}`) }, /the plan records the review tier "cosmetic.*", not cosmetic\. A cosmetic tier line can't use any word that starts with logic or risk/);
@@ -367,7 +376,7 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
   assert.match(read("skills", "gate-4-review", "SKILL.md"), /copy each reviewer's `TIER` line into that file as written/);
   // SPB-112 review: the docs state the rule as Gate 5 applies it, and a copied definition of cosmetic can't trip it
   assert.match(step2, /any word that\s+starts with logic or risk[\s\S]{0,120}"logical", "riskless" or "at-risk"/);
-  assert.match(step2, /Known limits: letters from another alphabet[\s\S]{0,200}"cosmetic, then a microflow change"/);
+  assert.match(step2, /Known limits: letters from another alphabet[\s\S]{0,600}"cosmetic, then a microflow change"/);
   assert.match(read("skills", "gate-3-build", "SKILL.md"), /never uses a word that\s+starts with logic or risk \("logical", "riskless" and "at-risk" count too\)/);
   assert.match(read("skills", "gate-2-plan", "templates", "plan.md"), /for cosmetic, what is touched, with no word that starts with logic or risk/);
   const reviewer = read("agents", "model-reviewer.md");
