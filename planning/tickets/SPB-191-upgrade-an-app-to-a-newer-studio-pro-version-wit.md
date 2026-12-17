@@ -1,0 +1,40 @@
+---
+id: SPB-191
+title: Upgrade an app to a newer Studio Pro version with a list of what still needs a person
+type: story
+status: backlog
+priority: P3
+epic: 
+estimate: L
+assignee: josh
+labels: [upgrades, concord-ideas]
+depends_on: [SPB-190]
+requested_by: 
+---
+
+# SPB-191 — Upgrade an app to a newer Studio Pro version with a list of what still needs a person
+
+## Context
+
+Josh asked for this on 2026-12-17 after comparing the suite with Concord (Mendix's Studio Pro add-on for coding agents). Mendix says Concord can carry an app to a newer version, even Mendix 9 to 11: it reads the errors, updates widgets and modules, fixes what it can, and hands over a list of what still needs a person. The suite has nothing for this. `upgrade-suite` only moves a project to a newer release of the suite.
+
+Split from SPB-190 (Marketplace modules) because each can ship alone. It depends on that ticket because a version upgrade usually needs newer modules too.
+
+## Acceptance criteria
+
+- [ ] Josh has decided how the conversion runs, and the decision is in `docs/starter-decisions.md`: either he opens the app in the new Studio Pro and lets it convert, or the safety floor gains a named exception for `mx convert` and `mx update-widgets`
+- [ ] Before anything changes, Claude gives a readiness report: the current and target versions, modules and widgets that need updating, deprecations, the Java version, and whether the suite is proven on the target version
+- [ ] The upgrade runs on its own branch or a copy, never straight on the project's main line
+- [ ] After conversion, Claude updates widgets and modules, fixes the errors it can, and the app builds and starts locally
+- [ ] It ends with one page: what was fixed, what still needs a person and where, and which screens to look at
+- [ ] The project's settings match the new version (`studioProVersion`, port) and `workspace-doctor.mjs` passes
+- [ ] Proven on a proof copy moving from 11.12.6 to 11.17.0, including a forced failure that leaves the original untouched
+- [ ] The docs, changelog and plugin tests cover it, and it ships as a plugin release
+
+## Notes
+
+- **The decision comes first.** `core.md` says the command line never writes the model and no setting loosens that. `mx convert` and `mx update-widgets` both write it.
+- Known: the throwaway was moved to 11.17.0 with `mx convert --in-place` (`throwaway-1117`, `tested-limits.md`), so the command works on a small app.
+- `mx export-update-assistant` lists the Update Assistant's deprecations, which may feed the readiness report. Not tried.
+- Older starting points (Mendix 9 or 10) are out of scope here. File a separate ticket if a project needs one.
+- Concord's claims are from Mendix's post of 2026-11-03 (https://www.mendix.com/blog/bring-your-own-agent-to-studio-pro-meet-concord/). We haven't tested them.
