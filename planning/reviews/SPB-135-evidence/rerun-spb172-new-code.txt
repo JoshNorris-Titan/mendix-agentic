@@ -1,0 +1,12 @@
+$ node --test --test-name-pattern="Playwright's recorder" plugins/mendix-agentic/test/screen-demo-live.test.mjs   (b10da3c)
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (23883.0455ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (22169.1085ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46767.3729
+exit 0

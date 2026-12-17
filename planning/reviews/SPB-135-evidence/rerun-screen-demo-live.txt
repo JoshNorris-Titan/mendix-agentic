@@ -23,3 +23,31 @@ KEPT: no new video was saved, so the last run's files for rerun are back in plac
 ✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (124901.3566ms)
 ✖ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (79058.3431ms)
 ✔ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (141844.1362ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (19864.5572ms)
+✔ finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left (153278.8754ms)
+✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (49502.6648ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1243849.4927
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:534:1
+✖ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (79058.3431ms)
+  AssertionError [ERR_ASSERTION]: first 63.9 vs card 53.1
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-af65f7f5c38057ef5/plugins/mendix-agentic/test/screen-demo-live.test.mjs:546:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1
