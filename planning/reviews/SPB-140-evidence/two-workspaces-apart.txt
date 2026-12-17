@@ -1,0 +1,22 @@
+$ (in here/Alpha) node setup.mjs
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"alpha","reviewPort":8810,"modelPort":8790,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+left for a person:
+  .gitignore doesn't list .claude/state/: add it, or the workspace backup sweeps up run records and review pages
+  .mcp.json is missing: add the mendix server on the mcpPort
+$ (in there/Beta) node setup.mjs
+autonomous mode on:
+  .claude/mendix-project.json: autonomous {"app":"beta","reviewPort":8811,"modelPort":8791,"studioProArgs":["--enable-automation-mode"],"commitVia":"git","loadPlugin":false}
+  .claude/settings.json: the mendix MCP server pre-approved
+  work/tickets/: each ticket's text goes here as <id>.md
+notes:
+  autonomous.reviewPort 8810 is taken (Alpha's autonomous.reviewPort (C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\machine\here\Alpha)), so it is 8811
+left for a person:
+  .gitignore doesn't list .claude/state/: add it, or the workspace backup sweeps up run records and review pages
+  .mcp.json is missing: add the mendix server on the mcpPort
+
+the list:
+{"workspace":"C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\machine\\there\\Beta"}
+{"workspace":"C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\machine\\here\\Alpha"}

@@ -1,0 +1,87 @@
+$ node --test plugins/mendix-agentic/test/mf-build.test.mjs   (new test, old mf-build.mjs at 5e0a786)
+NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+✔ 11.12.2 and 11.12.6: the return type is an object, the entity inside it (2417.5684ms)
+✔ no version says so on stderr; a bare --version is refused (690.059ms)
+✔ 11.15.0, and no version at all: the return type stays a string, the entity beside it (1875.7962ms)
+✔ queuedCalls finds queued calls in split branches too; returnTypeOf reads every shape a connection gives (1.2448ms)
+✔ queuedCallProblems: Void passes; a value, an unreadable type, an unknown microflow or an out is refused (0.7904ms)
+✔ readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down (692.146ms)
+✔ readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name (646.3605ms)
+✔ path reads match answers by path: a dropped answer is an error, never another path's value (75.3218ms)
+✔ readDocument on 11.12.x: the budget is time; a 400-entity domain model reads through (1159.238ms)
+✔ mf-build on 11.12.x reads the called microflow without depth and refuses a value, writing nothing (4765.4477ms)
+✔ mf-build on 11.15 reads the return type by path (a whole read leaves Void out) and refuses a value, writing nothing (6636.1751ms)
+NOTE: Studio Pro 11.12.0 gets positions as x and y (unproven there; 11.12.2 and 11.12.6 ignore them and stack every object at 0,0). Run --compare after the create to see where they landed.
+✔ mf-build with a queued call and no port or no Studio Pro refuses and writes nothing (1044.4729ms)
+✔ 11.12.x other than 11.12.2 and 11.12.6: a stderr NOTE that positions go as x and y (unproven there) (1750.8409ms)
+✔ 11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.12.0 and 11.15 keep x and y (1431.7003ms)
+✔ 11.12.2: a retrieve with a range is refused before anything is written, in a split and with a build number too (SPB-134); other versions build it (1394.8199ms)
+✔ --compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left (876.8623ms)
+✔ --compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association (1793.3429ms)
+✔ --compare on 11.15: what a deep read leaves out is read by path before it counts as a difference (3025.6043ms)
+✔ ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake) (5320.3687ms)
+✔ --compare: a position missing from the read is read by path, and one that can't be read is a difference (2767.4939ms)
+✖ --compare with nothing listening exits 2 with one NO CONNECTION line, never 1 (differences) or a stack trace (249.6489ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 20
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39269.2348
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\mf-build.test.mjs:523:1
+✖ --compare with nothing listening exits 2 with one NO CONNECTION line, never 1 (differences) or a stack trace (249.6489ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/run_main:111
+      triggerUncaughtException(
+      ^
+  
+  [TypeError: fetch failed] {
+    [cause]: AggregateError [ECONNREFUSED]: 
+        at internalConnectMultiple (node:net:1492:18)
+        at afterConnectMultiple (node:net:2162:7) {
+      code: 'ECONNREFUSED',
+      [errors]: [
+        Error: connect ECONNREFUSED ::1:59564
+            at createConnectionError (node:net:2125:14)
+            at afterConnectMultiple (node:net:2155:16) {
+          errno: -4078,
+          code: 'ECONNREFUSED',
+          syscall: 'connect',
+          address: '::1',
+          port: 59564
+        },
+        Error: connect ECONNREFUSED 127.0.0.1:59564
+            at createConnectionError (node:net:2125:14)
+            at afterConnectMultiple (node:net:2155:16) {
+          errno: -4078,
+          code: 'ECONNREFUSED',
+          syscall: 'connect',
+          address: '127.0.0.1',
+          port: 59564
+        }
+      ]
+    }
+  }
+  
+  Node.js v26.15.0
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-af65f7f5c38057ef5/plugins/mendix-agentic/test/mf-build.test.mjs:530:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

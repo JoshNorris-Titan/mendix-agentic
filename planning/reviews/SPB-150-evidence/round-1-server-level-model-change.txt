@@ -1,0 +1,30 @@
+15:26:03.175  Studio Pro pid 3988, remote C:\Users\josh52\Mendix\spb-throwaway-b-remote.git, message 'SPB-150 round one: add an entity, keep this whole message'
+15:26:04.035     state after [start]: HEAD 76d44041c9 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:26:04.158  the Commit window was already open
+15:26:04.544     state after [Commit window open]: HEAD 76d44041c9 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:26:05.000  no edit named Message; 1 enabled edit(s)
+15:26:05.018  message box id='' was ''
+15:26:05.043  message set, reads back 'SPB-150 round one: add an entity, keep this whole message'
+15:26:05.563     state after [message set]: HEAD 76d44041c9 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:26:05.691     button name='' id='MaximizeWindow' enabled=True left=1027 right=1073 top=151
+15:26:05.697     button name='' id='CloseWindow' enabled=True left=1073 right=1119 top=151
+15:26:05.700     button name='' id='' enabled=True left=489 right=513 top=589
+15:26:05.702     button name='Commit and Push' id='' enabled=True left=896 right=1004 top=589
+15:26:05.704     button name='' id='' enabled=True left=1004 right=1028 top=589
+15:26:05.706     button name='Cancel' id='' enabled=True left=1036 right=1111 top=589
+15:26:06.032  main button: Commit and Push
+15:26:06.189  pressed the arrow
+15:26:07.623     state after [arrow pressed, menu open]: HEAD 76d44041c9 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:26:07.625  message box with the menu open: 'SPB-150 round one: add an entity, keep this whole message'; Commit locally enabled: True
+15:26:07.643  pressed Commit locally
+15:26:08.867     state after [watching]: HEAD 76d44041c9 | bare main 76d44041c9 | origin/main 76d44041c9 | windows: Commit
+15:26:10.867  Sign In box: pressed Cancel
+15:26:23.710     state after [watching]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: 
+15:26:24.269     state after [Commit window closed]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: 
+15:26:34.817     state after [10 s later]: HEAD bda2b7631a | bare main 76d44041c9 | origin/main 76d44041c9 | windows: 
+15:26:34.942  commit: bda2b76 parent 76d4404 | Joshua Norris | SPB-150 round one: add an entity, keep this whole message
+15:26:35.167  full message: [SPB-150 round one: add an entity, keep this whole message\n]
+15:26:35.584  ahead/behind origin (asked of the bare): 1	0
+15:26:35.906  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitTest"}],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"Version2","HasModelerVersion":true}
+15:26:36.057  origin/main reflog top: 
+15:26:36.602  bare has HEAD: False

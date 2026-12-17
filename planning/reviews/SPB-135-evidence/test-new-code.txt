@@ -1,0 +1,18 @@
+$ node --test plugins/mendix-agentic/test/depth-reads.test.mjs   (fixed)
+✔ only lib/mcp.mjs names depth in a ped_read_document call (291.2238ms)
+✔ app-run: the configured port is read where depth is refused, and where it is taken (1193.669ms)
+✔ find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken (1458.1825ms)
+✔ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (887.9939ms)
+✔ probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded (7729.393ms)
+✔ probe-writes: its read-backs work where depth is refused and still show the refusal (12035.2508ms)
+✔ readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read (369.4264ms)
+✔ readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer (1.3681ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24490.2729
+exit 0

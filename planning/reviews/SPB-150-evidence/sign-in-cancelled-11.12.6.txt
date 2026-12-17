@@ -1,0 +1,6 @@
+15:25:40.223 windows: Sign In, Prepare commit
+15:25:40.238 Sign In #1: Cancel
+15:25:41.584 windows: Prepare commit
+15:25:45.623 windows: Commit
+result window Commit: Main line ('main') Changes in model (1) Status Item Module Modified Domain model SPCommitTest Changes on disk (0)
+left open: Commit

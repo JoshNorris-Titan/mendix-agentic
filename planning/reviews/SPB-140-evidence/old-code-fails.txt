@@ -1,0 +1,81 @@
+$ node --test --test-name-pattern="workspace doctor|workspaces on one machine|port" preflight + setup-ids   # new tests, code of 5e0a786
+✔ which app: the listener table and netstat name the process on the connection port (51.1955ms)
+✔ page facts: each kind of loss is reported, additions and an identical page are quiet (82.0804ms)
+✔ workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports (5748.3032ms)
+✖ workspace doctor: a review port another known workspace uses warns, beside this one or listed elsewhere on the machine (4063.3144ms)
+✔ workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (9339.8793ms)
+✔ workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (3412.0533ms)
+✔ workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns (5929.3028ms)
+✔ the connection port follows Claude Code's scopes: local, then .mcp.json, then user (2581.4386ms)
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (513.2621ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (1263.8887ms)
+✖ two workspaces on one machine, not beside each other, get different review ports (809.5045ms)
+✔ a given app id or port that collides is refused and nothing is written (2813.7694ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (1150.5543ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (421.007ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (2808.5668ms)
+✔ --off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's (3036.0525ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31921.7931
+
+✖ failing tests:
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old\plugins\mendix-agentic\test\preflight.test.mjs:441:1
+✖ workspace doctor: a review port another known workspace uses warns, beside this one or listed elsewhere on the machine (4063.3144ms)
+  AssertionError [ERR_ASSERTION]: == ports ==
+    ok    ports mcpPort 7791, autonomous.reviewPort 8810, autonomous.modelPort 8791, localAppUrl 8080 are unique and not reserved
+  == connection settings ==
+    ok    mendix server -> http://localhost:7791/mcp
+  == widgets ==
+    ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+  == checkout ==
+    ok    mpr: Demo.mpr
+    ok    no agent settings inside the checkout
+    ok    on branch main
+  == git ask rules ==
+    ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/preflight.test.mjs:457:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old\plugins\mendix-agentic\test\setup-ids.test.mjs:68:1
+✖ two workspaces on one machine, not beside each other, get different review ports (809.5045ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      8810,
+  +   8810
+  -   8811
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/setup-ids.test.mjs:76:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 8810, 8810 ],
+    expected: [ 8810, 8811 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,9 @@
+## shipped sp-merge.ps1 -Step commit -Local, connected, no saved sign-in
+FAILED: Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again
+exit 1
+== Commit
+look 1
+== Commit
+look 2
+== Commit
+look 3

@@ -1,0 +1,2 @@
+$ grep -rnE "ped_read_document.*\bdepth\b *[:,}]" plugins/mendix-agentic --include=*.mjs --include=*.js --include=*.cjs --include=*.ps1 --include=*.py (tests left out)
+plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:94:  try { res = await client.json("ped_read_document", { documentType, ...named, ...(steps.length ? { paths: [path] } : {}), depth }); }

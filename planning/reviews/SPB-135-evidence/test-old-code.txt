@@ -1,0 +1,225 @@
+$ node --test plugins/mendix-agentic/test/depth-reads.test.mjs   (new tests, old scripts at 423d81f)
+✖ only lib/mcp.mjs names depth in a ped_read_document call (1601.5874ms)
+✖ app-run: the configured port is read where depth is refused, and where it is taken (815.9692ms)
+✖ find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken (740.9008ms)
+✖ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (656.7644ms)
+✖ probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded (10046.6189ms)
+✖ probe-writes: its read-backs work where depth is refused and still show the refusal (13444.8963ms)
+✖ readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read (151.3095ms)
+✖ readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer (1.6533ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28117.1114
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:71:1
+✖ only lib/mcp.mjs names depth in a ped_read_document call (1601.5874ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'skills/studio-pro-authoring/scripts/app-run.mjs',
+  +   'skills/studio-pro-authoring/scripts/find-affected-tests.mjs',
+  +   'skills/studio-pro-authoring/scripts/probe-readonly.mjs',
+  +   'skills/studio-pro-authoring/scripts/probe-writes.mjs',
+      'skills/studio-pro-authoring/scripts/lib/mcp.mjs'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:76:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skills/studio-pro-authoring/scripts/app-run.mjs', 'skills/studio-pro-authoring/scripts/find-affected-tests.mjs', 'skills/studio-pro-authoring/scripts/probe-readonly.mjs', 'skills/studio-pro-authoring/scripts/probe-writes.mjs', 'skills/studio-pro-authoring/scripts/lib/mcp.mjs' ],
+    expected: [ 'skills/studio-pro-authoring/scripts/lib/mcp.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:82:1
+✖ app-run: the configured port is read where depth is refused, and where it is taken (815.9692ms)
+  AssertionError [ERR_ASSERTION]: 11.12
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:90:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'STATUS    running=false launching=false appUrl=(none)\nANSWERS   http://localhost:8080/login.html -> no answer (not up); URL from fallback 8080\nURL=http://localhost:8080/\n',
+    expected: /URL from Default configuration's runtime port/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:102:1
+✖ find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken (740.9008ms)
+  AssertionError [ERR_ASSERTION]: SOURCE   live model over the connection on port 55418; 2 test microflows under M / T
+  file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:39
+        if (!res || res.error) throw new Error(`${tool}: ${JSON.stringify(res && res.error)}`);
+                                     ^
+  
+  Error: ped_read_document: {"code":-32602,"message":"MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{\"code\":\"unrecognized_keys\",\"keys\":[\"depth\"],\"message\":\"Unrecognized key: \\\"depth\\\"\"}]"}
+      at Object.call (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:39:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/find-affected-tests.mjs:52:7
+  
+  Node.js v26.15.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:110:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:117:1
+✖ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (656.7644ms)
+  AssertionError [ERR_ASSERTION]: SOURCE   live model over the connection on port 55426; 1 test microflows under M / T
+  file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:39
+        if (!res || res.error) throw new Error(`${tool}: ${JSON.stringify(res && res.error)}`);
+                                     ^
+  
+  Error: ped_read_document: {"code":-32602,"message":"MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{\"code\":\"unrecognized_keys\",\"keys\":[\"depth\"],\"message\":\"Unrecognized key: \\\"depth\\\"\"}]"}
+      at Object.call (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs:39:36)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/find-affected-tests.mjs:52:7
+  
+  Node.js v26.15.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:123:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:131:1
+✖ probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded (10046.6189ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /DEPTH REFUSED by the connection: .*Unrecognized key[\s\S]*\nOK \(\d+ ms\) read path by path, 2 call\(s\)\n\{"\$Type":"Settings\$ProjectSettings"/. Input:
+  
+  'project settings: ped_read_document {"documentType":"Settings$ProjectSettings","depth":2}\n' +
+    'ERROR (24 ms)\n' +
+    'tools/call: {"code":-32602,"message":"MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{\\"code\\":\\"unrecognized_keys\\",\\"keys\\":[\\"depth\\"],\\"message\\":\\"Unrecognized key: \\\\\\"depth\\\\\\"\\"}]"}\n' +
+    '\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:139:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'project settings: ped_read_document {"documentType":"Settings$ProjectSettings","depth":2}\nERROR (24 ms)\ntools/call: {"code":-32602,"message":"MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{\\"code\\":\\"unrecognized_keys\\",\\"keys\\":[\\"depth\\"],\\"message\\":\\"Unrecognized key: \\\\\\"depth\\\\\\"\\"}]"}\n\n',
+    expected: /DEPTH REFUSED by the connection: .*Unrecognized key[\s\S]*\nOK \(\d+ ms\) read path by path, 2 call\(s\)\n\{"\$Type":"Settings\$ProjectSettings"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:147:1
+✖ probe-writes: its read-backs work where depth is refused and still show the refusal (13444.8963ms)
+  AssertionError [ERR_ASSERTION]: 5b
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:159:42)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '5b. read module security\nERROR (2 ms)\ntools/call: {"code":-32602,"message":"MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{\\"code\\":\\"unrecognized_keys\\",\\"keys\\":[\\"depth\\"],\\"message\\":\\"Unrecognized key: \\\\\\"depth\\\\\\"\\"}]"}\n\n',
+    expected: /DEPTH REFUSED by the connection: .*Unrecognized key[\s\S]*\nOK .*read path by path[\s\S]*"name":"ZZ_Tester"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:168:1
+✖ readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read (151.3095ms)
+  AssertionError [ERR_ASSERTION]: 11.12
+  + actual - expected
+  
+  + {
+  +   '$Type': 'T',
+  +   a: {
+  +     '$Type': 'A',
+  +     list: [
+  +       {
+  +         '$Type': 'L',
+  +         deep: {
+  +           '$Type': 'X'
+  +         }
+  +       }
+  +     ]
+  - [
+  -   {
+  -     '$Type': 'L',
+  -     deep: {
+  -       '$Type': 'X',
+  -       v: 1
+  -     }
+      }
+  + }
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:175:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { '$Type': 'T', a: { '$Type': 'A', list: [Array] } },
+    expected: [ { '$Type': 'L', deep: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\depth-reads.test.mjs:186:1
+✖ readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer (1.6533ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   '$Type': 'DomainModels$DomainModel',
+  +   '$id': 'a',
+  +   entities: [
+  +     {
+  +       '$Type': 'DomainModels$Entity',
+  +       '$id': 'b',
+  +       name: 'E'
+  +     }
+  +   ]
+  + }
+  - 'E'
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/depth-reads.test.mjs:189:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '$Type': 'DomainModels$DomainModel', '$id': 'a', entities: [ [Object] ] },
+    expected: 'E',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

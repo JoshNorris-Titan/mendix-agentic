@@ -1,0 +1,25 @@
+$ node --test --test-name-pattern="workspace doctor|workspaces on one machine|port" preflight + setup-ids   # new tests, new code
+✔ which app: the listener table and netstat name the process on the connection port (26.208ms)
+✔ page facts: each kind of loss is reported, additions and an identical page are quiet (91.5297ms)
+✔ workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports (5052.442ms)
+✔ workspace doctor: a review port another known workspace uses warns, beside this one or listed elsewhere on the machine (6306.3694ms)
+✔ workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (10403.1509ms)
+✔ workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (4516.9351ms)
+✔ workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns (5570.1128ms)
+✔ the connection port follows Claude Code's scopes: local, then .mcp.json, then user (2587.0091ms)
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (451.2703ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (2055.969ms)
+✔ two workspaces on one machine, not beside each other, get different review ports (2265.9831ms)
+✔ a given app id or port that collides is refused and nothing is written (3159.1127ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (1795.3805ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (1107.9222ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (2550.8263ms)
+✔ --off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's (5276.742ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34925.06

@@ -1,0 +1,21 @@
+# new code
+reviewPort on disk: 8812 -> checked as 8810
+== ports ==
+  ok    ports mcpPort 7791, autonomous.reviewPort 8810, autonomous.modelPort 8791, localAppUrl 8081 are unique and not reserved
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\Ameristar Orion X): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\spb-1115-proof): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+
+# code of 5e0a786
+reviewPort on disk: 8812 -> checked as 8810
+== ports ==
+  ok    ports mcpPort 7791, autonomous.reviewPort 8810, autonomous.modelPort 8791, localAppUrl 8081 are unique and not reserved
+
+# the script
+// The clash as it was before Talon's setting changed: Talon's real settings with reviewPort 8810 put back in memory only.
+import { pathToFileURL } from "node:url"; import path from "node:path";
+const root = "C:/Users/Josh/Mendix/Talon Scheduler", base = process.argv[2];
+const { doctor } = await import(pathToFileURL(path.resolve(base, "plugins/mendix-agentic/skills/studio-pro-authoring/scripts/workspace-doctor.mjs")).href);
+const { readSettings } = await import(pathToFileURL(path.resolve(base, "plugins/mendix-agentic/lib/settings.mjs")).href);
+const p = readSettings(root); console.log("reviewPort on disk:", p.autonomous.reviewPort, "-> checked as 8810");
+p.autonomous.reviewPort = 8810;
+const r = doctor(root, p); const i = r.lines.indexOf("== connection settings =="); console.log(r.lines.slice(0, i).join("\n"));

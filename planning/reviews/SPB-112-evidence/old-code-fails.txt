@@ -1,0 +1,84 @@
+$ node --test plugins/mendix-agentic/test/unit-gate.test.mjs   # new tests, code of 5e0a786
+✖ review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic (26.7198ms)
+✔ a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted (0.6766ms)
+✔ no clean unit-test run parks a change with logic (0.7149ms)
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (19.023ms)
+✔ readRecord: none is null; bad JSON, a list, a string or null is unreadable (125.0676ms)
+✔ run-unit-tests.mjs leaves a record of every run; NO-PASSWORD is a run that didn't happen (3075.6443ms)
+✔ run-unit-tests.mjs: an app that drops the connection at start or mid-run is a run that didn't happen (5518.3622ms)
+✔ run-unit-tests.mjs: a completed run with no proof endpoint and no tests counted is exit 3 that proves nothing (3787.943ms)
+✔ gate-result.mjs 5 green --no-logic: refused with no decisions file (5485.4935ms)
+✔ gate-result.mjs 5 green: no clean unit-test run and a change with logic make Gate 5 red (8662.7182ms)
+✔ gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmetic plan to logic (2238.2163ms)
+✖ gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112) (3090.4966ms)
+✔ gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted (4011.3387ms)
+✔ the gate skills and the hands-off reference say when no clean unit-test run parks the run (53.5404ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36973.0922
+
+✖ failing tests:
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old\plugins\mendix-agentic\test\unit-gate.test.mjs:28:1
+✖ review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic (26.7198ms)
+  AssertionError [ERR_ASSERTION]: cosmetic / logic
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/unit-gate.test.mjs:41:200)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old\plugins\mendix-agentic\test\unit-gate.test.mjs:88:1
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (19.023ms)
+  AssertionError [ERR_ASSERTION]: {"planTiers":["cosmetic / logic"]}
+  
+  true !== false
+  
+      at refused (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/unit-gate.test.mjs:99:12)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/unit-gate.test.mjs:109:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old\plugins\mendix-agentic\test\unit-gate.test.mjs:311:1
+✖ gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112) (3090.4966ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^red: .*--no-logic is refused: .*"[^"]*cosmetic(?: \/|, then) logic/. Input:
+  
+  'red: mx check failed (exit null): spawnSync C:/Program Files/Mendix/11.99.9/modeler/mx.exe ENOENT'
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/unit-gate.test.mjs:320:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'red: mx check failed (exit null): spawnSync C:/Program Files/Mendix/11.99.9/modeler/mx.exe ENOENT',
+    expected: /^red: .*--no-logic is refused: .*"[^"]*cosmetic(?: \/|, then) logic/,
+    operator: 'match',
+    diff: 'simple'
+  }

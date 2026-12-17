@@ -1,0 +1,23 @@
+$ node --test plugins/mendix-agentic/test/unit-gate.test.mjs   # new tests, new code
+✔ review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic (40.0747ms)
+✔ a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted (0.841ms)
+✔ no clean unit-test run parks a change with logic (10.2582ms)
+✔ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (13.8503ms)
+✔ readRecord: none is null; bad JSON, a list, a string or null is unreadable (50.6036ms)
+✔ run-unit-tests.mjs leaves a record of every run; NO-PASSWORD is a run that didn't happen (3086.9688ms)
+✔ run-unit-tests.mjs: an app that drops the connection at start or mid-run is a run that didn't happen (4989.2765ms)
+✔ run-unit-tests.mjs: a completed run with no proof endpoint and no tests counted is exit 3 that proves nothing (3761.7941ms)
+✔ gate-result.mjs 5 green --no-logic: refused with no decisions file (6583.9433ms)
+✔ gate-result.mjs 5 green: no clean unit-test run and a change with logic make Gate 5 red (7686.2699ms)
+✔ gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmetic plan to logic (2062.0007ms)
+✔ gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112) (4955.1671ms)
+✔ gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted (3804.2835ms)
+✔ the gate skills and the hands-off reference say when no clean unit-test run parks the run (4.1532ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37898.7484
