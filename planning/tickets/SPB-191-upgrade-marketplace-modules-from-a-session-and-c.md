@@ -1,5 +1,5 @@
 ---
-id: SPB-190
+id: SPB-191
 title: Upgrade Marketplace modules from a session and clean up what breaks
 type: story
 status: backlog
@@ -12,7 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
-# SPB-190 — Upgrade Marketplace modules from a session and clean up what breaks
+# SPB-191 — Upgrade Marketplace modules from a session and clean up what breaks
 
 ## Context
 

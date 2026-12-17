@@ -1,5 +1,5 @@
 ---
-id: SPB-191
+id: SPB-192
 title: Upgrade an app to a newer Studio Pro version with a list of what still needs a person
 type: story
 status: backlog
@@ -8,17 +8,17 @@ epic:
 estimate: L
 assignee: josh
 labels: [upgrades, concord-ideas]
-depends_on: [SPB-190]
+depends_on: [SPB-191]
 requested_by: 
 ---
 
-# SPB-191 — Upgrade an app to a newer Studio Pro version with a list of what still needs a person
+# SPB-192 — Upgrade an app to a newer Studio Pro version with a list of what still needs a person
 
 ## Context
 
 Josh asked for this on 2026-12-17 after comparing the suite with Concord (Mendix's Studio Pro add-on for coding agents). Mendix says Concord can carry an app to a newer version, even Mendix 9 to 11: it reads the errors, updates widgets and modules, fixes what it can, and hands over a list of what still needs a person. The suite has nothing for this. `upgrade-suite` only moves a project to a newer release of the suite.
 
-Split from SPB-190 (Marketplace modules) because each can ship alone. It depends on that ticket because a version upgrade usually needs newer modules too.
+Split from SPB-191 (Marketplace modules) because each can ship alone. It depends on that ticket because a version upgrade usually needs newer modules too.
 
 ## Acceptance criteria
 

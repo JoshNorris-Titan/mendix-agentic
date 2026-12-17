@@ -1,5 +1,5 @@
 ---
-id: SPB-192
+id: SPB-193
 title: Keep an automatic log of what failed in each project and use it
 type: story
 status: backlog
@@ -12,7 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
-# SPB-192 — Keep an automatic log of what failed in each project and use it
+# SPB-193 — Keep an automatic log of what failed in each project and use it
 
 ## Context
 
