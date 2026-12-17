@@ -94,8 +94,9 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   run the step again. Never get round it yourself (`tscon`, a saved password, a restart). On 11.17 a commit or push
   over the connection isn't checked for this; a pull, or either of them when the server is ahead, is.
 - **A Sign In box** means Studio Pro has no saved sign-in for the server: only Josh can answer it, once,
-  with "Keep me signed in". The step cancels it, and the windows Studio Pro opens after it anyway (the Commit
-  window, the step's own), then fails and says so. A box before the Commit window means nothing was done; one met
+  with "Keep me signed in". The step cancels it, and, before anything is done, the windows Studio Pro opens after
+  it anyway (the Commit window, the step's own); once a step is under way only the box, never Studio Pro's own
+  windows. Then it fails and says so, naming any window of Studio Pro's still open. A box before the Commit window means nothing was done; one met
   after a push, pull, merge or combine means the step **didn't finish** and Studio Pro may still carry it out: never
   run it again, check `git log` and tell Josh. After the commit button only the box is cancelled and the commit is
   waited out: `vc.mjs` reads git for what happened, and a commit still open after 3 minutes is "didn't finish" too. If a window couldn't be closed, it says it may be
