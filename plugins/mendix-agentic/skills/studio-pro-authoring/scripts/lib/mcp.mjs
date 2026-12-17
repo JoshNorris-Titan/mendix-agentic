@@ -104,13 +104,15 @@ export async function readDocumentFull(client, documentType, name, { depth = 4, 
   return { result: first.result, folderPath: res.folderPath };
 }
 
-// A read's starting path as its keys. "" and "/" are the whole document on every connection; a path ending in "/" is
+// A read's starting path as its keys, each decoded (RFC 6901: "~1" is "/", "~0" is "~"). "" and "/" are the whole document on every connection; a path ending in "/" is
 // refused rather than read as a key named "" (11.15 and 11.12.x answer it differently).
 function pointerSteps(path, what) {
   if (path == null || path === "" || path === "/") return [];
   if (!String(path).startsWith("/") || String(path).endsWith("/")) throw new Error(`read ${what} ${path}: a path is a JSON pointer such as "/" or "/entities/0", with no "/" at the end`);
-  return String(path).slice(1).split("/");
+  return String(path).slice(1).split("/").map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
 }
+// one key as a JSON pointer token (RFC 6901): "~" is "~0", "/" is "~1"
+const token = (k) => String(k).replace(/~/g, "~0").replace(/\//g, "~1");
 
 /** A path-by-path read (11.12.x) that went past its budget of calls or time. */
 export class ReadBudgetError extends Error {
@@ -164,7 +166,7 @@ async function readByPaths(client, documentType, named, depth, { path, maxCalls,
     }
     return out;
   }
-  const join = (p, k) => (p === "/" ? `/${k}` : `${p}/${k}`);
+  const join = (p, k) => (p === "/" ? `/${token(k)}` : `${p}/${token(k)}`);
   const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
   // a value as read at path p (its own values in full, its children partial): its child objects and lists of objects
   // are read next level, `left` levels still to go

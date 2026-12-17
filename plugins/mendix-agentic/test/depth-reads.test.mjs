@@ -240,3 +240,37 @@ test("review 4: \"\" and \"/\" read the whole document on every connection; a pa
   }
   await assert.rejects(readDocumentFull(script, "T", "D", { path: "/a/", depth: 2 }), /\/a\/: a path is a JSON pointer/);
 });
+
+test("review 3: keys with \"/\" or \"~\" are escaped in path reads and decoded in an 11.17 path (RFC 6901)", async () => {
+  // this fake decodes pointers as a real connection does
+  const doc = { $Type: "T", "a/b": { $Type: "A", inner: { $Type: "B", v: 1 } }, "t~x": { $Type: "C", inner: { $Type: "D", v: 2 } } };
+  const decode = (p) => p.split("/").filter(Boolean).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
+  const sent = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const msg = body ? JSON.parse(body) : {};
+      const reply = (o) => { res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" }); res.end(msg.id === undefined ? "" : JSON.stringify({ jsonrpc: "2.0", id: msg.id, ...o })); };
+      if (msg.method === "tools/list") return reply({ result: { tools: [{ name: "ped_read_document" }] } });
+      if (msg.method !== "tools/call") return reply({ result: {} });
+      const a = msg.params.arguments;
+      if ("depth" in a) return reply({ error: { code: -32602, message: REFUSAL } });
+      sent.push(...a.paths);
+      const results = a.paths.map((p) => { const v = decode(p).reduce((x, k) => x?.[k], doc); return v === undefined ? { path: p, error: `Property '${p}' not found` } : { path: p, result: shallow(v) }; });
+      reply({ result: { content: [{ type: "text", text: JSON.stringify({ results }) }], isError: false } });
+    });
+  });
+  await new Promise((resolve) => server.listen(0, resolve));
+  try {
+    assert.deepEqual((await readDocumentFull(await connect(server.address().port), "T", "D", { depth: 3 })).result, doc);
+    assert.ok(sent.includes("/a~1b") && sent.includes("/t~0x"), JSON.stringify(sent));
+  } finally { server.close(); }
+  const script = { kind: async () => "script", script: async () => ['(read-result (DomainModels$DomainModel M) (DomainModel (id "a") ((Entity (id "b") "E"))))\n(element-shapes ((signature DomainModels$DomainModel (entities)) (signature DomainModels$Entity (name))))'] };
+  // the 11.17 answer has no such key, so the decoded key is what the error names
+  await assert.rejects(readDocumentFull(script, "DomainModels$DomainModel", "M", { path: "/a~1b", depth: 1 }), /\/a~1b: not in the answer/);
+  const { readObjects } = await import(new URL("../lib/lisp.mjs", import.meta.url).href);
+  const tilde = { kind: async () => "script", script: async () => ['(read-result (T D) (T (id "1") "v"))\n(element-shapes ((signature T$T (a/b))))'] };
+  assert.equal(readObjects((await tilde.script())[0])[0].value["a/b"], "v", "the fake's answer has a key a/b");
+  assert.equal((await readDocumentFull(tilde, "T$T", "D", { path: "/a~1b", depth: 1 })).result, "v");
+});
