@@ -1,0 +1,192 @@
+// SPB-135: every suite script that reads a document to a depth goes through lib/mcp.mjs readDocument, so it works where
+// ped_read_document refuses `depth` (11.12.6: one level per path) as well as where it takes it (11.15). Fake connections
+// on localhost stand in for Studio Pro.
+// Run with: node --test plugins/mendix-agentic/test/depth-reads.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPTS = path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts");
+const { connect, readDocumentFull } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/mcp.mjs", import.meta.url).href);
+
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const stub = (v) => (isObj(v) ? { $Type: v.$Type } : Array.isArray(v) ? v.map((x) => (isObj(x) ? { $Type: x.$Type } : x)) : v);
+const oneLevel = (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, stub(x)])) : v);
+const shallow = (v) => (Array.isArray(v) ? v.map(oneLevel) : oneLevel(v));
+const REFUSAL = 'MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{"code":"unrecognized_keys","keys":["depth"],"message":"Unrecognized key: \\"depth\\""}]';
+
+// docs: "<type> <name>" -> the document ("<type>" alone for a project-level one). like "11.12" refuses depth and answers
+// one level below each path; "11.15" takes depth and answers in full. answers: tool -> its text, for every other tool.
+async function fake(docs, like, answers = {}) {
+  const reads = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const msg = body ? JSON.parse(body) : {};
+      const reply = (o) => { res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" }); res.end(msg.id === undefined ? "" : JSON.stringify({ jsonrpc: "2.0", id: msg.id, ...o })); };
+      const text = (t) => reply({ result: { content: [{ type: "text", text: t }], isError: false } });
+      if (msg.method === "tools/list") return reply({ result: { tools: ["ped_read_document", ...Object.keys(answers)].map((name) => ({ name, inputSchema: { type: "object" } })) } });
+      if (msg.method !== "tools/call") return reply({ result: {} });
+      const { name, arguments: a = {} } = msg.params;
+      if (name !== "ped_read_document") return text(answers[name] ?? "{}");
+      reads.push(a);
+      if (like === "11.12" && "depth" in a) return reply({ error: { code: -32602, message: REFUSAL } });
+      const d = docs[[a.documentType, a.documentName].filter(Boolean).join(" ")];
+      if (!d) return text(`ERROR: Could not find '${a.documentName ?? a.documentType}'`);
+      text(JSON.stringify({ folderPath: "F", results: (a.paths || ["/"]).map((p) => {
+        const v = p.split("/").filter(Boolean).reduce((x, k) => x?.[k], d);
+        return v === undefined ? { path: p, error: `Property '${p}' not found` } : { path: p, result: like === "11.12" ? shallow(v) : v };
+      }) }));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, resolve));
+  return { server, reads, port: server.address().port };
+}
+
+function workspace(settings = {}) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-depth-"));
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
+  return ws;
+}
+function run(script, args, ws) {
+  return new Promise((resolve) => {
+    const p = spawn(process.execPath, [path.join(SCRIPTS, script), ...args.map(String)], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    let out = "";
+    p.stdout.on("data", (c) => (out += c));
+    p.stderr.on("data", (c) => (out += c));
+    p.on("close", (status) => resolve({ status, out }));
+  });
+}
+// the text a probe printed under the label that starts with `label`
+const section = (out, label) => out.split(/^=== /m).find((s) => s.startsWith(label)) ?? "";
+
+test("only lib/mcp.mjs names depth in a ped_read_document call", () => {
+  const files = fs.readdirSync(PLUGIN, { recursive: true }).map(String).filter((f) => /\.(mjs|cjs|js|ps1|py)$/.test(f) && !/^test[\\/]|node_modules/.test(f));
+  assert.ok(files.length > 50, "the plugin's scripts were found");
+  const senders = files.filter((f) => fs.readFileSync(path.join(PLUGIN, f), "utf8").split("ped_read_document").slice(1)
+    .some((after) => /\bdepth\b\s*[:,}]/.test(after.split(/;|\r?\n/)[0]))).map((f) => f.replaceAll("\\", "/"));
+  assert.deepEqual(senders, ["skills/studio-pro-authoring/scripts/lib/mcp.mjs"]);
+});
+
+const SETTINGS = { "Settings$ProjectSettings": { $Type: "Settings$ProjectSettings", settingsParts: [{ $Type: "Settings$ModelSettings" },
+  { $Type: "Settings$ConfigurationSettings", configurations: [{ $Type: "Settings$ServerConfiguration", name: "Other", runtimePortNumber: 1 }, { $Type: "Settings$ServerConfiguration", name: "Default", runtimePortNumber: 59997 }] }] } };
+
+test("app-run: the configured port is read where depth is refused, and where it is taken", async () => {
+  const handler = { execute_handler: JSON.stringify({ running: false, launching: false }), query_handlers: JSON.stringify({ handlers: [{ name: "mendix_app" }] }) };
+  for (const like of ["11.12", "11.15"]) {
+    const s = await fake(SETTINGS, like, handler);
+    const ws = workspace({});
+    try {
+      const r = await run("app-run.mjs", ["--status", "--mcp-port", s.port], ws);
+      assert.equal(r.status, 1, r.out); // not running
+      assert.match(r.out, /URL from Default configuration's runtime port/, like);
+      assert.match(r.out, /^URL=http:\/\/localhost:59997\/$/m, like);
+    } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+  }
+});
+
+const flow = (called) => ({ $Type: "Microflows$Microflow", objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [
+  { $Type: "Microflows$StartEvent" },
+  { $Type: "Microflows$ActionActivity", action: { $Type: "Microflows$MicroflowCallAction", microflowCall: { $Type: "Microflows$MicroflowCall", microflow: called } } }] } });
+// a loop in a loop in a loop: its call sits deeper than depth 8
+const nested = (f, n) => (n ? nested({ $Type: "Microflows$Microflow", objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [{ ...f, $Type: "Microflows$LoopedActivity" }] } }, n - 1) : f);
+
+test("find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken", async () => {
+  const docs = { "Microflows$Microflow M.UT_A": flow("M.SUB_X"), "Microflows$Microflow M.UT_B": flow("M.SUB_XY") };
+  const list = { ped_list_folder: JSON.stringify({ documents: ["UT_A", "UT_B"].map((name) => ({ type: "Microflows$Microflow", name })), folders: [] }) };
+  for (const like of ["11.12", "11.15"]) {
+    const s = await fake(docs, like, list);
+    const ws = workspace({});
+    try {
+      const r = await run("find-affected-tests.mjs", ["--port", s.port, "--module", "M", "--folder", "T", "M.SUB_X"], ws);
+      assert.equal(r.status, 0, r.out);
+      assert.match(r.out, /M\.SUB_X: 1 test\(s\)\n {2}M\.UT_A\n/, like);
+      assert.doesNotMatch(r.out, /WARNING/, like);
+    } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+  }
+});
+
+test("find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search", async () => {
+  const s = await fake({ "Microflows$Microflow M.UT_Deep": nested(flow("M.SUB_X"), 3) }, "11.12", { ped_list_folder: JSON.stringify({ documents: [{ type: "Microflows$Microflow", name: "UT_Deep" }] }) });
+  const gone = await fake({}, "11.12", { ped_list_folder: JSON.stringify({ documents: [{ type: "Microflows$Microflow", name: "UT_Gone" }] }) });
+  const ws = workspace({});
+  try {
+    const [deep, missing] = await Promise.all([s, gone].map((f) => run("find-affected-tests.mjs", ["--port", f.port, "--module", "M", "--folder", "T", "M.SUB_X"], ws)));
+    assert.equal(deep.status, 0, deep.out);
+    assert.match(deep.out, /WARNING  M\.UT_Deep was not fully read at depth 8/);
+    assert.equal(missing.status, 2, missing.out);
+    assert.match(missing.out, /could not read M\.UT_Gone: .*Could not find 'M\.UT_Gone'/);
+    assert.doesNotMatch(missing.out, /no test mentions it/);
+  } finally { s.server.close(); gone.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded", async () => {
+  // as on 11.12.6: navigation is readable, project security isn't
+  const docs = { ...SETTINGS, "Navigation$NavigationDocument": { $Type: "Navigation$NavigationDocument", profiles: [{ $Type: "Navigation$NavigationProfile", name: "Responsive" }] } };
+  const [old, now] = await Promise.all([fake(docs, "11.12"), fake(docs, "11.15")]);
+  const ws = workspace({});
+  try {
+    const [a, b] = await Promise.all([old, now].map((f) => run("probe-readonly.mjs", [f.port, "M"], ws)));
+    assert.equal(a.status, 0, a.out);
+    assert.match(section(a.out, "project settings"), /DEPTH REFUSED by the connection: .*Unrecognized key[\s\S]*\nOK \(\d+ ms\) read path by path, 2 call\(s\)\n\{"\$Type":"Settings\$ProjectSettings"/);
+    assert.match(section(a.out, "navigation"), /DEPTH REFUSED[\s\S]*\nOK \(\d+ ms\) read path by path, 1 call\(s\)\n.*"profiles"/);
+    assert.match(section(a.out, "project security"), /DEPTH REFUSED[\s\S]*\nERROR \(\d+ ms\) .*Could not find/);
+    assert.match(section(b.out, "project settings"), /\nOK \(\d+ ms\) depth 2 accepted\n/);
+    assert.doesNotMatch(b.out, /DEPTH REFUSED/);
+  } finally { old.server.close(); now.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("probe-writes: its read-backs work where depth is refused and still show the refusal", async () => {
+  const docs = { "Security$ModuleSecurity ZZ": { $Type: "Security$ModuleSecurity", moduleRoles: [{ $Type: "Security$ModuleRole", name: "ZZ_Tester" }] },
+    "DomainModels$DomainModel ZZ": { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "ZZ_Thing", accessRules: [{ $Type: "DomainModels$AccessRule", defaultMemberAccessRights: "None" }] }] } };
+  const [old, now] = await Promise.all([fake(docs, "11.12"), fake(docs, "11.15")]);
+  const checkout = workspace({});
+  try {
+    fs.writeFileSync(path.join(checkout, "A.mpr"), "");
+    fs.mkdirSync(path.join(checkout, "mprcontents"));
+    fs.writeFileSync(path.join(checkout, "mprcontents", "u.mxunit"), "");
+    execFileSync("git", ["init", "-q", checkout]);
+    const [a, b] = await Promise.all([old, now].map((f) => run("probe-writes.mjs", [f.port, checkout, "ZZ"], checkout)));
+    assert.equal(a.status, 0, a.out);
+    for (const l of ["5b", "5d"]) assert.match(section(a.out, l), /DEPTH REFUSED by the connection: .*Unrecognized key[\s\S]*\nOK .*read path by path[\s\S]*"name":"ZZ_Tester"/, l);
+    for (const l of ["5g", "5i"]) {
+      assert.match(section(a.out, l), /DEPTH REFUSED[\s\S]*\nOK .*read path by path, 1 call\(s\)\n\[\{"\$Type":"DomainModels\$AccessRule","defaultMemberAccessRights":"None"\}\]/, l);
+      assert.match(section(b.out, l), /\nOK .*depth 2 accepted\n\[\{"\$Type":"DomainModels\$AccessRule"/, l);
+    }
+    assert.ok(now.reads.some((r) => r.depth === 2 && r.paths?.[0] === "/entities/0/accessRules"), "11.15 is still asked for the path with depth");
+  } finally { old.server.close(); now.server.close(); fs.rmSync(checkout, { recursive: true, force: true }); }
+});
+
+test("readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read", async () => {
+  const docs = { "T D": { $Type: "T", a: { $Type: "A", list: [{ $Type: "L", deep: { $Type: "X", v: 1 } }] } } };
+  for (const like of ["11.12", "11.15"]) {
+    const s = await fake(docs, like);
+    try {
+      const client = await connect(s.port);
+      const r = await readDocumentFull(client, "T", "D", { path: "/a/list", depth: 3 });
+      assert.deepEqual(r.result, docs["T D"].a.list, like);
+      assert.ok(!r.cut, like);
+      await assert.rejects(readDocumentFull(client, "T", "D", { path: "/nope", depth: 1 }), /read T D \/nope: Property '\/nope' not found/);
+      if (like === "11.12") {
+        assert.equal((await readDocumentFull(client, "T", "D", { depth: 1 })).cut, 1, "a is below the read");
+        assert.match(r.refused, /Unrecognized key/);
+      }
+    } finally { s.server.close(); }
+  }
+});
+
+test("readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer", async () => {
+  const scripts = [];
+  const client = { kind: async () => "script", script: async (s) => { scripts.push(s); return ['(read-result (DomainModels$DomainModel M) (DomainModel (id "a") ((Entity (id "b") "E"))))\n(element-shapes ((signature DomainModels$DomainModel (entities)) (signature DomainModels$Entity (name))))']; } };
+  assert.equal((await readDocumentFull(client, "DomainModels$DomainModel", "M", { path: "/entities/0/name", depth: 2 })).result, "E");
+  assert.deepEqual(scripts, ["(read (DomainModels$DomainModel M :depth 5))"]);
+  await assert.rejects(readDocumentFull(client, "DomainModels$DomainModel", "M", { path: "/entities/1", depth: 2 }), /\/entities\/1: not in the answer/);
+});

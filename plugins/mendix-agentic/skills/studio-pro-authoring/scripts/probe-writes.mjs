@@ -2,10 +2,12 @@
 // module (default ZZ_ConnTest) that Josh deletes in Studio Pro afterwards; the connection has
 // no delete tool. Run only with Josh's approval.
 //   node probe-writes.mjs <port> <checkoutDir> [module]
+// The read-backs go through lib/mcp.mjs readDocument and say how the connection took them (lib/probe-read.mjs).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { probeRead } from "./lib/probe-read.mjs";
 
 const [port, checkout, mod = "ZZ_ConnTest"] = process.argv.slice(2);
 const call = path.join(path.dirname(fileURLToPath(import.meta.url)), "mcp-call.mjs");
@@ -50,15 +52,15 @@ show("4b. create layout", run("ped_create_document", { documents: [{ documentTyp
 
 // 5. Access: add a module role then remove it; add an entity with an access rule then remove the rule
 show("5a. add module role", run("ped_update_document", { documentType: "Security$ModuleSecurity", documentName: mod, operations: [{ path: "/moduleRoles", operation: { type: "add", value: { $Type: "Security$ModuleRole", name: "ZZ_Tester" } } }] }));
-show("5b. read module security", run("ped_read_document", { documentType: "Security$ModuleSecurity", documentName: mod, depth: 2 }));
+show("5b. read module security", await probeRead(port, { documentType: "Security$ModuleSecurity", documentName: mod, depth: 2 }));
 show("5c. remove module role", run("ped_update_document", { documentType: "Security$ModuleSecurity", documentName: mod, operations: [{ path: "/moduleRoles", operation: { type: "remove", index: 0 } }] }));
-show("5d. read module security after remove", run("ped_read_document", { documentType: "Security$ModuleSecurity", documentName: mod, depth: 2 }));
+show("5d. read module security after remove", await probeRead(port, { documentType: "Security$ModuleSecurity", documentName: mod, depth: 2 }));
 show("5e. re-add role for the access rule", run("ped_update_document", { documentType: "Security$ModuleSecurity", documentName: mod, operations: [{ path: "/moduleRoles", operation: { type: "add", value: { $Type: "Security$ModuleRole", name: "ZZ_Tester" } } }] }));
 show("5f. add entity with access rule", run("ped_update_document", { documentType: "DomainModels$DomainModel", documentName: mod, operations: [{ path: "/entities", operation: { type: "add", value: { $Type: "DomainModels$Entity", name: "ZZ_Thing", attributes: [{ name: "Label", type: "String" }],
   accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: [`${mod}.ZZ_Tester`], allowCreate: false, allowDelete: false, defaultMemberAccessRights: "None" }] } } }] }));
-show("5g. read entity access", run("ped_read_document", { documentType: "DomainModels$DomainModel", documentName: mod, paths: ["/entities/0/accessRules"], depth: 2 }));
+show("5g. read entity access", await probeRead(port, { documentType: "DomainModels$DomainModel", documentName: mod, path: "/entities/0/accessRules", depth: 2 }));
 show("5h. remove access rule", run("ped_update_document", { documentType: "DomainModels$DomainModel", documentName: mod, operations: [{ path: "/entities/0/accessRules", operation: { type: "remove", index: 0 } }] }));
-show("5i. read entity access after remove", run("ped_read_document", { documentType: "DomainModels$DomainModel", documentName: mod, paths: ["/entities/0/accessRules"], depth: 2 }));
+show("5i. read entity access after remove", await probeRead(port, { documentType: "DomainModels$DomainModel", documentName: mod, path: "/entities/0/accessRules", depth: 2 }));
 show("5j. error check (module)", run("ped_check_errors", { filters: { documentNamePrefix: mod } }));
 
 show("disk at end (no Ctrl+S)", JSON.stringify(diskState()));
