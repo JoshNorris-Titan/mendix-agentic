@@ -71,7 +71,7 @@ export async function readDocument(client, documentType, name, opts = {}) {
 // readDocument with the document's folder: { result, folderPath } (folderPath undefined on 11.17's script reads), and
 // for a path-by-path read `calls`, the ped_read_document calls it took, `refused`, the connection's own words refusing
 // `depth`, and `cut`, how many values had more below the last level read (11.15 marks those "$stub": true in the answer;
-// a path read marks nothing). `path` (a JSON pointer, default the whole document) is where the read starts; `depth`
+// a path read marks nothing; on 11.17, the levels its cap of 8 left out of the depth asked for). `path` (a JSON pointer, default the whole document) is where the read starts; `depth`
 // counts from there.
 // 11.12.x's ped_read_document refuses `depth` and reads one level below the path it is given (nested objects come back
 // as {$Type} stubs, or with a few of their values); there the document is read path by path, `depth` levels down
@@ -82,12 +82,14 @@ export async function readDocumentFull(client, documentType, name, { depth = 4, 
   const steps = pointerSteps(asked, `${documentType} ${name ?? ""}`.trim());
   const path = steps.length ? asked : "/";
   if ((await client.kind()) === "script") {
-    const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, Math.max(1, depth + steps.length))}))`);
+    // a script reads at most 8 levels: what the cap leaves out of the depth asked for counts in `cut`
+    const levels = Math.max(1, depth + steps.length);
+    const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, levels)}))`);
     const r = readObjects(answer)[0];
     if (!r) throw new Error(`read ${documentType} ${name}: ${String(answer).slice(0, 200)}`);
     const value = steps.reduce((v, k) => (v == null ? undefined : v[k]), r.value);
     if (value === undefined) throw new Error(`read ${documentType} ${name ?? ""} ${path}: not in the answer`);
-    return { result: value, folderPath: undefined };
+    return { result: value, folderPath: undefined, cut: Math.max(0, levels - 8) };
   }
   const named = name ? { documentName: name } : {};
   if (client._depthRefused) return readByPaths(client, documentType, named, depth, { path, maxCalls, maxMs });

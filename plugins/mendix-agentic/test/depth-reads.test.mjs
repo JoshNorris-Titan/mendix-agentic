@@ -274,3 +274,12 @@ test("review 3: keys with \"/\" or \"~\" are escaped in path reads and decoded i
   assert.equal(readObjects((await tilde.script())[0])[0].value["a/b"], "v", "the fake's answer has a key a/b");
   assert.equal((await readDocumentFull(tilde, "T$T", "D", { path: "/a~1b", depth: 1 })).result, "v");
 });
+
+test("review 2: on 11.17 a depth past the script's cap of 8 is reported in cut, which callers warn on", async () => {
+  const answer = ['(read-result (DomainModels$DomainModel M) (DomainModel (id "a") ((Entity (id "b") "E"))))\n(element-shapes ((signature DomainModels$DomainModel (entities)) (signature DomainModels$Entity (name))))'];
+  const scripts = [];
+  const client = { kind: async () => "script", script: async (s) => { scripts.push(s); return answer; } };
+  assert.equal((await readDocumentFull(client, "DomainModels$DomainModel", "M", { path: "/entities/0/name", depth: 7 })).cut, 2);
+  assert.equal((await readDocumentFull(client, "DomainModels$DomainModel", "M", { path: "/entities/0/name", depth: 5 })).cut, 0);
+  assert.deepEqual(scripts, ["(read (DomainModels$DomainModel M :depth 8))", "(read (DomainModels$DomainModel M :depth 8))"]);
+});
