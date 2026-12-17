@@ -174,6 +174,62 @@ function Find-Button($d, [string]$name) {
     (Read-Uia $_ IsEnabled) -and @(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) "the text of a button" { ((Read-Uia $_ Name) -replace '_', '') -eq $name }).Count }
 }
 
+# Studio Pro's version-control Sign In box (no saved sign-in for the server): only a person can answer it, so it is
+# cancelled. Cancelling it doesn't end the step: Studio Pro goes on to "Prepare commit" and then opens its Commit window
+# a few seconds later (about 4 s on 11.12.6, SPB-150), and a window left open holds Studio Pro (the next menu step, a
+# save, closing it). So this presses Cancel (or OK on an Error) on the Sign In box and on every window the step opens
+# after it, until none has shown for $quiet seconds (15: a margin over the 4 s measured), at most $seconds.
+# $also: the step's own windows that ask before anything is done (Commit, Merge, Revert), closed the same way.
+# $only: close just these instead. Once a step is under way the callers pass -only 'Sign In', so Studio Pro's own
+# windows (Commit, Committing, Pushing, Pull, Rebase complete...) are never pressed mid-operation.
+# A Warning is never closed here: its answer is Get-CommitWarningRefusal's (never Yes); one left open is only named.
+# Returns { Left; Why }: Left names what may still be open, Why says why (empty only when no window of that Studio Pro
+# is open at all). Never clean when it can't be sure: any of its windows still open, listed or not (named, nothing
+# pressed on one it doesn't know); the cap reached while windows kept coming back (the last one seen is named);
+# Studio Pro not answering UI Automation; Studio Pro closing meanwhile. A window opening later than $quiet after the
+# last one isn't seen (the known limit, studio-pro-authoring tested-limits.md).
+# sp-commit.ps1 and sp-merge.ps1 share it.
+function Close-AfterSignIn($p, [string[]]$also = @(), [int]$quiet = 15, [int]$seconds = 60, [string[]]$only = @()) {
+  $names = @('Sign In', 'Prepare commit', 'Commit', 'Committing', 'Pushing', 'Error') + @($also | Where-Object { $_ })
+  if ($only) { $names = @($only) }
+  $names = @($names | Where-Object { $_ -ne 'Warning' })
+  $until = (Get-Date).AddSeconds($seconds); $calm = (Get-Date).AddSeconds($quiet); $last = $null; $capped = $false
+  try {
+    do {
+      $w = @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in $names })
+      foreach ($d in $w) {
+        $last = Read-Uia $d Name
+        $c = Find-In $d 'Cancel' $CT::Button; if (-not $c) { $c = Find-Button $d 'OK' }
+        try { if ($c) { Press $c } else { $d.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } } catch { if (Test-UiaTimeout $_) { throw } }
+      }
+      if ($w) { $calm = (Get-Date).AddSeconds($quiet) }
+      Start-Sleep -Milliseconds 500
+      if ((Get-Date) -gt $until -and (Get-Date) -le $calm) { $capped = $true }
+    } until ((Get-Date) -gt $calm -or (Get-Date) -gt $until)
+    # every window of that Studio Pro still open, whether this closes it or not
+    $open = @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ } | Select-Object -Unique)
+  } catch {
+    $what = if ($last) { $last } else { 'Sign In' }
+    if (Test-UiaGone $_) { return [pscustomobject]@{ Left = @($what); Why = "Studio Pro's windows went away while they were being closed (did Studio Pro close?), so the step didn't finish cleanly and its $what window may be still open" } }
+    if (-not (Test-UiaTimeout $_) -and $_.Exception -isnot [TimeoutException]) { throw }
+    return [pscustomobject]@{ Left = @($what); Why = "Studio Pro didn't answer UI Automation while its windows were being closed, so its $what window may be still open" }
+  }
+  $why = @()
+  $listed = @($open | Where-Object { $_ -in $names }); $other = @($open | Where-Object { $_ -notin $names })
+  if ($listed) { $why += "Studio Pro's $($listed -join ', ') window is still open" }
+  if ($capped -and $last -notin $listed) { $why += "Studio Pro's $last window kept opening again for $seconds s and may be still open" }
+  if ($other) { $why += "Studio Pro's $($other -join ', ') window may be still open (left as it is)" }
+  $left = @(@($listed) + @($other) + @(if ($capped -and $last -notin $listed) { $last }) | Where-Object { $_ })
+  [pscustomobject]@{ Left = $left; Why = ($why -join '; ') }
+}
+# the failure for a step that met the Sign In box, after Close-AfterSignIn ($r). -Started: the box came after the
+# step was under way, so the step may still finish: "didn't finish", never "nothing done"
+function Get-SignInRefusal($r, [switch]$Started) {
+  $m = "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again"
+  if ($Started) { $m = "the step didn't finish: Studio Pro asked to sign in to the version control server after the step had started, and the box was cancelled, so Studio Pro may still finish it: check git log and the server before running it again. Sign in once in Studio Pro with 'Keep me signed in'" }
+  if ($r -and $r.Why) { "$m. $($r.Why): look at Studio Pro and deal with it there first" } else { $m }
+}
+
 # SPB-050: when the app has errors, Studio Pro's Commit asks a Warning, "The project contains errors. Do you still
 # want to commit?" (_Yes / _No, named only by their text; seen on 11.15), before its Commit window or after. Never Yes:
 # an app with errors isn't committed (the ticket's recommended answer, taken under the run's standing pre-approval).
