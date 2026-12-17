@@ -1,0 +1,17 @@
+# review fix 1 and 3: one folder under other spellings (junction, \\?\, upper case; 8.3 when the volume has short names: this temp folder has none), and an entry with a BOM
+$ node --test --test-name-pattern="another spelling|byte-order mark" plugins/mendix-agentic/test/setup-ids.test.mjs   # code of 69eb5a1
+✖ the machine's list: a workspace listed under another spelling is itself (470.8035ms)
+✖ the machine's list: an entry written with a byte-order mark still counts (62.7571ms)
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ the machine's list: a workspace listed under another spelling is itself (470.8035ms)
+  AssertionError [ERR_ASSERTION]: C:\Users\josh52\AppData\Local\Temp\mx-setup-ids-FUMKr3\via-junction
+✖ the machine's list: an entry written with a byte-order mark still counts (62.7571ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+$ same, new code
+✔ the machine's list: a workspace listed under another spelling is itself (575.3008ms)
+✔ the machine's list: an entry written with a byte-order mark still counts (17.6715ms)
+ℹ pass 2
+ℹ fail 0

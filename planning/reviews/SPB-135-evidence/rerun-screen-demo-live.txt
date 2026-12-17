@@ -19,3 +19,7 @@ KEPT: no new video was saved, so the last run's files for rerun are back in plac
 ✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (23355.0312ms)
 ✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (19799.6222ms)
 ✔ an app error names the action it came after and the step it arrived in (SPB-172) (13438.6054ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (11304.3036ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (124901.3566ms)
+✖ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (79058.3431ms)
+✔ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (141844.1362ms)

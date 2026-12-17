@@ -1,0 +1,44 @@
+# review fixes 4 and 5: full-width letters, tiered/retier/re-tiered lines, the docs and the cosmetic definitions
+$ node --test plugins/mendix-agentic/test/unit-gate.test.mjs   # code and docs of 306c41c
+✔ review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic (3.1511ms)
+✔ a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted (0.6142ms)
+✔ no clean unit-test run parks a change with logic (0.6409ms)
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (1.615ms)
+✔ readRecord: none is null; bad JSON, a list, a string or null is unreadable (22.9789ms)
+✔ run-unit-tests.mjs leaves a record of every run; NO-PASSWORD is a run that didn't happen (1217.5539ms)
+✔ run-unit-tests.mjs: an app that drops the connection at start or mid-run is a run that didn't happen (4589.032ms)
+✔ run-unit-tests.mjs: a completed run with no proof endpoint and no tests counted is exit 3 that proves nothing (3649.5793ms)
+✔ gate-result.mjs 5 green --no-logic: refused with no decisions file (1462.1103ms)
+✔ gate-result.mjs 5 green: no clean unit-test run and a change with logic make Gate 5 red (2399.9331ms)
+✔ gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmetic plan to logic (1080.6424ms)
+✔ gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112) (3538.1668ms)
+✔ gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted (2252.4862ms)
+✖ the gate skills and the hands-off reference say when no clean unit-test run parks the run (11.4128ms)
+ℹ pass 12
+ℹ fail 2
+✖ failing tests:
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (1.615ms)
+  AssertionError [ERR_ASSERTION]: {"planTiers":["cosmetic (ＬＯＧＩＣ after the fix)"]}
+✖ the gate skills and the hands-off reference say when no clean unit-test run parks the run (11.4128ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /any word that\s+starts with logic or risk[\s\S]{0,120}"logical", "riskless" or "at-risk"/. Input:
+
+$ same, new code
+✔ review tiers are read from any Tier line; only the word cosmetic right after it counts as cosmetic (6.7665ms)
+✔ a clean unit-test run after Gate 4 passes, whatever the change; exit 3 passes, noted, when tests were counted (0.5972ms)
+✔ no clean unit-test run parks a change with logic (1.3991ms)
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (2.0256ms)
+✔ readRecord: none is null; bad JSON, a list, a string or null is unreadable (42.6103ms)
+✔ run-unit-tests.mjs leaves a record of every run; NO-PASSWORD is a run that didn't happen (1246.1217ms)
+✔ run-unit-tests.mjs: an app that drops the connection at start or mid-run is a run that didn't happen (4373.3748ms)
+✔ run-unit-tests.mjs: a completed run with no proof endpoint and no tests counted is exit 3 that proves nothing (3499.607ms)
+✔ gate-result.mjs 5 green --no-logic: refused with no decisions file (1506.1197ms)
+✔ gate-result.mjs 5 green: no clean unit-test run and a change with logic make Gate 5 red (2348.5829ms)
+✔ gate-result.mjs 5 green --no-logic: refused when Gate 3 re-tiered a cosmetic plan to logic (1023.8922ms)
+✔ gate-result.mjs 5 green --no-logic: refused on a mixed tier line, in the plan or the decisions file (SPB-112) (3072.0572ms)
+✔ gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted (2494.619ms)
+✔ the gate skills and the hands-off reference say when no clean unit-test run parks the run (14.2477ms)
+ℹ pass 13
+ℹ fail 1
+✖ failing tests:
+✖ a change with no logic passes with the reason noted; --no-logic is refused unless every recorded tier is cosmetic (2.0256ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the plan records the review tier "cosmetic.*", not cosmetic\. A cosmetic tier line can't use the words logic or risk/. Input:

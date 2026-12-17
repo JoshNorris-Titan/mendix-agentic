@@ -151,3 +151,173 @@ The log itself, before sb-run prints it, is correct UTF-8 in the new script (che
 cmd redirect gives "caf<U+00E9> <U+2013> na<U+00EF>ve" for all four sources).
 No change to sb-run.ps1 was needed: installed hash still C7A66751...4A87BC. The five launches and kill cases above were
 run with this same file. The test folder was removed afterwards; no tasks or sb-run temp files are left.
+
+======================================================================================================================
+REVISION 2 (2026-12-17 16:14-16:25), after a fresh review. Installed C:\Users\Josh\sb-run.ps1: SHA-256
+AD36AEC342EE1BE3A9B04E061BDC8E5AB0CD7AE1861D5B8BBB67E8529C15F73F (8990 bytes), same as sb-run.ps1 in this folder.
+Backup of revision 1: C:\Users\Josh\sb-run.ps1.2026-12-17-r1.bak (C7A66751...4A87BC). Original: sb-run.ps1.2026-12-17.bak.
+The sections above were run with revision 1. Fixes in revision 2:
+ 1. The runner (the task's own process) stops the script itself at -TimeoutMin, so it can't outlive the limit when
+    sb-run is gone. Task Scheduler's limit is now TimeoutMin + 2 as a backstop. The runner deletes its own .task.ps1 and
+    .script.ps1, so sb-run dying leaves the task, .log and .done, the same set as the original script.
+ 2. A missing script or one with syntax errors gives exit 1 with the error in the output (checked before running).
+ 3. The runner reads the script's output through a pipe and writes the log itself, so a program the script starts
+    can't hold the log open.
+ 4. (not changed) Known limits written in the header: a task that never starts waits the whole timeout; if the runner's
+    own process is killed while sb-run isn't waiting, the script runs on.
+ 5. A failed Task Scheduler query counts as "not ended" and the next one tries again; it never ends the wait.
+Driver output is now read in the console's code page (it was read as UTF-8 before).
+== launch-1 (2026-12-17 16:14:09): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 31860
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.2 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-2 (2026-12-17 16:14:32): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 12032
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 14.8 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-3 (2026-12-17 16:14:54): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 18652
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.3 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-4 (2026-12-17 16:15:18): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 31464
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.2 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== launch-5 (2026-12-17 16:15:42): sb-run.ps1 -Script spb149-ok.ps1 -TimeoutMin 60
+   | start pid 26900
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 14.8 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== killed-task (2026-12-17 16:16:03): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 60 -Kill task
+   process 27708 (parent 3656) powershell.exe
+   process 23376 (parent 27708) cmd.exe
+   process 20532 (parent 23376) powershell.exe
+   killed the task process, pid 27708, at 12 s
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run: the task ended without an exit file after 17 s (last result 0xFFFFFFFF (4294967295)); stopped the script's process it left behind (pid 23376, 
+   took 23.8 s, 11.9 s after the kill; sb-run's own exit code 0
+   afterwards pid 27708: gone
+   afterwards pid 23376: gone
+   afterwards pid 20532: gone
+   left: tasks 0, temp files 0
+== killed-script (2026-12-17 16:16:35): sb-run.ps1 -Script spb149-long.ps1 -TimeoutMin 60 -Kill script
+   process 20312 (parent 3656) powershell.exe
+   process 17132 (parent 20312) cmd.exe
+   process 18272 (parent 17132) powershell.exe
+   killed the script process, pid 18272, at 8 s
+   | start pid 18272
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run exit: -1
+   took 14.3 s, 6.7 s after the kill; sb-run's own exit code 0
+   afterwards pid 20312: gone
+   afterwards pid 17132: gone
+   afterwards pid 18272: gone
+   left: tasks 0, temp files 0
+== stderr (2026-12-17 16:16:56): sb-run.ps1 -Script spb149-stderr.ps1 -TimeoutMin 1
+   | lock: stand-in line
+   | connection refused (test)
+   | mcp: after the native call that wrote to stderr
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.5 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== throw (2026-12-17 16:17:17): sb-run.ps1 -Script spb149-throw.ps1 -TimeoutMin 1
+   | line before the throw
+   | deliberate test throw
+   | At C:\Users\Josh\AppData\Local\Temp\spb149\spb149-throw.ps1:3 char:1
+   | + throw "deliberate test throw"
+   | + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : OperationStopped: (deliberate test throw:String) [], RuntimeException
+   |     + FullyQualifiedErrorId : deliberate test throw
+   |  
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.2 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== fix2-missing (2026-12-17 16:17:56): sb-run.ps1 -Script spb149-no-such-script.ps1 -TimeoutMin 1
+   | sb-run: no script at C:\Users\Josh\AppData\Local\Temp\spb149\spb149-no-such-script.ps1
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 13.3 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== fix2-syntax (2026-12-17 16:18:16): sb-run.ps1 -Script spb149-syntax.ps1 -TimeoutMin 1
+   | sb-run: the script has syntax errors: C:\Users\Josh\AppData\Local\Temp\spb149\spb149-syntax.ps1
+   |   line 2: Missing closing '}' in statement block or type definition.
+   |   line 3: Missing closing ')' after expression in 'if' statement.
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 12.1 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== fix3-helper-holds-output (2026-12-17 16:18:34): sb-run.ps1 -Script spb149-grandchild.ps1 -TimeoutMin 1
+   | started helper pid 11204, exiting 0
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   took 14.9 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+   test helper pid 11204 still running, stopped now
+== timeout (2026-12-17 16:19:21): sb-run.ps1 -Script spb149-long150.ps1 -TimeoutMin 1 -Kill none
+   process 34928 (parent 3656) powershell.exe
+   process 35460 (parent 34928) cmd.exe
+   process 35124 (parent 35460) powershell.exe
+   | start pid 35124
+   | sb-run task: last result 0x102 (258)
+   | sb-run: timed out after 1 min
+   took 72.4 s; sb-run's own exit code 0
+   afterwards pid 34928: gone
+   afterwards pid 35460: gone
+   afterwards pid 35124: gone
+   left: tasks 0, temp files 0
+== fix1-sbrun-killed (2026-12-17 16:20:41): sb-run.ps1 -Script spb149-long150.ps1 -TimeoutMin 1 -Kill sbrun
+   process 5152 (parent 3656) powershell.exe
+   process 20352 (parent 5152) cmd.exe
+   process 33696 (parent 20352) powershell.exe
+   killed sb-run itself, pid 34872, at 14 s
+   at 82 s: task sb-run-9c9735fe Ready, last result 0x102
+   at 85 s pid 5152 powershell.exe: gone
+   at 85 s pid 20352 cmd.exe: gone
+   at 85 s pid 33696 powershell.exe: gone
+   left behind: sb-run-9c9735fe.done, sb-run-9c9735fe.log
+   --- the log it left:
+   | start pid 33696
+   left: tasks 0, temp files 0
+
+== Fix 5, re-run (the first attempt's stand-in was replaced when the ScheduledTasks module loaded; it now loads the module first)
+== query-fail (2026-12-17 16:24:42): sb-run.ps1 -Script spb149-ok.ps1, queries 1, 2 and 4 fail
+   (test: query 1 made to fail)
+   (test: query 2 made to fail)
+   (test: query 4 made to fail)
+   | start pid 19516
+   | line written after the sleep
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 17.6 s; Get-ScheduledTask calls for its task: 5
+   left: tasks 2, temp files 2
+   (tasks 2 / temp files 2 at that moment are the two UTF-8 runs below, started at the same time; none were left, see Cleanup)
+
+== Non-ASCII output, revision 2 vs the original sb-run, raw bytes over SSH (both run at 16:24 on spb149-utf8.ps1)
+script text : same bytes as the original sb-run: True; new bytes 73 63 72 69 70 74 20 74 65 78 74 3A 20 63 61 66 82 20 2D 20 6E 61 8B 76 65
+host text : same bytes as the original sb-run: True; new bytes 68 6F 73 74 20 74 65 78 74 3A 20 63 61 66 82 20 2D
+native (cmd) : same bytes as the original sb-run: True; new bytes 6E 61 74 69 76 65 20 28 63 6D 64 29 3A 20 63 61 66 82 20 2D
+native (node) : same bytes as the original sb-run: False; new bytes 6E 61 74 69 76 65 20 28 6E 6F 64 65 29 3A 20 63 61 66 82 20 2D 20 6E 61 8B 76 65
+(node's line differs because the original garbled node's UTF-8; see the revision-1 section above)
+
+== Cleanup after revision 2
+sb-run tasks: 0; sb-run temp files: 0; test processes: 0
+test folder left: False
+sb-run.ps1 8990 AD36AEC342EE1BE3A9B04E061BDC8E5AB0CD7AE1861D5B8BBB67E8529C15F73F
+sb-run.ps1.2026-12-17-r1.bak 5627 C7A66751EFB83B7A51080445417C7E697B85F9AEF2AEB16B370425585C4A87BC
+sb-run.ps1.2026-12-17.bak 1742 FD69B7AE475C15B94D970BCB7FE37EFFA93553EE08642A31EA712D890377CC97

@@ -40,3 +40,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   tests reading the real LOCALAPPDATA. Mine: the proof copies spb-1115-proof (Ameristar's 8810) and spb-072-proof (Titan Time's 8811)
   will make the doctor warn on every upgrade on this box (and likely the laptop's *.moved-2026-12-09 backups) -> ticket / tell Josh.
   Known limits to document: Cyrillic look-alikes; mixed tiers naming no logic word. Follow-up: prune the machine list.
+- SPB-149 fix round 1 done (sb-run.ps1 SHA AD36AEC3...F73F; r1 backup sb-run.ps1.2026-12-17-r1.bak). Re-review running. Note: a killed task process now loses the script's output so far.

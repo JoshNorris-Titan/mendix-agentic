@@ -1,0 +1,17 @@
+# review fix 2: setups at once take turns (machine setup lock)
+$ node --test --test-name-pattern="at once|setup lock" plugins/mendix-agentic/test/setup-ids.test.mjs   # setup.mjs of a1aee9f (before the lock)
+✖ six setups at once, each in its own folder, get six different review ports (827.9368ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (312.9665ms)
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+✖ six setups at once, each in its own folder, get six different review ports (827.9368ms)
+  AssertionError [ERR_ASSERTION]: review ports 8811,8811,8812,8811,8810,8810
+
+$ same, new code, three runs
+✔ six setups at once, each in its own folder, get six different review ports (865.8247ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (301.3709ms)
+✔ six setups at once, each in its own folder, get six different review ports (903.4198ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (304.1669ms)
+✔ six setups at once, each in its own folder, get six different review ports (908.2022ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (303.3784ms)

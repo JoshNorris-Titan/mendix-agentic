@@ -1,0 +1,65 @@
+✔ left-running lines parse into the run record's shape (2.0563ms)
+✔ the runner moves on when the process exits, though a child it left still holds its output (827.2964ms)
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (12252.1512ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (5910.9836ms)
+✔ a review page server the session left running is kept, and named as kept (12597.0408ms)
+✔ the suite's own hook still running as the session exits (the backup push) is kept (12652.0574ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (11221.589ms)
+✔ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (22675.1625ms)
+✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (15855.4776ms)
+✔ an ended session whose result is an error exits 1 (15021.0901ms)
+✔ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (21031.9391ms)
+✔ ended-by-the-run lines parse (0.2799ms)
+✔ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (14263.1605ms)
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (17326.7664ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162022.4585
+✔ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (40239.1013ms)
+✔ the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed (19526.4438ms)
+✔ app errors stop the demo: the error box and a failing server call (16544.6251ms)
+✔ a deployed sign-in that hits an app error after the credentials are sent still signs out (SPB-168) (9531.0857ms)
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (2770.2024ms)
+✔ TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168) (67403.3887ms)
+✔ run(): a failed step is reported with the partial video, finish() twice is safe, setup runs off camera (23402.3807ms)
+✔ Ctrl-C: the run stops, signs out, saves what was recorded, runs the teardown, then exits 130 (SPB-168) (36867.1868ms)
+✔ keeping the sign-in: the video starts on the sign-in page, not the blank page before it (41127.7273ms)
+✔ the sign-in cut on a real recording: the first frame after the cut is not the sign-in page (SPB-176) (62989.7571ms)
+✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (63858.8859ms)
+✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (13480.3694ms)
+✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (39159.9743ms)
+✔ side by side is proven on 11.12.6, 11.15.0 and 11.17.0 only; every other version keeps the refusal (11.8273ms)
+✔ Get-OpenProblems: another 11.17.0 open is no refusal when side by side; the other refusals still fire (16706.1887ms)
+✔ two launches on one version started together run one after the other; another version doesn't wait (12098.6305ms)
+✔ a launch that can't get the lock in time refuses and names it; a holder that dies frees it (14121.2706ms)
+✔ side by side, a launch refuses while another open Studio Pro serves the same app's model-service token (22662.3243ms)
+✔ both launchers hold the launch lock from before the port write until after the MCP check, and pass sideBySide (1.4812ms)
+✔ the port guard puts back only the one port text, and leaves a row that already says it alone (2.288ms)
+✔ the MCP ports per process are read from the listener table, in the 11.15 and 11.17 forms (0.9979ms)
+✔ the listener table read fails as unknown (null), never as a partial table (16.5527ms)
+✔ Test-PortServedBy: $true and $false from a table, $null when it can't be read or is empty (46232.1459ms)
+✔ Test-PortServedBy reads the listener table again before giving up: one failed read doesn't refuse a good launch (17225.5879ms)
+✔ Stop-PortGuard stops a guard that is still running, and a second call does nothing (6241.4089ms)
+✔ the port guard puts the port back, through a busy database, and stops once the port listens (3769.0506ms)
+✔ the port guard stops when its launcher is gone, and gives up at its limit (4335.3503ms)
+✔ the port guard never creates a missing Settings.sqlite (394.4712ms)
+✔ the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen (12116.9209ms)
+✔ revive: on a side-by-side version the port refusal stands unless the listener table names the hung Studio Pro (0.4301ms)
+✔ the port guard's read and write are one transaction: a writer in between waits and isn't undone (3449.9455ms)
+✔ side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't (112.5289ms)
+✔ a launch reports another Studio Pro of the version that stopped serving its port, and nothing else (6551.2839ms)
+✔ revive: another Studio Pro of a side-by-side version doesn't stop a reopen; on other versions it still does (0.5762ms)
+✔ open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time) (3.4267ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166325.9214

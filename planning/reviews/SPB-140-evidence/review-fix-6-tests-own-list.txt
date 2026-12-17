@@ -1,0 +1,15 @@
+# review fix 6: no doctor test reads this machine's list. Proof: a list (LOCALAPPDATA) holding a workspace with review port 7796, the port the tests' workspaces use
+$ LOCALAPPDATA=<that list> node --test plugins/mendix-agentic/test/preflight.test.mjs plugins/mendix-agentic/test/standard-mode.test.mjs   # tests of 69eb5a1
+✖ workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (5231.1394ms)
+✖ workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (3085.2538ms)
+ℹ pass 34
+ℹ fail 2
+✖ failing tests:
+✖ workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (5231.1394ms)
+  AssertionError [ERR_ASSERTION]: == ports ==
+✖ workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (3085.2538ms)
+  AssertionError [ERR_ASSERTION]: == ports ==
+
+$ same, the new tests
+ℹ pass 36
+ℹ fail 0
