@@ -180,13 +180,16 @@ function Find-Button($d, [string]$name) {
 # save, closing it). So this presses Cancel (or OK on an Error) on the Sign In box and on every window the step opens
 # after it, until none has shown for $quiet seconds (15: a margin over the 4 s measured), at most $seconds.
 # $also: the step's own windows (Merge, Pull, Information, ...), closed the same way; anything else is left alone.
+# $only: close just these instead (Wait-CommitClosed: the Sign In box, never Studio Pro's Commit, Committing or Pushing
+# windows mid-commit).
 # Returns { Left; Why }: Left names what may still be open, Why says why it may be (empty when every window closed).
 # Never clean when it can't be sure: a window still open, the cap reached while windows kept coming back (the last one
 # seen is named), or Studio Pro not answering UI Automation. A window opening later than $quiet after the last one
 # isn't seen (the known limit, studio-pro-authoring tested-limits.md).
 # sp-commit.ps1 and sp-merge.ps1 share it.
-function Close-AfterSignIn($p, [string[]]$also = @(), [int]$quiet = 15, [int]$seconds = 60) {
+function Close-AfterSignIn($p, [string[]]$also = @(), [int]$quiet = 15, [int]$seconds = 60, [string[]]$only = @()) {
   $names = @('Sign In', 'Prepare commit', 'Commit', 'Committing', 'Pushing', 'Error') + @($also | Where-Object { $_ })
+  if ($only) { $names = @($only) }
   $until = (Get-Date).AddSeconds($seconds); $calm = (Get-Date).AddSeconds($quiet); $last = $null; $capped = $false
   try {
     do {

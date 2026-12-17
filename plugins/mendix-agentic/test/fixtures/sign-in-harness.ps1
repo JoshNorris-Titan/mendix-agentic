@@ -27,12 +27,14 @@ function Press($b, [string]$what = '') {
   if ($b.Win -eq 'Sign In') {
     if ($script:hangAfterSignIn) { $script:hung = $true }
     if ($script:follow) { $script:later += [pscustomobject]@{ At = $script:now.AddSeconds($script:delay); Name = $script:follow } }
+    # the commit going on after the box is cancelled: Studio Pro closes its own Commit window when it is done
+    if ($script:settle) { $script:later += [pscustomobject]@{ At = $script:now.AddSeconds($script:settle); Name = 'Commit'; Close = $true } }
   }
   if ($script:reopen -and $b.Win -eq $script:follow) { $script:later += [pscustomobject]@{ At = $script:now.AddSeconds(1.5); Name = $script:follow } }
 }
 function Get-Dialogs($p) {
   if ($script:hung) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for Studio Pro's windows (2 tries, 0x80131505 each time).")) }
-  foreach ($l in @($script:later | Where-Object { $script:now -ge $_.At })) { $script:open += $l.Name }
+  foreach ($l in @($script:later | Where-Object { $script:now -ge $_.At })) { if ($l.Close) { $script:open = @($script:open | Where-Object { $_ -ne $l.Name }) } else { $script:open += $l.Name } }
   $script:later = @($script:later | Where-Object { $script:now -lt $_.At })
   @($script:open | ForEach-Object { Win $_ })
 }
@@ -42,9 +44,9 @@ function Combine-Open { $false }
 $p = $null
 $out = @()
 function Case($name, [scriptblock]$run, [string[]]$open = @('Sign In', 'Prepare commit'), [string]$follow = 'Commit', [double]$delay = 4,
-              [string[]]$stuck = @(), [switch]$reopen, [switch]$hangAfterSignIn) {
+              [string[]]$stuck = @(), [switch]$reopen, [switch]$hangAfterSignIn, [double]$settle = 0) {
   $script:open = $open; $script:pressed = @(); $script:later = @(); $script:stuck = $stuck; $script:follow = $follow
-  $script:delay = $delay; $script:reopen = [bool]$reopen; $script:hangAfterSignIn = [bool]$hangAfterSignIn; $script:hung = $false
+  $script:delay = $delay; $script:reopen = [bool]$reopen; $script:hangAfterSignIn = [bool]$hangAfterSignIn; $script:hung = $false; $script:settle = $settle
   $script:now = $script:start
   $failed = try { & $run; $null } catch { "$_" }
   $took = ($script:now - $script:start).TotalSeconds
@@ -61,6 +63,7 @@ Case 'reopen' $commit -reopen
 Case 'uia-timeout' $commit -hangAfterSignIn
 Case 'merge-window' { $null = Expect @('Merge') 60 } -follow 'Merge'
 Case 'push-information' { $null = Expect @('Information') 180 } -follow 'Information'
-Case 'after-commit-button' { Wait-CommitClosed } -open @('Commit', 'Sign In') -follow ''
+Case 'after-commit-button' { Wait-CommitClosed } -open @('Commit', 'Sign In') -follow '' -settle 5
+Case 'after-commit-button-unsettled' { Wait-CommitClosed } -open @('Commit', 'Sign In') -follow ''
 Case 'combine' { Finish-Combine 'Rebase' -local } -open @('Sign In') -follow 'Pull'
 $out | ConvertTo-Json -Depth 4 -Compress

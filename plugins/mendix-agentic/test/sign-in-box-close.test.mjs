@@ -75,12 +75,19 @@ test("Expect closes the step's own window too (Merge, a push's Information) and,
   }
 });
 
-test("Wait-CommitClosed notices a Sign In box after the button at once, instead of timing out after 3 minutes", { skip: !win }, () => {
+test("Wait-CommitClosed: a Sign In box after the button is cancelled, Studio Pro's own Commit window never, and a commit that settles ends normally", { skip: !win }, () => {
   const c = cases()["after-commit-button"];
-  assert.ok(c.seconds < 60, `took ${c.seconds} s`);
+  assert.ok(c.pressed.includes("Sign In:Cancel"), c.pressed.join(", "));
+  assert.ok(!c.pressed.some((p) => /^(Commit|Committing|Pushing):/.test(p)), `pressed ${c.pressed.join(", ")}`);
+  assert.equal(c.failed, null, "the caller reads git for what happened");
   assert.deepEqual(c.open, []);
-  assert.match(c.failed, /the step didn't finish[^]*may still finish it: check git log/);
-  assert.doesNotMatch(c.failed, /after 3 minutes/);
+});
+
+test("Wait-CommitClosed: a commit that doesn't settle after the box fails as not finished, never 'nothing done'", { skip: !win }, () => {
+  const c = cases()["after-commit-button-unsettled"];
+  assert.ok(!c.pressed.some((p) => /^(Commit|Committing|Pushing):/.test(p)), `pressed ${c.pressed.join(", ")}`);
+  assert.deepEqual(c.open, ["Commit"]);
+  assert.match(c.failed, /the step didn't finish[^]*may still finish it: check git log[^]*Commit window was still open after 3 minutes/);
   assert.equal(settled(c.failed), false);
 });
 

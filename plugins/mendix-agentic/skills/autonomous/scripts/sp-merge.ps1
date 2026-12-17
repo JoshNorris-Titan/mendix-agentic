@@ -54,7 +54,7 @@ function Bar-Button([string]$name) {
 # the Commit window gone, failing on an Error box Studio Pro shows instead, and refusing a Warning it asks after the
 # button was pressed (SPB-050: never answered Yes)
 function Wait-CommitClosed {
-  $until = (Get-Date).AddMinutes(3)
+  $until = (Get-Date).AddMinutes(3); $signIn = $null
   do {
     Start-Sleep -Seconds 2
     $all = @(Get-Dialogs $p)
@@ -62,11 +62,15 @@ function Wait-CommitClosed {
     if ($err) { Fail "Studio Pro: $(Get-Message $err)" }
     $warn = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
     if ($warn) { Refuse-CommitWarning $warn }
-    # SPB-150: the box can come again after the button (seen after Commit locally on 11.12.6). Cancelled, Studio Pro may
-    # still make the commit, so the step fails as not finished: vc.mjs then reads git, and never commits again
-    if ($all | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' }) { Fail (Get-SignInRefusal (Close-AfterSignIn $p) -Started) }
+    # SPB-150: the box can come again after the button (seen after Commit locally on 11.12.6, where the commit then went
+    # on). Only the box is cancelled, never Studio Pro's own Commit, Committing or Pushing windows mid-commit, and the
+    # wait goes on: a commit that settles is checked from git by the caller; one that doesn't fails as not finished
+    if ($all | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' }) { $signIn = Close-AfterSignIn $p -only 'Sign In' }
   } until (-not (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -or (Get-Date) -gt $until)
-  if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) { Fail 'the Commit window was still open after 3 minutes' }
+  if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) {
+    if ($signIn) { Fail "$(Get-SignInRefusal $signIn -Started). Studio Pro's Commit window was still open after 3 minutes" }
+    Fail 'the Commit window was still open after 3 minutes'
+  }
 }
 # commit without pushing: the unnamed arrow right beside the main button (Commit and Push, or Commit and combine when
 # the server is ahead) opens a menu whose "Commit locally" commits here only. Mapped on 11.12.6 and 11.15 (SPB-047).
