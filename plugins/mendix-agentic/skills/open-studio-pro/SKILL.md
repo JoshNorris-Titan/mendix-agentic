@@ -33,10 +33,12 @@ won't launch. It writes and starts nothing. Give Josh its output.
 - **The app is already open.** If it's open in another Studio Pro version, Josh closes it there
   **without saving**: saving converts the model to that version.
 - **The app's `.mpr.lock` can't be explained.** A lock left by a crash is no refusal: when it names a process that isn't
-  running, or one that isn't Studio Pro (Windows reuses process numbers), the launch prints `stale lock: removed ...` and
-  deletes it before starting, because Studio Pro 11.12.6 can stop on it with "Oops! Access is denied" (SPB-120). When it
-  can't be told (the file is unreadable or names no process, or a running Studio Pro was started on this app or hides
-  which app it has), the launch refuses and deletes nothing. Close that Studio Pro; only if none has the app open,
+  running, or one that isn't Studio Pro (Windows reuses process numbers), or it is empty or all zero bytes (what a power
+  loss leaves), the launch prints `stale lock: removed ...` and deletes it before starting, because Studio Pro 11.12.6 can
+  stop on it with "Oops! Access is denied" (SPB-120). When it can't be told (the file is unreadable or names no process,
+  or a running Studio Pro of any version names an `.mpr` of this file name, by a full, relative or short path, or hides
+  which app it has), the launch refuses and deletes nothing. Windows' process list is asked up to 7 times, about 30 s,
+  before a launch refuses because it can't be read. Close that Studio Pro; only if none has the app open,
   delete the file and launch again.
 - **Another Studio Pro of the same version is open.** Every Studio Pro of one version shares a
   single MCP port setting, and a running one writes its settings back when it closes. Josh closes

@@ -18,7 +18,7 @@ let root, exe, n = 0;
 
 // ended at the limit: on the old code a stopped stand-in means waiting 5 minutes for its lock
 function ps(lines, timeout = 60000) {
-  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", [`. '${CORE}'`, ...lines].join("\n")], { encoding: "utf8", timeout });
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", [`. '${CORE}'`, "$script:ProcessQueryPauseSeconds = 0", ...lines].join("\n")], { encoding: "utf8", timeout });
   return { status: r.status, out: r.stdout + r.stderr };
 }
 const app = () => { const dir = path.join(root, `app ${++n}`); fs.mkdirSync(dir); const mpr = path.join(dir, "App.mpr"); fs.writeFileSync(mpr, ""); return { mpr, lock: `${mpr}.lock` }; };
@@ -108,7 +108,7 @@ test("when it can't be told, the lock is refused and kept: unreadable, no proces
     assert.equal(fs.existsSync(a.lock), true);
   };
   const bad = [];
-  for (const text of ["", "\0\0\0\0", "not json", '{"SessionId":"x"}', '{"ProcessId":0}', '{"ProcessId":"12"}']) {
+  for (const text of ["not json", '{"SessionId":"x"}', '{"ProcessId":0}', '{"ProcessId":"12"}']) {
     const a = app(); fs.writeFileSync(a.lock, text); bad.push(a);
   }
   const r = ps(bad.flatMap((a) => [`@(Get-OpenProblems '99.0.0' '${a.mpr}' 'the app' $true) | ForEach-Object { "P: $_" }`, `try { Remove-StaleLock '${a.mpr}' 'the app' } catch { 'THREW' }`]));
@@ -119,8 +119,53 @@ test("when it can't be told, the lock is refused and kept: unreadable, no proces
   refused(held, [`$h = [IO.File]::Open('${held.lock}', 'Open', 'ReadWrite', 'None')`], /can't be read/);
   const a = app(); writeLock(a, deadPid());
   // the process list failing for the lock's pid (the list of Studio Pros still answers)
-  refused(a, ["function Get-CimInstance { param($c, $Filter) if ($Filter -like 'ProcessId*') { throw 'Access denied' } }"], /process list can't be read \(Access denied\)/);
+  refused(a, ["function Get-CimInstance { param($c, $Filter) if ($Filter -like 'ProcessId*') { throw 'Access denied' } }"], /process list couldn't be read \(ProcessId=\d+; 7 tries over about 0 s\): Access denied/);
   refused(a, ["function Get-CimInstance { }", "function Get-Process { [CmdletBinding()] param($Id) Write-Error 'Access is denied' }"], /can't be looked up/);
   // an elevated Studio Pro shows neither its path nor what it was started on
   refused(a, ["function Get-CimInstance { param($c, $Filter) if ($Filter -like 'Name*') { [pscustomobject]@{ ProcessId = 77; Name = 'studiopro.exe'; ExecutablePath = $null; CommandLine = $null } } }"], /pid 77 doesn't show which app/);
+});
+
+// review of SPB-120: a power loss leaves the lock empty or all zero bytes; that is stale too, unless a running Studio Pro
+// names the app on its command line, however it wrote the path (full, relative, 8.3 short)
+const named = (cmd) => [`function Get-CimInstance { param($c, $Filter) if ($Filter -like 'Name*') { [pscustomobject]@{ ProcessId = 88; Name = 'studiopro.exe'; ExecutablePath = 'C:\\Program Files\\Mendix\\11.12.6\\modeler\\studiopro.exe'; CommandLine = '${cmd.replaceAll("'", "''")}' } } }`];
+test("an empty or all-zero lock is stale and removed; one a running Studio Pro may hold (by full, relative or short path) is refused", { ...opts, timeout: 240000 }, () => {
+  for (const text of ["", "\0\0\0\0\0\0", "\r\n", "\uFEFF"]) {
+    const a = app(); fs.writeFileSync(a.lock, text);
+    const r = ps([`"STATE $((Get-LockState '${a.mpr}').state)"`, `@(Get-OpenProblems '99.0.0' '${a.mpr}' 'the app' $true) | ForEach-Object { "P: $_" }`, `Remove-StaleLock '${a.mpr}' 'the app'`]);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /STATE stale/, JSON.stringify(text));
+    assert.doesNotMatch(r.out, /P: /);
+    assert.match(r.out.replace(/\s+/g, " "), /stale lock: removed .* is empty \(what a power loss leaves\)/);
+    assert.equal(fs.existsSync(a.lock), false);
+  }
+  const dir = path.join(root, `Titan Time ${++n}`); fs.mkdirSync(path.join(dir, "main"), { recursive: true });
+  const mpr = path.join(dir, "main", "Titan Timee.mpr"); fs.writeFileSync(mpr, "");
+  const short = ps([`(New-Object -ComObject Scripting.FileSystemObject).GetFile('${mpr}').ShortPath`]).out.trim();
+  const cmds = [`studiopro.exe "${mpr}"`, 'studiopro.exe "main\\Titan Timee.mpr"', `studiopro.exe --enable-automation-mode ${short}`, `studiopro.exe "${mpr.replaceAll("\\", "/").toUpperCase()}"`];
+  // one PowerShell per lock text, each Studio Pro command line in turn (the last stand-in defined wins)
+  for (const text of ["", JSON.stringify({ ProcessId: deadPid() })]) {
+    fs.writeFileSync(`${mpr}.lock`, text);
+    const r = ps(cmds.flatMap((cmd) => [...named(cmd), `try { Remove-StaleLock '${mpr}' 'the app'; 'REMOVED' } catch { "THREW $_" }`]));
+    assert.equal((r.out.replace(/\s+/g, " ").match(/THREW [^]*?Studio Pro pid 88 was started on this app/g) || []).length, cmds.length, r.out);
+    assert.doesNotMatch(r.out, /REMOVED/);
+    assert.equal(fs.existsSync(`${mpr}.lock`), true);
+  }
+  // another app's Studio Pro doesn't keep a stale lock
+  fs.writeFileSync(`${mpr}.lock`, "");
+  const other = ps([...named('studiopro.exe "C:\\x\\SPB Throwaway.mpr"'), `Remove-StaleLock '${mpr}' 'the app'`]);
+  assert.equal(other.status, 0, other.out);
+  assert.equal(fs.existsSync(`${mpr}.lock`), false);
+});
+
+// review of SPB-120: at sign-in WMI can fail for a while; the process list is asked again before a launch refuses
+test("the process list is asked again before refusing: two failures then an answer opens; failing every time refuses", opts, () => {
+  const a = app();
+  const flaky = (fails) => [`$script:calls = 0`, `function Get-CimInstance { $script:calls++; if ($script:calls -le ${fails}) { throw 'Invalid class' } }`];
+  const ok = ps([...flaky(2), `"PROBLEMS $(@(Get-OpenProblems '99.0.0' '${a.mpr}' 'the app' $true).Count) after $script:calls"`]);
+  assert.match(ok.out, /PROBLEMS 0 after 3/, ok.out);
+  const down = ps([...flaky(99), `try { Get-OpenProblems '99.0.0' '${a.mpr}' 'the app' $true } catch { "THREW $_ after $script:calls" }`]);
+  assert.match(down.out.replace(/\s+/g, " "), /THREW Windows' process list couldn't be read \(Name='studiopro\.exe'; 7 tries .*Invalid class after 7/, down.out);
+  const core = fs.readFileSync(CORE, "utf8");
+  assert.match(core, /\$script:ProcessQueryTries = 7\b/);
+  assert.match(core, /\$script:ProcessQueryPauseSeconds = 5\b/, "about 30 s in all");
 });
