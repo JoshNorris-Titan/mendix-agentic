@@ -119,6 +119,7 @@ function Wait-Window($procId, [scriptblock]$match, $seconds = 15) {
 }
 function Invoke-El($e, [string]$what = 'an element') { Invoke-Uia $e $what }
 function Open-Menu($procId, [string]$menu, [string]$itemLike) {
+  Assert-DesktopConnected (Get-Process -Id $procId)
   $main = $AE::FromHandle((Get-Process -Id $procId).MainWindowHandle)
   $m = Find-TopMenu $main $menu
   if (-not $m) { throw "$menu menu not found" }
@@ -130,7 +131,13 @@ function Open-Menu($procId, [string]$menu, [string]$itemLike) {
     do { Start-Sleep -Milliseconds 500; $i = Find-Uia $m $Desc $Any "$menu > $itemLike" { (Read-Uia $_ Name) -like $itemLike } -First } until ($i -or (Get-Date) -gt $until)
     if ($i) { $enabled = Read-Uia $i IsEnabled "whether $menu > $itemLike is enabled" }
   } catch { Close-Menu $ec $_; throw }
-  if (-not $i) { Close-Menu $ec; throw "$menu > $itemLike not found" }
+  if (-not $i) {
+    # a menu that never opened has no items to find, which isn't the same as an item that isn't there
+    $shut = "$($ec.Current.ExpandCollapseState)" -eq 'Collapsed'
+    Close-Menu $ec
+    if ($shut) { throw "the $menu menu didn't open, so $itemLike couldn't be looked for" }
+    throw "$menu > $itemLike not found"
+  }
   if (-not $enabled) { Close-Menu $ec; throw "$menu > $itemLike is disabled" }
   Invoke-El $i "$menu > $itemLike"
 }
@@ -146,6 +153,7 @@ public static class M {
 [M]::SetProcessDPIAware() | Out-Null  # physical pixels; the screen is scaled 150%
 # The machine-wide input lock shared with studio-agentic: one agent at a time on the mouse and keyboard.
 . (Join-Path $PSScriptRoot 'input-lock.ps1')
+. (Join-Path $PSScriptRoot 'desktop-state.ps1')   # whether the session Studio Pro runs in has a desktop to drive
 Assert-UiInputLock   # taken as this file loads, so a script that loads it has the lock before its first UI
                      # Automation call or click, and refuses while another agent holds it
 # Bring the app's Studio Pro forward (Alt tap only when another process is in front, then Esc to disarm the
@@ -153,6 +161,7 @@ Assert-UiInputLock   # taken as this file loads, so a script that loads it has t
 # lock, or refuses while another agent holds it.
 function Assert-Front($p) {
   Assert-UiInputLock
+  Assert-DesktopUsable $p
   # a minimized window keeps its UI Automation tree but draws nothing, and its Run menu lists no items
   if ([W]::IsIconic($p.MainWindowHandle)) { [W]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }
   $fgPid = 0; try { $fgPid = $AE::FromHandle([W]::GetForegroundWindow()).Current.ProcessId } catch {}

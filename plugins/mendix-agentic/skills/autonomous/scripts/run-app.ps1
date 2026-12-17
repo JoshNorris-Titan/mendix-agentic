@@ -83,6 +83,7 @@ function Test-StopEnabled([int]$tries = $UiaTries) {
     do { Start-Sleep -Milliseconds 400
          $i = try { Find-Uia $m $Desc $isStop 'Run > Stop' -First -tries $tries } catch { if (Test-UiaTimeout $_) { $timedOut = $true; Fail $_.Exception.Message }; throw }
     } until ($i -or (Get-Date) -gt $until)
+    if (-not $i -and "$($pat.Current.ExpandCollapseState)" -eq 'Collapsed') { Fail "the Run menu didn't open, so Stop couldn't be looked for" }
     if (-not $i) { Fail "Run > Stop not found" }
     try { Read-Uia $i IsEnabled 'whether Run > Stop is enabled' } catch { if (Test-UiaTimeout $_) { $timedOut = $true; Fail $_.Exception.Message }; throw }
   } finally { if (-not $timedOut) { Close-Menu $pat } }

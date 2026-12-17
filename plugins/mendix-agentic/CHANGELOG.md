@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.34.2 (2026-12-17)
+
+**What a project must do:** nothing.
+
+- **A dropped Remote Desktop connection is named as the reason (SPB-190).** Studio Pro's menus can't open in a disconnected
+  Windows session, and the suite reported that as `Version Control > Commit* not found`. A commit, pull, push or save now
+  stops at once with `DISCONNECTED` and what to do, before doing anything. On 11.17 a commit or push
+  that goes over the connection isn't stopped (not tried without a desktop); a pull, or a commit when the server is
+  ahead, uses the window and is.
+- **A save that couldn't be tried is never "carry on".** It says `NOT SAVED`, and the after-write note keeps naming the writes.
+- **Keys and clicks refuse on a locked screen** with `LOCKED`. Commit, pull, push and save open their menus without
+  either, so they are still tried there (a menu worked locked on 11.12.6). Starting or stopping the app needs Studio Pro
+  in front, so it refuses.
+- **A menu that doesn't open says so**; "not found" now means the item really isn't there.
+
 ## 2.34.1 (2026-12-15)
 
 **What a project must do:** nothing.

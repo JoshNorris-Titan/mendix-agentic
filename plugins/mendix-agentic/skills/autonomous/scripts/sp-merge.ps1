@@ -9,6 +9,7 @@
 #   -Step commit -Message <m>     Version Control > Commit, Commit and Push
 #   -Step commit -Message <m> -Local   the same window's arrow > Commit locally: committed here, nothing pushed, also
 #                                 when the server is ahead (SPB-047; vc.mjs only)
+#   -Step check                   presses nothing: "ready", or fails when Studio Pro's session has no desktop (vc.mjs)
 #   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed"
 # -Combine Rebase|Merge (with -Mpr) on commit or pull: when the server has moved on, Studio Pro combines its work
 #   with this branch's that way and a commit's result is pushed (a pull's isn't, below): the Commit window's Commit and combine, or the Pull window's
@@ -19,7 +20,7 @@
 # -Mpr <path> finds the Studio Pro by the app file's lock instead of the autonomous block's app (vc.mjs).
 # A Sign In box (no saved sign-in for the server) fails the step: only a person can answer it.
 # The steps and window names were mapped in the studio-pro-box spikes (spikes/spb-027/dump-*.txt).
-param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push')][string]$Step,
+param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push', 'check')][string]$Step,
       [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision,
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '', [switch]$Local)
 . (Join-Path $PSScriptRoot 'ui.ps1')
@@ -30,6 +31,9 @@ if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendi
 if ($Combine -and -not $Mpr) { Fail '-Combine is only for vc.mjs (-Mpr)' }
 if ($Local -and -not $Mpr) { Fail '-Local is only for vc.mjs (-Mpr)' }
 $p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
+# these steps start from a menu, so say at once when there's no desktop, not after a minute of retries. abort and conclude
+# press buttons already showing, which may work without one: they are tried, so a park doesn't leave a merge open untried
+if ($Step -notin 'abort', 'conclude') { try { Assert-DesktopConnected $p } catch { Fail $_.Exception.Message } }
 function Expect([string[]]$names, [int]$seconds) {
   $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }
@@ -254,11 +258,12 @@ function Finish-Combine([string]$how, [switch]$local) {
 }
 
 switch ($Step) {
+  'check' { 'ready' }
   'pull' {
     # Pull is disabled for a moment while Studio Pro finishes a commit or push: try for a minute
     $until = (Get-Date).AddSeconds(60)
     $head0 = if ($checkout) { G rev-parse HEAD 2>$null }
-    while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5 } }
+    while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5 } }
     # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull. That's Josh's
     # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
     # Every open window is looked at on each pass, so a lingering Pull window can't hide the Information box.
@@ -351,7 +356,7 @@ switch ($Step) {
   'push' {
     # Studio Pro counts the commits to push a little after they're made: try for a minute
     $until = (Get-Date).AddSeconds(60)
-    while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds 10 } }
+    while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds 10 } }
     $d = Expect @('Information') 180
     $m = Get-Message $d; Close-Message $d
     if ($m -like '*pushed to the server successfully*') { 'pushed' } else { Fail "unexpected: $m" }

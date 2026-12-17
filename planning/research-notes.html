@@ -247,6 +247,7 @@ _Options A–D for where the work runs (laptop, a box for some jobs, hybrid, a f
 
 8. **UI Automation patterns only.** Use Invoke, Toggle and Value (Value untested while locked), never mouse or keyboard input. These may keep working while the screen is locked or not drawn (inferred).
    - **Tested (2026-10-28, laptop locked as a proxy for an undrawn desktop):** Edit › Preferences by Invoke, the "Enable autosave" checkbox by Toggle (read back each time), and Cancel by Invoke all worked while locked. Paste by Edit › Paste (Invoke) and by Ctrl+V had no effect while locked, and both worked in the unlocked control. A Studio Pro started while locked showed `OpenClipboard Failed (CLIPBRD_E_CANT_OPEN)` (its log also has an MCP-connection timeout at start-up), and its MCP model calls answered 400, even after unlock, until it was restarted. `spikes/spb-018/`.
+   - **Disconnected is not the same as locked (2026-12-17, studio-box-1, 11.12.2, SPB-190).** With Remote Desktop dropped, `Expand()` on a menu returned no error, the menu stayed `Collapsed` and listed no items. Connection reads still worked. Windows tells the two apart (`WTSSessionInfoEx`: connect state and lock flag); `LogonUI.exe` and `OpenInputDesktop` don't. Not compared side by side on one version.
 
 9. **Windows 365 for Agents.**
    - Managed cloud PCs for agents doing computer use. Third-party sources say generally available around June 2026. Microsoft's own page still lists it as in development, so GA is unconfirmed.

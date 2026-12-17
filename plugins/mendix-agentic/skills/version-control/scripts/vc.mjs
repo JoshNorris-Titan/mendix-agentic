@@ -100,6 +100,12 @@ const sp = (...args) => {
     return { failed: lines.find((l) => /^FAILED:/.test(l)) ?? lines[0] ?? "Studio Pro's step failed" };
   }
 };
+// Before announcing a step that goes through Studio Pro's window: with no desktop (Remote Desktop closed or dropped) its
+// menus can't open, so refuse while nothing has been done. Other failures are left to the step itself.
+const needDesktop = () => {
+  const r = sp("-Step", "check");
+  if (r.failed && /\bDISCONNECTED:/.test(r.failed)) refuse(`${r.failed.replace(/^FAILED:\s*/, "")}. Nothing was committed, pulled or pushed`);
+};
 // Studio Pro's connection's own commit and push (11.17 on), or null (11.12, 11.15: its window). The same answers as sp():
 // a line on success, { failed } with Studio Pro's words otherwise. A call that timed out says "didn't finish", so the
 // step counts as unsettled (lib/vc-pass.mjs) and the callers' git checks decide what happened.
@@ -206,6 +212,7 @@ if (step === "commit") {
   // the connection's own list of changes (its in-memory model too): nothing there and nothing on disk is nothing to commit
   if (conn && behind === 0 && !files && nothingToCommit(await conn.changes())) refuse("nothing to commit: Studio Pro lists no changed documents or files, and git sees none");
   const viaConn = !!conn && behind === 0;
+  if (!viaConn) needDesktop();
   announce(behind > 0
     ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `COMMIT AND PUSH on ${branchNow()} through Studio Pro${viaConn ? "'s connection, no window" : ""} (${changes}).`, message);
@@ -243,6 +250,7 @@ if (step === "commit") {
   const remoteBefore = serverAt();
   // the connection's push starts a pull flow in Studio Pro when the server has moved on, so it is used only when it hasn't
   const viaConn = !!conn && tryGit("fetch", "-q", "origin") != null && behindBy() === 0;
+  if (!viaConn) needDesktop();
   announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro${viaConn ? "'s connection" : ""}`);
   const r = viaConn ? await connPush() : sp("-Step", "push");
   // nothing reached the server: his ask still stands
@@ -281,6 +289,7 @@ if (step === "commit") {
   }
   const both = mine0 > 0 || changed.length > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has work not on the server and the server has ${theirs} new commit(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
+  needDesktop(); // the pull itself always goes through the window, so check before the local commit too
   const save = changed.length ? `COMMIT your ${changed.length} changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then ` : "";
   announce(both
     ? `on ${branchNow()} through Studio Pro: ${save}PULL the server's ${theirs} newer commit(s) and combine them with your work by ${HOW[pass.combine]}. Nothing is pushed. If the two clash, the combine is backed out.`
