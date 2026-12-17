@@ -68,11 +68,59 @@ function run(script, args, ws) {
 // the text a probe printed under the label that starts with `label`
 const section = (out, label) => out.split(/^=== /m).find((s) => s.startsWith(label)) ?? "";
 
-test("only lib/mcp.mjs names depth in a ped_read_document call", () => {
-  const files = fs.readdirSync(PLUGIN, { recursive: true }).map(String).filter((f) => /\.(mjs|cjs|js|ps1|py)$/.test(f) && !/^test[\\/]|node_modules/.test(f));
+// Does a script send depth to ped_read_document? Looks at each call's argument block: the rest of its line, and while a
+// bracket opened there is still open, the lines after it. A depth key counts in any form: depth: / "depth": (JS, JSON,
+// Python dicts), depth= (Python kwargs, PowerShell hashtables), and JS shorthand { depth }. Comment lines are skipped.
+// Known misses: arguments built elsewhere and passed by name (const args = {..., depth}; call("ped_read_document", args)),
+// and a comment at the end of a code line inside the block.
+const COMMENT = /^\s*(\/\/|\/\*|\*|#|<#)/;
+const DEPTH_KEY = /["']?\bdepth\b["']?\s*(:|=(?!=))|[{,]\s*depth\s*[,}]/;
+function sendsDepth(src) {
+  const lines = src.split(/\r?\n/);
+  return lines.some((line, n) => {
+    const at = line.indexOf("ped_read_document");
+    if (at < 0 || COMMENT.test(line)) return false;
+    let open = 0, opened = false, block = "";
+    for (let k = n, text = line.slice(at); k < lines.length && k < n + 40; text = lines[++k]) {
+      if (k > n && COMMENT.test(text)) continue;
+      let end = text.length;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if ("({[".includes(c)) { open++; opened = true; }
+        else if (")}]".includes(c) && --open <= 0) { end = i + 1; break; }
+        else if (c === ";" && open <= 0) { end = i; break; }
+      }
+      block += `${text.slice(0, end)}\n`;
+      if (end < text.length || !opened || open <= 0) break;
+    }
+    return DEPTH_KEY.test(block);
+  });
+}
+
+test("the depth check finds every form of a depth key in a ped_read_document call, and skips comments and messages", () => {
+  const sends = {
+    "js shorthand": 'await c.call("ped_read_document", { documentType: t, depth });',
+    "quoted key": 'client.tool("ped_read_document", {"documentType": "X", "depth": 3})',
+    "mcp-call JSON argument": `node mcp-call.mjs 7796 ped_read_document '{"documentType":"X","depth":3}'`,
+    "multi-line object": 'call("ped_read_document", {\n  documentType: "X",\n  // a note\n  depth: 3,\n});',
+    "python kwarg": 'tool("ped_read_document", dict(documentType="X", depth=3))',
+    "powershell hashtable": 'Invoke-Mcp ped_read_document @{ documentType = "X"; depth = 3 }',
+  };
+  const harmless = {
+    "a comment": '// ped_read_document refuses depth: read path by path',
+    "a message": 'console.log("ped_read_document took depth, ok");',
+    "a lisp read in a comment": '# unlike ped_read_document, (read (T N :depth 4)) works',
+    "a call without depth, depth on the next statement": 'call("ped_read_document", { paths: ["/"] });\nconst depth = 3;',
+    "a list of tool names": 'const READ = new Set(["ped_read_document", "pg_read_page"]);\nconst x = { depth: 1 };',
+  };
+  for (const [k, v] of Object.entries(sends)) assert.equal(sendsDepth(v), true, k);
+  for (const [k, v] of Object.entries(harmless)) assert.equal(sendsDepth(v), false, k);
+});
+
+test("only lib/mcp.mjs sends depth in a ped_read_document call", () => {
+  const files = fs.readdirSync(PLUGIN, { recursive: true }).map(String).filter((f) => /\.(mjs|cjs|js|ps1|psm1|py)$/.test(f) && !/^test[\\/]|node_modules/.test(f));
   assert.ok(files.length > 50, "the plugin's scripts were found");
-  const senders = files.filter((f) => fs.readFileSync(path.join(PLUGIN, f), "utf8").split("ped_read_document").slice(1)
-    .some((after) => /\bdepth\b\s*[:,}]/.test(after.split(/;|\r?\n/)[0]))).map((f) => f.replaceAll("\\", "/"));
+  const senders = files.filter((f) => sendsDepth(fs.readFileSync(path.join(PLUGIN, f), "utf8"))).map((f) => f.replaceAll("\\", "/"));
   assert.deepEqual(senders, ["skills/studio-pro-authoring/scripts/lib/mcp.mjs"]);
 });
 
