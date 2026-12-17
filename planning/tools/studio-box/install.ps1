@@ -1,36 +1,38 @@
-# Installs the studio boxes' 11.12.6 opener: writes %USERPROFILE%\open-1112.ps1, the file the "Open Studio Pro (Titan Time)"
-# and "(throwaway)" tasks run, as a short script that calls open-1112.ps1 in this checkout. A different one already there
-# is kept beside it as open-1112.ps1.before-<time>.bak. Running it again changes nothing. It opens and closes nothing and
-# doesn't touch the tasks.
+# Installs the studio boxes' 11.12.6 opener: copies open-1112.ps1 from this folder to %USERPROFILE%\open-1112.ps1, the
+# file the "Open Studio Pro (Titan Time)" and "(throwaway)" tasks run (a different one already there is kept beside it as
+# open-1112.ps1.before-<time>.bak), and gives both tasks a time limit the launch's worst case fits in. Running it again
+# changes nothing. It opens and closes no Studio Pro and doesn't run the tasks. Re-run it to update the opener.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File <checkout>\planning\tools\studio-box\install.ps1
-#   -Repo <dir>     another checkout to call (default: the one this file is in, refused when that is a git worktree,
-#                   which goes away); -Target <file>  another file to write (the tests)
-param([string]$Repo, [string]$Target = (Join-Path $env:USERPROFILE 'open-1112.ps1'))
+#   -Target <file> another file to write (the tests); -Tasks the tasks to set; -TimeLimit their limit (PT1H)
+# The limit: the launcher's worst case is about 40 minutes (the opener's own wait for the launch lock, 10 minutes, then the
+# launcher's: checks, its 10-minute wait, 5 for the app's lock, 4 for MCP, the listener-table reads), so an hour.
+param([string]$Target = (Join-Path $env:USERPROFILE 'open-1112.ps1'), [string[]]$Tasks = @('Open Studio Pro (Titan Time)', 'Open Studio Pro (throwaway)'), [string]$TimeLimit = 'PT1H')
 $ErrorActionPreference = 'Stop'
-function Stop-Install([string]$Message) { [Console]::Error.WriteLine("install: $Message"); exit 1 }
-$given = [bool]$Repo
-if (-not $given) { $Repo = Join-Path $PSScriptRoot '..\..\..' }
-$Repo = [IO.Path]::GetFullPath($Repo).TrimEnd('\')
-# a worktree's .git is a file, a checkout's a folder
-if (-not $given -and -not (Test-Path -LiteralPath (Join-Path $Repo '.git') -PathType Container)) { Stop-Install "$Repo is a git worktree or no checkout; run this from the main checkout, or name one with -Repo" }
-$opener = Join-Path $Repo 'planning\tools\studio-box\open-1112.ps1'
-if (-not (Test-Path -LiteralPath $opener -PathType Leaf)) { Stop-Install "no opener at $opener; pull the checkout first" }
-$text = @(
-  '# Written by planning\tools\studio-box\install.ps1 in the mendix-agentic checkout; change the opener there, not here.'
-  "param([ValidateSet('tt', 'throwaway')][string]`$App = 'tt')"
-  "`$opener = '$($opener.Replace("'", "''"))'"
-  'if (-not (Test-Path -LiteralPath $opener)) { "$(Get-Date -f s) open-1112 ${App}: not opened, no opener at $opener (is the mendix-agentic checkout there?)"; exit 1 }'
-  '& $opener -App $App'
-  'exit $LASTEXITCODE'
-) -join "`r`n"
-$text += "`r`n"
+# a relative -Target is relative to PowerShell's location, not the process's
+$Target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Target)
+$source = Join-Path $PSScriptRoot 'open-1112.ps1'
+$text = [IO.File]::ReadAllText($source)
 $had = if (Test-Path -LiteralPath $Target) { [IO.File]::ReadAllText($Target) } else { $null }
-if ($had -ceq $text) { "already installed: $Target calls $opener"; exit 0 }
-if ($null -ne $had) {
-  $backup = "$Target.before-$(Get-Date -f 'yyyyMMdd-HHmmss-fff').bak"
-  Copy-Item -LiteralPath $Target -Destination $backup
-  "backed up: $backup"
+$failed = $false
+if ($had -ceq $text) { "already installed: $Target is $source" }
+else {
+  if ($null -ne $had) {
+    $backup = "$Target.before-$(Get-Date -f 'yyyyMMdd-HHmmss-fff').bak"
+    Copy-Item -LiteralPath $Target -Destination $backup
+    "backed up: $backup"
+  }
+  Copy-Item -LiteralPath $source -Destination $Target -Force
+  "installed: $Target (from $source)"
 }
-# with a byte-order mark, so Windows PowerShell reads a path with an accent in it as it was written
-[IO.File]::WriteAllText($Target, $text, (New-Object Text.UTF8Encoding $true))
-"installed: $Target calls $opener"
+foreach ($name in $Tasks) {
+  $t = try { Get-ScheduledTask -TaskName $name -ErrorAction Stop } catch { $null }
+  if (-not $t) { "NOTE no task '$name' on this machine; nothing set"; continue }
+  $was = "$($t.Settings.ExecutionTimeLimit)"
+  if ($was -eq $TimeLimit) { "task '$name': time limit already $TimeLimit"; continue }
+  try {
+    $t.Settings.ExecutionTimeLimit = $TimeLimit
+    $null = Set-ScheduledTask -InputObject $t -ErrorAction Stop
+    "task '$name': time limit $was -> $TimeLimit"
+  } catch { $failed = $true; "FAILED task '$name': its time limit is still $was ($($_.Exception.Message)). Set it in Task Scheduler: Settings, 'Stop the task if it runs longer than', 1 hour" }
+}
+if ($failed) { exit 1 }

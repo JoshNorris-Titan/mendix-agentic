@@ -1,7 +1,0 @@
-{
-  "version": "11.12.6",
-  "apps": {
-    "tt": { "mpr": "C:/Users/Josh/Mendix/Titan Time/main/Titan Timee.mpr", "workspace": "C:/Users/Josh/Mendix/Titan Time" },
-    "throwaway": { "mpr": "~/Mendix/spb-throwaway/SPB Throwaway.mpr", "openApp": "throwaway" }
-  }
-}
