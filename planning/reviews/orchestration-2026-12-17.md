@@ -68,3 +68,6 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Follow-up: close-app.ps1 refuses the throwaway (no workspace / no autonomous block); the agent closed its own Studio Pro by the lock's pid,
   CloseMainWindow. Needs a planning/tools close-app or an apps.json route.
 - MERGED SPB-112/140/148 (adf1c99) after review round 2 and my own re-run of the reviewer's probes (stale-race 0 overlaps x3, race 4 distinct ports, tier/nfkc probes as expected). Full tests on main running. Known limits documented: look-alike letters; markdown-wrapped `cosmetic` refuses (fail closed).
+- SPB-120/144 review 1: no path deletes a live lock; SPB-120 AC1-2, SPB-144 AC1-2 met. Sent back: opener ran the checkout's working tree (now: the
+  installed plugin release + an installed copy of the opener), task limit 15 min vs launcher worst case (installer sets it), empty/zeroed lock refused,
+  EnableMcpServer no longer switched on, "already open" for the wrong app, 8.3/relative path miss, CIM failure at sign-in, relative -Repo.
