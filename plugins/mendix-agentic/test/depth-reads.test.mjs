@@ -331,3 +331,18 @@ test("review 2: on 11.17 a depth past the script's cap of 8 is reported in cut, 
   assert.equal((await readDocumentFull(client, "DomainModels$DomainModel", "M", { path: "/entities/0/name", depth: 5 })).cut, 0);
   assert.deepEqual(scripts, ["(read (DomainModels$DomainModel M :depth 8))", "(read (DomainModels$DomainModel M :depth 8))"]);
 });
+
+test("review 6: find-affected-tests lists its exit codes, and nothing answering is exit 2, NO CONNECTION", async () => {
+  const src = fs.readFileSync(path.join(SCRIPTS, "find-affected-tests.mjs"), "utf8");
+  assert.match(src, /^\/\/ Exit codes: 0 .*\n\/\/ 2 usage .*NO CONNECTION.*couldn't be listed.*\n\/\/ .*/m);
+  const closed = http.createServer();
+  const port = await new Promise((resolve) => closed.listen(0, "127.0.0.1", () => resolve(closed.address().port)));
+  await new Promise((resolve) => closed.close(resolve));
+  const ws = workspace({});
+  try {
+    const r = await run("find-affected-tests.mjs", ["--port", port, "--module", "M", "--folder", "T", "M.SUB_X"], ws);
+    assert.equal(r.status, 2, r.out);
+    assert.match(r.out.trim(), new RegExp(`^NO CONNECTION on port ${port} \\(.+\\)`));
+    assert.doesNotMatch(r.out, /\n\s+at /);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
