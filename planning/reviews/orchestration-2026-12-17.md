@@ -45,3 +45,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 - SPB-133/135: branch worktree-agent-af65f7f5c38057ef5, 423d81f (133), b10da3c (135). Review running. READY FOR THE LANE: SPB-135's live
   read-only run (live-run.sh, port 7796) waits for the Studio Pro lane after SPB-150/190. Follow-up: screen-demo-live and phase-exit
   timing tests fail under load (one flaky-tests ticket).
+- SPB-112/140/148 review 2: earlier findings fixed; criteria met but CHANGELOG (release). Fix round 2 (last): stale-lock takeover race + release() deleting another's lock, doc line for a lock left by a killed setup, decisions-file suspect pattern refusing honest pricing-tier / Risk Score lines. After it: I re-run the reviewer's probes myself, then merge.
