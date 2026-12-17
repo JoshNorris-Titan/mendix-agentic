@@ -41,3 +41,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   will make the doctor warn on every upgrade on this box (and likely the laptop's *.moved-2026-12-09 backups) -> ticket / tell Josh.
   Known limits to document: Cyrillic look-alikes; mixed tiers naming no logic word. Follow-up: prune the machine list.
 - SPB-149 fix round 1 done (sb-run.ps1 SHA AD36AEC3...F73F; r1 backup sb-run.ps1.2026-12-17-r1.bak). Re-review running. Note: a killed task process now loses the script's output so far.
+- SPB-112/140/148 fix round 1 done: a1aee9f, 6a5090f, 306c41c, c63149d (folderKey dev:ino, setup lock, tests use a temp list, NFKC + re-tier suspects, docs). Re-review running. Pruning stays a follow-up (do it in setup under the lock).
