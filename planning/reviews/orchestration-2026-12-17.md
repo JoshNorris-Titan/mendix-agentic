@@ -97,3 +97,8 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 - SPB-120/144 last round: 1d6c363, efbfac4. My re-run of the reviewer's opener probes (with launch.mjs added to its stand-in plugins, which the final opener requires): S1-S4b, Q1-Q2, M1 all as wanted (orchestrator-recheck-round3.txt). Merge after the running full test.
 - MERGED SPB-120/144 (72b64d7). Full tests after the third merge (20e36fd): 1006 tests, 1000 pass, 0 fail. Opener tests 40/40 on main. Lane -> opener agent for the live proof.
 - Filed follow-ups SPB-195..205 (205 Talon laptop forward; 201 Studio Pro sign-in on box 2 needs Josh; 203 split from SPB-190, depends on 201, 202). Release 2.35.0 / starter 2.3.2 prepared on main under the release lock; waiting on SPB-144's live proof.
+- SPB-144 live proof, run 1: installed from main (old opener backed up, both tasks PT15M -> PT1H), Titan Time closed normally (no prompt), the
+  throwaway opened from the agent session -> ELEVATED, so the Titan Time task (normal level) refused "a Studio Pro whose version can't be read
+  (elevated?)" as designed. Restored: throwaway closed, Titan Time reopened by the task (pid 788, PROVEN). Titan Time's repo checked clean.
+  Run 2 (throwaway via its own task at normal level) running. Follow-up to file: agent sessions on this box run elevated, so every Studio Pro
+  an agent opens blocks normal-level launchers, including the sign-in task.

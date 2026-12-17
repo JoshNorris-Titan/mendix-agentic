@@ -101,3 +101,34 @@ open-studio-pro.ps1:44 char:3
 == stopped at step 5 (2026-12-17T17:58:00): the task refused because the throwaway's Studio Pro (pid 20476) was started from this agent session, which runs elevated (High Mandatory Level), so the task (a normal sign-in session) can't read its path: the suite's 'version can't be read' refusal. Titan Time is closed; restoring it: close the throwaway, then run the task again.
 closing the throwaway: lock pid 20476, command line names spb-throwaway\SPB Throwaway.mpr, title [SPB Throwaway (Main line ('main'), private server, Git)]
 throwaway closed: True; its lock present: False
+
+== Titan Time reopened by the task (2026-12-17T17:59:00): state Ready; result 0; took about 51 s
+-- open-1112.log (this run)
+2026-12-17T17:58:11 open-1112 tt
+suite: mendix-agentic 2.34.2 at C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2 (installed for C:\Users\Josh\Mendix\Titan Time (C:\Users\josh52\.claude))
+MCP server: already on for Studio Pro 11.12.6
+== Titan Time
+  checkout:   C:\Users\Josh\Mendix\Titan Time\main (branch main; the project's is main)
+  model:      C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr (last saved by Studio Pro 11.12.6)
+  studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+  mcp port:   7782
+  arguments:  (none)
+  model svc:  127.0.0.1:8782 (a new token for titan-time at launch)
+  free RAM:   9.9 GB (needs 1.5 GB)
+port: {"version":"11.12.6","before":7796,"after":7782,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-58-14-712Z.bak"}
+model service: 127.0.0.1:8782, token in C:\Users\josh52\AppData\Local\mendix-agentic\titan-time.model-token
+lock: Titan Time is held by studiopro pid 788
+mcp: {"port":7782,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+2026-12-17T17:58:57 open-1112 tt: open
+
+== end state (2026-12-17T17:59:03-06:00)
+pid 788 title [Titan Time (Main line ('main'), Git)] responding True
+-- which-app (Titan Time)
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 788
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+exit 0
