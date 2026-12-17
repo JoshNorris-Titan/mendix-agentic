@@ -17,8 +17,8 @@ function Stop-OnSignIn {
   if (-not $s) { return }
   # cancelled, it goes on to its Commit window (and may ask again); close them all, or Studio Pro won't close later
   # (ui.ps1 Close-AfterSignIn, shared with sp-merge.ps1: it waits until nothing more has opened, SPB-150)
-  $left = @(Close-AfterSignIn $p)
-  $still = if ($left) { " Studio Pro's $($left -join ', ') window is still open: press Cancel there first." } else { '' }
+  $r = Close-AfterSignIn $p
+  $still = if ($r.Why) { " $($r.Why): press Cancel there first." } else { '' }
   throw "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in' (a run can't). If the commit was already made, only the push is missing: push from Studio Pro, don't commit again.$still"
 }
 # SPB-050: an app with errors gets a Warning first ("The project contains errors. Do you still want to commit?"), or
