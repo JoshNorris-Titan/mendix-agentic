@@ -23,3 +23,8 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 ## Log
 
 - Talon Scheduler's reviewPort is 8812 (its own commit, pushed). Its laptop forward (18810 / 28810 -> 8810) still points at the old port: see the final report.
+- Baseline on main (5e0a786) while the agents started: 934 tests, 922 pass, 3 fail, 3 cancelled, 6 skipped. All six non-passes are screen-demo
+  video tests timing out at about 240 s under load (helpers page, tutorial, Playwright lag, subtitles, finish() MP4, cut vs subtitles).
+  Re-run them alone before merging.
+- SPB-149 (laptop sb-run.ps1): fixed and installed by its agent (backup C:\Users\Josh\sb-run.ps1.2026-12-17.bak); fresh review running.
+  Follow-ups: what wrote to stderr on 2026-12-11 is still unknown; sb-run's own exit code is always 0; optional UTF-8 output over SSH (needs Josh).

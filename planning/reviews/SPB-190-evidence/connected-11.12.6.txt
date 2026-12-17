@@ -70,3 +70,31 @@ after: HEAD da0aacf593 server da0aacf593 changed 0; ahead/behind 0/0
 == 5. save (save-app.ps1, the shipped script): on 11.12.6 every connection write saves itself (a model-service write moved the .mpr time at once), so there is nothing unsaved to save
 saved: C:/Users/josh52/Mendix/spb-throwaway-b/SPB Throwaway.mpr (studiopro pid 3988) at 15:43:14 by File > Save All
 exit 0
+
+== 6. pull with commits on both sides (SPB-150 round 5 left 1 here, the server has 1), clean checkout: rebase, not pushed; then push
+before: HEAD 911e0a0b01 server a4ee60848f changed 0
+Doing: on main through Studio Pro: PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: SPB Throwaway second copy (SPB-093)
+Checkout: C:\Users\josh52\Mendix\spb-throwaway-b
+Branch now: main
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at cf920ccfe0; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: HEAD cf920ccfe0 server a4ee60848f changed 0; ahead/behind 1/0
+  cf920cc Joshua Norris | SPB-150 round five: the suite's own Commit locally, server ahead
+  a4ee608 Joshua Norris | server: spb150-server-c.txt
+  da0aacf Joshua Norris | local changes saved before pull
+  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT
+before: HEAD cf920ccfe0 server a4ee60848f changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro
+Project: SPB Throwaway second copy (SPB-093)
+Checkout: C:\Users\josh52\Mendix\spb-throwaway-b
+Branch now: main
+pushed
+pushed 1 commit(s) on main
+exit=0
+after: HEAD cf920ccfe0 server cf920ccfe0 changed 0; ahead/behind 0/0
+  cf920cc Joshua Norris | SPB-150 round five: the suite's own Commit locally, server ahead
+  a4ee608 Joshua Norris | server: spb150-server-c.txt
+  da0aacf Joshua Norris | local changes saved before pull
+  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT
