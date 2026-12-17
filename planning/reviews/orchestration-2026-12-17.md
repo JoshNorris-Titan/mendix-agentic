@@ -77,3 +77,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   real unsaved change not shown, UIA timeout escapes. SPB-190 "connected" evidence ran through ui-override.ps1 (cancels the Sign In box): decide at
   close whether to split the rest into a ticket that waits for Josh's one-time Studio Pro sign-in on box 2.
 - SPB-150/190 fix round 1 done: 3bc22ee, 3c2506c, 58f1688 (15 s quiet, cap never clean, UIA timeout unsettled, all sign-in sites, docs name ui-override.ps1, 11.12.2 save corrected). Asked for one more: Wait-CommitClosed cancels only the Sign In box, never Studio Pro's own commit windows. Then re-review.
+- SPB-150/190: c784cd4 (Wait-CommitClosed cancels only the Sign In box). Re-review running.
