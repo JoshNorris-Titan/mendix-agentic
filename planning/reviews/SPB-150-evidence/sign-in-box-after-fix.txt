@@ -1,3 +1,7 @@
 == after the fix: this worktree's sp-merge.ps1 -Step commit -Local, real Sign In box (no saved sign-in), connected
 FAILED: Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again
 exit 1
+look 1 (5 s apart): windows open: []
+look 2 (5 s apart): windows open: []
+look 3 (5 s apart): windows open: []
+HEAD cf920cc, bare cf920cc, changed 2

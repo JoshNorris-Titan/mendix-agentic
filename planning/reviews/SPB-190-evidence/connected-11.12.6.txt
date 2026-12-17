@@ -98,3 +98,19 @@ after: HEAD cf920ccfe0 server cf920ccfe0 changed 0; ahead/behind 0/0
   a4ee608 Joshua Norris | server: spb150-server-c.txt
   da0aacf Joshua Norris | local changes saved before pull
   note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT
+
+== 7. commit and push the entity left by the SPB-150 fix check
+before: HEAD cf920ccfe0 server cf920ccfe0 changed 2
+Doing: COMMIT AND PUSH on main through Studio Pro (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB Throwaway second copy (SPB-093)
+Checkout: C:\Users\josh52\Mendix\spb-throwaway-b
+Branch now: main
+Commit message: SPB-190 connected check: commit and push again
+committed
+committed a497061a99 on main; pushed; Studio Pro note: yes
+exit=0
+after: HEAD a497061a99 server a497061a99 changed 0; ahead/behind 0/0
+  a497061 Joshua Norris | SPB-190 connected check: commit and push again
+  cf920cc Joshua Norris | SPB-150 round five: the suite's own Commit locally, server ahead
+  a4ee608 Joshua Norris | server: spb150-server-c.txt
+  note: {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"c1a3404b-9b19-4cc8-847b-461fecda4a95","UnitType":"DomainModels$DomainModel","UnitName":"","Module":"SPCommitT

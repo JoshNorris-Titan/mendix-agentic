@@ -1,0 +1,1 @@
+$ node --test plugins/mendix-agentic/test/screen-demo-live.test.mjs   (re-run alone)

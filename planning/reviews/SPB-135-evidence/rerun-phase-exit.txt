@@ -1,0 +1,24 @@
+$ node --test plugins/mendix-agentic/test/phase-exit.test.mjs   (re-run alone)
+✔ left-running lines parse into the run record's shape (4.0872ms)
+✔ the runner moves on when the process exits, though a child it left still holds its output (695.3507ms)
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (13787.6462ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (5812.5166ms)
+✔ a review page server the session left running is kept, and named as kept (12401.1505ms)
+✔ the suite's own hook still running as the session exits (the backup push) is kept (14140.3014ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (14130.5684ms)
+✔ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (24353.4366ms)
+✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (14129.5935ms)
+✔ an ended session whose result is an error exits 1 (11359.6686ms)
+✔ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (13758.9695ms)
+✔ ended-by-the-run lines parse (0.2189ms)
+✔ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (11785.4569ms)
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (18033.1528ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154712.8183
+exit 0

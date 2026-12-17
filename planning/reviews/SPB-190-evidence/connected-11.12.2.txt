@@ -1,0 +1,71 @@
+== Studio Pro 11.12.2, proof copy C:/Users/josh52/Mendix/spb-190-proof (cloned from WebCoQuote Sales-main, remote = local bare spb-190-proof-remote.git only), MCP 7808
+origin	C:/Users/josh52/Mendix/spb-190-proof-remote.git (fetch)
+origin	C:/Users/josh52/Mendix/spb-190-proof-remote.git (push)
+
+== 1. save (the shipped save-app.ps1) with a really unsaved change: a new module and entity over MCP
+.mpr time before: 2026-12-17 15:23:37.978503700 -0600
+Module 'ZZ_SPB190' created successfully.
+SUCCESS: Applying operations (1)
+.mpr time 10 s after the writes: 2026-12-17 16:01:00.987532200 -0600; git sees 6 changed
+saved: C:/Users/josh52/Mendix/spb-190-proof/Sales.mpr (studiopro pid 12404) at 16:01:24 by File > Save All
+exit 0
+.mpr time after: 2026-12-17 16:01:24.051325200 -0600; git sees 6 changed
+
+== 2. commit (Commit and Push)
+before: HEAD caeb3de53b server caeb3de53b changed 6
+Doing: COMMIT AND PUSH on main through Studio Pro (10 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+Commit message: SPB-190 connected check on 11.12.2: commit and push a new module
+REFUSED: FAILED: ERRORS: the app has errors, so nothing was committed (Studio Pro asked whether to commit anyway and was answered No). Fix them (check-all.mjs, mx check), then commit again.. Nothing was committed: put right what stopped it, then run the commit again
+exit=1
+after: HEAD caeb3de53b server caeb3de53b changed 6; ahead/behind 0/0
+  caeb3de Joshua Norris | JJ4784-63 RFQ worklist boxes and view counts update right after a line is saved
+  7db8829 Mike Ward | Industry changes
+  8a56815 Mike Ward | Add the auto numbering of material number to be an incremented number of REATAIL-00000001
+  note: {"BranchName":"","ModelerVersion":"11.12.2","ModelChanges":[{"Status":"Modified","UnitID":"4e70063d-53e1-477a-ab92-6b763330c293","UnitType":"Settings$ProjectSettings","UnitName":"","Module":""},{"Stat
+
+Studio Pro's Error List (View > Error List) on the copy: 2 errors, both this machine's 11.12.2 setup, not the app (mx check: 0 errors):
+  CE6208 The Java Development Kit (JDK) configured in preferences does not match the Java version of the project (which is Java 21). | Runtime settings
+  CE9803 Java dependency synchronization failed: Unknown dependency synchronization error.
+So Studio Pro asks 'The project contains errors. Do you still want to commit?' and the suite answers No (SPB-050), as above. Not fixed: it is 11.12.2's JDK preference on this machine, which WebCoQuote here shares.
+
+== 3. push: the saved change committed on the command line in the proof copy (setup only, no Studio Pro note), then vc.mjs push through Studio Pro
+warning: in the working copy of 'themesource/zz_spb190/native/design-properties.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/zz_spb190/native/main.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/zz_spb190/settings.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/zz_spb190/web/design-properties.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/zz_spb190/web/main.scss', LF will be replaced by CRLF the next time Git touches it
+made 9c70f13 here
+before: HEAD 9c70f135ba server caeb3de53b changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+pushed
+pushed 1 commit(s) on main
+exit=0
+after: HEAD 9c70f135ba server 9c70f135ba changed 0; ahead/behind 0/0
+  9c70f13 Joshua Norris | SPB-190 proof setup: ZZ_SPB190 module (command line)
+  caeb3de Joshua Norris | JJ4784-63 RFQ worklist boxes and view counts update right after a line is saved
+  7db8829 Mike Ward | Industry changes
+  note: {"BranchName":"(unknown)","ModelerVersion":"(unknown)","ModelChanges":[],"RelatedStories":[],"SolutionVersion":"","MPRFormatVersion":"","HasModelerVersion":false}
+
+== 4. pull: the server 1 ahead, checkout clean
+server main now 7e6948276a3d4010304faf19781257a59ad68da6
+before: HEAD 9c70f135ba server 7e6948276a changed 0
+Doing: PULL the latest from the server into main through Studio Pro
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+updated
+pulled 1 commit(s); main at 7e6948276a; nothing pushed; Studio Pro note: MISSING
+exit=0
+after: HEAD 7e6948276a server 7e6948276a changed 0; ahead/behind 0/0
+  7e69482 Joshua Norris | server: spb190-server-a.txt
+  9c70f13 Joshua Norris | SPB-190 proof setup: ZZ_SPB190 module (command line)
+  caeb3de Joshua Norris | JJ4784-63 RFQ worklist boxes and view counts update right after a line is saved
+error: no note found for object 7e6948276a3d4010304faf19781257a59ad68da6.
+  note: 
+C:/Users/josh52/Mendix/spb-190-proof/spb190-server-a.txt

@@ -28,3 +28,6 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Re-run them alone before merging.
 - SPB-149 (laptop sb-run.ps1): fixed and installed by its agent (backup C:\Users\Josh\sb-run.ps1.2026-12-17.bak); fresh review running.
   Follow-ups: what wrote to stderr on 2026-12-11 is still unknown; sb-run's own exit code is always 0; optional UTF-8 output over SSH (needs Josh).
+- SPB-149 review 1 (fresh reviewer): both criteria met. Sent back: (1) the time limit no longer stops the script if sb-run dies,
+  (2) a missing or unparsable script reports exit 0, (3) a child holding the log leaves it in %TEMP%, (5) one failed Task Scheduler
+  query ends the wait. (4) a task that never starts waits the full timeout: known limit, not a regression. Fix round 1 running.
