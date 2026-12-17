@@ -37,7 +37,8 @@ if ($Step -notin 'abort', 'conclude') { try { Assert-DesktopConnected $p } catch
 function Expect([string[]]$names, [int]$seconds) {
   $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }
-  if ($d.Current.Name -eq 'Sign In') { try { Press (Find-In $d 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
+  # cancelled, Studio Pro goes on to open the step's window anyway (SPB-150): close that too, so nothing is left holding it
+  if ($d.Current.Name -eq 'Sign In') { Fail (Get-SignInRefusal (Close-AfterSignIn $p)) }
   # an Error box: close it (it has OK or Close) and fail with Studio Pro's own words
   if ($d.Current.Name -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
   $d

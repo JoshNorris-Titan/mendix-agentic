@@ -16,16 +16,10 @@ function Stop-OnSignIn {
   $s = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
   if (-not $s) { return }
   # cancelled, it goes on to its Commit window (and may ask again); close them all, or Studio Pro won't close later
-  for ($i = 0; $i -lt 10; $i++) {
-    $w = @(Get-Dialogs $p | Where-Object { $_.Current.Name -in 'Sign In', 'Commit', 'Prepare commit', 'Committing', 'Pushing', 'Error' })
-    if (-not $w) { break }
-    foreach ($d in $w) {
-      $c = Find-In $d 'Cancel' $CT::Button; if (-not $c) { $c = Find-In $d 'OK' $CT::Button }
-      try { if ($c) { Press $c } else { $d.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } } catch {}
-    }
-    Start-Sleep -Seconds 3
-  }
-  throw "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in' (a run can't). If the commit was already made, only the push is missing: push from Studio Pro, don't commit again"
+  # (ui.ps1 Close-AfterSignIn, shared with sp-merge.ps1: it waits until nothing more has opened, SPB-150)
+  $left = @(Close-AfterSignIn $p)
+  $still = if ($left) { " Studio Pro's $($left -join ', ') window is still open: press Cancel there first." } else { '' }
+  throw "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in' (a run can't). If the commit was already made, only the push is missing: push from Studio Pro, don't commit again.$still"
 }
 # SPB-050: an app with errors gets a Warning first ("The project contains errors. Do you still want to commit?"), or
 # after the button: answered No, never Yes, and the step fails naming why (ui.ps1 Get-CommitWarningRefusal)

@@ -165,6 +165,21 @@ Fix: give the copy a local bare repo as its remote, never the team server:
 `git init --bare <copy>-remote.git`, then in the copy `git remote set-url origin <path to that bare repo>`
 (or `git remote add origin ...` if it has none).
 
+## Commit locally and the version-control sign-in box on 11.12.6 (SPB-150, 2026-12-17)
+
+`spb-throwaway-b` on studio-box-2, a local bare remote, a Windows user with no saved version-control sign-in. Each
+UI step logged with HEAD and the bare remote's `main` read after it. Evidence: `planning/reviews/SPB-150-evidence/`.
+
+| What | Result |
+|---|---|
+| **Commit locally** (the unnamed arrow beside Commit and Push, then its menu item), server level, model change, multi-word message; again with quotes, `&`, `%` and a colon in it | Committed here only: HEAD moved, the bare remote's `main` didn't, the commit isn't in the bare at all; message kept exactly; Studio Pro's `mx_metadata` note on it. |
+| The same with the **server one commit ahead** (the main button reads Commit and combine) | Committed here only, on top of the old HEAD (3 ahead, 1 behind afterwards); nothing pushed or combined. Studio Pro fetched first, so `origin/main` moved to the server's commit. |
+| The suite's own `sp-merge.ps1 -Step commit -Local`, server ahead; and `vc.mjs pull`'s commit-first | Same: `committed locally`, nothing reached the bare. With SPB-047's rounds (laptop, saved sign-in) that is 8 local commits through this menu, none pushed. |
+| Commit locally with the **message box left empty** | Nothing committed: the Commit window stays open with "Please enter a descriptive commit message." Studio Pro doesn't fill in a message of its own. |
+| `BranchName` in the commit's note | `""` for Commit locally **and** for Commit and Push, so the note can't tell afterwards which button made a commit. |
+| Brookfield's commit on 2026-12-11 (Team Server remote: "changes" and pushed, after the script chose Commit locally) | **Not reproduced.** Neither the message nor the push happens through this menu on a local remote. Not tried against a real Team Server: don't use Commit locally on a real project's checkout as a no-push guarantee beyond what `vc.mjs pull` already does. |
+| **The Sign In box** ("Please enter the username and password for the version control server", App repository address `file:///…-remote.git`, Username, Password, Keep me signed in Yes/No, Sign in, Cancel; no automation ids) | Shows at Version Control > Commit over Prepare commit, and again after Commit locally is pressed, even for a local remote. **Cancel doesn't end the step:** Studio Pro opens its Commit window about 4 s later anyway, and a commit or push to a local remote then goes through. Before SPB-150, `sp-merge.ps1` failed at once and left that Commit window open; it now cancels the box and every window that follows it (`ui.ps1` `Close-AfterSignIn`, shared with `sp-commit.ps1`), and the step fails naming the sign-in. A real Team Server with no sign-in wasn't tried. |
+
 ## Import and export mappings (SPB-029, 2026-11-16)
 
 | What | 11.12.6 | 11.12.2 | 11.15.0 |

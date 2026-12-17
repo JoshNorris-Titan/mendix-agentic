@@ -174,6 +174,32 @@ function Find-Button($d, [string]$name) {
     (Read-Uia $_ IsEnabled) -and @(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) "the text of a button" { ((Read-Uia $_ Name) -replace '_', '') -eq $name }).Count }
 }
 
+# Studio Pro's version-control Sign In box (no saved sign-in for the server): only a person can answer it, so it is
+# cancelled. Cancelling it doesn't end the step: Studio Pro goes on to "Prepare commit" and then opens its Commit window
+# a few seconds later (11.12.6, SPB-150), and a window left open holds Studio Pro (the next menu step, a save, closing
+# it). So this presses Cancel (or OK on an Error) on the Sign In box and on every window the step opens after it, until
+# none has shown for $quiet seconds, at most $seconds. Returns the names of any still open (empty when all closed).
+# sp-commit.ps1 and sp-merge.ps1 share it.
+function Close-AfterSignIn($p, [int]$quiet = 8, [int]$seconds = 60) {
+  $names = 'Sign In', 'Prepare commit', 'Commit', 'Committing', 'Pushing', 'Error'
+  $until = (Get-Date).AddSeconds($seconds); $calm = (Get-Date).AddSeconds($quiet)
+  do {
+    $w = @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in $names })
+    foreach ($d in $w) {
+      $c = Find-In $d 'Cancel' $CT::Button; if (-not $c) { $c = Find-Button $d 'OK' }
+      try { if ($c) { Press $c } else { $d.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } } catch {}
+    }
+    if ($w) { $calm = (Get-Date).AddSeconds($quiet) }
+    Start-Sleep -Milliseconds 500
+  } until ((Get-Date) -gt $calm -or (Get-Date) -gt $until)
+  @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -in $names } | Select-Object -Unique)
+}
+# the failure for a step that met the Sign In box, after Close-AfterSignIn; "still open" when it couldn't close them all
+function Get-SignInRefusal([string[]]$left) {
+  $m = "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again"
+  if ($left) { "$m. Studio Pro's $($left -join ', ') window is still open: press Cancel there first" } else { $m }
+}
+
 # SPB-050: when the app has errors, Studio Pro's Commit asks a Warning, "The project contains errors. Do you still
 # want to commit?" (_Yes / _No, named only by their text; seen on 11.15), before its Commit window or after. Never Yes:
 # an app with errors isn't committed (the ticket's recommended answer, taken under the run's standing pre-approval).
