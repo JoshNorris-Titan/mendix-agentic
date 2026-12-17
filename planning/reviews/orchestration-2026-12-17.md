@@ -58,3 +58,8 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Follow-ups: Brookfield "changes"+pushed commit unexplained; Sign In box after a step started (Wait-CommitClosed, pull) times out with wrong reason;
   11.12.2 JDK preference vs Java 21 on box 2 (likely WebCoQuote too); SPB-190 on 11.15/11.17. Left: spb-190-proof(+remote.git), 11.12.6 MCP port setting 7805.
 - Lane: SPB-135 live read-only run now; then SPB-120/144 live proof after its review.
+- SPB-133/135 review 1: SPB-133 met; SPB-135 AC1-2 met. Sent back (after its live run): whole-read error passed on as a result (false "no test
+  mentions it"), silent 11.17 depth cap, JSON pointer escaping, empty path / trailing slash, static depth test blind spots, exit codes in the header.
+  Release: correct the 2.34.2 CHANGELOG note that says app-run, find-affected-tests and probe-*.mjs are still refused on 11.12.6.
+- SPB-149 review 2: earlier findings fixed, both criteria met. Last fix round: output lost when the task process is killed (buffered log),
+  #requires/blocked script exits 0, .cmd scripts refused by the parse check, -TimeoutMin 0, grace-period race, parent-PID reuse.

@@ -1,0 +1,22 @@
+# review round 2, fix A: a stale lock is taken over by one waiter only; release() removes only its own lock
+$ node --test --test-name-pattern="setup lock" plugins/mendix-agentic/test/setup-ids.test.mjs   # lock of c63149d
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (217.7763ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (8330.5897ms)
+✖ the setup lock: an owner that was taken over lets the new owner's lock be (515.5401ms)
+ℹ pass 2
+ℹ fail 1
+✖ failing tests:
+✖ the setup lock: an owner that was taken over lets the new owner's lock be (515.5401ms)
+  AssertionError [ERR_ASSERTION]: a's release left b's lock
+
+$ same, new code
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (262.4968ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (8486.6127ms)
+✔ the setup lock: an owner that was taken over lets the new owner's lock be (882.7686ms)
+ℹ pass 3
+ℹ fail 0
+
+# the reviewer's probe, review-112/stale-race.mjs (5 rounds, 6 waiters on a stale lock, 300 ms holds), twice each
+## lock of c63149d
+overlapping lock holds in 5 rounds of 6: 2
+overlapping lock holds in 5 rounds of 6: 1

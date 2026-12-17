@@ -1,0 +1,168 @@
+SPB-135 criterion 3: live read-only run, 11.12.6 throwaway (C:\Users\josh52\Mendix\spb-throwaway, MCP port 7796,
+studiopro pid 15940), 2026-12-17, studio-box-2, scripts from worktree branch at b10da3c. No writes were sent.
+
+SUMMARY: every changed script's document read succeeded on 11.12.6.
+- Each "DEPTH REFUSED by the connection" line below is the probe recording 11.12.6's own refusal of `depth` (it
+  refuses the key). The read then went on path by path through readDocument, and that read is the OK line after it.
+- navigation (probe-readonly): OK, read path by path, 1 call.
+- /entities/0/accessRules of MyFirstModule's domain model (probe-writes 5g/5i read, same function and arguments):
+  OK, read path by path, 2 calls; entity ZZ_AccessItem's rule with its member accesses.
+- find-affected-tests: read all 3 microflows in MyFirstModule path by path, no depth refusal reached the user, no
+  "not fully read" warning; MyFirstModule.MF_SPB021_Target is found in 2 bodies (itself and MF_SPB021_Caller, which
+  calls it), so the bodies were really read (last run below).
+- Expected ERRORs, not depth failures: Settings$ProjectSettings, Security$ProjectSecurity and Security$ModuleSecurity
+  answer "Unknown document type" on 11.12.6 (tested-limits.md: not reachable over 11.12.6's connection). The depth
+  refusal is handled first; the ERROR is the document type itself.
+- app-run.mjs --status stops at NO HANDLER (11.12.x has no execute_handler) before any settings read, so its read
+  can't run live here; its read is the Settings$ProjectSettings probeRead at depth 3 (Unknown document type, as above).
+- The other probe-readonly lines (glob/read_file roots, snippet/layout/nanoflow types, ped_get_schema `kind`) are
+  11.12.6's own answers to tools this ticket didn't change.
+================================================================================================================
+$ node probe-readonly.mjs 7796 MyFirstModule
+=== skills available to the connection: glob {"pattern":"/skills/**/SKILL.md"}
+OK (5 ms)
+ERROR: No virtual file system plugin matches "/skills/**/SKILL.md". Patterns must start with a registered root followed by "/". Available roots: /jsactions, /theme, /pagegen/customWidgetsVFS, /themesource, /pagegen/appearanceVFSPlugin.
+
+=== version-control status: read_file {"path":"/version-control/status.json"}
+OK (6 ms)
+ERROR: No virtual file system plugin matches "/version-control/status.json". Patterns must start with a registered root followed by "/". Available roots: /jsactions, /theme, /pagegen/customWidgetsVFS, /themesource, /pagegen/appearanceVFSPlugin.
+
+=== uncommitted changes: read_file {"path":"/version-control/changes.json"}
+OK (4 ms)
+ERROR: No virtual file system plugin matches "/version-control/changes.json". Patterns must start with a registered root followed by "/". Available roots: /jsactions, /theme, /pagegen/customWidgetsVFS, /themesource, /pagegen/appearanceVFSPlugin.
+
+=== find snippets: ped_find_document {"moduleName":"MyFirstModule","documentType":"Pages$Snippet"}
+OK (4 ms)
+ERROR: Unknown document type 'Pages$Snippet'. Did you mean: Pages$Page?
+
+=== find layouts (Atlas_Core): ped_find_document {"moduleName":"Atlas_Core","documentType":"Pages$Layout"}
+OK (3 ms)
+ERROR: Unknown document type 'Pages$Layout'. Did you mean: Pages$Page?
+
+=== find nanoflows: ped_find_document {"moduleName":"MyFirstModule","documentType":"Microflows$Nanoflow"}
+OK (4 ms)
+ERROR: Unknown document type 'Microflows$Nanoflow'. Did you mean: Microflows$Microflow?
+
+=== snippet / nanoflow / layout create schemas: ped_get_schema {"elementTypes":["Pages$Snippet","Microflows$Nanoflow","Pages$Layout"]}
+OK (4 ms)
+{"schemas":[{"elementType":"Pages$Snippet","schema":{"type":"$constructor","elementType":"Pages$Snippet","properties":{"name":{"type":"string"}}}},{"elementType":"Microflows$Nanoflow","schema":{"description":"Nanoflow document: a flow intended for client-side execution.","type":"$constructor","elementType":"Microflows$Nanoflow","properties":{"name":{"type":"string"}}}},{"elementType":"Pages$Layout","schema":{"type":"$constructor","elementType":"Pages$Layout","properties":{"name":{"type":"string"}}}}]}
+
+=== project settings: readDocument {"documentType":"Settings$ProjectSettings","depth":2}
+DEPTH REFUSED by the connection: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "depth"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"depth\""
+  }
+]
+ERROR (89 ms) ped_read_document: ERROR: Unknown document type 'Settings$ProjectSettings'. 
+
+=== project security: readDocument {"documentType":"Security$ProjectSecurity","depth":1}
+DEPTH REFUSED by the connection: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "depth"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"depth\""
+  }
+]
+ERROR (22 ms) ped_read_document: ERROR: Unknown document type 'Security$ProjectSecurity'. 
+
+=== navigation: readDocument {"documentType":"Navigation$NavigationDocument","depth":1}
+DEPTH REFUSED by the connection: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "depth"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"depth\""
+  }
+]
+OK (105 ms) read path by path, 1 call(s)
+{"$Type":"Navigation$NavigationDocument","profiles":[{"$QualifiedName":"Responsive","$Type":"Navigation$NavigationProfile"}]}
+
+=== module security methods: ped_get_schema {"elementTypes":["Security$ModuleSecurity","DomainModels$AccessRule"],"kind":"element"}
+TOOL ERROR (3 ms)
+MCP error -32602: Input validation error: Invalid arguments for tool ped_get_schema: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "kind"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"kind\""
+  }
+]
+
+exit 0
+
+$ node app-run.mjs --status --mcp-port 7796
+NO HANDLER: this Studio Pro's connection has no execute_handler (11.12.x); it can't report the app's status here; check http://localhost:8080/ (or the configured port) in a browser.
+exit 2
+
+$ node find-affected-tests.mjs --port 7796 --module MyFirstModule --folder "" --all MyFirstModule.Nothing
+SOURCE   live model over the connection on port 7796; 3 test microflows under MyFirstModule / 
+
+MyFirstModule.Nothing: no test mentions it (MISSING unless the change ships uncovered on purpose)
+
+3 test(s) mention none of the names.
+exit 0
+
+reads of probe-writes.mjs (5b/5d, 5g/5i) and app-run.mjs (project settings), by the same function
+=== {"documentType":"Security$ModuleSecurity","documentName":"MyFirstModule","depth":2}
+DEPTH REFUSED by the connection: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "depth"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"depth\""
+  }
+]
+ERROR (91 ms) ped_read_document: ERROR: Unknown document type 'Security$ModuleSecurity'. 
+
+=== {"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","path":"/entities/0/accessRules","depth":2}
+DEPTH REFUSED by the connection: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "depth"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"depth\""
+  }
+]
+OK (180 ms) read path by path, 2 call(s)
+[{"$Type":"DomainModels$AccessRule","memberAccesses":[{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_AccessItem.Label","association":"","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_AccessItem.Amount","association":"","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","attribute":"","association":"MyFirstModule.ZZ_AccessItem_ZZ_AccessItemGroup","accessRights":"None"}],"moduleRoles":["MyFirstModule.User"],"documentation":"R1 baseline","allowCreate":false,"allowDelete":false,"defaultMemberAccessRights":"None","xPathConstraintCaption":"","xPathConstraint":"[Label != empty]"}]
+
+=== {"documentType":"Settings$ProjectSettings","depth":3}
+DEPTH REFUSED by the connection: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "depth"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"depth\""
+  }
+]
+ERROR (31 ms) ped_read_document: ERROR: Unknown document type 'Settings$ProjectSettings'. 
+
+exit 0
+
+$ node find-affected-tests.mjs --port 7796 --module MyFirstModule --folder "" --all MyFirstModule.MF_SPB021_Target   (a name one flow calls: shows the bodies were read)
+SOURCE   live model over the connection on port 7796; 3 test microflows under MyFirstModule / 
+
+MyFirstModule.MF_SPB021_Target: 2 test(s)
+  MyFirstModule.MF_SPB021_Target
+  MyFirstModule.MF_SPB021_Caller
+
+1 test(s) mention none of the names.
+exit 0
