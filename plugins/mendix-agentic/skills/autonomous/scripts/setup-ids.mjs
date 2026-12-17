@@ -84,22 +84,59 @@ export function listWorkspace(ws, localAppData = process.env.LOCALAPPDATA) {
 // holds this lock, so two at once can't both take the free review port. A lock older than staleMs is a setup that died.
 // Returns { release, why }: why is set when it ran without the lock (no LOCALAPPDATA, a folder it can't write, a wait
 // past waitMs), which is never a reason to stop.
+// The lock holds a token of its own (pid and a random part). The lock is only ever removed while holding a second,
+// short-lived lock, setup.lock.break, and only after reading it again under that lock: by its owner (release(), when
+// the token is still its own) or by a waiter taking over a stale one (the same token it judged stale). So two setups
+// can't both take over one stale lock, and an owner that was taken over can't remove the new owner's lock. Creating the
+// lock needs no break lock: it only ever succeeds when there is none. Known limit: a setup killed in the millisecond it
+// holds the break lock leaves it, and the next one takes it over after 10 s.
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const readText = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return null; } };
+// runs fn holding setup.lock.break; false when it couldn't get it within waitMs
+function underBreakLock(file, fn, waitMs = 5000) {
+  const brk = `${file}.break`;
+  const until = Date.now() + waitMs;
+  for (;;) {
+    try { fs.writeFileSync(brk, `${process.pid}\n`, { flag: "wx" }); break; } catch (e) { if (e.code !== "EEXIST") return false; }
+    try { if (Date.now() - fs.statSync(brk).mtimeMs > 10000) fs.rmSync(brk, { force: true }); } catch {}
+    if (Date.now() > until) return false;
+    pause(5 + Math.floor(Math.random() * 20));
+  }
+  try { fn(); } finally { try { fs.rmSync(brk, { force: true }); } catch {} }
+  return true;
+}
 export function lockMachine(localAppData = process.env.LOCALAPPDATA, { waitMs = 30000, staleMs = 60000 } = {}) {
   const none = (why) => ({ release() {}, why });
   if (!isFullPath(localAppData)) return none("LOCALAPPDATA isn't set to a full path");
   const file = path.join(listDir(localAppData), "setup.lock");
   try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch (e) { return none(e.message); }
+  const token = `${process.pid} ${crypto.randomBytes(8).toString("hex")}\n`;
   const until = Date.now() + waitMs;
   for (;;) {
     try {
-      fs.writeFileSync(file, `${process.pid}\n`, { flag: "wx" });
+      fs.writeFileSync(file, token, { flag: "wx" });
       let held = true;
-      return { release() { if (held) { held = false; try { fs.rmSync(file, { force: true }); } catch {} } }, why: null };
+      const release = () => {
+        if (!held) return;
+        held = false;
+        // only its own lock: one taken over as stale belongs to someone else now
+        const mine = () => { if (readText(file) === token) fs.rmSync(file, { force: true }); };
+        try { if (!underBreakLock(file, mine)) mine(); } catch {}
+      };
+      return { release, why: null };
     } catch (e) {
       if (e.code !== "EEXIST") return none(e.message);
     }
-    try { if (Date.now() - fs.statSync(file).mtimeMs > staleMs) { fs.rmSync(file, { force: true }); continue; } } catch { continue; }
+    let st = null;
+    try { st = fs.statSync(file); } catch { continue; }
+    if (Date.now() - st.mtimeMs > staleMs) {
+      const judged = readText(file);
+      underBreakLock(file, () => {
+        // still the very lock judged stale: nobody released it or took it over meanwhile
+        try { const now = fs.statSync(file); if (readText(file) === judged && now.mtimeMs === st.mtimeMs) fs.rmSync(file, { force: true }); } catch {}
+      });
+      continue;
+    }
     if (Date.now() > until) return none(`another setup has held ${file} for over ${Math.round(waitMs / 1000)} s`);
     pause(25 + Math.floor(Math.random() * 75));
   }

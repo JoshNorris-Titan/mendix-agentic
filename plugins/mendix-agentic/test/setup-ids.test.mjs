@@ -176,6 +176,56 @@ test("the setup lock: a stale one is taken over; one held past the wait runs wit
   } finally { p.done(); }
 });
 
+// SPB-140 review round 2: a stale lock is taken over by one waiter only, and a taken-over owner can't remove the new one
+test("the setup lock: six waiters on a stale lock hold it one at a time", async () => {
+  const p = parent();
+  const IDS = pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href;
+  try {
+    let overlaps = 0;
+    for (let round = 0; round < 3; round++) {
+      const lad = fs.mkdtempSync(path.join(p.dir, "lad-"));
+      const lockFile = path.join(lad, "mendix-agentic", "workspaces", "setup.lock");
+      fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+      fs.writeFileSync(lockFile, "1\n");
+      const old = new Date(Date.now() - 120000);
+      fs.utimesSync(lockFile, old, old);
+      const go = Date.now() + 1500;
+      const holds = await Promise.all([...Array(6)].map(() => new Promise((done) => {
+        let out = "";
+        const c = spawn(process.execPath, ["--input-type=module", "-e", `const ids = await import(${JSON.stringify(IDS)}); while (Date.now() < ${go}) {} const l = ids.lockMachine(${JSON.stringify(lad)}); const a = Date.now(); while (Date.now() < a + 200) {} console.log(JSON.stringify({ a, b: Date.now(), why: l.why })); l.release();`]);
+        c.stdout.on("data", (d) => { out += d; });
+        c.on("exit", () => done(JSON.parse(out)));
+      })));
+      const got = holds.filter((h) => !h.why).sort((x, y) => x.a - y.a);
+      assert.equal(got.length, 6);
+      for (let i = 1; i < got.length; i++) if (got[i].a < got[i - 1].b) overlaps++;
+    }
+    assert.equal(overlaps, 0, "two setups held the lock at once");
+  } finally { p.done(); }
+});
+
+test("the setup lock: an owner that was taken over lets the new owner's lock be", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    const a = ids.lockMachine(p.lad, { staleMs: 300 });
+    assert.equal(a.why, null);
+    await new Promise((r) => setTimeout(r, 500));
+    const b = ids.lockMachine(p.lad, { staleMs: 300, waitMs: 2000 });
+    assert.equal(b.why, null);
+    a.release();
+    assert.equal(fs.existsSync(lockFile), true, "a's release left b's lock");
+    assert.match(ids.lockMachine(p.lad, { waitMs: 200 }).why, /another setup has held/);
+    b.release();
+    assert.equal(fs.existsSync(lockFile), false);
+    // a lock this process never held isn't removed by a release that didn't get it
+    fs.writeFileSync(lockFile, "999999 x\n");
+    ids.lockMachine(p.lad, { waitMs: 100 }).release();
+    assert.equal(fs.existsSync(lockFile), true);
+  } finally { p.done(); }
+});
+
 test("a given app id or port that collides is refused and nothing is written", () => {
   const p = parent();
   try {
