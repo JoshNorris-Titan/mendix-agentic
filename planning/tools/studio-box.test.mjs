@@ -23,6 +23,7 @@ function suiteAt(configDir, version) {
   const osp = path.join(configDir, "plugins", "cache", "mendix-agentic", "mendix-agentic", version, "skills", "open-studio-pro", "scripts");
   fs.mkdirSync(osp, { recursive: true });
   fs.copyFileSync(CORE, path.join(osp, "launch-core.ps1"));
+  fs.writeFileSync(path.join(osp, "launch.mjs"), "// stand-in\n");
   fs.writeFileSync(path.join(osp, "open-studio-pro.ps1"), `param([string]$Workspace)\n"LAUNCHER ${version} workspace=[$Workspace]"\nif ($env:STAND_IN_FAIL) { throw 'stand-in refusal' }\nexit 0\n`);
   return path.dirname(path.dirname(path.dirname(osp)));
 }
@@ -91,7 +92,7 @@ test("the suite is the one installed for the workspace, else the version its pro
   fs.rmSync(path.join(f.home, ".claude"), { recursive: true }); fs.rmSync(other, { recursive: true });
   const none = open(f);
   assert.equal(none.status, 1, none.out);
-  assert.match(none.out, /not opening tt: no installed mendix-agentic plugin found/);
+  assert.match(none.out, /not opening tt: no complete mendix-agentic plugin installed/);
 }));
 
 test("a launcher's refusal is in the output and the exit code", opts, () => withFixture({}, (f) => {
@@ -109,7 +110,7 @@ test("already open only when the lock's Studio Pro 11.12.6 names this app or no 
   assert.match(early.out, /pid 4242 was started on it and doesn't hold its lock/);
   assert.doesNotMatch(early.out, /LAUNCHER/);
   fs.writeFileSync(`${f.mpr}.lock`, JSON.stringify({ SessionId: "s", ProcessId: 4242 }));
-  for (const s of [mine, studio(4242, "studiopro.exe"), studio(4242, 'studiopro.exe "main\\Titan Timee.mpr"')]) {
+  for (const s of [mine, studio(4242, "studiopro.exe"), studio(4242, `studiopro.exe --enable-automation-mode '${f.mpr}'`), studio(4242, `studiopro.exe "file:///${f.mpr.replaceAll("\\", "/")}"`)]) {
     const r = open(f, [s], { pre: held("11.12.6") });
     assert.equal(r.status, 0, r.out);
     assert.match(r.out, /already open \(studiopro pid 4242\)/);
@@ -118,7 +119,14 @@ test("already open only when the lock's Studio Pro 11.12.6 names this app or no 
   // the review's probe Q1: a lock left by Titan Time whose pid is now the throwaway's Studio Pro
   const reused = open(f, [studio(4242, 'studiopro.exe --enable-automation-mode "C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr"')], { pre: held("11.12.6") });
   assert.doesNotMatch(reused.out, /already open/);
-  assert.match(reused.out, /isn't tt's own Studio Pro 11\.12\.6; the suite's launcher decides/);
+  assert.match(reused.out, /isn't shown to be tt's own Studio Pro 11\.12\.6 \(its command line: other\); the suite's launcher decides/);
+  // the review's Q1c: another app whose file name is the same, or ends the same; and a relative path, which can't be told
+  for (const [cmd, on] of [[`studiopro.exe "${path.join(f.root, "Copy of Titan Timee.mpr")}"`, "other"], [`studiopro.exe "${path.join(f.root, "elsewhere", "Titan Timee.mpr")}"`, "other"], ['studiopro.exe "main\\Titan Timee.mpr"', "unsure"]]) {
+    const r = open(f, [studio(4242, cmd)], { pre: held("11.12.6") });
+    assert.doesNotMatch(r.out, /already open/, cmd);
+    assert.match(r.out, new RegExp(`its command line: ${on}\\); the suite's launcher decides`), cmd);
+    assert.match(r.out, /LAUNCHER 2\.0\.0/, cmd);
+  }
   assert.match(reused.out, /LAUNCHER 2\.0\.0/);
   assert.match(open(f, [studio(4242, `studiopro.exe "${f.mpr}"`, "11.15.0")], { pre: held("11.15.0") }).out, /LAUNCHER 2\.0\.0/);
 }));
@@ -185,4 +193,67 @@ test("the installed opener is a copy that works with the checkout gone, and the 
   const logged = fs.readFileSync(log, "utf16le");
   assert.match(logged, /suite: mendix-agentic 2\.0\.0/);
   assert.match(logged, /stand-in refusal/);
+}));
+
+// ---- review round 2
+test("the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments", opts, () => withFixture({}, (f) => {
+  const real = fs.readFileSync(path.join(tools, "fixtures", "throwaway-mendix-project.json"), "utf8");
+  assert.equal(JSON.parse(real).mpr, undefined, "the copy of the real file has no mpr");
+  const ws = path.join(f.root, "spb-throwaway");
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), real);
+  fs.writeFileSync(path.join(ws, "SPB Throwaway.mpr"), "");
+  const started = ps(`function Get-CimInstance { ${studio(77, `studiopro.exe "${path.join(ws, "SPB Throwaway.mpr")}"`)} }\n& ${q(OPENER)} -App throwaway -Workspace ${q(ws)} -RetrySeconds 0\nexit $LASTEXITCODE`, { USERPROFILE: f.home, LOCALAPPDATA: f.local });
+  assert.equal(started.status, 1, started.out);
+  assert.match(started.out, /pid 77 was started on it/, "the .mpr found is the checkout's SPB Throwaway.mpr");
+  const r = ps(`function Get-CimInstance { }\n& ${q(OPENER)} -App throwaway -Workspace ${q(ws)} -RetrySeconds 0\nexit $LASTEXITCODE`, { USERPROFILE: f.home, LOCALAPPDATA: f.local });
+  assert.equal(r.status, 0, r.out);
+  assert.ok(r.out.includes(`LAUNCHER 3.0.0 workspace=[${ws}]`), r.out);
+  assert.doesNotMatch(r.out, /names no mpr/);
+  // nothing but the workspace is passed: the launcher Josh uses, no automation mode, as the old opener's bare start
+  assert.match(fs.readFileSync(OPENER, "utf8"), /-File \(Join-Path \$core 'open-studio-pro\.ps1'\) -Workspace \$Workspace 2>&1/);
+}));
+
+test("a corrupt Settings.sqlite only warns, and the launcher still runs", opts, () => withFixture({}, (f) => {
+  fs.writeFileSync(f.settings, "this is not a database ".repeat(200));
+  const r = open(f);
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /WARN the MCP switch for Studio Pro 11\.12\.6 couldn't be checked \(node exit 2: ERROR .*\); going on/);
+  assert.match(r.out, /LAUNCHER 2\.0\.0/);
+  assert.doesNotMatch(r.out, /NativeCommandError/);
+}));
+
+test("of the suites installed for the workspace across accounts the newest complete one; half-written or missing folders are skipped and named", opts, () => withFixture({ versions: ["2.9.0", "2.11.0"] }, (f) => {
+  const cfg = path.join(f.home, ".claude"), acct2 = path.join(f.root, "acct2");
+  const at = (dir, v) => path.join(dir, "plugins", "cache", "mendix-agentic", "mendix-agentic", v);
+  suiteAt(acct2, "2.50.0"); suiteAt(acct2, "2.60.0");
+  const entries = (list) => JSON.stringify({ version: 2, plugins: { "mendix-agentic@mendix-agentic": list.map(([dir, v]) => ({ scope: "project", projectPath: f.ws, installPath: at(dir, v), version: v })) } });
+  fs.writeFileSync(path.join(cfg, "plugins", "installed_plugins.json"), entries([[cfg, "2.9.0"], [cfg, "2.40.0"]]));
+  fs.writeFileSync(path.join(acct2, "plugins", "installed_plugins.json"), entries([[acct2, "2.50.0"], [acct2, "2.60.0"]]));
+  fs.mkdirSync(path.join(f.home, ".claude-accounts"));
+  fs.writeFileSync(path.join(f.home, ".claude-accounts", "accounts.json"), JSON.stringify({ accounts: [{ configDir: cfg }, { configDir: acct2 }] }));
+  fs.rmSync(path.join(at(acct2, "2.60.0"), "skills", "open-studio-pro", "scripts", "launch-core.ps1"));
+  const r = open(f);
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /suite: mendix-agentic 2\.50\.0 at .*acct2.* \(installed for /);
+  assert.match(r.out, /skipped: .*2\.60\.0, installed for this workspace in .*acct2, is missing part of the suite/);
+  assert.match(r.out, /skipped: .* installed 2\.40\.0 for this workspace at .*2\.40\.0, which isn't there/);
+  // with no entries, a half-written newest folder in the cache is skipped too
+  fs.rmSync(path.join(cfg, "plugins", "installed_plugins.json")); fs.rmSync(path.join(acct2, "plugins", "installed_plugins.json"));
+  fs.rmSync(path.join(f.home, ".claude-accounts"), { recursive: true });
+  fs.writeFileSync(path.join(f.ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: "main", mpr: "Titan Timee.mpr", studioProVersion: "11.12.6", suite: "9.9.9" }));
+  fs.rmSync(path.join(at(cfg, "2.11.0"), "skills", "open-studio-pro", "scripts", "launch-core.ps1"));
+  const cache = open(f);
+  assert.match(cache.out, /skipped: .*2\.11\.0 is missing part of the suite/);
+  assert.match(cache.out, /LAUNCHER 2\.9\.0/);
+}));
+
+test("an error nobody foresaw ends in a NOT opened line in the task's log, and exit 1", opts, () => withFixture({}, (f) => {
+  fs.appendFileSync(path.join(f.home, ".claude", "plugins", "cache", "mendix-agentic", "mendix-agentic", "2.0.0", "skills", "open-studio-pro", "scripts", "launch-core.ps1"), "\nthrow 'half-written launch-core'\n");
+  const log = path.join(f.root, "log.txt");
+  const r = ps(`function Get-CimInstance { }\n& ${q(OPENER)} -App tt -Workspace ${q(f.ws)} -RetrySeconds 0 *>> ${q(log)}\nexit $LASTEXITCODE`, { USERPROFILE: f.home, LOCALAPPDATA: f.local });
+  assert.equal(r.status, 1, r.out);
+  const logged = fs.readFileSync(log, "utf16le");
+  assert.match(logged, /not opening tt: half-written launch-core/);
+  assert.match(logged, /open-1112 tt: NOT opened/);
 }));
