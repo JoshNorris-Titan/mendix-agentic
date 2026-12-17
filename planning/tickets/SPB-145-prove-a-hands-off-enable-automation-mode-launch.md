@@ -2,7 +2,7 @@
 id: SPB-145
 title: Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -22,3 +22,5 @@ From SPB-093 (2026-12-11): every side-by-side proof launch on 11.12.6 and 11.15.
 
 - [ ] Each of the four paths run live beside another Studio Pro of the version on 11.12.6 and 11.15.0, evidence saved
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

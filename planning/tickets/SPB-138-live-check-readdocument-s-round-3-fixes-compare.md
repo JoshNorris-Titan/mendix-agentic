@@ -2,7 +2,7 @@
 id: SPB-138
 title: "Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -26,3 +26,5 @@ From SPB-056 round 3 (2026-12-11): the round-3 fixes were proven on fakes only, 
 - [ ] `prove-mf-build-steps.mjs` round-3 clean-up runs live with a forced failure and leaves no stand-in folder; evidence saved
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

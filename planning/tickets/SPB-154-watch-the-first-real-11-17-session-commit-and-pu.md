@@ -2,7 +2,7 @@
 id: SPB-154
 title: Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0)
 type: task
-status: ready
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -24,3 +24,5 @@ From SPB-153 (2026-12-11): 2.32.0 lets Claude call vc_commit and vc_push itself 
 - [ ] How long vc_commit took is recorded; if it timed out, what after-vc said and whether the commit landed (git log), and a ticket if the 30 s limit makes the direct route unreliable.
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

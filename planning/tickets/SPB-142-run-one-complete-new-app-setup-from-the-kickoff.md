@@ -2,7 +2,7 @@
 id: SPB-142
 title: Run one complete new-app setup from the kickoff with mendix-starter 2.3.0
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: M
@@ -25,3 +25,5 @@ From SPB-097 (2026-12-11): mendix-starter 2.3.0 (with mendix-agentic 2.28.0) mak
 - [ ] Anything that broke is filed as a ticket
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

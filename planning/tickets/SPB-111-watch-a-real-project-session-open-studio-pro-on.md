@@ -2,7 +2,7 @@
 id: SPB-111
 title: Watch a real project session open Studio Pro on demand (2.26.0)
 type: task
-status: ready
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -25,3 +25,5 @@ From SPB-107 (2026-12-10): 2.26.0 stops sessions opening Studio Pro at start. Th
 - [ ] What it did is recorded here; any gap is fixed or ticketed
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

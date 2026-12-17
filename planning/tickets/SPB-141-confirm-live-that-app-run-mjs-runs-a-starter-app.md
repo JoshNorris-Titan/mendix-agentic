@@ -2,7 +2,7 @@
 id: SPB-141
 title: Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -24,3 +24,5 @@ From SPB-097 (2026-12-11): a starter workspace now gets the autonomous block fro
 - [ ] Without the block, `app-run.mjs` still hands the run to Josh as before (recorded)
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

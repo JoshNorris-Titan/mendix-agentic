@@ -3,18 +3,18 @@
 
 # Backlog
 
-_192 tickets, 46 open._
+_192 tickets, 36 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 41 |
-| ready | 3 |
+| backlog | 33 |
+| ready | 1 |
 | in-review | 1 |
 | blocked | 1 |
 | done | 126 |
-| cancelled | 20 |
+| cancelled | 30 |
 
 ## Now
 
@@ -32,9 +32,7 @@ _192 tickets, 46 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
-| [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
 
 ## By epic
 
@@ -216,10 +214,10 @@ _cancelled · 0/9 done_
 | [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | done | P2 | S |
 | [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | done | P2 | S |
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | done | P2 | S |
-| [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
+| [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | cancelled | P3 | S |
 | [SPB-112](SPB-112-gate-5-no-logic-reads-a-mixed-tier-line-such-as.md) | Gate 5 --no-logic reads a mixed tier line such as 'cosmetic / logic' as cosmetic | bug | backlog | P3 |  |
 | [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | backlog | P3 |  |
-| [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | backlog | P3 |  |
+| [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
 | [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | backlog | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | blocked | P2 |  |
@@ -228,10 +226,10 @@ _cancelled · 0/9 done_
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | backlog | P2 |  |
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | backlog | P3 |  |
 | [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | backlog | P3 |  |
-| [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | backlog | P3 |  |
+| [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
 | [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | backlog | P3 |  |
 | [SPB-125](SPB-125-name-private-constants-with-no-value-before-a-co.md) | Name private constants with no value before a commit | story | backlog | P3 |  |
-| [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | backlog | P3 |  |
+| [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | cancelled | P3 |  |
 | [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | backlog | P3 |  |
 | [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | backlog | P3 |  |
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | backlog | P3 |  |
@@ -242,15 +240,15 @@ _cancelled · 0/9 done_
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | backlog | P3 | S |
 | [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | backlog | P3 | S |
-| [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | backlog | P3 | S |
-| [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | backlog | P3 | S |
+| [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
+| [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | cancelled | P3 | S |
 | [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | backlog | P3 | S |
 | [SPB-140](SPB-140-two-starter-workspaces-both-default-to-reviewpor.md) | Two starter workspaces both default to reviewPort 8810 and workspace-doctor checks clashes in one workspace only | bug | backlog | P3 | S |
-| [SPB-141](SPB-141-confirm-live-that-app-run-mjs-runs-a-starter-app.md) | Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block | task | backlog | P3 | S |
-| [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | backlog | P3 | M |
+| [SPB-141](SPB-141-confirm-live-that-app-run-mjs-runs-a-starter-app.md) | Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block | task | cancelled | P3 | S |
+| [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | cancelled | P3 | M |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
 | [SPB-144](SPB-144-studio-box-s-titan-time-opener-closes-other-11-1.md) | studio-box's Titan Time opener closes other 11.12.6 Studio Pros now that 11.12.6 runs side by side | bug | backlog | P2 | S |
-| [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | backlog | P3 | S |
+| [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | cancelled | P3 | S |
 | [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | backlog | P3 | S |
 | [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | backlog | P3 | S |
@@ -259,7 +257,7 @@ _cancelled · 0/9 done_
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | done | P3 | S |
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
-| [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | ready | P3 | S |
+| [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | cancelled | P3 | S |
 | [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | in-review | P1 | S |
 | [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | backlog | P3 | L |
 | [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | backlog | P3 | L |
@@ -374,12 +372,22 @@ _cancelled · 0/9 done_
 | [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | done | P2 | S |
 | [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | done | P2 | S |
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | done | P2 | S |
+| [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | cancelled | P3 | S |
+| [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
+| [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
+| [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | cancelled | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
+| [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
+| [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | cancelled | P3 | S |
+| [SPB-141](SPB-141-confirm-live-that-app-run-mjs-runs-a-starter-app.md) | Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block | task | cancelled | P3 | S |
+| [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | cancelled | P3 | M |
+| [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | cancelled | P3 | S |
 | [SPB-151](SPB-151-screen-demo-cuts-the-sign-in-off-the-start-of-ev.md) | screen-demo cuts the sign-in off the start of every recording | story | done | P2 | S |
 | [SPB-152](SPB-152-watch-the-first-real-screen-demo-recording-open.md) | Watch the first real screen-demo recording open past the sign-in (2.31.0) | task | done | P3 | S |
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
+| [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | cancelled | P3 | S |
 | [SPB-155](SPB-155-screen-demo-makes-tutorials-and-feature-demos-as.md) | screen-demo makes tutorials and feature demos as well as proof | epic | done | P2 | XL |
 | [SPB-156](SPB-156-recording-helpers-fail-fast-and-fit-mendix.md) | Recording helpers fail fast and fit Mendix | story | done | P2 | M |
 | [SPB-157](SPB-157-look-at-a-screen-without-recording-it-probe-stil.md) | Look at a screen without recording it — probe, stills and device sizes | story | done | P2 | S |

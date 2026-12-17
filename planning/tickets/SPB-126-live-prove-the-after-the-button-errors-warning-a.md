@@ -2,7 +2,7 @@
 id: SPB-126
 title: "Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -24,3 +24,5 @@ Optional, from SPB-050 (2.27.0): the Warning that appears after the Commit windo
 - [ ] A hands-off commit.mjs with commitVia studio-pro refuses on the same copy
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

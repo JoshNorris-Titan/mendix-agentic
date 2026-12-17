@@ -2,7 +2,7 @@
 id: SPB-114
 title: "Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -25,3 +25,5 @@ Split from SPB-104 and SPB-105 (2.27.0): both were proven by tests and a scripte
 - [ ] Anything that didn't hold is fixed or ticketed
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

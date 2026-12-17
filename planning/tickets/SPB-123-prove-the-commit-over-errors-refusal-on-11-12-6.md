@@ -2,7 +2,7 @@
 id: SPB-123
 title: Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -25,3 +25,5 @@ Split from SPB-050 (2.27.0): the refusal was proven live on 11.15 through sp-mer
 - [ ] The Warning is left closed in Studio Pro after each
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.

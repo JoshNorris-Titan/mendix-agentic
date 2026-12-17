@@ -2,7 +2,7 @@
 id: SPB-137
 title: "Prove mf-build's queued-call check end to end on 11.17"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: S
@@ -25,3 +25,5 @@ From SPB-099 (2026-12-11): mf-build refuses a queued call to a value-returning m
 - [ ] `scripts.md` and `studio-pro-11.17.md` say it is proven on 11.17
 
 ## Notes
+
+Cancelled 2026-12-17: Josh dropped the tickets that only test something already built. The live check described here was not done.
