@@ -84,3 +84,8 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   catches next-line argument objects and .sh, over-count comment. Then merge.
 - MERGED SPB-133/135 (7a0d0fb) after review round 2 + final live run (live-run-final.txt on d2300ea's code) and d99b4d7. 65/65 touched tests pass on main. Full run next.
 - SPB-150/190 review 2: fixes 1-6 confirmed. Last round: name unlisted windows left open (Rebase complete), only the Sign In box once a step is under way (Finish-Combine, push Expect, sp-commit Stop-OnSignIn), never close a Warning, catch Studio Pro exiting mid close-out. Then I re-run the probes and merge.
+- SPB-150/190 last round done: 6c811bf, 52b77a7. My re-run of the reviewer's window probes on the final code (midcommit with -only Sign In: only the box pressed, 4 windows named; late10 closed; late20 = documented limit; timeout and reopen unsettled; rebasedone named). Merge after the running full test finishes.
+- SPB-120/144 fix round 1 done: 552473a, 8f6c3b7, a1a96b7 (opener copied into %USERPROFILE% and runs the INSTALLED suite's launcher, tasks set
+  to PT1H by the installer, empty/zeroed lock stale unless a Studio Pro names the app, MCP switched on under the launch lock, "already open" needs the
+  .mpr on the command line, 8.3/relative match, 7-try process list). Re-review running. Note: the sign-in open gets SPB-120's lock fix only once
+  Titan Time's workspace installs the new release.

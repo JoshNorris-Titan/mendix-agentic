@@ -1,0 +1,19 @@
+✔ -WhatIf says it would remove a stale .mpr.lock and leaves it; a lock that names no process refuses (9161.1133ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9304.7774
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (29956.206ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (19024.4241ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49640.5722
