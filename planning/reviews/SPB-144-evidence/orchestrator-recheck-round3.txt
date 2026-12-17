@@ -1,0 +1,91 @@
+﻿--- S1 no plugin anywhere
+  2026-12-17T17:49:59 open-1112 tt
+  not opening tt: no complete mendix-agentic plugin installed under C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude (or the config folders in .claude-accounts\accounts.json); open the workspace in Claude Code once so it installs
+  2026-12-17T17:50:00 open-1112 tt: NOT opened
+  EXIT 1
+  (process exit 0)
+--- S2 projectPath -> missing folder; suite 2.40.0 not installed; cache 2.9.0, 2.10.0, deadbeef12
+  2026-12-17T17:50:02 open-1112 tt
+  skipped: C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude installed 9.9.9 for this workspace at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\9.9.9, which isn't there
+  suite: mendix-agentic 2.10.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.10.0 (the newest installed; 2.40.0, the version C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time\.claude\mendix-project.json names, isn't installed)
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.10.0 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:05 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- S3 newest 2.11.0 has no launch-core.ps1
+  2026-12-17T17:50:07 open-1112 tt
+  skipped: C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude installed 9.9.9 for this workspace at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\9.9.9, which isn't there
+  skipped: C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.11.0 is missing part of the suite
+  suite: mendix-agentic 2.10.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.10.0 (the newest installed; 2.40.0, the version C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time\.claude\mendix-project.json names, isn't installed)
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.10.0 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:09 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- S3b task form: process exit 0; log:
+  2026-12-17T17:50:11 open-1112 tt
+  skipped: C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude installed 9.9.9 for this workspace at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\9.9.9, which isn't there
+  skipped: C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.11.0 is missing part of the suite
+  suite: mendix-agentic 2.10.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.10.0 (the newest installed; 2.40.0, the version C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time\.claude\mendix-project.json names, isn't installed)
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.10.0 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:13 open-1112 tt: open
+--- S4 two accounts: .claude has 2.9.0 for this workspace, acct2 has 2.50.0 for it
+  2026-12-17T17:50:16 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.50.0-acct2 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:18 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- S4b accounts.json with BOM; only acct2 has the workspace entry
+  2026-12-17T17:50:20 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.50.0-acct2 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:23 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- Q1 lock pid reused by the throwaway Studio Pro
+  2026-12-17T17:50:26 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  the lock names studiopro pid 4242, which isn't shown to be tt's own Studio Pro 11.12.6 (its command line: other); the suite's launcher decides
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.50.0-acct2 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:28 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- Q1b lock pid is a Start-menu 11.12.6 Studio Pro (no .mpr on its command line)
+  2026-12-17T17:50:31 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  the lock names studiopro pid 4242, which isn't shown to be tt's own Studio Pro 11.12.6 (its command line: other); the suite's launcher decides
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.50.0-acct2 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:34 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- Q1c holder started on another app whose name ends in " Titan Timee.mpr"
+  2026-12-17T17:50:37 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  the lock names studiopro pid 4242, which isn't shown to be tt's own Studio Pro 11.12.6 (its command line: other); the suite's launcher decides
+  WARN no C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\lad\Mendix\Settings.sqlite; MCP not checked
+  STAND-IN LAUNCHER 2.50.0-acct2 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:40 open-1112 tt: open
+  EXIT 0
+  (process exit 0)
+--- Q2 WMI never answers (RetrySeconds 0)
+  2026-12-17T17:50:43 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  not opening tt: Windows' process list couldn't be read (7 tries): WMI not ready
+  2026-12-17T17:50:44 open-1112 tt: NOT opened
+  EXIT 1
+  (process exit 0)
+--- M1 corrupt Settings.sqlite (temp LOCALAPPDATA)
+  2026-12-17T17:50:47 open-1112 tt
+  suite: mendix-agentic 2.50.0 at C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2\plugins\cache\mendix-agentic\mendix-agentic\2.50.0 (installed for C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time (C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\acct2))
+  WARN the MCP switch for Studio Pro 11.12.6 couldn't be checked (node exit 2: ERROR file is not a database); going on
+  STAND-IN LAUNCHER 2.50.0-acct2 ws=[C:\Users\josh52\AppData\Local\Temp\rv120r2-b0a73cb4-bb79-49f2-aaab-8c4681db0da0\Titan Time]
+  2026-12-17T17:50:50 open-1112 tt: open
+  EXIT 0
+  (process exit 0)

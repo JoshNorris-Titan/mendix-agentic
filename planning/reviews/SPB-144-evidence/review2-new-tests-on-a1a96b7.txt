@@ -1,0 +1,143 @@
+✖ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (13231.9703ms)
+✖ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (2671.6309ms)
+✖ a corrupt Settings.sqlite only warns, and the launcher still runs (3486.9981ms)
+✖ of the suites installed for the workspace across accounts the newest complete one; half-written or missing folders are skipped and named (4651.3532ms)
+✖ an error nobody foresaw ends in a NOT opened line in the task's log, and exit 1 (2842.2141ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26977.408
+
+✖ failing tests:
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old4\planning\tools\studio-box.test.mjs:105:1
+✖ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (13231.9703ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /already open \(studiopro pid 4242\)/. Input:
+  
+  '2026-12-17T17:48:23 open-1112 tt\r\n' +
+    'suite: mendix-agentic 2.0.0 at C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\home\\.claude\\plugins\\cache\\mendix-agentic\\mendix-agentic\\2.0.0 (the version C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\Titan Time\\.claude\\mendix-project.json names)\r\n' +
+    "the lock names studiopro pid 4242, which isn't tt's own Studio Pro 11.12.6; the suite's launcher decides\r\n" +
+    'MCP server: switched ON for Studio Pro 11.12.6 (it was off; backup C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-48-24-415Z.bak)\r\n' +
+    'LAUNCHER 2.0.0 workspace=[C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\Titan Time]\r\n' +
+    '2026-12-17T17:48:25 open-1112 tt: open\r\n'
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:116:12
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:105:164)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "2026-12-17T17:48:23 open-1112 tt\r\nsuite: mendix-agentic 2.0.0 at C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\home\\.claude\\plugins\\cache\\mendix-agentic\\mendix-agentic\\2.0.0 (the version C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\Titan Time\\.claude\\mendix-project.json names)\r\nthe lock names studiopro pid 4242, which isn't tt's own Studio Pro 11.12.6; the suite's launcher decides\r\nMCP server: switched ON for Studio Pro 11.12.6 (it was off; backup C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-48-24-415Z.bak)\r\nLAUNCHER 2.0.0 workspace=[C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7kT1DA\\Titan Time]\r\n2026-12-17T17:48:25 open-1112 tt: open\r\n",
+    expected: /already open \(studiopro pid 4242\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old4\planning\tools\studio-box.test.mjs:199:1
+✖ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (2671.6309ms)
+  AssertionError [ERR_ASSERTION]: the .mpr found is the checkout's SPB Throwaway.mpr
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:208:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:199:156)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-17T17:48:28 open-1112 throwaway\r\nnot opening throwaway: C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-ZE5hIr\\spb-throwaway\\.claude\\mendix-project.json names no mpr or studioProVersion\r\n2026-12-17T17:48:28 open-1112 throwaway: NOT opened\r\n',
+    expected: /pid 77 was started on it/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old4\planning\tools\studio-box.test.mjs:217:1
+✖ a corrupt Settings.sqlite only warns, and the launcher still runs (3486.9981ms)
+  AssertionError [ERR_ASSERTION]: 2026-12-17T17:48:30 open-1112 tt
+  suite: mendix-agentic 2.0.0 at C:\Users\josh52\AppData\Local\Temp\spb-144-coYVjQ\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.0.0 (the version C:\Users\josh52\AppData\Local\Temp\spb-144-coYVjQ\Titan Time\.claude\mendix-project.json names)
+  node.exe : [eval]:6
+  At 
+  C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old4\planning\tools\studio-box\open-1112.ps1:106 
+  char:15
+  + try { $said = & node --no-warnings -e $on $version 2>&1 | ForEach-Obj ...
+  +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      + CategoryInfo          : NotSpecified: ([eval]:6:String) [], RemoteException
+      + FullyQualifiedErrorId : NativeCommandError
+   
+  
+  
+  1 !== 0
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:220:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:217:87)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old4\planning\tools\studio-box.test.mjs:226:1
+✖ of the suites installed for the workspace across accounts the newest complete one; half-written or missing folders are skipped and named (4651.3532ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /suite: mendix-agentic 2\.50\.0 at .*acct2.* \(installed for /. Input:
+  
+  '2026-12-17T17:48:34 open-1112 tt\r\n' +
+    'suite: mendix-agentic 2.9.0 at C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\home\\.claude\\plugins\\cache\\mendix-agentic\\mendix-agentic\\2.9.0 (installed for C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\Titan Time (C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\home\\.claude))\r\n' +
+    'MCP server: switched ON for Studio Pro 11.12.6 (it was off; backup C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-48-35-320Z.bak)\r\n' +
+    'LAUNCHER 2.9.0 workspace=[C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\Titan Time]\r\n' +
+    '2026-12-17T17:48:36 open-1112 tt: open\r\n'
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:238:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:226:158)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-17T17:48:34 open-1112 tt\r\nsuite: mendix-agentic 2.9.0 at C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\home\\.claude\\plugins\\cache\\mendix-agentic\\mendix-agentic\\2.9.0 (installed for C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\Titan Time (C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\home\\.claude))\r\nMCP server: switched ON for Studio Pro 11.12.6 (it was off; backup C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-48-35-320Z.bak)\r\nLAUNCHER 2.9.0 workspace=[C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-7Og1q0\\Titan Time]\r\n2026-12-17T17:48:36 open-1112 tt: open\r\n',
+    expected: /suite: mendix-agentic 2\.50\.0 at .*acct2.* \(installed for /,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\old4\planning\tools\studio-box.test.mjs:251:1
+✖ an error nobody foresaw ends in a NOT opened line in the task's log, and exit 1 (2842.2141ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not opening tt: half-written launch-core/. Input:
+  
+  '﻿2026-12-17T17:48:38 open-1112 tt\r\n' +
+    'suite: mendix-agentic 2.0.0 at C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-eZe59t\\home\\.claude\\plugins\\cache\\mendix-agentic\\mendix-agentic\\2.0.0 (the version C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-eZe59t\\Titan Time\\.claude\\mendix-project.json names)\r\n'
+  
+      at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:257:10
+      at withFixture (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old4/planning/tools/studio-box.test.mjs:251:101)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '﻿2026-12-17T17:48:38 open-1112 tt\r\nsuite: mendix-agentic 2.0.0 at C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-eZe59t\\home\\.claude\\plugins\\cache\\mendix-agentic\\mendix-agentic\\2.0.0 (the version C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-eZe59t\\Titan Time\\.claude\\mendix-project.json names)\r\n',
+    expected: /not opening tt: half-written launch-core/,
+    operator: 'match',
+    diff: 'simple'
+  }

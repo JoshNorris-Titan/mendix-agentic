@@ -1,0 +1,83 @@
+✔ with another 11.12.6 Studio Pro open, Titan Time is handed to the installed suite's launcher and the other one is left running (10830.6602ms)
+✔ the opener holds no way to close a Studio Pro or write the port, and nothing of this repository (0.8405ms)
+✖ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (31509.9417ms)
+✔ a launcher's refusal is in the output and the exit code (8961.3328ms)
+✔ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (53113.4128ms)
+✔ the process list is asked again before refusing: failing twice still opens, failing every time refuses (8148.9396ms)
+✔ 11.12.6's MCP server is switched on when it is off, with a backup, under the launch lock, and left alone when on (9295.5781ms)
+✔ install.ps1 copies the opener (backing up a different one once), sets both tasks' time limit to an hour, and changes nothing the second time (5565.1736ms)
+✔ the installed opener is a copy that works with the checkout gone, and the task's output reaches its log (6548.3586ms)
+✖ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (7168.1562ms)
+✔ a corrupt Settings.sqlite only warns, and the launcher still runs (4576.0807ms)
+✔ of the suites installed for the workspace across accounts the newest complete one; half-written or missing folders are skipped and named (9495.155ms)
+✔ an error nobody foresaw ends in a NOT opened line in the task's log, and exit 1 (3203.8043ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158585.1771
+
+✖ failing tests:
+
+test at planning\tools\studio-box.test.mjs:74:1
+✖ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (31509.9417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not opening tt: no installed mendix-agentic plugin found/. Input:
+  
+  '2026-12-17T17:45:20 open-1112 tt\r\n' +
+    'not opening tt: no complete mendix-agentic plugin installed under C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-HYkDE8\\home\\.claude (or the config folders in .claude-accounts\\accounts.json); open the workspace in Claude Code once so it installs\r\n' +
+    '2026-12-17T17:45:20 open-1112 tt: NOT opened\r\n'
+  
+      at file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-aae660ba230a4edd6/planning/tools/studio-box.test.mjs:95:10
+      at withFixture (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-aae660ba230a4edd6/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-aae660ba230a4edd6/planning/tools/studio-box.test.mjs:74:143)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-17T17:45:20 open-1112 tt\r\nnot opening tt: no complete mendix-agentic plugin installed under C:\\Users\\josh52\\AppData\\Local\\Temp\\spb-144-HYkDE8\\home\\.claude (or the config folders in .claude-accounts\\accounts.json); open the workspace in Claude Code once so it installs\r\n2026-12-17T17:45:20 open-1112 tt: NOT opened\r\n',
+    expected: /not opening tt: no installed mendix-agentic plugin found/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at planning\tools\studio-box.test.mjs:199:1
+✖ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (7168.1562ms)
+  AssertionError [ERR_ASSERTION]: 2026-12-17T17:46:57 open-1112 throwaway
+  suite: mendix-agentic 3.0.0 at C:\Users\josh52\AppData\Local\Temp\spb-144-Wiwghh\home\.claude\plugins\cache\mendix-agentic\mendix-agentic\3.0.0 (the newest installed; 2.22.0, the version C:\Users\josh52\AppData\Local\Temp\spb-144-Wiwghh\spb-throwaway\.claude\mendix-project.json names, isn't installed)
+  MCP server: switched ON for Studio Pro 11.12.6 (it was off; backup C:\Users\josh52\AppData\Local\Temp\spb-144-Wiwghh\local\Mendix\settings-backups\Settings.sqlite.2026-12-17T23-46-58-010Z.bak)
+  LAUNCHER 3.0.0 workspace=[C:\Users\josh52\AppData\Local\Temp\spb-144-Wiwghh\spb-throwaway]
+  2026-12-17T17:46:59 open-1112 throwaway: open
+  
+      at file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-aae660ba230a4edd6/planning/tools/studio-box.test.mjs:211:10
+      at withFixture (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-aae660ba230a4edd6/planning/tools/studio-box.test.mjs:45:74)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-aae660ba230a4edd6/planning/tools/studio-box.test.mjs:199:156)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+✔ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (25764.1935ms)
+✔ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (7124.1801ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33025.6779

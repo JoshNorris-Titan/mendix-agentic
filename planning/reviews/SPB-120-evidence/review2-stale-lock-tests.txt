@@ -1,0 +1,14 @@
+✔ a lock naming a process that refuses to be asked (the 2026-12-11 crash's 'Access is denied') is removed and the app opens (10973.9369ms)
+✔ a lock naming a process that isn't running, or a running one that isn't Studio Pro, is stale: said and removed (11145.9788ms)
+✔ a live lock is refused and kept, and nothing is started (15369.038ms)
+✔ when it can't be told, the lock is refused and kept: unreadable, no process, or Windows won't say (23914.6567ms)
+✔ an empty or all-zero lock is stale and removed; one a running Studio Pro may hold (by full, relative or short path) is refused (35129.8282ms)
+✔ the process list is asked again before refusing: two failures then an answer opens; failing every time refuses (5212.5535ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106367.0403
