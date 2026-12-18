@@ -2,7 +2,7 @@
 id: SPB-215
 title: "Open-studio-pro and 2.36.0's launch docs overstate the normal-level start"
 type: chore
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,8 +20,9 @@ From the 2.36.0 release-notes review (2026-12-18). skills/open-studio-pro/SKILL.
 
 ## Acceptance criteria
 
-- [ ] SKILL.md says it doesn't block a normal-level launcher unless it fell back to an elevated start, which it warns about
-- [ ] Test-UserSignedIn's comment says one thing for another user at the screen, matching a test with a fake query.exe
+- [x] SKILL.md says it doesn't block a normal-level launcher unless it fell back to an elevated start, which it warns about
+- [x] Test-UserSignedIn's comment says one thing for another user at the screen, matching a test with a fake query.exe
 - [ ] Shipped in the next suite release
 
 ## Notes
+- 2026-12-18 (wave 3): merged 39a5ee9 (423d535). open-studio-pro SKILL.md (~46-50) says the one-off task start doesn't block a normal-level launcher unless it fell back to an elevated start (no session, task not made or started, a `%`, the 30 s timeout), which launch-core.ps1 warns about; a test pins the wording and that the warning exists. Same overstatement fixed in planning/tools/open-app.ps1's comment. Test-UserSignedIn's comment: this user's session -> $true; 'No User exists' or exit 0 with only others -> $false; another user listed, exit 1, no 'No User exists' -> $null; fake query.exe test covers 'other' and 'other0'. No-context review: met (reviewer note: the real query.exe exits 1 even when it lists this user, harmless as this-user is matched first).

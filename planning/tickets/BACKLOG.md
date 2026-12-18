@@ -10,8 +10,8 @@ _222 tickets, 30 open._
 | Status | Count |
 | --- | --- |
 | backlog | 19 |
-| in-progress | 9 |
-| in-review | 2 |
+| in-progress | 5 |
+| in-review | 6 |
 | done | 157 |
 | cancelled | 35 |
 
@@ -21,14 +21,14 @@ _222 tickets, 30 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-progress | P3 |  |
-| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-progress | P3 | S |
+| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-review | P3 | S |
 | [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | in-progress | P3 | S |
 | [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | in-progress | P3 | S |
-| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-progress | P3 | S |
+| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-review | P3 | S |
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-review | P3 | S |
-| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-progress | P3 | S |
-| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-progress | P3 | S |
+| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-review | P3 | S |
+| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-review | P3 | S |
 | [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
 
 ## Ready to pick up
@@ -240,7 +240,7 @@ _cancelled · 0/9 done_
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | done | P3 | S |
-| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-progress | P3 | S |
+| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-review | P3 | S |
 | [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
 | [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | cancelled | P3 | S |
 | [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | done | P3 | S |
@@ -281,10 +281,10 @@ _cancelled · 0/9 done_
 | [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | in-progress | P3 | S |
 | [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | in-progress | P3 | S |
-| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-progress | P3 | S |
+| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-review | P3 | S |
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-review | P3 | S |
-| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-progress | P3 | S |
-| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-progress | P3 | S |
+| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-review | P3 | S |
+| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-review | P3 | S |
 | [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | backlog | P2 | S |
 | [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | backlog | P3 | S |
 | [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | backlog | P3 | S |

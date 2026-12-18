@@ -2,7 +2,7 @@
 id: SPB-214
 title: Setup keeps an existing autonomous.app that is a Windows device name
 type: bug
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,7 +20,8 @@ From the 2.36.0 release-notes review (2026-12-18). setup-ids.mjs:296-299 takes a
 
 ## Acceptance criteria
 
-- [ ] setup.mjs warns about (or refuses, naming --app) a kept autonomous.app that is a device name, with a test
+- [x] setup.mjs warns about (or refuses, naming --app) a kept autonomous.app that is a device name, with a test
 - [ ] The 2.36.0-era changelog wording is updated in the next release's notes
 
 ## Notes
+- 2026-12-18 (wave 3): merged 39a5ee9 (b436697, review fix e85c99b). Setup **refuses** (writes nothing in the workspace, names `--app <id>`) a kept autonomous.app that is a Windows device name (any case, with an extension or trailing dot/space), a path, or not a string (7, true, {}, a list: was a TypeError). Tests in setup-ids.test.mjs. Reviewer's probe re-run on the fixed branch: every bad id refused, `--app fixN` gets past and keeps ports and other keys (`scratchpad/review-c/probe-ids.mjs`). Changelog correction to 2.36.0's notes goes in 2.37.0.
