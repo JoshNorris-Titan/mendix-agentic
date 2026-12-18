@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.5 (2026-12-18)
+
+**What a project must do:** nothing. **`scaffold-model-structure` and `scaffold-workspace` quote the suite's longer
+worst case for a restart (SPB-227):** mendix-agentic 2.38.0 waits up to 10 minutes for Studio Pro to open the app, so a
+restart can take about 46 minutes, at worst 50 (was 36 / 40). With an older suite the old figures apply.
+
 ## 2.3.4 (2026-12-18)
 
 **What a project must do:** nothing. **The final pass quotes revive's new "couldn't close" message (SPB-212):**

@@ -1,5 +1,69 @@
 # Changelog
 
+## 2.38.0 (2026-12-18)
+
+**What a project must do:**
+- Nothing to keep working.
+- Optional: a project whose machine opens its app slowly can set `"launch": { "lockWaitMinutes": N }` (whole minutes,
+  1 to 15; default 10) in `.claude/mendix-project.json`. Any other value is warned about and 10 is used.
+- Timings that change, in case anything waits on them: a launch now waits up to 10 minutes (was 5) for Studio Pro to
+  open the app; a second launch of the same Studio Pro version waits up to 30 minutes for the first (was 10; still 2
+  under the input lock); revive's worst case grows to about 46 minutes (50 with `--model-service`, 48 for a hands-off
+  run; was 36 / 40 / 38), and revive's reopen limit and session start's launch lock grow from 30 to 40 minutes.
+- A review agent's memory note is now refused when the session runs from the Mendix checkout or a folder inside it
+  (see Review agents). Run sessions from the workspace folder, as before.
+
+**Opening Studio Pro**
+- **The launcher waits longer for the app, and says why it stopped (SPB-227).** `open-studio-pro`, a hands-off run's
+  `open-app.ps1`, `revive` and session start used to give up on the `.mpr.lock` after a fixed 5 minutes, counted from
+  after the start; 11.17.0 on studio-box-2 once took about 6 minutes to open an app. The wait is now
+  `launch.lockWaitMinutes` (default 10), counted from the launch. A success says how many seconds the lock took. A
+  timeout says how long it waited and whether the Studio Pro this launch started is still running. A Studio Pro that
+  stops before opening the app fails the launch about 30 s later instead of at the end of the wait; only a Studio Pro
+  of the same program that wasn't running before the launch counts as this launch's. The port guard, the launch lock's
+  wait and revive's and open-on-start's limits grew to fit (figures above), and the skills that quote them were updated.
+  - Known limit: a handover between Studio Pro processes with a gap longer than 30 s reads as a crash.
+
+**Studio Pro's screen**
+- **The sign-in look fails, not "no box", when Studio Pro isn't responding (SPB-224).** Before `vc_commit` / `vc_push`
+  the suite looks for Studio Pro's Sign In box. A Studio Pro whose UI thread was blocked gave UI Automation empty
+  answers, which read as "no sign-in box". The look now asks Windows whether any of Studio Pro's visible windows is not
+  responding, before and after, without sending anything to Studio Pro, and a not-responding or exited Studio Pro gives
+  a failed look (a warning; the step goes on, as for any failed look).
+  - Known limits: a block that ends within the look can still read as no box if it started inside it or less than about
+    5 s before it (the UI Automation client usually waits such a block out and answers correctly); one hung visible
+    window among several gives failed though the box itself answers; a Studio Pro with no visible window yet gives absent.
+- **UIA3 costed for Find-Uia, not adopted (SPB-225).** UI Automation's COM client has a per-search time limit, finds the
+  same elements at the same speed, and needs no SDK, but moving to it means rewriting every caller and re-proving on
+  11.12.6, 11.15.0 and 11.17.0. The findings are in `uia.ps1`'s limits comment.
+
+**Workspace doctor**
+- **An empty agent folder in a git checkout is shown, not warned (SPB-218).** In a checkout that is its own git repo, an
+  agent settings folder with no file anywhere in it (such as the empty `.claude/agent-memory/<agent>/` Claude Code makes
+  when a session runs from the checkout) is now an information line, since git can't commit an empty folder. The line
+  says a file written there would ship, to run sessions from the workspace folder, and that the empty folder can be
+  deleted. It warns again once a file appears. In an SVN checkout, or one with no repo of its own, it still warns. A
+  very deep folder tree no longer stops the doctor.
+
+**Review agents**
+- **A review agent's memory note is refused from the checkout (SPB-218).** `guard-reviewers` now refuses the note when
+  the session's folder is the Mendix checkout or a folder inside it (the nearest folder up holding the `.mpr`), where the
+  note would be committed with the app. A project that keeps `.claude` in its checkout on purpose (`keepInCheckout`
+  listing `.claude` or `.claude/agent-memory`, as Titan Time does) is not affected. The model reviewer's brief says so.
+  - Known limits: paths are compared as text, so a keepInCheckout project reached through an 8.3 short name, a junction,
+    or a nested checkout such as `apps/main` is refused; the checkout's own `.claude/mendix-project.json` is trusted
+    without checking its checkout folder.
+
+**Tests**
+- **Tests that failed when two full runs share a machine (SPB-223).** uia-find's wait test allows for load and still
+  fails on an extra pause. unelevated-start's late-start test runs a program under its own unique name, so another run's
+  processes can't be counted, and Get-StartedSince's exit code no longer comes from its clean-up. screen-demo-live's
+  tutorial records once more, from a clean folder, when its only failed check is an uncaptioned stretch. The
+  screen-demo-live cross-run lock is rewritten every 60 s while a test holds it, so a long test can't lose it to another
+  run, and the README explains that wait (30 minutes or more on a loaded box).
+- New tests for the sign-in look against a blocked WPF window, the launch wait and its settings, the doctor's empty
+  folders, and the reviewer guard from the checkout.
+
 ## 2.37.0 (2026-12-18)
 
 **What a project must do:**
