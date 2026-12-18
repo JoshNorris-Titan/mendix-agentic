@@ -408,3 +408,20 @@ test("the side-by-side answer is launch.mjs's own, and a real launch holds the v
     /Compare-VersionMcpPorts /, /finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/].map(at);
   assert.deepEqual([...order].sort((x, y) => x - y), order);
 });
+
+// SPB-217: a missing .mpr names the machines apps.json keeps the copy on; with no "hosts", the message is as before
+test("a missing .mpr names the machines apps.json's hosts keep the copy on", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    const missing = path.join(f.root, "elsewhere", "App.mpr");
+    cfg.apps.away = { mpr: missing, port: 7795, args: [], hosts: ["laptop", "studio-box-1"] };
+    cfg.apps.bare = { mpr: missing, port: 7795, args: [] };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    const away = whatIf(f, "away");
+    assert.equal(away.status, 1, away.out);
+    assert.ok(away.out.replace(/\s+/g, " ").includes(`isn't at ${missing}; apps.json keeps away on laptop, studio-box-1, and this is ${process.env.COMPUTERNAME}; fix`), away.out);
+    const bare = whatIf(f, "bare");
+    assert.equal(bare.status, 1, bare.out);
+    assert.doesNotMatch(bare.out, /keeps bare on/);
+  });
+});
