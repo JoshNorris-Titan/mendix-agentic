@@ -1,1 +1,27 @@
 mx check baseline: 0 error(s)
+PASS delete-with-dependents
+PASS delete-replace-with
+PASS rename-document
+PASS move-across-modules
+PASS delete-module-called-from-another
+PASS delete-page-in-menu-and-button
+PASS delete-folder
+PASS nf-delete-with-dependents
+PASS nf-rename
+PASS nf-move-across-modules
+PASS sn-delete-on-kept-page
+PASS sn-rename
+PASS sn-move-across-modules
+PASS en-delete-replace-with
+PASS en-rename
+PASS en-move-across-modules
+PASS co-delete-with-config-value
+PASS co-rename
+PASS co-move-across-modules
+PASS rollback-wrong-replacement
+PASS refuse-already-broken
+PASS checked-clean
+SPB-040 stops {"delete an enumeration used in an expression":"stop","delete a constant used in an expression":"stop","delete Atlas_Core.FeedbackWidget, shown by a layout":"stop"}
+refusals {"delete WebActions":"refused","delete System":"refused","rename module ZZ_RA":"refused"}
+themesource folders removed: none
+ALL PASS

@@ -1,0 +1,3 @@
+  1 plain create 2608 ms, between 0 ms, delete 1244 ms
+  2 burst create 2212 ms, between 412 ms, delete 460 ms, delete2 405 ms
+NO STALL in 2 round(s); evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-aeb56f4a10098e485\planning\reviews\spb-128-live\module-hang-throwaway-gap15-1797582333752.json

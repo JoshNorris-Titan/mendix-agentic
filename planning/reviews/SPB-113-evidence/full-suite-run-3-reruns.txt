@@ -1,0 +1,9 @@
+$ node --test --test-name-pattern="a lock naming a process" test/stale-lock.test.mjs
+✔ a lock naming a process that refuses to be asked (the 2026-12-11 crash's 'Access is denied') is removed and the app opens (9329.0528ms)
+✔ a lock naming a process that isn't running, or a running one that isn't Studio Pro, is stale: said and removed (8894.0453ms)
+ℹ pass 2
+ℹ fail 0
+$ node --test --test-name-pattern="a phase whose session leaves a child" test/phase-exit.test.mjs
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (9298.8048ms)
+ℹ pass 1
+ℹ fail 0
