@@ -178,3 +178,4 @@ its files change).
 - H done: 121, 202 in-review (no code); 197 box-2 part; apps.json ameristar-1115-proof port 7793; research note added. Filed 216-218.
 - I done: 205, 208, 117, 197 laptop part, all in-review; CLAUDE.md forward ports updated. Filed 219-221. Needs Josh: restart Workflow on laptop (18812/28812 live).
 - E (116) reviewed, fixed, merged 8e5ac16. Changelog fragment: layout kept (BOM, CRLF/LF/CR, indent, ending); matchers anchored; known limits = other CLAUDE_CONFIG_DIR + pre-rename gap (README section). CHANGELOG 2.27.0 line 514-515 superseded — say so.
+- PAUSED (Josh, 2026-12-18): A, B, C, F, G asked to stop at a clean point, commit (WIP: for unfinished), close their Studio Pros. To resume: check each worktree's branch/state, resume the same agent with SendMessage, then review -> merge -> release 2.37.0 (fragments above + theirs) -> close 116, 121, 202, 205, 208, 197, 117 and the rest with finish.
