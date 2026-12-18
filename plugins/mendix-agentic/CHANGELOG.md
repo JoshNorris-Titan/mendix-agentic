@@ -1,5 +1,71 @@
 # Changelog
 
+## 2.37.0 (2026-12-18)
+
+**What a project must do:**
+- Nothing to keep working.
+- If `setup.mjs` now says REFUSED about `autonomous.app`, the kept id is a Windows device name (CON, NUL, COM1...),
+  a path, or not a string. Re-run `setup.mjs --app <another id>`; the kept ports stay. This corrects 2.36.0's notes:
+  "a re-run without `--app` keeps the old id" and "a kept `autonomous.app` isn't re-checked" no longer hold.
+- `ds-smoke.mjs` can now FLAG a flow it used to pass (a flow role that no user role holds, writing another module's
+  entity) on every version. Read the new lines before treating that as a regression.
+
+**Setup**
+- **Setup refuses a kept app id the model service can't use (SPB-214).** `setup.mjs` checked only `--app`; a kept
+  `autonomous.app` that was a device name was written back and refused later, at launch. Now it is refused at setup,
+  with "nothing in the workspace was changed" and `--app <id>` named as the way out. A kept id that isn't a string
+  (7, true, an object, a list) is refused the same way instead of crashing setup.
+
+**Opening Studio Pro**
+- **revive's "couldn't close" message says what to do (SPB-212).** When `revive.mjs --no-force` can't close Studio
+  Pro it now says: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand), then
+  run it again. The open-studio-pro skill quotes the new text.
+- **The launch docs no longer overstate the normal-level start (SPB-215).** The open-studio-pro skill said the one-off
+  task start "never blocks" a normal-level launcher such as the boxes' sign-in opener. It doesn't, unless it fell back
+  to an elevated start (no session, the task not made or started, a `%`, the 30 s timeout), which the launch warns
+  about. `Test-UserSignedIn`'s comment now says one thing for another user at the screen, and a test pins it.
+
+**Studio Pro's screen**
+- **Every UI read and search goes through the bounded helpers (SPB-118).** The shared helpers moved to one file,
+  `uia.ps1`, used by the UI scripts. Committing, merging, saving, converting, private values, closing and the sign-in
+  check now report a Studio Pro that doesn't answer as a named timeout, instead of hanging or quietly missing an
+  element. A search nested in another's filter no longer makes the outer one retry. Bringing Studio Pro to the front
+  asks Windows which window is in front instead of UI Automation. A test pins that no script makes a raw search.
+  - Known limits: UI Automation's client has no hard limit of its own, so a single call is only as bounded as it
+    allows; a busy (not frozen) window can give empty answers rather than a timeout, so the sign-in check may report
+    no box for a busy Studio Pro (SPB-224, open). Pattern reads (value, toggle, scroll) are still direct.
+
+**Building in the app**
+- **ds-smoke checks project security on 11.12.6 (SPB-136).** 11.12.6's connection can't read
+  `Security$ProjectSecurity`, so `ds-smoke.mjs` stopped there with NOT SUPPORTED. It now takes the user roles from
+  Studio Pro's model service (`--model-app`, default `autonomous.app`; 10 s a request), else from the checkout on disk
+  (`--checkout`; the last save, and it says so, and why the model service wasn't used). It stops with NOT SUPPORTED
+  only when neither answers, naming why. Roles that name modules the connected app doesn't have stop it with
+  WRONG APP. On every version, a flow role that no user role holds is now FLAG, and a flow with an UNKNOWN line prints
+  CHECK instead of OK. A value option given with no value is a USAGE error. A workspace opened through the suite with
+  a `modelPort` uses the model service automatically.
+
+**Hands-off runs**
+- **Workspace trust keeps the config's layout (SPB-116).** The trust step writes `.claude.json` back in its own
+  encoding (byte-order mark kept), line end (CRLF, LF or CR), indentation and ending, so a file Claude Code wrote
+  comes back byte-for-byte apart from the workspace's entry. 2.27.0's "the rewrite isn't byte-for-byte (BOM, line
+  endings)" no longer holds. Every tool matcher in `hooks.json` is now `*` or anchored round all of it, so a tool whose
+  name only contains another's (such as `BashOutput`) no longer reaches its hook.
+  - Known limits (accepted; the README's *Workspace trust* section): an interactive window under a different
+    `CLAUDE_CONFIG_DIR` may not see the trust; a writer that ignores the config's lock and writes in the microseconds
+    between the step's last check and its rename has its change replaced; mixed line ends become the first kind.
+
+**Screen demos**
+- **A demo's title card is waited for until it is drawn (SPB-211).** With Playwright's recorder, the cut is placed by
+  a lag timed at the card's own fade, so on a busy machine the video no longer opens on a blank page or mid-fade. The
+  card's time in the video is unchanged, and videos are never longer.
+
+**Tests** (nothing for a project to do)
+- The stale-lock tests hold up when two full runs share a machine: each run names its stand-in apps uniquely and only
+  looks at its own stand-in Studio Pros (SPB-209). screen-demo-live's helpers test uses the library's own 8 s step
+  limit (SPB-210). The hold age-out tests no longer fail once the real clock passes a fixed date (SPB-222). The
+  repository's planning-tools tests no longer leave a PowerShell cache folder where they run (SPB-213).
+
 ## 2.36.0 (2026-12-18)
 
 **What a project must do:**

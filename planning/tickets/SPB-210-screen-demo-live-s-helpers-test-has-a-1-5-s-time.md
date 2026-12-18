@@ -20,7 +20,8 @@ From SPB-198 (2026-12-18). The 'helpers' test in screen-demo-live.test.mjs faile
 
 ## Acceptance criteria
 
-- [ ] The helpers test waits on a condition, or its timeout is set with a stated reason, and passes during a concurrent full run
-- [ ] A real fault (the popup never showing) still fails it
+- [x] The helpers test waits on a condition, or its timeout is set with a stated reason, and passes during a concurrent full run
+- [x] A real fault (the popup never showing) still fails it
 
 ## Notes
+- 2026-12-18 evidence: the helpers test uses the library's own 8 s step limit (merged 195a3d5, final 21e6265). It passed in all four concurrent runs (planning/reviews/wave3-evidence/pair-{a,b}-{195a3d5,21e6265}.txt); in pair 2 run b it took 811 s under load and still passed (noted on SPB-223). Fault: with the popup never shown (planning/reviews/SPB-210-evidence/fault-popup-never-shows.diff) it fails, pass 0 fail 1 (fault-popup-never-shows-run.txt). Reviewed with no context, two rounds.

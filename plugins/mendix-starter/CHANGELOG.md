@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.4 (2026-12-18)
+
+**What a project must do:** nothing. **The final pass quotes revive's new "couldn't close" message (SPB-212):**
+mendix-agentic 2.37.0 says to answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by
+hand) instead of "save and close it". The new-mendix-project manual steps quote it word for word, and the SPB-139 test
+checks them and the planning notes against it. With an older suite, the message shown is the old wording; the steps
+are the same.
+
 ## 2.3.3 (2026-12-18)
 
 **What a project must do:** nothing. **The final pass says what to do when `revive.mjs --no-force` can't close Studio
