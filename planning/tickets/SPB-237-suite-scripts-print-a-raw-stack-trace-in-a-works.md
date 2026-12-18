@@ -2,7 +2,7 @@
 id: SPB-237
 title: Suite scripts print a raw stack trace in a workspace with no autonomous block
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

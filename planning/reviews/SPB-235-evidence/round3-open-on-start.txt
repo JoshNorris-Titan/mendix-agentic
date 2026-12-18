@@ -1,0 +1,3 @@
+✔ the hook is registered on every session start and on ToolSearch, and starts nothing in the background (1.6019ms)
+✔ who is skipped: no suite workspace, a hands-off run, no port; the retired switch is ignored (12.1141ms)
+✔ a launch lock is live while its launcher runs, and never past the limit (5.6975ms)
