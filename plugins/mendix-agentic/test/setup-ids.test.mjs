@@ -459,3 +459,14 @@ test("setup prunes the machine's list of folders that are gone, and leaves entri
     assert.doesNotMatch(again.stdout, /workspace list/);
   } finally { p.done(); }
 });
+
+// SPB-207: autonomous/SKILL.md describes the lock as lockMachine does it: a lock over a minute old is taken over at
+// once, and only a younger one is waited for, up to 30 s
+test("the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s", async () => {
+  const skill = fs.readFileSync(path.join(path.dirname(SETUP), "..", "SKILL.md"), "utf8").replace(/\r?\n/g, " ");
+  assert.doesNotMatch(skill, /killed mid-run leaves its lock, so the next setup waits 30 s/);
+  assert.match(skill, /waits up to 30 s for the one holding the lock, then runs without it/);
+  assert.match(skill, /A lock over a minute old is a setup that was killed mid-run, and the next setup takes it over at once/);
+  const ids = fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8");
+  assert.match(ids, /export function lockMachine\(localAppData = process\.env\.LOCALAPPDATA, \{ waitMs = 30000, staleMs = 60000 \} = \{\}\)/);
+});

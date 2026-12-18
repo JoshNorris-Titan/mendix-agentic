@@ -118,8 +118,8 @@ starts with logic or risk comes after it ("cosmetic / logic", "cosmetic: no logi
 only") and writes a re-tier as "re-tiered from the higher tier". Full-width letters count as plain
 ones. Known limits: letters from another alphabet that only look Latin, and ones NFKC doesn't turn into
 plain letters (small capitals, "ª"), aren't read as those words; a line that starts with the word Tier
-or Tiers is always read as a label; a re-tier said another way ("moved up a tier: logic") isn't read
-as one; and
+or Tiers is always read as a label; a re-tier said with the word after it ("moved to the logic tier")
+isn't read as one, though one with tier right before the word ("moved up a tier: logic") refuses; and
 a mixed tier that names no such word ("cosmetic, then a microflow change") reads as cosmetic; the
 reviewers' own TIER lines are the check on those. The result notes "unit tests not run clean" and the reason, and the
 report's `UNIT TESTS` line says the same. A session Josh

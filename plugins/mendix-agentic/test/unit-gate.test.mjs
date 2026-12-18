@@ -389,3 +389,22 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
   assert.match(rule, /^## Not logic: wording and styling$/m);
   assert.match(rule, /\*\*When in doubt, it's logic\.\*\*/);
 });
+
+// SPB-207: "moved up a tier: logic" puts tier right before the word, so it is read as a tier and refuses; the docs'
+// example of a re-tier that isn't read must really be one that isn't
+test("a re-tier with tier right before the word refuses; the docs' unread example really isn't read", () => {
+  const base = { record: noPw(AFTER), since: SINCE, ...cosmetic, noLogic: "captions" };
+  for (const line of ["moved up a tier: logic", "Gate 3 moved it up a tier: risk surface"]) {
+    assert.deepEqual(U.decisionTiers(line).suspect, [line], line);
+    const v = U.unitTestVerdict({ ...base, decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) });
+    assert.equal(v.ok, false, line);
+    assert.match(v.reason, /names a tier that isn't cosmetic/);
+  }
+  const unread = (text, where) => {
+    const m = /\("([^"]+)"\)\s*(?:\/\/\s*)?isn't\s+(?:\/\/\s*)?read\s+(?:\/\/\s*)?as\s+one/.exec(text.replace(/\r?\n\s*/g, " "));
+    assert.ok(m, `${where} names a re-tier that isn't read`);
+    assert.deepEqual(U.decisionTiers(m[1]).suspect, [], `${where}'s example "${m[1]}" is in fact read as a tier`);
+  };
+  unread(read("skills", "gate-5-prove", "SKILL.md"), "gate-5-prove/SKILL.md");
+  unread(read("skills", "autonomous", "scripts", "unit-gate.mjs"), "unit-gate.mjs");
+});
