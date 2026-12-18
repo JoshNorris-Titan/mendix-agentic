@@ -8,3 +8,6 @@ side by side: Studio Pro 11.12.6 is proven to run two at once (launch.mjs SIDE_B
 port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-18T06-26-39-636Z.bak"}
 model service: 127.0.0.1:8797, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
 started at normal level (this session is elevated; SPB-206)
+lock: throwaway is held by studiopro pid 14212
+mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+exit 0
