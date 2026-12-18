@@ -11,13 +11,14 @@
 // Both files are read before either is written, so a file that won't parse changes nothing.
 // The app id and the two ports come from setup-ids.mjs: a default that another workspace beside this one, one listed on
 // this machine (or a model-service token) already uses moves on to a free one; a given one that collides is refused.
-// It then lists this workspace on the machine (%LOCALAPPDATA%\mendix-agentic\workspaces), so the next one sees it.
+// It then lists this workspace on the machine (%LOCALAPPDATA%\mendix-agentic\workspaces), so the next one sees it, and,
+// while it holds the machine's setup lock, removes the list's entries for folders that are gone (pruneWorkspaces).
 // Off: removes the block; the approval hook and the run scripts then leave the workspace alone. Settings stay.
 // Changes nothing else; prints what it did and anything left for a person.
 import fs from "node:fs";
 import path from "node:path";
 import { decodeText } from "../../../lib/settings.mjs";
-import { listWorkspace, lockMachine, pickIds, writeOff } from "./setup-ids.mjs";
+import { listWorkspace, lockMachine, pickIds, pruneWorkspaces, writeOff } from "./setup-ids.mjs";
 
 const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
@@ -84,6 +85,11 @@ writeJson(projectFile, project);
 done.push(`.claude/mendix-project.json: autonomous ${JSON.stringify(project.autonomous)}`);
 const unlisted = listWorkspace(ws);
 if (unlisted) picked.warn.push(`this workspace couldn't be listed on this machine (${unlisted}), so one set up in another folder won't see its ports`);
+// entries for folders that are gone, only while holding the lock (SPB-196); one on a missing drive or share stays
+if (!lock.why) {
+  const pruned = pruneWorkspaces();
+  if (pruned.length) done.push(`this machine's workspace list: ${pruned.length} entr${pruned.length === 1 ? "y" : "ies"} for folders that are gone removed (${pruned.slice(0, 5).join(", ")}${pruned.length > 5 ? ", …" : ""})`);
+}
 lock.release();
 
 settings.enabledMcpjsonServers = [...new Set([...(settings.enabledMcpjsonServers ?? []), "mendix"])];

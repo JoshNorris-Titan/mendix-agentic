@@ -423,3 +423,39 @@ test("a re-run keeps every autonomous key it doesn't set itself, and still updat
     assert.equal(p.auto(w).reviewPort, 9101);
   } finally { p.done(); }
 });
+
+// SPB-196
+test("setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone", () => {
+  const p = parent();
+  try {
+    const list = path.join(p.lad, "mendix-agentic", "workspaces");
+    fs.mkdirSync(list, { recursive: true });
+    const entry = (name, workspace) => fs.writeFileSync(path.join(list, `${name}.json`), typeof workspace === "string" ? JSON.stringify({ workspace }) + "\n" : workspace);
+    // a drive letter that isn't there on this machine
+    const free = [..."ZYXWVUTSRQPONMLKJIHG"].find((l) => !fs.existsSync(`${l}:\\`));
+    assert.ok(free, "a free drive letter");
+    const deleted = p.ws("Deleted", { mcpPort: 7799 });
+    fs.rmSync(deleted, { recursive: true, force: true });
+    const alive = p.ws("Alive", { mcpPort: 7798 });
+    entry("gone", deleted);
+    entry("gonedeep", path.join(p.dir, "no", "such", "parent", "Ws"));
+    entry("alive", alive);
+    entry("drive", `${free}:\\Mendix\\Unplugged`);
+    entry("share", "\\\\localhost\\no-such-share-spb196$\\Mendix\\Ws");
+    entry("broken", "{ not json");
+    entry("relative", JSON.stringify({ workspace: "Mendix\\Ws" }));
+    const w = p.ws("Fresh", { mcpPort: 7790 });
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    const left = fs.readdirSync(list).filter((n) => n.endsWith(".json"));
+    for (const n of ["gone.json", "gonedeep.json"]) assert.ok(!left.includes(n), `${n} is removed`);
+    for (const n of ["alive.json", "drive.json", "share.json", "broken.json", "relative.json"]) assert.ok(left.includes(n), `${n} stays`);
+    assert.equal(left.length, 6, "the five that stay and Fresh's own");
+    assert.match(r.stdout, /this machine's workspace list: 2 entries for folders that are gone removed/);
+    assert.ok(!fs.existsSync(path.join(list, "setup.lock")), "the lock is released");
+    // nothing left to remove: no line
+    const again = p.setup(w);
+    assert.equal(again.status, 0, again.stderr);
+    assert.doesNotMatch(again.stdout, /workspace list/);
+  } finally { p.done(); }
+});

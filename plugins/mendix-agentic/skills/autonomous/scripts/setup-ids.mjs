@@ -56,7 +56,8 @@ function readOff(ws, warn) {
 }
 
 // The machine's list of workspaces: one small file each, holding only the folder's path. The ports are read from the
-// workspace's own settings every time, so the list can't go stale when one changes; a folder that is gone is skipped.
+// workspace's own settings every time, so the list can't go stale when one changes; a folder that is gone is skipped
+// when read, and its entry removed by the next setup (pruneWorkspaces).
 const listDir = (localAppData) => path.join(localAppData, "mendix-agentic", "workspaces");
 // A folder by its real path: a junction, an 8.3 short name or a \\?\ spelling resolved (the path as given when it can't be).
 const realDir = (p) => { const full = path.resolve(p); try { return fs.realpathSync.native(full); } catch { return full; } };
@@ -151,6 +152,34 @@ export function listedWorkspaces(localAppData = process.env.LOCALAPPDATA) {
       return isFullPath(dir) ? [path.resolve(dir)] : [];
     } catch { return []; }
   });
+}
+
+// Removes the list's entries for folders that are gone (SPB-196). setup.mjs calls it only while it holds the setup
+// lock; the workspace doctor never does (it stays read-only). An entry goes only when its folder is plainly not there
+// (ENOENT) while the root it sits on (the drive, or the \\server\share) is: a drive that isn't plugged in, a share that
+// is offline or a folder that can't be read (no access) leaves the entry alone, as does one that doesn't read or
+// doesn't hold a full path. The entry is read again just before it is removed, so one rewritten meanwhile stays.
+// Returns the folders whose entries it removed.
+export function pruneWorkspaces(localAppData = process.env.LOCALAPPDATA) {
+  if (!isFullPath(localAppData)) return [];
+  const dir = listDir(localAppData);
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((n) => n.endsWith(".json")); } catch { return []; }
+  const gone = (p) => { try { fs.statSync(p); return false; } catch (e) { return e.code === "ENOENT"; } };
+  const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+  const removed = [];
+  for (const n of names) {
+    const file = path.join(dir, n);
+    const text = readText(file);
+    let ws;
+    try { ws = JSON.parse(String(text).replace(/^\uFEFF/, "")).workspace; } catch { continue; }
+    if (!isFullPath(ws)) continue;
+    const full = path.resolve(ws);
+    const root = path.parse(full).root;
+    if (!root || full === root || !isDir(root) || !gone(full)) continue;
+    try { if (readText(file) === text) { fs.rmSync(file, { force: true }); removed.push(full); } } catch {}
+  }
+  return removed;
 }
 
 // The other workspaces this machine knows: those beside this one, then the listed ones.
