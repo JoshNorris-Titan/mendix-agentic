@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
+import { sessionCheckout } from "../lib/session-checkout.mjs";
 
 export const LIMIT = 9500;
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "core.md");
@@ -51,9 +52,28 @@ export function gitRulesNote(dir) {
   return parts.length ? parts.join(" ") : null;
 }
 
+// SPB-233: a warning, or null, when the session's folder is the Mendix checkout (the nearest folder up holding an .mpr,
+// lib/session-checkout.mjs, the reviewer guard's own check) instead of the workspace. Files the session writes there
+// (Claude Code's .claude/agent-memory/ among them) sit inside the app and can be committed with it. Not said when the
+// project keeps .claude in its checkout on purpose (keepInCheckout), or when the folder is a workspace whose own
+// settings name it as its checkout (checkout "."; the throwaway is set up that way, and workspace-doctor speaks to it).
+// `project`: the settings read from the session's folder, if any; without them the suite's rules weren't loaded either.
+export function checkoutNote(dir, project = null) {
+  const c = sessionCheckout(dir);
+  if (!c || c.kept) return null;
+  if (project && !c.inside && project.checkoutDir && path.resolve(project.checkoutDir).toLowerCase() === c.checkout.toLowerCase()) return null;
+  const where = c.inside ? `${c.checkout} holds the .mpr; this session's folder ${c.root} is inside it` : `${c.checkout} holds the .mpr`;
+  const ws = c.workspace ? `the workspace folder, ${c.workspace}` : "the workspace folder (the one with .claude/mendix-project.json, usually just above the checkout)";
+  const unloaded = project ? "" : " The project's settings and rules live in the workspace, so they weren't loaded for this session.";
+  return `mendix-agentic: WARNING: this session runs from the Mendix checkout (${where}), not the workspace. Anything written under this folder, Claude Code's .claude/agent-memory/ included, is inside the app and can be committed with it.${unloaded} Before any work, tell Josh in one line, write no files here, and ask him to start the session from ${ws}.`;
+}
+
 async function projectLines(dir, settings, project) {
   const { pending, unsavedNames } = summary(dir, project);
   const lines = [];
+  // first, so the session-start limit never cuts it
+  const inCheckout = checkoutNote(dir, project);
+  if (inCheckout) lines.push(inCheckout);
   if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${project.checkout}).`);
   // The project's own workflow, house style and any safety-floor exception, once per session (lib/settings.mjs).
   lines.push(...sessionNotes(project));
@@ -81,9 +101,10 @@ async function main() {
   try { core = fs.readFileSync(CORE, "utf8"); } catch {}
   const dir = projectDir(event);
   const settings = readSettings(dir);
-  if (settings && settings.error) { process.stdout.write(compose(core, sessionNotes(settings))); return; }
+  if (settings && settings.error) { process.stdout.write(compose(core, [checkoutNote(dir), ...sessionNotes(settings)].filter(Boolean))); return; }
   const project = loadProject(dir);
-  if (!project) return;
+  // not a suite workspace: quiet, unless it is a Mendix checkout a session was started in by mistake (SPB-233)
+  if (!project) { const note = checkoutNote(dir); if (note) process.stdout.write(note); return; }
   const lines = await projectLines(dir, settings, project);
   process.stdout.write(compose(core, lines));
 }

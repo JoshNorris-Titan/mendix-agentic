@@ -13,10 +13,9 @@
 //     name against a long absolute path, a junction to the checkout, a nested checkout such as apps/main (only the
 //     settings in the checkout itself and in the folder just above it are read), and a keepInCheckout that names only
 //     a folder below .claude/agent-memory (only ".claude" and ".claude/agent-memory" count).
-import fs from "node:fs";
 import path from "node:path";
 import { readEvent, reply, projectDir } from "./lib.mjs";
-import { readSettings, keptInCheckout } from "../lib/settings.mjs";
+import { sessionCheckout } from "../lib/session-checkout.mjs";
 import { readScript } from "../lib/lisp.mjs";
 
 const READ_ONLY = /(^|:)(model-reviewer|plan-critic|adjudicator)$/;
@@ -56,18 +55,10 @@ if (!resolved || !resolved.toLowerCase().startsWith(memory.toLowerCase())) {
 // commit would carry it. The checkout is the nearest folder up from the project folder (itself included) that holds an
 // .mpr. Refused, unless the project keeps .claude in its checkout on purpose (keepInCheckout, in the checkout's own
 // settings or the workspace's beside it).
-const root = path.resolve(projectDir(event));
-const holdsMpr = (dir) => { try { return fs.readdirSync(dir).some((n) => /\.mpr$/i.test(n)); } catch { return false; } };
-let checkout = null;
-for (let dir = root; ; dir = path.dirname(dir)) {
-  if (holdsMpr(dir)) { checkout = dir; break; }
-  if (path.dirname(dir) === dir) break;
-}
-if (checkout) {
-  const same = (a, b) => a && b && path.resolve(a).toLowerCase() === b.toLowerCase();
-  const own = readSettings(checkout);
-  const parent = readSettings(path.dirname(checkout));
-  const kept = [own, same(parent?.checkoutDir, checkout) ? parent : null].some((s) => s && !s.error && (keptInCheckout(s, ".claude") || keptInCheckout(s, ".claude/agent-memory")));
+// The check is lib/session-checkout.mjs, shared with session start's warning (SPB-233).
+const found = sessionCheckout(projectDir(event));
+if (found) {
+  const { root, checkout, kept } = found;
   if (!kept) {
     reply({
       hookSpecificOutput: {
