@@ -310,51 +310,84 @@ function Test-Elevated {
   ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-# The PowerShell command a normal-level task runs to start a program and end: Start-Process with the argument string as
-# it is (already quoted by the caller), each part a single-quoted literal.
-function Get-UnelevatedStartCommand([string]$FilePath, [string]$Arguments) {
-  $lit = { param($s) "'" + ($s -replace "'", "''") + "'" }
-  if ($Arguments) { "Start-Process -FilePath $(& $lit $FilePath) -ArgumentList $(& $lit $Arguments)" } else { "Start-Process -FilePath $(& $lit $FilePath)" }
+# Whether this Windows user has a session on this machine (at the screen, or disconnected), which a task with
+# -LogonType Interactive needs to run in: $true, $false (no session: such a task would wait, never run), or $null when
+# it can't be told (no query.exe). From SSH only after a restart, or with another user at the screen, it is $false.
+function Test-UserSignedIn {
+  $q = Join-Path $env:SystemRoot 'System32\query.exe'
+  if (-not (Test-Path -LiteralPath $q)) { return $null }
+  $lines = @(& $q user 2>$null)
+  $me = [regex]::Escape($env:USERNAME)
+  [bool](@($lines | Where-Object { $_ -match "^[ >]$me\s" }).Count)
+}
+
+# The studiopro (or other) processes of this program started at or after a time, as Windows lists them.
+function Get-StartedSince([string]$FilePath, [datetime]$Since) {
+  $leaf = [IO.Path]::GetFileName($FilePath)
+  @(Get-CimInstance Win32_Process -Filter "Name='$($leaf -replace "'", "''")'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CreationDate -ge $Since -and (-not $_.ExecutablePath -or [string]::Equals($_.ExecutablePath, $FilePath, [StringComparison]::OrdinalIgnoreCase)) })
 }
 
 # Starts a program at normal level from an elevated session (SPB-206). A Studio Pro started from an elevated session runs
 # elevated too, and a normal-level launcher (the studio boxes' sign-in opener, Josh's own) can't read its path, so it
-# refuses while that one is open. Task Scheduler runs a one-off task as this user at the normal level, in the signed-in
-# session (the same as the boxes' "Open Studio Pro" tasks): its PowerShell starts the program and ends at once, so the
-# task's time limit never reaches the program; the task is removed as soon as it has run. The command (with any token
-# on Studio Pro's command line) is in the task's definition only for those seconds, readable by this user and
-# administrators, as the command line itself is. Throws when the task ran and failed. Returns $false, starting nothing,
-# when the task can't be made or started (no Task Scheduler, or this user isn't signed in at the screen), so the
-# caller can start the program as before.
-$script:UnelevatedStartSeconds = 60
-function Start-Unelevated([string]$FilePath, [string]$Arguments) {
+# refuses while that one is open. Task Scheduler runs a one-off task as this user at the normal level, in this user's
+# session (the same as the boxes' "Open Studio Pro" tasks), whose action is the program itself with its arguments: no
+# PowerShell runs, so no PowerShell command line (which Windows PowerShell writes into its event log, readable by every
+# signed-in user) ever carries the arguments, and Studio Pro's model-service token with them. The arguments are in the
+# task's definition (readable by this user, administrators and SYSTEM) only until the program is running, then the task is
+# removed; removing it doesn't stop the program, and the task has no time limit. The program runs in -WorkingDirectory
+# (the launcher's own folder, as Start-Process would) with this user's own environment, not the launcher's: a variable
+# the launcher set isn't passed on.
+# Returns $true once the program runs (or ran and ended with 0). Returns $false, starting nothing, so the caller can
+# start it as before: when this user has no session to run it in, when the task can't be made or started, and when it
+# hasn't run within $script:UnelevatedStartSeconds (removing the task drops a run that is still waiting; it doesn't stop
+# one that has begun). Throws when the program failed to start, or started after all at the last moment (it is
+# named, and not started again).
+$script:UnelevatedStartSeconds = 30
+function Start-Unelevated([string]$FilePath, [string]$Arguments, [string]$WorkingDirectory = (Get-Location).ProviderPath) {
+  if ((Test-UserSignedIn) -eq $false) { Write-Host "WARN $env:USERNAME has no session on this machine (signed in over SSH only?), so a normal-level task can't run"; return $false }
   $name = "mendix-agentic start $PID $([guid]::NewGuid().ToString('N').Substring(0, 8))"
-  $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes((Get-UnelevatedStartCommand $FilePath $Arguments)))
+  $since = (Get-Date).AddSeconds(-1)
   try {
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand $enc"
+    $actionArgs = @{ Execute = $FilePath }
+    if ($Arguments) { $actionArgs.Argument = $Arguments }
+    if ($WorkingDirectory -and (Test-Path -LiteralPath $WorkingDirectory -PathType Container)) { $actionArgs.WorkingDirectory = $WorkingDirectory }
+    $action = New-ScheduledTaskAction @actionArgs
     $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
     $null = Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Settings $settings -ErrorAction Stop
   } catch { Write-Host "WARN couldn't make a normal-level task to start $([IO.Path]::GetFileName($FilePath)) ($($_.Exception.Message))"; return $false }
+  $removed = $false
   try {
     try { Start-ScheduledTask -TaskName $name -ErrorAction Stop }
     catch { Write-Host "WARN couldn't start the normal-level task ($($_.Exception.Message))"; return $false }
     # 267011 (0x41303) is "has not run yet"; 267009 (0x41301) is "running"
     $until = (Get-Date).AddSeconds($script:UnelevatedStartSeconds)
-    do {
-      Start-Sleep -Milliseconds 500
+    while ($true) {
       $info = Get-ScheduledTaskInfo -TaskName $name -ErrorAction SilentlyContinue
       $state = "$((Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue).State)"
-    } until (($info -and @(267011, 267009) -notcontains $info.LastTaskResult -and $state -ne 'Running') -or (Get-Date) -gt $until)
-    if (-not $info -or @(267011, 267009) -contains $info.LastTaskResult -or $state -eq 'Running') { throw "The normal-level task that starts $FilePath didn't finish within $($script:UnelevatedStartSeconds) s (state $state); not starting it another way" }
-    if ($info.LastTaskResult -ne 0) { throw "The normal-level task couldn't start $FilePath (exit $($info.LastTaskResult)); not starting it another way" }
-    $true
-  } finally { Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue }
+      if ($state -eq 'Running') { return $true }
+      if ($info -and @(267011, 267009) -notcontains $info.LastTaskResult) {
+        if ($info.LastTaskResult -eq 0) { return $true }
+        throw "The normal-level task couldn't start $FilePath (result $($info.LastTaskResult)); not starting it another way"
+      }
+      if ((Get-Date) -gt $until) { break }
+      Start-Sleep -Milliseconds 500
+    }
+    # Not run in time: remove the task, which drops a run still waiting and doesn't stop one that has just begun, then
+    # look for the program once more; one that started after all is named, never started a second time
+    Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue; $removed = $true
+    Start-Sleep -Seconds 2
+    $late = @(Get-StartedSince $FilePath $since)
+    if ($late.Count) { throw "The normal-level task started $FilePath late (pid $($late.ProcessId -join ', ')), after this launch had stopped waiting ($($script:UnelevatedStartSeconds) s): it runs outside this launch's checks; close it and launch again" }
+    Write-Host "WARN the normal-level task didn't run within $($script:UnelevatedStartSeconds) s (state $state); it was removed and nothing started"
+    $false
+  } finally { if (-not $removed) { Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue } }
 }
 
 # Starts Studio Pro with its arguments (one string, already quoted), at normal level when this session is elevated
-# (SPB-206), so a normal-level launcher can still see it. If the normal-level start can't be set up, it starts as
-# before, elevated, and says what that means.
+# (SPB-206), so a normal-level launcher can still see it. If the normal-level start can't be made, it starts as before,
+# elevated, and says what that means.
 function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
   if (Test-Elevated) {
     if (Start-Unelevated $StudioPro $Arguments) { Write-Host "started at normal level (this session is elevated; SPB-206)"; return }
