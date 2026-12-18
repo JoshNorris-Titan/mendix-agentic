@@ -3,16 +3,16 @@
 
 # Backlog
 
-_206 tickets, 35 open._
+_206 tickets, 34 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 19 |
-| in-progress | 15 |
+| in-progress | 14 |
 | blocked | 1 |
-| done | 136 |
+| done | 137 |
 | cancelled | 35 |
 
 ## Now
@@ -27,7 +27,6 @@ _206 tickets, 35 open._
 | [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | in-progress | P3 | S |
 | [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | in-progress | P3 | S |
 | [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | in-progress | P3 | S |
-| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | in-progress | P3 | S |
 | [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | in-progress | P3 | S |
 | [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | in-progress | P3 | S |
 | [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | in-progress | P3 | S |
@@ -273,7 +272,7 @@ _cancelled · 0/9 done_
 | [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | backlog | P3 | L |
 | [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | backlog | P3 | L |
 | [SPB-193](SPB-193-keep-an-automatic-log-of-what-failed-in-each-pro.md) | Keep an automatic log of what failed in each project and use it | story | backlog | P3 | M |
-| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | in-progress | P3 | S |
+| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | done | P3 | S |
 | [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | in-progress | P3 | S |
 | [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | in-progress | P3 | S |
 | [SPB-197](SPB-197-old-proof-copies-on-studio-box-2-share-ameristar.md) | Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports | chore | backlog | P3 | S |
@@ -463,3 +462,4 @@ _cancelled · 0/9 done_
 | [SPB-188](SPB-188-screen-demo-a-gate-says-when-to-record-the-befor.md) | screen-demo — a gate says when to record the before, and the time table is measured | chore | cancelled | P3 | S |
 | [SPB-189](SPB-189-screen-demo-later-ideas-from-audit-2.md) | screen-demo — later ideas from audit 2 | epic | cancelled | P3 |  |
 | [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | done | P1 | S |
+| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | done | P3 | S |

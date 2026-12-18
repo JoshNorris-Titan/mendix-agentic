@@ -1,10 +1,12 @@
 # sb-run's own exit code (SPB-194, 2026-12-18; before, it was always 0):
 #   <the script's code>  the script ended with that code (last line "sb-run exit: <code>"): 0 when it succeeded,
-#                        1 when it failed without a code of its own, -1 or 1 when its process was killed
+#                        1 when it failed without a code of its own, -1 or 1 when its process was killed; 1 when
+#                        its code isn't 0 but its low byte is (256, 512, -256), which SSH would carry as 0
 #   124                  timed out (last line "sb-run: timed out after <n> min"), -TimeoutMin 0 included
 #   125                  the task ended without an exit file (last line "sb-run: the task ended without an exit file ...")
 #   1                    sb-run itself failed before its last line (it couldn't register or start the task)
-# A script can exit 124 or 125 itself: the last line tells them apart. Over SSH the code arrives modulo 256 (-1 as
+# The last line is the reliable result; the exit code is a quick check. A script can exit 124 or 125 itself: the
+# last line tells them apart. Over SSH the code arrives modulo 256 (-1 as
 # 255). Read it with powershell -File sb-run.ps1 ...; under -Command, add "; exit $LASTEXITCODE".
 #
 # Runs a PowerShell script in Josh's logged-on desktop session (needed for Studio Pro windows and UI Automation),
@@ -149,6 +151,8 @@ try {
     "sb-run exit: $code"
     # the script's own code; anything that isn't a whole number (never written by the runner) counts as a failure
     $n = 0; $sbRunExit = if ([int]::TryParse("$code".Trim(), [ref]$n)) { $n } else { 1 }
+    # a failing code whose low byte is 0 (256, 512, -256) would reach an SSH caller as 0, a success: send 1 instead
+    if ($sbRunExit -ne 0 -and ($sbRunExit -band 0xFF) -eq 0) { $sbRunExit = 1 }
   }
   elseif (-not $code -and $end.Ended -and -not ($end.Result -eq $stopped -and (Get-Date) -ge $started.AddMinutes($TimeoutMin))) {
     "sb-run: the task ended without an exit file after $([int]((Get-Date) - $started).TotalSeconds) s (last result $(Format-Result $end.Result))$(if ($left) { "; stopped the script's process it left behind ($left)" })"

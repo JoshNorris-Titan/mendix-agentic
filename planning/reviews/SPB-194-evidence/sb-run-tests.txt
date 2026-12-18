@@ -1,4 +1,203 @@
-SPB-194 evidence: sb-run.ps1 exit codes, on the laptop (codingjosh, C:\Users\Josh\sb-run.ps1), 2026-12-18, run over SSH from studio-box-2.
+SPB-194 evidence: sb-run.ps1 exit codes, on the laptop (codingjosh, C:\Users\Josh\sb-run.ps1), run over SSH from studio-box-2.
+
+######## REVISION 2 (2026-12-18, after the review) — the current script
+Fix 1: a script code that isn't 0 but whose low byte is 0 (256, 512, -256) reached an SSH caller as 0. sb-run now exits 1 for it;
+       the last line still shows the real code. The header says so, and that the last line is the reliable result.
+Fix 2: the caller search walks one folder at a time; an unreadable folder is counted and skipped. Each section prints its header and counts.
+Backup before the change: C:\Users\Josh\sb-run.ps1.2026-12-18-spb194-r1.bak (SHA-256 5897176C594DB57F597D8837DAC317EB88AAAAECACA092D4B928409CB9CF1420, revision 1).
+New SHA-256 E4EF5A9638959A3EAE1F6FE34AB4CD354AF6C70ABB800C8AAE5A9F2E9DAAECD1 (same as sb-run.ps1 here); 0 parse errors.
+studio-box-1 is unreachable from here (its SSH key is refused), so it was not searched for callers. Not worked around.
+
+== Every case again, through test-scripts\spb194-all-r2.ps1
+== r2-script-exit-256 (2026-12-18 00:53:06): sb-run.ps1 -Script spb194-exit256.ps1 -TimeoutMin 1
+   | start pid 31920
+   | exiting 256
+   | sb-run task: last result 0x100 (256)
+   | sb-run exit: 256
+   took 9.3 s; sb-run's own exit code 1
+   left: tasks 0, temp files 0
+== r2-script-exit-minus-256 (2026-12-18 00:53:21): sb-run.ps1 -Script spb194-exitm256.ps1 -TimeoutMin 1
+   | start pid 17248
+   | exiting -256
+   | sb-run task: last result 0xFFFFFF00 (4294967040)
+   | sb-run exit: -256
+   took 9.2 s; sb-run's own exit code 1
+   left: tasks 0, temp files 0
+== ok-exit-0 (2026-12-18 00:53:37): sb-run.ps1 -Script spb194-ok0.ps1 -TimeoutMin 1
+   | start pid 33840
+   | done, exiting 0
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   took 8.5 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== script-exit-7 (2026-12-18 00:53:51): sb-run.ps1 -Script spb194-exit7.ps1 -TimeoutMin 1
+   | start pid 13304
+   | exiting 7
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   took 11.3 s; sb-run's own exit code 7
+   left: tasks 0, temp files 0
+== script-exit-200 (2026-12-18 00:54:08): sb-run.ps1 -Script spb194-exit200.ps1 -TimeoutMin 1
+   | start pid 24132
+   | exiting 200
+   | sb-run task: last result 0xC8 (200)
+   | sb-run exit: 200
+   took 8.7 s; sb-run's own exit code 200
+   left: tasks 0, temp files 0
+== throw-no-code (2026-12-18 00:54:23): sb-run.ps1 -Script spb194-throw.ps1 -TimeoutMin 1
+   | line before the throw
+   | deliberate test throw
+   | At C:\Users\Josh\AppData\Local\Temp\spb194\spb194-throw.ps1:3 char:1
+   | + throw "deliberate test throw"
+   | + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : OperationStopped: (deliberate test throw:String) [], RuntimeException
+   |     + FullyQualifiedErrorId : deliberate test throw
+   |  
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 9 s; sb-run's own exit code 1
+   left: tasks 0, temp files 0
+== last-command-fails-no-code (2026-12-18 00:54:38): sb-run.ps1 -Script spb194-lastfails.ps1 -TimeoutMin 1
+   | line before the failing command
+   | Get-Item : Cannot find path 'C:\no\such\path\spb194' because it does not exist.
+   | At C:\Users\Josh\AppData\Local\Temp\spb194\spb194-lastfails.ps1:2 char:1
+   | + Get-Item C:\no\such\path\spb194
+   | + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   |     + CategoryInfo          : ObjectNotFound: (C:\no\such\path\spb194:String) [Get-Item], ItemNotFoundException
+   |     + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+   |  
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   took 9 s; sb-run's own exit code 0
+   left: tasks 0, temp files 0
+== missing-script (2026-12-18 00:54:53): sb-run.ps1 -Script spb194-no-such-script.ps1 -TimeoutMin 1
+   | sb-run: no script at C:\Users\Josh\AppData\Local\Temp\spb194\spb194-no-such-script.ps1
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   took 8.7 s; sb-run's own exit code 1
+   left: tasks 0, temp files 0
+== killed-script-process (2026-12-18 00:55:08): sb-run.ps1 -Script spb194-long.ps1 -TimeoutMin 60 -Kill script
+   process 23684 (parent 3656) powershell.exe
+   process 34820 (parent 23684) cmd.exe
+   process 22836 (parent 34820) powershell.exe
+   killed the script process, pid 22836, at 7 s
+   | start pid 22836
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run exit: -1
+   took 13.6 s, 6.5 s after the kill; sb-run's own exit code -1
+   afterwards pid 23684: gone
+   afterwards pid 34820: gone
+   afterwards pid 22836: gone
+   left: tasks 0, temp files 0
+== killed-task-no-exit-file (2026-12-18 00:55:27): sb-run.ps1 -Script spb194-long.ps1 -TimeoutMin 60 -Kill task
+   process 28228 (parent 3656) powershell.exe
+   process 12924 (parent 28228) cmd.exe
+   process 5184 (parent 12924) powershell.exe
+   killed the task process, pid 28228, at 7 s
+   | start pid 5184
+   | sb-run task: last result 0xFFFFFFFF (4294967295)
+   | sb-run: the task ended without an exit file after 10 s (last result 0xFFFFFFFF (4294967295)); stopped the script's process it left behind (pid 12924, 
+   took 14.7 s, 7.8 s after the kill; sb-run's own exit code 125
+   afterwards pid 28228: gone
+   afterwards pid 12924: gone
+   afterwards pid 5184: gone
+   left: tasks 0, temp files 0
+== timeout (2026-12-18 00:55:48): sb-run.ps1 -Script spb194-long150.ps1 -TimeoutMin 1 -Kill none
+   process 29032 (parent 3656) powershell.exe
+   process 24952 (parent 29032) cmd.exe
+   process 7760 (parent 24952) powershell.exe
+   | start pid 7760
+   | sb-run task: last result 0x102 (258)
+   | sb-run: timed out after 1 min
+   took 69.8 s; sb-run's own exit code 124
+   afterwards pid 29032: gone
+   afterwards pid 24952: gone
+   afterwards pid 7760: gone
+   left: tasks 0, temp files 0
+== timeoutmin-0 (2026-12-18 00:57:04): sb-run.ps1 -Script spb194-long150.ps1 -TimeoutMin 0 -Kill none
+   process 33604 (parent 3656) powershell.exe
+   process 29540 (parent 33604) cmd.exe
+   process 32128 (parent 29540) powershell.exe
+   | start pid 32128
+   | sb-run task: last result 0x41301, still running
+   | sb-run: timed out after 0 min
+   took 65.4 s; sb-run's own exit code 124
+   afterwards pid 33604: STILL RUNNING
+   afterwards pid 29540: STILL RUNNING
+   afterwards pid 32128: STILL RUNNING
+   test cleanup: stopped pid 33604
+   test cleanup: stopped pid 29540
+   test cleanup: stopped pid 32128
+   test cleanup: files of sb-run-53e583e2 left: 0
+   left: tasks 0, temp files 0
+ALLDONE
+
+== over SSH from studio-box-2 (2026-12-18 00:58:17), revision 2: the exit status ssh itself returns
+-- ssh codingjosh powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Josh/sb-run.ps1 -Script C:/Users/Josh/AppData/Local/Temp/spb194/spb194-exit256.ps1 -TimeoutMin 1
+   | sb-run task: last result 0x100 (256)
+   | sb-run exit: 256
+   ssh exit status: 1
+-- ssh codingjosh powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Josh/sb-run.ps1 -Script C:/Users/Josh/AppData/Local/Temp/spb194/spb194-exitm256.ps1 -TimeoutMin 1
+   | sb-run task: last result 0xFFFFFF00 (4294967040)
+   | sb-run exit: -256
+   ssh exit status: 1
+-- ssh codingjosh powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Josh/sb-run.ps1 -Script C:/Users/Josh/AppData/Local/Temp/spb194/spb194-exit7.ps1 -TimeoutMin 1
+   | sb-run task: last result 0x7 (7)
+   | sb-run exit: 7
+   ssh exit status: 7
+-- ssh codingjosh powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Josh/sb-run.ps1 -Script C:/Users/Josh/AppData/Local/Temp/spb194/spb194-ok0.ps1 -TimeoutMin 1
+   | sb-run task: last result 0x0 (0)
+   | sb-run exit: 0
+   ssh exit status: 0
+-- ssh codingjosh powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Josh/sb-run.ps1 -Script C:/Users/Josh/AppData/Local/Temp/spb194/spb194-throw.ps1 -TimeoutMin 1
+   | sb-run task: last result 0x1 (1)
+   | sb-run exit: 1
+   ssh exit status: 1
+
+== Callers, revision 2 (test-scripts\find-callers.ps1, on the laptop)
+== walk of C:\Users\Josh (skips node_modules, .git, AppData, junctions): 314434 folders, 3 unreadable (skipped)
+   unreadable: C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-fad167db-3934-4ce9-a2da-92bb6d5744a8-64e87747-4fd0-4377-9c39-6b70a30e2f84-scratch-2026-11-03-f83780\d8ce8ec0-9bdc-408b-839f-c1802c3f8a3c: Could not find a part of the path 'C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-fad167db-3934-4ce9-a2da-92bb6d5744a8-64e87747-4fd0-4377-9c39-6b70a30e2f84-scratch-2026-11-03-f83780\d8ce8ec0-9bdc-408b-839f-c1802c3f8a3c'.Exception calling "GetFileSystemInfos" with "0" argument(s): "Could not find a part of the path 'C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-fad167db-3934-4ce9-a2da-92bb6d5744a8-64e87747-4fd0-4377-9c39-6b70a30e2f84-scratch-2026-11-03-f83780\d8ce8ec0-9bdc-408b-839f-c1802c3f8a3c'."
+   unreadable: C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-f8735e56-448f-469a-97ae-11a4962bb560-967ffcfa-54b3-4136-bdf4-ffb5ca259b2a-scratch-2026-12-05-5df210\1c3b7f3d-cc05-4fbf-8efe-32f54c789553: Could not find a part of the path 'C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-f8735e56-448f-469a-97ae-11a4962bb560-967ffcfa-54b3-4136-bdf4-ffb5ca259b2a-scratch-2026-12-05-5df210\1c3b7f3d-cc05-4fbf-8efe-32f54c789553'.Exception calling "GetFileSystemInfos" with "0" argument(s): "Could not find a part of the path 'C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-f8735e56-448f-469a-97ae-11a4962bb560-967ffcfa-54b3-4136-bdf4-ffb5ca259b2a-scratch-2026-12-05-5df210\1c3b7f3d-cc05-4fbf-8efe-32f54c789553'."
+   unreadable: C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-f8735e56-448f-469a-97ae-11a4962bb560-967ffcfa-54b3-4136-bdf4-ffb5ca259b2a-scratch-2026-12-03-4036d5\0bf2ad9c-bb8f-4fda-8ff6-f6e8c9e086af: Could not find a part of the path 'C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-f8735e56-448f-469a-97ae-11a4962bb560-967ffcfa-54b3-4136-bdf4-ffb5ca259b2a-scratch-2026-12-03-4036d5\0bf2ad9c-bb8f-4fda-8ff6-f6e8c9e086af'.Exception calling "GetFileSystemInfos" with "0" argument(s): "Could not find a part of the path 'C:\Users\Josh\.claude-accounts\personal\projects\C--Users-Josh-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-f8735e56-448f-469a-97ae-11a4962bb560-967ffcfa-54b3-4136-bdf4-ffb5ca259b2a-scratch-2026-12-03-4036d5\0bf2ad9c-bb8f-4fda-8ff6-f6e8c9e086af'."
+== 1. scheduled tasks whose action mentions sb-run
+   tasks checked: 285, matching: 0
+== 2. shortcuts (.lnk) pointing at sb-run
+   shortcuts checked: 5, matching: 0
+== 3. text files mentioning sb-run (scripts, json, md ...; .claude folders included)
+   C:\Users\Josh\sb-run.ps1:1: # sb-run's own exit code (SPB-194, 2026-12-18; before, it was always 0):
+   C:\Users\Josh\sb\win.ps1:3: Get-ChildItem $env:TEMP -Filter 'sb-run-*' | ForEach-Object { "$($_.Name) $($_.Length)"; Get-Content $_.FullName -Tail 15 }
+   C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-134-evidence\run-round1.txt:17: sb-run exit: 1
+   C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-134-evidence\run-round2.txt:17: sb-run exit: 0
+   C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-091-evidence\close-and-after.txt:1: == close (clone's close-app.ps1 through sb-run)
+   C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb\planning\reviews\SPB-077-evidence\save-all-11.12.2.txt:2: UI Automation steps through sb-run.ps1 in Josh's desktop session). Clone: mendix-agentic-sb, branch sb-laptop-tickets.
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\tickets\BACKLOG.md:257: | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog |
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-149-sb-run-lost-its-task-process-during-open-app-on.md:3: title: sb-run lost its task process during open-app on the laptop
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\open-tickets-review.html:219: <h3>sb-run lost its task process during open-app on the laptop</h3><p class="ctx"><em>No context written.</em></p>
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\orchestration-2026-12-10.md:228: fresh clone mendix-agentic-sb used instead. sb-run.ps1 runs scripts in Josh's desktop session (scheduled task). Wi-Fi dropped once.
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-134-evidence\run-round1.txt:17: sb-run exit: 1
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-134-evidence\run-round2.txt:17: sb-run exit: 0
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-091-evidence\brookfield-commit.txt:2: over SSH; UI steps through sb-run.ps1 in Josh's desktop session. Script: bf-commit.ps1 (modelled on the suite's
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-091-evidence\close-and-after.txt:1: == close (clone's close-app.ps1 through sb-run)
+   C:\Users\Josh\.claude-accounts\merger\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-077-evidence\save-all-11.12.2.txt:2: UI Automation steps through sb-run.ps1 in Josh's desktop session). Clone: mendix-agentic-sb, branch sb-laptop-tickets.
+   C:\Users\Josh\.claude\session-archive\C--Users-Josh-Desktop-Workflow\4be52b6a-45d8-48b8-ab68-b1c71cdc8ae2\tool-results\bzez9grnv.txt:280: origin/main:planning/tickets/SPB-149-sb-run-lost-its-task-process-during-open-app-on.md
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\BACKLOG.md:257: | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | backlog |
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-149-sb-run-lost-its-task-process-during-open-app-on.md:3: title: sb-run lost its task process during open-app on the laptop
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\open-tickets-review.html:219: <h3>sb-run lost its task process during open-app on the laptop</h3><p class="ctx"><em>No context written.</em></p>
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\orchestration-2026-12-10.md:228: fresh clone mendix-agentic-sb used instead. sb-run.ps1 runs scripts in Josh's desktop session (scheduled task). Wi-Fi dropped once.
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-134-evidence\run-round1.txt:17: sb-run exit: 1
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-134-evidence\run-round2.txt:17: sb-run exit: 0
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-091-evidence\brookfield-commit.txt:2: over SSH; UI steps through sb-run.ps1 in Josh's desktop session. Script: bf-commit.ps1 (modelled on the suite's
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-091-evidence\close-and-after.txt:1: == close (clone's close-app.ps1 through sb-run)
+   C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-077-evidence\save-all-11.12.2.txt:2: UI Automation steps through sb-run.ps1 in Josh's desktop session). Clone: mendix-agentic-sb, branch sb-laptop-tickets.
+   text files checked: 261821, matching: 25, unreadable: 3
+== 4. Claude transcripts (.jsonl) that run sb-run.ps1 (the command text, not quoted file content)
+   transcripts checked: 6395, mentioning sb-run.ps1: 0, unreadable: 3, distinct commands running it: 0
+   commands that read the exit status: 0
+== done
+Note on the hits: every hit is a doc or evidence copy, except C:\Users\Josh\sb\win.ps1 (2026-12-11, 434 bytes): a diagnostic that lists
+sb-run-* temp files and prints their tails. It doesn't run sb-run or read its exit code, so it is unaffected.
+
+######## REVISION 1 (superseded; kept as run)
 Old SHA-256 F3468BF7805CB85B9B9341F5402F96576A81AAA9B229511C4F68C06B867262FC; backup C:\Users\Josh\sb-run.ps1.2026-12-18-spb194.bak (same hash).
 New SHA-256 5897176C594DB57F597D8837DAC317EB88AAAAECACA092D4B928409CB9CF1420 (same as sb-run.ps1 here); 0 parse errors.
 Test scripts are in test-scripts\ (short sleeps and lines, no Studio Pro, no Mendix app). spb194-drive.ps1 is SPB-149's driver with its paths renamed.
