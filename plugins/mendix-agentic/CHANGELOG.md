@@ -1,5 +1,73 @@
 # Changelog
 
+## 2.36.0 (2026-12-18)
+
+**What a project must do:**
+- Nothing to keep working.
+- If a project's `autonomous.app` is a Windows device name (CON, PRN, AUX, NUL, COM0-9, LPT0-9, alone, before a dot, or
+  before spaces and a dot), setup now refuses it: give it another app id. A default id that would be one gets `-app`
+  added.
+- Optional, on a machine whose Studio Pro isn't installed in Program Files: set `MENDIX_MX` to the full path of `mx.exe`.
+
+**Opening Studio Pro**
+- **From an elevated session, Studio Pro opens at normal level (SPB-206).** Claude Code sessions on the studio boxes
+  run elevated, so a Studio Pro an agent opened was elevated too, and a normal-level launcher (the boxes' sign-in
+  opener, an unelevated shell) then refused to open another beside it. The launchers now have Task Scheduler run
+  Studio Pro itself as a one-off task at this user's normal level, and remove the task at once. No PowerShell command
+  line or event log carries its arguments or model-service token; the task's definition, readable by this user,
+  Administrators and SYSTEM, holds them until Studio Pro starts. Studio Pro starts in the launcher's folder with the
+  user's own environment. A task a killed launcher left is removed on the next launch. It falls back to the old
+  elevated start, with a warning, when this user has no session on the machine (signed in over SSH only), when the
+  task can't be made, when a `%` is in the program, arguments or folder (Task Scheduler would expand it), or when the
+  task doesn't run within 30 s. If Studio Pro starts after the launch stopped waiting, the launch says so, names its
+  pid and doesn't start a second copy. Known limit: with another user at the screen, the check can't tell, so it waits
+  the 30 s before falling back. The "version can't be read" refusal now says the Studio Pro runs elevated or as
+  another user, and how to fix it. Proven live on studio-box-2: the throwaway opened at Medium level from an elevated
+  session, its token in none of six event logs or the Tasks folder.
+- **Windows device names are refused as model-service app names (SPB-122)** by `setup-ids`, the launchers and the token
+  reader, in the same rule.
+
+**Hands-off runs**
+- **Re-running `setup.mjs` keeps every `autonomous` setting it doesn't write itself (SPB-195),** such as `reviewLink`
+  and `runConfiguration`; before, a re-run dropped them. When setup moves the review port, a `reviewLink` naming the
+  old port (with or without `http://`) is removed, with a note, so links follow the new port; one naming another port
+  (a forward) is kept, with a note to check it.
+- **Setup tidies the machine's workspace list (SPB-196).** While it holds the machine's setup lock, `setup.mjs` removes
+  entries in `%LOCALAPPDATA%\mendix-agentic\workspaces` whose folder no longer exists, and keeps entries on a drive or
+  share that isn't there right now. A running setup keeps its lock fresh while it reads and tidies the list, and on
+  Windows a lock briefly locked while it changes hands is waited for, not run without.
+- **`MENDIX_MX` (SPB-113).** Every suite script that runs `mx.exe` (Gate 5's `gate-result.mjs`, `commit.mjs`,
+  `merge.mjs`, `restructure.mjs`, `set-run-config.mjs`, `run-app.ps1`) uses the one `MENDIX_MX` names when it is set:
+  a full path to `mx.exe`, or a bare name found on PATH. A `.cmd` or `.bat` shim is refused, saying so. An mx that
+  can't run is reported plainly: a red Gate 5, a refused commit, or a merge refused before it starts. `run.md` now
+  says what the unit tests cost at Gate 5: they share its one app start (about 40 s to 2 min in earlier runs, plus
+  6-23 s of tests), and a fix after they ran means another start.
+- Docs (SPB-207): the setup notes now say a running setup keeps its lock fresh, so a lock over a minute old is almost
+  always one a killed setup left and is taken over at once (the exception: one step over a minute, such as a hung
+  share); only a younger lock is waited for, up to 30 s. Gate 5's notes no longer say "moved up a tier: logic" slips
+  through the tier check; it is refused.
+
+**Restructuring modules**
+- **`restructure.mjs` refuses a module name whose themesource folder wouldn't sit directly inside `themesource/`
+  (SPB-128),** such as `..`.
+- **Old themesource holds are cleaned up.** Each `plan` and `apply` removes, from `.claude/state/`, the themesource hold
+  of an apply that was kept, 30 days after it finished, and records it in the plan (`holdAgedOut`), so a later `undo`
+  says why the folder can't come back. A hold with no files left goes at any age, except as below. Never removed: an
+  apply that never finished, one rolled back whose undo failed, a hold with a folder set aside at undo, a plan whose
+  undo is running or stopped short (`undoOutcome`, which `undo` now records), and a plan or temp hold changed in the
+  last hour.
+
+**Docs**
+- The open-studio-pro skill says what to do when `revive.mjs --no-force` can't close Studio Pro, and quotes revive's
+  message: usually its save prompt is showing; Discard closed Studio Pro by itself (proven on 11.12.6), Save is
+  expected to but wasn't tried, Cancel leaves it open; with no prompt showing, Josh finishes and closes it himself;
+  then run `--no-force` again (SPB-139).
+- The studio-pro-authoring reference says that on 11.12.6 `ped_create_document`'s schema marks `documentContent`
+  required for every document, so send it, and that an enumeration value's caption is a plain string, with the refusal
+  text for a `Texts$Text` (SPB-129).
+- The release steps in the README run the starter's and `planning/tools`' tests as well as the suite's (SPB-131).
+- Tests: phase-exit's and screen-demo-live's timing checks hold up when two full runs share a machine (SPB-198).
+
 ## 2.35.0 (2026-12-17)
 
 **What a project must do:**

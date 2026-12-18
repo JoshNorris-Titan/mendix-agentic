@@ -1,0 +1,68 @@
+SPB-198 review fixes (after 23fae24). Breaks are the reviewer's copies in C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/review-b, run with the updated test files copied in.
+Each run: node --test --test-reporter=tap --test-name-pattern=<the tests> <file>
+
+### break: grace20
+<   [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 3,
+>   [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 20, <# REVIEW BREAK #>
+
+### break: result20
+<   if ($resultAt -and ((Get-Date) - $resultAt).TotalSeconds -ge $ResultGraceSeconds) {
+>   if ($resultAt -and ((Get-Date) - $resultAt).TotalSeconds -ge 20 <# REVIEW BREAK #>) {
+
+### break: slowstop
+<     clearTimeout(timer);
+>     clearTimeout(timer); if (/TOO LONG/.test(failed || "")) await new Promise((r) => setTimeout(r, 25000)); // REVIEW BREAK: a stopped run hangs 25 s
+
+### run: fixed-phase
+ok 1 - the runner moves on when the process exits, though a child it left still holds its output
+  duration_ms: 797.1234
+ok 2 - a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named
+  duration_ms: 9227.6352
+ok 3 - a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named
+  duration_ms: 11789.5231
+ok 4 - a background task's news after the result, with no new turn, doesn't clear the wait
+  duration_ms: 9247.4665
+# duration_ms 31241.5788
+
+### run: grace20
+not ok 1 - a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named
+  duration_ms: 26382.5444
+  error: 'the child was stopped 20427 ms after the session exited'
+ok 2 - a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named
+  duration_ms: 28761.4579
+ok 3 - a background task's news after the result, with no new turn, doesn't clear the wait
+  duration_ms: 25797.4763
+# duration_ms 81134.2394
+
+### run: result20
+ok 1 - a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named
+  duration_ms: 9257.5284
+not ok 2 - a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named
+  duration_ms: 28675.7745
+  error: |-
+    session ended by the run: 21 s after its result
+not ok 3 - a background task's news after the result, with no new turn, doesn't clear the wait
+  duration_ms: 26188.8969
+  error: |-
+    session ended by the run: 21 s after its result
+# duration_ms 64368.8168
+
+### run: fixed-toolong
+ok 1 - run(): steps that run too long are stopped, and the browser still signs out and closes
+  duration_ms: 6867.1502
+# duration_ms 7547.7224
+
+### run: slowstop
+not ok 1 - run(): steps that run too long are stopped, and the browser still signs out and closes
+  duration_ms: 64507.1682
+  error: 'the sign-out reached the app 25037 ms after the 4 s limit ran out'
+# duration_ms 65164.7753
+
+### run: lock-wait
+# screen-demo-live: waiting for C:\\Users\\josh52\\AppData\\Local\\Temp\\mx-screen-demo-live.lock, held by pid 8280 for 32 s
+# screen-demo-live: took over a stale lock (C:\\Users\\josh52\\AppData\\Local\\Temp\\mx-screen-demo-live.lock, pid 8280, 720 s old)
+ok 1 - the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed
+  duration_ms: 56039.6594
+# duration_ms 56953.2635
+
+### lock check (lock-wait): a lock was made by hand naming a live process (explorer.exe, pid 8280); after 40 s the test was still waiting and had printed the waiting line; the lock was then backdated 12 minutes and the test took it over and ran.

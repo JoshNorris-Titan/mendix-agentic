@@ -1,6 +1,15 @@
-p1-a real	47m59.199s ℹ pass 957 ℹ fail 1 
-p1-b real	31m23.314s ℹ pass 958 ℹ fail 0 
-p2-a real	45m16.252s ℹ pass 957 ℹ fail 1 
-p2-b real	30m7.476s ℹ pass 956 ℹ fail 2 
-p3-a real	22m6.648s ℹ pass 958 ℹ fail 0 
-p3-b real	31m42.462s ℹ pass 957 ℹ fail 1 
+SPB-198 concurrent proof runs: two copies of `node --test --test-reporter=spec plugins/mendix-agentic/test/*.test.mjs` at once.
+
+pair 1  a: 957 pass / 1 fail (47m59s)   b: 958 / 0 (31m23s)
+  NOT evidence for the committed code: it ran a version without the recorder-lag retry. Run a's failure was that test
+  ("first 64.2 vs card 53.1"), which led to the retry.
+pair 2  a: 957 / 1 (45m16s)   b: 956 / 2 (30m07s)   code of 23fae24
+  every SPB-198 test passed in both; run a's lag test needed its second recording ("recording 1 of 3 failed: first 61.3 vs card 53.1").
+  Failures, outside this ticket: stale-lock "a live lock is refused and kept" (a and b), setup-ids "six waiters on a stale lock" (b).
+pair 3  a: 958 / 0 (22m07s)   b: 957 / 1 (31m42s)   code of 23fae24
+  every SPB-198 test passed in both. Failure, outside this ticket: stale-lock "a live lock is refused and kept" (b).
+pair 4  after the review fixes: see proof-pair4-run-{a,b}.txt and the line below.
+
+Plainly: 4 of the 6 concurrent runs in pairs 1-3 still failed, on tests outside this ticket in three of them
+(stale-lock "a live lock is refused and kept", setup-ids "six waiters"), and on the recorder-lag test (before its retry) in
+pair 1's run a. A full concurrent run is not yet all green.

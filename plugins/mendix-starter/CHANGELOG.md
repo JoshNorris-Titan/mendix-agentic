@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.3 (2026-12-18)
+
+**What a project must do:** nothing. **The final pass says what to do when `revive.mjs --no-force` can't close Studio
+Pro (SPB-139),** and quotes revive's message exactly: usually Studio Pro's save prompt is showing; Discard closed it by
+itself (proven on 11.12.6), Save is expected to but wasn't tried, Cancel leaves it open; with no prompt showing, Josh
+finishes and closes it himself; then the final pass runs `--no-force` again and hands it back if Studio Pro is still
+open. A starter test checks the wording against revive's message.
+
 ## 2.3.2 (2026-12-17)
 
 **What a project must do:** nothing. **scaffold-workspace's note on ports "in use" now counts every workspace listed on

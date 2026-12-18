@@ -148,3 +148,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - B reported: 23fae24 SPB-198 (tests only: phase-exit clocks from the stand-in's own start; too-long limit doubles; 10-min hang guard; cross-run lock + up to 3 recordings for the lag test). Follow-ups: stale-lock live-lock test under concurrency; setup-ids six waiters (likely fixed by A's EPERM retry — B's base predates it); helpers 1.5 s timeout; product: title-card drift; lock takeover race. Reviewer running.
 - B review: bounds too loose (25 s slow stop and 20 s graces now pass; old tests caught them), lock wait unbounded, double takeover, pair-1 evidence invalid, retry trade unstated. Sent back (round 1).
 - RELEASE 2.36.0 / starter 2.3.3 started now (lock taken), without B: B is tests-only, no project-visible change, merges after and ships next release.
+- Release tests 2.36.0: 1076 tests, 1069 pass, 1 fail (SPB-172 recorder lag; passes alone), 6 skipped.
