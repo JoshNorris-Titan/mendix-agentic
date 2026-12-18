@@ -436,16 +436,17 @@ test("OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and o
 
 // A windowless PowerShell standing in for another agent: it takes the test mutex and says whether it got it in `ready`.
 // The answer is written beside it and renamed into place, so `ready` never exists empty: a reader that found it while
-// it was still being written read '' and failed with a full run beside it (SPB-232). It holds the lock for 10 minutes,
-// well past any test here, and is killed in the test's finally.
+// it was still being written read '' and failed with a full run beside it (SPB-232). It holds the lock while this test
+// process runs, for 10 minutes at most, well past any test here, and is killed in the test's finally.
 function standInAgent(name, ready) {
   const tmp = `${ready}.tmp`;
   return spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${tmp}', [string]$g); Move-Item -LiteralPath '${tmp}' -Destination '${ready}'; Start-Sleep -Seconds 600`], { windowsHide: true, stdio: "ignore" });
+    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${tmp}', [string]$g); Move-Item -LiteralPath '${tmp}' -Destination '${ready}'; for ($i = 0; $i -lt 600 -and (Get-Process -Id ${process.pid} -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Seconds 1 }`], { windowsHide: true, stdio: "ignore" });
 }
 // Its answer, once there: up to 2 minutes, since PowerShell can take long to start on a loaded machine (SPB-232).
 async function standInHolds(ready) {
   for (let i = 0; i < 1200 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(fs.existsSync(ready), "the stand-in agent never said whether it holds the lock (PowerShell didn't start in 2 minutes)");
   return fs.readFileSync(ready, "utf8").trim();
 }
 

@@ -830,7 +830,11 @@ async function lineUp(ff, capture, attempt) {
   const mean = errs.reduce((x, e) => x + e, 0) / errs.length;
   return { out, errs, mean, lagAt: testHooks.lastLagAt };
 }
-test("the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)", { ...opts, timeout: 2 * opts.timeout }, async () => {
+// The time limit: opts' 10 minutes, times the up to three tries each capture may take. node's test
+// timeout covers the test's own body only, not the beforeEach above that waits for this file's lock (checked on node 26:
+// a 3 s beforeEach with a 2 s timeout and a 1 s body passes, a 3 s body fails), so the time a run reports for this test
+// can be far longer than the limit when another run held the lock first (review of SPB-232).
+test("the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)", { ...opts, timeout: 3 * opts.timeout }, async () => {
   const ff = findFullFfmpeg();
   for (const capture of ["playwright", "screencast"]) {
     let got;
