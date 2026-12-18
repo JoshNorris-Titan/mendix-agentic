@@ -2,7 +2,7 @@
 id: SPB-144
 title: "studio-box's Titan Time opener closes other 11.12.6 Studio Pros now that 11.12.6 runs side by side"
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: S

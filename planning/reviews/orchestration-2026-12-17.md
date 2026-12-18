@@ -104,3 +104,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   an agent opens blocks normal-level launchers, including the sign-in task.
 - SPB-144 live proof run 2 PASSED (live-proof.txt): throwaway by its own task beside Titan Time; Titan Time closed normally and reopened by its task beside the throwaway; both PROVEN together; only the throwaway closed. Titan Time open (pid 3396), repo clean. Release tests running.
 - Release tests on main with the 2.35.0 changes: 1026 tests, 1019 pass, 1 fail (SPB-172 recorder lag, passes alone: SPB-198), 6 skipped.
+- CLOSED SPB-112, 120, 133, 135, 140, 144, 148, 150, 190 after release 2.35.0 / starter 2.3.2 (55dfbec; main, release and both tags at 55dfbec). No open ticket invalidated. Changelog review running.

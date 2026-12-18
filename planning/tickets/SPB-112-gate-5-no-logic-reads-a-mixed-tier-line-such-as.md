@@ -2,7 +2,7 @@
 id: SPB-112
 title: "Gate 5 --no-logic reads a mixed tier line such as 'cosmetic / logic' as cosmetic"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: 

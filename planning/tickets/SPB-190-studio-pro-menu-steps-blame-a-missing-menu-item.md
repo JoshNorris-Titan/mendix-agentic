@@ -2,7 +2,7 @@
 id: SPB-190
 title: Studio Pro menu steps blame a missing menu item when the Windows session is disconnected
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: 
 estimate: S

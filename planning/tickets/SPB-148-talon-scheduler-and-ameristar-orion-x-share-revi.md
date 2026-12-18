@@ -2,7 +2,7 @@
 id: SPB-148
 title: Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

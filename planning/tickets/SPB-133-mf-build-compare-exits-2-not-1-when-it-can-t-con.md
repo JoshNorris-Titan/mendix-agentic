@@ -2,7 +2,7 @@
 id: SPB-133
 title: "mf-build --compare exits 2, not 1, when it can't connect"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S
