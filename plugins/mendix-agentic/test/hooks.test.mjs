@@ -56,13 +56,27 @@ test("no git guard hook; the ask list is exactly the six commands, for Bash and 
   assert.doesNotMatch(commands, /guard-git/);
   assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "guard-git.mjs")), false);
   assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "look-only.mjs")), false);
-  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "Bash|PowerShell").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
+  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "^(Bash|PowerShell)$").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
   assert.match(shell, /guard-exec\.mjs/);
   assert.match(shell, /guard-vc\.mjs/);
   assert.equal(fs.existsSync(path.join(PLUGIN, "lib", "git-deny.mjs")), false);
   const D = await import("../lib/git-ask.mjs");
   assert.deepEqual(D.ASKED_GIT, ["reset", "checkout", "restore", "clean", "stash", "switch"]);
   assert.deepEqual(D.ASK_RULES, D.ASKED_GIT.flatMap((c) => [`Bash(git ${c}:*)`, `PowerShell(git ${c}:*)`]));
+});
+
+// SPB-116: every tool matcher is "*" or anchored at both ends, so a tool whose name only contains another's
+// (BashOutput, mcp__x__run_Bash) never reaches a hook meant for that other tool, however Claude Code reads the matcher
+test("every tool matcher in hooks.json is * or anchored at both ends, and reaches exactly its own tools", () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
+  for (const ev of ["PreToolUse", "PostToolUse", "PostToolUseFailure"])
+    for (const g of cfg.hooks[ev]) assert.ok(g.matcher === "*" || /^\^.*\$$/.test(g.matcher), `${ev}: ${g.matcher}`);
+  const shell = new RegExp(cfg.hooks.PreToolUse.find((g) => g.hooks.some((h) => h.command.includes("guard-exec.mjs"))).matcher);
+  for (const t of ["Bash", "PowerShell"]) assert.ok(shell.test(t), t);
+  for (const t of ["BashOutput", "mcp__x__run_Bash", "PowerShellX", "xBash"]) assert.ok(!shell.test(t), t);
+  const jira = new RegExp(cfg.hooks.PreToolUse.find((g) => g.hooks.some((h) => h.command.includes("outward-wording.mjs"))).matcher);
+  assert.ok(jira.test("mcp__atlassian__addCommentToJiraIssue"));
+  assert.ok(!jira.test("x_mcp__atlassian__addCommentToJiraIssue"), "a name that only contains an MCP tool's name");
 });
 
 const write = (tool, input, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: input, ...extra });

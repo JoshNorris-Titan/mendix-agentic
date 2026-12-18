@@ -258,6 +258,32 @@ Branch changes in the Mendix checkout go through `version-control`, which runs g
   mistake, not a determined one. The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
   run git themselves and are not affected.
 
+## Workspace trust: what it keeps, and its accepted limits
+
+`lib/workspace-trust.mjs` (the `trustWorkspace` setting) is the suite's one writer of Claude Code's own config. Since
+SPB-116 it writes the file back in the file's own layout: its encoding and byte-order mark, its line ends
+(CRLF stays CRLF), its indentation and its final line end, so a file claude wrote comes back byte-for-byte apart from
+the workspace's entry (a test checks each layout). What JSON can't carry over is still lost: a number too long for a
+JavaScript number, a repeated key, an escape written differently from JavaScript's own, the place of a key that is a
+whole number. Claude Code writes none of these; the `.mendix-agentic.bak` backups keep the exact bytes. Every tool
+matcher in `hooks/hooks.json` is `*` or anchored at both ends (`^(Bash|PowerShell)$`), so a tool whose name only
+contains another's never reaches the other's hook, whichever way Claude Code reads a matcher (a test checks them all).
+
+Two limits are accepted, not fixed:
+
+- **Another config folder doesn't see the trust.** It is written to the config the kickoff runs under
+  (`$CLAUDE_CONFIG_DIR/.claude.json`, else `~/.claude.json`), which is the config the run's own session reads, so
+  the run that needs it always has it. An interactive window started under a different `CLAUDE_CONFIG_DIR` (another
+  account's folder) reads its own file and asks the trust question itself, where Josh answers it. Writing every
+  account's config would widen the one write to `.claude.json` Josh approved (SPB-103, SPB-105) to files the run
+  never reads, for a window that already has a person to answer.
+- **A gap of microseconds before the rename.** Just before it replaces the file, the step checks the file's bytes are
+  still the ones it read, and redoes the change if not; after the rename it checks the result. A writer that changes
+  the file between that check and the rename itself (no lock-free compare-and-replace exists for a file on Windows or
+  elsewhere) would have its change replaced. Claude Code's own config writes take the same `<file>.lock` the step
+  holds for the whole change, so only a writer that ignores that lock can fall in the gap, and the call's timestamped
+  backup holds the file as the step found it.
+
 ## Using it
 
 A project turns the suite on at project scope (`mendix-agentic@mendix-agentic`) and describes itself

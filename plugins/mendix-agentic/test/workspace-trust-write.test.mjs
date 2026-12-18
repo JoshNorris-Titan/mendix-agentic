@@ -132,8 +132,41 @@ test("a config with a UTF-8 byte-order mark is read", () => {
   try {
     fs.writeFileSync(t.file, "\uFEFF" + JSON.stringify(t.cfg));
     assert.equal(trustWorkspace(t.ws, { file: t.file }).status, "trusted");
-    assert.equal(t.read().projects[trustKey(t.ws)].hasTrustDialogAccepted, true);
+    const after = fs.readFileSync(t.file, "utf8");
+    assert.ok(after.startsWith("\uFEFF"), "the byte-order mark is kept (SPB-116)");
+    assert.equal(JSON.parse(after.slice(1)).projects[trustKey(t.ws)].hasTrustDialogAccepted, true);
   } finally { t.done(); }
+});
+
+// SPB-116: the rewrite keeps the file's own layout, so the only bytes that change are the entry's
+test("the rewrite is byte-for-byte apart from the entry: BOM, CRLF, indentation, one-line and UTF-16 files keep their layout", () => {
+  const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
+  const cases = [
+    ["UTF-8 with BOM, CRLF, 2 spaces", (o) => Buffer.concat([BOM, Buffer.from(JSON.stringify(o, null, 2).replace(/\n/g, "\r\n") + "\r\n")])],
+    ["UTF-8, LF, 2 spaces (as claude writes it)", (o) => Buffer.from(JSON.stringify(o, null, 2) + "\n")],
+    ["UTF-8, LF, no final line end", (o) => Buffer.from(JSON.stringify(o, null, 2))],
+    ["tabs, CRLF", (o) => Buffer.from(JSON.stringify(o, null, "\t").replace(/\n/g, "\r\n") + "\r\n")],
+    ["4 spaces", (o) => Buffer.from(JSON.stringify(o, null, 4) + "\n")],
+    ["one line", (o) => Buffer.from(JSON.stringify(o))],
+    ["one line with BOM and CRLF at the end", (o) => Buffer.concat([BOM, Buffer.from(JSON.stringify(o) + "\r\n")])],
+    ["UTF-16 LE with BOM, CRLF", (o) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(JSON.stringify(o, null, 2).replace(/\n/g, "\r\n") + "\r\n", "utf16le")])],
+    ["UTF-16 BE with BOM", (o) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(JSON.stringify(o, null, 2) + "\n", "utf16le")]).swap16()],
+  ];
+  for (const [name, encode] of cases) {
+    const t = setup();
+    try {
+      const original = encode(t.cfg);
+      fs.writeFileSync(t.file, original);
+      const r = trustWorkspace(t.ws, { file: t.file });
+      assert.equal(r.status, "trusted", name);
+      const want = structuredClone(t.cfg);
+      want.projects[trustKey(t.ws)] = { hasTrustDialogAccepted: true };
+      assert.ok(fs.readFileSync(t.file).equals(encode(want)), `${name}: the file is exactly the original layout with the entry added`);
+      assert.ok(fs.readFileSync(t.file + BACKUP_SUFFIX).equals(original), `${name}: the backup is the original bytes`);
+      // and it still reads as trusted
+      assert.equal(trustState(t.ws, { file: t.file }).trusted, true, name);
+    } finally { t.done(); }
+  }
 });
 
 test("the step: trusted by default (unset or null too); false, or a value that isn't true or false, opts out and writes nothing", () => {
