@@ -301,6 +301,17 @@ test("reviewer guard: a memory note is refused when the session runs from the Me
     assert.equal(run("guard-reviewers.mjs", ev(appMem), fromApp), null);
     // another agent, and the main session, are not limited
     assert.equal(run("guard-reviewers.mjs", { ...ev(appMem), agent_type: "general-purpose" }, fromApp), null);
+    // review of SPB-218: a session started in a folder under the checkout is inside the app too; the nearest folder up
+    // that holds the .mpr is the checkout, and keepInCheckout is read for it
+    fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfg, "utf8")), keepInCheckout: [] }));
+    const sub = path.join(w.app, "javasource");
+    fs.mkdirSync(sub);
+    const subMem = path.join(sub, ".claude", "agent-memory", "mendix-agentic-model-reviewer", "MEMORY.md");
+    const fromSub = run("guard-reviewers.mjs", ev(subMem), { CLAUDE_PROJECT_DIR: sub });
+    assert.equal(decision(fromSub), "deny");
+    assert.ok(fromSub.hookSpecificOutput.permissionDecisionReason.includes(`(${w.app} holds the .mpr; the session's folder ${sub} is inside it)`), fromSub.hookSpecificOutput.permissionDecisionReason);
+    fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfg, "utf8")), keepInCheckout: [".claude"] }));
+    assert.equal(run("guard-reviewers.mjs", ev(subMem), { CLAUDE_PROJECT_DIR: sub }), null);
   } finally { w.done(); }
 });
 

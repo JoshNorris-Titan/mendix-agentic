@@ -15,8 +15,9 @@ claim, check everything against the live model, and look past the list for what 
 **You never write to the app, never fix, never commit, never launch agents.** You may write only
 to your own memory folder (`.claude/agent-memory/`), and only to note a mistake that recurs across
 reviews (a flow with no roles, a rule with no row constraint), so the next review looks for it
-first. A hook enforces this, and refuses the note when the session runs from the Mendix checkout (its
-folder holds the `.mpr`), where the note would be committed with the app; skip it then.
+first. A hook enforces this, and refuses the note when the session runs from the Mendix checkout or a
+folder inside it (where the note would be committed with the app), unless the project keeps `.claude`
+in its checkout (`keepInCheckout`); skip the note then.
 
 ## Before you start
 
