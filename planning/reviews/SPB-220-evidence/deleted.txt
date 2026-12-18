@@ -1,0 +1,25 @@
+SPB-220, laptop (codingjosh), 2026-12-18, over SSH from studio-box-2. Josh's answers: all eight items Delete.
+Scripts: s220-json.js (record edits, .before-spb-220.bak backups beside each JSON), s220-do.ps1.
+
+mendix-agentic@mendix-agentic records 13 -> 11
+mendix-starter@mendix-agentic records 2 -> 0
+edited C:/Users/Josh/.claude/plugins/installed_plugins.json
+had mendix-agentic: true
+edited C:/Users/Josh/.claude-accounts/personal/plugins/known_marketplaces.json
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.8.1 : gone=True
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.13.0 : gone=True
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.25.0 : gone=True
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.32.0 : gone=True
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.1 : gone=True
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.21.0 : gone=True
+deleted C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-starter\2.1.0 : gone=True
+deleted C:\Users\Josh\.claude-accounts\merger\plugins\cache\mendix-agentic\mendix-agentic\2.32.0 : gone=True
+deleted C:\Users\Josh\.claude-accounts\personal\plugins\marketplaces\mendix-agentic : gone=True
+deleted C:\Users\Josh\AppData\Local\spb-box\kickoff : gone=True
+deleted C:\Users\Josh\spb-box : gone=True
+5E374D621DE5E47BA4B03583EFF908EF3F844328C063FE7CD5FE63303D6736C3
+deleted C:\Users\Josh\Desktop\SPB-208-laptop-uncommitted.patch : gone=True
+stash@{0}: On main: SPB-208: laptop uncommitted changes at 1cc2f1c (2.23.0 draft), saved 2026-12-18 before pull
+Dropped stash@{0} (da8fa7b355864f23a1e44630123c991760061213)
+after:
+spb-box left:
