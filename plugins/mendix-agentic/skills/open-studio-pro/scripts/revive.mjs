@@ -259,7 +259,7 @@ async function proveHolder(project) {
 }
 
 // a polite close that didn't close: nothing was force-stopped or reopened, and it is handed to Josh
-export const notClosed = (pid) => `studiopro pid ${pid} didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again`;
+export const notClosed = (pid) => `studiopro pid ${pid} didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand), then run this again`;
 
 export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing, prove = proveHolder, polite = false } = {}) {
   const project = readSettings(ws);

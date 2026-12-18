@@ -67,7 +67,8 @@ Pro himself, and waits for his answer: Sitting B edits may be unsaved, and this 
 final pass asks. Only then `revive.mjs --model-service --no-force`, which asks Studio Pro to close and
 never force-stops it. If it couldn't close Studio Pro, it exits 1 and says "studiopro pid <pid> didn't
 close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened.
-Hand it to Josh: save and close it in Studio Pro, then run this again". The cause is usually Studio
+Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it
+by hand), then run this again". The cause is usually Studio
 Pro's own save prompt, with the close still pending behind it: Claude asks Josh to answer it. Discard
 closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel
 leaves it open. If no prompt is showing, Josh finishes what's open in Studio Pro and closes it himself.
