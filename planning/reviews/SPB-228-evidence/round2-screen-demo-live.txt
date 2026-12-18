@@ -18,3 +18,14 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 ✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (8915.3412ms)
 ✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (22866.6964ms)
 ✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (18155.3993ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (67696.0416ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (29361.903ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (6923.883ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (17255.3757ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (10820.3752ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (4464.7306ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (32243.8832ms)
+lag-cut: lag 0.108 s, timed at the card fade
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (21391.9859ms)
+ℹ lag-cut: passed on recording 1 of 3

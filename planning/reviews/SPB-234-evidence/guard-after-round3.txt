@@ -1,0 +1,19 @@
+# SPB-234 fix round 2 (review): comment first; a command written as a string; guard-reviewers.mjs as model-reviewer
+$ script: "(read (A B)) ; (create-module Z)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a comment, which this check can't read past, so it counts as a write. Send it without comments; a write command in it is still refused. Report the finding instead.
+
+$ script: "(read (A B)) #| (create-module Z) |#"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a comment, which this check can't read past, so it counts as a write. Send it without comments; a write command in it is still refused. Report the finding instead.
+
+$ script: "; Josh's\n(create-module Z)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a comment, which this check can't read past, so it counts as a write. Send it without comments; a write command in it is still refused. Report the finding instead.
+
+$ script: "; Josh's note\n(read (A B))"
+allowed
+
+$ script: "(\"frob\")"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a command written as a string (in quotes), so it counts as a write. Write command names bare, as in (find-document Type Module). Report the finding instead.
+
+$ script: "(create-module Z)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). Report the finding instead.
+
