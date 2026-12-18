@@ -52,3 +52,4 @@ started at normal level (this session is elevated; SPB-206)
 started at normal level (this session is elevated; SPB-206)
 [param null (none given)] after 6 s: OPENED pid 1684 LockSeconds 6
 started at normal level (this session is elevated; SPB-206)
+[param explicit $null] after 190 s: THREW Studio Pro stopped 190 s after the launch, before the app's .mpr.lock named it: no Studio Pro this launch started is running (it crashed or was closed; see its log)

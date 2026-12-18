@@ -1,0 +1,21 @@
+--- late (8 s), 1 min
+[late] after 10 s: owner=5276 seconds=10 message=
+--- never, 0.25 min
+[never] after 15 s: owner= seconds=15 message=Timed out after 15 s (-LockWaitMinutes 0.25): demo's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; Studio Pro 99.0.0 pid 13780 started by this launch is still running (close it, or open again with a longer -LockWaitMinutes)
+--- stale (old mtime, dead pid) + never, 0.25 min
+[stale] after 15 s: owner= seconds=15 message=Timed out after 15 s (-LockWaitMinutes 0.25): demo's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; Studio Pro 99.0.0 pid 4496 started by this launch is still running (close it, or open again with a longer -LockWaitMinutes)
+--- stale lock naming a live earlier stand-in (old mtime) + never
+[stale-live] after 15 s: owner= seconds=15 message=Timed out after 15 s (-LockWaitMinutes 0.25): demo's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; Studio Pro 99.0.0 pid 20536 started by this launch is still running (close it, or open again with a longer -LockWaitMinutes)
+--- dies 1.5 s, 2 min, grace 6
+[dies] after 9 s: owner= seconds=9 message=Studio Pro 99.0.0 stopped after 9 s, before demo's .mpr.lock named it: no Studio Pro 99.0.0 started by this launch is running (it crashed or was closed; see its log)
+--- dies with one of the same exe running before
+[dies+pre] after 9 s: owner= seconds=9 message=Studio Pro 99.0.0 stopped after 9 s, before demo's .mpr.lock named it: no Studio Pro 99.0.0 started by this launch is running (it crashed or was closed; see its log)
+--- late with one running before
+[late+pre] after 6 s: owner=15184 seconds=6 message=
+--- handover gap 2 s, grace 6
+[hand2] after 6 s: owner=10756 seconds=6 message=
+--- handover gap 12 s, grace 6
+[hand12] after 9 s: owner= seconds=9 message=Studio Pro 99.0.0 stopped after 9 s, before demo's .mpr.lock named it: no Studio Pro 99.0.0 started by this launch is running (it crashed or was closed; see its log)
+  stand-ins running 12 s later: 1
+--- default grace (30 s) with dies: how long the failure takes
+[dies-default-grace] after 34 s: owner= seconds=34 message=Studio Pro 99.0.0 stopped after 34 s, before demo's .mpr.lock named it: no Studio Pro 99.0.0 started by this launch is running (it crashed or was closed; see its log)

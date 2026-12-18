@@ -1,0 +1,9 @@
+✔ --launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why (1830.2875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1945.5711
