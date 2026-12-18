@@ -183,6 +183,24 @@ test("live WPF window showing the box, its UI thread blocked → failed, never a
   } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("live WPF window showing the box, its process killed during the look → failed, never absent (SPB-224 review)", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  for (const ms of [700, 850]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
+    const child = wpfWindow(dir, "w");
+    try {
+      await child.ready;
+      const probe = spawn("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "lib", "sign-in-box.ps1"), "-Mpr", child.mpr, "-ProcessName", "powershell"], { windowsHide: true });
+      let stdout = "";
+      probe.stdout.on("data", (d) => { stdout += d; });
+      probe.stderr.resume();
+      const status = await new Promise((resolve) => { probe.on("close", resolve); setTimeout(() => child.kill(), ms); });
+      const r = parseProbe({ status, stdout });
+      assert.equal(r.state, "failed", `killed ${ms} ms in: ${stdout}`);
+      assert.match(r.detail, /exited during the look|isn't open on/, `killed ${ms} ms in`);
+    } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+});
+
 test("live: the probe says it couldn't look when no Studio Pro has the .mpr open", { skip: !win && "Windows only" }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-box-"));
   try {

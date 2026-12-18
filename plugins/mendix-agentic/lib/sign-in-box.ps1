@@ -12,8 +12,10 @@
 # rather than an error (SPB-118's review probe: "signIn": false and no windows after 46 s, with the box showing). So
 # before and after the look it asks Windows (user32 IsHungAppWindow: no UI Automation, no message sent to the window)
 # whether any of Studio Pro's visible windows is not responding, and answers ok:false if one is. Windows counts a
-# window as not responding once its thread has not taken messages for 5 s, so a block that starts and ends inside the
-# look, with an empty answer in between, can still read as no box (a gap of a few seconds, not closed).
+# window as not responding once its thread has not taken messages for 5 s, so a block that ends within the look and
+# either starts inside it or started less than about 5 s before it can still read as no box, if UI Automation gave an
+# empty answer meanwhile (a gap of a few seconds, not closed; the managed client usually waits out such a short block
+# and answers right). A Studio Pro that exits during the look is ok:false too, never "absent".
 # Usage: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File sign-in-box.ps1 -Mpr <full .mpr path> [-Tree]
 # -ProcessName: the program that must hold the lock, Studio Pro; only the tests change it, for a stand-in window.
 param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Tree, [string]$ProcessName = 'studiopro')
@@ -74,6 +76,8 @@ public static class SignInHung {
   }
   # a look made while it was blocked comes back empty, not failed: ask again now
   Assert-Responding 'after the look'
+  # gone meanwhile: its windows went with it, so the look found none (SPB-224 review)
+  $p.Refresh(); if ($p.HasExited) { Out-Result ([ordered]@{ ok = $false; error = "Studio Pro (pid $($p.Id)) exited during the look" }) }
   $out = [ordered]@{ ok = $true; pid = $p.Id; signIn = [bool]$box; match = $match; windows = @($wins | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) }
   if ($Tree -and $box) {
     $out.tree = @(@($box) + @(Find-Uia $box $Desc $Any 'the sign-in box''s elements' -tries 1) | ForEach-Object {
