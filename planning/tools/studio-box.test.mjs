@@ -43,8 +43,11 @@ function fixture({ suite = "2.0.0", versions = ["2.0.0", "3.0.0"], mcp = false }
   return { root, home, local, ws, mpr, settings };
 }
 const withFixture = async (o, fn) => { const f = fixture(o); try { await fn(f); } finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 5 }); } };
+// SPB-213: with the fixture's USERPROFILE (no AppData\Local in it) Windows PowerShell has no local folder and writes its module
+// cache under the folder it was started in, so the cache is named a place in the fixture's own LOCALAPPDATA
 const ps = (command, env = {}) => {
-  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command], { encoding: "utf8", timeout: 150000, env: { ...process.env, ...env } });
+  const cache = env.LOCALAPPDATA ? { PSModuleAnalysisCachePath: path.join(env.LOCALAPPDATA, "ModuleAnalysisCache") } : {};
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command], { encoding: "utf8", timeout: 150000, env: { ...process.env, ...cache, ...env } });
   return { status: r.status, out: r.stdout + r.stderr };
 };
 const studio = (pid, cmd, v = "11.12.6") => `[pscustomobject]@{ ProcessId = ${pid}; Name = 'studiopro.exe'; ExecutablePath = 'C:\\Program Files\\Mendix\\${v}\\modeler\\studiopro.exe'; CommandLine = ${q(cmd)} }`;
