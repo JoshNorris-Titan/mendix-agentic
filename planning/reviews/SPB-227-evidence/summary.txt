@@ -1,0 +1,34 @@
+SPB-227 evidence, studio-box-2, 2026-12-18. No Studio Pro launched (stand-in studiopro.exe under a 99.0.0 temp folder).
+
+Change: launch-core.ps1 Start-AppInStudioPro (used by open-studio-pro.ps1 and autonomous/open-app.ps1, and through them
+revive.mjs and open-on-start.mjs):
+- Counted from the launch, default 10 min ($script:AppLockWaitMinutes = 10; the old wait was a fixed 5 counted after
+  Start-StudioProProcess returned).
+- Configurable: .claude/mendix-project.json "launch": { "lockWaitMinutes": N } (whole minutes 1-15; lib/settings.mjs
+  approved list, kind lockWait; a wrong value is warned about and 10 used). launch.mjs passes it as lockWaitMinutes;
+  both launchers hand it to Start-AppInStudioPro. The function itself refuses <= 0, NaN, or > 1440 before anything starts.
+- Success: "lock: <app> is held by studiopro pid N (S s after the launch)" (owner.LockSeconds).
+- Timeout: "Timed out after S s (lock wait M min): <app>'s .mpr.lock wasn't rewritten ...; the Studio Pro this launch
+  started (pid N) is still running: it may still be opening the app; close it, or set a longer launch.lockWaitMinutes
+  ... (up to 15), then launch again" / "...; no Studio Pro this launch started is running".
+- Early end (lesson from the SPB-226 review): once no Studio Pro this launch started (same exe, not running before) has
+  run for 30 s in a row, it fails then: "Studio Pro stopped S s after the launch, before <app>'s .mpr.lock named it: ...".
+- Budgets that depend on the wait, with the 15-min maximum: port guard 570 -> 1170 s; revive REOPEN_STEPS_S.appLock
+  303 -> 903, REOPEN_TIMEOUT_MS 30 -> 40 min; open-on-start LOCK_MS 30 -> 40 min. Revive's worst case is now about
+  46 min (50 with --model-service, 48 hands-off); revive.mjs header, open-studio-pro SKILL.md and the starter's
+  scaffold-model-structure / scaffold-workspace SKILL.md quote the new figures (revive.test.mjs checks them).
+- README settings table and open-studio-pro SKILL.md describe the setting.
+
+Tests (affected-tests.txt): node --test --test-concurrency=2 plugins/mendix-agentic/test/{stale-lock,side-by-side,
+open-studio-pro,settings,input-lock,unelevated-start,revive,open-on-start}.test.mjs -> 132 pass, 0 fail.
+New/changed:
+  stale-lock.test.mjs "a lock written late is waited for and its time given; none in time names the wait and the Studio
+    Pro still running" (real stand-in: lock 4 s in -> LockSeconds >= 4; no lock with a 0.1-min wait -> the timeout
+    message naming the still-running pid; 0, -1, 1e10, +Inf, NaN, 1441 refused, nothing started)
+  stale-lock.test.mjs "a Studio Pro that stops before the lock ends the wait early; one running before the launch isn't
+    counted as this launch's" (stand-in exits 1.5 s in, grace 3 s, 2-min wait -> fails early saying it stopped, with a
+    stand-in of the same exe already running before; Get-LaunchedStudioPros filter with fake processes)
+  open-studio-pro.test.mjs "the launch settings carry launch.lockWaitMinutes ..." (default 10; 12, 15, 1 kept; 16, 0,
+    2.5, "12" warned and 10; both launchers pass it and print the seconds)
+  side-by-side.test.mjs budget test now uses the 15-min maximum and checks the default matches settings.mjs.
+Planning: node --test planning/tools/open-app.test.mjs -> 28 pass.

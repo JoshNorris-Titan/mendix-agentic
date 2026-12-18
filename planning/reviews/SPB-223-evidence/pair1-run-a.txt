@@ -685,3 +685,16 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 17784 for 27 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 17784 for 57 s
 ✔ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (1092498.3139ms)
+✔ the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed (15970.7004ms)
+✔ app errors stop the demo: the error box and a failing server call (8680.1321ms)
+✔ a deployed sign-in that hits an app error after the credentials are sent still signs out (SPB-168) (5118.3248ms)
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (6538.4772ms)
+✔ TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168) (23628.909ms)
+✔ run(): a failed step is reported with the partial video, finish() twice is safe, setup runs off camera (10794.7236ms)
+✔ Ctrl-C: the run stops, signs out, saves what was recorded, runs the teardown, then exits 130 (SPB-168) (16670.8233ms)
+✔ keeping the sign-in: the video starts on the sign-in page, not the blank page before it (16214.7852ms)
+✔ the sign-in cut on a real recording: the first frame after the cut is not the sign-in page (SPB-176) (9432.4666ms)
+✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (45328.9014ms)
+✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (8854.1415ms)
+✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (23896.6202ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (18901.7088ms)
