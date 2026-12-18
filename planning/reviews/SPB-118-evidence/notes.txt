@@ -1,0 +1,32 @@
+SPB-118 evidence (studio-box-2, 2026-12-18)
+
+Criterion 1 (Assert-Front, Front, Get-Message, click helpers read through the bounded helpers, with tests):
+  plugins/mendix-agentic/test/uia-find.test.mjs, new tests:
+    "both Assert-Fronts ask Windows which process is in front, never UI Automation"
+    "Assert-Front goes on when the app's Studio Pro is in front; Front names a failure; Get-ForegroundPid answers"
+    "Get-Message reads the message through Read-Uia: a read that doesn't answer is named, not a blank message"
+    "the click helpers read where to click through Read-Uia: a read that doesn't answer is named, a gone element refused"
+  Decision: Assert-Front's one read was the foreground window's process id, through UI Automation. It now comes from
+  Windows (GetWindowThreadProcessId, uia.ps1 Get-ForegroundPid) instead of Read-Uia: the window in front can be
+  another program's, and a UI Automation read of a program that doesn't answer waits with no limit (see criterion 4),
+  where the Win32 call can't hang. Front (run-app.ps1) only wraps Assert-Front.
+
+Criterion 2 (Find-TopMenu checked against every top menu the scripts use on 11.17):
+  top-menus-1117.txt (probe-top-menus.ps1, Studio Pro 11.17.0 pid 1072 on the spb-072-proof ameristar copy, MCP 7800,
+  the worktree's new ui.ps1/uia.ps1): File, Run and Version Control (the only top menus any script opens) each found in
+  the main window's menu bar, not the whole-tree fallback; same element as the whole-tree search in 3/3 rounds each;
+  Find-TopMenu 22-568 ms vs whole tree 264-9575 ms; every item the scripts look for listed (File > Save All; Run > Run
+  Locally, Stop; Version Control > Commit, Pull, Merge Changes Here, Revert a Commit, Push (...)); each menu closed
+  again (Collapsed). Nothing pressed. Studio Pro closed afterwards (CloseMainWindow; pid 1072 exited).
+  (The "+e7e2658..." line in that file is printed by something the probe loads, not by the probe; it doesn't affect the check.)
+
+Criterion 3 (no raw FindAll/FindFirst outside the helpers; a test pins it):
+  uia-find.test.mjs "no script in the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia"
+  scans every .ps1/.psm1/.mjs/.js/.cjs in the plugin (test/ and node_modules/ aside). Allowed, by exact line: Find-Uia's
+  own FindAll (uia.ps1) and probe-background.ps1's UIA3 FindFirst in C# (another client, a hand-run probe). The list
+  can't go stale (each allowed line must still be there). A companion test checks the scan's pattern.
+
+Criterion 4 (hard per-search timeout): hard-timeout-answer.txt, measured in hard-timeout-spike.txt
+  (hard-timeout-experiment.ps1). No process was suspended.
+
+Full suite: full-suite.txt.

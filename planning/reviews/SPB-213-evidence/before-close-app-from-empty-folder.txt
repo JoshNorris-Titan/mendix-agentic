@@ -1,0 +1,14 @@
+✔ the app's own Studio Pro (lock pid, command line naming its .mpr by full path) is the one it would close (5488.2229ms)
+✔ a lock that names another app's Studio Pro is refused, naming that app; nothing is closed (18308.2669ms)
+✔ not open: no lock, or a lock whose process isn't a running Studio Pro, ends 0 and leaves the file; one loading the app refuses (10099.2537ms)
+✔ an unknown app, or an entry with no mpr, stops with one line (4337.9358ms)
+✔ a real close asks the window to close and never forces the process (1.2966ms)
+✔ a pid whose process started at another time than the one checked is refused; the same one goes on to the close (4781.1773ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43498.2234

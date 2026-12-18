@@ -22,6 +22,5 @@ From SPB-144 (2026-12-17). The sign-in opener no longer uses C:\Users\josh52\sp1
 
 - [ ] No task or script on either box refers to sp1112-port.mjs (searched)
 - [ ] The file is gone from both boxes
-- [ ] 
 
 ## Notes

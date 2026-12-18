@@ -1,0 +1,6 @@
+node --test plugins/mendix-agentic/test/unelevated-start.test.mjs
+-> pass 9, fail 1: the fail was "Get-StartedSince counts the program started with these arguments..." (code not touched by SPB-215);
+   re-run alone: pass 1, fail 0 (timing-sensitive under machine load).
+   Passed: "Test-UserSignedIn ... another user at the screen $null (exit 1) or $false (exit 0) ..." (fake query.exe modes other/other0 added).
+node --test --test-name-pattern="SKILL.md says" plugins/mendix-agentic/test/unelevated-start.test.mjs -> pass 1 (new doc test).
+Full-suite run was stopped at the orchestrator's pause request before it finished.

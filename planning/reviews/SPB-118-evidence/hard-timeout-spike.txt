@@ -1,0 +1,17 @@
+﻿== SPB-118 hard-timeout spike, 2026-12-18 09:10, studio-box-2 (no Studio Pro involved: a stand-in window of the script's own whose UI thread sleeps; no process suspended)
+stand-in: pid 13708, window 11076372
+while it answers: managed FindAll gives 5 elements
+UIA3 defaults: ConnectionTimeout 2000 ms, TransactionTimeout 20000 ms
+UIA3 while it answers, limit 3000 ms: found 5 after 6 ms
+-- the stand-in's UI thread now sleeps 150 s (the process runs; nothing is suspended)
+C  UIA3, limit 3000 ms, FindAll on the element taken while it answered: threw after 3016 ms: 0x80131505 Operation timed out. (Exception from HRESULT: 0x80131505)
+C2 UIA3, limit 3000 ms, the window looked up afresh: ElementFromHandle threw after 3011 ms: 0x80131505 Operation timed out. (Exception from HRESULT: 0x80131505)
+B  managed FindAll on a worker, waited at most 5 s: abandoned after 5019 ms; the caller goes on (the worker keeps waiting in the background)
+A  managed FindAll: found 5 after 138385 ms
+B' the abandoned worker itself ended 150 s after the hang began: found 5 after 143186 ms
+stand-in still running (never suspended): False
+
+--- stderr
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>
+exit 0, 168 s

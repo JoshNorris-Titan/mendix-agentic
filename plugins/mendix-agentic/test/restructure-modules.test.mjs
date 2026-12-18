@@ -272,7 +272,9 @@ function holdScenario() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb128-holds-"));
   const state = path.join(root, "state"), tmp = path.join(root, "tmp");
   fs.mkdirSync(state, { recursive: true }); fs.mkdirSync(tmp, { recursive: true });
-  const now = Date.parse("2026-12-18T12:00:00Z");
+  // "now" sits two busy-windows after the real clock: files the test writes (at the real time) then look
+  // untouched for over an hour, as the sweep needs. A fixed date stopped working once the real clock passed it.
+  const now = Date.now() + 2 * BUSY_MS;
   const plan = (name, P, { files = ["themesource/a/web/main.scss"] } = {}) => {
     const file = path.join(state, `${name}.json`);
     fs.writeFileSync(file, JSON.stringify(P));

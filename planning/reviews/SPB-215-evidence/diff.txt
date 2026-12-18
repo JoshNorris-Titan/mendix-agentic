@@ -1,0 +1,119 @@
+commit 423d5350aaa04a494a67abb3ccb9756dd3eaf834
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Fri Dec 18 08:46:54 2026 -0600
+
+    SPB-215: the docs say the normal-level start blocks after an elevated fallback
+    
+    open-studio-pro's SKILL.md no longer says the one-off task start never blocks a
+    normal-level launcher: it doesn't, unless it fell back to an elevated start,
+    which it warns about. Test-UserSignedIn's comment now says one thing for
+    another user at the screen ( when query.exe exits 1 without 'No User
+    exists'), and the fake query.exe test covers that case and the exit-0 one.
+    The same overstatement in planning/tools/open-app.ps1's comment is fixed.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/planning/tools/open-app.ps1 b/planning/tools/open-app.ps1
+index d5c9fed..39918ae 100644
+--- a/planning/tools/open-app.ps1
++++ b/planning/tools/open-app.ps1
+@@ -216,7 +216,8 @@ function Skip-SignIn {
+ }
+ $launched = Get-Date
+ $signInDeadline = $launched.AddMinutes(9); $signInDone = $false
+-# from an elevated session, Studio Pro starts at normal level, so the boxes' sign-in opener can still see it (SPB-206)
++# from an elevated session, Studio Pro starts at normal level, so the boxes' sign-in opener can still see it, unless
++# the start fell back to elevated, which it warns about (SPB-206)
+ try { Start-StudioProProcess $studioPro ((@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") -join ' ') }
+ catch { Remove-TokenFiles; throw "Couldn't start $studioPro ($($_.Exception.Message))" }
+ # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
+diff --git a/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md b/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md
+index 1ad29f3..1fe5926 100644
+--- a/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md
++++ b/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md
+@@ -45,7 +45,9 @@ won't launch. It writes and starts nothing. Give Josh its output.
+   it first. (A Studio Pro whose version can't be read, one run elevated or as another user, stops it
+   too, on every version; close it, or launch from an elevated PowerShell, which can read it. Since SPB-206 a launch
+   from an elevated session, such as an agent's on the studio boxes, starts Studio Pro at normal level through a one-off
+-  Task Scheduler task, so it never blocks a normal-level launcher like the boxes' sign-in opener.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
++  Task Scheduler task, so it doesn't block a normal-level launcher like the boxes' sign-in opener, unless it fell back to
++  an elevated start, which it warns about: when this user has no session on the machine (signed in over SSH only), the
++  task can't be made or started, a `%` is in the program, arguments or folder, or the task doesn't run within 30 s.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
+   running Studio Pro of these versions reads the port only as it starts and never follows a later write, so two apps open
+   side by side, each on its own `mcpPort`. Every other version keeps this refusal until it is proven
+   the same way. Two workspaces on one version need different `mcpPort`s; the listening-port check
+diff --git a/plugins/mendix-agentic/skills/open-studio-pro/scripts/launch-core.ps1 b/plugins/mendix-agentic/skills/open-studio-pro/scripts/launch-core.ps1
+index 52ab0f4..37804fd 100644
+--- a/plugins/mendix-agentic/skills/open-studio-pro/scripts/launch-core.ps1
++++ b/plugins/mendix-agentic/skills/open-studio-pro/scripts/launch-core.ps1
+@@ -311,11 +311,12 @@ function Test-Elevated {
+ }
+ 
+ # Whether this Windows user has a session on this machine (at the screen, or disconnected), which a task with
+-# -LogonType Interactive needs to run in: $true; $false when query.exe lists no session of this user (from SSH only after
+-# a restart, or with only another user at the screen; it then says "No User exists for *" on stderr); $null when it can't
+-# be told (no query.exe, or it failed some other way). Known limit: with another user at the screen and this user
+-# signed in nowhere, query.exe exits 1 without "No User exists", so this is $null: the task is tried, never runs, and the
+-# start falls back after $script:UnelevatedStartSeconds (30 s) instead of at once. Its stderr never stops the caller, whose $ErrorActionPreference
++# -LogonType Interactive needs to run in, judged only by what query.exe says: $true when it lists a session of this
++# user; $false when it says "No User exists for *" (no session on the machine at all, as from SSH only after a restart),
++# or exits 0 listing only other users' sessions; $null when it can't be told (no query.exe, or any other failure).
++# With another user at the screen and this user signed in nowhere, query.exe lists that user's session and exits 1
++# without "No User exists", so this is $null (a known limit): the task is tried, never runs, and the start falls back
++# after $script:UnelevatedStartSeconds (30 s) instead of at once. Its stderr never stops the caller, whose $ErrorActionPreference
+ # may be 'Stop' (in Windows PowerShell 5.1 a native program's stderr is then a terminating error; review of SPB-206).
+ function Test-UserSignedIn {
+   $q = Join-Path $env:SystemRoot 'System32\query.exe'
+@@ -420,7 +421,7 @@ function Start-Unelevated([string]$FilePath, [string]$Arguments, [string]$Workin
+ 
+ # Starts Studio Pro with its arguments (one string, already quoted), at normal level when this session is elevated
+ # (SPB-206), so a normal-level launcher can still see it. If the normal-level start can't be made, it starts as before,
+-# elevated, and says what that means.
++# elevated, and warns that until it closes a normal-level launcher refuses to open another beside it.
+ function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
+   if (Test-Elevated) {
+     if (Start-Unelevated $StudioPro $Arguments) { Write-Host "started at normal level (this session is elevated; SPB-206)"; return }
+diff --git a/plugins/mendix-agentic/test/unelevated-start.test.mjs b/plugins/mendix-agentic/test/unelevated-start.test.mjs
+index a9de768..33569d1 100644
+--- a/plugins/mendix-agentic/test/unelevated-start.test.mjs
++++ b/plugins/mendix-agentic/test/unelevated-start.test.mjs
+@@ -133,13 +133,16 @@ test("a task that hasn't run in time is removed: nothing started is a fall-back,
+ 
+ // review 2 of SPB-206: query.exe's stderr ("No User exists for *" with no session, an RPC error) never stops a launch
+ // whose $ErrorActionPreference is 'Stop'; a stand-in query.exe (found through SystemRoot) says each thing
+-test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true; Start-Unelevated then falls back", { skip: !win, timeout: 180000 }, () => {
++test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true, another user at the screen $null (exit 1) or $false (exit 0); Start-Unelevated then falls back", { skip: !win, timeout: 180000 }, () => {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb-206-query-"));
+   try {
+     fs.mkdirSync(path.join(root, "System32"));
+     const src = path.join(root, "q.cs");
+     fs.writeFileSync(src, `using System; class Q { static int Main() { string m = Environment.GetEnvironmentVariable("QUERY_MODE");
+       if (m == "nouser") { Console.Error.WriteLine("No User exists for *"); return 1; }
++      // SPB-215: another user at the screen, this user signed in nowhere: their session is listed, with or without exit 1
++      if (m == "other" || m == "other0") { Console.WriteLine(" USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME");
++        Console.WriteLine(">someoneelse           console             1  Active       1  12/17/2026 2:09 AM"); return m == "other" ? 1 : 0; }
+       if (m == "rpc") { Console.Error.WriteLine("Error 0x000006BA enumerating sessionnames"); Console.Error.WriteLine("Error [1722]:The RPC server is unavailable."); return 1; }
+       Console.WriteLine(" USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME");
+       Console.WriteLine(">" + Environment.GetEnvironmentVariable("USERNAME") + "                console             1  Active       1  12/17/2026 2:09 AM"); return 0; } }`);
+@@ -148,7 +151,7 @@ test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, ano
+       { encoding: "utf8", env: { ...process.env, Q_SRC: src, Q_EXE: exe } });
+     assert.ok(fs.existsSync(exe), c.stdout + c.stderr);
+     const run = (mode, lines) => ps(["$ErrorActionPreference = 'Stop'", "Import-Module ScheduledTasks", `$env:SystemRoot = '${root}'`, ...lines], { env: { QUERY_MODE: mode } });
+-    for (const [mode, want] of [["nouser", "False"], ["rpc", ""], ["session", "True"]]) {
++    for (const [mode, want] of [["nouser", "False"], ["rpc", ""], ["session", "True"], ["other", ""], ["other0", "False"]]) {
+       const r = run(mode, ["$r = Test-UserSignedIn", "\"R [$r]\""]);
+       assert.equal(r.status, 0, `${mode}: ${r.out}`);
+       assert.match(r.out, new RegExp(`^R \\[${want}\\]$`, "m"), `${mode}: ${r.out}`);
+@@ -203,3 +206,12 @@ test("Get-StartedSince counts the program started with these arguments, not the
+   assert.equal(r.status, 0, r.out);
+   assert.match(r.out, /^MINE True OTHER False$/m);
+ });
++
++// SPB-215: the docs don't claim the normal-level start never blocks; it does after a fallback to an elevated start
++test("open-studio-pro's SKILL.md says the start doesn't block a normal-level launcher unless it fell back to elevated, with a warning", () => {
++  const skill = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "SKILL.md"), "utf8").replace(/\s+/g, " ");
++  assert.doesNotMatch(skill, /never blocks a normal-level launcher/);
++  assert.match(skill, /doesn't block a normal-level launcher like the boxes' sign-in opener, unless it fell back to an elevated start, which it warns about/);
++  const core = fs.readFileSync(CORE, "utf8");
++  assert.match(core, /WARN starting Studio Pro elevated, as this session is: until it closes, a normal-level launcher/, "the warning the doc points at");
++});

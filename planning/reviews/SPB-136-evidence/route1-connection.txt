@@ -1,0 +1,19 @@
+== 2026-12-18T14:44:23Z studio-box-2, throwaway (Studio Pro 11.12.6, pid 16572, MCP 7796, model service 8797)
+
+== Route 1: the MCP connection
+$ node mcp-call.mjs 7796 ped_read_document '{"documentType":"Security$ProjectSecurity"}'
+OK (40 ms)
+ERROR: Unknown document type 'Security$ProjectSecurity'. 
+ [exit 0]
+$ node mcp-call.mjs 7796 ped_read_document '{"documentType":"Security$ProjectSecurity","paths":["/userRoles"]}'
+OK (23 ms)
+ERROR: Unknown document type 'Security$ProjectSecurity'. 
+ [exit 0]
+$ node mcp-call.mjs 7796 ped_read_document '{"documentType":"Security$ProjectSecurity","documentName":"Security"}'
+OK (33 ms)
+ERROR: Unknown document type 'Security$ProjectSecurity'. 
+ [exit 0]
+$ node mcp-call.mjs 7796 tools  (tool names)
+
+$ node mcp-call.mjs 7796 tools  (tool names; none reads project security, ped_read_document is the only document read)
+## glob ## install_marketplace_module ## list_modules ## ped_check_errors ## ped_create_document ## ped_create_module ## ped_find_document ## ped_get_schema ## ped_list_folder ## ped_read_document ## ped_update_document ## pg_patch_page ## pg_read_page ## read_file ## read_skill ## search_mendix_knowledge_base ## write_file 

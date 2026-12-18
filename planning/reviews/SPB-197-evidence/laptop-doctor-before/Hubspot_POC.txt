@@ -1,0 +1,15 @@
+# Hubspot POC
+== ports ==
+  ok    ports mcpPort 7792, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7792/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  WARN  checkout C:\Users\Josh\Mendix\Hubspot POC\main is missing
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7792 (or it can't be read on this system)
+1 warning(s).

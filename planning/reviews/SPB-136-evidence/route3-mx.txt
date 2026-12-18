@@ -1,0 +1,12 @@
+== 2026-12-18T14:45:34Z Route 3: mx (C:/Program Files/Mendix/11.12.6/modeler/mx.exe), throwaway open in 11.12.6
+mx's commands that touch security: dump-mpr (--unit-type filter), export-security-overview (json|xlsx).
+$ mx dump-mpr --unit-type 'Security$ProjectSecurity' --output-file <scratch>/mx-dump-sec-open.json 'C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr'
+[exit 0, 35 s]
+user roles (demo users and admin password left out of this record):
+1 unit(s), $Type Security$ProjectSecurity, securityLevel CheckNothing
+[{"name":"Administrator","moduleRoles":["System.Administrator","Administration.Administrator","MyFirstModule.User"]},{"name":"User","moduleRoles":["Administration.User","FeedbackModule.User","System.User","MyFirstModule.User"]}]
+(the same dump with Studio Pro closed, earlier the same day: exit 0 in 27.6 s, the same two user roles)
+$ mx export-security-overview -t json -o <scratch>/mx-sec-overview.json 'C:/Users/josh52/Mendix/spb-throwaway/SPB Throwaway.mpr'
+Security can only be exported for project that have their security level set to 'Production'.
+[exit 1, 32 s]
+(no file written: export-security-overview refuses below Production; the throwaway is at CheckNothing, so this route can't serve a Prototype or Off app)
