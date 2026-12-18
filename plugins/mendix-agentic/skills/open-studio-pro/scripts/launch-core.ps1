@@ -311,11 +311,12 @@ function Test-Elevated {
 }
 
 # Whether this Windows user has a session on this machine (at the screen, or disconnected), which a task with
-# -LogonType Interactive needs to run in: $true; $false when query.exe lists no session of this user (from SSH only after
-# a restart, or with only another user at the screen; it then says "No User exists for *" on stderr); $null when it can't
-# be told (no query.exe, or it failed some other way). Known limit: with another user at the screen and this user
-# signed in nowhere, query.exe exits 1 without "No User exists", so this is $null: the task is tried, never runs, and the
-# start falls back after $script:UnelevatedStartSeconds (30 s) instead of at once. Its stderr never stops the caller, whose $ErrorActionPreference
+# -LogonType Interactive needs to run in, judged only by what query.exe says: $true when it lists a session of this
+# user; $false when it says "No User exists for *" (no session on the machine at all, as from SSH only after a restart),
+# or exits 0 listing only other users' sessions; $null when it can't be told (no query.exe, or any other failure).
+# With another user at the screen and this user signed in nowhere, query.exe lists that user's session and exits 1
+# without "No User exists", so this is $null (a known limit): the task is tried, never runs, and the start falls back
+# after $script:UnelevatedStartSeconds (30 s) instead of at once. Its stderr never stops the caller, whose $ErrorActionPreference
 # may be 'Stop' (in Windows PowerShell 5.1 a native program's stderr is then a terminating error; review of SPB-206).
 function Test-UserSignedIn {
   $q = Join-Path $env:SystemRoot 'System32\query.exe'
@@ -420,7 +421,7 @@ function Start-Unelevated([string]$FilePath, [string]$Arguments, [string]$Workin
 
 # Starts Studio Pro with its arguments (one string, already quoted), at normal level when this session is elevated
 # (SPB-206), so a normal-level launcher can still see it. If the normal-level start can't be made, it starts as before,
-# elevated, and says what that means.
+# elevated, and warns that until it closes a normal-level launcher refuses to open another beside it.
 function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
   if (Test-Elevated) {
     if (Start-Unelevated $StudioPro $Arguments) { Write-Host "started at normal level (this session is elevated; SPB-206)"; return }

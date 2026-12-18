@@ -73,7 +73,8 @@ process.on("exit", () => lock.release());
 const picked = pickIds({ ws, project, prev, given, tick: lock.refresh });
 lock.refresh();
 if (lock.why) picked.warn.push(`setup ran without the machine's setup lock (${lock.why}), so another setup running at the same moment could have picked the same port; the workspace doctor would show it`);
-if (picked.refuse.length) { console.error(picked.refuse.map((x) => `REFUSED: ${x}`).join("\n") + "\nnothing was changed"); process.exit(1); }
+// the machine's setup lock folder may already be made, so the promise is about the workspace only
+if (picked.refuse.length) { console.error(picked.refuse.map((x) => `REFUSED: ${x}`).join("\n") + "\nnothing in the workspace was changed"); process.exit(1); }
 // every key it doesn't set itself (reviewLink, runConfiguration, …) is kept as it was (SPB-195)
 project.autonomous = {
   ...prev,

@@ -13,7 +13,8 @@
 // This workspace's own app and ports: the "autonomous" block's, or, after `setup.mjs --off`, the ones --off left in
 // .claude/state/autonomous-app (with the workspace's full path), so switching off and on again keeps the same id,
 // its token and its ports. That file counts only for the workspace it names (a copy made elsewhere takes nothing from
-// it) and only with an id that can name a token file.
+// it) and only with an id that can name a token file. A kept id from the block that can't name one (a Windows device
+// name such as CON, or a path) is refused, naming --app as the way out (SPB-214).
 //   pickIds({ ws, project, prev, given, localAppData, tick }) -> { ids: { app, modelPort, reviewPort }, refuse: [...], warn: [...] }
 // Every port, given, kept or default, is a whole number from 1024 to 65535. A given value that collides is refused; a
 // default that would collide moves on to the next free one; a kept value is refused when it clashes inside this
@@ -270,7 +271,8 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData, tick
   for (const o of unreadable) warn.push(`${o.ws}'s settings don't read (${o.why}); any id or port in its text is avoided`);
   // kept values: the block's, else --off's for this very workspace
   const kept = prev && Object.keys(prev).length ? prev : (readOff(ws, warn) ?? {});
-  const own = (kept.app || "").toLowerCase();
+  // a kept app that isn't a string (7, true, {}) names no token of this workspace; it is refused below (SPB-214)
+  const own = typeof kept.app === "string" ? kept.app.toLowerCase() : "";
   const allTokens = tokens(localAppData);
   const ownToken = allTokens.find((t) => t.app.toLowerCase() === own && own);
   const machine = allTokens.filter((t) => t.app.toLowerCase() !== own);
@@ -293,8 +295,11 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData, tick
     const u = appUsers(app);
     // this workspace's own token is excluded from appUsers already (machine); a neighbour with the same id never is
     if (u.length) refuse.push(`--app ${app} is already ${u.join(", ")}; they would share one model-service token`);
-  } else if (kept.app) {
+  } else if (kept.app !== undefined && kept.app !== null && kept.app !== "") {
     app = kept.app;
+    // a kept id is checked as --app is (SPB-214): one that can't name a token (a Windows device name such as CON, or a
+    // path) is refused, with nothing written, rather than kept for the launchers and the token reader to refuse later
+    if (!isAppName(app)) { refuse.push(`autonomous.app ${JSON.stringify(app) ?? String(app)} in .claude/mendix-project.json can't name a model-service token: letters, digits, "-", "_", "." and spaces only, and not a Windows device name such as CON, NUL or COM1; run setup again with --app <id> to give it another`); return { ids: {}, refuse, warn }; }
     const u = appUsers(app);
     if (u.length) warn.push(`autonomous.app ${app} is also ${u.join(", ")}; give one of them another with --app`);
   } else {

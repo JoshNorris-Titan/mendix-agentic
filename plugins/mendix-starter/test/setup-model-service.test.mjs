@@ -111,6 +111,9 @@ test("the scheduled events are parked only when jobs.mjs is still refused, not b
 test("a Studio Pro --no-force couldn't close: the docs quote revive's own message and say what answering the save prompt does (SPB-139)", async () => {
   const { notClosed } = await import("../../mendix-agentic/skills/open-studio-pro/scripts/revive.mjs");
   const said = notClosed("<pid>");
+  // the message itself says to answer the save prompt, not to save and close (SPB-212)
+  assert.ok(said.includes("answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand)"), "the message says to answer the save prompt");
+  assert.doesNotMatch(said, /save and close it/);
   const flat = (s) => s.replace(/\s+/g, " ");
   const manual = flat(read("new-mendix-project", "reference", "manual-steps.md"));
   const skill = flat(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "SKILL.md"), "utf8"));
@@ -122,4 +125,7 @@ test("a Studio Pro --no-force couldn't close: the docs quote revive's own messag
     assert.doesNotMatch(doc, /Save or Discard[^.]*closes/, `${name}: Save isn't claimed as proven`);
   }
   assert.doesNotMatch(manual, /once he has saved and closed/);
+  // the research notes quote it too (SPB-212 review)
+  const notes = flat(fs.readFileSync(path.join(SUITE, "..", "..", "planning", "research-notes.md"), "utf8"));
+  assert.ok(notes.includes(`"${said}"`), "research-notes.md quotes revive's message word for word");
 });

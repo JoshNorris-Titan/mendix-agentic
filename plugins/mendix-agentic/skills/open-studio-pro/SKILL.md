@@ -45,7 +45,9 @@ won't launch. It writes and starts nothing. Give Josh its output.
   it first. (A Studio Pro whose version can't be read, one run elevated or as another user, stops it
   too, on every version; close it, or launch from an elevated PowerShell, which can read it. Since SPB-206 a launch
   from an elevated session, such as an agent's on the studio boxes, starts Studio Pro at normal level through a one-off
-  Task Scheduler task, so it never blocks a normal-level launcher like the boxes' sign-in opener.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
+  Task Scheduler task, so it doesn't block a normal-level launcher like the boxes' sign-in opener, unless it fell back to
+  an elevated start, which it warns about: when this user has no session on the machine (signed in over SSH only), the
+  task can't be made or started, a `%` is in the program, arguments or folder, or the task doesn't run within 30 s.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
   running Studio Pro of these versions reads the port only as it starts and never follows a later write, so two apps open
   side by side, each on its own `mcpPort`. Every other version keeps this refusal until it is proven
   the same way. Two workspaces on one version need different `mcpPort`s; the listening-port check
@@ -172,7 +174,8 @@ proves it is this app's.
 or someone still in it) is left as it is, nothing is reopened, and it says to hand it to Josh (exit 1). Use it
 whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved. What it prints then is
 "studiopro pid <pid> didn't close when asked (a save prompt, or someone still working in it); nothing was
-force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again" (`NOT-CLOSED` is
+force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt
+showing, close it by hand), then run this again" (`NOT-CLOSED` is
 only the close step's internal marker; nobody sees it). The cause is usually Studio Pro's own save prompt, with the
 close it asked for still pending behind it, so Josh answers that prompt. Discard closed Studio Pro by itself (proven on
 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel leaves it open. If no prompt is showing, Josh finishes
