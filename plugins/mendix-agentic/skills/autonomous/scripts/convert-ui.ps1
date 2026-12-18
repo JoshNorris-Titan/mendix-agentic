@@ -22,7 +22,8 @@ else {
 }
 $main = $AE::FromHandle($p.MainWindowHandle)
 $allModules = $Modules -split ','
-$rows = { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem))) }
+# every search goes through Find-Uia, and the rows' names are read with Read-Uia (SPB-118)
+$rows = { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) "the App Explorer's rows") }
 # The App Explorer only has rows for what's on screen, so a big app's document can be out of view (Titan Time,
 # seen in testing): scroll its grid from the top a page at a time, keeping track of whether we're between $Module's row and
 # the next module's row. A name is unique within a module, so the first row named $Name in there is the one.
@@ -37,8 +38,8 @@ function Find-Doc {
   for ($page = 0; $page -lt 200; $page++) {
     foreach ($r in & $rows) {
       # rows kept just outside the view can't be clicked; every row is on screen on some page, so judge it there
-      if ($r.Current.IsOffscreen) { continue }
-      $n = $r.Current.Name
+      if (Read-Uia $r IsOffscreen) { continue }
+      $n = Read-Uia $r Name
       if ($n -eq $Module) { $inside = $true; continue }
       if ($allModules -contains $n) { if ($inside) { return $null } else { continue } }
       if ($inside -and $n -eq $Name) { return $r }
@@ -53,19 +54,19 @@ function Find-Doc {
 # selected Find Results tab's rows are in the UI tree.
 function Get-UsageRows($p) {
   $m = $AE::FromHandle($p.MainWindowHandle)
-  @($m.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.Current.Name -like '*FindResultViewModel' } | ForEach-Object {
-    (@($_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
+  @(Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the Find Results rows' { (Read-Uia $_ Name) -like '*FindResultViewModel' } | ForEach-Object {
+    (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
   } | Where-Object { $_ })
 }
-$mod = & $rows | Where-Object { $_.Current.Name -eq $Module -and -not $_.Current.IsOffscreen } | Select-Object -First 1
+$mod = & $rows | Where-Object { (Read-Uia $_ Name) -eq $Module -and -not (Read-Uia $_ IsOffscreen) } | Select-Object -First 1
 if (-not $mod) {
   # an earlier search may have left the App Explorer scrolled past the module rows: back to the top and look again
-  foreach ($g in @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataGrid)))) {
+  foreach ($g in @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataGrid) "the App Explorer's grids")) {
     $s = $null; try { $s = $g.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
     if ($s -and $s.Current.VerticallyScrollable) { $s.SetScrollPercent(-1, 0) }
   }
   Start-Sleep -Milliseconds 400
-  $mod = & $rows | Where-Object { $_.Current.Name -eq $Module -and -not $_.Current.IsOffscreen } | Select-Object -First 1
+  $mod = & $rows | Where-Object { (Read-Uia $_ Name) -eq $Module -and -not (Read-Uia $_ IsOffscreen) } | Select-Object -First 1
 }
 if (-not $mod) { throw "Module row '$Module' not found; is the App Explorer showing? (Marketplace modules sit in a collapsed group)" }
 # an expanded row may not offer the expand pattern any more (the original spike had the same guard); then it's open already
@@ -81,26 +82,27 @@ if (-not $ec) {
 }
 $doc = Find-Doc
 if (-not $doc) { throw "No row named '$Name' under '$Module' in the App Explorer, scrolled top to bottom" }
-$before = @(Get-Dialogs $p | ForEach-Object { $_.Current.NativeWindowHandle })
+$before = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ NativeWindowHandle) })
 Click-At $p $doc
 Start-Sleep -Milliseconds 500
 Click-At $p $doc -Right
 $until = (Get-Date).AddSeconds(5)
 do {
   Start-Sleep -Milliseconds 500
-  $items = @($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)) }) +
-           @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Menu)) | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)) })
-  $want = $items | Where-Object { $_.Current.Name -like "Convert to $To*" } | Select-Object -First 1
+  $items = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' }) +
+           @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Menu) "the menus in Studio Pro's main window" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' })
+  $want = $items | Where-Object { (Read-Uia $_ Name) -like "Convert to $To*" } | Select-Object -First 1
 } until ($want -or (Get-Date) -gt $until)
 if (-not $want) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "No 'Convert to $To' in the context menu" }
-if (-not $want.Current.IsEnabled) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "'$($want.Current.Name)' is disabled" }
-Press $want
-"invoked '$($want.Current.Name)' on $Module.$Name"
+$wantName = Read-Uia $want Name "the context menu's Convert to $To"
+if (-not (Read-Uia $want IsEnabled "whether Convert to $To is enabled")) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "'$wantName' is disabled" }
+Press $want "the context menu's $wantName"
+"invoked '$wantName' on $Module.$Name"
 # 11.12.6 asks nothing. Only windows that appeared since the click are looked at: one about converting with a
 # Yes/Convert button is answered; anything else is reported, and the script fails without pressing Yes.
 Start-Sleep -Seconds 3
 foreach ($d in Get-Dialogs $p) {
-  if ($before -contains $d.Current.NativeWindowHandle -or $d.Current.Name -eq 'Progress') { continue }
+  if ($before -contains (Read-Uia $d NativeWindowHandle) -or (Read-Uia $d Name) -eq 'Progress') { continue }
   $msg = Get-Message $d
   $yes = Find-In $d 'Yes' $CT::Button; if (-not $yes) { $yes = Find-In $d 'Convert' $CT::Button }
   $show = Find-In $d 'Show usages' $CT::Button
@@ -108,15 +110,15 @@ foreach ($d in Get-Dialogs $p) {
     # usages that can't be re-pointed: never Convert. Show usages lists them and converts nothing.
     $shownBefore = @(Get-UsageRows $p)
     Press $show
-    "usages warning '$($d.Current.Name)': $msg"
+    "usages warning '$((Read-Uia $d Name))': $msg"
     $until = (Get-Date).AddSeconds(10)
     do { Start-Sleep -Milliseconds 500; $rowsNow = @(Get-UsageRows $p) } until (($rowsNow.Count -and (Compare-Object $rowsNow $shownBefore)) -or (Get-Date) -gt $until)
-    foreach ($d2 in Get-Dialogs $p) { if ($before -notcontains $d2.Current.NativeWindowHandle -and $d2.Current.Name -ne 'Progress') { $c = Find-In $d2 'Cancel' $CT::Button; if ($c) { Press $c } } }
+    foreach ($d2 in Get-Dialogs $p) { if ($before -notcontains (Read-Uia $d2 NativeWindowHandle) -and (Read-Uia $d2 Name) -ne 'Progress') { $c = Find-In $d2 'Cancel' $CT::Button; if ($c) { Press $c } } }
     if ($rowsNow.Count) { $rowsNow | ForEach-Object { "USAGE: $_" } } else { "USAGE: (Studio Pro showed no list; open Find Results in Studio Pro)" }
     exit 3   # the finally below still releases the lock
   }
-  if ($yes -and "$($d.Current.Name) $msg" -match 'onvert') { Press $yes; "answered '$($d.Current.Name)': $msg"; continue }
-  throw "Studio Pro showed '$($d.Current.Name)': $msg (not answered)"
+  if ($yes -and "$((Read-Uia $d Name)) $msg" -match 'onvert') { Press $yes; "answered '$((Read-Uia $d Name))': $msg"; continue }
+  throw "Studio Pro showed '$((Read-Uia $d Name))': $msg (not answered)"
 }
 'done'
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

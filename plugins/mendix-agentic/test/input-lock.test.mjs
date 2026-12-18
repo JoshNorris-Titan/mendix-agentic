@@ -295,6 +295,8 @@ const REGISTRY = {
   [`${AUTO}sp-merge.ps1`]: { kind: "entry" },
   [`${AUTO}ui.ps1`]: { kind: "locks-on-load" },
   [`${AUTO}run-app-ui.ps1`]: { kind: "locks-on-load" },
+  // SPB-118: the bounded UI Automation helpers ui.ps1, run-app-ui.ps1, close-app.ps1 and lib/sign-in-box.ps1 load
+  [`${AUTO}uia.ps1`]: { kind: "library" },
   [`${OSP}launch-core.ps1`]: { kind: "library" },
   // builds the locked launch's PowerShell (close step included) and runs nothing itself: its text is order-checked
   [`${OSP}locked-launch.mjs`]: { kind: "builder" },

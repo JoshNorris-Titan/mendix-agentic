@@ -67,7 +67,9 @@ test("the probe is read-only: no pattern invoked, no key, click, focus, window m
     /PostMessage|SendMessage|WM_CLOSE|CloseMainWindow|Stop-Process|\.Kill\(/, /ui\.ps1|input-lock|Assert-UiInputLock|Enter-InputLock/]) {
     assert.doesNotMatch(src, bad, String(bad));
   }
-  assert.match(src, /\$w\.Current\.Name -eq 'Sign In'/);
+  assert.match(src, /\(Read-Uia \$w Name\) -eq 'Sign In'/);
+  // it loads the bounded helpers (SPB-118) and uses only their reads: no press, no menu
+  assert.doesNotMatch(src, /Invoke-Uia|Close-Menu|Find-TopMenu|Press /);
   assert.match(src, /'\*username and password\*version control\*'/);
 });
 

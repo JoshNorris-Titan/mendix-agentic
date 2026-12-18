@@ -21,15 +21,18 @@ do {
 } until ($p.HasExited -or (Get-Date) -gt $deadline)
 if (-not $p.HasExited) {
   # usually a message box left open, which blocks closing (Pull's "already up to date"); name it
-  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-  $AE = [Windows.Automation.AutomationElement]
+  # through the bounded helpers (uia.ps1: functions only, SPB-118), one try each: a Studio Pro that won't close may not
+  # answer UI Automation either, and this is only to name what is open
+  . (Join-Path $PSScriptRoot 'uia.ps1')
   # message boxes are either top-level windows of the process or windows inside the main one (one seen in testing was the latter)
   $p.Refresh()
-  $kids = [Windows.Automation.TreeScope]::Children
-  $top = @($AE::RootElement.FindAll($kids, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle })
-  # the main window may already be gone while the process shuts down
-  $inner = @(); try { if ($p.MainWindowHandle -ne 0) { $inner = @($AE::FromHandle($p.MainWindowHandle).FindAll($kids, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Window)))) } } catch {}
-  $open = @(($top + $inner) | Where-Object { $_.Current.Name -and $_.Current.Name -ne 'Notification Stack' } | ForEach-Object { $_.Current.Name })
+  $open = @()
+  try {
+    $top = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" { (Read-Uia $_ NativeWindowHandle) -ne [int]$p.MainWindowHandle } -tries 1)
+    # the main window may already be gone while the process shuts down
+    $inner = @(); try { if ($p.MainWindowHandle -ne 0) { $inner = @(Find-Uia ($AE::FromHandle($p.MainWindowHandle)) $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" -tries 1) } } catch { if (Test-UiaTimeout $_) { throw } }
+    $open = @(($top + $inner) | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -and $_ -ne 'Notification Stack' })
+  } catch { if (-not (Test-UiaTimeout $_)) { throw }; $open = @("(not named: Studio Pro didn't answer UI Automation)") }
   throw "Studio Pro pid $($p.Id) didn't exit within 2 minutes$(if ($open) { "; open windows: $($open -join ', ')" })"
 }
 # Studio Pro deletes the .mpr.lock as it exits; give it 10 s. A lock left behind names a process that has exited,

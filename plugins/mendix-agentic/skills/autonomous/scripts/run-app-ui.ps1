@@ -1,7 +1,8 @@
 # UI helpers for run-app.ps1 (from the studio-pro-box spikes). Dot-source it. Everything targets the Studio Pro process
 # run-app.ps1 found by the app's .mpr.lock, never "the first studiopro", because another app's may be open beside it.
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+# the UI Automation names and the bounded helpers (Find-Uia, Read-Uia, Invoke-Uia, Find-TopMenu...): uia.ps1 (SPB-095, SPB-118)
+. (Join-Path $PSScriptRoot 'uia.ps1')
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class W {
@@ -12,95 +13,8 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
 }
 '@
-$AE = [Windows.Automation.AutomationElement]
-$Desc = [Windows.Automation.TreeScope]::Descendants
-$Kids = [Windows.Automation.TreeScope]::Children
-$Any = [Windows.Automation.Condition]::TrueCondition
-$CT = [Windows.Automation.ControlType]
-function Line($e) { $c = $e.Current; "{0} | {1} | {2}" -f $c.ControlType.ProgrammaticName.Replace('ControlType.', ''), $c.Name, $c.AutomationId }
-function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($prop, $val) }
-function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
-
-# SPB-095 (the same helpers as ui.ps1; keep the two alike, test/uia-find.test.mjs checks): every UI Automation query
-# here goes through Find-Uia. When Studio Pro doesn't answer in time (busy starting the app, or held by a dialog), the
-# UI Automation client gives up with 0x80131505 (a COMException); on 11.17 a search of the main window's whole tree did
-# that. That timeout bounds one try (75 s measured on 11.17 with Studio Pro frozen). Find-Uia tries $UiaTries times
-# ($UiaRetryMs apart) and then throws a TimeoutException that names what it was looking for, so a caller can tell a
-# slow Studio Pro from a missing element; worked out from those figures, a frozen Studio Pro costs about 2.5 minutes
-# a query. $where (a filter) and $sort run inside the same try. They read properties with Read-Uia, never
-# $e.Current.X: PowerShell 5.1 turns an exception from a .NET property getter into $null, so a .Current read that times
-# out waits the 75 s and then quietly gives nothing, and the filter drops the element. Any other error is thrown at once.
-# Returns the matches (nothing when there are none); $First returns only the first.
-$UiaTries = 2; $UiaRetryMs = 1000
-function Test-UiaTimeout($err) {
-  $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
-  for (; $e; $e = $e.InnerException) {   # PowerShell wraps it in a MethodInvocationException
-    if ($e -is [TimeoutException] -or $e.HResult -eq -2146233083) { return $true }
-  }
-  $false
-}
-# whether an error is UI Automation's ElementNotAvailableException: the element went away (its window closed) after it
-# was found. Matched by type name, however PowerShell wraps it.
-function Test-UiaGone($err) {
-  $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
-  for (; $e; $e = $e.InnerException) { if ($e.GetType().Name -eq 'ElementNotAvailableException') { return $true } }
-  $false
-}
-# an element's property (Name, AutomationId, ControlType, IsEnabled, NativeWindowHandle, BoundingRectangle, IsOffscreen,
-# ...) through GetCurrentPropertyValue, a method, so a timeout is thrown (as a TimeoutException) instead of becoming $null.
-# An element that has gone away, and a property it doesn't support (UI Automation's NotSupported marker), give $null,
-# as the .Current getters did, so a filter drops it.
-function Read-Uia($el, [string]$prop, [string]$what = "an element's $prop") {
-  try { $v = $el.GetCurrentPropertyValue($AE::"$($prop)Property") } catch {
-    if (Test-UiaGone $_) { return $null }
-    if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while reading $what (0x80131505).")) }
-    throw
-  }
-  if ([object]::ReferenceEquals($v, $AE::NotSupported)) { return $null }
-  $v
-}
-# Invokes an element (presses a button or menu item); a timeout becomes a TimeoutException that names it
-function Invoke-Uia($el, [string]$what = 'an element') {
-  try { $el.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch {
-    if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while pressing $what (0x80131505).")) }
-    throw
-  }
-}
-function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries, [scriptblock]$sort = $null) {
-  for ($n = 1; ; $n++) {
-    try {
-      $found = @($el.FindAll($scope, $cond))
-      if ($where) { $found = @($found | Where-Object $where) }
-      if ($sort) { $found = @($found | Sort-Object $sort) }
-      if ($First) { return ($found | Select-Object -First 1) }
-      return $found
-    } catch {
-      if (-not (Test-UiaTimeout $_)) { throw }
-      if ($n -ge $tries) {
-        $times = if ($n -eq 1) { '1 try' } else { "$n tries, 0x80131505 each time" }
-        throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for $what ($times). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
-      }
-      Start-Sleep -Milliseconds ($UiaRetryMs * $n)
-    }
-  }
-}
-# Closes a menu opened with Expand(), never throwing, so the error that led here is the one the caller sees. After a
-# timeout ($err) Studio Pro isn't answering, so it doesn't try (that would only wait out another timeout).
-function Close-Menu($pat, $err = $null) {
-  if ($err -and (Test-UiaTimeout $err)) { return }
-  try { $pat.Collapse() } catch { }
-}
-# Studio Pro's top menu item by name, looked for in the menus that are children of the main window (on 11.17 the menu
-# bar is a Menu there, and the main window has two), so a lookup reads a handful of elements, not the whole tree. A
-# search of the whole tree, what the scripts did before SPB-095, is the fallback for a Studio Pro laid out otherwise.
-function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries) {
-  $isMenu = Both (Cond $AE::NameProperty $menu) (Cond $AE::ControlTypeProperty $CT::MenuItem)
-  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window" -tries $tries)) {
-    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First -tries $tries
-    if ($m) { return $m }
-  }
-  Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries
-}
+# an element in one line, for a message (read with Read-Uia, SPB-118; an element gone away reads as blanks)
+function Line($e) { $t = Read-Uia $e ControlType; "{0} | {1} | {2}" -f $(if ($t) { $t.ProgrammaticName.Replace('ControlType.', '') }), (Read-Uia $e Name), (Read-Uia $e AutomationId) }
 # Top-level windows owned by the app's Studio Pro process (dialogs are separate top-level windows)
 function Get-TopWindows($procId) { Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $procId) "Studio Pro's windows" }
 # $match runs inside Find-Uia's retried try; read properties in it with Read-Uia (see Find-Uia)
@@ -133,7 +47,7 @@ function Open-Menu($procId, [string]$menu, [string]$itemLike) {
   } catch { Close-Menu $ec $_; throw }
   if (-not $i) {
     # a menu that never opened has no items to find, which isn't the same as an item that isn't there
-    $shut = "$($ec.Current.ExpandCollapseState)" -eq 'Collapsed'
+    $shut = "$(Read-Uia $m ([Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty) "whether the $menu menu opened")" -eq 'Collapsed'
     Close-Menu $ec
     if ($shut) { throw "the $menu menu didn't open, so $itemLike couldn't be looked for" }
     throw "$menu > $itemLike not found"
@@ -164,12 +78,13 @@ function Assert-Front($p) {
   Assert-DesktopUsable $p
   # a minimized window keeps its UI Automation tree but draws nothing, and its Run menu lists no items
   if ([W]::IsIconic($p.MainWindowHandle)) { [W]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }
-  $fgPid = 0; try { $fgPid = $AE::FromHandle([W]::GetForegroundWindow()).Current.ProcessId } catch {}
+  # the window in front from Windows, not UI Automation (uia.ps1 Get-ForegroundPid, SPB-118)
+  $fgPid = Get-ForegroundPid
   if ($fgPid -ne $p.Id) {
     [W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
     [W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 600
     # check before the Esc, so a refused switch can't send it to another app (or another Studio Pro)
-    try { $fgPid = $AE::FromHandle([W]::GetForegroundWindow()).Current.ProcessId } catch {}
+    $fgPid = Get-ForegroundPid
     if ($fgPid -ne $p.Id) { throw 'Studio Pro for the app is not in the foreground; not acting' }
     Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
   }
@@ -177,16 +92,17 @@ function Assert-Front($p) {
 }
 function Click-El($p, $e, [switch]$Double) {
   Assert-Front $p
-  if (-not $e -or $e.Current.BoundingRectangle.IsEmpty -or $e.Current.BoundingRectangle.Width -eq 0) { throw "No on-screen element to click" }
-  $r = $e.Current.BoundingRectangle; $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
+  # read with Read-Uia (SPB-118): a read Studio Pro doesn't answer is a named TimeoutException, not an empty rectangle
+  $r = if ($e) { Read-Uia $e BoundingRectangle 'where the element to click is' }
+  if (-not $r -or $r.IsEmpty -or $r.Width -eq 0) { throw "No on-screen element to click" }
+  $name = Read-Uia $e Name; $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
   # refuse unless the element itself (or something inside it) is what's at that point: an open menu or
   # popup over it would otherwise take the click
-  $at = $AE::FromPoint((New-Object Windows.Point($x, $y))); $want = $e.GetRuntimeId() -join '.'
-  $walk = [Windows.Automation.TreeWalker]::ControlViewWalker; $hitOk = $false
-  for ($a = $at; $a; $a = $walk.GetParent($a)) { if (($a.GetRuntimeId() -join '.') -eq $want) { $hitOk = $true; break } }
-  if (-not $hitOk) { throw "Something else is over '$($e.Current.Name)' at $x,$y ($(Line $at)); not clicking" }
+  $at = Get-UiaAt $x $y; $want = Get-UiaId $e; $hitOk = $false
+  for ($a = $at; $a -and $want; $a = Get-UiaParent $a) { if ((Get-UiaId $a) -eq $want) { $hitOk = $true; break } }
+  if (-not $hitOk) { throw "Something else is over '$name' at $x,$y ($(Line $at)); not clicking" }
   [M]::Click($x, $y); if ($Double) { Start-Sleep -Milliseconds 80; [M]::Click($x, $y) }
-  "clicked '$($e.Current.Name)' at $x,$y"
+  "clicked '$name' at $x,$y"
 }
 function Save-Shot([string]$path) {
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing

@@ -13,7 +13,7 @@ Invoke-Menu $p 'Version Control' 'Commit*'
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
 # the remote, seen in testing): only a person can answer that, once, with "Keep me signed in"; cancel it and say so
 function Stop-OnSignIn([switch]$Started) {
-  $s = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
+  $s = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1
   if (-not $s) { return }
   # before the button: cancelled, it goes on to its Commit window (and may ask again); close them all, or Studio Pro
   # won't close later (ui.ps1 Close-AfterSignIn, shared with sp-merge.ps1: it waits until nothing more has opened,
@@ -32,7 +32,7 @@ Stop-OnSignIn
 $dlgName = Read-Uia $dlg Name 'the commit dialog''s name'
 if ($dlgName -eq 'Error') { throw "Studio Pro: $(Get-Message $dlg)" }
 if ($dlgName -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }
-$changes = ($dlg.FindAll($Desc, $Any) | Where-Object { $_.Current.Name -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { $_.Current.Name }) -join ', '
+$changes = (Find-Uia $dlg $Desc $Any "the Commit window's change counts" { (Read-Uia $_ Name) -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { Read-Uia $_ Name }) -join ', '
 "commit window: $changes"
 Set-Text (Find-In $dlg 'Message' $CT::Edit) $Message
 Press (Find-In $dlg 'CommitandPush' $CT::Button)
@@ -40,13 +40,13 @@ Press (Find-In $dlg 'CommitandPush' $CT::Button)
 $until = (Get-Date).AddMinutes(3)
 do {
   Start-Sleep -Seconds 2
-  $err = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+  $err = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
   $warn = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
   if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }
   Stop-OnSignIn -Started
-  $open = Get-Dialogs $p | Where-Object { $_.Current.Name -in 'Commit', 'Committing', 'Pushing' }
+  $open = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in 'Commit', 'Committing', 'Pushing' }
 } until (-not $open -or (Get-Date) -gt $until)
-if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($($open.Current.Name -join ', ') still open)" }
+if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($(@($open | ForEach-Object { Read-Uia $_ Name }) -join ', ') still open)" }
 'committed and pushed through Studio Pro'
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

@@ -20,7 +20,8 @@ public static class ProbeMsg {
 $p = Get-MprStudioPro $Mpr
 $version = (Get-Item -LiteralPath $p.Path).VersionInfo.ProductVersion
 $main = $AE::FromHandle($p.MainWindowHandle)
-function Get-FgPid { try { $AE::FromHandle([BoxInput]::GetForegroundWindow()).Current.ProcessId } catch { 0 } }
+# every search goes through Find-Uia (Find-TopMenu for the top menus) and every read through Read-Uia (SPB-118)
+function Get-FgPid { Get-ForegroundPid }
 if ([BoxInput]::IsIconic($p.MainWindowHandle)) { throw 'Studio Pro is minimized; restore it, then put another window in front of it' }
 if ((Get-FgPid) -eq $p.Id) { throw 'Studio Pro is in front; click another window first (this probe never moves windows)' }
 $results = New-Object System.Collections.ArrayList
@@ -43,34 +44,34 @@ function Step([string]$name, [scriptblock]$body) {
 function Patterns($e) { ($e.GetSupportedPatterns() | ForEach-Object { $_.ProgrammaticName -replace 'PatternIdentifiers.Pattern', '' }) -join ',' }
 # a top menu's items, listed with the menu expanded in the background; collapses it again
 function Probe-Menu([string]$menu, [string[]]$want) {
-  $m = $main.FindAll($Desc, (Cond $AE::NameProperty $menu)) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem } | Select-Object -First 1
+  $m = Find-TopMenu $main $menu
   if (-not $m) { return $false, "$menu menu not found" }
   $ec = $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); $ec.Expand()
   try {
     $until = (Get-Date).AddSeconds(5); $found = @()
-    do { Start-Sleep -Milliseconds 400; $items = @($m.FindAll($Desc, $Any) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem }); $found = @($want | Where-Object { $w = $_; $items | Where-Object { $_.Current.Name -like $w } }) } until ($found.Count -eq $want.Count -or (Get-Date) -gt $until)
-    $enabled = @($want | ForEach-Object { $w = $_; $i = $items | Where-Object { $_.Current.Name -like $w } | Select-Object -First 1; if ($i) { "$w=$(if ($i.Current.IsEnabled) { 'on' } else { 'off' })" } else { "$w=missing" } })
+    do { Start-Sleep -Milliseconds 400; $items = @(Find-Uia $m $Desc $Any "the $menu menu's items" { (Read-Uia $_ ControlType) -eq $CT::MenuItem }); $found = @($want | Where-Object { $w = $_; $items | Where-Object { (Read-Uia $_ Name) -like $w } }) } until ($found.Count -eq $want.Count -or (Get-Date) -gt $until)
+    $enabled = @($want | ForEach-Object { $w = $_; $i = $items | Where-Object { (Read-Uia $_ Name) -like $w } | Select-Object -First 1; if ($i) { "$w=$(if (Read-Uia $i IsEnabled) { 'on' } else { 'off' })" } else { "$w=missing" } })
     return ($found.Count -eq $want.Count), "$($items.Count) items; $($enabled -join ', ')"
-  } finally { try { $ec.Collapse() } catch {} }
+  } finally { Close-Menu $ec }
 }
 # context-menu items Studio Pro shows anywhere (popups are their own top-level windows)
-function Get-ContextItems { @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle } | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)) }) | Where-Object { -not $_.Current.IsOffscreen }) }
+function Get-ContextItems { @(@(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" { (Read-Uia $_ NativeWindowHandle) -ne [int]$p.MainWindowHandle } | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' }) | Where-Object { -not (Read-Uia $_ IsOffscreen) }) }
 # closes an open context menu without a key: Esc posted to the popup's own window
 function Close-ContextMenu {
-  foreach ($w in @($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle -and $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)).Count })) {
-    $h = [IntPtr]$w.Current.NativeWindowHandle
+  foreach ($w in @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" { (Read-Uia $_ NativeWindowHandle) -ne [int]$p.MainWindowHandle -and @(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'a popup''s menu items').Count })) {
+    $h = [IntPtr][int](Read-Uia $w NativeWindowHandle)
     [void][ProbeMsg]::PostMessage($h, 0x100, [IntPtr]0x1B, [IntPtr]::Zero); [void][ProbeMsg]::PostMessage($h, 0x101, [IntPtr]0x1B, [IntPtr]::Zero)
   }
   Start-Sleep -Milliseconds 600
   (Get-ContextItems).Count -eq 0
 }
-$rows = { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { -not $_.Current.IsOffscreen }) }
+$rows = { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) "the App Explorer's rows" { -not (Read-Uia $_ IsOffscreen) }) }
 # 11.17 names a node row "Expand <label> <label>" / "Collapse <label> <label>"; earlier versions name it "<label>"
-function Label($r) { $n = $r.Current.Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
+function Label($r) { $n = Read-Uia $r Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
 # the explorer only exposes the rows on screen (11.17): scroll it to the top, where the app node is
 "Studio Pro $version, pid $($p.Id); $Mpr"
 Step 'App Explorer scroll to top' {
-  $first = & $rows | Where-Object { $_.Current.Name -match '^(?:Expand|Collapse) ' -or (Label $_) -like "App '*" -or (Label $_) -in 'Settings', 'System' } | Select-Object -First 1
+  $first = & $rows | Where-Object { (Read-Uia $_ Name) -match '^(?:Expand|Collapse) ' -or (Label $_) -like "App '*" -or (Label $_) -in 'Settings', 'System' } | Select-Object -First 1
   if (-not $first) { return $false, 'no explorer node row on screen' }
   for ($n = $first; $n; $n = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($n)) {
     try { $c = $n.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern); if ($c.Current.VerticallyScrollable) { $c.SetScrollPercent(-1, 0); Start-Sleep -Milliseconds 800; return $true, 'scrolled' } } catch {}
@@ -79,30 +80,30 @@ Step 'App Explorer scroll to top' {
 }
 $appRow = & $rows | Where-Object { (Label $_) -like "App '*" } | Select-Object -First 1
 # a row to aim the context menu at: the first explorer row that isn't the app node or another pane's row
-$target = & $rows | Where-Object { $_.Current.Name -and (Label $_) -notlike "App '*" -and $_.Current.Name -notlike '*ViewModel' } | Select-Object -First 1
+$target = & $rows | Where-Object { ($rn = Read-Uia $_ Name) -and (Label $_) -notlike "App '*" -and $rn -notlike '*ViewModel' } | Select-Object -First 1
 Step 'File > Save All listed' { Probe-Menu 'File' @('Save All*') }
 Step 'Run > Run Locally / Stop listed' { Probe-Menu 'Run' @('Run Locally*', 'Stop*') }
 Step 'Version Control > Commit listed' { Probe-Menu 'Version Control' @('Commit*') }
 Step 'App Explorer row patterns' {
   if (-not $target) { return $false, 'no App Explorer row on screen' }
-  $true, "row '$($target.Current.Name)': $(Patterns $target); app node: $(if ($appRow) { Patterns $appRow } else { 'not found' })"
+  $true, "row '$(Read-Uia $target Name)': $(Patterns $target); app node: $(if ($appRow) { Patterns $appRow } else { 'not found' })"
 }
 Step 'App Explorer row select' {
   if (-not $target) { return $false, 'no App Explorer row on screen' }
   $s = $target.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern); $s.Select(); Start-Sleep -Milliseconds 400
-  $s.Current.IsSelected, "selected '$($target.Current.Name)': $($s.Current.IsSelected)"
+  $s.Current.IsSelected, "selected '$(Read-Uia $target Name)': $($s.Current.IsSelected)"
 }
 Step 'App node expand button' {
   if (-not $appRow) { return $false, 'app node not found' }
-  $b = $appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))
+  $b = Find-Uia $appRow $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the app node's expand button" -First
   $ec = $null; try { $ec = $appRow.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
   $true, "row expand pattern: $(if ($ec) { $ec.Current.ExpandCollapseState } else { 'none' }); button: $(if ($b) { Patterns $b } else { 'none' })"
 }
 $settings = & $rows | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1
 # the button toggles: only on a node 11.17 names as closed ("Expand ..."), so an open one is never collapsed
-if (-not $settings -and $appRow -and $appRow.Current.Name -like 'Expand *') {
+if (-not $settings -and $appRow -and (Read-Uia $appRow Name) -like 'Expand *') {
   Step 'App node expanded by its button' {
-    $b = $appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))
+    $b = Find-Uia $appRow $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the app node's expand button" -First
     if (-not $b) { return $false, 'no expand button on the app node' }
     $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Seconds 2
     $script:settings = & $rows | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1
@@ -120,7 +121,7 @@ if ($Invoke) {
     try { $settings.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); $how = 'Invoke' } catch {}
     if (-not $how) { try { $settings.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 300; $h = [IntPtr]$p.MainWindowHandle; [void][ProbeMsg]::PostMessage($h, 0x100, [IntPtr]0x0D, [IntPtr]::Zero); [void][ProbeMsg]::PostMessage($h, 0x101, [IntPtr]0x0D, [IntPtr]::Zero); $how = 'select + posted Enter' } catch {} }
     if (-not $how) { return $false, 'no Invoke or SelectionItem on the row' }
-    $d = Wait-Dialog $p { $_.Current.Name -eq 'App Settings' } 15
+    $d = Wait-Dialog $p { (Read-Uia $_ Name) -eq 'App Settings' } 15
     if (-not $d) { return $false, "$how sent; App Settings didn't open" }
     Press (Find-In $d 'Cancel' $CT::Button); Start-Sleep -Milliseconds 800
     $true, "opened by $how, then cancelled"
@@ -139,6 +140,7 @@ public static class ProbeUia3 {
   public static string Show(IntPtr main, int[] rid) {
     var u = new CUIAutomation8();
     var root = u.ElementFromHandle(main);
+    // UIA3's own search, in C#: the one search in the plugin outside Find-Uia (a probe's; test/uia-find.test.mjs allows it)
     var el = root.FindFirst(TreeScope.TreeScope_Descendants, u.CreatePropertyCondition(30000, rid));
     if (el == null) return "row not found by runtime id";
     var e3 = el as IUIAutomationElement3;
@@ -152,7 +154,7 @@ public static class ProbeUia3 {
   $r = [ProbeUia3]::Show($p.MainWindowHandle, $target.GetRuntimeId())
   Start-Sleep -Milliseconds 1200
   $items = Get-ContextItems
-  $names = ($items | Select-Object -First 6 | ForEach-Object { $_.Current.Name }) -join ' / '
+  $names = ($items | Select-Object -First 6 | ForEach-Object { Read-Uia $_ Name }) -join ' / '
   $closed = if ($items.Count) { Close-ContextMenu } else { $true }
   ($items.Count -gt $before), "$r; $($items.Count) menu items ($names); closed without a key: $closed"
 }
@@ -163,7 +165,7 @@ Step 'Context menu by posted WM_CONTEXTMENU' {
   [void][ProbeMsg]::PostMessage($h, 0x7B, $h, [IntPtr](-1))   # -1: "from the keyboard", menu for the focused element
   Start-Sleep -Milliseconds 1200
   $items = Get-ContextItems
-  $names = ($items | Select-Object -First 6 | ForEach-Object { $_.Current.Name }) -join ' / '
+  $names = ($items | Select-Object -First 6 | ForEach-Object { Read-Uia $_ Name }) -join ' / '
   $closed = if ($items.Count) { Close-ContextMenu } else { $true }
   ($items.Count -gt 0), "$($items.Count) menu items ($names); closed without a key: $closed"
 }
@@ -171,7 +173,7 @@ if ($Invoke) {
   $mtime = { (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc }
   Step 'File > Save All invoked' {
     Invoke-Menu $p 'File' 'Save All*'; Start-Sleep -Seconds 2
-    $open = @(Get-Dialogs $p | Where-Object { $_.Current.Name -ne 'Progress' } | ForEach-Object { $_.Current.Name })
+    $open = @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -ne 'Progress' })
     ($open.Count -eq 0), "invoked; dialogs after: $(if ($open) { $open -join ', ' } else { 'none' })"
   }
 }
