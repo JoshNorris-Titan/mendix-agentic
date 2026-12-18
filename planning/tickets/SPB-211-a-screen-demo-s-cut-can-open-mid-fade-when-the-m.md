@@ -1,0 +1,27 @@
+---
+id: SPB-211
+title: "A screen demo's cut can open mid-fade when the machine is busy"
+type: bug
+status: backlog
+priority: P3
+epic: 
+estimate: S
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-211 — A screen demo's cut can open mid-fade when the machine is busy
+
+## Context
+
+From SPB-198 (2026-12-18). Under load, Playwright's recorder and the title card's fade drift from the single lag the screen-demo tool measures at the start: with other runs going, the browser drew the title card about 0.25 s later than the steps' clock said, so the cut's first frames were a blank page, and the line-up test saw 0.05 to 4 s of drift (SPB-198-evidence/lag-diagnostic-under-load.txt). The card could be awaited until it is actually drawn instead of a fixed 450 ms.
+
+## Acceptance criteria
+
+- [ ] The title card is waited for until it is drawn (or the lag is measured at the card), shown on a recording made under load
+- [ ] The recorder-lag test passes on its first recording during a concurrent full run, twice
+- [ ] 
+
+## Notes

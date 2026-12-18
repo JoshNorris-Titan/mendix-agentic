@@ -2,7 +2,7 @@
 id: SPB-147
 title: "Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use"
 type: chore
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,5 +20,6 @@ From SPB-093 (2026-12-11): apps.json throwaway-1126-a (7804) and ameristar-1115-
 
 ## Acceptance criteria
 
-- [ ] The entries are removed or given a workspace so open-app warns
+- [x] The entries are removed or given a workspace so open-app warns
 ## Notes
+- 2026-12-18 (merged dc07f75): `ameristar-1115-a` and `throwaway-1126-a` removed from planning/tools/apps.json (nothing depended on them; only SPB-093 logs and check.ps1 named their tokens). A test checks each .mpr (with ~ resolved) comes from one entry only (`open-app.test.mjs`). Review: two rounds.

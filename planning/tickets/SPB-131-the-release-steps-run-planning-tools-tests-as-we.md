@@ -2,7 +2,7 @@
 id: SPB-131
 title: "The release steps run planning/tools' tests as well as the plugin's"
 type: chore
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,5 +20,6 @@ From SPB-130 (2026-12-11): 2.27.0's pre-release full suite ran only plugins/mend
 
 ## Acceptance criteria
 
-- [ ] README's Releasing steps run `node --test planning/tools/*.test.mjs` before tagging
+- [x] README's Releasing steps run `node --test planning/tools/*.test.mjs` before tagging
 ## Notes
+- 2026-12-18 (released in mendix-agentic 2.36.0): plugins/mendix-agentic/README.md Releasing step 2 runs the suite's, the starter's and `node --test planning/tools/*.test.mjs`, all before tagging; used for this release (2.36.0).

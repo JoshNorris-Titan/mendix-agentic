@@ -1,0 +1,27 @@
+---
+id: SPB-210
+title: "screen-demo-live's helpers test has a 1.5 s timeout that fails under load"
+type: bug
+status: backlog
+priority: P3
+epic: 
+estimate: S
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-210 — screen-demo-live's helpers test has a 1.5 s timeout that fails under load
+
+## Context
+
+From SPB-198 (2026-12-18). The 'helpers' test in screen-demo-live.test.mjs failed in the 2026-12-17 baseline with 'no visible txtName in the popup within 1.5 s'; its demo-wide timeout: 1500 is load-sensitive.
+
+## Acceptance criteria
+
+- [ ] The helpers test waits on a condition, or its timeout is set with a stated reason, and passes during a concurrent full run
+- [ ] A real fault (the popup never showing) still fails it
+- [ ] 
+
+## Notes

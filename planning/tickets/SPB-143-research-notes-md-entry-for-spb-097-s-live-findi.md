@@ -2,7 +2,7 @@
 id: SPB-143
 title: "research-notes.md entry for SPB-097's live finding"
 type: chore
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,7 +20,8 @@ From SPB-097 (2026-12-11): planning/research-notes.md has no entry for SPB-097. 
 
 ## Acceptance criteria
 
-- [ ] `planning/research-notes.md` has an SPB-097 entry with the live findings (revive --model-service reopen and time, --no-force and the save prompt, the setup approval's start/end) and a link to `planning/reviews/SPB-097-evidence/live-notes.txt`
-- [ ] `node planning/tools/build-research-notes.mjs` regenerates `research-notes.html` with it
+- [x] `planning/research-notes.md` has an SPB-097 entry with the live findings (revive --model-service reopen and time, --no-force and the save prompt, the setup approval's start/end) and a link to `planning/reviews/SPB-097-evidence/live-notes.txt`
+- [x] `node planning/tools/build-research-notes.mjs` regenerates `research-notes.html` with it
 
 ## Notes
+- 2026-12-18 (merged e808a3f): AC1 — planning/research-notes.md has the SPB-097 entry (revive --model-service reopen in 2 m 49 s, --no-force exit 1 in 63 s and the save prompt — Discard proven, Save not tried — setup-approval start/end) with a link to SPB-097-evidence/live-notes.txt. AC2 — build-research-notes.mjs regenerated research-notes.html; a rebuild is identical. Review: one round (Save overclaim) fixed.
