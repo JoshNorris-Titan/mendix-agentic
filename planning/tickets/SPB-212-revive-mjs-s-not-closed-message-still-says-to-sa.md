@@ -22,6 +22,5 @@ From SPB-139 (2026-12-18). revive.mjs's notClosed message says 'Hand it to Josh:
 
 - [ ] The message says to answer the save prompt (Discard closes it; with no prompt showing, close it by hand)
 - [ ] The two docs' quotes and the SPB-139 starter test are updated and pass
-- [ ] 
 
 ## Notes

@@ -1,0 +1,15 @@
+﻿== SPB-118 hard-timeout spike, 2026-12-18 09:08, studio-box-2 (no Studio Pro involved; a stand-in window of the script's own)
+stand-in: pid 3276, window 10945300
+while it answers: managed FindAll gives 5 elements
+UIA3 defaults: ConnectionTimeout 2000 ms, TransactionTimeout 20000 ms
+UIA3 while it answers, limit 3000 ms: found 5 after 4 ms
+-- the stand-in's UI thread now sleeps 150 s (the process runs; nothing is suspended)
+powershell : Cannot process the XML from the 'Error' stream of 
+'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe': Data at the root level is invalid. Line 1, position 1.
+At line:4 char:8
++ $out = powershell -NoProfile -ExecutionPolicy Bypass -File "$ev\hard- ...
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SyntaxError: (C:\WINDOWS\Syst...\powershell.exe:String) [], XmlException
+    + FullyQualifiedErrorId : ProcessStreamReader_CliXmlError
+ 
+exit 1, 21 s

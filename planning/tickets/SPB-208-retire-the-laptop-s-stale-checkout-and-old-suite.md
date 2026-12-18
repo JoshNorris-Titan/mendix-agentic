@@ -23,6 +23,5 @@ Split from SPB-122 (2026-12-18). The laptop's C:\Users\Josh\AppData\Local\spb-bo
 - [ ] The laptop's checkout is brought up to date or retired, with its uncommitted changes kept or handed to Josh first
 - [ ] Nothing on the laptop reads %LOCALAPPDATA%\spb-box (searched), then its token files are deleted
 - [ ] studio-box-1 is checked the same way, or the ticket says why it couldn't be
-- [ ] 
 
 ## Notes

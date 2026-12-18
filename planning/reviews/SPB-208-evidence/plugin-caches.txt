@@ -1,0 +1,20 @@
+SPB-208: mendix-agentic plugin caches on the laptop and who uses them (2026-12-18)
+Source: each account's plugins\installed_plugins.json (titan = C:\Users\Josh\.claude, merger and personal under
+C:\Users\Josh\.claude-accounts\). Nothing deleted.
+
+Titan account cache, C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\
+  2.34.2  Brookfield, Ameristar Orion X, Titan Time, WebCoQuote, DataConnect, Purchasing, Hubspot POC  (live)
+  2.21.0  recorded for C:\Users\Josh\Mendix\Talon Scheduler, a folder that no longer exists (moved to the boxes;
+          the laptop keeps Talon Scheduler.moved-2026-12-09). No live project.
+  2.2.0   spb-288-proof\purchasing (proof copy)
+  1.20.0  spb-238-proof\dataconnect (proof copy)
+  1.10.0  spb-138-proof\webcoquote, spb-139-proof\brookfield, spb-140-proof\ameristar (proof copies)
+  2.8.1, 2.13.0, 2.25.0, 2.32.0, 2.34.1   used by no project
+  mendix-starter: 2.1.0 (recorded for the missing Talon Scheduler folder), 2.3.1 (Hubspot POC)
+Merger account cache: 1.26.0 (user scope), 2.34.2 (Ameristar Orion X), 2.32.0 (no project)
+Personal account: no mendix plugin installed; its marketplace clone is stale at 5b4e855 (2026-11-08).
+
+Old caches that read %LOCALAPPDATA%\spb-box (code, not comments):
+  2.8.1, 2.13.0, 2.21.0, 2.25.0: skills\studio-pro-authoring\scripts\probe-json-structures.mjs (a hand-run probe; reads
+  spb-box\<app>.model-token). None of these versions is used by a live project.
+2.32.0 and later only name spb-box in comments (and a test that checks no script builds the path).

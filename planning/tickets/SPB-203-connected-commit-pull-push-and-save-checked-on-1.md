@@ -22,6 +22,5 @@ Split from SPB-190 (2026-12-17). SPB-190's connected check ran on 11.12.6 throug
 
 - [ ] Commit, pull, push and save each run through the shipped scripts with a real change on an 11.12.2 proof copy, with no override
 - [ ] The same on 11.15 and 11.17, or the ticket says which weren't and why
-- [ ] 
 
 ## Notes

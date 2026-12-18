@@ -3,14 +3,15 @@
 
 # Backlog
 
-_214 tickets, 28 open._
+_217 tickets, 31 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 12 |
-| in-progress | 15 |
+| backlog | 15 |
+| in-progress | 13 |
+| in-review | 2 |
 | blocked | 1 |
 | done | 151 |
 | cancelled | 35 |
@@ -21,10 +22,10 @@ _214 tickets, 28 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-progress | P3 |  |
-| [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | in-progress | P3 |  |
+| [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | in-review | P3 |  |
 | [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-progress | P3 | S |
 | [SPB-197](SPB-197-old-proof-copies-on-studio-box-2-share-ameristar.md) | Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports | chore | in-progress | P3 | S |
-| [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | in-progress | P3 | S |
+| [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | in-review | P3 | S |
 | [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | in-progress | P3 | S |
 | [SPB-208](SPB-208-retire-the-laptop-s-stale-checkout-and-old-suite.md) | Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files | chore | in-progress | P3 | S |
 | [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | in-progress | P3 | S |
@@ -235,7 +236,7 @@ _cancelled · 0/9 done_
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-progress | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | done | P2 |  |
-| [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | in-progress | P3 |  |
+| [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | in-review | P3 |  |
 | [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | done | P3 |  |
 | [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
 | [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | cancelled | P3 |  |
@@ -281,7 +282,7 @@ _cancelled · 0/9 done_
 | [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | done | P3 | S |
 | [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | backlog | P3 | S |
 | [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | backlog | P2 | S |
-| [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | in-progress | P3 | S |
+| [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | in-review | P3 | S |
 | [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | backlog | P3 | M |
 | [SPB-204](SPB-204-retire-sp1112-port-mjs-on-both-studio-boxes.md) | Retire sp1112-port.mjs on both studio boxes | chore | backlog | P3 | S |
 | [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | in-progress | P3 | S |
@@ -295,6 +296,9 @@ _cancelled · 0/9 done_
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-progress | P3 | S |
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-progress | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-progress | P3 | S |
+| [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | backlog | P2 | S |
+| [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | backlog | P3 | S |
+| [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | backlog | P3 | S |
 
 ## Closed
 

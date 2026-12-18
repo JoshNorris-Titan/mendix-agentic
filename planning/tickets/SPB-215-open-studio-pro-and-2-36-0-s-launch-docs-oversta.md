@@ -23,6 +23,5 @@ From the 2.36.0 release-notes review (2026-12-18). skills/open-studio-pro/SKILL.
 - [ ] SKILL.md says it doesn't block a normal-level launcher unless it fell back to an elevated start, which it warns about
 - [ ] Test-UserSignedIn's comment says one thing for another user at the screen, matching a test with a fake query.exe
 - [ ] Shipped in the next suite release
-- [ ] 
 
 ## Notes

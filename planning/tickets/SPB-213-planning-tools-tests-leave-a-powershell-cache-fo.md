@@ -22,6 +22,5 @@ From SPB-131 and SPB-128 (2026-12-18). Running planning/tools/*.test.mjs (and so
 
 - [ ] The test or helper that sets LOCALAPPDATA/HOME to the working folder is found and fixed so the cache isn't written there
 - [ ] A full planning/tools and plugin test run leaves no Microsoft folder in the repository
-- [ ] 
 
 ## Notes

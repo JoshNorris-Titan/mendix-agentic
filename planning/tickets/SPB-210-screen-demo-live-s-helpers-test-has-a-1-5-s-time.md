@@ -22,6 +22,5 @@ From SPB-198 (2026-12-18). The 'helpers' test in screen-demo-live.test.mjs faile
 
 - [ ] The helpers test waits on a condition, or its timeout is set with a stated reason, and passes during a concurrent full run
 - [ ] A real fault (the popup never showing) still fails it
-- [ ] 
 
 ## Notes

@@ -22,6 +22,5 @@ From SPB-148 (2026-12-17). Talon Scheduler's review port moved from 8810 to 8812
 
 - [ ] The laptop's forwards for Talon's review page point at port 8812 on both boxes (the setting found and changed)
 - [ ] CLAUDE.md's Talon paragraph names the new forward
-- [ ] 
 
 ## Notes
