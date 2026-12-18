@@ -261,13 +261,17 @@ Branch changes in the Mendix checkout go through `version-control`, which runs g
 ## Workspace trust: what it keeps, and its accepted limits
 
 `lib/workspace-trust.mjs` (the `trustWorkspace` setting) is the suite's one writer of Claude Code's own config. Since
-SPB-116 it writes the file back in the file's own layout: its encoding and byte-order mark, its line ends
-(CRLF stays CRLF), its indentation and its final line end, so a file claude wrote comes back byte-for-byte apart from
-the workspace's entry (a test checks each layout). What JSON can't carry over is still lost: a number too long for a
-JavaScript number, a repeated key, an escape written differently from JavaScript's own, the place of a key that is a
-whole number. Claude Code writes none of these; the `.mendix-agentic.bak` backups keep the exact bytes. Every tool
-matcher in `hooks/hooks.json` is `*` or anchored at both ends (`^(Bash|PowerShell)$`), so a tool whose name only
-contains another's never reaches the other's hook, whichever way Claude Code reads a matcher (a test checks them all).
+SPB-116 it writes the file back in the file's own layout: its encoding and byte-order mark, its line end (CRLF, LF
+or a lone CR), its indentation (none, and over 10 spaces, included; a one-line file stays on one line) and exactly
+what follows the JSON (a blank line, a space), so a file claude wrote comes back byte-for-byte apart from the
+workspace's entry (a test checks each layout). Not kept: a mix of line ends (all become the first kind), any layout
+other than JSON.stringify's (spacing round `:` and `,`, a nested object on one line in a multi-line file, uneven
+indentation), a UTF-16 file's odd last byte, and what JSON can't carry over (a number too long for a JavaScript
+number, a repeated key, an escape written differently from JavaScript's own, the place of a key that is a whole
+number). Claude Code writes none of these; the `.mendix-agentic.bak` backups keep the exact bytes. Every tool
+matcher in `hooks/hooks.json` is `*` or anchored round all of it (`^(Bash|PowerShell)$`, never `^Bash|PowerShell$`,
+which is `^Bash` or `PowerShell$`), so a tool whose name only contains another's never reaches the other's hook,
+whichever way Claude Code reads a matcher (a test checks them all, and that look-alikes such as `BashOutput` miss).
 
 Two limits are accepted, not fixed:
 

@@ -151,6 +151,13 @@ test("the rewrite is byte-for-byte apart from the entry: BOM, CRLF, indentation,
     ["one line with BOM and CRLF at the end", (o) => Buffer.concat([BOM, Buffer.from(JSON.stringify(o) + "\r\n")])],
     ["UTF-16 LE with BOM, CRLF", (o) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(JSON.stringify(o, null, 2).replace(/\n/g, "\r\n") + "\r\n", "utf16le")])],
     ["UTF-16 BE with BOM", (o) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(JSON.stringify(o, null, 2) + "\n", "utf16le")]).swap16()],
+    // review round 1
+    ["lone CR line ends", (o) => Buffer.from(JSON.stringify(o, null, 2).replace(/\n/g, "\r"))],
+    ["lone CR line ends, CR at the end", (o) => Buffer.from(JSON.stringify(o, null, 2).replace(/\n/g, "\r") + "\r")],
+    ["ends in a blank line", (o) => Buffer.from(JSON.stringify(o, null, 2) + "\n\n")],
+    ["ends in CRLF CRLF and a space", (o) => Buffer.from(JSON.stringify(o, null, 2).replace(/\n/g, "\r\n") + "\r\n\r\n ")],
+    ["multi-line, no indentation", (o) => Buffer.from(JSON.stringify(o, null, "\t").replace(/\n\t+/g, "\n") + "\n")],
+    ["12 spaces (over JSON.stringify's 10)", (o) => Buffer.from(JSON.stringify(o, null, "\t").replace(/\n(\t+)/g, (_, t) => "\n" + " ".repeat(12 * t.length)) + "\n")],
   ];
   for (const [name, encode] of cases) {
     const t = setup();
