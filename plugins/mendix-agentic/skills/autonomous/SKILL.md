@@ -25,9 +25,10 @@ It leaves tool permissions alone: the kickoff gives its unattended sessions the 
 Each workspace needs its own review port (8810, 8811, …) so two can run at once: setup moves on from
 one that a workspace it knows uses (beside this one, or listed on this machine by setup or the review
 page server), and the workspace doctor warns about a clash. Setups on one machine take turns: a setup
-waits up to 30 s for the one holding the lock, then runs without it, with a note. A lock over a minute
-old is a setup that was killed mid-run, and the next setup takes it over at once; to skip the wait on a
-younger one left by a killed setup, delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock`. `--off` switches
+waits up to 30 s for the one holding the lock, then runs without it, with a note. A running setup
+keeps its lock's time fresh between its steps, so a lock over a minute old is a setup that was killed
+mid-run, and the next setup takes it over at once; to skip the wait on a younger one left by a killed
+setup, delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock`. `--off` switches
 it off again; with it off the approval hook and the scripts leave the workspace alone and the
 gates behave as before.
 

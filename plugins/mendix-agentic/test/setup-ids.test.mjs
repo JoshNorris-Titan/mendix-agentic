@@ -474,14 +474,35 @@ test("setup prunes the machine's list of folders that are gone, and leaves entri
 });
 
 // SPB-207: autonomous/SKILL.md describes the lock as lockMachine does it: a lock over a minute old is taken over at
-// once, and only a younger one is waited for, up to 30 s
+// once, and only a younger one is waited for, up to 30 s (here the wait is cut short; the minute is the real default)
 test("the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s", async () => {
   const skill = fs.readFileSync(path.join(path.dirname(SETUP), "..", "SKILL.md"), "utf8").replace(/\r?\n/g, " ");
   assert.doesNotMatch(skill, /killed mid-run leaves its lock, so the next setup waits 30 s/);
   assert.match(skill, /waits up to 30 s for the one holding the lock, then runs without it/);
-  assert.match(skill, /A lock over a minute old is a setup that was killed mid-run, and the next setup takes it over at once/);
-  const ids = fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8");
-  assert.match(ids, /export function lockMachine\(localAppData = process\.env\.LOCALAPPDATA, \{ waitMs = 30000, staleMs = 60000 \} = \{\}\)/);
+  assert.match(skill, /A running setup keeps its lock's time fresh between its steps, so a lock over a minute old is a setup that was killed mid-run, and the next setup takes it over at once/);
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+    const aged = (s) => { fs.writeFileSync(lockFile, "1 dead\n"); const t = new Date(Date.now() - s * 1000); fs.utimesSync(lockFile, t, t); };
+    // 61 s old, with the default staleMs: taken over at once, well inside the wait
+    aged(61);
+    let t0 = Date.now();
+    const taken = ids.lockMachine(p.lad, { waitMs: 3000 });
+    assert.equal(taken.why, null);
+    assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`);
+    taken.release();
+    // 30 s old: waited for (the whole wait), then run without, with the reason
+    aged(30);
+    t0 = Date.now();
+    const waited = ids.lockMachine(p.lad, { waitMs: 400 });
+    assert.ok(Date.now() - t0 >= 400, `waited ${Date.now() - t0} ms`);
+    assert.match(waited.why, /another setup has held .*setup\.lock for over 0 s/);
+    assert.equal(fs.readFileSync(lockFile, "utf8"), "1 dead\n", "the younger lock is left alone");
+    // the defaults are the ones the doc names: 30 s and a minute
+    assert.match(fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8"), /export function lockMachine\(localAppData = process\.env\.LOCALAPPDATA, \{ waitMs = 30000, staleMs = 60000 \} = \{\}\)/);
+  } finally { p.done(); }
 });
 
 // SPB-196/207 review: a running setup keeps its lock's time fresh through its long steps (each workspace it reads, each
