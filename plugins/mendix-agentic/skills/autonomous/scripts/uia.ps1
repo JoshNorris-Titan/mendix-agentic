@@ -4,7 +4,9 @@
 # the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia.
 # Limits (SPB-118): every call here is as bounded as the managed UI Automation client makes it. A frozen Studio Pro
 # times out (0x80131505, about 75 s a call); a busy one may be waited on as long as it stays busy, since this client
-# takes no time limit. Find-Uia bounds how many such waits a search makes, and names the one that ended it; the click
+# takes no time limit. Find-Uia bounds how many such waits a search makes, and names the one that ended it; while
+# Windows says Studio Pro isn't responding it waits up to $UiaHungWaitSec (300 s) for the whole search, nested searches
+# included (SPB-228, below); the click
 # helpers' single calls (Get-UiaAt, Get-UiaParent, Get-UiaId) are never retried. Control-pattern reads other than
 # ExpandCollapseState (ValuePattern, TogglePattern, ScrollPattern .Current) are still made directly by their scripts.
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -30,13 +32,15 @@ function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 # TransactionTimeout: planning/reviews/SPB-118-evidence/hard-timeout-answer.txt. A busy WPF window can also give an
 # empty or PARTIAL answer, late (6 of 9 elements after 41 s), which no retry here catches; UIA3 failed at once with
 # 0x80131505 there. Costed in planning/reviews/SPB-225-evidence/notes.txt (same elements and speed; the cost is moving
-# every caller to the COM types): not done. lib/sign-in-box.ps1 asks Windows whether Studio Pro is responding instead.
+# every caller to the COM types): not done. Find-Uia asks Windows whether Studio Pro is responding instead, before and
+# after each search, and waits while it isn't (Wait-UiaResponding, SPB-228).
 $UiaTries = 2; $UiaRetryMs = 1000
 # What Find-Uia throws once it has given up: a TimeoutException (Test-UiaTimeout knows it), of its own type so that a
 # Find-Uia inside another one's filter (a row that holds a text) ends the outer search at once, naming the inner one,
 # instead of the outer retrying it: nested retries would multiply the wait (SPB-118 review).
 if (-not ('UiaGaveUpException' -as [type])) {
-  Add-Type 'public class UiaGaveUpException : System.TimeoutException { public UiaGaveUpException(string m) : base(m) { } }' -WarningAction SilentlyContinue   # (it adds no members: a warning, kept off stdout)
+  # .Hung: it gave up because Windows said Studio Pro wasn't responding (SPB-228), not on a UI Automation timeout
+  Add-Type 'public class UiaGaveUpException : System.TimeoutException { public bool Hung; public UiaGaveUpException(string m) : base(m) { } public UiaGaveUpException(string m, bool hung) : base(m) { Hung = hung; } }' -WarningAction SilentlyContinue
 }
 function Test-UiaGaveUp($err) {
   $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
@@ -83,18 +87,89 @@ function Invoke-Uia($el, [string]$what = 'an element') {
     throw
   }
 }
-function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries, [scriptblock]$sort = $null) {
-  for ($n = 1; ; $n++) {
+# Whether Windows counts the process behind a search as not responding (SPB-228, as lib/sign-in-box.ps1 did first in
+# SPB-224): a busy WPF window gives UI Automation empty or partial answers rather than a timeout, so Find-Uia asks
+# Windows before and after each search whether any visible top-level window of that process is not responding. Asked of
+# Windows only (user32 IsHungAppWindow over the window list): nothing is sent to the window and no UI Automation call is
+# made. The process comes from the element's runtime id, which the client holds itself (42.<hwnd> for a window,
+# 7.<pid>... for an element inside one; reading its ProcessId property instead waits on the busy window), and from a
+# ProcessId condition, alone or inside an AndCondition (a search of the desktop for Studio Pro's windows). Anything else
+# is not checked and searched as before: the desktop itself, a stand-in element in the tests, any other runtime-id form,
+# and a ProcessId inside an OrCondition or NotCondition (no script searches that way). Windows counts a window as not
+# responding only once its thread has taken no messages for 5 s, so a block shorter than that, or one that started less
+# than about 5 s before the check, is not caught.
+# While it is not responding Find-Uia WAITS, asking Windows again every $UiaHungPollMs, then searches; if it stopped
+# responding during the search, the answer (which may be partial) is thrown away and, once it answers again, the search
+# is made again. Only when the wait runs out does it throw its UiaGaveUpException (with .Hung set).
+# The wait: -hungWaitSec seconds for the whole search, $UiaHungWaitSec (300 s) by default. 300 s is the longest loop of
+# any caller in the plugin (sp-merge.ps1's 300 s waits for the merge to finish and for an expected window; run-app.ps1's
+# -TimeoutSec defaults to 300), so a busy Studio Pro no longer stops a search that before SPB-228 would have answered
+# once it was free, unless it stays busy longer than that (before, the managed client waited as long as it stayed busy;
+# a frozen one timed out after about 75 s a try). Callers that make one try a round and state a round's cost as one UI
+# Automation timeout (run-app.ps1's wait loop and Test-StopEnabled 1, close-app.ps1) pass -hungWaitSec $UiaTimeoutSec
+# (75 s), the same bound they had. A script that must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0.
+# A Find-Uia inside another one's filter shares the outer one's deadline ($UiaState.Deadline): nested waits never add up
+# to more than the outer search's bound.
+# Known limits (SPB-228): a complete answer is thrown away, and the search given up, if the window stops responding just
+# after the search and stays so past the bound; the 5 s Windows takes to call a window not responding (above); and, not
+# tested on a real Studio Pro, a visible Studio Pro window whose thread never takes messages would make every search wait
+# the whole bound (an idle 11.17 showed none: planning/reviews/SPB-228-evidence/round3-live-1117.txt).
+$UiaHungWaitSec = 300; $UiaHungPollMs = 250; $UiaTimeoutSec = 75
+$UiaState = @{ Deadline = $null }
+function Get-UiaPids($el, $cond) {
+  $ids = @()
+  if ($el -is [Windows.Automation.AutomationElement]) {
+    $rid = try { $el.GetRuntimeId() } catch { $null }
+    if ($rid) { $ids += [UiaHung]::PidOf([int[]]$rid) }
+  }
+  $todo = @($cond)
+  for ($i = 0; $i -lt $todo.Count; $i++) {
+    $c = $todo[$i]
+    if ($c -is [Windows.Automation.PropertyCondition] -and $c.Property -eq $AE::ProcessIdProperty) { $ids += [int]$c.Value }
+    elseif ($c -is [Windows.Automation.AndCondition]) { $todo += @($c.GetConditions()) }
+  }
+  @($ids | Where-Object { $_ -gt 0 } | Sort-Object -Unique)
+}
+# Waits until none of $pids has a window Windows counts as not responding. $false: none was (no wait); $true: one was,
+# and it answers again now. Throws UiaGaveUpException (.Hung) if one still isn't responding at $deadline.
+function Wait-UiaResponding([int[]]$pids, [string]$what, [string]$when, [datetime]$deadline, [datetime]$started) {
+  $waited = $false
+  while ($true) {
+    $hung = @(foreach ($id in $pids) { $n = [UiaHung]::Count($id); if ($n) { [pscustomobject]@{ Id = $id; N = $n } } })
+    if (-not $hung.Count) { return $waited }
+    if ((Get-Date) -ge $deadline) {
+      $h = $hung[0]; $s = [int]((Get-Date) - $started).TotalSeconds
+      throw (New-Object UiaGaveUpException("Studio Pro (pid $($h.Id)) isn't responding $when looking for $what ($($h.N) of its windows not responding in Windows; waited $s s), so UI Automation can't be trusted to see it all. It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again.", $true))
+    }
+    $waited = $true
+    Start-Sleep -Milliseconds $UiaHungPollMs
+  }
+}
+function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries, [scriptblock]$sort = $null, [int]$hungWaitSec = $UiaHungWaitSec) {
+  $pids = @(); $started = Get-Date; $deadline = $started.AddSeconds([Math]::Max(0, $hungWaitSec))
+  # inside another Find-Uia's filter: no later than the outer search's deadline (restored when this one ends)
+  $outer = $UiaState.Deadline
+  if ($null -ne $outer -and $outer -lt $deadline) { $deadline = $outer }
+  $UiaState.Deadline = $deadline
+  try {
+  if ($el -is [Windows.Automation.AutomationElement] -or $cond -is [Windows.Automation.Condition]) { $pids = @(Get-UiaPids $el $cond) }
+  if ($pids.Count) { $null = Wait-UiaResponding $pids $what 'before' $deadline $started }
+  $n = 0
+  while ($true) {
     try {
       $found = @($el.FindAll($scope, $cond))
       if ($where) { $found = @($found | Where-Object $where) }
       if ($sort) { $found = @($found | Sort-Object $sort) }
+      # an answer given while it was busy may be empty or partial: if it wasn't responding, wait and search again
+      # (a give-up here is thrown on, never retried, by the catch below)
+      if ($pids.Count -and (Wait-UiaResponding $pids $what 'after' $deadline $started)) { continue }
       if ($First) { return ($found | Select-Object -First 1) }
       return $found
     } catch {
       if (-not (Test-UiaTimeout $_)) { throw }
       # a Find-Uia in the filter already gave up after its own tries: pass that on, not retried here
       $inner = Test-UiaGaveUp $_; if ($inner) { throw $inner }
+      $n++
       if ($n -ge $tries) {
         $times = if ($n -eq 1) { '1 try' } else { "$n tries, 0x80131505 each time" }
         throw (New-Object UiaGaveUpException("Studio Pro didn't answer UI Automation while looking for $what ($times). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
@@ -102,6 +177,7 @@ function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null
       Start-Sleep -Milliseconds ($UiaRetryMs * $n)
     }
   }
+  } finally { $UiaState.Deadline = $outer }
 }
 # Closes a menu opened with Expand(), never throwing, so the error that led here is the one the caller sees. After a
 # timeout ($err) Studio Pro isn't answering, so it doesn't try (that would only wait out another timeout).
@@ -113,19 +189,20 @@ function Close-Menu($pat, $err = $null) {
 # bar is a Menu there, and the main window has two), so a lookup reads a handful of elements, not the whole tree. A
 # search of the whole tree, what the scripts did before SPB-095, is the fallback for a Studio Pro laid out otherwise.
 # Checked on 11.17.0 for every top menu the scripts use (File, Run, Version Control; SPB-118).
-function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries) {
+function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries, [int]$hungWaitSec = $UiaHungWaitSec) {
   $isMenu = Both (Cond $AE::NameProperty $menu) (Cond $AE::ControlTypeProperty $CT::MenuItem)
-  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window" -tries $tries)) {
-    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First -tries $tries
+  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window" -tries $tries -hungWaitSec $hungWaitSec)) {
+    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First -tries $tries -hungWaitSec $hungWaitSec
     if ($m) { return $m }
   }
-  Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries
+  Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries -hungWaitSec $hungWaitSec
 }
 
 # The other UI Automation calls the click helpers make: the element at a point, an element's parent, its runtime id.
 # One call each, never retried (a click aims at what is on screen now). They are as bounded as the UI Automation client
 # makes them, no more: a timeout becomes a TimeoutException that names the call, an element gone away gives $null.
-# Known limit: against a window that is busy rather than frozen the client may wait as long as it stays busy (see above).
+# Known limit: against a window that is busy rather than frozen the client may wait as long as it stays busy (see above);
+# these calls, Read-Uia and Invoke-Uia make no not-responding check (SPB-228's is Find-Uia's only).
 function Invoke-UiaCall([scriptblock]$call, [string]$what) {
   try { & $call } catch {
     if (Test-UiaGone $_) { return $null }
@@ -141,12 +218,37 @@ function Get-UiaId($el) { $id = Read-Uia $el RuntimeId "an element's runtime id"
 # The process that owns the window in front, from Windows itself (SPB-118). Not through UI Automation: the window in
 # front may be another program's, and a UI Automation read of a program that doesn't answer waits out the 75 s.
 # 0 when nothing is in front.
+# UiaHung, for Find-Uia's check (SPB-228; lib/sign-in-box.ps1 uses it too): Count(pid) is how many of a process's
+# visible top-level windows Windows counts as not responding; PidOf(runtime id) is the process behind an element's
+# runtime id (42.<hwnd>: the window's process; 7.<pid>...: that pid; 0 for the desktop and any other form).
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class UiaFg {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   public static int Pid() { IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return 0; uint pid; GetWindowThreadProcessId(h, out pid); return (int)pid; }
+}
+public static class UiaHung {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetDesktopWindow();
+  public static int Count(int pid) {
+    int n = 0;
+    EnumProc f = (h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == (uint)pid && IsWindowVisible(h) && IsHungAppWindow(h)) n++; return true; };
+    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
+    return n;
+  }
+  public static int PidOf(int[] rid) {
+    if (rid == null || rid.Length < 2) return 0;
+    if (rid[0] == 7) return rid[1];
+    if (rid[0] != 42) return 0;
+    IntPtr h = new IntPtr(rid[1]);
+    if (h == IntPtr.Zero || h == GetDesktopWindow()) return 0;
+    uint p; GetWindowThreadProcessId(h, out p); return (int)p;
+  }
 }
 '@
 function Get-ForegroundPid { [UiaFg]::Pid() }

@@ -25,31 +25,16 @@ try {
   # the bounded UI Automation helpers (Find-Uia, Read-Uia; SPB-118). uia.ps1 defines functions only: no input lock, no
   # pattern, nothing driven. One try a search: sign-in-box.mjs gives the whole look 30 s, less than one timed-out search.
   . (Join-Path $PSScriptRoot '..\skills\autonomous\scripts\uia.ps1')
+  # a search that finds Studio Pro not responding gives up at once (SPB-228): Find-Uia would otherwise wait up to 150 s
+  # for it, past the 30 s sign-in-box.mjs gives the look; a give-up is reported below as not responding, as here
+  $UiaHungWaitSec = 0
   $id = try { (Get-Content -LiteralPath "$Mpr.lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
   $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq $ProcessName } }
   if (-not $p) { Out-Result ([ordered]@{ ok = $false; error = "Studio Pro isn't open on $Mpr (no running $ProcessName in its lock file)" }) }
   # Windows' own "not responding" for the process's visible top-level windows (SPB-224): read from the window list,
-  # never through the window itself
-  if (-not ('SignInHung' -as [type])) {
-    Add-Type @'
-using System; using System.Runtime.InteropServices;
-public static class SignInHung {
-  delegate bool EnumProc(IntPtr h, IntPtr l);
-  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
-  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
-  public static int Count(int pid) {
-    int n = 0;
-    EnumProc f = (h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == (uint)pid && IsWindowVisible(h) && IsHungAppWindow(h)) n++; return true; };
-    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
-    return n;
-  }
-}
-'@
-  }
+  # never through the window itself (uia.ps1's UiaHung, which Find-Uia also checks before and after each search, SPB-228)
   function Assert-Responding($when) {
-    $n = [SignInHung]::Count($p.Id)
+    $n = [UiaHung]::Count($p.Id)
     if ($n) { Out-Result ([ordered]@{ ok = $false; hung = $true; error = "Studio Pro (pid $($p.Id)) isn't responding $when ($n of its windows not responding in Windows): it may be busy, so UI Automation can't tell whether the sign-in box is showing" }) }
   }
   Assert-Responding 'before the look'
@@ -86,5 +71,8 @@ public static class SignInHung {
   }
   Out-Result $out
 } catch {
+  # Find-Uia found Studio Pro not responding during the look (SPB-228): the same answer as Assert-Responding's
+  $g = if (Get-Command Test-UiaGaveUp -ErrorAction SilentlyContinue) { Test-UiaGaveUp $_ }
+  if ($g -and $g.Hung) { Out-Result ([ordered]@{ ok = $false; hung = $true; error = "Studio Pro (pid $($p.Id)) isn't responding during the look (Windows said so while it was being searched): it may be busy, so UI Automation can't tell whether the sign-in box is showing" }) }
   Out-Result ([ordered]@{ ok = $false; error = "UI Automation failed: $($_.Exception.Message)" })
 }
