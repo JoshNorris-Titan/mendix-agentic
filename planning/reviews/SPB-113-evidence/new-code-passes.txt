@@ -1,2 +1,11 @@
 $ node --test --test-name-pattern="MENDIX_MX|a cosmetic change gets past" test/unit-gate.test.mjs  # new code
 ✔ gate-result.mjs 5 green --no-logic: a cosmetic change gets past the unit-test rule with the reason noted (7774.7457ms)
+✔ gate-result.mjs 5 green: MENDIX_MX wins over the install folder's mx, and one pointing at nothing is red, said plainly (17591.3216ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25973.8293

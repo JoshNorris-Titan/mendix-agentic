@@ -1,0 +1,6 @@
+$ node planning/tools/build-research-notes.mjs
+research-notes.html regenerated: 274 lines
+$ git status --short planning/  (after rebuild: nothing, so the committed html matches the md)
+$ grep -n "SPB-097, 11.12.6" planning/research-notes.md planning/research-notes.html | cut -c1-120
+planning/research-notes.md:43:- **A new app's setup reopens Studio Pro with the model service, and its write approval op
+planning/research-notes.html:70:- **A new app's setup reopens Studio Pro with the model service, and its write approval 

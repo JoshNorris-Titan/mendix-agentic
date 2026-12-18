@@ -1,0 +1,19 @@
+SPB-129 evidence, Fri Dec 18 00:18:41 CST 2026
+$ grep -n "documentContent on every create\|Enumeration value captions" tested-limits.md; grep -n "Creating the enumeration\|documentContent. is required\|caption. is a plain string" domain-model.md
+369:| **`documentContent` on every create** (SPB-089, 2026-12-10, throwaway) | **Required** for every document in `ped_create_document`'s `d
+370:| **Enumeration value captions** (SPB-089, 2026-12-10, throwaway) | A **plain string**: `{"$Type": "Enumerations$EnumerationValue", "nam
+53:## Creating the enumeration an attribute uses
+58:- **`documentContent` is required for every document** in the call, this one included; send the
+60:- **A value's `caption` is a plain string**, not a `Texts$Text`: a `Texts$Text` is refused with
+
+$ node --test plugins/mendix-agentic/test/gate-2-plan.test.mjs plugins/mendix-agentic/test/hooks.test.mjs plugins/mendix-agentic/test/instruction-texts.test.mjs (the suite tests that read tested-limits.md / domain-model.md)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 337861.3857
+
+[exited with code 0]
