@@ -3,13 +3,13 @@
 
 # Backlog
 
-_227 tickets, 24 open._
+_228 tickets, 25 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 12 |
+| backlog | 13 |
 | in-progress | 12 |
 | done | 168 |
 | cancelled | 35 |
@@ -298,6 +298,7 @@ _cancelled · 0/9 done_
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | in-progress | P3 | S |
 | [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | in-progress | P3 | S |
 | [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | backlog | P3 | S |
+| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | backlog | P3 | S |
 
 ## Closed
 
