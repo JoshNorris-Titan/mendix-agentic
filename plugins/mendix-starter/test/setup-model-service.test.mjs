@@ -107,3 +107,17 @@ test("the scheduled events are parked only when jobs.mjs is still refused, not b
   assert.match(jobs, /A setup run has both from its workspace step/);
   assert.match(read("scaffold-core-module", "SKILL.md"), /In a setup run both have what\s+they need from step 1/);
 });
+
+test("a Studio Pro --no-force couldn't close: the docs quote revive's own message and say Josh only answers the save prompt (SPB-139)", async () => {
+  const { notClosed } = await import("../../mendix-agentic/skills/open-studio-pro/scripts/revive.mjs");
+  const said = notClosed("<pid>");
+  const flat = (s) => s.replace(/\s+/g, " ");
+  const manual = flat(read("new-mendix-project", "reference", "manual-steps.md"));
+  const skill = flat(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "SKILL.md"), "utf8"));
+  for (const [name, doc] of [["manual-steps.md", manual], ["open-studio-pro SKILL.md", skill]]) {
+    assert.ok(doc.includes(`"${said}"`), `${name} quotes revive's message word for word`);
+    assert.match(doc, /Save or Discard[^.]*closes[^.]*by itself/, `${name}: answering the prompt closes it`);
+    assert.match(doc, /Cancel leaves it open/, `${name}: Cancel leaves it open`);
+  }
+  assert.doesNotMatch(manual, /once he has saved and closed/);
+});
