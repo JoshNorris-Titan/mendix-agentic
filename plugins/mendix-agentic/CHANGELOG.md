@@ -7,8 +7,14 @@
 - If `setup.mjs` now says REFUSED about `autonomous.app`, the kept id is a Windows device name (CON, NUL, COM1...),
   a path, or not a string. Re-run `setup.mjs --app <another id>`; the kept ports stay. This corrects 2.36.0's notes:
   "a re-run without `--app` keeps the old id" and "a kept `autonomous.app` isn't re-checked" no longer hold.
-- `ds-smoke.mjs` can now FLAG a flow it used to pass (a flow role that no user role holds, writing another module's
-  entity) on every version. Read the new lines before treating that as a regression.
+- `ds-smoke.mjs` output changes on every version; read the new lines before treating them as a regression:
+  - a flow it used to pass can now be FLAG (a flow role that no user role holds, writing another module's entity), and
+    a FLAG makes the run exit 1 where it exited 0;
+  - a flow with entity access on and an UNKNOWN line prints CHECK instead of OK (still exit 0), so anything that reads
+    the OK lines sees fewer of them;
+  - a value option given with no value (`--mcp-port`, `--modules`, `--prefix`, `--version`, `--model-app`,
+    `--checkout`) stops with USAGE, exit 2;
+  - on 11.12.6, roles that come from another app stop it with WRONG APP, exit 2.
 
 **Setup**
 - **Setup refuses a kept app id the model service can't use (SPB-214).** `setup.mjs` checked only `--app`; a kept
@@ -27,21 +33,25 @@
 
 **Studio Pro's screen**
 - **Every UI read and search goes through the bounded helpers (SPB-118).** The shared helpers moved to one file,
-  `uia.ps1`, used by the UI scripts. Committing, merging, saving, converting, private values, closing and the sign-in
-  check now report a Studio Pro that doesn't answer as a named timeout, instead of hanging or quietly missing an
+  `uia.ps1`, used by the UI scripts. Committing, merging, saving, converting, private values and closing now
+  report a Studio Pro that doesn't answer as a named timeout, instead of hanging or quietly missing an
   element. A search nested in another's filter no longer makes the outer one retry. Bringing Studio Pro to the front
   asks Windows which window is in front instead of UI Automation. A test pins that no script makes a raw search.
   - Known limits: UI Automation's client has no hard limit of its own, so a single call is only as bounded as it
     allows; a busy (not frozen) window can give empty answers rather than a timeout, so the sign-in check may report
-    no box for a busy Studio Pro (SPB-224, open). Pattern reads (value, toggle, scroll) are still direct.
+    no box for a busy Studio Pro (SPB-224, open). Pattern reads (value, toggle, scroll) and a few pattern calls in `probe-background.ps1` and
+    `save-app.ps1` are still direct, and `probe-background.ps1` keeps one UIA3 search of its own, which the test
+    allows. The sign-in check still ends at its own 30 s limit, with "PowerShell didn't run" rather than a named
+    UI Automation timeout.
 
 **Building in the app**
 - **ds-smoke checks project security on 11.12.6 (SPB-136).** 11.12.6's connection can't read
   `Security$ProjectSecurity`, so `ds-smoke.mjs` stopped there with NOT SUPPORTED. It now takes the user roles from
   Studio Pro's model service (`--model-app`, default `autonomous.app`; 10 s a request), else from the checkout on disk
   (`--checkout`; the last save, and it says so, and why the model service wasn't used). It stops with NOT SUPPORTED
-  only when neither answers, naming why. Roles that name modules the connected app doesn't have stop it with
-  WRONG APP. On every version, a flow role that no user role holds is now FLAG, and a flow with an UNKNOWN line prints
+  only when neither answers, naming why (2.28.0's "NOT SUPPORTED before reading any flow" on 11.12.6 no longer holds
+  otherwise). Roles that name modules the connected app doesn't have stop it with
+  WRONG APP. On every version, a flow role writing another module's entity that no user role holds is now FLAG, and a flow with an UNKNOWN line prints
   CHECK instead of OK. A value option given with no value is a USAGE error. A workspace opened through the suite with
   a `modelPort` uses the model service automatically.
 
@@ -50,20 +60,26 @@
   encoding (byte-order mark kept), line end (CRLF, LF or CR), indentation and ending, so a file Claude Code wrote
   comes back byte-for-byte apart from the workspace's entry. 2.27.0's "the rewrite isn't byte-for-byte (BOM, line
   endings)" no longer holds. Every tool matcher in `hooks.json` is now `*` or anchored round all of it, so a tool whose
-  name only contains another's (such as `BashOutput`) no longer reaches its hook.
+  name only contains another's (such as `BashOutput`) no longer reaches its hook. This also applies to the
+  outward-wording hook: a Confluence tool whose name only starts with a listed one (such as a `...V2`) is no longer
+  checked; Jira-named tools still are.
   - Known limits (accepted; the README's *Workspace trust* section): an interactive window under a different
     `CLAUDE_CONFIG_DIR` may not see the trust; a writer that ignores the config's lock and writes in the microseconds
     between the step's last check and its rename has its change replaced; mixed line ends become the first kind.
 
 **Screen demos**
-- **A demo's title card is waited for until it is drawn (SPB-211).** With Playwright's recorder, the cut is placed by
-  a lag timed at the card's own fade, so on a busy machine the video no longer opens on a blank page or mid-fade. The
-  card's time in the video is unchanged, and videos are never longer.
+- **A demo's title card is waited for until it is drawn (SPB-211).** In every capture mode the demo waits for the card
+  to be drawn before timing it; with Playwright's recorder the cut is also placed by a lag measured at the card's own
+  fade. So on a busy machine the video no longer opens on a blank page or mid-fade. Videos are never longer; when the
+  card is drawn late, the cut starts later and the card's time in the video can be shorter. The run itself can take
+  longer on a busy machine.
 
 **Tests** (nothing for a project to do)
 - The stale-lock tests hold up when two full runs share a machine: each run names its stand-in apps uniquely and only
   looks at its own stand-in Studio Pros (SPB-209). screen-demo-live's helpers test uses the library's own 8 s step
-  limit (SPB-210). The hold age-out tests no longer fail once the real clock passes a fixed date (SPB-222). The
+  limit (SPB-210). The hold age-out tests no longer fail once the real clock passes a fixed date (SPB-222). phase-exit's and
+  screen-demo-live's timing checks hold up when two full runs share a machine (SPB-198; listed in 2.36.0's notes, but
+  it shipped here). The
   repository's planning-tools tests no longer leave a PowerShell cache folder where they run (SPB-213).
 
 ## 2.36.0 (2026-12-18)

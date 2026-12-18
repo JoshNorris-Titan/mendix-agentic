@@ -3,24 +3,19 @@
 
 # Backlog
 
-_225 tickets, 24 open._
+_225 tickets, 22 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 22 |
-| in-progress | 1 |
-| in-review | 1 |
-| done | 166 |
+| done | 168 |
 | cancelled | 35 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
-| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-review | P3 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -211,7 +206,7 @@ _cancelled · 0/9 done_
 | [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | done | P3 |  |
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
 | [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
-| [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
+| [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | done | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | done | P2 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | done | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
@@ -274,7 +269,7 @@ _cancelled · 0/9 done_
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | done | P3 | S |
 | [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | done | P3 | S |
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | done | P3 | S |
-| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-review | P3 | S |
+| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | done | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | done | P3 | S |
 | [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | backlog | P2 | S |
 | [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | backlog | P3 | S |
@@ -403,6 +398,7 @@ _cancelled · 0/9 done_
 | [SPB-112](SPB-112-gate-5-no-logic-reads-a-mixed-tier-line-such-as.md) | Gate 5 --no-logic reads a mixed tier line such as 'cosmetic / logic' as cosmetic | bug | done | P3 |  |
 | [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | done | P3 |  |
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
+| [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | done | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | done | P2 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | done | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
@@ -491,5 +487,6 @@ _cancelled · 0/9 done_
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | done | P3 | S |
 | [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | done | P3 | S |
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | done | P3 | S |
+| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | done | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | done | P3 | S |
 | [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | done | P1 | S |
