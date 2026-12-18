@@ -103,3 +103,4 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
   Run 2 (throwaway via its own task at normal level) running. Follow-up to file: agent sessions on this box run elevated, so every Studio Pro
   an agent opens blocks normal-level launchers, including the sign-in task.
 - SPB-144 live proof run 2 PASSED (live-proof.txt): throwaway by its own task beside Titan Time; Titan Time closed normally and reopened by its task beside the throwaway; both PROVEN together; only the throwaway closed. Titan Time open (pid 3396), repo clean. Release tests running.
+- Release tests on main with the 2.35.0 changes: 1026 tests, 1019 pass, 1 fail (SPB-172 recorder lag, passes alone: SPB-198), 6 skipped.

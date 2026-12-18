@@ -1,5 +1,65 @@
 # Changelog
 
+## 2.35.0 (2026-12-17)
+
+**What a project must do:**
+- Nothing to keep working.
+- If the workspace doctor now warns that another workspace on the machine uses your review port, give one of the two
+  another `autonomous.reviewPort` in its `.claude/mendix-project.json`. A leftover proof copy with the original's ports
+  counts; retire it or re-port it.
+- A Gate 5 tier line that says cosmetic must not use words starting "logic" or "risk" (not even "no logic"); write what
+  was touched instead ("cosmetic — captions only").
+
+**Hands-off runs**
+- **A mixed tier no longer skips the logic tests (SPB-112).** Gate 5's `--no-logic` refuses a tier line that starts
+  cosmetic but names logic or risk anywhere ("cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic — no
+  logic touched"), in the plan's `**Tier:**` line or the decisions file. Full-width letters count, and so do
+  "tiered", "retier" and "re-tiered" lines. A note about the app's own tiers or risk scores ("pricing tier page",
+  "Risk Score caption") doesn't. The refusal asks for a rewording; the plan template, Gate 3 and the reviewer's TIER
+  line say how. Known limits: letters from other alphabets that look like the words, and a mixed tier that names no
+  logic word.
+- **Review ports stay apart across a machine (SPB-140, SPB-148).** `setup.mjs` and the review page server list each
+  workspace in `%LOCALAPPDATA%\mendix-agentic\workspaces` (its path only). Setup moves a default app id or port on
+  from any listed workspace, not only the ones beside it, and setups on one machine take turns, so two at once can't
+  share a port. A workspace listed under another spelling of its path counts as itself. The workspace doctor warns
+  when another known workspace shares this one's review port. A killed setup leaves its lock: the next waits 30 s,
+  then runs with a note; delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock` to skip the wait. Known limit: a
+  workspace that has run neither setup nor a hands-off run since this release isn't seen until it does.
+
+**Studio Pro 11.12.x reads**
+- **The last scripts that failed on 11.12.6's depth refusal now read (SPB-135).** `find-affected-tests.mjs`, the
+  connection probes (`probe-readonly.mjs`, `probe-writes.mjs`) and `app-run.mjs`'s configured-port fallback read
+  through `readDocument`, path by path where the connection refuses `depth`. Proven read-only on the 11.12.6
+  throwaway. The probes still print the connection's refusal. A read whose answer is an error now fails with Studio
+  Pro's own words instead of carrying on with nothing; `find-affected-tests` warns when a test flow is deeper than it
+  read, and stops with exit 2 (`NO CONNECTION`, or a flow it can't read) instead of reporting "no test mentions it".
+- **`mf-build --compare` with nothing on the port exits 2 with one `NO CONNECTION` line (SPB-133),** not exit 1, which
+  read as "differences found".
+
+**Opening Studio Pro**
+- **A lock left by a crash or power loss no longer stops a launch (SPB-120).** When the app's `.mpr.lock` names a
+  process that isn't running or isn't Studio Pro, or is empty or zero-filled, the launchers print `stale lock:
+  removed …` and delete it just before starting; 11.12.6 could otherwise stop with "Oops! Access is denied". When it
+  can't be told (an unreadable lock, one that names no process, a running Studio Pro whose command line names an
+  `.mpr` of the app's file name, or hides it), the launch refuses with "<app> may be open: …" and deletes nothing.
+  Windows' process list is asked for up to about 30 s first. The dry run says when it would remove one.
+
+**Version control through Studio Pro**
+- **A cancelled sign-in never leaves windows open unnoticed, or reads as "nothing done" when it can't be sure
+  (SPB-150).** When Studio Pro has no saved version-control sign-in, a commit, merge or revert that meets the Sign In
+  box before anything is done cancels it and the windows Studio Pro opens after it anyway. Once a step is under way (a
+  push, a pull, a combine, or after the commit button), only the box is cancelled: Studio Pro's own Commit,
+  Committing, Pushing, Pull and Rebase complete windows are never pressed mid-operation, and the step fails as "didn't
+  finish": don't run it again, check `git log`. A Warning is never closed this way. Any window still open afterwards
+  is named. A window that kept coming back, Studio Pro not answering, or Studio Pro closing is reported as possibly
+  still open, never as clean. Studio Pro's "Commit locally" was confirmed not to push on 11.12.6 (five rounds; the
+  message is kept exactly).
+
+**Corrections to 2.34.2's notes:** `app-run.mjs`, `find-affected-tests.mjs` and the probes are no longer refused on
+11.12.6 (above). SPB-190's connected commit, pull and push were checked on 11.12.6 through a proof copy that cancels
+the Sign In box; on 11.12.2 push and pull worked the same way, commit wasn't shown (this machine's 11.12.2 JDK
+setting), and neither was a save of a truly unsaved change. 11.15 and 11.17 weren't checked.
+
 ## 2.34.2 (2026-12-17)
 
 **What a project must do:** nothing.
@@ -332,8 +392,7 @@ gates:
   the plan and `work/autonomous/<T>-decisions.md` both hold a tier line and every tier is cosmetic. In a hands-off run
   Gate 3 now writes a `**Tier:**` line to the decisions file and Gate 4 copies each reviewer's `TIER` line there. A
   missing decisions file, or any line in it naming a logic or risk tier, refuses it. The result and the report then
-  say the unit tests weren't run clean, and why. Known limit: a tier written as "cosmetic / logic" or "cosmetic, then
-  logic after the fix" is read as cosmetic.
+  say the unit tests weren't run clean, and why.
 - A new rule file, `rules/logic-or-wording.md`, says what counts as logic for Gates 4 and 5.
 - Any other words after `green` are refused. A missing `mx` is reported instead of crashing.
 
