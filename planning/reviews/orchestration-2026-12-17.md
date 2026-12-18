@@ -270,3 +270,4 @@ Titan Time (pid 3396) is not touched.
 - C (SPB-229 4faaf4c, SPB-234 c30a1d9): review met/met; 3 findings (starter resume wording, misleading guard hints, whitespace mpr) sent back for fix round 1.
 - B (SPB-228 a013a8f): in review.
 - D (SPB-132 7cd9649): review found begin then start reopens the approval in a clone (high), no age cap on the older-record fallback, no resume path on another machine, begin overwrites other markers, doc and test gaps; sent back for fix round 1. Release items are mine: starter dependency on the new suite version; CHANGELOG must say what an old starter with the new suite must do.
+- B (SPB-228): review found a regression: every polling loop (Wait-Dialog, sp-commit after press, sp-merge...) fails at once on a hung window where it used to wait. Sent back: wait while hung up to a bound, re-search after; plus sign-in-box test race, hung flag, tested-limits.
