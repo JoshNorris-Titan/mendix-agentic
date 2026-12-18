@@ -50,6 +50,22 @@ update's `operations` array:
 - `systemAttributes` (owner, changedBy, createdDate, changedDate): only when the plan asks.
 - Set either `generalization` or `isPersistable`, never both.
 
+## Creating the enumeration an attribute uses
+
+An enumeration is its own document (`Enumerations$Enumeration`), made with `ped_create_document`
+before the attribute that names it. On 11.12.6 (SPB-089, `tested-limits.md`):
+
+- **`documentContent` is required for every document** in the call, this one included; send the
+  enumeration's `$Type` and its `values`, shaped by `ped_get_schema`.
+- **A value's `caption` is a plain string**, not a `Texts$Text`: a `Texts$Text` is refused with
+  `{"/values/0/caption":"Expected string, got object"}`, in a reply not flagged as an error.
+
+```json
+{"documents": [{"documentType": "Enumerations$Enumeration", "moduleName": "Main",
+  "documentName": "ENUM_OrderStatus", "documentContent": {"$Type": "Enumerations$Enumeration",
+  "values": [{"$Type": "Enumerations$EnumerationValue", "name": "Open", "caption": "Open"}]}}]}
+```
+
 ## Explicit-logic rules (the starter's, stricter than Mendix)
 
 Mendix allows all of these. The starter does not:
