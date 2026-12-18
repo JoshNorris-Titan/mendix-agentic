@@ -10,8 +10,8 @@ _222 tickets, 30 open._
 | Status | Count |
 | --- | --- |
 | backlog | 19 |
-| in-progress | 10 |
-| in-review | 1 |
+| in-progress | 9 |
+| in-review | 2 |
 | done | 157 |
 | cancelled | 35 |
 
@@ -26,7 +26,7 @@ _222 tickets, 30 open._
 | [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | in-progress | P3 | S |
 | [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-progress | P3 | S |
-| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-progress | P3 | S |
+| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-review | P3 | S |
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-progress | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-progress | P3 | S |
 | [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
@@ -282,7 +282,7 @@ _cancelled · 0/9 done_
 | [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | in-progress | P3 | S |
 | [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-progress | P3 | S |
-| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-progress | P3 | S |
+| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-review | P3 | S |
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-progress | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-progress | P3 | S |
 | [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | backlog | P2 | S |
