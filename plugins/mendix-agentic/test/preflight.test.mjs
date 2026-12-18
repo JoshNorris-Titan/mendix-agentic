@@ -444,6 +444,41 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
   }
 });
 
+// SPB-229: a new-app workspace whose starter stopped before the app existed
+test("workspace doctor: no checkout folder and mpr empty says the app isn't created yet; a named mpr still says missing", async () => {
+  const { doctor } = await import(new URL("../skills/studio-pro-authoring/scripts/workspace-doctor.mjs", import.meta.url));
+  const box = tmp("mx-pf-new-");
+  const ws = path.join(box, "Hubspot POC");
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+    fs.writeFileSync(path.join(ws, ".claude", "settings.json"), JSON.stringify({ permissions: { ask: ASK_RULES } }));
+    fs.writeFileSync(path.join(ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7799/mcp" } } }));
+    const project = { name: "Hubspot POC", checkout: "main", mpr: "", mcpPort: 7799 };
+    const main = path.join(ws, "main");
+    let r = doctor(ws, project, NO_LIST);
+    let text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.ok(r.lines.some((l) => /^  WARN  app not created yet: no checkout .*main and mpr is empty/.test(l)), text);
+    assert.match(text, /finish the starter from step 2/);
+    assert.ok(!text.includes(`checkout ${main} is missing`), text);
+    // a project that names its app file: the checkout went missing, not "not created yet"
+    r = doctor(ws, { ...project, mpr: "Hubspot.mpr" }, NO_LIST);
+    text = r.lines.join("\n");
+    assert.match(text, /WARN  checkout .*main is missing/);
+    assert.doesNotMatch(text, /not created yet/);
+    // mpr unset: the same
+    const { mpr, ...unset } = project;
+    assert.doesNotMatch(doctor(ws, unset, NO_LIST).lines.join("\n"), /not created yet/);
+    // the folder there but still empty (Studio Pro's dialog not finished): the .mpr check speaks, not this one
+    fs.mkdirSync(main);
+    text = doctor(ws, project, NO_LIST).lines.join("\n");
+    assert.doesNotMatch(text, /not created yet/);
+    assert.match(text, /WARN  no \.mpr in /);
+  } finally {
+    fs.rmSync(box, { recursive: true, force: true });
+  }
+});
+
 // SPB-140, SPB-148: review ports across workspaces
 test("workspace doctor: a review port another known workspace uses warns, beside this one or listed elsewhere on the machine", async () => {
   const { doctor } = await import(new URL("../skills/studio-pro-authoring/scripts/workspace-doctor.mjs", import.meta.url));

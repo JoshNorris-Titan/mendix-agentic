@@ -457,7 +457,8 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
   `%LOCALAPPDATA%\mendix-agentic\workspaces` by `setup.mjs` or `serve.mjs`) clashes over a review
   port; `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
   `CLAUDE.md`, `AGENTS.md`, `.claude`, `.mcp.json`, `.ai-context`, `.cursor*` or Copilot file
-  inside it;
+  inside it (no checkout folder with `mpr` set to `""` is a new app the starter is still waiting for:
+  it warns "app not created yet" and says to create the app and finish the starter from step 2);
   then `which-app`.
 
 ## Launch helpers in open-studio-pro/scripts (SPB-049)
