@@ -1,1 +1,4 @@
 # rerun alone: node --test plugins/mendix-agentic/test/screen-demo-live.test.mjs
+ℹ fail 0
+ℹ pass 26
+ℹ tests 26

@@ -1,7 +1,7 @@
 # node --test plugins/mendix-agentic/test/*.test.mjs (worktree, SPB-128 code; plugin files identical to commit ca093b0)
 ℹ tests 970
 ℹ pass 959
-ℹ fail 4
+ℹ fail 4 (node's count; 5 failing test names are listed below: node counts top-level failures, so a failing subtest and its parent can count once. All 5 are in phase-exit and screen-demo-live)
 # failures (all in phase-exit.test.mjs and screen-demo-live.test.mjs, the known timing-flaky files under load; none touch restructure):
 ✖ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (44840.012ms)
 ✖ a background task's news after the result, with no new turn, doesn't clear the wait (26264.1196ms)
@@ -10,3 +10,4 @@
 ✖ failing tests:
 ✖ run(): steps that run too long are stopped, and the browser still signs out and closes (16892.9113ms)
 # rerun alone: node --test plugins/mendix-agentic/test/phase-exit.test.mjs -> pass 14, fail 0
+# rerun alone: node --test plugins/mendix-agentic/test/screen-demo-live.test.mjs -> tests 26, pass 26, fail 0 (screen-demo-live-alone.txt)
