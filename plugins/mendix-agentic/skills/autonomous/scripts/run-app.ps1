@@ -62,9 +62,11 @@ $expected = @('Run Project', 'Notification Stack', 'Progress')  # the run progre
 # answer gives a TimeoutException, not a dialog silently taken for unnamed; $tries 1 = no retry, as the wait loop uses)
 $isDialog = { (Read-Uia $_ ControlType) -eq $CT::Window -and (Read-Uia $_ NativeWindowHandle) -ne $sp.MainWindowHandle -and
               ($dlgName = Read-Uia $_ Name) -and $dlgName -notin $expected }
+# one try also waits at most about one UI Automation timeout for a Studio Pro Windows says isn't responding (SPB-228)
 $others = { param([int]$tries = $UiaTries)
-  @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $sp.Id) "Studio Pro's windows" $isDialog -tries $tries) +
-    @(Find-Uia $AE::FromHandle($sp.MainWindowHandle) $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" $isDialog -tries $tries) }
+  $hw = if ($tries -eq 1) { $UiaTimeoutSec } else { $UiaHungWaitSec }
+  @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $sp.Id) "Studio Pro's windows" $isDialog -tries $tries -hungWaitSec $hw) +
+    @(Find-Uia $AE::FromHandle($sp.MainWindowHandle) $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" $isDialog -tries $tries -hungWaitSec $hw) }
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
 # The Run menu only lists its items while Studio Pro is in front (seen in testing: "Run > Stop not found" and "Run > Run Locally
 # not found" both went away once it was brought forward), so every look at the menu brings it to the front first.
@@ -72,9 +74,10 @@ function Front { try { Assert-Front $sp } catch { Fail "couldn't bring Studio Pr
 # A query Studio Pro doesn't answer ends in FAILED: with Find-Uia's message ($tries per query; the wait loop passes 1).
 # After a timeout the menu isn't collapsed (that would wait out another timeout) and nothing more is asked of it.
 function Test-StopEnabled([int]$tries = $UiaTries) {
+  $hw = if ($tries -eq 1) { $UiaTimeoutSec } else { $UiaHungWaitSec }   # as $others (SPB-228)
   Front
   $main = $AE::FromHandle($sp.MainWindowHandle)
-  $m = try { Find-TopMenu $main 'Run' $tries } catch { if (Test-UiaTimeout $_) { Fail $_.Exception.Message }; throw }
+  $m = try { Find-TopMenu $main 'Run' $tries $hw } catch { if (Test-UiaTimeout $_) { Fail $_.Exception.Message }; throw }
   if (-not $m) { Fail "Run menu not found" }
   $pat = $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
   try { $pat.Expand() } catch { if (Test-UiaTimeout $_) { Fail "Studio Pro didn't answer UI Automation while opening the Run menu (0x80131505)." }; throw }
@@ -83,7 +86,7 @@ function Test-StopEnabled([int]$tries = $UiaTries) {
     $until = (Get-Date).AddSeconds(5)
     $isStop = Both (Cond $AE::NameProperty 'Stop') (Cond $AE::ControlTypeProperty $CT::MenuItem)
     do { Start-Sleep -Milliseconds 400
-         $i = try { Find-Uia $m $Desc $isStop 'Run > Stop' -First -tries $tries } catch { if (Test-UiaTimeout $_) { $timedOut = $true; Fail $_.Exception.Message }; throw }
+         $i = try { Find-Uia $m $Desc $isStop 'Run > Stop' -First -tries $tries -hungWaitSec $hw } catch { if (Test-UiaTimeout $_) { $timedOut = $true; Fail $_.Exception.Message }; throw }
     } until ($i -or (Get-Date) -gt $until)
     if (-not $i -and "$(try { Read-Uia $m ([Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty) 'whether the Run menu opened' } catch { if (Test-UiaTimeout $_) { $timedOut = $true; Fail $_.Exception.Message }; throw })" -eq 'Collapsed') { Fail "the Run menu didn't open, so Stop couldn't be looked for" }
     if (-not $i) { Fail "Run > Stop not found" }
@@ -119,7 +122,7 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
   if ($w) {
     $shot = Join-Path $env:TEMP "run-app-$App-$(Get-Date -Format HHmmss).png"; Save-Shot $shot
     $unread = '(Studio Pro did not answer when this was read)'
-    $text = try { (@($w | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a dialog' -tries 1 } | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | ' } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread }
+    $text = try { (@($w | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a dialog' -tries 1 -hungWaitSec $UiaTimeoutSec } | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | ' } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread }
     $names = if ($text -eq $unread) { $unread } else { try { ($w | ForEach-Object { Read-Uia $_ Name }) -join "', '" } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread } }
     Fail "Studio Pro opened '$names' instead. It says: $text. Screenshot: $shot"
   }

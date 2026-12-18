@@ -63,8 +63,8 @@ test("Find-Uia's check reads the process from the runtime id and from a ProcessI
       $out.any = @(Get-UiaPids $AE::RootElement $Any).Count
       $out.fake = @(Get-UiaPids ([pscustomobject]@{ N = 1 }) $Any).Count
       $out.responding = [UiaHung]::Count($Pid2)
-      $out.defaultWait = $UiaHungWaitSec`);
-    assert.deepEqual(r, { window: w.pid, text: w.pid, desktop: 0, odd: [0, 0, 0], cond: [w.pid], any: 0, fake: 0, responding: 0, defaultWait: 150 });
+      $out.defaultWait = $UiaHungWaitSec; $out.oneTimeout = $UiaTimeoutSec`);
+    assert.deepEqual(r, { window: w.pid, text: w.pid, desktop: 0, odd: [0, 0, 0], cond: [w.pid], any: 0, fake: 0, responding: 0, defaultWait: 300, oneTimeout: 75 });
   });
 });
 
@@ -172,5 +172,30 @@ test("a window that stops responding during the search: Find-Uia throws that ans
     assert.equal(r.threw, "UiaGaveUpException", JSON.stringify(r));
     assert.match(r.message, new RegExp(`^Studio Pro \\(pid ${w.pid}\\) isn't responding after looking for the window's elements`));
     assert.equal(r.found, undefined, "no partial answer comes back");
+  });
+});
+
+// SPB-228 review, round 2: a Find-Uia in another one's filter shares the outer one's deadline. The review's probe: an
+// outer search with an 8 s bound whose filter, for each of 3 rows, blocks the window, waits 6.5 s and searches it; with
+// a fresh bound for each inner search the whole took 37 s.
+test("a Find-Uia inside another one's filter waits no longer than the outer search's deadline, and it is restored after", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  await withWindow(12, async (w) => {
+    const r = ps(w, `
+      $o = [pscustomobject]@{}; $o | Add-Member ScriptMethod FindAll { param($s, $c) @(1, 2, 3) }
+      $script:inner = @()
+      $sw = [Diagnostics.Stopwatch]::StartNew()
+      try {
+        $out.got = @(Find-Uia $o $Kids $Any 'the rows' { Set-Content $Flag x; Start-Sleep -Milliseconds 6500; $s2 = [Diagnostics.Stopwatch]::StartNew()
+          try { @(Find-Uia $W $Desc $Any 'a row''s text').Count -gt 0 } finally { $script:inner += $s2.ElapsedMilliseconds } } -hungWaitSec 8).Count
+      } catch { $out.threw = $_.Exception.GetType().Name; $out.message = $_.Exception.Message; $out.hung = (Test-UiaGaveUp $_).Hung }
+      $out.totalMs = $sw.ElapsedMilliseconds; $out.innerMs = $script:inner
+      $out.restored = $null -eq $UiaState.Deadline`);
+    assert.equal(r.threw, "UiaGaveUpException", JSON.stringify(r));
+    assert.equal(r.hung, true);
+    assert.match(r.message, /isn't responding before looking for a row's text/);
+    assert.equal(r.innerMs.length, 1, "the first row's give-up ends the outer search");
+    assert.ok(r.innerMs[0] < 3000, `the inner search waited only what was left of the outer 8 s (${r.innerMs[0]} ms)`);
+    assert.ok(r.totalMs < 11000, `the whole search kept to about the outer bound (${r.totalMs} ms)`);
+    assert.equal(r.restored, true, "the shared deadline is cleared when the outer search ends");
   });
 });

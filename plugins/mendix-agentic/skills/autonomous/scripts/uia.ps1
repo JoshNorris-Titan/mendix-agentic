@@ -4,7 +4,9 @@
 # the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia.
 # Limits (SPB-118): every call here is as bounded as the managed UI Automation client makes it. A frozen Studio Pro
 # times out (0x80131505, about 75 s a call); a busy one may be waited on as long as it stays busy, since this client
-# takes no time limit. Find-Uia bounds how many such waits a search makes, and names the one that ended it; the click
+# takes no time limit. Find-Uia bounds how many such waits a search makes, and names the one that ended it; while
+# Windows says Studio Pro isn't responding it waits up to $UiaHungWaitSec (300 s) for the whole search, nested searches
+# included (SPB-228, below); the click
 # helpers' single calls (Get-UiaAt, Get-UiaParent, Get-UiaId) are never retried. Control-pattern reads other than
 # ExpandCollapseState (ValuePattern, TogglePattern, ScrollPattern .Current) are still made directly by their scripts.
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -96,14 +98,24 @@ function Invoke-Uia($el, [string]$what = 'an element') {
 # and a ProcessId inside an OrCondition or NotCondition (no script searches that way). Windows counts a window as not
 # responding only once its thread has taken no messages for 5 s, so a block shorter than that, or one that started less
 # than about 5 s before the check, is not caught.
-# While it is not responding Find-Uia WAITS, asking Windows again every $UiaHungPollMs, up to -hungWaitSec seconds for the
-# whole search ($UiaHungWaitSec, 150 s by default): before the search it waits and then searches; after it, the answer
-# (which may be partial) is thrown away and, once it answers again, the search is made again. Only when that wait runs
-# out does it throw its UiaGaveUpException (with .Hung set). 150 s is what one search could already take against a
-# frozen Studio Pro ($UiaTries tries of about 75 s), so a polling loop (Wait-Dialog, after Commit and Push) waits about
-# as long as it did before for a busy Studio Pro, never less, and is not failed at once (SPB-228 review). A script that
-# must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0: give up at the first not-responding.
-$UiaHungWaitSec = 150; $UiaHungPollMs = 250
+# While it is not responding Find-Uia WAITS, asking Windows again every $UiaHungPollMs, then searches; if it stopped
+# responding during the search, the answer (which may be partial) is thrown away and, once it answers again, the search
+# is made again. Only when the wait runs out does it throw its UiaGaveUpException (with .Hung set).
+# The wait: -hungWaitSec seconds for the whole search, $UiaHungWaitSec (300 s) by default. 300 s is the longest loop of
+# any caller in the plugin (sp-merge.ps1's 300 s waits for the merge to finish and for an expected window; run-app.ps1's
+# -TimeoutSec defaults to 300), so a busy Studio Pro no longer stops a search that before SPB-228 would have answered
+# once it was free, unless it stays busy longer than that (before, the managed client waited as long as it stayed busy;
+# a frozen one timed out after about 75 s a try). Callers that make one try a round and state a round's cost as one UI
+# Automation timeout (run-app.ps1's wait loop and Test-StopEnabled 1, close-app.ps1) pass -hungWaitSec $UiaTimeoutSec
+# (75 s), the same bound they had. A script that must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0.
+# A Find-Uia inside another one's filter shares the outer one's deadline ($UiaState.Deadline): nested waits never add up
+# to more than the outer search's bound.
+# Known limits (SPB-228): a complete answer is thrown away, and the search given up, if the window stops responding just
+# after the search and stays so past the bound; the 5 s Windows takes to call a window not responding (above); and, not
+# tested on a real Studio Pro, a visible Studio Pro window whose thread never takes messages would make every search wait
+# the whole bound (an idle 11.17 showed none: planning/reviews/SPB-228-evidence/round3-live-1117.txt).
+$UiaHungWaitSec = 300; $UiaHungPollMs = 250; $UiaTimeoutSec = 75
+$UiaState = @{ Deadline = $null }
 function Get-UiaPids($el, $cond) {
   $ids = @()
   if ($el -is [Windows.Automation.AutomationElement]) {
@@ -135,6 +147,11 @@ function Wait-UiaResponding([int[]]$pids, [string]$what, [string]$when, [datetim
 }
 function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries, [scriptblock]$sort = $null, [int]$hungWaitSec = $UiaHungWaitSec) {
   $pids = @(); $started = Get-Date; $deadline = $started.AddSeconds([Math]::Max(0, $hungWaitSec))
+  # inside another Find-Uia's filter: no later than the outer search's deadline (restored when this one ends)
+  $outer = $UiaState.Deadline
+  if ($null -ne $outer -and $outer -lt $deadline) { $deadline = $outer }
+  $UiaState.Deadline = $deadline
+  try {
   if ($el -is [Windows.Automation.AutomationElement] -or $cond -is [Windows.Automation.Condition]) { $pids = @(Get-UiaPids $el $cond) }
   if ($pids.Count) { $null = Wait-UiaResponding $pids $what 'before' $deadline $started }
   $n = 0
@@ -160,6 +177,7 @@ function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null
       Start-Sleep -Milliseconds ($UiaRetryMs * $n)
     }
   }
+  } finally { $UiaState.Deadline = $outer }
 }
 # Closes a menu opened with Expand(), never throwing, so the error that led here is the one the caller sees. After a
 # timeout ($err) Studio Pro isn't answering, so it doesn't try (that would only wait out another timeout).
@@ -171,19 +189,20 @@ function Close-Menu($pat, $err = $null) {
 # bar is a Menu there, and the main window has two), so a lookup reads a handful of elements, not the whole tree. A
 # search of the whole tree, what the scripts did before SPB-095, is the fallback for a Studio Pro laid out otherwise.
 # Checked on 11.17.0 for every top menu the scripts use (File, Run, Version Control; SPB-118).
-function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries) {
+function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries, [int]$hungWaitSec = $UiaHungWaitSec) {
   $isMenu = Both (Cond $AE::NameProperty $menu) (Cond $AE::ControlTypeProperty $CT::MenuItem)
-  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window" -tries $tries)) {
-    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First -tries $tries
+  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window" -tries $tries -hungWaitSec $hungWaitSec)) {
+    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First -tries $tries -hungWaitSec $hungWaitSec
     if ($m) { return $m }
   }
-  Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries
+  Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries -hungWaitSec $hungWaitSec
 }
 
 # The other UI Automation calls the click helpers make: the element at a point, an element's parent, its runtime id.
 # One call each, never retried (a click aims at what is on screen now). They are as bounded as the UI Automation client
 # makes them, no more: a timeout becomes a TimeoutException that names the call, an element gone away gives $null.
-# Known limit: against a window that is busy rather than frozen the client may wait as long as it stays busy (see above).
+# Known limit: against a window that is busy rather than frozen the client may wait as long as it stays busy (see above);
+# these calls, Read-Uia and Invoke-Uia make no not-responding check (SPB-228's is Find-Uia's only).
 function Invoke-UiaCall([scriptblock]$call, [string]$what) {
   try { & $call } catch {
     if (Test-UiaGone $_) { return $null }
