@@ -9,8 +9,8 @@ _236 tickets, 19 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 11 |
-| in-progress | 8 |
+| backlog | 10 |
+| in-progress | 9 |
 | done | 182 |
 | cancelled | 35 |
 
@@ -25,6 +25,7 @@ _236 tickets, 19 open._
 | [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | in-progress | P3 | S |
 | [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | in-progress | P3 | S |
 | [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
+| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | in-progress | P3 | S |
 | [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | in-progress | P3 | S |
 
 ## Ready to pick up
@@ -301,7 +302,7 @@ _cancelled · 0/9 done_
 | [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | in-progress | P3 | S |
 | [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | in-progress | P3 | S |
 | [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
-| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | backlog | P3 | S |
+| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | in-progress | P3 | S |
 | [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | in-progress | P3 | S |
 
 ## Closed

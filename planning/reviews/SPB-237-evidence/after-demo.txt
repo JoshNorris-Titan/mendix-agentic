@@ -1,0 +1,12 @@
+$ node setup-approval.mjs start   (workspace without the autonomous block)
+REFUSED: C:\Users\josh52\AppData\Local\Temp\tmp.yhaRC3nono hasn't switched the autonomous mode on: .claude/mendix-project.json has no "autonomous" block. Add it with node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a5a3e48e58921347d\plugins\mendix-agentic\skills\autonomous\scripts\setup.mjs" from the workspace root (the autonomous skill's SKILL.md, "Switching it on")
+exit 1
+$ node gate.mjs SPB-1 1   (workspace without the autonomous block)
+REFUSED: C:\Users\josh52\AppData\Local\Temp\tmp.yhaRC3nono hasn't switched the autonomous mode on: .claude/mendix-project.json has no "autonomous" block. Add it with node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a5a3e48e58921347d\plugins\mendix-agentic\skills\autonomous\scripts\setup.mjs" from the workspace root (the autonomous skill's SKILL.md, "Switching it on")
+exit 1
+$ node nanoflow.mjs list   (workspace without the autonomous block)
+REFUSED: C:\Users\josh52\AppData\Local\Temp\tmp.yhaRC3nono hasn't switched the autonomous mode on: .claude/mendix-project.json has no "autonomous" block. Add it with node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a5a3e48e58921347d\plugins\mendix-agentic\skills\autonomous\scripts\setup.mjs" from the workspace root (the autonomous skill's SKILL.md, "Switching it on")
+exit 1
+$ node jobs.mjs list   (workspace without the autonomous block)
+REFUSED: C:\Users\josh52\AppData\Local\Temp\tmp.yhaRC3nono hasn't switched the autonomous mode on: .claude/mendix-project.json has no "autonomous" block. Add it with node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a5a3e48e58921347d\plugins\mendix-agentic\skills\autonomous\scripts\setup.mjs" from the workspace root (the autonomous skill's SKILL.md, "Switching it on")
+exit 1

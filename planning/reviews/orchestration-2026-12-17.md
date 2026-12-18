@@ -281,3 +281,4 @@ Titan Time (pid 3396) is not touched.
 - A: second review: 235 met, 232 met, 233 met with a caveat (the guard now refuses less than base: a second git checkout, a checkout with its own {} settings, svn subfolders). Final round 3 sent: guard = base OR new rule; warn where the folder or its git top holds an .mpr; wait-for-app argument checks; 20 s wording.
 - D merged (71937c03) after round 3 (begin at step 5.4 keyed by workspace, strict freshness, 30-day mark, --josh guard). I re-checked round3-probe.txt (round cap): everything the reviewers flagged is refused; the residual 'ended, state deleted, no commits' is documented.
 - E launched: SPB-237 (raw stack trace with no autonomous block), worktree from main 71937c03. SPB-236 waits for A (shared screen-demo-live test).
+- Box 2 pruned: 27 merged clean worktrees removed (2 in use kept). A merged (6464d4d0; conflict in guard-reviewers.mjs imports, kept both). F launched: SPB-236.

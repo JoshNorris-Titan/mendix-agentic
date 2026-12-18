@@ -1,3 +1,36 @@
 ✔ the hook is registered on every session start and on ToolSearch, and starts nothing in the background (1.6019ms)
 ✔ who is skipped: no suite workspace, a hands-off run, no port; the retired switch is ignored (12.1141ms)
 ✔ a launch lock is live while its launcher runs, and never past the limit (5.6975ms)
+✔ the lock: one holder; a dead one is cleared; two callers clearing the same dead lock leave one winner (9542.7054ms)
+✔ the app counts as answering only when it is open, not when the server merely answers (491.6328ms)
+✔ the hook says nothing and starts nothing outside a suite workspace or in a hands-off run (425.5052ms)
+✔ the app closed at session start: the session is told so, with the launch command for later; nothing is started (692.8079ms)
+✔ the app open at session start or after a search: nothing is said (522.1924ms)
+✔ the safety net: which ToolSearch calls count as looking for the mendix tools and finding none (0.7507ms)
+✔ the safety net: a mendix search that finds nothing while the app is closed tells the session to open it; nothing is started (310.1919ms)
+✔ the launch command runs the launch once and drops its lock (1700.7267ms)
+✔ while a launch runs: a session is told it is opening, at start and after a search, and a second launch is refused (428.312ms)
+✔ the lock is per Studio Pro version: two workspaces on one version share it, another version doesn't (1.6178ms)
+✔ the launch command the session is told to run passes every shell guard, in Bash and PowerShell (731.2274ms)
+✔ the messages name the app, the port, the command, and load the tools with ToolSearch before /mcp (1.5039ms)
+✔ the session pings for the launch's whole budget, sized from the project's launch.lockWaitMinutes (SPB-235) (1.7967ms)
+✔ --wait-for-app pings, pausing 20 s after each miss, until the app answers or the window runs out (SPB-235) (40684.4171ms)
+✔ session start tells a closed app's session the project's own ping window (SPB-235) (175.0132ms)
+✔ the launch script takes the input lock before the launcher, releases it in a finally, and holds no path (1.1884ms)
+✔ a workspace with curly quotes reaches the launcher as itself and can't inject code (review round 1) (1707.8589ms)
+✔ OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and only for a test mutex name (review round 1) (0.2421ms)
+✔ --launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why (1829.1359ms)
+✔ --launch with the input lock free: the launcher runs holding it, and it is released however the launch ends (6314.3847ms)
+✔ Josh's own /open-studio-pro is unchanged: the launcher itself takes no input lock (0.5463ms)
+✔ the launch command quotes the workspace for Bash: $( ), backticks, $NAME and ' stay as written (review round 2) (253.7913ms)
+✔ OPEN_ON_START_LAUNCHER is honoured only under the test runner and only for a .ps1 in the temp folder (review round 2) (0.4486ms)
+✔ a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review round 2) (2834.3708ms)
+✔ close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2) (7442.3763ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76236.3888

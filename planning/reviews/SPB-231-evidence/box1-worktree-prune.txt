@@ -15,3 +15,8 @@ Removed each with git worktree remove, then git branch -d (refuses unmerged bran
   Deleted branch worktree-agent-af78347784bb54288 (was 44f10b33)
 git worktree prune; an empty leftover folder agent-a8b1916abde17d2e6 (0 files) removed.
 After: git worktree list -> only C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic 8edd9a59 [main]; .claude\worktrees has 0 entries; mai-sb-fix folder gone.
+
+studio-box-2, same checkout, 2026-12-18 (end of wave 5's first four agents)
+Same check (clean, 0 commits outside local main), skipping locked worktrees of running agents (agent-a5a3e48e58921347d, agent-a8cc8fb5d96d43a75).
+Removed 27 worktrees and their branches with git branch -d (sb-laptop-tickets plus 26 worktree-agent-* branches, incl. wave 5's merged A-D).
+After: main plus the 2 locked worktrees in use.
