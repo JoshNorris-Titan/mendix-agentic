@@ -1,0 +1,31 @@
+# SPB-229: workspace doctor on a temp new-app workspace (checkout main, mpr "", no main folder)
+# fixture: C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb229/New App POC
+$ cat .claude/mendix-project.json
+{
+  "name": "New App POC",
+  "checkout": "main",
+  "mpr": "",
+  "mcpPort": 7799
+}
+--- after (this branch): cd "C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb229/New App POC" && node workspace-doctor.mjs
+# New App POC
+== ports ==
+  ok    ports mcpPort 7799, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7799/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  WARN  app not created yet: no checkout C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main and mpr is empty in .claude/mendix-project.json, so the new-app starter is waiting for the checkout. Create the app in Studio Pro with its project directory C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main (the starter's step 1), then finish the starter from step 2 (/new-mendix-project)
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7799 (or it can't be read on this system)
+1 warning(s).
+exit 1
+
+--- before (main, ba07ee1):
+(main checkout's unchanged doctor, /c/Users/Josh/code/JoshNorris-Titan/mendix-agentic)
+== checkout ==
+  WARN  checkout C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main is missing

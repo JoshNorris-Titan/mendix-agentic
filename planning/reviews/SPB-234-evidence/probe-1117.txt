@@ -1,0 +1,12 @@
+# SPB-234: what Studio Pro 11.17.0 answers (ameristar-1117, port 7800). Scripts sent straight to the MCP server, no model change.
+$ lisp_run_script (list-documents)
+("error: unknown form 'list-documents'\n  at line 1, column 2\n  (list-documents)\n   ^^^^^^^^^^^^^^\n  hint: check the spelling, or use describe to list the forms that exist")
+
+$ lisp_run_script (list-modules)
+("error: unknown form 'list-modules'\n  at line 1, column 2\n  (list-modules)\n   ^^^^^^^^^^^^\n  hint: check the spelling, or use describe to list the forms that exist")
+
+$ lisp_run_script (list-folder Administration)
+("error: there is no module Administration\n  at line 1, column 14\n  (list-folder Administration)\n               ^^^^^^^^^^^^^^\n  hint: list-folder on a module that exists tells you what is in it")
+
+$ list_modules
+{"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"Atlas_Core","writable":false,"fromMarketplace":true},{"moduleName":"Atlas_Web_Content","writable":false,"fromMarketplace":true},{"moduleName":"DataWidgets","writable":false,"fromMarketplace":true},{"moduleName":"NanoflowCommons","writable":false,"fromMarketplace":true},{"moduleName":"FeedbackModule","writab

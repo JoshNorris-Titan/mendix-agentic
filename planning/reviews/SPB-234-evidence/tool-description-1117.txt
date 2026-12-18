@@ -1,0 +1,45 @@
+# SPB-234: Studio Pro 11.17.0's own tool list and script vocabulary (proof copy ameristar-1117, MCP port 7800, 2026-12-18)
+# read over HTTP with lib/mcp-rpc.mjs: initialize, tools/list, resources/list, resources/read mendix://studio-pro/system-prompt
+
+tools/list: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+
+== lisp_run_script
+description: Runs one or more Lisp commands to inspect, edit and check the Mendix application model. Follow the syntax and execution rules in the system prompt. Returns one result per command; execution stops on failure without rolling back earlier changes.
+inputSchema: {"script":{"type":"string","description":"One or more complete, parenthesis-balanced top-level forms, each a command from the system prompt's vocabulary."}}
+
+== list_modules
+description: Lists all modules in the app, including whether each module is writable and whether it comes from the Marketplace. Writable modules are user-created; non-writable modules are system modules or Marketplace modules.
+inputSchema: {}
+
+== system prompt resource (38120 bytes): every occurrence of a list- word
+104:(list-folder
+144:(list-of
+166:(list-of
+226:(list-of
+227:(list-of
+228:(list-of
+231:(list-of
+232:(list-of
+occurrences of list-documents or list-modules: 0
+
+== system prompt, ### Find and read
+### Find and read
+
+- `(find-document Type Module)` lists named documents as `(documents (Module.Document "Folder/Sub") ...)`. An empty path is the module root. Copy names exactly; read singletons directly.
+- `(list-folder Module "Folder/Sub")` lists immediate contents as `(folder "path" (documents (Type Module.Document) ...) (folders "Sub" ...))`. Omit the path for the module root; a missing folder is an error. Choose a destination before creating.
+- `(read (Type1 Name1 :depth N) (Type2 Name2 :depth M) ...)`: batch all known read targets into one call, in query order. Each query may include `(id "a1b2")` after `Name` to start at that element in the same document. Depth is per query, 1-8, default 4: 1 expands only the starting element, 2 also expands its children. A `(stub Type (id "a1b2"))` is beyond the read depth, not empty; read deeper or start at its ID.
+
+== system prompt, ### Document commands
+### Document commands
+
+- `(create-module Module)` creates a module when explicitly requested. Its name starts with a letter or `_`, followed by letters, digits or `_`.
+- `(create Type Module "Folder/Sub" rootExpression)` creates a document whose root constructor supplies its name. The folder argument is required: use `""`, `''`, or `nil` for the module root; missing folders are created. An existing document of that type and name causes failure: update it instead.
+- `(update Type Name operation ...)` applies operations in order, each seeing preceding changes. Saves only when the entire update succeeds.
+- `(delete-document Type Module.Name)` permanently deletes a document, for example `(delete-document Microflows$Microflow MyModule.ACT_Old)`. Only delete when explicitly requested; it cannot be undone.
+
+
+== system prompt, ### Verification
+### Verification
+
+`(check-errors :type Type :document Name)` checks a document; either filter is optional, and neither means the whole project. Errors are shown by default. Include warnings only when asked, with `:severities (error warning)`; allowed severities are `error`, `warning`, `deprecation`.
+

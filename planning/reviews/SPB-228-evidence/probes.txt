@@ -1,0 +1,16 @@
+SPB-228 probes, 2026-12-18, against test/fixtures/blocked-wpf-window.ps1 (never Studio Pro).
+Element found while the window answered; then its UI thread blocked for 30 s; read 7 s later.
+
+GetCurrentPropertyValue waits on the blocked window (so Find-Uia can't learn the pid that way):
+  window ProcessId=19920 ms=23064
+  text ProcessId=13572 ms=23254
+  window NativeWindowHandle=1180782 ms=23210
+  text NativeWindowHandle=0 ms=23065
+  (probe-property-read-on-blocked-window.ps1, one fresh window per read)
+
+GetRuntimeId is answered by the client itself, at once:
+  before: w=42.37094502 t=7.13220.21226265 hwnd=37094502 pid=13220
+  t2 rid=7.13220.51250230 ms=2
+  w2 rid=42.37094502 ms=0
+  (probe-runtime-id-on-blocked-window.ps1)
+So: 42.<hwnd> for a window (pid from GetWindowThreadProcessId), 7.<pid>.<n> for a WPF element inside one.
