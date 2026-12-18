@@ -296,6 +296,54 @@ test("the messages name the app, the port, the command, and load the tools with 
   assert.doesNotMatch(already, /undefined/);
 });
 
+// SPB-235: the session pings for as long as a launch can take (every wait to its limit), not a fixed 5 minutes.
+test("the session pings for the launch's whole budget, sized from the project's launch.lockWaitMinutes (SPB-235)", async () => {
+  const { say, launchCommand, pingMinutes, projectPingMinutes, LOCK_MS } = await load();
+  const OSP = path.join(ROOT, "skills", "open-studio-pro", "scripts");
+  const { REOPEN_STEPS_S, REOPEN_WORST_CASE_S } = await import(pathToFileURL(path.join(OSP, "revive.mjs")).href);
+  const { LOCK_WAIT_MAX_MINUTES, LOCK_WAIT_DEFAULT_MINUTES } = await import(pathToFileURL(path.join(ROOT, "lib", "settings.mjs")).href);
+  // the launch with the app's lock at its limit, summed here from revive's steps: the reopen less the close (a session's
+  // launch closes nothing), the app's lock at `minutes` (one sleep over)
+  const launchS = (minutes) => REOPEN_WORST_CASE_S - REOPEN_STEPS_S.close - REOPEN_STEPS_S.appLock + minutes * 60 + 3;
+  for (let m = 1; m <= LOCK_WAIT_MAX_MINUTES; m++) {
+    const got = pingMinutes(m);
+    assert.ok(got * 60 >= launchS(m), `${m} min wait: pings for ${got} min, a launch can take ${launchS(m)} s`);
+    assert.ok(got * 60 < launchS(m) + 60, `${m} min wait: rounded up to the minute, no more`);
+    assert.ok(got * 60 * 1000 < LOCK_MS, "never past the launch lock's own limit");
+  }
+  // well past the old 5 minutes, at the default and at the longest wait (about 25 and 30 minutes)
+  assert.ok(pingMinutes(LOCK_WAIT_DEFAULT_MINUTES) >= 24, `${pingMinutes(LOCK_WAIT_DEFAULT_MINUTES)}`);
+  assert.equal(pingMinutes(), pingMinutes(LOCK_WAIT_MAX_MINUTES));
+  assert.ok(pingMinutes(LOCK_WAIT_MAX_MINUTES) > pingMinutes(LOCK_WAIT_DEFAULT_MINUTES), "a longer wait, a longer window");
+  // a wrong value counts as the longest wait; the project's own is read from launch.lockWaitMinutes
+  for (const bad of [0, 16, 2.5, "10", null, undefined]) assert.equal(pingMinutes(bad), pingMinutes(LOCK_WAIT_MAX_MINUTES), String(bad));
+  assert.equal(projectPingMinutes({ launch: { lockWaitMinutes: 3 } }), pingMinutes(3));
+  assert.equal(projectPingMinutes({}), pingMinutes(LOCK_WAIT_MAX_MINUTES), "nothing read: the longest");
+  // the messages carry it: the project's own window for its launch and an app still loading, the longest for another
+  // launch already running (whose own wait isn't known)
+  const cmd = launchCommand("C:/ws"), own = pingMinutes(3), most = pingMinutes(LOCK_WAIT_MAX_MINUTES);
+  for (const m of [say.closed("Demo", 7796, "11.12.6", cmd, own), say.needed("Demo", 7796, "11.12.6", cmd, own)]) {
+    assert.doesNotMatch(m, /up to 5 minutes/);
+    assert.match(m, new RegExp(`still loading, or busy\\), don't launch: Wait until the app answers: .*for up to ${own} minutes`));
+    assert.match(m, new RegExp(`\\n- Last line starts "Open\\.": Wait until the app answers: .*for up to ${own} minutes`));
+    assert.match(m, new RegExp(`\\n- It says another launch is already running: Wait until the app answers: .*for up to ${most} minutes`));
+  }
+  assert.match(say.already("Demo", 7796), new RegExp(`for up to ${most} minutes`));
+  assert.match(say.closed("Demo", 7796, "11.12.6", cmd), new RegExp(`for up to ${most} minutes`), "no window given: the longest");
+});
+
+test("session start tells a closed app's session the project's own ping window (SPB-235)", async () => {
+  const { pingMinutes } = await load();
+  const w = workspace({ ...PROJECT, launch: { lockWaitMinutes: 2 } });
+  try {
+    const r = run(w.ws, { source: "startup", session_id: "s1" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Demo isn't answering/);
+    assert.match(r.stdout, new RegExp(`\\n- Last line starts "Open\\.": .*for up to ${pingMinutes(2)} minutes`));
+    assert.doesNotMatch(r.stdout, /up to 5 minutes/);
+  } finally { w.done(); }
+});
+
 // ---- the session-start launch holds the machine-wide input lock ----------------------------------------
 // The lock is probed with a test mutex (Global\agentic-input-test-<guid>) held by a windowless PowerShell standing in
 // for studio-agentic's AI Studio driver; the launcher is a stand-in that records that it ran and whether the lock was

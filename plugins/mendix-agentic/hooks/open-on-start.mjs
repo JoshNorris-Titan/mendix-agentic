@@ -35,6 +35,8 @@ import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, stateDir } from "./lib.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, TEST_LOCK_NAME } from "../skills/open-studio-pro/scripts/locked-launch.mjs";
 import { sideBySide } from "../skills/open-studio-pro/scripts/launch.mjs";
+import { REOPEN_STEPS_S } from "../skills/open-studio-pro/scripts/revive.mjs";
+import { LOCK_WAIT_MAX_MINUTES } from "../lib/settings.mjs";
 import crypto from "node:crypto";
 
 const SELF = fileURLToPath(import.meta.url);
@@ -151,23 +153,37 @@ export const launchCommand = (dir) => `node ${shq(SELF)} --launch --workspace ${
 // What the session is told. After Studio Pro answers, the session connects by searching for the mendix tools
 // (SPB-035: Claude Code 2.1.326 reconnects a failed HTTP MCP server then); /mcp is only the fallback.
 export const pingCommand = (port) => `node ${shq(PING.split(path.sep).join("/"))} ${port}`;
-const connect = (port) => `Wait until the app answers: run ${pingCommand(port)} (it answers when the command exits 0, and its JSON line has no "error"; while it exits 1, run it again every 20 seconds, for up to 5 minutes). Then use ToolSearch (query "mendix") to load the mendix tools yourself and carry on, without asking Josh to type /mcp: a session connects to a server that came up after it started when it searches for its tools (SPB-035). If no mendix tools come back, wait 30 seconds and search once more. Only if they still don't come back, ask Josh to reconnect with /mcp (mendix > Reconnect).`;
-const howToLaunch = (name, port, version, cmd) => `run this as a background shell command (Bash with run_in_background), exactly as written:
+// How long, in whole minutes, a session keeps pinging for the app: a launch's whole budget, every wait to its limit
+// (revive.mjs REOPEN_STEPS_S without the close: the checks, the version's launch lock under the input lock, the app's
+// lock at `lockWaitMinutes`, MCP, the port reads), rounded up. A launch can take that long and still open the app, so a
+// session that gave up sooner (it was 5 minutes before SPB-235) would stop waiting on a launch still working. A value
+// that isn't a whole number of minutes from 1 to the longest counts as the longest.
+export function pingMinutes(lockWaitMinutes = LOCK_WAIT_MAX_MINUTES) {
+  const wait = Number.isInteger(lockWaitMinutes) && lockWaitMinutes >= 1 && lockWaitMinutes <= LOCK_WAIT_MAX_MINUTES ? lockWaitMinutes : LOCK_WAIT_MAX_MINUTES;
+  const { close, appLock, ...rest } = REOPEN_STEPS_S;
+  const appLockOver = appLock - LOCK_WAIT_MAX_MINUTES * 60; // the one sleep the app's lock wait can overrun by
+  return Math.ceil((Object.values(rest).reduce((a, b) => a + b, 0) + wait * 60 + appLockOver) / 60);
+}
+// The project's own launch waits its launch.lockWaitMinutes for the app's lock.
+export const projectPingMinutes = (project) => pingMinutes(project?.launch?.lockWaitMinutes);
+const connect = (port, minutes = pingMinutes()) => `Wait until the app answers: run ${pingCommand(port)} (it answers when the command exits 0, and its JSON line has no "error"; while it exits 1, run it again every 20 seconds, for up to ${minutes} minutes: a launch can take that long and still open it). Then use ToolSearch (query "mendix") to load the mendix tools yourself and carry on, without asking Josh to type /mcp: a session connects to a server that came up after it started when it searches for its tools (SPB-035). If no mendix tools come back, wait 30 seconds and search once more. Only if they still don't come back, ask Josh to reconnect with /mcp (mendix > Reconnect).`;
+const howToLaunch = (name, port, version, cmd, minutes) => `run this as a background shell command (Bash with run_in_background), exactly as written:
 ${cmd}
 It opens ${name} in Studio Pro ${version} on MCP port ${port} and takes a few minutes; tell Josh in one line that Studio Pro is opening, and carry on with work that doesn't need the app meanwhile. Start it once only. When it finishes, act on what it printed:
-- Last line starts "Open.": ${connect(port)}
-- It says another launch is already running: ${connect(port)}
+- Last line starts "Open.": ${connect(port, minutes)}
+- It says another launch is already running: ${connect(port, pingMinutes())}
 - It says another agent is using the mouse and keyboard: tell Josh nothing was opened, and that /open-studio-pro opens it once that agent has finished.
 - REFUSE lines, or anything else: tell Josh in plain words what it says. Nothing was closed or started; once he has cleared it, run it again.`;
 // The app may be open and still loading, or busy: the ping only knows it didn't answer (review round 1).
 // Each case on its own line, so the open case's /mcp fallback doesn't read as a step before the closed case (review round 2).
-const loading = (port) => `. One of two things is true:
-* If Studio Pro is in fact open with it (still loading, or busy), don't launch: ${connect(port)}
+const loading = (port, minutes) => `. One of two things is true:
+* If Studio Pro is in fact open with it (still loading, or busy), don't launch: ${connect(port, minutes)}
 * Otherwise it is closed.`;
 export const say = {
-  closed: (name, port, version, cmd) => `${name} isn't answering in Studio Pro${loading(port)} Don't open it yet: open it only once this session's work needs the app (a model read or write, running the app, an answer only the live app has), and as soon as that is clear, e.g. a Gate 1 that has to read the model, or an approved plan that changes it. Planning, docs and git don't need it. When it is needed, ${howToLaunch(name, port, version, cmd)}`,
-  needed: (name, port, version, cmd) => `No mendix tools came back, and ${name} isn't answering in Studio Pro${loading(port)} If the work needs the app, open it now: ${howToLaunch(name, port, version, cmd)}`,
-  already: (name, port) => `A launch of ${name} in Studio Pro is already running (this session's or another's). ${connect(port)}`,
+  closed: (name, port, version, cmd, minutes = pingMinutes()) => `${name} isn't answering in Studio Pro${loading(port, minutes)} Don't open it yet: open it only once this session's work needs the app (a model read or write, running the app, an answer only the live app has), and as soon as that is clear, e.g. a Gate 1 that has to read the model, or an approved plan that changes it. Planning, docs and git don't need it. When it is needed, ${howToLaunch(name, port, version, cmd, minutes)}`,
+  needed: (name, port, version, cmd, minutes = pingMinutes()) => `No mendix tools came back, and ${name} isn't answering in Studio Pro${loading(port, minutes)} If the work needs the app, open it now: ${howToLaunch(name, port, version, cmd, minutes)}`,
+  // another launch's own wait isn't known (another app on the same version, or settings changed since it began): the longest
+  already: (name, port) => `A launch of ${name} in Studio Pro is already running (this session's or another's). ${connect(port, pingMinutes())}`,
 };
 
 // What the session should be told about the app now, or null when it answers.
@@ -175,7 +191,7 @@ async function tell(dir, project, message) {
   if (await appAnswers(project.mcpPort)) return null;
   const name = project.name || path.basename(dir);
   if (liveLock(lockPath(project.studioProVersion, dir))) return say.already(name, project.mcpPort);
-  return message(name, project.mcpPort, project.studioProVersion, launchCommand(dir));
+  return message(name, project.mcpPort, project.studioProVersion, launchCommand(dir), projectPingMinutes(project));
 }
 
 // SessionStart: say whether the app is open, and how to open it when the work needs it.
