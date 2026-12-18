@@ -1,0 +1,14 @@
+diff -r C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae9a71546e54498a3/plugins/mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs
+577c577
+<     await Promise.race([s, stopSignal]);
+---
+>     await s; // SPB-198 BROKEN ON PURPOSE: the wait is not cut short
+1396c1396
+<       const work = Promise.resolve().then(body);
+---
+>       var work = Promise.resolve().then(body); // SPB-198 BROKEN ON PURPOSE (var: seen below)
+1409a1410
+>     await work?.catch(() => {}); // SPB-198 BROKEN ON PURPOSE: a stopped run waits for its body
+diff -r C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae9a71546e54498a3/plugins/mendix-agentic/skills/screen-demo/scripts/lib/capture.mjs mendix-agentic/skills/screen-demo/scripts/lib/capture.mjs
+106a107
+>   return RECORDER_LAG; // SPB-198 BROKEN ON PURPOSE: assumed, not measured

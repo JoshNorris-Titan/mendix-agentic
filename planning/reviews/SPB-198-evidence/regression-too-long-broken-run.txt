@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: run(): steps that run too long are stopped, and the browser still signs out and closes
+not ok 1 - run(): steps that run too long are stopped, and the browser still signs out and closes
+  ---
+  duration_ms: 95665.1646
+  type: 'test'
+  location: 'C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\spb198\\break-sd\\mendix-agentic\\test\\screen-demo-live.test.mjs:201:1'
+  failureType: 'testCodeFailure'
+  error: '90094 ms after the sign-in, with a 4 s limit (92641 ms in all)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-sd/mendix-agentic/test/screen-demo-live.test.mjs:220:10)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96109.8736
