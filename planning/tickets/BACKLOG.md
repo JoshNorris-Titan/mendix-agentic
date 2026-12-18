@@ -3,15 +3,15 @@
 
 # Backlog
 
-_220 tickets, 34 open._
+_222 tickets, 36 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
+| backlog | 19 |
 | in-progress | 10 |
-| in-review | 6 |
+| in-review | 7 |
 | done | 151 |
 | cancelled | 35 |
 
@@ -35,6 +35,7 @@ _220 tickets, 34 open._
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-progress | P3 | S |
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-progress | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-progress | P3 | S |
+| [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
 
 ## Ready to pick up
 
@@ -296,6 +297,8 @@ _cancelled · 0/9 done_
 | [SPB-219](SPB-219-repeat-spb-208-and-spb-197-on-studio-box-1.md) | Repeat SPB-208 and SPB-197 on studio-box-1 | chore | backlog | P3 | S |
 | [SPB-220](SPB-220-tidy-the-laptop-s-old-suite-caches-stale-marketp.md) | Tidy the laptop's old suite caches, stale marketplace copy and 2.23.0 stash | chore | backlog | P3 | S |
 | [SPB-221](SPB-221-hubspot-poc-s-workspace-doctor-warns-its-main-ch.md) | Hubspot POC's workspace doctor warns its main checkout folder is missing | bug | backlog | P3 | S |
+| [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
+| [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | backlog | P3 | S |
 
 ## Closed
 
