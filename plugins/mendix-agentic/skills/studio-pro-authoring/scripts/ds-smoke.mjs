@@ -5,6 +5,7 @@
 // Orion X: the account list's DS_ flow writing the holder's read-only TotalCount).
 //
 //   node ds-smoke.mjs [--mcp-port 7790] [--version 11.12.6] [--modules Main,Core] [--prefix DS_]
+//                     [--model-app <app>] [--checkout <dir>]
 //
 // --modules  default: every writable module that is not from the Marketplace.
 // --prefix   flow name prefix to scan (default DS_; ACT_ works too).
@@ -12,18 +13,29 @@
 // For each flow: entity access on or off, its allowed roles, and for entity access on, every
 // change, create, commit and delete checked against the entity's access rules. A flow's module
 // roles reach another module's entities through the user roles that hold both
-// (Security$ProjectSecurity), as at runtime.
-// Lines: OK (nothing to flag), FLAG (a role cannot do what the flow does), NO ROLES (a DS_, ACT_
+// (Security$ProjectSecurity), as at runtime. Where the connection can't read project security (11.12.6: "Unknown
+// document type"), the user roles come from the model service (--model-app, default the workspace's autonomous.app),
+// else from the checkout on disk (--checkout, default the workspace's; the last save), and a SECURITY line says which
+// (SPB-136). Those user roles must name only modules the connection's app has (WRONG APP, exit 2, otherwise).
+// mx dump-mpr reads it too but is the file again, and slower.
+// Lines: OK (nothing to flag), FLAG (a role cannot do what the flow does, or another module's entity is written by a
+// flow role no user role holds, so it can't be followed: SPB-136 review), CHECK (nothing flagged but an UNKNOWN), NO ROLES (a DS_, ACT_
 // or NAV_ flow with no allowed roles: a page cannot call it), INFO (a sub-flow without roles, as
 // expected), UNKNOWN (an object whose entity the scan could not tell).
 // Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection, a domain model or project security that couldn't
-// be read, a flow that couldn't be read, or a Studio Pro whose connection can't read project security (11.12.6).
+// be read (by the connection, nor on 11.12.6 by the model service or the checkout), user roles from another app, a flow
+// that couldn't be read, or an option given without its value.
 
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument, findDocuments } from "./lib/mcp.mjs";
+import { userRolesFromModelService, userRolesFromDisk, unknownModules, PROBE_TIMEOUT_MS } from "./lib/project-security.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 function stop(code, msg) { console.log(msg); process.exit(code); }
+// a value-taking option given bare (or followed by another option) is a mistake, not "use the default"
+for (const k of ["model-app", "checkout", "mcp-port", "modules", "prefix", "version"]) {
+  if (opts[k] === true) stop(2, `USAGE: --${k} needs a value. node ds-smoke.mjs [--mcp-port 7790] [--version 11.12.6] [--modules Main,Core] [--prefix DS_] [--model-app <app>] [--checkout <dir>]`);
+}
 const port = Number(opts["mcp-port"] || readProject(findWorkspace()).mcpPort);
 if (!port) stop(2, "NO PORT: pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
 const prefix = String(opts.prefix || "DS_");
@@ -37,17 +49,43 @@ else modules = (await client.json("list_modules", {})).modules.filter((m) => m.w
 
 // User roles: which module roles travel together.
 // 11.12.6's connection can't read project security at all ("Unknown document type", seen live in the SPB-056 review
-// round): without it a role can't be followed across modules, so the scan stops rather than guess.
-let security;
-try { security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 }); }
-catch (e) {
-  if (/Unknown document type/i.test(e.message)) {
-    const v = opts.version || readProject(findWorkspace()).studioProVersion;
-    stop(2, `NOT SUPPORTED: this Studio Pro's connection (${v ? `Studio Pro ${v}` : "version not set"}) answers "Unknown document type" for Security$ProjectSecurity, and the scan needs it to follow a role across modules (11.12.6 does this; 11.15 reads it). Check the flows' entity access by hand, or run ds-smoke on a version that reads it.`);
+// round): the model service, else the checkout on disk, gives the user roles instead (SPB-136). Without any of them a
+// role can't be followed across modules, so the scan stops rather than guess.
+let userRoles;
+try {
+  const security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 });
+  userRoles = (security.userRoles || []).map((u) => ({ name: u.name, moduleRoles: u.moduleRoles || [] }));
+} catch (e) {
+  if (!/Unknown document type/i.test(e.message)) stop(2, `READ FAILED project security: ${e.name}: ${e.message.split("\n")[0]}`);
+  const project = readProject(findWorkspace());
+  const v = opts.version || project.studioProVersion;
+  const app = typeof opts["model-app"] === "string" ? opts["model-app"] : project.autonomous?.app;
+  const checkout = typeof opts.checkout === "string" ? opts.checkout : project.checkoutDir;
+  const why = [];
+  let source;
+  for (const [route, read] of [["model service", () => userRolesFromModelService(app)], ["checkout", () => userRolesFromDisk(checkout)]]) {
+    try {
+      const got = await read();
+      userRoles = got.userRoles; source = got.source;
+      console.log(`SECURITY  user roles from ${got.source}: the connection answers "Unknown document type" for Security$ProjectSecurity`);
+      if (route === "checkout") {
+        console.log(`          The model service wasn't used: ${why[0].replace(/^model service: /, "")} (each request has ${PROBE_TIMEOUT_MS / 1000} s).`);
+        console.log("          The last save: save in Studio Pro first if a user role's module roles changed since.");
+      }
+      break;
+    } catch (err) { why.push(`${route}: ${err.message.split("\n")[0]}`); }
   }
-  stop(2, `READ FAILED project security: ${e.name}: ${e.message.split("\n")[0]}`);
+  if (!userRoles) {
+    stop(2, `NOT SUPPORTED: this Studio Pro's connection (${v ? `Studio Pro ${v}` : "version not set"}) answers "Unknown document type" for Security$ProjectSecurity (11.12.6 does this; 11.15 reads it), and neither other route gave the user roles (${why.join("; ")}). Open the app through the suite with a modelPort, or pass --checkout <dir> (an MPR v2 checkout), or check the flows' entity access by hand.`);
+  }
+  // Neither route knows which app it read: user roles naming modules the connection's app doesn't have came from
+  // another app (a --model-app or --checkout, or the workspace's, that isn't the --mcp-port app). Refuse, not guess.
+  let appModules;
+  try { appModules = (await client.json("list_modules", {})).modules.map((m) => m.moduleName); }
+  catch (err) { stop(2, `READ FAILED the app's module list (to check the user roles from ${source} are this app's): ${err.message.split("\n")[0]}`); }
+  const foreign = unknownModules(userRoles, appModules);
+  if (foreign.length) stop(2, `WRONG APP: the user roles from ${source} name module(s) ${foreign.join(", ")}, which the app on port ${port} doesn't have. Pass the --model-app or --checkout of the app on that port.`);
 }
-const userRoles = (security.userRoles || []).map((u) => ({ name: u.name, moduleRoles: u.moduleRoles || [] }));
 // The entity-module roles a flow role carries, per user role that holds it.
 function carriers(flowRole, entityModule) {
   return userRoles.filter((u) => u.moduleRoles.includes(flowRole))
@@ -134,6 +172,7 @@ for (const q of flows) {
   }
   const problems = [];
   const unknown = [];
+  const unheld = new Set();
   for (const o of objs) {
     const a = o.action;
     if (!a) continue;
@@ -150,6 +189,8 @@ for (const q of flows) {
     const emod = entityName.split(".")[0];
     for (const flowRole of roles) {
       const paths = flowRole.startsWith(`${emod}.`) ? [{ user: null, roles: [flowRole] }] : carriers(flowRole, emod);
+      // no user role holds the flow's role: its rights on another module's entity can't be followed, so it isn't OK
+      if (!paths.length) { unheld.add(flowRole); unknown.push(`no user role holds ${flowRole}, so its rights on ${entityName} can't be followed`); continue; }
       for (const p of paths) {
         const who = p.user ? `${flowRole} (user role ${p.user}: ${p.roles.join(", ") || `no ${emod} role`})` : flowRole;
         for (const [kind, member] of checks) {
@@ -162,11 +203,14 @@ for (const q of flows) {
       }
     }
   }
-  if (problems.length) {
+  if (problems.length || unheld.size) {
     flagged++;
     console.log(`FLAG      ${q}: entity access ON (${roles.join(", ")})`);
     for (const p of [...new Set(problems)]) console.log(`          - ${p}`);
-    console.log("          Fix: turn entity access off (the flow is gated by its allowed roles), or grant the right; see grid-tables.md.");
+    for (const r of unheld) console.log(`          - no user role holds ${r}: check the user roles are this app's, or give ${r} to a user role`);
+    if (problems.length) console.log("          Fix: turn entity access off (the flow is gated by its allowed roles), or grant the right; see grid-tables.md.");
+  } else if (unknown.length) {
+    console.log(`CHECK     ${q}: entity access on; nothing flagged, but not every write could be checked (UNKNOWN below)`);
   } else {
     console.log(`OK        ${q}: entity access on; every write is allowed for ${roles.join(", ")}`);
   }

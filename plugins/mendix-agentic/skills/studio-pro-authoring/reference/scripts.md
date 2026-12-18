@@ -174,9 +174,25 @@ node ds-smoke.mjs --prefix ACT_
   its entities into UNKNOWN (SPB-056 review). A module with no domain model still gives UNKNOWN.
 - A flow that can't be read is `READ FAILED`, exit 2, never counted as flagged. Only the read's own
   `Could not find '<module>'` means a module has no domain model; a path not found part way is `READ FAILED`.
-- Not on 11.12.6: its connection answers "Unknown document type" for `Security$ProjectSecurity`, so the
-  scan stops with `NOT SUPPORTED` (exit 2, naming the version from `--version` or the workspace) before reading any
-  flow (seen live 2026-12-11, SPB-056). 11.15 reads it. `access-rules.mjs` plan and check do run on 11.12.6.
+- On 11.12.6 the connection answers "Unknown document type" for `Security$ProjectSecurity` (SPB-056), so the user
+  roles come from elsewhere (SPB-136), and a `SECURITY` line first says where:
+  1. **The model service** (`--model-app <app>`, default the workspace's `autonomous.app`): the app open through
+     the suite with a `modelPort`. Read-only GETs; the model as Studio Pro holds it, unsaved edits included.
+  2. **Else the checkout on disk** (`--checkout <dir>`, default the workspace's checkout; MPR v2 only): the last
+     save. It says so, and says why the model service wasn't used (no token, refused with its HTTP status, no
+     answer within 10 s per request); save in Studio Pro first if a user role's module roles changed since.
+     Neither route's errors quote the model service's reply.
+  Neither route knows which app it read, so user roles naming a module the `--mcp-port` app doesn't have stop the
+  scan with `WRONG APP` (exit 2). A flow role that no user role holds, writing another module's entity, is `FLAG`
+  (its rights can't be followed), never `OK`; a flow with any `UNKNOWN` prints `CHECK`, not `OK`. A bare
+  `--model-app` or `--checkout` (no value) is a `USAGE` error, exit 2.
+  3. **Neither:** `NOT SUPPORTED`, exit 2, before reading any flow, naming why each route failed. Then open the app
+     through the suite, or pass `--checkout`, or check by hand: for each `DS_` flow with entity access on, open
+     App Security > User roles, note which user roles hold the flow's allowed module roles, and check that the
+     entity's access rules give those user roles' module roles every right the flow uses.
+  Proven live on the throwaway (2026-12-18): a cross-module flow was flagged the same by both routes. `mx dump-mpr
+  --unit-type Security$ProjectSecurity` reads it too, but it is the file again and takes about 30 s, so ds-smoke
+  doesn't use it. 11.15 reads it over the connection, as before. `access-rules.mjs` plan and check run on 11.12.6.
 
 ## Delete, rename and move: restructure.mjs
 

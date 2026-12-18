@@ -111,6 +111,8 @@ function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {}, mangle } = 
       const a = msg.params.arguments || {};
       reads.push(`${msg.params.name} ${a.documentName}${a.paths ? ` ${a.paths}` : ""}`);
       if (like === "11.12" && "depth" in a) return reply({ error: { code: -32602, message: 'MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [{"code":"unrecognized_keys","keys":["depth"],"message":"Unrecognized key: \\"depth\\""}]' } });
+      // the app's modules: the documents' modules (SPB-136 review: ds-smoke checks fallback user roles against them)
+      if (msg.params.name === "list_modules") return send({ content: [{ type: "text", text: JSON.stringify({ modules: [...new Set(Object.keys(docs).filter((k) => k !== "__project").map((k) => k.split(".")[0]))].map((moduleName) => ({ moduleName, writable: true, fromMarketplace: false })) }) }] });
       if (msg.params.name === "ped_find_document") return send({ content: [{ type: "text", text: JSON.stringify({ foundDocuments: Object.keys(docs).filter((k) => k.startsWith(`${a.moduleName}.`)).map((qualifiedName) => ({ qualifiedName, folderPath: "" })) }) }] });
       if (a.documentName === undefined && fail.__project) return send({ content: [{ type: "text", text: fail.__project }], isError: false });
       if (fail[a.documentName]) return reply({ error: { code: -32603, message: fail[a.documentName] } });
@@ -472,6 +474,171 @@ test("ds-smoke: a domain model read that fails is a failure, not an entity that 
     assert.doesNotMatch(r.out, /READ FAILED/, r.out);
     assert.match(r.out, /Gone\.E \(not in its module's domain model\)/);
   } finally { ok.server.close(); }
+});
+
+// A Mendix unit as BSON, the way mprcontents stores one (lists start with a storage marker), for the disk route
+function bsonUnit(obj, isArray = false) {
+  const parts = [];
+  const entries = isArray ? [[0, 2], ...obj.map((v, i) => [i + 1, v])] : Object.entries(obj);
+  for (const [k, v] of entries) {
+    const key = Buffer.from(String(k) + "\0");
+    if (typeof v === "string") { const s = Buffer.from(v + "\0"); const len = Buffer.alloc(4); len.writeInt32LE(s.length); parts.push(Buffer.from([2]), key, len, s); }
+    else if (typeof v === "boolean") parts.push(Buffer.from([8]), key, Buffer.from([v ? 1 : 0]));
+    else if (typeof v === "number") { const n = Buffer.alloc(4); n.writeInt32LE(v); parts.push(Buffer.from([16]), key, n); }
+    else if (Array.isArray(v)) parts.push(Buffer.from([4]), key, bsonUnit(v, true));
+    else parts.push(Buffer.from([3]), key, bsonUnit(v));
+  }
+  const body = Buffer.concat([...parts, Buffer.from([0])]);
+  const len = Buffer.alloc(4); len.writeInt32LE(body.length + 4);
+  return Buffer.concat([len, body]);
+}
+
+// SPB-136: on 11.12.6 the connection can't read project security; the model service, else the checkout, gives the user
+// roles. The flow role M.User reaches Other.E only through user role U, which holds Other.Reader (read-only on Other.E).
+test("ds-smoke on 11.12.6: user roles from the model service, else the checkout, else NOT SUPPORTED naming both", async () => {
+  const DS = path.join(path.dirname(SCRIPT), "ds-smoke.mjs");
+  const flow = { $Type: "Microflows$Microflow", applyEntityAccess: true, allowedModuleRoles: ["M.User"],
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [{ $Type: "Microflows$ActionActivity", action: { $Type: "Microflows$CreateObjectAction", entity: "Other.E", outputVariableName: "O", items: [] } }] } };
+  const other = { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "E", accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: ["Other.Reader"], allowCreate: false }] }] };
+  const sp = await fakeStudioPro({ "M.DS_Make": flow, Other: other }, "11.12", { fail: { __project: "ERROR: Unknown document type 'Security$ProjectSecurity'. " } });
+  const roles = [{ $ID: "r1", $Type: "Security$UserRole", name: "U", moduleRoles: ["M.User", "Other.Reader"] }];
+  const asked = [];
+  const ms = http.createServer((req, res) => {
+    asked.push(`${req.method} ${req.url} ${req.headers.authorization}`);
+    if (req.method !== "GET") { res.writeHead(405); return res.end(); }
+    if (req.url.startsWith("/model/units?documentType=Security%24ProjectSecurity")) { res.writeHead(200); return res.end(JSON.stringify([{ $ID: "ps1" }])); }
+    if (req.url === "/model/unit/by-id/ps1") { res.writeHead(200); return res.end(JSON.stringify({ $ID: "ps1", $Type: "Security$ProjectSecurity", userRoles: roles })); }
+    res.writeHead(404); res.end("no");
+  });
+  await new Promise((r) => ms.listen(0, "127.0.0.1", r));
+  const lad = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-lad-"));
+  fs.mkdirSync(path.join(lad, "mendix-agentic"));
+  fs.writeFileSync(path.join(lad, "mendix-agentic", "spb136.model-token"), `${ms.address().port} tok136`);
+  const checkout = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-co-"));
+  fs.mkdirSync(path.join(checkout, "mprcontents", "ab", "cd"), { recursive: true });
+  fs.writeFileSync(path.join(checkout, "mprcontents", "ab", "cd", "abcd.mxunit"),
+    bsonUnit({ $Type: "Security$ProjectSecurity", UserRoles: [{ $Type: "Security$UserRole", Name: "U", ModuleRoles: ["M.User", "Other.Reader"] }] }));
+  const run = (args) => new Promise((resolve) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-test-"));
+    const p = spawn(process.execPath, [DS, "--mcp-port", String(sp.port), "--modules", "M", ...args], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir, LOCALAPPDATA: lad } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  try {
+    // the model service: read-only GETs with the app's token, and the role followed through user role U
+    const a = await run(["--model-app", "spb136", "--checkout", checkout]);
+    assert.equal(a.status, 1, a.out);
+    assert.match(a.out, /^SECURITY  user roles from the model service \(127\.0\.0\.1:\d+, spb136\)/m);
+    assert.doesNotMatch(a.out, /last save/);
+    assert.match(a.out, /M\.User \(user role U: Other\.Reader\) may not create Other\.E/);
+    assert.ok(asked.length === 2 && asked.every((x) => x.startsWith("GET ") && x.endsWith("Bearer tok136")), asked.join("\n"));
+    // no model service for that app: the checkout on disk, said to be the last save; same finding
+    const b = await run(["--model-app", "nosuchapp", "--checkout", checkout]);
+    assert.equal(b.status, 1, b.out);
+    assert.match(b.out, /^SECURITY  user roles from the checkout on disk \(.*abcd\.mxunit; the last save\)/m);
+    assert.match(b.out, /The last save: save in Studio Pro first/);
+    assert.match(b.out, /M\.User \(user role U: Other\.Reader\) may not create Other\.E/);
+    // the right granted: OK on the same route
+    other.entities[0].accessRules[0].allowCreate = true;
+    const c = await run(["--model-app", "nosuchapp", "--checkout", checkout]);
+    assert.equal(c.status, 0, c.out);
+    // neither route: exit 2, each route's reason named, nothing scanned
+    const d = await run(["--model-app", "nosuchapp", "--checkout", path.join(checkout, "missing")]);
+    assert.equal(d.status, 2, d.out);
+    assert.match(d.out, /^NOT SUPPORTED: .*model service: no model service token for nosuchapp.*; checkout: no MPR v2 checkout \(mprcontents\)/);
+    assert.doesNotMatch(d.out, /RESULT/);
+    // two project security units on disk (a half-resolved merge) is not guessed between
+    fs.writeFileSync(path.join(checkout, "mprcontents", "ab", "cd", "abce.mxunit"), fs.readFileSync(path.join(checkout, "mprcontents", "ab", "cd", "abcd.mxunit")));
+    const e = await run(["--model-app", "nosuchapp", "--checkout", checkout]);
+    assert.equal(e.status, 2, e.out);
+    assert.match(e.out, /checkout: 2 Security\$ProjectSecurity units under .*, not one/);
+  } finally { sp.server.close(); ms.close(); }
+});
+
+// SPB-136 review: user roles from another app are refused, a flow role no user role holds is not OK, the model
+// service's refusal is named without its reply body, a bare option is refused, and a bad unit file is named.
+test("ds-smoke on 11.12.6 (review): wrong app, unheld role, why not the model service, bare options, bad units", async () => {
+  const DS = path.join(path.dirname(SCRIPT), "ds-smoke.mjs");
+  const flow = { $Type: "Microflows$Microflow", applyEntityAccess: true, allowedModuleRoles: ["M.User"],
+    objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [{ $Type: "Microflows$ActionActivity", action: { $Type: "Microflows$CreateObjectAction", entity: "Other.E", outputVariableName: "O", items: [] } }] } };
+  const other = { $Type: "DomainModels$DomainModel", entities: [{ $Type: "DomainModels$Entity", name: "E", accessRules: [{ $Type: "DomainModels$AccessRule", moduleRoles: ["Other.Reader"], allowCreate: true }] }] };
+  const sp = await fakeStudioPro({ "M.DS_Make": flow, Other: other }, "11.12", { fail: { __project: "ERROR: Unknown document type 'Security$ProjectSecurity'. " } });
+  const SECRET = "s3cret-body-text";
+  const ms = http.createServer((req, res) => { res.writeHead(401); res.end(SECRET); });
+  await new Promise((r) => ms.listen(0, "127.0.0.1", r));
+  const lad = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-lad-"));
+  fs.mkdirSync(path.join(lad, "mendix-agentic"));
+  fs.writeFileSync(path.join(lad, "mendix-agentic", "refuses.model-token"), `${ms.address().port} tok`);
+  const checkoutWith = (roles) => {
+    const c = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-co-"));
+    fs.mkdirSync(path.join(c, "mprcontents", "ab"), { recursive: true });
+    fs.writeFileSync(path.join(c, "mprcontents", "ab", "ps.mxunit"), bsonUnit({ $Type: "Security$ProjectSecurity", UserRoles: roles.map(([Name, ModuleRoles]) => ({ $Type: "Security$UserRole", Name, ModuleRoles })) }));
+    return c;
+  };
+  const run = (args) => new Promise((resolve) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ds-smoke-test-"));
+    const p = spawn(process.execPath, [DS, "--mcp-port", String(sp.port), "--modules", "M", ...args], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir, LOCALAPPDATA: lad } });
+    let out = ""; p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => resolve({ status, out }));
+  });
+  try {
+    // another app's user roles (the throwaway's modules) against this app: WRONG APP, exit 2, nothing scanned
+    const wrong = await run(["--model-app", "none", "--checkout", checkoutWith([["User", ["Administration.User", "FeedbackModule.User", "System.User", "MyFirstModule.User"]]])]);
+    assert.equal(wrong.status, 2, wrong.out);
+    assert.match(wrong.out, /^WRONG APP: the user roles from the checkout on disk .* name module\(s\) Administration, FeedbackModule, MyFirstModule, which the app on port \d+ doesn't have/m);
+    assert.doesNotMatch(wrong.out, /^OK|RESULT/m);
+    // this app's modules, but no user role holds the flow's role: flagged, exit 1, never OK
+    const unheld = await run(["--model-app", "none", "--checkout", checkoutWith([["U", ["Other.Reader", "System.User"]]])]);
+    assert.equal(unheld.status, 1, unheld.out);
+    assert.match(unheld.out, /^FLAG      M\.DS_Make/m);
+    assert.match(unheld.out, /no user role holds M\.User/);
+    assert.doesNotMatch(unheld.out, /every write is allowed/);
+    // the model service refuses (401): the checkout is used, the SECURITY lines say why, and its body is never printed
+    const why = await run(["--model-app", "refuses", "--checkout", checkoutWith([["U", ["M.User", "Other.Reader"]]])]);
+    assert.equal(why.status, 0, why.out);
+    assert.match(why.out, /The model service wasn't used: the model service on 127\.0\.0\.1:\d+ refused the unit list: HTTP 401.*\(each request has 10 s\)/);
+    assert.match(why.out, /^OK        M\.DS_Make/m);
+    assert.ok(!why.out.includes(SECRET), why.out);
+    // a bare option is a usage error, not the default
+    for (const bare of [["--checkout"], ["--model-app", "--checkout", "x"]]) {
+      const r = await run(bare);
+      assert.equal(r.status, 2, r.out);
+      assert.match(r.out, /^USAGE: --(checkout|model-app) needs a value/);
+    }
+  } finally { sp.server.close(); ms.close(); }
+});
+
+test("project-security.mjs: no reply body in errors, a time limit per step, bad units and role lists named", async () => {
+  const { userRolesFromModelService, userRolesFromDisk, unknownModules } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/project-security.mjs", import.meta.url).href);
+  const lad = fs.mkdtempSync(path.join(os.tmpdir(), "ps-lad-"));
+  fs.mkdirSync(path.join(lad, "mendix-agentic"));
+  const serve = async (handler) => { const s = http.createServer(handler); await new Promise((r) => s.listen(0, "127.0.0.1", r)); return s; };
+  const SECRET = "s3cret";
+  const cases = [
+    ["notjson", (req, res) => { res.writeHead(200); res.end(`not json ${SECRET}`); }, /answered the unit list with something that isn't JSON$/],
+    ["hangs", (req, res) => { res.writeHead(200); res.write("["); }, /gave the unit list no answer within 0\.3 s/],
+    ["nullrole", (req, res) => { res.writeHead(200); res.end(req.url.startsWith("/model/units") ? JSON.stringify([{ $ID: "p" }]) : JSON.stringify({ userRoles: [null] })); }, /user role 0 has no name/],
+  ];
+  for (const [app, handler, expected] of cases) {
+    const s = await serve(handler);
+    fs.writeFileSync(path.join(lad, "mendix-agentic", `${app}.model-token`), `${s.address().port} tok`);
+    try {
+      const err = await userRolesFromModelService(app, { localAppData: lad, timeoutMs: 300 }).then(() => null, (e) => e);
+      assert.ok(err, app);
+      assert.match(err.message, expected);
+      assert.ok(!err.message.includes(SECRET), err.message);
+    } finally { s.closeAllConnections(); s.close(); }
+  }
+  // a unit file that names the type but whose length header is wrong, or that can't be decoded: named
+  const c = fs.mkdtempSync(path.join(os.tmpdir(), "ps-co-"));
+  fs.mkdirSync(path.join(c, "mprcontents"));
+  const good = bsonUnit({ $Type: "Security$ProjectSecurity", UserRoles: [] });
+  const f = path.join(c, "mprcontents", "bad.mxunit");
+  const badLen = Buffer.from(good); badLen.writeInt32LE(good.length + 7, 0);
+  fs.writeFileSync(f, badLen);
+  assert.throws(() => userRolesFromDisk(c), (e) => e.message.includes(f) && /length header doesn't match/.test(e.message));
+  const badType = Buffer.from(good); badType[4] = 0x7f; // an element type the reader doesn't know
+  fs.writeFileSync(f, badType);
+  assert.throws(() => userRolesFromDisk(c), (e) => e.message.includes(f) && /can't be read: unsupported BSON type/.test(e.message));
+  assert.deepEqual(unknownModules([{ name: "U", moduleRoles: ["System.User", "A.R", "B.R"] }], ["A"]), ["B"]);
 });
 
 test("--compare: a position missing from the read is read by path, and one that can't be read is a difference", async () => {
