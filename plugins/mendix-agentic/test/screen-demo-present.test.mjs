@@ -16,7 +16,7 @@ import { framesBetween, concatList, encodeArgs, cardLagIn, isCardColour } from "
 import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
-import { exactText, urlFor, olderLibrary } from "../skills/screen-demo/scripts/demo-lib.mjs";
+import { exactText, urlFor, olderLibrary, cardHold } from "../skills/screen-demo/scripts/demo-lib.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -209,6 +209,19 @@ test("the screencast's frames are cut on their own clock (SPB-177)", () => {
   assert.ok(args.includes("libvpx-vp9") && args.includes("5.000"));
 });
 
+test("the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211)", () => {
+  // the 2.55 s hold after the draw: a late answer comes out of the sleep; one later than the whole hold moves the
+  // video's start by the excess. Either way the card is 2.55 s in the cut (shift + hold that is left after the start)
+  assert.deepEqual(cardHold(2550, 600), { sleepMs: 1950, shiftMs: 0 });
+  assert.deepEqual(cardHold(2550, 3000), { sleepMs: 0, shiftMs: 450 });
+  assert.deepEqual(cardHold(2550, -5), { sleepMs: 2550, shiftMs: 0 });
+  // in the cut: from the start (draw + shift) to the card's end (draw + late + sleep) is always 2550
+  for (const late of [0, 600, 2550, 3000, 6000]) {
+    const { sleepMs, shiftMs } = cardHold(2550, late);
+    assert.equal(late + sleepMs - shiftMs, 2550, `late ${late}`);
+  }
+});
+
 test("Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211)", () => {
   // 50 frames a second: a light page, a 0.4 s fade to the card's dark blue, the card for 2.55 s, the page again
   const page = [240, 242, 245], card = [30, 62, 120];
@@ -244,6 +257,15 @@ test("Playwright's recorder: the lag is measured at the title card, where the ca
   // a recorder that held a fade frame 0.1 s: half of that moves the lag, the settled card comes later
   const h = cardLagIn(held, 3.0, { fadeAt: 2.6 });
   assert.ok(Math.abs(h.lag - 0.25) <= 0.021 && Math.abs(h.cardFrom - 2.8) <= 0.021, JSON.stringify(h));
+  // a page still darkening (a grid or images loading) in the 0.3 s before the fade: not counted as fade (that read
+  // 0.39 to 0.48 s for a true 0.30); timed at the settled card instead
+  for (const from of [100, 105, 110]) {
+    const dark = Buffer.from(video(2.7));
+    for (let i = from; i < 115; i++) dark.set(page.map((v) => v - 3 * (i - from + 1)), i * 3);
+    const r = cardLagIn(dark, 3.0, { fadeAt: 2.6 });
+    assert.equal(r.from, "settled", `darkening from frame ${from}: ${JSON.stringify(r)}`);
+    assert.ok(Math.abs(r.lag - 0.3) <= 0.021, JSON.stringify(r));
+  }
   // the page changing under the fade (something else drawn mid-fade): timed at the settled card instead
   const busy = Buffer.from(video(2.7));
   for (let i = 122; i < 125; i++) busy.set([250, 250, 250], i * 3);

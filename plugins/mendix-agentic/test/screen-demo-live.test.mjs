@@ -629,25 +629,29 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   assert.fail(`all three recordings failed: ${fails.join(" / ")}`);
 });
 // SPB-211: the title card's time in the video is the old 3 s - 450 ms however long the browser's answer takes to reach
-// Node: a slow answer (600 ms here, a stand-in for a busy machine) comes out of the hold, never adds to the video.
+// Node: a slow answer (600 ms, a stand-in for a busy machine) comes out of the hold, and one slower than the whole hold
+// (3 s) moves the video's start instead; neither adds to the video.
 test("the title card stays its old length in the video when the browser's answer is slow (SPB-211)", opts, async () => {
-  testHooks.afterCardDrawn = () => new Promise((r) => setTimeout(r, 600));
+  for (const late of [600, 3000]) await cardHoldRun(late);
+});
+async function cardHoldRun(late) {
+  testHooks.afterCardDrawn = () => new Promise((r) => setTimeout(r, late));
   try {
-    const d = await startDemo({ kind: "demo", folder: "fx", name: "card-hold", title: "Weeks", mp4: false });
+    const d = await startDemo({ kind: "demo", folder: "fx", name: `card-hold-${late}`, title: "Weeks", mp4: false });
     const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list", { hold: 1500 }); });
     const card = readVtt(out)[0];
     assert.match(card.text, /^Weeks/);
-    assert.ok(Math.abs(card.end - card.start - 2.55) < 0.1, `the card's caption is up ${(card.end - card.start).toFixed(2)} s`);
+    assert.ok(Math.abs(card.end - card.start - 2.55) < 0.1, `${late} ms: the card's caption is up ${(card.end - card.start).toFixed(2)} s`);
     // the screencast is on the steps' clock: the light page shows when the card starts to go, at 2.55 s
     const b = await loadChromium(null).launch(INSPECT_LAUNCH);
     try {
       const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 20, w: 64, h: 36 });
       const level = (f) => f.reduce((x, v) => x + v, 0) / f.length;
       const leaves = grey.findIndex((f) => level(f) > level(grey[10]) + 20) / 20;
-      assert.ok(leaves >= 2.45 && leaves <= 2.8, `the card began to go at ${leaves} s`);
+      assert.ok(leaves >= 2.45 && leaves <= 2.8, `${late} ms: the card began to go at ${leaves} s`);
     } finally { await b.close(); }
   } finally { testHooks.afterCardDrawn = null; }
-});
+}
 async function lagCut() {
   const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
   testHooks.lastLag = null; testHooks.lastLagAt = null;

@@ -61,6 +61,16 @@ import { startScreencast, encodeFrames, recorderLag, cardLag, framesBetween } fr
  */
 export const testHooks = { cutRange, routeTo: null, startScreencast, lastLag: null, lastLagAt: null, lastCardAt: null, lastFlashLag: null, afterCardDrawn: null };
 
+/**
+ * The title card's hold after the browser drew it (SPB-211), when its answer reached Node lateMs after: sleep what is
+ * left of holdMs, and when nothing is left, start the video shiftMs after the draw, so the card is holdMs in the cut
+ * either way. Pure.
+ */
+export function cardHold(holdMs, lateMs) {
+  const late = Math.max(0, lateMs);
+  return { sleepMs: Math.max(0, holdMs - late), shiftMs: Math.max(0, late - holdMs) };
+}
+
 /** The Core 996 OneAccountPerRole account for a user role. */
 export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@example.invalid`;
 
@@ -463,7 +473,7 @@ export async function startDemo(options = {}) {
   // the same clock as the steps), or "playwright", Playwright's recorder; the fallback when the screencast can't start.
   const capture = options.capture ?? projectSd.capture ?? "screencast";
   if (!["screencast", "playwright"].includes(capture)) throw new Error(`REFUSED: capture must be "screencast" or "playwright", not ${capture}.`);
-  let cast = null, captureNote = "", markerAt = null, cardAt = null, fadeAt = null;
+  let cast = null, captureNote = "", markerAt = null, cardAt = null, fadeAt = null, cardStart = null;
   // The video starts with the page; seconds since then, for the cut and the subtitle file.
   let t0 = Date.now();
   const elapsed = () => (Date.now() - t0) / 1000;
@@ -615,17 +625,20 @@ export async function startDemo(options = {}) {
     const drawn = shown?.drawn;
     if (testHooks.afterCardDrawn) await testHooks.afterCardDrawn();
     // the title card opens the video: it starts once the card has faded in, not on the page before it (unless the
-    // sign-in is kept: then the video starts at the first page, and the fade keeps its fixed 450 ms). The card then
-    // stays up seconds - 450 ms from when the browser drew it, as before: the time the answer took to reach Node comes
-    // out of that hold, so a busy machine makes the run longer, never the video. drawn is the browser's Date.now(),
-    // on the same machine clock as Node's (as the flash's marker is).
+    // sign-in is kept: then the video starts at the first page, and the fade keeps its fixed 450 ms). The card's time
+    // in the cut is seconds - 450 ms, as before, whatever the answer's delay: the delay comes out of the hold, and a
+    // delay longer than the whole hold moves the video's start later by the excess (cardHold), so a busy machine makes
+    // the run longer, never the video. drawn is the browser's Date.now(), on the same machine clock as Node's (as the
+    // flash's marker is).
     // (sleep, not wait: the end card is shown by finish(), after a stop too)
     if (opens) {
       if (drawnCard && typeof drawn === "number" && drawn > t0) {
-        startAt = cardAt = (drawn - t0) / 1000;
+        cardAt = (drawn - t0) / 1000;
         fadeAt = shown.fadeAt > t0 ? (shown.fadeAt - t0) / 1000 : null;
-        logCaption(words, cardAt);
-        await sleep(Math.max(0, seconds * 1000 - 450 - (Date.now() - drawn)));
+        const h = cardHold(seconds * 1000 - 450, Date.now() - drawn);
+        startAt = cardStart = cardAt + h.shiftMs / 1000;
+        logCaption(words, startAt);
+        await sleep(h.sleepMs);
       } else {
         await sleep(450);
         if (startAt !== null) startAt = elapsed();
@@ -1313,14 +1326,15 @@ export async function startDemo(options = {}) {
         // machine, so the flash before the sign-in is used only when there is no card, or it isn't found
         const ffl = findFullFfmpeg();
         const flashLag = recorderLag(ffl, dest, markerAt);
-        const atCard = cardAt !== null && fromClock === cardAt ? cardLag(ffl, dest, cardAt, { fadeAt }) : null;
+        const atCard = cardAt !== null && fromClock === cardStart ? cardLag(ffl, dest, cardAt, { fadeAt }) : null;
         const lag = atCard?.lag ?? flashLag;
         testHooks.lastLag = lag;
         testHooks.lastLagAt = atCard ? `card ${atCard.from}` : "flash";
         testHooks.lastCardAt = cardAt; testHooks.lastFlashLag = flashLag;
         cutFrom = Math.max(0, fromClock - lag);
-        // the lag is timed at the fade's start, where the change is sharp; a recorder that stretched the fade could
-        // still be fading there: start at the settled card instead, and the steps' clock with it (the video is shorter)
+        // the lag is timed at the fade's middle (or at the settled card); a recorder that stretched the fade, or a lag
+        // overstated by a late fade end, could put the start before the card has settled: start at the settled card
+        // instead, and the steps' clock with it (the video is shorter, never longer)
         if (atCard && atCard.cardFrom > cutFrom) { fromClock += atCard.cardFrom - cutFrom; cutFrom = atCard.cardFrom; }
         cutTo = endAt !== null ? endAt - lag : null;
         if (mp4 ?? story) { copyFileSync(dest, uncut); mp4Source = uncut; }

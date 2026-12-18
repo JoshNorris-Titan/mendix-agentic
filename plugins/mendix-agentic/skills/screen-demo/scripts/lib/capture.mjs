@@ -173,9 +173,15 @@ export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null } = {}
   // browser reports its end), at its first visible change about 0.06 too small (the first frames of the fade barely
   // show). So with fadeAt the lag is timed at the fade's middle on both clocks: from fadeAt to cardAt on the steps'
   // clock, and in the video from the first frame that differs from the page as it was 0.3 s before the fade (placed
-  // by the fade's length on the steps' clock), going back from the card-coloured run, to the settled card. Through a
-  // fade every frame is as close to the card as the one before it or closer, and it lasts under 0.8 s; when that
-  // doesn't hold the page was changing anyway, and the settled card alone is used.
+  // by the fade's length on the steps' clock), going back from the card-coloured run, to the settled card. The page
+  // must be steady before that, every frame within tol of it for at least 0.1 s (a page still painting, a grid or
+  // images loading, would otherwise be counted as fade and the lag overstated); through a fade every frame is as close
+  // to the card as the one before it or closer, and it lasts under 0.8 s. When any of that doesn't hold the page was
+  // changing anyway, and the settled card alone is used.
+  // Known limits: the middle rests on the fade's length on the steps' clock (cardAt - fadeAt). A transitionend or
+  // animation frame that comes late under load overstates the lag by about half the lateness; the cut still opens at
+  // or after the settled card (demo-lib moves it there). A recorder stall over the fade's start understates the lag
+  // by about half the stall.
   if (fadeAt !== null && fadeAt > 0 && cardAt > fadeAt) {
     const before = Math.round((cardFrom - (cardAt - fadeAt) - 0.3) * fps);
     if (before > 0) {
@@ -184,7 +190,9 @@ export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null } = {}
       const toCard = (j) => gap(px(j), px(first));
       let k = start;
       while (k > before && gap(px(k - 1), page) > tol) k--;
-      let fading = k > before && start - k <= 0.8 * fps;
+      let steady = k - before >= 0.1 * fps;
+      for (let j = before; steady && j < k; j++) steady = gap(px(j), page) <= tol;
+      let fading = steady && start - k <= 0.8 * fps;
       for (let j = k; fading && j < start; j++) fading = toCard(j + 1) <= toCard(j) + tol;
       if (fading) return { lag: (fadeAt + cardAt) / 2 - (k / fps + cardFrom) / 2, cardFrom, from: "fade" };
     }
