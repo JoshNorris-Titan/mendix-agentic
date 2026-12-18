@@ -459,8 +459,13 @@ test("workspace doctor: no checkout folder and mpr empty says the app isn't crea
     let text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
     assert.ok(r.lines.some((l) => /^  WARN  app not created yet: no checkout .*main and mpr is empty/.test(l)), text);
-    assert.match(text, /finish the starter from step 2/);
+    assert.match(text, /then run \/new-mendix-project in this workspace: it resumes from its ledger \(work\/setup\.md\)/);
+    assert.doesNotMatch(text, /step 2/);
     assert.ok(!text.includes(`checkout ${main} is missing`), text);
+    // an mpr of only spaces is the same as ""
+    text = doctor(ws, { ...project, mpr: "   " }, NO_LIST).lines.join("\n");
+    assert.match(text, /WARN  app not created yet/);
+    assert.doesNotMatch(text, /is missing/);
     // a project that names its app file: the checkout went missing, not "not created yet"
     r = doctor(ws, { ...project, mpr: "Hubspot.mpr" }, NO_LIST);
     text = r.lines.join("\n");

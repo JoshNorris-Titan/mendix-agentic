@@ -458,7 +458,8 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
   port; `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
   `CLAUDE.md`, `AGENTS.md`, `.claude`, `.mcp.json`, `.ai-context`, `.cursor*` or Copilot file
   inside it (no checkout folder with `mpr` set to `""` is a new app the starter is still waiting for:
-  it warns "app not created yet" and says to create the app and finish the starter from step 2);
+  it warns "app not created yet" and says to create the app in that folder, then run `/new-mendix-project`,
+  which resumes from its ledger, `work/setup.md`);
   then `which-app`.
 
 ## Launch helpers in open-studio-pro/scripts (SPB-049)
