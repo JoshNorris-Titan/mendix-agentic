@@ -244,6 +244,35 @@ test("apps.json's throwaway is written ~/Mendix/..., not one machine's user fold
   assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");
 });
 
+// SPB-122: an entry with no "mpr" stops with exit 1 and one line (it used to stop on a PowerShell error with exit 0)
+test("an apps.json entry with no mpr, or an empty one, exits 1 with one line", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.nompr = { port: 7799, args: [] };
+    cfg.apps.emptympr = { mpr: " ", port: 7799, args: [] };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    for (const app of ["nompr", "emptympr"]) {
+      const { status, out } = whatIf(f, app);
+      assert.equal(status, 1, out);
+      assert.match(out, new RegExp(`^open-app: ${app} in .*apps\\.json has no "mpr"; give it the full path of the app's \\.mpr file\\s*$`));
+    }
+  });
+});
+
+// SPB-147: two entries on one .mpr open one copy on two MCP ports, and the one that names no workspace can't be warned
+// about the port its workspace uses (throwaway-1126-a and ameristar-1115-a did, from SPB-093)
+test("apps.json opens each .mpr from one entry only", () => {
+  const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8")).apps;
+  const seen = new Map();
+  for (const [key, a] of Object.entries(apps)) {
+    // "~/" is the user's own folder, as open-app.ps1 resolves it, so "~/x" and "C:/Users/<me>/x" are one .mpr
+    const full = /^~([\\/]|$)/.test(a.mpr) ? path.join(os.homedir(), a.mpr.slice(1)) : a.mpr;
+    const mpr = path.resolve(full).toLowerCase();
+    assert.ok(!seen.has(mpr), `${key} opens the same .mpr as ${seen.get(mpr)} (${a.mpr})`);
+    seen.set(mpr, key);
+  }
+});
+
 // ---------- SPB-094: the suite's open checks, side by side on 11.17.0 ----------
 // A -WhatIf run with the real process checks on, over a stand-in process list: a function named Get-CimInstance, defined
 // before the script runs, wins over the cmdlet in the script and in launch-core.ps1, so no real Studio Pro is looked at.
@@ -367,7 +396,7 @@ test("the side-by-side answer is launch.mjs's own, and a real launch holds the v
   assert.doesNotMatch(s, /function Get-LockHolder/, "the suite's Get-LockHolder, not a copy");
   const at = (re) => { const m = re.exec(s); assert.ok(m, String(re)); return m.index; };
   const order = [/\$launch = Enter-VersionLaunch \$version/, /\$again = @\(Get-OpenProblems /, /\nRemove-StaleLock \$a\.mpr \$App/, /set-mcp-port\.mjs'\) \$version \$a\.port/,
-    /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-Process \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
+    /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-StudioProProcess \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
     /Compare-VersionMcpPorts /, /finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/].map(at);
   assert.deepEqual([...order].sort((x, y) => x - y), order);
 });

@@ -11,9 +11,15 @@ import path from "node:path";
 // letter, digit, "-" or "_" (Windows drops a trailing dot or space), and no "..": so no separator or ".." can put the
 // file outside the mendix-agentic folder or in a folder of its own.
 export const APP_NAME = /^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$/;
+// A Windows device name (CON, PRN, AUX, NUL, COM0-9, LPT0-9, any case), alone or before a dot, isn't a file on Windows:
+// "CON.model-token" would write to the console, "NUL.model-token" to nowhere (SPB-122). Spaces before the dot count
+// too: older Windows reads "NUL .a" as NUL. launch-core.ps1 Get-ModelAppNameProblem keeps the same rule.
+export const RESERVED_NAME = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]) *(?:\.|$)/i;
+// Whether an app name can name its token file: APP_NAME, no "..", and no Windows device name
+export const isAppName = (app) => typeof app === "string" && APP_NAME.test(app) && !app.includes("..") && !RESERVED_NAME.test(app);
 export function checkAppName(app) {
-  if (typeof app !== "string" || !APP_NAME.test(app) || app.includes("..")) {
-    throw new Error(`${JSON.stringify(app)} can't name a model-service token: use letters, digits, "-", "_", "." and spaces only (no "/", "\\", ":" or ".."), as in autonomous.app "titan-time"`);
+  if (!isAppName(app)) {
+    throw new Error(`${JSON.stringify(app)} can't name a model-service token: use letters, digits, "-", "_", "." and spaces only (no "/", "\\", ":" or ".."), and not a Windows device name such as CON, NUL or COM1, as in autonomous.app "titan-time"`);
   }
   return app;
 }

@@ -105,10 +105,11 @@ function Get-PathVersion([string]$ExePath) {
 
 # Why an app name can't name its model-service token file, as one line, or $null when it can: the rule model.mjs's
 # reader keeps (lib/model-token.mjs APP_NAME): ASCII letters, digits, "-", "_", "." and spaces, starting and ending with
-# a letter, digit, "-" or "_", and no ".." (review of SPB-090: the writers and the reader now agree).
+# a letter, digit, "-" or "_", and no ".." (review of SPB-090: the writers and the reader now agree), and no Windows
+# device name (CON, PRN, AUX, NUL, COM0-9, LPT0-9, any case, alone or before a dot, spaces between too: RESERVED_NAME, SPB-122).
 function Get-ModelAppNameProblem([string]$App) {
-  if ($App -cmatch '^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$' -and -not $App.Contains('..')) { return $null }
-  "autonomous.app '$App' can't name a model-service token: use letters, digits, '-', '_', '.' and spaces only (no '/', '\', ':' or '..'), as in 'titan-time'."
+  if ($App -cmatch '^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$' -and -not $App.Contains('..') -and $App -notmatch '^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]) *(?:\.|$)') { return $null }
+  "autonomous.app '$App' can't name a model-service token: use letters, digits, '-', '_', '.' and spaces only (no '/', '\', ':' or '..'), and not a Windows device name such as CON, NUL or COM1, as in 'titan-time'."
 }
 
 # Why this app can't be launched now, as a list (empty when it can): the app already open (in this version, or in
@@ -139,9 +140,10 @@ function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name, [bool]$
     $lockState = Get-LockState $Mpr
     if (@('live', 'unknown') -contains $lockState.state) { $out += "$Name may be open: $($lockState.why). If no Studio Pro has it open, delete that file and launch again." }
   }
-  # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
+  # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess. Say why
+  # and what fixes it (SPB-206: an agent session that runs elevated started one before 2.36.0, and the sign-in opener refused)
   $unknown = @($all | Where-Object { -not $_.ExecutablePath })
-  if ($unknown) { $out += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
+  if ($unknown) { $out += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', ')): it runs elevated (started from an elevated session, such as an agent's or 'Run as administrator') or as another user, so this launch can't see which version or app it is. Close it first (in its own window, or from the session that opened it), or run this launch from an elevated PowerShell, which can see it." }
   $same = @($all | Where-Object { $_.ExecutablePath -like "*\$Version\*" -and (-not $held -or $_.ProcessId -ne $held.Id) })
   if ($same -and -not $SideBySide) { $out += "A Studio Pro $Version is already open (pid $($same.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
   if ($SideBySide -and $ModelApp) {
@@ -303,6 +305,130 @@ function Get-ModelServiceArgs([string]$App, [int]$Port) {
   @("--web-server-port=$Port", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
 }
 
+# Whether this PowerShell runs elevated: with UAC on, only an elevated token is in the Administrators role.
+function Test-Elevated {
+  ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+# Whether this Windows user has a session on this machine (at the screen, or disconnected), which a task with
+# -LogonType Interactive needs to run in: $true; $false when query.exe lists no session of this user (from SSH only after
+# a restart, or with only another user at the screen; it then says "No User exists for *" on stderr); $null when it can't
+# be told (no query.exe, or it failed some other way). Known limit: with another user at the screen and this user
+# signed in nowhere, query.exe exits 1 without "No User exists", so this is $null: the task is tried, never runs, and the
+# start falls back after $script:UnelevatedStartSeconds (30 s) instead of at once. Its stderr never stops the caller, whose $ErrorActionPreference
+# may be 'Stop' (in Windows PowerShell 5.1 a native program's stderr is then a terminating error; review of SPB-206).
+function Test-UserSignedIn {
+  $q = Join-Path $env:SystemRoot 'System32\query.exe'
+  if (-not (Test-Path -LiteralPath $q)) { return $null }
+  $ErrorActionPreference = 'Continue'
+  $lines = try { @(& $q user 2>&1 | ForEach-Object { "$_" }) } catch { return $null }
+  $code = $LASTEXITCODE
+  $me = [regex]::Escape($env:USERNAME)
+  if (@($lines | Where-Object { $_ -match "^[ >]$me\s" }).Count) { return $true }
+  if (@($lines | Where-Object { $_ -match 'No User exists' }).Count) { return $false }
+  if ($code -eq 0) { return $false }
+  $null
+}
+
+# The processes of this program started at or after a time that may be this launch's: the same file (a path that can't
+# be read counts), and a command line that carries these arguments (one that can't be read counts too: it can't be
+# ruled out). A Studio Pro opened by hand, on another app, isn't one; one opened by hand on the same app with the same
+# arguments, or a process the started one handed over to with other arguments, can't be told apart (review of SPB-206).
+function Get-StartedSince([string]$FilePath, [datetime]$Since, [string]$Arguments) {
+  $leaf = [IO.Path]::GetFileName($FilePath)
+  $want = "$Arguments".Trim()
+  @(Get-CimInstance Win32_Process -Filter "Name='$($leaf -replace "'", "''")'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CreationDate -ge $Since -and (-not $_.ExecutablePath -or [string]::Equals($_.ExecutablePath, $FilePath, [StringComparison]::OrdinalIgnoreCase)) } |
+    Where-Object { -not $_.CommandLine -or -not $want -or "$($_.CommandLine)".Contains($want) })
+}
+
+# Removes the one-off start tasks a launcher left when it was killed before its own clean-up ran: "mendix-agentic start
+# <pid> <id>" whose launcher pid no longer runs (a later process given that pid keeps it until it ends too).
+function Remove-OrphanStartTasks {
+  foreach ($t in @(Get-ScheduledTask -TaskName 'mendix-agentic start *' -ErrorAction SilentlyContinue)) {
+    if ($t.TaskName -notmatch '^mendix-agentic start (\d+) [0-9a-f]+$') { continue }
+    if ([int]$Matches[1] -eq $PID -or (Get-Process -Id ([int]$Matches[1]) -ErrorAction SilentlyContinue)) { continue }
+    Unregister-ScheduledTask -TaskName $t.TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    if (-not (Get-ScheduledTask -TaskName $t.TaskName -ErrorAction SilentlyContinue)) { Write-Host "removed a start task a killed launcher left: $($t.TaskName)" }
+  }
+}
+
+# Starts a program at normal level from an elevated session (SPB-206). A Studio Pro started from an elevated session runs
+# elevated too, and a normal-level launcher (the studio boxes' sign-in opener, Josh's own) can't read its path, so it
+# refuses while that one is open. Task Scheduler runs a one-off task as this user at the normal level, in this user's
+# session (the same as the boxes' "Open Studio Pro" tasks), whose action is the program itself with its arguments: no
+# PowerShell runs, so no PowerShell command line (which Windows PowerShell writes into its event log, readable by every
+# signed-in user) ever carries the arguments, and Studio Pro's model-service token with them. The arguments are in the
+# task's definition (readable by this user, administrators and SYSTEM) only until the program is running, then the task is
+# removed; removing it doesn't stop the program, and the task has no time limit. A launcher killed before its clean-up
+# leaves its task; the next start removes it (Remove-OrphanStartTasks). The program runs in -WorkingDirectory (the
+# launcher's own folder, as Start-Process would) with this user's own environment, not the launcher's: a variable the
+# launcher set isn't passed on. Task Scheduler expands %NAME% in a task's arguments, which Start-Process doesn't, so a
+# start whose program, arguments or folder has a "%" doesn't take this route.
+# Returns $true once the program runs (or ran and ended with 0). Returns $false, starting nothing, so the caller can
+# start it as before: for a "%", when this user has no session to run it in, when the task can't be made or started,
+# and when it hasn't run within $script:UnelevatedStartSeconds (the task is removed, which drops a run still waiting and
+# doesn't stop one that has begun, then the program is looked for for $script:LateStartLookSeconds more). Throws when
+# the program failed to start, or started late (it is named, and not started again).
+$script:UnelevatedStartSeconds = 30
+$script:LateStartLookSeconds = 8
+function Start-Unelevated([string]$FilePath, [string]$Arguments, [string]$WorkingDirectory = (Get-Location).ProviderPath) {
+  if ("$FilePath$Arguments$WorkingDirectory".Contains('%')) { Write-Host "WARN a '%' in the program, its arguments or its folder would be read by Task Scheduler as a variable, so the normal-level task isn't used"; return $false }
+  if ((Test-UserSignedIn) -eq $false) { Write-Host "WARN $env:USERNAME has no session on this machine (signed in over SSH only?), so a normal-level task can't run"; return $false }
+  Remove-OrphanStartTasks
+  $name = "mendix-agentic start $PID $([guid]::NewGuid().ToString('N').Substring(0, 8))"
+  $since = (Get-Date).AddSeconds(-1)
+  $removed = $false
+  try {
+    try {
+      $actionArgs = @{ Execute = $FilePath }
+      if ($Arguments) { $actionArgs.Argument = $Arguments }
+      if ($WorkingDirectory -and (Test-Path -LiteralPath $WorkingDirectory -PathType Container)) { $actionArgs.WorkingDirectory = $WorkingDirectory }
+      $action = New-ScheduledTaskAction @actionArgs
+      $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+      $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+      $null = Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Settings $settings -ErrorAction Stop
+    } catch { Write-Host "WARN couldn't make a normal-level task to start $([IO.Path]::GetFileName($FilePath)) ($($_.Exception.Message))"; return $false }
+    try { Start-ScheduledTask -TaskName $name -ErrorAction Stop }
+    catch { Write-Host "WARN couldn't start the normal-level task ($($_.Exception.Message))"; return $false }
+    # 267011 (0x41303) is "has not run yet"; 267009 (0x41301) is "running"
+    $until = (Get-Date).AddSeconds($script:UnelevatedStartSeconds)
+    while ($true) {
+      $info = Get-ScheduledTaskInfo -TaskName $name -ErrorAction SilentlyContinue
+      $state = "$((Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue).State)"
+      if ($state -eq 'Running') { return $true }
+      if ($info -and @(267011, 267009) -notcontains $info.LastTaskResult) {
+        if ($info.LastTaskResult -eq 0) { return $true }
+        throw "The normal-level task couldn't start $FilePath (result $($info.LastTaskResult)); not starting it another way"
+      }
+      if ((Get-Date) -gt $until) { break }
+      Start-Sleep -Milliseconds 500
+    }
+    # Not run in time: remove the task, which drops a run still waiting and doesn't stop one that has just begun, then
+    # look for the program a while longer; one that started after all is named, never started a second time
+    Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue; $removed = $true
+    $lookUntil = (Get-Date).AddSeconds($script:LateStartLookSeconds)
+    do {
+      Start-Sleep -Seconds 1
+      $late = @(Get-StartedSince $FilePath $since $Arguments)
+      if ($late.Count) { throw "The normal-level task started $FilePath late (pid $($late.ProcessId -join ', ')), after this launch had stopped waiting ($($script:UnelevatedStartSeconds) s): it runs outside this launch's checks; close it and launch again" }
+    } until ((Get-Date) -gt $lookUntil)
+    Write-Host "WARN the normal-level task didn't run within $($script:UnelevatedStartSeconds) s (state $state); it was removed and nothing started in the $($script:LateStartLookSeconds) s after"
+    $false
+  } finally { if (-not $removed) { Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue } }
+}
+
+# Starts Studio Pro with its arguments (one string, already quoted), at normal level when this session is elevated
+# (SPB-206), so a normal-level launcher can still see it. If the normal-level start can't be made, it starts as before,
+# elevated, and says what that means.
+function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
+  if (Test-Elevated) {
+    if (Start-Unelevated $StudioPro $Arguments) { Write-Host "started at normal level (this session is elevated; SPB-206)"; return }
+    Write-Host "WARN starting Studio Pro elevated, as this session is: until it closes, a normal-level launcher (the studio boxes' sign-in opener, an unelevated shell) refuses to open another Studio Pro beside it"
+  }
+  if ($Arguments) { Start-Process $StudioPro -ArgumentList $Arguments | Out-Null } else { Start-Process $StudioPro | Out-Null }
+}
+
 # Starts Studio Pro on the app and waits until its .mpr.lock is rewritten after the launch and names a live studiopro.
 # The started process can hand over to another, so the lock is trusted, not the PID Start-Process returns; a lock
 # left from an earlier session doesn't count. Returns the owning process. A stale lock is removed first (SPB-120).
@@ -310,7 +436,7 @@ function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$M
   $lock = "$Mpr.lock"
   Remove-StaleLock $Mpr $Name
   $launched = Get-Date
-  Start-Process $StudioPro -ArgumentList (@($ArgList) + "`"$Mpr`"") | Out-Null
+  Start-StudioProProcess $StudioPro ((@($ArgList) + "`"$Mpr`"") -join ' ')
   $deadline = (Get-Date).AddMinutes(5); $owner = $null
   do {
     Start-Sleep -Seconds 3

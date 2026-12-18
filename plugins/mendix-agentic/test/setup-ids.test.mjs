@@ -41,6 +41,19 @@ test("mcpPort 7810: the model service's 8810 and the review page's port can't be
   } finally { p.done(); }
 });
 
+// SPB-122: the default id comes from the project's name; one that slugs to a Windows device name gets "-app"
+test("a project named Con or Nul doesn't get a Windows device name as its app id", () => {
+  const p = parent();
+  try {
+    for (const [folder, name, want, port] of [["ConProj", "Con", "con-app", 7820], ["NulProj", "NUL", "nul-app", 7822], ["Com1Proj", "com 1", "com-1", 7824], ["Lpt1Proj", "Lpt1", "lpt1-app", 7826]]) {
+      const w = p.ws(folder, { name, mcpPort: port });
+      const r = p.setup(w);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(p.auto(w).app, want, name);
+    }
+  } finally { p.done(); }
+});
+
 test("a neighbour's app id and ports, or an app's token on this machine, are never reused by default", () => {
   const p = parent();
   try {
@@ -333,7 +346,8 @@ test("--app must be able to name a token file; a key in a broken neighbour's tex
     const broken = p.ws("Broken", { mcpPort: 7791 });
     fs.writeFileSync(path.join(broken, ".claude", "mendix-project.json"), '{ "name": "Broken", "autonomous": { "app": "zeta", ');
     const w = p.ws("App", { mcpPort: 7790 });
-    for (const bad of ["../evil", "a/b", "x:y", "a..b"]) {
+    // SPB-122: a Windows device name can't name a file
+    for (const bad of ["../evil", "a/b", "x:y", "a..b", "CON", "nul", "COM1", "lpt9.x"]) {
       const r = p.setup(w, "--app", bad);
       assert.equal(r.status, 1, bad);
       assert.match(r.stderr, /can't name a model-service token/);

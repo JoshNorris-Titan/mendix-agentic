@@ -22,7 +22,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readSettings } from "../../../lib/settings.mjs";
-import { APP_NAME, isFullPath } from "../../../lib/model-token.mjs";
+import { isAppName, RESERVED_NAME, isFullPath } from "../../../lib/model-token.mjs";
 
 export const RESERVED_PORTS = [8080, 8090]; // Mendix's own (workspace-doctor.mjs MENDIX_RESERVED)
 const DEFAULT_REVIEW_PORT = 8810;
@@ -48,7 +48,7 @@ function readOff(ws, warn) {
     warn.push(`.claude/state/autonomous-app was written for ${rec?.workspace ?? "another workspace"}, not this one (a copy?); its id and ports are not this workspace's`);
     return null;
   }
-  if (typeof rec.app !== "string" || !APP_NAME.test(rec.app) || rec.app.includes("..")) {
+  if (!isAppName(rec.app)) {
     warn.push(`.claude/state/autonomous-app's app ${JSON.stringify(rec.app)} can't name a model-service token; it is ignored`);
     return null;
   }
@@ -289,7 +289,7 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData, tick
   if (given.app !== undefined) {
     app = given.app;
     // it names the token file: one plain file-name part (lib/model-token.mjs), never a path
-    if (!APP_NAME.test(app) || app.includes("..")) { refuse.push(`--app ${JSON.stringify(app)} can't name a model-service token: letters, digits, "-", "_", "." and spaces only`); return { ids: {}, refuse, warn }; }
+    if (!isAppName(app)) { refuse.push(`--app ${JSON.stringify(app)} can't name a model-service token: letters, digits, "-", "_", "." and spaces only, and not a Windows device name such as CON, NUL or COM1`); return { ids: {}, refuse, warn }; }
     const u = appUsers(app);
     // this workspace's own token is excluded from appUsers already (machine); a neighbour with the same id never is
     if (u.length) refuse.push(`--app ${app} is already ${u.join(", ")}; they would share one model-service token`);
@@ -298,7 +298,9 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData, tick
     const u = appUsers(app);
     if (u.length) warn.push(`autonomous.app ${app} is also ${u.join(", ")}; give one of them another with --app`);
   } else {
-    const base = slug(project.name ?? path.basename(ws)) || "app";
+    let base = slug(project.name ?? path.basename(ws)) || "app";
+    // a project named "Con" or "Nul" would slug to a Windows device name, which can't name a file (SPB-122)
+    if (RESERVED_NAME.test(base)) base = `${base}-app`;
     app = base;
     for (let i = 2; appUsers(app).length; i++) app = `${base}-${i}`;
     if (app !== base) warn.push(`app id ${base} is taken (${appUsers(base).join(", ")}), so this one is ${app}`);
