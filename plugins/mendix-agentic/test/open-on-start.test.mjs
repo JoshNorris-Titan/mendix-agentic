@@ -259,11 +259,11 @@ test("the lock is per Studio Pro version: two workspaces on one version share it
 });
 
 test("the launch command the session is told to run passes every shell guard, in Bash and PowerShell", async () => {
-  const { launchCommand } = await load();
+  const { launchCommand, waitCommand } = await load();
   const w = workspace(PROJECT);
   try {
-    for (const tool_name of ["Bash", "PowerShell"]) {
-      const event = { hook_event_name: "PreToolUse", tool_name, cwd: w.ws, tool_input: { command: launchCommand(w.ws) } };
+    for (const [tool_name, command] of [["Bash", launchCommand(w.ws)], ["PowerShell", launchCommand(w.ws)], ["Bash", waitCommand(7796, 25)], ["PowerShell", waitCommand(7796, 25)]]) {
+      const event = { hook_event_name: "PreToolUse", tool_name, cwd: w.ws, tool_input: { command } };
       for (const guard of ["guard-exec.mjs", "guard-vc.mjs", "builder-scope.mjs"]) {
         const r = spawnSync(process.execPath, [path.join(ROOT, "hooks", guard)], { input: JSON.stringify(event), encoding: "utf8", env: { ...clean(), CLAUDE_PROJECT_DIR: w.ws }, timeout: 60000 });
         assert.doesNotMatch(r.stdout, /"deny"|"ask"/, `${tool_name} ${guard}: ${r.stdout}`);
@@ -288,12 +288,98 @@ test("the messages name the app, the port, the command, and load the tools with 
   assert.match(say.closed("Demo", 7796, "11.12.6", cmd), /Don't open it yet/);
   for (const m of [say.closed("Demo", 7796, "11.12.6", cmd), say.needed("Demo", 7796, "11.12.6", cmd)]) {
     assert.doesNotMatch(m, /isn't open in Studio Pro/, "the ping only knows the app didn't answer");
-    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run node '.*mcp-ping\.mjs' 7796/);
+    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run this as a background shell command \(Bash with run_in_background\)[^\n]*\nnode '[^']*open-on-start\.mjs' --wait-for-app 7796 \d+\nIt runs node '[^']*mcp-ping\.mjs' 7796, and after each try that gets no answer pauses 20 seconds and tries again, for up to \d+ minutes/);
   }
   assert.match(say.needed("Demo", 7796, "11.12.6", cmd), /open it now/);
   const already = say.already("Demo", 7796);
-  assert.match(already, /mcp-ping\.mjs' 7796.*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp/s);
+  assert.match(already, /--wait-for-app 7796 \d+\nIt runs node '[^']*mcp-ping\.mjs' 7796.*"Answering\.".*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp.*didn't answer, tell Josh/s);
   assert.doesNotMatch(already, /undefined/);
+});
+
+// SPB-235: the session pings for as long as a launch can take (every wait to its limit), not a fixed 5 minutes.
+test("the session pings for the launch's whole budget, sized from the project's launch.lockWaitMinutes (SPB-235)", async () => {
+  const { say, launchCommand, pingMinutes, projectPingMinutes, LOCK_MS } = await load();
+  const OSP = path.join(ROOT, "skills", "open-studio-pro", "scripts");
+  const { REOPEN_STEPS_S, REOPEN_WORST_CASE_S } = await import(pathToFileURL(path.join(OSP, "revive.mjs")).href);
+  const { LOCK_WAIT_MAX_MINUTES, LOCK_WAIT_DEFAULT_MINUTES } = await import(pathToFileURL(path.join(ROOT, "lib", "settings.mjs")).href);
+  // the launch with the app's lock at its limit, summed here from revive's steps: the reopen less the close (a session's
+  // launch closes nothing), the app's lock at `minutes` (one sleep over)
+  const launchS = (minutes) => REOPEN_WORST_CASE_S - REOPEN_STEPS_S.close - REOPEN_STEPS_S.appLock + minutes * 60 + 3;
+  for (let m = 1; m <= LOCK_WAIT_MAX_MINUTES; m++) {
+    const got = pingMinutes(m);
+    assert.ok(got * 60 >= launchS(m), `${m} min wait: pings for ${got} min, a launch can take ${launchS(m)} s`);
+    assert.ok(got * 60 < launchS(m) + 60, `${m} min wait: rounded up to the minute, no more`);
+    assert.ok(got * 60 * 1000 < LOCK_MS, "never past the launch lock's own limit");
+  }
+  // well past the old 5 minutes, at the default and at the longest wait (about 25 and 30 minutes)
+  assert.ok(pingMinutes(LOCK_WAIT_DEFAULT_MINUTES) >= 24, `${pingMinutes(LOCK_WAIT_DEFAULT_MINUTES)}`);
+  assert.equal(pingMinutes(), pingMinutes(LOCK_WAIT_MAX_MINUTES));
+  assert.ok(pingMinutes(LOCK_WAIT_MAX_MINUTES) > pingMinutes(LOCK_WAIT_DEFAULT_MINUTES), "a longer wait, a longer window");
+  // a wrong value counts as the longest wait; the project's own is read from launch.lockWaitMinutes
+  for (const bad of [0, 16, 2.5, "10", null, undefined]) assert.equal(pingMinutes(bad), pingMinutes(LOCK_WAIT_MAX_MINUTES), String(bad));
+  assert.equal(projectPingMinutes({ launch: { lockWaitMinutes: 3 } }), pingMinutes(3));
+  assert.equal(projectPingMinutes({}), pingMinutes(LOCK_WAIT_MAX_MINUTES), "nothing read: the longest");
+  // the messages carry it: the project's own window for its launch and an app still loading, the longest for another
+  // launch already running (whose own wait isn't known)
+  const cmd = launchCommand("C:/ws"), own = pingMinutes(3), most = pingMinutes(LOCK_WAIT_MAX_MINUTES);
+  for (const m of [say.closed("Demo", 7796, "11.12.6", cmd, own), say.needed("Demo", 7796, "11.12.6", cmd, own)]) {
+    assert.doesNotMatch(m, /up to 5 minutes/);
+    assert.match(m, new RegExp(`still loading, or busy\\), don't launch: Wait until the app answers: run this as a background shell command \\(Bash with run_in_background\\)[^\\n]*\\nnode '[^']*open-on-start\\.mjs' --wait-for-app 7796 ${own}\\nIt runs [^\\n]*for up to ${own} minutes`));
+    assert.match(m, new RegExp(`\\n- Last line starts "Open\\.": Wait until the app answers: run this as a background shell command \\(Bash with run_in_background\\)[^\\n]*\\nnode '[^']*open-on-start\\.mjs' --wait-for-app 7796 ${own}\\nIt runs [^\\n]*for up to ${own} minutes`));
+    assert.match(m, new RegExp(`\\n- It says another launch is already running: Wait until the app answers: run this as a background shell command \\(Bash with run_in_background\\)[^\\n]*\\nnode '[^']*open-on-start\\.mjs' --wait-for-app 7796 ${most}\\nIt runs [^\\n]*for up to ${most} minutes`));
+  }
+  assert.match(say.already("Demo", 7796), new RegExp(`for up to ${most} minutes`));
+  assert.match(say.closed("Demo", 7796, "11.12.6", cmd), new RegExp(`for up to ${most} minutes`), "no window given: the longest");
+});
+
+// review of SPB-235: one background command waits for the app, not ~90 pings by hand
+test("--wait-for-app pings, pausing 20 s after each miss, until the app answers or the window runs out (SPB-235)", { timeout: 240000 }, async () => {
+  const { waitForApp, waitCommand, pingMinutes } = await load();
+  const pingMinutesMax = () => pingMinutes();
+  // a fake clock: each pause moves it on
+  const clock = () => { let t = 0; return { now: () => t, pause: async (ms) => { t += ms; } }; };
+  let c = clock(), pings = 0;
+  assert.equal(await waitForApp(7796, 25, { ...c, answers: async () => ++pings === 4 }), true, "answers on the 4th ping");
+  assert.equal(pings, 4);
+  assert.equal(c.now(), 3 * 20000, "a 20 s pause after each miss");
+  c = clock(); pings = 0;
+  assert.equal(await waitForApp(7796, 25, { ...c, answers: async () => { pings++; return false; } }), false);
+  assert.equal(pings, 75, "25 minutes of pings, 20 s apart, none started past the window");
+  assert.ok(c.now() < 25 * 60000);
+  // the command carries numbers only
+  assert.match(waitCommand(7796, 25), /^node '[^']*open-on-start\.mjs' --wait-for-app 7796 25$/);
+  // the arguments: whole decimal numbers only, a real port, 1 to 60 minutes (review round 2 of SPB-235)
+  const { waitArgs, WAIT_MAX_MINUTES } = await load();
+  assert.equal(WAIT_MAX_MINUTES, 60);
+  assert.ok(pingMinutesMax() <= WAIT_MAX_MINUTES, "the longest launch budget fits");
+  assert.deepEqual(waitArgs(["7796", "25"]), { port: 7796, minutes: 25 });
+  assert.deepEqual(waitArgs(["1", "1"]), { port: 1, minutes: 1 });
+  assert.deepEqual(waitArgs(["65535", "60"]), { port: 65535, minutes: 60 });
+  for (const bad of [["7796", "Infinity"], ["70000", "25"], ["0x1F", "25"], ["7796", "0x1F"], ["0", "25"], ["7796", "0"], ["7796", "61"], ["7796", "2.5"], ["7796", "1e1"], ["-1", "25"], ["7796", ""], ["7796"], [], [" 7796", "25"], ["7796", "NaN"]]) {
+    assert.equal(waitArgs(bad), null, JSON.stringify(bad));
+  }
+  // run as a command: bad arguments exit 2 at once, starting no wait
+  for (const bad of [["x", "5"], ["7796", "Infinity"], ["70000", "5"], ["0x1F", "5"]]) {
+    const r = spawnSync(process.execPath, [HOOK, "--wait-for-app", ...bad], { encoding: "utf8", timeout: 30000 });
+    assert.equal(r.status, 2, `${bad}: ${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, /Usage: open-on-start\.mjs --wait-for-app <port 1-65535> <minutes 1-60>/);
+  }
+  // and with no app on the port, one minute of tries ends with exit 1 and says so
+  const r = spawnSync(process.execPath, [HOOK, "--wait-for-app", "7", "1"], { encoding: "utf8", timeout: 150000 });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^The app didn't answer on MCP port 7 in 1 minute\.$/m);
+});
+
+test("session start tells a closed app's session the project's own ping window (SPB-235)", async () => {
+  const { pingMinutes } = await load();
+  const w = workspace({ ...PROJECT, launch: { lockWaitMinutes: 2 } });
+  try {
+    const r = run(w.ws, { source: "startup", session_id: "s1" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Demo isn't answering/);
+    assert.match(r.stdout, new RegExp(`\\n- Last line starts "Open\\.": Wait until the app answers: [^\\n]*\\nnode '[^']*' --wait-for-app 7 ${pingMinutes(2)}\\n`));
+    assert.doesNotMatch(r.stdout, /up to 5 minutes/);
+  } finally { w.done(); }
 });
 
 // ---- the session-start launch holds the machine-wide input lock ----------------------------------------
@@ -363,15 +449,29 @@ test("OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and o
   assert.equal(inputLockName({}), null);
 });
 
-test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why", { skip: !win, timeout: 180000 }, async () => {
+// A windowless PowerShell standing in for another agent: it takes the test mutex and says whether it got it in `ready`.
+// The answer is written beside it and renamed into place, so `ready` never exists empty: a reader that found it while
+// it was still being written read '' and failed with a full run beside it (SPB-232). It holds the lock while this test
+// process runs, for 10 minutes at most, well past any test here, and is killed in the test's finally.
+function standInAgent(name, ready) {
+  const tmp = `${ready}.tmp`;
+  return spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${tmp}', [string]$g); Move-Item -LiteralPath '${tmp}' -Destination '${ready}'; for ($i = 0; $i -lt 600 -and (Get-Process -Id ${process.pid} -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Seconds 1 }`], { windowsHide: true, stdio: "ignore" });
+}
+// Its answer, once there: up to 2 minutes, since PowerShell can take long to start on a loaded machine (SPB-232).
+async function standInHolds(ready) {
+  for (let i = 0; i < 1200 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(fs.existsSync(ready), "the stand-in agent never said whether it holds the lock (PowerShell didn't start in 2 minutes)");
+  return fs.readFileSync(ready, "utf8").trim();
+}
+
+test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why", { skip: !win, timeout: 300000 }, async () => {
   const w = workspace(PROJECT);
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
-  const holder = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}', [string]$g); Start-Sleep -Seconds 90`], { windowsHide: true, stdio: "ignore" });
+  const holder = standInAgent(name, ready);
   try {
-    for (let i = 0; i < 600 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
-    assert.equal(fs.readFileSync(ready, "utf8").trim(), "True", "the stand-in agent holds the lock");
+    assert.equal(await standInHolds(ready), "True", "the stand-in agent holds the lock");
     const l = recordingLauncher(w.ws);
     const r = launchWith(w.ws, { OPEN_ON_START_LAUNCHER: l.file, OPEN_ON_START_INPUT_LOCK_NAME: name });
     assert.equal(r.status, 3, r.stdout + r.stderr);
@@ -455,16 +555,15 @@ test("a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review r
 // revive's close and reopen as one locked step: the "Studio Pro" is a windowless node process this test starts.
 const dummyProc = () => spawn(process.execPath, Array.of("-e", "setTimeout(() => {}, 120000)"), { windowsHide: true, stdio: "ignore" });
 const aliveP = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
-test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 180000 }, async () => {
+test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 300000 }, async () => {
   const { lockedLaunch, LOCK_HELD_EXIT } = await import(pathToFileURL(LL2).href);
   const w = workspace(PROJECT);
   const target = dummyProc();
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
-  const holder = spawn("powershell.exe", Array.of("-NoProfile", "-NonInteractive", "-Command",
-    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}', [string]$g); Start-Sleep -Seconds 90`), { windowsHide: true, stdio: "ignore" });
+  const holder = standInAgent(name, ready);
   try {
-    for (let i = 0; i < 600 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+    assert.equal(await standInHolds(ready), "True", "the stand-in agent holds the lock");
     const l = recordingLauncher(w.ws);
     let run = lockedLaunch(l.file, w.ws, { lockName: name, closePid: target.pid, waitSeconds: 2 });
     let r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });

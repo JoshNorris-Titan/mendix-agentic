@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
+import { sessionCheckout, plainAppCheckout } from "../lib/session-checkout.mjs";
 
 export const LIMIT = 9500;
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "core.md");
@@ -51,9 +52,31 @@ export function gitRulesNote(dir) {
   return parts.length ? parts.join(" ") : null;
 }
 
+// SPB-233: a warning, or null, when the session's folder is the Mendix checkout or a folder inside it, instead of the
+// workspace (lib/session-checkout.mjs: a workspace's settings name the checkout; with no settings on the way up, only a
+// folder that plainly is an app; failing both, the session's own folder or its git repository's top holding an .mpr,
+// unless that folder is a real workspace). Files the session writes there (Claude Code's .claude/agent-memory/ among
+// them) sit inside the app and can be committed with it. Not said when the project keeps
+// .claude in its checkout on purpose (keepInCheckout), or at the top of a workspace that is its own checkout (checkout
+// ".", as the throwaway is; or a settings file there that doesn't parse, which session start reports instead).
+// `project`: the settings read from the session's folder, if any; without them the suite's rules weren't loaded either.
+// Known limit: a session started in the checkout doesn't read the workspace's .claude/settings.json, where the suite is
+// turned on, so this runs there only where the suite is turned on some other way (lib/session-checkout.mjs).
+export function checkoutNote(dir, project = null) {
+  const c = sessionCheckout(dir) || plainAppCheckout(dir);
+  if (!c || c.kept || c.ownCheckout) return null;
+  const where = c.inside ? `${c.checkout} is the app's checkout; this session's folder ${c.root} is inside it` : `${c.checkout} is the app's checkout`;
+  const ws = c.workspace ? `the workspace folder, ${c.workspace}` : "the workspace folder (the one with .claude/mendix-project.json, usually just above the checkout)";
+  const unloaded = project ? "" : " The project's settings and rules live in the workspace, so they weren't loaded for this session.";
+  return `mendix-agentic: WARNING: this session runs from the Mendix checkout (${where}), not the workspace. Anything written under this folder, Claude Code's .claude/agent-memory/ included, is inside the app and can be committed with it.${unloaded} Before any work, tell Josh in one line, write no files here, and ask him to start the session from ${ws}.`;
+}
+
 async function projectLines(dir, settings, project) {
   const { pending, unsavedNames } = summary(dir, project);
   const lines = [];
+  // first, so the session-start limit never cuts it
+  const inCheckout = checkoutNote(dir, project);
+  if (inCheckout) lines.push(inCheckout);
   if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${project.checkout}).`);
   // The project's own workflow, house style and any safety-floor exception, once per session (lib/settings.mjs).
   lines.push(...sessionNotes(project));
@@ -81,9 +104,10 @@ async function main() {
   try { core = fs.readFileSync(CORE, "utf8"); } catch {}
   const dir = projectDir(event);
   const settings = readSettings(dir);
-  if (settings && settings.error) { process.stdout.write(compose(core, sessionNotes(settings))); return; }
+  if (settings && settings.error) { process.stdout.write(compose(core, [checkoutNote(dir), ...sessionNotes(settings)].filter(Boolean))); return; }
   const project = loadProject(dir);
-  if (!project) return;
+  // not a suite workspace: quiet, unless it is a Mendix checkout a session was started in by mistake (SPB-233)
+  if (!project) { const note = checkoutNote(dir); if (note) process.stdout.write(note); return; }
   const lines = await projectLines(dir, settings, project);
   process.stdout.write(compose(core, lines));
 }
