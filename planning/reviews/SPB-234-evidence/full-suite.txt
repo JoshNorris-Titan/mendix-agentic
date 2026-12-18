@@ -1,0 +1,12 @@
+# node --test plugins/mendix-agentic/test/*.test.mjs at c30a1d9 (both SPB-229 and SPB-234; worktree agent-ab735d825507729bc)
+✔ reviewer guard on 11.17: a review agent's scripts may read, never write (2010.6215ms)
+ℹ lag-cut: passed on recording 1 of 3
+ℹ tests 1036
+ℹ suites 0
+ℹ pass 1030
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 1015056.4209
+failure marks: 0
