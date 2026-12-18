@@ -25,3 +25,4 @@ From SPB-198 (2026-12-18). stale-lock.test.mjs 'a live lock is refused and kept'
 - [ ] 
 
 ## Notes
+- 2026-12-18: SPB-198's pair 4 also failed stale-lock 'a lock naming a process that isn't running, or a running one that isn't Studio Pro, is stale: said and removed' in both concurrent runs; same cause likely (shared stand-in names).

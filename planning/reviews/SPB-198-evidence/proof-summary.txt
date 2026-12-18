@@ -8,8 +8,12 @@ pair 2  a: 957 / 1 (45m16s)   b: 956 / 2 (30m07s)   code of 23fae24
   Failures, outside this ticket: stale-lock "a live lock is refused and kept" (a and b), setup-ids "six waiters on a stale lock" (b).
 pair 3  a: 958 / 0 (22m07s)   b: 957 / 1 (31m42s)   code of 23fae24
   every SPB-198 test passed in both. Failure, outside this ticket: stale-lock "a live lock is refused and kept" (b).
-pair 4  after the review fixes: see proof-pair4-run-{a,b}.txt and the line below.
+pair 4  a: 957 / 1 (17m33s)   b: 956 / 2 (26m51s)   code of a779349 (after the review fixes)
+  every SPB-198 test passed in both, the lag test on its first recording each time. The lock's waiting line showed in both.
+  Failures, outside the listed tests: stale-lock "a lock naming a process that isn't running ... is stale" (a and b), and in
+  b screen-demo-live "the cut video lines up with the subtitles" (playwright: black lands -0.074 s off, bound 0.05; all four
+  flashes -0.06 to -0.09). That test is in the same file but has no retry; it failed in the 2026-12-17 baseline too.
 
-Plainly: 4 of the 6 concurrent runs in pairs 1-3 still failed, on tests outside this ticket in three of them
-(stale-lock "a live lock is refused and kept", setup-ids "six waiters"), and on the recorder-lag test (before its retry) in
-pair 1's run a. A full concurrent run is not yet all green.
+Plainly: 6 of the 8 concurrent runs still failed something. Five failed only on tests outside the listed ones
+(stale-lock, setup-ids, and once the line-up test); pair 1's run a failed the recorder-lag test before its retry existed.
+Every listed SPB-198 test passed in every run of pairs 2-4. A full concurrent run is not yet all green.

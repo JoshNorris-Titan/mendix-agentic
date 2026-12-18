@@ -25,3 +25,4 @@ From SPB-198 (2026-12-18). Under load, Playwright's recorder and the title card'
 - [ ] 
 
 ## Notes
+- 2026-12-18: SPB-198's pair 4 run b failed 'the cut video lines up with the subtitles' at a steady -0.074 s against its 0.05 bound (no retry there); it also failed in the 2026-12-17 baseline. Fix it with the card wait above, or give that test the recorder-lag test's treatment.

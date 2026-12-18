@@ -3,23 +3,20 @@
 
 # Backlog
 
-_214 tickets, 29 open._
+_214 tickets, 28 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 27 |
-| in-progress | 1 |
 | blocked | 1 |
-| done | 150 |
+| done | 151 |
 | cancelled | 35 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | in-progress | P3 | S |
+_Nothing in progress._
 
 ## Blocked
 
@@ -263,7 +260,7 @@ _cancelled · 0/9 done_
 | [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | done | P3 | S |
 | [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | done | P3 | S |
 | [SPB-197](SPB-197-old-proof-copies-on-studio-box-2-share-ameristar.md) | Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports | chore | backlog | P3 | S |
-| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | in-progress | P3 | S |
+| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | done | P3 | S |
 | [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | done | P3 | S |
 | [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | backlog | P3 | S |
 | [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | backlog | P2 | S |
@@ -468,6 +465,7 @@ _cancelled · 0/9 done_
 | [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | done | P3 | S |
 | [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | done | P3 | S |
 | [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | done | P3 | S |
+| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | done | P3 | S |
 | [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | done | P3 | S |
 | [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | done | P2 | S |
 | [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | done | P3 | S |
