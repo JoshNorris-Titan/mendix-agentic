@@ -241,3 +241,4 @@ Left out: SPB-201, 203 (need Josh's sign-in); SPB-075, 200 (wait on a real event
 - SPB-221: Josh retired Hubspot POC. RETIRED.md commit 4c7f032 pushed (via box 2 bundle); workspace moved to Documents\Titan\_archive\2026\Hubspot POC with move.ps1. GitHub repo not archived (ask). Closed.
 - hubspot-poc GitHub repo archived (Josh asked).
 - SPB-220: Josh chose Delete for all eight; done on the laptop (evidence SPB-220-evidence/deleted.txt), Hubspot POC's plugin records removed too. Closed.
+- timing reported: SPB-223 d4c82f2 (uia-find load allowance, unelevated-start unique tag + exit code, tutorial one retry on uncaptioned stretch only, lock wait documented in README). Pair: 4 targets pass in both; 2 other flakes filed. Fresh review running.

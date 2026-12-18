@@ -3,13 +3,13 @@
 
 # Backlog
 
-_230 tickets, 22 open._
+_231 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 15 |
+| backlog | 16 |
 | in-progress | 7 |
 | done | 173 |
 | cancelled | 35 |
@@ -296,6 +296,7 @@ _cancelled · 0/9 done_
 | [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | backlog | P3 | S |
 | [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | backlog | P3 | S |
 | [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | backlog | P3 | S |
+| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | backlog | P3 | S |
 
 ## Closed
 
