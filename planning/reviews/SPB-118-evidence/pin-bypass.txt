@@ -1,0 +1,10 @@
+copy: C:\Users\josh52\AppData\Local\Temp\spb118-pin-E5mlwL\mendix-agentic
+clean copy: exit 0, pass 1, fail 0
+convert-ui.ps1 + "$r = $main.findall($Desc, $Any)": exit 1, pass 0, fail 1; searches outside Find-Uia: $r = $main.findall($Desc, $Any)
+convert-ui.ps1 + "$r = $main.FINDFIRST($Desc, $Any)": exit 1, pass 0, fail 1; searches outside Find-Uia: $r = $main.FINDFIRST($Desc, $Any)
+convert-ui.ps1 + "$r = $main.FindAll.Invoke($Desc, $Any)": exit 1, pass 0, fail 1; searches outside Find-Uia: $r = $main.FindAll.Invoke($Desc, $Any)
+convert-ui.ps1 + "$r = $main.'FindAll'($Desc, $Any)": exit 1, pass 0, fail 1; searches outside Find-Uia: $r = $main.
+convert-ui.ps1 + "$r = $main.\"FindFirst\"($Desc, $Any)": exit 1, pass 0, fail 1; searches outside Find-Uia: $r = $main."FindFirst"($Desc, $Any)
+convert-ui.ps1 + "$f = $main.FindAll; $r = $f.Invoke($Desc, $Any)": exit 1, pass 0, fail 1; searches outside Find-Uia: $f = $main.FindAll; $r = $f.Invoke($Desc, $Any)
+convert-ui.ps1 + "      $found = @($el.FindAll($scope, $cond))": exit 1, pass 0, fail 1; searches outside Find-Uia: $found = @($el.FindAll($scope, $cond))
+uia.ps1 + a second copy of the allowed line: exit 1, pass 0, fail 1; the allowed line is there 2 times, not 1

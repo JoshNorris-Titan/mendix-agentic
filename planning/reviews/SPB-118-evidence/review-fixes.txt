@@ -1,0 +1,31 @@
+SPB-118 review fixes (studio-box-2, 2026-12-18), after the no-context review of 10e08a3; main merged first.
+
+1. Pin (test/uia-find.test.mjs): any member named FindAll / FindFirst in any case, quoted or not, called or not
+   (/\.\s*['"]?find(all|first)\b/i), comment-only lines skipped. Allowed lines pinned by file, exact text and count (1).
+   pin-bypass.txt: a temp copy of the plugin with its own tests; the copy's pin test passes clean and FAILS (exit 1) on
+   each of .findall(, .FINDFIRST(, .FindAll.Invoke(, .'FindAll'(, ."FindFirst"(, $f = $main.FindAll, the allowed line
+   in another file, and a second copy of it in uia.ps1 ("there 2 times, not 1"). The same cases run in the suite
+   ("the scan fails on a copy of the plugin with a bypass in it"). Known limit: a name built at run time.
+2. Nested Find-Uia: Find-Uia gives up with UiaGaveUpException (a TimeoutException); a Find-Uia whose filter throws one
+   passes it on at once, unretried, naming the inner search. Test: 3 FindAll calls (1 outer + 2 inner tries), not 6; a
+   Read-Uia timeout in a filter is still retried by its own search.
+3. Read-Uia $null -> $null (as $null.Current.X was); takes a pattern property object too; a misspelt property name
+   now says so instead of ArgumentNullException. Test added.
+4. Click helpers: Get-UiaAt (FromPoint), Get-UiaParent (TreeWalker.GetParent), Get-UiaId (RuntimeId via Read-Uia),
+   through Invoke-UiaCall: a timeout is a named TimeoutException, a gone element $null, never retried. Invoke-Menu,
+   Open-Menu and run-app.ps1 read ExpandCollapseState through Read-Uia. The limit (single calls, as bounded as the
+   client makes them) is in uia.ps1's header. Test added.
+
+Reviewer's stuck-window probe (probe-uia.ps1 / testwin.ps1, run from a copy; the WinForms label exposed only a number
+as its automation id, since WinForms control names don't reach UI Automation, so the window is now WPF, as Studio Pro
+is, with ids "message" and "OK"): probe-uia.out.txt.
+  Responsive: every helper answers as expected (message by id, Get-Message, Find-In OK, Read-Uia $null -> $null,
+  sign-in-box finds the box by name with its tree).
+  UI thread blocked 150 s (no process suspended): Get-ForegroundPid 4 ms. NO call timed out or threw:
+    Find-Uia inside the window: "ok 0 after 5 s"  (empty, not an error)
+    Find-Uia of the process's top windows: "ok 1 after 25 s"
+    sign-in-box.ps1: {"ok":true,"signIn":false,"windows":[]} after 46 s  <- a FALSE "absent": the box was there.
+  So against a busy WPF window the managed client gives empty answers after a while instead of 0x80131505: Find-Uia's
+  timeout handling doesn't see it, and the sign-in look can report "absent" for a hung Studio Pro (its contract is
+  "failed, never absent"). Not fixed here (outside the review's list): ticket below. A guard that needs no UI Automation
+  and sends nothing: user32 IsHungAppWindow on the process's windows before and after the look -> ok:false.

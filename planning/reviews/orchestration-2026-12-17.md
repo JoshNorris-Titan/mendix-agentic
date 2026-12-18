@@ -200,3 +200,4 @@ its files change).
   3. (Low) lag-cut test bound |lag| < 1.5 is nearly empty; tighten, and make "first recording" visible (no "recording 1 of 3 failed").
   4. (Note) isCardColour heuristic could latch on a dark-blue page.
   Live lag-cut and line-up tests not run by the reviewer. The reviewer removed a stale mx-screen-demo-live.lock (dead pid 16504). It may have left Chromium processes from its stopped run; it couldn't tell which were its own.
+- Main 9c83a25 (after C+G merge): agentic 1003/1010 (1 fail = unelevated-start 1 s window under load, passes alone 11/11; 6 skipped), starter 16/16. Evidence planning/reviews/wave3-evidence/.

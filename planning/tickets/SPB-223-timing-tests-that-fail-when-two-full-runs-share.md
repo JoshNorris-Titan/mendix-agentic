@@ -25,3 +25,4 @@ From wave 3 (2026-12-18), seen in concurrent full plugin runs: uia-find 'Find-Ui
 - [ ] 
 
 ## Notes
+- 2026-12-18: also seen on main 9c83a25 under load (two agents' test runs going): unelevated-start 'a task that hasn't run in time is removed...' got a late start inside its 1 s window; passes alone (11/11). `planning/reviews/wave3-evidence/main-9c83a25-agentic-suite.txt`.

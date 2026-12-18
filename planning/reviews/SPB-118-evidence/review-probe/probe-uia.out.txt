@@ -1,0 +1,21 @@
+﻿test window pid 14732 hwnd 15206234
+functions: Find-Uia,Read-Uia,Invoke-Uia,Find-TopMenu,Close-Menu,Get-ForegroundPid,Test-UiaTimeout,Test-UiaGone,Cond,Both
+ErrorActionPreference after load: Stop; UiaTries 2
+top windows of test pid: 1 (163 ms); names: Sign In
+hwnd via Read-Uia: 15206234 (type Int32); expected 15206234
+message -First: type AutomationElement; name 'Please enter the username and password for the version control server'
+absent -First is null: True
+absent all: count 0
+one match without @(): type AutomationElement
+rect: 20,20,360,170 type Rect
+IsValuePatternAvailable on a window (False expected): False; null element -> null: True; False
+Get-ForegroundPid 3396; UIA says 3396; process studiopro
+Get-Message: 'Please enter the username and password for the version control server'
+Find-In OK: OK
+sign-in-box responsive (918 ms): {"ok":true,"pid":14732,"signIn":true,"match":"name","windows":["Sign In"],"tree":[{"type":"ControlType.Window","name":"Sign In","id":""},{"type":"ControlType.Text","name":"Please enter the username and password for the version control server","id":"message"},{"type":"ControlType.Button","name":"OK","id":"OK"},{"type":"ControlType.Text","name":"OK","id":""}]}
+blocked/fgPid [Completed]: fg 3396 after 4 ms
+blocked/findInner [Completed]: ok 0 after 5 s
+blocked/findTop [Completed]: ok 1 after 25 s
+blocked/signIn [Completed]: {"ok":true,"pid":14732,"signIn":false,"match":null,"windows":[]} after 46 s
+temp lock files new: 
+exit 0 after 59 s

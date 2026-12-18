@@ -30,3 +30,8 @@ Never: suspending or freezing a process to provoke or end a wait (studio-box cra
 
 Recommendation (not done in SPB-118; a follow-up ticket): option 1 for Find-Uia's search (FindAll) only, with a
 limit around 20 s a try, if a real 11.17 slow-query is ever seen again; until then the current bounded tries stand.
+
+Addendum (review probe, review-fixes.txt): against a busy WPF window (as Studio Pro is) the managed client did not
+time out at all: it gave EMPTY answers after 5-46 s (a search of the window: 0 elements; the sign-in look: "absent").
+So a busy Studio Pro can read as "nothing there", which no retry catches; option 1 (UIA3 TransactionTimeout) or a
+Win32 IsHungAppWindow check around a look would turn that into a failure instead.
