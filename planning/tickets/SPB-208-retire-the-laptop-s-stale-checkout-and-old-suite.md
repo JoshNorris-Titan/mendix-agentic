@@ -2,7 +2,7 @@
 id: SPB-208
 title: "Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S
@@ -26,3 +26,4 @@ Split from SPB-122 (2026-12-18). The laptop's C:\Users\Josh\AppData\Local\spb-bo
 
 ## Notes
 - 2026-12-18 (wave 3, laptop over SSH): the laptop checkout's 9 uncommitted files were a 2.23.0 draft (plugin.json, CHANGELOG, README, hooks/after-tool.mjs, guard-vc.mjs, lib.mjs, private-value.ps1, two tests), saved as `planning/reviews/SPB-208-evidence/laptop-uncommitted.patch` (no secrets) and as stash@{0} "SPB-208: laptop uncommitted changes at 1cc2f1c (2.23.0 draft)...", then `git pull --ff-only` to 5191973 (clean). Searched checkouts, every account's plugin caches and marketplaces, scheduled tasks, env, processes, settings, workspaces' .claude and a ripgrep of C:\Users\Josh: nothing automatic or project-used reads spb-box; only hand-run probes in old caches (2.8.1, 2.13.0, 2.21.0, 2.25.0), the personal account's stale marketplace copy and spb-starter's work\tools\ms.mjs. The 9 *.model-token files were deleted; kickoff\ kept. studio-box-1 couldn't be checked: box 2's key is refused there (`Permission denied (publickey,...)`); split to SPB-219. Evidence: `planning/reviews/SPB-208-evidence/`.
+- 2026-12-18 close-out: discovered work filed as SPB-216 to SPB-221; nothing invalidated or deferred; no decision records.
