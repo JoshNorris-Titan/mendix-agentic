@@ -1,0 +1,28 @@
+# SPB-234 fix round 1 (review): guard-reviewers.mjs on a model-reviewer's script; the reason names only what is really there
+$ script: "(list-documents)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). list-documents is not a read command on Studio Pro 11.17, so the script counts as a write. List documents with (find-document Type Module) or (list-folder Module "Folder"), and modules with the list_modules tool. Report the finding instead.
+
+$ script: "(list-modules)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). list-modules is not a read command on Studio Pro 11.17, so the script counts as a write. List documents with (find-document Type Module) or (list-folder Module "Folder"), and modules with the list_modules tool. Report the finding instead.
+
+$ script: "(read (A B)) ; (list-documents)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a comment, which this check can't read past, so it counts as a write: send it without comments. Report the finding instead.
+
+$ script: "(read (A B)) #| (list-documents) |#"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a comment, which this check can't read past, so it counts as a write: send it without comments. Report the finding instead.
+
+$ script: "foo"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a form with no command name, so it counts as a write. Report the finding instead.
+
+$ script: "((list-documents))"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). The script has a form with no command name, so it counts as a write. Report the finding instead.
+
+$ script: "(let ((m 1)) (read (A B)))"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). let is not a read command on Studio Pro 11.17, so the script counts as a write. Report the finding instead.
+
+$ script: "(find-document Pages$Page Main) (list-documents) (create-module Z)"
+deny: BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). Report the finding instead.
+
+$ script: "(find-document Pages$Page Main) (list-folder Main \"Pages\")"
+allowed
+

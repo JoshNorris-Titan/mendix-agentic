@@ -1,0 +1,8 @@
+# SPB-229 fix round 1 (review): wording now matches the starter (resume from the ledger, no 'step 2'); an mpr of only spaces counts as empty
+--- mpr "":
+== checkout ==
+  WARN  app not created yet: no checkout C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main and mpr is empty in .claude/mendix-project.json, so the new-app starter is waiting for the checkout. Create the app in Studio Pro with its project directory C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main, then run /new-mendix-project in this workspace: it resumes from its ledger (work/setup.md), records the app's .mpr and carries on
+--- mpr "   ":
+  "mpr": "   ",
+== checkout ==
+  WARN  app not created yet: no checkout C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main and mpr is empty in .claude/mendix-project.json, so the new-app starter is waiting for the checkout. Create the app in Studio Pro with its project directory C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb229\New App POC\main, then run /new-mendix-project in this workspace: it resumes from its ledger (work/setup.md), records the app's .mpr and carries on
