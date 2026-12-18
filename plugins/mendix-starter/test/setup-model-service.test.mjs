@@ -107,3 +107,19 @@ test("the scheduled events are parked only when jobs.mjs is still refused, not b
   assert.match(jobs, /A setup run has both from its workspace step/);
   assert.match(read("scaffold-core-module", "SKILL.md"), /In a setup run both have what\s+they need from step 1/);
 });
+
+test("a Studio Pro --no-force couldn't close: the docs quote revive's own message and say what answering the save prompt does (SPB-139)", async () => {
+  const { notClosed } = await import("../../mendix-agentic/skills/open-studio-pro/scripts/revive.mjs");
+  const said = notClosed("<pid>");
+  const flat = (s) => s.replace(/\s+/g, " ");
+  const manual = flat(read("new-mendix-project", "reference", "manual-steps.md"));
+  const skill = flat(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "SKILL.md"), "utf8"));
+  for (const [name, doc] of [["manual-steps.md", manual], ["open-studio-pro SKILL.md", skill]]) {
+    assert.ok(doc.includes(`"${said}"`), `${name} quotes revive's message word for word`);
+    // the exact sentence, so a negation or a claim beyond SPB-097's evidence (only Discard was clicked) fails
+    assert.ok(doc.includes("Discard closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel leaves it open."), `${name}: what answering the prompt does`);
+    assert.ok(doc.includes("If no prompt is showing, Josh finishes what's open in Studio Pro and closes it himself."), `${name}: no prompt showing`);
+    assert.doesNotMatch(doc, /Save or Discard[^.]*closes/, `${name}: Save isn't claimed as proven`);
+  }
+  assert.doesNotMatch(manual, /once he has saved and closed/);
+});

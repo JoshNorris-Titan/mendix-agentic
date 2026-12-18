@@ -263,7 +263,8 @@ Branch changes in the Mendix checkout go through `version-control`, which runs g
 A project turns the suite on at project scope (`mendix-agentic@mendix-agentic`) and describes itself
 in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-link add-ons are in the
 `mendix-starter` plugin. Decisions behind every piece are in `docs/starter-decisions.md` at the
-repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`.
+repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`; a release also runs the
+starter's and `planning/tools`' tests (*Releasing*, step 2).
 
 ## The mirror (retired)
 
@@ -354,7 +355,17 @@ remove uninstalls the suite everywhere, so each real project then ran
    this repository's auto-push (the Stop hook, run with `--enabled`) commits and pushes nothing under
    `plugins/`, so a release half done is never pushed as an "Auto-update".
 2. Bump `version` in `plugins/mendix-agentic/.claude-plugin/plugin.json`, add its `CHANGELOG.md`
-   section (what a project gets, and anything it must do), and run the tests.
+   section (what a project gets, and anything it must do), and run the tests: every set, whichever plugin is
+   being released, since the starter and `planning/tools` load the suite's files. All must pass before tagging:
+
+   ```bash
+   node --test plugins/mendix-agentic/test/*.test.mjs
+   node --test plugins/mendix-starter/test/*.test.mjs
+   node --test planning/tools/*.test.mjs
+   ```
+
+   `planning/tools`' tests (`apps`, `fetch-log`, `open-app`, `studio-box`) aren't in either plugin's folder,
+   so a run of the plugin's tests alone misses them (two were failing unseen when 2.27.0 was released, SPB-130).
 3. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
    release from its tag, so the tag goes up only once `release` carries it. Remove the lock last:
 

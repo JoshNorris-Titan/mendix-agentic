@@ -168,4 +168,11 @@ proves it is this app's.
 
 **`--no-force` (the starter's final pass).** Close politely only: a Studio Pro still open after 20 s (a save prompt,
 or someone still in it) is left as it is, nothing is reopened, and it says to hand it to Josh (exit 1). Use it
-whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved.
+whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved. What it prints then is
+"studiopro pid <pid> didn't close when asked (a save prompt, or someone still working in it); nothing was
+force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again" (`NOT-CLOSED` is
+only the close step's internal marker; nobody sees it). The cause is usually Studio Pro's own save prompt, with the
+close it asked for still pending behind it, so Josh answers that prompt. Discard closed Studio Pro by itself (proven on
+11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel leaves it open. If no prompt is showing, Josh finishes
+what's open in Studio Pro and closes it himself. Then run it again; if Studio Pro is still open, it says so again and
+it goes back to Josh.

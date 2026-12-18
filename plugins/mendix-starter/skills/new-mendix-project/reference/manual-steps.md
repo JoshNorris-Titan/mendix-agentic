@@ -65,8 +65,15 @@ After Josh says Sitting B is done, Claude's final pass. First setup's approval i
 and it lacks the service), Claude asks Josh to confirm his Sitting B work is saved, or to close Studio
 Pro himself, and waits for his answer: Sitting B edits may be unsaved, and this is the one question the
 final pass asks. Only then `revive.mjs --model-service --no-force`, which asks Studio Pro to close and
-never force-stops it; if it says it didn't close (a save prompt), Claude hands it to Josh and runs it
-again once he has saved and closed. Then: whole-app `ped_check_errors` (below), app
+never force-stops it. If it couldn't close Studio Pro, it exits 1 and says "studiopro pid <pid> didn't
+close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened.
+Hand it to Josh: save and close it in Studio Pro, then run this again". The cause is usually Studio
+Pro's own save prompt, with the close still pending behind it: Claude asks Josh to answer it. Discard
+closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel
+leaves it open. If no prompt is showing, Josh finishes what's open in Studio Pro and closes it himself.
+Then Claude runs `revive.mjs --model-service --no-force` again, which opens it with the model service; if
+Studio Pro is still open, that run says so again and Claude hands it back to Josh.
+Then: whole-app `ped_check_errors` (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
 and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval.
 
