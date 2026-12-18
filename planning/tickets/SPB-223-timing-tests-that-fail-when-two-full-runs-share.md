@@ -2,7 +2,7 @@
 id: SPB-223
 title: Timing tests that fail when two full runs share a machine
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-220
 title: "Tidy the laptop's old suite caches, stale marketplace copy and 2.23.0 stash"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-218
 title: "Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

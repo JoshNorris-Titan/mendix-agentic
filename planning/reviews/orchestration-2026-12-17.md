@@ -205,3 +205,23 @@ its files change).
 - Concurrent pair 1 on 195a3d5: a and b each 1015/1021, 0 fail, 6 skipped; lag-cut passed on recording 1 of 3 in both; stale-lock and helpers passed. Pair 2 on 21e6265 (final) is running, then the starter suite. Then: release 2.37.0 + starter 2.3.4 (drafts in scratchpad changelog-2.37.0.md, changelog-2.3.4.md), notes review, close 116, 118, 136, 209-215, 222.
 - RELEASED 2026-12-18: mendix-agentic 2.37.0 + mendix-starter 2.3.4 at bf656f4 (main, release, both tags; ls-remote checked). Release-tree suites: agentic 1016/1022 0 fail 6 skipped, starter 16/16, planning 59/59 (wave3-evidence/release-2.37.0-*.txt). Pair 2 on 21e6265: a 1015/1022 (1 fail, SPB-223 unelevated-start), b 1016/1022 0 fail. Closed 118, 136, 209, 210, 211, 212, 213, 215, 222. Left: notes review (running), then close 116 and 214.
 - Notes review (no context): starter accurate; 2.37.0 needed fixes (sign-in check not a named timeout; ds-smoke CHECK/exit 1/USAGE/WRONG APP missing from must-do; FLAG scope; SPB-198 uncredited; 2.28.0 line; screen-demo card claims; outward-wording matcher). All fixed on main. Closed 116, 214. Wave 3 release done.
+
+## Wave 4 (2026-12-18): the remaining non-feature tickets
+
+Josh approved: 11.15 and 11.17 JDK settings changed on both boxes (backup first); studio-box-1 worked by way of the laptop
+(`ssh codingjosh` then `ssh studio-box-1`, checked working), including install.ps1 there; a decision page for SPB-220.
+Base: main 8edd9a5 (2.37.0 / 2.3.4 released).
+
+| Agent | Tickets | Where | Studio Pro |
+| --- | --- | --- | --- |
+| uia | SPB-224, SPB-225 | worktree | none (WPF test window) |
+| timing | SPB-223 | worktree | none |
+| sp-lane | SPB-226, then SPB-216 | worktree + box 2, box 1 Settings.sqlite | only lane: 11.17 proof copy, then 11.15 check |
+| doctor | SPB-217, SPB-218, SPB-221 | worktree, laptop over SSH | none |
+| box1 | SPB-219, SPB-204 | box 1 via laptop, box 2 | none |
+| orchestrator | SPB-220 | decision page, then laptop | none |
+
+Left out: SPB-201, 203 (need Josh's sign-in); SPB-075, 200 (wait on a real event); stories 034, 115, 125, 132, 191-193.
+
+### Log
+- 5 agents launched (uia, timing, sp-lane, doctor, box1). SPB-220 decision page: http://studio-box-2:8765/spb-220-laptop-tidy.html (sizes measured on the laptop, nothing changed); waiting on Josh's answers.

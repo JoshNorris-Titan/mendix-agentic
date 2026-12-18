@@ -2,7 +2,7 @@
 id: SPB-224
 title: The sign-in check says no box when Studio Pro is busy
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

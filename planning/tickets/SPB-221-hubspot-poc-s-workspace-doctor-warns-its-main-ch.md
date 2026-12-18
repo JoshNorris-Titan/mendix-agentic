@@ -2,7 +2,7 @@
 id: SPB-221
 title: "Hubspot POC's workspace doctor warns its main checkout folder is missing"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

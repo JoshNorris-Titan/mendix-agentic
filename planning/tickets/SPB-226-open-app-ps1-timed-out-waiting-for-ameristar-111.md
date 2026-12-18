@@ -2,7 +2,7 @@
 id: SPB-226
 title: "open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

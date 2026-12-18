@@ -2,7 +2,7 @@
 id: SPB-219
 title: Repeat SPB-208 and SPB-197 on studio-box-1
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

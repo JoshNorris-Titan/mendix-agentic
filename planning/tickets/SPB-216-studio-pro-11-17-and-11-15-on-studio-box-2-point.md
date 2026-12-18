@@ -2,7 +2,7 @@
 id: SPB-216
 title: "Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

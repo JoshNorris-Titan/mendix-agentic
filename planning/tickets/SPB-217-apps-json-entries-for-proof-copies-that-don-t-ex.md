@@ -2,7 +2,7 @@
 id: SPB-217
 title: "apps.json entries for proof copies that don't exist on studio-box-2"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
