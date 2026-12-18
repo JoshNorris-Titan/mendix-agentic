@@ -77,6 +77,10 @@ if (-not @($paths | Where-Object { Test-SamePath $_ $mpr }).Count) {
 if ($dry) { "WhatIf: would close $App's Studio Pro pid $id (its lock and command line name $mpr), asking its window to close; nothing closed"; exit 0 }
 
 $proc = try { Get-Process -Id $id -ErrorAction Stop } catch { "not open: $App (Studio Pro pid $id exited)"; exit 0 }
+# the pid was checked through Windows' process list; the process opened here must be that same one, not a later program
+# given the number after it exited (review of SPB-199): their start times agree
+$started = try { $proc.StartTime } catch { $null }
+if (-not $started -or -not $p.CreationDate -or [math]::Abs(($started - $p.CreationDate).TotalSeconds) -gt 1) { Stop-CloseApp "Studio Pro pid $id can't be shown to be the process that was checked (started $started, listed as started $($p.CreationDate)); not closing it" }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $AE = [Windows.Automation.AutomationElement]
 # The windows of the process other than its main window: a "save changes?" prompt, a message box (the suite's close-app.ps1)

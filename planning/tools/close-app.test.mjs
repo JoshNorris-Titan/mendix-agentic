@@ -75,9 +75,26 @@ test("a lock that names another app's Studio Pro is refused, naming that app; no
     const n = close(f, "mine", [sp(11, "studiopro.exe")]);
     assert.equal(n.status, 1, n.out);
     assert.match(n.out, /whose command line names no \.mpr by its full path/);
-    // a relative or 8.3 path can't be shown to be this app's: refused too
+    // a relative path can't be shown to be this app's: refused too
     const rel = close(f, "mine", [sp(11, "studiopro.exe \"mine\\App.mpr\"")]);
     assert.equal(rel.status, 1, rel.out);
+    // an 8.3 short path to the app's own .mpr (where the volume makes short names) is the same file: Windows PowerShell's
+    // .NET expands it to the long path, so it is this app's and would be closed; a short path to another .mpr still isn't
+    const longDir = path.join(f.root, "mine with a long folder name");
+    fs.mkdirSync(longDir);
+    const longMpr = path.join(longDir, "App.mpr"); fs.writeFileSync(longMpr, "");
+    const short = spawnSync("cmd.exe", ["/d", "/c", `for %I in ("${longMpr}") do @echo %~sI`], { encoding: "utf8" }).stdout.trim();
+    if (short && short.toLowerCase() !== longMpr.toLowerCase()) {
+      const cfg = JSON.parse(fs.readFileSync(f.config, "utf8")); cfg.apps.long = { mpr: longMpr, port: 7800 }; fs.writeFileSync(f.config, JSON.stringify(cfg));
+      lockFor(longMpr, 13);
+      const s83 = close(f, "long", [sp(13, `studiopro.exe "${short}"`)]);
+      assert.equal(s83.status, 0, s83.out);
+      assert.match(s83.out, /WhatIf: would close long's Studio Pro pid 13/);
+      lockFor(f.mine, 13);
+      const other83 = close(f, "mine", [sp(13, `studiopro.exe "${short}"`)]);
+      assert.equal(other83.status, 1, other83.out);
+      assert.match(other83.out, /names Studio Pro pid 13, which is long's Studio Pro \(.*App\.mpr\), not mine's; not closing it/);
+    } else test.diagnostic?.("no 8.3 short names on this volume; the short-path case wasn't run");
   } finally { f.done(); }
 });
 
@@ -120,6 +137,9 @@ test("an unknown app, or an entry with no mpr, stops with one line", { skip: !wi
 test("a real close asks the window to close and never forces the process", () => {
   const s = fs.readFileSync(script, "utf8");
   assert.match(s, /\$proc\.CloseMainWindow\(\)/);
+  // the process opened to close is the one checked: a pid Windows gave to a later program isn't closed (review of SPB-199)
+  assert.match(s, /\[math\]::Abs\(\(\$started - \$p\.CreationDate\)\.TotalSeconds\) -gt 1\) \{ Stop-CloseApp /);
+  assert.ok(s.indexOf("CreationDate).TotalSeconds) -gt 1") < s.indexOf("$proc.CloseMainWindow()"), "checked before asking it to close");
   assert.doesNotMatch(s, /\.Kill\(|Stop-Process|taskkill/i, "never a forced stop");
   // a prompt that shows is left open and reported, exit 1
   assert.match(s, /if \(\$open\.Count\) \{ "NOT closed: Studio Pro pid \$id is asking: [^\n]*; exit 1 \}/);
