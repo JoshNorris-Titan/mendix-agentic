@@ -361,6 +361,30 @@ test("--app must be able to name a token file; a key in a broken neighbour's tex
   } finally { p.done(); }
 });
 
+// SPB-214 review: a kept autonomous.app that isn't a string is refused the same way, and --app still gets past it
+test("a kept autonomous.app that isn't a string (7, true, {}, a list) is refused, not a crash, and --app gets past it", async () => {
+  const { pickIds } = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    for (const bad of [7, true, {}, ["x"]]) {
+      const picked = pickIds({ ws: path.join(p.dir, "nowhere"), project: { name: "X", mcpPort: 7840 }, prev: { app: bad }, localAppData: p.lad });
+      assert.deepEqual(picked.ids, {}, JSON.stringify(bad));
+      assert.match(picked.refuse.join("\n"), /can't name a model-service token.*--app/, JSON.stringify(bad));
+      const fixed = pickIds({ ws: path.join(p.dir, "nowhere"), project: { name: "X", mcpPort: 7840 }, prev: { app: bad }, given: { app: "fix7" }, localAppData: p.lad });
+      assert.deepEqual(fixed.refuse, [], JSON.stringify(bad));
+      assert.equal(fixed.ids.app, "fix7");
+    }
+    const w = p.ws("Seven", { mcpPort: 7842, autonomous: { app: 7, modelPort: 8842, reviewPort: 8843 } });
+    const r = p.setup(w);
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /REFUSED: autonomous\.app 7 in .*--app <id>/);
+    assert.doesNotMatch(r.stderr, /TypeError/);
+    const ok = p.setup(w, "--app", "fix7");
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(p.auto(w).app, "fix7");
+  } finally { p.done(); }
+});
+
 // SPB-214: a kept autonomous.app is checked as --app is; one that can't name a token is refused, naming --app
 test("a kept autonomous.app that is a Windows device name is refused, nothing is written, and --app gets past it", async () => {
   const { pickIds } = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
@@ -377,7 +401,7 @@ test("a kept autonomous.app that is a Windows device name is refused, nothing is
     const r = p.setup(w);
     assert.equal(r.status, 1, r.stdout);
     assert.match(r.stderr, /REFUSED: autonomous\.app "CON" in \.claude\/mendix-project\.json can't name a model-service token.*run setup again with --app <id>/);
-    assert.match(r.stderr, /nothing was changed/);
+    assert.match(r.stderr, /nothing in the workspace was changed/);
     assert.equal(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8"), before, "the settings are as they were");
     const ok = p.setup(w, "--app", "dev");
     assert.equal(ok.status, 0, ok.stderr);
