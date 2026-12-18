@@ -1,0 +1,36 @@
+SPB-139 evidence, worktree /c/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-abfec7980325aa7be, Fri Dec 18 00:06:09 CST 2026
+$ node --test plugins/mendix-starter/test/*.test.mjs
+✔ every jobs.mjs event-new line in the starter is whole, uses only flags event-new knows, and is one jobs.mjs accepts (156.8505ms)
+✔ the checks above catch what they're for: a cut command, an unknown flag, and --enabled on a new event (0.7138ms)
+✔ the starter's two events have the schedules it promises (117.3618ms)
+✔ no starter doc hands a scheduled event to Josh as Sitting B2, or says the events can't be made (79.1115ms)
+✔ the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the model-service settings and a launch that starts the service (916.5623ms)
+✔ setup's skills reopen Studio Pro with the model service and start and end setup's approval, with scripts the suite has (34.5831ms)
+✔ the scheduled events are parked only when jobs.mjs is still refused, not because setup lacks the service or the approval (8.433ms)
+✔ a Studio Pro --no-force couldn't close: the docs quote revive's own message and say Josh only answers the save prompt (SPB-139) (37.1583ms)
+✔ a new app's settings hold none of the retired settings (51.1694ms)
+✔ the workspace templates and every shipped file say nothing about the retired design copy (648.9473ms)
+✔ every gate the starter names is one of the six (577.6117ms)
+✔ settings come from the suite's reader: the checkout defaults to main (597.4673ms)
+✔ no settings file, or one that doesn't parse, fails; a parent folder's file is never used (1333.64ms)
+✔ setProjectSetting writes one field, keeping every other field, the BOM, line endings and indent (10.4535ms)
+✔ a settings field set to something other than a block is never overwritten (37.0296ms)
+✔ the settings template carries no git rules, and it and scaffold check 2 describe ask rules (1.5316ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3996.7897
+
+$ node --test plugins/mendix-agentic/test/open-on-start.test.mjs plugins/mendix-agentic/test/revive.test.mjs
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185279.7604

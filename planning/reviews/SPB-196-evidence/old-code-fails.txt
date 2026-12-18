@@ -1,0 +1,28 @@
+$ node --test --test-name-pattern=prunes test/setup-ids.test.mjs   # setup.mjs and setup-ids.mjs at ec7651e (before SPB-196)
+✖ setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone (768.8138ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1332.7876
+
+✖ failing tests:
+
+test at test\setup-ids.test.mjs:428:1
+✖ setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone (768.8138ms)
+  AssertionError [ERR_ASSERTION]: gone.json is removed
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a0b5607544ca393cf/plugins/mendix-agentic/test/setup-ids.test.mjs:451:60)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

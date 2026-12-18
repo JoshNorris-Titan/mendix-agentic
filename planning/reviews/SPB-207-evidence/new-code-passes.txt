@@ -1,0 +1,11 @@
+$ node --test --test-name-pattern="SPB-207|re-tier with tier|as autonomous/SKILL.md" test/unit-gate.test.mjs test/setup-ids.test.mjs   # new code
+✔ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (28.8993ms)
+✔ a re-tier with tier right before the word refuses; the docs' unread example really isn't read (13.9545ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 809.3428

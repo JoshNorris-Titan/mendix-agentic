@@ -1,0 +1,3 @@
+== new test against the OLD apps.json (HEAD ac52aeb)
+  AssertionError [ERR_ASSERTION]: ameristar-1115-a opens the same .mpr as ameristar-1115-proof (C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr)
+== with the change

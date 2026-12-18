@@ -1,0 +1,9 @@
+✔ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (3615.9196ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40256.5619

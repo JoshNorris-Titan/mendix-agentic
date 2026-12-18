@@ -1,0 +1,27 @@
+$ node --test test/setup-ids.test.mjs
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (460.7257ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (1352.7442ms)
+✔ two workspaces on one machine, not beside each other, get different review ports (2343.5673ms)
+✔ the machine's list: a workspace listed under another spelling is itself (541.093ms)
+✔ the machine's list: an entry written with a byte-order mark still counts (49.4966ms)
+✔ six setups at once, each in its own folder, get six different review ports (1473.6658ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (301.5533ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (9388.3779ms)
+✔ the setup lock: an owner that was taken over lets the new owner's lock be (954.6822ms)
+✔ a given app id or port that collides is refused and nothing is written (1875.1949ms)
+✔ values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes (1419.7476ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (1852.5128ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (757.7809ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (4847.2315ms)
+✔ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (4750.5239ms)
+✔ --off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's (7787.1609ms)
+✔ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (2048.3518ms)
+✔ setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone (1665.815ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44269.7785

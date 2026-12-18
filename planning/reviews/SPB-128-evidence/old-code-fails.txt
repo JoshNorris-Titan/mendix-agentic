@@ -1,0 +1,459 @@
+# New SPB-128 tests run against HEAD ac52aeb's restructure.mjs, prove-restructure.mjs and repro-module-hang.mjs (git archive HEAD into a scratch folder; restructure.mjs given stub exports HOLD_DAYS/ageOutHolds/dropEmptyHold so the file loads)
+# node --test --test-reporter=spec plugins/mendix-agentic/test/restructure-modules.test.mjs planning/tools/probe-themesource.test.mjs
+✔ only the folders the run made, of modules no longer in the model, are removed (39.4931ms)
+✖ a probe name that leads out of themesource is refused, not removed (9.3281ms)
+✖ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (22.6387ms)
+✖ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (12.0659ms)
+✔ paced: a write right after a module create or delete waits out the 15 s; other writes don't start the wait (21.8039ms)
+✔ paced: a module call that fails still counts (it may land), and a second wrapper of the same model shares the clock (0.6749ms)
+✔ apply a module delete: the checks start 15 s after it, and its themesource folder is held out of the checkout (77.6393ms)
+✔ undo a module delete: the module comes back 15 s after the delete, and so does its own themesource folder (147.8077ms)
+✔ a rollback right after a module delete waits before making the module again (44.9367ms)
+✔ a deleted module with no themesource folder, or one whose name a module still has, holds nothing (17.461ms)
+✔ the checkout's folder can't all be removed (a file held open): it is put back whole, and nothing is left held (23.7598ms)
+✔ apply and undo wait out the gap even when they fail (12.2849ms)
+✔ undo over a folder with files the module's own hasn't: that folder is set aside, not deleted (37.4263ms)
+✔ a second plan holding into the same hold folder doesn't write over the first's copy; a relative hold folder is made absolute (30.484ms)
+✔ a document delete starts no wait and holds no folder (4.5095ms)
+✖ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (6.0601ms)
+✖ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (1.4905ms)
+✖ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (22.0812ms)
+✖ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (62.9575ms)
+✖ apply records when it finished; an undo after the hold aged out says why the folder can't come back (48.6074ms)
+✖ dropEmptyHold removes a hold with only empty folders and keeps one with a file (17.5769ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 12
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 926.1122
+
+✖ failing tests:
+
+test at planning\tools\probe-themesource.test.mjs:30:1
+✖ a probe name that leads out of themesource is refused, not removed (9.3281ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/planning/tools/probe-themesource.test.mjs:32:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /REFUSED/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at planning\tools\probe-themesource.test.mjs:39:3
+✖ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (22.6387ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import \{[^}]*\bpaced\b[^}]*\} from "\.\.\/\.\.\/plugins\/mendix-agentic\/skills\/autonomous\/scripts\/restructure\.mjs"/. Input:
+  
+  "// SPB-037 proof: delete, rename and move through the suite's restructure.mjs (its library, the same code the command\n" +
+    '// runs) on a throwaway or a proof copy only, never a real checkout. The app must be open with open-app.ps1 (it starts\n' +
+    "// the model service). Each case: build its fixtures, plan, apply, check the plan's report is what the case expects, read\n" +
+    '// back (nothing left pointing at a gone name), error-check every touched document over MCP, undo, and check every unit\n' +
+    '// the plan touched is back exactly as it was. Evidence: planning/reviews/<--evidence, default spb-037-evidence>/<app>.json.\n' +
+    '// SPB-040 added nanoflows, snippets, enumerations and constants (cases nf-*, sn-*, en-*, co-*) and `mx check` after\n' +
+    "// apply and after undo (no error the app didn't already have): the connection can't check snippets or app settings.\n" +
+    '//   node planning/tools/prove-restructure.mjs <app key in apps.json> [--evidence <dir>] [case | prefix* ...]\n' +
+    'import { execFileSync } from "node:child_process";\n' +
+    'import crypto from "node:crypto";\n' +
+    'import fs from "node:fs";\n' +
+    'import path from "node:path";\n' +
+    'import { fileURLToPath } from "node:url";\n' +
+    'import { makePlan, applyPlan, applyChecked, cliChecks, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";\n' +
+    'import { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";\n' +
+    'import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";\n' +
+    'import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";\n' +
+    'import { loadApps, planToken } from "./apps.mjs";\n' +
+    '\n' +
+    'const argv = process.argv.slice(2);\n' +
+    'const evAt = argv.indexOf("--evidence");\n' +
+    'const evidence = evAt >= 0 ? argv.splice(evAt, 2)[1] : "spb-037-evidence";\n' +
+    'const [app, ...only] = argv;\n' +
+    'const want = (name) => !only.length || only.some((o) => (o.endsWith("*") ? name.startsWith(o.slice(0, -1)) : o === name));\n' +
+    'if (!app) { console.error("usage: node prove-restructure.mjs <app> [case ...]"); process.exit(2); }\n' +
+    'const here = path.dirname(fileURLToPath(import.meta.url));\n' +
+    'const apps = loadApps();\n' +
+    'const A = apps.apps[app];\n' +
+    'const version = A.version ?? apps.version;\n' +
+    'const mprDir = path.dirname(A.mpr);\n' +
+    'const [port, token] = planToken(app);\n' +
+    'async function ms(method, p, body) {\n' +
+    '  let r;\n' +
+    '  // a stalled save names its call (SPB-042 looks for the cause)\n' +
+    '  try { r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) }); }\n' +
+    '  catch (e) { throw new Error(`${method} ${p}${body?.unitJson ? ` (${body.unitJson.$Type} ${body.unitJson.name ?? ""})` : ""}: ${e.message}`); }\n' +
+    '  const text = await r.text();\n' +
+    '  if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);\n' +
+    '  try { return JSON.parse(text); } catch { return text; }\n' +
+    '}\n' +
+    'const m = {\n' +
+    '  all: () => ms("GET", "/model/units"),\n' +
+    '  list: (t) => ms("GET", `/model/units?documentType=${encodeURIComponent(t)}`),\n' +
+    '  get: (id) => ms("GET", `/model/unit/by-id/${id}`),\n' +
+    '  async ops(unitId, operations) { const contextId = crypto.randomUUID(); await ms("POST", "/model/operations", { contextId, operations }); await ms("PUT", `/model/unit/by-id/${unitId}`, { contextId }); },\n' +
+    '  remove: (id) => ms("DELETE", `/model/unit/by-id/${id}`),\n' +
+    '  createAs: (unitJson, containerId) => ms("POST", "/model/units", { unitJson, containerId }),\n' +
+    '  async moduleId(name) { const x = (await m.list("Projects$Module")).find((u) => u.name === name); if (!x) throw new Error(`no module ${name}`); return x.$ID; },\n' +
+    '};\n' +
+    'const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));\n' +
+    '\n' +
+    '// ---- error check over MCP, shape by version, a stale/odd answer retried ----\n' +
+    'const { rpc } = await connect(A.port);\n' +
+    'async function errorCheck(entries) {\n' +
+    '  const out = {};\n' +
+    '  for (const e of entries) {\n' +
+    '    const [type, name] = e.split(/:(?=[^:]+$)/);\n' +
+    `    // 11.12.6: "No API registered for unit type 'Pages$Snippet'" (SPB-040); mx check covers it\n` +
+    '    if (type === "Pages$Snippet" && !version.startsWith("11.15")) { out[e] = "MX CHECK ONLY"; continue; }\n' +
+    '    let text = "";\n' +
+    '    for (let i = 0; i < 4; i++) {\n' +
+    '      await wait(i ? 6 : 4);\n' +
+    '      const args = version.startsWith("11.15") ? { filters: { documentType: type, documentNamePrefix: name } } : { documents: [{ documentType: type, documentName: name }] };\n' +
+    '      { const r = await rpc("tools/call", { name: "ped_check_errors", arguments: args }); text = (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\\n"); }\n' +
+    '      if (/No errors found\\./.test(text)) break;\n' +
+    '    }\n' +
+    '    const cid = /Check ID: (\\d+)/.exec(text)?.[1];\n' +
+    '    if (cid && !/No errors found\\./.test(text)) {\n' +
+    '      const r = await rpc("tools/call", { name: "ped_check_errors", arguments: { pagination: { checkId: Number(cid), offset: 0, size: 20 } } });\n' +
+    '      text += "\\n" + (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\\n");\n' +
+    '    }\n' +
+    '    out[e] = /No errors found\\./.test(text) ? "CLEAN" : text.slice(0, 3000);\n' +
+    '  }\n' +
+    '  return out;\n' +
+    '}\n' +
+    '// whole-app check on the saved .mpr (it lands a few seconds after a write): the error lines\n' +
+    'const mxExe = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;\n' +
+    'async function mxErrors() {\n' +
+    '  await wait(6);\n' +
+    '  let text;\n' +
+    '  // mx exits non-zero when the app has errors; a missing exe, a time-out or a crash is a failure, not a clean app\n' +
+    '  try { text = execFileSync(mxExe, ["check", A.mpr], { encoding: "utf8", timeout: 300000 }); }\n' +
+    '  catch (e) { if (e.code === "ENOENT" || e.signal) throw new Error(`mx check didn\'t run: ${e.code ?? e.signal}`); text = `${e.stdout ?? ""}${e.stderr ?? ""}`; }\n' +
+    "  if (!/Checking app for errors/.test(text)) throw new Error(`mx check didn't check the app: ${text.slice(-300)}`);\n" +
+    '  return text.split(/\\r?\\n/).filter((l) => /^\\[error\\]/.test(l.trim())).map((l) => l.trim());\n' +
+    '}\n' +
+    'let mxBaseline = null;\n' +
+    'const mxNew = async () => (await mxErrors()).filter((l) => !mxBaseline.includes(l));\n' +
+    '\n' +
+    "// ---- fixtures: flows built from the app's own units (start -> calls -> end) ----\n" +
+    'const all0 = await m.all();\n' +
+    'const userModule = all0.find((u) => u.$Type === "Projects$Module" && !u.fromAppStore && u.name !== "System" && all0.some((x) => x.$ModuleName === u.name && x.$Type === "Microflows$Microflow")).name;\n' +
+    'const templ = all0.find((u) => u.$Type === "Microflows$Microflow" && u.flows?.length === 1 && u.microflowReturnType?.$Type === "DataTypes$VoidType" && !u.objectCollection.objects.some((o) => o.returnValue));\n' +
+    'const callAct = all0.flatMap((u) => u.objectCollection?.objects ?? []).find((o) => o.action?.$Type === "Microflows$MicroflowCallAction");\n' +
+    'if (!templ || !callAct) throw new Error("the app has no simple microflow or call activity to build fixtures from");\n' +
+    '// start -> the given activities -> end, from template `t` (a microflow or a nanoflow)\n' +
+    'function chainFlow(t, name, acts) {\n' +
+    '  const u = freshIds(t); u.name = name; u.documentation = "";\n' +
+    `  if (u.$Type === "Microflows$Nanoflow") u.allowedModuleRoles = []; // its module's roles don't exist in the fixture module\n` +
+    '  const objs = u.objectCollection.objects.filter((o) => ["Microflows$StartEvent", "Microflows$EndEvent"].includes(o.$Type));\n' +
+    '  const start = objs.find((o) => o.$Type === "Microflows$StartEvent"), end = objs.find((o) => o.$Type === "Microflows$EndEvent");\n' +
+    '  const chain = [start];\n' +
+    '  acts.forEach((a, i) => { a.relativeMiddlePoint = { x: start.relativeMiddlePoint.x + 150 * (i + 1), y: start.relativeMiddlePoint.y }; objs.push(a); chain.push(a); });\n' +
+    '  end.relativeMiddlePoint = { x: start.relativeMiddlePoint.x + 150 * (acts.length + 1), y: start.relativeMiddlePoint.y }; chain.push(end);\n' +
+    '  const ft = (t.flows ?? [])[0] ?? templ.flows[0]; u.objectCollection.objects = objs; u.flows = [];\n' +
+    '  for (let i = 0; i < chain.length - 1; i++) { const f = freshIds(ft); f.origin = chain[i].$ID; f.destination = chain[i + 1].$ID; u.flows.push(f); }\n' +
+    '  return u;\n' +
+    '}\n' +
+    'const mfCall = (q) => { const a = freshIds(callAct); a.action.microflowCall.microflow = q; a.action.microflowCall.parameterMappings = []; a.action.useReturnVariable = false; a.action.outputVariableName = ""; a.caption = q; a.autoGenerateCaption = false; return a; };\n' +
+    'const flow = (name, calls = []) => chainFlow(templ, name, calls.map(mfCall));\n' +
+    'const mk = async (mod, name, calls) => m.createAs(flow(name, calls), await m.moduleId(mod));\n' +
+    '\n' +
+    "// SPB-040 fixtures: a nanoflow, a snippet, an enumeration, a constant, each copied from the app's own\n" +
+    'const need = (x, what) => { if (!x) throw new Error(`the app has no ${what} to build SPB-040 fixtures from`); return x; };\n' +
+    'const objectsOf = (type) => all0.flatMap((u) => u.objectCollection?.objects ?? []).find((o) => o.action?.$Type === type);\n' +
+    'const smallest = (xs) => xs.sort((a, b) => JSON.stringify(a).length - JSON.stringify(b).length)[0];\n' +
+    'const nfTempl = smallest(all0.filter((u) => u.$Type === "Microflows$Nanoflow" && u.microflowReturnType?.$Type === "DataTypes$VoidType" && u.flows?.length && !u.objectCollection.objects.some((o) => o.$Type === "Microflows$MicroflowParameterObject")));\n' +
+    'const nfCallAct = objectsOf("Microflows$NanoflowCallAction");\n' +
+    'const logAct = objectsOf("Microflows$LogMessageAction");\n' +
+    'const snTempl = smallest(all0.filter((u) => u.$Type === "Pages$Snippet" && !u.parameters?.length && !u.entity));\n' +
+    'const snCallW = (() => { let w; const f = (v) => { if (w || !v || typeof v !== "object") return; if (v.$Type === "Pages$SnippetCallWidget") { w = v; return; } Object.values(v).forEach(f); }; all0.forEach(f); return w; })();\n' +
+    'const enTempl = smallest(all0.filter((u) => u.$Type === "Enumerations$Enumeration" && u.$ModuleName !== "System" && u.values?.length));\n' +
+    'const coTempl = smallest(all0.filter((u) => u.$Type === "Constants$Constant" && u.type?.$Type === "DataTypes$StringType"));\n' +
+    'const pageTempl = all0.find((u) => u.$Type === "Pages$Page" && u.$ModuleName === userModule);\n' +
+    'const nfCall = (q) => { const a = freshIds(need(nfCallAct, "nanoflow call")); a.action.nanoflowCall.nanoflow = q; a.action.nanoflowCall.parameterMappings = []; '... 26608 more characters
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/planning/tools/probe-themesource.test.mjs:41:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '// SPB-037 proof: delete, rename and move through the suite\'s restructure.mjs (its library, the same code the command\n// runs) on a throwaway or a proof copy only, never a real checkout. The app must be open with open-app.ps1 (it starts\n// the model service). Each case: build its fixtures, plan, apply, check the plan\'s report is what the case expects, read\n// back (nothing left pointing at a gone name), error-check every touched document over MCP, undo, and check every unit\n// the plan touched is back exactly as it was. Evidence: planning/reviews/<--evidence, default spb-037-evidence>/<app>.json.\n// SPB-040 added nanoflows, snippets, enumerations and constants (cases nf-*, sn-*, en-*, co-*) and `mx check` after\n// apply and after undo (no error the app didn\'t already have): the connection can\'t check snippets or app settings.\n//   node planning/tools/prove-restructure.mjs <app key in apps.json> [--evidence <dir>] [case | prefix* ...]\nimport { execFileSync } from "node:child_process";\nimport crypto from "node:crypto";\nimport fs from "node:fs";\nimport path from "node:path";\nimport { fileURLToPath } from "node:url";\nimport { makePlan, applyPlan, applyChecked, cliChecks, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";\nimport { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";\nimport { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";\nimport { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";\nimport { loadApps, planToken } from "./apps.mjs";\n\nconst argv = process.argv.slice(2);\nconst evAt = argv.indexOf("--evidence");\nconst evidence = evAt >= 0 ? argv.splice(evAt, 2)[1] : "spb-037-evidence";\nconst [app, ...only] = argv;\nconst want = (name) => !only.length || only.some((o) => (o.endsWith("*") ? name.startsWith(o.slice(0, -1)) : o === name));\nif (!app) { console.error("usage: node prove-restructure.mjs <app> [case ...]"); process.exit(2); }\nconst here = path.dirname(fileURLToPath(import.meta.url));\nconst apps = loadApps();\nconst A = apps.apps[app];\nconst version = A.version ?? apps.version;\nconst mprDir = path.dirname(A.mpr);\nconst [port, token] = planToken(app);\nasync function ms(method, p, body) {\n  let r;\n  // a stalled save names its call (SPB-042 looks for the cause)\n  try { r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) }); }\n  catch (e) { throw new Error(`${method} ${p}${body?.unitJson ? ` (${body.unitJson.$Type} ${body.unitJson.name ?? ""})` : ""}: ${e.message}`); }\n  const text = await r.text();\n  if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);\n  try { return JSON.parse(text); } catch { return text; }\n}\nconst m = {\n  all: () => ms("GET", "/model/units"),\n  list: (t) => ms("GET", `/model/units?documentType=${encodeURIComponent(t)}`),\n  get: (id) => ms("GET", `/model/unit/by-id/${id}`),\n  async ops(unitId, operations) { const contextId = crypto.randomUUID(); await ms("POST", "/model/operations", { contextId, operations }); await ms("PUT", `/model/unit/by-id/${unitId}`, { contextId }); },\n  remove: (id) => ms("DELETE", `/model/unit/by-id/${id}`),\n  createAs: (unitJson, containerId) => ms("POST", "/model/units", { unitJson, containerId }),\n  async moduleId(name) { const x = (await m.list("Projects$Module")).find((u) => u.name === name); if (!x) throw new Error(`no module ${name}`); return x.$ID; },\n};\nconst wait = (s) => new Promise((r) => setTimeout(r, s * 1000));\n\n// ---- error check over MCP, shape by version, a stale/odd answer retried ----\nconst { rpc } = await connect(A.port);\nasync function errorCheck(entries) {\n  const out = {};\n  for (const e of entries) {\n    const [type, name] = e.split(/:(?=[^:]+$)/);\n    // 11.12.6: "No API registered for unit type \'Pages$Snippet\'" (SPB-040); mx check covers it\n    if (type === "Pages$Snippet" && !version.startsWith("11.15")) { out[e] = "MX CHECK ONLY"; continue; }\n    let text = "";\n    for (let i = 0; i < 4; i++) {\n      await wait(i ? 6 : 4);\n      const args = version.startsWith("11.15") ? { filters: { documentType: type, documentNamePrefix: name } } : { documents: [{ documentType: type, documentName: name }] };\n      { const r = await rpc("tools/call", { name: "ped_check_errors", arguments: args }); text = (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\\n"); }\n      if (/No errors found\\./.test(text)) break;\n    }\n    const cid = /Check ID: (\\d+)/.exec(text)?.[1];\n    if (cid && !/No errors found\\./.test(text)) {\n      const r = await rpc("tools/call", { name: "ped_check_errors", arguments: { pagination: { checkId: Number(cid), offset: 0, size: 20 } } });\n      text += "\\n" + (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\\n");\n    }\n    out[e] = /No errors found\\./.test(text) ? "CLEAN" : text.slice(0, 3000);\n  }\n  return out;\n}\n// whole-app check on the saved .mpr (it lands a few seconds after a write): the error lines\nconst mxExe = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;\nasync function mxErrors() {\n  await wait(6);\n  let text;\n  // mx exits non-zero when the app has errors; a missing exe, a time-out or a crash is a failure, not a clean app\n  try { text = execFileSync(mxExe, ["check", A.mpr], { encoding: "utf8", timeout: 300000 }); }\n  catch (e) { if (e.code === "ENOENT" || e.signal) throw new Error(`mx check didn\'t run: ${e.code ?? e.signal}`); text = `${e.stdout ?? ""}${e.stderr ?? ""}`; }\n  if (!/Checking app for errors/.test(text)) throw new Error(`mx check didn\'t check the app: ${text.slice(-300)}`);\n  return text.split(/\\r?\\n/).filter((l) => /^\\[error\\]/.test(l.trim())).map((l) => l.trim());\n}\nlet mxBaseline = null;\nconst mxNew = async () => (await mxErrors()).filter((l) => !mxBaseline.includes(l));\n\n// ---- fixtures: flows built from the app\'s own units (start -> calls -> end) ----\nconst all0 = await m.all();\nconst userModule = all0.find((u) => u.$Type === "Projects$Module" && !u.fromAppStore && u.name !== "System" && all0.some((x) => x.$ModuleName === u.name && x.$Type === "Microflows$Microflow")).name;\nconst templ = all0.find((u) => u.$Type === "Microflows$Microflow" && u.flows?.length === 1 && u.microflowReturnType?.$Type === "DataTypes$VoidType" && !u.objectCollection.objects.some((o) => o.returnValue));\nconst callAct = all0.flatMap((u) => u.objectCollection?.objects ?? []).find((o) => o.action?.$Type === "Microflows$MicroflowCallAction");\nif (!templ || !callAct) throw new Error("the app has no simple microflow or call activity to build fixtures from");\n// start -> the given activities -> end, from template `t` (a microflow or a nanoflow)\nfunction chainFlow(t, name, acts) {\n  const u = freshIds(t); u.name = name; u.documentation = "";\n  if (u.$Type === "Microflows$Nanoflow") u.allowedModuleRoles = []; // its module\'s roles don\'t exist in the fixture module\n  const objs = u.objectCollection.objects.filter((o) => ["Microflows$StartEvent", "Microflows$EndEvent"].includes(o.$Type));\n  const start = objs.find((o) => o.$Type === "Microflows$StartEvent"), end = objs.find((o) => o.$Type === "Microflows$EndEvent");\n  const chain = [start];\n  acts.forEach((a, i) => { a.relativeMiddlePoint = { x: start.relativeMiddlePoint.x + 150 * (i + 1), y: start.relativeMiddlePoint.y }; objs.push(a); chain.push(a); });\n  end.relativeMiddlePoint = { x: start.relativeMiddlePoint.x + 150 * (acts.length + 1), y: start.relativeMiddlePoint.y }; chain.push(end);\n  const ft = (t.flows ?? [])[0] ?? templ.flows[0]; u.objectCollection.objects = objs; u.flows = [];\n  for (let i = 0; i < chain.length - 1; i++) { const f = freshIds(ft); f.origin = chain[i].$ID; f.destination = chain[i + 1].$ID; u.flows.push(f); }\n  return u;\n}\nconst mfCall = (q) => { const a = freshIds(callAct); a.action.microflowCall.microflow = q; a.action.microflowCall.parameterMappings = []; a.action.useReturnVariable = false; a.action.outputVariableName = ""; a.caption = q; a.autoGenerateCaption = false; return a; };\nconst flow = (name, calls = []) => chainFlow(templ, name, calls.map(mfCall));\nconst mk = async (mod, name, calls) => m.createAs(flow(name, calls), await m.moduleId(mod));\n\n// SPB-040 fixtures: a nanoflow, a snippet, an enumeration, a constant, each copied from the app\'s own\nconst need = (x, what) => { if (!x) throw new Error(`the app has no ${what} to build SPB-040 fixtures from`); return x; };\nconst objectsOf = (type) => all0.flatMap((u) => u.objectCollection?.objects ?? []).find((o) => o.action?.$Type === type);\nconst smallest = (xs) => xs.sort((a, b) => JSON.stringify(a).length - JSON.stringify(b).length)[0];\nconst nfTempl = smallest(all0.filter((u) => u.$Type === "Microflows$Nanoflow" && u.microflowReturnType?.$Type === "DataTypes$VoidType" && u.flows?.length && !u.objectCollection.objects.some((o) => o.$Type === "Microflows$MicroflowParameterObject")));\nconst nfCallAct = objectsOf("Microflows$NanoflowCallAction");\nconst logAct = objectsOf("Microflows$LogMessageAction");\nconst snTempl = smallest(all0.filter((u) => u.$Type === "Pages$Snippet" && !u.parameters?.length && !u.entity));\nconst snCallW = (() => { let w; const f = (v) => { if (w || !v || typeof v !== "object") return; if (v.$Type === "Pages$SnippetCallWidget") { w = v; return; } Object.values(v).forEach(f); }; all0.forEach(f); return w; })();\nconst enTempl = smallest(all0.filter((u) => u.$Type === "Enumerations$Enumeration" && u.$ModuleName !== "System" && u.values?.length));\nconst coTempl = smallest(all0.filter((u) => u.$Type === "Constants$Constant" && u.type?.$Type === "DataTypes$StringType"));\nconst pageTempl = all0.find((u) => u.$Type === "Pages$Page" && u.$ModuleName === userModule);\nconst nfCall = (q) => { const a = freshIds(need(nfCallAct, "nanoflow call")); a.action.nanoflowCall.nanoflow = q; a.action.nanoflowCall.parameterMappings = []; '... 26608 more characters,
+    expected: /import \{[^}]*\bpaced\b[^}]*\} from "\.\.\/\.\.\/plugins\/mendix-agentic\/skills\/autonomous\/scripts\/restructure\.mjs"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at planning\tools\probe-themesource.test.mjs:39:3
+✖ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (12.0659ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import \{[^}]*\bpaced\b[^}]*\} from "\.\.\/\.\.\/plugins\/mendix-agentic\/skills\/autonomous\/scripts\/restructure\.mjs"/. Input:
+  
+  '// SPB-042 spike: does a model-service module create or delete hang Studio Pro, and under what conditions? Runs rounds\n' +
+    `// of "create module ZZ042_M, <between>, delete it" through Studio Pro's model service and times every call. <between>\n` +
+    '// is one of the conditions earlier stalls were seen after (SPB-040, SPB-041):\n' +
+    '//   plain   nothing\n' +
+    '//   doc     create a microflow in the new module (the module then holds a document when it is deleted)\n' +
+    "//   mcp     a second client: check-all.mjs on a document over the MCP connection (what restructure's apply runs)\n" +
+    '//   mx      `mx check` on the .mpr (a second process reading the file Studio Pro writes)\n' +
+    "//   burst   create a second module straight after the first, no pause (fixture setup's ZZ_RA then ZZ_RB)\n" +
+    '//   settings  add and remove a run-configuration constant value on the project settings unit (--constant, default\n' +
+    "//           MyFirstModule.MaxOpenItems), as prove-restructure's fixture setup does\n" +
+    '// A call that takes longer than --stall seconds (default 90) is a stall: the script records the call, then what still\n' +
+    "// answers (model-service read, MCP ping), Studio Pro's open windows (a modal dialog would explain a stuck save) and the\n" +
+    "// tail of Studio Pro's log, and stops: a stuck Studio Pro has to be restarted. Throwaway only, never a real checkout.\n" +
+    '//   node planning/tools/repro-module-hang.mjs <app key in apps.json> [--modes plain,doc,mcp,mx,burst] [--rounds N]\n' +
+    '//        [--gap S] [--stall S] [--mpr <path>] [--mcp-port P] [--constant <Module.Const>] [--evidence <dir>] [--tag <label>]\n' +
+    'import { execFileSync } from "node:child_process";\n' +
+    'import crypto from "node:crypto";\n' +
+    'import fs from "node:fs";\n' +
+    'import os from "node:os";\n' +
+    'import path from "node:path";\n' +
+    'import { fileURLToPath } from "node:url";\n' +
+    'import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";\n' +
+    'import { loadApps, planToken } from "./apps.mjs";\n' +
+    '\n' +
+    'const argv = process.argv.slice(2);\n' +
+    'const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };\n' +
+    'const evidence = flag("evidence", "spb-042-evidence");\n' +
+    'const modes = flag("modes", "plain,doc,mcp,mx,burst").split(",");\n' +
+    'const rounds = Number(flag("rounds", "3"));\n' +
+    'const stallS = Number(flag("stall", "90"));\n' +
+    'const tag = flag("tag", "");\n' +
+    'const CONSTANT = flag("constant", "MyFirstModule.MaxOpenItems");\n' +
+    'const gap = Number(flag("gap", "0")); // seconds to wait after every module call (does a pause between them avoid the stall?)\n' +
+    'const mprFlag = flag("mpr");\n' +
+    'const mcpPortFlag = flag("mcp-port");\n' +
+    'const [app] = argv;\n' +
+    'if (!app) { console.error("usage: node repro-module-hang.mjs <app> [--modes ...] [--rounds N]"); process.exit(2); }\n' +
+    'const here = path.dirname(fileURLToPath(import.meta.url));\n' +
+    'const apps = loadApps();\n' +
+    'const A = { ...apps.apps[app] };\n' +
+    'if (mprFlag) A.mpr = mprFlag;\n' +
+    'const mcpPort = Number(mcpPortFlag ?? A.port);\n' +
+    'const version = A.version ?? apps.version;\n' +
+    'const mprDir = path.dirname(A.mpr);\n' +
+    'const mxExe = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;\n' +
+    'const checkAll = path.join(here, "..", "..", "plugins", "mendix-agentic", "skills", "studio-pro-authoring", "scripts", "check-all.mjs");\n' +
+    'const mcpPing = path.join(here, "mcp-ping.mjs");\n' +
+    'const [port, token] = planToken(app);\n' +
+    '\n' +
+    'class Stall extends Error {}\n' +
+    'async function ms(method, p, body, limit = stallS) {\n' +
+    '  const t0 = Date.now();\n' +
+    '  let r, text;\n' +
+    '  try {\n' +
+    '    r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(limit * 1000) });\n' +
+    '    text = await r.text();\n' +
+    '  } catch (e) {\n' +
+    '    if (e.name === "TimeoutError") throw new Stall(`${method} ${p}${body?.unitJson ? ` (${body.unitJson.$Type} ${body.unitJson.name ?? ""})` : ""}: no answer in ${limit} s`);\n' +
+    '    throw e;\n' +
+    '  }\n' +
+    '  if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);\n' +
+    '  return { ms: Date.now() - t0, body: (() => { try { return JSON.parse(text); } catch { return text; } })() };\n' +
+    '}\n' +
+    'const list = async (t) => (await ms("GET", `/model/units?documentType=${encodeURIComponent(t)}`)).body;\n' +
+    'const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));\n' +
+    'const timed = (fn) => async (...a) => { const t0 = Date.now(); const v = await fn(...a); return { ms: Date.now() - t0, v }; };\n' +
+    '\n' +
+    'const projectId = (await list("Projects$Project"))[0].$ID;\n' +
+    'const fx = JSON.parse(fs.readFileSync(path.join(here, "fixtures", "spb051-flows-11.12.6.json"), "utf8"));\n' +
+    'const NAMES = ["ZZ042_M", "ZZ042_N"];\n' +
+    'async function drop() { for (const u of (await list("Projects$Module")).filter((x) => NAMES.includes(x.name))) await ms("DELETE", `/model/unit/by-id/${u.$ID}`); }\n' +
+    'const createModule = async (name) => (await ms("POST", "/model/units", { unitJson: { $ID: crypto.randomUUID(), $Type: "Projects$Module", name }, containerId: projectId }));\n' +
+    'async function moduleIdOf(name) { const u = (await list("Projects$Module")).find((x) => x.name === name); if (!u) throw new Error(`module ${name} not there after create`); return u.$ID; }\n' +
+    '\n' +
+    'function between(mode) {\n' +
+    '  if (mode === "doc") return async () => { const id = await moduleIdOf("ZZ042_M"); return (await ms("POST", "/model/units", { unitJson: freshIds({ ...fx.MF_SPB021_Target, name: "ZZ042_Flow" }), containerId: id })).ms; };\n' +
+    '  if (mode === "mcp") return async () => {\n' +
+    '    const t0 = Date.now();\n' +
+    "    // a second MCP client, as restructure's apply runs it: check-all.mjs from the app's workspace\n" +
+    '    try { execFileSync(process.execPath, [checkAll, "--docs", "Microflow:MyFirstModule.MF_SPB021_Caller,MyFirstModule", "--mcp-port", String(mcpPort)], { cwd: mprDir, encoding: "utf8", timeout: stallS * 1000 }); }\n' +
+    '    catch (e) { if (e.signal) throw new Stall(`check-all.mjs: no answer in ${stallS} s`); }\n' +
+    '    return Date.now() - t0;\n' +
+    '  };\n' +
+    '  if (mode === "mx") return async () => { const t0 = Date.now(); try { execFileSync(mxExe, ["check", A.mpr], { encoding: "utf8", timeout: 300000 }); } catch { /* errors are fine here */ } return Date.now() - t0; };\n' +
+    '  if (mode === "burst") return async () => (await createModule("ZZ042_N")).ms;\n' +
+    '  if (mode === "settings") return async () => {\n' +
+    "    // what prove-restructure's fixture setup does before its module creates (tidyConstValues / addConstValue): add a\n" +
+    '    // run-configuration value for --constant to the project settings unit, then take it out again\n' +
+    '    const t0 = Date.now();\n' +
+    '    const ps = (await list("Settings$ProjectSettings"))[0];\n' +
+    '    const conf = ps.settingsParts.find((p) => p.$Type === "Settings$ConfigurationSettings").configurations[0];\n' +
+    '    const cv = { $ID: crypto.randomUUID(), $Type: "Settings$ConstantValue", constant: CONSTANT, sharedOrPrivateValue: { $ID: crypto.randomUUID(), $Type: "Settings$SharedValue", value: "spb-042" } };\n' +
+    '    const op = async (operations) => { const contextId = crypto.randomUUID(); await ms("POST", "/model/operations", { contextId, operations }); await ms("PUT", `/model/unit/by-id/${ps.$ID}`, { contextId }); };\n' +
+    '    await op([{ type: "createElement", element: cv }, { type: "insertElement", unitId: ps.$ID, targetId: conf.$ID, propertyName: "constantValues", index: conf.constantValues.length, elementId: cv.$ID }]);\n' +
+    '    await op([{ type: "removeElement", unitId: ps.$ID, elementId: cv.$ID }]);\n' +
+    '    return Date.now() - t0;\n' +
+    '  };\n' +
+    '  return async () => 0;\n' +
+    '}\n' +
+    '\n' +
+    'const log = { app, version, tag, gapSeconds: gap, at: new Date().toISOString(), host: os.hostname(), stallSeconds: stallS, modes, rounds, calls: [], stall: null };\n' +
+    'const out = path.join(here, "..", "reviews", evidence, `module-hang-${app}${tag ? `-${tag}` : ""}-${Date.now()}.json`);\n' +
+    'fs.mkdirSync(path.dirname(out), { recursive: true });\n' +
+    'const save = () => fs.writeFileSync(out, JSON.stringify(log, null, 1));\n' +
+    '\n' +
+    'async function diagnose(stall) {\n' +
+    '  const d = { call: stall.message, at: new Date().toISOString() };\n' +
+    '  try { d.modelRead = `${(await ms("GET", "/model/units?documentType=Projects%24Module", undefined, 20)).ms} ms`; } catch (e) { d.modelRead = `failed: ${e.message}`; }\n' +
+    '  try { d.mcpPing = execFileSync(process.execPath, [mcpPing, String(mcpPort)], { encoding: "utf8", timeout: 60000 }).trim(); } catch (e) { d.mcpPing = `failed: ${(e.stdout ?? "").trim() || e.message}`; }\n' +
+    '  try {\n' +
+    '    const ps = `Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $AE=[Windows.Automation.AutomationElement]; $l=Get-Content -LiteralPath \'${A.mpr}.lock\' -Raw | ConvertFrom-Json; $p=Get-Process -Id $l.ProcessId; "pid $($p.Id) responding=$($p.Responding) title=$($p.MainWindowTitle)"; $AE::RootElement.FindAll([Windows.Automation.TreeScope]::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | % { "window: $($_.Current.Name)" }`;\n' +
+    '    d.windows = execFileSync("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 60000 }).trim().split(/\\r?\\n/);\n' +
+    '  } catch (e) { d.windows = `failed: ${e.message}`; }\n' +
+    '  try { const lf = path.join(process.env.LOCALAPPDATA, "Mendix", "log", version, "log.txt"); d.logTail = fs.readFileSync(lf, "utf8").split(/\\r?\\n/).slice(-60); } catch (e) { d.logTail = `unreadable: ${e.message}`; }\n' +
+    '  return d;\n' +
+    '}\n' +
+    '\n' +
+    'let n = 0;\n' +
+    'try {\n' +
+    '  await drop();\n' +
+    '  for (let r = 1; r <= rounds; r++) {\n' +
+    '    for (const mode of modes) {\n' +
+    '      n++;\n' +
+    '      const rec = { n, round: r, mode, at: new Date().toISOString() };\n' +
+    '      log.calls.push(rec);\n' +
+    '      rec.create = (await createModule("ZZ042_M")).ms; await wait(gap);\n' +
+    '      rec.between = await between(mode)(); await wait(gap);\n' +
+    '      rec.delete = (await ms("DELETE", `/model/unit/by-id/${await moduleIdOf("ZZ042_M")}`)).ms;\n' +
+    '      if (mode === "burst") { await wait(gap); rec.delete2 = (await ms("DELETE", `/model/unit/by-id/${await moduleIdOf("ZZ042_N")}`)).ms; }\n' +
+    '      console.log(`${String(n).padStart(3)} ${mode.padEnd(5)} create ${rec.create} ms, between ${rec.between} ms, delete ${rec.delete} ms${rec.delete2 !== undefined ? `, delete2 ${rec.delete2} ms` : ""}`);\n' +
+    '      save();\n' +
+    '      await wait(2);\n' +
+    '    }\n' +
+    '  }\n' +
+    '  await drop();\n' +
+    '} catch (e) {\n' +
+    '  if (!(e instanceof '... 443 more characters
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/planning/tools/probe-themesource.test.mjs:41:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '// SPB-042 spike: does a model-service module create or delete hang Studio Pro, and under what conditions? Runs rounds\n// of "create module ZZ042_M, <between>, delete it" through Studio Pro\'s model service and times every call. <between>\n// is one of the conditions earlier stalls were seen after (SPB-040, SPB-041):\n//   plain   nothing\n//   doc     create a microflow in the new module (the module then holds a document when it is deleted)\n//   mcp     a second client: check-all.mjs on a document over the MCP connection (what restructure\'s apply runs)\n//   mx      `mx check` on the .mpr (a second process reading the file Studio Pro writes)\n//   burst   create a second module straight after the first, no pause (fixture setup\'s ZZ_RA then ZZ_RB)\n//   settings  add and remove a run-configuration constant value on the project settings unit (--constant, default\n//           MyFirstModule.MaxOpenItems), as prove-restructure\'s fixture setup does\n// A call that takes longer than --stall seconds (default 90) is a stall: the script records the call, then what still\n// answers (model-service read, MCP ping), Studio Pro\'s open windows (a modal dialog would explain a stuck save) and the\n// tail of Studio Pro\'s log, and stops: a stuck Studio Pro has to be restarted. Throwaway only, never a real checkout.\n//   node planning/tools/repro-module-hang.mjs <app key in apps.json> [--modes plain,doc,mcp,mx,burst] [--rounds N]\n//        [--gap S] [--stall S] [--mpr <path>] [--mcp-port P] [--constant <Module.Const>] [--evidence <dir>] [--tag <label>]\nimport { execFileSync } from "node:child_process";\nimport crypto from "node:crypto";\nimport fs from "node:fs";\nimport os from "node:os";\nimport path from "node:path";\nimport { fileURLToPath } from "node:url";\nimport { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";\nimport { loadApps, planToken } from "./apps.mjs";\n\nconst argv = process.argv.slice(2);\nconst flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };\nconst evidence = flag("evidence", "spb-042-evidence");\nconst modes = flag("modes", "plain,doc,mcp,mx,burst").split(",");\nconst rounds = Number(flag("rounds", "3"));\nconst stallS = Number(flag("stall", "90"));\nconst tag = flag("tag", "");\nconst CONSTANT = flag("constant", "MyFirstModule.MaxOpenItems");\nconst gap = Number(flag("gap", "0")); // seconds to wait after every module call (does a pause between them avoid the stall?)\nconst mprFlag = flag("mpr");\nconst mcpPortFlag = flag("mcp-port");\nconst [app] = argv;\nif (!app) { console.error("usage: node repro-module-hang.mjs <app> [--modes ...] [--rounds N]"); process.exit(2); }\nconst here = path.dirname(fileURLToPath(import.meta.url));\nconst apps = loadApps();\nconst A = { ...apps.apps[app] };\nif (mprFlag) A.mpr = mprFlag;\nconst mcpPort = Number(mcpPortFlag ?? A.port);\nconst version = A.version ?? apps.version;\nconst mprDir = path.dirname(A.mpr);\nconst mxExe = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;\nconst checkAll = path.join(here, "..", "..", "plugins", "mendix-agentic", "skills", "studio-pro-authoring", "scripts", "check-all.mjs");\nconst mcpPing = path.join(here, "mcp-ping.mjs");\nconst [port, token] = planToken(app);\n\nclass Stall extends Error {}\nasync function ms(method, p, body, limit = stallS) {\n  const t0 = Date.now();\n  let r, text;\n  try {\n    r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(limit * 1000) });\n    text = await r.text();\n  } catch (e) {\n    if (e.name === "TimeoutError") throw new Stall(`${method} ${p}${body?.unitJson ? ` (${body.unitJson.$Type} ${body.unitJson.name ?? ""})` : ""}: no answer in ${limit} s`);\n    throw e;\n  }\n  if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);\n  return { ms: Date.now() - t0, body: (() => { try { return JSON.parse(text); } catch { return text; } })() };\n}\nconst list = async (t) => (await ms("GET", `/model/units?documentType=${encodeURIComponent(t)}`)).body;\nconst wait = (s) => new Promise((r) => setTimeout(r, s * 1000));\nconst timed = (fn) => async (...a) => { const t0 = Date.now(); const v = await fn(...a); return { ms: Date.now() - t0, v }; };\n\nconst projectId = (await list("Projects$Project"))[0].$ID;\nconst fx = JSON.parse(fs.readFileSync(path.join(here, "fixtures", "spb051-flows-11.12.6.json"), "utf8"));\nconst NAMES = ["ZZ042_M", "ZZ042_N"];\nasync function drop() { for (const u of (await list("Projects$Module")).filter((x) => NAMES.includes(x.name))) await ms("DELETE", `/model/unit/by-id/${u.$ID}`); }\nconst createModule = async (name) => (await ms("POST", "/model/units", { unitJson: { $ID: crypto.randomUUID(), $Type: "Projects$Module", name }, containerId: projectId }));\nasync function moduleIdOf(name) { const u = (await list("Projects$Module")).find((x) => x.name === name); if (!u) throw new Error(`module ${name} not there after create`); return u.$ID; }\n\nfunction between(mode) {\n  if (mode === "doc") return async () => { const id = await moduleIdOf("ZZ042_M"); return (await ms("POST", "/model/units", { unitJson: freshIds({ ...fx.MF_SPB021_Target, name: "ZZ042_Flow" }), containerId: id })).ms; };\n  if (mode === "mcp") return async () => {\n    const t0 = Date.now();\n    // a second MCP client, as restructure\'s apply runs it: check-all.mjs from the app\'s workspace\n    try { execFileSync(process.execPath, [checkAll, "--docs", "Microflow:MyFirstModule.MF_SPB021_Caller,MyFirstModule", "--mcp-port", String(mcpPort)], { cwd: mprDir, encoding: "utf8", timeout: stallS * 1000 }); }\n    catch (e) { if (e.signal) throw new Stall(`check-all.mjs: no answer in ${stallS} s`); }\n    return Date.now() - t0;\n  };\n  if (mode === "mx") return async () => { const t0 = Date.now(); try { execFileSync(mxExe, ["check", A.mpr], { encoding: "utf8", timeout: 300000 }); } catch { /* errors are fine here */ } return Date.now() - t0; };\n  if (mode === "burst") return async () => (await createModule("ZZ042_N")).ms;\n  if (mode === "settings") return async () => {\n    // what prove-restructure\'s fixture setup does before its module creates (tidyConstValues / addConstValue): add a\n    // run-configuration value for --constant to the project settings unit, then take it out again\n    const t0 = Date.now();\n    const ps = (await list("Settings$ProjectSettings"))[0];\n    const conf = ps.settingsParts.find((p) => p.$Type === "Settings$ConfigurationSettings").configurations[0];\n    const cv = { $ID: crypto.randomUUID(), $Type: "Settings$ConstantValue", constant: CONSTANT, sharedOrPrivateValue: { $ID: crypto.randomUUID(), $Type: "Settings$SharedValue", value: "spb-042" } };\n    const op = async (operations) => { const contextId = crypto.randomUUID(); await ms("POST", "/model/operations", { contextId, operations }); await ms("PUT", `/model/unit/by-id/${ps.$ID}`, { contextId }); };\n    await op([{ type: "createElement", element: cv }, { type: "insertElement", unitId: ps.$ID, targetId: conf.$ID, propertyName: "constantValues", index: conf.constantValues.length, elementId: cv.$ID }]);\n    await op([{ type: "removeElement", unitId: ps.$ID, elementId: cv.$ID }]);\n    return Date.now() - t0;\n  };\n  return async () => 0;\n}\n\nconst log = { app, version, tag, gapSeconds: gap, at: new Date().toISOString(), host: os.hostname(), stallSeconds: stallS, modes, rounds, calls: [], stall: null };\nconst out = path.join(here, "..", "reviews", evidence, `module-hang-${app}${tag ? `-${tag}` : ""}-${Date.now()}.json`);\nfs.mkdirSync(path.dirname(out), { recursive: true });\nconst save = () => fs.writeFileSync(out, JSON.stringify(log, null, 1));\n\nasync function diagnose(stall) {\n  const d = { call: stall.message, at: new Date().toISOString() };\n  try { d.modelRead = `${(await ms("GET", "/model/units?documentType=Projects%24Module", undefined, 20)).ms} ms`; } catch (e) { d.modelRead = `failed: ${e.message}`; }\n  try { d.mcpPing = execFileSync(process.execPath, [mcpPing, String(mcpPort)], { encoding: "utf8", timeout: 60000 }).trim(); } catch (e) { d.mcpPing = `failed: ${(e.stdout ?? "").trim() || e.message}`; }\n  try {\n    const ps = `Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $AE=[Windows.Automation.AutomationElement]; $l=Get-Content -LiteralPath \'${A.mpr}.lock\' -Raw | ConvertFrom-Json; $p=Get-Process -Id $l.ProcessId; "pid $($p.Id) responding=$($p.Responding) title=$($p.MainWindowTitle)"; $AE::RootElement.FindAll([Windows.Automation.TreeScope]::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | % { "window: $($_.Current.Name)" }`;\n    d.windows = execFileSync("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 60000 }).trim().split(/\\r?\\n/);\n  } catch (e) { d.windows = `failed: ${e.message}`; }\n  try { const lf = path.join(process.env.LOCALAPPDATA, "Mendix", "log", version, "log.txt"); d.logTail = fs.readFileSync(lf, "utf8").split(/\\r?\\n/).slice(-60); } catch (e) { d.logTail = `unreadable: ${e.message}`; }\n  return d;\n}\n\nlet n = 0;\ntry {\n  await drop();\n  for (let r = 1; r <= rounds; r++) {\n    for (const mode of modes) {\n      n++;\n      const rec = { n, round: r, mode, at: new Date().toISOString() };\n      log.calls.push(rec);\n      rec.create = (await createModule("ZZ042_M")).ms; await wait(gap);\n      rec.between = await between(mode)(); await wait(gap);\n      rec.delete = (await ms("DELETE", `/model/unit/by-id/${await moduleIdOf("ZZ042_M")}`)).ms;\n      if (mode === "burst") { await wait(gap); rec.delete2 = (await ms("DELETE", `/model/unit/by-id/${await moduleIdOf("ZZ042_N")}`)).ms; }\n      console.log(`${String(n).padStart(3)} ${mode.padEnd(5)} create ${rec.create} ms, between ${rec.between} ms, delete ${rec.delete} ms${rec.delete2 !== undefined ? `, delete2 ${rec.delete2} ms` : ""}`);\n      save();\n      await wait(2);\n    }\n  }\n  await drop();\n} catch (e) {\n  if (!(e instanceof '... 443 more characters,
+    expected: /import \{[^}]*\bpaced\b[^}]*\} from "\.\.\/\.\.\/plugins\/mendix-agentic\/skills\/autonomous\/scripts\/restructure\.mjs"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\restructure-modules.test.mjs:263:1
+✖ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (6.0601ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: '..' refused
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:267:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /REFUSED/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\restructure-modules.test.mjs:287:1
+✖ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (1.4905ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 30
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:288:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 30,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\restructure-modules.test.mjs:314:1
+✖ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (22.0812ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:321:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\restructure-modules.test.mjs:325:1
+✖ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (62.9575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1794916800000',
+  -   'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1797508800000 (empty)'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:334:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1794916800000', 'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1797508800000 (empty)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\restructure-modules.test.mjs:338:1
+✖ apply records when it finished; an undo after the hold aged out says why the folder can't come back (48.6074ms)
+  AssertionError [ERR_ASSERTION]: finishedAt recorded
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:347:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\restructure-modules.test.mjs:356:1
+✖ dropEmptyHold removes a hold with only empty folders and keeps one with a file (17.5769ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:360:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
