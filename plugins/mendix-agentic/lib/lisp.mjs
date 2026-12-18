@@ -8,10 +8,20 @@
 //           (check-errors :type T? :document N? :severities (...)? :page (...)?)
 //   writes  (create Type Module "folder" root) (update Type Name op ...) (delete-document Type Module.Name)
 //           (create-module Module)
-// Anything else counts as a write, so a command this file doesn't know is never let through as a read.
+// Anything else counts as a write, so a command this file doesn't know is never let through as a read. The five reads
+// are the whole of 11.17.0's read vocabulary (its system prompt, checked over tools/list and resources/read in SPB-234):
+// there is no (list-documents) or (list-modules), and Studio Pro answers "unknown form" to both. Documents are listed
+// with find-document or list-folder; modules with the connection's list_modules tool, which isn't a script.
 
 export const READ_COMMANDS = new Set(["find-document", "list-folder", "read", "describe", "check-errors"]);
 export const WRITE_COMMANDS = new Set(["create", "update", "delete-document", "create-module"]);
+// The top-level commands of a script that are neither a known read nor a known write (a misspelling, a command 11.17
+// doesn't have, a let around writes), in order, once each. A form with no command head is "(no command)".
+export function unknownCommands(script) {
+  let forms;
+  try { forms = parse(script).map(describeForm); } catch { return []; }
+  return [...new Set(forms.filter((f) => !READ_COMMANDS.has(f.command) && !WRITE_COMMANDS.has(f.command)).map((f) => f.command ?? "(no command)"))];
+}
 // documents a project has once: selected by type alone (`Settings$ProjectSettings nil`), checked with :type only
 export const PROJECT_SINGLETONS = new Set(["Settings$ProjectSettings", "Security$ProjectSecurity", "Navigation$NavigationDocument"]);
 // documents a module has once: selected by the module's name

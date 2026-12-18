@@ -144,6 +144,21 @@ test("check-all on 11.17: check-errors per document, a missing name is NOT FOUND
   } finally { sp.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+// SPB-234: 11.17.0's script vocabulary has no list-documents or list-modules (its system prompt; Studio Pro answers
+// "unknown form" to both), so they count as writes like any unknown command; its five reads stay reads.
+test("readScript: list-documents and list-modules are not 11.17 commands, so they count as writes; unknownCommands names them", () => {
+  assert.deepEqual([...L.READ_COMMANDS].sort(), ["check-errors", "describe", "find-document", "list-folder", "read"]);
+  for (const s of ["(list-documents)", "(list-modules)", "(find-document Pages$Page Main) (list-documents)"]) {
+    const r = L.readScript(s);
+    assert.equal(r.writes, true, s);
+    assert.deepEqual(r.docs, [{ name: L.WHOLE_APP, type: "" }], s);
+  }
+  assert.deepEqual(L.unknownCommands("(list-documents) (read (A B)) (list-modules) (list-documents)"), ["list-documents", "list-modules"]);
+  assert.deepEqual(L.unknownCommands("(find-document Pages$Page Main) (list-folder Main) (create-module Z)"), []);
+  assert.deepEqual(L.unknownCommands("(let ((m 1)) (update A B))"), ["let"]);
+  assert.deepEqual(L.unknownCommands("(read (A B)"), [], "a script that doesn't parse names nothing");
+});
+
 test("readScript: a write that names no document owes the whole app (review, SPB-072)", () => {
   assert.deepEqual(L.readScript(`(let ((m 1)) (update Microflows$Microflow Main.ACT_X (set (id "a") :caption "x")))`).docs, [{ name: "(whole app)", type: "" }]);
   const bad = L.readScript("; Josh's note\n(create Constants$Constant Main \"\" (Constant \"L\"))");

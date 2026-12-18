@@ -325,6 +325,14 @@ test("reviewer guard on 11.17: a review agent's scripts may read, never write", 
       assert.equal(decision(run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", write), w.env)), "deny", write);
       assert.equal(decision(run("guard-reviewers.mjs", ev("adjudicator", write), w.env)), "deny", write);
     }
+    // a command 11.17 doesn't have counts as a write, and the refusal names it and what lists instead (SPB-234)
+    const listing = run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(list-documents)\n(list-modules)"), w.env);
+    assert.equal(decision(listing), "deny");
+    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands on Studio Pro 11\.17.*find-document.*list-folder.*list_modules tool/);
+    const known = run("guard-reviewers.mjs", ev("adjudicator", "(create-module Z)"), w.env);
+    assert.equal(decision(known), "deny");
+    assert.doesNotMatch(known.hookSpecificOutput.permissionDecisionReason, /not a read command/, "a known write isn't called unknown");
+    assert.equal(run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(find-document Pages$Page Main)\n(list-folder Main \"Pages\")"), w.env), null);
     // the builder and the main session are not review agents
     assert.equal(run("guard-reviewers.mjs", ev("mendix-agentic:model-builder", "(create-module Z)"), w.env), null);
     assert.equal(run("guard-reviewers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: "(create-module Z)" } }, w.env), null);
