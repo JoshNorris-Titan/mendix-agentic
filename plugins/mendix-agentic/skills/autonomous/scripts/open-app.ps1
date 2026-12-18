@@ -61,8 +61,8 @@ $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
 # An app with a modelPort in its autonomous settings gets Studio Pro's internal model service on 127.0.0.1 at that port
 # (launch-core.ps1 Get-ModelServiceArgs, which Josh's own launch uses too).
 if ($a.modelPort) { $extra += @(Get-ModelServiceArgs $App $a.modelPort) }
-$owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App
-"lock: $App is held by studiopro pid $($owner.Id)"
+$owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App $p.lockWaitMinutes
+"lock: $App is held by studiopro pid $($owner.Id) ($($owner.LockSeconds) s after the launch)"
 
 $mcp = Wait-AppMcp $a.port
 $mcp.line

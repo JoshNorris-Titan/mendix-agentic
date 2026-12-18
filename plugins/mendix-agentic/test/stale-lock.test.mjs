@@ -32,7 +32,9 @@ function ps(lines, timeout = 60000) {
 // so every app's file name carries this run's own id: a stand-in another test run (on this machine, at the same time)
 // started can't be taken for one of this run's
 const run = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
-const app = () => { const dir = path.join(root, `app ${++n}`); fs.mkdirSync(dir); const mpr = path.join(dir, `App ${run} ${n}.mpr`); fs.writeFileSync(mpr, ""); return { mpr, lock: `${mpr}.lock` }; };
+// a tag in the file name tells the stand-in how to behave: "nolock" never writes the lock, "slowlock" writes it 4 s in,
+// "dies" exits 1.5 s in without one (SPB-227)
+const app = (tag = "") => { const dir = path.join(root, `app ${++n}`); fs.mkdirSync(dir); const mpr = path.join(dir, `App ${run} ${n}${tag}.mpr`); fs.writeFileSync(mpr, ""); return { mpr, lock: `${mpr}.lock` }; };
 const writeLock = (a, pid) => { fs.writeFileSync(a.lock, JSON.stringify({ SessionId: "left-by-a-crash", ProcessId: pid })); const old = new Date(Date.now() - 3600e3); fs.utimesSync(a.lock, old, old); };
 const deadPid = () => spawnSync(process.execPath, ["-e", ""]).pid;
 // a running process that refuses to say whether it has exited, as the crash's did: a Windows service's or session's
@@ -48,6 +50,9 @@ before(() => {
   const cs = `using System; using System.Diagnostics; using System.IO; using System.Text.RegularExpressions; using System.Threading;
 class StandIn { static int Main(string[] a) {
   string mpr = a[a.Length - 1], l = mpr + ".lock";
+  if (mpr.Contains("nolock")) { Thread.Sleep(60000); return 0; }
+  if (mpr.Contains("dies")) { Thread.Sleep(1500); return 4; }
+  if (mpr.Contains("slowlock")) Thread.Sleep(4000);
   if (File.Exists(l)) {
     int id = int.Parse(Regex.Match(File.ReadAllText(l), "ProcessId\\":(\\\\d+)").Groups[1].Value);
     try { if (!Process.GetProcessById(id).HasExited) { File.WriteAllText(mpr + ".oops", "locked"); return 2; } }
@@ -179,4 +184,69 @@ test("the process list is asked again before refusing: two failures then an answ
   const core = fs.readFileSync(CORE, "utf8");
   assert.match(core, /\$script:ProcessQueryTries = 7\b/);
   assert.match(core, /\$script:ProcessQueryPauseSeconds = 5\b/, "about 30 s in all");
+});
+
+// SPB-227: the wait for the app's lock is counted from the launch, for -LockWaitMinutes (the project's
+// launch.lockWaitMinutes, default 10); a success says how long it took, a timeout how long it waited and whether the
+// Studio Pro it started is still running
+test("a lock written late is waited for and its time given; none in time names the wait and the Studio Pro still running", { ...opts, timeout: 180000 }, () => {
+  const slow = app(" slowlock");
+  const ok = ps([`$o = Start-AppInStudioPro '${exe}' @() '${slow.mpr}' 'the app' 1`, `"OWNER $($o.Id) AFTER $($o.LockSeconds)"`]);
+  const owner = Number((ok.out.match(/OWNER (\d+)/) || [])[1]);
+  kill(owner);
+  assert.equal(ok.status, 0, ok.out);
+  const after = Number((ok.out.match(/AFTER (\d+)/) || [])[1]);
+  assert.ok(after >= 4 && after < 60, ok.out);
+  const none = app(" nolock");
+  const t0 = Date.now();
+  const r = ps([`try { Start-AppInStudioPro '${exe}' @() '${none.mpr}' 'the app' 0.1; 'OPENED' } catch { "THREW $_" }`,
+    `@(Get-Process studiopro -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq '${exe}' } | ForEach-Object { "LEFT $($_.Id)" })`]);
+  for (const m of r.out.matchAll(/LEFT (\d+)/g)) kill(Number(m[1]));
+  const said = r.out.replace(/\s+/g, " ");
+  assert.match(said, /THREW Timed out after \d+ s \(lock wait 0\.1 min\): the app's \.mpr\.lock wasn't rewritten by a running Studio Pro after the launch; the Studio Pro this launch started \(pid \d+\) is still running/, r.out);
+  assert.match(said, /launch\.lockWaitMinutes/);
+  assert.doesNotMatch(said, /OPENED/);
+  assert.ok(Date.now() - t0 < 60000, "the short wait was kept");
+  // a wait of 0 or less, or more than a day (1e10, infinity, NaN), or text, starts nothing (reviews of SPB-226 and SPB-227)
+  for (const bad of ["0", "-1", "1e10", "[double]::PositiveInfinity", "[double]::NaN", "1441", "'text'", "@(5)"]) {
+    const a = app();
+    const z = ps([`try { Start-AppInStudioPro '${exe}' @() '${a.mpr}' 'the app' (${bad}); 'OPENED' } catch { "THREW $_" }`]);
+    assert.match(z.out.replace(/\s+/g, " "), /THREW Not launching the app: the wait for its \.mpr\.lock must be a number of minutes more than 0 and at most 1440/, `${bad}: ${z.out}`);
+    assert.equal(fs.existsSync(a.lock), false, bad);
+  }
+  // an explicit $null (or '') is the default, as no value is (review round 2 of SPB-227); a number as text is taken
+  for (const given of ["$null", "''", "'0.2'"]) {
+    const s = app(" slowlock");
+    const r2 = ps([`$o = Start-AppInStudioPro '${exe}' @() '${s.mpr}' 'the app' (${given})`, `"OWNER $($o.Id)"`]);
+    kill(Number((r2.out.match(/OWNER (\d+)/) || [])[1]));
+    assert.equal(r2.status, 0, `${given}: ${r2.out}`);
+    assert.match(r2.out, /OWNER \d+/, given);
+  }
+  // a launcher that names no wait gets the default, 10 minutes, counted from the launch
+  const core = fs.readFileSync(CORE, "utf8");
+  assert.match(core, /\$script:AppLockWaitMinutes = 10\b/);
+  assert.match(core, /if \(\$null -eq \$given -or "\$given" -eq ''\) \{ \$LockWaitMinutes = \[double\]\$script:AppLockWaitMinutes \}/);
+});
+
+// review of SPB-226, for the suite's launcher: a Studio Pro of this launch that stops ends the wait after a short grace,
+// not at the end of it; one of the same exe that ran before the launch doesn't count as this launch's
+test("a Studio Pro that stops before the lock ends the wait early; one running before the launch isn't counted as this launch's", { ...opts, timeout: 180000 }, async () => {
+  const other = app(" nolock");
+  const earlier = spawn(exe, [other.mpr]);
+  try {
+    await new Promise((r) => setTimeout(r, 500));
+    const dies = app(" dies");
+    const t0 = Date.now();
+    const r = ps(["$script:AppLockGoneGraceSeconds = 3", `try { Start-AppInStudioPro '${exe}' @() '${dies.mpr}' 'the app' 2; 'OPENED' } catch { "THREW $_" }`]);
+    const said = r.out.replace(/\s+/g, " ");
+    assert.match(said, /THREW Studio Pro stopped \d+ s after the launch, before the app's \.mpr\.lock named it: no Studio Pro this launch started is running \(it crashed or was closed; see its log\)/, r.out);
+    assert.ok(Date.now() - t0 < 60000, `ended early, not at the 2-minute wait (${Date.now() - t0} ms)`);
+    assert.ok(earlier.exitCode === null, "the earlier stand-in was still running, and wasn't counted");
+    // the filter on its own: the same exe not running before; another exe or a pid from before doesn't count
+    const f = ps([`(Get-LaunchedStudioPros '${exe}' @(1) @([pscustomobject]@{ Id = 1; Path = '${exe}' }, [pscustomobject]@{ Id = 2; Path = '${exe.toUpperCase()}' }, [pscustomobject]@{ Id = 3; Path = 'C:\\Program Files\\Mendix\\11.17.0\\modeler\\studiopro.exe' })) -join ','`]);
+    assert.equal(f.out.trim(), "2", f.out);
+  } finally { kill(earlier.pid); }
+  const core = fs.readFileSync(CORE, "utf8");
+  assert.match(core, /\$script:AppLockGoneGraceSeconds = 30\b/);
+  assert.match(core, /\$script:AppLockWaitMaxMinutes = 1440\b/);
 });

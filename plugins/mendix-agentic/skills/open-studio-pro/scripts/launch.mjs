@@ -7,7 +7,7 @@
 // or starts anything.
 //
 //   node launch.mjs [--workspace <dir>] [--hands-off]
-// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch, sideBySide,
+// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch, sideBySide, lockWaitMinutes,
 // minFreeRamGB, savedBy, modelPortHolder, actualBranch, freeRamGB, portHolder, refuse: [...], warn: [...] }. Exit 0 with nothing to refuse,
 // 1 with something to refuse (the JSON says what), 2 when there is no workspace or the settings can't be read.
 // The workspace: --workspace, else MENDIX_WORKSPACE, else the nearest folder up from CLAUDE_PROJECT_DIR or here.
@@ -16,7 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
+import { findWorkspace, readSettings, LOCK_WAIT_DEFAULT_MINUTES } from "../../../lib/settings.mjs";
 import { branchWarning, compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
 import { parseNetstat } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
 
@@ -58,6 +58,8 @@ export function launchSettings(project, { handsOff = false } = {}) {
       mx: `${install}/modeler/mx.exe`, args,
       modelApp: model ? auto.app : null, modelPort: model ? auto.modelPort : null, branch: LAUNCH_BRANCH, minFreeRamGB: MIN_FREE_RAM_GB,
       sideBySide: sideBySide(project.studioProVersion),
+      // how long the launch waits for the app's .mpr.lock (the project's launch.lockWaitMinutes, checked by the reader; SPB-227)
+      lockWaitMinutes: project.launch?.lockWaitMinutes ?? LOCK_WAIT_DEFAULT_MINUTES,
     },
   };
 }
