@@ -2,21 +2,22 @@ TAP version 13
 # Subtest: Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172)
 not ok 1 - Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172)
   ---
-  duration_ms: 17986.9816
+  duration_ms: 57890.8808
   type: 'test'
   location: 'C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\spb198\\break-sd\\mendix-agentic\\test\\screen-demo-live.test.mjs:575:1'
   failureType: 'testCodeFailure'
-  error: 'measured, not assumed: 0.14'
+  error: 'all three recordings failed: measured, not assumed: 0.14 / measured, not assumed: 0.14 / measured, not assumed: 0.14'
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
+  operator: 'fail'
   stack: |-
-    TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-sd/mendix-agentic/test/screen-demo-live.test.mjs:580:10)
+    TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-sd/mendix-agentic/test/screen-demo-live.test.mjs:588:10)
     async Test.run (node:internal/test_runner/test:1454:7)
     async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
   ...
+# recording 1 of 3 failed: measured, not assumed: 0.14
+# recording 2 of 3 failed: measured, not assumed: 0.14
+# recording 3 of 3 failed: measured, not assumed: 0.14
 1..1
 # tests 1
 # suites 0
@@ -25,4 +26,4 @@ not ok 1 - Playwright's recorder: the cut is moved by its measured lag; no sign-
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 18433.3634
+# duration_ms 58427.1019

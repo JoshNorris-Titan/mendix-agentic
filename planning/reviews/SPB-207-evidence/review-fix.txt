@@ -38,3 +38,22 @@ $ node --test test/setup-ids.test.mjs
 ✔ the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick (705.2654ms)
 ℹ pass 20
 ℹ fail 0
+
+## review 2: old docs (autonomous/SKILL.md and the setup-ids.mjs comment at c5f7910), new test
+$ node --test --test-name-pattern="as autonomous/SKILL.md" test/setup-ids.test.mjs
+✖ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (3.3024ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (3.3024ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /A running setup keeps its lock's time fresh between its steps, so a lock over a minute old is almost always a setup that was killed mid-run, and the next setup takes it over at once \(the exception: a single step that takes over a minute, such as reading one folder on a share that doesn't answer, can let another setup take a live setup's lock\)/. Input:
+
+## review 2: new docs
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (258.052ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (8445.1717ms)
+✔ the setup lock: an owner that was taken over lets the new owner's lock be (848.2701ms)
+✔ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (506.1979ms)
+✔ the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick (255.1647ms)
+✔ the setup lock: EPERM, EBUSY or EACCES while creating it is retried within the wait; one that lasts is said (549.0707ms)
+ℹ pass 6
+ℹ fail 0

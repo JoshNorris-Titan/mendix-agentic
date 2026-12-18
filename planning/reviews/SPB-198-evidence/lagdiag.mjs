@@ -21,12 +21,18 @@ for (let i = 0; i < N; i++) {
   testHooks.cutRange = (file, from, to) => { const keep = file + `.diag${i}.webm`; fs.copyFileSync(file, keep); info = { keep, from, to }; return real(file, from, to); };
   const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
   testHooks.lastLag = null;
-  const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list"); });
+  let c0 = 0;
+  const out = await d.run(async () => { await d.signIn("Consultant"); c0 = d.clock(); await d.say("The weeks list"); });
   const u = rgb(info.keep, 50); const mag = [];
   for (let k = 0; k * 3 + 2 < u.length; k++) { const [r, g, b] = u.subarray(k * 3, k * 3 + 3); if (r > 200 && b > 200 && g < 80) mag.push(k / 50); }
   const cut = grey(out.split("\n")[0], 10);
   const ug = grey(info.keep, 50);
   const around = []; for (let t = info.from - 0.6; t < info.from + 0.8; t += 0.04) around.push(`${t.toFixed(2)}:${ug[Math.round(t * 50)]}`);
+  // the fade: walk back from the first frame at the card's level while the level keeps changing
+  const card = ug[Math.round((info.from + 1.0) * 50)];
+  let f1 = Math.round((info.from - 1.5) * 50); while (f1 < ug.length && Math.abs(ug[f1] - card) >= 4) f1++;
+  let f0 = f1; while (f0 > 1 && Math.abs(ug[f0 - 1] - ug[f0]) >= 2) f0--;
+  console.log(JSON.stringify({ c0, lagExpectedFadeStart: +(c0 - testHooks.lastLag).toFixed(3), fadeFrom: f0 / 50, fadeTo: f1 / 50, fadeSpan: (f1 - f0) / 50, firstCut: cut[0], card }));
   console.log(JSON.stringify({ run: i, lag: testHooks.lastLag, cutFrom: info.from, magenta: mag.length ? [mag[0], mag.at(-1), mag.length] : null, cutFirst15: cut.slice(0, 32).join(","), uncutAroundCut: around.join(" ") }));
 }
 testHooks.cutRange = real; await app.close();

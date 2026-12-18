@@ -1,0 +1,5 @@
+diff -r C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae9a71546e54498a3/plugins/mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs
+1282c1282
+<         cutFrom = Math.max(0, fromClock - lag);
+---
+>         cutFrom = Math.max(0, fromClock - lag - 0.5); // SPB-198 BROKEN ON PURPOSE: the cut lands 0.5 s early

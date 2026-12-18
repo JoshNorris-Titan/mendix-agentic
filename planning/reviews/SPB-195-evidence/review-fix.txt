@@ -31,3 +31,17 @@ $ node --test test/setup-ids.test.mjs
 ✔ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (0.901ms)
 ℹ pass 19
 ℹ fail 0
+
+## review 2: old code (setup.mjs at f28fa07), new test
+$ node --test --test-name-pattern="re-run keeps" test/setup-ids.test.mjs
+✖ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (1810.0843ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (1810.0843ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+## review 2: new code
+$ node --test test/setup-ids.test.mjs
+ℹ pass 21
+ℹ fail 0
