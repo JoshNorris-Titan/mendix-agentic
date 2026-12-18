@@ -1,0 +1,10 @@
+﻿== 1. before (2026-12-18T00:26:18), worktree C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a61581f9cc1391d02 at ac52aeb plus the uncommitted SPB-206 change
+DESKTOP-7AKO0SC
+this session: Mandatory Label\High Mandatory Level Label S-1-16-12288 
+pid 3396 C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe | Titan Time (Main line ('main'), Git)
+== 2. open the throwaway from this elevated session: planning\tools\open-app.ps1 -App throwaway (2026-12-18T00:26:20)
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway from the apps.json key
+side by side: Studio Pro 11.12.6 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-18T06-26-39-636Z.bak"}
+model service: 127.0.0.1:8797, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
+started at normal level (this session is elevated; SPB-206)

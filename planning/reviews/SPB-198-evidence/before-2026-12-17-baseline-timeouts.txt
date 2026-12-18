@@ -1,0 +1,60 @@
+✔ the settings template carries no git rules, and it and scaffold check 2 describe ask rules (5.789ms)
+ℹ tests 934
+ℹ suites 0
+ℹ pass 922
+ℹ fail 3
+ℹ cancelled 3
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 2402823.4698
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:74:1
+✖ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (39797.4532ms)
+  Error: STEP FAILED: NOT FOUND: no visible "txtName" in the popup within 1.5 s
+  Partial video: LOOKED: no video kept
+      at Object.run (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs:1420:23)
+      at async TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/test/screen-demo-live.test.mjs:76:15)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:397:1
+✖ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (240068.6737ms)
+  'test timed out after 240000ms'
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:534:1
+✖ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (161984.3455ms)
+  AssertionError [ERR_ASSERTION]: the page showed at 0.1 s
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/test/screen-demo-live.test.mjs:549:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:554:1
+✖ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (240309.2279ms)
+  'test timed out after 240000ms'
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:614:1
+✖ finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left (254646.058ms)
+  'test timed out after 240000ms'
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:636:1
+✖ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (240234.8782ms)
+  AssertionError [ERR_ASSERTION]: playwright: the black lands 4.171 s off the subtitles' clock on average (5.94, 4.76, 3.60, 2.39)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/test/screen-demo-live.test.mjs:670:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
