@@ -157,7 +157,10 @@ test("review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\\\foo') is r
 // SPB-217: every entry says which machines keep its copy, so one missing on this machine isn't taken for a stale entry
 test("SPB-217: every apps.json entry names the machines that keep its copy", () => {
   const known = ["laptop", "studio-box-1", "studio-box-2"];
-  const { apps } = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+  const { apps, machines } = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
+  // "machines" maps each machine's computer name to its label, once each (CLAUDE.md's table; the laptop is CODINGJOSH)
+  assert.deepEqual(machines, { CODINGJOSH: "laptop", "DESKTOP-L443UJU": "studio-box-1", "DESKTOP-7AKO0SC": "studio-box-2" });
+  assert.deepEqual(Object.values(machines).sort(), known);
   for (const [key, a] of Object.entries(apps)) {
     assert.ok(Array.isArray(a.hosts) && a.hosts.length, `${key} has no "hosts"`);
     for (const h of a.hosts) assert.ok(known.includes(h), `${key} names an unknown host ${JSON.stringify(h)}`);

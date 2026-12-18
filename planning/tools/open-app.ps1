@@ -11,7 +11,8 @@
 #   -WhatIf runs the read-only checks and prints where each setting came from and what it would do; it writes and starts nothing.
 #   -Config reads another apps.json (open-app.test.mjs uses one); the default is the one next to this script.
 #   An entry's "hosts" lists the machines that keep its copy (laptop, studio-box-1, studio-box-2; SPB-217); a missing
-#   .mpr is reported with them, so a copy kept on another machine says where it is.
+#   .mpr is reported with them and this machine's label from "machines" (computer name -> label), so a copy kept on
+#   another machine says where it is.
 # An entry with "workspace" (a real project's folder, e.g. brookfield) takes its model port, Studio Pro arguments and
 # token name from that workspace's .claude/mendix-project.json (autonomous.modelPort, autonomous.studioProArgs,
 # autonomous.app), so the project file and apps.json can't drift apart (SPB-044). apps.json's own values are the
@@ -53,7 +54,12 @@ if (-not (Test-Path -LiteralPath $a.mpr -PathType Leaf)) {
   $why = if ($mprFromHome) { " ('~' is USERPROFILE, $($env:USERPROFILE): is that this machine's user folder?)" } else { '' }
   # SPB-217: "hosts" names the machines that keep this copy, so a copy that lives on another machine says so
   $hosts = @($a.hosts | Where-Object { $_ -is [string] -and $_.Trim() })
-  if ($hosts.Count) { $why += "; apps.json keeps $App on $($hosts -join ', '), and this is $env:COMPUTERNAME" }
+  if ($hosts.Count) {
+    # this machine by the same label "hosts" uses (apps.json "machines": computer name -> label), else its computer name
+    $thisPc = $env:COMPUTERNAME; $label = if ($cfg.machines -and $thisPc) { $cfg.machines.$thisPc } else { $null }
+    if (-not $label) { $label = "$thisPc (not in apps.json's machines)" }
+    $why += "; apps.json keeps $App on $($hosts -join ', '), and this is $label"
+  }
   Stop-OpenApp "$App's .mpr isn't at $($a.mpr)$why; fix $Config"
 }
 # an app may name its own Studio Pro version and exe (tt-proof is 11.12.2, ameristar-proof 11.15.0); otherwise the top-level ones

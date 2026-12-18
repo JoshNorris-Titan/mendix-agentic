@@ -1,6 +1,11 @@
 {
   "studioPro": "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe",
   "version": "11.12.6",
+  "machines": {
+    "CODINGJOSH": "laptop",
+    "DESKTOP-L443UJU": "studio-box-1",
+    "DESKTOP-7AKO0SC": "studio-box-2"
+  },
   "apps": {
     "throwaway": {
       "mpr": "~/Mendix/spb-throwaway/SPB Throwaway.mpr",
