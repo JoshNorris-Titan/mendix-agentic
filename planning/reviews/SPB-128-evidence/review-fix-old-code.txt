@@ -1,0 +1,6 @@
+ℹ fail 3
+ℹ pass 17
+✖ ageOutHolds: a plan whose undo is running or stopped short, or that was written in the last hour, keeps its hold (1.1429ms)
+✖ ageOutHolds: an odd entry (a plan file holding null or a list, a broken link in the temp folder) doesn't stop the sweep (100.8841ms)
+✖ failing tests:
+✖ undo records its outcome in the plan: undone when it finishes, undo-incomplete when it stops short (and the hold then stays) (98.884ms)
