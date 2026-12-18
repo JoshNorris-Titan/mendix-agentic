@@ -239,3 +239,4 @@ Left out: SPB-201, 203 (need Josh's sign-in); SPB-075, 200 (wait on a real event
 - Closed SPB-219, SPB-204 (finish.js: discovered = SPB-230, 231 filed; nothing invalidated/deferred; no decisions).
 - SPB-226/227 round 2 (0bf60b4, 9937bd4): opener cap 15, second launch waits 30 min (hold ~26), handover limit documented, text/null. Merged into main 932852d. Closed SPB-216 (no diff; CE7159 left on the proof copy, SPB-125's subject).
 - SPB-221: Josh retired Hubspot POC. RETIRED.md commit 4c7f032 pushed (via box 2 bundle); workspace moved to Documents\Titan\_archive\2026\Hubspot POC with move.ps1. GitHub repo not archived (ask). Closed.
+- hubspot-poc GitHub repo archived (Josh asked).
