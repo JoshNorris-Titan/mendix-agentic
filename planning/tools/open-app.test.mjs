@@ -410,7 +410,7 @@ test("the side-by-side answer is launch.mjs's own, and a real launch holds the v
 });
 
 // SPB-226: 11.17.0 took about 6 minutes to open spb-072-proof on studio-box-2, past the old fixed 5-minute lock wait.
-// The wait is now lock-wait.ps1 Wait-FreshLock, for -LockWaitMinutes (default 10) from the launch.
+// The wait is now lock-wait.ps1 (Wait-FreshLock, Wait-AppLock), for -LockWaitMinutes (default 10) from the launch.
 const lockWait = path.join(here, "lock-wait.ps1");
 function runLockWait(body) {
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
@@ -419,13 +419,17 @@ function runLockWait(body) {
   return r.stdout.trim();
 }
 const fakeHolder = "{ param($m) $t = Get-Content -LiteralPath \"$m.lock\" -Raw; if ($t -match 'ProcessId') { [pscustomobject]@{ Id = 4242 } } }";
+const q = (s) => s.replace(/'/g, "''");
+function withMpr(fn) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb-226-"));
+  try { const mpr = path.join(root, "App.mpr"); fs.writeFileSync(mpr, ""); fn(mpr); } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+// fake process lists: this launch's 11.17.0 (pid 300), one of 11.17.0 open before (pid 100), another version's (pid 200)
+const SP = (id, v) => `[pscustomobject]@{ Id = ${id}; Path = 'C:\\Program Files\\Mendix\\${v}\\modeler\\studiopro.exe' }`;
+const procsWith = (...ids) => `{ @(${[SP(100, "11.17.0"), SP(200, "11.12.6"), ...ids.map((i) => SP(i, "11.17.0"))].join(", ")}) }`;
 
 test("Wait-FreshLock: a lock written during the wait is seen; one from before the launch doesn't count; the wait runs out", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb-226-"));
-  try {
-    const mpr = path.join(root, "App.mpr");
-    fs.writeFileSync(mpr, "");
-    const q = (s) => s.replace(/'/g, "''");
+  withMpr((mpr) => {
     // written on the third look, as Studio Pro writes it minutes in: found then, not before
     const during = runLockWait(`$n = 0; $r = Wait-FreshLock -Mpr '${q(mpr)}' -Launched (Get-Date) -Minutes 1 -PollSeconds 0.2 -Holder ${fakeHolder} ` +
       `-OnPoll { $script:n++; if ($script:n -eq 3) { Set-Content -LiteralPath '${q(mpr)}.lock' -Value '{"ProcessId":4242}' } }\n"$($r.owner.Id) $n"`);
@@ -434,32 +438,81 @@ test("Wait-FreshLock: a lock written during the wait is seen; one from before th
     fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ ProcessId: 4242 }));
     const old = new Date(Date.now() - 3600_000); fs.utimesSync(`${mpr}.lock`, old, old);
     const stale = runLockWait(`$t0 = Get-Date; $r = Wait-FreshLock -Mpr '${q(mpr)}' -Launched (Get-Date) -Minutes 0.03 -PollSeconds 0.2 -Holder ${fakeHolder}\n` +
-      `"$($null -eq $r.owner) $($r.seconds -ge 1) $(((Get-Date) - $t0).TotalSeconds -lt 20)"`);
-    assert.equal(stale, "True True True");
+      `"$($null -eq $r.owner) $($r.seconds -ge 1) $(((Get-Date) - $t0).TotalSeconds -lt 20) $($r.gone)"`);
+    assert.equal(stale, "True True True False");
     // a fresh lock whose holder isn't a running Studio Pro (the holder answers $null) isn't taken either
     fs.writeFileSync(`${mpr}.lock`, "{}");
     assert.equal(runLockWait(`$r = Wait-FreshLock -Mpr '${q(mpr)}' -Launched (Get-Date) -Minutes 0.02 -PollSeconds 0.2 -Holder ${fakeHolder}\n"$($null -eq $r.owner)"`), "True");
-    // the default is 10 minutes
     assert.equal(runLockWait("$script:LockWaitDefaultMinutes"), "10");
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  });
 });
 
-test("open-app.ps1 waits -LockWaitMinutes (default 10) for the lock through Wait-FreshLock, says how long, and refuses 0", () => {
+// review of SPB-226: a Studio Pro that dies early used to cost the whole wait
+test("Wait-FreshLock ends early once no Studio Pro of this launch has run for the grace, and not during a short handover gap", () => {
+  withMpr((mpr) => {
+    // gone from the start: ends after the grace (1 s here), far inside the 1-minute wait
+    const gone = runLockWait(`$t0 = Get-Date; $r = Wait-FreshLock -Mpr '${q(mpr)}' -Launched (Get-Date) -Minutes 1 -PollSeconds 0.2 -Holder ${fakeHolder} -Alive { @() } -GoneGraceSeconds 1\n` +
+      `"$($r.gone) $($null -eq $r.owner) $(((Get-Date) - $t0).TotalSeconds -lt 15)"`);
+    assert.equal(gone, "True True True");
+    // a gap shorter than the grace (a handover: none on polls 3-5, a new one after) doesn't end it; the lock then comes
+    const handover = runLockWait(`$n = 0; $r = Wait-FreshLock -Mpr '${q(mpr)}' -Launched (Get-Date) -Minutes 1 -PollSeconds 0.2 -Holder ${fakeHolder} -GoneGraceSeconds 3 ` +
+      `-Alive { if ($script:n -ge 3 -and $script:n -le 5) { @() } else { @(300) } } ` +
+      `-OnPoll { $script:n++; if ($script:n -eq 12) { Set-Content -LiteralPath '${q(mpr)}.lock' -Value '{"ProcessId":4242}' } }\n"$($r.gone) $($r.owner.Id) $n"`);
+    assert.equal(handover, "False 4242 12");
+  });
+});
+
+// review of SPB-226: run the failure branch itself, with fake process lists through the $before and version filter
+test("Wait-AppLock's failures: still running, none running, and stopped early; only this launch's Studio Pro of the version counts", () => {
+  withMpr((mpr) => {
+    const call = (procs, extra = "") => runLockWait(`$r = Wait-AppLock -App 'demo' -Mpr '${q(mpr)}' -Version '11.17.0' -Launched (Get-Date) -Minutes 0.03 -PollSeconds 0.2 ` +
+      `-Before @(100) -Holder ${fakeHolder} -Processes ${procs} ${extra}\n"$($null -eq $r.owner)|$($r.message)"`);
+    // pid 300 is this launch's and runs throughout: a timeout that names it; 100 (open before) and 200 (11.12.6) don't count
+    const still = call(procsWith(300));
+    assert.match(still, /^True\|Timed out after \d+ s \(-LockWaitMinutes 0\.03\): demo's \.mpr\.lock wasn't rewritten by a running Studio Pro after the launch; Studio Pro 11\.17\.0 pid 300 started by this launch is still running \(close it, or open again with a longer -LockWaitMinutes\)$/);
+    // only the ones open before and another version's: none of this launch's runs, and with a grace past the wait it is a timeout
+    const none = call(procsWith(), "-GoneGraceSeconds 600");
+    assert.match(none, /^True\|Timed out after \d+ s .*; no Studio Pro 11\.17\.0 started by this launch is running$/);
+    // with the usual short grace (0.5 s here) the same list ends early and says it stopped
+    const stopped = call(procsWith(), "-GoneGraceSeconds 0.5");
+    assert.match(stopped, /^True\|Studio Pro 11\.17\.0 stopped after \d+ s, before demo's \.mpr\.lock named it: no Studio Pro 11\.17\.0 started by this launch is running \(it crashed or was closed; see its log\)$/);
+    // the filter on its own
+    assert.equal(runLockWait(`(Get-LaunchStudioPros '11.17.0' @(100) (& ${procsWith(300, 301)})) -join ','`), "300,301");
+  });
+});
+
+test("the lock wait takes more than 0 and at most a day; the sign-in click is tried through the lock and MCP waits", () => {
+  const probs = runLockWait(`foreach ($m in @(0, -5, 1e10, [double]::PositiveInfinity, [double]::NaN, 1441, 'x')) { "$m=$([bool](Get-LockWaitProblem $m))" }\n` +
+    `foreach ($m in @(0.01, 10, 1440)) { "$m=$([bool](Get-LockWaitProblem $m))" }`);
+  assert.equal(probs.split(/\r?\n/).join(" "), "0=True -5=True 10000000000=True Infinity=True NaN=True 1441=True x=True 0.01=False 10=False 1440=False");
+  // review of SPB-226: the click stopped at a fixed 9 minutes, inside a longer lock wait
+  const at = runLockWait("$l = Get-Date '2026-12-18T10:00:00'; foreach ($m in 10, 15, 60) { (Get-SignInDeadline $l $m).ToString('HH:mm') }");
+  assert.equal(at.split(/\r?\n/).join(" "), "10:14 10:19 11:04");
+});
+
+test("open-app.ps1 waits -LockWaitMinutes (default 10) through Wait-AppLock, refuses 0 and more than a day before anything starts", () => {
   withFixture({}, (f) => {
-    const dflt = whatIf(f, "proof");
-    assert.equal(dflt.status, 0, dflt.out);
-    assert.match(dflt.out, /WhatIf: would wait up to 10 min after the launch for proof's \.mpr\.lock/);
-    const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", "proof", "-Config", f.config, "-LockWaitMinutes", "15", "-WhatIf"],
+    const run = (...extra) => spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", "proof", "-Config", f.config, ...extra, "-WhatIf"],
       { encoding: "utf8", cwd: f.root, env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...own(f) } });
-    assert.match(r.stdout + r.stderr, /would wait up to 15 min/);
-    const zero = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", "proof", "-Config", f.config, "-LockWaitMinutes", "0", "-WhatIf"],
-      { encoding: "utf8", cwd: f.root, env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...own(f) } });
-    assert.equal(zero.status, 1, zero.stdout + zero.stderr);
-    assert.match(zero.stderr, /^open-app: -LockWaitMinutes must be more than 0/m);
+    const dflt = run();
+    assert.equal(dflt.status, 0, dflt.stdout + dflt.stderr);
+    assert.match(dflt.stdout, /WhatIf: would wait up to 10 min after the launch for proof's \.mpr\.lock/);
+    assert.match(run("-LockWaitMinutes", "15").stdout, /would wait up to 15 min/);
+    for (const bad of ["0", "-1", "1e10", "1441"]) {
+      const r = run("-LockWaitMinutes", bad);
+      assert.equal(r.status, 1, `${bad}: ${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, /^open-app: -LockWaitMinutes must be more than 0 and at most 1440 \(a day\)/m, bad);
+      assert.doesNotMatch(r.stdout, /WhatIf: would start/, bad);
+    }
   });
   const s = fs.readFileSync(script, "utf8");
   assert.match(s, /\. \(Join-Path \$here 'lock-wait\.ps1'\)/);
-  assert.match(s, /Wait-FreshLock -Mpr \$a\.mpr -Launched \$launched -Minutes \$LockWaitMinutes /);
-  assert.doesNotMatch(s, /AddMinutes\(5\)/, "no fixed 5-minute lock wait left");
-  assert.match(s, /Timed out after \$\(\$waited\.seconds\) s/);
+  assert.match(s, /\[Nullable\[double\]\]\$LockWaitMinutes\)/, "one default, lock-wait.ps1's");
+  assert.match(s, /if \(\$null -eq \$LockWaitMinutes\) \{ \$LockWaitMinutes = \$script:LockWaitDefaultMinutes \}/);
+  assert.match(s, /Wait-AppLock -App \$App -Mpr \$a\.mpr -Version \$version -Launched \$launched -Minutes \$LockWaitMinutes -Before \$before /);
+  assert.match(s, /if \(-not \$owner\) \{ Remove-TokenFiles; throw \$waited\.message \}/);
+  assert.match(s, /\$signInDeadline = Get-SignInDeadline \$launched \$LockWaitMinutes/);
+  assert.doesNotMatch(s, /AddMinutes\((5|9)\)/, "no fixed lock or sign-in window left");
+  // the wait is refused before the first write: its check comes before anything is started
+  assert.ok(s.indexOf("Get-LockWaitProblem $LockWaitMinutes") < s.indexOf("Start-StudioProProcess $studioPro"));
 });

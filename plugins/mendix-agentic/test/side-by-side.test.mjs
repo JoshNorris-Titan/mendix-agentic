@@ -183,7 +183,7 @@ test("the plan's open-app.ps1 holds the launch lock from before the port write u
   const again = at(/\$again = @\(Get-OpenProblems \$version \$a\.mpr \$App \$sideBySide \$modelApp\) \+ @\(Get-MachineProblems\)/);
   const stale = at(/\nRemove-StaleLock \$a\.mpr \$App/), others = at(/\$others = Get-VersionMcpPorts \$version/);
   const port = at(/set-mcp-port\.mjs'\) \$version \$a\.port/), guard = at(/\$guard = if \(\$sideBySide\) \{ Start-PortGuard \$version \$a\.port \}/);
-  const start = at(/Start-StudioProProcess \$studioPro /), lock = at(/\$owner = Get-LockHolder \$a\.mpr/), mcp = at(/node \(Join-Path \$here 'mcp-ping\.mjs'\) \$a\.port/);
+  const start = at(/Start-StudioProProcess \$studioPro /), lock = at(/-Holder \{ param\(\$m\) Get-LockHolder \$m \}/), mcp = at(/node \(Join-Path \$here 'mcp-ping\.mjs'\) \$a\.port/);
   const stopGuard = at(/foreach \(\$g in @\(Stop-PortGuard \$guard\)\)/), mine = at(/\$mine = Test-PortServedBy \$a\.port \$owner\.Id/);
   const moved = at(/Compare-VersionMcpPorts \$others \$after/), exit = at(/\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/);
   const order = { enter, again, stale, others, port, guard, start, lock, mcp, stopGuard, mine, moved, exit };

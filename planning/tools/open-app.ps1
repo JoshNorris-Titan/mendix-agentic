@@ -21,7 +21,7 @@
 # written as 8895.0 is taken differently from the suite's launch.mjs; and the
 # model-port clash check compares with apps.json's MCP port, not the project's mcpPort.
 [CmdletBinding(SupportsShouldProcess = $true)]
-param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [double]$LockWaitMinutes = 10)
+param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [Nullable[double]]$LockWaitMinutes)
 $ErrorActionPreference = 'Stop'
 # a dry run stops before the first write itself; past here -WhatIf would only make the read-only cmdlets chatter
 $dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
@@ -36,7 +36,11 @@ if (-not $a) { throw "No app '$App' in $Config (known: $(($cfg.apps.PSObject.Pro
 function Stop-OpenApp([string]$Message) { [Console]::Error.WriteLine("open-app: $Message"); exit 1 }
 # an entry with no "mpr" (or one that isn't a path) has nothing to open (SPB-122: it used to stop on a PowerShell error, exit 0)
 if (-not ($a.mpr -is [string] -and $a.mpr.Trim())) { Stop-OpenApp "$App in $Config has no `"mpr`"; give it the full path of the app's .mpr file" }
-if (-not ($LockWaitMinutes -gt 0)) { Stop-OpenApp "-LockWaitMinutes must be more than 0 (got $LockWaitMinutes)" }
+# the lock wait (lock-wait.ps1): its default is $script:LockWaitDefaultMinutes; 0 or less, or more than a day, is refused
+# here, before anything is written or started (review of SPB-226)
+. (Join-Path $here 'lock-wait.ps1')
+if ($null -eq $LockWaitMinutes) { $LockWaitMinutes = $script:LockWaitDefaultMinutes }
+$badWait = Get-LockWaitProblem $LockWaitMinutes; if ($badWait) { Stop-OpenApp $badWait }
 $mprFromHome = $a.mpr -match '^~([\\/]|$)'
 function Resolve-Home([string]$p) {
   if ($p -notmatch '^~([\\/]|$)') { return $p }
@@ -105,7 +109,6 @@ if (-not (Get-Command node -CommandType Application -ErrorAction SilentlyContinu
 }
 $core = [IO.Path]::GetFullPath((Join-Path $here '..\..\plugins\mendix-agentic\skills\open-studio-pro\scripts'))
 . (Join-Path $core 'launch-core.ps1')
-. (Join-Path $here 'lock-wait.ps1')
 $launchMjs = ([Uri](Join-Path $core 'launch.mjs')).AbsoluteUri
 $sbs = node --no-warnings --input-type=module -e "const m = await import(process.argv[1]); console.log(m.sideBySide(process.argv[2]) ? 'yes' : 'no')" $launchMjs $version
 if ($LASTEXITCODE -ne 0 -or @('yes', 'no') -notcontains "$sbs") { throw "Couldn't ask launch.mjs whether Studio Pro $version runs side by side: $sbs" }
@@ -220,25 +223,21 @@ function Skip-SignIn {
   } catch { $false }
 }
 $launched = Get-Date
-$signInDeadline = $launched.AddMinutes(9); $signInDone = $false
+$signInDeadline = Get-SignInDeadline $launched $LockWaitMinutes; $signInDone = $false
 # from an elevated session, Studio Pro starts at normal level, so the boxes' sign-in opener can still see it, unless
 # the start fell back to elevated, which it warns about (SPB-206)
 try { Start-StudioProProcess $studioPro ((@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") -join ' ') }
 catch { Remove-TokenFiles; throw "Couldn't start $studioPro ($($_.Exception.Message))" }
 # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
 # a lock left from an earlier session doesn't count, only one written after this launch (lock-wait.ps1 Wait-FreshLock)
-$waited = Wait-FreshLock -Mpr $a.mpr -Launched $launched -Minutes $LockWaitMinutes -Holder { param($m) Get-LockHolder $m } `
-  -OnPoll { if (-not $script:signInDone -and (Get-Date) -lt $signInDeadline) { $script:signInDone = Skip-SignIn } }
+# a Studio Pro of this launch that stops before the lock ends the wait early (after a short grace, for a handover)
+$waited = Wait-AppLock -App $App -Mpr $a.mpr -Version $version -Launched $launched -Minutes $LockWaitMinutes -Before $before `
+  -Holder { param($m) Get-LockHolder $m } -OnPoll { if (-not $script:signInDone -and (Get-Date) -lt $signInDeadline) { $script:signInDone = Skip-SignIn } }
 $owner = $waited.owner
-if (-not $owner) {
-  Remove-TokenFiles
-  $new = @(Get-Process studiopro -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "*\$version\*" -and $before -notcontains $_.Id } | ForEach-Object { $_.Id })
-  $still = if ($new.Count) { "; Studio Pro $version pid $($new -join ', ') started by this launch is still running (close it, or open again with a longer -LockWaitMinutes)" } else { "; no Studio Pro $version started by this launch is running" }
-  throw "Timed out after $($waited.seconds) s (-LockWaitMinutes $LockWaitMinutes): $App's .mpr.lock wasn't rewritten by a running Studio Pro after the launch$still"
-}
+if (-not $owner) { Remove-TokenFiles; throw $waited.message }
 "lock: $App is held by studiopro pid $($owner.Id) ($($waited.seconds) s after the launch)"
 
-$deadline = (Get-Date).AddMinutes(4)
+$deadline = (Get-Date).AddMinutes($script:McpWaitMinutes)
 do { Start-Sleep -Seconds 5; if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
 "mcp: $ping"
 foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
