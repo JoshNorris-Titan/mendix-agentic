@@ -121,7 +121,11 @@ async function firstFrameLevel(file) {
 }
 
 test("helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes", opts, async () => {
-  const d = await startDemo({ kind: "demo", name: "look", record: false, timeout: 1500 });
+  // The steps wait for their widgets with the library's own limit (8 s), as a real demo does (SPB-210). A demo-wide
+  // 1.5 s failed here with a second full run going ("no visible txtName in the popup within 1.5 s"): a widget that
+  // shows slowly on a busy machine is not a fault. A popup that never shows still fails, once the 8 s are up. The fast
+  // failure is checked on the one step that is meant to fail, with its own short limit.
+  const d = await startDemo({ kind: "demo", name: "look", record: false });
   const out = await d.run(async () => {
     await d.signIn("Consultant");
     const seen = await d.probe(path.join(ws, "probe.png"));
@@ -140,7 +144,7 @@ test("helpers on a Mendix-like page: visible matches, fast failure, server waits
     // a hidden widget of the same name is skipped
     await d.click("btnTwin");
     // a wrong name fails within the short timeout and names the widget
-    const miss = await time(() => d.click("btnNope"));
+    const miss = await time(() => d.click("btnNope", { timeout: 1500 }));
     assert.match(String(miss.err?.message), /^NOT FOUND: no visible "btnNope" within 1\.5 s/);
     assert.ok(miss.ms < 5000, `${miss.ms} ms`);
     // no box open: ok() returns at once
@@ -610,7 +614,13 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   // every time and so caught nothing either; the other recorded tests here still check the cut on every recording.
   const fails = [];
   for (let i = 1; i <= 3; i++) {
-    try { await lagCut(); return; } catch (e) {
+    // which recording passed is in the output, so "passed on its first recording" can be checked (SPB-211): grep
+    // for "lag-cut: passed on recording"
+    try {
+      await lagCut();
+      t.diagnostic(`lag-cut: passed on recording ${i} of 3${i > 1 ? " (AFTER A RETRY)" : ""}`);
+      return;
+    } catch (e) {
       if (!(e instanceof assert.AssertionError)) throw e;
       fails.push(e.message);
       t.diagnostic(`recording ${i} of 3 failed: ${e.message}`);
@@ -618,12 +628,37 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   }
   assert.fail(`all three recordings failed: ${fails.join(" / ")}`);
 });
+// SPB-211: the title card's time in the video is the old 3 s - 450 ms however long the browser's answer takes to reach
+// Node: a slow answer (600 ms here, a stand-in for a busy machine) comes out of the hold, never adds to the video.
+test("the title card stays its old length in the video when the browser's answer is slow (SPB-211)", opts, async () => {
+  testHooks.afterCardDrawn = () => new Promise((r) => setTimeout(r, 600));
+  try {
+    const d = await startDemo({ kind: "demo", folder: "fx", name: "card-hold", title: "Weeks", mp4: false });
+    const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list", { hold: 1500 }); });
+    const card = readVtt(out)[0];
+    assert.match(card.text, /^Weeks/);
+    assert.ok(Math.abs(card.end - card.start - 2.55) < 0.1, `the card's caption is up ${(card.end - card.start).toFixed(2)} s`);
+    // the screencast is on the steps' clock: the light page shows when the card starts to go, at 2.55 s
+    const b = await loadChromium(null).launch(INSPECT_LAUNCH);
+    try {
+      const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 20, w: 64, h: 36 });
+      const level = (f) => f.reduce((x, v) => x + v, 0) / f.length;
+      const leaves = grey.findIndex((f) => level(f) > level(grey[10]) + 20) / 20;
+      assert.ok(leaves >= 2.45 && leaves <= 2.8, `the card began to go at ${leaves} s`);
+    } finally { await b.close(); }
+  } finally { testHooks.afterCardDrawn = null; }
+});
 async function lagCut() {
   const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
-  testHooks.lastLag = null;
+  testHooks.lastLag = null; testHooks.lastLagAt = null;
   const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list"); });
   assert.ok(!/NOT CUT/.test(out), out);
-  assert.ok(testHooks.lastLag > 0.02 && testHooks.lastLag < 0.6 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
+  // measured at the title card, where the cut starts, not only at the flash before the sign-in (SPB-211). Seen: 0.12
+  // to 0.19 s, and under load 0.002 and -0.34 s (the card later in the video than on the steps' clock). The search
+  // looks from -1.0 to 1.5 s, so a lag near either end means it latched on the wrong thing: -0.5 to 0.6 s excludes both
+  assert.match(String(testHooks.lastLagAt), /^card/, `the lag was measured at the ${testHooks.lastLagAt}`);
+  process.stderr.write(`lag-cut: lag ${testHooks.lastLag.toFixed(3)} s, timed at the ${testHooks.lastLagAt}\n`);
+  assert.ok(testHooks.lastLag > -0.5 && testHooks.lastLag < 0.6 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
   const b = await loadChromium(null).launch(INSPECT_LAUNCH);
   try {
     const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 10, w: 64, h: 36 });
@@ -723,7 +758,11 @@ test("finish() makes the MP4 with media.mjs: poster, sped-up still screen, escap
 test("the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)", opts, async () => {
   const ff = findFullFfmpeg();
   for (const capture of ["playwright", "screencast"]) {
-    const d = await startDemo({ kind: "demo", folder: "fx", name: `line-up-${capture}`, capture, mp4: false, end: "That's it" });
+    // with a title card, as a demo has: Playwright's lag is measured at the card, just before the flashes (SPB-211). The
+    // flash before the sign-in alone left the cut 0.06 to 0.09 s off with a second full run going: the recorder's lag
+    // had drifted by the time the steps began
+    testHooks.lastLagAt = null;
+    const d = await startDemo({ kind: "demo", folder: "fx", name: `line-up-${capture}`, title: "Weeks", capture, mp4: false, end: "That's it" });
     // four flashes, so the recorder's 25 frames a second don't decide it: the mean is compared
     const gaps = [];
     const out = await d.run(async () => {
@@ -761,5 +800,6 @@ test("the cut video lines up with the subtitles: Playwright's lag corrected, the
     const tail = durationOf(ff, out.split("\n")[0]) - endCard.start;
     assert.ok(tail > 3.15, `${capture}: ${tail.toFixed(2)} s of the end card`);
     assert.ok(!/NOT CUT/.test(out), out);
+    if (capture === "playwright") assert.match(String(testHooks.lastLagAt), /^card/, "the lag was measured at the title card");
   }
 });

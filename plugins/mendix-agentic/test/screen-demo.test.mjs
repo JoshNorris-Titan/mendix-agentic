@@ -316,7 +316,7 @@ test("cut: finish() cuts to where the first sign-in finished, or mark(); a faile
   assert.equal((lib.match(/if \(text !== undefined\) await caption\(text\);\n\s+signInDone\(\);/g) || []).length, 2);
   assert.match(lib, /const why = String\(e\.stderr \|\| ""\)/, "NOT CUT gives ffmpeg's own reason");
   assert.match(lib, /const signInDone = \(\) => \{\n\s+if \(startAt !== null\) return;\n\s+if \(cutSignIn\) mark\(\);/, "only the first sign-in, and never over mark()");
-  assert.match(lib, /const fromClock = startAt > 0\.5 \? startAt : \(firstPageAt \?\? 0\);/);
+  assert.match(lib, /(?:const|let) fromClock = startAt > 0\.5 \? startAt : \(firstPageAt \?\? 0\);/);
   assert.match(lib, /modal, row, mark, signOut,/, "mark() is returned as it is (sync)");
   const skill = fs.readFileSync(path.join(PLUGIN, "skills", "screen-demo", "SKILL.md"), "utf8");
   assert.match(skill, /\*\*The sign-in is cut off:\*\*/);

@@ -116,3 +116,78 @@ export function recorderLag(ff, file, markerAt, { fps = 50, within = 120 } = {})
   }
   return RECORDER_LAG;
 }
+
+/**
+ * How far Playwright's recorder runs behind the steps' clock where the title card opens the video (SPB-211): cardAt
+ * is when the browser had the card fully drawn, and fadeAt when its fade had just begun (seconds on the steps' clock).
+ * The video's mean colour is read at 50 frames a second up to just past the card. Returns { lag, cardFrom, from }
+ * (cardFrom: where the settled card starts in the video; from: "fade" or "settled", where the lag was timed), or null
+ * when the card isn't found where it can be (the caller keeps the flash's lag).
+ */
+export function cardLag(ff, file, cardAt, { fps = 50, fadeAt = null } = {}) {
+  if (!ff || !(cardAt > 0)) return null;
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-t", String(cardAt + 2.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
+  if (r.status !== 0 || !r.stdout?.length) return null;
+  return cardLagIn(r.stdout, cardAt, { fps, fadeAt });
+}
+
+/**
+ * The title card's mean colour, scaled to one pixel: demo-lib's #__demo_card, #0f2747 to #1f4f96 with white words.
+ * A known limit: a page that is itself mostly dark blue reads as the card too; the settled-colour step then finds no
+ * fade, or the window's edge, and cardLagIn answers null, so the flash's lag is used.
+ */
+export const isCardColour = ([red, green, blue]) => blue - red > 40 && blue - green > 20 && red < 90;
+
+/**
+ * cardLag's search over rgb24 1x1 frames (pure, for the tests). The card is looked for from 1.5 s before cardAt to
+ * 1 s after it in the video: the recorder usually runs behind, but its video starts before the steps' clock does and
+ * its frames are stamped as they reach it, so on a busy machine the card has landed 0.34 s after cardAt. The first
+ * frame there that is the card's colour and stays so for half a second starts the search; the card's settled colour
+ * is its mean over the next half second (the encoder sharpens a new picture over a few frames, so single frames
+ * vary by two or three levels), and the card starts at the first frame within `tol` of it on every channel. Under
+ * load the recorder held a fade frame 6 levels off the card for a tenth of a second (2026-12-18): 4 keeps that out.
+ */
+export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null } = {}) {
+  const n = Math.floor(rgb.length / 3);
+  const px = (i) => rgb.subarray(i * 3, i * 3 + 3);
+  const from = Math.max(1, Math.floor((cardAt - 1.5) * fps)), to = Math.min(n - 1, Math.ceil((cardAt + 1.0) * fps));
+  const hold = Math.round(0.5 * fps);
+  let start = -1;
+  for (let i = from; i <= to && start < 0; i++) {
+    if (i + 2 * hold >= n) break;
+    let ok = true;
+    for (let j = i; j <= i + hold && ok; j++) ok = isCardColour(px(j));
+    if (ok) start = i;
+  }
+  if (start < 0) return null;
+  // the card already up where the window opens (the recorder more than 1.5 s behind, or a dark-blue page): nothing
+  // here says where it came up
+  if (start === from && isCardColour(px(from - 1))) return null;
+  const settled = [0, 1, 2].map((c) => { let t = 0; for (let j = start + hold; j < start + 2 * hold; j++) t += px(j)[c]; return t / hold; });
+  let first = start;
+  while (first < start + hold && ![0, 1, 2].every((c) => Math.abs(px(first)[c] - settled[c]) <= tol)) first++;
+  if (first === start + hold) return null;
+  const cardFrom = first / fps;
+  // Timed at either end of the fade alone, the lag was off by 0.06 to 0.07 s (2026-12-18, the line-up test): at the
+  // settled card about 0.07 too big (the last of an ease-out fade is within a few levels of the card before the
+  // browser reports its end), at its first visible change about 0.06 too small (the first frames of the fade barely
+  // show). So with fadeAt the lag is timed at the fade's middle on both clocks: from fadeAt to cardAt on the steps'
+  // clock, and in the video from the first frame that differs from the page as it was 0.3 s before the fade (placed
+  // by the fade's length on the steps' clock), going back from the card-coloured run, to the settled card. Through a
+  // fade every frame is as close to the card as the one before it or closer, and it lasts under 0.8 s; when that
+  // doesn't hold the page was changing anyway, and the settled card alone is used.
+  if (fadeAt !== null && fadeAt > 0 && cardAt > fadeAt) {
+    const before = Math.round((cardFrom - (cardAt - fadeAt) - 0.3) * fps);
+    if (before > 0) {
+      const page = px(before);
+      const gap = (a, b) => Math.max(...[0, 1, 2].map((c) => Math.abs(a[c] - b[c])));
+      const toCard = (j) => gap(px(j), px(first));
+      let k = start;
+      while (k > before && gap(px(k - 1), page) > tol) k--;
+      let fading = k > before && start - k <= 0.8 * fps;
+      for (let j = k; fading && j < start; j++) fading = toCard(j + 1) <= toCard(j) + tol;
+      if (fading) return { lag: (fadeAt + cardAt) / 2 - (k / fps + cardFrom) / 2, cardFrom, from: "fade" };
+    }
+  }
+  return { lag: cardAt - cardFrom, cardFrom, from: "settled" };
+}
