@@ -25,7 +25,9 @@ if (-not $sp) { Fail "$App isn't open in Studio Pro; open it with open-app.ps1 f
 
 # the port comes from the app's run configuration unless given
 if (-not $Port) {
-  $mx = Join-Path (Split-Path $cfg.studioPro) 'mx.exe'
+  # MENDIX_MX when set, else the install folder's (config.mjs, lib/mx-path.mjs)
+  if ($cfg.mxMissing) { Fail "couldn't read the run configuration: mx can't run: $($cfg.mxMissing); pass -Port" }
+  $mx = $cfg.mx
   $dump = Join-Path $env:TEMP "run-app-$App-settings-$PID.json"
   Remove-Item -LiteralPath $dump -ErrorAction SilentlyContinue
   $ErrorActionPreference = 'Continue'  # mx writes progress to stderr, which 5.1 would turn into an error

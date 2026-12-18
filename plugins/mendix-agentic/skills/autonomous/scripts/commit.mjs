@@ -35,7 +35,7 @@ import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const MX = cfg.mx;
+const MX = cfg.mx; // MENDIX_MX when set, else the install folder's (lib/mx-path.mjs)
 const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
 const ticket = currentTicket();
 if (!ticket) refuse("no current ticket (start.mjs)");
@@ -102,6 +102,8 @@ if (!git("status", "--porcelain")) refuse("nothing to commit");
 const now = fingerprint();
 const stale = ["4", "5"].filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`Gate ${stale.join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
+if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
+if (cfg.mxFrom === "MENDIX_MX") console.log(`mx: ${MX} (from MENDIX_MX)`);
 const check = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
 if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${(check.stdout + check.stderr).trim().split("\n").slice(-8).join("\n")}`);
 console.log(`mx check: ${check.stdout.trim().split("\n").pop()}`);

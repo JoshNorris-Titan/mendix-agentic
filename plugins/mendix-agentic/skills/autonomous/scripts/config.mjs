@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings } from "../../../lib/settings.mjs";
+import { mxPath } from "../../../lib/mx-path.mjs";
 // Josh's own launch (open-studio-pro) reads the same settings without an "autonomous" block; the install path and the
 // launch checks are shared from there, and only a hands-off run's own fields are read here
 import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
@@ -44,6 +45,8 @@ function load() {
   const mpr = project.mprPath;
   const state = path.join(workspace, ".claude", "state", "autonomous");
   const install = installDir(project);
+  // mx.exe: MENDIX_MX when set, else the install folder's (lib/mx-path.mjs); mxMissing says why it can't run, or is null
+  const mx = mxPath({ installed: `${install}/modeler/mx.exe` });
   // a run can't go on with a setting it can't read: the hooks fall back to the default, a run refuses
   if (project.problems.length) throw new Error(project.problems.join("; "));
   if (auto.runConfiguration !== undefined && !(typeof auto.runConfiguration === "string" && auto.runConfiguration)) throw new Error("autonomous.runConfiguration in .claude/mendix-project.json must be a run configuration's name");
@@ -64,7 +67,7 @@ function load() {
     // load it into the run's sessions only
     loadPlugin: !!auto.loadPlugin,
     mcpPort: project.mcpPort, modelPort: auto.modelPort, reviewPort: auto.reviewPort,
-    studioPro: `${install}/modeler/studiopro.exe`, mx: `${install}/modeler/mx.exe`,
+    studioPro: `${install}/modeler/studiopro.exe`, mx: mx.mx, mxFrom: mx.from, mxMissing: mx.missing,
     studioProArgs: auto.studioProArgs ?? ["--enable-automation-mode"],
     stateDir: state, servedDir: path.join(state, "served"), currentTicketFile: path.join(state, "current-ticket"),
     links: { review: auto.reviewLink ?? `http://127.0.0.1:${auto.reviewPort}` },
@@ -85,7 +88,7 @@ export const cfgPath = path.join(cfg.workspace, ".claude", "mendix-project.json"
 
 if (cli) {
   const out = process.argv[2] === "apps"
-    ? { studioPro: cfg.studioPro, version: cfg.version, workspace: cfg.workspace, app: cfg.app, proven: cfg.proven,
+    ? { studioPro: cfg.studioPro, mx: cfg.mx, mxMissing: cfg.mxMissing, version: cfg.version, workspace: cfg.workspace, app: cfg.app, proven: cfg.proven,
         loadPlugin: cfg.loadPlugin, runConfiguration: cfg.runConfiguration,
         apps: { [cfg.app]: { mpr: cfg.mpr, port: cfg.mcpPort, args: cfg.studioProArgs, modelPort: cfg.modelPort } } }
     : cfg;

@@ -19,7 +19,7 @@ import { notGreen } from "./gates-file.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const MX = cfg.mx;
+const MX = cfg.mx; // MENDIX_MX when set, else the install folder's (lib/mx-path.mjs)
 const state = path.dirname(cfg.currentTicketFile);
 const lockFile = path.join(state, "merge.lock");
 const SCSS = "themesource/atlas_core/web/_generated-exclusion-variables.scss";
@@ -35,6 +35,7 @@ function sp(step, ...args) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const settle = () => settleMpr(path.join(cfg.checkout, mpr));
 function mxCheck() {
+  if (cfg.mxMissing) return { ok: false, text: `mx check can't run: ${cfg.mxMissing}` };
   const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
   return { ok: r.status === 0, text: (r.stdout + r.stderr).trim().split("\n").slice(-4).join(" | ") };
 }

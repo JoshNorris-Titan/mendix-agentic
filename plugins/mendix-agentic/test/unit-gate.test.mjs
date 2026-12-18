@@ -429,7 +429,7 @@ test("gate-result.mjs 5 green: MENDIX_MX wins over the install folder's mx, and 
       const r = green(extra);
       assert.equal(r.status, 1);
       assert.doesNotMatch(r.stdout, /from MENDIX_MX/);
-      assert.match(gates(ws)["5"], /^red: mx check failed \(exit null\): .*11\.99\.9.*mx\.exe isn't there \(is Studio Pro installed at this version\? set MENDIX_MX to point at mx\.exe\)$/);
+      assert.match(gates(ws)["5"], /^red: mx check failed \(exit null\): .*11\.99\.9.*mx\.exe isn't there \(is Studio Pro installed at this version\? set MENDIX_MX to the full path of mx\.exe\)$/);
     }
     // set to a file: that file is what runs (here node itself, which can't find a script called "check": it ran)
     let r = green({ MENDIX_MX: process.execPath });
