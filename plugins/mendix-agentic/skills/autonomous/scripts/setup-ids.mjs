@@ -14,7 +14,7 @@
 // .claude/state/autonomous-app (with the workspace's full path), so switching off and on again keeps the same id,
 // its token and its ports. That file counts only for the workspace it names (a copy made elsewhere takes nothing from
 // it) and only with an id that can name a token file.
-//   pickIds({ ws, project, prev, given, localAppData }) -> { ids: { app, modelPort, reviewPort }, refuse: [...], warn: [...] }
+//   pickIds({ ws, project, prev, given, localAppData, tick }) -> { ids: { app, modelPort, reviewPort }, refuse: [...], warn: [...] }
 // Every port, given, kept or default, is a whole number from 1024 to 65535. A given value that collides is refused; a
 // default that would collide moves on to the next free one; a kept value is refused when it clashes inside this
 // workspace (or is no port) and only noted when it clashes with a neighbour's.
@@ -83,8 +83,10 @@ export function listWorkspace(ws, localAppData = process.env.LOCALAPPDATA) {
 }
 // Setups on one machine take turns (SPB-140 review): each picks its ids, writes its settings and lists itself while it
 // holds this lock, so two at once can't both take the free review port. A lock older than staleMs is a setup that died.
-// Returns { release, why }: why is set when it ran without the lock (no LOCALAPPDATA, a folder it can't write, a wait
-// past waitMs), which is never a reason to stop.
+// Returns { release, refresh, why }: why is set when it ran without the lock (no LOCALAPPDATA, a folder it can't write, a
+// wait past waitMs), which is never a reason to stop. refresh() sets the lock's time to now while it is still this
+// setup's own (a no-op otherwise): setup.mjs calls it between its long steps (each workspace it reads, each list entry
+// it prunes; a share that doesn't answer takes seconds each), so a lock over staleMs old really is a setup that died.
 // The lock holds a token of its own (pid and a random part). The lock is only ever removed while holding a second,
 // short-lived lock, setup.lock.break, and only after reading it again under that lock: by its owner (release(), when
 // the token is still its own) or by a waiter taking over a stale one (the same token it judged stale). So two setups
@@ -107,7 +109,7 @@ function underBreakLock(file, fn, waitMs = 5000) {
   return true;
 }
 export function lockMachine(localAppData = process.env.LOCALAPPDATA, { waitMs = 30000, staleMs = 60000 } = {}) {
-  const none = (why) => ({ release() {}, why });
+  const none = (why) => ({ release() {}, refresh() {}, why });
   if (!isFullPath(localAppData)) return none("LOCALAPPDATA isn't set to a full path");
   const file = path.join(listDir(localAppData), "setup.lock");
   try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch (e) { return none(e.message); }
@@ -124,7 +126,12 @@ export function lockMachine(localAppData = process.env.LOCALAPPDATA, { waitMs = 
         const mine = () => { if (readText(file) === token) fs.rmSync(file, { force: true }); };
         try { if (!underBreakLock(file, mine)) mine(); } catch {}
       };
-      return { release, why: null };
+      // only its own lock, and only while held: one taken over as stale belongs to someone else now
+      const refresh = () => {
+        if (!held) return;
+        try { if (readText(file) === token) { const now = new Date(); fs.utimesSync(file, now, now); } } catch {}
+      };
+      return { release, refresh, why: null };
     } catch (e) {
       if (e.code !== "EEXIST") return none(e.message);
     }
@@ -158,9 +165,11 @@ export function listedWorkspaces(localAppData = process.env.LOCALAPPDATA) {
 // lock; the workspace doctor never does (it stays read-only). An entry goes only when its folder is plainly not there
 // (ENOENT) while the root it sits on (the drive, or the \\server\share) is: a drive that isn't plugged in, a share that
 // is offline or a folder that can't be read (no access) leaves the entry alone, as does one that doesn't read or
-// doesn't hold a full path. The entry is read again just before it is removed, so one rewritten meanwhile stays.
+// doesn't hold a full path. The entry and its folder are checked again just before it is removed, so one rewritten
+// meanwhile, or whose folder is back, stays.
 // Returns the folders whose entries it removed.
-export function pruneWorkspaces(localAppData = process.env.LOCALAPPDATA) {
+// tick() is called before each entry (setup.mjs keeps its lock fresh with it).
+export function pruneWorkspaces(localAppData = process.env.LOCALAPPDATA, { tick = () => {} } = {}) {
   if (!isFullPath(localAppData)) return [];
   const dir = listDir(localAppData);
   let names = [];
@@ -169,6 +178,7 @@ export function pruneWorkspaces(localAppData = process.env.LOCALAPPDATA) {
   const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
   const removed = [];
   for (const n of names) {
+    tick();
     const file = path.join(dir, n);
     const text = readText(file);
     let ws;
@@ -177,14 +187,16 @@ export function pruneWorkspaces(localAppData = process.env.LOCALAPPDATA) {
     const full = path.resolve(ws);
     const root = path.parse(full).root;
     if (!root || full === root || !isDir(root) || !gone(full)) continue;
-    try { if (readText(file) === text) { fs.rmSync(file, { force: true }); removed.push(full); } } catch {}
+    // read again just before removing: rewritten meanwhile, or the folder back (a re-listing writes the same text), stays
+    try { if (readText(file) === text && gone(full)) { fs.rmSync(file, { force: true }); removed.push(full); } } catch {}
   }
   return removed;
 }
 
 // The other workspaces this machine knows: those beside this one, then the listed ones.
 // [{ ws, name, mcpPort, app, modelPort, reviewPort }] for readable ones, [{ ws, name, text, why }] for the rest
-export function otherWorkspaces(ws, localAppData = process.env.LOCALAPPDATA) {
+// tick() is called before each folder it reads (setup.mjs keeps its lock fresh with it).
+export function otherWorkspaces(ws, localAppData = process.env.LOCALAPPDATA, { tick = () => {} } = {}) {
   const parent = path.dirname(path.resolve(ws));
   let beside = [];
   try { beside = fs.readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(parent, e.name)); } catch {}
@@ -192,6 +204,7 @@ export function otherWorkspaces(ws, localAppData = process.env.LOCALAPPDATA) {
   // one folder under several spellings (a junction, a short name, \\?\ or a share) is one workspace, and never this one
   const seen = new Set([folderKey(ws)]);
   for (const dir of [...beside, ...listedWorkspaces(localAppData)]) {
+    tick();
     const key = folderKey(dir);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -240,9 +253,9 @@ export function reviewPortClashes(project, others) {
 
 const inText = (text, port) => new RegExp(`(^|[^0-9])${port}([^0-9]|$)`).test(text);
 
-export function pickIds({ ws, project, prev = {}, given = {}, localAppData } = {}) {
+export function pickIds({ ws, project, prev = {}, given = {}, localAppData, tick } = {}) {
   const refuse = [], warn = [];
-  const others = otherWorkspaces(ws, localAppData);
+  const others = otherWorkspaces(ws, localAppData, { tick });
   const readable = others.filter((o) => !o.text && o.text !== "");
   const unreadable = others.filter((o) => o.text !== undefined);
   for (const o of unreadable) warn.push(`${o.ws}'s settings don't read (${o.why}); any id or port in its text is avoided`);

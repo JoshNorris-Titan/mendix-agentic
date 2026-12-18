@@ -483,3 +483,45 @@ test("the setup lock as autonomous/SKILL.md describes it: an old one taken over 
   const ids = fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8");
   assert.match(ids, /export function lockMachine\(localAppData = process\.env\.LOCALAPPDATA, \{ waitMs = 30000, staleMs = 60000 \} = \{\}\)/);
 });
+
+// SPB-196/207 review: a running setup keeps its lock's time fresh through its long steps (each workspace it reads, each
+// list entry it prunes), so a lock over a minute old is only ever a setup that died; refresh never touches a lock that
+// was taken over
+test("the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    const back = (s) => { const t = new Date(Date.now() - s * 1000); fs.utimesSync(lockFile, t, t); };
+    const a = ids.lockMachine(p.lad);
+    assert.equal(a.why, null);
+    assert.equal(typeof a.refresh, "function");
+    // a long step later: two minutes on the clock, then a refresh
+    back(120);
+    a.refresh();
+    assert.ok(Date.now() - fs.statSync(lockFile).mtimeMs < 5000, "refreshed to now");
+    assert.match(ids.lockMachine(p.lad, { waitMs: 200 }).why, /another setup has held/, "a fresh lock isn't taken over");
+    // taken over after all (a setup that really stopped): its refresh leaves the new owner's lock as it is
+    back(120);
+    const b = ids.lockMachine(p.lad, { waitMs: 1000 });
+    assert.equal(b.why, null);
+    back(10);
+    const before = fs.statSync(lockFile).mtimeMs;
+    a.refresh();
+    assert.equal(fs.statSync(lockFile).mtimeMs, before, "a's refresh left b's lock");
+    b.release();
+    a.release();
+    // a refresh without the lock does nothing
+    ids.lockMachine("relative\\path").refresh();
+    // the long steps call tick once per folder and per entry
+    const list = path.join(p.lad, "mendix-agentic", "workspaces");
+    for (const n of ["a", "b", "c"]) fs.writeFileSync(path.join(list, `${n}.json`), JSON.stringify({ workspace: path.join(p.dir, "gone", n) }));
+    let ticks = 0;
+    assert.equal(ids.pruneWorkspaces(p.lad, { tick: () => ticks++ }).length, 3);
+    assert.equal(ticks, 3);
+    for (const n of ["a", "b"]) { const w = p.ws(n, { mcpPort: 7700 + n.charCodeAt(0) }); ids.listWorkspace(w, p.lad); }
+    ticks = 0;
+    ids.otherWorkspaces(path.join(p.dir, "a"), p.lad, { tick: () => ticks++ });
+    assert.ok(ticks >= 3, `ticked ${ticks} times`);
+  } finally { p.done(); }
+});

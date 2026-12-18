@@ -67,7 +67,10 @@ const given = { app: opt("app"), modelPort: opt("model-port") === undefined ? un
 // held from the pick until this workspace is listed, so setups running at once can't take the same port
 const lock = lockMachine();
 process.on("exit", () => lock.release());
-const picked = pickIds({ ws, project, prev, given });
+// the lock's time is kept fresh through the long steps (each workspace read, each list entry pruned), so only a setup
+// that died leaves one over a minute old
+const picked = pickIds({ ws, project, prev, given, tick: lock.refresh });
+lock.refresh();
 if (lock.why) picked.warn.push(`setup ran without the machine's setup lock (${lock.why}), so another setup running at the same moment could have picked the same port; the workspace doctor would show it`);
 if (picked.refuse.length) { console.error(picked.refuse.map((x) => `REFUSED: ${x}`).join("\n") + "\nnothing was changed"); process.exit(1); }
 // every key it doesn't set itself (reviewLink, runConfiguration, …) is kept as it was (SPB-195)
@@ -100,7 +103,8 @@ const unlisted = listWorkspace(ws);
 if (unlisted) picked.warn.push(`this workspace couldn't be listed on this machine (${unlisted}), so one set up in another folder won't see its ports`);
 // entries for folders that are gone, only while holding the lock (SPB-196); one on a missing drive or share stays
 if (!lock.why) {
-  const pruned = pruneWorkspaces();
+  lock.refresh();
+  const pruned = pruneWorkspaces(undefined, { tick: lock.refresh });
   if (pruned.length) done.push(`this machine's workspace list: ${pruned.length} entr${pruned.length === 1 ? "y" : "ies"} for folders that are gone removed (${pruned.slice(0, 5).join(", ")}${pruned.length > 5 ? ", …" : ""})`);
 }
 lock.release();
