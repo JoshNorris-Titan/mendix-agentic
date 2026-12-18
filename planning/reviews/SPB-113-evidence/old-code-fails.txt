@@ -1,1 +1,30 @@
 # gate-result.mjs at 3a52499 (before SPB-113), new test
+✖ gate-result.mjs 5 green: MENDIX_MX wins over the install folder's mx, and one pointing at nothing is red, said plainly (5622.794ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7268.3595
+
+✖ failing tests:
+
+test at test\unit-gate.test.mjs:419:1
+✖ gate-result.mjs 5 green: MENDIX_MX wins over the install folder's mx, and one pointing at nothing is red, said plainly (5622.794ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^red: mx check failed \(exit null\): .*11\.99\.9.*mx\.exe isn't there \(is Studio Pro installed at this version\? set MENDIX_MX to point at mx\.exe\)$/. Input:
+  
+  'red: mx check failed (exit null): spawnSync C:/Program Files/Mendix/11.99.9/modeler/mx.exe ENOENT'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a0b5607544ca393cf/plugins/mendix-agentic/test/unit-gate.test.mjs:432:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'red: mx check failed (exit null): spawnSync C:/Program Files/Mendix/11.99.9/modeler/mx.exe ENOENT',
+    expected: /^red: mx check failed \(exit null\): .*11\.99\.9.*mx\.exe isn't there \(is Studio Pro installed at this version\? set MENDIX_MX to point at mx\.exe\)$/,
+    operator: 'match',
+    diff: 'simple'
+  }
