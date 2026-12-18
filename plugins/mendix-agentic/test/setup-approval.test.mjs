@@ -20,8 +20,10 @@ const EVENT = "ScheduledEvents$ScheduledEvent";
 // the starter's own line (mendix-starter scaffold-core-module/reference/scheduled-jobs.md), after "jobs.mjs"
 const PRUNE = ["event-new", "Core.ChangeLog_Prune", "Core.SCE_ChangeLog_Prune_Guarded", "--daily", "04:00", "--doc", "Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays."];
 
-// begun: the starter's begin marker, as setup-approval.mjs begin writes it (SPB-132); a setup under way by default
-function workspace({ ledger = true, begun = ledger } = {}) {
+// begun: the starter's begin marker, as setup-approval.mjs begin writes it (SPB-132); a setup under way by default.
+// git: the workspace's own repo, as the starter's step 1 makes it: true (no commits yet), a number (a first commit that
+// many hours old), or false (no repo)
+function workspace({ ledger = true, begun = ledger, git = true } = {}) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-setup-approval-"));
   fs.mkdirSync(path.join(ws, "main"));
   fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
@@ -29,20 +31,32 @@ function workspace({ ledger = true, begun = ledger } = {}) {
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Setup Demo", checkout: "main", mcpPort: 7797, studioProVersion: "11.12.6", autonomous: { app: APP, modelPort: 8797, reviewPort: 8897 } }));
   if (ledger) { fs.mkdirSync(path.join(ws, "work"), { recursive: true }); fs.writeFileSync(path.join(ws, "work", "setup.md"), "# Setup Demo setup\n"); }
   if (begun) { fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true }); fs.writeFileSync(path.join(ws, ".claude", "state", "setup-approval.begun"), JSON.stringify({ scope: "setup", app: APP, begun: new Date().toISOString() })); }
+  if (git !== false) gitRepo(ws, git === true ? null : git);
   const lad = fs.mkdtempSync(path.join(os.tmpdir(), "mx-setup-lad-"));
   return { ws, lad, done: () => { fs.rmSync(ws, { recursive: true, force: true }); fs.rmSync(lad, { recursive: true, force: true }); } };
+}
+
+// a git repo in ws; with hours, a first commit dated that many hours ago
+function gitRepo(ws, hours) {
+  const g = (args, env = {}) => { const r = spawnSync("git", ["-C", ws, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { encoding: "utf8", env: { ...process.env, ...env } }); assert.equal(r.status, 0, r.stderr); };
+  g(["init", "-q", "-b", "main"]);
+  if (hours == null) return;
+  const when = new Date(Date.now() - hours * 3600000).toISOString();
+  fs.writeFileSync(path.join(ws, "README.md"), "x\n");
+  g(["add", "README.md"]);
+  g(["commit", "-q", "-m", "first"], { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when });
 }
 
 // a hand session's environment: no run, no ticket named, this workspace, a throwaway LOCALAPPDATA
 function envOf(w, extra = {}) {
   const e = { ...process.env, MENDIX_WORKSPACE: w.ws, LOCALAPPDATA: w.lad };
-  delete e.MENDIX_AUTONOMOUS_RUN; delete e.MENDIX_TICKET; delete e.CLAUDE_PROJECT_DIR;
+  delete e.MENDIX_AUTONOMOUS_RUN; delete e.MENDIX_TICKET; delete e.CLAUDE_PROJECT_DIR; delete e.CLAUDECODE;
   return { ...e, ...extra };
 }
 const node = (w, args, extra) => spawnSync(process.execPath, args, { cwd: w.ws, encoding: "utf8", env: envOf(w, extra) });
 const evalIn = (w, code, extra) => JSON.parse(node(w, ["--input-type=module", "-e", `const a = await import(${JSON.stringify(APPROVALS)}); console.log(JSON.stringify(${code}));`], extra).stdout);
 const writeGate = (w, extra) => evalIn(w, "a.writeGate()", extra);
-const setupCli = (w, cmd, extra) => node(w, [path.join(SCRIPTS, "setup-approval.mjs"), cmd], extra);
+const setupCli = (w, cmd, extra) => node(w, [path.join(SCRIPTS, "setup-approval.mjs"), ...cmd.split(" ")], extra);
 const record = (w) => path.join(w.ws, ".claude", "state", "setup-approval.json");
 
 test("start, status, the gate and gate.mjs: a setup approval opens model writes in a session Josh drives", () => {
@@ -395,106 +409,223 @@ test("after end, the gate says setup's approval has ended for good and that Gate
   } finally { w.done(); }
 });
 
-// SPB-132: start needs setup under way, not just a ledger: the starter's begin marker, or an older starter's record
+// SPB-132: start needs setup under way, not just a ledger: the starter's begin marker (made only in a workspace that is
+// evidently new, or by Josh himself), or an older starter's recent record
 const begunFile = (w) => path.join(w.ws, ".claude", "state", "setup-approval.begun");
+const hour = 3600000;
+const putRecord = (w, rec) => { fs.mkdirSync(path.dirname(record(w)), { recursive: true }); fs.writeFileSync(record(w), JSON.stringify(rec)); };
+const putBegun = (w, v) => { fs.mkdirSync(path.dirname(begunFile(w)), { recursive: true }); fs.writeFileSync(begunFile(w), typeof v === "string" ? v : JSON.stringify(v)); };
 
-test("start refuses where setup is finished: a ledger kept after end, a cloned workspace with no state, a ledger with no begin (SPB-132)", () => {
-  // finished: begin, start, end. The ledger stays (the starter keeps it); the marker goes; start refuses
-  const w = workspace({ begun: false });
+test("a new workspace: begin, start, a resume and the final pass renew, end removes the mark and leaves a ledger start refuses (SPB-132)", () => {
+  const w = workspace({ begun: false, git: 1 });
   try {
+    // the ledger alone: refused, and the refusal names Josh's step, not a plain begin
+    let s = setupCli(w, "start");
+    assert.equal(s.status, 1);
+    assert.match(s.stderr, /REFUSED: setup isn't under way here: no begin marker .*that is Josh's call: he runs, from the workspace root in a terminal of his own \(not through Claude\), node ".*setup-approval\.mjs" begin --josh/);
+    assert.ok(!fs.existsSync(record(w)), "nothing written");
+    let g = writeGate(w);
+    assert.equal(g.ok, false);
+    assert.notEqual(g.ticket, "setup", "the gate gives the ticket's own refusal, not setup's");
+    // step 1: a repo whose history starts an hour ago
     let b = setupCli(w, "begin");
     assert.equal(b.status, 0, b.stderr);
     assert.match(b.stdout, new RegExp(`setup under way for ${APP} since `));
     const first = JSON.parse(fs.readFileSync(begunFile(w), "utf8"));
-    assert.deepEqual([first.scope, first.app], ["setup", APP]);
-    // begin again keeps the first marker
+    assert.deepEqual([first.scope, first.app, first.by], ["setup", APP, undefined]);
     b = setupCli(w, "begin");
     assert.match(b.stdout, /setup already under way/);
-    assert.equal(JSON.parse(fs.readFileSync(begunFile(w), "utf8")).begun, first.begun);
+    assert.equal(JSON.parse(fs.readFileSync(begunFile(w), "utf8")).begun, first.begun, "begin again keeps the first mark");
     assert.equal(setupCli(w, "start").status, 0);
+    // a resume after a day away: the record ran out, start alone renews it
+    putRecord(w, { scope: "setup", app: APP, at: new Date(Date.now() - 30 * hour).toISOString(), until: new Date(Date.now() - 6 * hour).toISOString() });
+    assert.match(writeGate(w).reason, /ran out at/);
+    assert.equal(setupCli(w, "start").status, 0, "resume renews");
+    assert.equal(writeGate(w).ok, true);
+    assert.equal(setupCli(w, "start").status, 0, "the final pass renews");
     assert.equal(setupCli(w, "end").status, 0);
     assert.ok(!fs.existsSync(begunFile(w)), "end removes the begin marker");
     assert.ok(fs.existsSync(path.join(w.ws, "work", "setup.md")), "the ledger is kept");
-    let s = setupCli(w, "start");
+    s = setupCli(w, "start");
     assert.equal(s.status, 1);
     assert.match(s.stderr, /isn't started again/);
-    // begin can't reopen it either
     b = setupCli(w, "begin");
     assert.equal(b.status, 1);
     assert.match(b.stderr, /setup isn't begun again/);
-    // the same finished workspace as a fresh clone (.claude/state is never backed up): only the ledger is there
-    fs.rmSync(path.join(w.ws, ".claude", "state"), { recursive: true });
-    s = setupCli(w, "start");
-    assert.equal(s.status, 1);
-    assert.match(s.stderr, /REFUSED: setup isn't under way here: no begin marker .*only a new app's setup/);
-    assert.ok(!fs.existsSync(record(w)), "nothing written");
-    const g = writeGate(w);
-    assert.equal(g.ok, false);
-    assert.notEqual(g.ticket, "setup", "the gate gives the ticket's own refusal, not setup's");
-    assert.doesNotMatch(g.fix, /setup-approval\.mjs start/);
+    assert.equal(writeGate(w).ok, false);
   } finally { w.done(); }
 });
 
-test("start refuses in a workspace the starter didn't make: a ledger and nothing else, or another app's marker; begin refuses where start does (SPB-132)", () => {
+test("a finished workspace with its state gone, or a copy of one: start refuses and begin can't reopen it (SPB-132 review)", () => {
+  for (const [what, opts] of [["a history from two days ago", { git: 48 }], ["no git repo", { git: false }]]) {
+    const w = workspace({ begun: false, ...opts });
+    try {
+      let s = setupCli(w, "start");
+      assert.equal(s.status, 1, what);
+      assert.match(s.stderr, /setup isn't under way here/);
+      const b = setupCli(w, "begin");
+      assert.equal(b.status, 1, `${what}: begin refused`);
+      assert.match(b.stderr, opts.git === false ? /isn't a git repository/ : /git history starts .*more than 24 hours ago: setup has evidently run here already, or this is a copy/);
+      assert.match(b.stderr, /that is Josh's call: .*begin --josh/);
+      assert.ok(!fs.existsSync(begunFile(w)), `${what}: no marker`);
+      s = setupCli(w, "start");
+      assert.equal(s.status, 1, `${what}: start still refused`);
+      assert.equal(writeGate(w).ok, false);
+    } finally { w.done(); }
+  }
+  // a workspace inside another git repo
+  const w = workspace({ begun: false, git: false });
+  try {
+    const outer = fs.mkdtempSync(path.join(os.tmpdir(), "mx-setup-outer-"));
+    try {
+      gitRepo(outer, null);
+      const inner = path.join(outer, "ws");
+      fs.cpSync(w.ws, inner, { recursive: true });
+      const wi = { ws: inner, lad: w.lad };
+      const b = setupCli(wi, "begin");
+      assert.equal(b.status, 1);
+      assert.match(b.stderr, /inside another git repository/);
+    } finally { fs.rmSync(outer, { recursive: true, force: true }); }
+  } finally { w.done(); }
+});
+
+test("begin --josh: Josh's way through for a setup really under way; refused inside Claude Code; still refused after end (SPB-132 review)", () => {
+  const w = workspace({ begun: false, git: 48 });
+  try {
+    let b = setupCli(w, "begin --josh", { CLAUDECODE: "1" });
+    assert.equal(b.status, 1);
+    assert.match(b.stderr, /begin --josh is Josh's own step, run in a terminal of his own; it can't run inside Claude Code/);
+    assert.ok(!fs.existsSync(begunFile(w)));
+    assert.match(setupCli(w, "begin --other").stderr, /Usage: node setup-approval\.mjs begin \[--josh\]/);
+    b = setupCli(w, "begin --josh");
+    assert.equal(b.status, 0, b.stderr);
+    assert.equal(JSON.parse(fs.readFileSync(begunFile(w), "utf8")).by, "josh");
+    assert.equal(setupCli(w, "start").status, 0);
+    assert.equal(writeGate(w).ok, true);
+    assert.equal(setupCli(w, "end").status, 0);
+    b = setupCli(w, "begin --josh");
+    assert.equal(b.status, 1);
+    assert.match(b.stderr, /setup isn't begun again/);
+    // nor in a hands-off run, nor once ticket work exists
+    const w2 = workspace({ begun: false, git: 48 });
+    try {
+      assert.match(setupCli(w2, "begin --josh", { MENDIX_AUTONOMOUS_RUN: "1" }).stderr, /hands-off run can't begin/);
+      assert.match(setupCli(w2, "begin --josh", { MENDIX_TICKET: "T-4" }).stderr, /ticket work has started/);
+    } finally { w2.done(); }
+  } finally { w.done(); }
+});
+
+test("a begin marker that isn't this app's good one counts for nothing and is never written over (SPB-132 review)", () => {
+  const now = Date.now();
+  const cases = [
+    ["another app's", JSON.stringify({ scope: "setup", app: "another-app", begun: new Date(now).toISOString() }), /isn't this app's \(setup-demo\) begin marker/],
+    ["a date alone", JSON.stringify({ scope: "setup", app: APP, begun: "2026-12-18" }), /has no full begin time/],
+    ["dated in the future", JSON.stringify({ scope: "setup", app: APP, begun: "2099-01-01T00:00:00Z" }), /is dated in the future \(2099-01-01T00:00:00Z\)/],
+    ["not JSON", "garbage", /is there but doesn't read \(not JSON\)/],
+    ["not one record", "[]", /is there but doesn't read \(not one record\)/],
+  ];
+  for (const [what, text, why] of cases) {
+    const w = workspace({ begun: false });
+    try {
+      putBegun(w, text);
+      const s = setupCli(w, "start");
+      assert.equal(s.status, 1, `${what}: start refused`);
+      assert.match(s.stderr, why, what);
+      assert.match(s.stderr, /so it counts for nothing/);
+      const b = setupCli(w, "begin");
+      assert.equal(b.status, 1, `${what}: begin refused`);
+      assert.match(b.stderr, /it isn't written over/);
+      assert.equal(fs.readFileSync(begunFile(w), "utf8"), text, `${what}: left as it was`);
+      assert.ok(!fs.existsSync(record(w)));
+    } finally { w.done(); }
+  }
+  // a folder where the marker goes: begin refuses plainly; end still ends, and says the marker couldn't go
   const w = workspace({ begun: false });
   try {
-    let s = setupCli(w, "start");
-    assert.equal(s.status, 1);
-    assert.match(s.stderr, /setup isn't under way here/);
-    assert.ok(!fs.existsSync(record(w)));
+    fs.mkdirSync(begunFile(w), { recursive: true });
+    const b = setupCli(w, "begin");
+    assert.equal(b.status, 1);
+    assert.match(b.stderr, /^REFUSED: \.claude\/state\/setup-approval\.begun is there but doesn't read \(EISDIR\)/);
+    assert.match(setupCli(w, "start").stderr, /doesn't read \(EISDIR\), so it counts for nothing/);
+    const e = setupCli(w, "end");
+    assert.equal(e.status, 0, e.stderr);
+    assert.match(e.stdout, /setup-approval\.begun couldn't be removed/);
     assert.equal(setupCli(w, "status").status, 1);
-    fs.mkdirSync(path.dirname(begunFile(w)), { recursive: true });
-    for (const bad of [JSON.stringify({ scope: "setup", app: "another-app", begun: new Date().toISOString() }), JSON.stringify({ scope: "setup", app: APP, begun: "2026-12-18" }), "not json", "[]"]) {
-      fs.writeFileSync(begunFile(w), bad);
-      s = setupCli(w, "start");
-      assert.equal(s.status, 1, `start refused with marker ${bad}`);
-      assert.match(s.stderr, /isn't this app's .*begin marker|setup isn't under way/);
-    }
-    fs.rmSync(begunFile(w));
-    // begin: a hands-off run, ticket work, no ledger
+  } finally { w.done(); }
+});
+
+test("begin refuses where start does: a record that doesn't read, an ended record, a hands-off run, ticket work, no ledger (SPB-132 review)", () => {
+  const w = workspace({ begun: false });
+  try {
+    fs.mkdirSync(path.dirname(record(w)), { recursive: true });
+    fs.writeFileSync(record(w), "{bad");
+    let b = setupCli(w, "begin");
+    assert.equal(b.status, 1);
+    assert.match(b.stderr, /setup-approval\.json is there but doesn't read .*setup isn't begun over it/);
+    assert.ok(!fs.existsSync(begunFile(w)));
+    putRecord(w, { scope: "setup", app: APP, at: new Date().toISOString(), until: new Date().toISOString(), ended: new Date().toISOString() });
+    assert.match(setupCli(w, "begin").stderr, /setup's approval ended at .*setup isn't begun again/);
+    fs.rmSync(record(w));
     assert.match(setupCli(w, "begin", { MENDIX_AUTONOMOUS_RUN: "1" }).stderr, /hands-off run can't begin/);
     assert.match(setupCli(w, "begin", { MENDIX_TICKET: "T-9" }).stderr, /ticket work has started/);
+    const plan = path.join(w.ws, "work", "plans", "T-1.md");
+    fs.mkdirSync(path.dirname(plan), { recursive: true });
+    fs.writeFileSync(plan, "# plan\n");
+    assert.match(setupCli(w, "begin").stderr, /ticket work has started \(a plan/);
+    fs.rmSync(path.dirname(plan), { recursive: true });
     fs.rmSync(path.join(w.ws, "work", "setup.md"));
     assert.match(setupCli(w, "begin").stderr, /no work\/setup\.md/);
     assert.ok(!fs.existsSync(begunFile(w)));
   } finally { w.done(); }
 });
 
-test("an older starter's setup under way (its record, no begin marker) still renews; the starter's resume and final pass renew it (SPB-132)", () => {
+test("an end that races a begin wins: no marker is left and start refuses after (SPB-132 review)", { timeout: 300000 }, async () => {
+  const cli = (w, cmd) => new Promise((resolve) => {
+    const p = spawn(process.execPath, [path.join(SCRIPTS, "setup-approval.mjs"), cmd], { cwd: w.ws, env: envOf(w) });
+    let err = "";
+    p.stderr.on("data", (d) => (err += d));
+    p.on("close", (status) => resolve({ status, stderr: err }));
+  });
+  for (let round = 0; round < 8; round++) {
+    const w = workspace({ begun: false });
+    try {
+      const [, e] = await Promise.all([cli(w, "begin"), cli(w, "end")]);
+      assert.equal(e.status, 0, `round ${round}: end ${e.stderr}`);
+      assert.ok(!fs.existsSync(begunFile(w)), `round ${round}: no begin marker left`);
+      assert.equal(setupCli(w, "start").status, 1);
+      assert.equal(writeGate(w).ok, false);
+    } finally { w.done(); }
+  }
+});
+
+test("an older starter's setup (its record, no begin marker) renews only while its record is recent (SPB-132 review)", () => {
+  const now = Date.now();
+  // starter 2.3.x mid-setup: its record ran out a day ago; start renews it, and the final pass ends it
   const w = workspace({ begun: false });
   try {
-    // what starter 2.3.x left mid-setup: a record from its first start, run out after a day away
-    const hour = 3600000, now = Date.now();
-    fs.mkdirSync(path.dirname(record(w)), { recursive: true });
-    fs.writeFileSync(record(w), JSON.stringify({ scope: "setup", app: APP, at: new Date(now - 30 * hour).toISOString(), until: new Date(now - 6 * hour).toISOString() }));
+    putRecord(w, { scope: "setup", app: APP, at: new Date(now - 30 * hour).toISOString(), until: new Date(now - 6 * hour).toISOString() });
     assert.match(writeGate(w).fix, /setup-approval\.mjs start \(new-mendix-project\)/, "the gate points at start");
-    let s = setupCli(w, "start");
+    const s = setupCli(w, "start");
     assert.equal(s.status, 0, s.stderr);
     assert.equal(writeGate(w).ok, true);
-    // the final pass renews it again, then ends it
     assert.equal(setupCli(w, "start").status, 0);
     assert.equal(setupCli(w, "end").status, 0);
     assert.equal(setupCli(w, "start").status, 1);
-    // another app's record is no setup here
+  } finally { w.done(); }
+  // stale: written 90 days ago, ran out 89 days ago; or ran out just over 3 days ago; or another app's; or dated ahead
+  for (const [what, rec] of [
+    ["90 days old", { scope: "setup", app: APP, at: new Date(now - 90 * 24 * hour).toISOString(), until: new Date(now - 89 * 24 * hour).toISOString() }],
+    ["ran out 3 days and an hour ago", { scope: "setup", app: APP, at: new Date(now - 97 * hour).toISOString(), until: new Date(now - 73 * hour).toISOString() }],
+    ["another app's", { scope: "setup", app: "another-app", at: new Date(now - hour).toISOString(), until: new Date(now + hour).toISOString() }],
+    ["dated ahead", { scope: "setup", app: APP, at: new Date(now + 2 * hour).toISOString(), until: new Date(now + 3 * hour).toISOString() }],
+  ]) {
     const w2 = workspace({ begun: false });
     try {
-      fs.mkdirSync(path.dirname(record(w2)), { recursive: true });
-      fs.writeFileSync(record(w2), JSON.stringify({ scope: "setup", app: "another-app", at: new Date(now - hour).toISOString(), until: new Date(now + hour).toISOString() }));
-      assert.match(setupCli(w2, "start").stderr, /setup isn't under way here/);
+      putRecord(w2, rec);
+      const s = setupCli(w2, "start");
+      assert.equal(s.status, 1, `${what}: refused`);
+      assert.match(s.stderr, /setup isn't under way here: .*no setup approval that ran out in the last 3 days/);
+      assert.deepEqual(JSON.parse(fs.readFileSync(record(w2), "utf8")), rec, `${what}: left as it was`);
     } finally { w2.done(); }
-  } finally { w.done(); }
-  // a new starter's setup: begin in step 1, then start on each resume (past 24 hours too) and in the final pass
-  const n = workspace({ begun: false });
-  try {
-    assert.equal(setupCli(n, "begin").status, 0);
-    assert.equal(setupCli(n, "start").status, 0);
-    const hour = 3600000, now = Date.now();
-    fs.writeFileSync(record(n), JSON.stringify({ scope: "setup", app: APP, at: new Date(now - 30 * hour).toISOString(), until: new Date(now - 6 * hour).toISOString() }));
-    assert.match(writeGate(n).reason, /ran out at/);
-    assert.equal(setupCli(n, "start").status, 0, "resume renews");
-    assert.equal(writeGate(n).ok, true);
-    assert.equal(setupCli(n, "start").status, 0, "final pass renews");
-    assert.equal(setupCli(n, "end").status, 0);
-    assert.equal(writeGate(n).ok, false);
-  } finally { n.done(); }
+  }
 });

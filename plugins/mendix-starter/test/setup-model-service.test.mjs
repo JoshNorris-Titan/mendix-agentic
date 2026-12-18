@@ -138,6 +138,7 @@ test("a Studio Pro --no-force couldn't close: the docs quote revive's own messag
 // from its templates, with the ledger scaffold-workspace writes.
 test("only scaffold-workspace begins a setup; a resume and the final pass renew with start alone, and end leaves a ledger start refuses (SPB-132)", () => {
   const setup = read("new-mendix-project", "SKILL.md"), manual = read("new-mendix-project", "reference", "manual-steps.md");
+  assert.match(setup, /setup-approval\.mjs"\s+begin --josh`\) from the workspace root in a terminal of his own, not through Claude/, "the resume step says Josh's way through");
   for (const [name, doc] of [["new-mendix-project", setup], ["manual-steps.md", manual]]) {
     assert.ok(!suiteCalls(doc).some(([p, a]) => p === "skills/autonomous/scripts/setup-approval.mjs" && a === "begin"), `${name} never runs begin`);
   }
@@ -147,7 +148,10 @@ test("only scaffold-workspace begins a setup; a resume and the final pass renew 
   delete env.MENDIX_AUTONOMOUS_RUN; delete env.MENDIX_TICKET;
   const run = (...args) => spawnSync(process.execPath, [SUITE_RUNNER, ...args], { cwd: ws, encoding: "utf8", env });
   const approval = (cmd) => run("skills/autonomous/scripts/setup-approval.mjs", cmd);
+  const git = (args, extra = {}) => { const r = spawnSync("git", ["-C", ws, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { encoding: "utf8", env: { ...process.env, ...extra } }); assert.equal(r.status, 0, r.stderr); };
   try {
+    // step 5.1 has made the workspace a git repo before check 3 begins setup
+    git(["init", "-q", "-b", "main"]);
     assert.equal(run("skills/autonomous/scripts/setup.mjs").status, 0);
     fs.mkdirSync(path.join(ws, "work"), { recursive: true });
     fs.writeFileSync(path.join(ws, "work", "setup.md"), "# Orion X setup\n\n| Step | Result |\n|---|---|\n| 1 | running |\n");
@@ -172,5 +176,13 @@ test("only scaffold-workspace begins a setup; a resume and the final pass renew 
     r = approval("start");
     assert.equal(r.status, 1);
     assert.match(r.stderr, /setup isn't under way here/);
+    // and begin can't reopen it once the workspace's history is older than a day (a copy, or a finished setup)
+    const when = new Date(Date.now() - 48 * 3600000).toISOString();
+    git(["add", "-A"]);
+    git(["commit", "-q", "-m", "backup"], { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when });
+    r = approval("begin");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /setup has evidently run here already/);
+    assert.equal(approval("start").status, 1);
   } finally { fs.rmSync(path.dirname(ws), { recursive: true, force: true }); }
 });

@@ -137,7 +137,7 @@ End-to-end tests are left out of the starter on purpose.
 - **Setup writes through the model service on its own approval (2026-12-11, SPB-097).** The workspace step
   switches the model service's settings on (the suite's `setup.mjs`), reopens the Studio Pro Josh created the app in
   once through the suite so the service runs (`revive.mjs --model-service`, before Sitting A), and records setup's
-  write approval (`setup-approval.mjs start`; `end` after the final pass). Starting `/new-mendix-project` is the
+  write approval (`setup-approval.mjs begin` then `start`; `end` after the final pass; `begin` since SPB-132). Starting `/new-mendix-project` is the
   approval. It is narrow: a session Josh drives only (never a hands-off run), the workspace's own app, while
   `work/setup.md` exists and before any ticket work, 24 hours at a time. So `jobs.mjs` makes the scheduled events in
   setup, and Sitting B6 only gets them when the service can't be started. Rejected: a `jobs.mjs`-only approval (the
@@ -157,10 +157,22 @@ End-to-end tests are left out of the starter on purpose.
   one, or one the starter didn't make) could open every model-service write for 24 hours. Now scaffold-workspace runs
   `setup-approval.mjs begin` once, just before its first `start`; it writes `.claude/state/setup-approval.begun`
   (this app's id, gitignored, so a clone never carries it) and `end` removes it. `start` needs that mark, or, for a
-  setup an older starter began before `begin` existed, the approval record that setup's first `start` wrote (this
-  app's, not ended). Resumes and the final pass run `start` alone. Rejected: reading "finished" out of the ledger
-  (free text Claude writes, with no fixed line that says setup is done, and an older ledger has none), and a marker
-  with no fallback (it would strand setups already under way on an older starter).
+  setup an older starter began before `begin` existed, the approval record its last `start` wrote (this app's, not
+  ended, run out at most 3 days ago). Resumes and the final pass run `start` alone. The mark alone wasn't enough
+  (review): a session refused by `start` could run `begin` itself. So `begin` marks only a workspace that is
+  evidently new: its own git repo (scaffold-workspace's step 5 makes it before check 3 runs `begin`) with no commits
+  yet or a history that starts at most 24 hours ago. A copy or clone of an older workspace, and a finished one whose
+  state folder was deleted, carry their old history, so `begin` refuses there. What it can't tell apart: a workspace
+  made in the last day that someone set up outside the starter with a `work/setup.md` and then ran `begin`, and a
+  setup finished within a day of its creation whose state folder was then deleted. A setup really still under way
+  that can't show it (moved to another machine or copy, or stopped before `begin` and picked up more than a day
+  later) is Josh's call: `begin --josh`, which skips only the age check and refuses inside Claude Code
+  (`CLAUDECODE` set), so he runs it in his own terminal. Like the other setup records, these stop slips, not a
+  determined session. Rejected: reading "finished" out of the ledger (free text Claude writes, with no fixed line
+  that says setup is done, and an older ledger has none); "the ledger is already committed" (the workspace's
+  auto-backup can commit it before check 3); commits in the app's own checkout (a downloaded app comes with
+  history); and a marker with no fallback (it would strand setups already under way on an older starter). The
+  fallback's 3 days: a starter 2.3.x setup renews at every resume, so a longer pause than that goes to Josh too.
 - **Review ports are kept apart per machine, and the doctor checks them too (SPB-140, SPB-148, 2026-12-17).** Both
   halves, because each misses a case: allocation only helps a workspace being set up, the doctor only one that already
   clashes. `setup.mjs` and the review page server (`serve.mjs`) list the workspace in

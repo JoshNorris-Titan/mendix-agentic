@@ -74,8 +74,15 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
   Josh commits it himself; never plain git.
 - **Resume, never restart.** Each step finds before it creates. On a new session, read
   `work/setup.md`, `park.mjs --list`, renew setup's approval (`setup-approval.mjs start`; it refuses once
-  setup has ended or ticket work has started, and where step 1 never ran `begin` and no approval was ever recorded), check the model service, and carry on from the first step
-  not passed. The check: `revive.mjs --model-service --dry-run` (through `scripts/suite.mjs`). It prints
+  setup has ended or ticket work has started, and where setup can't show it is under way: no mark from step 1's
+  `begin` and no approval that ran out in the last 3 days), check the model service, and carry on from the first
+  step not passed. If `start` refuses with "setup isn't under way here" (the setup moved to another machine or a
+  copy, which never carry `.claude/state`, or stopped before step 1's `begin` and was picked up more than a day
+  later), don't run `begin` yourself: it refuses in a workspace that isn't evidently new. Record it in the ledger,
+  park the items that need setup's approval, go on, and tell Josh in the final report that, if this really is the
+  same setup, he runs the line the refusal prints (`node "<suite>/skills/autonomous/scripts/setup-approval.mjs"
+  begin --josh`) from the workspace root in a terminal of his own, not through Claude (it refuses inside Claude
+  Code); the next resume's `start` then succeeds. The check: `revive.mjs --model-service --dry-run` (through `scripts/suite.mjs`). It prints
   `answering: … model service answering` when Studio Pro still has it. If it would reopen Studio Pro
   (Josh may have closed and reopened it himself), run it for real only while nobody can be working in
   that Studio Pro, which the ledger says without asking anyone: Sitting A not handed out yet. Once

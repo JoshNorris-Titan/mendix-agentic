@@ -205,7 +205,10 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
 
    `start` refuses without that mark (SPB-132), so a workspace that only has a ledger never gets setup's
    approval. Only this step runs `begin`: a resume and the final pass run `start` alone, and `end` removes
-   the mark.
+   the mark. `begin` marks only a workspace that is evidently new: its own git repo (step 5 made it) with no
+   commits yet, or a history that starts at most 24 hours ago. If it refuses here (this step picked up more than
+   a day after step 5), record it in the ledger and go on as for no model service; the way through is Josh's
+   (new-mendix-project, *Resume, never restart*).
 
    Josh starting `/new-mendix-project` is that approval. It covers only this app's setup: it ends at
    `setup-approval.mjs end` after the final pass, after 24 hours (a resumed setup runs `start` again),

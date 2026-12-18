@@ -15,10 +15,14 @@ sees connection tools:
 - **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips the gates, so it records
   its own approval: `node <scripts>/setup-approval.mjs begin` once in its workspace step (marks the setup as under
   way, `.claude/state/setup-approval.begun`), then `start` (and again on each resume), `end` after its final pass
-  (it removes the begin marker), `status` to check. `start` refuses where setup isn't under way: no begin marker
-  and no earlier setup approval for this app (a setup an older starter began before `begin` existed), so a
-  workspace that only has a ledger (setup finished and kept it, a fresh clone, one the starter didn't make) gets
-  nothing (SPB-132). It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
+  (it removes the begin marker), `status` to check. `start` refuses where setup isn't under way: no good begin
+  marker for this app and no setup approval for it that ran out in the last 3 days (a setup an older starter began
+  before `begin` existed), so a workspace that only has a ledger (setup finished and kept it, a fresh clone, one the
+  starter didn't make) gets nothing (SPB-132). `begin` marks only a workspace that is evidently new (its own git
+  repo, with no commits yet or a history that starts at most 24 hours ago), never writes over a marker that isn't
+  this app's good one, and refuses where `start` does. For a setup really still under way that can't show it
+  (moved to another machine or copy, or stopped before `begin` ran), Josh runs `setup-approval.mjs begin --josh`
+  in a terminal of his own: it skips only the "evidently new" check, and refuses inside Claude Code. It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
   app, only while `work/setup.md` exists and before any ticket work (a Gate 1 record, a plan, a current ticket or
   `MENDIX_TICKET` ends it), for at most 24 hours from its last `start`, and never after `end` (`start` then
   refuses). `gate.mjs 3` names it as `setup`. `end` makes `.claude/state/setup-approval.ended`, which `start` and the
