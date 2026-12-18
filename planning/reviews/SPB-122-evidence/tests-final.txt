@@ -1,0 +1,40 @@
+== final runs at 46c418c (worktree agent-a61581f9cc1391d02), 2026-12-18T01:07:12-06:00
+-- node --test --test-concurrency=4 plugins/mendix-agentic/test/*.test.mjs
+ℹ cancelled 0
+ℹ fail 1
+ℹ pass 963
+ℹ skipped 6
+ℹ tests 970
+✖ failing tests:
+✖ run(): steps that run too long are stopped, and the browser still signs out and closes (11378.9932ms)
+-- the one failure, alone (screen-demo-live, a known timing flake under load):
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (2287.4682ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+-- node --test --test-concurrency=2 planning/tools/*.test.mjs
+ℹ cancelled 0
+ℹ fail 0
+ℹ pass 54
+ℹ skipped 0
+ℹ tests 54
+-- the tests these tickets added or changed, from the runs above
+final-plugin.txt:✔ review of SPB-090: an app name that isn't one plain file-name part is refused, so the file stays in mendix-agentic (10.6249ms)
+final-plugin.txt:✔ launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, name by name (8017.457ms)
+final-plugin.txt:✔ nothing on the port and the app not open: a dry run says it would open it, exit 1 (1807.6377ms)
+final-plugin.txt:✔ a project named Con or Nul doesn't get a Windows device name as its app id (748.3586ms)
+final-plugin.txt:✔ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (1877.2102ms)
+final-plugin.txt:✔ the plan's open-app.ps1 holds the launch lock from before the port write until after the MCP check, with the guard, as the suite's launchers do (0.8313ms)
+final-plugin.txt:✔ the start command is Start-Process with single-quoted literals, the arguments passed as one string as they are (3909.9133ms)
+final-plugin.txt:✔ every Studio Pro start goes through Start-StudioProProcess, which starts at normal level when the session is elevated (1.1364ms)
+final-plugin.txt:✔ from an elevated session, Start-Unelevated runs the program at normal (Medium) level and removes its task (14586.7755ms)
+final-planning.txt:✔ the app's own Studio Pro (lock pid, command line naming its .mpr by full path) is the one it would close (21080.2124ms)
+final-planning.txt:✔ a lock that names another app's Studio Pro is refused, naming that app; nothing is closed (63244.8492ms)
+final-planning.txt:✔ not open: no lock, or a lock whose process isn't a running Studio Pro, ends 0 and leaves the file; one loading the app refuses (52491.251ms)
+final-planning.txt:✔ an unknown app, or an entry with no mpr, stops with one line (17678.1374ms)
+final-planning.txt:✔ a real close asks the window to close and never forces the process (0.651ms)
+final-planning.txt:✔ an apps.json entry with no mpr, or an empty one, exits 1 with one line (18222.9806ms)
+final-planning.txt:✔ apps.json opens each .mpr from one entry only (0.6434ms)
+final-planning.txt:✔ the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check (1.3774ms)
+final-planning.txt:✔ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (126484.1656ms)
+final-planning.txt:✔ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (20383.5969ms)
