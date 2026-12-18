@@ -3,13 +3,13 @@
 
 # Backlog
 
-_226 tickets, 23 open._
+_227 tickets, 24 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 11 |
+| backlog | 12 |
 | in-progress | 12 |
 | done | 168 |
 | cancelled | 35 |
@@ -297,6 +297,7 @@ _cancelled · 0/9 done_
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | in-progress | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | in-progress | P3 | S |
 | [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | in-progress | P3 | S |
+| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | backlog | P3 | S |
 
 ## Closed
 
