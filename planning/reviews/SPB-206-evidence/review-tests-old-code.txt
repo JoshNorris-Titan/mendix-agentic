@@ -1,0 +1,22 @@
+ℹ fail 8
+ℹ pass 10
+ℹ tests 18
+✔ a Studio Pro whose version can't be read is refused with the reason and the fix (3060.7076ms)
+✔ a lock that names another app's Studio Pro is refused, naming that app; nothing is closed (16313.6167ms)
+✔ an unknown app, or an entry with no mpr, stops with one line (4180.0463ms)
+✔ model.mjs and probe-json-structures.mjs take the token's place from lib/model-token.mjs (5.2782ms)
+✔ model.mjs reads its token through readModelToken, and an unset autonomous.app says the settings need one (104.0521ms)
+✔ no plugin script builds the old spb-box token path (comments may still name it) (501.8101ms)
+✔ not open: no lock, or a lock whose process isn't a running Studio Pro, ends 0 and leaves the file; one loading the app refuses (10134.1895ms)
+✔ review of SPB-090: LOCALAPPDATA unset, empty or relative is refused, not turned into a relative path (1.3178ms)
+✔ the app's own Studio Pro (lock pid, command line naming its .mpr by full path) is the one it would close (6262.9642ms)
+✔ tokenFileFor names %LOCALAPPDATA%\mendix-agentic\<app>.model-token; readModelToken reads it or says what's missing (67.2731ms)
+✖ Start-Unelevated runs the program itself as the task's action: no PowerShell, no time limit; the launch's folder (0.5459ms)
+✖ a real close asks the window to close and never forces the process (1.9344ms)
+✖ a task that hasn't run in time is removed: nothing started is a fall-back, a late start is named as an error (7194.512ms)
+✖ every Studio Pro start goes through Start-StudioProProcess, which starts at normal level when the session is elevated (2.7879ms)
+✖ failing tests:
+✖ from an elevated session, the program runs at normal (Medium) level in the given folder, its task is removed, and its arguments reach no event log (9496.6966ms)
+✖ launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, name by name (2565.1871ms)
+✖ review of SPB-090: an app name that isn't one plain file-name part is refused, so the file stays in mendix-agentic (5.7359ms)
+✖ with no session for this user, or a task that can't be made, it falls back to the elevated start and says so (12864.309ms)
