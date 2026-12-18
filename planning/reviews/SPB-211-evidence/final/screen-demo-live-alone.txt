@@ -30,3 +30,4 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 ✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (45223.3157ms)
 ✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (8784.8064ms)
 ✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (23139.7158ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (18507.8121ms)

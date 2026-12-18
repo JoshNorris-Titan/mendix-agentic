@@ -3,15 +3,15 @@
 
 # Backlog
 
-_222 tickets, 30 open._
+_225 tickets, 33 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 19 |
-| in-progress | 5 |
-| in-review | 6 |
+| backlog | 22 |
+| in-progress | 4 |
+| in-review | 7 |
 | done | 157 |
 | cancelled | 35 |
 
@@ -20,7 +20,7 @@ _222 tickets, 30 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
-| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-progress | P3 |  |
+| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-review | P3 |  |
 | [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-review | P3 | S |
 | [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | in-progress | P3 | S |
 | [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
@@ -222,7 +222,7 @@ _cancelled · 0/9 done_
 | [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | done | P2 |  |
-| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-progress | P3 |  |
+| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-review | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | done | P2 |  |
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | done | P3 |  |
@@ -293,6 +293,9 @@ _cancelled · 0/9 done_
 | [SPB-221](SPB-221-hubspot-poc-s-workspace-doctor-warns-its-main-ch.md) | Hubspot POC's workspace doctor warns its main checkout folder is missing | bug | backlog | P3 | S |
 | [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
 | [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | backlog | P3 | S |
+| [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | backlog | P2 | S |
+| [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | backlog | P3 | S |
+| [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | backlog | P3 | S |
 
 ## Closed
 
