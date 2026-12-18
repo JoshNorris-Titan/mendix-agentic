@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { tokenFileFor, readModelToken, APP_NAME } from "../lib/model-token.mjs";
+import { tokenFileFor, readModelToken, APP_NAME, isAppName } from "../lib/model-token.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -33,11 +33,13 @@ test("tokenFileFor names %LOCALAPPDATA%\\mendix-agentic\\<app>.model-token; read
 test("review of SPB-090: an app name that isn't one plain file-name part is refused, so the file stays in mendix-agentic", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-token-"));
   try {
-    for (const bad of ["../escape", "..", "x/y", "x\\y", "a:b", "C:\\x", "a..b", "", " a", "a ", "a.", ".a", null, undefined, 5]) {
+    // SPB-122: a Windows device name, alone or before a dot, any case, isn't a file either ("CON.model-token" is the console)
+    for (const bad of ["../escape", "..", "x/y", "x\\y", "a:b", "C:\\x", "a..b", "", " a", "a ", "a.", ".a", null, undefined, 5,
+      "CON", "con", "PRN", "AUX", "NUL", "nul", "COM1", "com9", "COM0", "LPT1", "lpt9", "CON.x", "nul.app", "Aux.1"]) {
       assert.throws(() => tokenFileFor(bad, dir), /can't name a model-service token/, JSON.stringify(bad));
       assert.throws(() => readModelToken(bad, dir), /can't name a model-service token/, JSON.stringify(bad));
     }
-    for (const good of ["titan-time", "ameristar-orion-x", "app_1", "v1.2", "My App", "throwaway-1117"]) {
+    for (const good of ["titan-time", "ameristar-orion-x", "app_1", "v1.2", "My App", "throwaway-1117", "console", "CON-app", "nul_2", "COM10", "LPT", "xCON", "con x"]) {
       assert.equal(path.dirname(tokenFileFor(good, dir)), path.join(dir, "mendix-agentic"), good);
     }
     assert.equal(fs.readdirSync(dir).length, 0, "nothing was written");
@@ -92,7 +94,8 @@ test("no plugin script builds the old spb-box token path (comments may still nam
 // review round 3: the writers (launch-core.ps1, which both suite launchers and the plan's open-app.ps1 use) keep the
 // reader's name rule, so a token is never written under a name model.mjs then refuses to read
 test("launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, name by name", { skip: process.platform !== "win32", timeout: 60000 }, () => {
-  const names = ["titan-time", "ameristar-orion-x", "app_1", "v1.2", "My App", "café", "näme", "../escape", "x/y", "x\\y", "a:b", "a..b", " a", "a ", "a.", "-", "5", "Ünïcode"];
+  const names = ["titan-time", "ameristar-orion-x", "app_1", "v1.2", "My App", "café", "näme", "../escape", "x/y", "x\\y", "a:b", "a..b", " a", "a ", "a.", "-", "5", "Ünïcode",
+    "CON", "con", "NUL", "Com1", "LPT9", "AUX.x", "prn", "console", "COM10", "con x", "nul_2"];
   const core = path.join(PLUGIN, "skills", "open-studio-pro", "scripts", "launch-core.ps1");
   const list = names.map((n) => `'${n.replace(/'/g, "''")}'`).join(", ");
   const script = `. '${core}'\nforeach ($n in @(${list})) { if (Get-ModelAppNameProblem $n) { 'BAD' } else { 'OK' } }`;
@@ -103,7 +106,8 @@ test("launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, 
     const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", file], { encoding: "utf8" });
     assert.equal(r.status, 0, r.stderr);
     const got = r.stdout.trim().split(/\r?\n/);
-    const want = names.map((n) => (APP_NAME.test(n) && !n.includes("..") ? "OK" : "BAD"));
+    const want = names.map((n) => (isAppName(n) ? "OK" : "BAD"));
+    for (const n of ["CON", "con", "NUL", "Com1", "LPT9", "AUX.x", "prn"]) assert.equal(got[names.indexOf(n)], "BAD", `${n} is a Windows device name`);
     assert.deepEqual(got, want, names.map((n, i) => `${n}: ps ${got[i]} js ${want[i]}`).join("\n"));
     // and it refuses before anything is written: Get-OpenProblems lists it, Get-ModelServiceArgs throws
     const src = fs.readFileSync(core, "utf8");

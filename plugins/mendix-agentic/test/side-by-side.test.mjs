@@ -173,6 +173,30 @@ test("both launchers hold the launch lock from before the port write until after
   }
 });
 
+// SPB-122: the plan's own opener (planning/tools/open-app.ps1, in this repository only, not in an installed plugin) takes
+// the same steps in the same order, in its own words (set-mcp-port.mjs, Start-Process, mcp-ping.mjs)
+const PLAN_OPEN_APP = path.join(ROOT, "..", "..", "planning", "tools", "open-app.ps1");
+test("the plan's open-app.ps1 holds the launch lock from before the port write until after the MCP check, with the guard, as the suite's launchers do", { skip: !fs.existsSync(PLAN_OPEN_APP) && "no planning/tools here (an installed plugin)" }, () => {
+  const s = read(PLAN_OPEN_APP);
+  const at = (re) => { const m = re.exec(s); assert.ok(m, `open-app.ps1: ${re}`); return m.index; };
+  const enter = at(/\$launch = Enter-VersionLaunch \$version \(Get-LaunchWaitSeconds\)/);
+  const again = at(/\$again = @\(Get-OpenProblems \$version \$a\.mpr \$App \$sideBySide \$modelApp\) \+ @\(Get-MachineProblems\)/);
+  const stale = at(/\nRemove-StaleLock \$a\.mpr \$App/), others = at(/\$others = Get-VersionMcpPorts \$version/);
+  const port = at(/set-mcp-port\.mjs'\) \$version \$a\.port/), guard = at(/\$guard = if \(\$sideBySide\) \{ Start-PortGuard \$version \$a\.port \}/);
+  const start = at(/Start-StudioProProcess \$studioPro /), lock = at(/\$owner = Get-LockHolder \$a\.mpr/), mcp = at(/node \(Join-Path \$here 'mcp-ping\.mjs'\) \$a\.port/);
+  const stopGuard = at(/foreach \(\$g in @\(Stop-PortGuard \$guard\)\)/), mine = at(/\$mine = Test-PortServedBy \$a\.port \$owner\.Id/);
+  const moved = at(/Compare-VersionMcpPorts \$others \$after/), exit = at(/\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/);
+  const order = { enter, again, stale, others, port, guard, start, lock, mcp, stopGuard, mine, moved, exit };
+  const names = Object.keys(order);
+  for (let i = 1; i < names.length; i++) assert.ok(order[names[i - 1]] < order[names[i]], `open-app.ps1: ${names[i - 1]} before ${names[i]}`);
+  // the guard is set before the try, so the finally can always stop it
+  assert.match(s, /\$launch = Enter-VersionLaunch [^\n]*\r?\n\$guard = \$null\r?\ntry \{/);
+  // both open checks pass sideBySide; a port that isn't the new Studio Pro's, or can't be told, stops the launch
+  assert.equal((s.match(/Get-OpenProblems \$version \$a\.mpr \$App \$sideBySide \$modelApp/g) || []).length, 2);
+  assert.match(s, /if \(\$mine -eq \$false\) \{ Remove-TokenFiles; throw /);
+  assert.match(s, /if \(\$null -eq \$mine\) \{ Remove-TokenFiles; throw /);
+});
+
 test("the port guard puts back only the one port text, and leaves a row that already says it alone", async () => {
   const { withPort } = await load(path.join(OSP, "hold-mcp-port.mjs"));
   const row = '{"A":1,"McpServerPort":7800,"ProjectSpecificSettings":{"x":{"ActiveConfigurationID":"c"}},"Z":"7800"}';

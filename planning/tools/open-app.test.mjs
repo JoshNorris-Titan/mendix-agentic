@@ -244,6 +244,21 @@ test("apps.json's throwaway is written ~/Mendix/..., not one machine's user fold
   assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");
 });
 
+// SPB-122: an entry with no "mpr" stops with exit 1 and one line (it used to stop on a PowerShell error with exit 0)
+test("an apps.json entry with no mpr, or an empty one, exits 1 with one line", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.nompr = { port: 7799, args: [] };
+    cfg.apps.emptympr = { mpr: " ", port: 7799, args: [] };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    for (const app of ["nompr", "emptympr"]) {
+      const { status, out } = whatIf(f, app);
+      assert.equal(status, 1, out);
+      assert.match(out, new RegExp(`^open-app: ${app} in .*apps\\.json has no "mpr"; give it the full path of the app's \\.mpr file\\s*$`));
+    }
+  });
+});
+
 // SPB-147: two entries on one .mpr open one copy on two MCP ports, and the one that names no workspace can't be warned
 // about the port its workspace uses (throwaway-1126-a and ameristar-1115-a did, from SPB-093)
 test("apps.json opens each .mpr from one entry only", () => {

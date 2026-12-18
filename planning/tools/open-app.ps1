@@ -32,6 +32,8 @@ if (-not $a) { throw "No app '$App' in $Config (known: $(($cfg.apps.PSObject.Pro
 # laptop (C:\Users\Josh) and studio-box (C:\Users\josh52); apps.mjs expandHome reads it the same way for the prove scripts
 # A setup problem this script can name ends it with one plain line on stderr and exit 1, not a PowerShell error record.
 function Stop-OpenApp([string]$Message) { [Console]::Error.WriteLine("open-app: $Message"); exit 1 }
+# an entry with no "mpr" (or one that isn't a path) has nothing to open (SPB-122: it used to stop on a PowerShell error, exit 0)
+if (-not ($a.mpr -is [string] -and $a.mpr.Trim())) { Stop-OpenApp "$App in $Config has no `"mpr`"; give it the full path of the app's .mpr file" }
 $mprFromHome = $a.mpr -match '^~([\\/]|$)'
 function Resolve-Home([string]$p) {
   if ($p -notmatch '^~([\\/]|$)') { return $p }
