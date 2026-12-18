@@ -361,6 +361,31 @@ test("--app must be able to name a token file; a key in a broken neighbour's tex
   } finally { p.done(); }
 });
 
+// SPB-214: a kept autonomous.app is checked as --app is; one that can't name a token is refused, naming --app
+test("a kept autonomous.app that is a Windows device name is refused, nothing is written, and --app gets past it", async () => {
+  const { pickIds } = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    for (const bad of ["CON", "nul", "COM1", "lpt9.x", "a/b"]) {
+      const picked = pickIds({ ws: path.join(p.dir, "nowhere"), project: { name: "X", mcpPort: 7830 }, prev: { app: bad }, localAppData: p.lad });
+      assert.deepEqual(picked.ids, {}, bad);
+      assert.equal(picked.refuse.length, 1, bad);
+      assert.match(picked.refuse[0], /can't name a model-service token.*--app/, bad);
+    }
+    const w = p.ws("Dev", { mcpPort: 7832, autonomous: { app: "CON", modelPort: 8832, reviewPort: 8833 } });
+    const before = fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8");
+    const r = p.setup(w);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /REFUSED: autonomous\.app "CON" in \.claude\/mendix-project\.json can't name a model-service token.*run setup again with --app <id>/);
+    assert.match(r.stderr, /nothing was changed/);
+    assert.equal(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8"), before, "the settings are as they were");
+    const ok = p.setup(w, "--app", "dev");
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(p.auto(w).app, "dev");
+    assert.equal(p.auto(w).modelPort, 8832, "the kept ports stay");
+  } finally { p.done(); }
+});
+
 test("--off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's", () => {
   const p = parent();
   try {
