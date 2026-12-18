@@ -65,26 +65,46 @@ after(async () => {
 // same moment, the browser drew the title card 0.25 s after the steps' clock said it was up (a blank page in the cut's
 // first frames), and 4 s of drift were seen with more runs going. That is the machine being shared, not the code, and
 // no tolerance would keep those checks meaningful, so two runs take turns here instead. The wait is in a hook, outside
-// each test's time limit; in practice the run that takes it first keeps it through this file. A lock whose process has
-// ended is taken over; one with no process named yet, after a minute. Other load still reaches the recorder-lag test,
-// which records again when its checks fail (below).
+// each test's time limit; in practice the run that takes it first keeps it through this file. Each test releases it, so
+// a live holder never keeps it past one test's 10-minute limit: a lock older than 11 minutes is taken over, as is one
+// whose process has ended (a pid Windows gave to another process later is caught by the age), or one with no process
+// named after a minute. A takeover renames the old lock aside first, so of two waiters only one takes it over. A line
+// on stderr every 30 s names the holder while this waits. Other load still reaches the recorder-lag test, which records
+// again when its checks fail (below).
 const LOCK = path.join(os.tmpdir(), "mx-screen-demo-live.lock");
+const LOCK_STALE_MS = 11 * 60000;
 const running = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+const lockOwner = (dir) => { try { return Number(fs.readFileSync(path.join(dir, "pid"), "utf8")) || 0; } catch { return 0; } };
 beforeEach(async () => {
   if (!playwright) return;
+  let said = Date.now();
   for (;;) {
     try { fs.mkdirSync(LOCK); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
-    let owner = 0, age = 0;
-    try { owner = Number(fs.readFileSync(path.join(LOCK, "pid"), "utf8")); } catch {}
+    const owner = lockOwner(LOCK);
+    let age;
     try { age = Date.now() - fs.statSync(LOCK).mtimeMs; } catch { continue; }
-    if (owner ? !running(owner) : age > 60000) { fs.rmSync(LOCK, { recursive: true, force: true }); continue; }
+    if (age > LOCK_STALE_MS || (owner ? !running(owner) : age > 60000)) {
+      // only one rename of the same folder wins; a loser goes round again
+      const aside = `${LOCK}.stale-${process.pid}-${Date.now()}`;
+      try { fs.renameSync(LOCK, aside); } catch { continue; }
+      // the folder renamed is not the one judged stale (another waiter took that over and made a new lock in the
+      // meantime): put it back if nothing has replaced it, and wait again
+      if (lockOwner(aside) !== owner && lockOwner(aside)) { try { fs.renameSync(aside, LOCK); } catch {} continue; }
+      fs.rmSync(aside, { recursive: true, force: true });
+      process.stderr.write(`screen-demo-live: took over a stale lock (${LOCK}, pid ${owner || "none"}, ${Math.round(age / 1000)} s old)\n`);
+      continue;
+    }
+    if (Date.now() - said >= 30000) {
+      said = Date.now();
+      process.stderr.write(`screen-demo-live: waiting for ${LOCK}, held by pid ${owner || "(not named yet)"} for ${Math.round(age / 1000)} s\n`);
+    }
     await new Promise((r) => setTimeout(r, 500));
   }
   fs.writeFileSync(path.join(LOCK, "pid"), String(process.pid));
 });
 afterEach(() => {
   if (!playwright) return;
-  try { if (Number(fs.readFileSync(path.join(LOCK, "pid"), "utf8")) === process.pid) fs.rmSync(LOCK, { recursive: true, force: true }); } catch {}
+  if (lockOwner(LOCK) === process.pid) fs.rmSync(LOCK, { recursive: true, force: true });
 });
 
 const time = async (fn) => { const t = Date.now(); let err = null; try { await fn(); } catch (e) { err = e; } return { ms: Date.now() - t, err }; };
@@ -204,11 +224,12 @@ test("run(): steps that run too long are stopped, and the browser still signs ou
   // The limit has to pass while the body waits, after the sign-in. On a loaded machine (several test runs at once) the
   // sign-in alone took more than 2 s, so the limit cut the sign-in short and the long wait was never tested; the limit
   // doubles until the sign-in fits inside it (SPB-198).
-  let limit = 2, before, signedIn, r, end;
+  let limit = 2, before, signedIn, r, end, started;
   for (;;) {
     before = logouts("consultant.1@example.invalid");
     signedIn = 0;
     const d = await startDemo({ name: "slow", record: false, maxSeconds: limit });
+    started = Date.now();
     r = await time(() => d.run(async () => { await d.signIn("Consultant"); signedIn = Date.now(); await d.wait(90000); }));
     end = Date.now();
     if (signedIn || limit >= 32) break;
@@ -221,6 +242,11 @@ test("run(): steps that run too long are stopped, and the browser still signs ou
   // old bound of 8 from the run's start (SPB-198)
   assert.ok(end - signedIn < 45000, `${end - signedIn} ms after the sign-in, with a ${limit} s limit (${r.ms} ms in all)`);
   assert.equal(logouts("consultant.1@example.invalid") - before, 1, "the sign-out request reached the app");
+  // the stop itself: from the limit running out (counted from when run() was called, so a little early if anything) to
+  // the sign-out reaching the app. That is a few browser steps, which load barely moves, so the bound is a few seconds:
+  // a stop that hangs, or falls back on one of Playwright's 30 s timeouts, fails here (SPB-198)
+  const signOut = app.calls("logout", "consultant.1@example.invalid").at(-1).at - (started + limit * 1000);
+  assert.ok(signOut < 10000, `the sign-out reached the app ${signOut} ms after the ${limit} s limit ran out`);
 });
 
 test("TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168)", opts, async () => {
@@ -579,6 +605,9 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   // lands right only if the browser draws the card when the clock says it did. With other test runs loading the machine
   // the card was drawn late (the first frame mid-fade: "first 64.2 vs card 53.1", one run in two) even with this file's
   // lock held. A late draw is the machine's, and the next recording usually isn't; a fault in the code fails every one.
+  // The cost: a fault that fails only some recordings can pass (one that fails one recording in two passes 7 times in
+  // 8). That is taken because the alternative, a test that fails whenever another run is going, was being re-run by hand
+  // every time and so caught nothing either; the other recorded tests here still check the cut on every recording.
   const fails = [];
   for (let i = 1; i <= 3; i++) {
     try { await lagCut(); return; } catch (e) {
