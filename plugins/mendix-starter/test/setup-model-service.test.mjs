@@ -70,6 +70,9 @@ test("setup's skills reopen Studio Pro with the model service and start and end 
   assert.ok(has("skills/autonomous/scripts/setup.mjs", ""), "scaffold-workspace runs setup.mjs");
   assert.ok(has("skills/open-studio-pro/scripts/revive.mjs", "--model-service"), "scaffold-workspace runs revive.mjs --model-service");
   assert.ok(has("skills/autonomous/scripts/setup-approval.mjs", "start"), "scaffold-workspace starts setup's approval");
+  // begin marks the setup as under way, just before the first start (SPB-132)
+  assert.ok(has("skills/autonomous/scripts/setup-approval.mjs", "begin"), "scaffold-workspace begins the setup");
+  assert.ok(ws.indexOf("setup-approval.mjs begin") < ws.indexOf("setup-approval.mjs start"));
   // revive before the approval, both after the connection check (check 3)
   assert.ok(ws.indexOf("revive.mjs --model-service") < ws.indexOf("setup-approval.mjs start"));
   assert.ok(ws.indexOf("3. **Connection:**") < ws.indexOf("revive.mjs --model-service"));
@@ -95,7 +98,7 @@ test("setup's skills reopen Studio Pro with the model service and start and end 
   // each named script is in the suite, and setup-approval.mjs takes the words used
   for (const p of NEEDED) assert.ok(fs.existsSync(path.join(SUITE, p)), `${p} is in the suite`);
   const usage = fs.readFileSync(path.join(SUITE, "skills", "autonomous", "scripts", "setup-approval.mjs"), "utf8");
-  for (const w of ["start", "end", "status"]) assert.match(usage, new RegExp(`cmd === "${w}"`));
+  for (const w of ["begin", "start", "end", "status"]) assert.match(usage, new RegExp(`cmd === "${w}"`));
   assert.match(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "scripts", "revive.mjs"), "utf8"), /args\.includes\("--model-service"\)/);
 });
 
@@ -128,4 +131,46 @@ test("a Studio Pro --no-force couldn't close: the docs quote revive's own messag
   // the research notes quote it too (SPB-212 review)
   const notes = flat(fs.readFileSync(path.join(SUITE, "..", "..", "planning", "research-notes.md"), "utf8"));
   assert.ok(notes.includes(`"${said}"`), "research-notes.md quotes revive's message word for word");
+});
+
+// SPB-132: start counts only where the starter began a setup. Only scaffold-workspace runs begin; a resume and the
+// final pass run start alone, and end removes the mark. Run through the starter's own suite.mjs, on a workspace made
+// from its templates, with the ledger scaffold-workspace writes.
+test("only scaffold-workspace begins a setup; a resume and the final pass renew with start alone, and end leaves a ledger start refuses (SPB-132)", () => {
+  const setup = read("new-mendix-project", "SKILL.md"), manual = read("new-mendix-project", "reference", "manual-steps.md");
+  for (const [name, doc] of [["new-mendix-project", setup], ["manual-steps.md", manual]]) {
+    assert.ok(!suiteCalls(doc).some(([p, a]) => p === "skills/autonomous/scripts/setup-approval.mjs" && a === "begin"), `${name} never runs begin`);
+  }
+  const ws = newWorkspace();
+  const lad = path.join(path.dirname(ws), "_lad");
+  const env = { ...process.env, MENDIX_AGENTIC_ROOT: SUITE, CLAUDE_PROJECT_DIR: ws, MENDIX_WORKSPACE: ws, LOCALAPPDATA: lad };
+  delete env.MENDIX_AUTONOMOUS_RUN; delete env.MENDIX_TICKET;
+  const run = (...args) => spawnSync(process.execPath, [SUITE_RUNNER, ...args], { cwd: ws, encoding: "utf8", env });
+  const approval = (cmd) => run("skills/autonomous/scripts/setup-approval.mjs", cmd);
+  try {
+    assert.equal(run("skills/autonomous/scripts/setup.mjs").status, 0);
+    fs.mkdirSync(path.join(ws, "work"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "work", "setup.md"), "# Orion X setup\n\n| Step | Result |\n|---|---|\n| 1 | running |\n");
+    // the ledger alone: refused
+    let r = approval("start");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /setup isn't under way here/);
+    // step 1: begin, then start
+    r = approval("begin");
+    assert.equal(r.status, 0, r.stderr);
+    r = approval("start");
+    assert.equal(r.status, 0, r.stderr);
+    // a resume, then the final pass: start alone renews
+    assert.equal(approval("start").status, 0);
+    assert.equal(approval("start").status, 0);
+    assert.equal(approval("status").status, 0);
+    assert.equal(approval("end").status, 0);
+    assert.ok(!fs.existsSync(path.join(ws, ".claude", "state", "setup-approval.begun")));
+    // setup finished, the ledger kept: start refuses, even with the state folder gone (a fresh clone)
+    assert.equal(approval("start").status, 1);
+    fs.rmSync(path.join(ws, ".claude", "state"), { recursive: true, force: true });
+    r = approval("start");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /setup isn't under way here/);
+  } finally { fs.rmSync(path.dirname(ws), { recursive: true, force: true }); }
 });

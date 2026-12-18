@@ -177,6 +177,10 @@ export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 // current ticket, no MENDIX_TICKET: setup comes before any ticket, and from the first ticket on, the ticket's own
 // gates are the only way in), for at most SETUP_HOURS from its start, and never after end. Like the Gate 1 record, it
 // is a file a session could write by hand: it stops slips, not a determined session.
+// start also needs setup to be under way here (SPB-132): the starter's own begin marker, which scaffold-workspace makes
+// once (setup-approval.mjs begin) and end removes, or, for a setup an older starter began before begin existed, the
+// approval record its first start wrote (this app's, not ended). A ledger alone (a finished setup that kept it, a
+// workspace the starter never made) isn't enough.
 export const SETUP_HOURS = 24;
 export const setupApprovalFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.json");
 const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
@@ -184,6 +188,22 @@ const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
 // before the record is even read, so an end that races a start still wins for good (review round 3).
 export const setupEndFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.ended");
 const endMarked = () => fs.existsSync(setupEndFile());
+// The begin marker (SPB-132): { scope: "setup", app, begun }, made by begin in the starter's first step, removed by end.
+export const setupBegunFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.begun");
+function readBegun() {
+  try { const m = JSON.parse(fs.readFileSync(setupBegunFile(), "utf8").replace(/^\uFEFF/, "")); return m && typeof m === "object" && !Array.isArray(m) ? m : null; }
+  catch { return null; }
+}
+// Whether this workspace's setup is under way: "" when it is, else why not.
+export function setupUnderWay() {
+  const m = readBegun();
+  if (m && m.scope === "setup" && m.app === cfg.app && FULL_TIME.test(m.begun ?? "")) return "";
+  // an older starter's setup (before begin): its first start's record, this app's, not ended
+  const prev = readSetupApproval().rec;
+  if (prev && !isEnded(prev) && prev.scope === "setup" && prev.app === cfg.app && FULL_TIME.test(prev.at ?? "")) return "";
+  if (m) return `.claude/state/setup-approval.begun isn't this app's (${cfg.app}) begin marker`;
+  return "setup isn't under way here: no begin marker (.claude/state/setup-approval.begun, made by the starter's scaffold-workspace with setup-approval.mjs begin) and no earlier setup approval";
+}
 // the ledger must be a file: a folder named setup.md is not a setup
 const hasLedger = () => { try { return fs.statSync(setupLedger()).isFile(); } catch { return false; } };
 // a full UTC time as toISOString writes it; a date alone or a number in a string isn't one
@@ -254,8 +274,28 @@ export function setupGate(now = Date.now()) {
   return { ok: true, at: rec.at, until: rec.until };
 }
 
+// setup-approval.mjs begin (SPB-132): marks this workspace's setup as under way, once, in the starter's first step
+// (scaffold-workspace), so start can tell a setup in progress from a workspace that only has a ledger. Refused where
+// start is (a hands-off run, no work/setup.md, ticket work, after end). Run again, it keeps the first marker.
+export function beginSetup(now = Date.now()) {
+  if (handsOffRun()) throw new Error("REFUSED: a hands-off run can't begin a new app's setup");
+  if (!hasLedger()) throw new Error("REFUSED: no work/setup.md (a file); the starter's scaffold-workspace writes the ledger first");
+  const work = ticketWork();
+  if (work.length) throw new Error(`REFUSED: ticket work has started (${work.join(", ")}); this isn't a new app's setup`);
+  if (endMarked()) throw new Error("REFUSED: setup's approval ended (.claude/state/setup-approval.ended); setup isn't begun again");
+  const prev = readSetupApproval();
+  if (prev.rec && isEnded(prev.rec)) throw new Error(`REFUSED: setup's approval ended at ${prev.rec.ended}; setup isn't begun again`);
+  const old = readBegun();
+  if (old && old.scope === "setup" && old.app === cfg.app && FULL_TIME.test(old.begun ?? "")) return { ...old, kept: true };
+  const m = { scope: "setup", app: cfg.app, begun: new Date(now).toISOString() };
+  const file = setupBegunFile();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(m, null, 2) + "\n");
+  return m;
+}
+
 // setup-approval.mjs start: records (or renews) setup's approval. Refused in a hands-off run, without work/setup.md,
-// once ticket work exists, and after end.
+// once ticket work exists, after end, and where setup isn't under way (setupUnderWay).
 export function startSetupApproval(now = Date.now()) {
   if (handsOffRun()) throw new Error("REFUSED: a hands-off run can't approve setup; its writes need the review page");
   if (!hasLedger()) throw new Error("REFUSED: no work/setup.md (a file); only a new app's setup (mendix-starter's new-mendix-project) records this approval");
@@ -265,6 +305,8 @@ export function startSetupApproval(now = Date.now()) {
   const prev = readSetupApproval();
   if (prev.unreadable) throw new Error(`REFUSED: .claude/state/setup-approval.json is there but doesn't read (${prev.unreadable}); it may be an ended approval, so no new one is written over it. Look at it, and remove it by hand only if setup really hasn't ended`);
   if (prev.rec && isEnded(prev.rec)) throw new Error(`REFUSED: setup's approval ended at ${prev.rec.ended}; it isn't started again`);
+  const why = setupUnderWay();
+  if (why) throw new Error(`REFUSED: ${why}; only a new app's setup (mendix-starter's new-mendix-project) records this approval`);
   const rec = { scope: "setup", app: cfg.app, at: new Date(now).toISOString(), until: new Date(now + SETUP_HOURS * 3600000).toISOString() };
   writeSetupRecord(rec);
   // an end that came while this was writing: its marker stands, and the record says so too
@@ -292,19 +334,21 @@ export function endSetupApproval(now = Date.now()) {
   const old = readSetupApproval().rec ?? { scope: "setup", app: cfg.app };
   const rec = { ...old, ended: old.ended ?? ended };
   try { writeSetupRecord(rec); } catch (e) { rec.recordNotUpdated = `${e.code || e.message}`; }
+  // setup is over: its begin marker goes (the end marker is what counts, so a marker that can't go is only reported)
+  try { fs.rmSync(setupBegunFile(), { force: true }); } catch (e) { rec.begunNotRemoved = `${e.code || e.message}`; }
   return rec;
 }
 
 // The gate every model write checks (model.mjs, convert.mjs, gate.mjs with no ticket): a run's approval on the
 // review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written, or, before any
-// ticket work, a new app's setup approval (setupGate).
+// ticket work, a new app's setup approval (setupGate). The setup hints are given only where setup is under way (or ended).
 export function writeGate() {
   const r = ticketWriteGate();
   if (r.ok || handsOffRun()) return r;
   const s = setupGate();
   if (s.ok) return { ...s, ticket: "setup" };
   // in a new app's setup (its ledger there, no ticket work yet), say what setup's own approval lacks
-  if (hasLedger() && !ticketWork().length) {
+  if (hasLedger() && !ticketWork().length && (!setupUnderWay() || endMarked() || readSetupApproval().rec?.ended)) {
     // once ended, it never opens again: say what applies now
     if (endMarked() || readSetupApproval().rec?.ended) return { ok: false, ticket: "setup", reason: s.reason, fix: "Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's Gate 1 approval and its plan" };
     return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan" };

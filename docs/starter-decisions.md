@@ -152,6 +152,15 @@ End-to-end tests are left out of the starter on purpose.
   collides (even one equal to this workspace's own id, when a neighbour has it too), keeps this workspace's own
   id and ports across `--off` (in `.claude/state/autonomous-app`, which counts only for the workspace whose path it
   records, so a copy made elsewhere takes nothing from it), and only notes a kept value that a neighbour shares. No hands-off run starts: that still needs the kickoff (`kickoff.ps1`) on a proven Studio Pro version.
+- **Setup's approval starts only where the starter began a setup (SPB-132, 2026-12-18).** A ledger alone was
+  enough for `setup-approval.mjs start`, so a workspace that kept `work/setup.md` after setup (or a fresh clone of
+  one, or one the starter didn't make) could open every model-service write for 24 hours. Now scaffold-workspace runs
+  `setup-approval.mjs begin` once, just before its first `start`; it writes `.claude/state/setup-approval.begun`
+  (this app's id, gitignored, so a clone never carries it) and `end` removes it. `start` needs that mark, or, for a
+  setup an older starter began before `begin` existed, the approval record that setup's first `start` wrote (this
+  app's, not ended). Resumes and the final pass run `start` alone. Rejected: reading "finished" out of the ledger
+  (free text Claude writes, with no fixed line that says setup is done, and an older ledger has none), and a marker
+  with no fallback (it would strand setups already under way on an older starter).
 - **Review ports are kept apart per machine, and the doctor checks them too (SPB-140, SPB-148, 2026-12-17).** Both
   halves, because each misses a case: allocation only helps a workspace being set up, the doctor only one that already
   clashes. `setup.mjs` and the review page server (`serve.mjs`) list the workspace in

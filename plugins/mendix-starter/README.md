@@ -21,7 +21,8 @@ script inside it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-
 Setup also writes through Studio Pro's model service (the scheduled events, with the suite's `jobs.mjs`). Its
 workspace step switches the service's settings on (the suite's `setup.mjs`), reopens the Studio Pro Josh created the
 app in once through the suite so the service runs (`revive.mjs --model-service`), and records setup's own write
-approval (`setup-approval.mjs start`, ended with `end` after the final pass). That approval is for the app's setup
+approval (`setup-approval.mjs begin`, which marks the setup as under way, then `start`, ended with `end` after the
+final pass). That approval is for the app's setup
 only: never a hands-off run, never once ticket work starts, at most 24 hours at a time.
 
 Decisions behind every piece are in `docs/starter-decisions.md` at the repository root. History

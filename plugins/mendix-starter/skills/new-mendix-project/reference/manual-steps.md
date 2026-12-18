@@ -76,7 +76,7 @@ Then Claude runs `revive.mjs --model-service --no-force` again, which opens it w
 Studio Pro is still open, that run says so again and Claude hands it back to Josh.
 Then: whole-app `ped_check_errors` (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
-and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval.
+and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval (and removes the mark step 1's `begin` made).
 
 ## The whole-app error check
 

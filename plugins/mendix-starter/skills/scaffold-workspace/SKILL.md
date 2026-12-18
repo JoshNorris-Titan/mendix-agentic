@@ -195,12 +195,17 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
    closes that Studio Pro and opens the app again on the same port with the model service (usually a few
    minutes, at worst about 50; run it as a background command and wait). A new or freshly downloaded app has nothing
    unsaved. If it refuses or still has no model service, record that in the ledger and go on: the
-   scripts that need it park their items (Sitting B6). Then record setup's approval for its model
-   writes:
+   scripts that need it park their items (Sitting B6). Then mark this workspace's setup as under way (once;
+   run again, it keeps the first mark) and record setup's approval for its model writes:
 
    ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs begin
    node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs start
    ```
+
+   `start` refuses without that mark (SPB-132), so a workspace that only has a ledger never gets setup's
+   approval. Only this step runs `begin`: a resume and the final pass run `start` alone, and `end` removes
+   the mark.
 
    Josh starting `/new-mendix-project` is that approval. It covers only this app's setup: it ends at
    `setup-approval.mjs end` after the final pass, after 24 hours (a resumed setup runs `start` again),

@@ -13,8 +13,12 @@ sees connection tools:
   older ticket's approval never opens the gate for newer work; a run's review-page approval counts only for that
   same ticket). `node <scripts>/gate.mjs 3` says which ticket it checked.
 - **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips the gates, so it records
-  its own approval: `node <scripts>/setup-approval.mjs start` after its workspace step, `end` after its final pass,
-  `status` to check. It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
+  its own approval: `node <scripts>/setup-approval.mjs begin` once in its workspace step (marks the setup as under
+  way, `.claude/state/setup-approval.begun`), then `start` (and again on each resume), `end` after its final pass
+  (it removes the begin marker), `status` to check. `start` refuses where setup isn't under way: no begin marker
+  and no earlier setup approval for this app (a setup an older starter began before `begin` existed), so a
+  workspace that only has a ledger (setup finished and kept it, a fresh clone, one the starter didn't make) gets
+  nothing (SPB-132). It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
   app, only while `work/setup.md` exists and before any ticket work (a Gate 1 record, a plan, a current ticket or
   `MENDIX_TICKET` ends it), for at most 24 hours from its last `start`, and never after `end` (`start` then
   refuses). `gate.mjs 3` names it as `setup`. `end` makes `.claude/state/setup-approval.ended`, which `start` and the
