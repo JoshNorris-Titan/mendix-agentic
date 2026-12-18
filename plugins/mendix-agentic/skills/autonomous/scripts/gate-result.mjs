@@ -24,6 +24,9 @@
 //                                                       reason noted as "5_note". The reason is one quoted
 //                                                       argument, not starting with "-".
 // Any other words after green are refused.
+// mx: the one in the project's Studio Pro install folder (config.mjs), or MENDIX_MX when it is set, for a machine whose
+// Studio Pro isn't where the suite looks (SPB-113). MENDIX_MX wins when set; one that points at no file makes Gate 5
+// red, saying so, as a missing mx does.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
 // box-commit refuses a result recorded before the app last changed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -35,7 +38,15 @@ import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES_VERSION } from "./gates-file.mjs";
 import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
-const MX = cfg.mx;
+// { mx, from, missing }: missing says why that mx can't run, or is null
+export function mxPath(env = process.env, installed = cfg.mx) {
+  const given = (env.MENDIX_MX ?? "").trim().replace(/^"(.*)"$/, "$1");
+  if (!given) return { mx: installed, from: "the Studio Pro install folder", missing: fs.existsSync(installed) ? null : `${installed} isn't there (is Studio Pro installed at this version? set MENDIX_MX to point at mx.exe)` };
+  const mx = path.resolve(given);
+  let isFile = false;
+  try { isFile = fs.statSync(mx).isFile(); } catch {}
+  return { mx, from: "MENDIX_MX", missing: isFile ? null : `MENDIX_MX is set to ${given}, which ${fs.existsSync(mx) ? "isn't a file" : "points at nothing"}` };
+}
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 // the git tree id the checkout's working files would have if added now (a temporary index, so nothing is staged)
@@ -105,8 +116,10 @@ if (cli) {
     const tree = fingerprint();
     if (gate === "5" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
-      const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
-      // mx missing (Studio Pro not installed at that version) leaves no output: say so rather than crash
+      const mx = mxPath();
+      if (mx.from === "MENDIX_MX") console.log(`mx: ${mx.mx} (from MENDIX_MX)`);
+      // mx missing (Studio Pro not installed at that version, or MENDIX_MX pointing at nothing): say so rather than run it
+      const r = mx.missing ? { status: null, error: new Error(mx.missing) } : spawnSync(mx.mx, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
       const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
       else if (fingerprint() !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run Gate 5 again";

@@ -55,6 +55,9 @@ and notes for the ticket.
 - **Error check:** `mx check` is the one to trust. `gate-result.mjs 5 green` and `commit.mjs` run
   it themselves, and it needs Studio Pro closed: `gate-result.mjs` does **not** close it, so close
   it yourself first (`powershell -File <scripts>/close-app.ps1`). `commit.mjs` closes it on its own.
+  `gate-result.mjs` runs the `mx.exe` in the project's Studio Pro install folder, or the one the
+  `MENDIX_MX` environment variable names when it is set; one that names nothing is a red Gate 5
+  that says so. (`commit.mjs` doesn't read `MENDIX_MX` yet.)
 - **Gate 4 must see the final files.** A Gate 4 or 5 result is pinned to the checkout's files, so
   any change after `gate-result.mjs 4 green` (a test written at Gate 5, a fix) makes it stale and
   the commit refuses. Write the new unit tests (none where the project sets `tests.unit: false`) during Gate 3, so Gate 4 reviews them and Gate 5
@@ -111,7 +114,15 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   rules may forbid them) gets one `run-app.ps1 -Action start` after the build, then `-Action stop`:
   Studio Pro finds some errors only when it deploys, and its own error check misses them. That
   start is Gate 5's whole-app error check (`gate-5-prove` step 1), done once at Gate 5. A start
-  that fails is a red Gate 5. The summary lists the clicks for Josh to try where the project's
+  that fails is a red Gate 5.
+- **What the unit tests cost.** A logic change's Gate 5 needs a clean unit-test run after Gate 4
+  (`gate-result.mjs`), and the tests run against a running app built from the change: they use
+  that same start, so a run never starts the app twice for them, but a fix made after they ran
+  means another stop, start and test run. A start is one `run-app.ps1 -Action start`: from
+  Run until the app answers, Studio Pro builds the deployment and the runtime starts (its
+  database sync and start-up flows, the Unit Testing module's among them). Measured in earlier
+  runs: 40 s (a Titan Time copy, 11.12.2), 43 s and 115 s (Ameristar Orion X, 11.15.0); the test
+  run itself took 6 to 23 s. So allow one to two minutes a start, plus the tests. The summary lists the clicks for Josh to try where the project's
   rules ask for that.
 - **What shows outside.** The plan's title (its `# <TICKET> — <title>` line) becomes the commit
   message on the app's server, and branch names are `ticket/<TICKET>`. Where the project's rules
