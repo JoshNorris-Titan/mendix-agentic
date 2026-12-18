@@ -10,7 +10,8 @@
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned;
-//               so is a folder with no file anywhere in it, which git can't commit (SPB-218))
+//               so is a folder with no file anywhere in it in a checkout that is its own git repo, which git
+//               can't commit (SPB-218; SVN versions empty folders, so there it still warns))
 //   git ask     the suite's git ask rules (lib/git-ask.mjs) are all in .claude/settings.json's
 //               permissions.ask: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
 //               one WARN naming the missing ones, and one naming any of them still in permissions.deny, where they
@@ -44,10 +45,15 @@ const sameDir = (a, b) => {
   const norm = (p) => { try { p = fs.realpathSync.native(p); } catch {} return path.resolve(p).replace(/[\\/]+$/, "").toLowerCase(); };
   return norm(a) === norm(b);
 };
+const gitIn = (dir, ...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+// Whether the checkout is its own git repo (not a folder inside a workspace repo, not SVN). Git missing: false.
+export function ownGitRepo(checkoutDir) {
+  try { return sameDir(gitIn(checkoutDir, "rev-parse", "--show-toplevel").trim(), checkoutDir); } catch { return false; }
+}
 export function gitIgnored(checkoutDir, rel) {
-  const git = (...a) => execFileSync("git", ["-C", checkoutDir, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const git = (...a) => gitIn(checkoutDir, ...a);
   try {
-    if (!sameDir(git("rev-parse", "--show-toplevel").trim(), checkoutDir)) return false;
+    if (!ownGitRepo(checkoutDir)) return false;
     git("check-ignore", "-q", rel); // throws (exit 1) when not ignored
     // a directory pattern can match while files inside are force-added and tracked: those ship
     return git("ls-files", "--", rel).trim() === "";
@@ -56,17 +62,24 @@ export function gitIgnored(checkoutDir, rel) {
   }
 }
 
-// Whether a path is a file, or a folder with a file (or link) anywhere under it. A folder tree with no file in it is
-// nothing git can commit, so it can't ship (SPB-218: Claude Code makes an empty .claude/agent-memory/<agent>/ in a
-// checkout a session ran in). A folder it can't read counts as holding files, so it is still warned about.
+// Whether a path is a file, or a folder with a file (or link) anywhere under it. In a git checkout a folder tree with
+// no file in it is nothing git can commit (SPB-218: Claude Code makes an empty .claude/agent-memory/<agent>/ in a
+// checkout a session ran from). A path it can't read counts as holding files, so it is still warned about. It walks
+// with its own list, not recursion, so a very deep tree can't overflow the stack (review of SPB-218).
 export function holdsFiles(p) {
-  let st;
-  try { st = fs.lstatSync(p); } catch { return true; }
-  if (!st.isDirectory()) return true;
-  let entries;
-  try { entries = fs.readdirSync(p); } catch { return true; }
-  return entries.some((e) => holdsFiles(path.join(p, e)));
+  const todo = [p];
+  while (todo.length) {
+    const cur = todo.pop();
+    let st;
+    try { st = fs.lstatSync(cur); } catch { return true; }
+    if (!st.isDirectory()) return true;
+    let entries;
+    try { entries = fs.readdirSync(cur); } catch { return true; }
+    for (const e of entries) todo.push(path.join(cur, e));
+  }
+  return false;
 }
+export const EMPTY_FOLDER_NOTE = "no file in it, so git ships nothing yet. A file written there would ship: when a session runs from the checkout instead of the workspace folder, Claude Code makes the model reviewer's memory folder (.claude/agent-memory/) here. Run sessions from the workspace folder; the empty folder can be deleted";
 
 // localAppData: where the machine's list of workspaces is (tests pass their own)
 export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA } = {}) {
@@ -132,10 +145,12 @@ export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA 
     // checkout's git ignores, which no commit can carry. Any other is a stray.
     const found = STRAYS.filter((s) => fs.existsSync(path.join(checkoutDir, s)));
     const strays = [];
+    const git = found.length ? ownGitRepo(checkoutDir) : false;
     for (const s of found) {
       if (keptInCheckout(project, s)) info(`kept inside the checkout on purpose: ${s} (keepInCheckout)`);
       else if (gitIgnored(checkoutDir, s)) info(`agent settings inside the checkout, ignored by its git so they don't ship: ${s}`);
-      else if (!holdsFiles(path.join(checkoutDir, s))) info(`empty agent settings folder inside the checkout: ${s} (no file in it, so nothing ships; it warns once a file is written there)`);
+      // only in a git checkout: SVN versions empty folders, so there an empty one can ship
+      else if (git && !holdsFiles(path.join(checkoutDir, s))) info(`empty agent settings folder inside the checkout: ${s} (${EMPTY_FOLDER_NOTE})`);
       else strays.push(s);
     }
     if (strays.length) for (const s of strays) warn(`agent settings inside the checkout: ${s} (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)`);

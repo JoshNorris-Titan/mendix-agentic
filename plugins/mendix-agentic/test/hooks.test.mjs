@@ -282,6 +282,28 @@ test("reviewer guard: review agents write only to their memory folder", () => {
   } finally { w.done(); }
 });
 
+// SPB-218: a session run from the checkout has its memory folder inside the app; the reviewer may not write there
+test("reviewer guard: a memory note is refused when the session runs from the Mendix checkout, unless .claude is kept there", () => {
+  const w = workspace();
+  try {
+    const ev = (file_path) => ({ hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "mendix-agentic:model-reviewer", tool_input: { file_path, content: "x" } });
+    const appMem = path.join(w.app, ".claude", "agent-memory", "mendix-agentic-model-reviewer", "MEMORY.md");
+    const fromApp = { CLAUDE_PROJECT_DIR: w.app };
+    const out = run("guard-reviewers.mjs", ev(appMem), fromApp);
+    assert.equal(decision(out), "deny");
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /runs from the Mendix checkout .*holds the \.mpr.*run sessions from the workspace folder/);
+    // from the workspace, the checkout's memory folder isn't the reviewer's, and the workspace's own is allowed
+    assert.equal(decision(run("guard-reviewers.mjs", ev(appMem), w.env)), "deny");
+    assert.equal(run("guard-reviewers.mjs", ev(path.join(w.ws, ".claude", "agent-memory", "m", "MEMORY.md")), w.env), null);
+    // the workspace keeps .claude in its checkout on purpose (Titan Time): allowed from the checkout
+    const cfg = path.join(w.ws, ".claude", "mendix-project.json");
+    fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfg, "utf8")), keepInCheckout: ["CLAUDE.md", ".claude"] }));
+    assert.equal(run("guard-reviewers.mjs", ev(appMem), fromApp), null);
+    // another agent, and the main session, are not limited
+    assert.equal(run("guard-reviewers.mjs", { ...ev(appMem), agent_type: "general-purpose" }, fromApp), null);
+  } finally { w.done(); }
+});
+
 test("reviewer guard on 11.17: a review agent's scripts may read, never write", () => {
   const w = workspace();
   try {
