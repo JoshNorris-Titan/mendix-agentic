@@ -142,3 +142,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - A fix round 2: ff2bcc3 195, c5f7910 196, f28fa07 207, 03d893d 113. Orchestrator probe: mx shim on PATH / full .cmd refused with a clear line, quoted full path used, blank -> install folder, relative refused; changed tests 43/43. MERGED A into main (43670bf). Full tests on main running.
 - D live run PASSED (prove-restructure ALL PASS, holdLeft false; repro gap15 and gap0 no stall, only its own zz042_m/n removed; throwaway closed normally; TT open). Fix round 1: 1d02068. Re-review running. LANE -> C for the SPB-206 live re-proof.
 - D re-review (1d02068): nothing blocking. Last round sent (doc exceptions, temp-hold busy check, known-limit wording, repro header, 2 tests, evidence note on which code the live run used). Will SQUASH-merge D so the stray ModuleAnalysisCache blob never enters main's history.
+- MERGED D squashed (bf18522); restructure tests 71/71.

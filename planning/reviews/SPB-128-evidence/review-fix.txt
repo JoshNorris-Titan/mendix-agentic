@@ -83,3 +83,97 @@
 ✖ ageOutHolds: an odd entry (a plan file holding null or a list, a broken link in the temp folder) doesn't stop the sweep (100.8841ms)
 ✖ failing tests:
 ✖ undo records its outcome in the plan: undone when it finishes, undo-incomplete when it stops short (and the hold then stays) (98.884ms)
+
+# ---- second review round (commit after 1d02068) ----
+# node --test --test-reporter=spec plugins/mendix-agentic/test/restructure*.test.mjs planning/tools/probe-themesource.test.mjs (new code)
+✔ only the folders the run made, of modules no longer in the model, are removed (70.327ms)
+✔ a probe name that leads out of themesource is refused, not removed (10.381ms)
+✔ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (1.0312ms)
+✔ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (0.4223ms)
+✔ clean: checked before and after, kept (9.9977ms)
+✔ errors after the change: undone by itself, the app as it was (55.5725ms)
+✔ errors before the change: refused, nothing changed (1.0937ms)
+✔ a check that can't answer: kept and flagged, not undone (1.0352ms)
+✔ a reference to a gone name left: undone without asking the error check (13.1252ms)
+✔ apply failing partway: undone (16.6811ms)
+✔ the undo failing too: undo-incomplete (1.2269ms)
+✔ app settings: a new mx check error undoes it; an old one doesn't count (29.6576ms)
+✔ a plan file applied before is refused: a second undo would skip what the first one counted (21.5716ms)
+✔ a plan with STOP lines is refused before any check, not rolled back (0.68ms)
+✔ refused at the first write: a refusal (nothing changed), and the plan can be applied again (2.1412ms)
+✔ a check that throws after the change: kept and flagged, not exit 2 (0.8722ms)
+✔ a menu item removed: the outcome says the menu was checked only by the read-back (0.6796ms)
+✔ mx errors: a renamed or moved document's old error isn't new; a second copy of a line is (0.4031ms)
+✔ readCheckAll: with no summary (timed out), the ERRORS lines already printed still count (0.5601ms)
+✔ paced: a write right after a module create or delete waits out the 15 s; other writes don't start the wait (3.3883ms)
+✔ paced: a module call that fails still counts (it may land), and a second wrapper of the same model shares the clock (0.6933ms)
+✔ apply a module delete: the checks start 15 s after it, and its themesource folder is held out of the checkout (149.4769ms)
+✔ undo a module delete: the module comes back 15 s after the delete, and so does its own themesource folder (196.502ms)
+✔ a rollback right after a module delete waits before making the module again (172.1863ms)
+✔ a deleted module with no themesource folder, or one whose name a module still has, holds nothing (77.4781ms)
+✔ the checkout's folder can't all be removed (a file held open): it is put back whole, and nothing is left held (132.3518ms)
+✔ apply and undo wait out the gap even when they fail (68.514ms)
+✔ undo over a folder with files the module's own hasn't: that folder is set aside, not deleted (65.1558ms)
+✔ a second plan holding into the same hold folder doesn't write over the first's copy; a relative hold folder is made absolute (157.6956ms)
+✔ a document delete starts no wait and holds no folder (23.8513ms)
+✔ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (8.272ms)
+✔ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (1071.111ms)
+✔ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (222.0741ms)
+✔ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (38.654ms)
+✔ apply records when it finished; an undo after the hold aged out says why the folder can't come back (222.8726ms)
+✔ dropEmptyHold removes a hold with only empty folders and keeps one with a file (5.5656ms)
+✔ ageOutHolds: an odd entry (a plan file holding null or a list, a broken link in the temp folder) doesn't stop the sweep (255.836ms)
+✔ ageOutHolds: a plan whose undo is running or stopped short, or that was written in the last hour, keeps its hold (396.5565ms)
+✔ undo records its outcome in the plan: undone when it finishes, undo-incomplete when it stops short (and the hold then stays) (118.3477ms)
+✔ ageOutHolds: a temp hold whose top folder is old but has something changed inside it in the last hour is left (72.9739ms)
+✔ an apply refused at its first write leaves no undoOutcome behind (it can be applied again) (52.6743ms)
+✔ a rollback (applyChecked undoing itself) records undoOutcome undone (107.6482ms)
+✔ delete: what only it used goes too; a kept caller has the call spliced out (82.0926ms)
+✔ delete with --replace-with points callers at the replacement, caption too (0.7596ms)
+✔ a flagged-as-used document is never deleted along (0.3626ms)
+✔ a reference that can't be taken out is a STOP (0.3854ms)
+✔ a menu item and a button that used the deleted thing are removed (0.5484ms)
+✔ rename: every caller follows, parameters by prefix (11.1132ms)
+✔ refusals: Marketplace and System modules, a module rename, a clash (2.719ms)
+✔ move across modules: copy, repoint callers, roles mapped by name, old deleted (12.3023ms)
+✔ delete a module: everything in it goes, callers outside are fixed (15.7329ms)
+✔ inverse puts back removed elements at their place and old values (16.1771ms)
+✔ references skips the units it's told to and finds names under a name (10.5391ms)
+✔ names are found as whole tokens, inside expressions, never inside string literals (0.8959ms)
+✔ rename an enumeration or a constant: expressions and run configurations follow (1.416ms)
+✔ delete an enumeration used in an expression or as a type: STOP; --replace-with rewrites instead (0.6532ms)
+✔ an expression that is only the name is a STOP, not a call to splice out (0.3669ms)
+✔ delete a constant: its run-configuration values go with it (0.4189ms)
+✔ delete a snippet: taken off kept pages; on a layout it's a STOP; the only page using one takes it along (0.9846ms)
+✔ delete a nanoflow: a nanoflow call is spliced out, a button that ran it removed (3.1108ms)
+✔ delete --replace-with a constant: a configuration that already has the replacement's value drops the old one (0.2631ms)
+✔ two calls in a row to what is deleted: STOP, not a splice aimed at a removed flow (0.3819ms)
+✔ two calls to what is deleted with another call between them: both spliced (0.3839ms)
+✔ rename a queue: every call on it follows (4.328ms)
+✔ delete a queue in use: each call is taken off it (runs right away), not spliced out, not a STOP (0.5533ms)
+✔ delete a queue --replace-with another: the calls move to it (0.7783ms)
+✔ delete a microflow a scheduled event runs: the event is deleted too and listed, not a STOP (0.4052ms)
+✔ delete with --replace-with: the event is pointed at the replacement and kept (0.4607ms)
+✔ delete with --replace-with a microflow that takes parameters: STOP for the event (0.3329ms)
+✔ rename a microflow a scheduled event runs: the event follows; renaming the event itself works (0.3509ms)
+✔ delete the module a scheduled event lives in: the event goes with it, deleted once (18.9989ms)
+ℹ tests 71
+ℹ pass 71
+ℹ fail 0
+# the same test file against 1d02068's restructure.mjs: only the newest-mtime test fails (the two other new tests cover behaviour 1d02068 already had; added for coverage)
+ℹ fail 1
+ℹ pass 22
+ℹ tests 23
+✖ ageOutHolds: a temp hold whose top folder is old but has something changed inside it in the last hour is left (111.3493ms)
+✖ failing tests:
+
+# ---- what the live run proves, and what only unit tests prove ----
+# - The live prove-restructure run started 01:11 and finished ~02:25 (local). Node loads its modules at start, so it ran
+#   ca093b0's restructure.mjs: the review fixes of 1d02068 (undoOutcome, BUSY_MS, the sturdier sweep) were edited in
+#   while it ran and committed at ~02:28. undoOutcome and the sweep's hardening are proven by unit tests only.
+# - prove-restructure's own themesource removal path is unit-tested only (probe-themesource.test.mjs): its live
+#   themesourceRemoved was [] because zz_ra and zz_rb were in the throwaway before the run (older leftovers, left by
+#   design). The live proof of the removal is the two repro-module-hang runs (gap 15 and gap 0, ~02:25-02:27 local,
+#   started after the 1d02068 edits were on disk), which each removed themesource\zz042_m and zz042_n, the folders they
+#   made, and left every folder that was there before (themesource listing identical to live/themesource-before.txt).
+# - The ageOutHolds sweep (which runs from the restructure.mjs command line only) was not run live.
