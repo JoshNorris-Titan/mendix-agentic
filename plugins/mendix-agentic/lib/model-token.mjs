@@ -12,9 +12,9 @@ import path from "node:path";
 // file outside the mendix-agentic folder or in a folder of its own.
 export const APP_NAME = /^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$/;
 // A Windows device name (CON, PRN, AUX, NUL, COM0-9, LPT0-9, any case), alone or before a dot, isn't a file on Windows:
-// "CON.model-token" would write to the console, "NUL.model-token" to nowhere (SPB-122). launch-core.ps1
-// Get-ModelAppNameProblem keeps the same rule.
-export const RESERVED_NAME = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\.|$)/i;
+// "CON.model-token" would write to the console, "NUL.model-token" to nowhere (SPB-122). Spaces before the dot count
+// too: older Windows reads "NUL .a" as NUL. launch-core.ps1 Get-ModelAppNameProblem keeps the same rule.
+export const RESERVED_NAME = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]) *(?:\.|$)/i;
 // Whether an app name can name its token file: APP_NAME, no "..", and no Windows device name
 export const isAppName = (app) => typeof app === "string" && APP_NAME.test(app) && !app.includes("..") && !RESERVED_NAME.test(app);
 export function checkAppName(app) {

@@ -106,9 +106,9 @@ function Get-PathVersion([string]$ExePath) {
 # Why an app name can't name its model-service token file, as one line, or $null when it can: the rule model.mjs's
 # reader keeps (lib/model-token.mjs APP_NAME): ASCII letters, digits, "-", "_", "." and spaces, starting and ending with
 # a letter, digit, "-" or "_", and no ".." (review of SPB-090: the writers and the reader now agree), and no Windows
-# device name (CON, PRN, AUX, NUL, COM0-9, LPT0-9, any case, alone or before a dot: RESERVED_NAME, SPB-122).
+# device name (CON, PRN, AUX, NUL, COM0-9, LPT0-9, any case, alone or before a dot, spaces between too: RESERVED_NAME, SPB-122).
 function Get-ModelAppNameProblem([string]$App) {
-  if ($App -cmatch '^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$' -and -not $App.Contains('..') -and $App -notmatch '^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\.|$)') { return $null }
+  if ($App -cmatch '^[A-Za-z0-9_-](?:[A-Za-z0-9 _.-]*[A-Za-z0-9_-])?$' -and -not $App.Contains('..') -and $App -notmatch '^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]) *(?:\.|$)') { return $null }
   "autonomous.app '$App' can't name a model-service token: use letters, digits, '-', '_', '.' and spaces only (no '/', '\', ':' or '..'), and not a Windows device name such as CON, NUL or COM1, as in 'titan-time'."
 }
 
