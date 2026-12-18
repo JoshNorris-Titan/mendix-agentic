@@ -133,13 +133,16 @@ test("a task that hasn't run in time is removed: nothing started is a fall-back,
 
 // review 2 of SPB-206: query.exe's stderr ("No User exists for *" with no session, an RPC error) never stops a launch
 // whose $ErrorActionPreference is 'Stop'; a stand-in query.exe (found through SystemRoot) says each thing
-test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true; Start-Unelevated then falls back", { skip: !win, timeout: 180000 }, () => {
+test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true, another user at the screen $null (exit 1) or $false (exit 0); Start-Unelevated then falls back", { skip: !win, timeout: 180000 }, () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb-206-query-"));
   try {
     fs.mkdirSync(path.join(root, "System32"));
     const src = path.join(root, "q.cs");
     fs.writeFileSync(src, `using System; class Q { static int Main() { string m = Environment.GetEnvironmentVariable("QUERY_MODE");
       if (m == "nouser") { Console.Error.WriteLine("No User exists for *"); return 1; }
+      // SPB-215: another user at the screen, this user signed in nowhere: their session is listed, with or without exit 1
+      if (m == "other" || m == "other0") { Console.WriteLine(" USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME");
+        Console.WriteLine(">someoneelse           console             1  Active       1  12/17/2026 2:09 AM"); return m == "other" ? 1 : 0; }
       if (m == "rpc") { Console.Error.WriteLine("Error 0x000006BA enumerating sessionnames"); Console.Error.WriteLine("Error [1722]:The RPC server is unavailable."); return 1; }
       Console.WriteLine(" USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME");
       Console.WriteLine(">" + Environment.GetEnvironmentVariable("USERNAME") + "                console             1  Active       1  12/17/2026 2:09 AM"); return 0; } }`);
@@ -148,7 +151,7 @@ test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, ano
       { encoding: "utf8", env: { ...process.env, Q_SRC: src, Q_EXE: exe } });
     assert.ok(fs.existsSync(exe), c.stdout + c.stderr);
     const run = (mode, lines) => ps(["$ErrorActionPreference = 'Stop'", "Import-Module ScheduledTasks", `$env:SystemRoot = '${root}'`, ...lines], { env: { QUERY_MODE: mode } });
-    for (const [mode, want] of [["nouser", "False"], ["rpc", ""], ["session", "True"]]) {
+    for (const [mode, want] of [["nouser", "False"], ["rpc", ""], ["session", "True"], ["other", ""], ["other0", "False"]]) {
       const r = run(mode, ["$r = Test-UserSignedIn", "\"R [$r]\""]);
       assert.equal(r.status, 0, `${mode}: ${r.out}`);
       assert.match(r.out, new RegExp(`^R \\[${want}\\]$`, "m"), `${mode}: ${r.out}`);
@@ -202,4 +205,13 @@ test("Get-StartedSince counts the program started with these arguments, not the 
     { env: { SPB206_EXE: CMD, SPB206_A: `/c ping -n 20 127.0.0.1 >nul & rem ${a}`, SPB206_B: `/c ping -n 20 127.0.0.1 >nul & rem ${b}` } });
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^MINE True OTHER False$/m);
+});
+
+// SPB-215: the docs don't claim the normal-level start never blocks; it does after a fallback to an elevated start
+test("open-studio-pro's SKILL.md says the start doesn't block a normal-level launcher unless it fell back to elevated, with a warning", () => {
+  const skill = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.doesNotMatch(skill, /never blocks a normal-level launcher/);
+  assert.match(skill, /doesn't block a normal-level launcher like the boxes' sign-in opener, unless it fell back to an elevated start, which it warns about/);
+  const core = fs.readFileSync(CORE, "utf8");
+  assert.match(core, /WARN starting Studio Pro elevated, as this session is: until it closes, a normal-level launcher/, "the warning the doc points at");
 });
