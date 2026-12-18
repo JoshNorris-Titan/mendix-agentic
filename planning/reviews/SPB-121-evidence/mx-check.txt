@@ -1,0 +1,38 @@
+﻿SPB-121 evidence, studio-box-2 (DESKTOP-7AKO0SC), 2026-12-18
+
+Proof copy: C:\Users\Josh\Mendix\spb-072-proof\ameristar
+  Not open (no App.mpr.lock). Checked-out branch is ticket/SPB-153-proof2 (b72ebf2), not ticket/AOX-1186,
+  so nothing in the copy was switched or touched; checks ran on copies in the agent's scratch folder.
+
+1) Branch ticket/AOX-1186 (bedf4bf "AOX-1186: Add a proof route label constant"), fresh local clone:
+   git clone -b ticket/AOX-1186 C:\Users\Josh\Mendix\spb-072-proof\ameristar <scratch>\aox1186
+   "C:/Program Files/Mendix/11.17.0/modeler/mx.exe" check <scratch>\aox1186\App.mpr
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.17.0'.
+Loading the mpr file.
+The mpr file version is '11.17.0'.
+Checking app for errors...
+The app contains: 0 errors.
+   exit code 0
+
+2) The copy's working tree as it stands (ticket/SPB-153-proof2, robocopy without .git/deployment):
+   mx.exe check <scratch>\wc072\App.mpr
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.17.0'.
+Loading the mpr file.
+The mpr file version is '11.17.0'.
+Checking app for errors...
+The app contains: 0 errors.
+
+Result: mx check finds 0 model errors on either. The "contains errors" dialog SPB-095 hit is not a model error.
+
+Likely cause (read-only finding, nothing changed for 11.17):
+  %LOCALAPPDATA%\Mendix\Settings.sqlite, row 11.17.0, JdkLocations:
+    Java21 = C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot   -> Test-Path False
+    Java25 = C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot    -> Test-Path False
+  Installed on this box: jdk-21.0.13.10002-hotspot (Temurin 21.0.13.1+2), jdk-25.0.5.10002-hotspot.
+  11.15.0's row has the same two missing paths; 11.12.2's row has the missing Java21 path (SPB-202).
+  11.12.6's row points at jdk-21.0.13.10002-hotspot (exists). A missing JDK shows in Studio Pro's Errors pane
+  as CE6208 (and CE9803 for the Java dependency sync), which mx check does not report, and blocks Run.

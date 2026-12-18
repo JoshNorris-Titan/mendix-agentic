@@ -1,0 +1,32 @@
+SPB-118, criterion 4: can one UI Automation search be given a hard time limit, without suspending any process?
+
+ANSWER: yes, two ways; neither suspends a process. Measured in hard-timeout-spike.txt (studio-box-2, 2026-12-18) against a
+stand-in window of the experiment's own whose UI thread sleeps 150 s (a hung window, the state a busy Studio Pro is in;
+the process keeps running and was never suspended; the machine's input lock was held throughout, nothing was clicked
+or typed, and the window was shown without activation).
+
+What the scripts use today (A): the managed client (System.Windows.Automation, UIAutomationClient.dll) has no time
+limit we can set. Against the hung window, FindAll waited the whole hang and returned when the window answered:
+"found 5 after 138385 ms". The 75 s 0x80131505 seen in SPB-095 came from a SUSPENDED Studio Pro, a different state;
+against a merely busy one there may be no timeout at all. So Find-Uia's tries/retry bound the number of waits, not
+their length.
+
+1. A hard limit inside UI Automation itself (C): UI Automation's COM client (IUIAutomation, "UIA3", class
+   CUIAutomation8) exposes IUIAutomation2.TransactionTimeout and .ConnectionTimeout (Windows 8+; defaults read on this
+   machine: 2000 ms and 20000 ms). Set both to 3000 ms: FindAll on an element taken while the window answered "threw
+   after 3016 ms: 0x80131505"; looking the window up afresh (ElementFromHandle) "threw after 3011 ms: 0x80131505".
+   It is the same 0x80131505 Test-UiaTimeout already knows, so Find-Uia's retry and named TimeoutException would work
+   unchanged. Cost: the scripts would have to move from the managed client to the COM one (elements, conditions,
+   patterns all change type), or Find-Uia gets a UIA3 path in C# (the interop assembly ships with the Windows SDK,
+   Interop.UIAutomationClient.dll, not on every machine; it can be generated or the interfaces declared with ComImport).
+   This is the real per-search timeout: the call itself ends, nothing is left waiting.
+
+2. An abandoned call (B): run the managed FindAll on a worker runspace and wait at most N seconds: "abandoned after
+   5019 ms; the caller goes on". The call itself is not cancelled: the worker kept waiting until the window answered
+   ("the abandoned worker itself ended 150 s after the hang began"). Cheap to add to Find-Uia, keeps the managed client,
+   but a frozen Studio Pro leaves a thread waiting per abandoned search, and the element it returns late is dropped.
+
+Never: suspending or freezing a process to provoke or end a wait (studio-box crashed after that on 2026-12-10).
+
+Recommendation (not done in SPB-118; a follow-up ticket): option 1 for Find-Uia's search (FindAll) only, with a
+limit around 20 s a try, if a real 11.17 slow-query is ever seen again; until then the current bounded tries stand.

@@ -1,0 +1,3 @@
+node --test plugins/mendix-starter/test/setup-model-service.test.mjs plugins/mendix-agentic/test/revive.test.mjs
+-> tests 22, pass 22, fail 0 (incl. "a Studio Pro --no-force couldn't close: the docs quote revive's own message ... (SPB-139)", extended for SPB-212)
+Full-suite run was stopped at the orchestrator's pause request before it finished.

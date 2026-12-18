@@ -1,0 +1,41 @@
+﻿SPB-202 evidence, studio-box-2 (DESKTOP-7AKO0SC), 2026-12-18
+
+Where 11.12.2 keeps it: %LOCALAPPDATA%\Mendix\Settings.sqlite, table ModelerSettings, row Version=11.12.2, JSON key JdkLocations.Java21.
+Before: JdkLocations = {"Java21":"C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot"}   (that folder does not exist on this box)
+Installed JDKs: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot (java -version: Temurin-21.0.13.1+2 LTS),
+                C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot. 11.12.6's row already uses the 21.0.13 one.
+Change (no 11.12.2 Studio Pro open at the time; only that row's Java21 value replaced, JSON re-validated):
+  after: JdkLocations = {"Java21":"C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot"}
+  backup: C:\Users\josh52\AppData\Local\Mendix\settings-backups\Settings.sqlite.2026-12-18T14-51-43-216Z.before-spb-202.bak
+Re-read after Studio Pro 11.12.2 closed (it writes its row back on exit): still jdk-21.0.13.10002-hotspot.
+
+Proof copy: C:\Users\josh52\Mendix\spb-190-proof (Sales.mpr, mx show-version: 11.12.2, branch main 7e69482, remote = local bare
+spb-190-proof-remote.git). Opened with the released 2.36.0 suite launcher (skills\open-studio-pro\scripts\open-studio-pro.ps1
+-Workspace C:\Users\josh52\Mendix\spb-190-proof; dry run first, clean). apps.json not touched.
+Launcher output:
+== SPB-190 proof copy (11.12.2)
+  checkout:   C:\Users\josh52\Mendix\spb-190-proof (branch main; the project's is main)
+  model:      C:\Users\josh52\Mendix\spb-190-proof\Sales.mpr (last saved by Studio Pro 11.12.2)
+  studio pro: C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe
+  mcp port:   7808
+  arguments:  (none)
+  model svc:  127.0.0.1:8808 (a new token for spb-190-proof at launch)
+  free RAM:   7.2 GB (needs 1.5 GB)
+port: {"version":"11.12.2","before":7787,"after":7808,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-18T14-53-00-630Z.bak"}
+model service: 127.0.0.1:8808, token in C:\Users\josh52\AppData\Local\mendix-agentic\spb-190-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: SPB-190 proof copy (11.12.2) is held by studiopro pid 5552
+mcp: {"port":7808,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["pg_read_page","pg_patch_page","search_mendix_knowledge_base"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+
+[exited with code 0]
+
+Errors pane (UI Automation read of the Studio Pro window, after "Checking for errors..." finished, 09:05 local):
+  Errors tab: 0 Errors, 0 Deprecations, 0 Warnings; no row, no CE6208, no CE9803 (no element anywhere in the window matched
+  CE\d{4}, JDK, Java, dependency).
+  Screenshot: planning\reviews\SPB-202-evidence\studio-pro-11.12.2-errors-pane.png
+Closed with CloseMainWindow (pid 5552, the one its Sales.mpr.lock named, started by this launch); exited, lock gone.
+git status in the proof copy: clean; nothing committed.
+
+Side effect: the launcher set 11.12.2's McpServerPort 7787 -> 7808 (WebCoQuote's 7787 is set again by its own next launch);
+its backup: C:\Users\josh52\AppData\Local\Mendix\settings-backups\Settings.sqlite.2026-12-18T14-53-00-630Z.bak

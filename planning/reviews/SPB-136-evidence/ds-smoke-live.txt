@@ -1,0 +1,65 @@
+== 2026-12-18T14:47:05Z ds-smoke.mjs (worktree, SPB-136 change) live on the throwaway, 11.12.6, MCP 7796; run from a folder with no workspace
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --prefix DS_ --model-app throwaway
+SECURITY  user roles from the model service (127.0.0.1:8797, throwaway): the connection answers "Unknown document type" for Security$ProjectSecurity
+RESULT    0 DS_* flow(s) in MyFirstModule, SPCommitTest, ZZ_SPB105, ZZ_H2, ZZ_H1, ZZ_H3, ZZ_H4, ZZ_H5, Main, Core, SPBThrowaway_Theme, ZZ_AccessRules; 0 flagged
+[exit 0, 6148 ms]
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --prefix ACT_ --model-app throwaway
+SECURITY  user roles from the model service (127.0.0.1:8797, throwaway): the connection answers "Unknown document type" for Security$ProjectSecurity
+NO ROLES  ZZ_SPB105.ACT_Item_New: no allowed roles, so no page can call it
+NO ROLES  ZZ_SPB105.ACT_Item_Other: no allowed roles, so no page can call it
+RESULT    2 ACT_* flow(s) in MyFirstModule, SPCommitTest, ZZ_SPB105, ZZ_H2, ZZ_H1, ZZ_H3, ZZ_H4, ZZ_H5, Main, Core, SPBThrowaway_Theme, ZZ_AccessRules; 2 flagged
+[exit 1, 6232 ms]
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --prefix SUB_ --model-app throwaway
+SECURITY  user roles from the model service (127.0.0.1:8797, throwaway): the connection answers "Unknown document type" for Security$ProjectSecurity
+RESULT    0 SUB_* flow(s) in MyFirstModule, SPCommitTest, ZZ_SPB105, ZZ_H2, ZZ_H1, ZZ_H3, ZZ_H4, ZZ_H5, Main, Core, SPBThrowaway_Theme, ZZ_AccessRules; 0 flagged
+[exit 0, 5111 ms]
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --prefix DS_ --model-app no-such-app --checkout C:/Users/josh52/Mendix/spb-throwaway
+SECURITY  user roles from the checkout on disk (C:\Users\josh52\Mendix\spb-throwaway\mprcontents\bd\6f\bd6f65bd-2393-539d-9388-4684a54d0646.mxunit; the last save): the connection answers "Unknown document type" for Security$ProjectSecurity
+          The last save: save in Studio Pro first if a user role's module roles changed since.
+RESULT    0 DS_* flow(s) in MyFirstModule, SPCommitTest, ZZ_SPB105, ZZ_H2, ZZ_H1, ZZ_H3, ZZ_H4, ZZ_H5, Main, Core, SPBThrowaway_Theme, ZZ_AccessRules; 0 flagged
+[exit 0, 7702 ms]
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --prefix ACT_ --model-app no-such-app --checkout C:/Users/josh52/Mendix/spb-throwaway
+SECURITY  user roles from the checkout on disk (C:\Users\josh52\Mendix\spb-throwaway\mprcontents\bd\6f\bd6f65bd-2393-539d-9388-4684a54d0646.mxunit; the last save): the connection answers "Unknown document type" for Security$ProjectSecurity
+          The last save: save in Studio Pro first if a user role's module roles changed since.
+NO ROLES  ZZ_SPB105.ACT_Item_New: no allowed roles, so no page can call it
+NO ROLES  ZZ_SPB105.ACT_Item_Other: no allowed roles, so no page can call it
+RESULT    2 ACT_* flow(s) in MyFirstModule, SPCommitTest, ZZ_SPB105, ZZ_H2, ZZ_H1, ZZ_H3, ZZ_H4, ZZ_H5, Main, Core, SPBThrowaway_Theme, ZZ_AccessRules; 2 flagged
+[exit 1, 8397 ms]
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --prefix DS_ --model-app no-such-app --checkout C:/Users/josh52/no-such-checkout
+NOT SUPPORTED: this Studio Pro's connection (Studio Pro 11.12.6) answers "Unknown document type" for Security$ProjectSecurity (11.12.6 does this; 11.15 reads it), and neither other route gave the user roles (model service: no model service token for no-such-app at C:\Users\josh52\AppData\Local\mendix-agentic\no-such-app.model-token; open the app again through the suite (the open-studio-pro skill, or open-app.ps1) with a modelPort set, which writes a new one; checkout: no MPR v2 checkout (mprcontents) at C:/Users/josh52/no-such-checkout). Open the app through the suite with a modelPort, or pass --checkout <dir> (an MPR v2 checkout), or check the flows' entity access by hand.
+[exit 2, 2373 ms]
+
+== 2026-12-18T14:50:22Z A flow that crosses modules: MyFirstModule.DS_ZZ136_Cross (built with mf-build.mjs --version 11.12.6 and sent over 7796; allowed role MyFirstModule.User, entity access ON, creates Administration.Account). Spec: {name DS_ZZ136_Cross, module MyFirstModule, roles [MyFirstModule.User], steps [create Administration.Account]}; applyEntityAccess set true by ped_update_document; read back true / [MyFirstModule.User] / Administration.Account.
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --modules MyFirstModule --model-app throwaway
+SECURITY  user roles from the model service (127.0.0.1:8797, throwaway): the connection answers "Unknown document type" for Security$ProjectSecurity
+FLAG      MyFirstModule.DS_ZZ136_Cross: entity access ON (MyFirstModule.User)
+          - MyFirstModule.User (user role User: Administration.User) may not create Administration.Account
+          Fix: turn entity access off (the flow is gated by its allowed roles), or grant the right; see grid-tables.md.
+RESULT    1 DS_* flow(s) in MyFirstModule; 1 flagged
+[exit 1]
+
+$ node ds-smoke.mjs --mcp-port 7796 --version 11.12.6 --modules MyFirstModule --model-app no-such-app --checkout C:/Users/josh52/Mendix/spb-throwaway
+SECURITY  user roles from the checkout on disk (C:\Users\josh52\Mendix\spb-throwaway\mprcontents\bd\6f\bd6f65bd-2393-539d-9388-4684a54d0646.mxunit; the last save): the connection answers "Unknown document type" for Security$ProjectSecurity
+          The last save: save in Studio Pro first if a user role's module roles changed since.
+FLAG      MyFirstModule.DS_ZZ136_Cross: entity access ON (MyFirstModule.User)
+          - MyFirstModule.User (user role User: Administration.User) may not create Administration.Account
+          Fix: turn entity access off (the flow is gated by its allowed roles), or grant the right; see grid-tables.md.
+RESULT    1 DS_* flow(s) in MyFirstModule; 1 flagged
+[exit 1]
+
+== 2026-12-18T14:50:46Z Clean-up: the test flow removed through the throwaway's model service (the connection has no delete)
+DELETE 3ba3ce22-0051-44b0-98cc-424dbf4c6289 200 
+left after delete: 0
+$ node mcp-call.mjs 7796 ped_find_document '{"moduleName":"MyFirstModule","documentType":"Microflows$Microflow"}'
+OK (442 ms)
+{"foundDocuments":[{"qualifiedName":"MyFirstModule.MF_SPB021_Target","folderPath":""},{"qualifiedName":"MyFirstModule.MF_SPB021_Caller","folderPath":""},{"qualifiedName":"MyFirstModule.MyFirstLogic","folderPath":""}]}
+
+== 2026-12-18T14:52:29Z closed with planning/tools/close-app.ps1 -App throwaway: 'closed: throwaway (Studio Pro pid 16572); lock present: False', exit 0. Titan Time's Studio Pro (pid 3396) was never queried or touched.
+throwaway git status after:  M "SPB Throwaway.mpr"  (the .mpr change was there before this run)

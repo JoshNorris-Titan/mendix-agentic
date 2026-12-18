@@ -1,0 +1,35 @@
+﻿== SPB-118 top-menu check, 2026-12-18 09:08, studio-box-2, worktree a4ee190 + uncommitted SPB-118 changes (ui.ps1 -> uia.ps1)
+studio pro: pid 1072 C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe 11.17.0
++e7e2658778b453d145fda312a0213aaaa4776786
+menus that are children of the main window: 2 ('' id '', '' id '')
+== File
+found by: the main window's menu bar '' (not the whole-tree fallback)
+round 1: whole-tree search 5654 ms (found: True); Find-TopMenu 568 ms (found: True); same element: True
+round 2: whole-tree search 4724 ms (found: True); Find-TopMenu 196 ms (found: True); same element: True
+round 3: whole-tree search 9575 ms (found: True); Find-TopMenu 284 ms (found: True); same element: True
+items (15): New Module… | New Document… | New App… | Open App… | Recent Apps | Save [off] | Save All [off] | Close | Close All | Close App | Export as Image… [off] | Downgrade app to combined MPR format (v1)… | Export App Package… | Import App Package… | Exit
+  Save All* -> 'Save All' enabled=False
+closed again: Collapsed
+== Run
+found by: the main window's menu bar '' (not the whole-tree fallback)
+round 1: whole-tree search 302 ms (found: True); Find-TopMenu 40 ms (found: True); same element: True
+round 2: whole-tree search 322 ms (found: True); Find-TopMenu 22 ms (found: True); same element: True
+round 3: whole-tree search 269 ms (found: True); Find-TopMenu 24 ms (found: True); same element: True
+items (10): Run Locally | Stop [off] | Configuration | Default Log Level | Publish [off] | Debug | Responsive Web [off] | Tablet Web [off] | Phone Web [off] | View on Your Device [off]
+  Run Locally* -> 'Run Locally' enabled=True
+  Stop* -> 'Stop' enabled=False
+closed again: Collapsed
+== Version Control
+found by: the main window's menu bar '' (not the whole-tree fallback)
+round 1: whole-tree search 372 ms (found: True); Find-TopMenu 21 ms (found: True); same element: True
+round 2: whole-tree search 274 ms (found: True); Find-TopMenu 31 ms (found: True); same element: True
+round 3: whole-tree search 264 ms (found: True); Find-TopMenu 33 ms (found: True); same element: True
+items (13): Pull | Commit… | Push (0 commit(s))… [off] | Fetch | History… | Download from Version Control Server… | Upload to Version Control Server… | Manage Branch Lines… | Merge Changes Here… | Revert a Commit… | Revert All Changes… | Optimize Repository Storage… | Add Snapshot of Data
+  Commit* -> 'Commit…' enabled=True
+  Pull* -> 'Pull' enabled=True
+  Merge Changes Here* -> 'Merge Changes Here…' enabled=True
+  Revert a Commit* -> 'Revert a Commit…' enabled=True
+  Push (* -> 'Push (0 commit(s))…' enabled=False
+closed again: Collapsed
+RESULT: every top menu found in the main window's menu bar, same element as the whole-tree search, every item the scripts use listed
+exit 0

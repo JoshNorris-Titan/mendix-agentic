@@ -1,0 +1,12 @@
+✔ only the folders the run made, of modules no longer in the model, are removed (51.8682ms)
+✔ a probe name that leads out of themesource is refused, not removed (2.0018ms)
+✔ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (0.8146ms)
+✔ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (0.6787ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 673.0965

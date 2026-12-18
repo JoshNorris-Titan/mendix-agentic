@@ -1,0 +1,2 @@
+uncut-0.webm cardAt 3.231 lag at tol 4: 0.151
+uncut-1.webm cardAt 3.482 lag at tol 4: 0.002

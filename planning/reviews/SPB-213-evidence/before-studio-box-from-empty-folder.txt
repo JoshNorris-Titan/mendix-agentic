@@ -1,0 +1,21 @@
+✔ with another 11.12.6 Studio Pro open, Titan Time is handed to the installed suite's launcher and the other one is left running (5082.125ms)
+✔ the opener holds no way to close a Studio Pro or write the port, and nothing of this repository (0.8484ms)
+✔ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (19937.7376ms)
+✔ a launcher's refusal is in the output and the exit code (5676.0188ms)
+✔ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (35998.3797ms)
+✔ the process list is asked again before refusing: failing twice still opens, failing every time refuses (12010.6756ms)
+✔ 11.12.6's MCP server is switched on when it is off, with a backup, under the launch lock, and left alone when on (13801.6854ms)
+✔ install.ps1 copies the opener (backing up a different one once), sets both tasks' time limit to an hour, and changes nothing the second time (9229.1971ms)
+✔ the installed opener is a copy that works with the checkout gone, and the task's output reaches its log (14790.6273ms)
+✔ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (9685.749ms)
+✔ a corrupt Settings.sqlite only warns, and the launcher still runs (7195.9736ms)
+✔ of the suites installed for the workspace across accounts the newest complete one; half-written or missing folders are skipped and named (18090.0873ms)
+✔ an error nobody foresaw ends in a NOT opened line in the task's log, and exit 1 (4931.9933ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156937.0697

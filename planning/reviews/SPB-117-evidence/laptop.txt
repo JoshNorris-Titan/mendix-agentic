@@ -1,0 +1,7 @@
+SPB-117, 2026-12-18 (over SSH from studio-box-2)
+- Suite version the project is set up for: 2.34.2 (the project's settings file "suite" key and the plugin install record),
+  so 2.27.0 or later: the edit was made.
+- One file changed, working tree only: the project's CLAUDE.md. 15 lines removed: the "### Gate 4" heading through the
+  Gate 6 paragraph and its blank line, just above "## Next-task list". Nothing else changed.
+- Backup taken first in the laptop's _sb-backups folder.
+- The project's postComments setting is still false. No git command run.

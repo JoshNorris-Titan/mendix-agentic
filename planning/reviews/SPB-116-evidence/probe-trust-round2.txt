@@ -1,0 +1,20 @@
+lf2                trusted  35ms len 171->275 head 7b0a2020 tail 220a7d0a crlf=false lfonly=15 
+crlf2bom           trusted  28ms len 186->293 head efbbbf7b tail 0a7d0d0a crlf=true lfonly=0 
+tabs               trusted  27ms len 150->247 head 7b0a0922 tail 220a7d0a crlf=false lfonly=15 firstIndent="\t" 
+oneline            trusted  26ms len 111->196 head 7b226e75 tail a878227d crlf=false lfonly=0 
+onelineCRLF        trusted  11ms len 113->198 head 7b226e75 tail 227d0d0a crlf=true lfonly=0 
+utf16le            trusted  22ms len 340->548 head fffe7b00 tail 0d000a00 crlf=false lfonly=15 
+utf16be            trusted  25ms len 338->546 head feff007b tail 007d000a crlf=false lfonly=15 
+empty              error    0ms unchanged=true | C:\Users\josh52\AppData\Local\Temp\rv116-FzhrFc\.claude.json doesn't parse (Unexpected end of JSON i
+bomOnly            error    0ms unchanged=true | C:\Users\josh52\AppData\Local\Temp\rv116-u5fkGq\.claude.json doesn't parse (Unexpected end of JSON i
+malformed          error    4ms unchanged=true | C:\Users\josh52\AppData\Local\Temp\rv116-nWanPf\.claude.json doesn't parse (Expected property name o
+trailingComma      error    6ms unchanged=true | C:\Users\josh52\AppData\Local\Temp\rv116-Hhn4Y7\.claude.json doesn't parse (Expected double-quoted p
+multilineNoIndent  trusted  40ms len 27->117 head 7b0a2261 tail 7d0a7d0a crlf=false lfonly=8 out="{\n\"a\": 1,\n\"projects\": {\n\"C:/Users/josh52/AppData/Local/Temp/"..."rue\n}\n}\n}\n" 
+doubleFinal        trusted  11ms len 172->276 head 7b0a2020 tail 0a7d0a0a crlf=false lfonly=16 out="{\n  \"numStartups\": 3,\n  \"projects\": {\n    \"C:/other\": {\n    "..." \"é x\"\n}\n\n" 
+loneCR             trusted  34ms len 170->274 head 7b0d2020 tail 78220d7d crlf=false lfonly=0 out="{\r  \"numStartups\": 3,\r  \"projects\": {\r    \"C:/other\": {\r    "..."\": \"é x\"\r}" 
+mixedEol           trusted  8ms len 32->144 head 7b0d0a20 tail 0d0a7d0a crlf=true lfonly=1 out="{\r\n  \"a\": 1,\r\n  \"projects\": {\r\n    \"C:/Users/josh52/AppData/"..."}\r\n  }\r\n}\n" 
+indent12           trusted  10ms len 339->499 head 7b0a2020 tail 220a7d0a crlf=false lfonly=15 firstIndent=10 
+utf16oddByte       trusted  20ms len 219->388 head fffe7b00 tail 22007d00 crlf=false lfonly=0 
+projectsArray      error    13ms unchanged=true | projects in C:\Users\josh52\AppData\Local\Temp\rv116-pSjmjB\.claude.json isn't a JSON object; nothin
+bigNum             trusted  34ms len 44->125 head 7b226e22 tail 7d7d7d0a crlf=false lfonly=1 
+big                trusted  3241ms len 13089077->13089181 head 7b0a2020 tail 5d0a7d0a crlf=false lfonly=800017 

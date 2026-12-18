@@ -1,0 +1,73 @@
+commit b436697cbc4e0e526b1ed99c5e53cc2bc2c6ad98
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Fri Dec 18 08:42:12 2026 -0600
+
+    SPB-214: setup refuses a kept autonomous.app that can't name a token
+    
+    A kept autonomous.app is now checked as --app is: one that is a Windows device
+    name (CON, NUL, COM1...) or a path is refused, nothing is written, and the
+    message names --app as the way out. Before, setup kept it silently and the
+    launchers refused it only at launch.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/skills/autonomous/scripts/setup-ids.mjs b/plugins/mendix-agentic/skills/autonomous/scripts/setup-ids.mjs
+index 3c2fe26..c39ed9b 100644
+--- a/plugins/mendix-agentic/skills/autonomous/scripts/setup-ids.mjs
++++ b/plugins/mendix-agentic/skills/autonomous/scripts/setup-ids.mjs
+@@ -13,7 +13,8 @@
+ // This workspace's own app and ports: the "autonomous" block's, or, after `setup.mjs --off`, the ones --off left in
+ // .claude/state/autonomous-app (with the workspace's full path), so switching off and on again keeps the same id,
+ // its token and its ports. That file counts only for the workspace it names (a copy made elsewhere takes nothing from
+-// it) and only with an id that can name a token file.
++// it) and only with an id that can name a token file. A kept id from the block that can't name one (a Windows device
++// name such as CON, or a path) is refused, naming --app as the way out (SPB-214).
+ //   pickIds({ ws, project, prev, given, localAppData, tick }) -> { ids: { app, modelPort, reviewPort }, refuse: [...], warn: [...] }
+ // Every port, given, kept or default, is a whole number from 1024 to 65535. A given value that collides is refused; a
+ // default that would collide moves on to the next free one; a kept value is refused when it clashes inside this
+@@ -295,6 +296,9 @@ export function pickIds({ ws, project, prev = {}, given = {}, localAppData, tick
+     if (u.length) refuse.push(`--app ${app} is already ${u.join(", ")}; they would share one model-service token`);
+   } else if (kept.app) {
+     app = kept.app;
++    // a kept id is checked as --app is (SPB-214): one that can't name a token (a Windows device name such as CON, or a
++    // path) is refused, with nothing written, rather than kept for the launchers and the token reader to refuse later
++    if (!isAppName(app)) { refuse.push(`autonomous.app ${JSON.stringify(app)} in .claude/mendix-project.json can't name a model-service token: letters, digits, "-", "_", "." and spaces only, and not a Windows device name such as CON, NUL or COM1; run setup again with --app <id> to give it another`); return { ids: {}, refuse, warn }; }
+     const u = appUsers(app);
+     if (u.length) warn.push(`autonomous.app ${app} is also ${u.join(", ")}; give one of them another with --app`);
+   } else {
+diff --git a/plugins/mendix-agentic/test/setup-ids.test.mjs b/plugins/mendix-agentic/test/setup-ids.test.mjs
+index 62c9c85..767f977 100644
+--- a/plugins/mendix-agentic/test/setup-ids.test.mjs
++++ b/plugins/mendix-agentic/test/setup-ids.test.mjs
+@@ -361,6 +361,31 @@ test("--app must be able to name a token file; a key in a broken neighbour's tex
+   } finally { p.done(); }
+ });
+ 
++// SPB-214: a kept autonomous.app is checked as --app is; one that can't name a token is refused, naming --app
++test("a kept autonomous.app that is a Windows device name is refused, nothing is written, and --app gets past it", async () => {
++  const { pickIds } = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
++  const p = parent();
++  try {
++    for (const bad of ["CON", "nul", "COM1", "lpt9.x", "a/b"]) {
++      const picked = pickIds({ ws: path.join(p.dir, "nowhere"), project: { name: "X", mcpPort: 7830 }, prev: { app: bad }, localAppData: p.lad });
++      assert.deepEqual(picked.ids, {}, bad);
++      assert.equal(picked.refuse.length, 1, bad);
++      assert.match(picked.refuse[0], /can't name a model-service token.*--app/, bad);
++    }
++    const w = p.ws("Dev", { mcpPort: 7832, autonomous: { app: "CON", modelPort: 8832, reviewPort: 8833 } });
++    const before = fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8");
++    const r = p.setup(w);
++    assert.equal(r.status, 1, r.stdout);
++    assert.match(r.stderr, /REFUSED: autonomous\.app "CON" in \.claude\/mendix-project\.json can't name a model-service token.*run setup again with --app <id>/);
++    assert.match(r.stderr, /nothing was changed/);
++    assert.equal(fs.readFileSync(path.join(w, ".claude", "mendix-project.json"), "utf8"), before, "the settings are as they were");
++    const ok = p.setup(w, "--app", "dev");
++    assert.equal(ok.status, 0, ok.stderr);
++    assert.equal(p.auto(w).app, "dev");
++    assert.equal(p.auto(w).modelPort, 8832, "the kept ports stay");
++  } finally { p.done(); }
++});
++
+ test("--off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's", () => {
+   const p = parent();
+   try {

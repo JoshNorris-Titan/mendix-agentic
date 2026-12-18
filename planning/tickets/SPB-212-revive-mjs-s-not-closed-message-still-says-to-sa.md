@@ -2,7 +2,7 @@
 id: SPB-212
 title: "revive.mjs's not-closed message still says to save and close Studio Pro"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
@@ -22,6 +22,5 @@ From SPB-139 (2026-12-18). revive.mjs's notClosed message says 'Hand it to Josh:
 
 - [ ] The message says to answer the save prompt (Discard closes it; with no prompt showing, close it by hand)
 - [ ] The two docs' quotes and the SPB-139 starter test are updated and pass
-- [ ] 
 
 ## Notes
