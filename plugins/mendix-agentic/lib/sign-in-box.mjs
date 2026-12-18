@@ -10,7 +10,9 @@
 // findSignInBox(mpr) → { state: "present" | "absent" | "failed", detail, windows? }
 //   present  the box is showing in the Studio Pro that has `mpr` open
 //   absent   Studio Pro is open on it and shows no such box
-//   failed   it couldn't look (not Windows, Studio Pro not open on the .mpr, PowerShell or UI Automation failed)
+//   failed   it couldn't look (not Windows, Studio Pro not open on the .mpr, PowerShell or UI Automation failed, or
+//            Windows counts Studio Pro as not responding before or after the look: a busy Studio Pro gives UI
+//            Automation empty answers, which would otherwise read as absent; SPB-224)
 // A failed look is a warning, never a refusal: the commit goes ahead as it did before this check existed. Why: the
 // check only adds an early, clearer stop; refusing whenever it can't look would block commits that work today (a
 // machine where UI Automation can't see the desktop, a slow PowerShell start), and the step behind it is already
