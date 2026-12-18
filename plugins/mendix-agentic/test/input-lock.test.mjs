@@ -605,12 +605,12 @@ $ErrorActionPreference = 'Stop'
 $script:InputLockName = 'Global\\agentic-input-test-' + [guid]::NewGuid().ToString('N')
 $script:InputLockRecordPath = Join-Path ([IO.Path]::GetTempPath()) ('agentic-input-test-' + [guid]::NewGuid().ToString('N') + '.lock')
 $ready = Join-Path ([IO.Path]::GetTempPath()) ('agentic-input-ready-' + [guid]::NewGuid().ToString('N'))
-$child = "\`$m = New-Object System.Threading.Mutex(\`$false, '$script:InputLockName'); \`$g = \`$m.WaitOne(0); [IO.File]::WriteAllText('$ready', [string]\`$g); Start-Sleep -Seconds 60"
+$child = "\`$m = New-Object System.Threading.Mutex(\`$false, '$script:InputLockName'); \`$g = \`$m.WaitOne(0); [IO.File]::WriteAllText('$ready.tmp', [string]\`$g); Move-Item -LiteralPath '$ready.tmp' -Destination '$ready'; Start-Sleep -Seconds 600"
 $psi = New-Object System.Diagnostics.ProcessStartInfo 'powershell.exe'
 $psi.Arguments = '-NoProfile -NonInteractive -EncodedCommand ' + [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($child))
 $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
 $h = [System.Diagnostics.Process]::Start($psi)
-$until = (Get-Date).AddSeconds(90)
+$until = (Get-Date).AddSeconds(120)
 while (-not (Test-Path $ready) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 50 }
 $res = [ordered]@{ holderHeld = (Test-Path $ready) -and ((Get-Content $ready -Raw).Trim() -eq 'True') }
 $res.whileHeld = try { Assert-UiInputLock; 'allowed' } catch { $_.Exception.Message }
@@ -626,7 +626,7 @@ $res.recordGone = -not (Test-Path $script:InputLockRecordPath)
 $res.exitTwice = try { Exit-UiInputLock; 'quiet' } catch { $_.Exception.Message }
 Remove-Item $ready -ErrorAction SilentlyContinue
 [pscustomobject]$res | ConvertTo-Json
-`);
+`, 170000);
   assert.ok(r.json, r.err + r.out);
   assert.equal(r.json.holderHeld, true, "the stand-in holder took the mutex");
   assert.match(r.json.whileHeld, /^refused: another agent is using the mouse and keyboard on this machine.*input lock is held/);
@@ -720,15 +720,16 @@ test("revive's close step doubles every quote PowerShell ends a '...' string at,
   fs.rmSync(path.join(os.tmpdir(), "mx-q-probe.txt"), { force: true });
 });
 
-test("revive's close step: input lock held by another agent -> nothing is closed", { skip: !win, timeout: 120000 }, async () => {
+test("revive's close step: input lock held by another agent -> nothing is closed", { skip: !win, timeout: 240000 }, async () => {
   const { closeStudioPro } = await loadRevive();
   const name = `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
   const ready = path.join(os.tmpdir(), `agentic-input-ready-${crypto.randomUUID()}`);
   const holder = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}', [string]$g); Start-Sleep -Seconds 60`], { windowsHide: true, stdio: "ignore" });
+    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}.tmp', [string]$g); Move-Item -LiteralPath '${ready}.tmp' -Destination '${ready}'; Start-Sleep -Seconds 600`], { windowsHide: true, stdio: "ignore" });
   const target = dummy();
   try {
-    for (let i = 0; i < 600 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+    // written beside it and renamed into place, so it is never read empty (SPB-232); up to 2 minutes for PowerShell to start
+    for (let i = 0; i < 1200 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
     assert.equal(fs.readFileSync(ready, "utf8").trim(), "True", "the stand-in agent holds the lock");
     const said = [];
     const ok = await closeStudioPro(target.pid, (m) => said.push(m), { lockName: name, waitSeconds: 2 });

@@ -411,15 +411,28 @@ test("OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and o
   assert.equal(inputLockName({}), null);
 });
 
-test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why", { skip: !win, timeout: 180000 }, async () => {
+// A windowless PowerShell standing in for another agent: it takes the test mutex and says whether it got it in `ready`.
+// The answer is written beside it and renamed into place, so `ready` never exists empty: a reader that found it while
+// it was still being written read '' and failed with a full run beside it (SPB-232). It holds the lock for 10 minutes,
+// well past any test here, and is killed in the test's finally.
+function standInAgent(name, ready) {
+  const tmp = `${ready}.tmp`;
+  return spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${tmp}', [string]$g); Move-Item -LiteralPath '${tmp}' -Destination '${ready}'; Start-Sleep -Seconds 600`], { windowsHide: true, stdio: "ignore" });
+}
+// Its answer, once there: up to 2 minutes, since PowerShell can take long to start on a loaded machine (SPB-232).
+async function standInHolds(ready) {
+  for (let i = 0; i < 1200 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+  return fs.readFileSync(ready, "utf8").trim();
+}
+
+test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why", { skip: !win, timeout: 300000 }, async () => {
   const w = workspace(PROJECT);
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
-  const holder = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}', [string]$g); Start-Sleep -Seconds 90`], { windowsHide: true, stdio: "ignore" });
+  const holder = standInAgent(name, ready);
   try {
-    for (let i = 0; i < 600 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
-    assert.equal(fs.readFileSync(ready, "utf8").trim(), "True", "the stand-in agent holds the lock");
+    assert.equal(await standInHolds(ready), "True", "the stand-in agent holds the lock");
     const l = recordingLauncher(w.ws);
     const r = launchWith(w.ws, { OPEN_ON_START_LAUNCHER: l.file, OPEN_ON_START_INPUT_LOCK_NAME: name });
     assert.equal(r.status, 3, r.stdout + r.stderr);
@@ -503,16 +516,15 @@ test("a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review r
 // revive's close and reopen as one locked step: the "Studio Pro" is a windowless node process this test starts.
 const dummyProc = () => spawn(process.execPath, Array.of("-e", "setTimeout(() => {}, 120000)"), { windowsHide: true, stdio: "ignore" });
 const aliveP = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
-test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 180000 }, async () => {
+test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 300000 }, async () => {
   const { lockedLaunch, LOCK_HELD_EXIT } = await import(pathToFileURL(LL2).href);
   const w = workspace(PROJECT);
   const target = dummyProc();
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
-  const holder = spawn("powershell.exe", Array.of("-NoProfile", "-NonInteractive", "-Command",
-    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}', [string]$g); Start-Sleep -Seconds 90`), { windowsHide: true, stdio: "ignore" });
+  const holder = standInAgent(name, ready);
   try {
-    for (let i = 0; i < 600 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+    assert.equal(await standInHolds(ready), "True", "the stand-in agent holds the lock");
     const l = recordingLauncher(w.ws);
     let run = lockedLaunch(l.file, w.ws, { lockName: name, closePid: target.pid, waitSeconds: 2 });
     let r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });
