@@ -185,22 +185,60 @@ test("live WPF window showing the box, its UI thread blocked → failed, never a
   } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("live WPF window showing the box, its process killed during the look → failed, never absent (SPB-224 review)", { skip: !win && "Windows only", timeout: 120000 }, async () => {
-  for (const ms of [700, 850]) {
+// The kill has to land inside the look. How long the look takes depends on the machine (and got shorter in SPB-228), so
+// a kill that came after the probe had already answered proves nothing about this case: that try is made again with an
+// earlier kill. Every kill that landed while the probe ran must give 'failed', and two must have landed.
+test("live WPF window showing the box, its process killed during the look → failed, never absent (SPB-224 review)", { skip: !win && "Windows only", timeout: 180000 }, async () => {
+  const landed = [];
+  for (let ms = 850; landed.length < 2 && ms >= 100; ms = landed.length ? ms - 150 : Math.round(ms * 0.7)) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
     const child = wpfWindow(dir, "w");
     try {
       await child.ready;
       const probe = spawn("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "lib", "sign-in-box.ps1"), "-Mpr", child.mpr, "-ProcessName", "powershell"], { windowsHide: true });
-      let stdout = "";
+      let stdout = "", killed = false;
       probe.stdout.on("data", (d) => { stdout += d; });
       probe.stderr.resume();
-      const status = await new Promise((resolve) => { probe.on("close", resolve); setTimeout(() => child.kill(), ms); });
+      const timer = setTimeout(() => { killed = true; child.kill(); }, ms);
+      const status = await new Promise((resolve) => probe.on("close", resolve));
+      clearTimeout(timer);
       const r = parseProbe({ status, stdout });
+      assert.notEqual(r.state, "absent", `killed ${ms} ms in: ${stdout}`);
+      if (!killed) continue;   // the probe answered before the kill: not this case, try an earlier kill
+      landed.push(ms);
       assert.equal(r.state, "failed", `killed ${ms} ms in: ${stdout}`);
       assert.match(r.detail, /exited during the look|isn't open on/, `killed ${ms} ms in`);
     } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
   }
+  assert.equal(landed.length, 2, `two kills landed during the look (${landed.join(", ")} ms)`);
+});
+
+// Find-Uia giving up because Studio Pro isn't responding (SPB-228) during the look, after the probe's own check passed:
+// the same hung answer. Run on a copy of the probe beside a uia.ps1 that loads the real one and then makes Find-Uia give
+// up (hung, or on a plain timeout); the lock names this test's own node process, which has no window to hang.
+test("Find-Uia giving up on a Studio Pro that isn't responding, during the look → failed with hung: true (SPB-228 review)", { skip: !win && "Windows only", timeout: 60000 }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-hung-"));
+  try {
+    fs.mkdirSync(path.join(dir, "lib"));
+    fs.mkdirSync(path.join(dir, "skills", "autonomous", "scripts"), { recursive: true });
+    fs.copyFileSync(path.join(PLUGIN, "lib", "sign-in-box.ps1"), path.join(dir, "lib", "sign-in-box.ps1"));
+    const mpr = path.join(dir, "App.mpr");
+    fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ ProcessId: process.pid }));
+    const out = {};
+    for (const hung of [true, false]) {
+      fs.writeFileSync(path.join(dir, "skills", "autonomous", "scripts", "uia.ps1"),
+        `. '${path.join(PLUGIN, "skills", "autonomous", "scripts", "uia.ps1")}'\nfunction Find-Uia { throw (New-Object UiaGaveUpException("stand-in give-up (wait $UiaHungWaitSec s)", $${hung})) }\n`);
+      const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(dir, "lib", "sign-in-box.ps1"), "-Mpr", mpr, "-ProcessName", "node"], { encoding: "utf8", timeout: 60000, windowsHide: true });
+      out[hung] = JSON.parse(r.stdout.trim());
+    }
+    assert.equal(out.true.ok, false);
+    assert.equal(out.true.hung, true, JSON.stringify(out.true));
+    assert.match(out.true.error, new RegExp(`^Studio Pro \\(pid ${process.pid}\\) isn't responding during the look`));
+    assert.equal(parseProbe({ status: 0, stdout: JSON.stringify(out.true) }).state, "failed");
+    // a plain timeout stays "UI Automation failed", and the probe asks Find-Uia not to wait (0 s)
+    assert.equal(out.false.hung, undefined, JSON.stringify(out.false));
+    assert.match(out.false.error, /^UI Automation failed: stand-in give-up \(wait 0 s\)/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("live: the probe says it couldn't look when no Studio Pro has the .mpr open", { skip: !win && "Windows only" }, () => {
