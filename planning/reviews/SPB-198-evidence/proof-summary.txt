@@ -1,0 +1,6 @@
+p1-a real	47m59.199s ℹ pass 957 ℹ fail 1 
+p1-b real	31m23.314s ℹ pass 958 ℹ fail 0 
+p2-a real	45m16.252s ℹ pass 957 ℹ fail 1 
+p2-b real	30m7.476s ℹ pass 956 ℹ fail 2 
+p3-a real	22m6.648s ℹ pass 958 ℹ fail 0 
+p3-b real	31m42.462s ℹ pass 957 ℹ fail 1 

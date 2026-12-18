@@ -145,3 +145,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - MERGED D squashed (bf18522); restructure tests 71/71.
 - Full tests on main after A (43670bf): 1040 tests, 1030 pass, 2 fail + 2 cancelled, all in screen-demo-live (the SPB-198 flakes), run while C's live re-proof and agents were going. Rerun alone after C frees the lane / after B merges.
 - C live re-proof PASSED (normal level Medium, real token 0 hits in 6 logs + Tasks folder, closed with close-app, TT untouched). MERGED C (dc07f75).
+- B reported: 23fae24 SPB-198 (tests only: phase-exit clocks from the stand-in's own start; too-long limit doubles; 10-min hang guard; cross-run lock + up to 3 recordings for the lag test). Follow-ups: stale-lock live-lock test under concurrency; setup-ids six waiters (likely fixed by A's EPERM retry — B's base predates it); helpers 1.5 s timeout; product: title-card drift; lock takeover race. Reviewer running.
