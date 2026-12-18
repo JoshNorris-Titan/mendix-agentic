@@ -1,0 +1,5 @@
+import { test, beforeEach } from "node:test";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+beforeEach(async () => { await sleep(3000); });
+test("hook 3 s, body 1 s, timeout 2 s", { timeout: 2000 }, async () => { await sleep(1000); });
+test("hook 3 s, body 3 s, timeout 2 s", { timeout: 2000 }, async () => { await sleep(3000); });

@@ -1,0 +1,14 @@
+ws-with-spaces {"code":0,"len":5651,"warn":false,"err":""}
+checkout {"code":0,"len":673,"warn":true,"head":"mendix-agentic: WARNING: this session runs from the Mendix checkout (C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\review-235-233-232\\probe-root\\My Ws\\main is the app's checkout), not the workspace. Anything written under this folder, Cla","err":""}
+nested {"code":0,"len":831,"warn":true,"head":"mendix-agentic: WARNING: this session runs from the Mendix checkout (C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\review-235-233-232\\probe-root\\My Ws\\main is the app's checkout; this session's folder C:\\Users\\josh52\\AppData\\Local\\Temp\\cl","err":""}
+ws-under-stray-parent-mpr {"code":0,"len":5651,"warn":false,"err":""}
+non-mendix-under-stray {"code":0,"len":0,"warn":false,"err":""}
+checkout-dot {"code":0,"len":5648,"warn":false,"err":""}
+checkout-dot-sub {"code":0,"len":824,"warn":true,"head":"mendix-agentic: WARNING: this session runs from the Mendix checkout (C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\review-235-233-232\\probe-root\\throwaway is the app's checkout; this session's folder C:\\Users\\josh52\\AppData\\Local\\Temp\\cla","err":""}
+checkout-dot-broken-settings {"code":0,"len":5291,"warn":false,"err":""}
+keep-checkout {"code":0,"len":0,"warn":false,"err":""}
+keep-sub-only {"code":0,"len":673,"warn":true,"head":"mendix-agentic: WARNING: this session runs from the Mendix checkout (C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\review-235-233-232\\probe-root\\keep2\\main is the app's checkout), not the workspace. Anything written under this folder, Cla","err":""}
+nested-checkout-kept-by-ws {"code":0,"len":0,"warn":false,"err":""}
+ws-holds-stray-mpr {"code":0,"len":5651,"warn":false,"err":""}
+stray-settings-many-plans 9421 true
+home-stray {"code":0,"len":0,"warn":false,"err":""}

@@ -1,0 +1,16 @@
+✔ hook 3 s, body 1 s, timeout 2 s (4009.8763ms)
+✖ hook 3 s, body 3 s, timeout 2 s (5015.9475ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10127.4623
+
+✖ failing tests:
+
+test at ..\..\..\..\..\..\..\..\..\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\tmo\t.test.mjs:5:1
+✖ hook 3 s, body 3 s, timeout 2 s (5015.9475ms)
+  'test timed out after 2000ms'
