@@ -2,7 +2,7 @@
 id: SPB-121
 title: "spb-072-proof's branch AOX-1186 has model errors"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

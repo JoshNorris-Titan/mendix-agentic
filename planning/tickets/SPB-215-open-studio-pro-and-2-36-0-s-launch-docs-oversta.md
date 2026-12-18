@@ -2,7 +2,7 @@
 id: SPB-215
 title: "Open-studio-pro and 2.36.0's launch docs overstate the normal-level start"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

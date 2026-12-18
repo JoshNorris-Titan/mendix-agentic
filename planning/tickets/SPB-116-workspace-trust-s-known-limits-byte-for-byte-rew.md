@@ -2,7 +2,7 @@
 id: SPB-116
 title: "Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap"
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

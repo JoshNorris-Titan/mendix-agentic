@@ -2,7 +2,7 @@
 id: SPB-214
 title: Setup keeps an existing autonomous.app that is a Windows device name
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

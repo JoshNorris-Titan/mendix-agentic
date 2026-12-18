@@ -2,7 +2,7 @@
 id: SPB-197
 title: "Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

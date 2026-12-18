@@ -2,7 +2,7 @@
 id: SPB-205
 title: "Talon Scheduler's review page forward on the laptop still points at 8810"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

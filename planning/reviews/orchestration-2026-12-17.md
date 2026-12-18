@@ -153,3 +153,23 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - 2.36.0 release-notes review (fresh): 11 corrections + 5 missing; notes rewritten on main (device-name refusal narrowed, token exposure stated incl. normal-level command line and audit policies, live-proof scope, 8 s late-start window, hard stop, cwd, MENDIX_MX scope, merge precheck scope, hold exceptions, 2.35.0 corrections pointer, starter 2.3.2 rewording). Filed SPB-214 (setup keeps a device-name app id), SPB-215 (SKILL.md 'never blocks', Test-UserSignedIn comment).
 - Worktrees removed: F, A, C, D (D's branch = squash commit bf18522 exactly, so its stray-cache commits are gone with it). B still running.
 - MERGED B (cf36252) after one review round + orchestrator re-run of the grace breaks (both fail, real 14/14). CLOSED SPB-198. Wave 2 complete: 15/15 closed (14 released in 2.36.0 or plan-only; SPB-198 tests-only, ships next release). Follow-ups SPB-208..215.
+
+## Wave 3 (2026-12-18): every non-feature ticket doable now
+
+Josh: "yes go ahead, and yes change the Java setting" (SPB-202 may point 11.12.2's JDK at Java 21; SPB-208 by the
+patch-file route; SPB-197 by new ports, nothing deleted). Earlier answers carry over. Laptop SSH alias: `codingjosh`.
+
+| Agent | Tickets | Where | Lane |
+|---|---|---|---|
+| A | 209, 213 | worktree | none |
+| B | 210, 211 | worktree | none |
+| C | 212, 214, 215 | worktree | none |
+| E | 116 | worktree | none |
+| F | 118 | worktree | 11.17 on spb-072-proof (7800) |
+| G | 136 | worktree | 11.12.6 throwaway (7796) |
+| H | 121, 197 (box 2), 202 | box 2, no repo code | 11.12.2 (spb-190-proof) |
+| I | 205, 208, 197 (laptop), 117 if WQ >= 2.27 | laptop over SSH | none |
+
+Held: 201 (Josh signs in), 203 (needs 201/202), 204 (box 1 install.ps1 first), 200 (waits on a sighting / Team Server),
+075 (waits on next 11.12 sweep timeout), 117 if WebCoQuote < 2.27. Release at the end: suite 2.37.0 (starter only if
+its files change).

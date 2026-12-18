@@ -2,7 +2,7 @@
 id: SPB-202
 title: "Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

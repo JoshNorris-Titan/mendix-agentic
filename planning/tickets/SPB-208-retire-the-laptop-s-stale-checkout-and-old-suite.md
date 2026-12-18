@@ -2,7 +2,7 @@
 id: SPB-208
 title: "Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
