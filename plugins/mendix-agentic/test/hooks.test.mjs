@@ -316,61 +316,127 @@ test("reviewer guard: a memory note is refused when the session runs from the Me
 });
 
 // SPB-233: session start tells the main session itself when it runs from the checkout, by the reviewer guard's own check
+const startIn = (dir) => {
+  const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "startup" }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+};
+const IN_CHECKOUT = /mendix-agentic: WARNING: this session runs from the Mendix checkout/;
 test("session start warns when the session runs from the Mendix checkout or a folder under it, not from the workspace", () => {
   const w = workspace();
-  const start = (dir) => {
-    const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "startup" }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout;
-  };
-  const WARN = /mendix-agentic: WARNING: this session runs from the Mendix checkout/;
   const cfg = path.join(w.ws, ".claude", "mendix-project.json");
   const setCfg = (extra) => fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfg, "utf8")), ...extra }));
-  const plain = fs.mkdtempSync(path.join(os.tmpdir(), "mx-plain-"));
   try {
     // from the workspace: the core and the project's lines, no warning
-    const fromWs = start(w.ws);
+    const fromWs = startIn(w.ws);
     assert.match(fromWs, /Mendix workspace: Demo/);
-    assert.doesNotMatch(fromWs, WARN);
+    assert.doesNotMatch(fromWs, IN_CHECKOUT);
     // from the checkout: the warning alone (the workspace's settings and rules aren't there), naming both folders
-    const fromApp = start(w.app);
-    assert.match(fromApp, WARN);
-    assert.ok(fromApp.includes(`(${w.app} holds the .mpr)`), fromApp);
+    const fromApp = startIn(w.app);
+    assert.match(fromApp, IN_CHECKOUT);
+    assert.ok(fromApp.includes(`(${w.app} is the app's checkout)`), fromApp);
     assert.ok(fromApp.includes(`start the session from the workspace folder, ${w.ws}.`), fromApp);
     assert.match(fromApp, /\.claude\/agent-memory\/ included, is inside the app and can be committed with it/);
     assert.match(fromApp, /weren't loaded for this session/);
     assert.match(fromApp, /Before any work, tell Josh in one line, write no files here/);
     assert.doesNotMatch(fromApp, /## This session|Mendix workspace:/);
-    // from a folder under the checkout: the nearest folder up holding the .mpr is the checkout
+    // from a folder under the checkout
     const sub = path.join(w.app, "javasource");
     fs.mkdirSync(sub);
-    assert.ok(start(sub).includes(`(${w.app} holds the .mpr; this session's folder ${sub} is inside it)`));
+    assert.ok(startIn(sub).includes(`(${w.app} is the app's checkout; this session's folder ${sub} is inside it)`));
     // the project keeps .claude in its checkout on purpose (Titan Time): nothing said, as the guard allows it
     setCfg({ keepInCheckout: ["CLAUDE.md", ".claude"] });
-    assert.equal(start(w.app), "");
-    assert.equal(start(sub), "");
+    assert.equal(startIn(w.app), "");
+    assert.equal(startIn(sub), "");
     setCfg({ keepInCheckout: [".claude/agent-memory"] });
-    assert.equal(start(w.app), "");
+    assert.equal(startIn(w.app), "");
     setCfg({ keepInCheckout: [] });
     // settings inside the checkout (a stray copy): the session gets the suite's lines, the warning first among them
     fs.mkdirSync(path.join(w.app, ".claude"));
     fs.writeFileSync(path.join(w.app, ".claude", "mendix-project.json"), JSON.stringify({ name: "Stray", checkout: "main" }));
-    const stray = start(w.app);
-    assert.match(stray, new RegExp(`## This session\\n\\n${WARN.source}`));
+    const stray = startIn(w.app);
+    assert.match(stray, new RegExp(`## This session\\n\\n${IN_CHECKOUT.source}`));
     assert.doesNotMatch(stray, /weren't loaded/);
-    // a settings file there that doesn't parse: the warning still comes, with the settings problem
+    // a settings file there that doesn't parse: the workspace's settings still name the checkout, so the warning comes
     fs.writeFileSync(path.join(w.app, ".claude", "mendix-project.json"), "{ not json");
-    assert.match(start(w.app), WARN);
+    assert.match(startIn(w.app), IN_CHECKOUT);
     fs.rmSync(path.join(w.app, ".claude"), { recursive: true, force: true });
-    // a workspace that is its own checkout (checkout ".", as the throwaway is): set up that way, nothing said
-    fs.writeFileSync(path.join(w.ws, "Demo.mpr"), "index");
-    setCfg({ checkout: "." });
-    const self = start(w.ws);
-    assert.match(self, /Mendix workspace: Demo/);
-    assert.doesNotMatch(self, WARN);
-    // a folder that is no checkout and no workspace: nothing at all
-    assert.equal(start(plain), "");
-  } finally { w.done(); fs.rmSync(plain, { recursive: true, force: true }); }
+    // review of SPB-233: a stray .mpr at the workspace's own top level doesn't make the workspace a checkout
+    fs.writeFileSync(path.join(w.ws, "old.mpr"), "");
+    const wsStray = startIn(w.ws);
+    assert.match(wsStray, /Mendix workspace: Demo/);
+    assert.doesNotMatch(wsStray, IN_CHECKOUT);
+    // and the reviewer guard, which shares the check, lets the workspace's own memory note through
+    const note = { hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "mendix-agentic:model-reviewer", tool_input: { file_path: path.join(w.ws, ".claude", "agent-memory", "m", "MEMORY.md"), content: "x" } };
+    assert.equal(run("guard-reviewers.mjs", note, w.env), null);
+    // nor a folder of the workspace beside the checkout
+    fs.mkdirSync(path.join(w.ws, "docs"));
+    assert.equal(startIn(path.join(w.ws, "docs")), "");
+    // a checkout further down (apps/main) is named by the workspace's settings, and its keepInCheckout counts
+    setCfg({ checkout: "apps/main" });
+    const nested = path.join(w.ws, "apps", "main");
+    fs.mkdirSync(nested, { recursive: true });
+    assert.ok(startIn(nested).includes(`(${nested} is the app's checkout)`));
+    setCfg({ keepInCheckout: [".claude"] });
+    assert.equal(startIn(nested), "");
+  } finally { w.done(); }
+});
+
+// review of SPB-233: a stray .mpr in a parent folder (a Mendix folder, a home folder) isn't a checkout
+test("session start: a stray .mpr above a workspace or an ordinary folder says nothing; a git checkout with no workspace does", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "mx-stray-"));
+  try {
+    const mk = (p, c = "") => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); };
+    // ...\Mendix\Stray.mpr beside ...\Mendix\Proj (a workspace whose checkout main\ holds its own .mpr)
+    const parent = path.join(base, "Mendix"), ws = path.join(parent, "Proj");
+    mk(path.join(parent, "Stray.mpr"));
+    mk(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Proj", checkout: "main" }));
+    mk(path.join(ws, "main", "App.mpr"));
+    const fromWs = startIn(ws);
+    assert.match(fromWs, /Mendix workspace: Proj/);
+    assert.doesNotMatch(fromWs, IN_CHECKOUT);
+    assert.match(startIn(path.join(ws, "main")), IN_CHECKOUT, "its own checkout still warns");
+    // an ordinary folder under the stray .mpr, and a home folder holding one
+    fs.mkdirSync(path.join(parent, "notes"));
+    assert.equal(startIn(path.join(parent, "notes")), "");
+    const home = path.join(base, "home"), repo = path.join(home, "code", "repo");
+    mk(path.join(home, "x.mpr"));
+    fs.mkdirSync(repo, { recursive: true });
+    assert.equal(startIn(repo), "");
+    // with no workspace anywhere: a folder holding an .mpr warns, and so does a folder under a git checkout holding one
+    const lone = path.join(base, "lone");
+    mk(path.join(lone, "L.mpr"));
+    const fromLone = startIn(lone);
+    assert.ok(fromLone.includes(`(${lone} is the app's checkout)`), fromLone);
+    assert.match(fromLone, /workspace folder \(the one with \.claude\/mendix-project\.json, usually just above the checkout\)/);
+    fs.mkdirSync(path.join(lone, "javasource"));
+    assert.equal(startIn(path.join(lone, "javasource")), "", "not a git checkout: a folder under it says nothing");
+    fs.mkdirSync(path.join(lone, ".git"));
+    assert.match(startIn(path.join(lone, "javasource")), IN_CHECKOUT, "a git checkout: a folder under it warns");
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
+// review of SPB-233: a workspace that is its own checkout (checkout ".", as the throwaway is)
+test("session start: a workspace that is its own checkout is quiet at its top level, and a folder under it is sent there", () => {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-dot-"));
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"));
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Throwaway", checkout: "." }));
+    fs.writeFileSync(path.join(ws, "T.mpr"), "");
+    const top = startIn(ws);
+    assert.match(top, /Mendix workspace: Throwaway/);
+    assert.doesNotMatch(top, IN_CHECKOUT);
+    const sub = path.join(ws, "javasource");
+    fs.mkdirSync(sub);
+    const fromSub = startIn(sub);
+    assert.ok(fromSub.includes(`(${ws} is the app's checkout; this session's folder ${sub} is inside it)`), fromSub);
+    assert.ok(fromSub.includes(`start the session from the workspace folder, ${ws}.`), fromSub);
+    // its settings broken: session start names the broken file and doesn't send the session to the folder it is in
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{ bad");
+    const broken = startIn(ws);
+    assert.match(broken, /doesn't parse/);
+    assert.doesNotMatch(broken, IN_CHECKOUT);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
 test("reviewer guard on 11.17: a review agent's scripts may read, never write", () => {

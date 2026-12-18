@@ -3,16 +3,11 @@
 // a script with any write command in it (lib/lisp.mjs) is refused here, reads pass. Giving an agent project memory hands it file-writing tools, so
 // this hook limits them to their own .claude/agent-memory/ folder. The main session and any
 // other agent are not affected.
-// From inside a Mendix checkout (SPB-218): a session whose project folder is the checkout, or any folder under it (the
-// nearest folder up from it that holds an .mpr), has its memory folder inside the app, so the note is refused unless
-// the project keeps .claude in its checkout (keepInCheckout).
-// Known limits (review of SPB-218; no real project is shaped like these, so the code doesn't handle them):
-//   - the checkout's own .claude/mendix-project.json is trusted without checking its checkout folder, so a stray copy
-//     there that lists .claude in keepInCheckout allows the write;
-//   - some keepInCheckout projects are refused, because paths are matched as plain text with no realpath: an 8.3 short
-//     name against a long absolute path, a junction to the checkout, a nested checkout such as apps/main (only the
-//     settings in the checkout itself and in the folder just above it are read), and a keepInCheckout that names only
-//     a folder below .claude/agent-memory (only ".claude" and ".claude/agent-memory" count).
+// From inside a Mendix checkout (SPB-218): a session whose project folder is the checkout, or any folder under it, has
+// its memory folder inside the app, so the note is refused unless the project keeps .claude in its checkout
+// (keepInCheckout). Which folder is the checkout, and the known limits, are lib/session-checkout.mjs's (review of
+// SPB-233: a workspace's settings decide; a stray .mpr in a parent folder no longer counts). Unlike session start's
+// warning, a workspace that is its own checkout (checkout ".") is refused too: its memory folder is inside the app.
 import path from "node:path";
 import { readEvent, reply, projectDir } from "./lib.mjs";
 import { sessionCheckout } from "../lib/session-checkout.mjs";
@@ -52,10 +47,8 @@ if (!resolved || !resolved.toLowerCase().startsWith(memory.toLowerCase())) {
 }
 
 // SPB-218: a session run from the Mendix checkout, or a folder under it, has its memory folder inside the app, where a
-// commit would carry it. The checkout is the nearest folder up from the project folder (itself included) that holds an
-// .mpr. Refused, unless the project keeps .claude in its checkout on purpose (keepInCheckout, in the checkout's own
-// settings or the workspace's beside it).
-// The check is lib/session-checkout.mjs, shared with session start's warning (SPB-233).
+// commit would carry it. Refused, unless the project keeps .claude in its checkout on purpose (keepInCheckout). The check
+// is lib/session-checkout.mjs, shared with session start's warning (SPB-233).
 const found = sessionCheckout(projectDir(event));
 if (found) {
   const { root, checkout, kept } = found;
