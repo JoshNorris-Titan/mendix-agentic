@@ -1,26 +1,26 @@
 # New SPB-128 tests run against HEAD ac52aeb's restructure.mjs, prove-restructure.mjs and repro-module-hang.mjs (git archive HEAD into a scratch folder; restructure.mjs given stub exports HOLD_DAYS/ageOutHolds/dropEmptyHold so the file loads)
 # node --test --test-reporter=spec plugins/mendix-agentic/test/restructure-modules.test.mjs planning/tools/probe-themesource.test.mjs
-✔ only the folders the run made, of modules no longer in the model, are removed (39.4931ms)
-✖ a probe name that leads out of themesource is refused, not removed (9.3281ms)
-✖ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (22.6387ms)
-✖ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (12.0659ms)
-✔ paced: a write right after a module create or delete waits out the 15 s; other writes don't start the wait (21.8039ms)
-✔ paced: a module call that fails still counts (it may land), and a second wrapper of the same model shares the clock (0.6749ms)
-✔ apply a module delete: the checks start 15 s after it, and its themesource folder is held out of the checkout (77.6393ms)
-✔ undo a module delete: the module comes back 15 s after the delete, and so does its own themesource folder (147.8077ms)
-✔ a rollback right after a module delete waits before making the module again (44.9367ms)
-✔ a deleted module with no themesource folder, or one whose name a module still has, holds nothing (17.461ms)
-✔ the checkout's folder can't all be removed (a file held open): it is put back whole, and nothing is left held (23.7598ms)
-✔ apply and undo wait out the gap even when they fail (12.2849ms)
-✔ undo over a folder with files the module's own hasn't: that folder is set aside, not deleted (37.4263ms)
-✔ a second plan holding into the same hold folder doesn't write over the first's copy; a relative hold folder is made absolute (30.484ms)
-✔ a document delete starts no wait and holds no folder (4.5095ms)
-✖ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (6.0601ms)
-✖ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (1.4905ms)
-✖ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (22.0812ms)
-✖ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (62.9575ms)
-✖ apply records when it finished; an undo after the hold aged out says why the folder can't come back (48.6074ms)
-✖ dropEmptyHold removes a hold with only empty folders and keeps one with a file (17.5769ms)
+✔ only the folders the run made, of modules no longer in the model, are removed (47.4401ms)
+✖ a probe name that leads out of themesource is refused, not removed (14.677ms)
+✖ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (51.655ms)
+✖ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (8.4031ms)
+✔ paced: a write right after a module create or delete waits out the 15 s; other writes don't start the wait (12.5692ms)
+✔ paced: a module call that fails still counts (it may land), and a second wrapper of the same model shares the clock (0.8133ms)
+✔ apply a module delete: the checks start 15 s after it, and its themesource folder is held out of the checkout (88.3309ms)
+✔ undo a module delete: the module comes back 15 s after the delete, and so does its own themesource folder (102.3276ms)
+✔ a rollback right after a module delete waits before making the module again (98.8434ms)
+✔ a deleted module with no themesource folder, or one whose name a module still has, holds nothing (31.5152ms)
+✔ the checkout's folder can't all be removed (a file held open): it is put back whole, and nothing is left held (59.9009ms)
+✔ apply and undo wait out the gap even when they fail (31.6857ms)
+✔ undo over a folder with files the module's own hasn't: that folder is set aside, not deleted (103.0951ms)
+✔ a second plan holding into the same hold folder doesn't write over the first's copy; a relative hold folder is made absolute (62.8606ms)
+✔ a document delete starts no wait and holds no folder (16.676ms)
+✖ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (13.229ms)
+✖ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (0.8048ms)
+✖ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (13.8843ms)
+✖ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (8.4154ms)
+✖ apply records when it finished; an undo after the hold aged out says why the folder can't come back (39.084ms)
+✖ dropEmptyHold removes a hold with only empty folders and keeps one with a file (26.3212ms)
 ℹ tests 21
 ℹ suites 0
 ℹ pass 12
@@ -28,12 +28,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 926.1122
+ℹ duration_ms 1274.1779
 
 ✖ failing tests:
 
 test at planning\tools\probe-themesource.test.mjs:30:1
-✖ a probe name that leads out of themesource is refused, not removed (9.3281ms)
+✖ a probe name that leads out of themesource is refused, not removed (14.677ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception.
       at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/planning/tools/probe-themesource.test.mjs:32:10)
       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
@@ -51,7 +51,7 @@ test at planning\tools\probe-themesource.test.mjs:30:1
   }
 
 test at planning\tools\probe-themesource.test.mjs:39:3
-✖ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (22.6387ms)
+✖ prove-restructure.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (51.655ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import \{[^}]*\bpaced\b[^}]*\} from "\.\.\/\.\.\/plugins\/mendix-agentic\/skills\/autonomous\/scripts\/restructure\.mjs"/. Input:
   
   "// SPB-037 proof: delete, rename and move through the suite's restructure.mjs (its library, the same code the command\n" +
@@ -196,7 +196,7 @@ test at planning\tools\probe-themesource.test.mjs:39:3
   }
 
 test at planning\tools\probe-themesource.test.mjs:39:3
-✖ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (12.0659ms)
+✖ repro-module-hang.mjs: module calls are paced through restructure.mjs's paced(), and its probe folders are cleaned up (8.4031ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import \{[^}]*\bpaced\b[^}]*\} from "\.\.\/\.\.\/plugins\/mendix-agentic\/skills\/autonomous\/scripts\/restructure\.mjs"/. Input:
   
   '// SPB-042 spike: does a model-service module create or delete hang Studio Pro, and under what conditions? Runs rounds\n' +
@@ -353,7 +353,7 @@ test at planning\tools\probe-themesource.test.mjs:39:3
   }
 
 test at plugins\mendix-agentic\test\restructure-modules.test.mjs:263:1
-✖ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (6.0601ms)
+✖ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (13.229ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception: '..' refused
       at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:267:12)
       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
@@ -368,7 +368,7 @@ test at plugins\mendix-agentic\test\restructure-modules.test.mjs:263:1
   }
 
 test at plugins\mendix-agentic\test\restructure-modules.test.mjs:287:1
-✖ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (1.4905ms)
+✖ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (0.8048ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   undefined !== 30
@@ -386,7 +386,7 @@ test at plugins\mendix-agentic\test\restructure-modules.test.mjs:287:1
   }
 
 test at plugins\mendix-agentic\test\restructure-modules.test.mjs:314:1
-✖ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (22.0812ms)
+✖ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (13.8843ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   true !== false
@@ -404,14 +404,14 @@ test at plugins\mendix-agentic\test\restructure-modules.test.mjs:314:1
   }
 
 test at plugins\mendix-agentic\test\restructure-modules.test.mjs:325:1
-✖ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (62.9575ms)
+✖ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (8.4154ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
   + []
   - [
-  -   'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1794916800000',
-  -   'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1797508800000 (empty)'
+  -   'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-PCkQD4\\tmp\\1794916800000',
+  -   'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-PCkQD4\\tmp\\1797508800000 (empty)'
   - ]
   
       at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:334:10)
@@ -421,13 +421,13 @@ test at plugins\mendix-agentic\test\restructure-modules.test.mjs:325:1
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: [],
-    expected: [ 'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1794916800000', 'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-wWoLsa\\tmp\\1797508800000 (empty)' ],
+    expected: [ 'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-PCkQD4\\tmp\\1794916800000', 'C:\\Users\\josh52\\AppData\\Local\\Temp\\spb128-holds-PCkQD4\\tmp\\1797508800000 (empty)' ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
 
 test at plugins\mendix-agentic\test\restructure-modules.test.mjs:338:1
-✖ apply records when it finished; an undo after the hold aged out says why the folder can't come back (48.6074ms)
+✖ apply records when it finished; an undo after the hold aged out says why the folder can't come back (39.084ms)
   AssertionError [ERR_ASSERTION]: finishedAt recorded
       at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/old/plugins/mendix-agentic/test/restructure-modules.test.mjs:347:10)
       at async Test.run (node:internal/test_runner/test:1454:7)
@@ -441,7 +441,7 @@ test at plugins\mendix-agentic\test\restructure-modules.test.mjs:338:1
   }
 
 test at plugins\mendix-agentic\test\restructure-modules.test.mjs:356:1
-✖ dropEmptyHold removes a hold with only empty folders and keeps one with a file (17.5769ms)
+✖ dropEmptyHold removes a hold with only empty folders and keeps one with a file (26.3212ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   false !== true
