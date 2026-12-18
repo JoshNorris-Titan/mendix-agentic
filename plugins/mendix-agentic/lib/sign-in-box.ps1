@@ -6,7 +6,16 @@
 # Prints one JSON line and exits 0 when it could look:
 #   { "ok": true, "pid": <studiopro pid>, "signIn": true|false, "match": "name"|"text"|null, "windows": [<names>] }
 # and { "ok": false, "error": "<why>" } (exit 0 too) when it couldn't (Studio Pro not open on the .mpr, UI Automation
-# failed). -Tree adds "tree": the sign-in box's elements (type, name, automation id), for evidence.
+# failed, Studio Pro not responding). -Tree adds "tree": the sign-in box's elements (type, name, automation id), for
+# evidence.
+# Studio Pro not responding (SPB-224): against a window whose UI thread is blocked, UI Automation gives EMPTY answers
+# rather than an error (SPB-118's review probe: "signIn": false and no windows after 46 s, with the box showing). So
+# before and after the look it asks Windows (user32 IsHungAppWindow: no UI Automation, no message sent to the window)
+# whether any of Studio Pro's visible windows is not responding, and answers ok:false if one is. Windows counts a
+# window as not responding once its thread has not taken messages for 5 s, so a block that ends within the look and
+# either starts inside it or started less than about 5 s before it can still read as no box, if UI Automation gave an
+# empty answer meanwhile (a gap of a few seconds, not closed; the managed client usually waits out such a short block
+# and answers right). A Studio Pro that exits during the look is ok:false too, never "absent".
 # Usage: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File sign-in-box.ps1 -Mpr <full .mpr path> [-Tree]
 # -ProcessName: the program that must hold the lock, Studio Pro; only the tests change it, for a stand-in window.
 param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Tree, [string]$ProcessName = 'studiopro')
@@ -19,6 +28,31 @@ try {
   $id = try { (Get-Content -LiteralPath "$Mpr.lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
   $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq $ProcessName } }
   if (-not $p) { Out-Result ([ordered]@{ ok = $false; error = "Studio Pro isn't open on $Mpr (no running $ProcessName in its lock file)" }) }
+  # Windows' own "not responding" for the process's visible top-level windows (SPB-224): read from the window list,
+  # never through the window itself
+  if (-not ('SignInHung' -as [type])) {
+    Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class SignInHung {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
+  public static int Count(int pid) {
+    int n = 0;
+    EnumProc f = (h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == (uint)pid && IsWindowVisible(h) && IsHungAppWindow(h)) n++; return true; };
+    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
+    return n;
+  }
+}
+'@
+  }
+  function Assert-Responding($when) {
+    $n = [SignInHung]::Count($p.Id)
+    if ($n) { Out-Result ([ordered]@{ ok = $false; hung = $true; error = "Studio Pro (pid $($p.Id)) isn't responding $when ($n of its windows not responding in Windows): it may be busy, so UI Automation can't tell whether the sign-in box is showing" }) }
+  }
+  Assert-Responding 'before the look'
   # Studio Pro's dialogs: its other top-level windows, and the windows inside its main one (as ui.ps1's Get-Dialogs)
   $wins = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" { (Read-Uia $_ NativeWindowHandle) -ne [int]$p.MainWindowHandle } -tries 1)
   $main = $null
@@ -40,6 +74,10 @@ try {
       if ($t.Count) { $box = $w; $match = 'text'; break }
     }
   }
+  # a look made while it was blocked comes back empty, not failed: ask again now
+  Assert-Responding 'after the look'
+  # gone meanwhile: its windows went with it, so the look found none (SPB-224 review)
+  $p.Refresh(); if ($p.HasExited) { Out-Result ([ordered]@{ ok = $false; error = "Studio Pro (pid $($p.Id)) exited during the look" }) }
   $out = [ordered]@{ ok = $true; pid = $p.Id; signIn = [bool]$box; match = $match; windows = @($wins | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) }
   if ($Tree -and $box) {
     $out.tree = @(@($box) + @(Find-Uia $box $Desc $Any 'the sign-in box''s elements' -tries 1) | ForEach-Object {

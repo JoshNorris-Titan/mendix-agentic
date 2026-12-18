@@ -123,6 +123,84 @@ for (const [box, expect, match] of [["name", "present", "name"], ["text", "prese
   });
 }
 
+test("a Studio Pro that isn't responding is 'failed': the probe asks Windows before and after the look (SPB-224)", () => {
+  const src = fs.readFileSync(path.join(PLUGIN, "lib", "sign-in-box.ps1"), "utf8").split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join("\n");
+  assert.match(src, /IsHungAppWindow/);
+  assert.match(src, /Assert-Responding 'before the look'[\s\S]*Find-Uia[\s\S]*Assert-Responding 'after the look'[\s\S]*ok = \$true/);
+  const r = parseProbe({ status: 0, stdout: JSON.stringify({ ok: false, hung: true, error: "Studio Pro (pid 7) isn't responding before the look" }) });
+  assert.equal(r.state, "failed");
+  assert.match(r.detail, /isn't responding/);
+});
+
+// The WPF test window from SPB-118's review probe (test/fixtures/blocked-wpf-window.ps1; Studio Pro is WPF). Its UI
+// thread can be blocked (it sleeps; nothing is suspended). Shown without activation, never clicked.
+function wpfWindow(dir, name, { title = "Sign In", text = "Please enter the username and password for the version control server", blockSec = 30 } = {}) {
+  const info = path.join(dir, `${name}.info`), flag = path.join(dir, `${name}.flag`);
+  const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "test", "fixtures", "blocked-wpf-window.ps1"),
+    "-Title", title, "-Text", text, "-Info", info, "-BlockFlag", flag, "-BlockSec", String(blockSec), "-LifeSec", "120"], { stdio: "ignore", windowsHide: true });
+  child.ready = (async () => { for (let i = 0; i < 120 && !fs.existsSync(info); i++) await new Promise((res) => setTimeout(res, 250)); })();
+  child.block = () => fs.writeFileSync(flag, "x");
+  const mpr = path.join(dir, `${name}.mpr`);
+  fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ ProcessId: child.pid }));
+  child.mpr = mpr;
+  return child;
+}
+for (const [label, opts, expect] of [["a Sign In box", {}, "present"], ["no box", { title: "Stand-in Studio Pro", text: "Nothing to sign in to" }, "absent"]]) {
+  test(`live WPF window, responsive, ${label} → ${expect}`, { skip: !win && "Windows only", timeout: 90000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
+    const child = wpfWindow(dir, "w", opts);
+    try {
+      await child.ready;
+      let raw, r;
+      for (let i = 0; i < 10; i++) {
+        raw = runProbe(child.mpr, { processName: "powershell" });
+        r = parseProbe(raw);
+        if (r.state === expect && (expect === "present" || i >= 2)) break;
+        await new Promise((res) => setTimeout(res, 500));
+      }
+      assert.equal(r.state, expect, JSON.stringify(raw.stdout));
+    } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+}
+test("live WPF window showing the box, its UI thread blocked → failed, never absent (SPB-224)", { skip: !win && "Windows only", timeout: 90000 }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
+  const child = wpfWindow(dir, "w", { blockSec: 40 });
+  try {
+    await child.ready;
+    // seen while it answers
+    let r;
+    for (let i = 0; i < 10 && (r = findSignInBox(child.mpr, { run: (m) => runProbe(m, { processName: "powershell" }) })).state !== "present"; i++) await new Promise((res) => setTimeout(res, 500));
+    assert.equal(r.state, "present", r.detail);
+    child.block();
+    // Windows counts a window as not responding once its thread has taken no messages for 5 s
+    await new Promise((res) => setTimeout(res, 7000));
+    const started = Date.now();
+    const raw = runProbe(child.mpr, { processName: "powershell" });
+    r = parseProbe(raw);
+    assert.equal(r.state, "failed", JSON.stringify(raw.stdout));
+    assert.match(r.detail, /isn't responding before the look/);
+    assert.ok(Date.now() - started < 20000, "it answers at once, without waiting on UI Automation");
+  } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("live WPF window showing the box, its process killed during the look → failed, never absent (SPB-224 review)", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  for (const ms of [700, 850]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
+    const child = wpfWindow(dir, "w");
+    try {
+      await child.ready;
+      const probe = spawn("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "lib", "sign-in-box.ps1"), "-Mpr", child.mpr, "-ProcessName", "powershell"], { windowsHide: true });
+      let stdout = "";
+      probe.stdout.on("data", (d) => { stdout += d; });
+      probe.stderr.resume();
+      const status = await new Promise((resolve) => { probe.on("close", resolve); setTimeout(() => child.kill(), ms); });
+      const r = parseProbe({ status, stdout });
+      assert.equal(r.state, "failed", `killed ${ms} ms in: ${stdout}`);
+      assert.match(r.detail, /exited during the look|isn't open on/, `killed ${ms} ms in`);
+    } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+});
+
 test("live: the probe says it couldn't look when no Studio Pro has the .mpr open", { skip: !win && "Windows only" }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-box-"));
   try {

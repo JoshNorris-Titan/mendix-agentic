@@ -27,7 +27,10 @@ function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 # at once. Returns the matches (nothing when there are none); $First returns only the first.
 # That 75 s is not a hard limit: against a window whose UI thread was busy (not suspended) the managed client waited
 # the whole 140 s until it answered (SPB-118). A hard limit per call needs UI Automation's COM client and its
-# TransactionTimeout: planning/reviews/SPB-118-evidence/hard-timeout-answer.txt.
+# TransactionTimeout: planning/reviews/SPB-118-evidence/hard-timeout-answer.txt. A busy WPF window can also give an
+# empty or PARTIAL answer, late (6 of 9 elements after 41 s), which no retry here catches; UIA3 failed at once with
+# 0x80131505 there. Costed in planning/reviews/SPB-225-evidence/notes.txt (same elements and speed; the cost is moving
+# every caller to the COM types): not done. lib/sign-in-box.ps1 asks Windows whether Studio Pro is responding instead.
 $UiaTries = 2; $UiaRetryMs = 1000
 # What Find-Uia throws once it has given up: a TimeoutException (Test-UiaTimeout knows it), of its own type so that a
 # Find-Uia inside another one's filter (a row that holds a text) ends the outer search at once, naming the inner one,
