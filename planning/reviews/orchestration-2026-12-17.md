@@ -144,3 +144,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - D re-review (1d02068): nothing blocking. Last round sent (doc exceptions, temp-hold busy check, known-limit wording, repro header, 2 tests, evidence note on which code the live run used). Will SQUASH-merge D so the stray ModuleAnalysisCache blob never enters main's history.
 - MERGED D squashed (bf18522); restructure tests 71/71.
 - Full tests on main after A (43670bf): 1040 tests, 1030 pass, 2 fail + 2 cancelled, all in screen-demo-live (the SPB-198 flakes), run while C's live re-proof and agents were going. Rerun alone after C frees the lane / after B merges.
+- C live re-proof PASSED (normal level Medium, real token 0 hits in 6 logs + Tasks folder, closed with close-app, TT untouched). MERGED C (dc07f75).
