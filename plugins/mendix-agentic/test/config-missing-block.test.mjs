@@ -106,7 +106,7 @@ catch (e) { console.log("THREW " + e.message); }\n`);
   } finally { w.done(); }
 });
 
-test("require-approval in a run, in a workspace with no autonomous block: still passes as before (mode off)", () => {
+test("require-approval in a run, in a workspace with no autonomous block: passes before loading any settings (mode off)", () => {
   const w = workspace({ name: "No Mode", checkout: "main", mcpPort: 7797, studioProVersion: "11.12.6" });
   try {
     const r = spawnSync(process.execPath, [path.join(PLUGIN, "hooks", "require-approval.mjs")], {
@@ -116,6 +116,48 @@ test("require-approval in a run, in a workspace with no autonomous block: still 
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, "");
   } finally { w.done(); }
+});
+
+test("require-approval in a run, where the block is there but config.mjs can't load (no .mpr): still blocks", () => {
+  const w = workspace({ name: "Broken", checkout: "main", mcpPort: 7797, studioProVersion: "11.12.6", autonomous: { app: "broken", modelPort: 8797, reviewPort: 8897 } });
+  try {
+    fs.rmSync(path.join(w.ws, "main", "App.mpr"));
+    const r = spawnSync(process.execPath, [path.join(PLUGIN, "hooks", "require-approval.mjs")], {
+      cwd: w.ws, encoding: "utf8", input: JSON.stringify({ tool_name: "mcp__mendix__ped_create_document", tool_input: {} }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, MENDIX_AUTONOMOUS_RUN: "1", LOCALAPPDATA: w.lad },
+    });
+    assert.equal(r.status, 2, JSON.stringify({ stdout: r.stdout, stderr: r.stderr }));
+    assert.match(r.stderr, /^Blocked by the autonomous mode: its settings didn't load \(no \.mpr in .*\); fix them before the run goes on/);
+    // and the same settings, run as a command from the scripts folder, refuse in one line
+    const c = run(w, "gate.mjs", ["SPB-1", "1"]);
+    assert.equal(c.status, 1, c.stderr);
+    assert.match(c.stderr, /^REFUSED: no \.mpr in .*\r?\n?$/);
+  } finally { w.done(); }
+});
+
+test("a command run through a junction to the scripts folder still refuses in one line", () => {
+  const w = workspace({ name: "No Mode", checkout: "main", mcpPort: 7797, studioProVersion: "11.12.6" });
+  const linkDir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-no-autonomous-link-"));
+  const link = path.join(linkDir, "scripts");
+  try {
+    fs.symlinkSync(SCRIPTS, link, "junction");
+    for (const [script, args] of [["config.mjs", []], ["gate.mjs", ["SPB-1", "1"]], ["setup-approval.mjs", ["start"]]]) {
+      const env = { ...process.env, LOCALAPPDATA: w.lad };
+      delete env.MENDIX_AUTONOMOUS_RUN; delete env.MENDIX_TICKET; delete env.CLAUDE_PROJECT_DIR; delete env.MENDIX_WORKSPACE;
+      const r = spawnSync(process.execPath, [path.join(link, script), ...args], { cwd: w.ws, encoding: "utf8", env, input: "" });
+      const label = `${script} via ${link}: ${JSON.stringify({ status: r.status, stderr: r.stderr })}`;
+      assert.equal(r.status, 1, label);
+      const lines = r.stderr.split(/\r?\n/).filter(Boolean);
+      assert.equal(lines.length, 1, label);
+      assert.match(lines[0], /^REFUSED: .*has no "autonomous" block/, label);
+      assert.doesNotMatch(r.stderr, NO_STACK, label);
+    }
+  } finally {
+    // the junction first (removing it leaves the scripts folder alone), then its folder and the workspace
+    try { fs.unlinkSync(link); } catch { try { fs.rmdirSync(link); } catch {} }
+    fs.rmSync(linkDir, { recursive: true, force: true });
+    w.done();
+  }
 });
 
 test("a workspace with the block: config.mjs apps still prints its settings", () => {

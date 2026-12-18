@@ -78,15 +78,17 @@ function load() {
   };
 }
 
-// Windows paths compare without case
+// Windows paths compare without case; both sides as real paths, since argv[1] keeps a junction, symlink, 8.3 short
+// name or subst drive that import.meta.url has already resolved
 const same = (x, y) => (process.platform === "win32" ? x.toLowerCase() === y.toLowerCase() : x === y);
-const entry = process.argv[1] ? path.resolve(process.argv[1]) : "";
-const cli = !!entry && same(entry, fileURLToPath(import.meta.url));
+const real = (p) => { try { return fs.realpathSync.native(p); } catch { try { return fs.realpathSync(p); } catch { return p; } } };
+const entry = process.argv[1] ? real(path.resolve(process.argv[1])) : "";
+const cli = !!entry && same(entry, real(fileURLToPath(import.meta.url)));
 // run as a command from this folder (config.mjs itself, or any script here that imports it, directly, through
 // approvals.mjs or model.mjs, statically or not): settings that don't load end the command with one REFUSED line
 // and exit 1, never a stack trace (SPB-237). Imported by anything else (a hook, a test, another skill's script), it
 // throws as before, so a hook still decides for itself what a failed load means (require-approval blocks a run).
-const command = !!entry && same(path.dirname(entry), HERE);
+const command = !!entry && same(path.dirname(entry), real(HERE));
 let loaded;
 try { loaded = load(); }
 catch (e) {
