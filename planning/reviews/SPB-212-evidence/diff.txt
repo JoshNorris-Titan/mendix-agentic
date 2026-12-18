@@ -1,0 +1,68 @@
+commit a548facefd20dbedf910a50281c1c9e2948d68de
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Fri Dec 18 08:38:39 2026 -0600
+
+    SPB-212: revive's not-closed message says to answer Studio Pro's save prompt
+    
+    The --no-force message now says to answer the save prompt (Discard closes it;
+    with no prompt showing, close it by hand) instead of 'save and close it'. Both
+    docs that quote it are updated, and the SPB-139 starter test checks the new
+    wording.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md b/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md
+index e09e030..1ad29f3 100644
+--- a/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md
++++ b/plugins/mendix-agentic/skills/open-studio-pro/SKILL.md
+@@ -172,7 +172,8 @@ proves it is this app's.
+ or someone still in it) is left as it is, nothing is reopened, and it says to hand it to Josh (exit 1). Use it
+ whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved. What it prints then is
+ "studiopro pid <pid> didn't close when asked (a save prompt, or someone still working in it); nothing was
+-force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again" (`NOT-CLOSED` is
++force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt
++showing, close it by hand), then run this again" (`NOT-CLOSED` is
+ only the close step's internal marker; nobody sees it). The cause is usually Studio Pro's own save prompt, with the
+ close it asked for still pending behind it, so Josh answers that prompt. Discard closed Studio Pro by itself (proven on
+ 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel leaves it open. If no prompt is showing, Josh finishes
+diff --git a/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs b/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs
+index c33ed0b..49e26b4 100644
+--- a/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs
++++ b/plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs
+@@ -259,7 +259,7 @@ async function proveHolder(project) {
+ }
+ 
+ // a polite close that didn't close: nothing was force-stopped or reopened, and it is handed to Josh
+-export const notClosed = (pid) => `studiopro pid ${pid} didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: save and close it in Studio Pro, then run this again`;
++export const notClosed = (pid) => `studiopro pid ${pid} didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand), then run this again`;
+ 
+ export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing, prove = proveHolder, polite = false } = {}) {
+   const project = readSettings(ws);
+diff --git a/plugins/mendix-starter/skills/new-mendix-project/reference/manual-steps.md b/plugins/mendix-starter/skills/new-mendix-project/reference/manual-steps.md
+index 9d36d5f..22d4dea 100644
+--- a/plugins/mendix-starter/skills/new-mendix-project/reference/manual-steps.md
++++ b/plugins/mendix-starter/skills/new-mendix-project/reference/manual-steps.md
+@@ -67,7 +67,8 @@ Pro himself, and waits for his answer: Sitting B edits may be unsaved, and this
+ final pass asks. Only then `revive.mjs --model-service --no-force`, which asks Studio Pro to close and
+ never force-stops it. If it couldn't close Studio Pro, it exits 1 and says "studiopro pid <pid> didn't
+ close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened.
+-Hand it to Josh: save and close it in Studio Pro, then run this again". The cause is usually Studio
++Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it
++by hand), then run this again". The cause is usually Studio
+ Pro's own save prompt, with the close still pending behind it: Claude asks Josh to answer it. Discard
+ closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel
+ leaves it open. If no prompt is showing, Josh finishes what's open in Studio Pro and closes it himself.
+diff --git a/plugins/mendix-starter/test/setup-model-service.test.mjs b/plugins/mendix-starter/test/setup-model-service.test.mjs
+index 1abc464..5b645f7 100644
+--- a/plugins/mendix-starter/test/setup-model-service.test.mjs
++++ b/plugins/mendix-starter/test/setup-model-service.test.mjs
+@@ -111,6 +111,9 @@ test("the scheduled events are parked only when jobs.mjs is still refused, not b
+ test("a Studio Pro --no-force couldn't close: the docs quote revive's own message and say what answering the save prompt does (SPB-139)", async () => {
+   const { notClosed } = await import("../../mendix-agentic/skills/open-studio-pro/scripts/revive.mjs");
+   const said = notClosed("<pid>");
++  // the message itself says to answer the save prompt, not to save and close (SPB-212)
++  assert.ok(said.includes("answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand)"), "the message says to answer the save prompt");
++  assert.doesNotMatch(said, /save and close it/);
+   const flat = (s) => s.replace(/\s+/g, " ");
+   const manual = flat(read("new-mendix-project", "reference", "manual-steps.md"));
+   const skill = flat(fs.readFileSync(path.join(SUITE, "skills", "open-studio-pro", "SKILL.md"), "utf8"));

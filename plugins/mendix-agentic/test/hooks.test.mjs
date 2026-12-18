@@ -56,13 +56,66 @@ test("no git guard hook; the ask list is exactly the six commands, for Bash and 
   assert.doesNotMatch(commands, /guard-git/);
   assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "guard-git.mjs")), false);
   assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "look-only.mjs")), false);
-  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "Bash|PowerShell").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
+  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "^(Bash|PowerShell)$").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
   assert.match(shell, /guard-exec\.mjs/);
   assert.match(shell, /guard-vc\.mjs/);
   assert.equal(fs.existsSync(path.join(PLUGIN, "lib", "git-deny.mjs")), false);
   const D = await import("../lib/git-ask.mjs");
   assert.deepEqual(D.ASKED_GIT, ["reset", "checkout", "restore", "clean", "stash", "switch"]);
   assert.deepEqual(D.ASK_RULES, D.ASKED_GIT.flatMap((c) => [`Bash(git ${c}:*)`, `PowerShell(git ${c}:*)`]));
+});
+
+// SPB-116: every tool matcher reaches exactly its own tools, whichever way Claude Code reads it, so a tool whose name
+// only contains another's (BashOutput, mcp__x__run_Bash) never reaches a hook meant for that other tool. Claude Code
+// reads a matcher made only of letters, digits, _ and | as a list of exact names, "*" as every tool, and anything else
+// as a regular expression tested unanchored; reached() does the same.
+const reached = (matcher, tool) => !matcher || matcher === "*" ? true
+  : /^[a-zA-Z0-9_|]+$/.test(matcher) ? matcher.split("|").includes(tool) : new RegExp(matcher).test(tool);
+// a regex anchored round all of it: ^ first, $ last, and no | outside a group (^a|b$ is "^a" or "b$")
+function anchored(re) {
+  if (!re.startsWith("^") || !re.endsWith("$") || re.endsWith("\\$")) return false;
+  let depth = 0, inClass = false;
+  for (let i = 0; i < re.length; i++) {
+    const c = re[i];
+    if (c === "\\") { i++; continue; }
+    if (inClass) { if (c === "]") inClass = false; continue; }
+    if (c === "[") inClass = true;
+    else if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (c === "|" && depth === 0) return false;
+  }
+  return true;
+}
+const LOOKALIKES = ["BashOutput", "KillBash", "PowerShellX", "mcp__x__run_Bash", "xBash", "Bash2"];
+function matcherProblems(cfg) {
+  const problems = [];
+  for (const ev of ["PreToolUse", "PostToolUse", "PostToolUseFailure"])
+    for (const g of cfg.hooks[ev]) {
+      if (g.matcher === "*") continue;
+      // a regex is anchored round the whole alternation, so read unanchored it means what it says
+      if (!/^[a-zA-Z0-9_|]+$/.test(g.matcher) && !anchored(g.matcher)) problems.push(`${ev}: ${g.matcher} isn't anchored round all of it`);
+      const shell = g.hooks.some((h) => /guard-exec|guard-vc/.test(h.command));
+      for (const t of LOOKALIKES) if (reached(g.matcher, t)) problems.push(`${ev}: ${g.matcher} reaches ${t}`);
+      if (shell) for (const t of ["Bash", "PowerShell"]) if (!reached(g.matcher, t)) problems.push(`${ev}: ${g.matcher} misses ${t}`);
+    }
+  return problems;
+}
+test("every tool matcher in hooks.json is *, exact names or anchored round all of it, and reaches only its own tools, never a look-alike", () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
+  assert.deepEqual(matcherProblems(cfg), []);
+  const jira = cfg.hooks.PreToolUse.find((g) => g.hooks.some((h) => h.command.includes("outward-wording.mjs"))).matcher;
+  assert.ok(reached(jira, "mcp__atlassian__addCommentToJiraIssue"));
+  assert.ok(!reached(jira, "x_mcp__atlassian__addCommentToJiraIssue"), "a name that only contains an MCP tool's name");
+});
+test("the matcher check catches an alternation anchored only at its ends, and an unanchored one", () => {
+  const withShell = (matcher) => ({ hooks: { PreToolUse: [{ matcher, hooks: [{ command: "node guard-exec.mjs" }] }], PostToolUse: [], PostToolUseFailure: [] } });
+  assert.ok(reached("^Bash|PowerShell$", "BashOutput"), "^Bash|PowerShell$ is ^Bash or PowerShell$");
+  const weak = matcherProblems(withShell("^Bash|PowerShell$"));
+  assert.ok(weak.some((p) => /isn't anchored/.test(p)) && weak.some((p) => /reaches BashOutput/.test(p)), weak.join("\n"));
+  assert.ok(matcherProblems(withShell("Bash.*|PowerShell")).some((p) => /reaches BashOutput/.test(p)));
+  assert.ok(matcherProblems(withShell("^(Bash)$|^(PowerShell)$")).some((p) => /isn't/.test(p)));
+  assert.deepEqual(matcherProblems(withShell("^(Bash|PowerShell)$")), []);
+  assert.deepEqual(matcherProblems(withShell("Bash|PowerShell")), [], "an exact-name list is exact");
 });
 
 const write = (tool, input, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: input, ...extra });

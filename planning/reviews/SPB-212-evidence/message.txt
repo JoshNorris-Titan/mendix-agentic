@@ -1,0 +1,1 @@
+studiopro pid <pid> didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand), then run this again

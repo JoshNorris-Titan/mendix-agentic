@@ -1,0 +1,32 @@
+SPB-197, laptop part (codingjosh), 2026-12-18, over SSH from studio-box-2
+
+Doctor used: the laptop's mendix-agentic checkout at 5191973 (brought up to date for SPB-208), script
+plugins/mendix-agentic/skills/studio-pro-authoring/scripts/workspace-doctor.mjs, run with each workspace as its working
+folder. (The laptop's installed suite is 2.34.2, which predates the 2.35.0 review-port check.) Full outputs:
+laptop-doctor-before\ and laptop-doctor-after\ beside this file.
+
+Real projects checked: WebCoQuote, DataConnect, Purchasing, Hubspot POC, Titan Time, Ameristar Orion X
+(C:\Users\Josh\Mendix\...) and Brookfield (C:\Users\Josh\code\JoshNorris-Titan\Brookfield). No workspace list under
+%LOCALAPPDATA%\mendix-agentic\workspaces on the laptop, so "other workspaces" = folders beside each one.
+
+Before: review-port warnings in two real projects
+- Ameristar Orion X (8810): Ameristar Orion X.moved-2026-12-09, spb-110-proof, spb-starter, Talon Scheduler.moved-2026-12-09
+- Titan Time (8811): spb-072-proof, Titan Time.moved-2026-12-09
+- WebCoQuote, DataConnect, Purchasing, Brookfield: all clear. Hubspot POC: no review port (its only warning is an
+  unrelated missing checkout folder).
+
+Change: autonomous.reviewPort only, in each clashing copy's .claude\mendix-project.json (nothing deleted, no real
+project touched, no git command). Backups: C:\Users\Josh\Mendix\_sb-backups\SPB-197-20261218\<folder>-mendix-project.json
+- Ameristar Orion X.moved-2026-12-09   8810 -> 8850
+- Talon Scheduler.moved-2026-12-09     8810 -> 8851
+- Titan Time.moved-2026-12-09          8811 -> 8852
+- spb-072-proof                        8811 -> 8853
+- spb-110-proof                        8810 -> 8854
+- spb-starter                          8810 -> 8855
+No workspace on the laptop used 8850-8855 (any key) and nothing listened there. None of the six had a reviewLink.
+Their mcpPort/modelPort are unchanged: they match the real project's Studio Pro port setting, and the doctor's check
+only counts clashes that involve a review port.
+
+After: Ameristar Orion X, Titan Time, WebCoQuote, DataConnect, Purchasing, Brookfield: "All clear."
+Hubspot POC: no review-port warning (1 warning: checkout C:\Users\Josh\Mendix\Hubspot POC\main is missing).
+studio-box-1 not checked from here (its SSH refuses this box's key).

@@ -1,0 +1,21 @@
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, autonomous.reviewPort 8810, autonomous.modelPort 8790, localAppUrl 8080 are unique and not reserved
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\Ameristar Orion X.moved-2026-12-09): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also SPB Starter's autonomous.reviewPort (C:\Users\Josh\Mendix\spb-110-proof): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also SPB Starter's autonomous.reviewPort (C:\Users\Josh\Mendix\spb-starter): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also Talon Scheduler's autonomous.reviewPort (C:\Users\Josh\Mendix\Talon Scheduler.moved-2026-12-09): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+4 warning(s).

@@ -1,0 +1,24 @@
+✖ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (47040.5985ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51000.6822
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\screen-demo-live.test.mjs:123:1
+✖ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (47040.5985ms)
+  Error: STEP FAILED: NOT FOUND: no visible "txtName" in the popup within 8 s
+  Partial video: LOOKED: no video kept
+      at Object.run (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a9939f2e736520282/plugins/mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs:1420:23)
+      at async TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a9939f2e736520282/plugins/mendix-agentic/test/screen-demo-live.test.mjs:129:15)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+real	0m51.714s
+user	0m0.000s
+sys	0m0.015s

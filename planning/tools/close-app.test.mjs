@@ -32,11 +32,14 @@ const lockFor = (mpr, pid) => fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ S
 const sp = (pid, cmd) => ({ pid, cmd });
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
+// SPB-213: a test's USERPROFILE (a folder with no AppData\Local) leaves Windows PowerShell no local folder, and it then
+// writes its module cache under the folder it was started in; this names a place for it in the fixture
+const own = (f) => ({ PSModuleAnalysisCachePath: path.join(f.root, "ModuleAnalysisCache") });
 // a function named Get-CimInstance, defined before the script runs, wins over the cmdlet, so no real Studio Pro is looked at
 function close(f, app, procs, { dry = true, env = {} } = {}) {
   const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; Name = 'studiopro.exe'; CommandLine = ${p.cmd == null ? "$null" : q(p.cmd)}${p.created ? `; CreationDate = (${p.created})` : ""} }`).join(", ");
   const cmd = `function Get-CimInstance { @(${list}) }\n& ${q(script)} -App ${q(app)} -Config ${q(f.config)}${dry ? " -WhatIf" : ""}\nexit $LASTEXITCODE`;
-  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env: { ...process.env, ...env } });
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env: { ...process.env, ...own(f), ...env } });
   return { status: r.status, out: (r.stdout + r.stderr).replace(/\s+/g, " ") };
 }
 

@@ -1,0 +1,323 @@
+diff --git a/plugins/mendix-agentic/.claude-plugin/plugin.json b/plugins/mendix-agentic/.claude-plugin/plugin.json
+index 9e41b90a..b0998dce 100644
+--- a/plugins/mendix-agentic/.claude-plugin/plugin.json
++++ b/plugins/mendix-agentic/.claude-plugin/plugin.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+   "name": "mendix-agentic",
+-  "version": "2.22.0",
++  "version": "2.23.0",
+   "description": "The agentic Mendix suite for Claude Code over the Studio Pro connection: the gated workflow, hands-off runs, authoring tools, fresh-context reviews, and safety checks (git ask rules, restore point before every model write, error-check gate).",
+   "repository": "https://github.com/JoshNorris-Titan/mendix-agentic",
+   "author": {
+diff --git a/plugins/mendix-agentic/CHANGELOG.md b/plugins/mendix-agentic/CHANGELOG.md
+index d2e5da71..8d691313 100644
+--- a/plugins/mendix-agentic/CHANGELOG.md
++++ b/plugins/mendix-agentic/CHANGELOG.md
+@@ -1,5 +1,47 @@
+ # Changelog
+ 
++## 2.23.0 (2026-12-09)
++
++**Studio Pro 11.17 support (SPB-066).** 11.17's connection drops the `ped_*` document tools for one script tool,
++`lisp_run_script`. The suite now speaks it, and uses it for jobs that used to need Josh, the model service or a
++Studio Pro window. Detail: `studio-pro-authoring/reference/studio-pro-11.17.md`; results: `tested-limits.md`.
++- **Reads, writes and error checks as scripts (SPB-067).** The connection layer, `check-all.mjs` and the read-only
++  helpers find, read, describe and check through scripts on 11.17.
++- **The safety hooks know 11.17's writes (SPB-068).** A script with any write command takes a restore point, needs
++  the open Gate 3, owes an error check before the turn ends, and gets no save note (11.17 saves every write itself).
++  A clean `check-errors` clears only what it covered. It clears nothing when it ran:
++  - before a write in the same script;
++  - after a method call or delete in the same script, where Studio Pro can answer for the old model;
++  - narrowed with `:severities`.
++  A write the hooks can't name owes a whole-app check. A mapping's automatic mapping also owes its domain model's
++  check. Review agents may only read; builders may only write their brief's documents.
++- **Commit and push without a window (SPB-069).** `vc.mjs` (and `commit.mjs --via studio-pro`) use Studio Pro's own
++  commit and push handlers on 11.17. 11.12 and 11.15 keep the Commit window: on 11.15 the handler waited behind a
++  sign-in box (SPB-074).
++- **Authoring and the microflow builder (SPB-070).** `mf-build.mjs` writes a new flow as up to three scripts (create,
++  update, finish). Its spec is the same as on 11.15. The chapters say what changes on 11.17.
++- **Now Claude's on 11.17 (SPB-071):**
++  - layouts and snippets: `mendix-layouts`' scaffold route is for 11.12/11.15;
++  - Java action definitions, with `compile_java`. A failed compile still answers `isError: false`; read the text;
++  - JSON structures and import/export mappings;
++  - new module roles, and granting them to a user role;
++  - every access-rule change except taking a role off a rule. `access-rules.mjs plan` prints one script on 11.17.
++
++  Taking a module role off a user role or a rule stays a Studio Pro step for Josh: the connection has no way to remove
++  one.
++- **Not yet on 11.17:** hands-off runs (`run.mjs` still refuses 11.17 without `--unproven`; SPB-076), nanoflows and
++  scheduled events (as on 11.15).
++- **The version-control guard reads a request the way it is said (every version).** A sentence that asks for a step
++  and then mentions errors ("make a branch X and fix the 14 errors, then commit and push") was taken as a report
++  and refused. Report words (failed, errors, why…) now count only in the part of the sentence that asks, up to the
++  next comma, "and", "then" or "but". "The switch to main failed" and "creating the branch failed with errors" are
++  still refused.
++- **What a project gets on 11.12 / 11.15:** the guard change above; nothing else changes.
++- **What an 11.17 project must do:**
++  - set `studioProVersion` to `11.17.0` and `mcpPort` to its 11.17 port in `.claude/mendix-project.json`;
++  - after `mx convert` from 11.15, fix what the converter's error check reports. On Ameristar Orion X: 14 CE1571 on
++    action buttons whose page parameter had no explicit argument; 11.15 had none.
++
+ ## 2.22.0 (2026-12-09)
+ 
+ **Gate 5's whole-app error check is the local build, not a sweep of every document (SPB-073).** Gate 5 asked for
+diff --git a/plugins/mendix-agentic/README.md b/plugins/mendix-agentic/README.md
+index 80e21996..fbf0944d 100644
+--- a/plugins/mendix-agentic/README.md
++++ b/plugins/mendix-agentic/README.md
+@@ -65,7 +65,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
+ - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
+   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
+   anything with no route is parked and shown. Proven on Studio Pro 11.12.6 and 11.12.2;
+-  other versions, 11.15 included, are refused until a project's onboarding proves them.
++  other versions, 11.15 and 11.17 included, are refused until a project's onboarding proves them
++  (11.17: SPB-076). Interactive sessions work on 11.17.
+   It binds only a run's own sessions, and a project's own rule files win over the gate skills
+   (`reference/run.md`).
+ - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
+@@ -97,7 +98,7 @@ the workspace doctor and session start name each one to delete or rename.
+ | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
+ | `mpr` | the only `.mpr` there | the app file in the checkout |
+ | `mcpPort` | none | the Studio Pro connection's port |
+-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x) |
++| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x, 11.17.x). On 11.17.x the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`) |
+ | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
+ | `identity.modules` | none | modules the connection's app must have, checked before the first write |
+ | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
+diff --git a/plugins/mendix-agentic/hooks/after-tool.mjs b/plugins/mendix-agentic/hooks/after-tool.mjs
+index 8708fb25..f04fa744 100644
+--- a/plugins/mendix-agentic/hooks/after-tool.mjs
++++ b/plugins/mendix-agentic/hooks/after-tool.mjs
+@@ -39,13 +39,22 @@ if (tool === "lisp_run_script") {
+       delete ledger.pending[k];
+       if (i >= 0) { const n = created.splice(i, 1)[0]; ledger.pending[docKey(n)] = { ...p, name: n }; }
+     }
++    // a write Studio Pro refused or skipped changed nothing (an update saves only when all of it succeeds)
++    const notRun = (a) => /^\s*\(?(skipped\)?\s*$|error\b)/i.test(String(a ?? ""));
++    const writeForms = script.forms.map((f, i) => ({ f, i })).filter(({ f }) => f.write);
++    // none of this call's writes ran: they don't count as the model written since the last check
++    if (writeForms.length && writeForms.every(({ i }) => notRun(answers[i]))) {
++      for (const w of ledger.writes) if (w.toolUseId && w.toolUseId === event.tool_use_id) w.failed = true;
++    }
+     script.forms.forEach((f, i) => {
+       const answer = answers[i];
+       if (f.write && f.command === "create" && /^\s*\(?skipped\)?\s*$/.test(String(answer ?? "")) && f.docs[0] && f.docs[0].name) {
+         const k = docKey(f.docs[0].name);
+         const p = ledger.pending[k];
+-        // only when this call was its sole write: an earlier write of the same name still owes its check
+-        if (p && Array.isArray(p.toolUseIds) && p.toolUseIds.every((id) => id === event.tool_use_id)) delete ledger.pending[k];
++        // only when this call was its sole write, and no earlier command in it that ran wrote the same name: those
++        // still owe their check
++        const ranEarlier = script.forms.slice(0, i).some((g, j) => g.write && !notRun(answers[j]) && g.docs.some((d) => docKey(d.name) === k || d.name === WHOLE_APP));
++        if (p && !ranEarlier && Array.isArray(p.toolUseIds) && p.toolUseIds.every((id) => id === event.tool_use_id)) delete ledger.pending[k];
+       }
+       if (!f.check || f.check.page) return;
+       // after a method call (a mapping's selectAllElements / mapAutomatically) or a delete earlier in the same script,
+@@ -83,7 +92,7 @@ if (tool === "lisp_run_script") {
+         // a stale checker: the same check id again although the model was written since the last check
+         const id = checkId(answer);
+         if (id != null) {
+-          const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt);
++          const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt && !w.failed);
+           if (id === ledger.lastCheckId && wroteSince) {
+             scriptNotes.push(`This check-errors repeated check ${id} although the model was written since the last one: the checker is probably stale and these problems may be old. Re-read the document and check once more; if the id repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, check ${id}") and carry on.`);
+           }
+@@ -136,7 +145,7 @@ if (tool === "ped_check_errors") {
+     const m = result.match(/Check ID:\s*(\d+)/);
+     if (m) {
+       const id = Number(m[1]);
+-      const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt);
++      const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt && !w.failed);
+       if (id === ledger.lastCheckId && wroteSince) {
+         notes.push(`This error check repeated Check ID ${id} although the model was written since the last one: the checker is probably stale and these errors may be old. Re-read the document and check once more; if the ID repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, Check ID ${id}") and carry on.`);
+       }
+diff --git a/plugins/mendix-agentic/hooks/guard-vc.mjs b/plugins/mendix-agentic/hooks/guard-vc.mjs
+index e373c32c..7dd9a9c4 100644
+--- a/plugins/mendix-agentic/hooks/guard-vc.mjs
++++ b/plugins/mendix-agentic/hooks/guard-vc.mjs
+@@ -130,7 +130,19 @@ function asksFor(text, step, name) {
+     const m = ASKS[step].exec(s);
+     if (!m) return false;
+     if (/\?\s*$/.test(s) && !POLITE_QUESTION.test(s)) return false;
+-    if (REPORT.test(s)) return false;
++    // a report word counts only in the clause that asks (from the last , ; and/then/but before it to the next one), so
++    // "make a branch X and fix the errors" and "fix the errors, then make a branch X" ask, and "the switch failed" or
++    // "creating the branch failed with errors" don't
++    const BOUND = /[,;]|\b(?:and|then|but)\b/g;
++    // the request's own lead (", " or "then ") is a boundary too: search up to where the step's words begin
++    const verbIn = m[0].search(new RegExp(VERB[step], "i"));
++    const verbAt = m.index + Math.max(0, verbIn);
++    const before = s.slice(0, verbAt);
++    let start = 0;
++    for (let b; (b = BOUND.exec(before));) start = b.index + b[0].length;
++    const after = s.slice(m.index + m[0].length);
++    const end = after.search(/[,;]|\b(?:and|then|but)\b/);
++    if (REPORT.test(before.slice(start) + s.slice(verbAt, m.index + m[0].length) + (end < 0 ? after : after.slice(0, end)))) return false;
+     if (NOT_NOW.test(s) || NEGATION.test(s.slice(0, m.index + m[0].length))) return false;
+     return step === "switch" || step === "branch" ? named(s) : true;
+   });
+diff --git a/plugins/mendix-agentic/hooks/lib.mjs b/plugins/mendix-agentic/hooks/lib.mjs
+index a91a4431..6d14aa40 100644
+--- a/plugins/mendix-agentic/hooks/lib.mjs
++++ b/plugins/mendix-agentic/hooks/lib.mjs
+@@ -175,7 +175,9 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
+     const prev = ledger.pending[k];
+     ledger.pending[k] = {
+       name: d.name,
+-      type: d.type,
++      // two documents under one name (a module's domain model and its module security, on 11.17 where a check takes
++      // a type) keep no type: their check then covers every type under that name
++      type: prev && prev.type !== d.type ? "" : d.type,
+       firstAt: prev ? prev.firstAt : now,
+       lastAt: now,
+       agentId: event.agent_id || null,
+diff --git a/plugins/mendix-agentic/skills/autonomous/scripts/private-value.ps1 b/plugins/mendix-agentic/skills/autonomous/scripts/private-value.ps1
+index a5fdbdba..0a852562 100644
+--- a/plugins/mendix-agentic/skills/autonomous/scripts/private-value.ps1
++++ b/plugins/mendix-agentic/skills/autonomous/scripts/private-value.ps1
+@@ -1,4 +1,4 @@
+-# Sets a constant's PRIVATE value in a run configuration through Studio Pro's own App Settings window, the way a
++﻿# Sets a constant's PRIVATE value in a run configuration through Studio Pro's own App Settings window, the way a
+ # person would, so Studio Pro stores it itself (outside the model and git). There is no model or mx route for the
+ # value: the model service only makes the empty slot, and mx can only show or delete private values.
+ # The value is read from a file and never printed, logged or passed on a command line.
+@@ -40,14 +40,42 @@ function Set-Secret($el) {
+   $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $v.SetValue($value)
+   if ($v.Current.Value -cne $value) { throw "the Value box didn't take the value (not shown)" }
+ }
++# 11.17 gives the grids and boxes no automation ids: fall back to the window's one visible data grid / edit box
++function Grid($w, $id) {
++  $g = $w.FindFirst($Desc, (Cond $AE::AutomationIdProperty $id)); if ($g) { return $g }
++  $gs = @($w.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataGrid)) | Where-Object { -not $_.Current.IsOffscreen })
++  if ($gs.Count -ne 1) { throw "expected one visible grid for $id, found $($gs.Count)" }; $gs[0]
++}
++function Box($w, $id) {
++  $b = Find-In $w $id $CT::Edit; if ($b) { return $b }
++  $bs = @($w.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled -and -not $_.Current.IsOffscreen })
++  if ($bs.Count -ne 1) { throw "expected one box for $id, found $($bs.Count)" }; $bs[0]
++}
+ $d = $null
+ try {
+   # open App Settings: the app node's own Settings row (expand the node only when collapsed)
+-  $rows = Rows; $appRow = $rows | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1
++  # 11.17 names a node row "Expand <label> <label>" / "Collapse <label> <label>"; earlier versions name it "<label>".
++  # The explorer only exposes rows on screen, so scroll it to the top first: the app node is the first row.
++  function Label($r) { $n = $r.Current.Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
++  $first = Rows | Where-Object { (Label $_) -like "App '*" -or (Label $_) -eq 'Settings' } | Select-Object -First 1
++  if (-not $first) { $first = Rows | Where-Object { $_.Current.Name -notlike 'Mendix.*' } | Select-Object -First 1 }
++  $sc = $null
++  for ($n = $first; $n -and -not $sc; $n = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($n)) {
++    try { $c = $n.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern); if ($c.Current.VerticallyScrollable) { $sc = $c } } catch {}
++  }
++  $appRow = $null
++  for ($try = 0; $try -lt 5 -and -not $appRow; $try++) {
++    if ($sc) { $sc.SetScrollPercent(-1, 0) }; Start-Sleep -Milliseconds 1000
++    $appRow = Rows | Where-Object { (Label $_) -like "App '*" } | Select-Object -First 1
++  }
+   if (-not $appRow) { throw 'App node not found' }
+-  $under = { $rs = @(Rows); $ai = [array]::IndexOf($rs, ($rs | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1)); $si = ($rs | ForEach-Object { $_.Current.Name }).IndexOf('System'); $rs[($ai + 1)..($si - 1)] | Where-Object { $_.Current.Name -eq 'Settings' } | Select-Object -First 1 }
++  $under = { $rs = @(Rows); $ls = @($rs | ForEach-Object { Label $_ }); $ai = [array]::IndexOf($ls, ($ls | Where-Object { $_ -like "App '*" } | Select-Object -First 1)); $si = $ls.IndexOf('System'); if ($ai -lt 0 -or $si -le $ai + 1) { return }; $rs[($ai + 1)..($si - 1)] | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1 }
+   $settings = & $under
+-  if (-not $settings) { Click-At $p ($appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))); Start-Sleep -Seconds 2; $settings = & $under }
++  if (-not $settings) {
++    $ec = $null; try { $ec = $appRow.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
++    if ($ec) { $ec.Expand() } else { Click-At $p ($appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))) }
++    Start-Sleep -Seconds 2; $settings = & $under
++  }
+   if (-not $settings) { throw "No Settings row under the app node" }
+   # one checked point, then a real double-click: two separately checked clicks can fall outside the double-click time
+   Assert-Front $p
+@@ -57,14 +85,14 @@ try {
+   $d = Wait-Dialog $p { $_.Current.Name -eq 'App Settings' } 30
+   if (-not $d) { throw 'App Settings did not open' }
+   Tab $d 'Configurations'
+-  $grid = $d.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'ConfigurationsGridControl'))
++  $grid = Grid $d 'ConfigurationsGridControl'
+   $row = $grid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $Config)).Count -gt 0 } | Select-Object -First 1
+   if (-not $row) { throw "no configuration '$Config'" }
+   $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+   Press (Find-In $d 'Edit' $CT::Button)
+   $e = Nested $d 'Edit Configuration'
+   Tab $e 'Constants'
+-  $cgrid = $e.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'ConstantvaluesGridControl'))
++  $cgrid = Grid $e 'ConstantvaluesGridControl'
+   $existing = $cgrid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $Constant)).Count -gt 0 } | Select-Object -First 1
+   if ($existing) {
+     $existing.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+@@ -73,7 +101,7 @@ try {
+   } else {
+     Press (Find-In $e 'New' $CT::Button)
+     $s = Nested $d 'Select Constant'
+-    Set-Text (Find-In $s 'SearchBox' $CT::Edit) $short; Start-Sleep -Seconds 2
++    Set-Text (Box $s 'SearchBox') $short; Start-Sleep -Seconds 2
+     # the search shows the constant under its module; take the item named after the constant inside that module
+     $item = $s.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.Current.Name -eq $short } | Select-Object -First 1
+     if (-not $item) { Press (Find-In $s 'Cancel' $CT::Button); throw "no constant '$short' in the picker" }
+diff --git a/plugins/mendix-agentic/test/guard-vc.test.mjs b/plugins/mendix-agentic/test/guard-vc.test.mjs
+index 7b8feb5d..bbd883d7 100644
+--- a/plugins/mendix-agentic/test/guard-vc.test.mjs
++++ b/plugins/mendix-agentic/test/guard-vc.test.mjs
+@@ -257,6 +257,20 @@ test("a mention, a near-miss branch name, another project, or a declined prompt
+   assert.equal(decide(cmd("switch main"), [said("switch to main"), interrupted]).decision, "deny");
+ });
+ 
++test("a report word counts only in the clause that asks (SPB-072)", () => {
++  for (const text of [
++    "Make a branch AOX-1117-order-args and fix the 14 Order errors on it, then run the app, commit and push.",
++    "make a branch AOX-1117-order-args, then fix what failed",
++    "Fix the 14 Order errors, then make a branch AOX-1117-order-args and commit.",
++    "it failed, make a branch AOX-1117-order-args",
++  ]) assert.equal(decide(cmd("branch AOX-1117-order-args"), [said(text)]).decision, "allowed", text);
++  for (const text of [
++    "creating the branch AOX-1117-order-args failed with errors",
++    "make a branch AOX-1117-order-args failed earlier",
++    "why make a branch AOX-1117-order-args",
++  ]) assert.equal(decide(cmd("branch AOX-1117-order-args"), [said(text)]).decision, "deny", text);
++});
++
+ test("SPB-046: a push or pull goes ahead whatever Josh's latest message says, and spends none of his asks", () => {
+   for (const [text, step] of [
+     ["The commit and push failed.", "push"], ["don't push anything yet", "push"], ["fix the label", "push"],
+diff --git a/plugins/mendix-agentic/test/hooks.test.mjs b/plugins/mendix-agentic/test/hooks.test.mjs
+index a51d84f3..955a53cd 100644
+--- a/plugins/mendix-agentic/test/hooks.test.mjs
++++ b/plugins/mendix-agentic/test/hooks.test.mjs
+@@ -504,6 +504,36 @@ test("11.17: stand-ins: one entry per create; only their own call names them; a
+   } finally { w.done(); }
+ });
+ 
++test("11.17: second review (SPB-072): two module documents keep both checks; a refused write isn't a change; a skipped create keeps a landed one", () => {
++  const w = workspace();
++  try {
++    on1117(w);
++    // the domain model and module security of one module: the check must cover both types
++    const s = `(update DomainModels$DomainModel Main (set (id "e") :documentation "x")) (update Security$ModuleSecurity Main (insert (into (id "ms") moduleRoles) (ModuleRole "R" "d")))`;
++    run("before-write.mjs", lisp(s, { tool_use_id: "a1" }), w.env);
++    run("after-tool.mjs", answer(s, ["success", "success"], { tool_use_id: "a1" }), w.env);
++    assert.equal(ledger(w.ws).pending["main"].type, "");
++    run("after-tool.mjs", answer("(check-errors :type Security$ModuleSecurity :document Main)", ["No problems found"], { tool_use_id: "a2" }), w.env);
++    assert.ok(ledger(w.ws).pending["main"], "a typed check doesn't clear both");
++    run("after-tool.mjs", answer("(check-errors :document Main)", ["No problems found"], { tool_use_id: "a3" }), w.env);
++    assert.deepEqual(ledger(w.ws).pending, {});
++    // problems at check 3, a refused update, the same problems at check 3: not a stale checker
++    const prob = '(problems (Main.ACT_A Microflows$Microflow (error "Bad" ("-"))) :check 3 :page (1 1 1))';
++    run("before-write.mjs", lisp(`(update Microflows$Microflow Main.ACT_A (set (id "a") :documentation "x"))`, { tool_use_id: "b1" }), w.env);
++    run("after-tool.mjs", answer("(check-errors :document Main.ACT_A)", [prob], { tool_use_id: "b2" }), w.env);
++    const bad = `(update Microflows$Microflow Main.ACT_A (set (id "zz") :documentation "y"))`;
++    run("before-write.mjs", lisp(bad, { tool_use_id: "b3" }), w.env);
++    run("after-tool.mjs", answer(bad, ["error: no element with id zz"], { tool_use_id: "b3" }), w.env);
++    const out = run("after-tool.mjs", answer("(check-errors :document Main.ACT_A)", [prob], { tool_use_id: "b4" }), w.env);
++    assert.doesNotMatch(JSON.stringify(out ?? ""), /checker is probably stale/);
++    // a create that ran, a refused update, the same create skipped: the first still owes its check
++    const twice = `(create Constants$Constant Main "" (Constant 'Limit')) (update Microflows$Microflow Main.ACT_A (set (id "zz") :x 1)) (create Constants$Constant Main "" (Constant 'Limit'))`;
++    run("before-write.mjs", lisp(twice, { tool_use_id: "c1" }), w.env);
++    run("after-tool.mjs", answer(twice, ["Created Main.Limit", "error: no element", "(skipped)"], { tool_use_id: "c1" }), w.env);
++    assert.ok(ledger(w.ws).pending["main.limit"]);
++  } finally { w.done(); }
++});
++
+ test("11.17: a create named by a binding takes Studio Pro's name; a skipped create owes nothing; a delete owes a whole-app check", () => {
+   const w = workspace();
+   try {

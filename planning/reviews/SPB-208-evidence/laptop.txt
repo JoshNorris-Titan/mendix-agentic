@@ -1,0 +1,44 @@
+SPB-208, laptop (codingjosh), 2026-12-18, over SSH from studio-box-2
+
+1. The laptop's checkout: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic (branch main)
+   Before: 1cc2f1c4 (2026-12-09 19:48, "Auto-update: CLAUDE.md"), origin/main behind 337 (as of its last fetch).
+   Uncommitted: 9 modified files, 0 untracked (git ls-files --others --exclude-standard: none). They are not the
+   ones the ticket listed; they are a 2.23.0 draft: plugin.json (2.22.0 -> 2.23.0), CHANGELOG.md, README.md,
+   hooks/after-tool.mjs, hooks/guard-vc.mjs, hooks/lib.mjs, skills/autonomous/scripts/private-value.ps1,
+   test/guard-vc.test.mjs, test/hooks.test.mjs (154 insertions, 16 deletions).
+   - Patch: `git diff --binary HEAD` -> laptop-uncommitted.patch beside this file (24,518 bytes,
+     sha256 5e374d621de5e47ba4b03583eff908ef3f844328c063fe7cd5fe63303d6736c3). The laptop keeps a copy at
+     C:\Users\Josh\Desktop\SPB-208-laptop-uncommitted.patch (same hash). Scanned for tokens, passwords, keys, emails:
+     none (hits were only "GetCurrentPattern"/"Set-Secret" code identifiers).
+   - git stash push -u -m "SPB-208: laptop uncommitted changes at 1cc2f1c (2.23.0 draft), saved 2026-12-18 before pull"
+     -> stash@{0}
+   - git pull --ff-only -> main at 5191973fca240a7c4b8e4370b59c65fb43c49593 (2026-12-18 08:36), [origin/main], clean.
+   - No reset, clean or branch deletion. Other local branches kept: local/sag041-input-lock (3732f142),
+     spb-105-safety-and-workspace (02bd2c03).
+   Also on the laptop: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-sb (branch sb-laptop-tickets at 87931018,
+   2026-12-11, clean). Not changed; it reads nothing from spb-box (only comments/tests name it).
+
+2. Who reads %LOCALAPPDATA%\spb-box (searched: both checkouts, every account's plugin caches and marketplace clones,
+   scheduled tasks and the scripts they run, user and machine environment variables, running processes, Claude
+   settings/hooks/skills of every account, every Mendix workspace's .claude folder and top-level scripts, and a
+   ripgrep of C:\Users\Josh for scripts/JSON (OneDrive, AppData, node_modules, target, .git, session logs excluded).
+   Hit list: spb-box-search-rg-hits.txt.)
+   Code that still reads or writes it (none live):
+   - Titan-account caches 2.8.1, 2.13.0, 2.21.0, 2.25.0: probe-json-structures.mjs (hand-run probe). No live project
+     uses these versions (plugin-caches.txt).
+   - Personal account's marketplace clone (stale at 5b4e855, 2026-11-08; the personal account has no mendix plugin
+     installed): planning\tools\open-app.ps1 writes spb-box tokens; planning\reviews\spb-130-evidence\ms.mjs reads one.
+   - C:\Users\Josh\Mendix\spb-starter\work\tools\ms.mjs (an old proof copy's hand-run tool) reads starter.model-token.
+   Comments/tests only (2.32.0 and later caches, the titan and merger marketplace clones at 62053d6, both checkouts).
+   Not this folder: C:\Users\Josh\code\_local\studio-pro-box\spikes scripts and C:\Users\Josh\spb-box\starter\dropped\
+   SPB-078-run.json name C:\Users\Josh\spb-box (a different folder, the old box-research state) or a kickoff log path.
+   Scheduled tasks, environment variables, running processes, Claude settings/hooks, workspace .claude folders: none.
+
+3. Deleted (Remove-Item, 9 files, 41 bytes each), %LOCALAPPDATA%\spb-box\:
+   ameristar-1115-vc.model-token, ameristar-1117.model-token, ameristar-proof.model-token, brookfield.model-token,
+   starter-rehearsal.model-token, starter.model-token, throwaway-1117.model-token, throwaway.model-token,
+   tt-proof.model-token
+   Kept: kickoff\ (5 files, listing in spb-box-listing-before.txt). Contents never copied here.
+
+4. studio-box-1: not checked. `ssh studio-box-1` from studio-box-2 -> "Permission denied (publickey,password,
+   keyboard-interactive)".

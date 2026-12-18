@@ -1,0 +1,21 @@
+
+Path                                                                                  Length LastWrite       
+----                                                                                  ------ ---------       
+C:\Users\Josh\AppData\Local\spb-box\kickoff                                                  2026-10-29 16:11
+C:\Users\Josh\AppData\Local\spb-box\ameristar-1115-vc.model-token                     41     2026-12-09 11:53
+C:\Users\Josh\AppData\Local\spb-box\ameristar-1117.model-token                        41     2026-12-09 13:54
+C:\Users\Josh\AppData\Local\spb-box\ameristar-proof.model-token                       41     2026-11-19 14:00
+C:\Users\Josh\AppData\Local\spb-box\brookfield.model-token                            41     2026-11-17 18:29
+C:\Users\Josh\AppData\Local\spb-box\starter-rehearsal.model-token                     41     2026-10-28 23:30
+C:\Users\Josh\AppData\Local\spb-box\starter.model-token                               41     2026-11-05 19:27
+C:\Users\Josh\AppData\Local\spb-box\throwaway-1117.model-token                        41     2026-12-09 13:36
+C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token                             41     2026-11-19 13:55
+C:\Users\Josh\AppData\Local\spb-box\tt-proof.model-token                              41     2026-11-19 12:53
+C:\Users\Josh\AppData\Local\spb-box\kickoff\SPB-076-proof-20261029-152004.jsonl       84911  2026-10-29 15:20
+C:\Users\Josh\AppData\Local\spb-box\kickoff\SPB-076-proof-20261029-152059.jsonl       14248  2026-10-29 15:21
+C:\Users\Josh\AppData\Local\spb-box\kickoff\SPB-076-proof4-20261029-154725.jsonl      78792  2026-10-29 15:47
+C:\Users\Josh\AppData\Local\spb-box\kickoff\SPB-076-proof4-20261029-154800.prompt.txt 200    2026-10-29 15:48
+C:\Users\Josh\AppData\Local\spb-box\kickoff\SPB-078-20261029-161106.jsonl             507921 2026-10-29 16:15
+
+
+

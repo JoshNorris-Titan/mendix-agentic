@@ -22,6 +22,5 @@ From SPB-150 (2026-12-17). The Windows user josh52 on studio-box-2 has no saved 
 
 - [ ] Josh has signed in once in Studio Pro on studio-box-2 with 'Keep me signed in' (and on studio-box-1 if it also asks)
 - [ ] A commit through the suite on a proof copy there no longer meets the Sign In box
-- [ ] 
 
 ## Notes

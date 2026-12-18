@@ -2,7 +2,7 @@
 id: SPB-211
 title: "A screen demo's cut can open mid-fade when the machine is busy"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
@@ -22,7 +22,6 @@ From SPB-198 (2026-12-18). Under load, Playwright's recorder and the title card'
 
 - [ ] The title card is waited for until it is drawn (or the lag is measured at the card), shown on a recording made under load
 - [ ] The recorder-lag test passes on its first recording during a concurrent full run, twice
-- [ ] 
 
 ## Notes
 - 2026-12-18: SPB-198's pair 4 run b failed 'the cut video lines up with the subtitles' at a steady -0.074 s against its 0.05 bound (no retry there); it also failed in the 2026-12-17 baseline. Fix it with the card wait above, or give that test the recorder-lag test's treatment.
