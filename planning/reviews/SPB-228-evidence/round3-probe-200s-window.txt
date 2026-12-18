@@ -1,1 +1,2 @@
 powershell -File review-228-r2/probe.ps1 -Uia C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a614118b0ed77fcc9/plugins/mendix-agentic/skills/autonomous/scripts/uia.ps1 -BlockSec 200 -DelayMs 7000 -HungWait 300 -Mode window
+{"full":3,"block":200,"delay":7000,"mode":"window","got":3,"ms":193398,"hungAtEnd":0}
