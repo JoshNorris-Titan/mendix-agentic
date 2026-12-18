@@ -2,7 +2,7 @@
 id: SPB-133
 title: "mf-build --compare exits 2, not 1, when it can't connect"
 type: bug
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,6 +20,8 @@ From the 2.28.0 doc review (2026-12-11): under --compare, connect(port) (mf-buil
 
 ## Acceptance criteria
 
-- [ ] `mf-build --compare` with nothing listening exits 2 with a NO CONNECTION line (test with a closed port)
-- [ ] The header's exit-code line drops the exception
+- [x] `mf-build --compare` with nothing listening exits 2 with a NO CONNECTION line (test with a closed port)
+- [x] The header's exit-code line drops the exception
 ## Notes
+- 2026-12-17 (merged 7a0d0fb, released in 2.35.0): AC1 — `mf-build --compare` on a closed port prints `NO CONNECTION on port …` and exits 2; test in `test/mf-build.test.mjs` fails on 5e0a786 (`SPB-133-evidence/test-old-code.txt`), passes now (`test-new-code.txt`); direct run `closed-port-run.txt`.
+- AC2 — mf-build.mjs header lines 70-71 list NO CONNECTION under exit 2. Review: fresh reviewer, met in both rounds.

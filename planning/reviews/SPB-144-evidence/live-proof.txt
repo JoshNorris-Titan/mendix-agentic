@@ -132,3 +132,93 @@ pid 788 title [Titan Time (Main line ('main'), Git)] responding True
   ok    /theme/web/_instance-id.scss says "instance: main"
 PROVEN
 exit 0
+
+======== Second run, throwaway opened at normal level
+== 1. throwaway by its task, Titan Time (pid 788) open (2026-12-17T17:59:48)
+task 'Open Studio Pro (throwaway)': state Ready; result 0; about 39 s
+-- open-1112.log (this run)
+2026-12-17T17:59:51 open-1112 throwaway
+suite: mendix-agentic 2.34.1 at C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.1 (installed for C:\Users\josh52\Mendix\spb-throwaway (C:\Users\josh52\.claude))
+MCP server: already on for Studio Pro 11.12.6
+== SPB Throwaway
+  checkout:   C:\Users\josh52\Mendix\spb-throwaway (branch main; the project's is main)
+  model:      C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr (last saved by Studio Pro 11.12.6)
+  studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+  mcp port:   7796
+  arguments:  (none)
+  model svc:  (not set up: needs autonomous.app and autonomous.modelPort)
+  free RAM:   8.2 GB (needs 1.5 GB)
+port: {"version":"11.12.6","before":7782,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-17T23-59-55-129Z.bak"}
+lock: SPB Throwaway is held by studiopro pid 2192
+mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+2026-12-17T18:00:26 open-1112 throwaway: open
+pid 788 [Titan Time (Main line ('main'), Git)] responding True | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" --web-server-port=8782 --web-server-host=127.0.0.1 --web-server-access-token=f875303d-e0d7-4aa6-bf0e-3500f0a4e2c0 "C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr" 
+pid 2192 [SPB Throwaway (Main line ('main'), private server, Git)] responding True | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr" 
+-- which-app (C:\Users\Josh\Mendix\Titan Time)
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 788
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+exit 0
+-- which-app (C:\Users\josh52\Mendix\spb-throwaway)
+== SPB Throwaway: C:\Users\josh52\Mendix\spb-throwaway
+  ok    . is open in Studio Pro, pid 2192
+  ok    port 7796 is served by that same Studio Pro
+PROVEN
+exit 0
+
+== 2. close Titan Time normally (2026-12-17T18:00:43)
+pid 788 title [Titan Time (Main line ('main'), Git)]; lock pid 788; other windows: 0
+closed after about 2 s; lock present: False; throwaway pid 2192 still running: True
+== Titan Time by its task, beside the throwaway (2026-12-17T18:00:46)
+task 'Open Studio Pro (Titan Time)': state Ready; result 0; about 35 s
+-- open-1112.log (this run)
+2026-12-17T18:00:48 open-1112 tt
+suite: mendix-agentic 2.34.2 at C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2 (installed for C:\Users\Josh\Mendix\Titan Time (C:\Users\josh52\.claude))
+MCP server: already on for Studio Pro 11.12.6
+== Titan Time
+  checkout:   C:\Users\Josh\Mendix\Titan Time\main (branch main; the project's is main)
+  model:      C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr (last saved by Studio Pro 11.12.6)
+  studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+  mcp port:   7782
+  arguments:  (none)
+  model svc:  127.0.0.1:8782 (a new token for titan-time at launch)
+  free RAM:   9.0 GB (needs 1.5 GB)
+port: {"version":"11.12.6","before":7782,"after":7782,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-18T00-00-52-361Z.bak"}
+model service: 127.0.0.1:8782, token in C:\Users\josh52\AppData\Local\mendix-agentic\titan-time.model-token
+lock: Titan Time is held by studiopro pid 3396
+mcp: {"port":7782,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+2026-12-17T18:01:19 open-1112 tt: open
+pid 2192 [SPB Throwaway (Main line ('main'), private server, Git)] responding True | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr" 
+pid 3396 [Mendix Studio Pro] responding True | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" --web-server-port=8782 --web-server-host=127.0.0.1 --web-server-access-token=dfdb7748-0b6a-48fb-a800-24174fc73c3d "C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr" 
+-- which-app (C:\Users\Josh\Mendix\Titan Time)
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 3396
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+exit 0
+-- which-app (C:\Users\josh52\Mendix\spb-throwaway)
+== SPB Throwaway: C:\Users\josh52\Mendix\spb-throwaway
+  ok    . is open in Studio Pro, pid 2192
+  ok    port 7796 is served by that same Studio Pro
+PROVEN
+exit 0
+
+== 3. close only the throwaway (2026-12-17T18:01:44)
+throwaway lock pid 2192 (Titan Time's lock pid 3396); command line: "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr" 
+throwaway closed: True; its lock present: False
+== end (2026-12-17T18:01:46)
+pid 3396 [Titan Time (Main line ('main'), Git)] responding True
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 3396
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+exit 0

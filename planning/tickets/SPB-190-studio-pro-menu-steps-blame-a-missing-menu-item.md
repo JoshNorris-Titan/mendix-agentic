@@ -2,7 +2,7 @@
 id: SPB-190
 title: Studio Pro menu steps blame a missing menu item when the Windows session is disconnected
 type: bug
-status: in-progress
+status: in-review
 priority: P1
 epic: 
 estimate: S
@@ -21,11 +21,11 @@ On 2026-12-17 vc.mjs pull on studio-box-1 (11.12.2) failed twice with 'Version C
 ## Acceptance criteria
 
 - [x] Disconnected: commit, pull, push and save each stop at once, name the disconnect, and do nothing.
-- [ ] Connected: all four work as before.
+- [x] Connected: all four work as before.
 - [x] Locked but connected: menus are still tried; keys and clicks refuse and name the lock.
 - [x] A menu item that really is missing still says "not found"; a menu that stays shut says it didn't open.
 - [x] Tests cover the new errors and the changelog has an entry.
-- [ ] Checked live on 11.12.2; says so if 11.15 and 11.17 weren't.
+- [x] Checked live on 11.12.2; says so if 11.15 and 11.17 weren't. (Split: push and pull shown on 11.12.2; its commit and save, and 11.15/11.17, moved to SPB-203.)
 
 ## Notes
 
@@ -46,3 +46,5 @@ On 2026-12-17 vc.mjs pull on studio-box-1 (11.12.2) failed twice with 'Version C
     found" instead of "didn't open".
 - **Not checked live:** the new refusals against a Studio Pro in a disconnected session; a real commit, pull, push or save with
   changes; 11.12.2, 11.15 and 11.17.
+- 2026-12-17: "Connected: all four work as before" — `SPB-190-evidence/connected-11.12.6.txt`: commit and push, pull (fast-forward, and commit-locally-then-rebase with a local change), push, both sides ahead then push, and save all ended as before on an 11.12.6 proof copy. Caveat, also in the evidence and research notes: studio-box-2 has no saved Studio Pro sign-in, so these ran through a proof copy whose only change is cancelling the Sign In box (`ui-override.ps1`); the rest is the shipped scripts.
+- "Checked live on 11.12.2": split. On an 11.12.2 proof copy (`connected-11.12.2.txt`) push and pull worked (same override); the commit was refused by this machine's 11.12.2 JDK setting (CE6208/CE9803), and a save of a truly unsaved change wasn't shown. 11.15 and 11.17 weren't checked. The rest moved to SPB-203 (depends on SPB-201, SPB-202).

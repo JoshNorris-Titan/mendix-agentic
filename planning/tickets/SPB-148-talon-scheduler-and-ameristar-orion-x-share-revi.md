@@ -2,7 +2,7 @@
 id: SPB-148
 title: Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together
 type: bug
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: S
@@ -20,5 +20,6 @@ From SPB-093 (2026-12-11): both are 11.15.0 workspaces on studio-box with review
 
 ## Acceptance criteria
 
-- [ ] One of them moves to its own reviewPort (project setting) or the doctor flags the clash across workspaces
+- [x] One of them moves to its own reviewPort (project setting) or the doctor flags the clash across workspaces
 ## Notes
+- 2026-12-17: Talon Scheduler moved to `autonomous.reviewPort` 8812 (Talon repo commit 2f990f5, pushed; only that line committed, its other uncommitted changes left alone): `SPB-148-evidence/talon-port-commit.txt`. The 2.35.0 doctor also flags such a clash across workspaces: `doctor-talon-as-8810.txt` (warns on the old setting), `doctor-both-now.txt` (Talon clear). Follow-up: SPB-205 (the laptop's forward still points at 8810).
