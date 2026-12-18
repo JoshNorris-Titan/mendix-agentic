@@ -157,6 +157,39 @@ test("readScript: list-documents and list-modules are not 11.17 commands, so the
   assert.deepEqual(L.unknownCommands("(find-document Pages$Page Main) (list-folder Main) (create-module Z)"), []);
   assert.deepEqual(L.unknownCommands("(let ((m 1)) (update A B))"), ["let"]);
   assert.deepEqual(L.unknownCommands("(read (A B)"), [], "a script that doesn't parse names nothing");
+  // only real command names: never a form with no head symbol, never text in a comment
+  assert.deepEqual(L.unknownCommands("foo ((list-documents))"), []);
+  assert.deepEqual(L.unknownCommands("(read (A B)) ; (list-documents)"), []);
+});
+
+// SPB-234 review: the refusal's reason only names what is really there, and only gives listing advice when it fits
+test("writeReason: a known write, a comment, a headless form, unknown commands; listing advice only for list-documents/list-modules", () => {
+  const ADVICE = /find-document.*list-folder.*list_modules tool/;
+  // a known write in the script: the generic refusal is the reason, nothing more
+  assert.equal(L.writeReason("(find-document Pages$Page Main) (list-documents) (create-module Z)"), "");
+  assert.equal(L.writeReason("; x\n(create-module Z)"), "");
+  // comments: still refused, and their text is never quoted
+  for (const s of ["(read (A B)) ; (list-documents)", "(read (A B)) #| (list-documents) |#"]) {
+    assert.equal(L.readScript(s).writes, true, s);
+    const why = L.writeReason(s);
+    assert.match(why, /has a comment/, s);
+    assert.doesNotMatch(why, /list-documents|no command|list_modules/, s);
+  }
+  assert.equal(L.hasComment("(read (A \"x;y\")) (read (B 'a#|b'))"), false, "; and #| inside strings are not comments");
+  // no command name: said plainly, never "(no command)"
+  for (const s of ["foo", "((list-documents))"]) {
+    const why = L.writeReason(s);
+    assert.equal(why, "The script has a form with no command name, so it counts as a write.", s);
+  }
+  // a top-level let: named, with no document-listing advice
+  const letWhy = L.writeReason("(let ((m 1)) (read (A B)))");
+  assert.match(letWhy, /^let is not a read command on Studio Pro 11\.17/);
+  assert.doesNotMatch(letWhy, ADVICE);
+  assert.doesNotMatch(L.writeReason("(frob x)"), ADVICE);
+  // list-documents / list-modules: named, with where to list instead
+  assert.match(L.writeReason("(list-documents) (list-modules)"), /^list-documents, list-modules are not read commands on Studio Pro 11\.17/);
+  assert.match(L.writeReason("(list-modules)"), ADVICE);
+  assert.equal(L.writeReason("(update A B"), "", "a script that doesn't parse gets the generic reason");
 });
 
 test("readScript: a write that names no document owes the whole app (review, SPB-072)", () => {

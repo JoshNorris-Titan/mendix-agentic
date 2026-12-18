@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readEvent, reply, projectDir } from "./lib.mjs";
 import { readSettings, keptInCheckout } from "../lib/settings.mjs";
-import { readScript, unknownCommands } from "../lib/lisp.mjs";
+import { readScript, writeReason } from "../lib/lisp.mjs";
 
 const READ_ONLY = /(^|:)(model-reviewer|plan-critic|adjudicator)$/;
 
@@ -28,9 +28,9 @@ const input = event.tool_input || {};
 if (/lisp_run_script$/.test(String(event.tool_name || ""))) {
   const script = String(input.script ?? "");
   if (readScript(script).writes) {
-    // a command that isn't one of 11.17's reads counts as a write (SPB-234): say which, and what lists instead
-    const unknown = unknownCommands(script);
-    const why = unknown.length ? ` ${unknown.join(", ")} ${unknown.length > 1 ? "are not read commands" : "is not a read command"} on Studio Pro 11.17, so the script counts as a write. List documents with (find-document Type Module) or (list-folder Module "Folder"), and modules with the list_modules tool.` : "";
+    // why, when it isn't a known write: a comment, a form with no command, or a command 11.17 doesn't read (SPB-234)
+    const reason = writeReason(script);
+    const why = reason ? ` ${reason}` : "";
     reply({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
