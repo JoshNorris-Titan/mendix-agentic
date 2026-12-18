@@ -1,1 +1,4 @@
 # node --test planning/tools/*.test.mjs at ca093b0
+ℹ fail 0
+ℹ pass 51
+ℹ tests 51

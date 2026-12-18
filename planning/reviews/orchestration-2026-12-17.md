@@ -129,3 +129,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - MERGED F (docs) after review fix round 1: e808a3f. Tests 37/37 on the branch.
 - H review: no blockers; sent back (1) low byte 0 -> exit 1, (2) caller search cut short by Win32Exception. -Command gives 1 is documented. Board: SPB-194's blank AC3 to fill at close.
 - A reported: ec7651e 195, bc90bad 196, 3a52499 207, 0e420fe 113. Full suite 958/969 with 4 fails (phase-exit, stale-lock, side-by-side, screen-demo-live) passing alone. Follow-up: commit.mjs ignores MENDIX_MX (commit.mjs:38). Reviewer running.
+- D reported: ca093b0 SPB-128 (themesourceDir refusal, holds age out at 30 days, probe-themesource cleanup, paced in prove/repro). Live run needed on throwaway after C frees the lane: prove-restructure.mjs throwaway; repro-module-hang.mjs throwaway --modes plain,burst --rounds 1. Reviewer running.

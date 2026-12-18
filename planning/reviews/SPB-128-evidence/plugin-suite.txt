@@ -9,3 +9,4 @@
 ✖ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (253773.7778ms)
 ✖ failing tests:
 ✖ run(): steps that run too long are stopped, and the browser still signs out and closes (16892.9113ms)
+# rerun alone: node --test plugins/mendix-agentic/test/phase-exit.test.mjs -> pass 14, fail 0
