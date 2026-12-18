@@ -9,7 +9,8 @@
 //   widgets     which widgets the suite builds with: the default, or standard Mendix mode (standardMendixMode)
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
-//               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
+//               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned;
+//               so is a folder with no file anywhere in it, which git can't commit (SPB-218))
 //   git ask     the suite's git ask rules (lib/git-ask.mjs) are all in .claude/settings.json's
 //               permissions.ask: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
 //               one WARN naming the missing ones, and one naming any of them still in permissions.deny, where they
@@ -53,6 +54,18 @@ export function gitIgnored(checkoutDir, rel) {
   } catch {
     return false;
   }
+}
+
+// Whether a path is a file, or a folder with a file (or link) anywhere under it. A folder tree with no file in it is
+// nothing git can commit, so it can't ship (SPB-218: Claude Code makes an empty .claude/agent-memory/<agent>/ in a
+// checkout a session ran in). A folder it can't read counts as holding files, so it is still warned about.
+export function holdsFiles(p) {
+  let st;
+  try { st = fs.lstatSync(p); } catch { return true; }
+  if (!st.isDirectory()) return true;
+  let entries;
+  try { entries = fs.readdirSync(p); } catch { return true; }
+  return entries.some((e) => holdsFiles(path.join(p, e)));
 }
 
 // localAppData: where the machine's list of workspaces is (tests pass their own)
@@ -122,6 +135,7 @@ export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA 
     for (const s of found) {
       if (keptInCheckout(project, s)) info(`kept inside the checkout on purpose: ${s} (keepInCheckout)`);
       else if (gitIgnored(checkoutDir, s)) info(`agent settings inside the checkout, ignored by its git so they don't ship: ${s}`);
+      else if (!holdsFiles(path.join(checkoutDir, s))) info(`empty agent settings folder inside the checkout: ${s} (no file in it, so nothing ships; it warns once a file is written there)`);
       else strays.push(s);
     }
     if (strays.length) for (const s of strays) warn(`agent settings inside the checkout: ${s} (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)`);

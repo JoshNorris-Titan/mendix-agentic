@@ -421,6 +421,8 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
     const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
     fs.mkdirSync(path.join(w.app, ".claude"));
+    // a file in it: a folder with no file in it is shown, not warned (SPB-218)
+    fs.writeFileSync(path.join(w.app, ".claude", "settings.json"), "{}");
     fs.writeFileSync(path.join(w.app, "CLAUDE.md"), "x");
     const alone = NO_LIST;
     const r = doctor(w.ws, project, alone);
@@ -521,6 +523,40 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
     assert.equal(r.bad, 2, text);
     assert.match(text, /WARN  agent settings inside the checkout: CLAUDE\.md/);
     assert.match(text, /WARN  agent settings inside the checkout: \.claude /);
+  } finally {
+    w.done();
+  }
+});
+
+// SPB-218: Claude Code makes .claude/agent-memory/<agent>/ in a checkout a session ran in; with no file in it, git can't
+// commit it, so it is shown, not warned. A file written there warns again, and so does a folder holding a file.
+test("workspace doctor: an agent settings folder with no file in it is shown, not warned; a file in it warns", async () => {
+  const { doctor, holdsFiles } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+  const w = workspace({ mcpPort: 7796 });
+  try {
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
+    const mem = path.join(w.app, ".claude", "agent-memory", "mendix-agentic-model-reviewer");
+    fs.mkdirSync(mem, { recursive: true });
+    fs.mkdirSync(path.join(w.app, ".cursor"));
+    assert.equal(holdsFiles(path.join(w.app, ".claude")), false);
+    let r = doctor(w.ws, project, NO_LIST);
+    let text = r.lines.join("\n");
+    assert.equal(r.bad, 0, text);
+    assert.match(text, /--    empty agent settings folder inside the checkout: \.claude \(no file in it, so nothing ships/);
+    assert.match(text, /--    empty agent settings folder inside the checkout: \.cursor /);
+    assert.match(text, /ok    no stray agent settings inside the checkout/);
+    fs.writeFileSync(path.join(mem, "MEMORY.md"), "x");
+    assert.equal(holdsFiles(path.join(w.app, ".claude")), true);
+    r = doctor(w.ws, project, NO_LIST);
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.match(text, /WARN  agent settings inside the checkout: \.claude /);
+    assert.doesNotMatch(text, /empty agent settings folder inside the checkout: \.claude/);
+    // a file, empty or not, is a file
+    fs.writeFileSync(path.join(w.app, "AGENTS.md"), "");
+    assert.equal(holdsFiles(path.join(w.app, "AGENTS.md")), true);
+    assert.match(doctor(w.ws, project, NO_LIST).lines.join("\n"), /WARN  agent settings inside the checkout: AGENTS\.md/);
   } finally {
     w.done();
   }
