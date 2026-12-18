@@ -1,0 +1,40 @@
+## review fix: old code (setup-ids.mjs, setup.mjs and autonomous/SKILL.md at 357e629), new tests
+$ node --test --test-name-pattern="setup lock|prunes" test/setup-ids.test.mjs
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (295.5463ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (9064.4398ms)
+✔ the setup lock: an owner that was taken over lets the new owner's lock be (1042.2306ms)
+✔ setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone (1316.1397ms)
+✖ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (11.8055ms)
+✖ the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick (63.0594ms)
+ℹ pass 4
+ℹ fail 2
+✖ failing tests:
+✖ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (11.8055ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /A running setup keeps its lock's time fresh between its steps, so a lock over a minute old is a setup that was killed mid-run, and the next setup takes it over at once/. Input:
+✖ the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick (63.0594ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+## review fix: new code
+$ node --test test/setup-ids.test.mjs
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (416.7805ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (1456.3965ms)
+✔ two workspaces on one machine, not beside each other, get different review ports (2104.5207ms)
+✔ the machine's list: a workspace listed under another spelling is itself (428.4307ms)
+✔ the machine's list: an entry written with a byte-order mark still counts (19.5053ms)
+✔ six setups at once, each in its own folder, get six different review ports (1799.862ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (331.9094ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (9085.352ms)
+✔ the setup lock: an owner that was taken over lets the new owner's lock be (1010.4422ms)
+✔ a given app id or port that collides is refused and nothing is written (1677.2875ms)
+✔ values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes (830.8745ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (1032.2087ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (606.5415ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (3423.4429ms)
+✔ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (4584.2407ms)
+✔ --off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's (5970.526ms)
+✔ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (4577.0049ms)
+✔ setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone (2953.8554ms)
+✔ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (515.0329ms)
+✔ the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick (705.2654ms)
+ℹ pass 20
+ℹ fail 0

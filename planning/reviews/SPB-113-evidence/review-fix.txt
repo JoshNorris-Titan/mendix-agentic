@@ -1,0 +1,26 @@
+## review fix: old code (the mx scripts and docs at 0e420fe, no lib/mx-path.mjs), new tests
+$ node --test test/mx-path.test.mjs
+✖ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (18.0089ms)
+✖ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (249.6817ms)
+✖ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (275.8873ms)
+✖ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (1.4545ms)
+ℹ pass 0
+ℹ fail 4
+✖ failing tests:
+✖ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (18.0089ms)
+  AssertionError [ERR_ASSERTION]: lib/mx-path.mjs exists
+✖ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (249.6817ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (275.8873ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^ERROR: couldn't read .*App\.mpr's run configurations: mx dump-mpr can't run: MENDIX_MX is set to .*nothing\.exe, which points at nothing$/m. Input:
+✖ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (1.4545ms)
+
+## review fix: new code
+$ node --test test/mx-path.test.mjs test/unit-gate.test.mjs test/restructure.test.mjs test/restructure-apply.test.mjs test/six-gates.test.mjs test/instruction-texts.test.mjs
+ℹ pass 86 / ℹ fail 0 (run before this file was written, same code)
+✔ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (17.313ms)
+✔ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (599.154ms)
+✔ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (333.8171ms)
+✔ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (4.8184ms)
+ℹ pass 4
+ℹ fail 0

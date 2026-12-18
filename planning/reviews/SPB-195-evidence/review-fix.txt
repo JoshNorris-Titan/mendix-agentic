@@ -1,0 +1,33 @@
+## review fix: old code (setup.mjs at 0e420fe), new test
+$ node --test --test-name-pattern="re-run keeps" test/setup-ids.test.mjs
+✖ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (882.6297ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (882.6297ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the review port moved from 8810 to 9101; autonomous\.reviewLink http:\/\/localhost:18810 is kept: check it still reaches the review page/. Input:
+  'autonomous mode on:\n' +
+
+## review fix: new code
+$ node --test test/setup-ids.test.mjs
+✔ mcpPort 7810: the model service's 8810 and the review page's port can't be the same (380.4554ms)
+✔ a neighbour's app id and ports, or an app's token on this machine, are never reused by default (1060.9929ms)
+✔ two workspaces on one machine, not beside each other, get different review ports (1544.6839ms)
+✔ the machine's list: a workspace listed under another spelling is itself (408.9889ms)
+✔ the machine's list: an entry written with a byte-order mark still counts (16.5139ms)
+✔ six setups at once, each in its own folder, get six different review ports (1101.501ms)
+✔ the setup lock: a stale one is taken over; one held past the wait runs without it, noted (313.4605ms)
+✔ the setup lock: six waiters on a stale lock hold it one at a time (8976.9033ms)
+✔ the setup lock: an owner that was taken over lets the new owner's lock be (940.6174ms)
+✔ a given app id or port that collides is refused and nothing is written (1836.778ms)
+✔ values kept from an earlier setup: a clash inside the workspace refuses, a clash with a neighbour only notes (400.6768ms)
+✔ every port is checked, kept and default ones too: a kept 80 or "x", or mcpPort 65000, is refused with nothing written (631.0064ms)
+✔ a neighbour whose settings don't read is avoided by its text; string ports and reservedPorts count (213.4679ms)
+✔ tokens: a given --app or port another app's token uses is refused; this workspace's own token is its own, after --off too (1523.0382ms)
+✔ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (1839.1188ms)
+✔ --off keeps the id and ports for this workspace only; --app equal to its own id still can't share a neighbour's (2371.0586ms)
+✔ a re-run keeps every autonomous key it doesn't set itself, and still updates its own (2860.5487ms)
+✔ setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone (1400.5789ms)
+✔ the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s (0.901ms)
+ℹ pass 19
+ℹ fail 0
