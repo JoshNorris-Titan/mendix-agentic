@@ -1,0 +1,28 @@
+﻿== SPB-199 live proof on studio-box-2 (DESKTOP-7AKO0SC); Studio Pros open: Titan Time pid 3396 (not in apps.json), throwaway pid 14212, throwaway-1126-b pid 2964
+-- before: the suite's close-app.ps1 for the throwaway, from the repository (no workspace config here)
+The autonomous mode's settings couldn't be read: REFUSED: no workspace: no .claude/mendix-project.json here or above 
+(or set MENDIX_WORKSPACE)
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a61581f9cc1391d02\plugins\mendix-agentic\
+exit 1
+-- close-app.ps1 -App throwaway -WhatIf (2026-12-18T00:38:47)
+WhatIf: would close throwaway's Studio Pro pid 14212 (its lock and command line name C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr), asking its window to close; nothing closed
+exit 0
+-- close-app.ps1 -App tt-proof (2026-12-18T00:39:01)
+not open: tt-proof
+exit 0
+-- close-app.ps1 -App throwaway-1126-b (2026-12-18T00:39:09)
+closing: throwaway-1126-b, Studio Pro pid 2964 [SPB Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-1126-b (Studio Pro pid 2964); lock present: False
+exit 0
+Titan Time still running: True; throwaway still running: True
+-- a decoy app (a copy of apps.json with one more entry, C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb199-decoy) whose .mpr.lock names the throwaway's Studio Pro, pid 14212
+-- close-app.ps1 -App decoy -Config C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb199-decoy\apps.json (2026-12-18T00:39:55)
+close-app: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb199-decoy\Decoy.mpr.lock names Studio Pro pid 14212, which is throwaway's Studio Pro (C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr), not decoy's; not closing it
+exit 1
+throwaway pid 14212 still running: True
+-- close-app.ps1 -App throwaway (2026-12-18T00:40:01)
+closing: throwaway, Studio Pro pid 14212 [SPB Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway (Studio Pro pid 14212); lock present: False
+exit 0
+Titan Time pid 3396 still running: True [Titan Time (Main line ('main'), Git)]
+open: pid 3396

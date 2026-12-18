@@ -1,0 +1,10 @@
+== new tests against the code before SPB-122 (528c616 = SPB-206 commit), name pattern: device names, no mpr
+SyntaxError: The requested module '../lib/model-token.mjs' does not provide an export named 'isAppName'
+ℹ fail 4
+ℹ pass 0
+ℹ tests 4
+✖ --app must be able to name a token file; a key in a broken neighbour's text isn't an id in use (4130.2438ms)
+✖ a project named Con or Nul doesn't get a Windows device name as its app id (818.9322ms)
+✖ an apps.json entry with no mpr, or an empty one, exits 1 with one line (14156.6988ms)
+✖ failing tests:
+✖ plugins\mendix-agentic\test\model-token.test.mjs (429.0897ms)

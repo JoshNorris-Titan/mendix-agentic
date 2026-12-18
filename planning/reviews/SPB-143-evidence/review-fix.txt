@@ -1,0 +1,7 @@
+SPB-143 review fix, Fri Dec 18 00:39:36 CST 2026
+$ node planning/tools/build-research-notes.mjs
+research-notes.html regenerated: 274 lines
+$ git status --short planning/   (empty: committed html matches md)
+$ grep -c "Save is expected to but wasn't tried" planning/research-notes.md planning/research-notes.html
+planning/research-notes.md:1
+planning/research-notes.html:1
