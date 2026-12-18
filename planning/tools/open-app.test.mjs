@@ -265,7 +265,9 @@ test("apps.json opens each .mpr from one entry only", () => {
   const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8")).apps;
   const seen = new Map();
   for (const [key, a] of Object.entries(apps)) {
-    const mpr = a.mpr.replace(/\\/g, "/").toLowerCase();
+    // "~/" is the user's own folder, as open-app.ps1 resolves it, so "~/x" and "C:/Users/<me>/x" are one .mpr
+    const full = /^~([\\/]|$)/.test(a.mpr) ? path.join(os.homedir(), a.mpr.slice(1)) : a.mpr;
+    const mpr = path.resolve(full).toLowerCase();
     assert.ok(!seen.has(mpr), `${key} opens the same .mpr as ${seen.get(mpr)} (${a.mpr})`);
     seen.set(mpr, key);
   }
