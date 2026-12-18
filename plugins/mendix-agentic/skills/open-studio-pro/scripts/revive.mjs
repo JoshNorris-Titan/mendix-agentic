@@ -44,17 +44,17 @@
 // Exit 2 when the workspace has no model-service settings.
 // Exit 0: answering, or answering again after the restart. 1: still not answering, it wouldn't close Studio Pro
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
-// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 36 minutes,
-// 40 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
+// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 46 minutes,
+// 50 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
 // app check; the process list 30 s; the launch checks; the reopen up to REOPEN_TIMEOUT_MS, where it is cut; the pings again),
-// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 2 (about 38). Usually a few
+// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 2 (about 48). Usually a few
 // minutes. The reopen is cut at REOPEN_TIMEOUT_MS (exit 1; it may still finish). Run it as a background command.
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
+import { findWorkspace, readSettings, LOCK_WAIT_MAX_MINUTES } from "../../../lib/settings.mjs";
 import { plan, sideBySide } from "./launch.mjs";
 import { portOwner, proveApp, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
@@ -76,14 +76,14 @@ export const REOPEN_STEPS_S = {
   launchLock: 120 + 2,               // the version's launch lock under the input lock (Get-LaunchWaitSeconds), one poll over
   portsBefore: NETSH_S,              // the version's other Studio Pros' ports (Get-VersionMcpPorts)
   settings: 30,                      // the run configuration, the port, the model token
-  appLock: 300 + 3,                  // the app's .mpr.lock (Start-AppInStudioPro), one sleep over
+  appLock: LOCK_WAIT_MAX_MINUTES * 60 + 3, // the app's .mpr.lock (Start-AppInStudioPro, launch.lockWaitMinutes at its longest; SPB-227), one sleep over
   mcp: 240 + 5 + 45,                 // MCP with the app open (Wait-AppMcp), one sleep and one ping over
   guardStop: 10 + 5,                 // Stop-PortGuard's wait and kill
   owner: 3 * NETSH_S + 2 * 5,        // Test-PortServedBy: up to 3 reads, 5 s apart
   portsAfter: NETSH_S,               // the others' ports again
 };
 export const REOPEN_WORST_CASE_S = Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0);
-export const REOPEN_TIMEOUT_MS = 30 * 60 * 1000;
+export const REOPEN_TIMEOUT_MS = 40 * 60 * 1000;
 // revive's own worst case in seconds, every wait to its limit (the docs quote it in minutes; a test keeps them equal)
 const PING_S = 50, MODEL_PING_S = 15, PAUSE_S = 20, PROCESS_LIST_S = 30;
 // handsOff: a hands-off run closes Studio Pro itself (closeStudioPro, up to REOPEN_STEPS_S.close) before the reopen,

@@ -52,9 +52,9 @@ export function launcherFor(env = process.env) {
 }
 const LAUNCHER = launcherFor();
 export const PING = path.join(HERE, "..", "skills", "autonomous", "scripts", "mcp-ping.mjs");
-// The launcher waits up to 2 min for the version's launch lock (it holds the input lock), 5 min for the app's lock and
-// 4 min for MCP, plus the side-by-side checks (revive.mjs REOPEN_STEPS_S, without the close); nothing holds the lock past this.
-export const LOCK_MS = 30 * 60 * 1000;
+// The launcher waits up to 2 min for the version's launch lock (it holds the input lock), up to 15 min for the app's lock
+// (launch.lockWaitMinutes at its longest; SPB-227) and 4 min for MCP, plus the side-by-side checks (revive.mjs REOPEN_STEPS_S, without the close); nothing holds the lock past this.
+export const LOCK_MS = 40 * 60 * 1000;
 // OPEN_ON_START_INPUT_LOCK_NAME: a test mutex in place of Global\agentic-input, for the suite's tests only. Honoured
 // only under node's test runner (NODE_TEST_CONTEXT) and only for a test mutex name (Global\agentic-input-test-...),
 // so it can't switch the real lock off in a session (review round 1).

@@ -241,10 +241,11 @@ function Get-LaunchWaitSeconds([switch]$UnderInputLock) {
 # Studio Pro listens on its port, putting the port back whenever another open Studio Pro of the version writes its row
 # over it (SPB-049: one that had just started did, 22 s after the next launch's write, and the new one came up on the
 # wrong port). It stops by itself once the port listens, when this launcher's process is gone, or after the launch's own
-# window ($script:PortGuardSeconds: the 5 min for the app's lock and 4 min for MCP, plus the run configuration); the
+# window ($script:PortGuardSeconds: the longest wait for the app's lock, launch.lockWaitMinutes' 15 min, and 4 min for
+# MCP, plus the run configuration); the
 # launchers also stop it in their finally (Stop-PortGuard), so a launch that fails or throws never leaves it rewriting
 # the port over the next launch's. Returns @{ proc; out } for Stop-PortGuard.
-$script:PortGuardSeconds = 570
+$script:PortGuardSeconds = 1170
 function Start-PortGuard([string]$Version, [int]$Port) {
   $out = Join-Path $env:TEMP "hold-mcp-port-$($Version -replace '[^\w.-]', '_')-$Port-$PID.txt"
   $guard = Join-Path $PSScriptRoot 'hold-mcp-port.mjs'
@@ -432,20 +433,53 @@ function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
 
 # Starts Studio Pro on the app and waits until its .mpr.lock is rewritten after the launch and names a live studiopro.
 # The started process can hand over to another, so the lock is trusted, not the PID Start-Process returns; a lock
-# left from an earlier session doesn't count. Returns the owning process. A stale lock is removed first (SPB-120).
-function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$Mpr, [string]$Name) {
+# left from an earlier session doesn't count. Returns the owning process, with LockSeconds: how long after the launch
+# the lock named it. A stale lock is removed first (SPB-120).
+# -LockWaitMinutes: how long to wait, counted from the launch (launch.mjs lockWaitMinutes, the project's
+# launch.lockWaitMinutes, default 10; SPB-227: 11.17.0 on studio-box-2 once took about 6 min 08 s to open an app, past the
+# old fixed 5). A timeout says how long it waited and whether the Studio Pro this launch started is still running.
+$script:AppLockWaitMinutes = 10
+# The most a caller may ask for (a day; the project setting stops at 15), so a huge value is refused before the start
+# instead of failing after it (review of SPB-226). And a Studio Pro of this launch that has stopped ends the wait early:
+# once none has run for $script:AppLockGoneGraceSeconds in a row (the started process can hand over to another, so a
+# short gap is allowed), the launch fails then, not at the end of the wait.
+$script:AppLockWaitMaxMinutes = 1440
+$script:AppLockGoneGraceSeconds = 30
+# The ids of the Studio Pros this launch started: the same studiopro.exe and not running before. -Processes is the list
+# (Get-Process studiopro), given so a test can hand in its own.
+function Get-LaunchedStudioPros([string]$StudioPro, [int[]]$Before, $Processes) {
+  $exe = [IO.Path]::GetFullPath($StudioPro)
+  @(@($Processes) | Where-Object { $_ -and @($Before) -notcontains $_.Id -and [string]::Equals("$($_.Path)", $exe, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { [int]$_.Id })
+}
+function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$Mpr, [string]$Name, [double]$LockWaitMinutes = $script:AppLockWaitMinutes) {
+  if ([double]::IsNaN($LockWaitMinutes) -or -not ($LockWaitMinutes -gt 0 -and $LockWaitMinutes -le $script:AppLockWaitMaxMinutes)) {
+    throw "Not launching ${Name}: the wait for its .mpr.lock must be more than 0 minutes and at most $($script:AppLockWaitMaxMinutes) (got $LockWaitMinutes)."
+  }
   $lock = "$Mpr.lock"
   Remove-StaleLock $Mpr $Name
+  $before = @(Get-Process studiopro -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
   $launched = Get-Date
   Start-StudioProProcess $StudioPro ((@($ArgList) + "`"$Mpr`"") -join ' ')
-  $deadline = (Get-Date).AddMinutes(5); $owner = $null
+  $deadline = $launched.AddMinutes($LockWaitMinutes); $owner = $null; $goneSince = $null; $gone = $false
   do {
     Start-Sleep -Seconds 3
     $fresh = (Test-Path -LiteralPath $lock) -and ((Get-Item -LiteralPath $lock -Force).LastWriteTime -ge $launched.AddSeconds(-2))
     if ($fresh) { $owner = Get-LockHolder $Mpr }
-  } until ($owner -or (Get-Date) -gt $deadline)
-  if (-not $owner) { throw "Timed out: $Name's .mpr.lock wasn't rewritten by a running Studio Pro after the launch" }
-  $owner
+    if (-not $owner) {
+      if (@(Get-LaunchedStudioPros $StudioPro $before (Get-Process studiopro -ErrorAction SilentlyContinue)).Count) { $goneSince = $null }
+      elseif (-not $goneSince) { $goneSince = Get-Date }
+      elseif (((Get-Date) - $goneSince).TotalSeconds -ge $script:AppLockGoneGraceSeconds) { $gone = $true }
+    }
+  } until ($owner -or $gone -or (Get-Date) -gt $deadline)
+  $seconds = [int]((Get-Date) - $launched).TotalSeconds
+  if (-not $owner) {
+    $mine = @(Get-LaunchedStudioPros $StudioPro $before (Get-Process studiopro -ErrorAction SilentlyContinue))
+    $still = if ($mine.Count) { "the Studio Pro this launch started (pid $($mine -join ', ')) is still running: it may still be opening the app; close it, or set a longer launch.lockWaitMinutes in .claude/mendix-project.json (up to 15), then launch again" }
+      else { "no Studio Pro this launch started is running" }
+    if ($gone) { throw "Studio Pro stopped $seconds s after the launch, before $Name's .mpr.lock named it: $still (it crashed or was closed; see its log)" }
+    throw "Timed out after $seconds s (lock wait $LockWaitMinutes min): $Name's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; $still"
+  }
+  $owner | Add-Member -NotePropertyName LockSeconds -NotePropertyValue $seconds -Force -PassThru
 }
 
 # What to do when Studio Pro is open but its MCP server doesn't answer: the server can start and then be disposed

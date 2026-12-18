@@ -53,7 +53,7 @@ if ($dry) {
   if ($lockState.state -eq 'stale') { "WhatIf: would remove the app's stale lock: $($lockState.why)" }
   $cmd = (@("`"$($p.studioPro)`"") + @($p.args) + @("`"$($p.mpr)`"")) -join ' '
   "WhatIf: would start $cmd"
-  "WhatIf: would wait up to 5 min for $name's .mpr.lock to name the new studiopro, then up to 4 min for MCP on port $($p.port) with the app open"
+  "WhatIf: would wait up to $($p.lockWaitMinutes) min after the launch for $name's .mpr.lock to name the new studiopro, then up to 4 min for MCP on port $($p.port) with the app open"
   if ($p.sideBySide) { "WhatIf: side by side, would keep the port setting at $($p.port) until the new Studio Pro listens (hold-mcp-port.mjs), then prove port $($p.port) is the new Studio Pro's own and that the version's other Studio Pros still serve their ports" }
   "WhatIf: then the session loads the mendix tools with ToolSearch (no /mcp needed)"
   exit 0
@@ -76,8 +76,8 @@ try {
   $guard = if ($p.sideBySide) { Start-PortGuard $p.version $p.port }
   $launchArgs = @($p.args)
   if ($p.modelPort) { $launchArgs += @(Get-ModelServiceArgs $p.modelApp $p.modelPort) }
-  $owner = Start-AppInStudioPro $p.studioPro $launchArgs $p.mpr $name
-  "lock: $name is held by studiopro pid $($owner.Id)"
+  $owner = Start-AppInStudioPro $p.studioPro $launchArgs $p.mpr $name $p.lockWaitMinutes
+  "lock: $name is held by studiopro pid $($owner.Id) ($($owner.LockSeconds) s after the launch)"
   $mcp = Wait-AppMcp $p.port
   $mcp.line
   foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { "  $g" } }

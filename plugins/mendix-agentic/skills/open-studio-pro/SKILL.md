@@ -75,7 +75,9 @@ after the other; a second one waits up to 10 minutes, or 2 under the input lock,
 runs every check again inside it (the app open, the port taken, the model service's token in use by
 another checkout of the app on a side-by-side version), backs up
 `%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\` beside it, sets that version's MCP
-port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new Studio Pro, then waits for
+port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new Studio Pro (up to 10 minutes from the start, or
+the project's `launch.lockWaitMinutes`, 1 to 15; it says how long the lock took, and a timeout says whether the Studio
+Pro it started is still running), then waits for
 the MCP server to answer with the app open. On a side-by-side version a port guard
 (`hold-mcp-port.mjs`) runs from the port write until the new Studio Pro listens, putting the port
 back whenever another open Studio Pro of the version writes its row over it (one that has just
@@ -153,7 +155,7 @@ Both steps hold the machine-wide input lock: while another agent holds it, nothi
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
 the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
-every wait at its limit about 36 minutes (40 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
+every wait at its limit about 46 minutes (50 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops Studio Pro, and anything unsaved in it is lost** (unless `--no-force`). Only the starter's setup of a new
 app runs it on its own: its model-structure step runs it after every module creation; its workspace check 3 runs it once

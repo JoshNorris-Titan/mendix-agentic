@@ -399,9 +399,13 @@ test("the launch waits for the version lock only briefly under the input lock, a
   // PortTableTries reads for the owner with pauses, after) and the guard's stop
   const { NETSH_SLOW_MS } = await load(path.join(ROOT, "skills", "studio-pro-authoring", "scripts", "lib", "app-identity.mjs"));
   const netsh = NETSH_SLOW_MS / 1000;
-  const appLockMin = num(/AddMinutes\((\d+)\); \$owner = \$null/), mcpMin = num(/function Wait-AppMcp\(\[int\]\$Port, \[int\]\$Minutes = (\d+)\)/);
+  // the app's lock at its longest (launch.lockWaitMinutes' maximum; SPB-227), the default being the launcher's own
+  const { LOCK_WAIT_MAX_MINUTES, LOCK_WAIT_DEFAULT_MINUTES } = await load(path.join(ROOT, "lib", "settings.mjs"));
+  assert.equal(num(/\$script:AppLockWaitMinutes = (\d+)/), LOCK_WAIT_DEFAULT_MINUTES);
+  assert.match(core, /\$deadline = \$launched\.AddMinutes\(\$LockWaitMinutes\); \$owner = \$null/);
+  const appLockMin = LOCK_WAIT_MAX_MINUTES, mcpMin = num(/function Wait-AppMcp\(\[int\]\$Port, \[int\]\$Minutes = (\d+)\)/);
   const tries = num(/\$script:PortTableTries = (\d+)/), pause = num(/\$script:PortTableRetryPauseSeconds = (\d+)/);
-  assert.ok(appLockMin === 5 && mcpMin === 4 && tries === 3 && pause === 5, `${appLockMin} ${mcpMin} ${tries} ${pause}`);
+  assert.ok(appLockMin === 15 && mcpMin === 4 && tries === 3 && pause === 5, `${appLockMin} ${mcpMin} ${tries} ${pause}`);
   const close = 120, launchChecks = 2 * 39, settingsAndStart = 30;
   const launch = launchChecks + locked + netsh + settingsAndStart + (appLockMin * 60 + 3) + (mcpMin * 60 + 5 + 45) + 15 + (tries * netsh + (tries - 1) * pause) + netsh;
   assert.ok(REOPEN_TIMEOUT_MS > (close + launch) * 1000 * 1.2, `revive: ${REOPEN_TIMEOUT_MS / 1000} s vs ${close + launch} s`);
@@ -410,8 +414,8 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const { REOPEN_STEPS_S } = await load(path.join(OSP, "revive.mjs"));
   assert.equal(REOPEN_WORST_CASE_S, Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0));
   assert.ok(REOPEN_WORST_CASE_S >= close + launch, `${REOPEN_WORST_CASE_S} vs ${close + launch}`);
-  // the guard's own limit is the launch's window: the app's lock and MCP, not more than 10 minutes
-  assert.ok(guardS >= 300 + 240 && guardS <= 600, `${guardS}`);
+  // the guard's own limit is the launch's window: the app's lock at its longest and MCP, not more than 20 minutes
+  assert.ok(guardS >= appLockMin * 60 + mcpMin * 60 && guardS <= 1200, `${guardS}`);
   assert.equal(lockedLaunch("x.ps1", "C:/w").env[UNDER_INPUT_LOCK_ENV], "1");
   if (!win) return;
   const ask = (pre) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `${pre}; . '${CORE}'; "$(Get-LaunchWaitSeconds) $(Get-LaunchWaitSeconds -UnderInputLock)"`], { encoding: "utf8", env: { ...process.env, [UNDER_INPUT_LOCK_ENV]: "" } }).stdout.trim();

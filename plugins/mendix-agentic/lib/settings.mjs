@@ -70,6 +70,10 @@ export const FLOOR = [
 ];
 
 
+// The wait for Studio Pro to open the app (launch.lockWaitMinutes): its default and its longest (SPB-227).
+export const LOCK_WAIT_DEFAULT_MINUTES = 10;
+export const LOCK_WAIT_MAX_MINUTES = 15;
+
 // Every field on the approved list, with its default for an existing project. `kind` checks the value.
 function defaults(home) {
   return {
@@ -166,6 +170,9 @@ function defaults(home) {
     "screenDemo.hide": { value: [], kind: "strings" },
     "screenDemo.mask": { value: {}, kind: "textMap" },
     reservedPorts: { value: [], kind: "ports" },
+    // How long a launch waits, from the start, for Studio Pro to open the app (its .mpr.lock), in whole minutes from 1 to
+    // LOCK_WAIT_MAX_MINUTES (launch-core.ps1 Start-AppInStudioPro; SPB-227). The longest is what revive and open-on-start allow for.
+    "launch.lockWaitMinutes": { value: LOCK_WAIT_DEFAULT_MINUTES, kind: "lockWait" },
     // Trust the workspace in Claude Code (lib/workspace-trust.mjs, run by kickoff), so a session there gets the
     // project's permissions.allow. On by default, unlike other new settings: Josh's decision (SPB-103, SPB-105).
     // false: the suite never trusts it. A value that isn't true or false counts as false (wrongIs), so a typo never
@@ -184,6 +191,7 @@ const KINDS = {
   text: (v) => typeof v === "string",
   boolean: (v) => typeof v === "boolean",
   port: isPort,
+  lockWait: (v) => Number.isInteger(v) && v >= 1 && v <= LOCK_WAIT_MAX_MINUTES,
   number: (v) => typeof v === "number" && Number.isFinite(v) && v >= 0,
   ports: (v) => Array.isArray(v) && v.every(isPort),
   strings: (v) => Array.isArray(v) && v.every(nonEmpty),
@@ -195,7 +203,7 @@ const KINDS = {
 };
 const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
 const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
-  string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
+  string: "a non-empty text", text: "a text", lockWait: `a whole number of minutes from 1 to ${LOCK_WAIT_MAX_MINUTES}`, number: "a number", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
   strings: "a list of non-empty texts", marker: '{ "path", "contains" }',
   skip: `a list of ${SKIPPABLE.join(", ")}`,
   unitFolder: '"<Module>/<folder path>", for example "Core/995. Unit Tests"', checks: 'a list of { "name", "run", "cwd" }',
