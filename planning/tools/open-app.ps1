@@ -8,7 +8,7 @@
 # live studiopro process, clicking "Sign In Later" if Studio Pro's sign-in window shows (SPB-022); wait until the MCP port answers with the app open (mcp-ping.mjs);
 # side by side, prove the port is the new Studio Pro's own and the version's others kept theirs; release the lock.
 # Usage: powershell -File planning\tools\open-app.ps1 -App <any key in apps.json: throwaway, brookfield, starter, starter-rehearsal, proof, brookfield-proof, tt-proof, ameristar-proof> [-ExtraArgs '--flag1 --flag2'] [-LockWaitMinutes <n>] [-WhatIf] [-Config <apps.json>]
-#   -LockWaitMinutes is how long to wait, from the launch, for the app's .mpr.lock (default 10; SPB-226: 11.17.0 on
+#   -LockWaitMinutes is how long to wait, from the launch, for the app's .mpr.lock (default 10, at most 15; SPB-226: 11.17.0 on
 #   studio-box-2 took about 6 minutes to open spb-072-proof, past the old fixed 5).
 #   -WhatIf runs the read-only checks and prints where each setting came from and what it would do; it writes and starts nothing.
 #   -Config reads another apps.json (open-app.test.mjs uses one); the default is the one next to this script.
@@ -21,7 +21,7 @@
 # written as 8895.0 is taken differently from the suite's launch.mjs; and the
 # model-port clash check compares with apps.json's MCP port, not the project's mcpPort.
 [CmdletBinding(SupportsShouldProcess = $true)]
-param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [Nullable[double]]$LockWaitMinutes)
+param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [string]$LockWaitMinutes = '')
 $ErrorActionPreference = 'Stop'
 # a dry run stops before the first write itself; past here -WhatIf would only make the read-only cmdlets chatter
 $dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
@@ -36,11 +36,13 @@ if (-not $a) { throw "No app '$App' in $Config (known: $(($cfg.apps.PSObject.Pro
 function Stop-OpenApp([string]$Message) { [Console]::Error.WriteLine("open-app: $Message"); exit 1 }
 # an entry with no "mpr" (or one that isn't a path) has nothing to open (SPB-122: it used to stop on a PowerShell error, exit 0)
 if (-not ($a.mpr -is [string] -and $a.mpr.Trim())) { Stop-OpenApp "$App in $Config has no `"mpr`"; give it the full path of the app's .mpr file" }
-# the lock wait (lock-wait.ps1): its default is $script:LockWaitDefaultMinutes; 0 or less, or more than a day, is refused
+# the lock wait (lock-wait.ps1): its default is $script:LockWaitDefaultMinutes; 0 or less, more than 15 (the port guard's window), or not a number is refused
 # here, before anything is written or started (review of SPB-226)
 . (Join-Path $here 'lock-wait.ps1')
-if ($null -eq $LockWaitMinutes) { $LockWaitMinutes = $script:LockWaitDefaultMinutes }
+# taken as text, so a value that isn't a number is the same one-line refusal, not a binding error (review round 2)
+if ($LockWaitMinutes -eq '') { $LockWaitMinutes = $script:LockWaitDefaultMinutes }
 $badWait = Get-LockWaitProblem $LockWaitMinutes; if ($badWait) { Stop-OpenApp $badWait }
+$LockWaitMinutes = [double]::Parse("$LockWaitMinutes", [Globalization.CultureInfo]::InvariantCulture)
 $mprFromHome = $a.mpr -match '^~([\\/]|$)'
 function Resolve-Home([string]$p) {
   if ($p -notmatch '^~([\\/]|$)') { return $p }

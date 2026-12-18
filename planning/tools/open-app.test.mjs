@@ -481,16 +481,22 @@ test("Wait-AppLock's failures: still running, none running, and stopped early; o
   });
 });
 
-test("the lock wait takes more than 0 and at most a day; the sign-in click is tried through the lock and MCP waits", () => {
-  const probs = runLockWait(`foreach ($m in @(0, -5, 1e10, [double]::PositiveInfinity, [double]::NaN, 1441, 'x')) { "$m=$([bool](Get-LockWaitProblem $m))" }\n` +
-    `foreach ($m in @(0.01, 10, 1440)) { "$m=$([bool](Get-LockWaitProblem $m))" }`);
-  assert.equal(probs.split(/\r?\n/).join(" "), "0=True -5=True 10000000000=True Infinity=True NaN=True 1441=True x=True 0.01=False 10=False 1440=False");
+test("the lock wait takes a number more than 0 and at most 15; the sign-in click is tried through the lock and MCP waits", () => {
+  const probs = runLockWait(`foreach ($m in @(0, -5, 1e10, [double]::PositiveInfinity, [double]::NaN, 16, 'x', '', 'NaN', '1e10')) { "$m=$([bool](Get-LockWaitProblem $m))" }\n` +
+    `foreach ($m in @(0.01, 10, 15, '15', ' 2.5 ')) { "$m=$([bool](Get-LockWaitProblem $m))" }`);
+  assert.equal(probs.split(/\r?\n/).join(" "), "0=True -5=True 10000000000=True Infinity=True NaN=True 16=True x=True =True NaN=True 1e10=True 0.01=False 10=False 15=False 15=False  2.5 =False");
+  // review round 2: the longest wait fits the port guard open-app.ps1 starts (launch-core.ps1), with the MCP wait after it
+  const core = fs.readFileSync(path.join(here, "..", "..", "plugins", "mendix-agentic", "skills", "open-studio-pro", "scripts", "launch-core.ps1"), "utf8");
+  const guardS = Number(core.match(/\$script:PortGuardSeconds = (\d+)/)[1]);
+  const [max, mcp] = runLockWait('"$script:LockWaitMaxMinutes $script:McpWaitMinutes"').split(" ").map(Number);
+  assert.equal(max, 15);
+  assert.ok(guardS >= (max + mcp) * 60, `the port guard (${guardS} s) outlasts the longest lock wait and the MCP wait (${(max + mcp) * 60} s)`);
   // review of SPB-226: the click stopped at a fixed 9 minutes, inside a longer lock wait
   const at = runLockWait("$l = Get-Date '2026-12-18T10:00:00'; foreach ($m in 10, 15, 60) { (Get-SignInDeadline $l $m).ToString('HH:mm') }");
   assert.equal(at.split(/\r?\n/).join(" "), "10:14 10:19 11:04");
 });
 
-test("open-app.ps1 waits -LockWaitMinutes (default 10) through Wait-AppLock, refuses 0 and more than a day before anything starts", () => {
+test("open-app.ps1 waits -LockWaitMinutes (default 10) through Wait-AppLock, refuses 0, more than 15 and text in one line before anything starts", () => {
   withFixture({}, (f) => {
     const run = (...extra) => spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", "proof", "-Config", f.config, ...extra, "-WhatIf"],
       { encoding: "utf8", cwd: f.root, env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...own(f) } });
@@ -498,17 +504,19 @@ test("open-app.ps1 waits -LockWaitMinutes (default 10) through Wait-AppLock, ref
     assert.equal(dflt.status, 0, dflt.stdout + dflt.stderr);
     assert.match(dflt.stdout, /WhatIf: would wait up to 10 min after the launch for proof's \.mpr\.lock/);
     assert.match(run("-LockWaitMinutes", "15").stdout, /would wait up to 15 min/);
-    for (const bad of ["0", "-1", "1e10", "1441"]) {
+    for (const bad of ["0", "-1", "1e10", "16", "30", "1441", "text", "NaN", "Infinity"]) {
       const r = run("-LockWaitMinutes", bad);
       assert.equal(r.status, 1, `${bad}: ${r.stdout}${r.stderr}`);
-      assert.match(r.stderr, /^open-app: -LockWaitMinutes must be more than 0 and at most 1440 \(a day\)/m, bad);
+      assert.match(r.stderr, /^open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got /m, bad);
+      assert.doesNotMatch(r.stderr, /Cannot process argument|ParameterBindingException/, bad);
+      assert.equal(r.stderr.trim().split(/\r?\n/).length, 1, `one line: ${r.stderr}`);
       assert.doesNotMatch(r.stdout, /WhatIf: would start/, bad);
     }
   });
   const s = fs.readFileSync(script, "utf8");
   assert.match(s, /\. \(Join-Path \$here 'lock-wait\.ps1'\)/);
-  assert.match(s, /\[Nullable\[double\]\]\$LockWaitMinutes\)/, "one default, lock-wait.ps1's");
-  assert.match(s, /if \(\$null -eq \$LockWaitMinutes\) \{ \$LockWaitMinutes = \$script:LockWaitDefaultMinutes \}/);
+  assert.match(s, /\[string\]\$LockWaitMinutes = ''\)/, "taken as text, so a bad value is a refusal, not a binding error");
+  assert.match(s, /if \(\$LockWaitMinutes -eq ''\) \{ \$LockWaitMinutes = \$script:LockWaitDefaultMinutes \}/, "one default, lock-wait.ps1's");
   assert.match(s, /Wait-AppLock -App \$App -Mpr \$a\.mpr -Version \$version -Launched \$launched -Minutes \$LockWaitMinutes -Before \$before /);
   assert.match(s, /if \(-not \$owner\) \{ Remove-TokenFiles; throw \$waited\.message \}/);
   assert.match(s, /\$signInDeadline = Get-SignInDeadline \$launched \$LockWaitMinutes/);

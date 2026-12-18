@@ -3,20 +3,24 @@
 # SPB-226: Studio Pro 11.17.0 on studio-box-2 took about 6 minutes from start to the app open (log.txt: started
 # 08:59:22, "has started" 09:04:50, project opened 09:05:30), past the old fixed 5-minute wait, so the wait is a setting.
 $script:LockWaitDefaultMinutes = 10
-# the most -LockWaitMinutes takes: a day (review of SPB-226: a huge value passed a "more than 0" check, then AddMinutes
-# threw after Studio Pro had started)
-$script:LockWaitMaxMinutes = 1440
+# the most -LockWaitMinutes takes: 15, as the suite's launch.lockWaitMinutes, since the port guard open-app.ps1 starts
+# (launch-core.ps1 $script:PortGuardSeconds) is sized for that (review round 2 of SPB-226; round 1: a huge value passed a
+# "more than 0" check, then AddMinutes threw after Studio Pro had started)
+$script:LockWaitMaxMinutes = 15
 # how long no Studio Pro started by this launch may be seen running before the wait gives up early: one that crashed
-# shouldn't cost the whole wait, but the started process can hand over to another, so a short gap is allowed
+# shouldn't cost the whole wait, but the started process can hand over to another, so a short gap is allowed.
+# Known limit: a handover whose gap is longer than this reads as a crash, the launch fails (open-app.ps1 removes the
+# token file) while the new Studio Pro may still open the app; close it and open again.
 $script:LockWaitGoneGraceSeconds = 30
 # after the lock, open-app.ps1 waits up to this long for MCP; the "Sign In Later" click is tried until both waits end
 $script:McpWaitMinutes = 4
 
-# Why a lock wait can't be used, as one line, or $null when it can: a number of minutes above 0, at most a day.
+# Why a lock wait can't be used, as one line, or $null when it can: a number of minutes above 0, at most 15. Text that
+# isn't a number is refused the same way (review round 2 of SPB-226).
 function Get-LockWaitProblem($Minutes) {
-  $m = $Minutes -as [double]
+  $m = if ($Minutes -is [string]) { $d = 0.0; if ([double]::TryParse($Minutes.Trim(), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$d)) { $d } else { $null } } else { $Minutes -as [double] }
   if ($null -eq $m -or [double]::IsNaN($m) -or [double]::IsInfinity($m) -or $m -le 0 -or $m -gt $script:LockWaitMaxMinutes) {
-    return "-LockWaitMinutes must be more than 0 and at most $($script:LockWaitMaxMinutes) (a day); got $Minutes"
+    return "-LockWaitMinutes must be a number of minutes more than 0 and at most $($script:LockWaitMaxMinutes); got $Minutes"
   }
   $null
 }
