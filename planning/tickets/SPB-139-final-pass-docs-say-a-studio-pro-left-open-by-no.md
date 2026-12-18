@@ -2,7 +2,7 @@
 id: SPB-139
 title: Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

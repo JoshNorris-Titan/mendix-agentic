@@ -2,7 +2,7 @@
 id: SPB-195
 title: "Re-running setup.mjs drops autonomous settings it doesn't write"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-147
 title: "Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

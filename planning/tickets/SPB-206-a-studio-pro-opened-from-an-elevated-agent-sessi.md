@@ -2,7 +2,7 @@
 id: SPB-206
 title: A Studio Pro opened from an elevated agent session blocks the sign-in opener
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: S

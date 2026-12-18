@@ -2,7 +2,7 @@
 id: SPB-199
 title: "close-app.ps1 can't close the throwaway or other planning apps"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

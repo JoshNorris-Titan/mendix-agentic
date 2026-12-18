@@ -2,7 +2,7 @@
 id: SPB-129
 title: Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: 

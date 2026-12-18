@@ -2,7 +2,7 @@
 id: SPB-122
 title: "Planning tools' loose ends from SPB-090, 094, 096 and 100"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: 

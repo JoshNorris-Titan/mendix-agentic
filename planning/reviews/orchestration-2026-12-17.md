@@ -149,3 +149,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - B review: bounds too loose (25 s slow stop and 20 s graces now pass; old tests caught them), lock wait unbounded, double takeover, pair-1 evidence invalid, retry trade unstated. Sent back (round 1).
 - RELEASE 2.36.0 / starter 2.3.3 started now (lock taken), without B: B is tests-only, no project-visible change, merges after and ships next release.
 - Release tests 2.36.0: 1076 tests, 1069 pass, 1 fail (SPB-172 recorder lag; passes alone), 6 skipped.
+- RELEASED 2.36.0 / starter 2.3.3 (d55fc27; main, release, both tags). CLOSED SPB-113, 122, 128, 129, 131, 139, 143, 147, 195, 196, 199, 206, 207 (finish: nothing unblocked or invalidated). Filed SPB-208..213. Changelog review running. Left: SPB-198 (tests-only, next release).

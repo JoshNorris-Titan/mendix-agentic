@@ -2,7 +2,7 @@
 id: SPB-196
 title: "Prune the machine's workspace list of folders that are gone"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

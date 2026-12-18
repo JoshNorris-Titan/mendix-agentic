@@ -2,7 +2,7 @@
 id: SPB-207
 title: Two suite docs misdescribe the setup lock wait and a re-tier wording
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S
