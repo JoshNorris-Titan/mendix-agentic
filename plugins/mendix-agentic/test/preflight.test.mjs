@@ -421,6 +421,8 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
     const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
     fs.mkdirSync(path.join(w.app, ".claude"));
+    // a file in it: a folder with no file in it is shown, not warned (SPB-218)
+    fs.writeFileSync(path.join(w.app, ".claude", "settings.json"), "{}");
     fs.writeFileSync(path.join(w.app, "CLAUDE.md"), "x");
     const alone = NO_LIST;
     const r = doctor(w.ws, project, alone);
@@ -523,6 +525,82 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
     assert.match(text, /WARN  agent settings inside the checkout: \.claude /);
   } finally {
     w.done();
+  }
+});
+
+// SPB-218: Claude Code makes .claude/agent-memory/<agent>/ in a checkout a session ran in; with no file in it, git can't
+// commit it, so it is shown, not warned. A file written there warns again, and so does a folder holding a file.
+test("workspace doctor: an agent settings folder with no file in it is shown, not warned; a file in it warns", async () => {
+  const { doctor, holdsFiles } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+  const w = workspace({ mcpPort: 7796 });
+  try {
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
+    const mem = path.join(w.app, ".claude", "agent-memory", "mendix-agentic-model-reviewer");
+    fs.mkdirSync(mem, { recursive: true });
+    fs.mkdirSync(path.join(w.app, ".cursor"));
+    assert.equal(holdsFiles(path.join(w.app, ".claude")), false);
+    let r = doctor(w.ws, project, NO_LIST);
+    let text = r.lines.join("\n");
+    assert.equal(r.bad, 0, text);
+    assert.match(text, /--    empty agent settings folder inside the checkout: \.claude \(no file in it, so git ships nothing yet\. A file written there would ship: .*model reviewer's memory folder .*Run sessions from the workspace folder; the empty folder can be deleted\)/);
+    assert.match(text, /--    empty agent settings folder inside the checkout: \.cursor /);
+    assert.match(text, /ok    no stray agent settings inside the checkout/);
+    fs.writeFileSync(path.join(mem, "MEMORY.md"), "x");
+    assert.equal(holdsFiles(path.join(w.app, ".claude")), true);
+    r = doctor(w.ws, project, NO_LIST);
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.match(text, /WARN  agent settings inside the checkout: \.claude /);
+    assert.doesNotMatch(text, /empty agent settings folder inside the checkout: \.claude/);
+    // a file, empty or not, is a file
+    fs.writeFileSync(path.join(w.app, "AGENTS.md"), "");
+    assert.equal(holdsFiles(path.join(w.app, "AGENTS.md")), true);
+    assert.match(doctor(w.ws, project, NO_LIST).lines.join("\n"), /WARN  agent settings inside the checkout: AGENTS\.md/);
+  } finally {
+    w.done();
+  }
+});
+
+// review of SPB-218: SVN versions empty folders, so the empty-folder rule holds only in a checkout that is its own git
+// repo; a checkout with no repo of its own (SVN, or a folder of the workspace's repo) still warns
+test("workspace doctor: an empty agent folder still warns in a checkout that isn't its own git repo", async () => {
+  const { doctor, ownGitRepo } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+  const w = workspace({ mcpPort: 7796 });
+  try {
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
+    fs.mkdirSync(path.join(w.app, ".claude", "agent-memory", "x"), { recursive: true });
+    assert.equal(ownGitRepo(w.app), true);
+    assert.equal(doctor(w.ws, project, NO_LIST).bad, 0);
+    // the checkout's own repo gone (as in an SVN checkout): the empty folder would be versioned, so it warns
+    fs.rmSync(path.join(w.app, ".git"), { recursive: true, force: true });
+    fs.mkdirSync(path.join(w.app, ".svn"));
+    assert.equal(ownGitRepo(w.app), false);
+    const r = doctor(w.ws, project, NO_LIST);
+    const text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.match(text, /WARN  agent settings inside the checkout: \.claude /);
+    assert.doesNotMatch(text, /empty agent settings folder/);
+  } finally {
+    w.done();
+  }
+});
+
+// review of SPB-218: a very deep empty tree is walked without recursion, so it can't overflow the stack
+test("workspace doctor: holdsFiles walks a very deep empty tree without overflowing the stack", async () => {
+  const { holdsFiles } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb218-deep-"));
+  try {
+    // 3,000 levels overflowed the old recursive walk (Node makes paths past MAX_PATH itself)
+    let p = root;
+    for (let i = 0; i < 3000; i++) p = path.join(p, "d");
+    fs.mkdirSync(p, { recursive: true });
+    assert.equal(holdsFiles(root), false);
+    fs.writeFileSync(path.join(p, "f"), "x");
+    assert.equal(holdsFiles(root), true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 

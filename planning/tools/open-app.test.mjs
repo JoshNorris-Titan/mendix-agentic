@@ -524,3 +524,31 @@ test("open-app.ps1 waits -LockWaitMinutes (default 10) through Wait-AppLock, ref
   // the wait is refused before the first write: its check comes before anything is started
   assert.ok(s.indexOf("Get-LockWaitProblem $LockWaitMinutes") < s.indexOf("Start-StudioProProcess $studioPro"));
 });
+
+// SPB-217: a missing .mpr names the machines apps.json keeps the copy on, and this machine by the same kind of label
+// (apps.json "machines": computer name -> label), never its computer name beside labels; with no "hosts", as before
+test("a missing .mpr names the machines apps.json's hosts keep the copy on, and this machine by its label", () => {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    const missing = path.join(f.root, "elsewhere", "App.mpr");
+    cfg.apps.away = { mpr: missing, port: 7795, args: [], hosts: ["laptop", "studio-box-1"] };
+    cfg.apps.bare = { mpr: missing, port: 7795, args: [] };
+    const write = (machines) => fs.writeFileSync(f.config, JSON.stringify({ ...cfg, machines }));
+    const flat = (r) => r.out.replace(/\s+/g, " ");
+    // the computer name is given by the test, so the result is the same on every machine
+    const pc = { COMPUTERNAME: "SPB-TEST-PC" };
+    write({ "SPB-TEST-PC": "studio-box-2", OTHER: "laptop" });
+    const away = whatIf(f, "away", pc);
+    assert.equal(away.status, 1, away.out);
+    assert.ok(flat(away).includes(`isn't at ${missing}; apps.json keeps away on laptop, studio-box-1, and this is studio-box-2; fix`), away.out);
+    assert.doesNotMatch(away.out, /SPB-TEST-PC/, "the label, not the computer name");
+    // a machine the table doesn't name says so, by its computer name
+    write({ OTHER: "laptop" });
+    assert.ok(flat(whatIf(f, "away", pc)).includes("and this is SPB-TEST-PC (not in apps.json's machines); fix"));
+    write(undefined);
+    assert.ok(flat(whatIf(f, "away", pc)).includes("and this is SPB-TEST-PC (not in apps.json's machines); fix"));
+    const bare = whatIf(f, "bare", pc);
+    assert.equal(bare.status, 1, bare.out);
+    assert.doesNotMatch(bare.out, /keeps bare on/);
+  });
+});
