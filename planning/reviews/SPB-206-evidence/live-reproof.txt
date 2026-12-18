@@ -1,0 +1,23 @@
+﻿== SPB-206 live re-proof (2026-12-18T02:45:00), DESKTOP-7AKO0SC, worktree at 16611ab
+this session: Mandatory Label\High Mandatory Level Label S-1-16-12288 
+start tasks before: 0
+before: studiopro pid 3396 [Titan Time (Main line ('main'), Git)]
+== 1. open-app.ps1 -App throwaway (2026-12-18T02:45:02)
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway from the apps.json key
+side by side: Studio Pro 11.12.6 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-18T08-45-04-869Z.bak"}
+model service: 127.0.0.1:8797, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: throwaway is held by studiopro pid 19732
+mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+exit 0 (2026-12-18T02:46:55)
+integrity of studiopro pid 19732: Medium (0x2000)
+pid 3396 integrity: Medium
+pid 19732 integrity: Medium
+token file's token is on pid 19732's command line (so it is this launch's): True
+== 2. searching for this launch's token (plain and base64), events since 2026-12-18T02:45:00 and the whole of each log
+Windows PowerShell : 1982 events read, 0 with the token
+Microsoft-Windows-PowerShell/Operational : 1546 events read, 0 with the token
+Microsoft-Windows-TaskScheduler/Operational : 0 events read, 0 with the token
+System : 3963 events read, 0 with the token
+Application : 2069 events read, 0 with the token
