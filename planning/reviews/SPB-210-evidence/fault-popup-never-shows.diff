@@ -1,0 +1,13 @@
+diff --git a/plugins/mendix-agentic/test/fixtures/screen-demo-app/server.mjs b/plugins/mendix-agentic/test/fixtures/screen-demo-app/server.mjs
+index 7a80635..0a7656d 100644
+--- a/plugins/mendix-agentic/test/fixtures/screen-demo-app/server.mjs
++++ b/plugins/mendix-agentic/test/fixtures/screen-demo-app/server.mjs
+@@ -144,7 +144,7 @@ function wireHome() {
+   };
+   pin.onblur = () => { list.style.display = "none"; };
+   for (const r of document.querySelectorAll(".mx-name-rbKind input")) r.onchange = () => xas({ action: "executeaction", params: { actionname: "Fixture.OCH_Kind_Save" } });
+-  $(".mx-name-btnNew").onclick = () => {
++  $(".mx-name-btnNew").onclick = () => { return; /* SPB-210 fault: the popup never shows */
+     document.body.insertAdjacentHTML("beforeend", '<div class="mx-underlay"></div><div class="modal-dialog"><div class="modal-header">New week</div><div class="modal-body"><div class="mx-name-txtName"><input></div></div><div class="modal-footer"><button class="mx-name-btnCancel">Cancel</button><button class="mx-name-btnSave">Save</button></div></div>');
+     const close = () => { document.querySelector(".modal-dialog").remove(); document.querySelector(".mx-underlay").remove(); };
+     document.querySelector(".mx-name-btnSave").onclick = async () => {

@@ -1,0 +1,282 @@
+﻿===== C:\Users\Josh\Mendix\Ameristar Orion X -- doctor 2.36.0 (released, has the review-port check)
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, autonomous.reviewPort 8810, autonomous.modelPort 8790, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+1 warning(s).
+
+exit 1
+===== C:\Users\Josh\Mendix\Ameristar Orion X -- doctor 2.34.2 (installed for this workspace)
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, autonomous.reviewPort 8810, autonomous.modelPort 8790, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+1 warning(s).
+
+exit 1
+===== C:\Users\Josh\Mendix\Titan Time -- doctor 2.36.0 (released, has the review-port check)
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  --    kept inside the checkout on purpose: CLAUDE.md (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: AGENTS.md
+  --    kept inside the checkout on purpose: .claude (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .mcp.json
+  ok    no stray agent settings inside the checkout
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  ok    main is open in Studio Pro, pid 3396
+  ok    port 7782 is served by that same Studio Pro
+  --    module or marker check skipped: no connection
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\Titan Time -- doctor 2.34.2 (installed for this workspace)
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  --    kept inside the checkout on purpose: CLAUDE.md (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: AGENTS.md
+  --    kept inside the checkout on purpose: .claude (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .mcp.json
+  ok    no stray agent settings inside the checkout
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  ok    main is open in Studio Pro, pid 3396
+  ok    port 7782 is served by that same Studio Pro
+  --    module or marker check skipped: no connection
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\Talon Scheduler -- doctor 2.36.0 (released, has the review-port check)
+# Talon Scheduler
+== ports ==
+  ok    ports mcpPort 7791, autonomous.reviewPort 8812, autonomous.modelPort 8791, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7791/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Talon Scheduler.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7791 (or it can't be read on this system)
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\Talon Scheduler -- doctor 2.34.2 (installed for this workspace)
+# Talon Scheduler
+== ports ==
+  ok    ports mcpPort 7791, autonomous.reviewPort 8812, autonomous.modelPort 8791, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7791/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Talon Scheduler.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7791 (or it can't be read on this system)
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\Purchasing -- doctor 2.36.0 (released, has the review-port check)
+# Purchasing
+== ports ==
+  ok    ports mcpPort 7783, autonomous.reviewPort 8818, autonomous.modelPort 8783, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7783/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Purchasing.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: CLAUDE.md
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7783 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\Purchasing -- doctor 2.34.2 (installed for this workspace)
+# Purchasing
+== ports ==
+  ok    ports mcpPort 7783, autonomous.reviewPort 8818, autonomous.modelPort 8783, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7783/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Purchasing.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: CLAUDE.md
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7783 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\WebCoQuote -- doctor 2.36.0 (released, has the review-port check)
+# WebCoQuote
+== ports ==
+  ok    ports mcpPort 7787, autonomous.reviewPort 8813, autonomous.modelPort 8787, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7787/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Sales.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    Sales-main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7787 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\WebCoQuote -- doctor 2.34.2 (installed for this workspace)
+# WebCoQuote
+== ports ==
+  ok    ports mcpPort 7787, autonomous.reviewPort 8813, autonomous.modelPort 8787, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7787/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Sales.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    Sales-main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7787 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\spb-1115-proof -- doctor 2.36.0 (released, has the review-port check)
+# Ameristar Orion X 11.15 proof (spb-1115-proof)
+== ports ==
+  ok    ports mcpPort 7793, autonomous.reviewPort 8815, autonomous.modelPort 8793, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7793/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7793 (or it can't be read on this system)
+1 warning(s).
+
+exit 1
+===== C:\Users\Josh\Mendix\spb-072-proof -- doctor 2.36.0 (released, has the review-port check)
+# Ameristar Orion X 11.17 proof (SPB-072)
+== ports ==
+  ok    ports mcpPort 7800, autonomous.reviewPort 8816, autonomous.modelPort 8802, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7800/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch ticket/SPB-153-proof2
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    ameristar is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7800 (or it can't be read on this system)
+All clear.
+
+exit 0
+===== C:\Users\Josh\Mendix\spb-1115-proof-b -- doctor 2.36.0 (released, has the review-port check)
+# Ameristar 11.15 second copy (SPB-093)
+== ports ==
+  ok    ports mcpPort 7803, autonomous.reviewPort 8814, autonomous.modelPort 8804, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7803/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7803 (or it can't be read on this system)
+1 warning(s).
+
+exit 1

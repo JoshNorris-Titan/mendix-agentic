@@ -1,0 +1,27 @@
+SPB-205: Talon Scheduler's review page forward on the laptop (codingjosh), 2026-12-18, done over SSH from studio-box-2
+
+Where the forwards are set
+- Not ~/.ssh/config, not netsh portproxy, not a scheduled task. They are the Workflow app's host forwards:
+  C:\Users\Josh\AppData\Local\workflow\hosts.json, key "ports" on the studio-box-1 and studio-box-2 hosts.
+  Workflow (wf-tui) turns each entry into an ssh -L at 10000 x host position + port (crates/wf-tui/src/hosts/mod.rs,
+  PORT_STEP = 10_000), so studio-box-1's 8810 is the laptop's 18810 and studio-box-2's is 28810.
+- Live relay processes before the change (Get-CimInstance Win32_Process, ssh.exe):
+  ssh ... -L 18080:127.0.0.1:8080 -L 17796:127.0.0.1:7796 -L 18081:127.0.0.1:8081 -L 18810:127.0.0.1:8810 -L 18000:127.0.0.1:8000 studio-box-1 "...wf-daemon.exe relay"
+  ssh ... -L 28080:127.0.0.1:8080 -L 27796:127.0.0.1:7796 -L 28081:127.0.0.1:8081 -L 28810:127.0.0.1:8810 -L 28000:127.0.0.1:8000 studio-box-2 "...wf-daemon.exe relay"
+
+Change (backup first: C:\Users\Josh\AppData\Local\workflow\hosts.json.bak-spb205-20261218)
+- before: "ports": [8080, 7796, 8081, 8810, 8000]   (both box hosts)
+- after:  "ports": [8080, 7796, 8081, 8810, 8812, 8000]   (both box hosts; file still parses as JSON)
+- Result once Workflow restarts: localhost:18812 -> studio-box-1:8812 and localhost:28812 -> studio-box-2:8812 (Talon's
+  review pages). 18810/28810 are kept and now reach the boxes' 8810, Ameristar Orion X's review pages.
+- Workflow reads hosts.json once, at startup (hosts/mod.rs: "The file is read once, at startup"), so the running relay
+  keeps its old -L list until Workflow is restarted. It was not restarted (not a process this session started).
+
+Proof of the route (processes started and stopped by this session)
+- Talon's review server was not running on studio-box-2 (curl 127.0.0.1:8812 and :8810 on box 2: no answer).
+- Started a throwaway python http.server on studio-box-2 127.0.0.1:8812 serving one probe line, and on the laptop a
+  temporary `ssh -N -o ExitOnForwardFailure=yes -L 28812:127.0.0.1:8812 studio-box-2` (the same forward Workflow will make).
+  Laptop listener: 127.0.0.1:28812 and ::1:28812 owned by the temporary ssh.
+  GET http://127.0.0.1:28812/ on the laptop -> 200: "SPB-205 route probe on studio-box-2:8812"
+- Both stopped afterwards. Laptop ports 18812/28812 were free before (listener table showed none).
+- studio-box-1's forward is the same edit; its end wasn't probed (box 1 refuses this box's SSH key).

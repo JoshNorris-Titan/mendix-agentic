@@ -1,0 +1,7 @@
+== 2026-12-18T14:45:17Z Routes 2 and 4: the model service and the checkout on disk (lib/project-security.mjs), throwaway open in 11.12.6
+$ node routes.mjs <worktree>/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/project-security.mjs
+model service (app throwaway): OK in 1094 ms from the model service (127.0.0.1:8797, throwaway)
+[{"name":"Administrator","moduleRoles":["System.Administrator","Administration.Administrator","MyFirstModule.User"]},{"name":"User","moduleRoles":["Administration.User","FeedbackModule.User","System.User","MyFirstModule.User"]}]
+checkout on disk: OK in 286 ms from the checkout on disk (C:\Users\josh52\Mendix\spb-throwaway\mprcontents\bd\6f\bd6f65bd-2393-539d-9388-4684a54d0646.mxunit; the last save)
+[{"name":"Administrator","moduleRoles":["System.Administrator","Administration.Administrator","MyFirstModule.User"]},{"name":"User","moduleRoles":["Administration.User","FeedbackModule.User","System.User","MyFirstModule.User"]}]
+[exit 0]
