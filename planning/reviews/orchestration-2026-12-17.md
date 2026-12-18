@@ -173,3 +173,8 @@ patch-file route; SPB-197 by new ports, nothing deleted). Earlier answers carry 
 Held: 201 (Josh signs in), 203 (needs 201/202), 204 (box 1 install.ps1 first), 200 (waits on a sighting / Team Server),
 075 (waits on next 11.12 sweep timeout), 117 if WebCoQuote < 2.27. Release at the end: suite 2.37.0 (starter only if
 its files change).
+
+### Wave 3 progress
+- H done: 121, 202 in-review (no code); 197 box-2 part; apps.json ameristar-1115-proof port 7793; research note added. Filed 216-218.
+- I done: 205, 208, 117, 197 laptop part, all in-review; CLAUDE.md forward ports updated. Filed 219-221. Needs Josh: restart Workflow on laptop (18812/28812 live).
+- E (116) reviewed, fixed, merged 8e5ac16. Changelog fragment: layout kept (BOM, CRLF/LF/CR, indent, ending); matchers anchored; known limits = other CLAUDE_CONFIG_DIR + pre-rename gap (README section). CHANGELOG 2.27.0 line 514-515 superseded — say so.
