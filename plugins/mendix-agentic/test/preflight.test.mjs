@@ -455,8 +455,15 @@ test("workspace doctor: no checkout folder and mpr empty says the app isn't crea
     fs.writeFileSync(path.join(ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7799/mcp" } } }));
     const project = { name: "Hubspot POC", checkout: "main", mpr: "", mcpPort: 7799 };
     const main = path.join(ws, "main");
+    // no starter ledger: an empty mpr and no folder alone is still "missing"
     let r = doctor(ws, project, NO_LIST);
     let text = r.lines.join("\n");
+    assert.match(text, /WARN  checkout .*main is missing/);
+    assert.doesNotMatch(text, /not created yet/);
+    fs.mkdirSync(path.join(ws, "work"));
+    fs.writeFileSync(path.join(ws, "work", "setup.md"), "| 1 Workspace | **waiting for the checkout** |\n");
+    r = doctor(ws, project, NO_LIST);
+    text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
     assert.ok(r.lines.some((l) => /^  WARN  app not created yet: no checkout .*main and mpr is empty/.test(l)), text);
     assert.match(text, /then run \/new-mendix-project in this workspace: it resumes from its ledger \(work\/setup\.md\)/);

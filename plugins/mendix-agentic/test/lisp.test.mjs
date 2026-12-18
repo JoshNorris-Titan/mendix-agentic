@@ -167,7 +167,6 @@ test("writeReason: a known write, a comment, a headless form, unknown commands; 
   const ADVICE = /find-document.*list-folder.*list_modules tool/;
   // a known write in the script: the generic refusal is the reason, nothing more
   assert.equal(L.writeReason("(find-document Pages$Page Main) (list-documents) (create-module Z)"), "");
-  assert.equal(L.writeReason("; x\n(create-module Z)"), "");
   // comments: still refused, and their text is never quoted
   for (const s of ["(read (A B)) ; (list-documents)", "(read (A B)) #| (list-documents) |#"]) {
     assert.equal(L.readScript(s).writes, true, s);
@@ -175,6 +174,16 @@ test("writeReason: a known write, a comment, a headless form, unknown commands; 
     assert.match(why, /has a comment/, s);
     assert.doesNotMatch(why, /list-documents|no command|list_modules/, s);
   }
+  // a comment comes first, even when the only write is inside it, and when the comment stops the script parsing
+  for (const s of ["(read (A B)) ; (create-module Z)", "(read (A B)) #| (create-module Z) |#", "; Josh's\n(create-module Z)", "; x\n(create-module Z)"]) {
+    assert.equal(L.readScript(s).writes, true, s);
+    assert.match(L.writeReason(s), /^The script has a comment/, s);
+    assert.doesNotMatch(L.writeReason(s), /create-module/, s);
+  }
+  // a comment whose apostrophe stops the parse, with read commands only, is judged by its words: a read, let through
+  assert.equal(L.readScript("; Josh's note\n(read (A B))").writes, false);
+  // a command written as a string is said as such
+  assert.match(L.writeReason('("frob")'), /^The script has a command written as a string/);
   assert.equal(L.hasComment("(read (A \"x;y\")) (read (B 'a#|b'))"), false, "; and #| inside strings are not comments");
   // no command name: said plainly, never "(no command)"
   for (const s of ["foo", "((list-documents))"]) {
