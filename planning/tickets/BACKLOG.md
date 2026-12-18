@@ -3,13 +3,13 @@
 
 # Backlog
 
-_233 tickets, 18 open._
+_234 tickets, 19 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
+| backlog | 19 |
 | done | 180 |
 | cancelled | 35 |
 
@@ -290,6 +290,7 @@ _cancelled · 0/9 done_
 | [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | backlog | P3 | S |
 | [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | backlog | P3 | S |
 | [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | backlog | P3 | S |
+| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | backlog | P3 | S |
 
 ## Closed
 

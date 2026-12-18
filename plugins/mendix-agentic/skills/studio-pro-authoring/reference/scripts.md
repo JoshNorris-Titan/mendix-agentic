@@ -481,7 +481,7 @@ node hold-mcp-port.mjs <version> <port> <seconds> [<launcher pid>]
 - The launch lock: `%LOCALAPPDATA%\Mendix\launch-<version>.lock`, an open file with no sharing held
   by every launch of the version from its re-checks and port write until its MCP answers
   (`Enter-VersionLaunch`). Windows frees it when the holder exits; the file itself stays and means
-  nothing on its own. A second launch waits 10 minutes (2 under the input lock), then refuses.
+  nothing on its own. A second launch waits 30 minutes (2 under the input lock), then refuses: a launch can hold the lock for about 26 minutes at the longest.
 
 ## page-guard.mjs, role-visibility.mjs: what a page write lost
 

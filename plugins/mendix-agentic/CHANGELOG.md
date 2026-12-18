@@ -9,7 +9,7 @@
 - Timings that change, in case anything waits on them: a launch now waits up to 10 minutes (was 5) for Studio Pro to
   open the app; a second launch of the same Studio Pro version waits up to 30 minutes for the first (was 10; still 2
   under the input lock); revive's worst case grows to about 46 minutes (50 with `--model-service`, 48 for a hands-off
-  run; was 36 / 40 / 38), and revive's reopen limit and session start's launch lock grow from 30 to 40 minutes.
+  run, about 52 for a hands-off run with the model service; was 36 / 40 / 38), and revive's reopen limit and session start's launch lock grow from 30 to 40 minutes.
 - A review agent's memory note is now refused when the session runs from the Mendix checkout or a folder inside it
   (see Review agents). Run sessions from the workspace folder, as before.
 
@@ -21,8 +21,12 @@
   timeout says how long it waited and whether the Studio Pro this launch started is still running. A Studio Pro that
   stops before opening the app fails the launch about 30 s later instead of at the end of the wait; only a Studio Pro
   of the same program that wasn't running before the launch counts as this launch's. The port guard, the launch lock's
-  wait and revive's and open-on-start's limits grew to fit (figures above), and the skills that quote them were updated.
+  wait and revive's and open-on-start's limits grew to fit (figures above), and the skills that quote them were updated (except `studio-pro-authoring/reference/scripts.md`, which still said a
+  second launch waits 10 minutes; corrected on main after the release).
   - Known limit: a handover between Studio Pro processes with a gap longer than 30 s reads as a crash.
+  - Known limit: session start still tells the session to ping MCP for up to 5 minutes, also when another launch is
+    already running; that launch can now take up to about 26 minutes, so a session can give up on a launch that is
+    still working (SPB-235).
 
 **Studio Pro's screen**
 - **The sign-in look fails, not "no box", when Studio Pro isn't responding (SPB-224).** Before `vc_commit` / `vc_push`
@@ -52,12 +56,13 @@
   listing `.claude` or `.claude/agent-memory`, as Titan Time does) is not affected. The model reviewer's brief says so.
   - Known limits: paths are compared as text, so a keepInCheckout project reached through an 8.3 short name, a junction,
     or a nested checkout such as `apps/main` is refused; the checkout's own `.claude/mendix-project.json` is trusted
-    without checking its checkout folder.
+    without checking its checkout folder; a `keepInCheckout` that names only a folder below `.claude/agent-memory` is
+    refused.
 
 **Tests**
 - **Tests that failed when two full runs share a machine (SPB-223).** uia-find's wait test allows for load and still
   fails on an extra pause. unelevated-start's late-start test runs a program under its own unique name, so another run's
-  processes can't be counted, and Get-StartedSince's exit code no longer comes from its clean-up. screen-demo-live's
+  processes can't be counted, and the Get-StartedSince test's exit code no longer comes from its clean-up. screen-demo-live's
   tutorial records once more, from a clean folder, when its only failed check is an uncaptioned stretch. The
   screen-demo-live cross-run lock is rewritten every 60 s while a test holds it, so a long test can't lose it to another
   run, and the README explains that wait (30 minutes or more on a loaded box).
