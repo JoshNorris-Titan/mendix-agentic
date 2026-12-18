@@ -1,0 +1,27 @@
+﻿== review round probes (2026-12-18T01:42:35), harmless programs only (cmd.exe, ping), no Studio Pro
+-- 1. what the earlier live proof left in the event logs
+Windows PowerShell log: 2307 records, circular, 15728640 bytes; oldest event now 2026-12-18T01:29:25
+its SDDL: O:BAG:SYD:(A;;0x2;;;S-1-15-2-1)(A;;0x2;;;S-1-15-3-1024-3153509613-960666767-3724611135-2725662640-12138253-543910227-1950414635-4190290187)(A;;0xf0007;;;SY)(A;;0x7;;;BA)(A;;0x7;;;SO)(A;;0x3;;;IU)(A;;0x3;;;SU)(A;;0x3;;;S-1-5-3)(A;;0x3;;;S-1-5-33)(A;;0x1;;;S-1-5-32-573)   (IU / S-1-5-4 interactive users: read)
+the 2026-12-18T00:26 launch (pid 14212) is no longer in it (it wrapped); events naming web-server-access-token, plain or base64 UTF-16: 0 (searched 01:3x)
+that launch's token belonged to throwaway pid 14212, closed 00:40 by close-app.ps1; the throwaway's token file has since been rewritten by a later launch (prefix 93efde0e, not that one)
+Microsoft-Windows-TaskScheduler/Operational enabled: False
+-- 2. Task Scheduler behaviour (probe-task.ps1)
+== A: direct program action, ExecutionTimeLimit 0; does Unregister stop a running instance?
+state Running result 267009 after 2940 ms; cmd running: 1; its folder test below
+after Unregister: cmd still running: 1
+== B: a second instance queued behind a running one (MultipleInstances Queue); Unregister, then does the queued one ever run?
+running instances: 1; cmd: 1; state Running
+14 s later (first would have ended at ~8 s; a queued second would now be running): cmd with tag: 0
+== C: the program's working folder and environment when -WorkingDirectory is given
+C:\Users\Public
+USERNAME=josh52
+== D: where the fake token went (Windows PowerShell log, TaskScheduler/Operational, System, Application) since 2026-12-18T01:42:39
+Windows PowerShell : 0 event(s) with the fake token
+Microsoft-Windows-TaskScheduler/Operational : 0 event(s) with the fake token
+Microsoft-Windows-PowerShell/Operational : 0 event(s) with the fake token
+System : 0 event(s) with the fake token
+Application : 0 event(s) with the fake token
+left tasks: 0
+-- 3. this user's session (Test-UserSignedIn reads query.exe user)
+ USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+>josh52                console             1  Active       8:08  12/17/2026 2:09 AM

@@ -27,3 +27,31 @@ was left open.
 Not in scope: revive.mjs's own "(run as administrator?)" message (a JS reopen path) is unchanged.
 
 Tests on the old code (25aeb56): tests-old-code.txt, 3 of 3 fail. Final: SPB-122-evidence/tests-final.txt.
+
+== Review round (2026-12-18, after a fresh reviewer; code and harmless-program probes only, no Studio Pro lane)
+1. Token in the Windows PowerShell event log (medium-high): the task's action was powershell.exe -EncodedCommand <the
+   Start-Process line with --web-server-access-token=...>; Windows PowerShell writes its host command line into the
+   "Windows PowerShell" log (events 400/403/600, HostApplication=), which interactive users (IU) can read. Fixed: the
+   task's action is now the program itself (New-ScheduledTaskAction -Execute <studiopro.exe> -Argument <args>), no
+   PowerShell at all. The arguments sit only in the task definition (this user, Administrators, SYSTEM) until the
+   program runs, then the task is removed. Probe (review-probes.txt D, and unelevated-start.test.mjs live test): a stand-in
+   token on the started program's arguments is in none of Windows PowerShell, Microsoft-Windows-PowerShell/Operational,
+   Microsoft-Windows-TaskScheduler/Operational (disabled here), System, Application. The tests pass the stand-in token to
+   PowerShell by environment variable, so their own command lines don't carry it either.
+   The earlier live proof (00:26, throwaway pid 14212) did write that launch's token into the log as base64; the log
+   has since wrapped (oldest event 01:29) and no event now names an access token, plain or base64 UTF-16. That token
+   served only pid 14212, closed at 00:40 (SPB-199 live proof), so it opens nothing now. The cmd.exe proof runs carried no token.
+2. Timeout (medium): the action now being the program, "started" means the task is Running (or ran and ended 0). On
+   timeout ($script:UnelevatedStartSeconds, now 30 s) the task is removed (probe B: removing a task drops a run still
+   waiting; probe A: it doesn't stop a program already running) and the program is looked for once more: started late
+   -> an error naming its pid ("runs outside this launch's checks; close it"), never a second start; nothing started ->
+   WARN and the elevated fall-back. Stop-ScheduledTask isn't used: with the program as the action it would kill a
+   Studio Pro that had just begun. Tests: stand-ins for Start-ScheduledTask (never runs; program starts at the deadline).
+3. No session (medium): Test-UserSignedIn (query.exe user) is asked first; no session for this user -> WARN and the
+   elevated fall-back at once, no task made (test with a stand-in). A task that still doesn't run falls back after 30 s
+   (item 2) instead of refusing. A disconnected session counts as signed in (query.exe lists it); not tested live.
+4. Working folder and environment: the program runs in the launcher's own folder (-WorkingDirectory, as Start-Process
+   did) with this user's own environment, not the launcher's (probe C: a variable the launcher set isn't seen). Written
+   in Start-Unelevated's comment.
+Live re-proof with Studio Pro (open the throwaway from this elevated session with the new start) is still to do: it
+needs the Studio Pro lane.

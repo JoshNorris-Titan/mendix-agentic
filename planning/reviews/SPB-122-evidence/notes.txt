@@ -34,7 +34,10 @@ alone as asked.
    machine), stale lock, the version's other ports, port write, port guard, start, the app's lock, MCP, guard stopped,
    port proof, moved ports, finally; the guard set before the try; both open checks pass sideBySide; a port that isn't
    the new Studio Pro's, or can't be told, fails with the token removed. Skipped where planning/ isn't present (an
-   installed plugin). It passes on the old code too: it adds coverage, it fixes nothing.
+   installed plugin). Correction (review, 2026-12-18): it FAILS at ac52aeb, before this wave ("open-app.ps1:
+   /Start-StudioProProcess \$studioPro /": the plan's opener then started Studio Pro with Start-Process), and passes at
+   528c616, the SPB-206 commit just before SPB-122, whose step order it describes. So it adds coverage of the order and
+   pins the SPB-206 start route; it fixes no order bug. Run 2026-12-18 in throwaway worktrees at both commits.
 
 6. apps.json ~/ paths - no entry changed. Rule: ~/ only where the folder is under the user's own Mendix folder on both
    machines (laptop C:\Users\Josh\Mendix, box C:\Users\josh52\Mendix).
@@ -45,3 +48,7 @@ alone as asked.
    (C:\Users\josh52), so ~/ would point at C:\Users\josh52\Mendix\... where they aren't. The rest (spb-starter,
    spb-starter-rehearsal, spb-agentic-proof, spb-139-proof, tt-proof, spb-015-proof, spb-throwaway-1117, spb-069-proof)
    are laptop-only, where C:/Users/Josh is the user folder already.
+
+Review round (2026-12-18): a device name followed by spaces and then a dot ("NUL .a", which older Windows reads as NUL)
+is refused too, in model-token.mjs RESERVED_NAME and launch-core.ps1 alike; model-token.test.mjs's name-by-name
+comparison covers "NUL .a", "com1  .b" and "nul a.b" (allowed).
