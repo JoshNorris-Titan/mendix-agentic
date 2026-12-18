@@ -128,3 +128,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - H (laptop SPB-194) reported: sb-run new SHA 5897176C…, backup .2026-12-18-spb194.bak, codes: own/1/-1/124 timeout/125 no exit file; no callers found. Reviewer running.
 - MERGED F (docs) after review fix round 1: e808a3f. Tests 37/37 on the branch.
 - H review: no blockers; sent back (1) low byte 0 -> exit 1, (2) caller search cut short by Win32Exception. -Command gives 1 is documented. Board: SPB-194's blank AC3 to fill at close.
+- A reported: ec7651e 195, bc90bad 196, 3a52499 207, 0e420fe 113. Full suite 958/969 with 4 fails (phase-exit, stale-lock, side-by-side, screen-demo-live) passing alone. Follow-up: commit.mjs ignores MENDIX_MX (commit.mjs:38). Reviewer running.

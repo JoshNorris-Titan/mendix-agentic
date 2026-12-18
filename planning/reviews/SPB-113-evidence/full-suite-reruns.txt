@@ -1,0 +1,20 @@
+$ node --test --test-name-pattern="a background task's news after the result" test/phase-exit.test.mjs
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (13349.2187ms)
+ℹ pass 1
+ℹ fail 0
+$ node --test --test-name-pattern="an empty or all-zero lock is stale" test/stale-lock.test.mjs
+✔ an empty or all-zero lock is stale and removed; one a running Studio Pro may hold (by full, relative or short path) is refused (30939.7494ms)
+ℹ pass 1
+ℹ fail 0
+$ node --test --test-name-pattern="two launches on one version started together" test/side-by-side.test.mjs
+✔ two launches on one version started together run one after the other; another version doesn't wait (13224.1957ms)
+ℹ pass 1
+ℹ fail 0
+$ node --test --test-name-pattern="steps that run too long are stopped" test/screen-demo-live.test.mjs
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (3708.1994ms)
+ℹ pass 1
+ℹ fail 0
+$ node --test --test-name-pattern="a recorded tutorial: cut to the steps" test/screen-demo-live.test.mjs
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (98871.2388ms)
+ℹ pass 1
+ℹ fail 0
