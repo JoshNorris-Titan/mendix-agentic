@@ -21,3 +21,30 @@ Microsoft-Windows-PowerShell/Operational : 1546 events read, 0 with the token
 Microsoft-Windows-TaskScheduler/Operational : 0 events read, 0 with the token
 System : 3963 events read, 0 with the token
 Application : 2069 events read, 0 with the token
+Security : 31024 events read, 0 with the token
+C:\Windows\System32\Tasks : 269 files read, 0 with the token
+mendix-agentic start tasks: 0
+Windows PowerShell oldest event: 2026-12-18T02:59:51 (reaches back past the 02:45 launch: False)
+Microsoft-Windows-PowerShell/Operational oldest event: 2026-12-18T02:50:59 (reaches back past the 02:45 launch: False)
+System oldest event: 2024-04-01T01:46:54 (reaches back past the 02:45 launch: True)
+Application oldest event: 2024-04-01T01:46:34 (reaches back past the 02:45 launch: True)
+Security oldest event: 2026-12-17T12:34:18 (reaches back past the 02:45 launch: True)
+== 3. close the throwaway with close-app.ps1 (2026-12-18T03:01:02)
+throwaway lock pid: 19732 (not 3396: True); its command line names spb-throwaway's .mpr: True
+closing: throwaway, Studio Pro pid 19732 [SPB Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway (Studio Pro pid 19732); lock present: False
+exit 0
+== 4. Titan Time (2026-12-18T03:01:15)
+Titan Time lock pid: 3396
+open: studiopro pid 3396 [Titan Time (Main line ('main'), Git)]
+mcp 7782: {"port":7782,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 3396
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+which-app exit 0
+start tasks left: 0
+Note on coverage: the two PowerShell logs are circular and busy here; when checked at 03:01 their oldest events were 02:59:51 and 02:50:59. The token search read them between about 02:47 and 02:58, starting two minutes after the 02:45 launch, but their oldest event at that moment wasn't recorded, so their 0 hits are shown for what they held then. That route also has no PowerShell process: the task's action is studiopro.exe itself, so no PowerShell host command line could carry the token. The fake-token tests read the logs seconds after their start, with 0 hits. System, Application and Security reach back past 02:45: 0 hits. Of the token, this file records only the counts.
+(A first run of steps 3-4 read this file while appending to it and repeated the search lines; it was stopped before closing anything and the repeats were cut, so the lines above are the single original run.)

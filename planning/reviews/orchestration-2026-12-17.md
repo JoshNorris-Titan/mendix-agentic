@@ -143,3 +143,4 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - D live run PASSED (prove-restructure ALL PASS, holdLeft false; repro gap15 and gap0 no stall, only its own zz042_m/n removed; throwaway closed normally; TT open). Fix round 1: 1d02068. Re-review running. LANE -> C for the SPB-206 live re-proof.
 - D re-review (1d02068): nothing blocking. Last round sent (doc exceptions, temp-hold busy check, known-limit wording, repro header, 2 tests, evidence note on which code the live run used). Will SQUASH-merge D so the stray ModuleAnalysisCache blob never enters main's history.
 - MERGED D squashed (bf18522); restructure tests 71/71.
+- Full tests on main after A (43670bf): 1040 tests, 1030 pass, 2 fail + 2 cancelled, all in screen-demo-live (the SPB-198 flakes), run while C's live re-proof and agents were going. Rerun alone after C frees the lane / after B merges.
