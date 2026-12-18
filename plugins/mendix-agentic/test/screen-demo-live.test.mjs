@@ -121,7 +121,11 @@ async function firstFrameLevel(file) {
 }
 
 test("helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes", opts, async () => {
-  const d = await startDemo({ kind: "demo", name: "look", record: false, timeout: 1500 });
+  // The steps wait for their widgets with the library's own limit (8 s), as a real demo does (SPB-210). A demo-wide
+  // 1.5 s failed here with a second full run going ("no visible txtName in the popup within 1.5 s"): a widget that
+  // shows slowly on a busy machine is not a fault. A popup that never shows still fails, once the 8 s are up. The fast
+  // failure is checked on the one step that is meant to fail, with its own short limit.
+  const d = await startDemo({ kind: "demo", name: "look", record: false });
   const out = await d.run(async () => {
     await d.signIn("Consultant");
     const seen = await d.probe(path.join(ws, "probe.png"));
@@ -140,7 +144,7 @@ test("helpers on a Mendix-like page: visible matches, fast failure, server waits
     // a hidden widget of the same name is skipped
     await d.click("btnTwin");
     // a wrong name fails within the short timeout and names the widget
-    const miss = await time(() => d.click("btnNope"));
+    const miss = await time(() => d.click("btnNope", { timeout: 1500 }));
     assert.match(String(miss.err?.message), /^NOT FOUND: no visible "btnNope" within 1\.5 s/);
     assert.ok(miss.ms < 5000, `${miss.ms} ms`);
     // no box open: ok() returns at once
