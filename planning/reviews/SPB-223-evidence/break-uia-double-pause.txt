@@ -1,0 +1,27 @@
+✖ Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout) (9245.7505ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9476.9313
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\uia-find.test.mjs:398:1
+✖ Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout) (9245.7505ms)
+  AssertionError [ERR_ASSERTION]: two tries took 6761 ms
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ac60714f38b8ba6ea/plugins/mendix-agentic/test/uia-find.test.mjs:413:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

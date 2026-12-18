@@ -1,0 +1,16 @@
+SPB-216, studio-box-1 (DESKTOP-L443UJU), checked 2026-12-18 ~13:20 local, reached as: ssh codingjosh "ssh studio-box-1 ..."
+
+Running Studio Pros: 8336 C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe (none of 11.15 / 11.17)
+Installed JDKs (C:\Program Files\Eclipse Adoptium): jdk-21.0.5.11-hotspot (Temurin-21.0.5+11 LTS), jdk-25.0.5.8-hotspot (Temurin-25.0.5+8 LTS)
+Node: v26.15.0
+
+Settings.sqlite (C:\Users\josh52\AppData\Local\Mendix\Settings.sqlite), JdkLocations per row, read-only
+(read-jdk.cjs in this folder, piped over ssh to `node -`), with whether each folder has bin\java.exe:
+11.12.6 {"Java21":"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot"} installed
+11.17.0 {"Java21":"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot","Java25":"C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.5.8-hotspot"} installed,installed
+11.15.0 {"Java21":"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot","Java25":"C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.5.8-hotspot"} installed,installed
+11.12.2 {"Java21":"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.5.11-hotspot"} installed
+
+Result: box 1 doesn't have the problem. Its Settings.sqlite names the JDKs box 1 actually has (box 2 got newer JDK builds,
+21.0.13 / 25.0.5.10002, while the settings copied from box 1 kept box 1's folder names). Nothing changed on box 1, so no
+backup was needed; Studio Pro was not opened there; nothing pushed.

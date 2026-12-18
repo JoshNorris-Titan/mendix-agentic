@@ -1,0 +1,20 @@
+# SPB-218, studio-box-1 (read-only, via ssh codingjosh -> ssh studio-box-1), 2026-12-18
+DESKTOP-L443UJU
+=== C:\Users\Josh\Mendix\Ameristar Orion X\main\.claude
+C:\Users\Josh\Mendix\Ameristar Orion X\main\.claude\agent-memory  dir  11/11/2026 8:55:09 PM
+C:\Users\Josh\Mendix\Ameristar Orion X\main\.claude\agent-memory\mendix-agentic-model-reviewer  dir  11/11/2026 8:55:09 PM
+files: 0
+tracked: 0
+check-ignore exit: 1
+=== C:\Users\Josh\Mendix\spb-1115-proof\main\.claude
+C:\Users\Josh\Mendix\spb-1115-proof\main\.claude\agent-memory  dir  11/11/2026 8:55:09 PM
+C:\Users\Josh\Mendix\spb-1115-proof\main\.claude\agent-memory\mendix-agentic-model-reviewer  dir  11/11/2026 8:55:09 PM
+files: 0
+tracked: 0
+check-ignore exit: 1
+=== C:\Users\Josh\Mendix\spb-1115-proof-b\main\.claude
+C:\Users\Josh\Mendix\spb-1115-proof-b\main\.claude\agent-memory  dir  11/11/2026 8:55:09 PM
+C:\Users\Josh\Mendix\spb-1115-proof-b\main\.claude\agent-memory\mendix-agentic-model-reviewer  dir  11/11/2026 8:55:09 PM
+files: 0
+tracked: 0
+check-ignore exit: 1

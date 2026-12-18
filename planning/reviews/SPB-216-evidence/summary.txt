@@ -1,0 +1,25 @@
+SPB-216 evidence, 2026-12-18
+
+Box 2 change: box2-settings-change.txt (backup C:\Users\josh52\AppData\Local\Mendix\Settings.sqlite.2026-12-18T19-16-34-865Z.before-spb-216.bak).
+Held after Studio Pro 11.17's exit write-back (re-read 13:24): 11.17.0 and 11.15.0 both
+  {"Java21":"...\jdk-21.0.13.10002-hotspot","Java25":"...\jdk-25.0.5.10002-hotspot"}.
+
+spb-072-proof in 11.17 (box 2):
+  Opened: open-app.ps1 -App ameristar-1117 (worktree copy with the SPB-226 fix) -> Studio Pro pid 18676, lock in 31 s,
+    MCP 7800 answering, appOpen true (../SPB-226-evidence/open-app-run-2026-12-18.txt). The port backup open-app made:
+    settings-backups\Settings.sqlite.2026-12-18T19-18-44-699Z.bak (port unchanged, 7800).
+  Run: MCP execute_handler mendix_app {action:"run"} (Studio Pro's own Run; it refuses on model errors). Studio Pro
+    started a deploy sync (log 13:20:18 "Synchronize mode Deploy") and then showed "Information: The app cannot be deployed
+    at this time because it contains errors." (read through UI Automation, OK pressed; status: running false).
+  Errors pane (click-errors-tab.ps1, then errors-only.ps1 hid warnings/deprecations, read, showed them again):
+    1 Error, 1 Deprecation, 148 Warnings. No CE6208, no CE9803.
+    The one error: CE7159 "The active configuration contains private constant values that require a value to be entered:
+    'Core.CONST_TestAccountPassword', 'UnitTesting.RemoteApiPassword'" (Configuration 'Default', Settings).
+    Screenshots: studio-pro-11.17-errors-pane.png (all), studio-pro-11.17-errors-only.png (errors only).
+  The Java dependency sync now works: the proof copy's vendorlib went from the 2.60.4 AWS SDK jars to 2.61.3 (51 staged
+    changes in git status of spb-072-proof, Changes pane 93). Nothing committed; left as is in the proof copy.
+  Closed: planning\tools\close-app.ps1 -App ameristar-1117 -> "closed: ameristar-1117 (Studio Pro pid 18676); lock
+    present: False", exit 0. No save prompt. Only pid 3396 (11.12.6, Titan Time, untouched) still running.
+
+Box 1: box1-check.txt. Its 11.15.0/11.17.0 (and 11.12.x) rows already name installed JDKs (21.0.5.11, 25.0.5.8);
+  nothing changed, no backup needed, Studio Pro not opened there.

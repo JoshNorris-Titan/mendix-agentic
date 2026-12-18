@@ -1,0 +1,6 @@
+﻿watch start 13:18:43.505 C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr.lock
+13:18:43.582 +0s  no lock | 11.17 pids: 
+13:18:46.661 +3s  no lock | 11.17 pids: 18676
+13:19:15.136 +32s  lock present, written 13:19:15.059, text: {"SessionId":"8fd792ca-c049-4e8b-b05f-6d2e090b4c80","ProcessId":18676} | 11.17 pids: 18676
+13:23:42.690 +299s  no lock | 11.17 pids: 18676
+13:23:50.979 +307s  no lock | 11.17 pids: 

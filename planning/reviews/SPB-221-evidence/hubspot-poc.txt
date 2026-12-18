@@ -1,0 +1,259 @@
+# SPB-221, laptop (ssh codingjosh), C:\Users\Josh\Mendix\Hubspot POC, read-only, 2026-12-18
+# .claude/state is listed by name only; its files were not read
+--- dir /a
+ Volume in drive C is OS
+ Volume Serial Number is 6E86-D0F2
+
+ Directory of C:\Users\Josh\Mendix\Hubspot POC
+
+12/09/2026  10:42 AM    <DIR>          .
+12/18/2026  08:50 AM    <DIR>          ..
+12/17/2026  01:27 PM    <DIR>          .claude
+12/18/2026  01:23 PM    <DIR>          .git
+12/09/2026  10:42 AM               356 .gitattributes
+12/09/2026  10:42 AM               546 .gitignore
+12/09/2026  10:42 AM               111 .mcp.json
+12/09/2026  10:42 AM               938 CLAUDE.md
+12/09/2026  10:42 AM    <DIR>          docs
+12/09/2026  10:43 AM    <DIR>          work
+               4 File(s)          1,951 bytes
+               6 Dir(s)  279,531,724,800 bytes free
+--- .claude/mendix-project.json (checkout main, mpr empty)
+{
+  "suite": "2.34.2",
+  "_comment": "Project facts the mendix-agentic hooks and skills read. The checkout path is relative to the workspace root.",
+  "name": "Hubspot POC",
+  "checkout": "main",
+  "mpr": "",
+  "mcpPort": 7792,
+  "studioProVersion": "11.17.0",
+  "allowRunApp": true,
+  "screenDemo": { "target": "app" },
+  "backup": { "autoPush": true },
+  "naming": { "rules": "starter" },
+  "conventions": "starter",
+  "workflow": { "roleScreens": true },
+  "jira": { "site": "", "project": "", "server": "atlassian" }
+}
+--- git log
+dbc6fc5 2026-12-09 Auto-update: work/setup.md
+f86aed6 2026-12-09 Auto-update: .claude/mendix-project.json .claude/settings.json .gitattributes .gitignore .mcp.json
+--- git status
+ M .claude/mendix-project.json
+--- remote
+origin	https://JoshNorris-Titan@github.com/JoshNorris-Titan/hubspot-poc.git (fetch)
+origin	https://JoshNorris-Titan@github.com/JoshNorris-Titan/hubspot-poc.git (push)
+--- .gitignore
+# Written before the first commit and before the Mendix checkout is downloaded, so the
+# auto-backup can never sweep the checkout or a secret into the workspace repo.
+
+# The Mendix checkout is its own repo; Josh commits it from Studio Pro.
+/main/
+
+# Claude Code local state: hook ledger and checkpoints, personal settings.
+.claude/state/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# Secrets and credentials never belong in the backup.
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+.mendix-deploy-api.json
+
+# Bulk.
+node_modules/
+screenshots/
+*.mpk
+--- CLAUDE.md
+# Hubspot POC
+
+Proof-of-concept app to test the HubSpot connector. One user (Administrator).
+
+This file holds this project's own rules only. The general rules come from the mendix-agentic suite
+at the start of every session (its core), and the detail is in the suite's skills: this app follows
+the starter's house style (`conventions: "starter"` in `.claude/mendix-project.json`). Where this file
+and the suite disagree, this file wins. Keep it short: rules that are true in every session here,
+nothing step-by-step.
+
+## Where things are
+
+- `main/`: the Mendix app (), always on main. Its own git repo; Josh commits it
+  from Studio Pro.
+- `docs/`: decisions and reference that outlive a ticket.
+- `.claude/mendix-project.json`: project facts and settings the suite reads.
+
+Every session starts here, in the workspace root.
+
+## This project's rules
+
+Where this app differs from the suite and the starter's house style, and why. None yet.
+--- .claude
+C:\Users\Josh\Mendix\Hubspot POC\.claude\state
+C:\Users\Josh\Mendix\Hubspot POC\.claude\mendix-project.json
+C:\Users\Josh\Mendix\Hubspot POC\.claude\settings.json
+C:\Users\Josh\Mendix\Hubspot POC\.claude\state\test-account-password
+C:\Users\Josh\Mendix\Hubspot POC\.claude\state\unittest-password
+--- work, docs
+C:\Users\Josh\Mendix\Hubspot POC\work\setup.md
+--- Mendix folder
+
+Name                               LastWriteTime         
+----                               -------------         
+Ameristar Orion X                  12/14/2026 1:02:18 PM 
+Ameristar Orion X.moved-2026-12-09 12/9/2026 10:54:09 AM 
+App-main                           12/3/2026 7:44:09 PM  
+DataConnect                        11/17/2026 6:15:22 PM 
+Demo App                           10/8/2026 11:46:59 AM 
+Hubspot POC                        12/9/2026 10:42:14 AM 
+Purchasing                         11/17/2026 6:15:22 PM 
+Purchasing-ATTACHMENTS-REFERENCE   7/22/2026 11:37:19 PM 
+remotes                            12/3/2026 7:39:39 PM  
+spb-015-proof                      11/16/2026 7:20:04 PM 
+spb-057-proof                      11/19/2026 3:03:07 PM 
+spb-069-proof                      12/9/2026 11:51:23 AM 
+spb-072-proof                      12/9/2026 4:31:26 PM  
+spb-105-proof                      11/3/2026 5:47:16 PM  
+spb-106-proof                      11/3/2026 7:23:05 PM  
+spb-109-proof                      11/3/2026 9:21:09 PM  
+spb-110-proof                      11/3/2026 10:02:23 PM 
+spb-126-proof                      11/4/2026 12:09:04 AM 
+spb-137-proof                      11/4/2026 8:56:00 AM  
+spb-138-proof                      11/4/2026 11:36:41 AM 
+spb-139-proof                      11/4/2026 12:51:43 PM 
+spb-140-proof                      11/4/2026 1:34:02 PM  
+spb-144-proof                      11/4/2026 11:09:58 PM 
+spb-149-proof-off                  11/5/2026 8:53:44 PM  
+spb-149-proof-on                   11/5/2026 8:53:44 PM  
+spb-165-proof                      11/5/2026 9:41:02 PM  
+spb-172-proof                      11/5/2026 10:10:32 PM 
+spb-174-proof                      11/5/2026 8:38:35 PM  
+spb-238-proof                      11/6/2026 7:37:45 AM  
+spb-240-proof                      11/6/2026 1:20:27 PM  
+spb-288-proof                      11/15/2026 10:48:56 PM
+spb-agentic-proof                  11/3/2026 3:02:23 PM  
+spb-scratch-056                    10/28/2026 12:46:34 AM
+spb-starter                        10/28/2026 4:47:08 PM 
+spb-starter-rehearsal              10/28/2026 11:30:02 PM
+spb-starter-remote.git             10/29/2026 4:20:25 PM 
+spb-throwaway                      12/17/2026 1:07:33 PM 
+spb-throwaway-1117                 12/9/2026 1:54:02 PM  
+spb-throwaway-1117-remote.git      12/9/2026 11:51:01 AM 
+spb-throwaway-2                    10/28/2026 12:46:56 PM
+spb-throwaway-remote.git           10/28/2026 3:54:36 PM 
+Talon Scheduler.moved-2026-12-09   12/8/2026 5:36:54 AM  
+Titan Time                         12/15/2026 1:20:27 PM 
+Titan Time.moved-2026-12-09        12/9/2026 7:27:20 PM  
+tt-proof                           11/3/2026 4:47:38 PM  
+WebCoQuote                         12/10/2026 10:50:45 AM
+wq-proof                           10/30/2026 2:39:22 PM 
+_sb-backups                        12/18/2026 8:53:53 AM 
+
+
+
+--- any Hubspot .mpr under Mendix, code, Documents (depth 4)
+--- workspaces list
+playwright
+ameristar-1117.model-token
+ameristar-orion-x.model-token
+ameristar-proof.model-token
+brookfield-timesheet-isv.model-token
+spb057.model-token
+starter.model-token
+talon-scheduler.model-token
+throwaway.model-token
+titan-time.model-token
+tt-proof.model-token
+webcoquote.model-token
+--- work/setup.md
+# Hubspot POC: setup ledger
+
+- **App:** Hubspot POC (`HubspotPOC` / `hubspotpoc`)
+- **Purpose:** Proof-of-concept app to test the HubSpot connector. One user.
+- **Studio Pro:** 11.17.0 (newest installed). 11.17.1 was released 2026-12-09 and is not installed:
+  https://marketplace.mendix.com/link/studiopro/ . The app runs on 11.17.0 unless moved.
+- **Suite:** mendix-agentic 2.21.0, mendix-starter 2.1.0
+- **Kickoff (2026-12-09):** "general structure, POC to test the HubSpot connector, only one user"
+
+## Resolved defaults
+
+| Area | Key | Value | Source |
+|---|---|---|---|
+| Workspace | Workspace | `C:\Users\Josh\Mendix\Hubspot POC` | default |
+| Workspace | Checkout folder | `main` | default |
+| Workspace | Studio Pro | 11.17.0 | default (newest installed) |
+| Workspace | MCP port | 7792 (7790, 7791 taken) | default |
+| Workspace | Claude account | titan | default |
+| Model | Business roles | **none: Administrator only** | kickoff "only one user" |
+| Model | Main business objects | ObjectA, ObjectB | default |
+| Model | Theme module | `HubspotPOC_Theme` | default |
+| Security | Admin login | `hubspotpoc_admin` | default |
+| Security | Admin password (local) | (redacted in this copy) | default |
+| Security | Who grants roles | Administrator | default |
+| Security | Profile fields | FullName | default |
+| Security | Template `User` role | removed in Sitting A | default |
+| Security | Demo users | off, entries removed | default |
+| Security | Atlas_Core.User | on Administrator (no business roles) | default, adapted |
+| Core | Business time zone | America/Chicago | default |
+| Core | Change-log retention | 730 days | default |
+| Core | Production URL | blank | default |
+| Core | Seed scenarios | OneAccountPerRole (admin only, so no test accounts) | default, adapted |
+| Core | Test-account password | `.claude/state/test-account-password` | default |
+| Theme | Brand colour | `#0b5cad` | default |
+| Theme | Font | system font stack | default |
+| Theme | Icon | none | default |
+| Theme | Dark mode | light only | default |
+| Theme | Languages and formats | en_US | default |
+| Theme | Navigation | Responsive profile only | default |
+| Verification | Unit Testing module | newest supported, add mode | default |
+| Verification | Remote API password | `.claude/state/unittest-password` | default |
+| Environments | Step 9 | skipped | default |
+| Run | Confirmation | none | default |
+| Run | Who runs the app | Claude (`allowRunApp` true) | default |
+| Run | Background helpers | theme and docs helpers | default |
+
+Kickoff phrase "just a general structure" read as: the standard starter run with defaults.
+
+## Steps
+
+| Step | Result | Notes |
+|---|---|---|
+| 1 Workspace | **waiting for the checkout** | Files, private values, repo, plugins, account binding done; see checks below. No Mendix app in `main\` yet. |
+| 2 Connection re-test | not run | needs the checkout and Studio Pro open on port 7792 |
+| 3 Model structure | not run | |
+| 4 Security | not run | |
+| 5 Core module / theme files | not run | |
+| 6 Verification | not run | |
+| 7 Sitting A items | not run | |
+| 8 Run and look | not run | |
+| 9 Environments | skipped | default |
+| 10 CLAUDE.md / conventions | not run | |
+
+### Step 1 checks
+
+1. Plugin loaded: passed. `mendix-agentic@mendix-agentic` and `mendix-starter@mendix-agentic` enabled at project scope; marketplace from GitHub `JoshNorris-Titan/mendix-agentic@release`.
+2. Git ask rules: passed. The upgrade added the 12 rules to `permissions.ask`; none in `deny`.
+3. Connection: not run. Needs the app created in `main\`, Studio Pro's MCP server on 7792, and a new `claude` session in the workspace so `.mcp.json` loads.
+4. Backup: passed. First push f86aed6 on origin/main; `git ls-files` lists only workspace files (no checkout, no `.claude/state/`).
+5. Ledger and private values: passed. Both files in `.claude/state/` are 32 bytes.
+
+## Rename later
+
+- ObjectA, ObjectB (placeholder business objects)
+--- diff mendix-project.json
+diff --git a/.claude/mendix-project.json b/.claude/mendix-project.json
+index 1174eee..c803364 100644
+--- a/.claude/mendix-project.json
++++ b/.claude/mendix-project.json
+@@ -1,5 +1,5 @@
+ {
+-  "suite": "2.21.0",
++  "suite": "2.34.2",
+   "_comment": "Project facts the mendix-agentic hooks and skills read. The checkout path is relative to the workspace root.",
+   "name": "Hubspot POC",
+   "checkout": "main",
+--- origin heads
+--- studio-box-2: ls /c/Users/Josh/Mendix/Hub* -> none
+--- studio-box-1: Get-ChildItem C:\Users\Josh\Mendix -Filter Hub* -> none

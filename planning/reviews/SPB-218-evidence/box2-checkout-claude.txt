@@ -1,0 +1,22 @@
+# SPB-218, studio-box-2 (DESKTOP-7AKO0SC), 2026-12-18: what is in each checkout's .claude (read-only)
+=== /c/Users/Josh/Mendix/Ameristar Orion X/main/.claude
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/Ameristar Orion X/main/.claude
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/Ameristar Orion X/main/.claude/agent-memory
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/Ameristar Orion X/main/.claude/agent-memory/mendix-agentic-model-reviewer
+files (find -type f): 0
+tracked (git ls-files -- .claude): 0
+git check-ignore exit: 1 (1 = not ignored)
+=== /c/Users/Josh/Mendix/spb-1115-proof/main/.claude
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/spb-1115-proof/main/.claude
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/spb-1115-proof/main/.claude/agent-memory
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/spb-1115-proof/main/.claude/agent-memory/mendix-agentic-model-reviewer
+files (find -type f): 0
+tracked (git ls-files -- .claude): 0
+git check-ignore exit: 1 (1 = not ignored)
+=== /c/Users/Josh/Mendix/spb-1115-proof-b/main/.claude
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/spb-1115-proof-b/main/.claude
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/spb-1115-proof-b/main/.claude/agent-memory
+d 2026-11-11 20:55  /c/Users/Josh/Mendix/spb-1115-proof-b/main/.claude/agent-memory/mendix-agentic-model-reviewer
+files (find -type f): 0
+tracked (git ls-files -- .claude): 0
+git check-ignore exit: 1 (1 = not ignored)

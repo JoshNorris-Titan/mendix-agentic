@@ -1,0 +1,52 @@
+# SPB-217: every apps.json entry's .mpr checked on each machine, 2026-12-18 (script: Test-Path on the .mpr and its folder; ~ = that machine's USERPROFILE)
+
+## studio-box-2 (local)
+DESKTOP-7AKO0SC
+throwaway	 mpr=True	 dir=True	 C:\Users\josh52/Mendix/spb-throwaway/SPB Throwaway.mpr
+brookfield	 mpr=False	 dir=False	 C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr
+starter	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-starter/main/SPB Starter.mpr
+starter-rehearsal	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-starter-rehearsal/main/SPB Starter.mpr
+proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-agentic-proof/main/SPB Agentic Proof.mpr
+brookfield-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-139-proof/brookfield/main/App.mpr
+tt-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr
+ameristar-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-015-proof/ameristar/App.mpr
+ameristar-1115-proof	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr
+throwaway-1117	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-throwaway-1117/SPB Throwaway.mpr
+ameristar-1115-vc	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-069-proof/ameristar/App.mpr
+ameristar-1117	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr
+ameristar-1115-b	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-1115-proof-b/main/App.mpr
+throwaway-1126-b	 mpr=True	 dir=True	 C:\Users\josh52/Mendix/spb-throwaway-b/SPB Throwaway.mpr
+
+## laptop (ssh codingjosh)
+codingjosh
+throwaway	 mpr=True	 dir=True	 C:\Users\Josh/Mendix/spb-throwaway/SPB Throwaway.mpr
+brookfield	 mpr=True	 dir=True	 C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr
+starter	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-starter/main/SPB Starter.mpr
+starter-rehearsal	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-starter-rehearsal/main/SPB Starter.mpr
+proof	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-agentic-proof/main/SPB Agentic Proof.mpr
+brookfield-proof	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-139-proof/brookfield/main/App.mpr
+tt-proof	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr
+ameristar-proof	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-015-proof/ameristar/App.mpr
+ameristar-1115-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr
+throwaway-1117	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-throwaway-1117/SPB Throwaway.mpr
+ameristar-1115-vc	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-069-proof/ameristar/App.mpr
+ameristar-1117	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr
+ameristar-1115-b	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-1115-proof-b/main/App.mpr
+throwaway-1126-b	 mpr=False	 dir=False	 C:\Users\Josh/Mendix/spb-throwaway-b/SPB Throwaway.mpr
+
+## studio-box-1 (ssh codingjosh -> ssh studio-box-1)
+DESKTOP-L443UJU
+throwaway	 mpr=True	 dir=True	 C:\Users\josh52/Mendix/spb-throwaway/SPB Throwaway.mpr
+brookfield	 mpr=False	 dir=False	 C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr
+starter	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-starter/main/SPB Starter.mpr
+starter-rehearsal	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-starter-rehearsal/main/SPB Starter.mpr
+proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-agentic-proof/main/SPB Agentic Proof.mpr
+brookfield-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-139-proof/brookfield/main/App.mpr
+tt-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr
+ameristar-proof	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-015-proof/ameristar/App.mpr
+ameristar-1115-proof	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr
+throwaway-1117	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-throwaway-1117/SPB Throwaway.mpr
+ameristar-1115-vc	 mpr=False	 dir=False	 C:/Users/Josh/Mendix/spb-069-proof/ameristar/App.mpr
+ameristar-1117	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr
+ameristar-1115-b	 mpr=True	 dir=True	 C:/Users/Josh/Mendix/spb-1115-proof-b/main/App.mpr
+throwaway-1126-b	 mpr=True	 dir=True	 C:\Users\josh52/Mendix/spb-throwaway-b/SPB Throwaway.mpr

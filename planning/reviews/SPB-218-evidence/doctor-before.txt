@@ -1,0 +1,28 @@
+# doctor() file checks (no app/Studio Pro check), suite at main 8edd9a5, before the fix: node doctor-file-checks.mjs <worktree>/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/workspace-doctor.mjs <workspace>
+# C:/Users/Josh/Mendix/Ameristar Orion X
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+1 warning(s) from the file checks
+# C:/Users/Josh/Mendix/spb-1115-proof
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+1 warning(s) from the file checks
+# C:/Users/Josh/Mendix/spb-1115-proof-b
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+1 warning(s) from the file checks

@@ -1,0 +1,25 @@
+✔ present: the probe found the Sign In window (12.9923ms)
+✔ absent: Studio Pro open, no box (a single window comes back from PowerShell as a string) (0.2509ms)
+✔ failed: every way the look can fail is 'failed', never 'absent' (0.4341ms)
+✔ only signIn === true is present; a missing or non-boolean signIn is 'failed', never present or absent (1.2843ms)
+✔ the CLI with no .mpr prints its usage and exits 2 (265.2544ms)
+✔ the refusal names what to do (0.8117ms)
+✔ the probe is read-only: no pattern invoked, no key, click, focus, window message or close, and no input lock (1.3869ms)
+✔ a recorded answer from Studio Pro 11.17 parses to what it showed (2.0755ms)
+✔ live stand-in window: a box found by its name → present (4869.4614ms)
+✔ live stand-in window: a box found by its text → present (5172.4965ms)
+✔ live stand-in window: no box → absent (10595.3119ms)
+✔ a Studio Pro that isn't responding is 'failed': the probe asks Windows before and after the look (SPB-224) (1.0186ms)
+✔ live WPF window, responsive, a Sign In box → present (3444.1909ms)
+✔ live WPF window, responsive, no box → absent (9016.9984ms)
+✔ live WPF window showing the box, its UI thread blocked → failed, never absent (SPB-224) (16237.1017ms)
+✔ live: the probe says it couldn't look when no Studio Pro has the .mpr open (4506.0732ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54451.2507
+exit 0

@@ -1,0 +1,27 @@
+SPB-226 cause, studio-box-2 (DESKTOP-7AKO0SC), 2026-12-18
+
+Where the lock is written: next to the .mpr, as for every other app:
+  C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr.lock, text {"SessionId":"<guid>","ProcessId":<studiopro pid>}
+  (watch-lock.txt: written 13:19:15.059 by pid 18676, removed 13:23:42 when it closed). open-app.ps1 looks in the right place.
+
+How long it took in the failing run (SPB-118, pid 1072), from %LOCALAPPDATA%\Mendix\log\11.17.0\log.txt:
+  08:59:22  Starting Mendix Studio Pro 11.17.0
+  09:02:22  MCP server started on port 7800          (3 min in, before the app was open)
+  09:04:50  ... has started
+  09:05:30  Synchronize mode ProjectOpen               (the app opens; the lock is written about here)
+  => about 6 min 08 s from start to the app open; open-app.ps1 gave up after its fixed 5 minutes
+     (deadline = 5 min after Start-StudioProProcess returned). So the lock was not missing, just late: that start was
+     slow on this box (nearly 3 min before Studio Pro even loaded its extensions).
+The same launch today (open-app-run-2026-12-18.txt, the fixed opener): lock 31 s after the launch, MCP answering at
+  13:19:21 with the app open; startup 13:18:46 -> "has started" 13:19:14.
+
+Fix (planning/tools/open-app.ps1 + new planning/tools/lock-wait.ps1):
+  - the wait is lock-wait.ps1 Wait-FreshLock, for -LockWaitMinutes from the launch (default 10, was a fixed 5);
+  - "lock: ... held by studiopro pid N (S s after the launch)" says how long it took;
+  - a timeout now says how long it waited and whether the Studio Pro this launch started is still running (so a slow
+    start is told apart from one that died), and suggests a longer -LockWaitMinutes;
+  - -WhatIf says how long it would wait; -LockWaitMinutes 0 or less is refused in one line.
+Tests: planning/tools/open-app.test.mjs (2 new: Wait-FreshLock behaviour with a lock written mid-wait, a lock older
+  than the launch, a lock whose holder isn't Studio Pro; and open-app.ps1's -LockWaitMinutes default/override/refusal).
+  node --test planning/tools/open-app.test.mjs: 25 pass, 0 fail.
+Not changed: the suite's own launcher (launch-core.ps1 Start-AppInStudioPro) has the same fixed 5-minute wait.

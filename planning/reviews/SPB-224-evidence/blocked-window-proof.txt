@@ -1,0 +1,16 @@
+﻿== SPB-224 proof, 2026-12-18 13:17, DESKTOP-7AKO0SC; block 120 s
+-- responsive windows
+box window,   old: {"ok":true,"pid":20680,"signIn":true,"match":"name","windows":["Sign In"]}  (1 s)
+box window,   new: {"ok":true,"pid":20680,"signIn":true,"match":"name","windows":["Sign In"]}  (1.1 s)
+plain window, old: {"ok":true,"pid":14612,"signIn":false,"match":null,"windows":["Stand-in Studio Pro"]}  (1.2 s)
+plain window, new: {"ok":true,"pid":14612,"signIn":false,"match":null,"windows":["Stand-in Studio Pro"]}  (1.3 s)
+-- A: the box window's UI thread blocked 7 s before the look (old and new probes at the same time)
+A old [Completed]: {"ok":true,"pid":20680,"signIn":false,"match":null,"windows":[]}  (46.5 s)
+A new [Completed]: {"ok":false,"hung":true,"error":"Studio Pro (pid 20680) isn\u0027t responding before the look (1 of its windows not responding in Windows): it may be busy, so UI Automation can\u0027t tell whether the sign-in box is showing"}  (1.4 s)
+box2 responsive, new: {"ok":true,"pid":9976,"signIn":true,"match":"name","windows":["Sign In"]}  (16.1 s)
+-- B: the box window's UI thread blocked 1 s before the look (old and new probes at the same time)
+B old [Completed]: {"ok":true,"pid":9976,"signIn":false,"match":null,"windows":[]}  (61.1 s)
+B new [Completed]: {"ok":false,"hung":true,"error":"Studio Pro (pid 9976) isn\u0027t responding after the look (1 of its windows not responding in Windows): it may be busy, so UI Automation can\u0027t tell whether the sign-in box is showing"}  (51.2 s)
+test windows still running (never suspended): 3 of 3
+closed: True,True,True
+exit 0 after 140 s

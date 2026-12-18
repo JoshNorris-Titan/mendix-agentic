@@ -1,0 +1,24 @@
+SPB-216, studio-box-2 (DESKTOP-7AKO0SC), 2026-12-18 13:16 local (19:16Z)
+
+Installed JDKs (C:\Program Files\Eclipse Adoptium):
+  jdk-21.0.13.10002-hotspot  java -version: Temurin-21.0.13.1+2 LTS
+  jdk-25.0.5.10002-hotspot   java -version: Temurin-25.0.5.1+2 LTS
+
+Before (Settings.sqlite, table ModelerSettings, JSON key JdkLocations):
+  11.12.6 {"Java21":"...\jdk-21.0.13.10002-hotspot"}
+  11.17.0 {"Java21":"...\jdk-21.0.5.11-hotspot","Java25":"...\jdk-25.0.5.8-hotspot"}   (neither folder exists)
+  11.15.0 {"Java21":"...\jdk-21.0.5.11-hotspot","Java25":"...\jdk-25.0.5.8-hotspot"}   (neither folder exists)
+  11.12.2 {"Java21":"...\jdk-21.0.13.10002-hotspot"}  (SPB-202)
+
+Check first: studiopro.exe processes under \11.15.* or \11.17.*: 0 (only pid 3396, 11.12.6, Titan Time, untouched).
+
+Command: node fix-jdk.mjs 11.17.0 11.15.0   (this folder's fix-jdk.mjs; only values naming a missing folder change,
+  replaced as exact JSON text so every other byte of the row stays; JSON re-validated before write)
+Output:
+11.17.0 Java21: C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot (not installed) -> C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot
+11.17.0 Java25: C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot (not installed) -> C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
+11.15.0 Java21: C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot (not installed) -> C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot
+11.15.0 Java25: C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot (not installed) -> C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
+backup: C:\Users\josh52\AppData\Local\Mendix\Settings.sqlite.2026-12-18T19-16-34-865Z.before-spb-216.bak
+11.17.0 now: {"Java21":"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot","Java25":"C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.5.10002-hotspot"}
+11.15.0 now: {"Java21":"C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot","Java25":"C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.5.10002-hotspot"}
