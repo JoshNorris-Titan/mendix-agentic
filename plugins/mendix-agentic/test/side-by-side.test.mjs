@@ -392,7 +392,6 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const core = read(CORE);
   const num = (re) => Number((core.match(re) || [])[1]);
   const wait = num(/\$script:LaunchWaitSeconds = (\d+)/), locked = num(/\$script:LockedLaunchWaitSeconds = (\d+)/), guardS = num(/\$script:PortGuardSeconds = (\d+)/);
-  assert.equal(wait, 600);
   assert.ok(locked > 0 && locked <= 120, `under the input lock: ${locked} s`);
   // the worst case, summed here from the launchers' own limits (not from revive's constant): the close, launch.mjs twice,
   // the short lock wait, the app's lock and MCP (each one sleep and check over), the listener table (before, up to
@@ -414,12 +413,17 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const { REOPEN_STEPS_S } = await load(path.join(OSP, "revive.mjs"));
   assert.equal(REOPEN_WORST_CASE_S, Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0));
   assert.ok(REOPEN_WORST_CASE_S >= close + launch, `${REOPEN_WORST_CASE_S} vs ${close + launch}`);
+  // review round 2 of SPB-227: a second launch outwaits the first one's hold of the version's launch lock, from the checks
+  // inside it to the last port read (the launch less the first check and its own wait for the lock), with a margin
+  const hold = launch - locked - launchChecks / 2;
+  assert.ok(wait >= hold * 1.1, `a second launch waits ${wait} s for the launch lock; a launch can hold it ${hold} s`);
+  assert.ok(wait <= 3600, `${wait}`);
   // the guard's own limit is the launch's window: the app's lock at its longest and MCP, not more than 20 minutes
   assert.ok(guardS >= appLockMin * 60 + mcpMin * 60 && guardS <= 1200, `${guardS}`);
   assert.equal(lockedLaunch("x.ps1", "C:/w").env[UNDER_INPUT_LOCK_ENV], "1");
   if (!win) return;
   const ask = (pre) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `${pre}; . '${CORE}'; "$(Get-LaunchWaitSeconds) $(Get-LaunchWaitSeconds -UnderInputLock)"`], { encoding: "utf8", env: { ...process.env, [UNDER_INPUT_LOCK_ENV]: "" } }).stdout.trim();
-  assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = $null"), `600 ${locked}`);
+  assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = $null"), `${wait} ${locked}`);
   assert.equal(ask("$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = '1'"), `${locked} ${locked}`);
   // read once and removed, so the Studio Pro the launch starts doesn't inherit it
   const left = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK = '1'; . '${CORE}'; "[$env:MENDIX_LAUNCH_UNDER_INPUT_LOCK] $(Get-LaunchWaitSeconds)"`], { encoding: "utf8" }).stdout.trim();

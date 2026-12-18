@@ -207,17 +207,25 @@ test("a lock written late is waited for and its time given; none in time names t
   assert.match(said, /launch\.lockWaitMinutes/);
   assert.doesNotMatch(said, /OPENED/);
   assert.ok(Date.now() - t0 < 60000, "the short wait was kept");
-  // a wait of 0 or less, or more than a day (1e10, infinity, NaN), starts nothing (review of SPB-226)
-  for (const bad of ["0", "-1", "1e10", "[double]::PositiveInfinity", "[double]::NaN", "1441"]) {
+  // a wait of 0 or less, or more than a day (1e10, infinity, NaN), or text, starts nothing (reviews of SPB-226 and SPB-227)
+  for (const bad of ["0", "-1", "1e10", "[double]::PositiveInfinity", "[double]::NaN", "1441", "'text'", "@(5)"]) {
     const a = app();
     const z = ps([`try { Start-AppInStudioPro '${exe}' @() '${a.mpr}' 'the app' (${bad}); 'OPENED' } catch { "THREW $_" }`]);
-    assert.match(z.out.replace(/\s+/g, " "), /THREW Not launching the app: the wait for its \.mpr\.lock must be more than 0 minutes and at most 1440/, `${bad}: ${z.out}`);
+    assert.match(z.out.replace(/\s+/g, " "), /THREW Not launching the app: the wait for its \.mpr\.lock must be a number of minutes more than 0 and at most 1440/, `${bad}: ${z.out}`);
     assert.equal(fs.existsSync(a.lock), false, bad);
+  }
+  // an explicit $null (or '') is the default, as no value is (review round 2 of SPB-227); a number as text is taken
+  for (const given of ["$null", "''", "'0.2'"]) {
+    const s = app(" slowlock");
+    const r2 = ps([`$o = Start-AppInStudioPro '${exe}' @() '${s.mpr}' 'the app' (${given})`, `"OWNER $($o.Id)"`]);
+    kill(Number((r2.out.match(/OWNER (\d+)/) || [])[1]));
+    assert.equal(r2.status, 0, `${given}: ${r2.out}`);
+    assert.match(r2.out, /OWNER \d+/, given);
   }
   // a launcher that names no wait gets the default, 10 minutes, counted from the launch
   const core = fs.readFileSync(CORE, "utf8");
   assert.match(core, /\$script:AppLockWaitMinutes = 10\b/);
-  assert.match(core, /\[double\]\$LockWaitMinutes = \$script:AppLockWaitMinutes\)/);
+  assert.match(core, /if \(\$null -eq \$given -or "\$given" -eq ''\) \{ \$LockWaitMinutes = \[double\]\$script:AppLockWaitMinutes \}/);
 });
 
 // review of SPB-226, for the suite's launcher: a Studio Pro of this launch that stops ends the wait after a short grace,

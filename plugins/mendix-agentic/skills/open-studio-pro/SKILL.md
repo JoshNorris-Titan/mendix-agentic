@@ -71,13 +71,16 @@ configuration again too).
 When the dry run is clean, Josh runs the same command without `-WhatIf` (or asks for it to be
 run). It takes the version's launch lock (`%LOCALAPPDATA%\Mendix\launch-<version>.lock`, held
 open from the port write until the new Studio Pro answers, so two launches on one version run one
-after the other; a second one waits up to 10 minutes, or 2 under the input lock, and says so),
+after the other; a second one waits up to 30 minutes, since a launch can hold it for its lock wait, MCP wait and
+port checks, about 26 minutes at the longest, or 2 under the input lock, and says so),
 runs every check again inside it (the app open, the port taken, the model service's token in use by
 another checkout of the app on a side-by-side version), backs up
 `%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\` beside it, sets that version's MCP
 port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new Studio Pro (up to 10 minutes from the start, or
 the project's `launch.lockWaitMinutes`, 1 to 15; it says how long the lock took, and a timeout says whether the Studio
-Pro it started is still running), then waits for
+Pro it started is still running; one it started that stops ends the wait 30 s later. Known limit: a handover from the
+started process to another with a gap over 30 s reads as a crash, and the launch fails while the new Studio Pro may
+still open the app: close it and launch again), then waits for
 the MCP server to answer with the app open. On a side-by-side version a port guard
 (`hold-mcp-port.mjs`) runs from the port write until the new Studio Pro listens, putting the port
 back whenever another open Studio Pro of the version writes its row over it (one that has just

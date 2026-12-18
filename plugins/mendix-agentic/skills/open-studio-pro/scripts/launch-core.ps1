@@ -223,13 +223,16 @@ function Enter-VersionLaunch([string]$Version, [int]$WaitSeconds = 600) {
 
 function Exit-VersionLaunch($Handle) { if ($Handle) { try { $Handle.Dispose() } catch {} } }
 
-# How long a launch waits for the version's launch lock: 10 minutes for Josh's own launch, 2 minutes for one that holds
+# How long a launch waits for the version's launch lock: 30 minutes for Josh's own launch (a launch can hold it from the
+# checks inside it to its last port check: its app lock wait at the longest, launch.lockWaitMinutes' 15, the MCP wait's 4,
+# and the side-by-side listener reads, about 26 minutes, so a second launch outwaits it; review round 2 of SPB-227),
+# 2 minutes for one that holds
 # the machine-wide input lock (a hands-off run's open-app.ps1, or open-studio-pro.ps1 run by locked-launch.mjs, which
 # sets MENDIX_LAUNCH_UNDER_INPUT_LOCK), so it never keeps every other agent off the mouse and keyboard for long, and
 # revive's REOPEN_TIMEOUT_MS outlasts the whole launch (review of SPB-049).
 # The variable is read once, here, and removed, so the Studio Pro this launch starts (and its children) doesn't
 # inherit it (review of SPB-049).
-$script:LaunchWaitSeconds = 600
+$script:LaunchWaitSeconds = 1800
 $script:LockedLaunchWaitSeconds = 120
 $script:LaunchUnderInputLock = $env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -eq '1'
 Remove-Item Env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -ErrorAction SilentlyContinue
@@ -438,6 +441,11 @@ function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
 # -LockWaitMinutes: how long to wait, counted from the launch (launch.mjs lockWaitMinutes, the project's
 # launch.lockWaitMinutes, default 10; SPB-227: 11.17.0 on studio-box-2 once took about 6 min 08 s to open an app, past the
 # old fixed 5). A timeout says how long it waited and whether the Studio Pro this launch started is still running.
+# -LockWaitMinutes not given, or $null, is the default; anything not a number above 0 and at most a day is refused before
+# the start (review round 2 of SPB-227).
+# Known limit: the wait ends early once no Studio Pro this launch started has run for $script:AppLockGoneGraceSeconds (30 s)
+# in a row, so a handover from the started process to another with a longer gap reads as a crash: the launch fails while
+# the new Studio Pro may still open the app; close it and launch again.
 $script:AppLockWaitMinutes = 10
 # The most a caller may ask for (a day; the project setting stops at 15), so a huge value is refused before the start
 # instead of failing after it (review of SPB-226). And a Studio Pro of this launch that has stopped ends the wait early:
@@ -451,9 +459,16 @@ function Get-LaunchedStudioPros([string]$StudioPro, [int[]]$Before, $Processes) 
   $exe = [IO.Path]::GetFullPath($StudioPro)
   @(@($Processes) | Where-Object { $_ -and @($Before) -notcontains $_.Id -and [string]::Equals("$($_.Path)", $exe, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { [int]$_.Id })
 }
-function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$Mpr, [string]$Name, [double]$LockWaitMinutes = $script:AppLockWaitMinutes) {
-  if ([double]::IsNaN($LockWaitMinutes) -or -not ($LockWaitMinutes -gt 0 -and $LockWaitMinutes -le $script:AppLockWaitMaxMinutes)) {
-    throw "Not launching ${Name}: the wait for its .mpr.lock must be more than 0 minutes and at most $($script:AppLockWaitMaxMinutes) (got $LockWaitMinutes)."
+function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$Mpr, [string]$Name, $LockWaitMinutes = $null) {
+  $given = $LockWaitMinutes
+  if ($null -eq $given -or "$given" -eq '') { $LockWaitMinutes = [double]$script:AppLockWaitMinutes }
+  else {
+    $LockWaitMinutes = $null
+    if ($given -is [string]) { $d = 0.0; if ([double]::TryParse($given.Trim(), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$d)) { $LockWaitMinutes = $d } }
+    elseif ($given -is [ValueType]) { $LockWaitMinutes = $given -as [double] }
+  }
+  if ($null -eq $LockWaitMinutes -or [double]::IsNaN($LockWaitMinutes) -or -not ($LockWaitMinutes -gt 0 -and $LockWaitMinutes -le $script:AppLockWaitMaxMinutes)) {
+    throw "Not launching ${Name}: the wait for its .mpr.lock must be a number of minutes more than 0 and at most $($script:AppLockWaitMaxMinutes) (got $given)."
   }
   $lock = "$Mpr.lock"
   Remove-StaleLock $Mpr $Name
