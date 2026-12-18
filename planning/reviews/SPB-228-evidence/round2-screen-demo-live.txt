@@ -1,0 +1,9 @@
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 13596 for 25 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 13596 for 55 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19264 for 23 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19264 for 53 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19264 for 23 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19264 for 54 s
+✔ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (240764.841ms)
+✔ the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed (16765.3881ms)
+✔ app errors stop the demo: the error box and a failing server call (10652.7051ms)

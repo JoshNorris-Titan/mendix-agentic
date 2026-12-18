@@ -1,0 +1,34 @@
+✔ ui.ps1 and run-app-ui.ps1 load the one copy of the helpers (uia.ps1) and define none of their own (2.978ms)
+✔ no script in the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia (263.8767ms)
+✔ the scan for raw searches catches the forms it is for (0.1654ms)
+✔ the scan fails on a copy of the plugin with a bypass in it (each form, a second allowed line, a moved one) (12829.0365ms)
+✔ the Run menu is looked for in the main window's menus before the whole tree (5.9904ms)
+✔ run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped, at most one timeout a round (0.4303ms)
+✔ filters read properties with Read-Uia, and every Collapse goes through Close-Menu (24.5484ms)
+✔ Find-Uia retries a query that timed out and returns what the next try finds (2568.5317ms)
+✔ Find-Uia gives up after $UiaTries tries with a TimeoutException that names what it looked for (2454.3964ms)
+✔ Find-Uia throws any other error at once, without retrying (2823.1227ms)
+✔ Find-Uia filters inside the retried try, honours -First, and returns nothing when nothing matches (2654.5037ms)
+✔ a property read that times out in a filter is retried through Read-Uia; a .Current read is silently dropped (2325.353ms)
+✔ a filter read that never answers ends in Find-Uia's named TimeoutException; Read-Uia alone names its read (2328.1455ms)
+✔ Read-Uia gives $null for an element that went away and for an unsupported property, so a filter drops it (2984.8097ms)
+✔ Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't answer; other errors pass through (1841.7991ms)
+✔ run-app.ps1 -Action stop: a closed port with Stop unconfirmed says so, not 'still running' (0.352ms)
+✔ Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen) (1829.0448ms)
+✔ Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout) (5747.8035ms)
+✔ Test-UiaTimeout knows the 11.17 timeout however PowerShell wraps it (1760.9683ms)
+✔ both Assert-Fronts ask Windows which process is in front, never UI Automation (0.9395ms)
+✔ Assert-Front goes on when the app's Studio Pro is in front; Front names a failure; Get-ForegroundPid answers (3260.6228ms)
+✔ Get-Message reads the message through Read-Uia: a read that doesn't answer is named, not a blank message (2516.324ms)
+✔ the click helpers read where to click through Read-Uia: a read that doesn't answer is named, a gone element refused (2448.4335ms)
+✔ a Find-Uia in a filter that gives up ends the outer search at once, naming the inner search (2134.9971ms)
+✔ Read-Uia of no element is $null (as $null.Current.X was), and it reads a pattern property object too (2005.2949ms)
+✔ the click helpers' point, parent and id calls name a timeout and give $null for a gone element (2396.8232ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57473.0586

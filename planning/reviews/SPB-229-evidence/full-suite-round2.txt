@@ -1,0 +1,14 @@
+# node --test plugins/mendix-agentic/test/*.test.mjs at 03fa169 (SPB-229 and SPB-234 with review fixes; worktree agent-ab735d825507729bc)
+✔ reviewer guard on 11.17: a review agent's scripts may read, never write (3639.8717ms)
+✔ writeReason: a known write, a comment, a headless form, unknown commands; listing advice only for list-documents/list-modules (2.2131ms)
+✔ workspace doctor: no checkout folder and mpr empty says the app isn't created yet; a named mpr still says missing (176.3927ms)
+ℹ lag-cut: passed on recording 1 of 3
+ℹ tests 1037
+ℹ suites 0
+ℹ pass 1031
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 1998145.5804
+failure marks: 0
