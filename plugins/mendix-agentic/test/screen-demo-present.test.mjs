@@ -237,5 +237,7 @@ test("Playwright's recorder: the lag is measured at the title card, where the ca
   assert.ok(Math.abs(cardLagIn(video(1.8), 3.0) - 1.2) <= 0.021);
   // no card where it can be (a recorder stalled past it, or no card at all): no answer, so the flash's lag stands
   assert.equal(cardLagIn(video(4.2), 3.0), null);
+  // the card already up before the window opens (the recorder more than 1.5 s behind): no answer, not about 1.5
+  assert.equal(cardLagIn(video(1.2), 3.0), null);
   assert.equal(cardLagIn(Buffer.from(Array(300).fill(page).flat()), 3.0), null);
 });

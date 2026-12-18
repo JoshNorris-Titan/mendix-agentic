@@ -59,7 +59,7 @@ import { startScreencast, encodeFrames, recorderLag, cardLag, framesBetween } fr
  * that a deployed environment's requests are answered from (the stand-in app), so the deployed paths can be tested
  * without signing in anywhere real. routeTo is refused unless it is this machine.
  */
-export const testHooks = { cutRange, routeTo: null, startScreencast, lastLag: null, lastLagAt: null, lastCardAt: null, lastFlashLag: null };
+export const testHooks = { cutRange, routeTo: null, startScreencast, lastLag: null, lastLagAt: null, lastCardAt: null, lastFlashLag: null, afterCardDrawn: null };
 
 /** The Core 996 OneAccountPerRole account for a user role. */
 export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@example.invalid`;
@@ -610,14 +610,24 @@ export async function startDemo(options = {}) {
     // was up to a quarter of a second after the 450 ms the fade was given, and the cut opened on a blank page
     const drawnCard = opens && startAt !== null;
     const drawn = await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag, instant: keep, drawn: drawnCard }).catch(() => null);
+    if (testHooks.afterCardDrawn) await testHooks.afterCardDrawn();
     // the title card opens the video: it starts once the card has faded in, not on the page before it (unless the
-    // sign-in is kept: then the video starts at the first page, and the fade keeps its fixed 450 ms). The card's time
-    // in the video after that is the same as before, so a busy machine makes the run longer, never the video.
+    // sign-in is kept: then the video starts at the first page, and the fade keeps its fixed 450 ms). The card then
+    // stays up seconds - 450 ms from when the browser drew it, as before: the time the answer took to reach Node comes
+    // out of that hold, so a busy machine makes the run longer, never the video. drawn is the browser's Date.now(),
+    // on the same machine clock as Node's (as the flash's marker is).
     // (sleep, not wait: the end card is shown by finish(), after a stop too)
     if (opens) {
-      if (drawnCard && typeof drawn === "number" && drawn > t0) { startAt = cardAt = (drawn - t0) / 1000; } else { await sleep(450); if (startAt !== null) startAt = elapsed(); }
-      logCaption(words);
-      await sleep(Math.max(0, seconds * 1000 - 450));
+      if (drawnCard && typeof drawn === "number" && drawn > t0) {
+        startAt = cardAt = (drawn - t0) / 1000;
+        logCaption(words, cardAt);
+        await sleep(Math.max(0, seconds * 1000 - 450 - (Date.now() - drawn)));
+      } else {
+        await sleep(450);
+        if (startAt !== null) startAt = elapsed();
+        logCaption(words);
+        await sleep(Math.max(0, seconds * 1000 - 450));
+      }
     }
     else { logCaption(words); await sleep(seconds * 1000); }
     if (keep) return; // the end card stays up: the video ends on it

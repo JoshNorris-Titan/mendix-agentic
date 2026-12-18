@@ -130,7 +130,11 @@ export function cardLag(ff, file, cardAt, { fps = 50 } = {}) {
   return cardLagIn(r.stdout, cardAt, { fps });
 }
 
-/** The title card's mean colour, scaled to one pixel: demo-lib's #__demo_card, #0f2747 to #1f4f96 with white words. */
+/**
+ * The title card's mean colour, scaled to one pixel: demo-lib's #__demo_card, #0f2747 to #1f4f96 with white words.
+ * A known limit: a page that is itself mostly dark blue reads as the card too; the settled-colour step then finds no
+ * fade, or the window's edge, and cardLagIn answers null, so the flash's lag is used.
+ */
 export const isCardColour = ([red, green, blue]) => blue - red > 40 && blue - green > 20 && red < 90;
 
 /**
@@ -155,6 +159,9 @@ export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4 } = {}) {
     if (ok) start = i;
   }
   if (start < 0) return null;
+  // the card already up where the window opens (the recorder more than 1.5 s behind, or a dark-blue page): nothing
+  // here says where it came up
+  if (start === from && isCardColour(px(from - 1))) return null;
   const settled = [0, 1, 2].map((c) => { let t = 0; for (let j = start + hold; j < start + 2 * hold; j++) t += px(j)[c]; return t / hold; });
   let first = start;
   while (first < start + hold && ![0, 1, 2].every((c) => Math.abs(px(first)[c] - settled[c]) <= tol)) first++;

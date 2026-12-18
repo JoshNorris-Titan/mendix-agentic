@@ -614,7 +614,13 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   // every time and so caught nothing either; the other recorded tests here still check the cut on every recording.
   const fails = [];
   for (let i = 1; i <= 3; i++) {
-    try { await lagCut(); return; } catch (e) {
+    // which recording passed is in the output, so "passed on its first recording" can be checked (SPB-211): grep
+    // for "lag-cut: passed on recording"
+    try {
+      await lagCut();
+      t.diagnostic(`lag-cut: passed on recording ${i} of 3${i > 1 ? " (AFTER A RETRY)" : ""}`);
+      return;
+    } catch (e) {
       if (!(e instanceof assert.AssertionError)) throw e;
       fails.push(e.message);
       t.diagnostic(`recording ${i} of 3 failed: ${e.message}`);
@@ -622,15 +628,36 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   }
   assert.fail(`all three recordings failed: ${fails.join(" / ")}`);
 });
+// SPB-211: the title card's time in the video is the old 3 s - 450 ms however long the browser's answer takes to reach
+// Node: a slow answer (600 ms here, a stand-in for a busy machine) comes out of the hold, never adds to the video.
+test("the title card stays its old length in the video when the browser's answer is slow (SPB-211)", opts, async () => {
+  testHooks.afterCardDrawn = () => new Promise((r) => setTimeout(r, 600));
+  try {
+    const d = await startDemo({ kind: "demo", folder: "fx", name: "card-hold", title: "Weeks", mp4: false });
+    const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list", { hold: 1500 }); });
+    const card = readVtt(out)[0];
+    assert.match(card.text, /^Weeks/);
+    assert.ok(Math.abs(card.end - card.start - 2.55) < 0.1, `the card's caption is up ${(card.end - card.start).toFixed(2)} s`);
+    // the screencast is on the steps' clock: the light page shows when the card starts to go, at 2.55 s
+    const b = await loadChromium(null).launch(INSPECT_LAUNCH);
+    try {
+      const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 20, w: 64, h: 36 });
+      const level = (f) => f.reduce((x, v) => x + v, 0) / f.length;
+      const leaves = grey.findIndex((f) => level(f) > level(grey[10]) + 20) / 20;
+      assert.ok(leaves >= 2.45 && leaves <= 2.8, `the card began to go at ${leaves} s`);
+    } finally { await b.close(); }
+  } finally { testHooks.afterCardDrawn = null; }
+});
 async function lagCut() {
   const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
   testHooks.lastLag = null; testHooks.lastLagAt = null;
   const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list"); });
   assert.ok(!/NOT CUT/.test(out), out);
-  // measured at the title card, where the cut starts, not only at the flash before the sign-in (SPB-211). Under load
-  // it has been -0.34 s (the card later in the video than on the steps' clock), so only its size is bounded
+  // measured at the title card, where the cut starts, not only at the flash before the sign-in (SPB-211). Seen: 0.12
+  // to 0.19 s, and under load 0.002 and -0.34 s (the card later in the video than on the steps' clock). The search
+  // looks from -1.0 to 1.5 s, so a lag near either end means it latched on the wrong thing: -0.5 to 0.6 s excludes both
   assert.equal(testHooks.lastLagAt, "card", `the lag was measured at the ${testHooks.lastLagAt}`);
-  assert.ok(Math.abs(testHooks.lastLag) < 1.5 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
+  assert.ok(testHooks.lastLag > -0.5 && testHooks.lastLag < 0.6 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
   const b = await loadChromium(null).launch(INSPECT_LAUNCH);
   try {
     const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 10, w: 64, h: 36 });
