@@ -1,0 +1,13 @@
+late lock => owner=4984 seconds=3  [2561 ms]
+never => owner=[] seconds=3  [3001 ms]
+stale => owner=[] seconds=3  [3009 ms]
+within 2s slack before launch => owner=[4984]  [0 ms]
+zero => THREW: -LockWaitMinutes must be more than 0 and at most 1440 (a day); got 0
+negative => THREW: -LockWaitMinutes must be more than 0 and at most 1440 (a day); got -5
+huge 1e10 => THREW: -LockWaitMinutes must be more than 0 and at most 1440 (a day); got 10000000000
+PollSeconds 0 => owner=[] seconds=1  [601 ms]
+holder exited => owner=[] seconds=6 (ran full 6 s?)  [6001 ms]
+launched 20 min ago, 10 min wait => seconds=1200  [3 ms]
+OnPoll script-scope write seen by caller: True
+OnPoll throws => THREW: boom
+dies 5 s in, 2-min wait: ended after 36 s; owner=[]; message: Studio Pro 11.17.0 stopped after 36 s, before probe's .mpr.lock named it: no Studio Pro 11.17.0 started by this launch is running (it crashed or was closed; see its log)
