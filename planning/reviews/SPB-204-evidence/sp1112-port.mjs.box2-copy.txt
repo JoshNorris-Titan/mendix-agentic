@@ -1,0 +1,16 @@
+// Set Studio Pro 11.12.6's MCP preference (one setting shared by every 11.12.6 app). Usage: node sp1112-port.mjs <port>
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+const port = Number(process.argv[2]);
+if (!port) throw new Error("usage: sp1112-port.mjs <port>");
+const file = process.env.LOCALAPPDATA + "/Mendix/Settings.sqlite";
+fs.copyFileSync(file, file + ".before-sp1112-port.bak");
+const db = new DatabaseSync(file);
+const r = db.prepare("select Settings from ModelerSettings where Version='11.12.6'").get();
+let s = r.Settings;
+if ((s.match(/"EnableMcpServer":(true|false)/g) || []).length !== 1) throw new Error("EnableMcpServer not found once");
+if ((s.match(/"McpServerPort":\d+/g) || []).length !== 1) throw new Error("McpServerPort not found once");
+s = s.replace(/"EnableMcpServer":false/, '"EnableMcpServer":true').replace(/"McpServerPort":\d+/, `"McpServerPort":${port}`);
+JSON.parse(s);
+db.prepare("update ModelerSettings set Settings=? where Version='11.12.6'").run(s);
+console.log("11.12.6 MCP:", s.match(/"EnableMcpServer":\w+/)[0], s.match(/"McpServerPort":\d+/)[0]);

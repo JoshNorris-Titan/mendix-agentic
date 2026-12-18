@@ -1,0 +1,70 @@
+SPB-204: search and delete of C:\Users\josh52\sp1112-port.mjs, 2026-12-18
+Script: sp-search-delete.ps1 beside this file (run with no switch to search, -Delete to search again and delete only if hits = 0).
+The deleted file's content (identical on both boxes, sha256 8FEC7198...5818, no secrets) is kept as sp1112-port.mjs.box2-copy.txt beside this file; no copy left on either box.
+
+### studio-box-1, first search (only hit was this session's own helper script sp-b1.ps1, then excluded)
+== DESKTOP-L443UJU 2026-12-18T13:27:16.3396371-06:00
+> Task Scheduler: every task's XML searched for 'sp1112-port'
+(end tasks; 277 tasks searched)
+> C:\Users\josh52 scripts (top level and one folder down; *.ps1 *.psm1 *.mjs *.js *.cjs *.cmd *.bat *.json; AppData, node_modules, .claude skipped), the file itself excluded
+files searched: 89
+HIT C:\Users\josh52\sp-b1.ps1:4
+(end scripts)
+> C:\ProgramData desktop-keeper, memlog, wu.ps1
+(end ProgramData)
+> installed opener names it? False
+> installed opener sha256 4181EF69A2469067E2E009FDA596194CB1952D06A64ECA9E568BC766754B28AB
+> last boot 12/11/2026 23:59:37
+Open Studio Pro (Titan Time) | last run 12/12/2026 00:00:28 | result 0
+Open Studio Pro (throwaway) | last run 11/30/1999 00:00:00 | result 267011
+> C:\Users\josh52\sp1112-port.mjs : present, 1114 bytes, sha256 8FEC7198BA5B591592A89414E539073E152FE79366F6B24B3A0C7AD65EE75818
+hits: 1
+
+### studio-box-1, search again + delete
+== DESKTOP-L443UJU 2026-12-18T13:27:45.5179167-06:00
+> Task Scheduler: every task's XML searched for 'sp1112-port'
+(end tasks; 277 tasks searched)
+> C:\Users\josh52 scripts (top level and one folder down; *.ps1 *.psm1 *.mjs *.js *.cjs *.cmd *.bat *.json; AppData, node_modules, .claude skipped), the file itself and this session's *-b1.ps1 helper scripts excluded
+files searched: 79
+(end scripts)
+> C:\ProgramData desktop-keeper, memlog, wu.ps1
+(end ProgramData)
+> backups (*.bak) naming it, not run by anything: C:\Users\josh52\open-1112.ps1.before-20261218-131617-814.bak
+> installed opener names it? False
+> installed opener sha256 4181EF69A2469067E2E009FDA596194CB1952D06A64ECA9E568BC766754B28AB
+> last boot 12/11/2026 23:59:37
+Open Studio Pro (Titan Time) | last run 12/12/2026 00:00:28 | result 0
+Open Studio Pro (throwaway) | last run 11/30/1999 00:00:00 | result 267011
+> C:\Users\josh52\sp1112-port.mjs : present, 1114 bytes, sha256 8FEC7198BA5B591592A89414E539073E152FE79366F6B24B3A0C7AD65EE75818
+hits: 0
+deleted: C:\Users\josh52\sp1112-port.mjs -> now absent
+
+### studio-box-2, search
+== DESKTOP-7AKO0SC 2026-12-18T13:28:06.0757356-06:00
+> Task Scheduler: every task's XML searched for 'sp1112-port'
+(end tasks; 269 tasks searched)
+> C:\Users\josh52 scripts (top level and one folder down; *.ps1 *.psm1 *.mjs *.js *.cjs *.cmd *.bat *.json; AppData, node_modules, .claude skipped), the file itself and this session's *-b1.ps1 helper scripts excluded
+files searched: 78
+(end scripts)
+> C:\ProgramData desktop-keeper, memlog, wu.ps1
+(end ProgramData)
+> backups (*.bak) naming it, not run by anything: C:\Users\josh52\open-1112.ps1.before-20261217-175556-683.bak
+> installed opener names it? False
+> installed opener sha256 4181EF69A2469067E2E009FDA596194CB1952D06A64ECA9E568BC766754B28AB
+> last boot 12/17/2026 02:09:26
+Open Studio Pro (Titan Time) | last run 12/17/2026 18:00:46 | result 0
+Open Studio Pro (throwaway) | last run 12/17/2026 17:59:49 | result 0
+> C:\Users\josh52\sp1112-port.mjs : present, 1114 bytes, sha256 8FEC7198BA5B591592A89414E539073E152FE79366F6B24B3A0C7AD65EE75818
+hits: 0
+
+### studio-box-2, search again + delete (last lines)
+> C:\Users\josh52\sp1112-port.mjs : present, 1114 bytes, sha256 8FEC7198BA5B591592A89414E539073E152FE79366F6B24B3A0C7AD65EE75818
+hits: 0
+deleted: C:\Users\josh52\sp1112-port.mjs -> now absent
+
+### studio-box-2 open-1112.log (UTF-16), run lines:
+2026-12-17T17:57:39 open-1112 tt: NOT opened as asked (exit 1, reasons above)
+2026-12-17T17:58:57 open-1112 tt: open
+2026-12-17T18:00:26 open-1112 throwaway: open
+2026-12-17T18:01:19 open-1112 tt: open
+These are the SPB-144 live proof's task runs (install 17:55:56, task 'Open Studio Pro (Titan Time)' started by hand 18:00:46, result 0). Box 2 last booted 2026-12-17 02:09, before the install, so the new opener has opened Titan Time from its task but not yet at a sign-in. studio-box-1: installed 2026-12-18 13:16; last boot 2026-12-11; its sign-in run is still to come.

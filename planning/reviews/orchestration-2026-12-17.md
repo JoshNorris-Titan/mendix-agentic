@@ -225,3 +225,5 @@ Left out: SPB-201, 203 (need Josh's sign-in); SPB-075, 200 (wait on a real event
 
 ### Log
 - 5 agents launched (uia, timing, sp-lane, doctor, box1). SPB-220 decision page: http://studio-box-2:8765/spb-220-laptop-tidy.html (sizes measured on the laptop, nothing changed); waiting on Josh's answers.
+- sp-lane reported. SPB-226: lock was late not missing (6 min 08 s on that 11.17 start vs fixed 5 min); open-app.ps1 -LockWaitMinutes default 10, lock-wait.ps1, commit 29b26af on worktree-agent-a53c657e635b7c601; fresh review running. Filed SPB-227 (suite launcher launch-core.ps1 has the same fixed 5-min wait).
+  SPB-216: box 2 11.15 + 11.17 JDK paths fixed (backup Settings.sqlite.2026-12-18T19-16-34-865Z.before-spb-216.bak); spb-072-proof in 11.17: no CE6208/CE9803, one error left CE7159 (private constants without values; SPB-125 territory). Box 1 already correct, unchanged. Proof copy has 51 staged vendorlib jar updates (2.60.4 -> 2.61.3) left uncommitted. Agent's Studio Pro 18676 closed normally.

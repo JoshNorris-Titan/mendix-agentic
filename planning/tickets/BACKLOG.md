@@ -3,14 +3,14 @@
 
 # Backlog
 
-_225 tickets, 22 open._
+_226 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 11 |
-| in-progress | 11 |
+| in-progress | 12 |
 | done | 168 |
 | cancelled | 35 |
 
@@ -29,6 +29,7 @@ _225 tickets, 22 open._
 | [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | in-progress | P2 | S |
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | in-progress | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | in-progress | P3 | S |
+| [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | in-progress | P3 | S |
 
 ## Ready to pick up
 
@@ -295,6 +296,7 @@ _cancelled · 0/9 done_
 | [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | in-progress | P2 | S |
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | in-progress | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | in-progress | P3 | S |
+| [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | in-progress | P3 | S |
 
 ## Closed
 

@@ -1,0 +1,43 @@
+studio-box-1 (reached as: ssh codingjosh "ssh studio-box-1 ..."; each step a .ps1 copied over in two hops and run with powershell -NoProfile -ExecutionPolicy Bypass -File). Approved by Josh.
+
+### 1. pull (script: pull.ps1 below)
+== DESKTOP-L443UJU 2026-12-18T13:16:00.1966158-06:00
+> git -C C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic status --porcelain
+(end status)
+> git -C C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic rev-parse HEAD
+cf192ba63dbcb5e42af3062e1a041dc07038de71
+> git -C C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic pull --ff-only
+ create mode 100644 plugins/mendix-agentic/test/fixtures/sign-in-harness.ps1
+ create mode 100644 plugins/mendix-agentic/test/mx-path.test.mjs
+ create mode 100644 plugins/mendix-agentic/test/sign-in-box-close.test.mjs
+ create mode 100644 plugins/mendix-agentic/test/stale-lock.test.mjs
+ create mode 100644 plugins/mendix-agentic/test/unelevated-start.test.mjs
+exit 0
+> git -C C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic log -1 --format='%H %ci %s'
+8edd9a5918a7101e03fe8a46e30d5c18f0ba433a 2026-12-18 12:55:36 -0600 2.37.0 notes: correct after the no-context review; close SPB-116, 214
+> git -C C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic status --porcelain
+(end status)
+
+### 2. install.ps1 (as box 2 ran it, SPB-144 live-proof.txt step 2)
+== DESKTOP-L443UJU 2026-12-18T13:16:17.2624017-06:00
+before: open-1112.ps1 sha256 B9BED8FECDCAD6AC46F88ECC205ADDA37623B58B4DCBE85295049CD44DB5742C
+> powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\studio-box\install.ps1
+backed up: C:\Users\josh52\open-1112.ps1.before-20261218-131617-814.bak
+installed: C:\Users\josh52\open-1112.ps1 (from C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\studio-box\open-1112.ps1)
+task 'Open Studio Pro (Titan Time)': time limit PT15M -> PT1H
+task 'Open Studio Pro (throwaway)': time limit PT15M -> PT1H
+exit 0
+after: open-1112.ps1 sha256 4181EF69A2469067E2E009FDA596194CB1952D06A64ECA9E568BC766754B28AB
+source sha256 4181EF69A2469067E2E009FDA596194CB1952D06A64ECA9E568BC766754B28AB
+
+Name                                         Length LastWriteTime        
+----                                         ------ -------------        
+open-1112.ps1                                 13001 12/18/2026 1:16:03 PM
+open-1112.ps1.before-20261218-131617-814.bak   1650 12/9/2026 6:55:10 PM 
+
+
+
+Open Studio Pro (Titan Time) | Ready | limit PT1H | -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "& 'C:\Users\josh52\open-1112.ps1' -App tt *>> 'C:\Users\josh52\open-1112.log'"
+Open Studio Pro (throwaway) | Ready | limit PT1H | -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "& 'C:\Users\josh52\open-1112.ps1' -App throwaway *>> 'C:\Users\josh52\open-1112.log'"
+
+Opener tasks were not triggered; they run at the next sign-in.

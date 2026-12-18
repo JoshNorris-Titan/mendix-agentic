@@ -1,0 +1,153 @@
+== DESKTOP-L443UJU 2026-12-18T13:21:20.7974060-06:00 doctor before: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\workspace-doctor.mjs (suite 2.37.0 at 8edd9a59); node v26.15.0
+===== C:\Users\Josh\Mendix\Ameristar Orion X
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, autonomous.reviewPort 8810, autonomous.modelPort 8790, localAppUrl 8080 are unique and not reserved
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\spb-1115-proof): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also Talon Scheduler's autonomous.reviewPort (C:\Users\Josh\Mendix\Talon Scheduler): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+3 warning(s).
+exit 1
+===== C:\Users\Josh\Mendix\Titan Time
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+  WARN  autonomous.reviewPort 8811 is also Ameristar Orion X 11.17 proof (SPB-072)'s autonomous.reviewPort (C:\Users\Josh\Mendix\spb-072-proof): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  --    kept inside the checkout on purpose: CLAUDE.md (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: AGENTS.md
+  --    kept inside the checkout on purpose: .claude (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .mcp.json
+  ok    no stray agent settings inside the checkout
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  ok    main is open in Studio Pro, pid 8336
+  ok    port 7782 is served by that same Studio Pro
+  --    module or marker check skipped: no connection
+1 warning(s).
+exit 1
+===== C:\Users\Josh\Mendix\Talon Scheduler
+# Talon Scheduler
+== ports ==
+  ok    ports mcpPort 7791, autonomous.reviewPort 8810, autonomous.modelPort 8791, localAppUrl 8081 are unique and not reserved
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\Ameristar Orion X): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\spb-1115-proof): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7791/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Talon Scheduler.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7791 (or it can't be read on this system)
+2 warning(s).
+exit 1
+===== C:\Users\Josh\Mendix\Purchasing
+# Purchasing
+== ports ==
+  ok    ports mcpPort 7783, autonomous.reviewPort 8818, autonomous.modelPort 8783, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7783/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Purchasing.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: CLAUDE.md
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7783 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+exit 0
+===== C:\Users\Josh\Mendix\WebCoQuote
+# WebCoQuote
+== ports ==
+  ok    ports mcpPort 7787, autonomous.reviewPort 8813, autonomous.modelPort 8787, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7787/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Sales.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    Sales-main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7787 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+exit 0
+===== C:\Users\Josh\Mendix\spb-1115-proof
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, autonomous.reviewPort 8810, autonomous.modelPort 8790, localAppUrl 8080 are unique and not reserved
+  WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\Ameristar Orion X): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8810 is also Talon Scheduler's autonomous.reviewPort (C:\Users\Josh\Mendix\Talon Scheduler): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+3 warning(s).
+exit 1
+===== C:\Users\Josh\Mendix\spb-072-proof
+# Ameristar Orion X 11.17 proof (SPB-072)
+== ports ==
+  ok    ports mcpPort 7800, autonomous.reviewPort 8811, autonomous.modelPort 8802, localAppUrl 8080 are unique and not reserved
+  WARN  autonomous.reviewPort 8811 is also Titan Time's autonomous.reviewPort (C:\Users\Josh\Mendix\Titan Time): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7800/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch ticket/SPB-153-proof2
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    ameristar is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7800 (or it can't be read on this system)
+1 warning(s).
+exit 1
