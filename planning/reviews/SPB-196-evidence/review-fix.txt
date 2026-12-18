@@ -38,3 +38,17 @@ $ node --test test/setup-ids.test.mjs
 ✔ the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick (705.2654ms)
 ℹ pass 20
 ℹ fail 0
+
+## review 2: old code (setup-ids.mjs at 03d893d), new test
+$ node --test --test-name-pattern=EPERM test/setup-ids.test.mjs
+✖ the setup lock: EPERM, EBUSY or EACCES while creating it is retried within the wait; one that lasts is said (14.9457ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ the setup lock: EPERM, EBUSY or EACCES while creating it is retried within the wait; one that lasts is said (14.9457ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+## review 2: new code
+$ node --test test/setup-ids.test.mjs
+ℹ pass 21
+ℹ fail 0

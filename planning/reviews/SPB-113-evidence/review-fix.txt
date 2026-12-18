@@ -24,3 +24,30 @@ $ node --test test/mx-path.test.mjs test/unit-gate.test.mjs test/restructure.tes
 ✔ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (4.8184ms)
 ℹ pass 4
 ℹ fail 0
+
+## review 2: old code (lib/mx-path.mjs, commit.mjs, merge.mjs at e4b5bc5), new tests
+$ node --test test/mx-path.test.mjs
+✔ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (7.5624ms)
+✔ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (203.6816ms)
+✔ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (117.8826ms)
+✔ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (3.1667ms)
+✖ mxPath refuses a .cmd or .bat shim, bare or full; runMx says when mx couldn't start (1.2822ms)
+✖ merge.mjs refuses before it starts when mx can't run; commit.mjs and merge.mjs run mx through runMx (80.0371ms)
+ℹ pass 4
+ℹ fail 2
+✖ failing tests:
+✖ mxPath refuses a .cmd or .bat shim, bare or full; runMx says when mx couldn't start (1.2822ms)
+  AssertionError [ERR_ASSERTION]: lib/mx-path.mjs exports runMx
+✖ merge.mjs refuses before it starts when mx can't run; commit.mjs and merge.mjs run mx through runMx (80.0371ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^REFUSED: mx check can't run, so nothing was merged: MENDIX_MX is set to .*nothing\.exe, which points at nothing$/m. Input:
+
+## review 2: new code
+$ node --test test/mx-path.test.mjs test/unit-gate.test.mjs test/six-gates.test.mjs
+ℹ pass 41
+ℹ fail 0
+
+## review 2: the old mxPath takes an mx.cmd shim on PATH as usable
+$ MENDIX_MX=mx (PATH holds only mx.cmd), old lib/mx-path.mjs
+{"mx":"C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\shim\\mx.CMD","from":"MENDIX_MX","missing":null}
+$ the same, new lib/mx-path.mjs
+{"mx":"C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\shim\\mx.cmd","from":"MENDIX_MX","missing":"MENDIX_MX is set to C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\536737672187\\scratchpad\\shim\\mx.cmd, which isn't something the suite can run (a .cmd, not a program): give mx.exe"}

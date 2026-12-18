@@ -55,3 +55,20 @@ Tests on the old code (25aeb56): tests-old-code.txt, 3 of 3 fail. Final: SPB-122
    in Start-Unelevated's comment.
 Live re-proof with Studio Pro (open the throwaway from this elevated session with the new start) is still to do: it
 needs the Studio Pro lane.
+
+== Review round 2 (2026-12-18; code and harmless-program tests only, no Studio Pro lane)
+1. Test-UserSignedIn no longer throws under $ErrorActionPreference 'Stop': it runs query.exe with a local 'Continue',
+   reads stderr with stdout, and returns $false for "No User exists for *", $null for another failure (RPC unavailable),
+   $true for this user's session. Test: a stand-in query.exe (compiled, found through SystemRoot) in each of the three
+   modes, under 'Stop', and Start-Unelevated falling back (WARN, OK False, no task).
+2. A task a killed launcher left: Remove-OrphanStartTasks (every start) removes "mendix-agentic start <pid> <id>" whose
+   pid no longer runs; the register step is now inside the try whose finally removes the task. Test: a dead-pid task is
+   removed, a live-pid one kept. Left: a later process that gets the dead launcher's pid keeps its task until it ends.
+3. A late start counts only a process of the same file whose command line carries this launch's arguments (or can't be
+   read), looked for each second for 8 s after the task is removed. Test: the same program started with other arguments
+   isn't counted. Left: a copy opened by hand with the very same arguments, or a process the started one hands over to
+   with other arguments, can't be told apart; the launch's own lock wait (the app's .mpr.lock) is what names the owner.
+4. A "%" in the program, arguments or folder keeps the start off the task route (Task Scheduler expands %NAME%), WARN and
+   the elevated fall-back. Test.
+Tests on the code before this round (e43475d): review2-tests-old-code.txt, 4 of 5 fail; the fifth is SPB-199's new
+behaviour test of the start-time check added in the previous round (6f22870), which passes there as it should.

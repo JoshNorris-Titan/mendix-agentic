@@ -1,0 +1,9 @@
+ℹ fail 4
+ℹ pass 1
+ℹ tests 5
+✔ a pid whose process started at another time than the one checked is refused; the same one goes on to the close (5421.8979ms)
+✖ Get-StartedSince counts the program started with these arguments, not the same program started with others (4059.7815ms)
+✖ Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true; Start-Unelevated then falls back (6242.8434ms)
+✖ a '%' in the arguments, program or folder keeps the start off the task route, with no task made (6067.191ms)
+✖ failing tests:
+✖ start tasks whose launcher is gone are removed; one whose launcher runs is kept (10760.8701ms)
