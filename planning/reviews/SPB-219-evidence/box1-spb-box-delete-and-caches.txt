@@ -1,0 +1,40 @@
+== DESKTOP-L443UJU 2026-12-18T14:07:05.3557798-06:00
+> agent worktrees of the box 1 checkout
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic                                           8edd9a59 [main]
+C:/Users/Josh/code/JoshNorris-Titan/mai-sb-fix                                               719378bc [sb-laptop-tickets]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f 55492c99 [worktree-agent-a195bea50ace03f6f]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a1e2c2310dc0a3f4e f1654945 [worktree-agent-a1e2c2310dc0a3f4e]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a2c44cbad13e3111c 5eae5b16 [worktree-agent-a2c44cbad13e3111c]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a3bb31f1e3aab797e 666fc72d [worktree-agent-a3bb31f1e3aab797e]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a46efcfbf49ced920 76d4314c [worktree-agent-a46efcfbf49ced920]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a4b1de500b4bca2f1 7e2cf31f [worktree-agent-a4b1de500b4bca2f1]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a50c0a8cb7fd9d3c3 26d80508 [worktree-agent-a50c0a8cb7fd9d3c3]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a6f38b293fb09b108 75d39493 [worktree-agent-a6f38b293fb09b108]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ac790068730fc4e82 d6649be4 [worktree-agent-ac790068730fc4e82]
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-af78347784bb54288 44f10b33 [worktree-agent-af78347784bb54288]
+> before
+
+FullName                                                               Length LastWriteTime         
+--------                                                               ------ -------------         
+C:\Users\josh52\AppData\Local\spb-box\ameristar-1115-proof.model-token     41 12/11/2026 9:32:34 AM 
+C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token           41 12/10/2026 11:52:37 AM
+C:\Users\josh52\AppData\Local\spb-box\throwaway.model-token                41 12/10/2026 12:20:41 PM
+
+
+
+deleted C:\Users\josh52\AppData\Local\spb-box\ameristar-1115-proof.model-token (41 bytes)
+deleted C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token (41 bytes)
+deleted C:\Users\josh52\AppData\Local\spb-box\throwaway.model-token (41 bytes)
+> after
+
+(folder kept: True)
+> plugin caches (C:\Users\josh52\.claude\plugins\cache\mendix-agentic\*)
+mendix-agentic 2.22.0  3.3 MB
+mendix-agentic 2.25.0  3.6 MB
+mendix-agentic 2.32.0  4.0 MB
+mendix-agentic 2.34.1  4.3 MB
+mendix-agentic 2.34.2  4.3 MB
+mendix-starter 2.3.1  0.4 MB
+> other accounts' config folders
+.claude
+.claude-accounts

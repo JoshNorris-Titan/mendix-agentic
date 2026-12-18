@@ -1,0 +1,27 @@
+empty .claude                                           holdsFiles=false 
+nested empty dirs                                       holdsFiles=false 
+one file deep down                                      holdsFiles=true 
+zero-byte file                                          holdsFiles=true 
+hidden+system file                                      holdsFiles=true 
+junction inside (to dir with file)                      holdsFiles=true lstat.isSymbolicLink=true isDir=false
+junction inside (to EMPTY dir)                          holdsFiles=true 
+file symlink (dangling)                                 holdsFiles=true 
+unreadable folder inside                                holdsFiles=false readdir works=true
+deep empty tree depth=3000                              holdsFiles=false 4542.7 ms
+wide empty tree 200x50=10000 dirs                       holdsFiles=false 1123.2 ms
+wide tree, one file at the very end                     holdsFiles=true 568.1 ms
+missing path                                            holdsFiles=true 
+a plain file                                            holdsFiles=true 
+--- doctor, every stray name an empty folder (no git):
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  WARN  checkout C:\Users\josh52\AppData\Local\Temp\spb218-probe-rK5XYA\ws\main is missing
+== git ask rules ==
+  WARN  .claude/settings.json is missing 12 of the suite's 12 git ask rules (permissions.ask): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*). Only this shared file counts, because it is what everyone working in the project gets: rules in .claude/settings.local.json or user settings don't. Run the upgrade (upgrade-suite) to add them; it keeps what the project already has
+bad=2
+--- git status in checkout with empty stray folders:
+?? App.mpr
+
+base: C:\Users\josh52\AppData\Local\Temp\spb218-probe-rK5XYA

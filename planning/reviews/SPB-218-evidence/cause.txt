@@ -1,0 +1,50 @@
+SPB-218: how .claude/agent-memory/mendix-agentic-model-reviewer/ came to be inside the checkout (main\)
+2026-12-18, studio-box-2. Read-only; no session was run in a real checkout.
+
+WHAT THE DOCS SAY (https://code.claude.com/docs/en/sub-agents, "Enable persistent memory")
+- memory: project -> ".claude/agent-memory/<name-of-agent>/" (a relative path). user -> ~/.claude/agent-memory/<name>/,
+  local -> .claude/agent-memory-local/<name>/.
+- The page does not say what that relative path is anchored to (the session's project root, the current working
+  directory, or the git root). Its only "walk up from the current working directory" rule is about finding
+  .claude/agents/ definitions, not memory.
+- "Claude Code adds Read, Write, and Edit to the subagent's tools, and they work outside the memory directory too."
+
+WHAT THE SUITE SAYS
+- plugins/mendix-agentic/agents/model-reviewer.md:6  memory: project  (mendix-agentic-model-reviewer is that agent's
+  plugin-qualified name, the folder's name).
+- :16 "You may write only to your own memory folder (.claude/agent-memory/)"; hooks/guard-reviewers.mjs enforces it
+  against <CLAUDE_PROJECT_DIR>/.claude/agent-memory/ (hooks/lib.mjs projectDir: CLAUDE_PROJECT_DIR, else the event's
+  cwd, else process.cwd()).
+
+WHAT IS ON DISK
+- Ameristar Orion X, spb-1115-proof and spb-1115-proof-b, on studio-box-1 and studio-box-2:
+  main\.claude\agent-memory\mendix-agentic-model-reviewer\ with no file in it, all dated 2026-11-11 20:55:09. The
+  copies came from one source, so this is one event, from before the 2026-12-09 move to the boxes.
+- The workspace root has its own .claude\agent-memory\ (dated 2026-11-10): where a session run from the workspace
+  folder keeps it.
+- No Claude Code session history was found whose project is the checkout. The project folders found are for the
+  workspace root (C--Users-Josh-Mendix-Ameristar-Orion-X on the laptop and both boxes; those hold no .jsonl
+  transcripts any more) and a laptop temp scratch "ws1115". So the 2026-11-11 session itself can't be read.
+
+CONCLUSION (an inference; the docs don't settle it)
+- Claude Code made the reviewer's project-memory folder in the checkout, so for that review the project folder it
+  used was main\: either a session started in main\, or (likelier, since no history exists for main\) a session
+  started in the workspace whose working folder had moved into main\ (a Bash cd carries over in the main session)
+  when the reviewer was launched, with the memory path taken from that working folder.
+- The folder was made empty and stayed empty: no MEMORY.md was written. With CLAUDE_PROJECT_DIR the workspace,
+  guard-reviewers.mjs already refuses a reviewer write anywhere but <workspace>\.claude\agent-memory\, so a note
+  aimed at main\.claude\agent-memory\ is refused.
+- The remaining risk is a session whose project folder IS the checkout (CLAUDE_PROJECT_DIR = main\): there the
+  memory folder and the guard's allowed folder are both inside the app, and a MEMORY.md could be written and
+  committed.
+
+WHAT CHANGED (review of SPB-218)
+- hooks/guard-reviewers.mjs: a review agent's memory write is refused when the session's project folder holds an
+  .mpr (it is the Mendix checkout), unless the project keeps .claude in its checkout on purpose (keepInCheckout in
+  the checkout's own settings or the workspace's beside it, as Titan Time does). agents/model-reviewer.md says to
+  skip the note then. Test: test/hooks.test.mjs "reviewer guard: a memory note is refused when the session runs
+  from the Mendix checkout, unless .claude is kept there".
+- The doctor's info line for an empty folder names the risk and the remedy: run sessions from the workspace folder;
+  the empty folder can be deleted.
+- Left open (ticket proposed): a session-start check that warns when the session's project folder is the checkout,
+  so the main session itself is told, not only the reviewer.

@@ -1,0 +1,15 @@
+unreadable inner folder: readdir -> true  holdsFiles(.claude) = false
+unreadable top .claude: holdsFiles = false  existsSync = true
+holdsFiles first throws RangeError at depth <= null ; path length there 6060
+--- every stray name an empty folder:
+== checkout ==
+  WARN  agent settings inside the checkout: CLAUDE.md (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: AGENTS.md (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: .mcp.json (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: .ai-context (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: .cursor (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: .cursorrules (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  agent settings inside the checkout: .github/copilot-instructions.md (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  WARN  .claude/settings.json is missing 12 of the suite's 12 git ask rules (permissions.ask): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*). Only this shared file counts, because it is what everyone working in the project gets: rules in .claude/settings.local.json or user settings don't. Run the upgrade (upgrade-suite) to add them; it keeps what the project already has
+deep .cursor: doctor returned bad= 10

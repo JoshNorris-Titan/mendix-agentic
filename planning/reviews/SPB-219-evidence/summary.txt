@@ -1,0 +1,41 @@
+SPB-219, studio-box-1 (DESKTOP-L443UJU), 2026-12-18, from studio-box-2 through the laptop (ssh codingjosh "ssh studio-box-1 ...").
+Each step was a .ps1 copied over in two hops and run with powershell -NoProfile -ExecutionPolicy Bypass -File; the helper
+scripts were removed from box 1 and the laptop afterwards. No Studio Pro was opened, closed or queried; no Settings.sqlite touched;
+no Mendix model or git history changed; nothing committed.
+
+(a) Who reads %LOCALAPPDATA%\spb-box (C:\Users\josh52\AppData\Local\spb-box) -- spb-box-search.ps1, output box1-spb-box-search.txt,
+    matching lines box1-spb-box-search-hit-lines.txt. Searched: 178,721 script/config files under C:\Users\josh52 and C:\Users\Josh
+    (node_modules, .git, OneDrive, Mendix deployment/theme/javascriptsource etc. skipped), every scheduled task's XML (277),
+    user and machine environment variables, running processes' command lines, Run/RunOnce keys, startup folders.
+    Code that reads (or writes) it -- all hand-run, none automatic:
+      - suite caches 2.22.0 and 2.25.0: skills\studio-pro-authoring\scripts\probe-json-structures.mjs:58 (hand-run probe)
+      - six stale agent worktrees of the box 1 checkout (.claude\worktrees\agent-a195bea5..., a1e2c231..., a2c44cba...,
+        a46efcfb..., a50c0a8c..., ac790068...): old planning\tools prove-*/probe-*/copy-client.mjs/repro-module-hang.mjs
+        (hand-run) and an old open-app.ps1 that writes the token
+    Comments and tests only: caches 2.32.0, 2.34.1, 2.34.2, the marketplace clone, the main checkout (8edd9a5), mai-sb-fix.
+    Scheduled tasks, environment, processes, Run keys, startup folders: none.
+    Same rule as SPB-208 on the laptop (only hand-run probes in old copies read it) -> deleted the 3 *.model-token files
+    (41 bytes each; contents never read or copied): ameristar-1115-proof, ameristar-1117, throwaway. The empty spb-box folder
+    is kept (box1-spb-box-delete-and-caches.txt).
+
+(b) Review ports -- box1-ports.txt, box1-doctor-before.txt, box1-doctor-after.txt.
+    Doctor: box 1 has no 2.36.0+ installed (newest cache 2.34.2, no review-port check), so the released 2.37.0
+    workspace-doctor.mjs from box 1's checkout at 8edd9a5 (pulled for this, see SPB-204-evidence) was run in each workspace.
+    Before: Ameristar Orion X warned twice (8810 also spb-1115-proof AND Talon Scheduler); Titan Time warned (8811 also
+    spb-072-proof); Talon warned (8810). No *.moved-* backups on box 1.
+    Changes, same ports as SPB-197 gave box 2's copies (nothing listened on 7793/8793/8815/8816; no workspace used them):
+      spb-1115-proof .claude\mendix-project.json: name -> "Ameristar Orion X 11.15 proof (spb-1115-proof)", mcpPort 7790->7793,
+        autonomous.app ameristar-orion-x -> ameristar-1115-proof, reviewPort 8810->8815, modelPort 8790->8793;
+        .mcp.json url :7790 -> :7793 (matches apps.json ameristar-1115-proof 7793/8793)
+      spb-072-proof .claude\mendix-project.json: reviewPort 8811->8816
+      Talon Scheduler .claude\mendix-project.json: reviewPort 8810->8812 -- a real project, not a proof copy. Box 1's Talon
+        workspace repo is at c6427d5 (2026-12-08) and lacks Talon commit 2f990f5 (SPB-148, pushed 2026-12-17), which moved
+        its review port to 8812. Not pulled (it has uncommitted changes and pulling is out of scope); only that working-tree
+        line was set to the committed value, so the file now differs from upstream by its existing "suite" line only.
+      Backups beside each file: <file>.before-spb-219 (4 files).
+    After: Ameristar Orion X, Titan Time, Talon Scheduler, Purchasing, WebCoQuote, spb-1115-proof, spb-072-proof: no
+    review-port warning. Ameristar Orion X and spb-1115-proof keep the unrelated ".claude inside the checkout" WARN (as on box 2).
+
+(c) Old suite caches: 2.22.0 (installed for C:\Users\josh52\Mendix\spb-throwaway), 2.25.0, 2.32.0, 2.34.1 (no project),
+    2.34.2 (Titan Time, Ameristar Orion X, WebCoQuote, Purchasing, Talon Scheduler); mendix-starter 2.3.1. SPB-208 deleted no
+    cache on the laptop (plugin-caches.txt: "Nothing deleted"; caches go to SPB-220), so none deleted here.

@@ -1,0 +1,1379 @@
+== 1b. per-hit: code vs comment (lines naming spb-box, first 3 per file)
+--- C:\Users\josh52\search-b1.ps1
+  4: $pat = 'spb-box'
+  13: "== 1b. per-hit: code vs comment (lines naming spb-box, first 3 per file)"
+  15: "== 2. scheduled tasks naming spb-box (XML of every task)"
+--- C:\Users\josh52\survey-b1.ps1
+  6: "== spb-box"
+  7: Get-ChildItem "$env:LOCALAPPDATA\spb-box" -Recurse -Force -ErrorAction SilentlyContinue | Select-Object FullName,Length,LastWriteTime | Format-Table -AutoSize | Out-String -Width 2
+--- C:\Users\josh52\.claude\file-history\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\d2c952bc8dc2ca4c@v2
+  65: - E reported: worktree-agent-a0d20601cc053f32a be3154f (SPB-044). Reviewer launched. Follow-up: planning prove-*/copy-client and suite probe-json-structures.mjs:58 read old spb-box
+  69: - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
+--- C:\Users\josh52\.claude\file-history\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\d2c952bc8dc2ca4c@v3
+  65: - E reported: worktree-agent-a0d20601cc053f32a be3154f (SPB-044). Reviewer launched. Follow-up: planning prove-*/copy-client and suite probe-json-structures.mjs:58 read old spb-box
+  69: - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
+  104: Follow-ups filed (all backlog): SPB-087 signed approvals (P2), SPB-088 hand-session first approval (P2), SPB-089 live 11.12 refused-create reply, SPB-090 old spb-box token path, SP
+--- C:\Users\josh52\.claude\file-history\2021cc56-10de-47a6-ad59-16949958e76a\03d22a85f7ac54de@v1
+  49: - The model-service token is read through one reader with one name rule, not the old `spb-box` path; an unsafe token
+--- C:\Users\josh52\.claude\file-history\2021cc56-10de-47a6-ad59-16949958e76a\03d22a85f7ac54de@v2
+  83: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\file-history\2021cc56-10de-47a6-ad59-16949958e76a\665b6911b19e8154@v3
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\josh52\.claude\file-history\2021cc56-10de-47a6-ad59-16949958e76a\665b6911b19e8154@v4
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\josh52\.claude\file-history\2021cc56-10de-47a6-ad59-16949958e76a\665b6911b19e8154@v5
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\josh52\.claude\file-history\2021cc56-10de-47a6-ad59-16949958e76a\665b6911b19e8154@v6
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\josh52\.claude\file-history\240ff0d3-5932-4d46-ac50-6a99087d5072\31d57828128076fe@v1
+  251: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\file-history\240ff0d3-5932-4d46-ac50-6a99087d5072\31d57828128076fe@v2
+  265: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\file-history\5e3d9e8f-bc40-4837-af1d-f22764930898\1865f20de5cfc8ba@v1
+  333: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\file-history\5e3d9e8f-bc40-4837-af1d-f22764930898\1865f20de5cfc8ba@v2
+  372: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\file-history\89472a68-a5f8-4215-b34b-eaf58e89940c\03d22a85f7ac54de@v1
+  49: - The model-service token is read through one reader with one name rule, not the old `spb-box` path; an unsafe token
+--- C:\Users\josh52\.claude\file-history\89472a68-a5f8-4215-b34b-eaf58e89940c\03d22a85f7ac54de@v2
+  83: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.22.0\skills\studio-pro-authoring\scripts\probe-json-structures.mjs
+  6: // --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  58: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.25.0\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.25.0\skills\studio-pro-authoring\scripts\probe-json-structures.mjs
+  6: // --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  58: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.32.0\CHANGELOG.md
+  292: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.32.0\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.32.0\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.32.0\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.1\CHANGELOG.md
+  372: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.1\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.1\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.1\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2\CHANGELOG.md
+  387: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.34.2\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\josh52\.claude\plugins\data\mendix-agentic-mendix-agentic\mendix-agentic--v2.29.0-changelog.md
+  232: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\data\mendix-agentic-mendix-agentic\mendix-agentic--v2.32.0-changelog.md
+  292: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\data\mendix-agentic-mendix-agentic\mendix-agentic--v2.34.1-changelog.md
+  372: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\data\mendix-agentic-mendix-agentic\mendix-agentic--v2.34.2-changelog.md
+  387: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\data\mendix-agentic-mendix-agentic\mendix-agentic--v2.36.0-changelog.md
+  527: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\research-notes.html
+  64: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\research-notes.md
+  37: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\open-tickets-review.html
+  123: <h3>Planning tools' loose ends from SPB-090, 094, 096 and 100</h3><p class="ctx">Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an 
+  124: <details><summary>6 acceptance criteria</summary><ul><li class="">open-app.ps1 exits non-zero for an entry with no mpr</li><li class="">The token-name rule refuses Windows reserved
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\release-2.28.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (258.6154ms)
+  396: ? no plugin script builds the old spb-box token path (comments may still name it) (42.7987ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\release-2.29.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (1006.1683ms)
+  396: ? no plugin script builds the old spb-box token path (comments may still name it) (78.7884ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\release-2.30.0\full-suite-main.txt
+  360: ? no plugin script builds the old spb-box token path (comments may still name it) (57.3067ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-093-evidence\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (65.973ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-093-evidence\11.12.6\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.9237ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-093-evidence\11.12.6\node-test-review2-matching-files.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (141.594ms)
+  206: ? no plugin script builds the old spb-box token path (comments may still name it) (61.6271ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-097-evidence\round2-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (68.0276ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-097-evidence\round3-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (65.051ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-097-evidence\suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (60.0208ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-130-evidence\planning-tools-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (72.807ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-153-evidence\full-suite.txt
+  374: ? no plugin script builds the old spb-box token path (comments may still name it) (86.0063ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\reviews\SPB-155-evidence\full-suite.txt
+  374: ? no plugin script builds the old spb-box token path (comments may still name it) (83.2063ms)
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\BACKLOG.md
+  198: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+  238: | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug 
+  353: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md
+  19: Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an apps.json entry with no mpr prints an error and exits 0 (SPB-094-evidence/round3-
+  25: - [ ] Old spb-box token files are deleted on studio-box and the laptop
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tickets\SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md
+  3: title: "prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main"
+  15: # SPB-130 - prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main
+  19: Found closing SPB-090 (2026-12-11): planning/tools/prove-module-pace.mjs:30 (added by SPB-098, commit 3d2147a, merged after SPB-090) reads %LOCALAPPDATA%\spb-box\<app>.model-token.
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\plugins\mendix-agentic\CHANGELOG.md
+  387: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\plugins\marketplaces\mendix-agentic\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\1c5b541c-e19e-416e-b42c-96072e451df5.jsonl
+  311: {"parentUuid":"fae4eafd-dff7-495f-b2c3-5cf33b554ed5","isSidechain":false,"promptId":"5168c54b-607a-457b-b7d0-2df8da7c779c","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\33dd1db7-6f08-4e72-b719-3da0d28e4898.jsonl
+  817: {"parentUuid":"2302aeb5-b20b-437b-a766-7cd797c0b8aa","isSidechain":false,"promptId":"3e8d5855-1f15-41c9-9d21-17208c69f4e4","type":"user","message":{"role":"user","content":[{"tool_
+  846: {"parentUuid":"9f39738b-8468-4769-8832-0c23d4c31e02","isSidechain":false,"promptId":"3e8d5855-1f15-41c9-9d21-17208c69f4e4","type":"user","message":{"role":"user","content":[{"tool_
+  935: {"parentUuid":"288c96f8-210d-407b-91dc-1d5ee8de17be","isSidechain":false,"promptId":"29288760-ec1b-4f22-88f4-41aeb1efc4f2","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\5d329713-d4c0-4df5-a3a4-250ad7ad96de.jsonl
+  311: {"parentUuid":"fae4eafd-dff7-495f-b2c3-5cf33b554ed5","isSidechain":false,"promptId":"5168c54b-607a-457b-b7d0-2df8da7c779c","type":"user","message":{"role":"user","content":[{"tool_
+  661: {"parentUuid":"47ab90e5-1421-4285-96db-ce22bc01ab4f","isSidechain":false,"promptId":"5d3980cd-2937-43bb-8c0a-182af982a595","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\7a4e02a6-5d10-4b60-85c5-a14dfd1db2ac.jsonl
+  651: {"parentUuid":"f1f51981-9f94-4cd3-b1af-9807b3ed00ec","isSidechain":false,"promptId":"5168c54b-607a-457b-b7d0-2df8da7c779c","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\8782b4f3-e947-4221-8790-48b1f2c4805a.jsonl
+  311: {"parentUuid":"fae4eafd-dff7-495f-b2c3-5cf33b554ed5","isSidechain":false,"promptId":"5168c54b-607a-457b-b7d0-2df8da7c779c","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\87ccd6e5-6abb-42f8-abb0-99ad84cfc714.jsonl
+  186: {"parentUuid":"394e2484-4877-491f-b6e5-25061463cfb0","isSidechain":false,"promptId":"43a35969-d504-48bb-9bbf-5d6806fb4f26","type":"user","message":{"role":"user","content":[{"tool_
+  972: {"parentUuid":"7cd50a8a-4eee-46f8-8d4e-91eb042d779d","isSidechain":false,"promptId":"3cd3ecef-ec36-4692-aa05-c43d4fc884e7","type":"user","message":{"role":"user","content":[{"tool_
+  1088: {"parentUuid":"38148060-635d-45b0-9a1b-855f7964b96a","isSidechain":false,"promptId":"7bd681ce-d1be-41b6-ac8e-12aa8aac8737","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c.jsonl
+  22: {"parentUuid":"cfc22231-3c44-4c45-8d87-e15cb5355e50","isSidechain":false,"promptId":"70734e46-ff0f-4dac-ba76-15e840519d46","type":"user","message":{"role":"user","content":"This se
+  220: {"parentUuid":"bc5ce8a9-4c9f-4c9f-871a-1a44df552720","isSidechain":false,"promptId":"70734e46-ff0f-4dac-ba76-15e840519d46","type":"user","message":{"role":"user","content":[{"tool_
+  246: {"parentUuid":"d25c6a5f-47ae-4b4a-b214-1b75c338f01f","isSidechain":false,"message":{"model":"claude-opus-5-5","id":"msg_011ChvEgPm5p1cFrGoLzcagU","type":"message","role":"assistant
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a0a767d6e3a260cb7.jsonl
+  31: {"parentUuid":"924dbdaa-6b5b-4736-8022-7085bf38e5dd","isSidechain":true,"promptId":"975fbcfb-9318-463a-aab9-07a08e4e971a","agentId":"a0a767d6e3a260cb7","type":"user","message":{"ro
+  37: {"parentUuid":"fa63f620-cf2e-4a2e-9fa1-390895415898","isSidechain":true,"promptId":"a4df719c-5da4-4742-9f0a-ce8dd75576ca","agentId":"a0a767d6e3a260cb7","type":"user","message":{"ro
+  49: {"parentUuid":"9560bca7-6f42-414a-9e84-c0d621ef7e60","isSidechain":true,"promptId":"a4df719c-5da4-4742-9f0a-ce8dd75576ca","agentId":"a0a767d6e3a260cb7","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a0d20601cc053f32a.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"69192d37-6454-4eaa-9bd1-604ef7d0c5ab","agentId":"a0d20601cc053f32a","type":"user","message":{"role":"user","content":"Implement on
+  16: {"type":"api-request-blob","sessionId":"14969611-10fb-4a2e-9d87-da0e8e5eb3ad","agentId":"a0d20601cc053f32a","hash":"8eb49da07982b9ccb06550e63eb46291530efa720d1f9d2e2ea2370622beb7e9
+  21: {"parentUuid":"7352252d-a0ba-41b1-b54d-a68d94e3b672","isSidechain":true,"promptId":"69192d37-6454-4eaa-9bd1-604ef7d0c5ab","agentId":"a0d20601cc053f32a","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a2515f383ca981e5f.jsonl
+  34: {"parentUuid":"cf15e6d9-79dd-467e-a35c-8d541a0ea53a","isSidechain":true,"promptId":"88502ed7-cdae-4173-8eb5-fb471ad06805","agentId":"a2515f383ca981e5f","type":"user","message":{"ro
+  157: {"parentUuid":"09a73226-b6e6-49ee-a48a-87f7266f5d38","isSidechain":true,"agentId":"a2515f383ca981e5f","message":{"model":"claude-opus-5-5","id":"msg_011ChsQUDD9cLk57qzgHniS9","type
+  159: {"parentUuid":"6939c6a3-1835-48d9-b696-482cdc4a2113","isSidechain":true,"promptId":"88502ed7-cdae-4173-8eb5-fb471ad06805","agentId":"a2515f383ca981e5f","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a253758eb4325e572.jsonl
+  37: {"parentUuid":"f786f19a-f09a-4686-b7f5-1af8636ff4d7","isSidechain":true,"promptId":"a4d868f5-3b11-44e3-a2ea-fb8e806ae250","agentId":"a253758eb4325e572","type":"user","message":{"ro
+  42: {"parentUuid":"a2e0bf2e-39f8-4bb9-a078-7be9bf8b1039","isSidechain":true,"promptId":"a4d868f5-3b11-44e3-a2ea-fb8e806ae250","agentId":"a253758eb4325e572","type":"user","message":{"ro
+  130: {"parentUuid":"1640e374-1153-419a-8e2d-747c0c39063d","isSidechain":true,"agentId":"a253758eb4325e572","message":{"model":"claude-opus-5-5","id":"msg_011Chsf6kKYXWbnn3pjQHjuV","type
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a3136c0742caa9ae6.jsonl
+  77: {"parentUuid":"703577aa-1415-4d89-9c91-8d1f34696b37","isSidechain":true,"promptId":"f6887403-8147-48cf-a69e-c72da58f25a2","agentId":"a3136c0742caa9ae6","type":"user","message":{"ro
+  129: {"parentUuid":"1140d38b-51c1-435c-b859-72e3a7af364c","isSidechain":true,"promptId":"47b5aa80-b001-4366-b5db-4df6cb2071a2","agentId":"a3136c0742caa9ae6","type":"user","message":{"ro
+  176: {"parentUuid":"2fe27c42-0341-4acc-a396-c549ac55db1f","isSidechain":true,"promptId":"47b5aa80-b001-4366-b5db-4df6cb2071a2","agentId":"a3136c0742caa9ae6","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a4e7f56c11573988e.jsonl
+  32: {"parentUuid":"2b40f01c-2614-4502-81c1-d674c04e4b41","isSidechain":true,"promptId":"466fb9e6-23b0-45f2-b725-24a8ab6691cb","agentId":"a4e7f56c11573988e","type":"user","message":{"ro
+  35: {"parentUuid":"f648dbff-c7ff-417d-85cc-f944cee3e4ba","isSidechain":true,"promptId":"76d3f1d4-d3e9-4871-b336-84c7e5b3bb59","agentId":"a4e7f56c11573988e","type":"user","message":{"ro
+  41: {"parentUuid":"5266b5cb-686f-47d0-9e2d-fb6edbd073d2","isSidechain":true,"promptId":"f1877284-a71c-45b1-ba39-d13a28b982f4","agentId":"a4e7f56c11573988e","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-a5195f66c3f90e42e.jsonl
+  155: {"parentUuid":"4f208de6-cd4b-4d07-aeb6-ab9fa19700f6","isSidechain":true,"promptId":"36605000-c564-4ea8-b568-7af523ef759f","agentId":"a5195f66c3f90e42e","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-af769dc4d8a47fd0c.jsonl
+  2: {"parentUuid":null,"isSidechain":true,"agentId":"af769dc4d8a47fd0c","message":{"model":"claude-opus-5-5","id":"msg_011ChsfGYLzu7P4vrRrS9H4c","type":"message","role":"assistant","co
+  3: {"parentUuid":"2b8cfb0a-870f-47c2-bb35-5b078d2d3415","isSidechain":true,"promptId":"4cc6ac39-b891-4c9b-9d13-e137e959cf9a","agentId":"af769dc4d8a47fd0c","type":"user","message":{"ro
+  15: {"parentUuid":"4186d33f-efd2-434a-b015-f9f6ac6f6cee","isSidechain":true,"promptId":"4cc6ac39-b891-4c9b-9d13-e137e959cf9a","agentId":"af769dc4d8a47fd0c","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\subagents\agent-afd95a0dd03693bd3.jsonl
+  54: {"parentUuid":"e2b9e046-c979-4db8-98ff-6324ca740a2a","isSidechain":true,"promptId":"7c1d481c-c816-447d-a4fb-9d65687909b9","agentId":"afd95a0dd03693bd3","type":"user","message":{"ro
+  83: {"parentUuid":"ecaf10e4-943b-4a85-9254-2499c87dfe87","isSidechain":true,"promptId":"7c1d481c-c816-447d-a4fb-9d65687909b9","agentId":"afd95a0dd03693bd3","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\14969611-10fb-4a2e-9d87-da0e8e5eb3ad\tool-results\bll9two2r.txt
+  351: +// the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a0596d505b0d40e98.jsonl
+  79: {"parentUuid":"b42cb4ac-95e6-4555-ae3e-117c73d2e04d","isSidechain":true,"promptId":"435233cf-0ecf-471a-a2d3-a65de5bda304","agentId":"a0596d505b0d40e98","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a195bea50ace03f6f.jsonl
+  559: {"parentUuid":"f23274d3-7a93-44aa-b4de-a5315500e071","isSidechain":true,"promptId":"39fb9bdc-769e-49b9-a7b8-0b3bab76d933","agentId":"a195bea50ace03f6f","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a1e2c2310dc0a3f4e.jsonl
+  44: {"parentUuid":"16b9d142-c956-4ac7-9777-2c7dd18198bc","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a1e2c2310dc0a3f4e","type":"user","message":{"ro
+  171: {"parentUuid":"ee15145a-c5ca-4d49-9f98-f38d04484864","isSidechain":true,"promptId":"a979324b-1ce7-4e22-9def-4c83ecadbb84","agentId":"a1e2c2310dc0a3f4e","type":"user","message":{"ro
+  263: {"parentUuid":"10b6100b-44e8-4718-952c-4deed21e36a2","isSidechain":true,"promptId":"8a3bb2a5-9a16-4a43-bb05-fa1b06fbd4c2","agentId":"a1e2c2310dc0a3f4e","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a2c44cbad13e3111c.jsonl
+  78: {"parentUuid":"b2f6d9f9-193b-4112-8e11-59e052fd944a","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a2c44cbad13e3111c","type":"user","message":{"ro
+  182: {"parentUuid":"c6ed57d0-9021-4bd6-92f2-e5f01836db5f","isSidechain":true,"promptId":"e1d74f3d-1968-4f70-bcba-c9eaa7f7658d","agentId":"a2c44cbad13e3111c","type":"user","message":{"ro
+  351: {"parentUuid":"1c92550d-edf9-4f8d-94b6-8083413c96c3","isSidechain":true,"promptId":"8a3bb2a5-9a16-4a43-bb05-fa1b06fbd4c2","agentId":"a2c44cbad13e3111c","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a3bb31f1e3aab797e.jsonl
+  42: {"parentUuid":"3b3a7b54-9d7d-4814-aa78-3344b9aee632","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a3bb31f1e3aab797e","type":"user","message":{"ro
+  48: {"parentUuid":"122d6b79-e627-45d1-ac4c-ca50740486f4","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a3bb31f1e3aab797e","type":"user","message":{"ro
+  95: {"parentUuid":"dcf29539-9968-4650-9dbb-17c7506a3495","isSidechain":true,"promptId":"a979324b-1ce7-4e22-9def-4c83ecadbb84","agentId":"a3bb31f1e3aab797e","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a44a692616ca6baee.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"140db03b-10df-4bfc-b6b0-c463bf5a49ce","agentId":"a44a692616ca6baee","type":"user","message":{"role":"user","content":"Code review,
+  16: {"type":"api-request-blob","sessionId":"2021cc56-10de-47a6-ad59-16949958e76a","agentId":"a44a692616ca6baee","hash":"8a4bc6d2230d081f821f5e8a952736d451581fbd472c4a61446a7fe4e6665d0f
+  22: {"parentUuid":"8428bc6f-ce64-4052-9892-9917af079133","isSidechain":true,"promptId":"140db03b-10df-4bfc-b6b0-c463bf5a49ce","agentId":"a44a692616ca6baee","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a4b1de500b4bca2f1.jsonl
+  72: {"parentUuid":"9ca9fed9-1ecb-41e8-b43d-5001614fbae0","isSidechain":true,"promptId":"9edef2bb-8e02-435b-9625-db1107051515","agentId":"a4b1de500b4bca2f1","type":"user","message":{"ro
+  96: {"parentUuid":"7a13290f-4c87-404d-849f-b293d1de616e","isSidechain":true,"promptId":"9edef2bb-8e02-435b-9625-db1107051515","agentId":"a4b1de500b4bca2f1","type":"user","message":{"ro
+  178: {"parentUuid":"8f98ec79-e4e0-48c6-bc97-242829adcdad","isSidechain":true,"promptId":"3943361e-73ee-4638-885c-fa58b8f72e41","agentId":"a4b1de500b4bca2f1","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a5719634a128135ba.jsonl
+  21: {"parentUuid":"d617ccee-85e4-432c-b2c8-d900e9f01a47","isSidechain":true,"promptId":"bacb8b8a-cd51-41ac-8e3b-a295076b7feb","agentId":"a5719634a128135ba","type":"user","message":{"ro
+  45: {"parentUuid":"7c7c539e-d863-43fb-b1e1-6a6493c75203","isSidechain":true,"promptId":"bacb8b8a-cd51-41ac-8e3b-a295076b7feb","agentId":"a5719634a128135ba","type":"user","message":{"ro
+  67: {"parentUuid":"b6af46fc-a57e-454f-8004-d00820be7aad","isSidechain":true,"agentId":"a5719634a128135ba","message":{"model":"claude-opus-5-5","id":"msg_011ChtPpNmZuNVySWVk1qvFn","type
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a5d91d6b51962af31.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"2a167106-d76e-46c8-91fa-91994e5bdf00","agentId":"a5d91d6b51962af31","type":"user","message":{"role":"user","content":"Code review,
+  16: {"type":"api-request-blob","sessionId":"2021cc56-10de-47a6-ad59-16949958e76a","agentId":"a5d91d6b51962af31","hash":"0fd46ee5a10d4f49c45d918ca6539223b083b2b397197f74bd52690e8f70732f
+  22: {"parentUuid":"913af0fa-d874-47a8-a9df-c053b6983af9","isSidechain":true,"promptId":"2a167106-d76e-46c8-91fa-91994e5bdf00","agentId":"a5d91d6b51962af31","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a6558caaafb3e6a88.jsonl
+  154: {"parentUuid":"9ade5269-cca3-4328-bfc9-22303839564b","isSidechain":true,"promptId":"d91d300a-d7de-417b-b96f-50cb837e0235","agentId":"a6558caaafb3e6a88","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a77333be593f45d1b.jsonl
+  47: {"parentUuid":"3825c293-0a2b-4ade-88c2-89b4853c1cc2","isSidechain":true,"promptId":"4af8d711-7c5c-4df0-80ab-dd48b08d9b0f","agentId":"a77333be593f45d1b","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a77827f93afaf086c.jsonl
+  32: {"parentUuid":"c65f12e7-46b7-4b80-ba56-452835646ec6","isSidechain":true,"promptId":"1ef71fdc-ee16-4804-8b02-4d7453fd84a8","agentId":"a77827f93afaf086c","type":"user","message":{"ro
+  37: {"parentUuid":"6d462c11-1cbc-4632-968e-6a28c4cb9528","isSidechain":true,"promptId":"1ef71fdc-ee16-4804-8b02-4d7453fd84a8","agentId":"a77827f93afaf086c","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a860cb6e023a71dd9.jsonl
+  71: {"parentUuid":"14d47f41-6df2-46c0-93b8-bdece07ede4d","isSidechain":true,"promptId":"5ad065db-4dfa-4f6c-9757-e8f869dd85cb","agentId":"a860cb6e023a71dd9","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-a9ba8fa52c17dca8d.jsonl
+  21: {"parentUuid":"002249aa-a768-4a11-8896-08eda738b919","isSidechain":true,"promptId":"eae07e04-43ac-43a5-99f3-eab75fc847c9","agentId":"a9ba8fa52c17dca8d","type":"user","message":{"ro
+  55: {"parentUuid":"ecc93428-e509-43ac-bda5-c27a09d4cb4b","isSidechain":true,"promptId":"eae07e04-43ac-43a5-99f3-eab75fc847c9","agentId":"a9ba8fa52c17dca8d","type":"user","message":{"ro
+  60: {"parentUuid":"ee14fa18-fa56-4f8b-9afc-e6216103ca0b","isSidechain":true,"promptId":"eae07e04-43ac-43a5-99f3-eab75fc847c9","agentId":"a9ba8fa52c17dca8d","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-aa393aa9a10463110.jsonl
+  107: {"parentUuid":"343e3f57-6576-47de-9f49-7b0ef66afd5b","isSidechain":true,"promptId":"9edef2bb-8e02-435b-9625-db1107051515","agentId":"aa393aa9a10463110","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-aa4032dc2c98eefff.jsonl
+  32: {"parentUuid":"b348e8aa-8a88-45c8-ac7e-491733edff0d","isSidechain":true,"promptId":"506b2420-0461-46b6-ad3b-f47486d7d32b","agentId":"aa4032dc2c98eefff","type":"user","message":{"ro
+  37: {"parentUuid":"dc5bb315-f5fa-49c2-b5c6-3a71e90ca47d","isSidechain":true,"promptId":"506b2420-0461-46b6-ad3b-f47486d7d32b","agentId":"aa4032dc2c98eefff","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-ab153af5c56fea022.jsonl
+  34: {"parentUuid":"fb665554-48d9-43fa-9886-70bd9fe5891b","isSidechain":true,"promptId":"86bad1f6-1e56-4262-9925-04ebd236cffa","agentId":"ab153af5c56fea022","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-ab72c41db8c4429cb.jsonl
+  25: {"parentUuid":"e7df1ddd-8ff8-41e1-a2fc-69e8384c37aa","isSidechain":true,"promptId":"2341c9b9-efc1-494d-b26d-52923b93d5e2","agentId":"ab72c41db8c4429cb","type":"user","message":{"ro
+  38: {"parentUuid":"1be6404f-6a1c-4538-91d4-674cb560c914","isSidechain":true,"promptId":"2341c9b9-efc1-494d-b26d-52923b93d5e2","agentId":"ab72c41db8c4429cb","type":"user","message":{"ro
+  44: {"parentUuid":"ef434f48-9f3c-4635-8a47-4a02853c7551","isSidechain":true,"agentId":"ab72c41db8c4429cb","message":{"model":"claude-opus-5-5","id":"msg_011ChvFrYUrAvN2NAb8R53dZ","type
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-abdfa64847b6ad3b6.jsonl
+  48: {"parentUuid":"039ea4ae-f626-496a-bc7d-18314118f605","isSidechain":true,"promptId":"9de6bbf3-5903-48f3-a235-3a3772f6516b","agentId":"abdfa64847b6ad3b6","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-ac790068730fc4e82.jsonl
+  66: {"parentUuid":"0014d021-c9a1-4de1-9af6-e0d534c8cc44","isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"ac790068730fc4e82","type":"user","message":{"ro
+  71: {"parentUuid":"1a87132e-25e9-42d2-aaf6-3c62e3a4878d","isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"ac790068730fc4e82","type":"user","message":{"ro
+  372: {"parentUuid":"5b0819b0-6351-4d8e-9930-e5bf428a8c93","isSidechain":true,"promptId":"2341c9b9-efc1-494d-b26d-52923b93d5e2","agentId":"ac790068730fc4e82","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-af0176a2553144516.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"af0176a2553144516","type":"user","message":{"role":"user","content":"Close out wa
+  16: {"type":"api-request-blob","sessionId":"2021cc56-10de-47a6-ad59-16949958e76a","agentId":"af0176a2553144516","hash":"8227bb3368f9e9eedea022864d73618e1fe04f9af1eb51146a5eb24e24b12f08
+  34: {"parentUuid":"d6ace4b1-239d-43ff-b5af-7b74c4a26c3f","isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"af0176a2553144516","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\subagents\agent-af5146580b39174e4.jsonl
+  123: {"parentUuid":"84fa3553-8c26-4106-aa9c-82e56a53a431","isSidechain":true,"promptId":"f7bb1720-9ef2-46bf-96df-113a5154a925","agentId":"af5146580b39174e4","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\tool-results\b2n0wxuv3.txt
+  138: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | backlog | P3 | S |
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\tool-results\b4eb2mpjl.txt
+  50: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+  93: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\tool-results\b5ep4dst9.txt
+  413: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\tool-results\b70ur7y1g.txt
+  129: +// plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+  402: -// --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  433: -const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\tool-results\b8tr6tbts.txt
+  5: planning/research-notes.md:37:- **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pr
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\2021cc56-10de-47a6-ad59-16949958e76a\tool-results\bpyws6kej.txt
+  10: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+  37: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\33dd1db7-6f08-4e72-b719-3da0d28e4898\subagents\agent-a57e161b93204ee7b.jsonl
+  78: {"parentUuid":"9eb3117f-aa49-4d0c-b209-913e4e47ad4c","isSidechain":true,"promptId":"ffddbcb4-0bf8-476b-903c-5f7dd8bad99f","agentId":"a57e161b93204ee7b","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\5e3d9e8f-bc40-4837-af1d-f22764930898\subagents\agent-afe554ea3a61ca1ad.jsonl
+  93: {"parentUuid":"138e25dc-e0ef-4c2e-88f9-1f660ceb4f5b","isSidechain":true,"promptId":"1a91edd2-4128-4dae-bd44-f1ae0fa03bab","agentId":"afe554ea3a61ca1ad","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\5e3d9e8f-bc40-4837-af1d-f22764930898\tool-results\b6v5cco67.txt
+  16: [22:53:28 user] RESULT // The box's route into the app model with no add-on: Studio Pro's internal model service, which the suite's launches // (open-app.ps1, and Josh's own open-s
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\7a4e02a6-5d10-4b60-85c5-a14dfd1db2ac\subagents\agent-a55fd5eff6aec5c61.jsonl
+  55: {"parentUuid":"fe17f6f5-1d21-4dd9-af61-76b126911e33","isSidechain":true,"promptId":"fb9c6899-09f8-4232-a50f-e6c6a8fe8959","agentId":"a55fd5eff6aec5c61","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\7a4e02a6-5d10-4b60-85c5-a14dfd1db2ac\tool-results\bhgi7cn8e.txt
+  5: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a195bea50ace03f6f.jsonl
+  559: {"parentUuid":"f23274d3-7a93-44aa-b4de-a5315500e071","isSidechain":true,"promptId":"39fb9bdc-769e-49b9-a7b8-0b3bab76d933","agentId":"a195bea50ace03f6f","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a1e2c2310dc0a3f4e.jsonl
+  44: {"parentUuid":"16b9d142-c956-4ac7-9777-2c7dd18198bc","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a1e2c2310dc0a3f4e","type":"user","message":{"ro
+  171: {"parentUuid":"ee15145a-c5ca-4d49-9f98-f38d04484864","isSidechain":true,"promptId":"a979324b-1ce7-4e22-9def-4c83ecadbb84","agentId":"a1e2c2310dc0a3f4e","type":"user","message":{"ro
+  263: {"parentUuid":"10b6100b-44e8-4718-952c-4deed21e36a2","isSidechain":true,"promptId":"8a3bb2a5-9a16-4a43-bb05-fa1b06fbd4c2","agentId":"a1e2c2310dc0a3f4e","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a2c44cbad13e3111c.jsonl
+  78: {"parentUuid":"b2f6d9f9-193b-4112-8e11-59e052fd944a","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a2c44cbad13e3111c","type":"user","message":{"ro
+  182: {"parentUuid":"c6ed57d0-9021-4bd6-92f2-e5f01836db5f","isSidechain":true,"promptId":"e1d74f3d-1968-4f70-bcba-c9eaa7f7658d","agentId":"a2c44cbad13e3111c","type":"user","message":{"ro
+  351: {"parentUuid":"1c92550d-edf9-4f8d-94b6-8083413c96c3","isSidechain":true,"promptId":"8a3bb2a5-9a16-4a43-bb05-fa1b06fbd4c2","agentId":"a2c44cbad13e3111c","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a361f15f27f5d157c.jsonl
+  130: {"parentUuid":"3f602171-ce35-4d67-9f6f-7fce28369360","isSidechain":true,"promptId":"9c8641ba-c295-4714-abe1-67a2fbdd9671","agentId":"a361f15f27f5d157c","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a3bb31f1e3aab797e.jsonl
+  42: {"parentUuid":"3b3a7b54-9d7d-4814-aa78-3344b9aee632","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a3bb31f1e3aab797e","type":"user","message":{"ro
+  48: {"parentUuid":"122d6b79-e627-45d1-ac4c-ca50740486f4","isSidechain":true,"promptId":"e1923e8f-fd09-4a68-80ba-f3206f23d0d2","agentId":"a3bb31f1e3aab797e","type":"user","message":{"ro
+  95: {"parentUuid":"dcf29539-9968-4650-9dbb-17c7506a3495","isSidechain":true,"promptId":"a979324b-1ce7-4e22-9def-4c83ecadbb84","agentId":"a3bb31f1e3aab797e","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a44a692616ca6baee.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"140db03b-10df-4bfc-b6b0-c463bf5a49ce","agentId":"a44a692616ca6baee","type":"user","message":{"role":"user","content":"Code review,
+  16: {"type":"api-request-blob","sessionId":"2021cc56-10de-47a6-ad59-16949958e76a","agentId":"a44a692616ca6baee","hash":"8a4bc6d2230d081f821f5e8a952736d451581fbd472c4a61446a7fe4e6665d0f
+  22: {"parentUuid":"8428bc6f-ce64-4052-9892-9917af079133","isSidechain":true,"promptId":"140db03b-10df-4bfc-b6b0-c463bf5a49ce","agentId":"a44a692616ca6baee","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a5719634a128135ba.jsonl
+  21: {"parentUuid":"d617ccee-85e4-432c-b2c8-d900e9f01a47","isSidechain":true,"promptId":"bacb8b8a-cd51-41ac-8e3b-a295076b7feb","agentId":"a5719634a128135ba","type":"user","message":{"ro
+  45: {"parentUuid":"7c7c539e-d863-43fb-b1e1-6a6493c75203","isSidechain":true,"promptId":"bacb8b8a-cd51-41ac-8e3b-a295076b7feb","agentId":"a5719634a128135ba","type":"user","message":{"ro
+  67: {"parentUuid":"b6af46fc-a57e-454f-8004-d00820be7aad","isSidechain":true,"agentId":"a5719634a128135ba","message":{"model":"claude-opus-5-5","id":"msg_011ChtPpNmZuNVySWVk1qvFn","type
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a5d91d6b51962af31.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"2a167106-d76e-46c8-91fa-91994e5bdf00","agentId":"a5d91d6b51962af31","type":"user","message":{"role":"user","content":"Code review,
+  16: {"type":"api-request-blob","sessionId":"2021cc56-10de-47a6-ad59-16949958e76a","agentId":"a5d91d6b51962af31","hash":"0fd46ee5a10d4f49c45d918ca6539223b083b2b397197f74bd52690e8f70732f
+  22: {"parentUuid":"913af0fa-d874-47a8-a9df-c053b6983af9","isSidechain":true,"promptId":"2a167106-d76e-46c8-91fa-91994e5bdf00","agentId":"a5d91d6b51962af31","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a6558caaafb3e6a88.jsonl
+  154: {"parentUuid":"9ade5269-cca3-4328-bfc9-22303839564b","isSidechain":true,"promptId":"d91d300a-d7de-417b-b96f-50cb837e0235","agentId":"a6558caaafb3e6a88","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-a9ba8fa52c17dca8d.jsonl
+  21: {"parentUuid":"002249aa-a768-4a11-8896-08eda738b919","isSidechain":true,"promptId":"eae07e04-43ac-43a5-99f3-eab75fc847c9","agentId":"a9ba8fa52c17dca8d","type":"user","message":{"ro
+  55: {"parentUuid":"ecc93428-e509-43ac-bda5-c27a09d4cb4b","isSidechain":true,"promptId":"eae07e04-43ac-43a5-99f3-eab75fc847c9","agentId":"a9ba8fa52c17dca8d","type":"user","message":{"ro
+  60: {"parentUuid":"ee14fa18-fa56-4f8b-9afc-e6216103ca0b","isSidechain":true,"promptId":"eae07e04-43ac-43a5-99f3-eab75fc847c9","agentId":"a9ba8fa52c17dca8d","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-ab72c41db8c4429cb.jsonl
+  25: {"parentUuid":"e7df1ddd-8ff8-41e1-a2fc-69e8384c37aa","isSidechain":true,"promptId":"2341c9b9-efc1-494d-b26d-52923b93d5e2","agentId":"ab72c41db8c4429cb","type":"user","message":{"ro
+  38: {"parentUuid":"1be6404f-6a1c-4538-91d4-674cb560c914","isSidechain":true,"promptId":"2341c9b9-efc1-494d-b26d-52923b93d5e2","agentId":"ab72c41db8c4429cb","type":"user","message":{"ro
+  44: {"parentUuid":"ef434f48-9f3c-4635-8a47-4a02853c7551","isSidechain":true,"agentId":"ab72c41db8c4429cb","message":{"model":"claude-opus-5-5","id":"msg_011ChvFrYUrAvN2NAb8R53dZ","type
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-abdfa64847b6ad3b6.jsonl
+  48: {"parentUuid":"039ea4ae-f626-496a-bc7d-18314118f605","isSidechain":true,"promptId":"9de6bbf3-5903-48f3-a235-3a3772f6516b","agentId":"abdfa64847b6ad3b6","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-ac790068730fc4e82.jsonl
+  66: {"parentUuid":"0014d021-c9a1-4de1-9af6-e0d534c8cc44","isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"ac790068730fc4e82","type":"user","message":{"ro
+  71: {"parentUuid":"1a87132e-25e9-42d2-aaf6-3c62e3a4878d","isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"ac790068730fc4e82","type":"user","message":{"ro
+  372: {"parentUuid":"5b0819b0-6351-4d8e-9930-e5bf428a8c93","isSidechain":true,"promptId":"2341c9b9-efc1-494d-b26d-52923b93d5e2","agentId":"ac790068730fc4e82","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-af0176a2553144516.jsonl
+  1: {"parentUuid":null,"isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"af0176a2553144516","type":"user","message":{"role":"user","content":"Close out wa
+  16: {"type":"api-request-blob","sessionId":"2021cc56-10de-47a6-ad59-16949958e76a","agentId":"af0176a2553144516","hash":"8227bb3368f9e9eedea022864d73618e1fe04f9af1eb51146a5eb24e24b12f08
+  34: {"parentUuid":"d6ace4b1-239d-43ff-b5af-7b74c4a26c3f","isSidechain":true,"promptId":"73fd72bd-b73d-4c23-8cdd-413825b52323","agentId":"af0176a2553144516","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-code-JoshNorris-Titan-mendix-agentic\89472a68-a5f8-4215-b34b-eaf58e89940c\subagents\agent-af5146580b39174e4.jsonl
+  123: {"parentUuid":"84fa3553-8c26-4106-aa9c-82e56a53a431","isSidechain":true,"promptId":"f7bb1720-9ef2-46bf-96df-113a5154a925","agentId":"af5146580b39174e4","type":"user","message":{"ro
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-Mendix-Ameristar-Orion-X\e5b1fb1a-59da-4447-b7c3-d8218295e6d8.jsonl
+  57: {"parentUuid":"ece970c5-00a3-40f3-b394-6d21569cde41","isSidechain":false,"promptId":"8233bb67-23dc-4a3d-9fdf-453d1855c185","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-Mendix-Titan-Time\6291a00a-45e6-4112-9c10-c0c4c53f4062.jsonl
+  245: {"parentUuid":"dc4ea95c-2daf-45da-ade1-adf853c00047","isSidechain":false,"promptId":"565365cb-5274-4ffd-9daa-c26ec814b704","type":"user","message":{"role":"user","content":[{"tool_
+--- C:\Users\josh52\.claude\session-archive\C--Users-Josh-Mendix-Titan-Time\5b9dabcc-9282-4c4f-8d44-1ca965c3d810\subagents\agent-a8df296c56158c04e.jsonl
+  72: {"parentUuid":"c132df66-0a1e-41c7-8104-72f9dc8d98a0","isSidechain":true,"promptId":"5cf987ca-b9ee-43e9-8278-21e5aef9e83e","agentId":"a8df296c56158c04e","type":"user","message":{"ro
+--- C:\Users\josh52\Desktop\artifacts\open-tickets-review.html
+  123: <h3>Planning tools' loose ends from SPB-090, 094, 096 and 100</h3><p class="ctx">Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an 
+  124: <details><summary>6 acceptance criteria</summary><ul><li class="">open-app.ps1 exits non-zero for an entry with no mpr</li><li class="">The token-name rule refuses Windows reserved
+--- C:\Users\josh52\Desktop\artifacts\spb-155\full-suite-before-review.txt
+  374: ? no plugin script builds the old spb-box token path (comments may still name it) (68.225ms)
+--- C:\Users\josh52\Desktop\artifacts\spb-155\full-suite.txt
+  374: ? no plugin script builds the old spb-box token path (comments may still name it) (83.2063ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\research-notes.html
+  64: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\research-notes.md
+  37: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\release-2.28.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (258.6154ms)
+  396: ? no plugin script builds the old spb-box token path (comments may still name it) (42.7987ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\release-2.29.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (1006.1683ms)
+  396: ? no plugin script builds the old spb-box token path (comments may still name it) (78.7884ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-093-evidence\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (65.973ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-093-evidence\11.12.6\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.9237ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-093-evidence\11.12.6\node-test-review2-matching-files.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (141.594ms)
+  206: ? no plugin script builds the old spb-box token path (comments may still name it) (61.6271ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-097-evidence\round2-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (68.0276ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-097-evidence\round3-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (65.051ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-097-evidence\suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (60.0208ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\reviews\SPB-130-evidence\planning-tools-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (72.807ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tickets\BACKLOG.md
+  141: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+  181: | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug 
+  288: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tickets\SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md
+  19: Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an apps.json entry with no mpr prints an error and exits 0 (SPB-094-evidence/round3-
+  25: - [ ] Old spb-box token files are deleted on studio-box and the laptop
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tickets\SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md
+  3: title: "prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main"
+  15: # SPB-130 - prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main
+  19: Found closing SPB-090 (2026-12-11): planning/tools/prove-module-pace.mjs:30 (added by SPB-098, commit 3d2147a, merged after SPB-090) reads %LOCALAPPDATA%\spb-box\<app>.model-token.
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\plugins\mendix-agentic\CHANGELOG.md
+  232: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mai-sb-fix\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\reviews\orchestration-2026-12-10.md
+  65: - E reported: worktree-agent-a0d20601cc053f32a be3154f (SPB-044). Reviewer launched. Follow-up: planning prove-*/copy-client and suite probe-json-structures.mjs:58 read old spb-box
+  69: - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
+  104: Follow-ups filed (all backlog): SPB-087 signed approvals (P2), SPB-088 hand-session first approval (P2), SPB-089 live 11.12 refused-create reply, SPB-090 old spb-box token path, SP
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tickets\BACKLOG.md
+  138: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | backlog | P3 | S |
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\copy-client.mjs
+  2: // (%LOCALAPPDATA%\spb-box\<app>.model-token; SPB_TOKEN_DIR=mendix-agentic for the suite's open-app.ps1, or an
+  9: const [port, token] = fs.readFileSync(path.resolve(process.env.LOCALAPPDATA, process.env.SPB_TOKEN_DIR ?? "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\open-app.ps1
+  61: # %LOCALAPPDATA%\spb-box\<apps.json key>.model-token, so that file gets the same token.
+  63: $planTokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'spb-box') "$App.model-token"
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: assert.ok(out.includes(path.join(f.local, "spb-box", "proof.model-token")), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\probe-json-mappings.mjs
+  21: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\probe-queue-return-types.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-event-commands.mjs
+  26: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-events.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-json-mappings.mjs
+  8: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-json-route.mjs
+  2: // Uses the copy's token from open-app.ps1 (%LOCALAPPDATA%\spb-box\<app>.model-token), not the suite's approvals:
+  18: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-mf-build-queue.mjs
+  27: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-queue-commands.mjs
+  36: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-queues.mjs
+  25: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-restructure.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-starter-events.mjs
+  33: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\prove-user-role-modules.mjs
+  21: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\planning\tools\repro-module-hang.mjs
+  47: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a195bea50ace03f6f\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\probe-json-structures.mjs
+  6: // --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  58: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tickets\BACKLOG.md
+  22: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+  145: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\copy-client.mjs
+  2: // (%LOCALAPPDATA%\spb-box\<app>.model-token; SPB_TOKEN_DIR=mendix-agentic for the suite's open-app.ps1, or an
+  9: const [port, token] = fs.readFileSync(path.resolve(process.env.LOCALAPPDATA, process.env.SPB_TOKEN_DIR ?? "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\open-app.ps1
+  61: # %LOCALAPPDATA%\spb-box\<apps.json key>.model-token, so that file gets the same token.
+  63: $planTokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'spb-box') "$App.model-token"
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: assert.ok(out.includes(path.join(f.local, "spb-box", "proof.model-token")), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\probe-json-mappings.mjs
+  21: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\probe-queue-return-types.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-event-commands.mjs
+  26: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-events.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-json-mappings.mjs
+  8: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-json-route.mjs
+  2: // Uses the copy's token from open-app.ps1 (%LOCALAPPDATA%\spb-box\<app>.model-token), not the suite's approvals:
+  18: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-mf-build-queue.mjs
+  27: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-module-pace.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-queue-commands.mjs
+  36: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-queues.mjs
+  25: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-restructure.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-starter-events.mjs
+  33: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\prove-user-role-modules.mjs
+  21: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\planning\tools\repro-module-hang.mjs
+  47: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a1e2c2310dc0a3f4e\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\probe-json-structures.mjs
+  6: // --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  58: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tickets\BACKLOG.md
+  22: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+  145: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\copy-client.mjs
+  2: // (%LOCALAPPDATA%\spb-box\<app>.model-token; SPB_TOKEN_DIR=mendix-agentic for the suite's open-app.ps1, or an
+  9: const [port, token] = fs.readFileSync(path.resolve(process.env.LOCALAPPDATA, process.env.SPB_TOKEN_DIR ?? "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\open-app.ps1
+  61: # %LOCALAPPDATA%\spb-box\<apps.json key>.model-token, so that file gets the same token.
+  63: $planTokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'spb-box') "$App.model-token"
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: assert.ok(out.includes(path.join(f.local, "spb-box", "proof.model-token")), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\probe-json-mappings.mjs
+  21: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\probe-queue-return-types.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-event-commands.mjs
+  26: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-events.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-json-mappings.mjs
+  8: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-json-route.mjs
+  2: // Uses the copy's token from open-app.ps1 (%LOCALAPPDATA%\spb-box\<app>.model-token), not the suite's approvals:
+  18: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-mf-build-queue.mjs
+  27: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-queue-commands.mjs
+  36: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-queues.mjs
+  25: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-restructure.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-starter-events.mjs
+  33: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\prove-user-role-modules.mjs
+  21: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\planning\tools\repro-module-hang.mjs
+  47: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\probe-json-structures.mjs
+  6: // --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  58: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tickets\BACKLOG.md
+  25: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+  152: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3bb31f1e3aab797e\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\reviews\orchestration-2026-12-10.md
+  65: - E reported: worktree-agent-a0d20601cc053f32a be3154f (SPB-044). Reviewer launched. Follow-up: planning prove-*/copy-client and suite probe-json-structures.mjs:58 read old spb-box
+  69: - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
+  104: Follow-ups filed (all backlog): SPB-087 signed approvals (P2), SPB-088 hand-session first approval (P2), SPB-089 live 11.12 refused-create reply, SPB-090 old spb-box token path, SP
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tickets\BACKLOG.md
+  138: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | backlog | P3 | S |
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\copy-client.mjs
+  2: // (%LOCALAPPDATA%\spb-box\<app>.model-token; SPB_TOKEN_DIR=mendix-agentic for the suite's open-app.ps1, or an
+  9: const [port, token] = fs.readFileSync(path.resolve(process.env.LOCALAPPDATA, process.env.SPB_TOKEN_DIR ?? "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\open-app.ps1
+  61: # %LOCALAPPDATA%\spb-box\<apps.json key>.model-token, so that file gets the same token.
+  63: $planTokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'spb-box') "$App.model-token"
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: assert.ok(out.includes(path.join(f.local, "spb-box", "proof.model-token")), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\probe-json-mappings.mjs
+  21: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\probe-queue-return-types.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-event-commands.mjs
+  26: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-events.mjs
+  24: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-json-mappings.mjs
+  8: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-json-route.mjs
+  2: // Uses the copy's token from open-app.ps1 (%LOCALAPPDATA%\spb-box\<app>.model-token), not the suite's approvals:
+  18: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-mf-build-queue.mjs
+  27: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-queue-commands.mjs
+  36: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-queues.mjs
+  25: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-restructure.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-starter-events.mjs
+  33: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\prove-user-role-modules.mjs
+  21: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\planning\tools\repro-module-hang.mjs
+  47: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a46efcfbf49ced920\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\probe-json-structures.mjs
+  6: // --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
+  58: const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\research-notes.html
+  64: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\research-notes.md
+  37: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\release-2.28.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (258.6154ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-093-evidence\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (65.973ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-093-evidence\11.12.6\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.9237ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-093-evidence\11.12.6\node-test-review2-matching-files.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (141.594ms)
+  206: ? no plugin script builds the old spb-box token path (comments may still name it) (61.6271ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-097-evidence\round2-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (68.0276ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-097-evidence\round3-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (65.051ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-097-evidence\suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (60.0208ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\reviews\SPB-130-evidence\planning-tools-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (72.807ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tickets\BACKLOG.md
+  139: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+  179: | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug 
+  267: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tickets\SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md
+  19: Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an apps.json entry with no mpr prints an error and exits 0 (SPB-094-evidence/round3-
+  25: - [ ] Old spb-box token files are deleted on studio-box and the laptop
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tickets\SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md
+  3: title: "prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main"
+  15: # SPB-130 - prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main
+  19: Found closing SPB-090 (2026-12-11): planning/tools/prove-module-pace.mjs:30 (added by SPB-098, commit 3d2147a, merged after SPB-090) reads %LOCALAPPDATA%\spb-box\<app>.model-token.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\plugins\mendix-agentic\CHANGELOG.md
+  85: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a4b1de500b4bca2f1\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tickets\BACKLOG.md
+  25: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+  152: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\planning\tools\prove-module-pace.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\plugins\mendix-agentic\CHANGELOG.md
+  85: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a50c0a8cb7fd9d3c3\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\reviews\orchestration-2026-12-10.md
+  65: - E reported: worktree-agent-a0d20601cc053f32a be3154f (SPB-044). Reviewer launched. Follow-up: planning prove-*/copy-client and suite probe-json-structures.mjs:58 read old spb-box
+  69: - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
+  104: Follow-ups filed (all backlog): SPB-087 signed approvals (P2), SPB-088 hand-session first approval (P2), SPB-089 live 11.12 refused-create reply, SPB-090 old spb-box token path, SP
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tickets\BACKLOG.md
+  138: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | backlog | P3 | S |
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6f38b293fb09b108\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-097-evidence\round2-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (68.0276ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-097-evidence\round3-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (65.051ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-097-evidence\suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (60.0208ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tickets\BACKLOG.md
+  26: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+  154: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | 
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\planning\tools\prove-module-pace.mjs
+  30: const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\plugins\mendix-agentic\CHANGELOG.md
+  85: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ac790068730fc4e82\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\research-notes.html
+  62: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\research-notes.md
+  35: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\reviews\SPB-130-evidence\planning-tools-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (72.807ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tickets\BACKLOG.md
+  133: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+  173: | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug 
+  261: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tickets\SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md
+  19: Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an apps.json entry with no mpr prints an error and exits 0 (SPB-094-evidence/round3-
+  25: - [ ] Old spb-box token files are deleted on studio-box and the laptop
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tickets\SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md
+  3: title: "prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main"
+  15: # SPB-130 - prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main
+  19: Found closing SPB-090 (2026-12-11): planning/tools/prove-module-pace.mjs:30 (added by SPB-098, commit 3d2147a, merged after SPB-090) reads %LOCALAPPDATA%\spb-box\<app>.model-token.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tools\open-app.ps1
+  87: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\planning\tools\open-app.test.mjs
+  74: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  85: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  86: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\plugins\mendix-agentic\CHANGELOG.md
+  85: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-af78347784bb54288\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  74: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  83: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\research-notes.html
+  67: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\research-notes.md
+  40: - **A session must start after Studio Pro answers.** A Claude Code session connects to the workspace's `.mcp.json` server once, at start. If Studio Pro isn't answering then, the se
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\open-tickets-review.html
+  123: <h3>Planning tools' loose ends from SPB-090, 094, 096 and 100</h3><p class="ctx">Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an 
+  124: <details><summary>6 acceptance criteria</summary><ul><li class="">open-app.ps1 exits non-zero for an entry with no mpr</li><li class="">The token-name rule refuses Windows reserved
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\orchestration-2026-12-10.md
+  69: Follow-ups: delete old spb-box token files; phase-exit timing flake; side-by-side test cover open-app.ps1;
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\orchestration-2026-12-17.md
+  134: - C reported: 25aeb56 147, 528c616 206 (de-elevated start via one-off task), 6a23046 122, 46c418c 199 (planning close-app.ps1). Titan Time untouched. Follow-ups: laptop stale check
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\orchestration-evidence-release-2.35.0-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (196.8676ms)
+  452: ? no plugin script builds the old spb-box token path (comments may still name it) (64.5921ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\orchestration-evidence-release-2.36.0-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (427.0547ms)
+  464: ? no plugin script builds the old spb-box token path (comments may still name it) (72.2043ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\release-2.27.0\full-suite-main.txt
+  344: ? no plugin script builds the old spb-box token path (comments may still name it) (59.528ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\release-2.28.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (258.6154ms)
+  396: ? no plugin script builds the old spb-box token path (comments may still name it) (42.7987ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\release-2.29.0\full-suite-main.txt
+  5: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (1006.1683ms)
+  396: ? no plugin script builds the old spb-box token path (comments may still name it) (78.7884ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\release-2.30.0\full-suite-main.txt
+  360: ? no plugin script builds the old spb-box token path (comments may still name it) (57.3067ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-022-evidence\open-app-run.txt
+  2: model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-044-evidence\dry-run-real-apps-json.txt
+  6: WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token (and the same token to C:\Users\josh52\AppData\Local\spb-bo
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-044-evidence\token-drift-before.txt
+  2: C:\Users\josh52\AppData\Local\spb-box\ameristar-1117.model-token  written 12/09/2026 21:02:17  sha256 23DF9C2EF7CE
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-090-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (42.5344ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-090-evidence\round3-model-token-tests.txt
+  5: ? no plugin script builds the old spb-box token path (comments may still name it) (34.0022ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-090-evidence\tests.txt
+  3: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (183.6553ms)
+  6: ? no plugin script builds the old spb-box token path (comments may still name it) (186.9573ms)
+  12: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (151.3076ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-093-evidence\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (65.973ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-093-evidence\11.12.6\node-test-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.9237ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-093-evidence\11.12.6\node-test-review2-matching-files.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (141.594ms)
+  206: ? no plugin script builds the old spb-box token path (comments may still name it) (61.6271ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-094-evidence\planning-tests-full.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (510.9625ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-096-evidence\plugin-suite-full.txt
+  336: ? no plugin script builds the old spb-box token path (comments may still name it) (217.7289ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-097-evidence\round2-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (68.0276ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-097-evidence\round3-suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (65.051ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-097-evidence\suite-regression-tests.txt
+  42: ? no plugin script builds the old spb-box token path (comments may still name it) (60.0208ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-100-evidence\dry-run.txt
+  23: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (54.0374ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-100-evidence\round3-apps-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (86.7967ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-113-evidence\full-suite-run-1.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (1678.4241ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-113-evidence\full-suite-run-2.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (489.0056ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-113-evidence\full-suite-run-3.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (254.4775ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-118-evidence\full-suite.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (108.2731ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-120-evidence\full-suite-planning-after-review.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (340.0701ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-120-evidence\full-suite-planning.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (5758.5774ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-120-evidence\full-suite-plugin-after-review.txt
+  390: ? no plugin script builds the old spb-box token path (comments may still name it) (161.5525ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-120-evidence\full-suite-plugin.txt
+  390: ? no plugin script builds the old spb-box token path (comments may still name it) (1442.4845ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-122-evidence\notes.txt
+  18: 3. Old %LOCALAPPDATA%\spb-box token files - NOT deleted, because something still reads them:
+  19: - studio-box-2 (here): C:\Users\josh52\AppData\Local\spb-box and C:\Users\Josh\AppData\Local\spb-box don't exist.
+  20: - laptop (ssh codingjosh, C:\Users\Josh\AppData\Local\spb-box): 9 *.model-token files (ameristar-1115-vc, ameristar-1117,
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-130-evidence\planning-tools-tests.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (72.807ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-131-evidence\evidence.txt
+  10: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (3100.2578ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-135-evidence\full-suite.txt
+  400: ? no plugin script builds the old spb-box token path (comments may still name it) (313.0822ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-136-evidence\full-suite-partial.txt
+  406: ? no plugin script builds the old spb-box token path (comments may still name it) (723.538ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-147-evidence\tests-open-app-apps.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (1488.4928ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-153-evidence\full-suite.txt
+  374: ? no plugin script builds the old spb-box token path (comments may still name it) (86.0063ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-155-evidence\full-suite.txt
+  374: ? no plugin script builds the old spb-box token path (comments may still name it) (83.2063ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\before-2026-12-17-full-run-failures.txt
+  390: ? no plugin script builds the old spb-box token path (comments may still name it) (1442.4845ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\before-concurrent-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2109.9615ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\before-concurrent-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2141.7286ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair1-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2498.5257ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair1-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (3159.6347ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair2-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (342.3287ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair2-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (314.8019ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair3-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2077.8437ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair3-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2190.5442ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair4-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (172.2797ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-198-evidence\proof-pair4-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (143.333ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-206-evidence\review-tests-old-code.txt
+  9: ? no plugin script builds the old spb-box token path (comments may still name it) (501.8101ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-208-evidence\laptop.txt
+  19: 2026-12-11, clean). Not changed; it reads nothing from spb-box (only comments/tests name it).
+  21: 2. Who reads %LOCALAPPDATA%\spb-box (searched: both checkouts, every account's plugin caches and marketplace clones,
+  25: Hit list: spb-box-search-rg-hits.txt.)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-208-evidence\plugin-caches.txt
+  17: Old caches that read %LOCALAPPDATA%\spb-box (code, not comments):
+  19: spb-box\<app>.model-token). None of these versions is used by a live project.
+  20: 2.32.0 and later only name spb-box in comments (and a test that checks no script builds the path).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-208-evidence\spb-box-listing-before.txt
+  4: C:\Users\Josh\AppData\Local\spb-box\kickoff                                                  2026-10-29 16:11
+  5: C:\Users\Josh\AppData\Local\spb-box\ameristar-1115-vc.model-token                     41     2026-12-09 11:53
+  6: C:\Users\Josh\AppData\Local\spb-box\ameristar-1117.model-token                        41     2026-12-09 13:54
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-208-evidence\spb-box-search-rg-hits.txt
+  20: .\spb-box\starter\dropped\SPB-078-run.json
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-209-evidence\pair1-run-a-first-fix-only.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (329.2271ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-209-evidence\pair1-run-b-first-fix-only.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (433.8162ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-209-evidence\pair2-run-a-stopped-at-pause.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (113.6557ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-209-evidence\pair2-run-b-stopped-at-pause.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (170.0132ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-211-evidence\stopped-first-pair\concurrent-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2686.589ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-211-evidence\stopped-first-pair\concurrent-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (2231.2108ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-211-evidence\stopped-second-pair\concurrent-run-a.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (1774.7591ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-211-evidence\stopped-second-pair\concurrent-run-b.txt
+  405: ? no plugin script builds the old spb-box token path (comments may still name it) (3791.7602ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-213-evidence\after-planning-tools-full-run.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (311.6882ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\SPB-213-evidence\before-apps-from-empty-folder.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (305.9668ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\main-9c83a25-agentic-suite.txt
+  410: ? no plugin script builds the old spb-box token path (comments may still name it) (183.4377ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\pair-a-195a3d5.txt
+  410: ? no plugin script builds the old spb-box token path (comments may still name it) (200.5691ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\pair-a-21e6265.txt
+  410: ? no plugin script builds the old spb-box token path (comments may still name it) (90.4765ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\pair-b-195a3d5.txt
+  410: ? no plugin script builds the old spb-box token path (comments may still name it) (152.0726ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\pair-b-21e6265.txt
+  410: ? no plugin script builds the old spb-box token path (comments may still name it) (152.8913ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\release-2.37.0-agentic.txt
+  410: ? no plugin script builds the old spb-box token path (comments may still name it) (55.2173ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\wave3-evidence\release-2.37.0-planning.txt
+  2: ? SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (153.5555ms)
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\BACKLOG.md
+  183: | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | done | P3 | S |
+  223: | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug 
+  266: | [SPB-208](SPB-208-retire-the-laptop-s-stale-checkout-and-old-suite.md) | Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files | chore | do
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-031-merge-brookfield-s-autonomous-section-branch.md
+  32: - 2026-11-17: Criterion 3 done: closed pid 32108, reran `open-app.ps1 -App brookfield`; it printed `model service: 127.0.0.1:8795, token in C:UsersJoshAppDataLocalspb-boxrookfield
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md
+  21: Also (SPB-031 review): open-app.ps1 writes the model-service token to %LOCALAPPDATA%spb-box<app>.model-token, while the suite's skills/autonomous/scripts/model.mjs reads %LOCALAPPD
+  36: - Follow-up filed: the suite's probe-json-structures.mjs:58 and planning prove-*/copy-client still read the old spb-box token path.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-090-old-spb-box-token-path-in-probe-json-structures.md
+  3: title: Old spb-box token path in probe-json-structures and the planning prove scripts
+  15: # SPB-090 - Old spb-box token path in probe-json-structures and the planning prove scripts
+  19: From SPB-044 (2026-12-10): open-app.ps1 now writes the model-service token to %LOCALAPPDATA%\mendix-agentic\<app>.model-token (model.mjs tokenFileFor), but the suite's probe-json-s
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md
+  19: Follow-ups from the SPB-090/094/096/100 reviews (planning/reviews/orchestration-2026-12-10.md): an apps.json entry with no mpr prints an error and exits 0 (SPB-094-evidence/round3-
+  25: - [x] Old spb-box token files are deleted on studio-box and the laptop (split: still read on the laptop; moved to SPB-208)
+  32: - AC3 split: the laptop's spb-box token files are still read by its stale checkout (1cc2f1c) and old suite caches; studio-box-1 unreachable over SSH. Moved to SPB-208.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md
+  3: title: "prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main"
+  15: # SPB-130 - prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main
+  19: Found closing SPB-090 (2026-12-11): planning/tools/prove-module-pace.mjs:30 (added by SPB-098, commit 3d2147a, merged after SPB-090) reads %LOCALAPPDATA%\spb-box\<app>.model-token.
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-208-retire-the-laptop-s-stale-checkout-and-old-suite.md
+  3: title: "Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files"
+  15: # SPB-208 - Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files
+  19: Split from SPB-122 (2026-12-18). The laptop's C:\Users\Josh\AppData\Local\spb-box holds 9 *.model-token files and a kickoff\ folder. They are still read by the laptop's own checkou
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-219-repeat-spb-208-and-spb-197-on-studio-box-1.md
+  19: Split from SPB-208 and SPB-197 (2026-12-18). studio-box-1 refuses studio-box-2's SSH key, so its %LOCALAPPDATA%\spb-box token files, old suite caches and any proof copies sharing A
+  23: - [ ] Nothing on studio-box-1 reads %LOCALAPPDATA%\spb-box (searched); its token files, if any, are deleted
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tickets\SPB-220-tidy-the-laptop-s-old-suite-caches-stale-marketp.md
+  19: From SPB-208 (2026-12-18). On the laptop: plugin caches no project uses (titan 2.8.1, 2.13.0, 2.25.0, 2.32.0, 2.34.1; 2.21.0 and starter 2.1.0 recorded for a Talon Scheduler folder
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\apps.test.mjs
+  29: // an old spb-box copy is never read
+  30: fs.mkdirSync(path.join(local, "spb-box"));
+  31: fs.writeFileSync(path.join(local, "spb-box", "bare.model-token"), "1 old");
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\open-app.ps1
+  89: # apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\tools\open-app.test.mjs
+  80: assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
+  91: // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+  92: assert.ok(!out.includes("spb-box"), out);
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\CHANGELOG.md
+  627: the old `spb-box` path (`probe-json-structures.mjs` too; its `--app` is the token name). An unsafe token name, a
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\lib\model-token.mjs
+  6: // plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\autonomous\scripts\model.mjs
+  5: // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
+--- C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\test\model-token.test.mjs
+  2: // reads one goes through it, and none still builds the old %LOCALAPPDATA%\spb-box path.
+  76: test("no plugin script builds the old spb-box token path (comments may still name it)", () => {
+  85: if (!/^\s*(\/\/|#)/.test(line) && /spb-box/.test(line)) hits.push(`${path.relative(PLUGIN, f)}:${i + 1}`);

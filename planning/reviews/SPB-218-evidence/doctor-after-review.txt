@@ -1,0 +1,31 @@
+# doctor() file checks after the review fixes (no app/Studio Pro check)
+# C:/Users/Josh/Mendix/Ameristar Orion X
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  --    empty agent settings folder inside the checkout: .claude (no file in it, so git ships nothing yet. A file written there would ship: when a session runs from the checkout instead of the workspace folder, Claude Code makes the model reviewer's memory folder (.claude/agent-memory/) here. Run sessions from the workspace folder; the empty folder can be deleted)
+  ok    no stray agent settings inside the checkout
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+0 warning(s) from the file checks
+# C:/Users/Josh/Mendix/spb-1115-proof
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  --    empty agent settings folder inside the checkout: .claude (no file in it, so git ships nothing yet. A file written there would ship: when a session runs from the checkout instead of the workspace folder, Claude Code makes the model reviewer's memory folder (.claude/agent-memory/) here. Run sessions from the workspace folder; the empty folder can be deleted)
+  ok    no stray agent settings inside the checkout
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+0 warning(s) from the file checks
+# C:/Users/Josh/Mendix/spb-1115-proof-b
+== ports ==
+== connection settings ==
+== widgets ==
+== checkout ==
+  --    empty agent settings folder inside the checkout: .claude (no file in it, so git ships nothing yet. A file written there would ship: when a session runs from the checkout instead of the workspace folder, Claude Code makes the model reviewer's memory folder (.claude/agent-memory/) here. Run sessions from the workspace folder; the empty folder can be deleted)
+  ok    no stray agent settings inside the checkout
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+0 warning(s) from the file checks

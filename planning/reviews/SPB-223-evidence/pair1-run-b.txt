@@ -708,3 +708,30 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9792 for 72 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9792 for 102 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9792 for 132 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9792 for 6 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9792 for 36 s
+✔ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (1864970.6832ms)
+✔ the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed (18653.8831ms)
+✔ app errors stop the demo: the error box and a failing server call (15244.1324ms)
+✔ a deployed sign-in that hits an app error after the credentials are sent still signs out (SPB-168) (15883.1499ms)
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (10481.1542ms)
+✔ TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168) (55724.0636ms)
+✔ run(): a failed step is reported with the partial video, finish() twice is safe, setup runs off camera (14921.627ms)
+✔ Ctrl-C: the run stops, signs out, saves what was recorded, runs the teardown, then exits 130 (SPB-168) (17935.6205ms)
+✔ keeping the sign-in: the video starts on the sign-in page, not the blank page before it (26795.0211ms)
+✔ the sign-in cut on a real recording: the first frame after the cut is not the sign-in page (SPB-176) (17918.4548ms)
+✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (47499.3123ms)
+✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (9596.143ms)
+✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (28584.6757ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (18912.7825ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (67096.3486ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (29319.3641ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (7787.1135ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (17255.3931ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (10759.4921ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (4442.8361ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (28702.0608ms)
+lag-cut: lag 0.317 s, timed at the card fade
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (22153.1579ms)
+ℹ lag-cut: passed on recording 1 of 3

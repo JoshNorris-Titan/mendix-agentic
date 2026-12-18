@@ -1,0 +1,54 @@
+elevated session: True
+--- lock appears late (8 s), 1-min wait
+started at normal level (this session is elevated; SPB-206)
+[late] after 12 s: OPENED pid 16092 LockSeconds 12
+--- lock never appears, 0.25-min wait
+started at normal level (this session is elevated; SPB-206)
+[never] after 15 s: THREW Timed out after 15 s (lock wait 0.25 min): the app's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; the Studio Pro this launch started (pid 4864) is still running: it may still be opening the app; close it, or set a longer launch.lockWaitMinutes in .claude/mendix-project.json (up to 15), then launch again
+  left running: 4864
+--- stale lock from before the launch (dead pid, mtime 1 h ago), stand-in never writes, 0.25-min wait
+stale lock: removed C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\lc-root\app-d76d17\App nolock.mpr.lock names pid 999999, which isn't running (left by a Studio Pro that didn't close cleanly)
+started at normal level (this session is elevated; SPB-206)
+[stale-dead] after 15 s: THREW Timed out after 15 s (lock wait 0.25 min): the app's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; the Studio Pro this launch started (pid 1032) is still running: it may still be opening the app; close it, or set a longer launch.lockWaitMinutes in .claude/mendix-project.json (up to 15), then launch again
+  lock still there: False
+--- stale-dated lock naming a live stand-in of the same exe started before the launch (mtime 1 h ago), 0.25-min wait
+[stale-live] after 0 s: THREW Not launching the app: C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\lc-root\app-287a0f\App nolock.mpr.lock names a running Studio Pro (pid 20088).
+--- launched process exits early (1.5 s, no lock), 2-min wait, grace 6 s
+started at normal level (this session is elevated; SPB-206)
+[dies] after 12 s: THREW Studio Pro stopped 12 s after the launch, before the app's .mpr.lock named it: no Studio Pro this launch started is running (it crashed or was closed; see its log)
+--- same, with a stand-in of the same exe already running before the launch
+started at normal level (this session is elevated; SPB-206)
+[dies+pre] after 12 s: THREW Studio Pro stopped 12 s after the launch, before the app's .mpr.lock named it: no Studio Pro this launch started is running (it crashed or was closed; see its log)
+  pre-existing still running: True
+--- late lock with a stand-in of the same exe already running before the launch
+started at normal level (this session is elevated; SPB-206)
+[late+pre] after 9 s: OPENED pid 20620 LockSeconds 9
+--- handover with a 2 s gap (grace 6 s): child writes the lock ~1 s after it starts
+started at normal level (this session is elevated; SPB-206)
+[hand2] after 5 s: OPENED pid 8112 LockSeconds 5
+--- handover with a 12 s gap (grace 6 s)
+started at normal level (this session is elevated; SPB-206)
+[hand12] after 12 s: THREW Studio Pro stopped 12 s after the launch, before the app's .mpr.lock named it: no Studio Pro this launch started is running (it crashed or was closed; see its log)
+  probe stand-ins running 12 s after the failure: 1
+--- parameter values (each: refused before start, or wait length)
+[param 0] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got 0).
+  started: 0
+[param -1] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got -1).
+  started: 0
+[param 1441] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got 1441).
+  started: 0
+[param 10000000000] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got 10000000000).
+  started: 0
+[param NaN] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got NaN).
+  started: 0
+[param Infinity] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got Infinity).
+  started: 0
+[param 'text'] after 0 s: THREW Not launching the app: the wait for its .mpr.lock must be a number of minutes more than 0 and at most 1440 (got text).
+  started: 0
+started at normal level (this session is elevated; SPB-206)
+[param 0.05 (fraction)] after 6 s: THREW Timed out after 6 s (lock wait 0.05 min): the app's .mpr.lock wasn't rewritten by a running Studio Pro after the launch; the Studio Pro this launch started (pid 11664) is still running: it may still be opening the app; close it, or set a longer launch.lockWaitMinutes in .claude/mendix-project.json (up to 15), then launch again
+started at normal level (this session is elevated; SPB-206)
+[param 16 (above the setting's 15)] after 6 s: OPENED pid 6592 LockSeconds 5
+started at normal level (this session is elevated; SPB-206)
+[param null (none given)] after 6 s: OPENED pid 1684 LockSeconds 6
+started at normal level (this session is elevated; SPB-206)

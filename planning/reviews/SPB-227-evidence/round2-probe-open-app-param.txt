@@ -1,0 +1,8 @@
+[0] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got 0
+[-1] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got -1
+[1441] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got 1441
+[1e10] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got 1e10
+[NaN] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got NaN
+[Infinity] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got Infinity
+[text] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got text
+[-0.0001] exit 1 : open-app: -LockWaitMinutes must be a number of minutes more than 0 and at most 15; got -0.0001
