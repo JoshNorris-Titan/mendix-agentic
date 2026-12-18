@@ -1,0 +1,1 @@
+ebfd6f1 SPB-211: screen-demo waits for the title card to be drawn and measures the recorder's lag there
