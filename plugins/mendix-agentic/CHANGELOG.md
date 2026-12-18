@@ -4,9 +4,13 @@
 
 **What a project must do:**
 - Nothing to keep working.
-- If the workspace doctor now warns that another workspace on the machine uses your review port, give one of the two
-  another `autonomous.reviewPort` in its `.claude/mendix-project.json`. A leftover proof copy with the original's ports
-  counts; retire it or re-port it.
+- If the workspace doctor now warns that another workspace on the machine uses your review port, change the clashing
+  port it names in one of the two workspaces' `.claude/mendix-project.json` (usually `autonomous.reviewPort`). A
+  leftover proof copy with the original's ports counts; retire it or re-port it.
+- Optional: for an existing workspace in another folder to be seen by other workspaces' setups, re-run `setup.mjs` in
+  it (it keeps its ids and ports) or start its review page server once.
+- A Windows user with no saved Studio Pro version-control sign-in still stops every Studio Pro commit, pull and push at
+  the Sign In box (now cancelled and reported, below). Sign in once in Studio Pro with "Keep me signed in".
 - A Gate 5 tier line that says cosmetic must not use words starting "logic" or "risk" (not even "no logic"); write what
   was touched instead ("cosmetic — captions only").
 
@@ -14,23 +18,27 @@
 - **A mixed tier no longer skips the logic tests (SPB-112).** Gate 5's `--no-logic` refuses a tier line that starts
   cosmetic but names logic or risk anywhere ("cosmetic / logic", "cosmetic, then logic after the fix", "cosmetic — no
   logic touched"), in the plan's `**Tier:**` line or the decisions file. Full-width letters count, and so do
-  "tiered", "retier" and "re-tiered" lines. A note about the app's own tiers or risk scores ("pricing tier page",
-  "Risk Score caption") doesn't. The refusal asks for a rewording; the plan template, Gate 3 and the reviewer's TIER
-  line say how. Known limits: letters from other alphabets that look like the words, and a mixed tier that names no
-  logic word.
+  "tiered", "retier" and "re-tiered" lines in the decisions file. A note about the app's own tiers or risk scores
+  ("pricing tier page", "Risk Score caption") doesn't, unless the line starts with "Tier" or "Tiers" (always read as a
+  tier label). The refusal asks for a rewording; the plan template, Gate 3 and the reviewer's TIER line say how; the
+  cosmetic tier is now described as "nothing that changes behaviour, data, …". Known limits: look-alike letters from
+  other alphabets and ones NFKC doesn't map (small capitals, "ª"), and a mixed tier that names no logic word.
 - **Review ports stay apart across a machine (SPB-140, SPB-148).** `setup.mjs` and the review page server list each
   workspace in `%LOCALAPPDATA%\mendix-agentic\workspaces` (its path only). Setup moves a default app id or port on
   from any listed workspace, not only the ones beside it, and setups on one machine take turns, so two at once can't
   share a port. A workspace listed under another spelling of its path counts as itself. The workspace doctor warns
-  when another known workspace shares this one's review port. A killed setup leaves its lock: the next waits 30 s,
-  then runs with a note; delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock` to skip the wait. Known limit: a
-  workspace that has run neither setup nor a hands-off run since this release isn't seen until it does.
+  when another known workspace's review port is this one's review, MCP or model port. A setup killed mid-run leaves
+  its lock. A later setup takes over a lock older than a minute at once; while it is younger, the setup waits up to
+  30 s and then runs without it, with a note. Delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock` to skip
+  the wait. Known limit: a workspace in another folder that has run neither setup nor a hands-off run since this release isn't seen until it does.
 
 **Studio Pro 11.12.x reads**
-- **The last scripts that failed on 11.12.6's depth refusal now read (SPB-135).** `find-affected-tests.mjs`, the
-  connection probes (`probe-readonly.mjs`, `probe-writes.mjs`) and `app-run.mjs`'s configured-port fallback read
-  through `readDocument`, path by path where the connection refuses `depth`. Proven read-only on the 11.12.6
-  throwaway. The probes still print the connection's refusal. A read whose answer is an error now fails with Studio
+- **The last direct depth reads go through `readDocument` (SPB-135).** `find-affected-tests.mjs`, the probes' reads
+  (`probe-readonly.mjs`, `probe-writes.mjs`) and `app-run.mjs`'s configured-port fallback read path by path where the
+  connection refuses `depth`. Shown read-only on the 11.12.6 throwaway for find-affected-tests, the navigation read and
+  probe-writes' entity-access read-back; the probes still print the connection's refusal first. On 11.12.6, project
+  settings, project security and module security still answer "Unknown document type", and `app-run.mjs` still stops
+  at `NO HANDLER` before it reaches the fallback, so that read wasn't run live. A read whose answer is an error now fails with Studio
   Pro's own words instead of carrying on with nothing; `find-affected-tests` warns when a test flow is deeper than it
   read, and stops with exit 2 (`NO CONNECTION`, or a flow it can't read) instead of reporting "no test mentions it".
 - **`mf-build --compare` with nothing on the port exits 2 with one `NO CONNECTION` line (SPB-133),** not exit 1, which
@@ -45,18 +53,23 @@
   Windows' process list is asked for up to about 30 s first. The dry run says when it would remove one.
 
 **Version control through Studio Pro**
-- **A cancelled sign-in never leaves windows open unnoticed, or reads as "nothing done" when it can't be sure
-  (SPB-150).** When Studio Pro has no saved version-control sign-in, a commit, merge or revert that meets the Sign In
+- **A cancelled sign-in no longer leaves Studio Pro's windows open silently, or reads as "nothing done" when it can't
+  be sure (SPB-150).** When Studio Pro has no saved version-control sign-in, a commit, merge or revert that meets the Sign In
   box before anything is done cancels it and the windows Studio Pro opens after it anyway. Once a step is under way (a
   push, a pull, a combine, or after the commit button), only the box is cancelled: Studio Pro's own Commit,
-  Committing, Pushing, Pull and Rebase complete windows are never pressed mid-operation, and the step fails as "didn't
-  finish": don't run it again, check `git log`. A Warning is never closed this way. Any window still open afterwards
+  Committing, Pushing, Pull and Rebase complete windows are never pressed mid-operation. A commit is then waited out
+  (up to 3 minutes) and what happened is read from git; a Commit window still open then fails as "didn't finish", and
+  the message says to check `git log` and the server before running it again. A Warning is never closed this way. Any window still open afterwards
   is named. A window that kept coming back, Studio Pro not answering, or Studio Pro closing is reported as possibly
-  still open, never as clean. Studio Pro's "Commit locally" was confirmed not to push on 11.12.6 (five rounds; the
-  message is kept exactly).
+  still open, never as clean. Known limit: a window that opens more than 15 s after the last one isn't seen. Proven on
+  stand-in windows; live, only the Commit-window path on 11.12.6. Studio Pro's "Commit locally" was confirmed not to
+  push on 11.12.6: four local commits over five rounds (the fifth, with an empty message, committed nothing), one of
+  them through the suite's own `sp-merge.ps1` on a proof copy that cancels the Sign In box; the message is kept
+  exactly.
 
-**Corrections to 2.34.2's notes:** `app-run.mjs`, `find-affected-tests.mjs` and the probes are no longer refused on
-11.12.6 (above). SPB-190's connected commit, pull and push were checked on 11.12.6 through a proof copy that cancels
+**Corrections to earlier notes:** 2.28.0 said `app-run.mjs`, `find-affected-tests.mjs` and the probes are refused on
+11.12.6: `find-affected-tests.mjs` and the probes' reads no longer fail on its `depth` refusal; `app-run.mjs` still
+stops at `NO HANDLER` on 11.12.x. 2.34.2's notes on SPB-190: its connected commit, pull and push were checked on 11.12.6 through a proof copy that cancels
 the Sign In box; on 11.12.2 push and pull worked the same way, commit wasn't shown (this machine's 11.12.2 JDK
 setting), and neither was a save of a truly unsaved change. 11.15 and 11.17 weren't checked.
 

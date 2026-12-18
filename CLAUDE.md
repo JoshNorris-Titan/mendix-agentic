@@ -43,10 +43,14 @@ Studio Pro 11.12.6 opens it on port 7782 at sign-in (`Open Studio Pro (Titan Tim
 That opener is `planning\tools\studio-box\open-1112.ps1`, copied to `C:\Users\josh52\open-1112.ps1` by
 `planning\tools\studio-box\install.ps1` (re-run it after a change to the opener; it also gives both opener tasks a one-hour
 limit). It opens the app through the launcher of the newest complete mendix-agentic suite installed for that workspace
-(never this repository's checkout), with no extra arguments, as the old opener did: it runs the suite's checks, takes
+(else the version its `mendix-project.json` names, else the newest installed; never this repository's checkout), with no
+extra launch arguments, as the old opener did, though Titan Time now also gets the model service (127.0.0.1:8782, a new
+token each launch) because its workspace has the `autonomous` block: it runs the suite's checks, takes
 11.12.6's launch lock and port guard, opens beside any other 11.12.6 Studio Pro, closes none, and, from 2.35.0 (SPB-120),
 removes a stale `.mpr.lock` a crash or power loss left. It switches 11.12.6's MCP server on if it is off (a failure there
-only warns). Its output, errors included, goes to `C:\Users\josh52\open-1112.log` (SPB-144).
+only warns). The tasks send its output, errors included, to `C:\Users\josh52\open-1112.log` (SPB-144); a hand run logs
+nothing. Installed on studio-box-2 on 2026-12-17; studio-box-1 still has the old opener until it pulls and runs
+install.ps1.
 The laptop's copy is a backup at `C:\Users\Josh\Mendix\Titan Time.moved-2026-12-09`; don't work in it.
 
 **Ameristar Orion X runs on `studio-box-1` too (2026-12-09)**, at the same path,

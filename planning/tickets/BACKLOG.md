@@ -3,13 +3,13 @@
 
 # Backlog
 
-_205 tickets, 34 open._
+_206 tickets, 35 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 32 |
+| backlog | 33 |
 | ready | 1 |
 | blocked | 1 |
 | done | 136 |
@@ -272,6 +272,7 @@ _cancelled · 0/9 done_
 | [SPB-204](SPB-204-retire-sp1112-port-mjs-on-both-studio-boxes.md) | Retire sp1112-port.mjs on both studio boxes | chore | backlog | P3 | S |
 | [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | backlog | P3 | S |
 | [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | backlog | P2 | S |
+| [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | backlog | P3 | S |
 
 ## Closed
 

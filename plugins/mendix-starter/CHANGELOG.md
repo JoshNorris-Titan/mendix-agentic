@@ -3,7 +3,7 @@
 ## 2.3.2 (2026-12-17)
 
 **What a project must do:** nothing. **scaffold-workspace's note on ports "in use" now counts every workspace listed on
-the machine** (mendix-agentic 2.35.0, SPB-140), not only the ones beside the new workspace.
+the machine** when the suite is mendix-agentic 2.35.0 or later (SPB-140), not only the ones beside the new workspace.
 
 ## 2.3.1 (2026-12-11)
 
