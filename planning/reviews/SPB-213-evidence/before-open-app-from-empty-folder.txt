@@ -1,0 +1,31 @@
+✔ a workspace's project file gives the model port, arguments and token name; the token goes where model.mjs reads it (3359.2474ms)
+✔ an entry with no workspace (a proof copy) keeps apps.json's values, token named by its key (2237.6373ms)
+✔ a workspace with no project file falls back to apps.json and says so (2639.6239ms)
+✔ an MCP port that differs between apps.json and the project file is flagged (2705.3169ms)
+✔ a project modelPort equal to the MCP port is refused with a warning, and apps.json's is used (2174.4902ms)
+✔ a project modelPort that isn't a whole number above 0 is refused with a warning (14604.2981ms)
+✔ a project modelPort with no autonomous.app is refused with a warning (3046.9614ms)
+✔ a project with no modelPort uses apps.json's, and still names the token after autonomous.app (2671.0337ms)
+✔ a project file that isn't valid JSON stops the script and says how to fix it (2803.7879ms)
+✔ an empty project file, or one that isn't a JSON object, stops the script the same way (13238.8572ms)
+✔ a Studio Pro argument with whitespace in it is quoted, and one already quoted is left alone (2466.3427ms)
+✔ the process-check switch counts only in a -WhatIf run, and says it was used (2247.5607ms)
+✔ an mpr and workspace written ~/... resolve in the user's own folder (USERPROFILE) (4674.5912ms)
+✔ a ~/ entry with USERPROFILE empty or unset stops with one line naming USERPROFILE; a ~ that is a folder isn't an .mpr (15082.0119ms)
+✔ apps.json's throwaway is written ~/Mendix/..., not one machine's user folder (0.4054ms)
+✔ an apps.json entry with no mpr, or an empty one, exits 1 with one line (4537.6026ms)
+✔ apps.json opens each .mpr from one entry only (0.7312ms)
+✔ on 11.17.0 another Studio Pro of the version open is no refusal, as in the suite's launchers; elsewhere it still is (15778.4245ms)
+✔ an MCP port already listening, or too little free memory, refuses the launch, on 11.17.0 side by side too (6759.5187ms)
+✔ a token name the reader would refuse, or a non-string autonomous.app, stops the launch in one line before anything is written (7418.5322ms)
+✔ node not on PATH stops with one line saying so (2165.0841ms)
+✔ -WhatIf says it would remove a stale .mpr.lock and leaves it; a lock that names no process refuses (10643.4715ms)
+✔ the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check (1.2182ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121751.9601

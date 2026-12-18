@@ -1,0 +1,7 @@
+{
+ "ids": {},
+ "refuse": [
+  "autonomous.app \"CON\" in .claude/mendix-project.json can't name a model-service token: letters, digits, \"-\", \"_\", \".\" and spaces only, and not a Windows device name such as CON, NUL or COM1; run setup again with --app <id> to give it another"
+ ],
+ "warn": []
+}

@@ -1,0 +1,28 @@
+== 2026-12-18T16:37:38Z node --test plugins/mendix-agentic/test/mf-build.test.mjs at 1e9bd52
+✔ 11.12.2 and 11.12.6: the return type is an object, the entity inside it (1369.7254ms)
+✔ no version says so on stderr; a bare --version is refused (759.9434ms)
+✔ 11.15.0, and no version at all: the return type stays a string, the entity beside it (1082.7007ms)
+✔ queuedCalls finds queued calls in split branches too; returnTypeOf reads every shape a connection gives (0.4982ms)
+✔ queuedCallProblems: Void passes; a value, an unreadable type, an unknown microflow or an out is refused (0.5942ms)
+✔ readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down (247.1378ms)
+✔ readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name (211.824ms)
+✔ path reads match answers by path: a dropped answer is an error, never another path's value (68.8942ms)
+✔ readDocument on 11.12.x: the budget is time; a 400-entity domain model reads through (1112.3118ms)
+✔ mf-build on 11.12.x reads the called microflow without depth and refuses a value, writing nothing (1045.1297ms)
+✔ mf-build on 11.15 reads the return type by path (a whole read leaves Void out) and refuses a value, writing nothing (2852.783ms)
+✔ mf-build with a queued call and no port or no Studio Pro refuses and writes nothing (423.3092ms)
+✔ 11.12.x other than 11.12.2 and 11.12.6: a stderr NOTE that positions go as x and y (unproven there) (875.2352ms)
+✔ 11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.12.0 and 11.15 keep x and y (1078.6849ms)
+✔ 11.12.2: a retrieve with a range is refused before anything is written, in a split and with a build number too (SPB-134); other versions build it (1065.3408ms)
+✔ --compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left (782.9652ms)
+✔ --compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association (896.557ms)
+✔ --compare on 11.15: what a deep read leaves out is read by path before it counts as a difference (938.0015ms)
+✔ ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake) (2483.2789ms)
+✔ ds-smoke on 11.12.6: user roles from the model service, else the checkout, else NOT SUPPORTED naming both (2256.2088ms)
+✔ ds-smoke on 11.12.6 (review): wrong app, unheld role, why not the model service, bare options, bad units (1489.7883ms)
+✔ project-security.mjs: no reply body in errors, a time limit per step, bad units and role lists named (350.7767ms)
+✔ --compare: a position missing from the read is read by path, and one that can't be read is a difference (1474.1657ms)
+✔ --compare with nothing listening exits 2 with one NO CONNECTION line, never 1 (differences) or a stack trace (333.0195ms)
+ℹ tests 24
+ℹ pass 24
+ℹ fail 0

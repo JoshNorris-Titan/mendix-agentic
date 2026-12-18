@@ -2,7 +2,7 @@
 id: SPB-210
 title: "screen-demo-live's helpers test has a 1.5 s timeout that fails under load"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
@@ -22,6 +22,5 @@ From SPB-198 (2026-12-18). The 'helpers' test in screen-demo-live.test.mjs faile
 
 - [ ] The helpers test waits on a condition, or its timeout is set with a stated reason, and passes during a concurrent full run
 - [ ] A real fault (the popup never showing) still fails it
-- [ ] 
 
 ## Notes

@@ -1,0 +1,37 @@
+﻿SPB-197 (studio-box-2 part), DESKTOP-7AKO0SC, 2026-12-18
+
+Workspaces on this box (.claude/mendix-project.json under C:\Users\Josh\Mendix, C:\Users\josh52\Mendix, C:\Users\Josh\code,
+C:\Users\Josh\Documents, depth 4; %LOCALAPPDATA%\mendix-agentic\workspaces does not exist), before:
+  Ameristar Orion X   11.15.0 mcp 7790 model 8790 review 8810 app ameristar-orion-x
+  Purchasing          11.12.2 mcp 7783 model 8783 review 8818 app purchasing
+  Talon Scheduler     11.15.0 mcp 7791 model 8791 review 8812 app talon-scheduler
+  Titan Time          11.12.6 mcp 7782 model 8782 review 8811 app titan-time
+  WebCoQuote          11.12.2 mcp 7787 model 8787 review 8813 app webcoquote
+  spb-049-proof-b     11.17.0 mcp 7801 (no autonomous block)
+  spb-072-proof       11.17.0 mcp 7800 model 8802 review 8811 app ameristar-1117      <- review clashes with Titan Time
+  spb-1115-proof      11.15.0 mcp 7790 model 8790 review 8810 app ameristar-orion-x   <- all of Ameristar's ports and its app id
+  spb-1115-proof-b    11.15.0 mcp 7803 model 8804 review 8814 app ameristar-1115-b
+  ~josh52\spb-190-proof   11.12.2 mcp 7808 model 8808 (no review) app spb-190-proof
+  ~josh52\spb-throwaway   11.12.6 mcp 7796 (no autonomous block)
+  ~josh52\spb-throwaway-b 11.12.6 mcp 7805 model 8806 (no review) app throwaway-1126-b
+No *.moved-* backups exist on this box.
+
+Doctor before (released 2.36.0 workspace-doctor.mjs, run in the workspace):
+  Ameristar Orion X: WARN  autonomous.reviewPort 8810 is also Ameristar Orion X's autonomous.reviewPort (C:\Users\Josh\Mendix\spb-1115-proof)
+  Titan Time:        WARN  autonomous.reviewPort 8811 is also Ameristar Orion X 11.17 proof (SPB-072)'s autonomous.reviewPort (C:\Users\Josh\Mendix\spb-072-proof)
+
+Ports chosen (none used by any workspace above or apps.json; nothing listening on them):
+  spb-1115-proof: mcpPort 7790 -> 7793, autonomous.modelPort 8790 -> 8793 (the modelPort apps.json already records for
+                  ameristar-1115-proof), autonomous.reviewPort 8810 -> 8815, autonomous.app ameristar-orion-x -> ameristar-1115-proof,
+                  name "Ameristar Orion X" -> "Ameristar Orion X 11.15 proof (spb-1115-proof)", .mcp.json mendix url :7790 -> :7793
+  spb-072-proof:  autonomous.reviewPort 8811 -> 8816 (mcp 7800 / model 8802 unchanged, they match apps.json ameristar-1117)
+
+Files changed (backup beside each):
+  C:\Users\Josh\Mendix\spb-1115-proof\.claude\mendix-project.json   backup .claude\mendix-project.json.before-spb-197
+  C:\Users\Josh\Mendix\spb-1115-proof\.mcp.json                     backup .mcp.json.before-spb-197
+  C:\Users\Josh\Mendix\spb-072-proof\.claude\mendix-project.json    backup .claude\mendix-project.json.before-spb-197
+Nothing committed; no real project's files touched.
+
+Doctor after: doctor-after.txt (2.36.0 for all; also 2.34.2, the version installed for the real workspaces, which has no
+review-port check). No review-port WARN in any workspace. Ameristar Orion X, spb-1115-proof and spb-1115-proof-b keep an
+unrelated WARN (.claude inside the checkout).

@@ -1,0 +1,11 @@
+$ (hooks.json shell matcher temporarily set to "^Bash|PowerShell$")
+$ node --test --test-name-pattern="look-alike" test/hooks.test.mjs
+✖ every tool matcher in hooks.json is *, exact names or anchored round all of it, and reaches only its own tools, never a look-alike (11.779ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ every tool matcher in hooks.json is *, exact names or anchored round all of it, and reaches only its own tools, never a look-alike (11.779ms)
+  +   "PreToolUse: ^Bash|PowerShell$ isn't anchored round all of it",
+$ (same, assertion's actual list, unfiltered)
+    actual: [ "PreToolUse: ^Bash|PowerShell$ isn't anchored round all of it", 'PreToolUse: ^Bash|PowerShell$ reaches BashOutput', 'PreToolUse: ^Bash|PowerShell$ reaches Bash2' ],
+(hooks.json restored to "^(Bash|PowerShell)$" afterwards; git status shows hooks.json unchanged)

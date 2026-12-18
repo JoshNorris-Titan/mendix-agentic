@@ -22,6 +22,5 @@ From SPB-150 (2026-12-17). On 11.12.6 with a local bare remote, Studio Pro's Com
 
 - [ ] The next sighting, or a run against a Team Server proof copy, is logged step by step (button pressed, message box contents, HEAD and the server before and after)
 - [ ] The cause is written into tested-limits.md, or the ticket is closed as not reproduced with that log
-- [ ] 
 
 ## Notes

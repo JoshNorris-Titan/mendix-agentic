@@ -1,0 +1,27 @@
+---
+id: SPB-223
+title: Timing tests that fail when two full runs share a machine
+type: bug
+status: backlog
+priority: P3
+epic: 
+estimate: S
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-223 — Timing tests that fail when two full runs share a machine
+
+## Context
+
+From wave 3 (2026-12-18), seen in concurrent full plugin runs: uia-find 'Find-Uia's wait is the tries times one timeout plus the pauses' (both runs), unelevated-start 'Get-StartedSince counts the program started with these arguments' (both runs; passes alone), screen-demo-live 'a recorded tutorial' (one run). Also full runs from parallel sessions queue behind each other's mx-screen-demo-live.lock (held one run over 30 minutes).
+
+## Acceptance criteria
+
+- [ ] Each of the three tests waits on a condition or has a stated load allowance, and passes in two concurrent full runs
+- [ ] The screen-demo-live lock wait is either bounded with a clear skip/fail message or documented in the tests' README
+- [ ] 
+
+## Notes

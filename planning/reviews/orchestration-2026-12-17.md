@@ -153,3 +153,50 @@ Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H l
 - 2.36.0 release-notes review (fresh): 11 corrections + 5 missing; notes rewritten on main (device-name refusal narrowed, token exposure stated incl. normal-level command line and audit policies, live-proof scope, 8 s late-start window, hard stop, cwd, MENDIX_MX scope, merge precheck scope, hold exceptions, 2.35.0 corrections pointer, starter 2.3.2 rewording). Filed SPB-214 (setup keeps a device-name app id), SPB-215 (SKILL.md 'never blocks', Test-UserSignedIn comment).
 - Worktrees removed: F, A, C, D (D's branch = squash commit bf18522 exactly, so its stray-cache commits are gone with it). B still running.
 - MERGED B (cf36252) after one review round + orchestrator re-run of the grace breaks (both fail, real 14/14). CLOSED SPB-198. Wave 2 complete: 15/15 closed (14 released in 2.36.0 or plan-only; SPB-198 tests-only, ships next release). Follow-ups SPB-208..215.
+
+## Wave 3 (2026-12-18): every non-feature ticket doable now
+
+Josh: "yes go ahead, and yes change the Java setting" (SPB-202 may point 11.12.2's JDK at Java 21; SPB-208 by the
+patch-file route; SPB-197 by new ports, nothing deleted). Earlier answers carry over. Laptop SSH alias: `codingjosh`.
+
+| Agent | Tickets | Where | Lane |
+|---|---|---|---|
+| A | 209, 213 | worktree | none |
+| B | 210, 211 | worktree | none |
+| C | 212, 214, 215 | worktree | none |
+| E | 116 | worktree | none |
+| F | 118 | worktree | 11.17 on spb-072-proof (7800) |
+| G | 136 | worktree | 11.12.6 throwaway (7796) |
+| H | 121, 197 (box 2), 202 | box 2, no repo code | 11.12.2 (spb-190-proof) |
+| I | 205, 208, 197 (laptop), 117 if WQ >= 2.27 | laptop over SSH | none |
+
+Held: 201 (Josh signs in), 203 (needs 201/202), 204 (box 1 install.ps1 first), 200 (waits on a sighting / Team Server),
+075 (waits on next 11.12 sweep timeout), 117 if WebCoQuote < 2.27. Release at the end: suite 2.37.0 (starter only if
+its files change).
+
+### Wave 3 progress
+- H done: 121, 202 in-review (no code); 197 box-2 part; apps.json ameristar-1115-proof port 7793; research note added. Filed 216-218.
+- I done: 205, 208, 117, 197 laptop part, all in-review; CLAUDE.md forward ports updated. Filed 219-221. Needs Josh: restart Workflow on laptop (18812/28812 live).
+- E (116) reviewed, fixed, merged 8e5ac16. Changelog fragment: layout kept (BOM, CRLF/LF/CR, indent, ending); matchers anchored; known limits = other CLAUDE_CONFIG_DIR + pre-rename gap (README section). CHANGELOG 2.27.0 line 514-515 superseded — say so.
+- PAUSED (Josh, 2026-12-18): A, B, C, F, G asked to stop at a clean point, commit (WIP: for unfinished), close their Studio Pros. To resume: check each worktree's branch/state, resume the same agent with SendMessage, then review -> merge -> release 2.37.0 (fragments above + theirs) -> close 116, 121, 202, 205, 208, 197, 117 and the rest with finish.
+- F (118) paused clean: all 4 criteria done, commit 10e08a3 on worktree-agent-a4299347da90ae66b (not reviewed yet). Assert-Front asks Windows (GetWindowThreadProcessId) instead of Read-Uia: note at close. Full suite 998/1006, 2 fails = restructure-modules ageOutHolds (also in its baseline; confirm on main). 11.17 Studio Pro closed. Fragment: bounded UIA helpers in uia.ps1; named timeouts; front check asks Windows. To file: UIA3 TransactionTimeout spike; control-pattern .Current reads; open-app.ps1 lock-file timeout on ameristar-1117.
+- G (136) paused clean: both criteria done, commit d340e25 on worktree-agent-a766d60ff13c4a16c (not reviewed yet). ds-smoke on 11.12.6 falls back to model service, then checkout (lib/project-security.mjs); live FLAG on throwaway both routes. Throwaway closed. Fragment + research-notes text in its report (model service ~1 s live; disk <1 s last save; mx dump-mpr ~30 s; export-security-overview refuses below Production). To file: restructure-modules ageOutHolds 2 fails (seen by F and G); parallel full runs queue on mx-screen-demo-live.lock.
+- C (212, 214, 215) paused clean: all coded and committed (a548fac, b436697, 423d535 on worktree-agent-a8b9b02f7638898ff; not reviewed yet). 214 REFUSES a kept device-name app id (not warn). Full-suite run still owed. Starter changes too (manual-steps.md + SPB-139 test) -> starter release 2.3.4 needed. Fragments in its report (incl. correction to 2.36.0 notes). Possible flakes: Get-StartedSince (unelevated-start) under load; auto-push SAG-087 lock test; ageOutHolds x2.
+- B (210, 211) paused clean: fe16843 (210), ebfd6f1 (211) on worktree-agent-a9939f2e736520282 (not reviewed). Left: concurrent full-run pair on ebfd6f1 (proves 210 AC1, 211 AC2) and one under-load recording with committed tol-4 code + frame grabs (211 AC1); commands in its report / SPB-211-evidence\carddiag.mjs. Videos never longer. ageOutHolds x2 failed in all its runs too.
+- A (209, 213) paused clean: 63841c1 (209), c06991e (213) on worktree-agent-ae3cda40cebddfe7e (not reviewed). 213 proven. 209 still owes two concurrent full-run pairs. To file: restructure-modules ageOutHolds x2 fail every time, even alone (fixed time 2026-12-18T12:00Z — likely date-dependent, broke today); concurrent flakes uia-find 'Find-Uia's wait…', Get-StartedSince, screen-demo-live 'a recorded tutorial…'. Old C:\foo\AppData left from 2026-12-17 (Josh may delete).
+- ALL PAUSED. On resume: (1) file ageOutHolds bug + flake tickets; (2) owed proofs: concurrent pairs for 209/210/211 (one shared pair can serve all three branches only if merged first — run on main after merging A+B), 211 under-load recording; full suites for C; (3) no-context reviews for A, B, C, F, G; (4) merge, release 2.37.0 + starter 2.3.4, notes review, close.
+- RESUMED then PAUSED AGAIN (Josh, 2026-12-18). Since resume: closed 117, 121, 197, 202, 205, 208; SPB-222 (ageOutHolds test clock) fixed on main 11540b0, in-review; SPB-223 filed (concurrent flakes). Merged A (209, 213) as 4bc1308; 213 in-review; 209 owes the concurrent pairs (run on main once B merges). C fixing review findings (research-notes quote, non-string app crash, "nothing changed" wording). G fixing 6 review findings (false OK on mismatched app, fallback reason, bare flags, reply text in errors, corrupt unit naming, r.text). Reviews of F (118) and B (210/211) asked to report what they have. On resume: read those reports, send findings back, merge, run concurrent pairs on main, release 2.37.0 + starter 2.3.4.
+- C paused again: all 3 review findings fixed (7395194 merge main, feab2c2 research-notes quote + test, e85c99b non-string app refused, 'nothing in the workspace was changed'). Changed files 57/57. Full suites (agentic, starter) still owed. Ready to merge after suites.
+- G paused again: all 6 review findings fixed in 1e9bd52 (after 876a969 merge of main): WRONG APP exit 2; unheld role = FLAG; UNKNOWN -> CHECK; fallback reason + 10 s per GET; bare options = USAGE; no reply text in errors; bad unit names file. mf-build 24/24. Full suite owed. Note: change in behaviour on 11.15 too (unheld role FLAG) — mention in changelog.
+- F (118) review, partial (paused): 107/107 changed tests pass; criteria 1, 2, 4 met; 3 met but pin weak. To send to agent F on resume:
+  1. (Med) uia-find.test.mjs:95 pin is case-sensitive; `.findall(`, `.FINDFIRST(`, `.FindAll.Invoke(`, `.'FindAll'(` bypass it; add the i flag and those forms. The allow-list at 82-85 matches exact line text, so a duplicate copy is allowed too.
+  2. (Low-med) nested Find-Uia inside filters (private-value.ps1:120,190,198; sp-merge.ps1:608,631; probe-background.ps1:276): an inner timeout makes the outer search retry, about 6 timeouts or roughly 7.5 min worst case, and the error names the wrong search.
+  3. (Low) Read-Uia throws on a $null element where the old code gave $null; audit the call sites.
+  4. (Low) click helpers' FromPoint, GetParent and GetRuntimeId, and Invoke-Menu's ExpandCollapseState, are still unbounded.
+  The reviewer didn't run the blocked-window probe or the live Get-Message/sign-in-box checks.
+- B (210/211) review, partial (paused). To send to agent B on resume:
+  1. (Med, project rule "videos never longer") demo-lib.mjs:618-620: startAt = cardAt (browser time) but the hold sleep starts after p.evaluate returns, so a carded video is L longer (L = evaluate return delay). Fix: sleep Math.max(0, seconds*1000 - 450 - (Date.now() - drawn)); correct the comment.
+  2. (Low) capture.mjs cardLagIn ~147-161: card already showing at window start returns ~1.5 instead of null; return null when first === from and frame from-1 is card-coloured.
+  3. (Low) lag-cut test bound |lag| < 1.5 is nearly empty; tighten, and make "first recording" visible (no "recording 1 of 3 failed").
+  4. (Note) isCardColour heuristic could latch on a dark-blue page.
+  Live lag-cut and line-up tests not run by the reviewer. The reviewer removed a stale mx-screen-demo-live.lock (dead pid 16504). It may have left Chromium processes from its stopped run; it couldn't tell which were its own.

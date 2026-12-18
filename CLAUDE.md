@@ -66,7 +66,8 @@ Its sessions from all three accounts are in the box's titan history. The laptop'
 `C:\Users\Josh\Mendix\Talon Scheduler` (Workflow `Talon Scheduler @studio-box-1`). Studio Pro 11.15.0 opens
 it on demand on port 7791 with `--enable-automation-mode` (`Open Studio Pro (Talon)` task,
 `C:\Users\josh52\opentalon.ps1`, which refuses while any 11.15 is open, though the suite's launchers don't; `Close Studio Pro (Talon)` closes it). The laptop forwards its app,
-review pages and optimizer as `localhost:18081`, `18810` and `18000`. Its talon-px documents and POC moved to the
+review pages and optimizer as `localhost:18081`, `18812` and `18000` (the Workflow app's `hosts.json` `ports`
+list; `18810` now reaches Ameristar's review pages on 8810). Its talon-px documents and POC moved to the
 same paths under `C:\Users\Josh\Documents\Titan`. The laptop's copy is a backup at
 `C:\Users\Josh\Mendix\Talon Scheduler.moved-2026-12-09`; don't work in it.
 
@@ -75,7 +76,7 @@ same paths under `C:\Users\Josh\Documents\Titan`. The laptop's copy is a backup 
 Studio Pro versions and MCP ports, the same opener and close tasks, and the same scripts in `C:\Users\josh52`. Titan Time
 opens at sign-in on 7782 there too. `studio-box` was renamed `studio-box-1` the same day. Both boxes push to the same
 repos and the Stop hook only pushes (it never pulls), so work on a project on one box at a time, and pull before
-switching boxes. The laptop forwards box 2's ports at +20000 (`localhost:28080`, `27796`, `28081`, `28810`, `28000`).
+switching boxes. The laptop forwards box 2's ports at +20000 (`localhost:28080`, `27796`, `28081`, `28810`, `28812`, `28000`).
 
 **The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work
 unless Josh brings it back.

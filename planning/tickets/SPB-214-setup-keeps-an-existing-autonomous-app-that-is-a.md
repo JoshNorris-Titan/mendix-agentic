@@ -2,7 +2,7 @@
 id: SPB-214
 title: Setup keeps an existing autonomous.app that is a Windows device name
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
@@ -22,6 +22,5 @@ From the 2.36.0 release-notes review (2026-12-18). setup-ids.mjs:296-299 takes a
 
 - [ ] setup.mjs warns about (or refuses, naming --app) a kept autonomous.app that is a device name, with a test
 - [ ] The 2.36.0-era changelog wording is updated in the next release's notes
-- [ ] 
 
 ## Notes

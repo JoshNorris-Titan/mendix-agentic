@@ -63,7 +63,7 @@
     },
     "ameristar-1115-proof": {
       "mpr": "C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr",
-      "port": 7790,
+      "port": 7793,
       "args": [],
       "version": "11.15.0",
       "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe",

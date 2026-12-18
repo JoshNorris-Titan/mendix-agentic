@@ -1,0 +1,16 @@
+SPB-213 evidence (2026-12-18, studio-box worktree agent-ae3cda40cebddfe7e)
+
+Cause, reproduced: Windows PowerShell 5.1 takes its local folder from USERPROFILE (registry "%USERPROFILE%\AppData\Local"),
+not LOCALAPPDATA. With USERPROFILE at a folder with no AppData\Local (or "C:rel", "\foo", ""), [Environment]::GetFolderPath('LocalApplicationData')
+returns "" and the module cache path becomes relative: <cwd>\Microsoft\Windows\PowerShell\ModuleAnalysisCache, written only when the
+PowerShell process lives several seconds after loading a module.
+  repro: USERPROFILE=<tmp>\home (no AppData), Get-CimInstance; ConvertTo-Json; Start-Sleep 10  -> <cwd>\Microsoft\Windows\PowerShell\ModuleAnalysisCache created
+  same with PSModuleAnalysisCachePath=<tmp>\cache\mac                                       -> cache written there, no Microsoft folder in cwd
+  USERPROFILE="C:rel" also leaves <cwd>\rel\AppData\Roaming; "\foo" left C:\foo\AppData (still on disk from 2026-12-17, not removed by this agent)
+
+Before (each test run from an empty folder): open-app left rel\AppData\Roaming (see before-*.txt; leftovers listed in the agent report).
+After  (cwd2 runs): close-app 6/6, open-app 23/23, studio-box 13/13 pass, leftovers=[] for all three.
+After full run from the worktree root: node --test planning/tools/*.test.mjs -> tests 59 pass 59 fail 0;
+  then `git status --ignored --short` printed nothing and `ls -d Microsoft rel` -> No such file or directory.
+Plugin side: two full plugin runs (pair 1) were run from the worktree root before this and left no Microsoft folder either
+(git status --ignored clean after them); no plugin test sets USERPROFILE for PowerShell.

@@ -1,0 +1,25 @@
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+  WARN  autonomous.reviewPort 8811 is also Ameristar Orion X 11.17 proof (SPB-072)'s autonomous.reviewPort (C:\Users\Josh\Mendix\spb-072-proof): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+  WARN  autonomous.reviewPort 8811 is also Titan Time's autonomous.reviewPort (C:\Users\Josh\Mendix\Titan Time.moved-2026-12-09): the two can't run at the same time. Give one of them another port in its .claude/mendix-project.json
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  --    kept inside the checkout on purpose: CLAUDE.md (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: AGENTS.md
+  --    kept inside the checkout on purpose: .claude (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .mcp.json
+  ok    no stray agent settings inside the checkout
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7782 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+2 warning(s).
