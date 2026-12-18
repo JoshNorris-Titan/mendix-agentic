@@ -1,0 +1,13 @@
+SPB-209 evidence (2026-12-18, worktree agent-ae3cda40cebddfe7e, commit 63841c1)
+
+Pair 1 (two concurrent `node --test plugins/mendix-agentic/test/*.test.mjs`, unique .mpr names only, before the process-list scoping):
+  run a: tests 1001 pass 991 fail 4 - all 6 stale-lock tests passed.
+  run b: tests 1001 pass 989 fail 6 - 'a live lock is refused and kept' and 'isn't running ... is stale' passed, but
+         'an empty or all-zero lock is stale ...' failed: "Studio Pro pid 1280 doesn't show which app it was started on"
+         (a studiopro.exe outside this run whose path and command line couldn't be read). Fixed by scoping the tests'
+         Studio Pro list to this run's own stand-ins (under its temp folder).
+  Other failures in pair 1, not stale-lock: restructure-modules ageOutHolds x2 (fail alone too), uia-find timing,
+  unelevated-start Get-StartedSince, screen-demo-live recorded tutorial.
+Final code alone: node --test plugins/mendix-agentic/test/stale-lock.test.mjs -> 6 pass 0 fail.
+Pair 2 (final code) was stopped at 619/1001 tests at the orchestrator's pause, before stale-lock ran: NOT proof.
+Still owed: two concurrent full runs, twice, on the final code.

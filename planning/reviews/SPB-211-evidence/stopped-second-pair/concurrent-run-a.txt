@@ -673,3 +673,5 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19468 for 43 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19468 for 3 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 19468 for 34 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9412 for 4 s
+exit 1 after 1335s

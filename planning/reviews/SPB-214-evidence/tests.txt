@@ -1,0 +1,4 @@
+node --test plugins/mendix-agentic/test/setup-ids.test.mjs
+-> pass 23, fail 0 (new: "a kept autonomous.app that is a Windows device name is refused, nothing is written, and --app gets past it")
+pickIds-CON.txt: pickIds with prev {app:"CON"} now returns ids {} and one refusal naming --app.
+Full-suite run was stopped at the orchestrator's pause request before it finished.
