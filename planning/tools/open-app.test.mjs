@@ -244,6 +244,18 @@ test("apps.json's throwaway is written ~/Mendix/..., not one machine's user fold
   assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");
 });
 
+// SPB-147: two entries on one .mpr open one copy on two MCP ports, and the one that names no workspace can't be warned
+// about the port its workspace uses (throwaway-1126-a and ameristar-1115-a did, from SPB-093)
+test("apps.json opens each .mpr from one entry only", () => {
+  const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8")).apps;
+  const seen = new Map();
+  for (const [key, a] of Object.entries(apps)) {
+    const mpr = a.mpr.replace(/\\/g, "/").toLowerCase();
+    assert.ok(!seen.has(mpr), `${key} opens the same .mpr as ${seen.get(mpr)} (${a.mpr})`);
+    seen.set(mpr, key);
+  }
+});
+
 // ---------- SPB-094: the suite's open checks, side by side on 11.17.0 ----------
 // A -WhatIf run with the real process checks on, over a stand-in process list: a function named Get-CimInstance, defined
 // before the script runs, wins over the cmdlet in the script and in launch-core.ps1, so no real Studio Pro is looked at.
