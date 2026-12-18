@@ -28,7 +28,8 @@
 //         themesource/<module> folder, which the model service leaves on disk, is moved out of the checkout into the
 //         plan's hold folder (<plan file>.held/, never written over); undo puts it back, moving aside (into the hold
 //         folder, SET ASIDE) a folder found there with files the module's own hasn't. A library caller with no plan file
-//         holds it in the system temp folder, which a cleanup can empty before an undo.
+//         holds it in the system temp folder, which a cleanup can empty before an undo. A kept apply's hold is removed
+//         30 days after it (SPB-128, ageOutHolds, run at each plan and apply); an empty one at any age.
 // Marketplace modules and System are refused unless named with --allow-module.
 // Library: makePlan(m, mprDir, opts) / applyChecked(m, P, mprDir, save, checks) / applyPlan(m, P, mprDir, save) (no
 // checks) / undoPlan(m, P, save) / cliChecks(cfg); m is model.mjs's model() or anything with the same
@@ -74,7 +75,15 @@ const moduleIdsIn = (P) => (P.snapshot ?? []).filter((s) => s.unit?.$Type === "P
 
 // SPB-098: the model service deletes a module but leaves themesource/<module> (lower case) on disk. It is moved into the
 // plan's hold folder, not deleted, so undo can put it back; a module of that name still in the model keeps it.
-export function themesourceDir(mprDir, moduleName) { return path.resolve(mprDir, "themesource", moduleName.toLowerCase()); }
+// SPB-128: only a folder directly inside themesource: a name that would lead out of it ('..', 'a/b', an absolute path)
+// is refused, so nothing built on it can reach the rest of the checkout or beyond.
+export function themesourceDir(mprDir, moduleName) {
+  const root = path.resolve(mprDir, "themesource");
+  const dir = path.resolve(root, String(moduleName).toLowerCase());
+  if (!moduleName || path.dirname(dir) !== root || path.basename(dir) !== String(moduleName).toLowerCase())
+    throw new Error(`REFUSED: '${moduleName}' is not a module name: its themesource folder would not be directly inside ${root}`);
+  return dir;
+}
 // a path not taken yet: a hold folder is never written over (a second plan saved to the same file shares its hold folder)
 function freePath(p) { let q = p; for (let i = 2; fs.existsSync(q); i++) q = `${p}-${i}`; return q; }
 const filesIn = (d) => fs.readdirSync(d, { recursive: true }).filter((f) => fs.statSync(path.join(d, f)).isFile());
@@ -112,7 +121,7 @@ async function holdThemesource(m, P, mprDir, moduleName, save) {
 // doesn't have was put there by someone, so the whole folder is moved aside into the hold folder, never deleted.
 function restoreThemesource(P, save) {
   for (const h of [...(P.held ?? [])]) {
-    if (!fs.existsSync(h.to)) throw new Error(`UNDO INCOMPLETE: the held themesource folder ${h.to} is gone; ${h.from} can't be put back`);
+    if (!fs.existsSync(h.to)) throw new Error(`UNDO INCOMPLETE: the held themesource folder ${h.to} is gone${P.holdAgedOut ? ` (aged out ${P.holdAgedOut}: a kept apply's hold goes after ${HOLD_DAYS} days, SPB-128)` : ""}; ${h.from} can't be put back`);
     if (fs.existsSync(h.from)) {
       const own = new Set(filesIn(h.to));
       const extra = filesIn(h.from).filter((f) => !own.has(f));
@@ -128,6 +137,79 @@ function restoreThemesource(P, save) {
     P.held = P.held.filter((x) => x !== h); save();
     fs.rmSync(h.to, { recursive: true, force: true });
   }
+}
+
+// SPB-128: hold folders don't stay for ever. The hold is only there for an undo of an apply that was kept, so it is
+// kept HOLD_DAYS (30) after that apply finished, long enough for a ticket's review and Josh's check, and then removed
+// on the next plan or apply in the workspace; the plan file records when (P.holdAgedOut), so an undo after that says
+// why the folder can't come back. A plan whose undo is running or stopped short (P.undoOutcome undoing or
+// undo-incomplete), or that was written in the last hour, is left. Nothing else is removed: a hold of an apply that never finished, that was rolled
+// back with an undo that failed, or that holds a folder set aside at undo (files someone put there) stays whatever its
+// age, and a hold with no files in it (an undo already put everything back) goes at any age, except one whose plan's
+// undo is running or stopped short, or was written in the last hour, which stays like any other. Only plans in
+// <workspace>/.claude/state (where plan and jobs.mjs save them) are looked at; a plan saved elsewhere with --out keeps
+// its hold. A library caller's hold in the system temp folder (no plan file to read) goes after the same 30 days.
+export const HOLD_DAYS = 30;
+const KEPT = new Set(["clean", "kept-unconfirmed"]);
+const BUSY = new Set(["undoing", "undo-incomplete"]);
+// SPB-128 review: a plan or temp hold changed in the last hour may belong to an apply or undo still running in another
+// session; it is left for a later sweep (a temp hold by the newest time of anything inside it). Known limit: an undo
+// that starts in the instant between the last re-read and the remove isn't seen. It would then stop with UNDO
+// INCOMPLETE naming the folder (only for a hold over 30 days old), and the sweep's holdAgedOut write, a read and
+// rewrite of the whole plan, can also put back what that undo saved meanwhile (P.recreated, P.reversed, undoOutcome).
+export const BUSY_MS = 3600000;
+// the newest change time of a folder or anything in it (an undo works in themesource/<module>, two levels down)
+function newestMtime(d) {
+  let t = fs.statSync(d).mtimeMs;
+  for (const f of fs.readdirSync(d, { recursive: true })) { try { t = Math.max(t, fs.statSync(path.join(d, String(f))).mtimeMs); } catch {} }
+  return t;
+}
+const hasFiles = (d) => { try { return filesIn(d).length > 0; } catch { return true; } };
+// a hold folder with no files left in it (empty folders only) is removed; true if it is gone
+export function dropEmptyHold(dir) {
+  if (!dir || !fs.existsSync(dir)) return true;
+  if (hasFiles(dir)) return false;
+  fs.rmSync(dir, { recursive: true, force: true });
+  return true;
+}
+export function ageOutHolds({ stateDir, tmpRoot = path.join(os.tmpdir(), "mendix-agentic-restructure"), now = Date.now(), days = HOLD_DAYS } = {}) {
+  const removed = [];
+  const old = (t) => Number.isFinite(t) && now - t > days * 86400000;
+  for (const name of stateDir && fs.existsSync(stateDir) ? fs.readdirSync(stateDir) : []) {
+    if (!name.endsWith(".json")) continue;
+    const planFile = path.join(stateDir, name), hold = `${planFile}.held`;
+    if (!fs.existsSync(hold)) continue;
+    try {
+      const read = () => { const P = JSON.parse(fs.readFileSync(planFile, "utf8")); return P && typeof P === "object" && !Array.isArray(P) ? P : null; };
+      let P; try { P = read(); } catch { continue; } // not a plan we can read: left
+      if (!P || !fs.statSync(hold).isDirectory()) continue;
+      // a plan written in the last BUSY_MS (an apply or undo in another session saves it as it goes) is left alone
+      if (now - fs.statSync(planFile).mtimeMs < BUSY_MS || BUSY.has(P.undoOutcome)) continue;
+      if (!hasFiles(hold)) { fs.rmSync(hold, { recursive: true, force: true }); removed.push(`${hold} (empty)`); continue; }
+      if (!KEPT.has(P.outcome) || P.setAside?.length) continue;
+      if (!old(Date.parse(P.finishedAt ?? "") || fs.statSync(planFile).mtimeMs)) continue;
+      // read again just before removing: an undo that started since says so in the plan before it touches the hold
+      const again = read();
+      if (!again || BUSY.has(again.undoOutcome) || now - fs.statSync(planFile).mtimeMs < BUSY_MS) continue;
+      fs.rmSync(hold, { recursive: true, force: true });
+    } catch { continue; } // one odd entry (a broken link, a file it can't read) doesn't stop the sweep
+    try { const P = JSON.parse(fs.readFileSync(planFile, "utf8")); P.holdAgedOut = new Date(now).toISOString(); fs.writeFileSync(planFile, JSON.stringify(P, null, 1)); }
+    catch { /* the hold is gone either way; the undo then says the folder is gone */ }
+    removed.push(hold);
+  }
+  for (const name of tmpRoot && fs.existsSync(tmpRoot) ? fs.readdirSync(tmpRoot) : []) {
+    const hold = path.join(tmpRoot, name);
+    try {
+      if (!/^\d+$/.test(name) || !fs.statSync(hold).isDirectory()) continue;
+      if (now - newestMtime(hold) < BUSY_MS) continue; // it, or something in it, changed in the last hour: an apply or undo may be at it
+      if (!hasFiles(hold)) { fs.rmSync(hold, { recursive: true, force: true }); removed.push(`${hold} (empty)`); continue; }
+      if (fs.readdirSync(hold, { recursive: true }).some((f) => String(f).includes(".found-at-undo"))) continue; // set aside at undo: left
+      if (!old(Number(name))) continue;
+      fs.rmSync(hold, { recursive: true, force: true });
+      removed.push(hold);
+    } catch { continue; } // a broken link or a folder it can't read: left, and the sweep goes on
+  }
+  return removed;
 }
 
 async function containerMap(mprDir) {
@@ -251,9 +333,14 @@ const rank = (u) => u.$Type === "Projects$Module" ? 0 : u.$Type === "Projects$Fo
 
 const SINGLETONS = new Set(["DomainModels$DomainModel", "Security$ModuleSecurity", "Projects$ModuleSettings"]);
 
+// P.undoOutcome (SPB-128): "undoing" while it runs, then "undone" or "undo-incomplete"; ageOutHolds keeps the hold of
+// a plan whose undo is running or stopped short, so a retried undo still finds it
 export async function undoPlan(model, P, save = () => {}) {
   const m = paced(model, moduleIdsIn(P));
-  try { return await undoSteps(m, P, save); } finally { await m.settle(); }
+  P.undoOutcome = "undoing"; save();
+  try { const n = await undoSteps(m, P, save); P.undoOutcome = "undone"; save(); return n; }
+  catch (e) { P.undoOutcome = "undo-incomplete"; save(); throw e; }
+  finally { await m.settle(); }
 }
 async function undoSteps(m, P, save) {
   // 1. what was deleted comes back with its own ids, containers before what's in them
@@ -353,7 +440,7 @@ export async function applyChecked(m, P, mprDir, save = () => {}, { check, mx })
       try { await undoPlan(m, P, save); }
       catch (e) { P.why.push(e.message); outcome = "undo-incomplete"; }
     }
-    P.outcome = outcome; save();
+    P.outcome = outcome; P.finishedAt = new Date().toISOString(); save();
     return P;
   };
   try { await applyPlan(m, P, mprDir, save); }
@@ -363,7 +450,7 @@ export async function applyChecked(m, P, mprDir, save = () => {}, { check, mx })
     const wrote = P.done?.length || P.created?.length || P.createdFolders?.length || P.undo?.length;
     if (!wrote) {
       try { await undoPlan(m, P, save); } catch (u) { P.why.push(`apply stopped at its first write: ${e.message}`, u.message); return finish("undo-incomplete"); }
-      delete P.done; save(); // nothing applied: the plan can be applied again
+      delete P.done; delete P.undoOutcome; save(); // nothing applied: the plan can be applied again
       throw new Error(`REFUSED at the first write; nothing was changed: ${e.message}`);
     }
     P.why.push(`apply stopped partway: ${e.message}`);
@@ -468,6 +555,10 @@ if (cli) {
   try {
     const { model } = await import("./model.mjs");
     const m = model(app);
+    if (cmd === "plan" || cmd === "apply") {
+      try { for (const r of ageOutHolds({ stateDir: path.join(cfg.workspace, ".claude", "state") })) console.log(`hold folder removed: ${r}`); }
+      catch (e) { console.log(`note: old hold folders weren't checked (${e.message})`); }
+    }
     if (cmd === "plan") {
       const P = { app, ...(await makePlan(m, mprDir, { action, target, to, replaceWith, allowModule })) };
       const file = out ?? path.join(cfg.workspace, ".claude", "state", `restructure-${action}-${String(target).replace(/[^\w.-]+/g, "_")}-${Date.now()}.json`);

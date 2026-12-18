@@ -11,6 +11,18 @@
 // A call that takes longer than --stall seconds (default 90) is a stall: the script records the call, then what still
 // answers (model-service read, MCP ping), Studio Pro's open windows (a modal dialog would explain a stuck save) and the
 // tail of Studio Pro's log, and stops: a stuck Studio Pro has to be restarted. Throwaway only, never a real checkout.
+// Every model-service write goes through the suite's own pacing (restructure.mjs paced(), SPB-128): --gap S is its gap,
+// so a write waits until S seconds after the last module create or delete (default 0: no wait, to reproduce the hang;
+// 15 is what the suite uses). So --gap doesn't mean what it did before SPB-128, and evidence from before isn't like for
+// like. Before: a fixed S-second pause after the create, another after <between>, and in burst one more before delete2;
+// between one mode or round and the next only the 2 s pause. Now, with --gap S, every write waits until S s have passed
+// since the last module create or delete: <between> starts S s after the create; the delete follows <between> at once
+// unless a module call is less than S s back (so no pause after a doc, mcp, mx or settings step; in burst <between> is
+// the second create, so the delete waits S s after it, and delete2 S s after the delete); and every create, in each
+// mode and each round, waits S s after the delete before it, i.e. S - 2 s on top of the 2 s pause (13 s more with
+// --gap 15). Its log says pacing: "...paced()".
+// The probe modules' themesource folders this run made are removed at the end (not after a stall: the model can't say
+// then whether the module is gone); one that was there before the run is left.
 //   node planning/tools/repro-module-hang.mjs <app key in apps.json> [--modes plain,doc,mcp,mx,burst] [--rounds N]
 //        [--gap S] [--stall S] [--mpr <path>] [--mcp-port P] [--constant <Module.Const>] [--evidence <dir>] [--tag <label>]
 import { execFileSync } from "node:child_process";
@@ -20,6 +32,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
+import { modulePace, paced } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
+import { removeProbeThemesource, themesourceBefore } from "./probe-themesource.mjs";
 import { loadApps, planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
@@ -30,7 +44,8 @@ const rounds = Number(flag("rounds", "3"));
 const stallS = Number(flag("stall", "90"));
 const tag = flag("tag", "");
 const CONSTANT = flag("constant", "MyFirstModule.MaxOpenItems");
-const gap = Number(flag("gap", "0")); // seconds to wait after every module call (does a pause between them avoid the stall?)
+const gap = Number(flag("gap", "0")); // seconds between a module call and the next write (does a pause avoid the stall?)
+modulePace.gapMs = gap * 1000;
 const mprFlag = flag("mpr");
 const mcpPortFlag = flag("mcp-port");
 const [app] = argv;
@@ -65,15 +80,25 @@ const list = async (t) => (await ms("GET", `/model/units?documentType=${encodeUR
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const timed = (fn) => async (...a) => { const t0 = Date.now(); const v = await fn(...a); return { ms: Date.now() - t0, v }; };
 
+// the model service as restructure.mjs sees it; each call's own time is still timed by ms() (the paced wait isn't in it)
+const raw = {
+  list,
+  remove: (id) => ms("DELETE", `/model/unit/by-id/${id}`),
+  createAs: (unitJson, containerId) => ms("POST", "/model/units", { unitJson, containerId }),
+  ops: async () => { throw new Error("not used"); },
+};
+const pm = paced(raw);
+const removeModule = (id) => paced(raw, [id]).remove(id);
 const projectId = (await list("Projects$Project"))[0].$ID;
 const fx = JSON.parse(fs.readFileSync(path.join(here, "fixtures", "spb051-flows-11.12.6.json"), "utf8"));
 const NAMES = ["ZZ042_M", "ZZ042_N"];
-async function drop() { for (const u of (await list("Projects$Module")).filter((x) => NAMES.includes(x.name))) await ms("DELETE", `/model/unit/by-id/${u.$ID}`); }
-const createModule = async (name) => (await ms("POST", "/model/units", { unitJson: { $ID: crypto.randomUUID(), $Type: "Projects$Module", name }, containerId: projectId }));
+const themesourceAtStart = themesourceBefore(mprDir, NAMES);
+async function drop() { for (const u of (await list("Projects$Module")).filter((x) => NAMES.includes(x.name))) await removeModule(u.$ID); }
+const createModule = async (name) => pm.createAs({ $ID: crypto.randomUUID(), $Type: "Projects$Module", name }, projectId);
 async function moduleIdOf(name) { const u = (await list("Projects$Module")).find((x) => x.name === name); if (!u) throw new Error(`module ${name} not there after create`); return u.$ID; }
 
 function between(mode) {
-  if (mode === "doc") return async () => { const id = await moduleIdOf("ZZ042_M"); return (await ms("POST", "/model/units", { unitJson: freshIds({ ...fx.MF_SPB021_Target, name: "ZZ042_Flow" }), containerId: id })).ms; };
+  if (mode === "doc") return async () => { const id = await moduleIdOf("ZZ042_M"); return (await pm.createAs(freshIds({ ...fx.MF_SPB021_Target, name: "ZZ042_Flow" }), id)).ms; };
   if (mode === "mcp") return async () => {
     const t0 = Date.now();
     // a second MCP client, as restructure's apply runs it: check-all.mjs from the app's workspace
@@ -98,7 +123,7 @@ function between(mode) {
   return async () => 0;
 }
 
-const log = { app, version, tag, gapSeconds: gap, at: new Date().toISOString(), host: os.hostname(), stallSeconds: stallS, modes, rounds, calls: [], stall: null };
+const log = { app, version, tag, gapSeconds: gap, pacing: "restructure.mjs paced() (SPB-128)", at: new Date().toISOString(), host: os.hostname(), stallSeconds: stallS, modes, rounds, calls: [], stall: null };
 const out = path.join(here, "..", "reviews", evidence, `module-hang-${app}${tag ? `-${tag}` : ""}-${Date.now()}.json`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const save = () => fs.writeFileSync(out, JSON.stringify(log, null, 1));
@@ -123,10 +148,11 @@ try {
       n++;
       const rec = { n, round: r, mode, at: new Date().toISOString() };
       log.calls.push(rec);
-      rec.create = (await createModule("ZZ042_M")).ms; await wait(gap);
-      rec.between = await between(mode)(); await wait(gap);
-      rec.delete = (await ms("DELETE", `/model/unit/by-id/${await moduleIdOf("ZZ042_M")}`)).ms;
-      if (mode === "burst") { await wait(gap); rec.delete2 = (await ms("DELETE", `/model/unit/by-id/${await moduleIdOf("ZZ042_N")}`)).ms; }
+      rec.create = (await createModule("ZZ042_M")).ms;
+      await pm.settle(); // <between> (MCP, mx, settings) is clear of the create too
+      rec.between = await between(mode)();
+      rec.delete = (await removeModule(await moduleIdOf("ZZ042_M"))).ms;
+      if (mode === "burst") rec.delete2 = (await removeModule(await moduleIdOf("ZZ042_N"))).ms;
       console.log(`${String(n).padStart(3)} ${mode.padEnd(5)} create ${rec.create} ms, between ${rec.between} ms, delete ${rec.delete} ms${rec.delete2 !== undefined ? `, delete2 ${rec.delete2} ms` : ""}`);
       save();
       await wait(2);
@@ -137,6 +163,10 @@ try {
   if (!(e instanceof Stall)) { log.error = e.message; console.log(`error: ${e.message}`); }
   else { log.stall = await diagnose(e); log.calls.at(-1).stalled = e.message; console.log(`STALL after ${n} rounds: ${e.message}\n${JSON.stringify(log.stall, null, 1).slice(0, 4000)}`); }
 }
+if (!log.stall) {
+  try { log.themesourceRemoved = removeProbeThemesource(mprDir, NAMES, themesourceAtStart, (await list("Projects$Module")).map((u) => u.name)); }
+  catch (e) { log.themesourceRemoved = `NOT DONE: ${e.message}`; }
+} else log.themesourceRemoved = "NOT DONE: stalled (the model can't say whether the modules are gone)";
 log.done = n; save();
 console.log(`${log.stall ? "STALLED" : log.error ? "ERROR" : "NO STALL"} in ${n} round(s); evidence: ${out}`);
 process.exit(log.stall ? 3 : log.error ? 1 : 0);

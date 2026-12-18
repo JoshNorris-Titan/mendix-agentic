@@ -11,11 +11,12 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makePlan, applyPlan, applyChecked, cliChecks, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
+import { makePlan, applyPlan, applyChecked, cliChecks, dropEmptyHold, paced, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { loadApps, planToken } from "./apps.mjs";
+import { removeProbeThemesource, themesourceBefore } from "./probe-themesource.mjs";
 
 const argv = process.argv.slice(2);
 const evAt = argv.indexOf("--evidence");
@@ -38,15 +39,23 @@ async function ms(method, p, body) {
   if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);
   try { return JSON.parse(text); } catch { return text; }
 }
-const m = {
+// raw: the model service as it is, for restructure's library (it paces its own module calls); m: the same through
+// restructure's paced(), for this script's own fixture writes, so every write waits out the 15 s after a module create
+// or delete (SPB-042, SPB-128), the library's included: both are paced on raw, so they share one clock
+const raw = {
   all: () => ms("GET", "/model/units"),
   list: (t) => ms("GET", `/model/units?documentType=${encodeURIComponent(t)}`),
   get: (id) => ms("GET", `/model/unit/by-id/${id}`),
   async ops(unitId, operations) { const contextId = crypto.randomUUID(); await ms("POST", "/model/operations", { contextId, operations }); await ms("PUT", `/model/unit/by-id/${unitId}`, { contextId }); },
   remove: (id) => ms("DELETE", `/model/unit/by-id/${id}`),
   createAs: (unitJson, containerId) => ms("POST", "/model/units", { unitJson, containerId }),
-  async moduleId(name) { const x = (await m.list("Projects$Module")).find((u) => u.name === name); if (!x) throw new Error(`no module ${name}`); return x.$ID; },
+  async moduleId(name) { const x = (await raw.list("Projects$Module")).find((u) => u.name === name); if (!x) throw new Error(`no module ${name}`); return x.$ID; },
 };
+const m = paced(raw);
+const removeModule = (id) => paced(raw, [id]).remove(id);
+// the probe modules' themesource folders that are there before this run are left; the ones it makes go at the end
+const PROBES = ["ZZ_RA", "ZZ_RB", "ZZ_RC"];
+const themesourceAtStart = themesourceBefore(mprDir, PROBES);
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
 // ---- error check over MCP, shape by version, a stale/odd answer retried ----
@@ -153,7 +162,7 @@ const snippetsOn = async (id) => { const r = []; const f = (v) => { if (!v || ty
 const has = async (type, name) => (await m.list(type)).some((u) => u.$QualifiedName === name);
 async function module(name) {
   const old = (await m.list("Projects$Module")).find((u) => u.name === name);
-  if (old) await m.remove(old.$ID);
+  if (old) await removeModule(old.$ID);
   return m.createAs({ $ID: crypto.randomUUID(), $Type: "Projects$Module", name }, (await m.list("Projects$Project"))[0].$ID);
 }
 const qn = async (id) => (await m.get(id)).$QualifiedName;
@@ -183,16 +192,17 @@ async function run(name, setup, opts, expect) {
     await wait(6); // the .mpr (folders) lands a few seconds after a write
     const o = typeof opts === "function" ? opts(fx) : opts;
     c.opts = o;
-    const P = await makePlan(m, mprDir, o);
+    const P = await makePlan(raw, mprDir, o);
     c.report = P.report;
     if (P.report.stops.length) throw new Error(`STOP in plan: ${P.report.stops.join("; ")}`);
-    await applyPlan(m, P, mprDir);
+    await applyPlan(raw, P, mprDir);
     c.left = P.left;
     c.expect = await expect(fx, P);
     c.errorCheck = await errorCheck(P.check);
     c.mxNewErrors = await mxNew();
     // undo, then every unit the plan touched must be back exactly as it was
-    c.undone = await undoPlan(m, P);
+    c.undone = await undoPlan(raw, P);
+    c.holdLeft = !dropEmptyHold(P.holdDir); // its hold in the temp folder, empty once the undo put everything back
     const now = new Map((await m.all()).map((u) => [u.$ID, u]));
     // a module made again has new ids on its domain model, security and settings: compared without the unit's own id;
     // its sortIndex isn't put back (saving it hangs Studio Pro), so that isn't compared either
@@ -215,10 +225,10 @@ async function run(name, setup, opts, expect) {
 
 // fixtures live in two probe modules, ZZ_RA and ZZ_RB, made fresh for each case
 // (run-configuration values naming a ZZ_ constant go first: a deleted module would leave them pointing at nothing)
-// 15 s between the two module creates: back to back, the second hung 11.15.0 (SPB-045) as SPB-042 found on 11.12.6,
-// where a 15 s gap never stalled
-const fresh = async () => { await tidyConstValues(); await module("ZZ_RA"); await wait(15); await module("ZZ_RB"); };
-const dropProbeModules = async () => { let n = 0; for (const x of (await m.list("Projects$Module")).filter((u) => ["ZZ_RA", "ZZ_RB", "ZZ_RC"].includes(u.name))) { if (n++) await wait(15); await m.remove(x.$ID); } };
+// 15 s between module creates and deletes (paced): back to back, the second hung 11.15.0 (SPB-045) as SPB-042 found on
+// 11.12.6, where a 15 s gap never stalled
+const fresh = async () => { await tidyConstValues(); await module("ZZ_RA"); await module("ZZ_RB"); };
+const dropProbeModules = async () => { for (const x of (await m.list("Projects$Module")).filter((u) => PROBES.includes(u.name))) await removeModule(x.$ID); };
 // the app's own errors before any case, from a state with no probe modules: a case may add none
 await tidyConstValues(); await dropProbeModules();
 mxBaseline = await mxErrors();
@@ -421,10 +431,10 @@ async function runChecked(name, setup, o, expect) {
     const fx = await setup();
     await wait(6);
     const before = new Map((await m.all()).map((u) => [u.$ID, JSON.stringify(asWritten(u))]));
-    const P = await makePlan(m, mprDir, o);
+    const P = await makePlan(raw, mprDir, o);
     c.report = P.report;
     let refused = null;
-    try { await applyChecked(m, P, mprDir, () => {}, cliChecks({ workspace: mprDir, mx: mxExe, mpr: A.mpr })); }
+    try { await applyChecked(raw, P, mprDir, () => {}, cliChecks({ workspace: mprDir, mx: mxExe, mpr: A.mpr })); }
     catch (e) { refused = e.message; }
     c.outcome = refused ? "refused" : P.outcome; c.why = refused ?? P.why; c.exit = refused ? 2 : { "clean": 0, "rolled-back": 1, "kept-unconfirmed": 3, "undo-incomplete": 4 }[P.outcome];
     // the app as it was: every unit the plan touched, compared whole (a unit that differs is named)
@@ -480,7 +490,7 @@ await runChecked("checked-clean", async () => {
 // ---- SPB-040 STOPs (plan only, nothing written): the use can't be taken out without changing the logic ----
 if (want("stops-040")) {
   const stops = {};
-  const expectStop = async (k, o, re) => { try { const P = await makePlan(m, mprDir, o); stops[k] = P.report.stops.some((s) => re.test(s)) ? "stop" : `NO STOP: ${JSON.stringify(P.report)}`.slice(0, 400); } catch (e) { stops[k] = e.message.slice(0, 300); } };
+  const expectStop = async (k, o, re) => { try { const P = await makePlan(raw, mprDir, o); stops[k] = P.report.stops.some((s) => re.test(s)) ? "stop" : `NO STOP: ${JSON.stringify(P.report)}`.slice(0, 400); } catch (e) { stops[k] = e.message.slice(0, 300); } };
   await fresh();
   await mkDoc(enTempl, "ZZ_RA", "EN_Used", "enumeration"); await mkLog("ZZ_RB", "ACT_LogEn", `getKey(ZZ_RA.EN_Used.${enVal})`);
   await mkDoc(coTempl, "ZZ_RA", "CO_Used", "string constant"); await mkLog("ZZ_RB", "ACT_LogCo", "@ZZ_RA.CO_Used");
@@ -500,7 +510,7 @@ const refusals = {};
 const market = (await m.list("Projects$Module")).find((u) => u.fromAppStore)?.name;
 try { await fresh(); } catch (e) { log.refusalSetup = e.message; } // a stall here is recorded; the rename refusal then names it
 for (const [k, o] of [[`delete ${market}`, { action: "delete", target: market }], ["delete System", { action: "delete", target: "System" }], ["rename module ZZ_RA", { action: "rename", target: "ZZ_RA", to: "ZZ_RC" }]]) {
-  try { await makePlan(m, mprDir, o); refusals[k] = "NOT REFUSED"; } catch (e) { refusals[k] = /REFUSED/.test(e.message) ? "refused" : e.message; }
+  try { await makePlan(raw, mprDir, o); refusals[k] = "NOT REFUSED"; } catch (e) { refusals[k] = /REFUSED/.test(e.message) ? "refused" : e.message; }
 }
 log.refusals = refusals;
 ok &&= Object.values(refusals).every((v) => v === "refused");
@@ -508,6 +518,11 @@ console.log("refusals", JSON.stringify(refusals));
 
 // tidy: the probe modules and their run-configuration values go (a stall here is recorded; the app is a copy)
 try { await tidyConstValues(); await dropProbeModules(); } catch (e) { log.tidy = `INCOMPLETE: ${e.message}`; console.log(`tidy incomplete: ${e.message}`); }
+// the probe modules' themesource folders this run made (the model service leaves them): only those whose module is gone
+try {
+  log.themesourceRemoved = removeProbeThemesource(mprDir, PROBES, themesourceAtStart, (await m.list("Projects$Module")).map((u) => u.name));
+  console.log(`themesource folders removed: ${log.themesourceRemoved.length ? log.themesourceRemoved.join(", ") : "none"}`);
+} catch (e) { log.themesourceRemoved = `NOT DONE: ${e.message}`; console.log(`themesource clean-up not done: ${e.message}`); }
 saveLog();
 console.log(ok ? "ALL PASS" : "SOME FAILED");
 process.exit(ok ? 0 : 1);

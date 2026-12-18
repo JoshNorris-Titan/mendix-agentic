@@ -269,6 +269,22 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   folder (`SET ASIDE`, with its path), not deleted.
   **Known limit:** a library caller with no plan file holds it in the system temp folder, which a
   cleanup can empty before an undo; the undo then stops with `UNDO INCOMPLETE` naming the folder.
+- **Hold folders age out** (SPB-128): each `plan` and `apply` removes, from `.claude/state/`, the hold of
+  an apply that was kept (`clean` or `kept-unconfirmed`) 30 days after it finished, and records the date
+  in the plan (`holdAgedOut`), so a later `undo` says why the folder can't come back. A hold with no
+  files left (an undo already put it back) goes at any age, unless its plan's undo is running or stopped
+  short or the plan changed in the last hour. A hold of an apply that never finished, was
+  rolled back with a failed undo, or has a folder set aside at undo stays; so does a plan saved outside
+  `.claude/state/` with `--out`. A library caller's temp-folder hold goes after the same 30 days.
+  `undo` records how it went in the plan (`undoOutcome`: `undoing` while it runs, then `undone` or
+  `undo-incomplete`): a hold whose undo is running or stopped short stays, so a retried undo still finds it.
+  A plan, or a temp hold with anything in it, changed in the last hour is left for a later sweep (an apply or
+  undo in another session may be at it). Known limit: an undo that starts in the instant between the sweep's
+  last re-read of the plan and its remove isn't seen; it then stops with `UNDO INCOMPLETE` naming the folder,
+  and the sweep's `holdAgedOut` write (a read and rewrite of the whole plan) can also put back what that undo
+  saved meanwhile (`recreated`, `reversed`, `undoOutcome`).
+- **`themesourceDir` refuses a name that would leave `themesource/`** (`..`, `a/b`, an absolute path), so
+  nothing built on it can reach the rest of the checkout.
 - **`undo` puts it all back while Studio Pro stays open.** Deleted units come back with their own ids,
   and each change is reversed in reverse order. A module comes back under a new id, with its domain
   model, security and settings refilled and its place in the App Explorer restored. Studio Pro gives a

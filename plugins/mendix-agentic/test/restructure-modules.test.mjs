@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { applyChecked, makePlan, modulePace, paced, themesourceDir, undoPlan } from "../skills/autonomous/scripts/restructure.mjs";
+import { ageOutHolds, applyChecked, BUSY_MS, dropEmptyHold, HOLD_DAYS, makePlan, modulePace, paced, themesourceDir, undoPlan } from "../skills/autonomous/scripts/restructure.mjs";
 
 let n = 0;
 const id = (p) => `${p}-${++n}`;
@@ -257,4 +257,200 @@ test("a document delete starts no wait and holds no folder", async () => {
   assert.deepEqual(slept, []);
   assert.equal(P.held, undefined);
   assert.equal(fs.existsSync(themesourceDir(dir, "A")), true);
+});
+
+// ---- SPB-128 ----
+test("themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spb128-"));
+  assert.equal(themesourceDir(dir, "MyModule"), path.join(dir, "themesource", "mymodule"));
+  for (const bad of ["..", ".", "../outside", "a/b", "a\\b", "", path.join(dir, "elsewhere"), "..\\..\\x"])
+    assert.throws(() => themesourceDir(dir, bad), /REFUSED/, `'${bad}' refused`);
+});
+
+const DAY = 86400000;
+function holdScenario() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb128-holds-"));
+  const state = path.join(root, "state"), tmp = path.join(root, "tmp");
+  fs.mkdirSync(state, { recursive: true }); fs.mkdirSync(tmp, { recursive: true });
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const plan = (name, P, { files = ["themesource/a/web/main.scss"] } = {}) => {
+    const file = path.join(state, `${name}.json`);
+    fs.writeFileSync(file, JSON.stringify(P));
+    for (const x of files) { fs.mkdirSync(path.dirname(path.join(`${file}.held`, x)), { recursive: true }); fs.writeFileSync(path.join(`${file}.held`, x), "x"); }
+    if (!files.length) fs.mkdirSync(path.join(`${file}.held`, "themesource"), { recursive: true });
+    fs.utimesSync(file, new Date(now - 2 * DAY), new Date(now - 2 * DAY)); // not written in the last hour
+    return file;
+  };
+  const ago = (d) => new Date(now - d * DAY).toISOString();
+  return { state, tmp, now, plan, ago };
+}
+
+test("ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays", () => {
+  assert.equal(HOLD_DAYS, 30);
+  const { state, tmp, now, plan, ago } = holdScenario();
+  const cleanOld = plan("clean-old", { outcome: "clean", finishedAt: ago(31) });
+  const unconfOld = plan("unconfirmed-old", { outcome: "kept-unconfirmed", finishedAt: ago(45) });
+  const cleanNew = plan("clean-new", { outcome: "clean", finishedAt: ago(29) });
+  const rolled = plan("rolled-back", { outcome: "rolled-back", finishedAt: ago(90) });
+  const failedUndo = plan("undo-incomplete", { outcome: "undo-incomplete", finishedAt: ago(90) });
+  const midway = plan("never-finished", { done: ["x"] });
+  const setAside = plan("set-aside", { outcome: "clean", finishedAt: ago(90), setAside: [{ from: "f", to: "t", files: ["user.txt"] }] });
+  const empty = plan("emptied-by-undo", { outcome: "clean", finishedAt: ago(1) }, { files: [] });
+  fs.mkdirSync(path.join(state, "not-a-plan.json.held"), { recursive: true }); fs.writeFileSync(path.join(state, "not-a-plan.json.held", "f"), "x");
+  fs.writeFileSync(path.join(state, "not-a-plan.json"), "{ not json");
+  const removed = ageOutHolds({ stateDir: state, tmpRoot: tmp, now });
+  assert.deepEqual(removed.sort(), [`${cleanOld}.held`, `${empty}.held (empty)`, `${unconfOld}.held`].sort());
+  for (const f of [cleanOld, unconfOld]) {
+    assert.equal(fs.existsSync(`${f}.held`), false);
+    assert.equal(JSON.parse(fs.readFileSync(f, "utf8")).holdAgedOut, new Date(now).toISOString());
+  }
+  for (const f of [cleanNew, rolled, failedUndo, midway, setAside]) {
+    assert.equal(fs.existsSync(`${f}.held`), true, `${path.basename(f)} keeps its hold`);
+    assert.equal(JSON.parse(fs.readFileSync(f, "utf8")).holdAgedOut, undefined);
+  }
+  assert.equal(fs.existsSync(path.join(state, "not-a-plan.json.held", "f")), true, "an unreadable plan's hold stays");
+  assert.deepEqual(ageOutHolds({ stateDir: state, tmpRoot: tmp, now }), [], "a second run finds nothing more");
+});
+
+test("ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time", () => {
+  const { state, tmp, now, plan } = holdScenario();
+  const f = plan("old-style", { outcome: "clean" });
+  fs.utimesSync(f, new Date(now - 40 * DAY), new Date(now - 40 * DAY));
+  const g = plan("old-style-recent", { outcome: "clean" });
+  fs.utimesSync(g, new Date(now - 2 * DAY), new Date(now - 2 * DAY));
+  ageOutHolds({ stateDir: state, tmpRoot: tmp, now });
+  assert.equal(fs.existsSync(`${f}.held`), false);
+  assert.equal(fs.existsSync(`${g}.held`), true);
+});
+
+test("ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never", () => {
+  const { state, tmp, now } = holdScenario();
+  const mk = (name, file) => { const p = path.join(tmp, name, file); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, "x"); fs.utimesSync(path.join(tmp, name), new Date(now - 2 * DAY), new Date(now - 2 * DAY)); return path.join(tmp, name); };
+  const old = mk(String(now - 31 * DAY), "themesource/a/main.scss");
+  const recent = mk(String(now - 3 * DAY), "themesource/a/main.scss");
+  const aside = mk(String(now - 90 * DAY), "themesource/a.found-at-undo/user.txt");
+  const other = mk("not-ours", "f.txt");
+  const empty = path.join(tmp, String(now - DAY), "themesource"); fs.mkdirSync(empty, { recursive: true }); fs.utimesSync(path.dirname(empty), new Date(now - DAY), new Date(now - DAY));
+  const removed = ageOutHolds({ stateDir: state, tmpRoot: tmp, now });
+  assert.deepEqual(removed.sort(), [old, `${path.dirname(empty)} (empty)`].sort());
+  for (const d of [recent, aside, other]) assert.equal(fs.existsSync(d), true);
+});
+
+test("apply records when it finished; an undo after the hold aged out says why the folder can't come back", async () => {
+  const { dir, m } = moduleScenario();
+  const state = path.join(dir, "state"); fs.mkdirSync(state);
+  const file = path.join(state, "plan.json");
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  P.holdDir = `${file}.held`;
+  const save = () => fs.writeFileSync(file, JSON.stringify(P));
+  await applyChecked(m, P, dir, save, checks());
+  assert.equal(P.outcome, "clean");
+  assert.ok(Number.isFinite(Date.parse(P.finishedAt)), "finishedAt recorded");
+  assert.equal(fs.existsSync(P.holdDir), true);
+  assert.deepEqual(ageOutHolds({ stateDir: state, tmpRoot: path.join(dir, "none"), now: Date.parse(P.finishedAt) + 10 * DAY }), [], "kept within 30 days");
+  ageOutHolds({ stateDir: state, tmpRoot: path.join(dir, "none"), now: Date.parse(P.finishedAt) + 31 * DAY });
+  assert.equal(fs.existsSync(P.holdDir), false);
+  const Q = JSON.parse(fs.readFileSync(file, "utf8"));
+  await assert.rejects(undoPlan(m, Q, () => {}), /aged out .*30 days, SPB-128/);
+});
+
+test("dropEmptyHold removes a hold with only empty folders and keeps one with a file", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb128-drop-"));
+  fs.mkdirSync(path.join(root, "a", "themesource", "x"), { recursive: true });
+  fs.mkdirSync(path.join(root, "b", "themesource"), { recursive: true }); fs.writeFileSync(path.join(root, "b", "themesource", "f"), "x");
+  assert.equal(dropEmptyHold(path.join(root, "a")), true); assert.equal(fs.existsSync(path.join(root, "a")), false);
+  assert.equal(dropEmptyHold(path.join(root, "b")), false); assert.equal(fs.existsSync(path.join(root, "b", "themesource", "f")), true);
+  assert.equal(dropEmptyHold(path.join(root, "gone")), true);
+});
+
+// ---- SPB-128 review ----
+test("ageOutHolds: an odd entry (a plan file holding null or a list, a broken link in the temp folder) doesn't stop the sweep", () => {
+  const { state, tmp, now, plan, ago } = holdScenario();
+  for (const [name, body] of [["a-null", "null"], ["b-list", "[]"], ["c-number", "7"]]) {
+    const file = path.join(state, `${name}.json`); fs.writeFileSync(file, body);
+    fs.mkdirSync(path.join(`${file}.held`, "themesource", "a"), { recursive: true }); fs.writeFileSync(path.join(`${file}.held`, "themesource", "a", "f"), "x");
+  }
+  const gone = path.join(tmp, "..", "gone-target"); fs.mkdirSync(gone);
+  fs.symlinkSync(gone, path.join(tmp, "100"), "junction"); fs.rmSync(gone, { recursive: true });
+  assert.throws(() => fs.statSync(path.join(tmp, "100")), "the junction is broken");
+  const after = plan("z-clean-old", { outcome: "clean", finishedAt: ago(40) });
+  const tmpOld = path.join(tmp, String(now - 40 * DAY)); fs.mkdirSync(path.join(tmpOld, "themesource", "a"), { recursive: true }); fs.writeFileSync(path.join(tmpOld, "themesource", "a", "f"), "x");
+  fs.utimesSync(tmpOld, new Date(now - 40 * DAY), new Date(now - 40 * DAY));
+  const removed = ageOutHolds({ stateDir: state, tmpRoot: tmp, now });
+  assert.deepEqual(removed.sort(), [`${after}.held`, tmpOld].sort(), "the sweep went on past them");
+  for (const n of ["a-null", "b-list", "c-number"]) assert.equal(fs.existsSync(path.join(state, `${n}.json.held`)), true);
+});
+
+test("ageOutHolds: a plan whose undo is running or stopped short, or that was written in the last hour, keeps its hold", () => {
+  assert.equal(BUSY_MS, 3600000);
+  const { state, tmp, now, plan, ago } = holdScenario();
+  const undoing = plan("undoing", { outcome: "clean", finishedAt: ago(40), undoOutcome: "undoing" });
+  const stopped = plan("undo-stopped", { outcome: "clean", finishedAt: ago(40), undoOutcome: "undo-incomplete" });
+  const stoppedEmpty = plan("undo-stopped-empty", { outcome: "clean", finishedAt: ago(40), undoOutcome: "undo-incomplete" }, { files: [] });
+  const fresh = plan("written-just-now", { outcome: "clean", finishedAt: ago(40) });
+  fs.utimesSync(fresh, new Date(now - 60000), new Date(now - 60000));
+  const tmpFresh = path.join(tmp, String(now - 40 * DAY)); fs.mkdirSync(path.join(tmpFresh, "themesource", "a"), { recursive: true }); fs.writeFileSync(path.join(tmpFresh, "themesource", "a", "f"), "x");
+  fs.utimesSync(tmpFresh, new Date(now - 60000), new Date(now - 60000)); // an apply or undo was at it a minute ago
+  const done = plan("undone", { outcome: "clean", finishedAt: ago(40), undoOutcome: "undone" });
+  assert.deepEqual(ageOutHolds({ stateDir: state, tmpRoot: tmp, now }), [`${done}.held`]);
+  for (const f of [undoing, stopped, stoppedEmpty, fresh]) assert.equal(fs.existsSync(`${f}.held`), true, `${path.basename(f)} keeps its hold`);
+  assert.equal(fs.existsSync(tmpFresh), true);
+});
+
+test("undo records its outcome in the plan: undone when it finishes, undo-incomplete when it stops short (and the hold then stays)", async () => {
+  const { dir, m } = moduleScenario();
+  const state = path.join(dir, "state"); fs.mkdirSync(state);
+  const file = path.join(state, "plan.json");
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  P.holdDir = `${file}.held`;
+  const save = () => fs.writeFileSync(file, JSON.stringify(P));
+  const seen = [];
+  await applyChecked(m, P, dir, save, checks());
+  assert.equal(P.undoOutcome, undefined, "a clean apply ran no undo");
+  const create = m.createAs;
+  m.createAs = async (u, c) => { seen.push(JSON.parse(fs.readFileSync(file, "utf8")).undoOutcome); throw new Error("Studio Pro said no"); };
+  await assert.rejects(undoPlan(m, P, save), /UNDO INCOMPLETE/);
+  assert.deepEqual(seen, ["undoing"], "the plan says undoing before the undo writes anything");
+  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).undoOutcome, "undo-incomplete");
+  const late = Date.parse(P.finishedAt) + 40 * DAY;
+  assert.deepEqual(ageOutHolds({ stateDir: state, tmpRoot: path.join(dir, "none"), now: late }), [], "a stopped undo keeps the hold for a retry");
+  m.createAs = create;
+  await undoPlan(m, P, save);
+  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).undoOutcome, "undone");
+  assert.equal(fs.readFileSync(path.join(themesourceDir(dir, "A"), "web", "main.scss"), "utf8"), "// A's own styles\n", "the retried undo put the folder back");
+});
+
+// ---- SPB-128 second review ----
+test("ageOutHolds: a temp hold whose top folder is old but has something changed inside it in the last hour is left", () => {
+  const { state, tmp, now } = holdScenario();
+  const hold = path.join(tmp, String(now - 40 * DAY));
+  const inner = path.join(hold, "themesource", "a");
+  fs.mkdirSync(inner, { recursive: true }); fs.writeFileSync(path.join(inner, "f"), "x");
+  const longAgo = new Date(now - 40 * DAY);
+  for (const p of [path.join(inner, "f"), path.join(hold, "themesource"), hold]) fs.utimesSync(p, longAgo, longAgo);
+  fs.utimesSync(inner, new Date(now - 60000), new Date(now - 60000)); // an undo working two levels down a minute ago
+  assert.deepEqual(ageOutHolds({ stateDir: state, tmpRoot: tmp, now }), []);
+  assert.equal(fs.existsSync(path.join(inner, "f")), true);
+  fs.utimesSync(inner, longAgo, longAgo);
+  assert.deepEqual(ageOutHolds({ stateDir: state, tmpRoot: tmp, now }), [hold], "once nothing in it is recent, it goes");
+});
+
+test("an apply refused at its first write leaves no undoOutcome behind (it can be applied again)", async () => {
+  const { dir, m } = moduleScenario();
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  const remove = m.remove, ops = m.ops;
+  m.remove = m.ops = async () => { throw new Error("Gate 3 is closed"); };
+  await assert.rejects(applyChecked(m, P, dir, () => {}, checks()), /REFUSED at the first write/);
+  assert.equal(P.undoOutcome, undefined);
+  assert.equal(P.done, undefined);
+  m.remove = remove; m.ops = ops;
+});
+
+test("a rollback (applyChecked undoing itself) records undoOutcome undone", async () => {
+  const { dir, m } = moduleScenario();
+  const P = await makePlan(m, dir, { action: "delete", target: "A" });
+  let calls = 0; // clean before the change, an error after it
+  await applyChecked(m, P, dir, () => {}, { check: async (e) => ({ errors: calls++ ? e.slice(0, 1) : [], unsure: [] }), mx: async () => [] });
+  assert.equal(P.outcome, "rolled-back");
+  assert.equal(P.undoOutcome, "undone");
 });
