@@ -34,7 +34,7 @@ const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 // a function named Get-CimInstance, defined before the script runs, wins over the cmdlet, so no real Studio Pro is looked at
 function close(f, app, procs, { dry = true, env = {} } = {}) {
-  const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; Name = 'studiopro.exe'; CommandLine = ${p.cmd == null ? "$null" : q(p.cmd)} }`).join(", ");
+  const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; Name = 'studiopro.exe'; CommandLine = ${p.cmd == null ? "$null" : q(p.cmd)}${p.created ? `; CreationDate = (${p.created})` : ""} }`).join(", ");
   const cmd = `function Get-CimInstance { @(${list}) }\n& ${q(script)} -App ${q(app)} -Config ${q(f.config)}${dry ? " -WhatIf" : ""}\nexit $LASTEXITCODE`;
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env: { ...process.env, ...env } });
   return { status: r.status, out: (r.stdout + r.stderr).replace(/\s+/g, " ") };
@@ -143,4 +143,23 @@ test("a real close asks the window to close and never forces the process", () =>
   assert.doesNotMatch(s, /\.Kill\(|Stop-Process|taskkill/i, "never a forced stop");
   // a prompt that shows is left open and reported, exit 1
   assert.match(s, /if \(\$open\.Count\) \{ "NOT closed: Studio Pro pid \$id is asking: [^\n]*; exit 1 \}/);
+});
+
+// review 2 of SPB-199: the process opened to close must be the one that was checked; a stand-in list names a real,
+// harmless process (a node that waits, no window) as the app's Studio Pro, once with its true start time, once not
+test("a pid whose process started at another time than the one checked is refused; the same one goes on to the close", { skip: !win, timeout: 120000 }, async () => {
+  const { spawn } = await import("node:child_process");
+  const f = fixture();
+  const child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { windowsHide: true, stdio: "ignore" });
+  try {
+    lockFor(f.mine, child.pid);
+    const cmd = `studiopro.exe "${f.mine}"`;
+    const other = close(f, "mine", [{ pid: child.pid, cmd, created: "(Get-Date).AddHours(-3)" }], { dry: false });
+    assert.equal(other.status, 1, other.out);
+    assert.match(other.out, new RegExp(`close-app: Studio Pro pid ${child.pid} can't be shown to be the process that was checked`));
+    const same = close(f, "mine", [{ pid: child.pid, cmd, created: `(Get-Process -Id ${child.pid}).StartTime` }], { dry: false });
+    assert.equal(same.status, 1, same.out);
+    assert.match(same.out, new RegExp(`closing: mine, Studio Pro pid ${child.pid} .*NOT closed: Studio Pro pid ${child.pid} has no main window to ask`));
+    assert.equal(child.exitCode, null, "nothing was forced");
+  } finally { child.kill(); f.done(); }
 });
