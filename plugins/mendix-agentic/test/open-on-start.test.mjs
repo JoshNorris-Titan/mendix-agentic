@@ -259,11 +259,11 @@ test("the lock is per Studio Pro version: two workspaces on one version share it
 });
 
 test("the launch command the session is told to run passes every shell guard, in Bash and PowerShell", async () => {
-  const { launchCommand } = await load();
+  const { launchCommand, waitCommand } = await load();
   const w = workspace(PROJECT);
   try {
-    for (const tool_name of ["Bash", "PowerShell"]) {
-      const event = { hook_event_name: "PreToolUse", tool_name, cwd: w.ws, tool_input: { command: launchCommand(w.ws) } };
+    for (const [tool_name, command] of [["Bash", launchCommand(w.ws)], ["PowerShell", launchCommand(w.ws)], ["Bash", waitCommand(7796, 25)], ["PowerShell", waitCommand(7796, 25)]]) {
+      const event = { hook_event_name: "PreToolUse", tool_name, cwd: w.ws, tool_input: { command } };
       for (const guard of ["guard-exec.mjs", "guard-vc.mjs", "builder-scope.mjs"]) {
         const r = spawnSync(process.execPath, [path.join(ROOT, "hooks", guard)], { input: JSON.stringify(event), encoding: "utf8", env: { ...clean(), CLAUDE_PROJECT_DIR: w.ws }, timeout: 60000 });
         assert.doesNotMatch(r.stdout, /"deny"|"ask"/, `${tool_name} ${guard}: ${r.stdout}`);
@@ -288,11 +288,11 @@ test("the messages name the app, the port, the command, and load the tools with 
   assert.match(say.closed("Demo", 7796, "11.12.6", cmd), /Don't open it yet/);
   for (const m of [say.closed("Demo", 7796, "11.12.6", cmd), say.needed("Demo", 7796, "11.12.6", cmd)]) {
     assert.doesNotMatch(m, /isn't open in Studio Pro/, "the ping only knows the app didn't answer");
-    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run node '.*mcp-ping\.mjs' 7796/);
+    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run this as a background shell command \(Bash with run_in_background\)[^\n]*\nnode '[^']*open-on-start\.mjs' --wait-for-app 7796 \d+\nIt runs node '[^']*mcp-ping\.mjs' 7796 every 20 seconds/);
   }
   assert.match(say.needed("Demo", 7796, "11.12.6", cmd), /open it now/);
   const already = say.already("Demo", 7796);
-  assert.match(already, /mcp-ping\.mjs' 7796.*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp/s);
+  assert.match(already, /--wait-for-app 7796 \d+\nIt runs node '[^']*mcp-ping\.mjs' 7796.*"Answering\.".*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp.*didn't answer, tell Josh/s);
   assert.doesNotMatch(already, /undefined/);
 });
 
@@ -324,12 +324,35 @@ test("the session pings for the launch's whole budget, sized from the project's 
   const cmd = launchCommand("C:/ws"), own = pingMinutes(3), most = pingMinutes(LOCK_WAIT_MAX_MINUTES);
   for (const m of [say.closed("Demo", 7796, "11.12.6", cmd, own), say.needed("Demo", 7796, "11.12.6", cmd, own)]) {
     assert.doesNotMatch(m, /up to 5 minutes/);
-    assert.match(m, new RegExp(`still loading, or busy\\), don't launch: Wait until the app answers: .*for up to ${own} minutes`));
-    assert.match(m, new RegExp(`\\n- Last line starts "Open\\.": Wait until the app answers: .*for up to ${own} minutes`));
-    assert.match(m, new RegExp(`\\n- It says another launch is already running: Wait until the app answers: .*for up to ${most} minutes`));
+    assert.match(m, new RegExp(`still loading, or busy\\), don't launch: Wait until the app answers: run this as a background shell command \\(Bash with run_in_background\\)[^\\n]*\\nnode '[^']*open-on-start\\.mjs' --wait-for-app 7796 ${own}\\nIt runs [^\\n]*for up to ${own} minutes`));
+    assert.match(m, new RegExp(`\\n- Last line starts "Open\\.": Wait until the app answers: run this as a background shell command \\(Bash with run_in_background\\)[^\\n]*\\nnode '[^']*open-on-start\\.mjs' --wait-for-app 7796 ${own}\\nIt runs [^\\n]*for up to ${own} minutes`));
+    assert.match(m, new RegExp(`\\n- It says another launch is already running: Wait until the app answers: run this as a background shell command \\(Bash with run_in_background\\)[^\\n]*\\nnode '[^']*open-on-start\\.mjs' --wait-for-app 7796 ${most}\\nIt runs [^\\n]*for up to ${most} minutes`));
   }
   assert.match(say.already("Demo", 7796), new RegExp(`for up to ${most} minutes`));
   assert.match(say.closed("Demo", 7796, "11.12.6", cmd), new RegExp(`for up to ${most} minutes`), "no window given: the longest");
+});
+
+// review of SPB-235: one background command waits for the app, not ~90 pings by hand
+test("--wait-for-app pings every 20 s until the app answers or the window runs out (SPB-235)", async () => {
+  const { waitForApp, waitCommand } = await load();
+  // a fake clock: each pause moves it on
+  const clock = () => { let t = 0; return { now: () => t, pause: async (ms) => { t += ms; } }; };
+  let c = clock(), pings = 0;
+  assert.equal(await waitForApp(7796, 25, { ...c, answers: async () => ++pings === 4 }), true, "answers on the 4th ping");
+  assert.equal(pings, 4);
+  assert.equal(c.now(), 3 * 20000, "20 s between pings");
+  c = clock(); pings = 0;
+  assert.equal(await waitForApp(7796, 25, { ...c, answers: async () => { pings++; return false; } }), false);
+  assert.equal(pings, 75, "25 minutes of pings, 20 s apart, none started past the window");
+  assert.ok(c.now() < 25 * 60000);
+  // the command carries numbers only
+  assert.match(waitCommand(7796, 25), /^node '[^']*open-on-start\.mjs' --wait-for-app 7796 25$/);
+  // run as a command: no app on the port and a window shorter than one pause ends after one ping, exit 1
+  const r = spawnSync(process.execPath, [HOOK, "--wait-for-app", "7", "0.01"], { encoding: "utf8", timeout: 60000 });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^The app didn't answer on MCP port 7 in 0\.01 minutes\.$/m);
+  const bad = spawnSync(process.execPath, [HOOK, "--wait-for-app", "x", "5"], { encoding: "utf8", timeout: 60000 });
+  assert.equal(bad.status, 2);
 });
 
 test("session start tells a closed app's session the project's own ping window (SPB-235)", async () => {
@@ -339,7 +362,7 @@ test("session start tells a closed app's session the project's own ping window (
     const r = run(w.ws, { source: "startup", session_id: "s1" });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /Demo isn't answering/);
-    assert.match(r.stdout, new RegExp(`\\n- Last line starts "Open\\.": .*for up to ${pingMinutes(2)} minutes`));
+    assert.match(r.stdout, new RegExp(`\\n- Last line starts "Open\\.": Wait until the app answers: [^\\n]*\\nnode '[^']*' --wait-for-app 7 ${pingMinutes(2)}\\n`));
     assert.doesNotMatch(r.stdout, /up to 5 minutes/);
   } finally { w.done(); }
 });

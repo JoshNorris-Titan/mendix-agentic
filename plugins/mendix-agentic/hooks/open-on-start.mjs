@@ -1,4 +1,4 @@
-// Opening the app in Studio Pro when the session's work needs it, not at session start (SPB-107). Three modes of one file:
+// Opening the app in Studio Pro when the session's work needs it, not at session start (SPB-107). Four modes of one file:
 //
 //   (no flag)  SessionStart (startup, resume, clear, compact). Quiet unless this is a suite workspace with an mcpPort,
 //              this isn't a hands-off run (MENDIX_AUTONOMOUS_RUN: kickoff opens Studio Pro with the run's own
@@ -18,6 +18,9 @@
 //              open-studio-pro/scripts/locked-launch.mjs), released however the launch ends: while another agent
 //              (studio-agentic's AI Studio driver, a hands-off run) holds it, nothing is opened or focused, exit 3,
 //              and the output says why. Josh's own /open-studio-pro at the keyboard doesn't take it.
+//   --wait-for-app <port> <minutes>   run by the session as a background command while the app opens: pings the port every
+//              20 s until the app answers (exit 0, "Answering.") or the minutes run out (exit 1). The minutes are the launch's
+//              whole budget (pingMinutes, SPB-235). Opens and starts nothing.
 //
 // Why the session runs the launch and the hook doesn't: Claude Code ends every process a hook starts when the hook
 // exits, detached or started through Start-Process (tested), while a session's own background commands live on.
@@ -86,6 +89,17 @@ export function appAnswers(port, ms = 20000, ping = PING) {
   return new Promise((resolve) => {
     execFile(process.execPath, Array.of(ping, String(port)), { timeout: ms, windowsHide: true }, (err) => resolve(!err));
   });
+}
+
+// --wait-for-app: ping the port every `every` ms until the app answers (true) or `minutes` run out (false). A ping that
+// would start past the window isn't started.
+export async function waitForApp(port, minutes, { answers = appAnswers, every = 20000, now = Date.now, pause = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  const end = now() + minutes * 60000;
+  for (;;) {
+    if (await answers(port)) return true;
+    if (now() + every >= end) return false;
+    await pause(every);
+  }
 }
 
 // Why this session shouldn't try at all, or null when it should check the port.
@@ -166,7 +180,13 @@ export function pingMinutes(lockWaitMinutes = LOCK_WAIT_MAX_MINUTES) {
 }
 // The project's own launch waits its launch.lockWaitMinutes for the app's lock.
 export const projectPingMinutes = (project) => pingMinutes(project?.launch?.lockWaitMinutes);
-const connect = (port, minutes = pingMinutes()) => `Wait until the app answers: run ${pingCommand(port)} (it answers when the command exits 0, and its JSON line has no "error"; while it exits 1, run it again every 20 seconds, for up to ${minutes} minutes: a launch can take that long and still open it). Then use ToolSearch (query "mendix") to load the mendix tools yourself and carry on, without asking Josh to type /mcp: a session connects to a server that came up after it started when it searches for its tools (SPB-035). If no mendix tools come back, wait 30 seconds and search once more. Only if they still don't come back, ask Josh to reconnect with /mcp (mendix > Reconnect).`;
+// One background command that waits for the app, in place of the session pinging by hand every 20 s for up to half an
+// hour (about 90 tool calls; review of SPB-235). It runs the same ping (appAnswers) until the app answers or the window
+// runs out. The port and minutes are numbers; no path from the workspace goes into it.
+export const waitCommand = (port, minutes) => `node ${shq(SELF.split(path.sep).join("/"))} --wait-for-app ${Number(port)} ${Number(minutes)}`;
+const connect = (port, minutes = pingMinutes()) => `Wait until the app answers: run this as a background shell command (Bash with run_in_background), exactly as written, once only, and carry on with other work meanwhile:
+${waitCommand(port, minutes)}
+It runs ${pingCommand(port)} every 20 seconds, for up to ${minutes} minutes (a launch can take that long and still open it), and ends as soon as the app answers. When it ends: if its last line starts "Answering.", use ToolSearch (query "mendix") to load the mendix tools yourself and carry on, without asking Josh to type /mcp: a session connects to a server that came up after it started when it searches for its tools (SPB-035). If no mendix tools come back, wait 30 seconds and search once more. Only if they still don't come back, ask Josh to reconnect with /mcp (mendix > Reconnect). If it says the app didn't answer, tell Josh in one line, and that /open-studio-pro opens it.`;
 const howToLaunch = (name, port, version, cmd, minutes) => `run this as a background shell command (Bash with run_in_background), exactly as written:
 ${cmd}
 It opens ${name} in Studio Pro ${version} on MCP port ${port} and takes a few minutes; tell Josh in one line that Studio Pro is opening, and carry on with work that doesn't need the app meanwhile. Start it once only. When it finishes, act on what it printed:
@@ -259,6 +279,13 @@ const real = (p) => { try { return fs.realpathSync(path.resolve(p)).toLowerCase(
 const isMain = process.argv[1] && real(process.argv[1]) === real(SELF);
 if (isMain) {
   const argv = process.argv.slice(2);
+  if (argv[0] === "--wait-for-app") {
+    const port = Number(argv[1]), minutes = Number(argv[2]);
+    if (!Number.isInteger(port) || port <= 0 || !(minutes > 0)) { console.log("Usage: open-on-start.mjs --wait-for-app <port> <minutes>"); process.exit(2); }
+    const ok = await waitForApp(port, minutes);
+    console.log(ok ? `Answering. The app answers on MCP port ${port}.` : `The app didn't answer on MCP port ${port} in ${minutes} minutes.`);
+    process.exit(ok ? 0 : 1);
+  }
   if (argv.includes("--launch")) {
     const i = argv.indexOf("--workspace");
     const dir = i >= 0 ? argv.at(i + 1) : (process.env.CLAUDE_PROJECT_DIR || process.cwd());
