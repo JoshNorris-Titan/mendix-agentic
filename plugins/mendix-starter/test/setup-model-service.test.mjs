@@ -70,8 +70,11 @@ test("setup's skills reopen Studio Pro with the model service and start and end 
   assert.ok(has("skills/autonomous/scripts/setup.mjs", ""), "scaffold-workspace runs setup.mjs");
   assert.ok(has("skills/open-studio-pro/scripts/revive.mjs", "--model-service"), "scaffold-workspace runs revive.mjs --model-service");
   assert.ok(has("skills/autonomous/scripts/setup-approval.mjs", "start"), "scaffold-workspace starts setup's approval");
-  // begin marks the setup as under way, just before the first start (SPB-132)
+  // begin marks the setup as under way in step 5.4, right after setup.mjs and long before check 3's start (SPB-132)
   assert.ok(has("skills/autonomous/scripts/setup-approval.mjs", "begin"), "scaffold-workspace begins the setup");
+  assert.equal(calls.filter(([p, a]) => p === "skills/autonomous/scripts/setup-approval.mjs" && a === "begin").length, 1, "begin runs once");
+  assert.ok(ws.indexOf("scripts/setup.mjs") < ws.indexOf("setup-approval.mjs begin"));
+  assert.ok(ws.indexOf("setup-approval.mjs begin") < ws.indexOf("5. Create the private GitHub repo"));
   assert.ok(ws.indexOf("setup-approval.mjs begin") < ws.indexOf("setup-approval.mjs start"));
   // revive before the approval, both after the connection check (check 3)
   assert.ok(ws.indexOf("revive.mjs --model-service") < ws.indexOf("setup-approval.mjs start"));
@@ -150,18 +153,24 @@ test("only scaffold-workspace begins a setup; a resume and the final pass renew 
   const approval = (cmd) => run("skills/autonomous/scripts/setup-approval.mjs", cmd);
   const git = (args, extra = {}) => { const r = spawnSync("git", ["-C", ws, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { encoding: "utf8", env: { ...process.env, ...extra } }); assert.equal(r.status, 0, r.stderr); };
   try {
-    // step 5.1 has made the workspace a git repo before check 3 begins setup
-    git(["init", "-q", "-b", "main"]);
-    assert.equal(run("skills/autonomous/scripts/setup.mjs").status, 0);
+    // as step 5.4 finds it: the ledger (step 2), the repo (5.1), the settings with no .mpr yet (5.2, step 6 fills it)
     fs.mkdirSync(path.join(ws, "work"), { recursive: true });
     fs.writeFileSync(path.join(ws, "work", "setup.md"), "# Orion X setup\n\n| Step | Result |\n|---|---|\n| 1 | running |\n");
-    // the ledger alone: refused
-    let r = approval("start");
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /setup isn't under way here/);
-    // step 1: begin, then start
-    r = approval("begin");
+    git(["init", "-q", "-b", "main"]);
+    const proj = path.join(ws, ".claude", "mendix-project.json");
+    const filled = fs.readFileSync(proj, "utf8");
+    fs.writeFileSync(proj, filled.replace('"mpr": "OrionX.mpr"', '"mpr": ""'));
+    fs.rmSync(path.join(ws, "main", "OrionX.mpr"));
+    assert.equal(run("skills/autonomous/scripts/setup.mjs").status, 0);
+    // 5.4: begin, with no .mpr
+    let r = approval("begin");
     assert.equal(r.status, 0, r.stderr);
+    // step 6 brings the .mpr; check 3, days later if it waited for the checkout, starts the approval
+    fs.writeFileSync(path.join(ws, "main", "OrionX.mpr"), "");
+    fs.writeFileSync(proj, fs.readFileSync(proj, "utf8").replace('"mpr": ""', '"mpr": "OrionX.mpr"'));
+    const when = new Date(Date.now() - 72 * 3600000).toISOString();
+    git(["add", "-A"]);
+    git(["commit", "-q", "-m", "backup"], { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when });
     r = approval("start");
     assert.equal(r.status, 0, r.stderr);
     // a resume, then the final pass: start alone renews
@@ -176,10 +185,7 @@ test("only scaffold-workspace begins a setup; a resume and the final pass renew 
     r = approval("start");
     assert.equal(r.status, 1);
     assert.match(r.stderr, /setup isn't under way here/);
-    // and begin can't reopen it once the workspace's history is older than a day (a copy, or a finished setup)
-    const when = new Date(Date.now() - 48 * 3600000).toISOString();
-    git(["add", "-A"]);
-    git(["commit", "-q", "-m", "backup"], { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when });
+    // and begin can't reopen it: the workspace's history is older than a day
     r = approval("begin");
     assert.equal(r.status, 1);
     assert.match(r.stderr, /setup has evidently run here already/);

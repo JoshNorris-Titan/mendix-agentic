@@ -13,8 +13,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, begunFileAt, joshBeginLine, setupUnderWayAt, workspaceFresh as workspaceFreshAt } from "./setup-begin.mjs";
 
 // the workspace's settings (config.mjs)
 import { cfg, cfgPath } from "./config.mjs";
@@ -179,14 +178,10 @@ export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 // current ticket, no MENDIX_TICKET: setup comes before any ticket, and from the first ticket on, the ticket's own
 // gates are the only way in), for at most SETUP_HOURS from its start, and never after end. Like the Gate 1 record, it
 // is a file a session could write by hand: it stops slips, not a determined session.
-// start also needs setup to be under way here (SPB-132): the starter's own begin marker, which scaffold-workspace makes
-// once (setup-approval.mjs begin) and end removes, or, for a setup an older starter began before begin existed, the
-// approval record its last start wrote (this app's, not ended, run out at most LEGACY_GRACE_DAYS ago). A ledger alone
-// (a finished setup that kept it, a copy of one, a workspace the starter never made) isn't enough. begin itself only
-// marks a workspace that is evidently new: its own git repo (scaffold-workspace's step 5 makes it before check 3 runs
-// begin) with no commits yet, or a history that starts at most BEGIN_FRESH_HOURS ago. Anything else (a setup resumed
-// on another machine or copy, one stopped before begin ran and picked up later) is Josh's call: begin --josh, which
-// skips only the freshness check and refuses inside Claude Code (CLAUDECODE set), so he runs it in his own terminal.
+// start also needs setup to be under way here (SPB-132, setup-begin.mjs): the starter's own begin marker, which
+// scaffold-workspace makes once (setup-approval.mjs begin, step 5.4) and end removes, or, for a setup an older starter
+// began before begin existed, the approval record its last start wrote. A ledger alone (a finished setup that kept it,
+// a copy of one, a workspace the starter never made) isn't enough.
 export const SETUP_HOURS = 24;
 export const setupApprovalFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.json");
 const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
@@ -194,60 +189,11 @@ const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
 // before the record is even read, so an end that races a start still wins for good (review round 3).
 export const setupEndFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.ended");
 const endMarked = () => fs.existsSync(setupEndFile());
-// The begin marker (SPB-132): { scope: "setup", app, begun }, made by begin in the starter's first step, removed by end.
-export const setupBegunFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.begun");
-const BEGUN = ".claude/state/setup-approval.begun";
-export const BEGIN_FRESH_HOURS = 24;
-export const LEGACY_GRACE_DAYS = 3;
-// a minute's leeway for clocks; a time further ahead than that counts for nothing
-const SKEW_MS = 60000;
-// { m } (an object), { missing: true }, or { unreadable: "<why>" } (a folder, not JSON, not one record)
-function readBegun() {
-  let text;
-  try { text = fs.readFileSync(setupBegunFile(), "utf8"); }
-  catch (e) { return e.code === "ENOENT" ? { missing: true } : { unreadable: e.code || e.message }; }
-  let m;
-  try { m = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { return { unreadable: "not JSON" }; }
-  return m && typeof m === "object" && !Array.isArray(m) ? { m } : { unreadable: "not one record" };
-}
-// why a begin marker that is there isn't this app's good one ("" when it is)
-function begunProblem(read, now) {
-  if (read.unreadable) return `${BEGUN} is there but doesn't read (${read.unreadable})`;
-  const m = read.m;
-  if (m.scope !== "setup" || m.app !== cfg.app) return `${BEGUN} isn't this app's (${cfg.app}) begin marker`;
-  if (!FULL_TIME.test(m.begun ?? "")) return `${BEGUN} has no full begin time`;
-  if (Date.parse(m.begun) > now + SKEW_MS) return `${BEGUN} is dated in the future (${m.begun})`;
-  return "";
-}
-// Whether this workspace's setup is under way: "" when it is, else why not.
-export function setupUnderWay(now = Date.now()) {
-  const b = readBegun();
-  if (!b.missing) { const p = begunProblem(b, now); return p ? `${p}, so it counts for nothing` : ""; }
-  // an older starter's setup (begun before begin existed): its last start's record, this app's, not ended, recent
-  const prev = readSetupApproval().rec;
-  if (prev && !isEnded(prev) && prev.scope === "setup" && prev.app === cfg.app && FULL_TIME.test(prev.at ?? "") && FULL_TIME.test(prev.until ?? "")
-    && Date.parse(prev.at) <= now + SKEW_MS && now - Date.parse(prev.until) <= LEGACY_GRACE_DAYS * 86400000) return "";
-  return `setup isn't under way here: no begin marker (${BEGUN}, which only the starter's first step makes) and no setup approval that ran out in the last ${LEGACY_GRACE_DAYS} days`;
-}
-// What to do when a setup really is still under way but can't show it: Josh's call, in his own terminal.
-const SETUP_APPROVAL_CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "setup-approval.mjs");
-export const joshBeginLine = () => `If this really is a new app's setup still under way (resumed on another machine or a copy, or stopped before its first step marked it), that is Josh's call: he runs, from the workspace root in a terminal of his own (not through Claude), node "${SETUP_APPROVAL_CLI}" begin --josh`;
-// Whether the workspace is evidently new, as the starter's step 1 leaves it: "" when it is, else why not.
-export function workspaceFresh(now = Date.now()) {
-  const git = (...a) => spawnSync("git", ["-C", cfg.workspace, ...a], { encoding: "utf8", windowsHide: true });
-  const top = git("rev-parse", "--show-toplevel");
-  if (top.error) return `git can't be run here (${top.error.code || top.error.message})`;
-  if (top.status !== 0) return "the workspace isn't a git repository (the starter's step 1 makes it one before it begins setup)";
-  const real = (p) => { try { return fs.realpathSync.native(p).toLowerCase(); } catch { return path.resolve(p).toLowerCase(); } };
-  if (real(top.stdout.trim()) !== real(cfg.workspace)) return `the workspace is inside another git repository (${top.stdout.trim()})`;
-  if (git("rev-parse", "--verify", "-q", "HEAD").status !== 0) return "";
-  const roots = git("log", "--max-parents=0", "--format=%ct", "HEAD");
-  const times = roots.status === 0 ? roots.stdout.trim().split(/\s+/).map(Number).filter(Number.isFinite) : [];
-  if (!times.length) return `the workspace's git history doesn't read (${(roots.stderr || "").trim() || "no first commit"})`;
-  const first = Math.min(...times) * 1000;
-  if (now - first > BEGIN_FRESH_HOURS * 3600000) return `the workspace's git history starts ${new Date(first).toISOString()}, more than ${BEGIN_FRESH_HOURS} hours ago: setup has evidently run here already, or this is a copy of a workspace made earlier`;
-  return "";
-}
+// The begin marker and what counts as a setup under way live in setup-begin.mjs (SPB-132).
+export const setupBegunFile = () => begunFileAt(cfg.workspace);
+export { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, joshBeginLine };
+export const setupUnderWay = (now = Date.now()) => setupUnderWayAt(cfg.workspace, cfg.app, now);
+export const workspaceFresh = (now = Date.now()) => workspaceFreshAt(cfg.workspace, now);
 // the ledger must be a file: a folder named setup.md is not a setup
 const hasLedger = () => { try { return fs.statSync(setupLedger()).isFile(); } catch { return false; } };
 // a full UTC time as toISOString writes it; a date alone or a number in a string isn't one
@@ -316,49 +262,6 @@ export function setupGate(now = Date.now()) {
   const work = ticketWork();
   if (work.length) return { ok: false, reason: `setup's approval ends where ticket work starts: ${work.join(", ")}` };
   return { ok: true, at: rec.at, until: rec.until };
-}
-
-// setup-approval.mjs begin (SPB-132): marks this workspace's setup as under way, once, in the starter's first step
-// (scaffold-workspace), so start can tell a setup in progress from a workspace that only has a ledger. Refused in a
-// hands-off run, without work/setup.md, once ticket work exists, after end, over a record that doesn't read, over a
-// marker that isn't this app's good one (never written over), and in a workspace that isn't evidently new
-// (workspaceFresh). josh (begin --josh, Josh in his own terminal) skips only that last check. Run again, it keeps the
-// first marker. An end that comes while it writes wins: the marker is taken away again.
-export function beginSetup(now = Date.now(), { josh = false } = {}) {
-  if (handsOffRun()) throw new Error("REFUSED: a hands-off run can't begin a new app's setup");
-  if (josh && process.env.CLAUDECODE) throw new Error("REFUSED: begin --josh is Josh's own step, run in a terminal of his own; it can't run inside Claude Code");
-  if (!hasLedger()) throw new Error("REFUSED: no work/setup.md (a file); the starter's scaffold-workspace writes the ledger first");
-  const work = ticketWork();
-  if (work.length) throw new Error(`REFUSED: ticket work has started (${work.join(", ")}); this isn't a new app's setup`);
-  if (endMarked()) throw new Error("REFUSED: setup's approval ended (.claude/state/setup-approval.ended); setup isn't begun again");
-  const prev = readSetupApproval();
-  if (prev.unreadable) throw new Error(`REFUSED: .claude/state/setup-approval.json is there but doesn't read (${prev.unreadable}); it may be an ended approval, so setup isn't begun over it. Look at it, and remove it by hand only if setup really hasn't ended`);
-  if (prev.rec && isEnded(prev.rec)) throw new Error(`REFUSED: setup's approval ended at ${prev.rec.ended}; setup isn't begun again`);
-  const old = readBegun();
-  if (!old.missing) {
-    const p = begunProblem(old, now);
-    if (!p) return { ...old.m, kept: true };
-    throw new Error(`REFUSED: ${p}; it isn't written over. Look at it, and remove it by hand only if it really isn't this setup's`);
-  }
-  if (!josh) {
-    const stale = workspaceFresh(now);
-    if (stale) throw new Error(`REFUSED: ${stale}. ${joshBeginLine()}`);
-  }
-  const m = { scope: "setup", app: cfg.app, begun: new Date(now).toISOString(), ...(josh ? { by: "josh" } : {}) };
-  const file = setupBegunFile();
-  try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    // made only if it isn't there: a begin running beside this one keeps its own
-    fs.writeFileSync(file, JSON.stringify(m, null, 2) + "\n", { flag: "wx" });
-  } catch (e) {
-    if (e.code === "EEXIST") return beginSetup(now, { josh });
-    throw new Error(`REFUSED: ${BEGUN} couldn't be made (${e.code || e.message})`);
-  }
-  if (endMarked()) {
-    try { fs.rmSync(file, { force: true }); } catch {}
-    throw new Error("REFUSED: setup's approval was ended while this begin ran; setup isn't begun again");
-  }
-  return m;
 }
 
 // setup-approval.mjs start: records (or renews) setup's approval. Refused in a hands-off run, without work/setup.md,

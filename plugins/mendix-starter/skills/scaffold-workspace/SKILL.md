@@ -125,6 +125,18 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
 
    The suite's scripts that write through that service (`jobs.mjs` for the scheduled events, `restructure.mjs`
    for moves, `security.mjs`, `settings.mjs`) need both. Nothing here starts a hands-off run.
+
+   Then mark this workspace's setup as under way, now, while the workspace is minutes old (SPB-132):
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs begin
+   ```
+
+   It needs no `.mpr` yet (step 6 brings that). It marks only a workspace that is evidently new: its own git
+   repo (sub-step 1), not a shallow clone, not inside another repo, with nothing in it dated more than 24 hours
+   ago. Run again, it keeps the first mark. The mark counts only for this folder, for 30 days from `begin` or the
+   last `start`; `end` removes it. If it refuses, record why in the ledger and go on: the items that need setup's
+   approval are parked, and the way through is Josh's (new-mendix-project, *Resume, never restart*).
 5. Create the private GitHub repo and set it as `origin`. It always pushes as
    JoshNorris-Titan, whichever GitHub login is active:
 
@@ -195,20 +207,17 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
    closes that Studio Pro and opens the app again on the same port with the model service (usually a few
    minutes, at worst about 50; run it as a background command and wait). A new or freshly downloaded app has nothing
    unsaved. If it refuses or still has no model service, record that in the ledger and go on: the
-   scripts that need it park their items (Sitting B6). Then mark this workspace's setup as under way (once;
-   run again, it keeps the first mark) and record setup's approval for its model writes:
+   scripts that need it park their items (Sitting B6). Then record setup's approval for its model writes:
 
    ```
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs begin
    node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs start
    ```
 
-   `start` refuses without that mark (SPB-132), so a workspace that only has a ledger never gets setup's
-   approval. Only this step runs `begin`: a resume and the final pass run `start` alone, and `end` removes
-   the mark. `begin` marks only a workspace that is evidently new: its own git repo (step 5 made it) with no
-   commits yet, or a history that starts at most 24 hours ago. If it refuses here (this step picked up more than
-   a day after step 5), record it in the ledger and go on as for no model service; the way through is Josh's
-   (new-mendix-project, *Resume, never restart*).
+   `start` counts the mark step 5.4's `begin` made (SPB-132), however long this check waited for the checkout;
+   a workspace that only has a ledger never gets setup's approval. Only step 5.4 runs `begin`: this check, a
+   resume and the final pass run `start` alone. If `start` refuses with "setup isn't under way here" (5.4's
+   `begin` refused or never ran), record it in the ledger and go on as for no model service; the way through is
+   Josh's (new-mendix-project, *Resume, never restart*).
 
    Josh starting `/new-mendix-project` is that approval. It covers only this app's setup: it ends at
    `setup-approval.mjs end` after the final pass, after 24 hours (a resumed setup runs `start` again),

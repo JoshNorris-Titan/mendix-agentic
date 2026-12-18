@@ -36,7 +36,7 @@ subagents, so the main session launches every helper.
 
 | Phase | Who | What | Skill |
 |---|---|---|---|
-| 1 | main | Workspace, connection, project file, the two generated private values, `work/setup.md` with the resolved table; the model service (Studio Pro reopened once through the suite) and setup's write approval (`setup-approval.mjs begin`, then `start`) | `scaffold-workspace` |
+| 1 | main | Workspace, connection, project file, the two generated private values, `work/setup.md` with the resolved table; setup marked as under way (`setup-approval.mjs begin`, as soon as the workspace repo and settings exist); the model service (Studio Pro reopened once through the suite) and setup's write approval (`setup-approval.mjs start`) | `scaffold-workspace` |
 | 2 | main | Connection re-test (only if `tested-limits.md` has no section for this Studio Pro version) | `studio-pro-authoring` → re-test |
 | 3 | main | Modules, folders, constants switch | `scaffold-model-structure` |
 | 4 | main | Security: project settings, module and user roles, Core.Account and its access rules | `scaffold-security` (model part) |
@@ -64,8 +64,9 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
 - **Quiet.** No messages between the kickoff summary, the Sitting A handout and the final
   report. The gates do not apply to setup: starting the skill approves the setup steps. For the
   suite's scripts that write through the model service (`jobs.mjs`, `restructure.mjs`), whose gate
-  would otherwise wait for a ticket's approval, step 1 records that as setup's own approval
-  (`skills/autonomous/scripts/setup-approval.mjs start`, through `scripts/suite.mjs`). It covers this
+  would otherwise wait for a ticket's approval, step 1 records that as setup's own approval: it marks the
+  setup as under way while the workspace is new (`skills/autonomous/scripts/setup-approval.mjs begin`), then
+  records the approval (`setup-approval.mjs start`), both through `scripts/suite.mjs`. It covers this
   app's setup only: never a hands-off run, never once ticket work starts, at most 24 hours from its
   last `start`, and never after `end`.
 - **Claude runs the app.** Josh never presses F5; `allowRunApp` is true in a starter workspace.
@@ -77,8 +78,9 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
   setup has ended or ticket work has started, and where setup can't show it is under way: no mark from step 1's
   `begin` and no approval that ran out in the last 3 days), check the model service, and carry on from the first
   step not passed. If `start` refuses with "setup isn't under way here" (the setup moved to another machine or a
-  copy, which never carry `.claude/state`, or stopped before step 1's `begin` and was picked up more than a day
-  later), don't run `begin` yourself: it refuses in a workspace that isn't evidently new. Record it in the ledger,
+  clone, which never carry `.claude/state`, or a file copy in another folder, whose mark doesn't count there; it
+  stopped before step 1's `begin` and was picked up more than a day later; or it was paused for more than 30 days
+  since `begin` or the last `start`), don't run `begin` yourself: it refuses in a workspace that isn't evidently new. Record it in the ledger,
   park the items that need setup's approval, go on, and tell Josh in the final report that, if this really is the
   same setup, he runs the line the refusal prints (`node "<suite>/skills/autonomous/scripts/setup-approval.mjs"
   begin --josh`) from the workspace root in a terminal of his own, not through Claude (it refuses inside Claude
