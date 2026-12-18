@@ -8,10 +8,62 @@
 //           (check-errors :type T? :document N? :severities (...)? :page (...)?)
 //   writes  (create Type Module "folder" root) (update Type Name op ...) (delete-document Type Module.Name)
 //           (create-module Module)
-// Anything else counts as a write, so a command this file doesn't know is never let through as a read.
+// Anything else counts as a write, so a command this file doesn't know is never let through as a read. The five reads
+// are the whole of 11.17.0's read vocabulary (its system prompt, checked over tools/list and resources/read in SPB-234):
+// there is no (list-documents) or (list-modules), and Studio Pro answers "unknown form" to both. Documents are listed
+// with find-document or list-folder; modules with the connection's list_modules tool, which isn't a script.
 
 export const READ_COMMANDS = new Set(["find-document", "list-folder", "read", "describe", "check-errors"]);
 export const WRITE_COMMANDS = new Set(["create", "update", "delete-document", "create-module"]);
+// Whether a script has a comment (`;` to the end of the line, or a `#| ... |#` block) outside its strings. This
+// reader doesn't skip comments: a comment's words are read as forms, so a commented script usually reads as a write
+// (`;` alone is a form with no command). One that doesn't parse (an apostrophe in a comment reads as an unclosed
+// string) is judged by its words instead, so with read commands only it reads as a read and is let through, which is
+// harmless: no write is named. Nothing in a comment is ever quoted back.
+export function hasComment(script) {
+  const t = String(script ?? "");
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === "'" || c === '"') {
+      for (i++; i < t.length && t[i] !== c; i++) if (t[i] === "\\") i++;
+      continue;
+    }
+    if (c === ";" || (c === "#" && t[i + 1] === "|")) return true;
+  }
+  return false;
+}
+
+// The top-level commands of a script that are neither a known read nor a known write (a misspelling, a command 11.17
+// doesn't have, a top-level let), in order, once each: only real command names, a list whose head is a bare symbol.
+// [] when the script doesn't parse or has a comment (a comment's text is never named).
+export function unknownCommands(script) {
+  if (hasComment(script)) return [];
+  let forms;
+  try { forms = parse(script); } catch { return []; }
+  const heads = forms.filter((f) => f.t === "list" && f.items.length && f.items[0].t === "sym").map((f) => f.items[0].v);
+  return [...new Set(heads.filter((h) => !READ_COMMANDS.has(h) && !WRITE_COMMANDS.has(h)))];
+}
+
+// Why a script counts as a write, for a read-only agent's refusal (SPB-234), one sentence or "". In order: a comment
+// (checked first, since this reader can't tell a write in a comment from a real one); then "" for a script that
+// doesn't parse or has a known write command (the generic refusal is the reason); a command written as a string; a
+// form with no command name; the unknown commands by name, with where to list documents and modules when one of them
+// is list-documents or list-modules (11.17 has neither).
+const COMMENT_REASON = "The script has a comment, which this check can't read past, so it counts as a write. Send it without comments; a write command in it is still refused.";
+export function writeReason(script) {
+  const t = String(script ?? "");
+  if (hasComment(t)) return COMMENT_REASON;
+  let forms;
+  try { forms = parse(t); } catch { return ""; }
+  if (forms.some((f) => f.t === "list" && f.items.length && f.items[0].t === "sym" && WRITE_COMMANDS.has(f.items[0].v))) return "";
+  if (forms.some((f) => f.t === "list" && f.items.length && f.items[0].t === "str")) return "The script has a command written as a string (in quotes), so it counts as a write. Write command names bare, as in (find-document Type Module).";
+  if (forms.some((f) => !(f.t === "list" && f.items.length && f.items[0].t === "sym"))) return "The script has a form with no command name, so it counts as a write.";
+  const unknown = unknownCommands(t);
+  if (!unknown.length) return "";
+  let why = `${unknown.join(", ")} ${unknown.length > 1 ? "are not read commands" : "is not a read command"} on Studio Pro 11.17, so the script counts as a write.`;
+  if (unknown.some((u) => u === "list-documents" || u === "list-modules")) why += ' List documents with (find-document Type Module) or (list-folder Module "Folder"), and modules with the list_modules tool.';
+  return why;
+}
 // documents a project has once: selected by type alone (`Settings$ProjectSettings nil`), checked with :type only
 export const PROJECT_SINGLETONS = new Set(["Settings$ProjectSettings", "Security$ProjectSecurity", "Navigation$NavigationDocument"]);
 // documents a module has once: selected by the module's name

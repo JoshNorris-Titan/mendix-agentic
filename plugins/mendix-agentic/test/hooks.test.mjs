@@ -325,6 +325,29 @@ test("reviewer guard on 11.17: a review agent's scripts may read, never write", 
       assert.equal(decision(run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", write), w.env)), "deny", write);
       assert.equal(decision(run("guard-reviewers.mjs", ev("adjudicator", write), w.env)), "deny", write);
     }
+    // a command 11.17 doesn't have counts as a write, and the refusal names it and what lists instead (SPB-234)
+    const listing = run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(list-documents)\n(list-modules)"), w.env);
+    assert.equal(decision(listing), "deny");
+    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands on Studio Pro 11\.17.*find-document.*list-folder.*list_modules tool/);
+    const known = run("guard-reviewers.mjs", ev("adjudicator", "(create-module Z)"), w.env);
+    assert.equal(decision(known), "deny");
+    assert.doesNotMatch(known.hookSpecificOutput.permissionDecisionReason, /not a read command/, "a known write isn't called unknown");
+    // review of SPB-234: each of these is refused, and the reason names only what is really there
+    const reason = (script) => {
+      const r = run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", script), w.env);
+      assert.equal(decision(r), "deny", script);
+      return r.hookSpecificOutput.permissionDecisionReason;
+    };
+    for (const s of ["(read (A B)) ; (list-documents)", "(read (A B)) #| (list-documents) |#"]) {
+      assert.match(reason(s), /has a comment/, s);
+      assert.doesNotMatch(reason(s), /list-documents|no command/, s);
+    }
+    for (const s of ["foo", "((list-documents))"]) assert.match(reason(s), /a form with no command name/, s);
+    for (const s of ["foo", "((list-documents))"]) assert.doesNotMatch(reason(s), /\(no command\)|list_modules/, s);
+    assert.doesNotMatch(reason("(let ((m 1)) (read (A B)))"), /list_modules|find-document \(|list-folder Module/);
+    const mixed = reason("(find-document Pages$Page Main) (list-documents) (create-module Z)");
+    assert.doesNotMatch(mixed, /list-documents is not|list_modules/, "a known write is the reason");
+    assert.equal(run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(find-document Pages$Page Main)\n(list-folder Main \"Pages\")"), w.env), null);
     // the builder and the main session are not review agents
     assert.equal(run("guard-reviewers.mjs", ev("mendix-agentic:model-builder", "(create-module Z)"), w.env), null);
     assert.equal(run("guard-reviewers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: "(create-module Z)" } }, w.env), null);

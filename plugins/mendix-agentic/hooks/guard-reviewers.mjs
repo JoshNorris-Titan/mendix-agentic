@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readEvent, reply, projectDir } from "./lib.mjs";
 import { readSettings, keptInCheckout } from "../lib/settings.mjs";
-import { readScript } from "../lib/lisp.mjs";
+import { readScript, writeReason } from "../lib/lisp.mjs";
 
 const READ_ONLY = /(^|:)(model-reviewer|plan-critic|adjudicator)$/;
 
@@ -26,12 +26,16 @@ if (!event || !event.agent_type || !READ_ONLY.test(String(event.agent_type))) pr
 
 const input = event.tool_input || {};
 if (/lisp_run_script$/.test(String(event.tool_name || ""))) {
-  if (readScript(String(input.script ?? "")).writes) {
+  const script = String(input.script ?? "");
+  if (readScript(script).writes) {
+    // why, when it isn't a known write: a comment, a form with no command, or a command 11.17 doesn't read (SPB-234)
+    const reason = writeReason(script);
+    const why = reason ? ` ${reason}` : "";
     reply({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: `BLOCKED: ${event.agent_type} is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). Report the finding instead.`,
+        permissionDecisionReason: `BLOCKED: ${event.agent_type} is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module).${why} Report the finding instead.`,
       },
     });
   }

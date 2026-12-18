@@ -144,6 +144,63 @@ test("check-all on 11.17: check-errors per document, a missing name is NOT FOUND
   } finally { sp.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+// SPB-234: 11.17.0's script vocabulary has no list-documents or list-modules (its system prompt; Studio Pro answers
+// "unknown form" to both), so they count as writes like any unknown command; its five reads stay reads.
+test("readScript: list-documents and list-modules are not 11.17 commands, so they count as writes; unknownCommands names them", () => {
+  assert.deepEqual([...L.READ_COMMANDS].sort(), ["check-errors", "describe", "find-document", "list-folder", "read"]);
+  for (const s of ["(list-documents)", "(list-modules)", "(find-document Pages$Page Main) (list-documents)"]) {
+    const r = L.readScript(s);
+    assert.equal(r.writes, true, s);
+    assert.deepEqual(r.docs, [{ name: L.WHOLE_APP, type: "" }], s);
+  }
+  assert.deepEqual(L.unknownCommands("(list-documents) (read (A B)) (list-modules) (list-documents)"), ["list-documents", "list-modules"]);
+  assert.deepEqual(L.unknownCommands("(find-document Pages$Page Main) (list-folder Main) (create-module Z)"), []);
+  assert.deepEqual(L.unknownCommands("(let ((m 1)) (update A B))"), ["let"]);
+  assert.deepEqual(L.unknownCommands("(read (A B)"), [], "a script that doesn't parse names nothing");
+  // only real command names: never a form with no head symbol, never text in a comment
+  assert.deepEqual(L.unknownCommands("foo ((list-documents))"), []);
+  assert.deepEqual(L.unknownCommands("(read (A B)) ; (list-documents)"), []);
+});
+
+// SPB-234 review: the refusal's reason only names what is really there, and only gives listing advice when it fits
+test("writeReason: a known write, a comment, a headless form, unknown commands; listing advice only for list-documents/list-modules", () => {
+  const ADVICE = /find-document.*list-folder.*list_modules tool/;
+  // a known write in the script: the generic refusal is the reason, nothing more
+  assert.equal(L.writeReason("(find-document Pages$Page Main) (list-documents) (create-module Z)"), "");
+  // comments: still refused, and their text is never quoted
+  for (const s of ["(read (A B)) ; (list-documents)", "(read (A B)) #| (list-documents) |#"]) {
+    assert.equal(L.readScript(s).writes, true, s);
+    const why = L.writeReason(s);
+    assert.match(why, /has a comment/, s);
+    assert.doesNotMatch(why, /list-documents|no command|list_modules/, s);
+  }
+  // a comment comes first, even when the only write is inside it, and when the comment stops the script parsing
+  for (const s of ["(read (A B)) ; (create-module Z)", "(read (A B)) #| (create-module Z) |#", "; Josh's\n(create-module Z)", "; x\n(create-module Z)"]) {
+    assert.equal(L.readScript(s).writes, true, s);
+    assert.match(L.writeReason(s), /^The script has a comment/, s);
+    assert.doesNotMatch(L.writeReason(s), /create-module/, s);
+  }
+  // a comment whose apostrophe stops the parse, with read commands only, is judged by its words: a read, let through
+  assert.equal(L.readScript("; Josh's note\n(read (A B))").writes, false);
+  // a command written as a string is said as such
+  assert.match(L.writeReason('("frob")'), /^The script has a command written as a string/);
+  assert.equal(L.hasComment("(read (A \"x;y\")) (read (B 'a#|b'))"), false, "; and #| inside strings are not comments");
+  // no command name: said plainly, never "(no command)"
+  for (const s of ["foo", "((list-documents))"]) {
+    const why = L.writeReason(s);
+    assert.equal(why, "The script has a form with no command name, so it counts as a write.", s);
+  }
+  // a top-level let: named, with no document-listing advice
+  const letWhy = L.writeReason("(let ((m 1)) (read (A B)))");
+  assert.match(letWhy, /^let is not a read command on Studio Pro 11\.17/);
+  assert.doesNotMatch(letWhy, ADVICE);
+  assert.doesNotMatch(L.writeReason("(frob x)"), ADVICE);
+  // list-documents / list-modules: named, with where to list instead
+  assert.match(L.writeReason("(list-documents) (list-modules)"), /^list-documents, list-modules are not read commands on Studio Pro 11\.17/);
+  assert.match(L.writeReason("(list-modules)"), ADVICE);
+  assert.equal(L.writeReason("(update A B"), "", "a script that doesn't parse gets the generic reason");
+});
+
 test("readScript: a write that names no document owes the whole app (review, SPB-072)", () => {
   assert.deepEqual(L.readScript(`(let ((m 1)) (update Microflows$Microflow Main.ACT_X (set (id "a") :caption "x")))`).docs, [{ name: "(whole app)", type: "" }]);
   const bad = L.readScript("; Josh's note\n(create Constants$Constant Main \"\" (Constant \"L\"))");

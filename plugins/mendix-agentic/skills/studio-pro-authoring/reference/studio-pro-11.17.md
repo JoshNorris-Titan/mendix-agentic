@@ -35,6 +35,9 @@ resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp f
 - **Reads and writes in one script:** writes first, then reads and the check. The suite treats a
   script with any write command as a write (restore point, approval, error check before the turn ends);
   `find-document`, `list-folder`, `read`, `describe` and `check-errors` alone are reads.
+  Those five are all of 11.17.0's reads: there is no `(list-documents)` or `(list-modules)` (Studio Pro answers
+  `unknown form`), so the suite counts them as writes and refuses them to a review agent. List documents with
+  `find-document` or `list-folder`, and modules with the `list_modules` tool (SPB-234).
 - **`:check N` stays the same while the model is unchanged.** It isn't a new check id per call.
 - **Not reached by the script tool:** nanoflows and scheduled events (use the `mendix-nanoflows` skill,
   and Studio Pro for scheduled events, as on 11.15).

@@ -7,7 +7,9 @@
 //               review port on one of its ports
 //   connection  .mcp.json's mendix server points at mcpPort
 //   widgets     which widgets the suite builds with: the default, or standard Mendix mode (standardMendixMode)
-//   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
+//   checkout    the checkout and its .mpr exist, and no agent settings sit inside it (no checkout folder, with
+//               mpr empty or only spaces and the starter's ledger work/setup.md there, is a new app the starter is
+//               still waiting for: said as "app not created yet", SPB-229)
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned;
 //               so is a folder with no file anywhere in it in a checkout that is its own git repo, which git
@@ -135,7 +137,14 @@ export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA 
 
   lines.push("== checkout ==");
   const checkoutDir = project.checkoutDir;
-  if (!fs.existsSync(checkoutDir)) warn(`checkout ${checkoutDir} is missing`);
+  // A new app the starter set up before the app existed: mpr is "" in the file (the starter writes the name once the
+  // app is there; the shared reader turns "" into its default, so the file's own value is read) and there is no
+  // checkout folder yet (SPB-229); the starter's ledger, work/setup.md, says the starter made the workspace. A checkout
+  // that went missing from a project with a named or unset mpr, or with no ledger, is still "missing".
+  const fileMpr = (project.raw && typeof project.raw === "object" ? project.raw : project).mpr;
+  const starterWaits = typeof fileMpr === "string" && !fileMpr.trim() && fs.existsSync(path.join(root, "work", "setup.md"));
+  if (!fs.existsSync(checkoutDir) && starterWaits) warn(`app not created yet: no checkout ${checkoutDir} and mpr is empty in .claude/mendix-project.json, so the new-app starter is waiting for the checkout. Create the app in Studio Pro with its project directory ${checkoutDir}, then run /new-mendix-project in this workspace: it resumes from its ledger (work/setup.md), records the app's .mpr and carries on`);
+  else if (!fs.existsSync(checkoutDir)) warn(`checkout ${checkoutDir} is missing`);
   else {
     const mpr = mprPath(checkoutDir, project.mpr);
     if (mpr && fs.existsSync(mpr)) ok(`mpr: ${path.basename(mpr)}`);
