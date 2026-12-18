@@ -6,7 +6,8 @@
 Pro (SPB-139),** and quotes revive's message exactly: usually Studio Pro's save prompt is showing; Discard closed it by
 itself (proven on 11.12.6), Save is expected to but wasn't tried, Cancel leaves it open; with no prompt showing, Josh
 finishes and closes it himself; then the final pass runs `--no-force` again and hands it back if Studio Pro is still
-open. A starter test checks the wording against revive's message.
+open. A starter test checks the wording against revive's message. 2.3.2's note was reworded after its release: it applies with mendix-agentic
+2.35.0 or later.
 
 ## 2.3.2 (2026-12-17)
 

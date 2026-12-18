@@ -3,13 +3,13 @@
 
 # Backlog
 
-_212 tickets, 27 open._
+_214 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 25 |
+| backlog | 27 |
 | in-progress | 1 |
 | blocked | 1 |
 | done | 150 |
@@ -279,6 +279,8 @@ _cancelled · 0/9 done_
 | [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | backlog | P3 | S |
 | [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | backlog | P3 | S |
 | [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | backlog | P3 | S |
+| [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | backlog | P3 | S |
+| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | backlog | P3 | S |
 
 ## Closed
 
