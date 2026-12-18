@@ -53,3 +53,43 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 6484 for 1 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 6484 for 31 s
 screen-demo-live: playwright's line-up was 0.994 s off (-0.01, 0.01, -0.01, -0.01); recording again, 2 of 3 (SPB-232)
+screen-demo-live: playwright's line-up was 1.027 s off (0.01, 0.04, 0.03, 0.03); recording again, 3 of 3 (SPB-232)
+✖ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (809093.9755ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1796723.62
+
+✖ failing tests:
+
+test at test\zz-scratch-lineup-always.test.mjs:833:1
+✖ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (986281.808ms)
+  AssertionError [ERR_ASSERTION]: playwright: the black lands 1.065 s off the subtitles' clock on average (0.05, 0.08, 0.06, 0.07)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ab6ba4e90f0efe2d4/plugins/mendix-agentic/test/zz-scratch-lineup-always.test.mjs:845:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\zz-scratch-lineup-forced.test.mjs:833:1
+✖ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (809093.9755ms)
+  AssertionError [ERR_ASSERTION]: playwright: the black lands 0.074 s off the subtitles' clock on average (0.05, 0.09, 0.08, 0.08)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ab6ba4e90f0efe2d4/plugins/mendix-agentic/test/zz-scratch-lineup-forced.test.mjs:845:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
