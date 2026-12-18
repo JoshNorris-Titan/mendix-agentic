@@ -130,3 +130,76 @@ test("a task that hasn't run in time is removed: nothing started is a fall-back,
   try { assert.equal(tagged(tag), 1, "the late program was left running, not stopped"); }
   finally { if (pid) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"]); } // this test's own cmd.exe and ping
 });
+
+// review 2 of SPB-206: query.exe's stderr ("No User exists for *" with no session, an RPC error) never stops a launch
+// whose $ErrorActionPreference is 'Stop'; a stand-in query.exe (found through SystemRoot) says each thing
+test("Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true; Start-Unelevated then falls back", { skip: !win, timeout: 180000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb-206-query-"));
+  try {
+    fs.mkdirSync(path.join(root, "System32"));
+    const src = path.join(root, "q.cs");
+    fs.writeFileSync(src, `using System; class Q { static int Main() { string m = Environment.GetEnvironmentVariable("QUERY_MODE");
+      if (m == "nouser") { Console.Error.WriteLine("No User exists for *"); return 1; }
+      if (m == "rpc") { Console.Error.WriteLine("Error 0x000006BA enumerating sessionnames"); Console.Error.WriteLine("Error [1722]:The RPC server is unavailable."); return 1; }
+      Console.WriteLine(" USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME");
+      Console.WriteLine(">" + Environment.GetEnvironmentVariable("USERNAME") + "                console             1  Active       1  12/17/2026 2:09 AM"); return 0; } }`);
+    const exe = path.join(root, "System32", "query.exe");
+    const c = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", "Add-Type -Path $env:Q_SRC -OutputAssembly $env:Q_EXE -OutputType ConsoleApplication"],
+      { encoding: "utf8", env: { ...process.env, Q_SRC: src, Q_EXE: exe } });
+    assert.ok(fs.existsSync(exe), c.stdout + c.stderr);
+    const run = (mode, lines) => ps(["$ErrorActionPreference = 'Stop'", "Import-Module ScheduledTasks", `$env:SystemRoot = '${root}'`, ...lines], { env: { QUERY_MODE: mode } });
+    for (const [mode, want] of [["nouser", "False"], ["rpc", ""], ["session", "True"]]) {
+      const r = run(mode, ["$r = Test-UserSignedIn", "\"R [$r]\""]);
+      assert.equal(r.status, 0, `${mode}: ${r.out}`);
+      assert.match(r.out, new RegExp(`^R \\[${want}\\]$`, "m"), `${mode}: ${r.out}`);
+    }
+    const r = run("nouser", [`$ok = Start-Unelevated '${CMD}' '/c exit 0'`, "\"OK $ok\"", LEFT]);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /WARN \S+ has no session on this machine/);
+    assert.match(r.out, /^OK False$/m);
+    assert.match(r.out, /^LEFT 0$/m);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+// review 2 of SPB-206: a "%" would be expanded by Task Scheduler (Start-Process doesn't), so that start falls back
+test("a '%' in the arguments, program or folder keeps the start off the task route, with no task made", { skip: !win, timeout: 120000 }, () => {
+  const r = ps(["function Test-UserSignedIn { $true }", "$ok = Start-Unelevated $env:SPB206_EXE $env:SPB206_ARGS", "\"OK $ok\"", LEFT],
+    { env: { SPB206_EXE: CMD, SPB206_ARGS: "/c echo 100%USERNAME%done" } });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /WARN a '%' in the program, its arguments or its folder would be read by Task Scheduler as a variable/);
+  assert.match(r.out, /^OK False$/m);
+  assert.match(r.out, /^LEFT 0$/m);
+});
+
+// review 2 of SPB-206: a task left by a launcher killed before its clean-up is removed by the next start; a live
+// launcher's is kept
+test("start tasks whose launcher is gone are removed; one whose launcher runs is kept", { skip: !win, timeout: 120000 }, () => {
+  const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+  const id = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  const gone = `mendix-agentic start ${dead} ${id}`, live = `mendix-agentic start ${process.pid} ${id}`;
+  const reg = (n) => `$null = Register-ScheduledTask -TaskName '${n}' -Action (New-ScheduledTaskAction -Execute '${CMD}' -Argument '/c exit 0') -Principal (New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited)`;
+  try {
+    const r = ps([reg(gone), reg(live), "Remove-OrphanStartTasks",
+      `"GONE $(@(Get-ScheduledTask -TaskName '${gone}' -ErrorAction SilentlyContinue).Count)"`, `"LIVE $(@(Get-ScheduledTask -TaskName '${live}' -ErrorAction SilentlyContinue).Count)"`]);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, new RegExp(`removed a start task a killed launcher left: ${gone}`));
+    assert.match(r.out, /^GONE 0$/m);
+    assert.match(r.out, /^LIVE 1$/m);
+  } finally { ps([`foreach ($n in '${gone}', '${live}') { Unregister-ScheduledTask -TaskName $n -Confirm:$false -ErrorAction SilentlyContinue }`]); }
+});
+
+// review 2 of SPB-206: a late start is this launch's program only when its command line carries this launch's
+// arguments; the same program opened by hand on something else isn't counted
+test("Get-StartedSince counts the program started with these arguments, not the same program started with others", { skip: !win, timeout: 120000 }, () => {
+  const a = `SPB206-MINE-${crypto.randomUUID()}`, b = `SPB206-OTHER-${crypto.randomUUID()}`;
+  const r = ps(["$since = (Get-Date).AddSeconds(-1)",
+    "$pa = Start-Process $env:SPB206_EXE -ArgumentList $env:SPB206_A -WindowStyle Hidden -PassThru",
+    "$pb = Start-Process $env:SPB206_EXE -ArgumentList $env:SPB206_B -WindowStyle Hidden -PassThru",
+    "Start-Sleep -Milliseconds 800",
+    "$got = @(Get-StartedSince $env:SPB206_EXE $since $env:SPB206_A | ForEach-Object { $_.ProcessId })",
+    "\"MINE $($got -contains $pa.Id) OTHER $($got -contains $pb.Id)\"",
+    "foreach ($p in $pa, $pb) { cmd.exe /c \"taskkill /PID $($p.Id) /T /F >nul 2>&1\" }"],
+    { env: { SPB206_EXE: CMD, SPB206_A: `/c ping -n 20 127.0.0.1 >nul & rem ${a}`, SPB206_B: `/c ping -n 20 127.0.0.1 >nul & rem ${b}` } });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /^MINE True OTHER False$/m);
+});

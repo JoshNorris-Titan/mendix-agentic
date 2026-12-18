@@ -311,21 +311,44 @@ function Test-Elevated {
 }
 
 # Whether this Windows user has a session on this machine (at the screen, or disconnected), which a task with
-# -LogonType Interactive needs to run in: $true, $false (no session: such a task would wait, never run), or $null when
-# it can't be told (no query.exe). From SSH only after a restart, or with another user at the screen, it is $false.
+# -LogonType Interactive needs to run in: $true; $false when query.exe lists no session of this user (from SSH only after
+# a restart, or with only another user at the screen; it then says "No User exists for *" on stderr); $null when it can't
+# be told (no query.exe, or it failed some other way). Its stderr never stops the caller, whose $ErrorActionPreference
+# may be 'Stop' (in Windows PowerShell 5.1 a native program's stderr is then a terminating error; review of SPB-206).
 function Test-UserSignedIn {
   $q = Join-Path $env:SystemRoot 'System32\query.exe'
   if (-not (Test-Path -LiteralPath $q)) { return $null }
-  $lines = @(& $q user 2>$null)
+  $ErrorActionPreference = 'Continue'
+  $lines = try { @(& $q user 2>&1 | ForEach-Object { "$_" }) } catch { return $null }
+  $code = $LASTEXITCODE
   $me = [regex]::Escape($env:USERNAME)
-  [bool](@($lines | Where-Object { $_ -match "^[ >]$me\s" }).Count)
+  if (@($lines | Where-Object { $_ -match "^[ >]$me\s" }).Count) { return $true }
+  if (@($lines | Where-Object { $_ -match 'No User exists' }).Count) { return $false }
+  if ($code -eq 0) { return $false }
+  $null
 }
 
-# The studiopro (or other) processes of this program started at or after a time, as Windows lists them.
-function Get-StartedSince([string]$FilePath, [datetime]$Since) {
+# The processes of this program started at or after a time that may be this launch's: the same file (a path that can't
+# be read counts), and a command line that carries these arguments (one that can't be read counts too: it can't be
+# ruled out). A Studio Pro opened by hand, on another app, isn't one; one opened by hand on the same app with the same
+# arguments, or a process the started one handed over to with other arguments, can't be told apart (review of SPB-206).
+function Get-StartedSince([string]$FilePath, [datetime]$Since, [string]$Arguments) {
   $leaf = [IO.Path]::GetFileName($FilePath)
+  $want = "$Arguments".Trim()
   @(Get-CimInstance Win32_Process -Filter "Name='$($leaf -replace "'", "''")'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CreationDate -ge $Since -and (-not $_.ExecutablePath -or [string]::Equals($_.ExecutablePath, $FilePath, [StringComparison]::OrdinalIgnoreCase)) })
+    Where-Object { $_.CreationDate -ge $Since -and (-not $_.ExecutablePath -or [string]::Equals($_.ExecutablePath, $FilePath, [StringComparison]::OrdinalIgnoreCase)) } |
+    Where-Object { -not $_.CommandLine -or -not $want -or "$($_.CommandLine)".Contains($want) })
+}
+
+# Removes the one-off start tasks a launcher left when it was killed before its own clean-up ran: "mendix-agentic start
+# <pid> <id>" whose launcher pid no longer runs (a later process given that pid keeps it until it ends too).
+function Remove-OrphanStartTasks {
+  foreach ($t in @(Get-ScheduledTask -TaskName 'mendix-agentic start *' -ErrorAction SilentlyContinue)) {
+    if ($t.TaskName -notmatch '^mendix-agentic start (\d+) [0-9a-f]+$') { continue }
+    if ([int]$Matches[1] -eq $PID -or (Get-Process -Id ([int]$Matches[1]) -ErrorAction SilentlyContinue)) { continue }
+    Unregister-ScheduledTask -TaskName $t.TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    if (-not (Get-ScheduledTask -TaskName $t.TaskName -ErrorAction SilentlyContinue)) { Write-Host "removed a start task a killed launcher left: $($t.TaskName)" }
+  }
 }
 
 # Starts a program at normal level from an elevated session (SPB-206). A Studio Pro started from an elevated session runs
@@ -335,30 +358,35 @@ function Get-StartedSince([string]$FilePath, [datetime]$Since) {
 # PowerShell runs, so no PowerShell command line (which Windows PowerShell writes into its event log, readable by every
 # signed-in user) ever carries the arguments, and Studio Pro's model-service token with them. The arguments are in the
 # task's definition (readable by this user, administrators and SYSTEM) only until the program is running, then the task is
-# removed; removing it doesn't stop the program, and the task has no time limit. The program runs in -WorkingDirectory
-# (the launcher's own folder, as Start-Process would) with this user's own environment, not the launcher's: a variable
-# the launcher set isn't passed on.
+# removed; removing it doesn't stop the program, and the task has no time limit. A launcher killed before its clean-up
+# leaves its task; the next start removes it (Remove-OrphanStartTasks). The program runs in -WorkingDirectory (the
+# launcher's own folder, as Start-Process would) with this user's own environment, not the launcher's: a variable the
+# launcher set isn't passed on. Task Scheduler expands %NAME% in a task's arguments, which Start-Process doesn't, so a
+# start whose program, arguments or folder has a "%" doesn't take this route.
 # Returns $true once the program runs (or ran and ended with 0). Returns $false, starting nothing, so the caller can
-# start it as before: when this user has no session to run it in, when the task can't be made or started, and when it
-# hasn't run within $script:UnelevatedStartSeconds (removing the task drops a run that is still waiting; it doesn't stop
-# one that has begun). Throws when the program failed to start, or started after all at the last moment (it is
-# named, and not started again).
+# start it as before: for a "%", when this user has no session to run it in, when the task can't be made or started,
+# and when it hasn't run within $script:UnelevatedStartSeconds (the task is removed, which drops a run still waiting and
+# doesn't stop one that has begun, then the program is looked for for $script:LateStartLookSeconds more). Throws when
+# the program failed to start, or started late (it is named, and not started again).
 $script:UnelevatedStartSeconds = 30
+$script:LateStartLookSeconds = 8
 function Start-Unelevated([string]$FilePath, [string]$Arguments, [string]$WorkingDirectory = (Get-Location).ProviderPath) {
+  if ("$FilePath$Arguments$WorkingDirectory".Contains('%')) { Write-Host "WARN a '%' in the program, its arguments or its folder would be read by Task Scheduler as a variable, so the normal-level task isn't used"; return $false }
   if ((Test-UserSignedIn) -eq $false) { Write-Host "WARN $env:USERNAME has no session on this machine (signed in over SSH only?), so a normal-level task can't run"; return $false }
+  Remove-OrphanStartTasks
   $name = "mendix-agentic start $PID $([guid]::NewGuid().ToString('N').Substring(0, 8))"
   $since = (Get-Date).AddSeconds(-1)
-  try {
-    $actionArgs = @{ Execute = $FilePath }
-    if ($Arguments) { $actionArgs.Argument = $Arguments }
-    if ($WorkingDirectory -and (Test-Path -LiteralPath $WorkingDirectory -PathType Container)) { $actionArgs.WorkingDirectory = $WorkingDirectory }
-    $action = New-ScheduledTaskAction @actionArgs
-    $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
-    $null = Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Settings $settings -ErrorAction Stop
-  } catch { Write-Host "WARN couldn't make a normal-level task to start $([IO.Path]::GetFileName($FilePath)) ($($_.Exception.Message))"; return $false }
   $removed = $false
   try {
+    try {
+      $actionArgs = @{ Execute = $FilePath }
+      if ($Arguments) { $actionArgs.Argument = $Arguments }
+      if ($WorkingDirectory -and (Test-Path -LiteralPath $WorkingDirectory -PathType Container)) { $actionArgs.WorkingDirectory = $WorkingDirectory }
+      $action = New-ScheduledTaskAction @actionArgs
+      $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+      $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+      $null = Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Settings $settings -ErrorAction Stop
+    } catch { Write-Host "WARN couldn't make a normal-level task to start $([IO.Path]::GetFileName($FilePath)) ($($_.Exception.Message))"; return $false }
     try { Start-ScheduledTask -TaskName $name -ErrorAction Stop }
     catch { Write-Host "WARN couldn't start the normal-level task ($($_.Exception.Message))"; return $false }
     # 267011 (0x41303) is "has not run yet"; 267009 (0x41301) is "running"
@@ -375,12 +403,15 @@ function Start-Unelevated([string]$FilePath, [string]$Arguments, [string]$Workin
       Start-Sleep -Milliseconds 500
     }
     # Not run in time: remove the task, which drops a run still waiting and doesn't stop one that has just begun, then
-    # look for the program once more; one that started after all is named, never started a second time
+    # look for the program a while longer; one that started after all is named, never started a second time
     Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue; $removed = $true
-    Start-Sleep -Seconds 2
-    $late = @(Get-StartedSince $FilePath $since)
-    if ($late.Count) { throw "The normal-level task started $FilePath late (pid $($late.ProcessId -join ', ')), after this launch had stopped waiting ($($script:UnelevatedStartSeconds) s): it runs outside this launch's checks; close it and launch again" }
-    Write-Host "WARN the normal-level task didn't run within $($script:UnelevatedStartSeconds) s (state $state); it was removed and nothing started"
+    $lookUntil = (Get-Date).AddSeconds($script:LateStartLookSeconds)
+    do {
+      Start-Sleep -Seconds 1
+      $late = @(Get-StartedSince $FilePath $since $Arguments)
+      if ($late.Count) { throw "The normal-level task started $FilePath late (pid $($late.ProcessId -join ', ')), after this launch had stopped waiting ($($script:UnelevatedStartSeconds) s): it runs outside this launch's checks; close it and launch again" }
+    } until ((Get-Date) -gt $lookUntil)
+    Write-Host "WARN the normal-level task didn't run within $($script:UnelevatedStartSeconds) s (state $state); it was removed and nothing started in the $($script:LateStartLookSeconds) s after"
     $false
   } finally { if (-not $removed) { Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue } }
 }
