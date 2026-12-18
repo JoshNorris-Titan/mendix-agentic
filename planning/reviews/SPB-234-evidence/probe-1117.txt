@@ -10,3 +10,8 @@ $ lisp_run_script (list-folder Administration)
 
 $ list_modules
 {"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"Atlas_Core","writable":false,"fromMarketplace":true},{"moduleName":"Atlas_Web_Content","writable":false,"fromMarketplace":true},{"moduleName":"DataWidgets","writable":false,"fromMarketplace":true},{"moduleName":"NanoflowCommons","writable":false,"fromMarketplace":true},{"moduleName":"FeedbackModule","writab
+
+# Studio Pro was opened with planning\tools\open-app.ps1 -App ameristar-1117 (pid 14932) and closed with close-app.ps1
+# ("closed: ameristar-1117 (Studio Pro pid 14932); lock present: False"). App.mpr last written 2026-12-11 (unchanged).
+# On open, Studio Pro's own dependency sync staged vendorlib jar updates (2.60.4 -> 2.61.3, 51 entries) in the proof
+# copy C:\Users\Josh\Mendix\spb-072-proof\ameristar; no model change, left as Studio Pro left them.

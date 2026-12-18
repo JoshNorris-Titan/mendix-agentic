@@ -1,0 +1,10 @@
+# SPB-234: guard-reviewers.mjs on a model-reviewer's script (this branch)
+$ script: (list-documents)
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). list-documents is not a read command on Studio Pro 11.17, so the script counts as a write. List documents with (find-document Type Module) or (list-folder Module \"Folder\"), and modules with the list_modules tool. Report the finding instead."}}(exit 0; no output = allowed)
+
+$ script: (list-modules)
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: mendix-agentic:model-reviewer is read-only. Its scripts may only find, list, read, describe and check errors (no create, update, delete-document or create-module). list-modules is not a read command on Studio Pro 11.17, so the script counts as a write. List documents with (find-document Type Module) or (list-folder Module \"Folder\"), and modules with the list_modules tool. Report the finding instead."}}(exit 0; no output = allowed)
+
+$ script: (find-document Pages$Page Main) (list-folder Main "Pages")
+(exit 0; no output = allowed)
+
