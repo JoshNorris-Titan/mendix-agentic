@@ -301,8 +301,9 @@ function pageRuntime(cfg) {
       }, 480);
       return { x, y };
     },
-    // With drawn (the card that opens the video, SPB-211): a promise of when the card was fully drawn (Date.now()), once
-    // its fade has ended and two more frames have been drawn; at most 3 s, for a fade that never reports its end.
+    // With drawn (the card that opens the video, SPB-211): a promise of { fadeAt, drawn } (Date.now() values): fadeAt
+    // one frame after the fade's first frame was drawn (as the flash's marker is timed), drawn once the fade has ended
+    // and two more frames have been drawn; at most 3 s, for a fade that never reports its end.
     card({ title = "", subtitle = "", tag = "", instant = false, drawn = false } = {}) {
       document.getElementById("__demo_card")?.remove();
       if (!title && !subtitle) return;
@@ -316,9 +317,10 @@ function pageRuntime(cfg) {
       if (!drawn) { requestAnimationFrame(() => c.classList.add("on")); return; }
       return new Promise((done) => {
         let over = false;
-        const end = () => { if (!over) { over = true; requestAnimationFrame(() => requestAnimationFrame(() => done(Date.now()))); } };
+        let fadeAt = 0;
+        const end = () => { if (!over) { over = true; requestAnimationFrame(() => requestAnimationFrame(() => done({ fadeAt, drawn: Date.now() }))); } };
         c.addEventListener("transitionend", (e) => { if (e.propertyName === "opacity") end(); });
-        requestAnimationFrame(() => c.classList.add("on"));
+        requestAnimationFrame(() => { c.classList.add("on"); requestAnimationFrame(() => { fadeAt = Date.now(); }); });
         setTimeout(end, 3000);
       });
     },
@@ -461,7 +463,7 @@ export async function startDemo(options = {}) {
   // the same clock as the steps), or "playwright", Playwright's recorder; the fallback when the screencast can't start.
   const capture = options.capture ?? projectSd.capture ?? "screencast";
   if (!["screencast", "playwright"].includes(capture)) throw new Error(`REFUSED: capture must be "screencast" or "playwright", not ${capture}.`);
-  let cast = null, captureNote = "", markerAt = null, cardAt = null;
+  let cast = null, captureNote = "", markerAt = null, cardAt = null, fadeAt = null;
   // The video starts with the page; seconds since then, for the cut and the subtitle file.
   let t0 = Date.now();
   const elapsed = () => (Date.now() - t0) / 1000;
@@ -609,7 +611,8 @@ export async function startDemo(options = {}) {
     // the title card that opens the video is awaited until the browser has drawn it (SPB-211): on a busy machine that
     // was up to a quarter of a second after the 450 ms the fade was given, and the cut opened on a blank page
     const drawnCard = opens && startAt !== null;
-    const drawn = await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag, instant: keep, drawn: drawnCard }).catch(() => null);
+    const shown = await p.evaluate((c) => window.__demo?.card(c), { title: plainText(cardTitle), subtitle: plainText(cardSubtitle), tag, instant: keep, drawn: drawnCard }).catch(() => null);
+    const drawn = shown?.drawn;
     if (testHooks.afterCardDrawn) await testHooks.afterCardDrawn();
     // the title card opens the video: it starts once the card has faded in, not on the page before it (unless the
     // sign-in is kept: then the video starts at the first page, and the fade keeps its fixed 450 ms). The card then
@@ -620,6 +623,7 @@ export async function startDemo(options = {}) {
     if (opens) {
       if (drawnCard && typeof drawn === "number" && drawn > t0) {
         startAt = cardAt = (drawn - t0) / 1000;
+        fadeAt = shown.fadeAt > t0 ? (shown.fadeAt - t0) / 1000 : null;
         logCaption(words, cardAt);
         await sleep(Math.max(0, seconds * 1000 - 450 - (Date.now() - drawn)));
       } else {
@@ -1287,7 +1291,7 @@ export async function startDemo(options = {}) {
       }
       const head = [dest];
       // the steps' clock: where the video starts (the first sign-in, or mark(); else the first page) and ends
-      const fromClock = startAt > 0.5 ? startAt : (firstPageAt ?? 0);
+      let fromClock = startAt > 0.5 ? startAt : (firstPageAt ?? 0);
       let cut = true, startNotCut = "", cutFrom = fromClock, cutTo = endAt, mp4Source = dest;
       if (cast) {
         // the screencast's frames are on the steps' clock: the cut video is encoded once, exactly from..to
@@ -1309,12 +1313,15 @@ export async function startDemo(options = {}) {
         // machine, so the flash before the sign-in is used only when there is no card, or it isn't found
         const ffl = findFullFfmpeg();
         const flashLag = recorderLag(ffl, dest, markerAt);
-        const atCard = cardAt !== null && fromClock === cardAt ? cardLag(ffl, dest, cardAt) : null;
-        const lag = atCard ?? flashLag;
+        const atCard = cardAt !== null && fromClock === cardAt ? cardLag(ffl, dest, cardAt, { fadeAt }) : null;
+        const lag = atCard?.lag ?? flashLag;
         testHooks.lastLag = lag;
-        testHooks.lastLagAt = atCard !== null ? "card" : "flash";
+        testHooks.lastLagAt = atCard ? `card ${atCard.from}` : "flash";
         testHooks.lastCardAt = cardAt; testHooks.lastFlashLag = flashLag;
         cutFrom = Math.max(0, fromClock - lag);
+        // the lag is timed at the fade's start, where the change is sharp; a recorder that stretched the fade could
+        // still be fading there: start at the settled card instead, and the steps' clock with it (the video is shorter)
+        if (atCard && atCard.cardFrom > cutFrom) { fromClock += atCard.cardFrom - cutFrom; cutFrom = atCard.cardFrom; }
         cutTo = endAt !== null ? endAt - lag : null;
         if (mp4 ?? story) { copyFileSync(dest, uncut); mp4Source = uncut; }
         try {

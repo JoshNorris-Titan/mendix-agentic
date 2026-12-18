@@ -656,7 +656,8 @@ async function lagCut() {
   // measured at the title card, where the cut starts, not only at the flash before the sign-in (SPB-211). Seen: 0.12
   // to 0.19 s, and under load 0.002 and -0.34 s (the card later in the video than on the steps' clock). The search
   // looks from -1.0 to 1.5 s, so a lag near either end means it latched on the wrong thing: -0.5 to 0.6 s excludes both
-  assert.equal(testHooks.lastLagAt, "card", `the lag was measured at the ${testHooks.lastLagAt}`);
+  assert.match(String(testHooks.lastLagAt), /^card/, `the lag was measured at the ${testHooks.lastLagAt}`);
+  process.stderr.write(`lag-cut: lag ${testHooks.lastLag.toFixed(3)} s, timed at the ${testHooks.lastLagAt}\n`);
   assert.ok(testHooks.lastLag > -0.5 && testHooks.lastLag < 0.6 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
   const b = await loadChromium(null).launch(INSPECT_LAUNCH);
   try {
@@ -799,6 +800,6 @@ test("the cut video lines up with the subtitles: Playwright's lag corrected, the
     const tail = durationOf(ff, out.split("\n")[0]) - endCard.start;
     assert.ok(tail > 3.15, `${capture}: ${tail.toFixed(2)} s of the end card`);
     assert.ok(!/NOT CUT/.test(out), out);
-    if (capture === "playwright") assert.equal(testHooks.lastLagAt, "card", "the lag was measured at the title card");
+    if (capture === "playwright") assert.match(String(testHooks.lastLagAt), /^card/, "the lag was measured at the title card");
   }
 });

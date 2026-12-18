@@ -224,17 +224,30 @@ test("Playwright's recorder: the lag is measured at the title card, where the ca
     return Buffer.from(out);
   };
   assert.ok(isCardColour(card) && !isCardColour(page) && !isCardColour(mix(0.5)));
+  const lagOf = (...a) => cardLagIn(...a)?.lag;
   // the card drawn at 3.0 s on the steps' clock and settled at 2.7 s in the video: the recorder is 0.3 s behind
-  assert.ok(Math.abs(cardLagIn(video(2.7), 3.0) - 0.3) <= 0.021, String(cardLagIn(video(2.7), 3.0)));
-  assert.ok(Math.abs(cardLagIn(video(2.7, { noise: 2 }), 3.0) - 0.3) <= 0.041, "a wobbling card is still the card");
+  assert.ok(Math.abs(lagOf(video(2.7), 3.0) - 0.3) <= 0.021, String(lagOf(video(2.7), 3.0)));
+  assert.ok(Math.abs(lagOf(video(2.7, { noise: 2 }), 3.0) - 0.3) <= 0.041, "a wobbling card is still the card");
   // a fade frame held 6 levels off the card (seen under load) is not the card yet
   const held = Buffer.from(video(2.7));
   for (let i = 135; i < 140; i++) held.set([36, 68, 120], i * 3);
-  assert.ok(Math.abs(cardLagIn(held, 3.0) - 0.2) <= 0.021, String(cardLagIn(held, 3.0)));
+  assert.ok(Math.abs(lagOf(held, 3.0) - 0.2) <= 0.021, String(lagOf(held, 3.0)));
   // no lag, a big one, and the card later in the video than on the steps' clock (seen on a busy machine)
-  assert.ok(Math.abs(cardLagIn(video(3.0), 3.0)) <= 0.021);
-  assert.ok(Math.abs(cardLagIn(video(3.34), 3.0) + 0.34) <= 0.021);
-  assert.ok(Math.abs(cardLagIn(video(1.8), 3.0) - 1.2) <= 0.021);
+  assert.ok(Math.abs(lagOf(video(3.0), 3.0)) <= 0.021);
+  assert.ok(Math.abs(lagOf(video(3.34), 3.0) + 0.34) <= 0.021);
+  assert.ok(Math.abs(lagOf(video(1.8), 3.0) - 1.2) <= 0.021);
+  // timed at the fade's middle when the page says when it began (fadeAt): the fade ran 2.3 to 2.7 s in the video and
+  // 2.6 to 3.0 s on the steps' clock; the settled card still says where the cut starts
+  const f = cardLagIn(video(2.7), 3.0, { fadeAt: 2.6 });
+  assert.equal(f.from, "fade");
+  assert.ok(Math.abs(f.lag - 0.3) <= 0.021 && Math.abs(f.cardFrom - 2.7) <= 0.021, JSON.stringify(f));
+  // a recorder that held a fade frame 0.1 s: half of that moves the lag, the settled card comes later
+  const h = cardLagIn(held, 3.0, { fadeAt: 2.6 });
+  assert.ok(Math.abs(h.lag - 0.25) <= 0.021 && Math.abs(h.cardFrom - 2.8) <= 0.021, JSON.stringify(h));
+  // the page changing under the fade (something else drawn mid-fade): timed at the settled card instead
+  const busy = Buffer.from(video(2.7));
+  for (let i = 122; i < 125; i++) busy.set([250, 250, 250], i * 3);
+  assert.equal(cardLagIn(busy, 3.0, { fadeAt: 2.6 }).from, "settled");
   // no card where it can be (a recorder stalled past it, or no card at all): no answer, so the flash's lag stands
   assert.equal(cardLagIn(video(4.2), 3.0), null);
   // the card already up before the window opens (the recorder more than 1.5 s behind): no answer, not about 1.5
