@@ -174,7 +174,13 @@ function workspace(tier, settings = {}) {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   return ws;
 }
-const gateResult = (ws, ...args) => spawnSync(process.execPath, [path.join(SCRIPTS, "gate-result.mjs"), ...args], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: ws } });
+// MENDIX_MX is left out unless a test gives it (SPB-113), so a machine that sets it doesn't change the other tests
+const gateResult = (ws, ...args) => gateResultEnv(ws, {}, ...args);
+const gateResultEnv = (ws, extra, ...args) => {
+  const env = { ...process.env, MENDIX_WORKSPACE: ws, ...extra };
+  if (!("MENDIX_MX" in extra)) delete env.MENDIX_MX;
+  return spawnSync(process.execPath, [path.join(SCRIPTS, "gate-result.mjs"), ...args], { cwd: ws, encoding: "utf8", env });
+};
 const gates = (ws) => JSON.parse(fs.readFileSync(path.join(ws, ".claude", "state", "autonomous", "tickets", "T-1-gates.json"), "utf8"));
 
 // run-unit-tests.mjs in a workspace with no password: exit 2, and the record says the tests didn't run
@@ -388,4 +394,59 @@ test("the gate skills and the hands-off reference say when no clean unit-test ru
   assert.match(rule, /^## Logic$/m);
   assert.match(rule, /^## Not logic: wording and styling$/m);
   assert.match(rule, /\*\*When in doubt, it's logic\.\*\*/);
+});
+
+// SPB-207: "moved up a tier: logic" puts tier right before the word, so it is read as a tier and refuses; the docs'
+// example of a re-tier that isn't read must really be one that isn't
+test("a re-tier with tier right before the word refuses; the docs' unread example really isn't read", () => {
+  const base = { record: noPw(AFTER), since: SINCE, ...cosmetic, noLogic: "captions" };
+  for (const line of ["moved up a tier: logic", "Gate 3 moved it up a tier: risk surface"]) {
+    assert.deepEqual(U.decisionTiers(line).suspect, [line], line);
+    const v = U.unitTestVerdict({ ...base, decisions: dec(`**Tier:** cosmetic — captions\n${line}\n`) });
+    assert.equal(v.ok, false, line);
+    assert.match(v.reason, /names a tier that isn't cosmetic/);
+  }
+  const unread = (text, where) => {
+    const m = /\("([^"]+)"\)\s*(?:\/\/\s*)?isn't\s+(?:\/\/\s*)?read\s+(?:\/\/\s*)?as\s+one/.exec(text.replace(/\r?\n\s*/g, " "));
+    assert.ok(m, `${where} names a re-tier that isn't read`);
+    assert.deepEqual(U.decisionTiers(m[1]).suspect, [], `${where}'s example "${m[1]}" is in fact read as a tier`);
+  };
+  unread(read("skills", "gate-5-prove", "SKILL.md"), "gate-5-prove/SKILL.md");
+  unread(read("skills", "autonomous", "scripts", "unit-gate.mjs"), "unit-gate.mjs");
+});
+
+// SPB-113: MENDIX_MX, when set, is the mx Gate 5 runs; one that points at nothing is said plainly and Gate 5 is red
+test("gate-result.mjs 5 green: MENDIX_MX wins over the install folder's mx, and one pointing at nothing is red, said plainly", async () => {
+  // a version that isn't installed: without MENDIX_MX, mx is missing
+  const ws = workspace("cosmetic", { studioProVersion: "11.99.9" });
+  try {
+    fs.mkdirSync(path.join(ws, "work", "autonomous"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "work", "autonomous", "T-1-decisions.md"), "**Tier:** cosmetic — captions only\nTIER   cosmetic — two captions\n");
+    await runUnitTests(ws);
+    const green = (extra) => gateResultEnv(ws, extra, "5", "green", "--no-logic", "two captions changed");
+    // unset (or blank): the install folder's mx, which isn't there at 11.99.9; the message points at MENDIX_MX
+    for (const extra of [{}, { MENDIX_MX: "  " }]) {
+      const r = green(extra);
+      assert.equal(r.status, 1);
+      assert.doesNotMatch(r.stdout, /from MENDIX_MX/);
+      assert.match(gates(ws)["5"], /^red: mx check failed \(exit null\): .*11\.99\.9.*mx\.exe isn't there \(is Studio Pro installed at this version\? set MENDIX_MX to the full path of mx\.exe\)$/);
+    }
+    // set to a file: that file is what runs (here node itself, which can't find a script called "check": it ran)
+    let r = green({ MENDIX_MX: process.execPath });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, new RegExp(`^mx: ${process.execPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\(from MENDIX_MX\\)$`, "m"));
+    assert.match(gates(ws)["5"], /^red: mx check failed \(exit 1\): /);
+    assert.doesNotMatch(gates(ws)["5"], /isn't there|points at nothing/);
+    // quoted, as a Windows user may set it: the quotes are not part of the path
+    r = green({ MENDIX_MX: `"${process.execPath}"` });
+    assert.match(r.stdout, /\(from MENDIX_MX\)$/m);
+    assert.match(gates(ws)["5"], /^red: mx check failed \(exit 1\): /);
+    // set to nothing that exists, or to a folder: red, saying so, and nothing run
+    const nowhere = path.join(ws, "no-such-folder", "mx.exe");
+    r = green({ MENDIX_MX: nowhere });
+    assert.equal(r.status, 1);
+    assert.match(gates(ws)["5"], new RegExp(`^red: mx check failed \\(exit null\\): MENDIX_MX is set to ${nowhere.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}, which points at nothing$`));
+    r = green({ MENDIX_MX: ws });
+    assert.match(gates(ws)["5"], /, which isn't a file$/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });

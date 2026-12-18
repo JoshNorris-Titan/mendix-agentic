@@ -24,9 +24,13 @@ You are the run. Read `reference/run.md` and do that phase only, then end your t
 It leaves tool permissions alone: the kickoff gives its unattended sessions the tools a run needs.
 Each workspace needs its own review port (8810, 8811, …) so two can run at once: setup moves on from
 one that a workspace it knows uses (beside this one, or listed on this machine by setup or the review
-page server), and the workspace doctor warns about a clash. Setups on one machine take turns; one that
-was killed mid-run leaves its lock, so the next setup waits 30 s and then runs without it, with a note:
-delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock` to skip the wait. `--off` switches
+page server), and the workspace doctor warns about a clash. Setups on one machine take turns: a setup
+waits up to 30 s for the one holding the lock, then runs without it, with a note. A running setup
+keeps its lock's time fresh between its steps, so a lock over a minute old is almost always a setup
+that was killed mid-run, and the next setup takes it over at once (the exception: a single step that
+takes over a minute, such as reading one folder on a share that doesn't answer, can let another setup
+take a live setup's lock); to skip the wait on a younger one left by a killed
+setup, delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock`. `--off` switches
 it off again; with it off the approval hook and the scripts leave the workspace alone and the
 gates behave as before.
 

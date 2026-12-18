@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { mxPath } from "../../../lib/mx-path.mjs";
 
 // errors go to stdout as one line, so a caller that captures only stdout (open-app.ps1) can show them
 process.on("uncaughtException", (e) => { console.log(`ERROR: ${e.message}`); process.exit(1); });
@@ -19,7 +20,9 @@ if (!version || !mpr || !name) throw new Error("usage: set-run-config.mjs <versi
 if (!fs.existsSync(mpr)) throw new Error(`no app file at ${mpr}`);
 
 // the configuration's id, from the model as saved
-const mx = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;
+// MENDIX_MX when set, else the install folder's (lib/mx-path.mjs)
+const { mx, missing } = mxPath({ installed: `C:/Program Files/Mendix/${version}/modeler/mx.exe` });
+if (missing) throw new Error(`couldn't read ${mpr}'s run configurations: mx dump-mpr can't run: ${missing}`);
 const dump = path.join(os.tmpdir(), `set-run-config-${process.pid}.json`);
 let settings;
 try {

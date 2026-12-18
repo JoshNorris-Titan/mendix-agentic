@@ -1,5 +1,7 @@
 # The workspace's autonomous settings for the PowerShell scripts, from config.mjs (`node config.mjs apps`). Dot-source
-# it, then $cfg = Get-AutoConfig: studioPro, version, workspace, app, proven, apps.<app> (mpr, port, args, modelPort).
+# it, then $cfg = Get-AutoConfig: studioPro, mx (MENDIX_MX when set, else the install folder's mx.exe), mxMissing (why
+# that mx can't run, or null), version, workspace, app, proven, loadPlugin, runConfiguration, apps.<app> (mpr, port,
+# args, modelPort).
 function Get-AutoConfig {
   $ErrorActionPreference = 'Continue'
   $json = & node --no-warnings (Join-Path $PSScriptRoot 'config.mjs') apps 2>&1 | ForEach-Object { "$_" }

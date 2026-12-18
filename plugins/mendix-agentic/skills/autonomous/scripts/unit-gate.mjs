@@ -61,7 +61,8 @@ const reword = (tier) => (/^cosmetic\b(?!\s*\|)/i.test(tier) ? REWORD : "");
 // "retier: …", "tiered as/to …"), or "tier" right before the word ("tier logic", "tier: risk surface"). A line that
 // only mentions an app's own tiers ("Captions on the pricing tier page; logical order kept") isn't one.
 // Known limits: a line that starts with the word Tier or Tiers is always read as a label ("Tiers on the pricing page:
-// logical order" refuses), and a re-tier said another way ("moved up a tier: logic") isn't read as one.
+// logical order" refuses), and a re-tier with the word after tier ("moved to the logic tier") isn't read as one
+// (one with tier right before the word, "moved up a tier: logic", is: the last pattern).
 const SUSPECT = [
   /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tiers?(?![a-z])(.*)$/i,
   /(?<![a-z])re[-‐ ]?tier(?:ed)?\s*(?::|=|→|->|\bto\b|\bas\b)(.*)$/i,

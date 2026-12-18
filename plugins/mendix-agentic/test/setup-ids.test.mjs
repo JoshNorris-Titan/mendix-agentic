@@ -2,7 +2,7 @@
 // name, and a workspace's MCP, model-service and review ports are all different and clear of its neighbours'.
 // Each test makes a private parent folder under the OS temp folder with throwaway workspaces side by side, and a
 // throwaway LOCALAPPDATA. Run with: node --test plugins/mendix-agentic/test/setup-ids.test.mjs
-import { test } from "node:test";
+import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -392,4 +392,201 @@ test("--off keeps the id and ports for this workspace only; --app equal to its o
     assert.deepEqual([p.auto(d).app, p.auto(d).modelPort], ["d", 8793]);
     assert.match(r.stdout, /can't name a model-service token; it is ignored/);
   } finally { p.done(); }
+});
+
+// SPB-195
+test("a re-run keeps every autonomous key it doesn't set itself, and still updates its own", () => {
+  const p = parent();
+  try {
+    const w = p.ws("Keep", { mcpPort: 7790 });
+    assert.equal(p.setup(w).status, 0);
+    const file = path.join(w, ".claude", "mendix-project.json");
+    const extra = (more) => {
+      const proj = JSON.parse(fs.readFileSync(file, "utf8"));
+      proj.autonomous = { ...proj.autonomous, ...more };
+      fs.writeFileSync(file, JSON.stringify(proj, null, 2));
+    };
+    // a reviewLink through a forward (another port) is kept when the review port moves, with a note to check it
+    extra({ reviewLink: "http://localhost:18810", runConfiguration: "Local two", other: { x: 1 } });
+    let r = p.setup(w, "--review-port", "9101", "--commit-via", "studio-pro", "--studio-pro-args", "--a --b", "--load-plugin");
+    assert.equal(r.status, 0, r.stderr);
+    const mine = { app: "keep", reviewPort: 9101, modelPort: 8790, studioProArgs: ["--a", "--b"], commitVia: "studio-pro", loadPlugin: true };
+    assert.deepEqual(p.auto(w), { ...mine, reviewLink: "http://localhost:18810", runConfiguration: "Local two", other: { x: 1 } });
+    assert.match(r.stdout, /the review port moved from 8810 to 9101; autonomous\.reviewLink http:\/\/localhost:18810 is kept: check it still reaches the review page/);
+    // a plain re-run keeps them too, its own keys as they were, and no note
+    r = p.setup(w);
+    assert.equal(r.status, 0);
+    assert.deepEqual(p.auto(w), { ...mine, reviewLink: "http://localhost:18810", runConfiguration: "Local two", other: { x: 1 } });
+    assert.doesNotMatch(r.stdout, /review port moved|named the old review port/);
+    // a reviewLink naming the old review port goes when the port moves, said, and links fall back to the new port
+    extra({ reviewLink: "http://studio-box-1:9101/" });
+    r = p.setup(w, "--review-port", "9102");
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(p.auto(w), { ...mine, reviewPort: 9102, runConfiguration: "Local two", other: { x: 1 } });
+    assert.match(r.stdout, /autonomous\.reviewLink http:\/\/studio-box-1:9101\/ named the old review port 9101, so it is removed: links now go to http:\/\/127\.0\.0\.1:9102/);
+    // written without a scheme, it is read as http and goes the same way
+    extra({ reviewLink: "localhost:9102" });
+    r = p.setup(w, "--review-port", "9103");
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(w).reviewLink, undefined);
+    assert.match(r.stdout, /autonomous\.reviewLink localhost:9102 named the old review port 9102, so it is removed: links now go to http:\/\/127\.0\.0\.1:9103/);
+    extra({ reviewLink: "studio-box-1:18810" });
+    r = p.setup(w, "--review-port", "9102");
+    assert.equal(p.auto(w).reviewLink, "studio-box-1:18810", "a scheme-less link to another port stays");
+    assert.match(r.stdout, /the review port moved from 9103 to 9102; autonomous\.reviewLink studio-box-1:18810 is kept/);
+    // the same port given again changes nothing about the link
+    extra({ reviewLink: "http://studio-box-1:9102" });
+    r = p.setup(w, "--review-port", "9102");
+    assert.equal(p.auto(w).reviewLink, "http://studio-box-1:9102");
+    assert.doesNotMatch(r.stdout, /review port moved|named the old review port/);
+    // --off then on: the block is gone, as before, so only what --off keeps comes back
+    assert.equal(p.setup(w, "--off").status, 0);
+    assert.equal(p.setup(w).status, 0);
+    assert.equal(p.auto(w).reviewLink, undefined);
+    assert.equal(p.auto(w).reviewPort, 9102);
+  } finally { p.done(); }
+});
+
+// SPB-196
+test("setup prunes the machine's list of folders that are gone, and leaves entries on a missing drive or share alone", () => {
+  const p = parent();
+  try {
+    const list = path.join(p.lad, "mendix-agentic", "workspaces");
+    fs.mkdirSync(list, { recursive: true });
+    const entry = (name, workspace) => fs.writeFileSync(path.join(list, `${name}.json`), typeof workspace === "string" ? JSON.stringify({ workspace }) + "\n" : workspace);
+    // a drive letter that isn't there on this machine
+    const free = [..."ZYXWVUTSRQPONMLKJIHG"].find((l) => !fs.existsSync(`${l}:\\`));
+    assert.ok(free, "a free drive letter");
+    const deleted = p.ws("Deleted", { mcpPort: 7799 });
+    fs.rmSync(deleted, { recursive: true, force: true });
+    const alive = p.ws("Alive", { mcpPort: 7798 });
+    entry("gone", deleted);
+    entry("gonedeep", path.join(p.dir, "no", "such", "parent", "Ws"));
+    entry("alive", alive);
+    entry("drive", `${free}:\\Mendix\\Unplugged`);
+    entry("share", "\\\\localhost\\no-such-share-spb196$\\Mendix\\Ws");
+    entry("broken", "{ not json");
+    entry("relative", JSON.stringify({ workspace: "Mendix\\Ws" }));
+    const w = p.ws("Fresh", { mcpPort: 7790 });
+    const r = p.setup(w);
+    assert.equal(r.status, 0, r.stderr);
+    const left = fs.readdirSync(list).filter((n) => n.endsWith(".json"));
+    for (const n of ["gone.json", "gonedeep.json"]) assert.ok(!left.includes(n), `${n} is removed`);
+    for (const n of ["alive.json", "drive.json", "share.json", "broken.json", "relative.json"]) assert.ok(left.includes(n), `${n} stays`);
+    assert.equal(left.length, 6, "the five that stay and Fresh's own");
+    assert.match(r.stdout, /this machine's workspace list: 2 entries for folders that are gone removed/);
+    assert.ok(!fs.existsSync(path.join(list, "setup.lock")), "the lock is released");
+    // nothing left to remove: no line
+    const again = p.setup(w);
+    assert.equal(again.status, 0, again.stderr);
+    assert.doesNotMatch(again.stdout, /workspace list/);
+  } finally { p.done(); }
+});
+
+// SPB-207: autonomous/SKILL.md describes the lock as lockMachine does it: a lock over a minute old is taken over at
+// once, and only a younger one is waited for, up to 30 s (here the wait is cut short; the minute is the real default)
+test("the setup lock as autonomous/SKILL.md describes it: an old one taken over at once, a younger one waited for up to 30 s", async () => {
+  const skill = fs.readFileSync(path.join(path.dirname(SETUP), "..", "SKILL.md"), "utf8").replace(/\r?\n/g, " ");
+  assert.doesNotMatch(skill, /killed mid-run leaves its lock, so the next setup waits 30 s/);
+  assert.match(skill, /waits up to 30 s for the one holding the lock, then runs without it/);
+  assert.match(skill, /A running setup keeps its lock's time fresh between its steps, so a lock over a minute old is almost always a setup that was killed mid-run, and the next setup takes it over at once \(the exception: a single step that takes over a minute, such as reading one folder on a share that doesn't answer, can let another setup take a live setup's lock\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8"), /really is a setup that died/);
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+    const aged = (s) => { fs.writeFileSync(lockFile, "1 dead\n"); const t = new Date(Date.now() - s * 1000); fs.utimesSync(lockFile, t, t); };
+    // 61 s old, with the default staleMs: taken over at once, well inside the wait
+    aged(61);
+    let t0 = Date.now();
+    const taken = ids.lockMachine(p.lad, { waitMs: 3000 });
+    assert.equal(taken.why, null);
+    assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`);
+    taken.release();
+    // 30 s old: waited for (the whole wait), then run without, with the reason
+    aged(30);
+    t0 = Date.now();
+    const waited = ids.lockMachine(p.lad, { waitMs: 400 });
+    assert.ok(Date.now() - t0 >= 400, `waited ${Date.now() - t0} ms`);
+    assert.match(waited.why, /another setup has held .*setup\.lock for over 0 s/);
+    assert.equal(fs.readFileSync(lockFile, "utf8"), "1 dead\n", "the younger lock is left alone");
+    // the defaults are the ones the doc names: 30 s and a minute
+    assert.match(fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8"), /export function lockMachine\(localAppData = process\.env\.LOCALAPPDATA, \{ waitMs = 30000, staleMs = 60000 \} = \{\}\)/);
+  } finally { p.done(); }
+});
+
+// SPB-196/207 review: a running setup keeps its lock's time fresh through its long steps (each workspace it reads, each
+// list entry it prunes), so a lock over a minute old is almost always a setup that died; refresh never touches a lock that
+// was taken over
+test("the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    const back = (s) => { const t = new Date(Date.now() - s * 1000); fs.utimesSync(lockFile, t, t); };
+    const a = ids.lockMachine(p.lad);
+    assert.equal(a.why, null);
+    assert.equal(typeof a.refresh, "function");
+    // a long step later: two minutes on the clock, then a refresh
+    back(120);
+    a.refresh();
+    assert.ok(Date.now() - fs.statSync(lockFile).mtimeMs < 5000, "refreshed to now");
+    assert.match(ids.lockMachine(p.lad, { waitMs: 200 }).why, /another setup has held/, "a fresh lock isn't taken over");
+    // taken over after all (a setup that really stopped): its refresh leaves the new owner's lock as it is
+    back(120);
+    const b = ids.lockMachine(p.lad, { waitMs: 1000 });
+    assert.equal(b.why, null);
+    back(10);
+    const before = fs.statSync(lockFile).mtimeMs;
+    a.refresh();
+    assert.equal(fs.statSync(lockFile).mtimeMs, before, "a's refresh left b's lock");
+    b.release();
+    a.release();
+    // a refresh without the lock does nothing
+    ids.lockMachine("relative\\path").refresh();
+    // the long steps call tick once per folder and per entry
+    const list = path.join(p.lad, "mendix-agentic", "workspaces");
+    for (const n of ["a", "b", "c"]) fs.writeFileSync(path.join(list, `${n}.json`), JSON.stringify({ workspace: path.join(p.dir, "gone", n) }));
+    let ticks = 0;
+    assert.equal(ids.pruneWorkspaces(p.lad, { tick: () => ticks++ }).length, 3);
+    assert.equal(ticks, 3);
+    for (const n of ["a", "b"]) { const w = p.ws(n, { mcpPort: 7700 + n.charCodeAt(0) }); ids.listWorkspace(w, p.lad); }
+    ticks = 0;
+    ids.otherWorkspaces(path.join(p.dir, "a"), p.lad, { tick: () => ticks++ });
+    assert.ok(ticks >= 3, `ticked ${ticks} times`);
+  } finally { p.done(); }
+});
+
+// SPB-196 review 2: on Windows, creating setup.lock while another setup deletes it fails with EPERM for a moment; that is
+// retried within the wait, not taken as a reason to run without the lock
+test("the setup lock: EPERM, EBUSY or EACCES while creating it is retried within the wait; one that lasts is said", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  const real = fs.writeFileSync;
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    // a few failures as the lock changes hands, then it is free
+    let fails = 0;
+    const flaky = mock.method(fs, "writeFileSync", function (file, ...rest) {
+      if (String(file) === lockFile && fails < 5) { fails++; throw Object.assign(new Error(`${["EPERM", "EBUSY", "EACCES"][fails % 3]}: operation not permitted, open '${file}'`), { code: ["EPERM", "EBUSY", "EACCES"][fails % 3] }); }
+      return real.call(this, file, ...rest);
+    });
+    const got = ids.lockMachine(p.lad, { waitMs: 3000 });
+    flaky.mock.restore();
+    assert.equal(fails, 5);
+    assert.equal(got.why, null, got.why);
+    assert.equal(fs.existsSync(lockFile), true);
+    got.release();
+    // one that never clears: run without the lock when the wait is up, saying why
+    const stuck = mock.method(fs, "writeFileSync", function (file, ...rest) {
+      if (String(file) === lockFile) throw Object.assign(new Error("EPERM: operation not permitted"), { code: "EPERM" });
+      return real.call(this, file, ...rest);
+    });
+    const t0 = Date.now();
+    const none = ids.lockMachine(p.lad, { waitMs: 300 });
+    stuck.mock.restore();
+    assert.ok(Date.now() - t0 >= 300, "it waited");
+    assert.match(none.why, /couldn't create .*setup\.lock within 0 s \(EPERM: /);
+  } finally { fs.writeFileSync = real; p.done(); }
 });

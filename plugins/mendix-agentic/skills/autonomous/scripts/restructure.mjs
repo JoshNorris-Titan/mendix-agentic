@@ -446,6 +446,7 @@ export function cliChecks(cfg) {
       await wait(6); // Studio Pro writes the .mpr a few seconds after a change
       let text;
       // mx exits non-zero when the app has errors; a missing exe, a time-out or a crash means it didn't check
+      if (cfg.mxMissing) throw new Error(`mx check didn't run: ${cfg.mxMissing}`);
       try { text = execFileSync(cfg.mx, ["check", cfg.mpr], { encoding: "utf8", timeout: 300000 }); }
       catch (e) { if (e.code === "ENOENT" || e.signal) throw new Error(`mx check didn't run: ${e.code ?? e.signal}`); text = `${e.stdout ?? ""}${e.stderr ?? ""}`; }
       if (!/Checking app for errors/.test(text)) throw new Error(`mx check didn't check the app: ${text.slice(-300)}`);

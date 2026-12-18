@@ -55,6 +55,10 @@ and notes for the ticket.
 - **Error check:** `mx check` is the one to trust. `gate-result.mjs 5 green` and `commit.mjs` run
   it themselves, and it needs Studio Pro closed: `gate-result.mjs` does **not** close it, so close
   it yourself first (`powershell -File <scripts>/close-app.ps1`). `commit.mjs` closes it on its own.
+  Every script that runs `mx.exe` (`gate-result.mjs`, `commit.mjs`, `merge.mjs`, `restructure.mjs`,
+  `set-run-config.mjs`, `run-app.ps1`) runs the one in the project's Studio Pro install folder, or
+  the one the `MENDIX_MX` environment variable names when it is set: a full path, or a bare name
+  on PATH. One that can't run is said plainly: a red Gate 5, a refused commit.
 - **Gate 4 must see the final files.** A Gate 4 or 5 result is pinned to the checkout's files, so
   any change after `gate-result.mjs 4 green` (a test written at Gate 5, a fix) makes it stale and
   the commit refuses. Write the new unit tests (none where the project sets `tests.unit: false`) during Gate 3, so Gate 4 reviews them and Gate 5
@@ -113,6 +117,17 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   start is Gate 5's whole-app error check (`gate-5-prove` step 1), done once at Gate 5. A start
   that fails is a red Gate 5. The summary lists the clicks for Josh to try where the project's
   rules ask for that.
+- **What the unit tests cost.** A logic change's Gate 5 needs a clean unit-test run after Gate 4
+  (`gate-result.mjs`), and the tests run against a running app built from the change: they use
+  that same start, so a run never starts the app twice for them, but a fix made after they ran
+  means another stop, start and test run. A start is one `run-app.ps1 -Action start`: from
+  Run until the app answers, Studio Pro builds the deployment and the runtime starts (its
+  database sync and start-up flows, the Unit Testing module's among them). Measured in earlier
+  runs (evidence in the mendix-agentic repository's `planning/reviews/`): 40 s (a Titan Time copy,
+  11.12.2; `spb-030-evidence/README.md`), 43 s and 115 s (Ameristar Orion X, 11.15.0;
+  `spb-076-evidence/summary-AOX-1176.md`, `spb-086-evidence/AOX-1186-20261209-225627.jsonl`). The test run itself took 6 to 23 s
+  (`run-unit-tests.mjs`'s `COMPLETED in` lines in that AOX-1186 log and
+  `spb-082-evidence/setup-proof.txt`). So allow one to two minutes a start, plus the tests.
 - **What shows outside.** The plan's title (its `# <TICKET> — <title>` line) becomes the commit
   message on the app's server, and branch names are `ticket/<TICKET>`. Where the project's rules
   limit what outward-facing text may say (WebCoQuote: never Claude or tooling), write

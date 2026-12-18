@@ -40,7 +40,9 @@ before a commit.
 mx check "<app>.mpr"
 ```
 
-`mx` is `C:/Program Files/Mendix/<studioProVersion>/modeler/mx.exe`. The app file is
+`mx` is `C:/Program Files/Mendix/<studioProVersion>/modeler/mx.exe`, or the one the `MENDIX_MX`
+environment variable names when it is set (a full path, or a bare name on PATH), as the suite's
+own scripts use (`lib/mx-path.mjs`). The app file is
 `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`. If that `mx` is missing,
 `mxcli setup mxbuild -p "<app>.mpr"` fetches one. Say which state it validated when you report.
 

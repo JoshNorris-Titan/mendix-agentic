@@ -24,6 +24,8 @@
 //                                                       reason noted as "5_note". The reason is one quoted
 //                                                       argument, not starting with "-".
 // Any other words after green are refused.
+// mx: config.mjs's (lib/mx-path.mjs): MENDIX_MX when it is set, else the one in the project's Studio Pro install folder
+// (SPB-113). One that can't run makes Gate 5 red, saying why.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
 // box-commit refuses a result recorded before the app last changed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -35,7 +37,6 @@ import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES_VERSION } from "./gates-file.mjs";
 import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
-const MX = cfg.mx;
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 // the git tree id the checkout's working files would have if added now (a temporary index, so nothing is staged)
@@ -105,8 +106,10 @@ if (cli) {
     const tree = fingerprint();
     if (gate === "5" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
-      const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
-      // mx missing (Studio Pro not installed at that version) leaves no output: say so rather than crash
+      const mx = { mx: cfg.mx, from: cfg.mxFrom, missing: cfg.mxMissing };
+      if (mx.from === "MENDIX_MX") console.log(`mx: ${mx.mx} (from MENDIX_MX)`);
+      // mx missing (Studio Pro not installed at that version, or MENDIX_MX pointing at nothing): say so rather than run it
+      const r = mx.missing ? { status: null, error: new Error(mx.missing) } : spawnSync(mx.mx, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
       const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
       else if (fingerprint() !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run Gate 5 again";
