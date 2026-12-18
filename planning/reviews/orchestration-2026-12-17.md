@@ -125,3 +125,4 @@ Launched 6 agents (all background): A setup/docs/mx (195,196,207,113), B timing 
 Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H laptop sb-run (194, over ssh, no repo commit).
 - F (docs) reported: 5748963 SPB-139, 84f4cdc SPB-143, 59d7410 SPB-129, dfd1772 SPB-131. Reviewer running. Follow-ups: reword revive notClosed message; planning/tools tests leave a ModuleAnalysisCache folder.
 - F review: no bugs; 4 overclaim fixes sent back (Save unproven, save prompt not always the cause, documentContent error/minimum unproven, test regex passes negation). Version bump finding = release (mine).
+- H (laptop SPB-194) reported: sb-run new SHA 5897176C…, backup .2026-12-18-spb194.bak, codes: own/1/-1/124 timeout/125 no exit file; no callers found. Reviewer running.

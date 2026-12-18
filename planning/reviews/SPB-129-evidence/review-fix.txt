@@ -1,0 +1,11 @@
+SPB-129 review fix (088586e), Fri Dec 18 00:44:34 CST 2026
+$ node --test plugins/mendix-agentic/test/gate-2-plan.test.mjs plugins/mendix-agentic/test/hooks.test.mjs plugins/mendix-agentic/test/instruction-texts.test.mjs
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279313.331
+exit 0

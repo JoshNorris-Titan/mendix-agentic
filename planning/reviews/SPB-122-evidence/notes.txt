@@ -1,0 +1,47 @@
+SPB-122 (2026-12-18, studio-box-2, worktree agent-a61581f9cc1391d02, commit 6a23046). The phase-exit timing item is
+another agent's; the other timing flakes (sign-in-box live stand-in window, suite-version-review, preflight) were left
+alone as asked.
+
+1. open-app.ps1 with no mpr: planning/tools/open-app.ps1 stops with
+   "open-app: <app> in <apps.json> has no "mpr"; give it the full path of the app's .mpr file", exit 1 (an empty or
+   blank mpr too). Before: PowerShell error "Exception setting "mpr"", exit 0 (SPB-094-evidence/round3-probe-open-app.txt
+   case 4). Test: open-app.test.mjs "an apps.json entry with no mpr, or an empty one, exits 1 with one line" - fails on
+   the old code (tests-old-code.txt), passes now.
+
+2. Windows device names: CON, PRN, AUX, NUL, COM0-9, LPT0-9, any case, alone or before a dot, are refused in
+   lib/model-token.mjs (RESERVED_NAME, isAppName, checkAppName), launch-core.ps1 Get-ModelAppNameProblem and
+   setup-ids.mjs (--app, and a kept --off record). A default id that slugs to one ("Con") becomes "con-app".
+   Tests: model-token.test.mjs (reader list, and launch-core agreeing name by name), setup-ids.test.mjs (--app CON, nul,
+   COM1, lpt9.x refused; projects named Con, NUL, Lpt1 get con-app, nul-app, lpt1-app). All fail on the old code
+   (tests-old-code.txt), pass now.
+
+3. Old %LOCALAPPDATA%\spb-box token files - NOT deleted, because something still reads them:
+   - studio-box-2 (here): C:\Users\josh52\AppData\Local\spb-box and C:\Users\Josh\AppData\Local\spb-box don't exist.
+   - laptop (ssh codingjosh, C:\Users\Josh\AppData\Local\spb-box): 9 *.model-token files (ameristar-1115-vc, ameristar-1117,
+     ameristar-proof, brookfield, starter-rehearsal, starter, throwaway-1117, throwaway, tt-proof; 2026-10-28 to 12-09)
+     and a kickoff\ folder of SPB-076/078 logs (not token files). Readers still on the laptop:
+       * its checkout C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic is at 1cc2f1c (2026-12-09) with 9 uncommitted
+         changes; its planning\tools open-app.ps1:43 writes spb-box, and copy-client.mjs, probe-json-mappings.mjs,
+         prove-*.mjs (9 files) read it;
+       * old installed suites in C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.8.1, 2.13.0, 2.21.0,
+         2.25.0: skills\studio-pro-authoring\scripts\probe-json-structures.mjs:58 reads it.
+     So they stay until that checkout is brought up to date (it has local changes, so it wasn't touched) and those
+     caches go. No scheduled task on the laptop names spb-box.
+   - studio-box-1: unreachable from here ("josh52@studio-box-1: Permission denied (publickey,password,keyboard-interactive)");
+     not checked, not worked around.
+
+5. side-by-side.test.mjs now also checks planning/tools/open-app.ps1's step order: launch lock, re-check (open apps and
+   machine), stale lock, the version's other ports, port write, port guard, start, the app's lock, MCP, guard stopped,
+   port proof, moved ports, finally; the guard set before the try; both open checks pass sideBySide; a port that isn't
+   the new Studio Pro's, or can't be told, fails with the token removed. Skipped where planning/ isn't present (an
+   installed plugin). It passes on the old code too: it adds coverage, it fixes nothing.
+
+6. apps.json ~/ paths - no entry changed. Rule: ~/ only where the folder is under the user's own Mendix folder on both
+   machines (laptop C:\Users\Josh\Mendix, box C:\Users\josh52\Mendix).
+   Already ~/: throwaway (spb-throwaway), throwaway-1126-b (spb-throwaway-b) - both under C:\Users\josh52\Mendix here
+   and C:\Users\Josh\Mendix on the laptop (laptop has spb-throwaway; spb-throwaway-b is box-only).
+   Left as C:/Users/Josh/...: brookfield (a real project), and every other proof entry. On studio-box-2 those that exist
+   (spb-1115-proof, spb-1115-proof-b, spb-072-proof) are under C:\Users\Josh\Mendix, NOT the box user's folder
+   (C:\Users\josh52), so ~/ would point at C:\Users\josh52\Mendix\... where they aren't. The rest (spb-starter,
+   spb-starter-rehearsal, spb-agentic-proof, spb-139-proof, tt-proof, spb-015-proof, spb-throwaway-1117, spb-069-proof)
+   are laptop-only, where C:/Users/Josh is the user folder already.

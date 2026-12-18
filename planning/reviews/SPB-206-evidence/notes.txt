@@ -1,0 +1,29 @@
+SPB-206 (2026-12-18, studio-box-2 DESKTOP-7AKO0SC, worktree agent-a61581f9cc1391d02, commit 528c616)
+
+What changed: launch-core.ps1 Start-StudioProProcess. In an elevated session (Test-Elevated: the token is in the
+Administrators role, which with UAC on only an elevated one is) it starts Studio Pro through a one-off Task Scheduler
+task: this user, LogonType Interactive, RunLevel Limited (the same principal as the box's "Open Studio Pro" tasks), whose
+PowerShell runs Start-Process <studiopro> <args> and ends; the task is removed in a finally. Start-AppInStudioPro (the
+suite's open-studio-pro.ps1 and autonomous open-app.ps1) and planning/tools/open-app.ps1 use it. If the task can't be
+made or started (no Task Scheduler, user not signed in at the screen) it warns and starts elevated as before; if the
+task ran and failed, or didn't finish in 60 s, it throws (so nothing starts twice).
+The "version can't be read" refusal now reads: "...is open (pid N): it runs elevated (started from an elevated session,
+such as an agent's or 'Run as administrator') or as another user, so this launch can't see which version or app it is.
+Close it first (in its own window, or from the session that opened it), or run this launch from an elevated
+PowerShell, which can see it."
+
+Criterion 1 (agent launches open Studio Pro at normal level): live-proof.txt step 2 - from this elevated session
+(High Mandatory Level), planning\tools\open-app.ps1 -App throwaway printed "started at normal level (this session is
+elevated; SPB-206)", lock pid 14212, MCP 7796 answered, exit 0. Test unelevated-start.test.mjs (live, elevated only):
+Start-Unelevated ran cmd.exe at S-1-16-8192 (Medium), not S-1-16-12288, and left no task.
+Criterion 2 (a normal-level launch beside an agent-opened Studio Pro works): normal-level-launch.txt - a Limited,
+Interactive task (Medium Mandatory Level) read both Studio Pros' paths, including pid 14212 (the agent-opened one;
+before this change that read was empty and the sign-in opener refused: SPB-144-evidence/live-proof.txt step 5), and
+opened throwaway-1126-b beside it with planning\tools\open-app.ps1: lock pid 2964, MCP 7805, exit 0. which-app PROVEN
+for Titan Time (3396), throwaway (14212) and throwaway-b (2964). And the refusal names the fix (test).
+Not done: running the "Open Studio Pro (Titan Time)" task itself beside the throwaway. That needs Titan Time closed;
+the normal-level open-app run makes the same Get-OpenProblems check the sign-in opener's launcher makes, so Titan Time
+was left open.
+Not in scope: revive.mjs's own "(run as administrator?)" message (a JS reopen path) is unchanged.
+
+Tests on the old code (25aeb56): tests-old-code.txt, 3 of 3 fail. Final: SPB-122-evidence/tests-final.txt.

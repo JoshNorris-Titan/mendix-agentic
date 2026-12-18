@@ -1,0 +1,7 @@
+ℹ fail 3
+ℹ pass 0
+ℹ tests 3
+✖ a Studio Pro whose version can't be read is refused with the reason and the fix (9673.5897ms)
+✖ every Studio Pro start goes through Start-StudioProProcess, which starts at normal level when the session is elevated (0.7944ms)
+✖ failing tests:
+✖ the start command is Start-Process with single-quoted literals, the arguments passed as one string as they are (8315.1388ms)

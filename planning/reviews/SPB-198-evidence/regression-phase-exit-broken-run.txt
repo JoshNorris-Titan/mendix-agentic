@@ -1,0 +1,188 @@
+✔ left-running lines parse into the run record's shape (62.8946ms)
+✖ the runner moves on when the process exits, though a child it left still holds its output (60962.8789ms)
+✖ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (76670.0534ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (17971.0079ms)
+✖ a review page server the session left running is kept, and named as kept (72216.7074ms)
+✖ the suite's own hook still running as the session exits (the backup push) is kept (79853.8452ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (17739.0792ms)
+✖ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (70359.699ms)
+✖ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (71152.158ms)
+✖ an ended session whose result is an error exits 1 (69788.0882ms)
+✖ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (75024.6588ms)
+✔ ended-by-the-run lines parse (2.8323ms)
+✖ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (130018.5849ms)
+✖ a background task's news after the result, with no new turn, doesn't clear the wait (72345.4299ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 4
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 814991.1365
+
+✖ failing tests:
+
+test at mendix-agentic\test\phase-exit.test.mjs:52:1
+✖ the runner moves on when the process exits, though a child it left still holds its output (60962.8789ms)
+  AssertionError [ERR_ASSERTION]: the stand-in's child should still be running, holding the output
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:61:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:67:1
+✖ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (76670.0534ms)
+  AssertionError [ERR_ASSERTION]: took 61144 ms after the child started
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:82:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:105:1
+✖ a review page server the session left running is kept, and named as kept (72216.7074ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(alive(s.childPid()))
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:116:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:124:1
+✖ the suite's own hook still running as the session exits (the backup push) is kept (79853.8452ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(alive(s.childPid()))
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:135:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:150:1
+✖ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (70359.699ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:164:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:202:1
+✖ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (71152.158ms)
+  AssertionError [ERR_ASSERTION]: took 61183 ms after the result
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:212:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:222:1
+✖ an ended session whose result is an error exits 1 (69788.0882ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:227:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:232:1
+✖ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (75024.6588ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   true
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:244:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ true ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:254:1
+✖ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (130018.5849ms)
+  AssertionError [ERR_ASSERTION]: the kept review page server should outlive the runner
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:270:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at mendix-agentic\test\phase-exit.test.mjs:274:1
+✖ a background task's news after the result, with no new turn, doesn't clear the wait (72345.4299ms)
+  AssertionError [ERR_ASSERTION]: took 60672 ms after the result
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad/spb198/break-pe/mendix-agentic/test/phase-exit.test.mjs:281:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

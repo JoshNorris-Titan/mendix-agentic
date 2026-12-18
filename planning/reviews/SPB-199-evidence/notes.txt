@@ -1,0 +1,19 @@
+SPB-199 (2026-12-18, studio-box-2, worktree agent-a61581f9cc1391d02, commit 46c418c)
+
+planning/tools/close-app.ps1 -App <apps.json key> [-WhatIf] [-Config] [-WaitSeconds 120].
+Criterion 1 (closes only the app's own Studio Pro, normally, after checking the lock's pid): live-proof.txt -
+throwaway-1126-b (pid 2964) and throwaway (pid 14212) closed with CloseMainWindow in a few seconds, locks gone;
+Titan Time (pid 3396, not in apps.json) untouched and still running. tt-proof: "not open", exit 0. The suite's
+close-app.ps1 still refuses the throwaway ("no workspace"), shown first.
+Criterion 2 (refuses an app whose lock names another app's Studio Pro, with a test): live - a decoy app (a copy of
+apps.json plus one entry whose .mpr.lock named pid 14212) was refused: "...names Studio Pro pid 14212, which is
+throwaway's Studio Pro (...spb-throwaway\SPB Throwaway.mpr), not decoy's; not closing it", exit 1, and the throwaway
+kept running. Tests: close-app.test.mjs (5; 4 fail on the old code, where the script doesn't exist: tests-old-code.txt).
+Criterion 3 (written here, the ticket's was blank): a prompt that shows while closing (save changes?) is left open and
+reported with exit 1, never clicked, never forced. Checked by reading (test asserts the exit-1 branch and no Kill /
+Stop-Process / taskkill); not shown live - the throwaway had no unsaved change to raise one.
+Also refused: a command line that can't be read (an elevated Studio Pro seen from a normal session), one naming no
+.mpr or only a relative or 8.3 path, a lock naming no process, and a Studio Pro started on the app that doesn't hold
+its lock yet. A lock whose process isn't a running Studio Pro is "not open", exit 0, file left.
+Not done: the suite's input lock (Assert-UiInputLock) isn't taken; this is the plan's tool, like open-app.ps1, which
+doesn't take it either.

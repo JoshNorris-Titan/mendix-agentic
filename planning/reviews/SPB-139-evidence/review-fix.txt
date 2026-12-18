@@ -1,0 +1,48 @@
+SPB-139 review fix (a10d1f2), Fri Dec 18 00:44:32 CST 2026
+$ node --test plugins/mendix-starter/test/*.test.mjs
+✔ every jobs.mjs event-new line in the starter is whole, uses only flags event-new knows, and is one jobs.mjs accepts (132.7541ms)
+✔ the checks above catch what they're for: a cut command, an unknown flag, and --enabled on a new event (0.792ms)
+✔ the starter's two events have the schedules it promises (70.4179ms)
+✔ no starter doc hands a scheduled event to Josh as Sitting B2, or says the events can't be made (80.5741ms)
+✔ the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the model-service settings and a launch that starts the service (1264.7725ms)
+✔ setup's skills reopen Studio Pro with the model service and start and end setup's approval, with scripts the suite has (28.0796ms)
+✔ the scheduled events are parked only when jobs.mjs is still refused, not because setup lacks the service or the approval (1.1128ms)
+✔ a Studio Pro --no-force couldn't close: the docs quote revive's own message and say what answering the save prompt does (SPB-139) (49.8235ms)
+✔ a new app's settings hold none of the retired settings (42.7267ms)
+✔ the workspace templates and every shipped file say nothing about the retired design copy (267.7137ms)
+✔ every gate the starter names is one of the six (416.7975ms)
+✔ settings come from the suite's reader: the checkout defaults to main (1025.2845ms)
+✔ no settings file, or one that doesn't parse, fails; a parent folder's file is never used (1868.6157ms)
+✔ setProjectSetting writes one field, keeping every other field, the BOM, line endings and indent (9.9607ms)
+✔ a settings field set to something other than a block is never overwritten (75.3531ms)
+✔ the settings template carries no git rules, and it and scaffold check 2 describe ask rules (0.8087ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4664.4919
+exit 0
+
+$ node --test plugins/mendix-agentic/test/open-on-start.test.mjs plugins/mendix-agentic/test/revive.test.mjs
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 229486.6598
+exit 0
+
+Negation check: a scratch copy of plugins/ with manual-steps.md:72 changed to "never closes Studio Pro by itself (proven on 11.12.6, ...)"
+$ node --test --test-name-pattern=SPB-139 plugins/mendix-starter/test/setup-model-service.test.mjs   (in the scratch copy)
+✖ a Studio Pro --no-force couldn't close: the docs quote revive's own message and say Josh only answers the save prompt (SPB-139) (73.4049ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ a Studio Pro --no-force couldn't close: the docs quote revive's own message and say Josh only answers the save prompt (SPB-139) (73.4049ms)
+  AssertionError [ERR_ASSERTION]: manual-steps.md: what answering the prompt does
+exit 1

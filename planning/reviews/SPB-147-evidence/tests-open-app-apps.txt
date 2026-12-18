@@ -1,0 +1,60 @@
+✔ SPB-090: planToken reads the suite's token file, named as open-app.ps1 names it (462.9266ms)
+✔ SPB-090: no script hard-codes the old %LOCALAPPDATA%\spb-box token path (1488.4928ms)
+✔ SPB-100: loadApps resolves ~/ in mpr and workspace to the user's own folder, and leaves other paths alone (125.9345ms)
+✔ review of SPB-100: an empty home, or USERPROFILE unset or empty, is refused by name, not guessed at (144.8946ms)
+✔ SPB-100: the throwaway resolves to this machine's copy, and no plan script reads apps.json around loadApps (65.7373ms)
+✔ review of SPB-090: tokenAppFor refuses a non-string autonomous.app and a bad project file, as open-app.ps1 does (821.5156ms)
+✔ review of SPB-100: a USERPROFILE without a drive ('C:rel', '\\foo') is refused by name (0.4486ms)
+✔ a workspace's project file gives the model port, arguments and token name; the token goes where model.mjs reads it (12547.5992ms)
+✔ an entry with no workspace (a proof copy) keeps apps.json's values, token named by its key (13300.4194ms)
+✔ a workspace with no project file falls back to apps.json and says so (10596.9122ms)
+✔ an MCP port that differs between apps.json and the project file is flagged (34153.1279ms)
+✔ a project modelPort equal to the MCP port is refused with a warning, and apps.json's is used (26728.1081ms)
+✔ a project modelPort that isn't a whole number above 0 is refused with a warning (113650.8228ms)
+✔ a project modelPort with no autonomous.app is refused with a warning (23884.1331ms)
+✔ a project with no modelPort uses apps.json's, and still names the token after autonomous.app (12553.4735ms)
+✔ a project file that isn't valid JSON stops the script and says how to fix it (10319.2791ms)
+✔ an empty project file, or one that isn't a JSON object, stops the script the same way (96502.6212ms)
+✔ a Studio Pro argument with whitespace in it is quoted, and one already quoted is left alone (9948.1236ms)
+✔ the process-check switch counts only in a -WhatIf run, and says it was used (15993.4817ms)
+✔ an mpr and workspace written ~/... resolve in the user's own folder (USERPROFILE) (30689.5793ms)
+✔ a ~/ entry with USERPROFILE empty or unset stops with one line naming USERPROFILE; a ~ that is a folder isn't an .mpr (102568.595ms)
+✔ apps.json's throwaway is written ~/Mendix/..., not one machine's user folder (17.5735ms)
+✔ apps.json opens each .mpr from one entry only (18.0319ms)
+✔ on 11.17.0 another Studio Pro of the version open is no refusal, as in the suite's launchers; elsewhere it still is (68896.7059ms)
+✔ an MCP port already listening, or too little free memory, refuses the launch, on 11.17.0 side by side too (43858.367ms)
+✔ a token name the reader would refuse, or a non-string autonomous.app, stops the launch in one line before anything is written (49494.5597ms)
+✔ node not on PATH stops with one line saying so (12199.8866ms)
+✔ -WhatIf says it would remove a stale .mpr.lock and leaves it; a lock that names no process refuses (81358.696ms)
+✖ the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check (13.0704ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 770582.7164
+
+✖ failing tests:
+
+test at planning\tools\open-app.test.mjs:374:1
+✖ the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check (13.0704ms)
+  AssertionError [ERR_ASSERTION]: /Start-Process \$studioPro /
+      at at (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a61581f9cc1391d02/planning/tools/open-app.test.mjs:380:53)
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a61581f9cc1391d02/planning/tools/open-app.test.mjs:383:113)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

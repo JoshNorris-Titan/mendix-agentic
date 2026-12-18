@@ -1,0 +1,14 @@
+diff -r C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae9a71546e54498a3/plugins/mendix-agentic/skills/autonomous/scripts/exit-wait.mjs mendix-agentic/skills/autonomous/scripts/exit-wait.mjs
+19c19
+<       const t = setTimeout(done, graceMs);
+---
+>       const t = setTimeout(done, 120000); // SPB-198 BROKEN ON PURPOSE: waits for the pipe
+diff -r C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae9a71546e54498a3/plugins/mendix-agentic/skills/autonomous/scripts/session.ps1 mendix-agentic/skills/autonomous/scripts/session.ps1
+22c22
+<   [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 3,
+---
+>   [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 60, <# SPB-198 BROKEN ON PURPOSE #>
+191c191
+<   if ($resultAt -and ((Get-Date) - $resultAt).TotalSeconds -ge $ResultGraceSeconds) {
+---
+>   if ($resultAt -and ((Get-Date) - $resultAt).TotalSeconds -ge 1000 <# SPB-198 BROKEN ON PURPOSE #>) {

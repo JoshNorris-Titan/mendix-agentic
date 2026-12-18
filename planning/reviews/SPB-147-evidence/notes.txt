@@ -1,0 +1,21 @@
+SPB-147 (2026-12-18, studio-box-2, worktree agent-a61581f9cc1391d02, commit 25aeb56)
+
+Decision: remove ameristar-1115-a (7802, C:/Users/Josh/Mendix/spb-1115-proof/main/App.mpr, the same .mpr as
+ameristar-1115-proof 7790) and throwaway-1126-a (7804, ~/Mendix/spb-throwaway/SPB Throwaway.mpr, the same .mpr as
+throwaway 7796) from planning/tools/apps.json, rather than give them a workspace.
+Why the conservative choice is removal: giving them a workspace would make open-app.ps1 take that workspace's ports
+and token name, which is a second way to open the same copy; nothing needs one. Removed, the copy has one entry.
+
+Nothing depends on them (grep of the repository at ac52aeb, outside planning/reviews/SPB-093-evidence):
+  planning/tools/apps.json:100, :116                (the entries)
+  planning/tickets/SPB-093-..., SPB-147-...           (ticket text)
+  planning/reviews/open-tickets-review.html:211      (the ticket's summary)
+Inside SPB-093-evidence they appear only in logs and in check.ps1, which pings the model service by token name
+(model-ping.mjs <app>), not through apps.json; the launches there went through the suite's launcher (its "model svc:"
+lines), not open-app.ps1 -App.
+
+Test: planning/tools/open-app.test.mjs "apps.json opens each .mpr from one entry only" - fails on the old apps.json
+(tests.txt: "ameristar-1115-a opens the same .mpr as ameristar-1115-proof"), passes now (final test run: see
+SPB-122-evidence/tests-final.txt).
+tests-open-app-apps.txt is the first full open-app/apps run (28/29); its one failure was the step-order test reading
+the then-uncommitted SPB-206 change (Start-Process -> Start-StudioProProcess), fixed in that commit.
