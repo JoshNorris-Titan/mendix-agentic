@@ -34,11 +34,11 @@ function fn(f, name) {
   return s.slice(at, s.indexOf("\n}\n", at) + 3);
 }
 // every script in the plugin, test/ and node_modules/ aside
-function pluginScripts(dir = ROOT, out = []) {
+function pluginScripts(root = ROOT, dir = root, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === "node_modules" || (dir === ROOT && e.name === "test")) continue;
+    if (e.name === "node_modules" || (dir === root && e.name === "test")) continue;
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) pluginScripts(p, out);
+    if (e.isDirectory()) pluginScripts(root, p, out);
     else if (/\.(ps1|psm1|mjs|js|cjs)$/.test(e.name)) out.push(p);
   }
   return out;
@@ -79,35 +79,81 @@ test("ui.ps1 and run-app-ui.ps1 load the one copy of the helpers (uia.ps1) and d
 // SPB-118: no script in the plugin makes a UI Automation search outside Find-Uia. One exception, named here: the
 // SPB-063 probe's UIA3 call in C# (a different UI Automation client, compiled at run time), which PowerShell's Find-Uia
 // can't wrap; the probe only runs by hand on a throwaway.
+// Each exception is pinned by file, exact line and count: the line once in that file and nowhere else.
 const RAW_SEARCH_ALLOWED = new Map([
-  ["skills/autonomous/scripts/uia.ps1", ["      $found = @($el.FindAll($scope, $cond))"]],
-  ["skills/autonomous/scripts/probe-background.ps1", ["    var el = root.FindFirst(TreeScope.TreeScope_Descendants, u.CreatePropertyCondition(30000, rid));"]],
+  ["skills/autonomous/scripts/uia.ps1", { line: "      $found = @($el.FindAll($scope, $cond))", count: 1 }],
+  ["skills/autonomous/scripts/probe-background.ps1", { line: "    var el = root.FindFirst(TreeScope.TreeScope_Descendants, u.CreatePropertyCondition(30000, rid));", count: 1 }],
 ]);
-test("no script in the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia", () => {
-  const files = pluginScripts();
-  assert.ok(files.length > 50, `the scan saw the plugin's scripts (${files.length})`);
-  const seen = [];
-  for (const p of files) {
-    const rel = path.relative(ROOT, p).split(path.sep).join("/");
-    const allowed = RAW_SEARCH_ALLOWED.get(rel) || [];
+// Any member named FindAll / FindFirst, in any case (PowerShell's member names aren't case-sensitive), quoted or not,
+// called or not: .FindAll(, .findall (, .FINDFIRST(, .FindAll.Invoke(, .'FindAll'(, ."FindFirst"(, $m = $e.FindAll.
+// Lines that are only a comment are skipped. Not caught (a known limit): a name built at run time ($e.$name(...),
+// InvokeMember, reflection).
+const RAW_SEARCH = /\.\s*['"]?find(all|first)\b/i;
+const isRawSearch = (l) => RAW_SEARCH.test(l) && !/^\s*(#|\/\/)/.test(l);
+// every raw search under `root` (a plugin folder) that the allow-list doesn't cover: [] when there is none
+function rawSearches(root, allowedList = RAW_SEARCH_ALLOWED) {
+  const problems = [], counts = new Map();
+  for (const p of pluginScripts(root)) {
+    const rel = path.relative(root, p).split(path.sep).join("/");
+    const allowed = allowedList.get(rel);
     const lines = fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n").split("\n");
     for (const [i, l] of lines.entries()) {
-      if (!/\.Find(All|First)\s*\(/.test(l) || /^\s*(#|\/\/)/.test(l)) continue;
-      if (allowed.includes(l)) { seen.push(rel); continue; }
-      assert.fail(`${rel}:${i + 1} searches outside Find-Uia: ${l.trim()}`);
+      if (!isRawSearch(l)) continue;
+      if (allowed && l === allowed.line) { counts.set(rel, (counts.get(rel) || 0) + 1); continue; }
+      problems.push(`${rel}:${i + 1} searches outside Find-Uia: ${l.trim()}`);
     }
   }
-  // each exception is still there (so the list can't go stale)
-  assert.deepEqual([...new Set(seen)].sort(), [...RAW_SEARCH_ALLOWED.keys()].sort());
+  // each exception is there exactly as often as pinned (so a copy of it can't hide, and the list can't go stale)
+  for (const [rel, a] of allowedList) {
+    if ((counts.get(rel) || 0) !== a.count) problems.push(`${rel}: the allowed line is there ${counts.get(rel) || 0} times, not ${a.count}`);
+  }
+  return problems;
+}
+test("no script in the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia", () => {
+  assert.ok(pluginScripts().length > 50, `the scan saw the plugin's scripts (${pluginScripts().length})`);
+  assert.deepEqual(rawSearches(ROOT), []);
 });
 
 test("the scan for raw searches catches the forms it is for", () => {
-  const raw = (l) => /\.Find(All|First)\s*\(/.test(l) && !/^\s*(#|\/\/)/.test(l);
-  assert.ok(raw("  $x = $main.FindAll($Desc, $Any)"));
-  assert.ok(raw("$AE::RootElement.FindFirst($Kids, $c)"));
-  assert.ok(raw("@($w.FindAll ($Desc, $Any))"));
-  assert.ok(!raw("  # $main.FindAll($Desc, $Any) was the old way"));
-  assert.ok(!raw("  Find-Uia $main $Desc $Any 'x'"));
+  for (const l of ["  $x = $main.FindAll($Desc, $Any)", "$AE::RootElement.FindFirst($Kids, $c)", "@($w.FindAll ($Desc, $Any))",
+    "$w.findall($Desc, $Any)", "$w.FINDFIRST($Desc, $c)", "$w.FindAll.Invoke($Desc, $Any)", "$w.'FindAll'($Desc, $Any)",
+    "$w.\"FindFirst\"($Desc, $c)", "$f = $w.FindAll; $f.Invoke($Desc, $Any)", "$w. FindAll($Desc, $Any)", "  x; $w.FindAll($Desc, $Any) # tail"]) {
+    assert.ok(isRawSearch(l), l);
+  }
+  for (const l of ["  # $main.FindAll($Desc, $Any) was the old way", "  // root.FindFirst(...) in C#", "  Find-Uia $main $Desc $Any 'x'", "Find-TopMenu $main 'Run'"]) {
+    assert.ok(!isRawSearch(l), l);
+  }
+});
+
+// The same scan on a copy of the plugin's scripts with each way around it put in: every one is reported.
+test("the scan fails on a copy of the plugin with a bypass in it (each form, a second allowed line, a moved one)", (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "uia-pin-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const copy = path.join(tmp, "plugin");
+  fs.cpSync(ROOT, copy, { recursive: true, filter: (s) => { const r = path.relative(ROOT, s).split(path.sep); return r[0] !== "test" && !r.includes("node_modules"); } });
+  assert.deepEqual(rawSearches(copy), [], "the clean copy passes");
+  const target = path.join(copy, "skills", "autonomous", "scripts", "convert-ui.ps1");
+  const clean = fs.readFileSync(target, "utf8");
+  const forms = ["$r = $main.findall($Desc, $Any)", "$r = $main.FINDFIRST($Desc, $Any)", "$r = $main.FindAll.Invoke($Desc, $Any)",
+    "$r = $main.'FindAll'($Desc, $Any)", "$r = $main.\"FindFirst\"($Desc, $Any)", "$f = $main.FindAll; $r = $f.Invoke($Desc, $Any)"];
+  for (const form of forms) {
+    fs.writeFileSync(target, `${clean}\n${form}\n`);
+    const p = rawSearches(copy);
+    assert.equal(p.length, 1, `${form}: ${JSON.stringify(p)}`);
+    assert.match(p[0], /^skills\/autonomous\/scripts\/convert-ui\.ps1:\d+ searches outside Find-Uia/);
+  }
+  // the allowed line copied into another file, and a second copy in its own file
+  const allowedLine = RAW_SEARCH_ALLOWED.get("skills/autonomous/scripts/uia.ps1").line;
+  fs.writeFileSync(target, `${clean}\n${allowedLine}\n`);
+  assert.match(rawSearches(copy).join("\n"), /convert-ui\.ps1:\d+ searches outside Find-Uia/);
+  fs.writeFileSync(target, clean);
+  const uia = path.join(copy, "skills", "autonomous", "scripts", "uia.ps1");
+  const uiaText = fs.readFileSync(uia, "utf8");
+  fs.writeFileSync(uia, `${uiaText}\nfunction Sneak($el) {\n${allowedLine}\n}\n`);
+  assert.deepEqual(rawSearches(copy), ["skills/autonomous/scripts/uia.ps1: the allowed line is there 2 times, not 1"]);
+  // and the allowed line gone (the list would go stale)
+  fs.writeFileSync(uia, uiaText.replace(allowedLine, "      $found = @(Find-Somewhere)"));
+  assert.deepEqual(rawSearches(copy), ["skills/autonomous/scripts/uia.ps1: the allowed line is there 0 times, not 1"]);
 });
 
 test("the Run menu is looked for in the main window's menus before the whole tree", () => {
@@ -127,7 +173,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
   assert.match(s, /elseif \(-not \$missedNow -and \(\(Get-Date\) - \$t0\)\.TotalSeconds -lt \$TimeoutSec -and -not \(& \$listening\) -and -not \(Test-StopEnabled 1\)\)/);
   assert.match(s, /# Time: the wait ends within -TimeoutSec plus about one UI Automation timeout/);
   // the Run menu, Run > Stop and its IsEnabled end in FAILED: with the plain message, not a bare exception
-  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 3);
+  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 4);   // and whether the menu opened (SPB-118)
   // and after a timeout the menu isn't collapsed (another 75 s and a bare COMException after FAILED:)
   assert.match(s, /\} finally \{ if \(-not \$timedOut\) \{ Close-Menu \$pat \} \}/);
 });
@@ -219,14 +265,16 @@ $out | ConvertTo-Json -Compress
 test("Find-Uia retries a query that timed out and returns what the next try finds", { skip: !win }, () => {
   const r = ps(harness("$out.found = @(Find-Uia (New-Fake 't','ok') $Desc $Any 'the Run menu')"));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.deepEqual(r.json, { found: ["a", "b"], calls: 2 });
 });
 
 test("Find-Uia gives up after $UiaTries tries with a TimeoutException that names what it looked for", { skip: !win }, () => {
   const r = ps(harness("$out.found = Find-Uia (New-Fake 't') $Desc $Any 'the Run menu'"));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.equal(r.json.calls, 2);
-  assert.equal(r.json.threw, "System.TimeoutException");
+  assert.equal(r.json.threw, "UiaGaveUpException", "a TimeoutException of Find-Uia's own type");
   assert.equal(r.json.isTimeout, true, "callers can tell it from a missing element with Test-UiaTimeout");
   assert.match(r.json.message, /didn't answer UI Automation while looking for the Run menu \(2 tries, 0x80131505 each time\)/);
   assert.match(r.json.message, /close any dialog, wait, and run this again/);
@@ -235,6 +283,7 @@ test("Find-Uia gives up after $UiaTries tries with a TimeoutException that names
 test("Find-Uia throws any other error at once, without retrying", { skip: !win }, () => {
   const r = ps(harness("$out.found = Find-Uia (New-Fake 'x','ok') $Desc $Any 'the Run menu'"));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.equal(r.json.calls, 1);
   assert.equal(r.json.threw, "System.Management.Automation.MethodInvocationException");
   assert.match(r.json.message, /not a timeout/);
@@ -248,6 +297,7 @@ test("Find-Uia filters inside the retried try, honours -First, and returns nothi
     $out.none = @(Find-Uia (New-Fake 'ok') $Desc $Any 'x' { $_ -eq 'zzz' }).Count
     $out.sorted = @(Find-Uia (New-Fake 'ok') $Desc $Any 'x' -sort { if ($_ -eq 'b') { 0 } else { 1 } })`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.deepEqual(r.json, { first: "a", filtered: ["b"], none: 0, sorted: ["b", "a"], calls: 4 });
 });
 
@@ -260,6 +310,7 @@ test("a property read that times out in a filter is retried through Read-Uia; a 
     $t2 = New-Tree 'c'; $t2.Kids[0].Stuck = $true
     $out.viaGetter = @(Find-Uia $t2 $Desc $Any 'x' { $_.Current.Name -eq 'c' }).Count`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.deepEqual(r.json, { viaRead: ["b"], findAllCalls: 2, viaGetter: 0, calls: 0 });
 });
 
@@ -270,7 +321,8 @@ test("a filter read that never answers ends in Find-Uia's named TimeoutException
     $out.findAllCalls = [FakeEl]::Calls
     try { Read-Uia $t.Kids[0] IsEnabled 'whether Run > Stop is enabled' } catch { $out.read = $_.Exception.Message; $out.readTimeout = Test-UiaTimeout $_ }`));
   assert.equal(r.code, 0, r.err);
-  assert.equal(r.json.findType, "System.TimeoutException");
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
+  assert.equal(r.json.findType, "UiaGaveUpException");
   assert.match(r.json.find, /looking for the Run menu \(2 tries, 0x80131505 each time\)/);
   assert.equal(r.json.findAllCalls, 2);
   assert.match(r.json.read, /^Studio Pro didn't answer UI Automation while reading whether Run > Stop is enabled \(0x80131505\)\.$/);
@@ -288,6 +340,7 @@ test("Read-Uia gives $null for an element that went away and for an unsupported 
     $p | Add-Member ScriptMethod FindAll { param($s, $c) $this.Kids }
     $out.kept = @(Find-Uia $p $Kids $Any 'the dialogs' { ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'x' } -tries 1 | ForEach-Object { $_.N })`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.deepEqual(r.json, { gone: true, unsupported: true, plain: "Information", goneIsTimeout: false, kept: ["Information"], calls: 0 });
 });
 
@@ -301,6 +354,7 @@ test("Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't 
     try { Invoke-Uia (New-Button 't') 'Run > Run Locally' } catch { $out.timeout = $_.Exception.Message; $out.type = $_.Exception.GetType().FullName }
     try { Invoke-Uia (New-Button 'x') 'OK' } catch { $out.other = $_.Exception.Message }`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.equal(r.json.pressed, true);
   assert.equal(r.json.type, "System.TimeoutException");
   assert.equal(r.json.timeout, "Studio Pro didn't answer UI Automation while pressing Run > Run Locally (0x80131505).");
@@ -334,6 +388,7 @@ test("Close-Menu never throws, and after a timeout doesn't try (so the first err
     $m.FindTimesOut = $true
     try { try { Find-Uia $m $Desc $Any 'Run > Stop' -First } catch { Close-Menu $m $_; throw } } catch { $out.seen = $_.Exception.Message }`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.equal(r.json.plain, 1);
   assert.equal(r.json.afterOther, 2);
   assert.equal(r.json.afterTimeout, 2);
@@ -348,6 +403,7 @@ test("Find-Uia's wait is the tries times one timeout plus the pauses (measured w
     $sw.Restart(); try { Find-Uia $t $Desc $Any 'x' -tries 1 } catch { $out.oneTry = $_.Exception.Message }; $out.oneTryMs = $sw.ElapsedMilliseconds
     $out.findAllCalls = [FakeEl]::Calls`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   // 2 x 300 ms + 1000 ms pause = 1600 ms; with the 75 s 11.17 timeout that is 2 x 75 + 1 = 151 s (worked out, not measured)
   assert.ok(r.json.twoTriesMs >= 1550 && r.json.twoTriesMs < 2600, `two tries took ${r.json.twoTriesMs} ms`);
   assert.ok(r.json.oneTryMs >= 280 && r.json.oneTryMs < 1000, `one try took ${r.json.oneTryMs} ms`);
@@ -362,6 +418,7 @@ test("Test-UiaTimeout knows the 11.17 timeout however PowerShell wraps it", { sk
     $out.wrapped = try { (New-Fake 't').FindAll($Desc, $Any) } catch { Test-UiaTimeout $_ }
     $out.other = Test-UiaTimeout (New-Object InvalidOperationException('no'))`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.deepEqual(r.json, { com: true, plain: true, wrapped: true, other: false, calls: 1 });
 });
 
@@ -398,6 +455,7 @@ test("Assert-Front goes on when the app's Studio Pro is in front; Front names a 
     try { Front } catch { $out.front = $_.Exception.Message }
     $real = [UiaFg]::Pid(); $out.realPid = ($real -eq 0) -or [bool](Get-Process -Id $real -ErrorAction SilentlyContinue)`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.equal(r.json.ui, "went on");
   assert.equal(r.json.runApp, "went on");
   assert.equal(r.json.locked, 2, "each takes the input lock first");
@@ -420,6 +478,7 @@ test("Get-Message reads the message through Read-Uia: a read that doesn't answer
       @((New-Object FakeEl 'Saved.'), (New-Object FakeEl 'OK'), (New-Object FakeEl 'Saved.')) }
     $out.fallback = Get-Message $d`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   assert.equal(r.json.plain, "The app was saved.");
   assert.equal(r.json.stuckType, "System.TimeoutException");
   assert.equal(r.json.stuck, "Studio Pro didn't answer UI Automation while reading the message of a dialog (0x80131505).");
@@ -442,6 +501,7 @@ test("the click helpers read where to click through Read-Uia: a read that doesn'
     try { Click-El $null $gone } catch { $out.elGone = $_.Exception.Message }
     try { Click-El $null $null } catch { $out.elNone = $_.Exception.Message }`));
   assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
   const named = "Studio Pro didn't answer UI Automation while reading where the element to click is (0x80131505).";
   assert.equal(r.json.pointType, "System.TimeoutException");
   assert.equal(r.json.pointStuck, named);
@@ -454,4 +514,70 @@ test("the click helpers read where to click through Read-Uia: a read that doesn'
   for (const [f, n] of [["ui.ps1", "Test-ClickPoint"], ["ui.ps1", "Click-At"], ["run-app-ui.ps1", "Click-El"], ["run-app-ui.ps1", "Line"]]) {
     assert.doesNotMatch(fn(f, n), /\.Current\.|GetCurrentPropertyValue/, `${f} ${n} reads through Read-Uia`);
   }
+});
+
+// SPB-118 review: a Find-Uia inside another one's filter that gives up ends the outer search at once (no outer retry),
+// naming the inner search; Read-Uia of no element is $null; the click helpers' other calls name a timeout
+test("a Find-Uia in a filter that gives up ends the outer search at once, naming the inner search", { skip: !win }, () => {
+  const r = ps(harness(`
+    $inner = New-Object FakeEl 'text'; $inner.FindTimesOut = $true
+    $outer = New-Tree 'row'
+    try { Find-Uia $outer $Desc $Any 'the row' { @(Find-Uia $inner $Desc $Any 'the text inside a row').Count -gt 0 } -First } catch {
+      $out.type = $_.Exception.GetType().FullName; $out.message = $_.Exception.Message; $out.isTimeout = Test-UiaTimeout $_ }
+    $out.findAllCalls = [FakeEl]::Calls
+    # a Read-Uia in the filter that times out is still the outer search's own timeout, and retried
+    $t = New-Tree 'a'; $t.Kids[0].StuckReads = 1; [FakeEl]::Calls = 0
+    $out.readRetried = @(Find-Uia $t $Desc $Any 'x' { (Read-Uia $_ Name) -eq 'a' }).Count
+    $out.readCalls = [FakeEl]::Calls`));
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
+  assert.equal(r.json.type, "UiaGaveUpException");
+  assert.equal(r.json.isTimeout, true);
+  assert.match(r.json.message, /^Studio Pro didn't answer UI Automation while looking for the text inside a row \(2 tries/);
+  // 1 outer search + the inner one's 2 tries; with the outer retrying it would be 2 + 4 = 6
+  assert.equal(r.json.findAllCalls, 3);
+  assert.equal(r.json.readRetried, 1);
+  assert.equal(r.json.readCalls, 2);
+});
+
+test("Read-Uia of no element is $null (as $null.Current.X was), and it reads a pattern property object too", { skip: !win }, () => {
+  const r = ps(harness(`
+    $out.nullEl = $null -eq (Read-Uia $null Name)
+    $out.nullElFilter = @(@($null, (New-Object FakeOdd 'ok', 'kept')) | Where-Object { Read-Uia $_ Name }).Count
+    $out.byObject = Read-Uia (New-Object FakeOdd 'ok', 'Expanded') ([Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty)
+    $s = New-Object FakeEl 'x'; $s.Stuck = $true
+    try { Read-Uia $s ([Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty) } catch { $out.objTimeout = $_.Exception.Message }`));
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
+  assert.equal(r.json.nullEl, true);
+  assert.equal(r.json.nullElFilter, 1);
+  assert.equal(r.json.byObject, "Expanded");
+  assert.match(r.json.objTimeout, /while reading an element's ExpandCollapsePatternIdentifiers\.ExpandCollapseStateProperty \(0x80131505\)/);
+});
+
+test("the click helpers' point, parent and id calls name a timeout and give $null for a gone element", { skip: !win }, () => {
+  const r = ps(harness(`
+    ${fn("uia.ps1", "Invoke-UiaCall")}
+    ${read("uia.ps1").match(/^function Get-UiaId.*$/m)[0]}
+    try { Invoke-UiaCall { throw (New-Object Runtime.InteropServices.COMException('Operation timed out.', -2146233083)) } "what is at 1,2" } catch { $out.timeout = $_.Exception.Message; $out.type = $_.Exception.GetType().FullName }
+    $out.gone = $null -eq (Invoke-UiaCall { throw (New-Object Windows.Automation.ElementNotAvailableException) } 'a parent')
+    try { Invoke-UiaCall { throw (New-Object InvalidOperationException('other')) } 'x' } catch { $out.other = $_.Exception.Message }
+    $out.idNull = $null -eq (Get-UiaId $null)
+    $out.idGone = $null -eq (Get-UiaId (New-Object FakeOdd 'gone', 'x'))`));
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
+  assert.equal(r.json.type, "System.TimeoutException");
+  assert.equal(r.json.timeout, "Studio Pro didn't answer UI Automation while reading what is at 1,2 (0x80131505).");
+  assert.equal(r.json.gone, true);
+  assert.match(r.json.other, /other/);
+  assert.equal(r.json.idNull, true);
+  assert.equal(r.json.idGone, true);
+  for (const f of ["ui.ps1", "run-app-ui.ps1", "run-app.ps1"]) {
+    const code = read(f).split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
+    assert.doesNotMatch(code, /\$AE::FromPoint|\.GetParent\(|\.GetRuntimeId\(|\.Current\.ExpandCollapseState/, `${f} calls them directly`);
+  }
+  const u = read("uia.ps1");
+  assert.match(u, /function Get-UiaAt\(\[int\]\$x, \[int\]\$y\) \{ Invoke-UiaCall \{ \$AE::FromPoint/);
+  assert.match(u, /function Get-UiaParent\(\$el\) \{ if \(\$null -eq \$el\) \{ return \$null \}; Invoke-UiaCall \{ \[Windows\.Automation\.TreeWalker\]::ControlViewWalker\.GetParent\(\$el\) \}/);
+  assert.match(u, /^# Limits \(SPB-118\)/m);
 });

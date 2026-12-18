@@ -162,7 +162,9 @@ test("a menu that stays shut says it didn't open; an open one without the item s
       function Find-TopMenu {
         $c = [pscustomobject]@{ Current = [pscustomobject]@{ ExpandCollapseState = $state } }
         $c | Add-Member ScriptMethod Expand { }; $c | Add-Member ScriptMethod Collapse { }
-        $m = [pscustomobject]@{ C = $c }; $m | Add-Member ScriptMethod GetCurrentPattern { param($x) $this.C }; $m }
+        $m = [pscustomobject]@{ C = $c }; $m | Add-Member ScriptMethod GetCurrentPattern { param($x) $this.C }
+        # the menus read its state through Read-Uia (SPB-118)
+        $m | Add-Member ScriptMethod GetCurrentPropertyValue { param($x) $state }; $m }
       foreach ($state in 'Collapsed', 'Expanded') { try { ${menu} } catch { $_.Exception.Message } }`]);
     assert.deepEqual(r.stdout.trim().split(/\r?\n/), ["the File menu didn't open, so X* couldn't be looked for", "File > X* not found"], `${lib} ${r.stderr}`);
   }

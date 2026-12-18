@@ -47,7 +47,7 @@ function Open-Menu($procId, [string]$menu, [string]$itemLike) {
   } catch { Close-Menu $ec $_; throw }
   if (-not $i) {
     # a menu that never opened has no items to find, which isn't the same as an item that isn't there
-    $shut = "$($ec.Current.ExpandCollapseState)" -eq 'Collapsed'
+    $shut = "$(Read-Uia $m ([Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty) "whether the $menu menu opened")" -eq 'Collapsed'
     Close-Menu $ec
     if ($shut) { throw "the $menu menu didn't open, so $itemLike couldn't be looked for" }
     throw "$menu > $itemLike not found"
@@ -98,9 +98,8 @@ function Click-El($p, $e, [switch]$Double) {
   $name = Read-Uia $e Name; $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
   # refuse unless the element itself (or something inside it) is what's at that point: an open menu or
   # popup over it would otherwise take the click
-  $at = $AE::FromPoint((New-Object Windows.Point($x, $y))); $want = $e.GetRuntimeId() -join '.'
-  $walk = [Windows.Automation.TreeWalker]::ControlViewWalker; $hitOk = $false
-  for ($a = $at; $a; $a = $walk.GetParent($a)) { if (($a.GetRuntimeId() -join '.') -eq $want) { $hitOk = $true; break } }
+  $at = Get-UiaAt $x $y; $want = Get-UiaId $e; $hitOk = $false
+  for ($a = $at; $a -and $want; $a = Get-UiaParent $a) { if ((Get-UiaId $a) -eq $want) { $hitOk = $true; break } }
   if (-not $hitOk) { throw "Something else is over '$name' at $x,$y ($(Line $at)); not clicking" }
   [M]::Click($x, $y); if ($Double) { Start-Sleep -Milliseconds 80; [M]::Click($x, $y) }
   "clicked '$name' at $x,$y"

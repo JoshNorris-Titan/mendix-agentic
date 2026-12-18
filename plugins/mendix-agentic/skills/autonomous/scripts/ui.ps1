@@ -51,7 +51,7 @@ function Invoke-Menu($p, [string]$menu, [string]$itemLike) {
   } catch { Close-Menu $ec $_; throw }
   if (-not $i) {
     # a menu that never opened has no items to find, which isn't the same as an item that isn't there
-    $shut = "$($ec.Current.ExpandCollapseState)" -eq 'Collapsed'
+    $shut = "$(Read-Uia $m ([Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty) "whether the $menu menu opened")" -eq 'Collapsed'
     Close-Menu $ec
     if ($shut) { throw "the $menu menu didn't open, so $itemLike couldn't be looked for" }
     throw "$menu > $itemLike not found"
@@ -234,9 +234,8 @@ function Test-ClickPoint($p, $e) {
   $r = Read-Uia $e BoundingRectangle 'where the element to click is'
   if (-not $r -or $r.IsEmpty -or $r.Width -eq 0) { throw "'$(Read-Uia $e Name)' isn't on screen" }
   $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
-  $at = $AE::FromPoint((New-Object Windows.Point($x, $y))); $want = $e.GetRuntimeId() -join '.'
-  $walk = [Windows.Automation.TreeWalker]::ControlViewWalker; $ok = $false
-  for ($a = $at; $a; $a = $walk.GetParent($a)) { if (($a.GetRuntimeId() -join '.') -eq $want) { $ok = $true; break } }
+  $at = Get-UiaAt $x $y; $want = Get-UiaId $e; $ok = $false
+  for ($a = $at; $a -and $want; $a = Get-UiaParent $a) { if ((Get-UiaId $a) -eq $want) { $ok = $true; break } }
   # UI Automation's hit test can report an element that real input passes through (seen in testing: over the App Explorer it
   # returned one fixed element for every point, yet a plain click expanded the tree). Then ask Windows which top-level
   # window a click there would actually reach, and accept it when that's the target's own window. A dialog or popup
@@ -246,17 +245,17 @@ function Test-ClickPoint($p, $e) {
   # inner windows the target isn't part of (they live in the main window, so Windows can't tell them apart).
   if (-not $ok) {
     $targetRoot = [IntPtr][int](Read-Uia $e NativeWindowHandle)
-    for ($a = $e; $a -and $targetRoot -eq [IntPtr]::Zero; $a = $walk.GetParent($a)) { $targetRoot = [IntPtr][int](Read-Uia $a NativeWindowHandle) }
+    for ($a = $e; $a -and $targetRoot -eq [IntPtr]::Zero; $a = Get-UiaParent $a) { $targetRoot = [IntPtr][int](Read-Uia $a NativeWindowHandle) }
     $ok = $targetRoot -ne [IntPtr]::Zero -and [BoxInput]::RootAt($x, $y) -eq [BoxInput]::RootOf($targetRoot)
     $mine = @{}
-    for ($a = $walk.GetParent($e); $ok -and $a; $a = $walk.GetParent($a)) {
-      $mine[$a.GetRuntimeId() -join '.'] = $true
+    for ($a = Get-UiaParent $e; $ok -and $a; $a = Get-UiaParent $a) {
+      $mine["$(Get-UiaId $a)"] = $true
       $ar = Read-Uia $a BoundingRectangle
       if ((Read-Uia $a IsScrollPatternAvailable) -and $ar -and -not $ar.IsEmpty -and -not $ar.Contains($x, $y)) { $ok = $false }
     }
     if ($ok) {
       $top = $AE::FromHandle([BoxInput]::RootOf($targetRoot))
-      $over = Find-Uia $top $Desc (Cond $AE::ControlTypeProperty $CT::Window) "Studio Pro's inner windows" { -not (Read-Uia $_ IsOffscreen) -and ($or = Read-Uia $_ BoundingRectangle) -and $or.Contains($x, $y) -and -not $mine[$_.GetRuntimeId() -join '.'] }
+      $over = Find-Uia $top $Desc (Cond $AE::ControlTypeProperty $CT::Window) "Studio Pro's inner windows" { -not (Read-Uia $_ IsOffscreen) -and ($or = Read-Uia $_ BoundingRectangle) -and $or.Contains($x, $y) -and -not $mine["$(Get-UiaId $_)"] }
       if ($over) { $ok = $false }
     }
   }

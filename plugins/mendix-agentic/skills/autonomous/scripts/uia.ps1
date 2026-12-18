@@ -2,6 +2,11 @@
 # and the UI Automation names only: it takes no input lock and drives nothing, so a read-only script (lib/sign-in-box.ps1)
 # can load it too. ui.ps1 and run-app-ui.ps1 load it (and take the lock); test/uia-find.test.mjs pins that no script in
 # the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia.
+# Limits (SPB-118): every call here is as bounded as the managed UI Automation client makes it. A frozen Studio Pro
+# times out (0x80131505, about 75 s a call); a busy one may be waited on as long as it stays busy, since this client
+# takes no time limit. Find-Uia bounds how many such waits a search makes, and names the one that ended it; the click
+# helpers' single calls (Get-UiaAt, Get-UiaParent, Get-UiaId) are never retried. Control-pattern reads other than
+# ExpandCollapseState (ValuePattern, TogglePattern, ScrollPattern .Current) are still made directly by their scripts.
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $AE = [Windows.Automation.AutomationElement]
 $Desc = [Windows.Automation.TreeScope]::Descendants
@@ -24,6 +29,17 @@ function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 # the whole 140 s until it answered (SPB-118). A hard limit per call needs UI Automation's COM client and its
 # TransactionTimeout: planning/reviews/SPB-118-evidence/hard-timeout-answer.txt.
 $UiaTries = 2; $UiaRetryMs = 1000
+# What Find-Uia throws once it has given up: a TimeoutException (Test-UiaTimeout knows it), of its own type so that a
+# Find-Uia inside another one's filter (a row that holds a text) ends the outer search at once, naming the inner one,
+# instead of the outer retrying it: nested retries would multiply the wait (SPB-118 review).
+if (-not ('UiaGaveUpException' -as [type])) {
+  Add-Type 'public class UiaGaveUpException : System.TimeoutException { public UiaGaveUpException(string m) : base(m) { } }' -WarningAction SilentlyContinue   # (it adds no members: a warning, kept off stdout)
+}
+function Test-UiaGaveUp($err) {
+  $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
+  for (; $e; $e = $e.InnerException) { if ($e -is [UiaGaveUpException]) { return $e } }
+  $null
+}
 function Test-UiaTimeout($err) {
   $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
   for (; $e; $e = $e.InnerException) {   # PowerShell wraps it in a MethodInvocationException
@@ -41,9 +57,15 @@ function Test-UiaGone($err) {
 # an element's property (Name, AutomationId, ControlType, IsEnabled, NativeWindowHandle, BoundingRectangle, IsOffscreen,
 # ...) through GetCurrentPropertyValue, a method, so a timeout is thrown (as a TimeoutException) instead of becoming $null.
 # An element that has gone away, and a property it doesn't support (UI Automation's NotSupported marker), give $null,
-# as the .Current getters did, so a filter drops it.
-function Read-Uia($el, [string]$prop, [string]$what = "an element's $prop") {
-  try { $v = $el.GetCurrentPropertyValue($AE::"$($prop)Property") } catch {
+# as the .Current getters did, so a filter drops it; so does no element at all ($null), as $null.Current.X did.
+# $prop is an AutomationElement property's short name ('Name'), or a property object such as
+# [Windows.Automation.ExpandCollapsePattern]::ExpandCollapseStateProperty.
+function Read-Uia($el, $prop, [string]$what = '') {
+  if ($null -eq $el) { return $null }
+  $p = if ($prop -is [Windows.Automation.AutomationProperty]) { $prop } else { $AE::"$($prop)Property" }
+  if ($null -eq $p) { throw "Read-Uia: UI Automation has no element property named '$prop'" }   # a misspelt name, not a timeout
+  if (-not $what) { $what = "an element's $(if ($prop -is [Windows.Automation.AutomationProperty]) { $prop.ProgrammaticName } else { $prop })" }
+  try { $v = $el.GetCurrentPropertyValue($p) } catch {
     if (Test-UiaGone $_) { return $null }
     if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while reading $what (0x80131505).")) }
     throw
@@ -68,9 +90,11 @@ function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null
       return $found
     } catch {
       if (-not (Test-UiaTimeout $_)) { throw }
+      # a Find-Uia in the filter already gave up after its own tries: pass that on, not retried here
+      $inner = Test-UiaGaveUp $_; if ($inner) { throw $inner }
       if ($n -ge $tries) {
         $times = if ($n -eq 1) { '1 try' } else { "$n tries, 0x80131505 each time" }
-        throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for $what ($times). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
+        throw (New-Object UiaGaveUpException("Studio Pro didn't answer UI Automation while looking for $what ($times). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
       }
       Start-Sleep -Milliseconds ($UiaRetryMs * $n)
     }
@@ -94,6 +118,22 @@ function Find-TopMenu($main, [string]$menu, [int]$tries = $UiaTries) {
   }
   Find-Uia $main $Desc $isMenu "the $menu menu" -First -tries $tries
 }
+
+# The other UI Automation calls the click helpers make: the element at a point, an element's parent, its runtime id.
+# One call each, never retried (a click aims at what is on screen now). They are as bounded as the UI Automation client
+# makes them, no more: a timeout becomes a TimeoutException that names the call, an element gone away gives $null.
+# Known limit: against a window that is busy rather than frozen the client may wait as long as it stays busy (see above).
+function Invoke-UiaCall([scriptblock]$call, [string]$what) {
+  try { & $call } catch {
+    if (Test-UiaGone $_) { return $null }
+    if (Test-UiaTimeout $_) { throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while reading $what (0x80131505).")) }
+    throw
+  }
+}
+function Get-UiaAt([int]$x, [int]$y) { Invoke-UiaCall { $AE::FromPoint((New-Object Windows.Point($x, $y))) } "what is at $x,$y" }
+function Get-UiaParent($el) { if ($null -eq $el) { return $null }; Invoke-UiaCall { [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($el) } "an element's parent" }
+# an element's runtime id as text ('42.1234.5'), $null for no element or one gone away
+function Get-UiaId($el) { $id = Read-Uia $el RuntimeId "an element's runtime id"; if ($null -ne $id) { $id -join '.' } }
 
 # The process that owns the window in front, from Windows itself (SPB-118). Not through UI Automation: the window in
 # front may be another program's, and a UI Automation read of a program that doesn't answer waits out the 75 s.
