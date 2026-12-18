@@ -67,8 +67,8 @@ const given = { app: opt("app"), modelPort: opt("model-port") === undefined ? un
 // held from the pick until this workspace is listed, so setups running at once can't take the same port
 const lock = lockMachine();
 process.on("exit", () => lock.release());
-// the lock's time is kept fresh through the long steps (each workspace read, each list entry pruned), so only a setup
-// that died leaves one over a minute old
+// the lock's time is kept fresh through the long steps (each workspace read, each list entry pruned), so one over a
+// minute old is almost always a setup that died (unless a single step, such as one hung share, took over a minute)
 const picked = pickIds({ ws, project, prev, given, tick: lock.refresh });
 lock.refresh();
 if (lock.why) picked.warn.push(`setup ran without the machine's setup lock (${lock.why}), so another setup running at the same moment could have picked the same port; the workspace doctor would show it`);

@@ -86,7 +86,9 @@ export function listWorkspace(ws, localAppData = process.env.LOCALAPPDATA) {
 // Returns { release, refresh, why }: why is set when it ran without the lock (no LOCALAPPDATA, a folder it can't write, a
 // wait past waitMs), which is never a reason to stop. refresh() sets the lock's time to now while it is still this
 // setup's own (a no-op otherwise): setup.mjs calls it between its long steps (each workspace it reads, each list entry
-// it prunes; a share that doesn't answer takes seconds each), so a lock over staleMs old really is a setup that died.
+// it prunes; a share that doesn't answer takes seconds each), so a lock over staleMs old is almost always a setup that
+// died. The exception: one step that alone takes over staleMs (a single folder on a share that hangs that long), after
+// which another setup can take a live setup's lock over.
 // The lock holds a token of its own (pid and a random part). The lock is only ever removed while holding a second,
 // short-lived lock, setup.lock.break, and only after reading it again under that lock: by its owner (release(), when
 // the token is still its own) or by a waiter taking over a stale one (the same token it judged stale). So two setups

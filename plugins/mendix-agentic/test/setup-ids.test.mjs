@@ -479,7 +479,8 @@ test("the setup lock as autonomous/SKILL.md describes it: an old one taken over 
   const skill = fs.readFileSync(path.join(path.dirname(SETUP), "..", "SKILL.md"), "utf8").replace(/\r?\n/g, " ");
   assert.doesNotMatch(skill, /killed mid-run leaves its lock, so the next setup waits 30 s/);
   assert.match(skill, /waits up to 30 s for the one holding the lock, then runs without it/);
-  assert.match(skill, /A running setup keeps its lock's time fresh between its steps, so a lock over a minute old is a setup that was killed mid-run, and the next setup takes it over at once/);
+  assert.match(skill, /A running setup keeps its lock's time fresh between its steps, so a lock over a minute old is almost always a setup that was killed mid-run, and the next setup takes it over at once \(the exception: a single step that takes over a minute, such as reading one folder on a share that doesn't answer, can let another setup take a live setup's lock\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(path.dirname(SETUP), "setup-ids.mjs"), "utf8"), /really is a setup that died/);
   const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
   const p = parent();
   try {
@@ -506,7 +507,7 @@ test("the setup lock as autonomous/SKILL.md describes it: an old one taken over 
 });
 
 // SPB-196/207 review: a running setup keeps its lock's time fresh through its long steps (each workspace it reads, each
-// list entry it prunes), so a lock over a minute old is only ever a setup that died; refresh never touches a lock that
+// list entry it prunes), so a lock over a minute old is almost always a setup that died; refresh never touches a lock that
 // was taken over
 test("the setup lock: refresh keeps a held lock from going stale, and leaves a taken-over one alone; the long steps tick", async () => {
   const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
