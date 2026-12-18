@@ -16,12 +16,23 @@ const win = process.platform === "win32";
 const opts = { skip: !win, timeout: 120000 };
 let root, exe, n = 0;
 
+// SPB-209: the list of running Studio Pros is only this run's stand-ins (those under its own temp folder). Another test
+// run's stand-in, or a Studio Pro elevated or exiting whose path and command line can't be read, would otherwise make
+// a lock this run expects to be stale look as if it may be held. A test that stands in its own Get-CimInstance replaces
+// this one (the last defined wins).
+const onlyOurs = () => `function Get-CimInstance { [CmdletBinding()] param([Parameter(Position = 0)]$ClassName, $Filter)
+  $all = @(CimCmdlets\\Get-CimInstance @PSBoundParameters)
+  if ($Filter -like 'Name=*') { $all | Where-Object { "$($_.ExecutablePath)".StartsWith('${root}\\', [StringComparison]::OrdinalIgnoreCase) } } else { $all } }`;
 // ended at the limit: on the old code a stopped stand-in means waiting 5 minutes for its lock
 function ps(lines, timeout = 60000) {
-  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", [`. '${CORE}'`, "$script:ProcessQueryPauseSeconds = 0", ...lines].join("\n")], { encoding: "utf8", timeout });
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", [`. '${CORE}'`, "$script:ProcessQueryPauseSeconds = 0", onlyOurs(), ...lines].join("\n")], { encoding: "utf8", timeout });
   return { status: r.status, out: r.stdout + r.stderr };
 }
-const app = () => { const dir = path.join(root, `app ${++n}`); fs.mkdirSync(dir); const mpr = path.join(dir, "App.mpr"); fs.writeFileSync(mpr, ""); return { mpr, lock: `${mpr}.lock` }; };
+// SPB-209: Studio Pro's lock check counts any running Studio Pro whose command line names an .mpr of the same file name,
+// so every app's file name carries this run's own id: a stand-in another test run (on this machine, at the same time)
+// started can't be taken for one of this run's
+const run = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+const app = () => { const dir = path.join(root, `app ${++n}`); fs.mkdirSync(dir); const mpr = path.join(dir, `App ${run} ${n}.mpr`); fs.writeFileSync(mpr, ""); return { mpr, lock: `${mpr}.lock` }; };
 const writeLock = (a, pid) => { fs.writeFileSync(a.lock, JSON.stringify({ SessionId: "left-by-a-crash", ProcessId: pid })); const old = new Date(Date.now() - 3600e3); fs.utimesSync(a.lock, old, old); };
 const deadPid = () => spawnSync(process.execPath, ["-e", ""]).pid;
 // a running process that refuses to say whether it has exited, as the crash's did: a Windows service's or session's

@@ -43,10 +43,16 @@ function fixture({ auto = AUTO, projectText } = {}) {
   return { root, ws, mpr, local, config };
 }
 
+// SPB-213: Windows PowerShell finds its own local folder from USERPROFILE, not LOCALAPPDATA. When a test points USERPROFILE
+// at a folder with no AppData\Local in it (or at no full path), that folder comes back empty and PowerShell writes its
+// module cache to Microsoft\Windows\PowerShell\ModuleAnalysisCache under the folder it was started in. So the cache goes
+// in the fixture's folder by name, and PowerShell starts there (a "C:rel" USERPROFILE resolves under it too).
+const own = (f) => ({ PSModuleAnalysisCachePath: path.join(f.root, "ModuleAnalysisCache") });
+
 function whatIf(f, app, env = {}) {
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", app, "-Config", f.config, "-WhatIf"],
     // the switch keeps a Studio Pro open on this machine (an elevated one included) from changing the results
-    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...env } });
+    { encoding: "utf8", cwd: f.root, env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...own(f), ...env } });
   return { status: r.status, out: r.stdout + r.stderr };
 }
 
@@ -216,9 +222,9 @@ test("a ~/ entry with USERPROFILE empty or unset stops with one line naming USER
     assert.equal(empty.status, 1, empty.out);
     assert.match(empty.out, /^open-app: USERPROFILE isn't set to a full path \(''\), so home's '~\/Real Project\/main\/App\.mpr' in .* can't be resolved; run from a normal Windows session, or set USERPROFILE\s*$/);
     // unset inside the PowerShell session that runs the script (powershell.exe refills it from the profile at start)
-    const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1" };
+    const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1", ...own(f) };
     const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
-      `Remove-Item Env:USERPROFILE -ErrorAction SilentlyContinue\n& '${script}' -App home -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`], { encoding: "utf8", env });
+      `Remove-Item Env:USERPROFILE -ErrorAction SilentlyContinue\n& '${script}' -App home -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`], { encoding: "utf8", cwd: f.root, env });
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /open-app: USERPROFILE isn't set to a full path/);
     assert.doesNotMatch(r.stdout + r.stderr, /Cannot bind argument|ParameterBindingValidationException/);
@@ -230,8 +236,10 @@ test("a ~/ entry with USERPROFILE empty or unset stops with one line naming USER
     const folder = whatIf(f, "homeOnly", { USERPROFILE: f.root });
     assert.equal(folder.status, 1, folder.out);
     assert.match(folder.out, /homeOnly's \.mpr isn't at/);
-    // review round 3: relative to a drive's current folder ("C:rel") or with no drive ("\foo") isn't a full path
-    for (const h of ["C:rel", "\\foo"]) {
+    // review round 3: relative to a drive's current folder ("C:rel") or with no drive ("\foo") isn't a full path.
+    // SPB-213: the drive-less one names a folder inside the fixture, as "\foo" made the drive's own \foo\AppData\Roaming
+    const noDrive = path.join(f.root, "foo").slice(path.parse(f.root).root.length - 1);
+    for (const h of ["C:rel", noDrive]) {
       const bad = whatIf(f, "home", { USERPROFILE: h });
       assert.equal(bad.status, 1, bad.out);
       assert.match(bad.out, /^open-app: USERPROFILE isn't set to a full path \('.*'\), so home's '~\/Real Project\/main\/App\.mpr'/m, h);
@@ -280,7 +288,7 @@ test("apps.json opens each .mpr from one entry only", () => {
 function whatIfWithProcs(f, app, procs, extraEnv = {}) {
   const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; ExecutablePath = ${p.exe ? `'${p.exe}'` : "$null"}; CommandLine = $null }`).join(", ");
   const cmd = `function Get-CimInstance { @(${list}) }\n& '${script}' -App '${app}' -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`;
-  const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_FREE_RAM_GB: "64", ...extraEnv };
+  const env = { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_FREE_RAM_GB: "64", ...own(f), ...extraEnv };
   delete env.SPB_OPEN_APP_SKIP_PROCESS_CHECK;
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env });
   return { status: r.status, out: r.stdout + r.stderr };
