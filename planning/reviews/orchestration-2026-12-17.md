@@ -248,3 +248,22 @@ Left out: SPB-201, 203 (need Josh's sign-in); SPB-075, 200 (wait on a real event
 - SPB-217/218 round 3 (3e1cd68): guard walks up to the .mpr folder; doc exception; known limits in the header. Merged into main (open-app.test.mjs conflict: kept both sides; planning tests 66/66). Filed SPB-234 (lisp list-documents read?).
 - RELEASED mendix-agentic 2.38.0 / starter 2.3.5 at a0d22ec (main, release, both tags; ls-remote checked). Suites on the release tree: agentic 1028/1034 0 fail 6 skipped, starter 16/16, planning 66/66 (wave4-evidence/). Closed SPB-217, 218, 223, 224, 225, 226, 227. Notes review running.
 - 2.38.0 notes review (no context): numbers and settings accurate. Fixed on main: scripts.md said a second launch waits 10 min (now 30) and the note admits it; session-start 5-min ping added as a known limit (SPB-235 filed); 52-min hands-off+model-service worst case; missing keepInCheckout limit; Get-StartedSince test wording; starter 'at worst about 46, 50 with the model service'.
+
+## Wave 5 (2026-12-18)
+
+Approved by Josh: "yes go ahead with all of it" (agents A-D, SPB-230 branch-then-update on box 1, SPB-231 prune merged worktrees on box 1).
+
+| Agent | Tickets | Lane |
+|---|---|---|
+| A | SPB-235, 233, 232 | worktree; no Studio Pro |
+| B | SPB-228 | worktree; no Studio Pro (blocked-window fixture) |
+| C | SPB-229, 234 | worktree; the only Studio Pro lane: ameristar-1117 (11.17.0, 7800) on box 2 |
+| D | SPB-132 | worktree; starter + approvals; no Studio Pro |
+| me | SPB-230, 231 | studio-box-1 via the laptop |
+
+Release planned: mendix-agentic 2.39.0, mendix-starter 2.3.6.
+Titan Time (pid 3396) is not touched.
+
+### Log
+- SPB-230 done: box 1 Talon changes on local branch box1-uncommitted-2026-12-18 (e238ef8), main ff to 2f990f5 via bundle from box 2.
+- SPB-231 done: box 1's 11 merged clean worktrees removed. Box 2's 22 merged clean ones: prune after wave-5 agents finish (the 4 locked ones are theirs).

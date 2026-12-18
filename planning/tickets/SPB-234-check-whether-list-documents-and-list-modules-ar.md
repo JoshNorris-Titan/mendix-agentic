@@ -2,7 +2,7 @@
 id: SPB-234
 title: Check whether list-documents and list-modules are reads in 11.17 lisp scripts
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

@@ -1,0 +1,17 @@
+studio-box-1, C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic (main 8edd9a59), 2026-12-18
+Survey: for each worktree, branch, git status --porcelain count, and rev-list --count origin/main..HEAD
+  mai-sb-fix (sb-laptop-tickets) dirty=0 unmerged=0, and 10 x .claude/worktrees/agent-* all dirty=0 unmerged=0
+Removed each with git worktree remove, then git branch -d (refuses unmerged branches):
+  Deleted branch sb-laptop-tickets (was 719378bc)
+  Deleted branch worktree-agent-a195bea50ace03f6f (was 55492c99)
+  Deleted branch worktree-agent-a1e2c2310dc0a3f4e (was f1654945)
+  Deleted branch worktree-agent-a2c44cbad13e3111c (was 5eae5b16)
+  Deleted branch worktree-agent-a3bb31f1e3aab797e (was 666fc72d)
+  Deleted branch worktree-agent-a46efcfbf49ced920 (was 76d4314c)
+  Deleted branch worktree-agent-a4b1de500b4bca2f1 (was 7e2cf31f)
+  Deleted branch worktree-agent-a50c0a8cb7fd9d3c3 (was 26d80508)
+  Deleted branch worktree-agent-a6f38b293fb09b108 (was 75d39493)
+  Deleted branch worktree-agent-ac790068730fc4e82 (was d6649be4)
+  Deleted branch worktree-agent-af78347784bb54288 (was 44f10b33)
+git worktree prune; an empty leftover folder agent-a8b1916abde17d2e6 (0 files) removed.
+After: git worktree list -> only C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic 8edd9a59 [main]; .claude\worktrees has 0 entries; mai-sb-fix folder gone.

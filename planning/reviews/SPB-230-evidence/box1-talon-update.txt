@@ -1,0 +1,12 @@
+studio-box-1, C:\Users\Josh\Mendix\Talon Scheduler, 2026-12-18 (run over ssh codingjosh -> studio-box-1)
+Before: main at c6427d5, M .claude/mendix-project.json, M .claude/settings.json, ?? services/talon-optimizer/tests/conftest.py, ?? .claude/mendix-project.json.before-spb-219
+Box 1 cannot fetch from GitHub over SSH ("no oauth token found ... Authentication failed"), so the missing commits came as a bundle
+made on studio-box-2 (git bundle create talon-c6427d5-main.bundle c6427d5..main; box 2 main = origin/main = 2f990f5).
+  git bundle verify -> "C:/Users/josh52/talon.bundle is okay"
+  git switch -c box1-uncommitted-2026-12-18; git add the 3 files; commit -> [box1-uncommitted-2026-12-18 e238ef8] 3 files changed, 121 insertions(+), 3 deletions(-)
+  git switch main; git fetch <bundle> main:refs/remotes/origin/main -> c6427d5..2f990f5
+  git merge --ff-only origin/main -> .claude/mendix-project.json | 2 +-
+After: main at 2f990f5 (SPB-148 review port 8812); status: only ?? .claude/mendix-project.json.before-spb-219 (backup kept)
+  mendix-project.json:30  "reviewPort": 8812,
+Branch box1-uncommitted-2026-12-18 (e238ef8) is local to box 1 only; not pushed.
+No Studio Pro was open on the Talon app (only 11.12.6, pid 8336, Titan Time; not touched).

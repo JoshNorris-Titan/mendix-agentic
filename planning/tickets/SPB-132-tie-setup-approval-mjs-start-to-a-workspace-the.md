@@ -2,7 +2,7 @@
 id: SPB-132
 title: Tie setup-approval.mjs start to a workspace the starter is still setting up
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

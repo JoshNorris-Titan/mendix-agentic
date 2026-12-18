@@ -2,7 +2,7 @@
 id: SPB-233
 title: Session start warns when the session runs from the Mendix checkout instead of the workspace
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

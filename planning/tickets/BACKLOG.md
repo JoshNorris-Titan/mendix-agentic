@@ -3,19 +3,28 @@
 
 # Backlog
 
-_234 tickets, 19 open._
+_234 tickets, 17 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 19 |
-| done | 180 |
+| backlog | 10 |
+| in-progress | 7 |
+| done | 182 |
 | cancelled | 35 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | in-progress | P2 | S |
+| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | in-progress | P3 | S |
+| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | in-progress | P3 | S |
+| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | in-progress | P3 | S |
+| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | in-progress | P3 | S |
+| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | in-progress | P3 | S |
+| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
 
 ## Ready to pick up
 
@@ -222,7 +231,7 @@ _cancelled · 0/9 done_
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | done | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | done | P3 | S |
-| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | backlog | P2 | S |
+| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | in-progress | P2 | S |
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | done | P3 | S |
@@ -283,14 +292,14 @@ _cancelled · 0/9 done_
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | done | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | done | P3 | S |
 | [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | done | P3 | S |
-| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | backlog | P3 | S |
-| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | backlog | P3 | S |
-| [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | backlog | P3 | S |
-| [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | backlog | P3 | S |
-| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | backlog | P3 | S |
-| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | backlog | P3 | S |
-| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | backlog | P3 | S |
-| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | backlog | P3 | S |
+| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | in-progress | P3 | S |
+| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | in-progress | P3 | S |
+| [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | done | P3 | S |
+| [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | done | P3 | S |
+| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | in-progress | P3 | S |
+| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | in-progress | P3 | S |
+| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | in-progress | P3 | S |
+| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
 
 ## Closed
 
@@ -511,3 +520,5 @@ _cancelled · 0/9 done_
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | done | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | done | P3 | S |
 | [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | done | P3 | S |
+| [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | done | P3 | S |
+| [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | done | P3 | S |

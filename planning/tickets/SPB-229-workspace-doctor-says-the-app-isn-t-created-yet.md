@@ -2,7 +2,7 @@
 id: SPB-229
 title: "Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout"
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
