@@ -1,0 +1,8 @@
+✔ present: the probe found the Sign In window (27.7296ms)
+✔ absent: Studio Pro open, no box (a single window comes back from PowerShell as a string) (0.4728ms)
+✔ failed: every way the look can fail is 'failed', never 'absent' (0.3515ms)
+✔ only signIn === true is present; a missing or non-boolean signIn is 'failed', never present or absent (0.2782ms)
+✔ the CLI with no .mpr prints its usage and exits 2 (284.7467ms)
+✔ the refusal names what to do (0.2937ms)
+✔ the probe is read-only: no pattern invoked, no key, click, focus, window message or close, and no input lock (1.0557ms)
+✔ a recorded answer from Studio Pro 11.17 parses to what it showed (11.2446ms)

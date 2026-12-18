@@ -686,3 +686,4 @@ KEPT: no new video was saved, so the last run's files for rerun are back in plac
 lag-cut: lag 0.092 s, timed at the card fade
 ✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (22444.1039ms)
 ℹ lag-cut: passed on recording 1 of 3
+✔ the title card stays its old length in the video when the browser's answer is slow (SPB-211) (60574.3278ms)
