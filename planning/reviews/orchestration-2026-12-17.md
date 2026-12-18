@@ -106,3 +106,10 @@ The orchestrator does Talon Scheduler's port setting itself (SPB-148), then the 
 - Release tests on main with the 2.35.0 changes: 1026 tests, 1019 pass, 1 fail (SPB-172 recorder lag, passes alone: SPB-198), 6 skipped.
 - CLOSED SPB-112, 120, 133, 135, 140, 144, 148, 150, 190 after release 2.35.0 / starter 2.3.2 (55dfbec; main, release and both tags at 55dfbec). No open ticket invalidated. Changelog review running.
 - Release-notes review (fresh agent): 10 corrections + missing lines; applied to CHANGELOGs and CLAUDE.md on main. Two suite-doc errors ticketed as SPB-207 (next release).
+
+## Wave 2 (2026-12-17, evening)
+Josh: "choose a batch of tickets that are not features … up to 15 that you can do now". Picked: SPB-206, 207, 194, 195, 196, 198, 199
+(bugs) and 143, 131, 139, 129, 122, 128, 147, 113 (chores/tasks). Left out: stories, tickets waiting on Josh (201, 202, 203, 197 needs
+delete OK, 200 needs sign-in), studio-box-1 work (204; SSH refused), larger Studio Pro investigations (075, 116, 118, 121, 136, 205).
+First-wave answers carry over (SSH to laptop; Titan Time closed only normally if nothing unsaved; one release at end; move release).
+Triage agent running.
