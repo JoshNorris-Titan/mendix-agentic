@@ -12,3 +12,29 @@ lock: throwaway is held by studiopro pid 14212
 mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
 exit 0
 2026-12-18T00:30:27 started task 'SPB-206 proof normal-level open' (RunLevel Limited, Interactive)
+== 3. normal-level launch beside it: a Limited, Interactive task (as the sign-in opener runs) ran planning\tools\open-app.ps1 -App throwaway-1126-b; its output is normal-level-launch.txt. It read pid 14212's path and opened beside it, exit 0. Task removed.
+== 4. state (2026-12-18T00:36:21)
+one-off start tasks left: 0
+pid 3396 [Titan Time (Main line ('main'), Git)] | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" --web-server-port=8782 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\Josh\Mendix\Titan Time\main\Titan Timee.mpr" 
+pid 14212 [SPB Throwaway (Main line ('main'), private server, Git)] | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" --enable-automation-mode --web-server-port=8797 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr" 
+pid 2964 [SPB Throwaway (Main line ('main'), private server, Git)] | "C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe" --web-server-port=8806 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\Mendix\spb-throwaway-b\SPB Throwaway.mpr" 
+-- which-app (run in C:\Users\Josh\Mendix\Titan Time)
+== Titan Time: C:\Users\Josh\Mendix\Titan Time\main
+  ok    main is open in Studio Pro, pid 3396
+  ok    port 7782 is served by that same Studio Pro
+  ok    the app has Main, Core, Titan_Theme
+  ok    /theme/web/_instance-id.scss says "instance: main"
+PROVEN
+exit 0
+-- which-app (run in C:\Users\josh52\Mendix\spb-throwaway)
+== SPB Throwaway: C:\Users\josh52\Mendix\spb-throwaway
+  ok    . is open in Studio Pro, pid 14212
+  ok    port 7796 is served by that same Studio Pro
+PROVEN
+exit 0
+-- which-app (run in C:\Users\josh52\Mendix\spb-throwaway-b)
+== SPB Throwaway second copy (SPB-093): C:\Users\josh52\Mendix\spb-throwaway-b
+  ok    . is open in Studio Pro, pid 2964
+  ok    port 7805 is served by that same Studio Pro
+PROVEN
+exit 0

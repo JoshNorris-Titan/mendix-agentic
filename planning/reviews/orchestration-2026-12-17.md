@@ -124,3 +124,4 @@ Launched 6 agents (all background): A setup/docs/mx (195,196,207,113), B timing 
 (206,199,122,147; the only Studio Pro lane; Titan Time closed only normally if needed for 206, reopened by its task), D restructure (128, no
 Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H laptop sb-run (194, over ssh, no repo commit).
 - F (docs) reported: 5748963 SPB-139, 84f4cdc SPB-143, 59d7410 SPB-129, dfd1772 SPB-131. Reviewer running. Follow-ups: reword revive notClosed message; planning/tools tests leave a ModuleAnalysisCache folder.
+- F review: no bugs; 4 overclaim fixes sent back (Save unproven, save prompt not always the cause, documentContent error/minimum unproven, test regex passes negation). Version bump finding = release (mine).
