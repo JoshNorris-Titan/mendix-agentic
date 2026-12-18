@@ -29,3 +29,16 @@ KEPT: no new video was saved, so the last run's files for rerun are back in plac
 lag-cut: lag 0.108 s, timed at the card fade
 ✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (21391.9859ms)
 ℹ lag-cut: passed on recording 1 of 3
+✔ the title card stays its old length in the video when the browser's answer is slow (SPB-211) (37218.1425ms)
+✔ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (55938.4466ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (13513.7938ms)
+✔ finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left (67494.5207ms)
+✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (53193.1372ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927855.1108
