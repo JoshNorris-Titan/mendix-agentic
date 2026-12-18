@@ -5,12 +5,12 @@
 // other agent are not affected.
 // From inside a Mendix checkout (SPB-218): a session whose project folder is the checkout, or any folder under it, has
 // its memory folder inside the app, so the note is refused unless the project keeps .claude in its checkout
-// (keepInCheckout). Which folder is the checkout, and the known limits, are lib/session-checkout.mjs's (review of
-// SPB-233: a workspace's settings decide; a stray .mpr in a parent folder no longer counts). Unlike session start's
-// warning, a workspace that is its own checkout (checkout ".") is refused too: its memory folder is inside the app.
+// (keepInCheckout). Which folder is the checkout, and the known limits, are lib/session-checkout.mjs's guardCheckout:
+// the nearest folder up holding an .mpr (SPB-218) or the checkout a workspace's settings name (SPB-233), so it never
+// refuses less than SPB-218 did. A workspace that is its own checkout (checkout ".") is refused too.
 import path from "node:path";
 import { readEvent, reply, projectDir } from "./lib.mjs";
-import { sessionCheckout } from "../lib/session-checkout.mjs";
+import { guardCheckout } from "../lib/session-checkout.mjs";
 import { readScript } from "../lib/lisp.mjs";
 
 const READ_ONLY = /(^|:)(model-reviewer|plan-critic|adjudicator)$/;
@@ -49,17 +49,16 @@ if (!resolved || !resolved.toLowerCase().startsWith(memory.toLowerCase())) {
 // SPB-218: a session run from the Mendix checkout, or a folder under it, has its memory folder inside the app, where a
 // commit would carry it. Refused, unless the project keeps .claude in its checkout on purpose (keepInCheckout). The check
 // is lib/session-checkout.mjs, shared with session start's warning (SPB-233).
-const found = sessionCheckout(projectDir(event));
+const found = guardCheckout(projectDir(event));
 if (found) {
-  const { root, checkout, kept } = found;
-  if (!kept) {
-    reply({
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: `BLOCKED: this session runs from the Mendix checkout (${checkout} holds the .mpr${checkout === root ? "" : `; the session's folder ${root} is inside it`}), so ${event.agent_type}'s memory folder would be inside the app and could be committed with it. Skip the memory note and report the finding instead; run sessions from the workspace folder.`,
-      },
-    });
-  }
+  const { root, checkout, inside, how, workspace } = found;
+  const what = how === "settings" && workspace ? `${checkout} is the app's checkout, as ${workspace}'s settings name it` : `${checkout} holds an .mpr`;
+  reply({
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: `BLOCKED: this session runs from the Mendix checkout (${what}${inside ? `; the session's folder ${root} is inside it` : ""}), so ${event.agent_type}'s memory folder would be inside the app and could be committed with it. Skip the memory note and report the finding instead; run sessions from the workspace folder.`,
+    },
+  });
 }
 process.exit(0);

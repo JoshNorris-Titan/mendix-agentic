@@ -1,9 +1,12 @@
 // Whether a session runs from inside the Mendix checkout instead of the workspace folder (SPB-218, SPB-233). Files a
 // session writes under its project folder (Claude Code's .claude/agent-memory/ among them) are then inside the app,
-// where a commit can carry them. Used by the reviewer guard (guard-reviewers.mjs, which refuses a memory note there)
-// and session start (session-start.mjs, which warns the main session). Read-only.
+// where a commit can carry them. Read-only. Three checks, for two users:
+//   - the reviewer guard (guard-reviewers.mjs, guardCheckout) refuses a memory note where SPB-218's rule (mprCheckout)
+//     finds a checkout OR the settings rule below (sessionCheckout) does: it never refuses less than SPB-218 did;
+//   - session start (session-start.mjs) warns where the settings rule finds one, or, failing that, where the session's
+//     own folder or its git repository's top holds an .mpr (plainAppCheckout).
 //
-// How the checkout is found (review of SPB-233: a stray .mpr must not make an unrelated folder read as a checkout):
+// How sessionCheckout finds the checkout (review of SPB-233: a stray .mpr must not make an unrelated folder read as a checkout):
 //   1. A workspace's settings decide. Going up from the session's folder (itself included), the first folder whose
 //      .claude/mendix-project.json reads and whose checkout (checkoutDir) is the session's folder or holds it, is the
 //      workspace, and that checkout is the one. A workspace that is its own checkout (checkout ".", as the throwaway
@@ -67,4 +70,56 @@ export function sessionCheckout(dir) {
     ownCheckout: key(checkout) === key(root) && fs.existsSync(path.join(root, SETTINGS_FILE)),
     kept: keeps(readSettings(checkout)),
   };
+}
+
+// SPB-218's rule, kept for the reviewer guard: the nearest folder up from the session's folder (itself included) that
+// holds an .mpr, kept when its own settings, or those of the folder just above whose checkout it is, keep .claude.
+export function mprCheckout(dir) {
+  if (!dir) return null;
+  const root = path.resolve(dir);
+  let checkout = null;
+  for (let d = root; ; d = path.dirname(d)) {
+    if (holdsMpr(d)) { checkout = d; break; }
+    if (path.dirname(d) === d) break;
+  }
+  if (!checkout) return null;
+  const parent = readSettings(path.dirname(checkout));
+  const theirs = parent && !parent.error && parent.checkoutDir && key(parent.checkoutDir) === key(checkout) ? parent : null;
+  return { root, checkout, inside: key(root) !== key(checkout), kept: keeps(readSettings(checkout)) || keeps(theirs) };
+}
+
+// The reviewer guard's check: what SPB-218's rule or the settings rule finds and doesn't keep, SPB-218's first (its
+// wording, "holds the .mpr", is then true), else null. `how` is "mpr" or "settings".
+export function guardCheckout(dir) {
+  const m = mprCheckout(dir);
+  if (m && !m.kept) return { ...m, how: "mpr" };
+  const c = sessionCheckout(dir);
+  if (c && !c.kept) return { ...c, how: "settings" };
+  return null;
+}
+
+// The top of the git repository holding `dir` (the nearest folder up with a .git in it), or null.
+function gitTop(root) {
+  for (let d = root; ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, ".git"))) return d;
+    if (path.dirname(d) === d) return null;
+  }
+}
+// A folder that is a workspace on its own terms: its settings read, and name another folder that holds an .mpr.
+function realWorkspace(dir) {
+  const s = readSettings(dir);
+  return !!s && !s.error && !!s.checkoutDir && key(s.checkoutDir) !== key(dir) && holdsMpr(s.checkoutDir);
+}
+// Session start's second look, when sessionCheckout found nothing (review round 2 of SPB-233): the session's own folder,
+// or the top of its git repository, holds an .mpr, so it plainly is an app (a second checkout beside the named one, a
+// checkout carrying settings of its own). Not when that folder is a real workspace (a stray .mpr at a workspace's top).
+export function plainAppCheckout(dir) {
+  if (!dir) return null;
+  const root = path.resolve(dir);
+  const top = gitTop(root);
+  const app = holdsMpr(root) ? root : top && holdsMpr(top) ? top : null;
+  if (!app || realWorkspace(app)) return null;
+  const parent = readSettings(path.dirname(app));
+  const theirs = parent && !parent.error && parent.checkoutDir && key(parent.checkoutDir) === key(app) ? parent : null;
+  return { root, checkout: app, inside: key(root) !== key(app), workspace: null, ownCheckout: false, kept: keeps(readSettings(app)) || keeps(theirs) };
 }

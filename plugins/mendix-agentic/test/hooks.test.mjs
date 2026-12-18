@@ -291,7 +291,7 @@ test("reviewer guard: a memory note is refused when the session runs from the Me
     const fromApp = { CLAUDE_PROJECT_DIR: w.app };
     const out = run("guard-reviewers.mjs", ev(appMem), fromApp);
     assert.equal(decision(out), "deny");
-    assert.match(out.hookSpecificOutput.permissionDecisionReason, /runs from the Mendix checkout .*holds the \.mpr.*run sessions from the workspace folder/);
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /runs from the Mendix checkout .*holds an \.mpr.*run sessions from the workspace folder/);
     // from the workspace, the checkout's memory folder isn't the reviewer's, and the workspace's own is allowed
     assert.equal(decision(run("guard-reviewers.mjs", ev(appMem), w.env)), "deny");
     assert.equal(run("guard-reviewers.mjs", ev(path.join(w.ws, ".claude", "agent-memory", "m", "MEMORY.md")), w.env), null);
@@ -309,7 +309,7 @@ test("reviewer guard: a memory note is refused when the session runs from the Me
     const subMem = path.join(sub, ".claude", "agent-memory", "mendix-agentic-model-reviewer", "MEMORY.md");
     const fromSub = run("guard-reviewers.mjs", ev(subMem), { CLAUDE_PROJECT_DIR: sub });
     assert.equal(decision(fromSub), "deny");
-    assert.ok(fromSub.hookSpecificOutput.permissionDecisionReason.includes(`(${w.app} holds the .mpr; the session's folder ${sub} is inside it)`), fromSub.hookSpecificOutput.permissionDecisionReason);
+    assert.ok(fromSub.hookSpecificOutput.permissionDecisionReason.includes(`(${w.app} holds an .mpr; the session's folder ${sub} is inside it)`), fromSub.hookSpecificOutput.permissionDecisionReason);
     fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfg, "utf8")), keepInCheckout: [".claude"] }));
     assert.equal(run("guard-reviewers.mjs", ev(subMem), { CLAUDE_PROJECT_DIR: sub }), null);
   } finally { w.done(); }
@@ -366,8 +366,10 @@ test("session start warns when the session runs from the Mendix checkout or a fo
     const wsStray = startIn(w.ws);
     assert.match(wsStray, /Mendix workspace: Demo/);
     assert.doesNotMatch(wsStray, IN_CHECKOUT);
-    // and the reviewer guard, which shares the check, lets the workspace's own memory note through
+    // the reviewer guard keeps SPB-218's rule there (a folder holding an .mpr), so it still refuses the memory note
     const note = { hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "mendix-agentic:model-reviewer", tool_input: { file_path: path.join(w.ws, ".claude", "agent-memory", "m", "MEMORY.md"), content: "x" } };
+    assert.equal(decision(run("guard-reviewers.mjs", note, w.env)), "deny");
+    fs.rmSync(path.join(w.ws, "old.mpr"));
     assert.equal(run("guard-reviewers.mjs", note, w.env), null);
     // nor a folder of the workspace beside the checkout
     fs.mkdirSync(path.join(w.ws, "docs"));
@@ -413,6 +415,44 @@ test("session start: a stray .mpr above a workspace or an ordinary folder says n
     assert.equal(startIn(path.join(lone, "javasource")), "", "not a git checkout: a folder under it says nothing");
     fs.mkdirSync(path.join(lone, ".git"));
     assert.match(startIn(path.join(lone, "javasource")), IN_CHECKOUT, "a git checkout: a folder under it warns");
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
+// review round 2 of SPB-233: the reviewer guard never refuses less than SPB-218's rule did, and session start warns
+// where the session's own folder, or its git repository's top, plainly is an app
+test("checkout folders the settings don't name: the guard refuses as SPB-218 did, session start warns where it is plainly an app", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "mx-r2-"));
+  try {
+    const mk = (p, c) => { const f = path.join(base, p); fs.mkdirSync(c === undefined ? f : path.dirname(f), { recursive: true }); if (c !== undefined) fs.writeFileSync(f, c); return f; };
+    const SF = path.join(".claude", "mendix-project.json");
+    const guard = (dir) => decision(run("guard-reviewers.mjs", { hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "mendix-agentic:model-reviewer", tool_input: { file_path: path.join(dir, ".claude", "agent-memory", "m", "MEMORY.md"), content: "x" } }, { CLAUDE_PROJECT_DIR: dir }));
+    const cases = [];
+    // a second git checkout beside the one the settings name
+    mk(path.join("ws", SF), JSON.stringify({ checkout: "main" })); mk("ws/main/App.mpr", ""); mk("ws/main/.git"); mk("ws/other/App2.mpr", ""); mk("ws/other/.git");
+    cases.push(["ws/other", "deny", true]);
+    // a checkout carrying settings of its own ({}) and no workspace above
+    mk(path.join("ws14", "main", SF), "{}"); mk("ws14/main/App.mpr", ""); mk("ws14/main/.git");
+    cases.push(["ws14/main", "deny", true]);
+    // a folder in a checkout that isn't a git repository (SVN): the guard refuses; session start can't tell it's an app
+    mk("svn/App.mpr", ""); mk("svn/.svn"); mk("svn/sub");
+    cases.push(["svn/sub", "deny", false]);
+    // a folder in a checkout with no .git under a workspace whose settings don't parse: the same
+    mk(path.join("ws8c", SF), "{ broken"); mk("ws8c/main/App.mpr", ""); mk("ws8c/main/sub");
+    cases.push(["ws8c/main/sub", "deny", false]);
+    // the checkout the settings name, and the workspace itself, for contrast
+    cases.push(["ws/main", "deny", true], ["ws", null, false]);
+    for (const [rel, refused, warned] of cases) {
+      const dir = path.join(base, rel);
+      assert.equal(guard(dir), refused, `guard in ${rel}`);
+      const out = startIn(dir);
+      assert.equal(IN_CHECKOUT.test(out), warned, `session start in ${rel}: ${out.slice(0, 300)}`);
+      if (warned && rel !== "ws/main") assert.ok(out.includes(`(${dir} is the app's checkout)`), out);
+    }
+    // the guard says what it found: an .mpr in the folder, or the checkout a workspace's settings name
+    const said = (dir) => run("guard-reviewers.mjs", { hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "mendix-agentic:model-reviewer", tool_input: { file_path: path.join(dir, ".claude", "agent-memory", "m", "MEMORY.md"), content: "x" } }, { CLAUDE_PROJECT_DIR: dir }).hookSpecificOutput.permissionDecisionReason;
+    assert.ok(said(path.join(base, "ws", "other")).includes(`(${path.join(base, "ws", "other")} holds an .mpr)`));
+    mk(path.join("wn", SF), JSON.stringify({ checkout: "apps/main" })); mk("wn/apps/main/sub");
+    assert.ok(said(path.join(base, "wn", "apps", "main", "sub")).includes(`(${path.join(base, "wn", "apps", "main")} is the app's checkout, as ${path.join(base, "wn")}'s settings name it; the session's folder ${path.join(base, "wn", "apps", "main", "sub")} is inside it)`));
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 

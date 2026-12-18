@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
-import { sessionCheckout } from "../lib/session-checkout.mjs";
+import { sessionCheckout, plainAppCheckout } from "../lib/session-checkout.mjs";
 
 export const LIMIT = 9500;
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "core.md");
@@ -53,16 +53,17 @@ export function gitRulesNote(dir) {
 }
 
 // SPB-233: a warning, or null, when the session's folder is the Mendix checkout or a folder inside it, instead of the
-// workspace (lib/session-checkout.mjs, the reviewer guard's own check: a workspace's settings name the checkout; with no
-// settings on the way up, only a folder that plainly is an app). Files the session writes there (Claude Code's
-// .claude/agent-memory/ among them) sit inside the app and can be committed with it. Not said when the project keeps
+// workspace (lib/session-checkout.mjs: a workspace's settings name the checkout; with no settings on the way up, only a
+// folder that plainly is an app; failing both, the session's own folder or its git repository's top holding an .mpr,
+// unless that folder is a real workspace). Files the session writes there (Claude Code's .claude/agent-memory/ among
+// them) sit inside the app and can be committed with it. Not said when the project keeps
 // .claude in its checkout on purpose (keepInCheckout), or at the top of a workspace that is its own checkout (checkout
 // ".", as the throwaway is; or a settings file there that doesn't parse, which session start reports instead).
 // `project`: the settings read from the session's folder, if any; without them the suite's rules weren't loaded either.
 // Known limit: a session started in the checkout doesn't read the workspace's .claude/settings.json, where the suite is
 // turned on, so this runs there only where the suite is turned on some other way (lib/session-checkout.mjs).
 export function checkoutNote(dir, project = null) {
-  const c = sessionCheckout(dir);
+  const c = sessionCheckout(dir) || plainAppCheckout(dir);
   if (!c || c.kept || c.ownCheckout) return null;
   const where = c.inside ? `${c.checkout} is the app's checkout; this session's folder ${c.root} is inside it` : `${c.checkout} is the app's checkout`;
   const ws = c.workspace ? `the workspace folder, ${c.workspace}` : "the workspace folder (the one with .claude/mendix-project.json, usually just above the checkout)";
