@@ -5,7 +5,8 @@
 // On: writes its own keys into the "autonomous" block of .claude/mendix-project.json (app id, review page port, model service port,
 // Studio Pro start-up switches, how commit.mjs commits, and whether the kickoff loads the plugin into the run's
 // sessions: for a workspace that doesn't enable it itself, so Josh's own sessions there never load it), keeping any
-// other key the block already has (reviewLink, runConfiguration), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
+// other key the block already has (reviewLink, runConfiguration; a reviewLink naming the old review port is dropped,
+// with a note, when the review port moves), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
 // work/tickets/, and checks the .gitignore keeps .claude/state/ (where runs, approvals and review pages live) out of
 // the backup. Tool permissions are left alone: kickoff.ps1 gives its unattended sessions the tools they need itself.
 // Both files are read before either is written, so a file that won't parse changes nothing.
@@ -88,7 +89,9 @@ project.autonomous = {
 // one naming another port (a forward, a proxy) is kept, with a note to check it
 if (typeof prev.reviewLink === "string" && prev.reviewPort !== undefined && Number(prev.reviewPort) !== project.autonomous.reviewPort) {
   let linkPort = null;
-  try { const u = new URL(prev.reviewLink); linkPort = u.port ? Number(u.port) : null; } catch {}
+  // a link written without a scheme ("localhost:8810") is read as http
+  const link = /^[a-z][a-z0-9+.-]*:\/\//i.test(prev.reviewLink.trim()) ? prev.reviewLink.trim() : `http://${prev.reviewLink.trim()}`;
+  try { const u = new URL(link); linkPort = u.port ? Number(u.port) : null; } catch {}
   if (linkPort === Number(prev.reviewPort)) {
     delete project.autonomous.reviewLink;
     picked.warn.push(`autonomous.reviewLink ${prev.reviewLink} named the old review port ${prev.reviewPort}, so it is removed: links now go to http://127.0.0.1:${project.autonomous.reviewPort}; set reviewLink again if the page is reached another way`);

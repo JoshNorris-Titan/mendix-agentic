@@ -424,6 +424,16 @@ test("a re-run keeps every autonomous key it doesn't set itself, and still updat
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(p.auto(w), { ...mine, reviewPort: 9102, runConfiguration: "Local two", other: { x: 1 } });
     assert.match(r.stdout, /autonomous\.reviewLink http:\/\/studio-box-1:9101\/ named the old review port 9101, so it is removed: links now go to http:\/\/127\.0\.0\.1:9102/);
+    // written without a scheme, it is read as http and goes the same way
+    extra({ reviewLink: "localhost:9102" });
+    r = p.setup(w, "--review-port", "9103");
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(p.auto(w).reviewLink, undefined);
+    assert.match(r.stdout, /autonomous\.reviewLink localhost:9102 named the old review port 9102, so it is removed: links now go to http:\/\/127\.0\.0\.1:9103/);
+    extra({ reviewLink: "studio-box-1:18810" });
+    r = p.setup(w, "--review-port", "9102");
+    assert.equal(p.auto(w).reviewLink, "studio-box-1:18810", "a scheme-less link to another port stays");
+    assert.match(r.stdout, /the review port moved from 9103 to 9102; autonomous\.reviewLink studio-box-1:18810 is kept/);
     // the same port given again changes nothing about the link
     extra({ reviewLink: "http://studio-box-1:9102" });
     r = p.setup(w, "--review-port", "9102");
