@@ -125,7 +125,9 @@ for (const [box, expect, match] of [["name", "present", "name"], ["text", "prese
 
 test("a Studio Pro that isn't responding is 'failed': the probe asks Windows before and after the look (SPB-224)", () => {
   const src = fs.readFileSync(path.join(PLUGIN, "lib", "sign-in-box.ps1"), "utf8").split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join("\n");
-  assert.match(src, /IsHungAppWindow/);
+  // the check is uia.ps1's (UiaHung, SPB-228), which it loads
+  assert.match(src, /\[UiaHung\]::Count\(\$p\.Id\)/);
+  assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "uia.ps1"), "utf8"), /IsHungAppWindow/);
   assert.match(src, /Assert-Responding 'before the look'[\s\S]*Find-Uia[\s\S]*Assert-Responding 'after the look'[\s\S]*ok = \$true/);
   const r = parseProbe({ status: 0, stdout: JSON.stringify({ ok: false, hung: true, error: "Studio Pro (pid 7) isn't responding before the look" }) });
   assert.equal(r.state, "failed");

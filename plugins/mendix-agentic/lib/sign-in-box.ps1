@@ -29,27 +29,9 @@ try {
   $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq $ProcessName } }
   if (-not $p) { Out-Result ([ordered]@{ ok = $false; error = "Studio Pro isn't open on $Mpr (no running $ProcessName in its lock file)" }) }
   # Windows' own "not responding" for the process's visible top-level windows (SPB-224): read from the window list,
-  # never through the window itself
-  if (-not ('SignInHung' -as [type])) {
-    Add-Type @'
-using System; using System.Runtime.InteropServices;
-public static class SignInHung {
-  delegate bool EnumProc(IntPtr h, IntPtr l);
-  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
-  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
-  public static int Count(int pid) {
-    int n = 0;
-    EnumProc f = (h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == (uint)pid && IsWindowVisible(h) && IsHungAppWindow(h)) n++; return true; };
-    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
-    return n;
-  }
-}
-'@
-  }
+  # never through the window itself (uia.ps1's UiaHung, which Find-Uia also checks before and after each search, SPB-228)
   function Assert-Responding($when) {
-    $n = [SignInHung]::Count($p.Id)
+    $n = [UiaHung]::Count($p.Id)
     if ($n) { Out-Result ([ordered]@{ ok = $false; hung = $true; error = "Studio Pro (pid $($p.Id)) isn't responding $when ($n of its windows not responding in Windows): it may be busy, so UI Automation can't tell whether the sign-in box is showing" }) }
   }
   Assert-Responding 'before the look'

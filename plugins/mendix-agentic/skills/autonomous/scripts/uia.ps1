@@ -30,7 +30,8 @@ function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 # TransactionTimeout: planning/reviews/SPB-118-evidence/hard-timeout-answer.txt. A busy WPF window can also give an
 # empty or PARTIAL answer, late (6 of 9 elements after 41 s), which no retry here catches; UIA3 failed at once with
 # 0x80131505 there. Costed in planning/reviews/SPB-225-evidence/notes.txt (same elements and speed; the cost is moving
-# every caller to the COM types): not done. lib/sign-in-box.ps1 asks Windows whether Studio Pro is responding instead.
+# every caller to the COM types): not done. Find-Uia asks Windows whether Studio Pro is responding instead, before and
+# after each search (Assert-UiaResponding, SPB-228), and gives up at once if it isn't.
 $UiaTries = 2; $UiaRetryMs = 1000
 # What Find-Uia throws once it has given up: a TimeoutException (Test-UiaTimeout knows it), of its own type so that a
 # Find-Uia inside another one's filter (a row that holds a text) ends the outer search at once, naming the inner one,
@@ -83,12 +84,47 @@ function Invoke-Uia($el, [string]$what = 'an element') {
     throw
   }
 }
+# Whether Windows counts the process behind a search as not responding (SPB-228, as lib/sign-in-box.ps1 did first in
+# SPB-224): a busy WPF window gives UI Automation empty or partial answers rather than a timeout, so Find-Uia asks
+# Windows before and after each search and throws its UiaGaveUpException if any visible top-level window of that
+# process is not responding. Asked of Windows only (user32 IsHungAppWindow over the window list): nothing is sent to
+# the window and no UI Automation call is made. The process comes from the element's runtime id, which the client holds
+# itself (42.<hwnd> for a window, 7.<pid>... for an element inside one; reading its ProcessId property instead waits
+# on the busy window), and from a ProcessId condition (a search of the desktop for Studio Pro's windows). Anything else
+# (a stand-in element in the tests, the desktop itself) is not checked. Windows counts a window as not responding only
+# once its thread has taken no messages for 5 s, so a block shorter than that, or one that started less than about 5 s
+# before the check, is not caught.
+function Get-UiaPids($el, $cond) {
+  $ids = @()
+  if ($el -is [Windows.Automation.AutomationElement]) {
+    $rid = try { $el.GetRuntimeId() } catch { $null }
+    if ($rid) { $ids += [UiaHung]::PidOf([int[]]$rid) }
+  }
+  $todo = @($cond)
+  for ($i = 0; $i -lt $todo.Count; $i++) {
+    $c = $todo[$i]
+    if ($c -is [Windows.Automation.PropertyCondition] -and $c.Property -eq $AE::ProcessIdProperty) { $ids += [int]$c.Value }
+    elseif ($c -is [Windows.Automation.AndCondition]) { $todo += @($c.GetConditions()) }
+  }
+  @($ids | Where-Object { $_ -gt 0 } | Sort-Object -Unique)
+}
+function Assert-UiaResponding($el, $cond, [string]$what, [string]$when) {
+  if ($el -isnot [Windows.Automation.AutomationElement] -and $cond -isnot [Windows.Automation.Condition]) { return }
+  foreach ($id in (Get-UiaPids $el $cond)) {
+    $n = [UiaHung]::Count($id)
+    if ($n) { throw (New-Object UiaGaveUpException("Studio Pro (pid $id) isn't responding $when looking for $what ($n of its windows not responding in Windows), so UI Automation can't be trusted to see it all. It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again.")) }
+  }
+}
 function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries, [scriptblock]$sort = $null) {
+  Assert-UiaResponding $el $cond $what 'before'
   for ($n = 1; ; $n++) {
     try {
       $found = @($el.FindAll($scope, $cond))
       if ($where) { $found = @($found | Where-Object $where) }
       if ($sort) { $found = @($found | Sort-Object $sort) }
+      # an answer given while it was busy may be empty or partial: ask again now (thrown on as a UiaGaveUpException,
+      # never retried, by the catch below)
+      Assert-UiaResponding $el $cond $what 'after'
       if ($First) { return ($found | Select-Object -First 1) }
       return $found
     } catch {
@@ -141,12 +177,37 @@ function Get-UiaId($el) { $id = Read-Uia $el RuntimeId "an element's runtime id"
 # The process that owns the window in front, from Windows itself (SPB-118). Not through UI Automation: the window in
 # front may be another program's, and a UI Automation read of a program that doesn't answer waits out the 75 s.
 # 0 when nothing is in front.
+# UiaHung, for Find-Uia's check (SPB-228; lib/sign-in-box.ps1 uses it too): Count(pid) is how many of a process's
+# visible top-level windows Windows counts as not responding; PidOf(runtime id) is the process behind an element's
+# runtime id (42.<hwnd>: the window's process; 7.<pid>...: that pid; 0 for the desktop and any other form).
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class UiaFg {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   public static int Pid() { IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return 0; uint pid; GetWindowThreadProcessId(h, out pid); return (int)pid; }
+}
+public static class UiaHung {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetDesktopWindow();
+  public static int Count(int pid) {
+    int n = 0;
+    EnumProc f = (h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == (uint)pid && IsWindowVisible(h) && IsHungAppWindow(h)) n++; return true; };
+    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
+    return n;
+  }
+  public static int PidOf(int[] rid) {
+    if (rid == null || rid.Length < 2) return 0;
+    if (rid[0] == 7) return rid[1];
+    if (rid[0] != 42) return 0;
+    IntPtr h = new IntPtr(rid[1]);
+    if (h == IntPtr.Zero || h == GetDesktopWindow()) return 0;
+    uint p; GetWindowThreadProcessId(h, out p); return (int)p;
+  }
 }
 '@
 function Get-ForegroundPid { [UiaFg]::Pid() }
