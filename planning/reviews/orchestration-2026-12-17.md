@@ -194,3 +194,9 @@ its files change).
   3. (Low) Read-Uia throws on a $null element where the old code gave $null; audit the call sites.
   4. (Low) click helpers' FromPoint, GetParent and GetRuntimeId, and Invoke-Menu's ExpandCollapseState, are still unbounded.
   The reviewer didn't run the blocked-window probe or the live Get-Message/sign-in-box checks.
+- B (210/211) review, partial (paused). To send to agent B on resume:
+  1. (Med, project rule "videos never longer") demo-lib.mjs:618-620: startAt = cardAt (browser time) but the hold sleep starts after p.evaluate returns, so a carded video is L longer (L = evaluate return delay). Fix: sleep Math.max(0, seconds*1000 - 450 - (Date.now() - drawn)); correct the comment.
+  2. (Low) capture.mjs cardLagIn ~147-161: card already showing at window start returns ~1.5 instead of null; return null when first === from and frame from-1 is card-coloured.
+  3. (Low) lag-cut test bound |lag| < 1.5 is nearly empty; tighten, and make "first recording" visible (no "recording 1 of 3 failed").
+  4. (Note) isCardColour heuristic could latch on a dark-blue page.
+  Live lag-cut and line-up tests not run by the reviewer. The reviewer removed a stale mx-screen-demo-live.lock (dead pid 16504). It may have left Chromium processes from its stopped run; it couldn't tell which were its own.
