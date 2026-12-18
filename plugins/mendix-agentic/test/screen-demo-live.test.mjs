@@ -3,7 +3,7 @@
 // The deployed paths are tested by answering a deployed address from the stand-in app (testHooks.routeTo); nothing
 // real is signed in to. Run with:
 //   node --test plugins/mendix-agentic/test/screen-demo-live.test.mjs
-import { test, before, after } from "node:test";
+import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -17,7 +17,9 @@ import { findFullFfmpeg } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 
 let playwright = true;
 try { loadChromium(null); } catch { playwright = false; }
-const opts = { skip: playwright ? false : "the suite's Playwright isn't installed", timeout: 240000 };
+// the timeout only guards against a hang; no test here checks the code's speed with it. The recorded tests take 1 to 3
+// minutes on a quiet box and the tutorial took more than 4 with a second full run going (SPB-198), so it is 10 minutes
+const opts = { skip: playwright ? false : "the suite's Playwright isn't installed", timeout: 600000 };
 
 let app, ws, artifacts, startDemo, testHooks, projectFile;
 const saved = {};
@@ -56,6 +58,53 @@ after(async () => {
   if (testHooks) testHooks.routeTo = null;
   await app?.close();
   for (const d of [ws, artifacts]) fs.rmSync(d, { recursive: true, force: true });
+});
+
+// One test of this file at a time on this machine, across test runs (SPB-198). These tests record a real browser in
+// real time and check where things land in the video to a tenth of a second; with a second full run recording at the
+// same moment, the browser drew the title card 0.25 s after the steps' clock said it was up (a blank page in the cut's
+// first frames), and 4 s of drift were seen with more runs going. That is the machine being shared, not the code, and
+// no tolerance would keep those checks meaningful, so two runs take turns here instead. The wait is in a hook, outside
+// each test's time limit; in practice the run that takes it first keeps it through this file. Each test releases it, so
+// a live holder never keeps it past one test's 10-minute limit: a lock older than 11 minutes is taken over, as is one
+// whose process has ended (a pid Windows gave to another process later is caught by the age), or one with no process
+// named after a minute. A takeover renames the old lock aside first, so of two waiters only one takes it over. A line
+// on stderr every 30 s names the holder while this waits. Other load still reaches the recorder-lag test, which records
+// again when its checks fail (below).
+const LOCK = path.join(os.tmpdir(), "mx-screen-demo-live.lock");
+const LOCK_STALE_MS = 11 * 60000;
+const running = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+const lockOwner = (dir) => { try { return Number(fs.readFileSync(path.join(dir, "pid"), "utf8")) || 0; } catch { return 0; } };
+beforeEach(async () => {
+  if (!playwright) return;
+  let said = Date.now();
+  for (;;) {
+    try { fs.mkdirSync(LOCK); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
+    const owner = lockOwner(LOCK);
+    let age;
+    try { age = Date.now() - fs.statSync(LOCK).mtimeMs; } catch { continue; }
+    if (age > LOCK_STALE_MS || (owner ? !running(owner) : age > 60000)) {
+      // only one rename of the same folder wins; a loser goes round again
+      const aside = `${LOCK}.stale-${process.pid}-${Date.now()}`;
+      try { fs.renameSync(LOCK, aside); } catch { continue; }
+      // the folder renamed is not the one judged stale (another waiter took that over and made a new lock in the
+      // meantime): put it back if nothing has replaced it, and wait again
+      if (lockOwner(aside) !== owner && lockOwner(aside)) { try { fs.renameSync(aside, LOCK); } catch {} continue; }
+      fs.rmSync(aside, { recursive: true, force: true });
+      process.stderr.write(`screen-demo-live: took over a stale lock (${LOCK}, pid ${owner || "none"}, ${Math.round(age / 1000)} s old)\n`);
+      continue;
+    }
+    if (Date.now() - said >= 30000) {
+      said = Date.now();
+      process.stderr.write(`screen-demo-live: waiting for ${LOCK}, held by pid ${owner || "(not named yet)"} for ${Math.round(age / 1000)} s\n`);
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  fs.writeFileSync(path.join(LOCK, "pid"), String(process.pid));
+});
+afterEach(() => {
+  if (!playwright) return;
+  if (lockOwner(LOCK) === process.pid) fs.rmSync(LOCK, { recursive: true, force: true });
 });
 
 const time = async (fn) => { const t = Date.now(); let err = null; try { await fn(); } catch (e) { err = e; } return { ms: Date.now() - t, err }; };
@@ -172,12 +221,32 @@ test("a deployed sign-in that hits an app error after the credentials are sent s
 });
 
 test("run(): steps that run too long are stopped, and the browser still signs out and closes", opts, async () => {
-  const before = logouts("consultant.1@example.invalid");
-  const d = await startDemo({ name: "slow", record: false, maxSeconds: 2 });
-  const r = await time(() => d.run(async () => { await d.signIn("Consultant"); await d.wait(8000); }));
-  assert.match(String(r.err?.message), /^STEP FAILED: TOO LONG: the steps ran past 2 s/);
-  assert.ok(r.ms < 8000, `${r.ms} ms`);
+  // The limit has to pass while the body waits, after the sign-in. On a loaded machine (several test runs at once) the
+  // sign-in alone took more than 2 s, so the limit cut the sign-in short and the long wait was never tested; the limit
+  // doubles until the sign-in fits inside it (SPB-198).
+  let limit = 2, before, signedIn, r, end, started;
+  for (;;) {
+    before = logouts("consultant.1@example.invalid");
+    signedIn = 0;
+    const d = await startDemo({ name: "slow", record: false, maxSeconds: limit });
+    started = Date.now();
+    r = await time(() => d.run(async () => { await d.signIn("Consultant"); signedIn = Date.now(); await d.wait(90000); }));
+    end = Date.now();
+    if (signedIn || limit >= 32) break;
+    limit *= 2;
+  }
+  assert.match(String(r.err?.message), new RegExp(`^STEP FAILED: TOO LONG: the steps ran past ${limit} s`));
+  assert.ok(signedIn, `the sign-in never finished inside ${limit} s`);
+  // the run ends at the limit plus the sign-out and the browser closing, not when the body's 90 s wait would. Timed
+  // from the end of the sign-in, and half that wait: on a loaded machine this whole run took 10 to 24 s, against an
+  // old bound of 8 from the run's start (SPB-198)
+  assert.ok(end - signedIn < 45000, `${end - signedIn} ms after the sign-in, with a ${limit} s limit (${r.ms} ms in all)`);
   assert.equal(logouts("consultant.1@example.invalid") - before, 1, "the sign-out request reached the app");
+  // the stop itself: from the limit running out (counted from when run() was called, so a little early if anything) to
+  // the sign-out reaching the app. That is a few browser steps, which load barely moves, so the bound is a few seconds:
+  // a stop that hangs, or falls back on one of Playwright's 30 s timeouts, fails here (SPB-198)
+  const signOut = app.calls("logout", "consultant.1@example.invalid").at(-1).at - (started + limit * 1000);
+  assert.ok(signOut < 10000, `the sign-out reached the app ${signOut} ms after the ${limit} s limit ran out`);
 });
 
 test("TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168)", opts, async () => {
@@ -531,7 +600,25 @@ test("cutSignIn false keeps the title card; a mark() before the sign-in is kept 
   assert.ok(next && next.start > cb[0].end + 0.8, JSON.stringify(cb));
 });
 
-test("Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172)", opts, async () => {
+test("Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172)", opts, async (t) => {
+  // Up to three recordings (SPB-198). The cut is placed from the steps' clock and one lag measured at the start, so it
+  // lands right only if the browser draws the card when the clock says it did. With other test runs loading the machine
+  // the card was drawn late (the first frame mid-fade: "first 64.2 vs card 53.1", one run in two) even with this file's
+  // lock held. A late draw is the machine's, and the next recording usually isn't; a fault in the code fails every one.
+  // The cost: a fault that fails only some recordings can pass (one that fails one recording in two passes 7 times in
+  // 8). That is taken because the alternative, a test that fails whenever another run is going, was being re-run by hand
+  // every time and so caught nothing either; the other recorded tests here still check the cut on every recording.
+  const fails = [];
+  for (let i = 1; i <= 3; i++) {
+    try { await lagCut(); return; } catch (e) {
+      if (!(e instanceof assert.AssertionError)) throw e;
+      fails.push(e.message);
+      t.diagnostic(`recording ${i} of 3 failed: ${e.message}`);
+    }
+  }
+  assert.fail(`all three recordings failed: ${fails.join(" / ")}`);
+});
+async function lagCut() {
   const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
   testHooks.lastLag = null;
   const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list"); });
@@ -548,7 +635,7 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
     const firstLight = grey.findIndex((f) => level(f) > 160);
     assert.ok(firstLight >= 25, `the page showed at ${firstLight / 10} s`);
   } finally { await b.close(); }
-});
+}
 
 // SPB-174: the checker catches teaching gaps; the subtitle file has the cards and labels.
 test("subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174)", opts, async () => {

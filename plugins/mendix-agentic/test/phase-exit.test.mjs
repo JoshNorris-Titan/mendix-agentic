@@ -19,16 +19,24 @@ function standIn({ waitMs = 0, code = 0, childArg = "x", childMs = 60000 } = {})
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-phase-"));
   const script = path.join(dir, "session.mjs");
   const pidFile = path.join(dir, "child.pid");
+  const atFile = path.join(dir, "child.at");
+  const exitFile = path.join(dir, "exit.at");
   fs.writeFileSync(script, `import { spawn } from "node:child_process";
 import fs from "node:fs";
 // detached: node on Windows otherwise ends its children with it, which a real leftover (a dev server) outlives
 const c = spawn(process.execPath, ["-e", "setTimeout(() => {}, ${childMs})", ${JSON.stringify(childArg)}], { stdio: ["ignore", "inherit", "inherit"], detached: true, windowsHide: true });
 fs.writeFileSync(${JSON.stringify(pidFile)}, String(c.pid));
+fs.writeFileSync(${JSON.stringify(atFile)}, String(Date.now()));
 c.unref();
-setTimeout(() => { console.log(JSON.stringify({ type: "result", subtype: "success" })); process.exit(${code}); }, ${waitMs});
+setTimeout(() => { console.log(JSON.stringify({ type: "result", subtype: "success" })); fs.writeFileSync(${JSON.stringify(exitFile)}, String(Date.now())); process.exit(${code}); }, ${waitMs});
 `);
   const childPid = () => Number(fs.readFileSync(pidFile, "utf8"));
-  return { dir, script, childPid };
+  // when the child started (ms since the epoch): a time limit counted from here leaves out how long node or PowerShell
+  // took to start, which on a loaded machine (several test runs at once) can be many seconds (SPB-198)
+  const childAt = () => Number(fs.readFileSync(atFile, "utf8"));
+  // when the stand-in session exited (ms since the epoch)
+  const exitAt = () => Number(fs.readFileSync(exitFile, "utf8"));
+  return { dir, script, childPid, childAt, exitAt, childMs };
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const kill = (pid) => { try { process.kill(pid); } catch {} };
@@ -46,15 +54,16 @@ test("left-running lines parse into the run record's shape", () => {
 
 test("the runner moves on when the process exits, though a child it left still holds its output", async () => {
   const s = standIn({ code: 3 });
-  const t0 = Date.now();
   const r = await runToExit(process.execPath, [s.script], { graceMs: 500, echo: false });
-  const took = Date.now() - t0;
+  // counted from the child's start, not the test's: node starting under load is not what is tested (SPB-198)
+  const took = Date.now() - s.childAt();
   const pid = s.childPid();
   try {
     assert.equal(r.status, 3);
     assert.match(r.stdout, /"subtype":"success"/);
     assert.ok(alive(pid), "the stand-in's child should still be running, holding the output");
-    assert.ok(took < 10000, `took ${took} ms`);
+    // the session exits at once and the grace is 0.5 s; waiting on the pipe instead would wait for the child's 60 s
+    assert.ok(took < s.childMs / 6, `took ${took} ms after the child started`);
   } finally { kill(pid); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
 });
 
@@ -62,16 +71,27 @@ test("a phase whose session leaves a child holding its output moves on within se
   { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
   const s = standIn({ waitMs: 4000, code: 0 });
   const log = path.join(s.dir, "session.jsonl");
-  const t0 = Date.now();
+  // when the child stops running, seen from here every 100 ms: the stop is timed from the session's exit to then, which
+  // is the grace and a look or two at what's running, and not PowerShell starting (SPB-198)
+  let childGone = 0;
+  const watch = setInterval(() => { try { if (!childGone && !alive(s.childPid())) childGone = Date.now(); } catch {} }, 100);
   // as run.mjs starts a phase: PowerShell, whose output the runner reads, running the session through session.ps1
   const r = await runToExit("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(SCRIPTS, "session.ps1"),
     "-Exe", process.execPath, "-Arguments", s.script, "-Log", log, "-WorkDir", s.dir], { echo: false });
-  const took = Date.now() - t0;
+  clearInterval(watch);
+  // counted from the child's start, not the test's: PowerShell starting and compiling its job-object type before the
+  // session even starts took most of the old 20 s limit on a loaded machine (SPB-198)
+  const took = Date.now() - s.childAt();
   const pid = s.childPid();
   try {
     assert.equal(r.status, 0, r.stdout);
-    // the stand-in waits 4 s; the rest is PowerShell starting and one last look at what's running
-    assert.ok(took < 20000, `took ${took} ms`);
+    // the stand-in waits 4 s, then the 3 s grace and a few looks at what's running; a run that waited for the child
+    // would take its full 60 s. Half of that leaves room for slow looks on a loaded machine
+    assert.ok(took < s.childMs / 2, `took ${took} ms after the child started`);
+    // the child is stopped once the 3 s grace is out, after a look or two at what's running (each about a second, a
+    // few on a loaded machine): within 12 s of the session's exit. A longer grace than asked for fails here
+    assert.ok(childGone, "the child was still running when the phase ended");
+    assert.ok(childGone - s.exitAt() < 12000, `the child was stopped ${childGone - s.exitAt()} ms after the session exited`);
     assert.match(fs.readFileSync(log, "utf8"), /"subtype":"success"/, "the session's output is in the log");
     const left = leftRunning(r.stdout);
     assert.deepEqual(left.map((l) => [l.pid, l.name, l.stopped]), [[pid, "node.exe", true]], r.stdout);
@@ -166,6 +186,7 @@ function backgrounding({ after = [], liveMs = 60000, exitCode = 0, result = { ty
   const script = path.join(dir, "session.mjs");
   const bg = path.join(dir, "background.mjs");
   const pidFile = path.join(dir, "bg.pid");
+  const atFile = path.join(dir, "result.at");
   fs.writeFileSync(bg, `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 60000);`);
   fs.writeFileSync(script, `import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -176,6 +197,7 @@ const wait = () => {
   // the result keys in the order claude writes them: not "type" first
   const r = ${JSON.stringify(result)};
   console.log(JSON.stringify({ duration_ms: 1, stop_reason: "end_turn", ...r }));
+  fs.writeFileSync(${JSON.stringify(atFile)}, String(Date.now()));
   console.log(JSON.stringify({ type: "system", subtype: "hook_response", hook_name: "Stop" }));
   for (const [ms, line] of ${JSON.stringify(after)}) setTimeout(() => console.log(JSON.stringify(line)), ms);
   setTimeout(() => process.exit(${exitCode}), ${liveMs});
@@ -183,22 +205,27 @@ const wait = () => {
 wait();
 `);
   const bgPid = () => { try { return Number(fs.readFileSync(pidFile, "utf8")); } catch { return 0; } };
-  return { dir, script, bgPid };
+  // when the result was written (ms since the epoch): a time limit counted from here leaves out PowerShell starting and
+  // the background command starting, which on a loaded machine can be many seconds (SPB-198)
+  const resultAt = () => Number(fs.readFileSync(atFile, "utf8"));
+  return { dir, script, bgPid, resultAt, liveMs };
 }
 
 test("a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named",
   { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
   const s = backgrounding();
-  const t0 = Date.now();
   const r = await phase(s, ["-ResultGraceSeconds", "3"]);
-  const took = Date.now() - t0;
+  const took = Date.now() - s.resultAt();
   const pid = s.bgPid();
   try {
     assert.ok(pid, "the background command should have started");
-    // the stand-in would live 60 s: 3 s after its result, then a look and the stopping
-    assert.ok(took < 25000, `took ${took} ms`);
+    // the stand-in would live 60 s after its result: 3 s after it, then a look and the stopping. Half its life leaves
+    // room for slow looks on a loaded machine
+    assert.ok(took < s.liveMs / 2, `took ${took} ms after the result`);
     assert.equal(r.status, 0, r.stdout);
-    assert.ok(endedByRun(r.stdout) >= 3, r.stdout);
+    // the grace asked for is 3 s; session.ps1 looks every 2 s, and a look can take a few seconds on a loaded machine.
+    // Its own count of the seconds after the result doesn't include PowerShell starting, so load barely moves it
+    assert.ok(endedByRun(r.stdout) >= 3 && endedByRun(r.stdout) <= 8, r.stdout);
     const left = leftRunning(r.stdout).filter((l) => l.pid === pid);
     assert.deepEqual(left.map((l) => [l.name, l.stopped]), [["node.exe", true]], r.stdout);
     assert.match(left[0].command, /background\.mjs/);
@@ -261,11 +288,13 @@ process.exit(r.status);
 test("a background task's news after the result, with no new turn, doesn't clear the wait",
   { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
   const s = backgrounding({ after: [[1000, { type: "system", subtype: "task_notification" }], [1500, { type: "system", subtype: "background_tasks_changed", tasks: [] }]] });
-  const t0 = Date.now();
   try {
     const r = await phase(s, ["-ResultGraceSeconds", "3"]);
-    assert.ok(Date.now() - t0 < 25000, `took ${Date.now() - t0} ms`);
+    const took = Date.now() - s.resultAt();
+    // a cleared wait would leave the stand-in its full 60 s after the result
+    assert.ok(took < s.liveMs / 2, `took ${took} ms after the result`);
     assert.equal(r.status, 0, r.stdout);
-    assert.notEqual(endedByRun(r.stdout), null, r.stdout);
+    // ended within the 3 s grace asked for, plus a look or two (see above)
+    assert.ok(endedByRun(r.stdout) >= 3 && endedByRun(r.stdout) <= 8, r.stdout);
   } finally { kill(s.bgPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
 });
