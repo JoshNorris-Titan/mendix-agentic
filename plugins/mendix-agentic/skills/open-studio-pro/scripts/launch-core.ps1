@@ -139,9 +139,10 @@ function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name, [bool]$
     $lockState = Get-LockState $Mpr
     if (@('live', 'unknown') -contains $lockState.state) { $out += "$Name may be open: $($lockState.why). If no Studio Pro has it open, delete that file and launch again." }
   }
-  # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
+  # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess. Say why
+  # and what fixes it (SPB-206: an agent session that runs elevated started one before 2.36.0, and the sign-in opener refused)
   $unknown = @($all | Where-Object { -not $_.ExecutablePath })
-  if ($unknown) { $out += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
+  if ($unknown) { $out += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', ')): it runs elevated (started from an elevated session, such as an agent's or 'Run as administrator') or as another user, so this launch can't see which version or app it is. Close it first (in its own window, or from the session that opened it), or run this launch from an elevated PowerShell, which can see it." }
   $same = @($all | Where-Object { $_.ExecutablePath -like "*\$Version\*" -and (-not $held -or $_.ProcessId -ne $held.Id) })
   if ($same -and -not $SideBySide) { $out += "A Studio Pro $Version is already open (pid $($same.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
   if ($SideBySide -and $ModelApp) {
@@ -303,6 +304,64 @@ function Get-ModelServiceArgs([string]$App, [int]$Port) {
   @("--web-server-port=$Port", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
 }
 
+# Whether this PowerShell runs elevated: with UAC on, only an elevated token is in the Administrators role.
+function Test-Elevated {
+  ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+# The PowerShell command a normal-level task runs to start a program and end: Start-Process with the argument string as
+# it is (already quoted by the caller), each part a single-quoted literal.
+function Get-UnelevatedStartCommand([string]$FilePath, [string]$Arguments) {
+  $lit = { param($s) "'" + ($s -replace "'", "''") + "'" }
+  if ($Arguments) { "Start-Process -FilePath $(& $lit $FilePath) -ArgumentList $(& $lit $Arguments)" } else { "Start-Process -FilePath $(& $lit $FilePath)" }
+}
+
+# Starts a program at normal level from an elevated session (SPB-206). A Studio Pro started from an elevated session runs
+# elevated too, and a normal-level launcher (the studio boxes' sign-in opener, Josh's own) can't read its path, so it
+# refuses while that one is open. Task Scheduler runs a one-off task as this user at the normal level, in the signed-in
+# session (the same as the boxes' "Open Studio Pro" tasks): its PowerShell starts the program and ends at once, so the
+# task's time limit never reaches the program; the task is removed as soon as it has run. The command (with any token
+# on Studio Pro's command line) is in the task's definition only for those seconds, readable by this user and
+# administrators, as the command line itself is. Throws when the task ran and failed. Returns $false, starting nothing,
+# when the task can't be made or started (no Task Scheduler, or this user isn't signed in at the screen), so the
+# caller can start the program as before.
+$script:UnelevatedStartSeconds = 60
+function Start-Unelevated([string]$FilePath, [string]$Arguments) {
+  $name = "mendix-agentic start $PID $([guid]::NewGuid().ToString('N').Substring(0, 8))"
+  $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes((Get-UnelevatedStartCommand $FilePath $Arguments)))
+  try {
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand $enc"
+    $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
+    $null = Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Settings $settings -ErrorAction Stop
+  } catch { Write-Host "WARN couldn't make a normal-level task to start $([IO.Path]::GetFileName($FilePath)) ($($_.Exception.Message))"; return $false }
+  try {
+    try { Start-ScheduledTask -TaskName $name -ErrorAction Stop }
+    catch { Write-Host "WARN couldn't start the normal-level task ($($_.Exception.Message))"; return $false }
+    # 267011 (0x41303) is "has not run yet"; 267009 (0x41301) is "running"
+    $until = (Get-Date).AddSeconds($script:UnelevatedStartSeconds)
+    do {
+      Start-Sleep -Milliseconds 500
+      $info = Get-ScheduledTaskInfo -TaskName $name -ErrorAction SilentlyContinue
+      $state = "$((Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue).State)"
+    } until (($info -and @(267011, 267009) -notcontains $info.LastTaskResult -and $state -ne 'Running') -or (Get-Date) -gt $until)
+    if (-not $info -or @(267011, 267009) -contains $info.LastTaskResult -or $state -eq 'Running') { throw "The normal-level task that starts $FilePath didn't finish within $($script:UnelevatedStartSeconds) s (state $state); not starting it another way" }
+    if ($info.LastTaskResult -ne 0) { throw "The normal-level task couldn't start $FilePath (exit $($info.LastTaskResult)); not starting it another way" }
+    $true
+  } finally { Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue }
+}
+
+# Starts Studio Pro with its arguments (one string, already quoted), at normal level when this session is elevated
+# (SPB-206), so a normal-level launcher can still see it. If the normal-level start can't be set up, it starts as
+# before, elevated, and says what that means.
+function Start-StudioProProcess([string]$StudioPro, [string]$Arguments) {
+  if (Test-Elevated) {
+    if (Start-Unelevated $StudioPro $Arguments) { Write-Host "started at normal level (this session is elevated; SPB-206)"; return }
+    Write-Host "WARN starting Studio Pro elevated, as this session is: until it closes, a normal-level launcher (the studio boxes' sign-in opener, an unelevated shell) refuses to open another Studio Pro beside it"
+  }
+  if ($Arguments) { Start-Process $StudioPro -ArgumentList $Arguments | Out-Null } else { Start-Process $StudioPro | Out-Null }
+}
+
 # Starts Studio Pro on the app and waits until its .mpr.lock is rewritten after the launch and names a live studiopro.
 # The started process can hand over to another, so the lock is trusted, not the PID Start-Process returns; a lock
 # left from an earlier session doesn't count. Returns the owning process. A stale lock is removed first (SPB-120).
@@ -310,7 +369,7 @@ function Start-AppInStudioPro([string]$StudioPro, [string[]]$ArgList, [string]$M
   $lock = "$Mpr.lock"
   Remove-StaleLock $Mpr $Name
   $launched = Get-Date
-  Start-Process $StudioPro -ArgumentList (@($ArgList) + "`"$Mpr`"") | Out-Null
+  Start-StudioProProcess $StudioPro ((@($ArgList) + "`"$Mpr`"") -join ' ')
   $deadline = (Get-Date).AddMinutes(5); $owner = $null
   do {
     Start-Sleep -Seconds 3

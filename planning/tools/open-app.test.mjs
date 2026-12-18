@@ -379,7 +379,7 @@ test("the side-by-side answer is launch.mjs's own, and a real launch holds the v
   assert.doesNotMatch(s, /function Get-LockHolder/, "the suite's Get-LockHolder, not a copy");
   const at = (re) => { const m = re.exec(s); assert.ok(m, String(re)); return m.index; };
   const order = [/\$launch = Enter-VersionLaunch \$version/, /\$again = @\(Get-OpenProblems /, /\nRemove-StaleLock \$a\.mpr \$App/, /set-mcp-port\.mjs'\) \$version \$a\.port/,
-    /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-Process \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
+    /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-StudioProProcess \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
     /Compare-VersionMcpPorts /, /finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/].map(at);
   assert.deepEqual([...order].sort((x, y) => x - y), order);
 });

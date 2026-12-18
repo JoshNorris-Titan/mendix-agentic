@@ -214,7 +214,8 @@ function Skip-SignIn {
 }
 $launched = Get-Date
 $signInDeadline = $launched.AddMinutes(9); $signInDone = $false
-try { Start-Process $studioPro -ArgumentList (@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") | Out-Null }
+# from an elevated session, Studio Pro starts at normal level, so the boxes' sign-in opener can still see it (SPB-206)
+try { Start-StudioProProcess $studioPro ((@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") -join ' ') }
 catch { Remove-TokenFiles; throw "Couldn't start $studioPro ($($_.Exception.Message))" }
 # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
 # a lock left from an earlier session doesn't count, only one written after this launch

@@ -42,8 +42,10 @@ won't launch. It writes and starts nothing. Give Josh its output.
   delete the file and launch again.
 - **Another Studio Pro of the same version is open.** Every Studio Pro of one version shares a
   single MCP port setting, and a running one writes its settings back when it closes. Josh closes
-  it first. (A Studio Pro whose version can't be read, usually one run as administrator, stops it
-  too.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
+  it first. (A Studio Pro whose version can't be read, one run elevated or as another user, stops it
+  too, on every version; close it, or launch from an elevated PowerShell, which can read it. Since SPB-206 a launch
+  from an elevated session, such as an agent's on the studio boxes, starts Studio Pro at normal level through a one-off
+  Task Scheduler task, so it never blocks a normal-level launcher like the boxes' sign-in opener.) **Not on 11.12.6, 11.15.0 or 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
   running Studio Pro of these versions reads the port only as it starts and never follows a later write, so two apps open
   side by side, each on its own `mcpPort`. Every other version keeps this refusal until it is proven
   the same way. Two workspaces on one version need different `mcpPort`s; the listening-port check
