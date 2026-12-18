@@ -296,6 +296,16 @@ in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-li
 repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`; a release also runs the
 starter's and `planning/tools`' tests (*Releasing*, step 2).
 
+Two full runs on one machine at once (two agents, two worktrees) take turns on `screen-demo-live`'s tests: they
+record a real browser and check the video to a tenth of a second, which a second recording at the same moment upsets,
+so each test takes a cross-run lock, `mx-screen-demo-live.lock` in the temp folder (SPB-198). The wait is not
+bounded: the run that gets the lock first usually keeps it through that file, so the other run's `screen-demo-live`
+can wait out the whole file, 15 to 30 minutes on a loaded box, and its full run takes that much longer. It is not
+stuck: every 30 s it writes `screen-demo-live: waiting for ...\mx-screen-demo-live.lock, held by pid N for S s` to
+stderr. A lock whose process has ended, with no process named after a minute, or not refreshed in 11 minutes is taken
+over (`took over a stale lock`), so a killed run never blocks the next one for long. Kept unbounded on purpose: a
+bounded wait would skip those tests in the second run, and a full run that skipped them isn't a full run.
+
 ## The mirror (retired)
 
 Until 2026-11-13 the suite carried a UI mirror: a generated React copy of each app, shown at a

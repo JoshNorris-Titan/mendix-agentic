@@ -110,10 +110,14 @@ test("from an elevated session, the program runs at normal (Medium) level in the
 // and the answer says what really happened. Start-ScheduledTask is stood in for: one that never runs the task (as with
 // no session to run in), and one where the program starts by itself just as the wait ends.
 test("a task that hasn't run in time is removed: nothing started is a fall-back, a late start is named as an error", { skip: !win, timeout: 180000 }, () => {
-  // ScheduledTasks' commands are functions: load the module first, or its import replaces the stand-in
+  // ScheduledTasks' commands are functions: load the module first, or its import replaces the stand-in.
+  // The arguments carry this run's own tag (SPB-223): the late-start look counts any cmd.exe started since the call
+  // whose command line holds them, and with a bare "/c exit 0" another run's cmd.exe /c exit 0 (this file's other
+  // tests, in a second full run) was counted as this task starting late.
+  const neverTag = `SPB206-NEVER-${crypto.randomUUID()}`;
   const never = ps(["Import-Module ScheduledTasks", "$script:UnelevatedStartSeconds = 1", "function Test-UserSignedIn { $true }", "function Start-ScheduledTask { }",
     "try { $ok = Start-Unelevated $env:SPB206_EXE $env:SPB206_ARGS; \"OK $ok\" } catch { \"THREW $($_.Exception.Message)\" }", LEFT],
-    { env: { SPB206_EXE: CMD, SPB206_ARGS: "/c exit 0" } });
+    { env: { SPB206_EXE: CMD, SPB206_ARGS: `/c exit 0 & rem ${neverTag}` } });
   assert.equal(never.status, 0, never.out);
   assert.match(never.out, /WARN the normal-level task didn't run within 1 s \(state Ready\); it was removed and nothing started/);
   assert.match(never.out, /^OK False$/m);
@@ -200,8 +204,10 @@ test("Get-StartedSince counts the program started with these arguments, not the 
     "$pb = Start-Process $env:SPB206_EXE -ArgumentList $env:SPB206_B -WindowStyle Hidden -PassThru",
     "Start-Sleep -Milliseconds 800",
     "$got = @(Get-StartedSince $env:SPB206_EXE $since $env:SPB206_A | ForEach-Object { $_.ProcessId })",
-    "\"MINE $($got -contains $pa.Id) OTHER $($got -contains $pb.Id)\"",
-    "foreach ($p in $pa, $pb) { cmd.exe /c \"taskkill /PID $($p.Id) /T /F >nul 2>&1\" }"],
+    "foreach ($p in $pa, $pb) { cmd.exe /c \"taskkill /PID $($p.Id) /T /F >nul 2>&1\" }",
+    // the answer is the last line (SPB-223): PowerShell's exit code is its last command's, and taskkill /T can
+    // exit non-zero on a loaded machine (a child gone between its list and its kill), which made status 1 here
+    "\"MINE $($got -contains $pa.Id) OTHER $($got -contains $pb.Id)\""],
     { env: { SPB206_EXE: CMD, SPB206_A: `/c ping -n 20 127.0.0.1 >nul & rem ${a}`, SPB206_B: `/c ping -n 20 127.0.0.1 >nul & rem ${b}` } });
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^MINE True OTHER False$/m);

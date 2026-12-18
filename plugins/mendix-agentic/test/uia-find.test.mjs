@@ -397,16 +397,21 @@ test("Close-Menu never throws, and after a timeout doesn't try (so the first err
 
 test("Find-Uia's wait is the tries times one timeout plus the pauses (measured with a 300 ms stand-in timeout)", { skip: !win }, () => {
   const r = ps(harness(`
-    $UiaRetryMs = 1000
+    $UiaRetryMs = 3000
     $t = New-Object FakeEl 'main'; $t.FindTimesOut = $true; $t.DelayMs = 300
     $sw = [Diagnostics.Stopwatch]::StartNew(); try { Find-Uia $t $Desc $Any 'x' } catch { }; $out.twoTriesMs = $sw.ElapsedMilliseconds
     $sw.Restart(); try { Find-Uia $t $Desc $Any 'x' -tries 1 } catch { $out.oneTry = $_.Exception.Message }; $out.oneTryMs = $sw.ElapsedMilliseconds
     $out.findAllCalls = [FakeEl]::Calls`));
   assert.equal(r.code, 0, r.err);
   assert.ok(r.json, `no JSON: ${r.out}${r.err}`);
-  // 2 x 300 ms + 1000 ms pause = 1600 ms; with the 75 s 11.17 timeout that is 2 x 75 + 1 = 151 s (worked out, not measured)
-  assert.ok(r.json.twoTriesMs >= 1550 && r.json.twoTriesMs < 2600, `two tries took ${r.json.twoTriesMs} ms`);
-  assert.ok(r.json.oneTryMs >= 280 && r.json.oneTryMs < 1000, `one try took ${r.json.oneTryMs} ms`);
+  // 2 x 300 ms + one 3000 ms pause = 3600 ms; with the real 1 s pause and the 75 s 11.17 timeout that is 2 x 75 + 1 =
+  // 151 s (worked out, not measured). The lower bounds are the wait itself. The upper bounds only have to tell a run
+  // with one pause from one with more: a second pause ($UiaRetryMs x 2 after the second try) is at least 6000 ms more,
+  // a pause after the only try at least 3000 ms more. The pause is 3 s here, not 1 s, so each upper bound leaves 2.4 s
+  // and 2.7 s for a loaded machine (SPB-223: with two full runs going, two tries took 2613 ms against a 1 s pause's
+  // 2600 ms bound) and still fails an extra pause; findAllCalls fails an extra try.
+  assert.ok(r.json.twoTriesMs >= 3550 && r.json.twoTriesMs < 6000, `two tries took ${r.json.twoTriesMs} ms`);
+  assert.ok(r.json.oneTryMs >= 280 && r.json.oneTryMs < 3000, `one try took ${r.json.oneTryMs} ms`);
   assert.match(r.json.oneTry, /\(1 try\)/);
   assert.equal(r.json.findAllCalls, 3);
 });
