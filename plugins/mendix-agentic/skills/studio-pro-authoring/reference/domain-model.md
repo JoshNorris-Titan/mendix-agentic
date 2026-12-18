@@ -55,8 +55,8 @@ update's `operations` array:
 An enumeration is its own document (`Enumerations$Enumeration`), made with `ped_create_document`
 before the attribute that names it. On 11.12.6 (SPB-089, `tested-limits.md`):
 
-- **`documentContent` is required for every document** in the call, this one included; send the
-  enumeration's `$Type` and its `values`, shaped by `ped_get_schema`.
+- **`documentContent` is marked required for every document** in the call by the tool's input schema,
+  this one included, so send it: the enumeration's `$Type` and its `values`, shaped by `ped_get_schema`.
 - **A value's `caption` is a plain string**, not a `Texts$Text`: a `Texts$Text` is refused with
   `{"/values/0/caption":"Expected string, got object"}`, in a reply not flagged as an error.
 
