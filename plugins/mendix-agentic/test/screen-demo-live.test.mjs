@@ -65,8 +65,10 @@ after(async () => {
 // same moment, the browser drew the title card 0.25 s after the steps' clock said it was up (a blank page in the cut's
 // first frames), and 4 s of drift were seen with more runs going. That is the machine being shared, not the code, and
 // no tolerance would keep those checks meaningful, so two runs take turns here instead. The wait is in a hook, outside
-// each test's time limit; in practice the run that takes it first keeps it through this file. Each test releases it, so
-// a live holder never keeps it past one test's 10-minute limit: a lock older than 11 minutes is taken over, as is one
+// each test's time limit; in practice the run that takes it first keeps it through this file. Each test releases it,
+// and while a test holds it its run rewrites the lock's time every 60 s (SPB-223: the tutorial test may record twice
+// and run past 11 minutes), only while the lock still names this run. So a lock not rewritten in 11 minutes is a
+// holder that has hung or gone, and is taken over, as is one
 // whose process has ended (a pid Windows gave to another process later is caught by the age), or one with no process
 // named after a minute. A takeover renames the old lock aside first, so of two waiters only one takes it over. A line
 // on stderr every 30 s names the holder while this waits. Other load still reaches the recorder-lag test, which records
@@ -75,6 +77,7 @@ const LOCK = path.join(os.tmpdir(), "mx-screen-demo-live.lock");
 const LOCK_STALE_MS = 11 * 60000;
 const running = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
 const lockOwner = (dir) => { try { return Number(fs.readFileSync(path.join(dir, "pid"), "utf8")) || 0; } catch { return 0; } };
+let keepFresh = null;
 beforeEach(async () => {
   if (!playwright) return;
   let said = Date.now();
@@ -101,9 +104,15 @@ beforeEach(async () => {
     await new Promise((r) => setTimeout(r, 500));
   }
   fs.writeFileSync(path.join(LOCK, "pid"), String(process.pid));
+  keepFresh = setInterval(() => {
+    if (lockOwner(LOCK) !== process.pid) return;
+    try { const now = new Date(); fs.utimesSync(LOCK, now, now); } catch {}
+  }, 60000);
+  keepFresh.unref();
 });
 afterEach(() => {
   if (!playwright) return;
+  clearInterval(keepFresh); keepFresh = null;
   if (lockOwner(LOCK) === process.pid) fs.rmSync(LOCK, { recursive: true, force: true });
 });
 
@@ -467,9 +476,42 @@ test("the sign-in cut fails: no MP4 is made, and the run says why (SPB-171)", op
   } finally { testHooks.cutRange = real; }
 });
 
-test("a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks", opts, async () => {
+// Up to two recordings (SPB-223). The teaching check fails a stretch of more than 6 s with an action and no caption,
+// on the video's real-time clock. On a quiet box this tutorial's longest such stretch is well under that; with a second
+// full run going, the save and the pick slowed one recording to "22 s to 29 s has 1 action and no caption". That is the
+// machine, so a recording whose only failed checks are such stretches is made once more; any other failed check, or
+// the same stretch again, fails. The trade: a fault that adds an uncaptioned stretch to only some recordings can pass.
+// The cross-run lock is kept fresh for as long as the test holds it (above), so the 20-minute limit doesn't let the
+// other run take it over. Attempt 1's files are removed before attempt 2, so attempt 2 passes on its own files only.
+const UNCAPTIONED = /^CHECK FAILED: \d+ s to \d+ s has \d+ actions? and no caption; /;
+test("a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks", { ...opts, timeout: 2 * opts.timeout }, async () => {
+  let out;
+  for (let attempt = 1; ; attempt++) {
+    if (attempt > 1) fs.rmSync(path.join(artifacts, "tutorials", "fixture-app", "fx"), { recursive: true, force: true });
+    out = await recordTutorial();
+    const failed = out.split("\n").filter((l) => l.startsWith("CHECK FAILED"));
+    if (attempt >= 2 || !failed.length || !failed.every((l) => UNCAPTIONED.test(l))) break;
+    process.stderr.write(`screen-demo-live: the tutorial's recording had an uncaptioned stretch (${failed.join(" | ")}); recording once more (SPB-223)\n`);
+  }
+  const dir = path.join(artifacts, "tutorials", "fixture-app", "fx");
+  const lines = out.split("\n");
+  assert.equal(lines[0], path.join(dir, "add-a-week.webm"));
+  for (const f of ["add-a-week.webm", "add-a-week.vtt", "add-a-week.chapters.vtt", "add-a-week.md", "add-a-week-steps/01.png", "add-a-week-steps/02.png", ".checks/add-a-week.png"]) {
+    assert.ok(fs.existsSync(path.join(dir, f)), f);
+  }
+  assert.ok(!out.includes("CHECK FAILED"), out);
+  assert.ok(!out.includes("NOT CUT"), out);
+  // the local app is not production: names are not checked, and nothing is said about them (SPB-171)
+  assert.ok(!out.includes("ON SCREEN"), out);
+  const vtt = fs.readFileSync(path.join(dir, "add-a-week.vtt"), "utf8");
+  assert.match(vtt, /^WEBVTT\n\n1\n00:00:00\.000 --> /);
+  assert.match(vtt, /Press New to start a week/);
+  assert.match(fs.readFileSync(path.join(dir, "add-a-week.md"), "utf8"), /^# How to add a week\n/);
+  assert.match(fs.readFileSync(path.join(dir, "add-a-week.chapters.vtt"), "utf8"), /Step 2: Type a name and save it/);
+});
+async function recordTutorial() {
   const d = await startDemo({ kind: "tutorial", folder: "fx", name: "add-a-week", title: "How to add a week", end: "That's it", mp4: false });
-  const out = await d.run(async () => {
+  return d.run(async () => {
     await d.signIn("Consultant", "Your timesheets");
     await d.step("Press New to start a week");
     await d.highlight("btnNew", "New", { hold: 600 });
@@ -487,22 +529,7 @@ test("a recorded tutorial: cut to the steps, title and end cards, subtitles, cha
     assert.equal(await d.page.locator("#picked").innerText(), "picked:Beta");
     await d.say("Your new week is in the list");
   });
-  const dir = path.join(artifacts, "tutorials", "fixture-app", "fx");
-  const lines = out.split("\n");
-  assert.equal(lines[0], path.join(dir, "add-a-week.webm"));
-  for (const f of ["add-a-week.webm", "add-a-week.vtt", "add-a-week.chapters.vtt", "add-a-week.md", "add-a-week-steps/01.png", "add-a-week-steps/02.png", ".checks/add-a-week.png"]) {
-    assert.ok(fs.existsSync(path.join(dir, f)), f);
-  }
-  assert.ok(!out.includes("CHECK FAILED"), out);
-  assert.ok(!out.includes("NOT CUT"), out);
-  // the local app is not production: names are not checked, and nothing is said about them (SPB-171)
-  assert.ok(!out.includes("ON SCREEN"), out);
-  const vtt = fs.readFileSync(path.join(dir, "add-a-week.vtt"), "utf8");
-  assert.match(vtt, /^WEBVTT\n\n1\n00:00:00\.000 --> /);
-  assert.match(vtt, /Press New to start a week/);
-  assert.match(fs.readFileSync(path.join(dir, "add-a-week.md"), "utf8"), /^# How to add a week\n/);
-  assert.match(fs.readFileSync(path.join(dir, "add-a-week.chapters.vtt"), "utf8"), /Step 2: Type a name and save it/);
-});
+}
 
 // SPB-172: the recorder fails fast, cleans up and says what went wrong.
 const readVtt = (out, ext = ".vtt") => {

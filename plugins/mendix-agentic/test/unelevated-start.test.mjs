@@ -110,10 +110,20 @@ test("from an elevated session, the program runs at normal (Medium) level in the
 // and the answer says what really happened. Start-ScheduledTask is stood in for: one that never runs the task (as with
 // no session to run in), and one where the program starts by itself just as the wait ends.
 test("a task that hasn't run in time is removed: nothing started is a fall-back, a late start is named as an error", { skip: !win, timeout: 180000 }, () => {
-  // ScheduledTasks' commands are functions: load the module first, or its import replaces the stand-in
-  const never = ps(["Import-Module ScheduledTasks", "$script:UnelevatedStartSeconds = 1", "function Test-UserSignedIn { $true }", "function Start-ScheduledTask { }",
-    "try { $ok = Start-Unelevated $env:SPB206_EXE $env:SPB206_ARGS; \"OK $ok\" } catch { \"THREW $($_.Exception.Message)\" }", LEFT],
-    { env: { SPB206_EXE: CMD, SPB206_ARGS: "/c exit 0" } });
+  // ScheduledTasks' commands are functions: load the module first, or its import replaces the stand-in.
+  // The program is a copy of cmd.exe under a name nothing else starts (SPB-223). The late-start look counts every
+  // process of the program's name started since the call whose command line holds the arguments, and also one whose
+  // command line or path it can't read (another run's elevated process), which is the safe choice for a real launch.
+  // With cmd.exe itself, another full run's cmd.exe was counted as this task starting late.
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), "spb-223-never-"));
+  const neverExe = path.join(own, `spb223never${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.exe`);
+  fs.copyFileSync(CMD, neverExe);
+  let never;
+  try {
+    never = ps(["Import-Module ScheduledTasks", "$script:UnelevatedStartSeconds = 1", "function Test-UserSignedIn { $true }", "function Start-ScheduledTask { }",
+      "try { $ok = Start-Unelevated $env:SPB206_EXE $env:SPB206_ARGS; \"OK $ok\" } catch { \"THREW $($_.Exception.Message)\" }", LEFT],
+      { env: { SPB206_EXE: neverExe, SPB206_ARGS: "/c exit 0" } });
+  } finally { fs.rmSync(own, { recursive: true, force: true }); }
   assert.equal(never.status, 0, never.out);
   assert.match(never.out, /WARN the normal-level task didn't run within 1 s \(state Ready\); it was removed and nothing started/);
   assert.match(never.out, /^OK False$/m);
@@ -200,8 +210,10 @@ test("Get-StartedSince counts the program started with these arguments, not the 
     "$pb = Start-Process $env:SPB206_EXE -ArgumentList $env:SPB206_B -WindowStyle Hidden -PassThru",
     "Start-Sleep -Milliseconds 800",
     "$got = @(Get-StartedSince $env:SPB206_EXE $since $env:SPB206_A | ForEach-Object { $_.ProcessId })",
-    "\"MINE $($got -contains $pa.Id) OTHER $($got -contains $pb.Id)\"",
-    "foreach ($p in $pa, $pb) { cmd.exe /c \"taskkill /PID $($p.Id) /T /F >nul 2>&1\" }"],
+    "foreach ($p in $pa, $pb) { cmd.exe /c \"taskkill /PID $($p.Id) /T /F >nul 2>&1\" }",
+    // the answer is the last line (SPB-223): PowerShell's exit code is its last command's, and taskkill /T can
+    // exit non-zero on a loaded machine (a child gone between its list and its kill), which made status 1 here
+    "\"MINE $($got -contains $pa.Id) OTHER $($got -contains $pb.Id)\""],
     { env: { SPB206_EXE: CMD, SPB206_A: `/c ping -n 20 127.0.0.1 >nul & rem ${a}`, SPB206_B: `/c ping -n 20 127.0.0.1 >nul & rem ${b}` } });
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^MINE True OTHER False$/m);
