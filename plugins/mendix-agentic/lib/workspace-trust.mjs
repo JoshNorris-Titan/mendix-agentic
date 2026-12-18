@@ -7,9 +7,16 @@
 // Trust lives in Claude Code's own config, ~/.claude.json ($CLAUDE_CONFIG_DIR/.claude.json when that is set), as
 // projects["<folder>"].hasTrustDialogAccepted. Josh approved this one write there (SPB-103, SPB-105). It:
 //   - changes only the workspace's own entry; every other project's entry and every other field keep their values.
-//     The file is written back as 2-space JSON, so its formatting isn't kept: a byte-order mark, CRLF line ends,
-//     other indentation, and numbers too long for a JavaScript number (they come back rounded) are lost. The backups
-//     below keep the exact bytes.
+//     The file is written back in its own encoding (UTF-8, with its byte-order mark if it had one, or UTF-16 with
+//     its mark), line end (CRLF, LF or a lone CR), indentation (the leading blanks of its first line that isn't
+//     only a closing bracket, none and over 10 spaces included; a file on one line stays on one line) and exact
+//     ending (blank lines and spaces after the JSON) (SPB-116), so a file claude wrote itself comes back
+//     byte-for-byte apart from the entry. Not kept: a mix of line ends (all become the first kind), a layout other
+//     than JSON.stringify's (spacing round ':' and ',', an object or array on one line inside a multi-line file,
+//     uneven indentation), and a UTF-16 file's odd last byte. Nor what JSON.parse can't carry over: a number too
+//     long for a JavaScript number (it comes back rounded), a key repeated in one object (the last one is kept),
+//     escapes written differently from JSON.stringify's (\u00e9 for é) and the place of a key that is a whole
+//     number (it moves to the front of its object). The backups below keep the exact bytes.
 //   - holds <file>.lock while it works, the lock folder claude's own config writes take (a mkdir lock). It waits up
 //     to 10 s for a held lock; one untouched for 30 s is stale and is cleared. If it can't get the lock in time it
 //     gives up and writes nothing; it never waits longer than that, whatever goes wrong clearing a stale lock
@@ -78,6 +85,39 @@ function parseConfig(file, bytes) {
     return { cfg, text, bytes };
   } catch (e) { return { error: `${file} doesn't parse (${e.message})` }; }
 }
+// The file's layout, read from its bytes, so a rewrite keeps it: encoding (and byte-order mark), line end, indentation.
+export function layoutOf(bytes, text) {
+  const enc = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? "utf8bom"
+    : bytes[0] === 0xff && bytes[1] === 0xfe ? "utf16le" : bytes[0] === 0xfe && bytes[1] === 0xff ? "utf16be" : "utf8";
+  const body = text.replace(/^\uFEFF/, "");
+  // the run of line ends (and blanks between them) the file ends with, kept exactly
+  const tail = body.match(/\s*$/)[0];
+  const main = body.slice(0, body.length - tail.length);
+  const eol = main.includes("\r\n") ? "\r\n" : main.includes("\r") ? "\r" : main.includes("\n") ? "\n" : tail.includes("\r\n") ? "\r\n" : tail.includes("\r") ? "\r" : "\n";
+  // a file on one line (apart from what it ends with) is written on one line; else with its own indentation, the
+  // leading blanks of its first line that isn't only a closing bracket (none at all is kept as none)
+  const multi = /[\r\n]/.test(main);
+  const m = main.match(/[\r\n]([ \t]*)[^\s\]}]/);
+  return { enc, eol, indent: multi ? (m ? m[1] : "  ") : undefined, tail };
+}
+// The config as JSON in the layout given, as bytes.
+export function encodeConfig(value, { enc, eol, indent, tail }) {
+  let out;
+  if (indent === undefined) out = JSON.stringify(value);
+  else {
+    // indent with tabs, then swap each line's tabs for the file's own indentation: JSON.stringify escapes a tab inside a
+    // string, so a raw tab is only ever indentation (this keeps no indentation, and one over JSON.stringify's 10)
+    out = JSON.stringify(value, null, "\t").replace(/\n(\t+)/g, (_, t) => "\n" + indent.repeat(t.length));
+  }
+  // JSON.stringify writes a newline only between tokens (one inside a string is escaped), so this changes line ends only
+  if (eol !== "\n") out = out.replace(/\n/g, eol);
+  out += tail;
+  if (enc === "utf8") return Buffer.from(out, "utf8");
+  if (enc === "utf8bom") return Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(out, "utf8")]);
+  const le = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(out, "utf16le")]);
+  return enc === "utf16le" ? le : le.swap16();
+}
+
 function readConfig(file) {
   let bytes;
   try { bytes = fs.readFileSync(file); } catch (e) {
@@ -171,7 +211,7 @@ export function trustWorkspace(workspace, { file = claudeConfigFile(), platform 
       try {
         // the backup is the file as this call first found it; a retry keeps it
         if (!backedUp) { backup = writeBackups(file, r.bytes); backedUp = true; }
-        fs.writeFileSync(tmp, JSON.stringify(after, null, 2) + (r.text.endsWith("\n") ? "\n" : ""), "utf8");
+        fs.writeFileSync(tmp, encodeConfig(after, layoutOf(r.bytes, r.text)));
         if (test.beforeRename) test.beforeRename(attempt);
         // another writer since the read: start again from what it wrote, rather than put back the old file
         const nowBytes = readBytes(file);
