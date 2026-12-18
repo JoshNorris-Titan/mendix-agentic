@@ -35,26 +35,26 @@ $p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 # press buttons already showing, which may work without one: they are tried, so a park doesn't leave a merge open untried
 if ($Step -notin 'abort', 'conclude') { try { Assert-DesktopConnected $p } catch { Fail $_.Exception.Message } }
 function Expect([string[]]$names, [int]$seconds) {
-  $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
+  $d = Wait-Dialog $p { (Read-Uia $_ Name) -in $names -or (Read-Uia $_ Name) -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }
   # cancelled, Studio Pro goes on to open the step's window anyway (SPB-150): close that and the step's own windows too,
   # so nothing is left holding it. Only the Commit window comes before anything is done; after a push, merge, revert or
   # combine has been asked for, Studio Pro may still carry it out, so that failure says the step didn't finish
   # Only a window that asks before anything is done (Commit, Merge, Revert) is closed with the box; for any other step
   # (a push's result, a combine's windows) only the box is cancelled, and what is left open is named
-  if ($d.Current.Name -eq 'Sign In') {
+  if ((Read-Uia $d Name) -eq 'Sign In') {
     $r = if (@($names | Where-Object { $_ -in 'Commit', 'Merge', 'Revert Committed Changes' })) { Close-AfterSignIn $p $names } else { Close-AfterSignIn $p -only 'Sign In' }
     Fail (Get-SignInRefusal $r -Started:($names -notcontains 'Commit'))
   }
   # an Error box: close it (it has OK or Close) and fail with Studio Pro's own words
-  if ($d.Current.Name -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
+  if ((Read-Uia $d Name) -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
   $d
 }
 # OK or Close, by name or (11.12.6, no names) by the text inside the button
 function Close-Message($d) { $b = Find-Button $d 'OK'; if (-not $b) { $b = Find-Button $d 'Close' }; Press $b }
 function Bar-Button([string]$name) {
   $main = $AE::FromHandle($p.MainWindowHandle)
-  $main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq $name -and $_.Current.AutomationId -eq 'button' } | Select-Object -First 1
+  Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the merge bar's $name button" { (Read-Uia $_ Name) -eq $name -and (Read-Uia $_ AutomationId) -eq 'button' } -First
 }
 # the Commit window gone, failing on an Error box Studio Pro shows instead, and refusing a Warning it asks after the
 # button was pressed (SPB-050: never answered Yes)
@@ -63,7 +63,7 @@ function Wait-CommitClosed {
   do {
     Start-Sleep -Seconds 2
     $all = @(Get-Dialogs $p)
-    $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+    $err = $all | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
     if ($err) { Fail "Studio Pro: $(Get-Message $err)" }
     $warn = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
     if ($warn) { Refuse-CommitWarning $warn }
@@ -71,8 +71,8 @@ function Wait-CommitClosed {
     # on). Only the box is cancelled, never Studio Pro's own Commit, Committing or Pushing windows mid-commit, and the
     # wait goes on: a commit that settles is checked from git by the caller; one that doesn't fails as not finished
     if ($all | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' }) { $signIn = Close-AfterSignIn $p -only 'Sign In' }
-  } until (-not (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -or (Get-Date) -gt $until)
-  if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) {
+  } until (-not (Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Commit' }) -or (Get-Date) -gt $until)
+  if (Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Commit' }) {
     if ($signIn) { Fail "$(Get-SignInRefusal $signIn -Started). Studio Pro's Commit window was still open after 3 minutes" }
     Fail 'the Commit window was still open after 3 minutes'
   }
@@ -83,20 +83,21 @@ function Wait-CommitClosed {
 function Commit-Locally($d, $main) {
   $cancel = { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { try { Press $c } catch {} } }
   if (-not $main) { & $cancel; Fail 'the Commit window has no Commit and Push or Commit and combine button' }
-  $r = $main.Current.BoundingRectangle
-  $arrow = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { -not $_.Current.Name -and
-    [math]::Abs($_.Current.BoundingRectangle.Top - $r.Top) -lt 4 -and [math]::Abs($_.Current.BoundingRectangle.Left - $r.Right) -lt 4 }) | Select-Object -First 1
-  if (-not $arrow) { & $cancel; Fail "NO-LOCAL: the Commit window has no arrow beside $($main.Current.Name), so this Studio Pro can't commit without pushing" }
+  # read with Read-Uia and searched with Find-Uia (SPB-118)
+  $r = Read-Uia $main BoundingRectangle "where the Commit window's main button is"; $mainName = Read-Uia $main Name "the Commit window's main button"
+  $arrow = Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the arrow beside $mainName" { -not (Read-Uia $_ Name) -and ($br = Read-Uia $_ BoundingRectangle) -and $r -and
+    [math]::Abs($br.Top - $r.Top) -lt 4 -and [math]::Abs($br.Left - $r.Right) -lt 4 } -First
+  if (-not $arrow) { & $cancel; Fail "NO-LOCAL: the Commit window has no arrow beside $mainName, so this Studio Pro can't commit without pushing" }
   # a greyed-out arrow (and main button): Studio Pro sees nothing to commit, which isn't a missing feature
-  if (-not $arrow.Current.IsEnabled) { & $cancel; Fail "the Commit window's buttons are greyed out: Studio Pro sees nothing to commit" }
+  if (-not (Read-Uia $arrow IsEnabled "whether the arrow beside $mainName is enabled")) { & $cancel; Fail "the Commit window's buttons are greyed out: Studio Pro sees nothing to commit" }
   Press $arrow
   $until = (Get-Date).AddSeconds(10); $item = $null
   do {
     Start-Sleep -Milliseconds 300
-    $item = $AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)) } |
-      Where-Object { $_.Current.Name -eq 'Commit locally' -and $_.Current.IsEnabled } | Select-Object -First 1
+    $item = Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the menu items beside Commit' } |
+      Where-Object { (Read-Uia $_ Name) -eq 'Commit locally' -and (Read-Uia $_ IsEnabled) } | Select-Object -First 1
   } until ($item -or (Get-Date) -gt $until)
-  if (-not $item) { & $cancel; Fail "NO-LOCAL: the arrow beside $($main.Current.Name) offers no Commit locally, so this Studio Pro can't commit without pushing" }
+  if (-not $item) { & $cancel; Fail "NO-LOCAL: the arrow beside $mainName offers no Commit locally, so this Studio Pro can't commit without pushing" }
   Press $item
   Wait-CommitClosed
 }
@@ -108,7 +109,7 @@ function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
   if ((Read-Uia $d Name 'the commit dialog''s name') -eq 'Warning') { Refuse-CommitWarning $d }
   # the ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by its name
   $e = Find-In $d 'Message' $CT::Edit
-  if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
+  if (-not $e) { $es = @(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Edit) "the Commit window's text boxes" { Read-Uia $_ IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
   # an empty message keeps the one Studio Pro filled in (a merge's own "Merge commit")
   if ($msg) { Set-Text $e $msg }
   $b = Find-In $d 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $d 'Commit and Push' $CT::Button }
@@ -121,7 +122,7 @@ function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
     Press $cc
     # the Commit window closes and the combine's own windows follow
     $until = (Get-Date).AddSeconds(90)
-    while ((Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+    while ((Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Commit' }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
     return (Finish-Combine $combine)
   }
   if (-not $b) { Fail 'no Commit and Push button in the Commit window' }
@@ -131,7 +132,7 @@ function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
 
 function Select-Radio($d, [string]$name) {
   $r = Find-In $d $name $CT::RadioButton
-  if (-not $r) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail "no $name option in the $($d.Current.Name) window" }
+  if (-not $r) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail "no $name option in the $((Read-Uia $d Name)) window" }
   $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
   Start-Sleep -Milliseconds 500
   if (-not $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { Fail "couldn't pick $name" }
@@ -140,13 +141,13 @@ function Select-Radio($d, [string]$name) {
 # the merge bar across the top of Studio Pro: its message, and the buttons in it (no ids on 11.12.6), found by its Abort Merge
 function Merge-Bar {
   $main = $AE::FromHandle($p.MainWindowHandle)
-  $abort = $main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq 'Abort Merge' } | Select-Object -First 1
+  $abort = Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the merge bar's Abort Merge button" { (Read-Uia $_ Name) -eq 'Abort Merge' } -First
   if (-not $abort) { return $null }
   # the buttons sit in a panel of their own; the bar's message is two levels up from them (11.12.6)
   $buttons = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($abort)
   $bar = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($buttons)
-  $text = @($bar.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -like 'Merge*' -and $_ -ne 'Abort Merge' }) | Select-Object -First 1
-  [pscustomobject]@{ Text = "$text"; Abort = $abort; Commit = ($buttons.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq 'Commit' } | Select-Object -First 1) }
+  $text = @(Find-Uia $bar $Desc (Cond $AE::ControlTypeProperty $CT::Text) "the merge bar's message" | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -like 'Merge*' -and $_ -ne 'Abort Merge' }) | Select-Object -First 1
+  [pscustomobject]@{ Text = "$text"; Abort = $abort; Commit = (Find-Uia $buttons $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the merge bar's Commit button" { (Read-Uia $_ Name) -eq 'Commit' } -First) }
 }
 $checkout = if ($Mpr) { Split-Path -Parent $Mpr }
 # git in the checkout, read-only. ui.ps1 sets ErrorActionPreference Stop, under which Windows PowerShell 5.1 turns any
@@ -181,7 +182,7 @@ function Finish-Combine([string]$how, [switch]$local) {
   do {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
-    $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
+    $s = $all | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1
     # a box during the combine: only the box is cancelled (never Pushing, Rebase complete...), and the combine may
     # still finish (unsettled); what is left open is named
     if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
@@ -189,7 +190,7 @@ function Finish-Combine([string]$how, [switch]$local) {
     # (abort the merge?) only comes after this loop presses Abort, and is answered there.
     $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
     if ($ew) { Refuse-CommitWarning $ew }
-    $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+    $err = $all | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
     if ($err) {
       $m = Get-Message $err; try { Close-Message $err } catch {}
       # a clash Studio Pro can't parse (both sides added the same file) comes as an Error first, then the usual clash
@@ -200,7 +201,7 @@ function Finish-Combine([string]$how, [switch]$local) {
       continue
     }
     if ($how -eq 'Rebase') {
-      $c = $all | Where-Object { $_.Current.Name -eq 'Detected conflicts while rebase' } | Select-Object -First 1
+      $c = $all | Where-Object { (Read-Uia $_ Name) -eq 'Detected conflicts while rebase' } | Select-Object -First 1
       if ($c) {
         $files = Clashing
         Press (Find-Button $c 'Abort')
@@ -208,7 +209,7 @@ function Finish-Combine([string]$how, [switch]$local) {
         Press (Find-Button $a 'Discard changes and abort rebase')
         Backed-Out $files 'rebase'
       }
-      $done = $all | Where-Object { $_.Current.Name -eq 'Rebase complete' } | Select-Object -First 1
+      $done = $all | Where-Object { (Read-Uia $_ Name) -eq 'Rebase complete' } | Select-Object -First 1
       # pushed, but the window closed without its message: the server's branch is the result
       if ($pushed -and -not $done -and -not (Combine-Open) -and (Level)) { return 'combined by rebase and pushed' }
       # a pull's combine stays here (SPB-047): Finish, not Push without testing
@@ -217,7 +218,7 @@ function Finish-Combine([string]$how, [switch]$local) {
         if (-not $f) { Fail 'the rebase finished but Rebase complete has no Finish button; the combined commits are here, not pushed' }
         Press $f
         $soon = (Get-Date).AddSeconds(60)
-        while (((Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Rebase complete' }) -or (Combine-Open)) -and (Get-Date) -lt $soon) { Start-Sleep -Milliseconds 500 }
+        while (((Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Rebase complete' }) -or (Combine-Open)) -and (Get-Date) -lt $soon) { Start-Sleep -Milliseconds 500 }
         if (Combine-Open) { Fail 'Rebase complete closed but the rebase is still open' }
         return 'combined by rebase, not pushed'
       }
@@ -236,7 +237,7 @@ function Finish-Combine([string]$how, [switch]$local) {
       }
     } else {
       # a merge clash can also come as the window the merge step knows: its Abort, then Warning Yes
-      $c = $all | Where-Object { $_.Current.Name -eq 'Detected conflicts while merging' } | Select-Object -First 1
+      $c = $all | Where-Object { (Read-Uia $_ Name) -eq 'Detected conflicts while merging' } | Select-Object -First 1
       if ($c) {
         $files = Clashing
         Press (Find-Button $c 'Abort')
@@ -252,9 +253,9 @@ function Finish-Combine([string]$how, [switch]$local) {
         Press (Find-Button $w 'Yes')
         Backed-Out $files 'merge'
       }
-      if ($bar -and $bar.Text -like 'Merge complete*' -and -not ($all | Where-Object { $_.Current.Name -eq 'Update' })) {
+      if ($bar -and $bar.Text -like 'Merge complete*' -and -not ($all | Where-Object { (Read-Uia $_ Name) -eq 'Update' })) {
         # the pull's "The app was updated." box comes up with the bar; a Commit window opened under it wasn't found (SPB-047)
-        $info = $all | Where-Object { $_.Current.Name -eq 'Information' -and (Get-Message $_) -like '*was updated*' } | Select-Object -First 1
+        $info = $all | Where-Object { (Read-Uia $_ Name) -eq 'Information' -and (Get-Message $_) -like '*was updated*' } | Select-Object -First 1
         if ($info -and -not $infoClosed) { $infoClosed = $true; try { Close-Message $info } catch {}; continue }
         if (-not $bar.Commit) { Fail 'the merge bar has no Commit button' }
         Press $bar.Commit
@@ -287,19 +288,19 @@ switch ($Step) {
     $until = (Get-Date).AddSeconds(180); $d = $null; $settled = 0
     do {
       $all = @(Get-Dialogs $p)
-      $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
+      $s = $all | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1
       if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
-      $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+      $err = $all | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
       if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
-      $q = $all | Where-Object { $_.Current.Name -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
+      $q = $all | Where-Object { (Read-Uia $_ Name) -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
       # a pull never pushes (SPB-047): the combined result stays here
       if ($q -and $Combine) { Select-Radio $q $Combine; Press (Find-Button $q 'Pull'); Finish-Combine $Combine -local; return }
       if ($q) { $c = Find-In $q 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
-      $d = $all | Where-Object { $_.Current.Name -eq 'Information' } | Select-Object -First 1
+      $d = $all | Where-Object { (Read-Uia $_ Name) -eq 'Information' } | Select-Object -First 1
       if ($d) { break }
       # 11.12.6 sometimes reports a pull only as a notification, with no Information box: on the vc.mjs route,
       # the branch having moved to the server's latest, with Studio Pro's Pull and Update windows gone, is the result
-      if ($head0 -and -not ($all | Where-Object { $_.Current.Name -in 'Pull', 'Update' })) {
+      if ($head0 -and -not ($all | Where-Object { (Read-Uia $_ Name) -in 'Pull', 'Update' })) {
         $h = G rev-parse HEAD 2>$null; $u = G rev-parse '@{u}' 2>$null
         if ($h -and $h -ne $head0 -and $h -eq $u -and -not (Combine-Open)) { $settled++ } else { $settled = 0 }
         # 10 s settled, so an Information box that is merely slow is still read and closed above
@@ -320,19 +321,19 @@ switch ($Step) {
     $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     Press (Find-In $d 'Next' $CT::Button)
     Start-Sleep -Seconds 1
-    $cb = $d.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'Branchline'))
+    $cb = Find-Uia $d $Desc (Cond $AE::AutomationIdProperty 'Branchline') 'the branch line box' -First
     $cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Seconds 1
-    $items = @($cb.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::ListItem)))
-    $hit = $items | Where-Object { $_.Current.Name -eq $Branch -or $_.FindAll($Desc, (Cond $AE::NameProperty $Branch)).Count -gt 0 } | Select-Object -First 1
-    if (-not $hit) { $cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); Press (Find-In $d 'Cancel' $CT::Button); Fail "no branch line '$Branch' (have: $(($items | ForEach-Object { $_.Current.Name }) -join ', '))" }
+    $items = @(Find-Uia $cb $Desc (Cond $AE::ControlTypeProperty $CT::ListItem) 'the branch lines')
+    $hit = $items | Where-Object { (Read-Uia $_ Name) -eq $Branch -or @(Find-Uia $_ $Desc (Cond $AE::NameProperty $Branch) "the branch line '$Branch'").Count -gt 0 } | Select-Object -First 1
+    if (-not $hit) { $cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); Press (Find-In $d 'Cancel' $CT::Button); Fail "no branch line '$Branch' (have: $(($items | ForEach-Object { Read-Uia $_ Name }) -join ', '))" }
     $hit.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     $cb.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
     Press (Find-In $d 'Merge' $CT::Button)
     $d = Expect @('Information', 'Detected conflicts while merging') 300
-    if ($d.Current.Name -eq 'Information') { Close-Message $d; 'merged' } else { 'conflict' }
+    if ((Read-Uia $d Name) -eq 'Information') { Close-Message $d; 'merged' } else { 'conflict' }
   }
   'abort' {
-    $c = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Detected conflicts while merging' } | Select-Object -First 1
+    $c = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Detected conflicts while merging' } | Select-Object -First 1
     if ($c) { Press (Find-In $c 'Abort' $CT::Button) } else { $b = Bar-Button 'Abort Merge'; if (-not $b) { Fail 'no merge to abort' }; Press $b }
     $w = Expect @('Warning') 30
     Press (Find-In $w 'Yes' $CT::Button)
@@ -353,22 +354,22 @@ switch ($Step) {
     Press (Find-In $d 'Select' $CT::Button)
     $short = $Revision.Substring(0, 7)
     $until = (Get-Date).AddSeconds(30)
-    do { Start-Sleep -Seconds 1; $grid = $d.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'RevisionsGridControl')) } until ($grid -or (Get-Date) -gt $until)
+    do { Start-Sleep -Seconds 1; $grid = Find-Uia $d $Desc (Cond $AE::AutomationIdProperty 'RevisionsGridControl') "the revision picker's list" -First } until ($grid -or (Get-Date) -gt $until)
     if (-not $grid) { Press (Find-In $d 'Cancel' $CT::Button); Fail 'the revision picker did not open' }
-    $row = $grid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $short)).Count -gt 0 } | Select-Object -First 1
+    $row = Find-Uia $grid $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) "commit $short in the revision picker" { @(Find-Uia $_ $Desc (Cond $AE::NameProperty $short) "commit $short's hash").Count -gt 0 } -First
     if (-not $row) { Fail "commit $short isn't in the picker's list (it shows the latest commits on this branch line)" }
     $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     # the picker sits inside the same window; its OK comes before the window's own OK
-    Press @($d.FindAll($Desc, (Cond $AE::AutomationIdProperty 'OK')) | Where-Object { $_.Current.ControlType -eq $CT::Button })[0]
+    Press (Find-Uia $d $Desc (Cond $AE::AutomationIdProperty 'OK') "the revision picker's OK" { (Read-Uia $_ ControlType) -eq $CT::Button } -First) "the revision picker's OK"
     Start-Sleep -Seconds 2
-    $got = $d.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'Revision')).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+    $got = (Find-Uia $d $Desc (Cond $AE::AutomationIdProperty 'Revision') 'the Revision box' -First).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
     if ($got -ne $Revision) { Press (Find-In $d 'Cancel' $CT::Button); Fail "the Revision box says '$got', not $Revision" }
     Press (Find-In $d 'OK' $CT::Button)
     # it merges the reverse into the working copy; a message or nothing may follow
     Start-Sleep -Seconds 10
     $m = Get-Dialogs $p | Select-Object -First 1
-    if ($m -and $m.Current.Name -eq 'Error') { Fail "Studio Pro: $(Get-Message $m)" }
-    if ($m) { "after revert: $($m.Current.Name): $(Get-Message $m)"; Close-Message $m } else { 'reverted (uncommitted)' }
+    if ($m -and (Read-Uia $m Name) -eq 'Error') { Fail "Studio Pro: $(Get-Message $m)" }
+    if ($m) { "after revert: $((Read-Uia $m Name)): $(Get-Message $m)"; Close-Message $m } else { 'reverted (uncommitted)' }
   }
   'push' {
     # Studio Pro counts the commits to push a little after they're made: try for a minute

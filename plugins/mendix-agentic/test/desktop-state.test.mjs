@@ -109,10 +109,10 @@ test("save-app.ps1, locked: the menu is still used", { skip: !win }, (t) => {
   assert.equal(r.recorded, true);
 });
 
-// the closing of a File menu left open needs a window; give it one with no menus
+// the closing of a File menu left open needs a window; give it one with no menus (save-app finds it with Find-TopMenu, SPB-118)
 const locked = (why) => `function Invoke-Menu { throw '${why}' }
 Add-Type 'public class NoEl { public object[] FindAll(object a, object b) { return new object[0]; } } public static class NoAE { public static object NameProperty = null; public static object FromHandle(System.IntPtr h) { return new NoEl(); } }'
-$AE = [NoAE]; function Cond($a, $b) { }`;
+$AE = [NoAE]; function Cond($a, $b) { }; function Find-TopMenu($main, $menu) { }`;
 test("save-app.ps1, locked and the menu route failed: NOT SAVED, but a greyed-out Save All is only 'not confirmed'", { skip: !win }, (t) => {
   const r = save(t, "locked", locked("File menu not found"));
   assert.equal(r.status, 1, r.stdout);

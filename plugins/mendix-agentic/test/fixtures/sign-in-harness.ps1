@@ -7,7 +7,7 @@ param([Parameter(Mandatory)][string]$Scripts)
 $ErrorActionPreference = 'Stop'
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
 Add-Type -AssemblyName UIAutomationClient
-foreach ($f in (Fns 'ui.ps1') | Where-Object Name -in 'Close-AfterSignIn', 'Get-SignInRefusal', 'Test-UiaTimeout', 'Test-UiaGone') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Close-AfterSignIn', 'Get-SignInRefusal', 'Test-UiaTimeout', 'Test-UiaGone') { . ([scriptblock]::Create($f.Extent.Text)) }
 foreach ($f in (Fns 'sp-commit.ps1') | Where-Object Name -in 'Stop-OnSignIn') { . ([scriptblock]::Create($f.Extent.Text)) }
 foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Expect', 'Wait-CommitClosed', 'Finish-Combine') { . ([scriptblock]::Create($f.Extent.Text)) }
 

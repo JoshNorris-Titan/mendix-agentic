@@ -28,7 +28,7 @@ $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $saved = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false
 foreach ($try in 1, 2) {
-  $open = @(Get-Dialogs $p | ForEach-Object { $_.Current.Name })
+  $open = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ Name) })
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
   if (-not $menuFailed) {
     # a greyed-out Save All falls back too, though on 11.12.2 it means nothing is unsaved: there it was greyed out with
@@ -38,7 +38,8 @@ foreach ($try in 1, 2) {
   }
   if ($menuFailed) {
     # close the File menu first if it was left open (Studio Pro may already be in front, so Assert-Front sends no Esc)
-    $fm = $AE::FromHandle($p.MainWindowHandle).FindAll($Desc, (Cond $AE::NameProperty 'File')) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem } | Select-Object -First 1
+    # found as Invoke-Menu finds it (Find-TopMenu, SPB-118)
+    $fm = Find-TopMenu ($AE::FromHandle($p.MainWindowHandle)) 'File'
     try { $ec = $fm.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); if ($ec.Current.ExpandCollapseState -ne 'Collapsed') { $ec.Collapse(); Start-Sleep -Milliseconds 300 } } catch {}
     try { Assert-Front $p } catch {
       if ((Test-NoDesktop $_) -and $_.Exception.Message -like 'LOCKED: *' -and $menuFailed -like '* is disabled') { $nothingToSave = $true; break }

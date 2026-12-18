@@ -4,7 +4,7 @@
 param([Parameter(Mandatory)][string]$Scripts)
 $ErrorActionPreference = 'Stop'
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
-foreach ($f in (Fns 'ui.ps1') | Where-Object Name -in 'Get-CommitWarningRefusal', 'Find-Button', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Get-CommitWarningRefusal', 'Find-Button', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
 foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Refuse-CommitWarning', 'Commit-Window', 'Wait-CommitClosed', 'Expect') { . ([scriptblock]::Create($f.Extent.Text)) }
 
 $CT = @{ Button = 'Button'; Text = 'Text'; Edit = 'Edit'; RadioButton = 'Radio' }

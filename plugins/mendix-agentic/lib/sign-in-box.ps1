@@ -13,39 +13,38 @@ param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Tree, [string]$Proces
 $ErrorActionPreference = 'Stop'
 function Out-Result($o) { $o | ConvertTo-Json -Compress -Depth 5; exit 0 }
 try {
-  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-  $AE = [Windows.Automation.AutomationElement]
-  $kids = [Windows.Automation.TreeScope]::Children
-  $desc = [Windows.Automation.TreeScope]::Descendants
+  # the bounded UI Automation helpers (Find-Uia, Read-Uia; SPB-118). uia.ps1 defines functions only: no input lock, no
+  # pattern, nothing driven. One try a search: sign-in-box.mjs gives the whole look 30 s, less than one timed-out search.
+  . (Join-Path $PSScriptRoot '..\skills\autonomous\scripts\uia.ps1')
   $id = try { (Get-Content -LiteralPath "$Mpr.lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
   $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq $ProcessName } }
   if (-not $p) { Out-Result ([ordered]@{ ok = $false; error = "Studio Pro isn't open on $Mpr (no running $ProcessName in its lock file)" }) }
   # Studio Pro's dialogs: its other top-level windows, and the windows inside its main one (as ui.ps1's Get-Dialogs)
-  $wins = @($AE::RootElement.FindAll($kids, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) |
-    Where-Object { $_.Current.NativeWindowHandle -ne [int]$p.MainWindowHandle })
+  $wins = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" { (Read-Uia $_ NativeWindowHandle) -ne [int]$p.MainWindowHandle } -tries 1)
   $main = $null
   if ($p.MainWindowHandle -ne [IntPtr]::Zero) {
-    $main =$AE::FromHandle($p.MainWindowHandle)
-    $wins += @($main.FindAll($kids, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Window))))
+    $main = $AE::FromHandle($p.MainWindowHandle)
+    $wins += @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" -tries 1)
   }
-  $wins = @($wins | Where-Object { $_.Current.Name -ne 'Notification Stack' })
+  $wins = @($wins | Where-Object { (Read-Uia $_ Name) -ne 'Notification Stack' })
   $box = $null; $match = $null
   # by its title, the main window too: Windows may call an unowned box the process's main window
   $titled = @($wins) + @(if ($main) { $main })
   foreach ($w in $titled) {
-    if ($w.Current.Name -eq 'Sign In') { $box = $w; $match = 'name'; break }
+    if ((Read-Uia $w Name) -eq 'Sign In') { $box = $w; $match = 'name'; break }
   }
   if (-not $box) {
     # a box with another title but Studio Pro's own words (seen on 11.15, SPB-069); dialogs only, never the main window
     foreach ($w in $wins) {
-      $t = @($w.FindAll($desc, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like '*username and password*version control*' })
+      $t = @(Find-Uia $w $Desc $Any "the texts of Studio Pro's windows" { (Read-Uia $_ Name) -like '*username and password*version control*' } -tries 1)
       if ($t.Count) { $box = $w; $match = 'text'; break }
     }
   }
-  $out = [ordered]@{ ok = $true; pid = $p.Id; signIn = [bool]$box; match = $match; windows = @($wins | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) }
+  $out = [ordered]@{ ok = $true; pid = $p.Id; signIn = [bool]$box; match = $match; windows = @($wins | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) }
   if ($Tree -and $box) {
-    $out.tree = @(@($box) + @($box.FindAll($desc, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object {
-      [ordered]@{ type = $_.Current.ControlType.ProgrammaticName; name = $_.Current.Name; id = $_.Current.AutomationId } })
+    $out.tree = @(@($box) + @(Find-Uia $box $Desc $Any 'the sign-in box''s elements' -tries 1) | ForEach-Object {
+      $t = Read-Uia $_ ControlType
+      [ordered]@{ type = $(if ($t) { $t.ProgrammaticName }); name = (Read-Uia $_ Name); id = (Read-Uia $_ AutomationId) } })
   }
   Out-Result $out
 } catch {

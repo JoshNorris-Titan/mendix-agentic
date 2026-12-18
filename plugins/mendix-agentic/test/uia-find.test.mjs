@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,39 +18,100 @@ const SCRIPTS = path.join(ROOT, "skills", "autonomous", "scripts");
 const read = (f) => fs.readFileSync(path.join(SCRIPTS, f), "utf8").replace(/\r\n/g, "\n");
 const win = process.platform === "win32";
 
-// the helpers, from "$UiaTries" to the end of Find-TopMenu
-function helpers(f) {
+// the helpers, from "$UiaTries" to the end of Find-TopMenu (one copy, in uia.ps1, SPB-118)
+function helpers(f = "uia.ps1") {
   const s = read(f);
   const start = s.indexOf("$UiaTries = ");
   const fn = s.indexOf("function Find-TopMenu");
   assert.ok(start > 0 && fn > start, `${f} defines $UiaTries and Find-TopMenu`);
   return s.slice(start, s.indexOf("\n}\n", fn) + 3);
 }
+// one function of a script, "function <name>" to its closing brace at the start of a line
+function fn(f, name) {
+  const s = read(f);
+  const at = s.indexOf(`function ${name}(`);
+  assert.ok(at >= 0, `${f} defines ${name}`);
+  return s.slice(at, s.indexOf("\n}\n", at) + 3);
+}
+// every script in the plugin, test/ and node_modules/ aside
+function pluginScripts(dir = ROOT, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === "node_modules" || (dir === ROOT && e.name === "test")) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) pluginScripts(p, out);
+    else if (/\.(ps1|psm1|mjs|js|cjs)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
 
 function ps(script) {
   const enc = Buffer.from(script, "utf16le").toString("base64");
-  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc],
+  // a long script goes in a file (a command line holds about 32,000 characters)
+  let file = null;
+  if (enc.length > 30000) {
+    file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "uia-find-")), "t.ps1");
+    fs.writeFileSync(file, "\uFEFF" + script, "utf8");
+  }
+  const args = file ? ["-File", file] : ["-EncodedCommand", enc];
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", ...args],
     { encoding: "utf8", timeout: 120000, windowsHide: true });
+  if (file) fs.rmSync(path.dirname(file), { recursive: true, force: true });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch { json = null; }
-  return { code: r.status, json, out: r.stdout, err: r.stderr };
+  return { code: r.status, json, out: r.stdout, err: r.stderr || String(r.error || "") };
 }
 
-test("ui.ps1 and run-app-ui.ps1 carry the same Find-Uia helpers", () => {
-  assert.equal(helpers("ui.ps1"), helpers("run-app-ui.ps1"));
+test("ui.ps1 and run-app-ui.ps1 load the one copy of the helpers (uia.ps1) and define none of their own", () => {
+  const names = ["Test-UiaTimeout", "Test-UiaGone", "Read-Uia", "Invoke-Uia", "Find-Uia", "Close-Menu", "Find-TopMenu", "Get-ForegroundPid", "Cond", "Both"];
+  for (const f of ["ui.ps1", "run-app-ui.ps1"]) {
+    const s = read(f);
+    assert.match(s, /^\. \(Join-Path \$PSScriptRoot 'uia\.ps1'\)$/m, `${f} loads uia.ps1`);
+    for (const n of names) assert.ok(!s.includes(`function ${n}(`) && !s.includes(`function ${n} {`), `${f} defines its own ${n}`);
+    assert.doesNotMatch(s, /\$UiaTries = /, `${f} sets $UiaTries itself`);
+  }
+  const u = read("uia.ps1");
+  for (const n of names) assert.ok(u.includes(`function ${n}(`) || u.includes(`function ${n} {`), `uia.ps1 defines ${n}`);
+  // uia.ps1 drives nothing and takes no lock, so the read-only sign-in look can load it
+  assert.doesNotMatch(u, /input-lock|Assert-UiInputLock|SendKeys|SendWait|keybd_event|mouse_event|SetForegroundWindow|ShowWindow|PostMessage/);
+  assert.match(read("../../../lib/sign-in-box.ps1"), /\. \(Join-Path \$PSScriptRoot '\.\.\\skills\\autonomous\\scripts\\uia\.ps1'\)/);
 });
 
-test("run-app.ps1, run-app-ui.ps1 and ui.ps1 make no UI Automation query outside Find-Uia", () => {
-  for (const f of ["ui.ps1", "run-app-ui.ps1", "run-app.ps1"]) {
-    const lines = read(f).split("\n");
-    const raw = lines.map((l, i) => [i + 1, l]).filter(([, l]) => /\.Find(All|First)\(/.test(l) && !/^\s*#/.test(l))
-      .filter(([, l]) => !l.includes("$found = @($el.FindAll($scope, $cond))"));
-    assert.deepEqual(raw, [], `${f} has a FindAll/FindFirst that isn't Find-Uia's own`);
+// SPB-118: no script in the plugin makes a UI Automation search outside Find-Uia. One exception, named here: the
+// SPB-063 probe's UIA3 call in C# (a different UI Automation client, compiled at run time), which PowerShell's Find-Uia
+// can't wrap; the probe only runs by hand on a throwaway.
+const RAW_SEARCH_ALLOWED = new Map([
+  ["skills/autonomous/scripts/uia.ps1", ["      $found = @($el.FindAll($scope, $cond))"]],
+  ["skills/autonomous/scripts/probe-background.ps1", ["    var el = root.FindFirst(TreeScope.TreeScope_Descendants, u.CreatePropertyCondition(30000, rid));"]],
+]);
+test("no script in the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia", () => {
+  const files = pluginScripts();
+  assert.ok(files.length > 50, `the scan saw the plugin's scripts (${files.length})`);
+  const seen = [];
+  for (const p of files) {
+    const rel = path.relative(ROOT, p).split(path.sep).join("/");
+    const allowed = RAW_SEARCH_ALLOWED.get(rel) || [];
+    const lines = fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n").split("\n");
+    for (const [i, l] of lines.entries()) {
+      if (!/\.Find(All|First)\s*\(/.test(l) || /^\s*(#|\/\/)/.test(l)) continue;
+      if (allowed.includes(l)) { seen.push(rel); continue; }
+      assert.fail(`${rel}:${i + 1} searches outside Find-Uia: ${l.trim()}`);
+    }
   }
+  // each exception is still there (so the list can't go stale)
+  assert.deepEqual([...new Set(seen)].sort(), [...RAW_SEARCH_ALLOWED.keys()].sort());
+});
+
+test("the scan for raw searches catches the forms it is for", () => {
+  const raw = (l) => /\.Find(All|First)\s*\(/.test(l) && !/^\s*(#|\/\/)/.test(l);
+  assert.ok(raw("  $x = $main.FindAll($Desc, $Any)"));
+  assert.ok(raw("$AE::RootElement.FindFirst($Kids, $c)"));
+  assert.ok(raw("@($w.FindAll ($Desc, $Any))"));
+  assert.ok(!raw("  # $main.FindAll($Desc, $Any) was the old way"));
+  assert.ok(!raw("  Find-Uia $main $Desc $Any 'x'"));
 });
 
 test("the Run menu is looked for in the main window's menus before the whole tree", () => {
-  const h = helpers("ui.ps1");
+  const h = helpers();
   assert.match(h, /Find-Uia \$main \$Kids \(Cond \$AE::ControlTypeProperty \$CT::Menu\)/);
   assert.match(h, /Find-Uia \$bar \$Kids \$isMenu/);
   assert.match(read("run-app.ps1"), /Find-TopMenu \$main 'Run'/);
@@ -71,11 +133,20 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
 });
 
 test("filters read properties with Read-Uia, and every Collapse goes through Close-Menu", () => {
-  for (const f of ["ui.ps1", "run-app-ui.ps1", "run-app.ps1"]) {
+  // SPB-118: every script that searches, not only the run-app ones
+  const all = ["uia.ps1", "ui.ps1", "run-app-ui.ps1", "run-app.ps1", "convert-ui.ps1", "private-value.ps1", "probe-background.ps1",
+    "save-app.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "../../../lib/sign-in-box.ps1"];
+  for (const f of all) {
     const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
     // PowerShell 5.1 turns a .NET getter's exception into $null: $_.Current.X in a filter hides a timeout
     const getterInFilter = lines.filter(([, l]) => /Find-Uia[^|\n]*\{[^}]*\.Current\./.test(l) || /Where-Object \{[^}]*\.Current\./.test(l));
     assert.deepEqual(getterInFilter, [], `${f} reads .Current in a filter`);
+    // and no element's Name or window handle is read through its getter
+    const getterName = lines.filter(([, l]) => /\.Current\.(Name|NativeWindowHandle|ProcessId|BoundingRectangle|IsOffscreen|IsEnabled|AutomationId|ControlType)\b/.test(l));
+    assert.deepEqual(getterName, [], `${f} reads an element property through .Current`);
+  }
+  for (const f of ["ui.ps1", "run-app-ui.ps1", "run-app.ps1"]) {
+    const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
     const rawCollapse = lines.filter(([, l]) => /\.Collapse\(\)/.test(l) && !l.includes("try { $pat.Collapse() } catch { }"));
     assert.deepEqual(rawCollapse, [], `${f} collapses a menu outside Close-Menu`);
   }
@@ -94,7 +165,7 @@ $Kids = [Windows.Automation.TreeScope]::Children; $Any = [Windows.Automation.Con
 $CT = [Windows.Automation.ControlType]
 function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($prop, $val) }
 function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
-${helpers("ui.ps1")}
+${helpers()}
 $UiaRetryMs = 10
 $script:calls = 0
 # a stand-in for an AutomationElement in C#, so its property getter throws the way a real one does (PowerShell 5.1
@@ -239,10 +310,11 @@ test("Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't 
   assert.match(ui, /\n  Invoke-Uia \$i "\$menu > \$itemLike"/);
   assert.match(rui, /function Invoke-El\(\$e, \[string\]\$what = 'an element'\) \{ Invoke-Uia \$e \$what \}/);
   assert.match(rui, /\n  Invoke-El \$i "\$menu > \$itemLike"/);
-  for (const s of [ui, rui]) {
-    const raw = s.split("\n").filter((l) => /InvokePattern\]::Pattern\)\.Invoke\(\)/.test(l));
-    assert.equal(raw.length, 1, "only Invoke-Uia calls Invoke() itself");
-  }
+  // only Invoke-Uia (uia.ps1) calls Invoke() itself
+  const invokes = (s) => s.split("\n").filter((l) => /InvokePattern\]::Pattern\)\.Invoke\(\)/.test(l)).length;
+  assert.equal(invokes(ui), 0);
+  assert.equal(invokes(rui), 0);
+  assert.equal(invokes(read("uia.ps1")), 1);
 });
 
 test("run-app.ps1 -Action stop: a closed port with Stop unconfirmed says so, not 'still running'", () => {
@@ -291,4 +363,95 @@ test("Test-UiaTimeout knows the 11.17 timeout however PowerShell wraps it", { sk
     $out.other = Test-UiaTimeout (New-Object InvalidOperationException('no'))`));
   assert.equal(r.code, 0, r.err);
   assert.deepEqual(r.json, { com: true, plain: true, wrapped: true, other: false, calls: 1 });
+});
+
+// SPB-118: Assert-Front (and run-app.ps1's Front), Get-Message and the click helpers read through the bounded helpers
+const addType = (f, cls) => { const s = read(f); const at = s.indexOf(`public static class ${cls}`); const a = s.lastIndexOf("Add-Type @'", at); return s.slice(a, s.indexOf("\n'@\n", at) + 4); };
+
+test("both Assert-Fronts ask Windows which process is in front, never UI Automation", () => {
+  for (const f of ["ui.ps1", "run-app-ui.ps1"]) {
+    const a = fn(f, "Assert-Front");
+    assert.equal((a.match(/= Get-ForegroundPid\n/g) || []).length, 2, `${f}: before and after the switch`);
+    assert.doesNotMatch(a, /\.Current\.|\$AE::|GetCurrentPropertyValue|Find-Uia/, `${f}: no UI Automation read`);
+  }
+  assert.match(read("run-app.ps1"), /function Front \{ try \{ Assert-Front \$sp \} catch \{ Fail "couldn't bring Studio Pro to the front: \$\(\$_\.Exception\.Message\)" \} \}/);
+  assert.match(read("uia.ps1"), /GetWindowThreadProcessId/);
+});
+
+test("Assert-Front goes on when the app's Studio Pro is in front; Front names a failure; Get-ForegroundPid answers", { skip: !win }, () => {
+  const r = ps(harness(`
+    ${addType("run-app-ui.ps1", "W")}
+    ${addType("ui.ps1", "BoxInput")}
+    ${addType("uia.ps1", "UiaFg")}
+    function Assert-UiInputLock { $script:locked++ }
+    function Assert-DesktopUsable($p) { }
+    $p = [pscustomobject]@{ Id = 4242; MainWindowHandle = [IntPtr]::Zero }
+    ${fn("ui.ps1", "Assert-Front")}
+    function Get-ForegroundPid { 4242 }
+    Assert-Front $p; $out.ui = 'went on'
+    ${fn("run-app-ui.ps1", "Assert-Front")}
+    Assert-Front $p; $out.runApp = 'went on'; $out.locked = $script:locked
+    function Assert-Front($p) { throw (New-Object TimeoutException('Studio Pro did not answer')) }
+    function Fail([string]$m) { throw "FAILED: $m" }
+    $sp = $p
+    ${read("run-app.ps1").match(/function Front \{.*\}\n/)[0]}
+    try { Front } catch { $out.front = $_.Exception.Message }
+    $real = [UiaFg]::Pid(); $out.realPid = ($real -eq 0) -or [bool](Get-Process -Id $real -ErrorAction SilentlyContinue)`));
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.json.ui, "went on");
+  assert.equal(r.json.runApp, "went on");
+  assert.equal(r.json.locked, 2, "each takes the input lock first");
+  assert.equal(r.json.front, "FAILED: couldn't bring Studio Pro to the front: Studio Pro did not answer");
+  assert.equal(r.json.realPid, true, "the window in front belongs to a running process (or none is in front)");
+});
+
+test("Get-Message reads the message through Read-Uia: a read that doesn't answer is named, not a blank message", { skip: !win }, () => {
+  const r = ps(harness(`
+    ${fn("ui.ps1", "Get-Message")}
+    $out.plain = Get-Message (New-Tree 'The app was saved.')
+    $t = New-Tree 'x'; $t.Kids[0].Stuck = $true
+    try { Get-Message $t; $out.stuck = 'no error' } catch { $out.stuck = $_.Exception.Message; $out.stuckType = $_.Exception.GetType().FullName }
+    # no element with id "message" (11.12.6): the dialog's texts other than its buttons' words
+    $d = [pscustomobject]@{}
+    $d | Add-Member ScriptMethod FindAll { param($s, $c)
+      $prop = $c.Property.ProgrammaticName; $v = $c.Value
+      if ($prop -like '*AutomationId*') { return @() }
+      if ($v -eq $CT::Button -or $v -eq $CT::Button.Id) { return @((New-Object FakeEl 'OK')) }
+      @((New-Object FakeEl 'Saved.'), (New-Object FakeEl 'OK'), (New-Object FakeEl 'Saved.')) }
+    $out.fallback = Get-Message $d`));
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.json.plain, "The app was saved.");
+  assert.equal(r.json.stuckType, "System.TimeoutException");
+  assert.equal(r.json.stuck, "Studio Pro didn't answer UI Automation while reading the message of a dialog (0x80131505).");
+  assert.equal(r.json.fallback, "Saved.");
+  assert.doesNotMatch(fn("ui.ps1", "Get-Message"), /\.Current\./);
+});
+
+test("the click helpers read where to click through Read-Uia: a read that doesn't answer is named, a gone element refused", { skip: !win }, () => {
+  const r = ps(harness(`
+    function Assert-Front($p) { }
+    ${fn("ui.ps1", "Test-ClickPoint")}
+    ${fn("ui.ps1", "Click-At")}
+    ${fn("run-app-ui.ps1", "Click-El")}
+    $stuck = New-Object FakeEl 'Row'; $stuck.Stuck = $true
+    $gone = New-Object FakeOdd 'gone', 'Row'
+    try { Test-ClickPoint $null $stuck } catch { $out.pointStuck = $_.Exception.Message; $out.pointType = $_.Exception.GetType().FullName }
+    try { Test-ClickPoint $null $gone } catch { $out.pointGone = $_.Exception.Message }
+    try { Click-At $null $stuck } catch { $out.atStuck = $_.Exception.Message }
+    try { Click-El $null $stuck } catch { $out.elStuck = $_.Exception.Message; $out.elType = $_.Exception.GetType().FullName }
+    try { Click-El $null $gone } catch { $out.elGone = $_.Exception.Message }
+    try { Click-El $null $null } catch { $out.elNone = $_.Exception.Message }`));
+  assert.equal(r.code, 0, r.err);
+  const named = "Studio Pro didn't answer UI Automation while reading where the element to click is (0x80131505).";
+  assert.equal(r.json.pointType, "System.TimeoutException");
+  assert.equal(r.json.pointStuck, named);
+  assert.equal(r.json.atStuck, named);
+  assert.equal(r.json.elType, "System.TimeoutException");
+  assert.equal(r.json.elStuck, named);
+  assert.equal(r.json.pointGone, "'' isn't on screen");
+  assert.equal(r.json.elGone, "No on-screen element to click");
+  assert.equal(r.json.elNone, "No on-screen element to click");
+  for (const [f, n] of [["ui.ps1", "Test-ClickPoint"], ["ui.ps1", "Click-At"], ["run-app-ui.ps1", "Click-El"], ["run-app-ui.ps1", "Line"]]) {
+    assert.doesNotMatch(fn(f, n), /\.Current\.|GetCurrentPropertyValue/, `${f} ${n} reads through Read-Uia`);
+  }
 });
