@@ -242,3 +242,4 @@ Left out: SPB-201, 203 (need Josh's sign-in); SPB-075, 200 (wait on a real event
 - hubspot-poc GitHub repo archived (Josh asked).
 - SPB-220: Josh chose Delete for all eight; done on the laptop (evidence SPB-220-evidence/deleted.txt), Hubspot POC's plugin records removed too. Closed.
 - timing reported: SPB-223 d4c82f2 (uia-find load allowance, unelevated-start unique tag + exit code, tutorial one retry on uncaptioned stretch only, lock wait documented in README). Pair: 4 targets pass in both; 2 other flakes filed. Fresh review running.
+- doctor fix round 1: 07b6343 (open-app machine labels), 2e2d8a0 (doctor names the risk, git-only rule, iterative walk, docs; guard-reviewers refuses reviewer memory writes from a checkout session unless keepInCheckout lists .claude). Cause.txt: likely a cd into main\. Fresh review 2 running. Filed session-start checkout story.

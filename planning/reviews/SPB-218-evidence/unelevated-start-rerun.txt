@@ -1,0 +1,19 @@
+✔ a Studio Pro whose version can't be read is refused with the reason and the fix (463.3149ms)
+✔ every Studio Pro start goes through Start-StudioProProcess, which starts at normal level when the session is elevated (1.3934ms)
+✔ Start-Unelevated runs the program itself as the task's action: no PowerShell, no time limit; the launch's folder (0.3321ms)
+✔ with no session for this user, or a task that can't be made, it falls back to the elevated start and says so (1440.84ms)
+✔ from an elevated session, the program runs at normal (Medium) level in the given folder, its task is removed, and its arguments reach no event log (5467.389ms)
+✔ a task that hasn't run in time is removed: nothing started is a fall-back, a late start is named as an error (20256.1879ms)
+✔ Test-UserSignedIn under ErrorActionPreference Stop: no user is $false, another error $null, this user's session $true, another user at the screen $null (exit 1) or $false (exit 0); Start-Unelevated then falls back (5482.2289ms)
+✔ a '%' in the arguments, program or folder keeps the start off the task route, with no task made (1594.5884ms)
+✔ start tasks whose launcher is gone are removed; one whose launcher runs is kept (7178.6271ms)
+✔ Get-StartedSince counts the program started with these arguments, not the same program started with others (1693.1987ms)
+✔ open-studio-pro's SKILL.md says the start doesn't block a normal-level launcher unless it fell back to elevated, with a warning (0.7908ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43697.2686
