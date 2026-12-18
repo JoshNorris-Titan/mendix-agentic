@@ -401,26 +401,39 @@ test("a re-run keeps every autonomous key it doesn't set itself, and still updat
     const w = p.ws("Keep", { mcpPort: 7790 });
     assert.equal(p.setup(w).status, 0);
     const file = path.join(w, ".claude", "mendix-project.json");
-    const proj = JSON.parse(fs.readFileSync(file, "utf8"));
-    proj.autonomous = { ...proj.autonomous, reviewLink: "http://studio-box-1:8810", runConfiguration: "Local two", other: { x: 1 } };
-    fs.writeFileSync(file, JSON.stringify(proj, null, 2));
-    const r = p.setup(w, "--review-port", "9101", "--commit-via", "studio-pro", "--studio-pro-args", "--a --b", "--load-plugin");
+    const extra = (more) => {
+      const proj = JSON.parse(fs.readFileSync(file, "utf8"));
+      proj.autonomous = { ...proj.autonomous, ...more };
+      fs.writeFileSync(file, JSON.stringify(proj, null, 2));
+    };
+    // a reviewLink through a forward (another port) is kept when the review port moves, with a note to check it
+    extra({ reviewLink: "http://localhost:18810", runConfiguration: "Local two", other: { x: 1 } });
+    let r = p.setup(w, "--review-port", "9101", "--commit-via", "studio-pro", "--studio-pro-args", "--a --b", "--load-plugin");
     assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(p.auto(w), {
-      app: "keep", reviewPort: 9101, modelPort: 8790, studioProArgs: ["--a", "--b"], commitVia: "studio-pro", loadPlugin: true,
-      reviewLink: "http://studio-box-1:8810", runConfiguration: "Local two", other: { x: 1 },
-    });
-    // a plain re-run keeps them too, and its own keys as they were
-    assert.equal(p.setup(w).status, 0);
-    assert.deepEqual(p.auto(w), {
-      app: "keep", reviewPort: 9101, modelPort: 8790, studioProArgs: ["--a", "--b"], commitVia: "studio-pro", loadPlugin: true,
-      reviewLink: "http://studio-box-1:8810", runConfiguration: "Local two", other: { x: 1 },
-    });
+    const mine = { app: "keep", reviewPort: 9101, modelPort: 8790, studioProArgs: ["--a", "--b"], commitVia: "studio-pro", loadPlugin: true };
+    assert.deepEqual(p.auto(w), { ...mine, reviewLink: "http://localhost:18810", runConfiguration: "Local two", other: { x: 1 } });
+    assert.match(r.stdout, /the review port moved from 8810 to 9101; autonomous\.reviewLink http:\/\/localhost:18810 is kept: check it still reaches the review page/);
+    // a plain re-run keeps them too, its own keys as they were, and no note
+    r = p.setup(w);
+    assert.equal(r.status, 0);
+    assert.deepEqual(p.auto(w), { ...mine, reviewLink: "http://localhost:18810", runConfiguration: "Local two", other: { x: 1 } });
+    assert.doesNotMatch(r.stdout, /review port moved|named the old review port/);
+    // a reviewLink naming the old review port goes when the port moves, said, and links fall back to the new port
+    extra({ reviewLink: "http://studio-box-1:9101/" });
+    r = p.setup(w, "--review-port", "9102");
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(p.auto(w), { ...mine, reviewPort: 9102, runConfiguration: "Local two", other: { x: 1 } });
+    assert.match(r.stdout, /autonomous\.reviewLink http:\/\/studio-box-1:9101\/ named the old review port 9101, so it is removed: links now go to http:\/\/127\.0\.0\.1:9102/);
+    // the same port given again changes nothing about the link
+    extra({ reviewLink: "http://studio-box-1:9102" });
+    r = p.setup(w, "--review-port", "9102");
+    assert.equal(p.auto(w).reviewLink, "http://studio-box-1:9102");
+    assert.doesNotMatch(r.stdout, /review port moved|named the old review port/);
     // --off then on: the block is gone, as before, so only what --off keeps comes back
     assert.equal(p.setup(w, "--off").status, 0);
     assert.equal(p.setup(w).status, 0);
     assert.equal(p.auto(w).reviewLink, undefined);
-    assert.equal(p.auto(w).reviewPort, 9101);
+    assert.equal(p.auto(w).reviewPort, 9102);
   } finally { p.done(); }
 });
 
