@@ -1,0 +1,6 @@
+f1a1357
+ M plugins/mendix-agentic/skills/screen-demo/scripts/demo-lib.mjs
+ M plugins/mendix-agentic/skills/screen-demo/scripts/lib/capture.mjs
+ M plugins/mendix-agentic/test/screen-demo-live.test.mjs
+ M plugins/mendix-agentic/test/screen-demo-present.test.mjs
+ M plugins/mendix-agentic/test/screen-demo.test.mjs
