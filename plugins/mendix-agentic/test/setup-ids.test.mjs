@@ -393,3 +393,33 @@ test("--off keeps the id and ports for this workspace only; --app equal to its o
     assert.match(r.stdout, /can't name a model-service token; it is ignored/);
   } finally { p.done(); }
 });
+
+// SPB-195
+test("a re-run keeps every autonomous key it doesn't set itself, and still updates its own", () => {
+  const p = parent();
+  try {
+    const w = p.ws("Keep", { mcpPort: 7790 });
+    assert.equal(p.setup(w).status, 0);
+    const file = path.join(w, ".claude", "mendix-project.json");
+    const proj = JSON.parse(fs.readFileSync(file, "utf8"));
+    proj.autonomous = { ...proj.autonomous, reviewLink: "http://studio-box-1:8810", runConfiguration: "Local two", other: { x: 1 } };
+    fs.writeFileSync(file, JSON.stringify(proj, null, 2));
+    const r = p.setup(w, "--review-port", "9101", "--commit-via", "studio-pro", "--studio-pro-args", "--a --b", "--load-plugin");
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(p.auto(w), {
+      app: "keep", reviewPort: 9101, modelPort: 8790, studioProArgs: ["--a", "--b"], commitVia: "studio-pro", loadPlugin: true,
+      reviewLink: "http://studio-box-1:8810", runConfiguration: "Local two", other: { x: 1 },
+    });
+    // a plain re-run keeps them too, and its own keys as they were
+    assert.equal(p.setup(w).status, 0);
+    assert.deepEqual(p.auto(w), {
+      app: "keep", reviewPort: 9101, modelPort: 8790, studioProArgs: ["--a", "--b"], commitVia: "studio-pro", loadPlugin: true,
+      reviewLink: "http://studio-box-1:8810", runConfiguration: "Local two", other: { x: 1 },
+    });
+    // --off then on: the block is gone, as before, so only what --off keeps comes back
+    assert.equal(p.setup(w, "--off").status, 0);
+    assert.equal(p.setup(w).status, 0);
+    assert.equal(p.auto(w).reviewLink, undefined);
+    assert.equal(p.auto(w).reviewPort, 9101);
+  } finally { p.done(); }
+});

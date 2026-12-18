@@ -2,9 +2,10 @@
 //   node setup.mjs [--review-port <n>] [--model-port <n>] [--app <id>] [--studio-pro-args "<a> <b>"]
 //                  [--commit-via git|studio-pro] [--load-plugin | --no-load-plugin]
 //   node setup.mjs --off
-// On: writes the "autonomous" block into .claude/mendix-project.json (app id, review page port, model service port,
+// On: writes its own keys into the "autonomous" block of .claude/mendix-project.json (app id, review page port, model service port,
 // Studio Pro start-up switches, how commit.mjs commits, and whether the kickoff loads the plugin into the run's
-// sessions: for a workspace that doesn't enable it itself, so Josh's own sessions there never load it), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
+// sessions: for a workspace that doesn't enable it itself, so Josh's own sessions there never load it), keeping any
+// other key the block already has (reviewLink, runConfiguration), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
 // work/tickets/, and checks the .gitignore keeps .claude/state/ (where runs, approvals and review pages live) out of
 // the backup. Tool permissions are left alone: kickoff.ps1 gives its unattended sessions the tools they need itself.
 // Both files are read before either is written, so a file that won't parse changes nothing.
@@ -68,7 +69,9 @@ process.on("exit", () => lock.release());
 const picked = pickIds({ ws, project, prev, given });
 if (lock.why) picked.warn.push(`setup ran without the machine's setup lock (${lock.why}), so another setup running at the same moment could have picked the same port; the workspace doctor would show it`);
 if (picked.refuse.length) { console.error(picked.refuse.map((x) => `REFUSED: ${x}`).join("\n") + "\nnothing was changed"); process.exit(1); }
+// every key it doesn't set itself (reviewLink, runConfiguration, …) is kept as it was (SPB-195)
 project.autonomous = {
+  ...prev,
   app: picked.ids.app,
   reviewPort: picked.ids.reviewPort,
   modelPort: picked.ids.modelPort,
