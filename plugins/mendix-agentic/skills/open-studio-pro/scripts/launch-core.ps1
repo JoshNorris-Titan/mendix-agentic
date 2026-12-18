@@ -313,7 +313,9 @@ function Test-Elevated {
 # Whether this Windows user has a session on this machine (at the screen, or disconnected), which a task with
 # -LogonType Interactive needs to run in: $true; $false when query.exe lists no session of this user (from SSH only after
 # a restart, or with only another user at the screen; it then says "No User exists for *" on stderr); $null when it can't
-# be told (no query.exe, or it failed some other way). Its stderr never stops the caller, whose $ErrorActionPreference
+# be told (no query.exe, or it failed some other way). Known limit: with another user at the screen and this user
+# signed in nowhere, query.exe exits 1 without "No User exists", so this is $null: the task is tried, never runs, and the
+# start falls back after $script:UnelevatedStartSeconds (30 s) instead of at once. Its stderr never stops the caller, whose $ErrorActionPreference
 # may be 'Stop' (in Windows PowerShell 5.1 a native program's stderr is then a terminating error; review of SPB-206).
 function Test-UserSignedIn {
   $q = Join-Path $env:SystemRoot 'System32\query.exe'
