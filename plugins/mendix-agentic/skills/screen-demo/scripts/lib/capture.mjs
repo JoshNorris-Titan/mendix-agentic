@@ -116,3 +116,48 @@ export function recorderLag(ff, file, markerAt, { fps = 50, within = 120 } = {})
   }
   return RECORDER_LAG;
 }
+
+/**
+ * How far Playwright's recorder runs behind the steps' clock where the title card opens the video (SPB-211): cardAt
+ * is when the browser had the card fully drawn, seconds on the steps' clock, and the first frame of the settled card
+ * in the video says where that landed. The video's mean colour is read at 50 frames a second up to just past the
+ * card. Returns seconds, or null when the card isn't found where it can be (the caller keeps the flash's lag).
+ */
+export function cardLag(ff, file, cardAt, { fps = 50 } = {}) {
+  if (!ff || !(cardAt > 0)) return null;
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-t", String(cardAt + 2.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
+  if (r.status !== 0 || !r.stdout?.length) return null;
+  return cardLagIn(r.stdout, cardAt, { fps });
+}
+
+/** The title card's mean colour, scaled to one pixel: demo-lib's #__demo_card, #0f2747 to #1f4f96 with white words. */
+export const isCardColour = ([red, green, blue]) => blue - red > 40 && blue - green > 20 && red < 90;
+
+/**
+ * cardLag's search over rgb24 1x1 frames (pure, for the tests). The card is looked for from 1.5 s before cardAt to
+ * 1 s after it in the video: the recorder usually runs behind, but its video starts before the steps' clock does and
+ * its frames are stamped as they reach it, so on a busy machine the card has landed 0.34 s after cardAt. The first
+ * frame there that is the card's colour and stays so for half a second starts the search; the card's settled colour
+ * is its mean over the next half second (the encoder sharpens a new picture over a few frames, so single frames
+ * vary by two or three levels), and the card starts at the first frame within `tol` of it on every channel. Under
+ * load the recorder held a fade frame 6 levels off the card for a tenth of a second (2026-12-18): 4 keeps that out.
+ */
+export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4 } = {}) {
+  const n = Math.floor(rgb.length / 3);
+  const px = (i) => rgb.subarray(i * 3, i * 3 + 3);
+  const from = Math.max(1, Math.floor((cardAt - 1.5) * fps)), to = Math.min(n - 1, Math.ceil((cardAt + 1.0) * fps));
+  const hold = Math.round(0.5 * fps);
+  let start = -1;
+  for (let i = from; i <= to && start < 0; i++) {
+    if (i + 2 * hold >= n) break;
+    let ok = true;
+    for (let j = i; j <= i + hold && ok; j++) ok = isCardColour(px(j));
+    if (ok) start = i;
+  }
+  if (start < 0) return null;
+  const settled = [0, 1, 2].map((c) => { let t = 0; for (let j = start + hold; j < start + 2 * hold; j++) t += px(j)[c]; return t / hold; });
+  let first = start;
+  while (first < start + hold && ![0, 1, 2].every((c) => Math.abs(px(first)[c] - settled[c]) <= tol)) first++;
+  if (first === start + hold) return null;
+  return cardAt - first / fps;
+}

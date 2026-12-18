@@ -12,7 +12,7 @@ import {
   toVtt, chaptersVtt, stepsMarkdown, parseMasks, applyMasks, testDataIn, analyseFrames, checkLines,
   teachingLines, uncaptioned, MAX_HOLD,
 } from "../skills/screen-demo/scripts/lib/present.mjs";
-import { framesBetween, concatList, encodeArgs } from "../skills/screen-demo/scripts/lib/capture.mjs";
+import { framesBetween, concatList, encodeArgs, cardLagIn, isCardColour } from "../skills/screen-demo/scripts/lib/capture.mjs";
 import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
@@ -207,4 +207,35 @@ test("the screencast's frames are cut on their own clock (SPB-177)", () => {
   assert.match(list, /file 'c.jpg'\n$/);   // the last file twice, as the concat reader needs
   const args = encodeArgs("l.txt", "o.webm", { width: 1920, height: 1080, length: 5 });
   assert.ok(args.includes("libvpx-vp9") && args.includes("5.000"));
+});
+
+test("Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211)", () => {
+  // 50 frames a second: a light page, a 0.4 s fade to the card's dark blue, the card for 2.55 s, the page again
+  const page = [240, 242, 245], card = [30, 62, 120];
+  const mix = (k) => page.map((v, c) => Math.round(v + (card[c] - v) * k));
+  const video = (cardFrom, { n = 300, noise = 0 } = {}) => {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / 50, fadeFrom = cardFrom - 0.4;
+      // the encoder's few levels of wobble on a new picture
+      const wob = (px) => px.map((v) => v + (i % 2 ? noise : -noise));
+      out.push(...(t < fadeFrom ? page : t < cardFrom ? mix((t - fadeFrom) / 0.4) : t < cardFrom + 2.55 ? wob(card) : page));
+    }
+    return Buffer.from(out);
+  };
+  assert.ok(isCardColour(card) && !isCardColour(page) && !isCardColour(mix(0.5)));
+  // the card drawn at 3.0 s on the steps' clock and settled at 2.7 s in the video: the recorder is 0.3 s behind
+  assert.ok(Math.abs(cardLagIn(video(2.7), 3.0) - 0.3) <= 0.021, String(cardLagIn(video(2.7), 3.0)));
+  assert.ok(Math.abs(cardLagIn(video(2.7, { noise: 2 }), 3.0) - 0.3) <= 0.041, "a wobbling card is still the card");
+  // a fade frame held 6 levels off the card (seen under load) is not the card yet
+  const held = Buffer.from(video(2.7));
+  for (let i = 135; i < 140; i++) held.set([36, 68, 120], i * 3);
+  assert.ok(Math.abs(cardLagIn(held, 3.0) - 0.2) <= 0.021, String(cardLagIn(held, 3.0)));
+  // no lag, a big one, and the card later in the video than on the steps' clock (seen on a busy machine)
+  assert.ok(Math.abs(cardLagIn(video(3.0), 3.0)) <= 0.021);
+  assert.ok(Math.abs(cardLagIn(video(3.34), 3.0) + 0.34) <= 0.021);
+  assert.ok(Math.abs(cardLagIn(video(1.8), 3.0) - 1.2) <= 0.021);
+  // no card where it can be (a recorder stalled past it, or no card at all): no answer, so the flash's lag stands
+  assert.equal(cardLagIn(video(4.2), 3.0), null);
+  assert.equal(cardLagIn(Buffer.from(Array(300).fill(page).flat()), 3.0), null);
 });

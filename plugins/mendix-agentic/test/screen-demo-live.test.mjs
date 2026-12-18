@@ -624,10 +624,13 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
 });
 async function lagCut() {
   const d = await startDemo({ kind: "demo", folder: "fx", name: "lag-cut", title: "Weeks", capture: "playwright", mp4: false });
-  testHooks.lastLag = null;
+  testHooks.lastLag = null; testHooks.lastLagAt = null;
   const out = await d.run(async () => { await d.signIn("Consultant"); await d.say("The weeks list"); });
   assert.ok(!/NOT CUT/.test(out), out);
-  assert.ok(testHooks.lastLag > 0.02 && testHooks.lastLag < 0.6 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
+  // measured at the title card, where the cut starts, not only at the flash before the sign-in (SPB-211). Under load
+  // it has been -0.34 s (the card later in the video than on the steps' clock), so only its size is bounded
+  assert.equal(testHooks.lastLagAt, "card", `the lag was measured at the ${testHooks.lastLagAt}`);
+  assert.ok(Math.abs(testHooks.lastLag) < 1.5 && testHooks.lastLag !== 0.14, `measured, not assumed: ${testHooks.lastLag}`);
   const b = await loadChromium(null).launch(INSPECT_LAUNCH);
   try {
     const grey = await greyFrames(await openVideo(b, out.split("\n")[0]), { fps: 10, w: 64, h: 36 });
@@ -727,7 +730,11 @@ test("finish() makes the MP4 with media.mjs: poster, sped-up still screen, escap
 test("the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)", opts, async () => {
   const ff = findFullFfmpeg();
   for (const capture of ["playwright", "screencast"]) {
-    const d = await startDemo({ kind: "demo", folder: "fx", name: `line-up-${capture}`, capture, mp4: false, end: "That's it" });
+    // with a title card, as a demo has: Playwright's lag is measured at the card, just before the flashes (SPB-211). The
+    // flash before the sign-in alone left the cut 0.06 to 0.09 s off with a second full run going: the recorder's lag
+    // had drifted by the time the steps began
+    testHooks.lastLagAt = null;
+    const d = await startDemo({ kind: "demo", folder: "fx", name: `line-up-${capture}`, title: "Weeks", capture, mp4: false, end: "That's it" });
     // four flashes, so the recorder's 25 frames a second don't decide it: the mean is compared
     const gaps = [];
     const out = await d.run(async () => {
@@ -765,5 +772,6 @@ test("the cut video lines up with the subtitles: Playwright's lag corrected, the
     const tail = durationOf(ff, out.split("\n")[0]) - endCard.start;
     assert.ok(tail > 3.15, `${capture}: ${tail.toFixed(2)} s of the end card`);
     assert.ok(!/NOT CUT/.test(out), out);
+    if (capture === "playwright") assert.equal(testHooks.lastLagAt, "card", "the lag was measured at the title card");
   }
 });
