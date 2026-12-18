@@ -1,0 +1,66 @@
+SPB-225 spike: can Find-Uia move to UI Automation's COM client (UIA3) with a per-search time limit, and what would it cost?
+studio-box-2, 2026-12-18. Measured only against test windows of the spike's own (uia3-cost.ps1, output uia3-cost.txt):
+SPB-118's WPF review-probe window (the suite's test/fixtures/blocked-wpf-window.ps1), a large WPF window (300 buttons and
+300 texts, 914 elements) and a WinForms window with Win32 controls. No Studio Pro was opened, driven or queried; nothing
+was clicked, typed, focused or suspended. Another agent was running timing tests on the machine at the same time, so the
+timings carry noise; the medians are 7 runs each after a warm-up.
+
+ANSWER: yes, it can, and it costs little at run time; the cost is the rewrite. Decision: not now. SPB-224 is fixed with
+Windows' own "not responding" check instead (IsHungAppWindow, commit 445a309), which is the clear fix for it; UIA3 stays
+the route for a real per-search limit if a slow query is seen on a live Studio Pro again (SPB-225's own trigger).
+
+1. Getting the client, no Windows SDK needed
+   The COM interop (Interop.UIAutomationClient.dll) need not come from the Windows SDK (SPB-118's spike used the SDK's
+   UIAVerify copy, which isn't on every machine): it can be generated at run time from the type library inside Windows'
+   own C:\Windows\System32\UIAutomationCore.dll with .NET Framework's TypeLibConverter. Measured: 559 ms once, 144 KB;
+   it would be cached (per Windows build) so later runs pay nothing.
+
+2. Speed: the same, within noise
+   FindAll(Descendants, True), median ms, managed (what the scripts use) / UIA3 with the properties cached in the same
+   round trip / UIA3 reading each property afterwards:
+     WPF small (9 elements):     13.6 / 12.0 / 10.6
+     WPF big (914 elements):     4799 / 5123 / 5348
+     WinForms (23 elements):     446 / 636 / 457
+   A process's top-level windows (Root children by process id): managed 23-27 ms, UIA3 23-94 ms.
+   For scale, Find-Uia itself (PowerShell, a Read-Uia filter on every element) on the big window: 6973 ms. The search,
+   not the client, is the cost on a large tree; UIA3's cache requests would let Find-Uia's filters read Name / type / id
+   without a round trip each, the one real speed gain on offer.
+
+3. What each finds: the same
+   On all three windows the two clients found the same elements with the same control type, name and automation id
+   (9, 914 and 23 entries, compared as sets; the WinForms lists are in uia3-cost.txt, Win32 proxies included). On the
+   11.17 menus SPB-118 already noted probe-background.ps1's UIA3 FindFirst and the managed client agree.
+
+4. A blocked WPF window (the SPB-224 case; UI thread asleep 90 s, blocked 7 s before)
+   UIA3, limit 3000 ms: FindAll of the window threw 0x80131505 after 8 ms; the process's top-level windows threw
+   0x80131505 after 27 ms (UI Automation's core already knew the window wasn't responding and failed at once; SPB-118's
+   spike saw 3.0 s when the window blocked after the element was taken).
+   Managed: FindAll of the window ANSWERED after 41 s with 6 elements (the window has 9: a partial answer, not only an
+   empty one); the top-level windows answered after 16 s.
+   So UIA3 turns a busy window into the timeout Find-Uia already knows (Test-UiaTimeout matches 0x80131505), where the
+   managed client gives a wrong answer late. That is the case for moving, should it be needed.
+
+The cost of moving
+   - Every caller changes type: elements (IUIAutomationElement), conditions (CreatePropertyCondition with property ids),
+     tree scopes, control types (ids, not ControlType objects) and patterns (GetCurrentPatternAs + the interface) all
+     differ. uia.ps1's Find-Uia, Read-Uia, Invoke-Uia, Find-TopMenu, Close-Menu, the click helpers, and every script that
+     reads $AE / $CT / patterns directly (ui.ps1, run-app-ui.ps1, run-app.ps1, sp-commit.ps1, sp-merge.ps1,
+     convert-ui.ps1, close-app.ps1, private-value.ps1, sign-in-box.ps1 and their tests and harnesses). A wrapper that keeps
+     the managed types and runs only the search through UIA3 doesn't work: the elements of one client can't be handed to
+     the other (a UIA3 element would have to be found again through the managed client, and that read is the one that
+     hangs).
+   - Run-time generation of the interop (or a C# ComImport declaration of the few interfaces used) and its cache.
+   - Re-proving the scripts live on 11.12.6, 11.15.0 and 11.17.0 (menus, dialogs, Run, commit), which these test windows
+     can't stand in for.
+   That is a large change with a live re-proof on three Studio Pro versions, for a gain only seen against busy windows.
+
+Decision and why
+   - SPB-224 (the sign-in look reading a busy Studio Pro as "no box"): fixed with IsHungAppWindow before and after the
+     look. ~25 lines, no new client, nothing sent to the window, proven against the same WPF window
+     (SPB-224-evidence/blocked-window-proof.txt). UIA3 isn't needed for it.
+   - Find-Uia keeps the managed client. Recommended follow-up (a ticket to file, not done here): the same Windows
+     "not responding" check inside Find-Uia, before and after each search, so any script's search of a busy Studio Pro
+     ends in Find-Uia's named UiaGaveUpException instead of an empty or partial answer. It covers the wrong-answer case
+     this spike measured, for every script, at the cost of two user32 calls a search.
+   - UIA3 for Find-Uia stays the route for a true per-search limit (the call itself ends) if a real slow query is seen
+     again on a live Studio Pro; this note is its costing. The interop comes from Windows' own type library, not the SDK.
