@@ -20,6 +20,7 @@ From SPB-226 (2026-12-18). launch-core.ps1 Start-AppInStudioPro waits a fixed 5 
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] The suite launcher waits for the lock for a set time counted from the launch, longer than 5 minutes by default, and a project can change it, with tests
+- [ ] A timeout says whether the Studio Pro the launch started is still running, and the limits that contain the wait still fit
 
 ## Notes
