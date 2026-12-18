@@ -288,7 +288,7 @@ test("the messages name the app, the port, the command, and load the tools with 
   assert.match(say.closed("Demo", 7796, "11.12.6", cmd), /Don't open it yet/);
   for (const m of [say.closed("Demo", 7796, "11.12.6", cmd), say.needed("Demo", 7796, "11.12.6", cmd)]) {
     assert.doesNotMatch(m, /isn't open in Studio Pro/, "the ping only knows the app didn't answer");
-    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run this as a background shell command \(Bash with run_in_background\)[^\n]*\nnode '[^']*open-on-start\.mjs' --wait-for-app 7796 \d+\nIt runs node '[^']*mcp-ping\.mjs' 7796 every 20 seconds/);
+    assert.match(m, /still loading, or busy\), don't launch: Wait until the app answers: run this as a background shell command \(Bash with run_in_background\)[^\n]*\nnode '[^']*open-on-start\.mjs' --wait-for-app 7796 \d+\nIt runs node '[^']*mcp-ping\.mjs' 7796, and after each try that gets no answer pauses 20 seconds and tries again, for up to \d+ minutes/);
   }
   assert.match(say.needed("Demo", 7796, "11.12.6", cmd), /open it now/);
   const already = say.already("Demo", 7796);
@@ -333,26 +333,41 @@ test("the session pings for the launch's whole budget, sized from the project's 
 });
 
 // review of SPB-235: one background command waits for the app, not ~90 pings by hand
-test("--wait-for-app pings every 20 s until the app answers or the window runs out (SPB-235)", async () => {
-  const { waitForApp, waitCommand } = await load();
+test("--wait-for-app pings, pausing 20 s after each miss, until the app answers or the window runs out (SPB-235)", { timeout: 240000 }, async () => {
+  const { waitForApp, waitCommand, pingMinutes } = await load();
+  const pingMinutesMax = () => pingMinutes();
   // a fake clock: each pause moves it on
   const clock = () => { let t = 0; return { now: () => t, pause: async (ms) => { t += ms; } }; };
   let c = clock(), pings = 0;
   assert.equal(await waitForApp(7796, 25, { ...c, answers: async () => ++pings === 4 }), true, "answers on the 4th ping");
   assert.equal(pings, 4);
-  assert.equal(c.now(), 3 * 20000, "20 s between pings");
+  assert.equal(c.now(), 3 * 20000, "a 20 s pause after each miss");
   c = clock(); pings = 0;
   assert.equal(await waitForApp(7796, 25, { ...c, answers: async () => { pings++; return false; } }), false);
   assert.equal(pings, 75, "25 minutes of pings, 20 s apart, none started past the window");
   assert.ok(c.now() < 25 * 60000);
   // the command carries numbers only
   assert.match(waitCommand(7796, 25), /^node '[^']*open-on-start\.mjs' --wait-for-app 7796 25$/);
-  // run as a command: no app on the port and a window shorter than one pause ends after one ping, exit 1
-  const r = spawnSync(process.execPath, [HOOK, "--wait-for-app", "7", "0.01"], { encoding: "utf8", timeout: 60000 });
+  // the arguments: whole decimal numbers only, a real port, 1 to 60 minutes (review round 2 of SPB-235)
+  const { waitArgs, WAIT_MAX_MINUTES } = await load();
+  assert.equal(WAIT_MAX_MINUTES, 60);
+  assert.ok(pingMinutesMax() <= WAIT_MAX_MINUTES, "the longest launch budget fits");
+  assert.deepEqual(waitArgs(["7796", "25"]), { port: 7796, minutes: 25 });
+  assert.deepEqual(waitArgs(["1", "1"]), { port: 1, minutes: 1 });
+  assert.deepEqual(waitArgs(["65535", "60"]), { port: 65535, minutes: 60 });
+  for (const bad of [["7796", "Infinity"], ["70000", "25"], ["0x1F", "25"], ["7796", "0x1F"], ["0", "25"], ["7796", "0"], ["7796", "61"], ["7796", "2.5"], ["7796", "1e1"], ["-1", "25"], ["7796", ""], ["7796"], [], [" 7796", "25"], ["7796", "NaN"]]) {
+    assert.equal(waitArgs(bad), null, JSON.stringify(bad));
+  }
+  // run as a command: bad arguments exit 2 at once, starting no wait
+  for (const bad of [["x", "5"], ["7796", "Infinity"], ["70000", "5"], ["0x1F", "5"]]) {
+    const r = spawnSync(process.execPath, [HOOK, "--wait-for-app", ...bad], { encoding: "utf8", timeout: 30000 });
+    assert.equal(r.status, 2, `${bad}: ${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, /Usage: open-on-start\.mjs --wait-for-app <port 1-65535> <minutes 1-60>/);
+  }
+  // and with no app on the port, one minute of tries ends with exit 1 and says so
+  const r = spawnSync(process.execPath, [HOOK, "--wait-for-app", "7", "1"], { encoding: "utf8", timeout: 150000 });
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stdout, /^The app didn't answer on MCP port 7 in 0\.01 minutes\.$/m);
-  const bad = spawnSync(process.execPath, [HOOK, "--wait-for-app", "x", "5"], { encoding: "utf8", timeout: 60000 });
-  assert.equal(bad.status, 2);
+  assert.match(r.stdout, /^The app didn't answer on MCP port 7 in 1 minute\.$/m);
 });
 
 test("session start tells a closed app's session the project's own ping window (SPB-235)", async () => {
