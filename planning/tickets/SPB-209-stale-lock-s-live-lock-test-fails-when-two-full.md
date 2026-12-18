@@ -2,7 +2,7 @@
 id: SPB-209
 title: "stale-lock's live-lock test fails when two full runs share a machine"
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S

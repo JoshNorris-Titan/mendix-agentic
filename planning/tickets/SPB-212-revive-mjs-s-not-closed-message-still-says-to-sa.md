@@ -2,7 +2,7 @@
 id: SPB-212
 title: "revive.mjs's not-closed message still says to save and close Studio Pro"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

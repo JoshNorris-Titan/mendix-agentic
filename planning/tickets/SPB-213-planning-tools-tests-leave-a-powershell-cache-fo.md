@@ -2,7 +2,7 @@
 id: SPB-213
 title: "planning tools' tests leave a PowerShell cache folder where they run"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

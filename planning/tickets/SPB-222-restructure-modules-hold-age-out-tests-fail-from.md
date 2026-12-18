@@ -2,7 +2,7 @@
 id: SPB-222
 title: "restructure-modules' hold age-out tests fail from 2026-12-18 on"
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: 
 estimate: S
@@ -22,7 +22,6 @@ Found in wave 3 (2026-12-18). Two ageOutHolds tests in plugins/mendix-agentic/te
 
 - [x] holdScenario's now is relative to the real clock, so the files the test writes are older than the busy window
 - [x] restructure-modules.test.mjs passes in full
-- [ ] 
 
 ## Notes
 - 2026-12-18: holdScenario's `now` is `Date.now() + 2 * BUSY_MS` with a comment why. `node --test plugins/mendix-agentic/test/restructure-modules.test.mjs`: 23 tests, 23 pass, 0 fail. Test-only; ships with 2.37.0.

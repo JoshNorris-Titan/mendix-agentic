@@ -2,7 +2,7 @@
 id: SPB-210
 title: "screen-demo-live's helpers test has a 1.5 s timeout that fails under load"
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S

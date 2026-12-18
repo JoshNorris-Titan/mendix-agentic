@@ -3,16 +3,16 @@
 
 # Backlog
 
-_225 tickets, 33 open._
+_225 tickets, 24 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 22 |
-| in-progress | 4 |
-| in-review | 7 |
-| done | 157 |
+| in-progress | 1 |
+| in-review | 1 |
+| done | 166 |
 | cancelled | 35 |
 
 ## Now
@@ -20,16 +20,7 @@ _225 tickets, 33 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
-| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-review | P3 |  |
-| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-review | P3 | S |
-| [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | in-progress | P3 | S |
-| [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
-| [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | in-progress | P3 | S |
-| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-review | P3 | S |
-| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-review | P3 | S |
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-review | P3 | S |
-| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-review | P3 | S |
-| [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
 
 ## Ready to pick up
 
@@ -222,7 +213,7 @@ _cancelled · 0/9 done_
 | [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | in-progress | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | done | P2 |  |
-| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | in-review | P3 |  |
+| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | done | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | done | P2 |  |
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | done | P3 |  |
@@ -240,7 +231,7 @@ _cancelled · 0/9 done_
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | done | P3 | S |
-| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | in-review | P3 | S |
+| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | done | P3 | S |
 | [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
 | [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | cancelled | P3 | S |
 | [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | done | P3 | S |
@@ -278,20 +269,20 @@ _cancelled · 0/9 done_
 | [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | done | P2 | S |
 | [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | done | P3 | S |
 | [SPB-208](SPB-208-retire-the-laptop-s-stale-checkout-and-old-suite.md) | Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files | chore | done | P3 | S |
-| [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | in-progress | P3 | S |
-| [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | in-progress | P3 | S |
-| [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | in-progress | P3 | S |
-| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | in-review | P3 | S |
-| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | in-review | P3 | S |
+| [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | done | P3 | S |
+| [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | done | P3 | S |
+| [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | done | P3 | S |
+| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | done | P3 | S |
+| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | done | P3 | S |
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | in-review | P3 | S |
-| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | in-review | P3 | S |
+| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | done | P3 | S |
 | [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | backlog | P2 | S |
 | [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | backlog | P3 | S |
 | [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | backlog | P3 | S |
 | [SPB-219](SPB-219-repeat-spb-208-and-spb-197-on-studio-box-1.md) | Repeat SPB-208 and SPB-197 on studio-box-1 | chore | backlog | P3 | S |
 | [SPB-220](SPB-220-tidy-the-laptop-s-old-suite-caches-stale-marketp.md) | Tidy the laptop's old suite caches, stale marketplace copy and 2.23.0 stash | chore | backlog | P3 | S |
 | [SPB-221](SPB-221-hubspot-poc-s-workspace-doctor-warns-its-main-ch.md) | Hubspot POC's workspace doctor warns its main checkout folder is missing | bug | backlog | P3 | S |
-| [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | in-review | P1 | S |
+| [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | done | P1 | S |
 | [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | backlog | P3 | S |
 | [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | backlog | P2 | S |
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | backlog | P3 | S |
@@ -413,6 +404,7 @@ _cancelled · 0/9 done_
 | [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | done | P3 |  |
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | done | P2 |  |
+| [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | done | P3 |  |
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | done | P2 |  |
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | done | P3 |  |
@@ -428,6 +420,7 @@ _cancelled · 0/9 done_
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | done | P3 | S |
+| [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | done | P3 | S |
 | [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
 | [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | cancelled | P3 | S |
 | [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | done | P3 | S |
@@ -493,3 +486,10 @@ _cancelled · 0/9 done_
 | [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | done | P2 | S |
 | [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | done | P3 | S |
 | [SPB-208](SPB-208-retire-the-laptop-s-stale-checkout-and-old-suite.md) | Retire the laptop's stale checkout and old suite caches, then delete its spb-box token files | chore | done | P3 | S |
+| [SPB-209](SPB-209-stale-lock-s-live-lock-test-fails-when-two-full.md) | stale-lock's live-lock test fails when two full runs share a machine | bug | done | P3 | S |
+| [SPB-210](SPB-210-screen-demo-live-s-helpers-test-has-a-1-5-s-time.md) | screen-demo-live's helpers test has a 1.5 s timeout that fails under load | bug | done | P3 | S |
+| [SPB-211](SPB-211-a-screen-demo-s-cut-can-open-mid-fade-when-the-m.md) | A screen demo's cut can open mid-fade when the machine is busy | bug | done | P3 | S |
+| [SPB-212](SPB-212-revive-mjs-s-not-closed-message-still-says-to-sa.md) | revive.mjs's not-closed message still says to save and close Studio Pro | chore | done | P3 | S |
+| [SPB-213](SPB-213-planning-tools-tests-leave-a-powershell-cache-fo.md) | planning tools' tests leave a PowerShell cache folder where they run | chore | done | P3 | S |
+| [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | done | P3 | S |
+| [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | done | P1 | S |

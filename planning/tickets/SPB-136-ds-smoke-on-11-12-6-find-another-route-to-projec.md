@@ -2,7 +2,7 @@
 id: SPB-136
 title: ds-smoke on 11.12.6 — find another route to project security or document it as a limit
 type: spike
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-211
 title: "A screen demo's cut can open mid-fade when the machine is busy"
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S
