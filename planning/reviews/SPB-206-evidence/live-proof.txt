@@ -11,3 +11,4 @@ started at normal level (this session is elevated; SPB-206)
 lock: throwaway is held by studiopro pid 14212
 mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
 exit 0
+2026-12-18T00:30:27 started task 'SPB-206 proof normal-level open' (RunLevel Limited, Interactive)
