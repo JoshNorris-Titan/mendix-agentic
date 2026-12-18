@@ -267,3 +267,6 @@ Titan Time (pid 3396) is not touched.
 ### Log
 - SPB-230 done: box 1 Talon changes on local branch box1-uncommitted-2026-12-18 (e238ef8), main ff to 2f990f5 via bundle from box 2.
 - SPB-231 done: box 1's 11 merged clean worktrees removed. Box 2's 22 merged clean ones: prune after wave-5 agents finish (the 4 locked ones are theirs).
+- C (SPB-229 4faaf4c, SPB-234 c30a1d9): review met/met; 3 findings (starter resume wording, misleading guard hints, whitespace mpr) sent back for fix round 1.
+- B (SPB-228 a013a8f): in review.
+- D (SPB-132 7cd9649): review found begin then start reopens the approval in a clone (high), no age cap on the older-record fallback, no resume path on another machine, begin overwrites other markers, doc and test gaps; sent back for fix round 1. Release items are mine: starter dependency on the new suite version; CHANGELOG must say what an old starter with the new suite must do.
