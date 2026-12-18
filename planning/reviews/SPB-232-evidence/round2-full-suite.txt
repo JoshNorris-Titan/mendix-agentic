@@ -666,3 +666,23 @@ warning: in the working copy of 'main/javasource/Thing.java', LF will be replace
 ✔ app errors stop the demo: the error box and a failing server call (11834.5639ms)
 ✔ a deployed sign-in that hits an app error after the credentials are sent still signs out (SPB-168) (6155.5705ms)
 ✔ run(): steps that run too long are stopped, and the browser still signs out and closes (7300.7965ms)
+✔ TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168) (30430.0849ms)
+✔ run(): a failed step is reported with the partial video, finish() twice is safe, setup runs off camera (10285.9116ms)
+✔ Ctrl-C: the run stops, signs out, saves what was recorded, runs the teardown, then exits 130 (SPB-168) (19854.4138ms)
+✔ keeping the sign-in: the video starts on the sign-in page, not the blank page before it (21283.644ms)
+✔ the sign-in cut on a real recording: the first frame after the cut is not the sign-in page (SPB-176) (17178.1418ms)
+✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (48113.7183ms)
+✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (9160.3423ms)
+✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (28935.2181ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (20317.6812ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (74390.2719ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (29327.5176ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (6895.0565ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (17269.8271ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (10836.898ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (4481.4411ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (28843.1035ms)
+lag-cut: lag 0.092 s, timed at the card fade
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (22444.1039ms)
+ℹ lag-cut: passed on recording 1 of 3

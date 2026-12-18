@@ -1,0 +1,1 @@
+powershell -File review-228-r2/probe.ps1 -Uia C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a614118b0ed77fcc9/plugins/mendix-agentic/skills/autonomous/scripts/uia.ps1 -BlockSec 200 -DelayMs 7000 -HungWait 300 -Mode tries1

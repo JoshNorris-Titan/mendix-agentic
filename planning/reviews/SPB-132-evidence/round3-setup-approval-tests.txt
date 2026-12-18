@@ -1,0 +1,29 @@
+✔ start, status, the gate and gate.mjs: a setup approval opens model writes in a session Josh drives (884.8838ms)
+✔ start refuses outside a new app's setup: no ledger, a hands-off run, ticket work, after end (1451.1743ms)
+✔ narrow: never in a hands-off run, never once ticket work exists, not past 24 hours, not for another app, not malformed (1884.1315ms)
+✔ jobs.mjs event-new (the starter's own line) is refused before start and after end, and writes the event while setup's approval holds (1041.7052ms)
+✔ the safety switch: any 'ended' key ends it; a record that doesn't read refuses start; records are written whole (review round 2) (2221.0995ms)
+✔ an end that races a start wins every time: the gate stays closed and start refuses after (3907.2838ms)
+✔ the end marker counts whatever the record says; end says exactly what to do when it can't end (1779.148ms)
+✔ a folder named setup.md is no ledger; date-only or numeric times count for nothing; a Gate 1 record in capitals is ticket work (670.8056ms)
+✔ after end, the gate says setup's approval has ended for good and that Gate 1 applies now; a second end keeps the first time (review round 4) (553.1109ms)
+✔ a new workspace: begin, start, a resume and the final pass renew, end removes the mark and leaves a ledger start refuses (SPB-132) (1858.1616ms)
+✔ a finished workspace with its state gone, or a copy of one: start refuses and begin can't reopen it (SPB-132 review) (1598.9017ms)
+✔ begin --josh: Josh's way through for a setup really under way; refused inside Claude Code; still refused after end (SPB-132 review) (1327.7169ms)
+✔ a begin marker that doesn't count here counts for nothing and is never written over (SPB-132 review) (1949.5513ms)
+✔ begin refuses where start does: a record that doesn't read, an ended record, a hands-off run, ticket work, no ledger (SPB-132 review) (572.2132ms)
+✔ an end that races a begin wins: no marker is left and start refuses after (SPB-132 review) (4955.7804ms)
+✔ an older starter's setup (its record, no begin marker) renews only while its record is recent (SPB-132 review) (1087.1386ms)
+✔ begin works before the workspace has its .mpr or app id (step 5.4), and the mark then counts for start (SPB-132 review 2) (651.6145ms)
+✔ the mark lasts 30 days from begin or the last start; past that, start refuses and only Josh can mark it again (SPB-132 review 2) (907.2634ms)
+✔ a file copy of a workspace mid-setup carries the mark, but it doesn't count in the copy's folder (SPB-132 review 2) (881.4506ms)
+✔ evidently new rules out a shallow clone, an orphan branch, an amended first commit, GIT_DIR, and a repo inside another (SPB-132 review 2) (6252.4851ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36615.93
+exit 0

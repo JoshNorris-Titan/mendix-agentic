@@ -1,0 +1,2 @@
+powershell -File review-228-r2/probe.ps1 -Uia C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a614118b0ed77fcc9/plugins/mendix-agentic/skills/autonomous/scripts/uia.ps1 -BlockSec 200 -DelayMs 7000 -HungWait 75 -Mode window
+{"full":3,"block":200,"delay":7000,"mode":"window","threw":"UiaGaveUpException","msg":"Studio Pro (pid 9132) isn\u0027t responding before looking for all (1 of its windows not responding in Windows; waited 75 s), so UI Automation ca","ms":75235,"hungAtEnd":1}

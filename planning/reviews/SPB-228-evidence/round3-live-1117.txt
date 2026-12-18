@@ -1,0 +1,22 @@
+SPB-228 round 3: the hung check against a real, idle Studio Pro 11.17.0 (proof copy ameristar-1117, C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr, MCP 7800), 2026-12-18T17:07:35-06:00. Opened with planning/tools/open-app.ps1 -App ameristar-1117, left idle 60 s+ after MCP answered; read only (no click, no menu opened, no model change). uia.ps1 from commit-to-be on branch worktree-agent-a614118b0ed77fcc9.
+studiopro pid 17980, C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe, title 'App (ticket/SPB-153-proof2, private server, Git)', responding (Process.Responding) True
+main window runtime id: 42.23986966  -> PidOf: 17980
+Get-UiaPids(main, ProcessId cond): 17980
+17:07:36 [UiaHung]::Count = 0 (4.07 ms)
+17:07:46 [UiaHung]::Count = 0 (0.52 ms)
+17:07:56 [UiaHung]::Count = 0 (0.15 ms)
+17:08:06 [UiaHung]::Count = 0 (0.21 ms)
+17:08:16 [UiaHung]::Count = 0 (0.18 ms)
+17:08:26 [UiaHung]::Count = 0 (0.15 ms)
+17:08:36 [UiaHung]::Count = 0 (0.16 ms)
+Wait-UiaResponding: waited=False in 16.6 ms
+Find-TopMenu 'File' (read only, not expanded): found 'File' in 214 ms
+Find-TopMenu 'File' (read only, not expanded): found 'File' in 46 ms
+Find-TopMenu 'File' (read only, not expanded): found 'File' in 39 ms
+Find-Uia desktop by pid: 1 windows (App (ticket/SPB-153-proof2, private server, Git)) in 25 ms
+hung count at end: 0
+base uia.ps1 (before SPB-228) Find-TopMenu 'File': 'File' in 147 ms
+base uia.ps1 (before SPB-228) Find-TopMenu 'File': 'File' in 37 ms
+base uia.ps1 (before SPB-228) Find-TopMenu 'File': 'File' in 37 ms
+close (planning\tools\close-app.ps1 -App ameristar-1117): closing: ameristar-1117, Studio Pro pid 17980 [App (ticket/SPB-153-proof2, private server, Git)]
+closed: ameristar-1117 (Studio Pro pid 17980); lock present: False

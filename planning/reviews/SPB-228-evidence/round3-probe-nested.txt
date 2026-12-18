@@ -1,0 +1,2 @@
+powershell -File review-228-r2/nested.ps1 -Uia C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a614118b0ed77fcc9/plugins/mendix-agentic/skills/autonomous/scripts/uia.ps1
+{"threw":"Studio Pro (pid 12964) isn\u0027t responding before looking for a row\u0027s text (1 of its windows not responding in Windows; waited 2 s), so UI Automation can\u0027t be trusted to see it all. It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again.","totalMs":8171,"innerWaitMs":[],"outerBudgetSec":8}
