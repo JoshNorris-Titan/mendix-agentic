@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { cfg, validTicket } from "./approvals.mjs";
 import { notGreen } from "./gates-file.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
+import { runMx } from "../../../lib/mx-path.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx; // MENDIX_MX when set, else the install folder's (lib/mx-path.mjs)
@@ -36,8 +37,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const settle = () => settleMpr(path.join(cfg.checkout, mpr));
 function mxCheck() {
   if (cfg.mxMissing) return { ok: false, text: `mx check can't run: ${cfg.mxMissing}` };
-  const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
-  return { ok: r.status === 0, text: (r.stdout + r.stderr).trim().split("\n").slice(-4).join(" | ") };
+  const r = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
+  if (r.error) return { ok: false, text: `mx check didn't run: ${r.error}` };
+  return { ok: r.status === 0, text: r.out.split("\n").slice(-4).join(" | ") };
 }
 
 // 1. one at a time
@@ -144,6 +146,8 @@ async function revert(sha) {
 const [a, b] = process.argv.slice(2);
 const label = a === "--revert" ? `revert ${b}` : a;
 if (a === "--revert" ? !b : !validTicket(a)) { console.error("Usage: node merge.mjs <ticket> | --revert <sha>"); process.exit(1); }
+// the mx check comes after Studio Pro has merged: an mx that can't run is refused before anything starts
+if (cfg.mxMissing) { console.error(`REFUSED: mx check can't run, so nothing was merged: ${cfg.mxMissing}`); process.exit(1); }
 await takeLock(label);
 try {
   await (a === "--revert" ? revert(b) : mergeTicket(a));

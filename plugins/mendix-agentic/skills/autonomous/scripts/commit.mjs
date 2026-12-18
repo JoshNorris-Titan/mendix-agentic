@@ -22,12 +22,13 @@
 // Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
 // committed and pushed to its ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.
 // Usage: node commit.mjs [--to <branch>] [--via git|studio-pro]
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
+import { runMx } from "../../../lib/mx-path.mjs";
 import { open as openVc, pushRefusal } from "../../../lib/vc-connection.mjs";
 import { fingerprint } from "./gate-result.mjs";
 import { notGreen } from "./gates-file.mjs";
@@ -104,9 +105,10 @@ const stale = ["4", "5"].filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`Gate ${stale.join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
 if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
 if (cfg.mxFrom === "MENDIX_MX") console.log(`mx: ${MX} (from MENDIX_MX)`);
-const check = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
-if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${(check.stdout + check.stderr).trim().split("\n").slice(-8).join("\n")}`);
-console.log(`mx check: ${check.stdout.trim().split("\n").pop()}`);
+const check = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
+if (check.error) refuse(`mx check didn't run: ${check.error}`);
+if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${check.out.split("\n").slice(-8).join("\n")}`);
+console.log(`mx check: ${check.out.split("\n").pop()}`);
 
 const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {

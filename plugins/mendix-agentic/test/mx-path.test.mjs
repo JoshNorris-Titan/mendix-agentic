@@ -97,3 +97,52 @@ test("every script that runs mx takes it from config.mjs or lib/mx-path.mjs, nev
   assert.doesNotMatch(read("skills", "autonomous", "reference", "run.md"), /doesn't read `MENDIX_MX` yet/);
   assert.match(read("skills", "lint-toolkit", "reference", "validate-project.md"), /MENDIX_MX/);
 });
+
+// SPB-113 review 2: a .cmd or .bat shim can't be started without a shell, so it is refused, saying so; runMx says
+// plainly when mx couldn't start; merge.mjs refuses before Studio Pro merges anything when mx can't run
+test("mxPath refuses a .cmd or .bat shim, bare or full; runMx says when mx couldn't start", async (t) => {
+  const { mxPath, runMx } = await lib();
+  assert.equal(typeof runMx, "function", "lib/mx-path.mjs exports runMx");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-path-shim-"));
+  try {
+    const installed = path.join(dir, "install", "mx.exe");
+    const cmd = path.join(dir, "mx.cmd");
+    fs.writeFileSync(cmd, "@echo off\r\necho hi\r\n");
+    if (process.platform === "win32") {
+      for (const v of ["mx", "mx.cmd", cmd, path.join(dir, "mx.bat")]) {
+        if (v.endsWith(".bat")) fs.writeFileSync(v, "@echo off\r\n");
+        const r = mxPath({ env: { MENDIX_MX: v, PATH: dir, PATHEXT: ".COM;.EXE;.BAT;.CMD" }, installed });
+        assert.match(r.missing ?? "", /which isn't something the suite can run \(a \.(cmd|bat), not a program\): give mx\.exe$/i, v);
+      }
+    } else t.diagnostic("the .cmd rule is Windows-only");
+    // an mx.exe that can't start (an empty file): a plain sentence, never "undefinedundefined"
+    const bad = path.join(dir, "mx.exe");
+    fs.writeFileSync(bad, "");
+    assert.equal(mxPath({ env: { MENDIX_MX: bad }, installed }).missing, null);
+    const r = runMx(bad, ["check", "x.mpr"]);
+    assert.equal(r.status, null);
+    assert.equal(r.out, "");
+    assert.match(r.error, /mx\.exe couldn't be run \(\w+\)$/);
+    assert.doesNotMatch(JSON.stringify(r), /undefined/);
+    // a program that runs: its exit code and output
+    const ok = runMx(process.execPath, ["-e", "console.log('Checking app for errors'); console.error('done'); process.exit(3)"]);
+    assert.deepEqual(ok, { status: 3, out: "Checking app for errors\ndone", error: null });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("merge.mjs refuses before it starts when mx can't run; commit.mjs and merge.mjs run mx through runMx", () => {
+  const ws = workspace();
+  try {
+    const r = spawnSync(process.execPath, [path.join(SCRIPTS, "merge.mjs"), "T-1"], { encoding: "utf8", env: envWith(ws, { MENDIX_MX: path.join(ws, "nothing.exe") }) });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^REFUSED: mx check can't run, so nothing was merged: MENDIX_MX is set to .*nothing\.exe, which points at nothing$/m);
+    assert.doesNotMatch(r.stdout + r.stderr, /Studio Pro isn't open/);
+    assert.equal(fs.existsSync(path.join(ws, ".claude", "state", "autonomous", "merge.lock")), false, "it never waited its turn");
+    assert.equal(fs.existsSync(path.join(ws, ".claude", "state", "autonomous", "merges.log")), false);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+  for (const f of ["commit.mjs", "merge.mjs"]) {
+    const s = fs.readFileSync(path.join(SCRIPTS, f), "utf8");
+    assert.match(s, /runMx\(MX, \["check"/, f);
+    assert.doesNotMatch(s, /stdout \+ [a-z]+\.stderr/, `${f} never adds undefined output`);
+  }
+});
