@@ -2,7 +2,7 @@
 // name, and a workspace's MCP, model-service and review ports are all different and clear of its neighbours'.
 // Each test makes a private parent folder under the OS temp folder with throwaway workspaces side by side, and a
 // throwaway LOCALAPPDATA. Run with: node --test plugins/mendix-agentic/test/setup-ids.test.mjs
-import { test } from "node:test";
+import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -545,4 +545,37 @@ test("the setup lock: refresh keeps a held lock from going stale, and leaves a t
     ids.otherWorkspaces(path.join(p.dir, "a"), p.lad, { tick: () => ticks++ });
     assert.ok(ticks >= 3, `ticked ${ticks} times`);
   } finally { p.done(); }
+});
+
+// SPB-196 review 2: on Windows, creating setup.lock while another setup deletes it fails with EPERM for a moment; that is
+// retried within the wait, not taken as a reason to run without the lock
+test("the setup lock: EPERM, EBUSY or EACCES while creating it is retried within the wait; one that lasts is said", async () => {
+  const ids = await import(pathToFileURL(path.join(path.dirname(SETUP), "setup-ids.mjs")).href);
+  const p = parent();
+  const real = fs.writeFileSync;
+  try {
+    const lockFile = path.join(p.lad, "mendix-agentic", "workspaces", "setup.lock");
+    // a few failures as the lock changes hands, then it is free
+    let fails = 0;
+    const flaky = mock.method(fs, "writeFileSync", function (file, ...rest) {
+      if (String(file) === lockFile && fails < 5) { fails++; throw Object.assign(new Error(`${["EPERM", "EBUSY", "EACCES"][fails % 3]}: operation not permitted, open '${file}'`), { code: ["EPERM", "EBUSY", "EACCES"][fails % 3] }); }
+      return real.call(this, file, ...rest);
+    });
+    const got = ids.lockMachine(p.lad, { waitMs: 3000 });
+    flaky.mock.restore();
+    assert.equal(fails, 5);
+    assert.equal(got.why, null, got.why);
+    assert.equal(fs.existsSync(lockFile), true);
+    got.release();
+    // one that never clears: run without the lock when the wait is up, saying why
+    const stuck = mock.method(fs, "writeFileSync", function (file, ...rest) {
+      if (String(file) === lockFile) throw Object.assign(new Error("EPERM: operation not permitted"), { code: "EPERM" });
+      return real.call(this, file, ...rest);
+    });
+    const t0 = Date.now();
+    const none = ids.lockMachine(p.lad, { waitMs: 300 });
+    stuck.mock.restore();
+    assert.ok(Date.now() - t0 >= 300, "it waited");
+    assert.match(none.why, /couldn't create .*setup\.lock within 0 s \(EPERM: /);
+  } finally { fs.writeFileSync = real; p.done(); }
 });

@@ -133,6 +133,13 @@ export function lockMachine(localAppData = process.env.LOCALAPPDATA, { waitMs = 
       };
       return { release, refresh, why: null };
     } catch (e) {
+      // on Windows, creating the lock while another setup deletes it fails with EPERM (or EBUSY, EACCES) for a moment:
+      // that is a turn being handed over, so it is tried again within the wait, not given up on at once
+      if (["EPERM", "EBUSY", "EACCES"].includes(e.code)) {
+        if (Date.now() > until) return none(`couldn't create ${file} within ${Math.round(waitMs / 1000)} s (${e.code}: ${e.message})`);
+        pause(10 + Math.floor(Math.random() * 40));
+        continue;
+      }
       if (e.code !== "EEXIST") return none(e.message);
     }
     let st = null;
