@@ -3,13 +3,13 @@
 
 # Backlog
 
-_232 tickets, 24 open._
+_233 tickets, 25 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 17 |
+| backlog | 18 |
 | in-progress | 7 |
 | done | 173 |
 | cancelled | 35 |
@@ -298,6 +298,7 @@ _cancelled · 0/9 done_
 | [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | backlog | P3 | S |
 | [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | backlog | P3 | S |
 | [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | backlog | P3 | S |
+| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | backlog | P3 | S |
 
 ## Closed
 

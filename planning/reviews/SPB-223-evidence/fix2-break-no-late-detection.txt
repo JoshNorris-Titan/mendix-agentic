@@ -1,0 +1,30 @@
+✖ a task that hasn't run in time is removed: nothing started is a fall-back, a late start is named as an error (27475.0733ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27608.0037
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\unelevated-start.test.mjs:112:1
+✖ a task that hasn't run in time is removed: nothing started is a fall-back, a late start is named as an error (27475.0733ms)
+  AssertionError [ERR_ASSERTION]: WARN the normal-level task didn't run within 1 s (state Ready); it was removed and nothing started in the 8 s after
+  OK False
+  LEFT 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ac60714f38b8ba6ea/plugins/mendix-agentic/test/unelevated-start.test.mjs:137:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "WARN the normal-level task didn't run within 1 s (state Ready); it was removed and nothing started in the 8 s after\nOK False\r\nLEFT 0\r\n",
+    expected: /^THREW The normal-level task started .*cmd\.exe late \(pid \d+[^)]*\), after this launch had stopped waiting \(1 s\): it runs outside this launch's checks; close it and launch again$/m,
+    operator: 'match',
+    diff: 'simple'
+  }

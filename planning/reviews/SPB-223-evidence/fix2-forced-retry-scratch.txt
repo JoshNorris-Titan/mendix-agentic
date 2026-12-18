@@ -1,0 +1,4 @@
+SCRATCH attempt 1 done at 72 s; lock owner 16336 (this pid 16336), last written 9 s ago
+screen-demo-live: the tutorial's recording had an uncaptioned stretch (CHECK FAILED: 22 s to 29 s has 1 action and no caption; say what is happening (a caption, not a longer hold).); recording once more (SPB-223)
+SCRATCH attempt 2: before clean-up fx exists=true webm=true
+SCRATCH attempt 2: after clean-up fx exists=false

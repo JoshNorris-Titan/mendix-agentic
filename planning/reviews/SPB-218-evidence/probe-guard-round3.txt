@@ -1,0 +1,52 @@
+ok   a: from workspace, workspace memory: want allow, got allow
+ok   a: from workspace, checkout memory: want deny, got deny: BLOCKED: mendix-agentic:model-reviewer is read-only. It may write only
+ok   a: no CLAUDE_PROJECT_DIR, cwd=workspace: want allow, got allow
+ok   b: from checkout, checkout memory: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   b: no CLAUDE_PROJECT_DIR, cwd=checkout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   b: from checkout, relative memory path: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   b: from checkout subfolder (javasource), its memory: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   b: folder with only App.mpr.lock: want allow, got allow
+ok   b: upper-case .MPR: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   c: workspace keeps .claude: want allow, got allow
+ok   c: workspace keeps '.claude/': want allow, got allow
+ok   c: workspace keeps '.\.claude\agent-memory': want allow, got allow
+ok   c: workspace keeps '.CLAUDE': want allow, got allow
+ok   c: workspace keeps only the reviewer folder: want allow?, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   c: workspace keeps only CLAUDE.md: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   c: workspace keeps .claude but its checkout is another folder: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   c: checkout's own settings keep .claude: want allow, got allow
+ok   c: checkout's own settings (default checkout 'main') keep .claude: want allow, got allow
+ok   c: workspace's checkout given absolute: want allow, got allow
+ok   c: nested checkout apps/main, workspace keeps .claude: want allow?, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   c: checkout '.' without keepInCheckout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   d: workspace settings malformed: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   d: no settings anywhere: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   d: keepInCheckout a string, not a list: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   d: own settings broken, workspace keeps .claude: want allow, got allow
+ok   d: workspace checkout wrong kind (falls back to main): want allow, got allow
+ok   d: CLAUDE_PROJECT_DIR does not exist: want allow, got allow
+ok   d: settings with BOM, keeps .claude: want allow, got allow
+ok   e: kept, CLAUDE_PROJECT_DIR upper case: want allow, got allow
+ok   e: kept, CLAUDE_PROJECT_DIR forward slashes: want allow, got allow
+ok   e: kept, CLAUDE_PROJECT_DIR trailing slash: want allow, got allow
+ok   e: kept, CLAUDE_PROJECT_DIR trailing fwd slash: want allow, got allow
+ok   e: kept, CLAUDE_PROJECT_DIR dot-dot: want allow, got allow
+ok   e: not kept, CLAUDE_PROJECT_DIR upper case: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\USERS\JOSH52\A
+ok   e: not kept, CLAUDE_PROJECT_DIR forward slashes: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   e: not kept, CLAUDE_PROJECT_DIR trailing slash: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   e: not kept, CLAUDE_PROJECT_DIR trailing fwd slash: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   e: not kept, CLAUDE_PROJECT_DIR dot-dot: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+info short name of C:\Users\josh52\AppData\Local\Temp\spb218-guard-50B89U\Long Workspace Name\main: C:\Users\josh52\AppData\Local\Temp\SPB218~1\LONGWO~1\main
+ok   e: kept, CLAUDE_PROJECT_DIR 8.3 short, target long: want allow?, got deny: BLOCKED: mendix-agentic:model-reviewer is read-only. It may write only
+ok   e: kept, CLAUDE_PROJECT_DIR 8.3 short, target short: want allow, got allow
+ok   e: kept (checkout absolute long), CLAUDE_PROJECT_DIR short: want allow?, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   e: not kept, CLAUDE_PROJECT_DIR is a junction to the checkout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   e: kept, CLAUDE_PROJECT_DIR is a junction to the checkout: want allow?, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   f: general-purpose agent in checkout: want allow, got allow
+ok   f: main session (no agent_type): want allow, got allow
+ok   f: plan-critic in checkout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   f: adjudicator in checkout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   f: a 'my-model-reviewer-x' agent: want allow, got allow
+ok   f: reviewer Edit in checkout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+ok   f: reviewer NotebookEdit notebook_path in checkout: want deny, got deny: BLOCKED: this session runs from the Mendix checkout (C:\Users\josh52\A
+FAIL f: reviewer read-only lisp script from checkout: want allow, got deny: BLOCKED: model-reviewer is read-only. Its scripts may only find, list,
