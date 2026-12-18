@@ -13,8 +13,21 @@ sees connection tools:
   older ticket's approval never opens the gate for newer work; a run's review-page approval counts only for that
   same ticket). `node <scripts>/gate.mjs 3` says which ticket it checked.
 - **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips the gates, so it records
-  its own approval: `node <scripts>/setup-approval.mjs start` after its workspace step, `end` after its final pass,
-  `status` to check. It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
+  its own approval: `node <scripts>/setup-approval.mjs begin` once in its workspace step, right after the workspace
+  repo and settings are made (it needs no `.mpr`; it marks the setup as under way in
+  `.claude/state/setup-approval.begun`, keyed by the workspace folder), then `start` (and again on each resume), `end`
+  after its final pass (it removes the mark), `status` to check. `start` refuses where setup isn't under way: no mark
+  that counts here (this folder's, not dated ahead, at most 30 days since `begin` or the last `start`) and no setup
+  approval for this app that ran out in the last 3 days (a setup an older starter began before `begin` existed), so
+  a workspace that only has a ledger (setup finished and kept it, a clone, a file copy in another folder, one the
+  starter didn't make) gets nothing (SPB-132). A file copy carries the mark, but it counts only in the folder it
+  names. `begin` refuses in a hands-off run, without `work/setup.md`, once ticket work exists, after end (the end
+  marker or an ended record) and over a record that doesn't read; over a mark that doesn't count here for any
+  reason but its age (never written over); and in a workspace that isn't evidently new: its own git repo, not
+  shallow, not inside another repo, with no commit in it whose author or committer date is more than 24 hours old.
+  For a setup really still under way that can't show it, Josh runs `setup-approval.mjs begin --josh` in a terminal
+  of his own: it skips only the "evidently new" check (and writes over a mark past its 30 days), and refuses inside
+  a Claude Code session. It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
   app, only while `work/setup.md` exists and before any ticket work (a Gate 1 record, a plan, a current ticket or
   `MENDIX_TICKET` ends it), for at most 24 hours from its last `start`, and never after `end` (`start` then
   refuses). `gate.mjs 3` names it as `setup`. `end` makes `.claude/state/setup-approval.ended`, which `start` and the

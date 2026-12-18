@@ -13,6 +13,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, begunFileAt, joshBeginLine, setupUnderWayAt, workspaceFresh as workspaceFreshAt } from "./setup-begin.mjs";
 
 // the workspace's settings (config.mjs)
 import { cfg, cfgPath } from "./config.mjs";
@@ -177,6 +178,10 @@ export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 // current ticket, no MENDIX_TICKET: setup comes before any ticket, and from the first ticket on, the ticket's own
 // gates are the only way in), for at most SETUP_HOURS from its start, and never after end. Like the Gate 1 record, it
 // is a file a session could write by hand: it stops slips, not a determined session.
+// start also needs setup to be under way here (SPB-132, setup-begin.mjs): the starter's own begin marker, which
+// scaffold-workspace makes once (setup-approval.mjs begin, step 5.4) and end removes, or, for a setup an older starter
+// began before begin existed, the approval record its last start wrote. A ledger alone (a finished setup that kept it,
+// a copy of one, a workspace the starter never made) isn't enough.
 export const SETUP_HOURS = 24;
 export const setupApprovalFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.json");
 const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
@@ -184,6 +189,11 @@ const setupLedger = () => path.join(cfg.workspace, "work", "setup.md");
 // before the record is even read, so an end that races a start still wins for good (review round 3).
 export const setupEndFile = () => path.join(cfg.workspace, ".claude", "state", "setup-approval.ended");
 const endMarked = () => fs.existsSync(setupEndFile());
+// The begin marker and what counts as a setup under way live in setup-begin.mjs (SPB-132).
+export const setupBegunFile = () => begunFileAt(cfg.workspace);
+export { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, joshBeginLine };
+export const setupUnderWay = (now = Date.now()) => setupUnderWayAt(cfg.workspace, cfg.app, now);
+export const workspaceFresh = (now = Date.now()) => workspaceFreshAt(cfg.workspace, now);
 // the ledger must be a file: a folder named setup.md is not a setup
 const hasLedger = () => { try { return fs.statSync(setupLedger()).isFile(); } catch { return false; } };
 // a full UTC time as toISOString writes it; a date alone or a number in a string isn't one
@@ -255,7 +265,7 @@ export function setupGate(now = Date.now()) {
 }
 
 // setup-approval.mjs start: records (or renews) setup's approval. Refused in a hands-off run, without work/setup.md,
-// once ticket work exists, and after end.
+// once ticket work exists, after end, and where setup isn't under way (setupUnderWay).
 export function startSetupApproval(now = Date.now()) {
   if (handsOffRun()) throw new Error("REFUSED: a hands-off run can't approve setup; its writes need the review page");
   if (!hasLedger()) throw new Error("REFUSED: no work/setup.md (a file); only a new app's setup (mendix-starter's new-mendix-project) records this approval");
@@ -265,6 +275,8 @@ export function startSetupApproval(now = Date.now()) {
   const prev = readSetupApproval();
   if (prev.unreadable) throw new Error(`REFUSED: .claude/state/setup-approval.json is there but doesn't read (${prev.unreadable}); it may be an ended approval, so no new one is written over it. Look at it, and remove it by hand only if setup really hasn't ended`);
   if (prev.rec && isEnded(prev.rec)) throw new Error(`REFUSED: setup's approval ended at ${prev.rec.ended}; it isn't started again`);
+  const why = setupUnderWay(now);
+  if (why) throw new Error(`REFUSED: ${why}. Only a new app's setup (mendix-starter's new-mendix-project) records this approval, once its first step has marked it. ${joshBeginLine()}`);
   const rec = { scope: "setup", app: cfg.app, at: new Date(now).toISOString(), until: new Date(now + SETUP_HOURS * 3600000).toISOString() };
   writeSetupRecord(rec);
   // an end that came while this was writing: its marker stands, and the record says so too
@@ -292,19 +304,21 @@ export function endSetupApproval(now = Date.now()) {
   const old = readSetupApproval().rec ?? { scope: "setup", app: cfg.app };
   const rec = { ...old, ended: old.ended ?? ended };
   try { writeSetupRecord(rec); } catch (e) { rec.recordNotUpdated = `${e.code || e.message}`; }
+  // setup is over: its begin marker goes (the end marker is what counts, so a marker that can't go is only reported)
+  try { fs.rmSync(setupBegunFile(), { force: true }); } catch (e) { rec.begunNotRemoved = `${e.code || e.message}`; }
   return rec;
 }
 
 // The gate every model write checks (model.mjs, convert.mjs, gate.mjs with no ticket): a run's approval on the
 // review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written, or, before any
-// ticket work, a new app's setup approval (setupGate).
+// ticket work, a new app's setup approval (setupGate). The setup hints are given only where setup is under way (or ended).
 export function writeGate() {
   const r = ticketWriteGate();
   if (r.ok || handsOffRun()) return r;
   const s = setupGate();
   if (s.ok) return { ...s, ticket: "setup" };
   // in a new app's setup (its ledger there, no ticket work yet), say what setup's own approval lacks
-  if (hasLedger() && !ticketWork().length) {
+  if (hasLedger() && !ticketWork().length && (!setupUnderWay() || endMarked() || readSetupApproval().rec?.ended)) {
     // once ended, it never opens again: say what applies now
     if (endMarked() || readSetupApproval().rec?.ended) return { ok: false, ticket: "setup", reason: s.reason, fix: "Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's Gate 1 approval and its plan" };
     return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan" };
