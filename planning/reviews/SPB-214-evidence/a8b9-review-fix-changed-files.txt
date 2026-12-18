@@ -1,0 +1,2 @@
+✔ a Studio Pro that answers: 'answering', exit 0, nothing else happens (398.9987ms)
+✔ nothing on the port and the app not open: a dry run says it would open it, exit 1 (790.648ms)
