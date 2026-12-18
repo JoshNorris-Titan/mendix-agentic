@@ -2,7 +2,7 @@
 id: SPB-131
 title: "The release steps run planning/tools' tests as well as the plugin's"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

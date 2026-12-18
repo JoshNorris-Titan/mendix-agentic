@@ -9,15 +9,31 @@ _206 tickets, 35 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 33 |
-| ready | 1 |
+| backlog | 19 |
+| in-progress | 15 |
 | blocked | 1 |
 | done | 136 |
 | cancelled | 35 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | in-progress | P3 |  |
+| [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | in-progress | P3 |  |
+| [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | in-progress | P3 |  |
+| [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | in-progress | P3 |  |
+| [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | in-progress | P3 | S |
+| [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | in-progress | P3 | S |
+| [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | in-progress | P3 | S |
+| [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | in-progress | P3 | S |
+| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | in-progress | P3 | S |
+| [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | in-progress | P3 | S |
+| [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | in-progress | P3 | S |
+| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | in-progress | P3 | S |
+| [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | in-progress | P3 | S |
+| [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | in-progress | P2 | S |
+| [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | in-progress | P3 | S |
 
 ## Blocked
 
@@ -27,9 +43,7 @@ _Nothing in progress._
 
 ## Ready to pick up
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
+_Nothing marked ready._
 
 ## By epic
 
@@ -213,7 +227,7 @@ _cancelled · 0/9 done_
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | done | P2 | S |
 | [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | cancelled | P3 | S |
 | [SPB-112](SPB-112-gate-5-no-logic-reads-a-mixed-tier-line-such-as.md) | Gate 5 --no-logic reads a mixed tier line such as 'cosmetic / logic' as cosmetic | bug | done | P3 |  |
-| [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | backlog | P3 |  |
+| [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | in-progress | P3 |  |
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
 | [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | backlog | P3 |  |
@@ -222,16 +236,16 @@ _cancelled · 0/9 done_
 | [SPB-119](SPB-119-investigate-studio-box-s-0x1a-memory-management.md) | Investigate studio-box's 0x1A MEMORY_MANAGEMENT blue screens | bug | cancelled | P2 |  |
 | [SPB-120](SPB-120-titan-time-s-sign-in-opener-fails-with-access-is.md) | Titan Time's sign-in opener fails with 'Access is denied' after an unclean restart | bug | done | P2 |  |
 | [SPB-121](SPB-121-spb-072-proof-s-branch-aox-1186-has-model-errors.md) | spb-072-proof's branch AOX-1186 has model errors | chore | backlog | P3 |  |
-| [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | backlog | P3 |  |
+| [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | in-progress | P3 |  |
 | [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
 | [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | cancelled | P3 |  |
 | [SPB-125](SPB-125-name-private-constants-with-no-value-before-a-co.md) | Name private constants with no value before a commit | story | backlog | P3 |  |
 | [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | cancelled | P3 |  |
 | [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | cancelled | P3 |  |
-| [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | backlog | P3 |  |
-| [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | backlog | P3 |  |
+| [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | in-progress | P3 |  |
+| [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | in-progress | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
-| [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | backlog | P3 | S |
+| [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | in-progress | P3 | S |
 | [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | backlog | P2 | S |
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
@@ -239,15 +253,15 @@ _cancelled · 0/9 done_
 | [SPB-136](SPB-136-ds-smoke-on-11-12-6-find-another-route-to-projec.md) | ds-smoke on 11.12.6 — find another route to project security or document it as a limit | spike | backlog | P3 | S |
 | [SPB-137](SPB-137-prove-mf-build-s-queued-call-check-end-to-end-on.md) | Prove mf-build's queued-call check end to end on 11.17 | task | cancelled | P3 | S |
 | [SPB-138](SPB-138-live-check-readdocument-s-round-3-fixes-compare.md) | Live-check readDocument's round-3 fixes, --compare NOT READABLE and ds-smoke's domain-model rule on 11.12.6 | task | cancelled | P3 | S |
-| [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | backlog | P3 | S |
+| [SPB-139](SPB-139-final-pass-docs-say-a-studio-pro-left-open-by-no.md) | Final-pass docs say a Studio Pro left open by --no-force closes once Josh answers its save prompt | chore | in-progress | P3 | S |
 | [SPB-140](SPB-140-two-starter-workspaces-both-default-to-reviewpor.md) | Two starter workspaces both default to reviewPort 8810 and workspace-doctor checks clashes in one workspace only | bug | done | P3 | S |
 | [SPB-141](SPB-141-confirm-live-that-app-run-mjs-runs-a-starter-app.md) | Confirm live that app-run.mjs runs a starter app through run-app.ps1 with the autonomous block | task | cancelled | P3 | S |
 | [SPB-142](SPB-142-run-one-complete-new-app-setup-from-the-kickoff.md) | Run one complete new-app setup from the kickoff with mendix-starter 2.3.0 | task | cancelled | P3 | M |
-| [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | ready | P3 | S |
+| [SPB-143](SPB-143-research-notes-md-entry-for-spb-097-s-live-findi.md) | research-notes.md entry for SPB-097's live finding | chore | in-progress | P3 | S |
 | [SPB-144](SPB-144-studio-box-s-titan-time-opener-closes-other-11-1.md) | studio-box's Titan Time opener closes other 11.12.6 Studio Pros now that 11.12.6 runs side by side | bug | done | P2 | S |
 | [SPB-145](SPB-145-prove-a-hands-off-enable-automation-mode-launch.md) | Prove a hands-off (--enable-automation-mode) launch, session start and revive beside another Studio Pro on 11.12.6 and 11.15.0 | task | cancelled | P3 | S |
 | [SPB-146](SPB-146-measure-titan-time-plus-the-throwaway-side-by-si.md) | Measure Titan Time plus the throwaway side by side on studio-box's 8 GB | task | cancelled | P3 | S |
-| [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | backlog | P3 | S |
+| [SPB-147](SPB-147-proof-apps-json-entries-that-open-a-real-copy-s.md) | Proof apps.json entries that open a real copy's .mpr on a port its workspace doesn't use | chore | in-progress | P3 | S |
 | [SPB-148](SPB-148-talon-scheduler-and-ameristar-orion-x-share-revi.md) | Talon Scheduler and Ameristar Orion X share reviewPort 8810 and can now be open together | bug | done | P3 | S |
 | [SPB-149](SPB-149-sb-run-lost-its-task-process-during-open-app-on.md) | sb-run lost its task process during open-app on the laptop | bug | done | P3 | S |
 | [SPB-150](SPB-150-studio-pro-s-commit-commit-locally-pushed-on-11.md) | Studio Pro's Commit > Commit locally pushed on 11.12.6 (Brookfield, 2026-12-11) | bug | done | P2 | S |
@@ -259,20 +273,20 @@ _cancelled · 0/9 done_
 | [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | backlog | P3 | L |
 | [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | backlog | P3 | L |
 | [SPB-193](SPB-193-keep-an-automatic-log-of-what-failed-in-each-pro.md) | Keep an automatic log of what failed in each project and use it | story | backlog | P3 | M |
-| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | backlog | P3 | S |
-| [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | backlog | P3 | S |
-| [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | backlog | P3 | S |
+| [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | in-progress | P3 | S |
+| [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | in-progress | P3 | S |
+| [SPB-196](SPB-196-prune-the-machine-s-workspace-list-of-folders-th.md) | Prune the machine's workspace list of folders that are gone | chore | in-progress | P3 | S |
 | [SPB-197](SPB-197-old-proof-copies-on-studio-box-2-share-ameristar.md) | Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports | chore | backlog | P3 | S |
-| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | backlog | P3 | S |
-| [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | backlog | P3 | S |
+| [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | in-progress | P3 | S |
+| [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | in-progress | P3 | S |
 | [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | backlog | P3 | S |
 | [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | backlog | P2 | S |
 | [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | backlog | P3 | S |
 | [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | backlog | P3 | M |
 | [SPB-204](SPB-204-retire-sp1112-port-mjs-on-both-studio-boxes.md) | Retire sp1112-port.mjs on both studio boxes | chore | backlog | P3 | S |
 | [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | backlog | P3 | S |
-| [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | backlog | P2 | S |
-| [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | backlog | P3 | S |
+| [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | in-progress | P2 | S |
+| [SPB-207](SPB-207-two-suite-docs-misdescribe-the-setup-lock-wait-a.md) | Two suite docs misdescribe the setup lock wait and a re-tier wording | bug | in-progress | P3 | S |
 
 ## Closed
 

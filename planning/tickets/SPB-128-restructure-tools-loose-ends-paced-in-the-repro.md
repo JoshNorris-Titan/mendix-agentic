@@ -2,7 +2,7 @@
 id: SPB-128
 title: "Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

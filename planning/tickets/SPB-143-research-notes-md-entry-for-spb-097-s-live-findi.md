@@ -2,7 +2,7 @@
 id: SPB-143
 title: "research-notes.md entry for SPB-097's live finding"
 type: chore
-status: ready
+status: in-progress
 priority: P3
 epic: 
 estimate: S

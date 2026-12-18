@@ -113,3 +113,13 @@ Josh: "choose a batch of tickets that are not features … up to 15 that you can
 delete OK, 200 needs sign-in), studio-box-1 work (204; SSH refused), larger Studio Pro investigations (075, 116, 118, 121, 136, 205).
 First-wave answers carry over (SSH to laptop; Titan Time closed only normally if nothing unsaved; one release at end; move release).
 Triage agent running.
+Triage done (HEAD ac52aeb). Groups (no shared files between running agents):
+- A (worktree): 195, 196, 207, 113 — setup.mjs/setup-ids.mjs, autonomous + gate-5 docs, unit-gate comment/test, gate-result MENDIX_MX, run.md.
+- B (worktree): 198 — timing tests (screen-demo-live, phase-exit). 122's phase-exit item left to B.
+- C (worktree, Studio Pro lane 11.12.6): 206, 199, 122, 147 — launch-core refusal, planning open-app/close-app, apps.json, token-name rule.
+- D (worktree, no Studio Pro): 128 — restructure.mjs paced/themesource/held folders; live proof needs the lane after C.
+- F (worktree): 143, 139, 129, 131 — research-notes, starter manual-steps + open-studio-pro SKILL, tested-limits, README release steps.
+- H (laptop over ssh, no repo code): 194 — sb-run exit codes.
+Launched 6 agents (all background): A setup/docs/mx (195,196,207,113), B timing tests (198 + 122's phase-exit item), C launch/close
+(206,199,122,147; the only Studio Pro lane; Titan Time closed only normally if needed for 206, reopened by its task), D restructure (128, no
+Studio Pro; live run scheduled after C if needed), F docs (143,139,129,131), H laptop sb-run (194, over ssh, no repo commit).

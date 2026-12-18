@@ -2,7 +2,7 @@
 id: SPB-198
 title: Timing tests fail under load in screen-demo-live and phase-exit
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

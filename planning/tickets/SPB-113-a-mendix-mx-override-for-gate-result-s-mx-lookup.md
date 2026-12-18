@@ -2,7 +2,7 @@
 id: SPB-113
 title: "A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests"
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

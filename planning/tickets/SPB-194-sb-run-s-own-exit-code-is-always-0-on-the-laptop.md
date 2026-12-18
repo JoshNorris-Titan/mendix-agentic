@@ -2,7 +2,7 @@
 id: SPB-194
 title: "sb-run's own exit code is always 0 on the laptop"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
