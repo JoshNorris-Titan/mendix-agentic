@@ -3,28 +3,19 @@
 
 # Backlog
 
-_233 tickets, 25 open._
+_233 tickets, 18 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 18 |
-| in-progress | 7 |
-| done | 173 |
+| done | 180 |
 | cancelled | 35 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | in-progress | P3 | S |
-| [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | in-progress | P3 | S |
-| [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | in-progress | P3 | S |
-| [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | in-progress | P2 | S |
-| [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | in-progress | P3 | S |
-| [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | in-progress | P3 | S |
-| [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | in-progress | P3 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -281,17 +272,17 @@ _cancelled · 0/9 done_
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | done | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | done | P3 | S |
 | [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | done | P2 | S |
-| [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | in-progress | P3 | S |
-| [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | in-progress | P3 | S |
+| [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | done | P3 | S |
+| [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | done | P3 | S |
 | [SPB-219](SPB-219-repeat-spb-208-and-spb-197-on-studio-box-1.md) | Repeat SPB-208 and SPB-197 on studio-box-1 | chore | done | P3 | S |
 | [SPB-220](SPB-220-tidy-the-laptop-s-old-suite-caches-stale-marketp.md) | Tidy the laptop's old suite caches, stale marketplace copy and 2.23.0 stash | chore | done | P3 | S |
 | [SPB-221](SPB-221-hubspot-poc-s-workspace-doctor-warns-its-main-ch.md) | Hubspot POC's workspace doctor warns its main checkout folder is missing | bug | done | P3 | S |
 | [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | done | P1 | S |
-| [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | in-progress | P3 | S |
-| [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | in-progress | P2 | S |
-| [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | in-progress | P3 | S |
-| [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | in-progress | P3 | S |
-| [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | in-progress | P3 | S |
+| [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | done | P3 | S |
+| [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | done | P2 | S |
+| [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | done | P3 | S |
+| [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | done | P3 | S |
+| [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | done | P3 | S |
 | [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | backlog | P3 | S |
 | [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | backlog | P3 | S |
 | [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | backlog | P3 | S |
@@ -508,7 +499,14 @@ _cancelled · 0/9 done_
 | [SPB-214](SPB-214-setup-keeps-an-existing-autonomous-app-that-is-a.md) | Setup keeps an existing autonomous.app that is a Windows device name | bug | done | P3 | S |
 | [SPB-215](SPB-215-open-studio-pro-and-2-36-0-s-launch-docs-oversta.md) | Open-studio-pro and 2.36.0's launch docs overstate the normal-level start | chore | done | P3 | S |
 | [SPB-216](SPB-216-studio-pro-11-17-and-11-15-on-studio-box-2-point.md) | Studio Pro 11.17 and 11.15 on studio-box-2 point at JDKs that aren't installed | bug | done | P2 | S |
+| [SPB-217](SPB-217-apps-json-entries-for-proof-copies-that-don-t-ex.md) | apps.json entries for proof copies that don't exist on studio-box-2 | chore | done | P3 | S |
+| [SPB-218](SPB-218-ameristar-orion-x-s-workspace-doctor-warns-that.md) | Ameristar Orion X's workspace doctor warns that .claude is inside the checkout on studio-box-2 | bug | done | P3 | S |
 | [SPB-219](SPB-219-repeat-spb-208-and-spb-197-on-studio-box-1.md) | Repeat SPB-208 and SPB-197 on studio-box-1 | chore | done | P3 | S |
 | [SPB-220](SPB-220-tidy-the-laptop-s-old-suite-caches-stale-marketp.md) | Tidy the laptop's old suite caches, stale marketplace copy and 2.23.0 stash | chore | done | P3 | S |
 | [SPB-221](SPB-221-hubspot-poc-s-workspace-doctor-warns-its-main-ch.md) | Hubspot POC's workspace doctor warns its main checkout folder is missing | bug | done | P3 | S |
 | [SPB-222](SPB-222-restructure-modules-hold-age-out-tests-fail-from.md) | restructure-modules' hold age-out tests fail from 2026-12-18 on | bug | done | P1 | S |
+| [SPB-223](SPB-223-timing-tests-that-fail-when-two-full-runs-share.md) | Timing tests that fail when two full runs share a machine | bug | done | P3 | S |
+| [SPB-224](SPB-224-the-sign-in-check-says-no-box-when-studio-pro-is.md) | The sign-in check says no box when Studio Pro is busy | bug | done | P2 | S |
+| [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | done | P3 | S |
+| [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | done | P3 | S |
+| [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | done | P3 | S |
