@@ -311,3 +311,4 @@ Titan Time (pid 3396) is not touched.
 ## Wave 6 (2026-12-18)
 - SPB-203 run 1: 11.15.0 all passed; 11.12.2 save passed, VC ops met the Sign In box; 11.17.0 VC ops met it. Cause: sign-in kept per Studio Pro version (SPB-201 was 11.12.6). Needs Josh to sign in on 11.12.2 and 11.17.0, then rerun those two.
 - Filed SPB-242 (nested Sign In box missed: ui.ps1 Get-Dialogs) and SPB-243 (steps reported failed that landed after the cancel). One worktree agent on both.
+- 2026-12-19: SPB-203 run 2 passed on 11.12.2 and 11.17 after Josh signed in in each (no Sign In box); closed. Save of a truly unsaved change shown on 11.12.2 only (11.15/11.17 writes save themselves).

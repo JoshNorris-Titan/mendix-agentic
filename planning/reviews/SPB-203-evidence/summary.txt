@@ -38,3 +38,24 @@ Script defect found (11.12.2, pull with both sides ahead, 11.12.2-run.txt step 5
 Rebase window (UI tree: Sign In's parent is Rebase). ui.ps1 Get-Dialogs (lines 27-33) looks only at Studio Pro's top-level
 windows and the main window's direct Window children, so sp-merge.ps1 Finish-Combine (lines 180-188) never saw the box, waited
 its full 300 s and failed "the rebase didn't finish in time; look at Studio Pro" instead of naming the sign-in.
+
+==== RUN 2 (2026-12-18 23:58 to 2026-12-19 00:11), after Josh signed in with "Keep me signed in" in 11.12.2 (git log: credentials
+first set 23:57:27) and 11.17.0 (23:58:16). Same released 2.39.0 scripts, same vc.sh/srv.sh, no override, no hand cancels.
+The proof copies Josh signed in from had been closed (11.12.2 shut down 23:57:36, 11.17.0 23:58:24); I reopened them with
+open-app.ps1 (run2-open.txt): 11.12.2 spb-190-proof pid 12868 (MCP 7808), 11.17.0 spb-049-proof-b pid 6724 (MCP 7801).
+Both clean and level with their bare remotes at the start. No Sign In box at any step (no step failed, and tree.ps1 after
+each pull showed only Studio Pro's main window and Notification Stack).
+
+| version | save | commit | pull: commit locally + rebase | pull: fast-forward | push |
+|---------|------|--------|-------------------------------|--------------------|------|
+| 11.12.2 | PASS, really unsaved (MCP entity Spb203_Run2: .mpr time and git unchanged 15 s after the write; save-app.ps1 "saved … by File > Save All", git then 2 changed) | PASS 6d933ea, pushed, note yes | PASS 2c2588e -> rebased 3d4fd39, nothing pushed, note yes | PASS d8832fb ("updated") | PASS 3d4fd39 |
+| 11.17.0 | ran, "not confirmed" exit 2: every agent write (model service, MCP) saves itself on 11.17, so no really unsaved change could be made; Save All greyed out | PASS 8a0901b via the connection ("Committed successfully. Push succeeded."), note yes | PASS 3d2281d -> rebased ed43cce, nothing pushed, note yes (step 7) | PASS 6218ba8 ("updated") | PASS c6bc2c6 and ed43cce via the connection |
+
+11.17 step 4 was cut off when Josh stopped the session (about 00:06) after vc.mjs had committed locally (b5b20dc) and before the
+Pull; it was finished by a separate vc.mjs pull rebase (4b, c6bc2c6) and then repeated uninterrupted as step 7.
+"Studio Pro note: MISSING" on the fast-forward pulls is expected: the server's commit was made with git plumbing, no note.
+
+Bare remotes, run 2 start -> end:
+  spb-190-proof-remote.git              main 0413dbc notes 5132208 -> main d8832fb notes 25e415d
+  spb-049-proof-b ameristar-remote.git  main f950e8e notes 385bbdc -> main ed43cce notes 167029e
+Both Studio Pros closed normally with close-app.ps1 (run2-close.txt). Files: run2-open.txt, run2-11.12.2.txt, run2-11.17.0.txt, run2-close.txt.

@@ -3,22 +3,21 @@
 
 # Backlog
 
-_242 tickets, 11 open._
+_242 tickets, 10 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 8 |
-| in-progress | 3 |
-| done | 196 |
+| in-progress | 2 |
+| done | 197 |
 | cancelled | 35 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | in-progress | P3 | M |
 | [SPB-242](SPB-242-sign-in-box-opened-inside-the-rebase-or-pull-win.md) | Sign In box opened inside the Rebase or Pull window isn't seen | bug | in-progress | P2 |  |
 | [SPB-243](SPB-243-a-step-reported-failed-after-the-sign-in-box-is.md) | A step reported failed after the Sign In box is cancelled can still land | bug | in-progress | P2 |  |
 
@@ -263,7 +262,7 @@ _cancelled · 0/9 done_
 | [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | backlog | P3 | S |
 | [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | done | P2 | S |
 | [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | done | P3 | S |
-| [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | in-progress | P3 | M |
+| [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | done | P3 | M |
 | [SPB-204](SPB-204-retire-sp1112-port-mjs-on-both-studio-boxes.md) | Retire sp1112-port.mjs on both studio boxes | chore | done | P3 | S |
 | [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | done | P3 | S |
 | [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | done | P2 | S |
@@ -502,6 +501,7 @@ _cancelled · 0/9 done_
 | [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | done | P3 | S |
 | [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | done | P2 | S |
 | [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | done | P3 | S |
+| [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | done | P3 | M |
 | [SPB-204](SPB-204-retire-sp1112-port-mjs-on-both-studio-boxes.md) | Retire sp1112-port.mjs on both studio boxes | chore | done | P3 | S |
 | [SPB-205](SPB-205-talon-scheduler-s-review-page-forward-on-the-lap.md) | Talon Scheduler's review page forward on the laptop still points at 8810 | chore | done | P3 | S |
 | [SPB-206](SPB-206-a-studio-pro-opened-from-an-elevated-agent-sessi.md) | A Studio Pro opened from an elevated agent session blocks the sign-in opener | bug | done | P2 | S |

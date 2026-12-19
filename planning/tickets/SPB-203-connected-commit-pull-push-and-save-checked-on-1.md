@@ -2,7 +2,7 @@
 id: SPB-203
 title: Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17
 type: task
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: M
@@ -20,10 +20,16 @@ Split from SPB-190 (2026-12-17). SPB-190's connected check ran on 11.12.6 throug
 
 ## Acceptance criteria
 
-- [ ] Commit, pull, push and save each run through the shipped scripts with a real change on an 11.12.2 proof copy, with no override
-- [ ] The same on 11.15 and 11.17, or the ticket says which weren't and why
+- [x] Commit, pull, push and save each run through the shipped scripts with a real change on an 11.12.2 proof copy, with no override
+- [x] The same on 11.15 and 11.17, or the ticket says which weren't and why
 
 ## Notes
+
+
+**Close-out (2026-12-19)**
+- AC1 (run 2, after Josh signed in in 11.12.2 with Keep me signed in): on spb-190-proof (pid 12868), with the released 2.39.0 scripts, no override and no Sign In box: save of a truly unsaved change (entity Spb203_Run2; .mpr unchanged 15 s; save-app.ps1 "saved … by File > Save All"), commit (6d933ea664, pushed, note yes), pull commit-locally-then-rebase (2c2588e -> 3d4fd39), push (1 commit), fast-forward pull (d8832fb). Bare remote main 0413dbc -> d8832fb (orchestrator confirmed d8832fb). Evidence run2-11.12.2.txt.
+- AC2: 11.15.0 run 1 (spb-1115-proof-b): commit, both pulls, push all passed with no Sign In box. 11.17.0 run 2 (spb-049-proof-b, after its sign-in): commit (8a0901b), pull rebase (3d2281d -> ed43cce), push, fast-forward pull (6218ba8) all passed with no Sign In box; bare remote main f950e8e -> ed43cce (orchestrator confirmed). Save not shown on 11.15 or 11.17: every agent write there saves itself, so no truly unsaved change could be made (save-app.ps1 ran; on 11.17 it reports not confirmed with Save All greyed out). Evidence run2-11.17.0.txt, 11.15.0-run.txt, summary.txt.
+- Found: the version-control sign-in is kept per Studio Pro version (run 1 met the box on 11.12.2 and 11.17 until Josh signed in in each). studio-box-1 likely needs the 11.12.2 and 11.17 sign-ins too. Bugs filed: SPB-242, SPB-243. All proof copies closed normally (close-app.ps1).
 
 **Run 1 (2026-12-18, studio-box-2, released 2.39.0 scripts, no override)** — evidence planning/reviews/SPB-203-evidence/ (summary.txt first).
 - 11.15.0 (spb-1115-proof-b): commit, pull (commit locally then rebase; fast-forward), push and save all passed with no Sign In box. Save did not show a truly unsaved change (writes on 11.15 save themselves).

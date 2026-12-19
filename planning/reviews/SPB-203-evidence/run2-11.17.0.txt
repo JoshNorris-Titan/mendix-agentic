@@ -40,3 +40,97 @@ Project: Ameristar 11.17 second copy (SPB-049)
 Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
 Branch now: main
 Commit message: local changes saved before pull
+
+== 4. pull with an uncommitted model change and the server 1 ahead (vc.mjs pull rebase). INTERRUPTED: the session was stopped by Josh mid-step (about 00:06). What it got done, read afterwards from git: the model-service write (documentation 'SPB-203 run 2 on 11.17, pull case'), the server commit 32fad6c (srv.sh), and vc.mjs's commit-locally through the connection: b5b20dc 'local changes saved before pull', not pushed. The Pull itself had not run: checkout ahead 1 / behind 1, no rebase open, no Studio Pro dialog open (tree.ps1).
+
+== 4b. pull with 1 commit here and 1 on the server (vc.mjs pull rebase, Studio Pro's Pull window) — resumed 00:07:33
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:07:33 -0600
+before: HEAD b5b20dc988 bare main 32fad6c863 bare notes e4c9875cc6 changed 0
+Doing: on main through Studio Pro: PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at c6bc2c67f1; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: HEAD c6bc2c67f1 bare main 32fad6c863 bare notes e4c9875cc6 changed 0; ahead/behind 1/0
+  c6bc2c6 Joshua Norris 00:06:28 | local changes saved before pull
+  32fad6c Joshua Norris 00:06:05 | server: spb203-run2-server-a.txt
+  8a0901b Joshua Norris 00:05:27 | SPB-203 run 2 on 11.17: commit and push Main domain model documentation
+  HEAD note: {"BranchName":"","ModelerVersion":"11.17.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+UI tree after:
+TOP 'App (Main line ('main'), private server, Git)' hwnd=87950262 type=ControlType.Window
+   window 'Notification Stack' hwnd=22872902 parent='App (Main line ('main'), private server, Git)'
+
+== 5. push the commit waiting (vc.mjs push, connection vc_push)
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:08:08 -0600
+before: HEAD c6bc2c67f1 bare main 32fad6c863 bare notes e4c9875cc6 changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro's connection
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+pushed through Studio Pro's connection (Push succeeded.)
+pushed 1 commit(s) on main
+exit=0
+after: HEAD c6bc2c67f1 bare main c6bc2c67f1 bare notes 2a15299bcc changed 0; ahead/behind 0/0
+  c6bc2c6 Joshua Norris 00:06:28 | local changes saved before pull
+  32fad6c Joshua Norris 00:06:05 | server: spb203-run2-server-a.txt
+  8a0901b Joshua Norris 00:05:27 | SPB-203 run 2 on 11.17: commit and push Main domain model documentation
+  HEAD note: {"BranchName":"","ModelerVersion":"11.17.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+
+== 6. pull, clean checkout, server 1 ahead (vc.mjs pull, fast-forward through the Pull window)
+server main now 6218ba8f9d4a3060e86ae4cdd69772f24f054e08
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:08:21 -0600
+before: HEAD c6bc2c67f1 bare main 6218ba8f9d bare notes 2a15299bcc changed 0
+Doing: PULL the latest from the server into main through Studio Pro
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+updated
+pulled 1 commit(s); main at 6218ba8f9d; nothing pushed; Studio Pro note: MISSING
+exit=0
+after: HEAD 6218ba8f9d bare main 6218ba8f9d bare notes 2a15299bcc changed 0; ahead/behind 0/0
+  6218ba8 Joshua Norris 00:08:21 | server: spb203-run2-server-b.txt
+  c6bc2c6 Joshua Norris 00:06:28 | local changes saved before pull
+  32fad6c Joshua Norris 00:06:05 | server: spb203-run2-server-a.txt
+  HEAD note: error: no note found for object 6218ba8f9d4a3060e86ae4cdd69772f24f054e08.
+UI tree after:
+TOP 'App (Main line ('main'), private server, Git)' hwnd=87950262 type=ControlType.Window
+   window 'Notification Stack' hwnd=22872902 parent='App (Main line ('main'), private server, Git)'
+
+== 7. step 4 again uninterrupted: uncommitted model change + server 1 ahead, one vc.mjs pull rebase (commit locally, then Pull, rebase), then push
+{"unit":"679c2e05-af3e-4403-bd7d-f8425298b92b","write":"documentation = SPB-203 run 2 on 11.17, pull case again","mprTimeMoved":true}
+server main now 5b47bd6b9210d0cb21e6bd99e0a11aa4a707094f
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:09:25 -0600
+before: HEAD 6218ba8f9d bare main 5b47bd6b92 bare notes 2a15299bcc changed 2
+Doing: on main through Studio Pro: COMMIT your 2 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 3d2281d056 (not pushed)
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at ed43cce0ed; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: HEAD ed43cce0ed bare main 5b47bd6b92 bare notes 2a15299bcc changed 0; ahead/behind 1/0
+  ed43cce Joshua Norris 00:09:48 | local changes saved before pull
+  5b47bd6 Joshua Norris 00:09:25 | server: spb203-run2-server-c.txt
+  6218ba8 Joshua Norris 00:08:21 | server: spb203-run2-server-b.txt
+  HEAD note: {"BranchName":"","ModelerVersion":"11.17.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:10:13 -0600
+before: HEAD ed43cce0ed bare main 5b47bd6b92 bare notes 2a15299bcc changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro's connection
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+pushed through Studio Pro's connection (Push succeeded.)
+pushed 1 commit(s) on main
+exit=0
+after: HEAD ed43cce0ed bare main ed43cce0ed bare notes 167029ed8b changed 0; ahead/behind 0/0
+  ed43cce Joshua Norris 00:09:48 | local changes saved before pull
+  5b47bd6 Joshua Norris 00:09:25 | server: spb203-run2-server-c.txt
+  6218ba8 Joshua Norris 00:08:21 | server: spb203-run2-server-b.txt
+  HEAD note: {"BranchName":"","ModelerVersion":"11.17.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+UI tree after:
+TOP 'App (Main line ('main'), private server, Git)' hwnd=87950262 type=ControlType.Window
+   window 'Notification Stack' hwnd=22872902 parent='App (Main line ('main'), private server, Git)'
