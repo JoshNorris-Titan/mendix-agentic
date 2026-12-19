@@ -1,0 +1,43 @@
+$ node demo-243.mjs plugins/mendix-agentic/lib/after-sign-in.mjs   (review round 1; copied here as round1-demo-243.mjs)
+== push, landed after the cancel
+before: HEAD 267f5fbff7 server e709cbdccf
+after:  HEAD 267f5fbff7 server 267f5fbff7  (waited 14.0 s, settled true)
+outcome: landed
+PUSHED after the sign-in box was cancelled: Studio Pro carried on, and the server's main is now 267f5fbff7 (was e709cbdccf), level with the checkout (git read after waiting 14 s for Studio Pro)
+
+== push, not landed
+before: HEAD 39d959ac05 server 1c58f4d3cb
+after:  HEAD 39d959ac05 server 1c58f4d3cb  (waited 11.2 s, settled true)
+outcome: nothing
+nothing was pushed: the server's main is still 1c58f4d3cb and the checkout still 39d959ac05 (git read after waiting 11 s for Studio Pro)
+
+== pull (clean), landed after the cancel
+before: HEAD 7ec2ae8e4e server d90b747e28
+after:  HEAD d90b747e28 server d90b747e28  (waited 14.0 s, settled true)
+outcome: landed
+PULLED after the sign-in box was cancelled: Studio Pro carried on, and main is now at d90b747e28 (was 7ec2ae8e4e) with the server's d90b747e28 in it; nothing pushed (git read after waiting 14 s for Studio Pro)
+
+== pull (both sides ahead, rebase), landed after the cancel
+before: HEAD 760fb8790f server 5d389a7426
+after:  HEAD df4c38aa08 server 5d389a7426  (waited 14.0 s, settled true)
+outcome: landed
+PULLED after the sign-in box was cancelled: Studio Pro carried on, and main is now at df4c38aa08 (was 760fb8790f) with the server's 5d389a7426 in it, combined by rebase; nothing pushed (git read after waiting 14 s for Studio Pro)
+
+== pull, not landed
+before: HEAD a0869500ca server cbbc492d12
+after:  HEAD a0869500ca server cbbc492d12  (waited 11.2 s, settled true)
+outcome: nothing
+nothing was pulled: main is still at a0869500ca, without the server's cbbc492d12 (git read after waiting 11 s for Studio Pro)
+
+== push landed, Information box left open (review M1)
+before: HEAD 9a1bb8be78 server 87237ef940
+after:  HEAD 9a1bb8be78 server 9a1bb8be78  (waited 14.0 s, settled true)
+outcome: landed-open
+PUSHED after the sign-in box was cancelled: Studio Pro carried on, and the server's main is now 9a1bb8be78 (was 87237ef940), level with the checkout (git read after waiting 14 s for Studio Pro). But Studio Pro's Information window may be still open (left as it is): Josh closes it in Studio Pro before the next version-control step
+
+== push, nothing yet, the step had started (review M2)
+before: HEAD 201675f6ae server 586a74cdbc
+after:  HEAD 201675f6ae server 586a74cdbc  (waited 11.3 s, settled true)
+outcome: unsure
+nothing has been pushed yet: the server's main is still 586a74cdbc and the checkout still 201675f6ae (git read after waiting 11 s for Studio Pro). But the step had started when the box came, so Studio Pro may still finish it: never run the push again; tell Josh, and check git log after he has dealt with Studio Pro
+
