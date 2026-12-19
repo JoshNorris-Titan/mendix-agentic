@@ -1,0 +1,37 @@
+✔ every js example in the screen-demo docs parses, imports the library, uses real helpers and saves nothing on a deployed environment (SPB-175) (578.5551ms)
+✔ the checks catch what the old examples did wrong (SPB-175) (72.2414ms)
+✔ writing-a-demo.md lists the whole look-only word list, as the library has it (SPB-175) (2.0968ms)
+✔ kinds: proof by default; demo and tutorial; anything else refused (SPB-160) (2.6967ms)
+✔ folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160) (0.885ms)
+✔ sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163) (0.5119ms)
+✔ captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159) (2.0856ms)
+✔ subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159) (2.9019ms)
+✔ masks and the test-data scan (SPB-161) (1.8552ms)
+✔ checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162) (21.5946ms)
+✔ the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163) (1.3596ms)
+✔ the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163) (2.0453ms)
+✔ reels: their own spec or a deployment-summary spec; one size for every part (SPB-164) (3.9244ms)
+✔ helpers: exact text matching and paths with or without a slash (SPB-156) (1.0049ms)
+✔ an old copy of the library is named, a source checkout or the newest is not (SPB-160) (0.7168ms)
+✔ the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174) (1.1579ms)
+✔ the screencast's frames are cut on their own clock (SPB-177) (1.2061ms)
+✔ the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211) (0.2472ms)
+✔ Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211) (6.9188ms)
+✔ other runs' test files: a runner, this run's own files and another screen-demo-live are not counted (SPB-236) (0.6574ms)
+waitForOtherRuns: {"slow":2005,"neverAnswers":1007,"threeFailures":29} ms; lines: ["screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 2 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: no other test run's files are running now; recording\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 1 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n"]
+✔ waitForOtherRuns ends by its limit, retries a failed listing, and the last good listing decides (SPB-236) (3602.8679ms)
+nodeProcesses: 5 node processes in 680 ms; the 100 ms timer fired 6 times meanwhile
+✔ nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236) (680.2705ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4476.3074
+exit 0
+
+# contrast, the same 100 ms timer around a synchronous listing (spawnSync, as before review 2):
+ticks counted during the synchronous call: 0
+spawnSync listing took 647 ms; the 100 ms timer fired 1 times meanwhile (counted before the loop could run them: 0)

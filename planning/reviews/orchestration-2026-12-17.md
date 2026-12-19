@@ -285,3 +285,4 @@ Titan Time (pid 3396) is not touched.
 - E merged (f4dd70e3) after 1 small round (junction paths, require-approval test).
 
 - 2026-12-18: F reported SPB-236 (c1e357ff on worktree-agent-a8cc8fb5d96d43a75): test waits for other runs; root cause is Playwright recorder frame ordering. Fresh review launched. Filed SPB-238 (input-lock fixed temp file), SPB-239 (side-by-side EPERM cleanup), SPB-240 (spike: recorder drift in real demos). Agents G (238/239) and H (240) launched in worktrees for this release.
+- SPB-236 merged (52a584e4 via merge). Round 2 cap reached; re-checked: present+docs 22/22, helper read. Changelog line added.

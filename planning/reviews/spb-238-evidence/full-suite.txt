@@ -687,3 +687,10 @@ warning: in the working copy of 'main/javasource/Thing.java', LF will be replace
 ✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (9834.6276ms)
 ✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (29969.4151ms)
 ✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (21764.3934ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (73087.4052ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (29389.652ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (7472.8633ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (17374.9577ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (10835.612ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (4387.1964ms)
