@@ -81,7 +81,12 @@ const lockOwner = (dir) => { try { return Number(fs.readFileSync(path.join(dir, 
 let keepFresh = null;
 
 const LINE_UP = "the cut video lines up with the subtitles";
-const QUIET_MAX_MS = 20 * 60000;
+// The first wait for other test runs (SPB-236): three other runs' files took about 16 minutes (2026-12-18), so 45.
+// It runs in the beforeEach, outside the test's own time limit; but a global --test-timeout (node --test
+// --test-timeout=N) applies to hooks too, and one shorter than this wait fails the hook. Nothing in this repository
+// passes one today.
+const QUIET_MAX_MS = 45 * 60000;
+let quiet = "quiet";   // the line-up test's waits: "load" once any of them ran out with other runs still going
 
 beforeEach(async (t) => {
   if (!playwright) return;
@@ -115,7 +120,7 @@ beforeEach(async (t) => {
   }, 60000);
   keepFresh.unref();
   // outside the test's time limit, as the lock's wait is
-  if (String(t?.name || "").startsWith(LINE_UP)) await waitForOtherRuns(QUIET_MAX_MS);
+  if (String(t?.name || "").startsWith(LINE_UP)) quiet = await waitForOtherRuns(QUIET_MAX_MS);
 });
 afterEach(() => {
   if (!playwright) return;
@@ -800,10 +805,12 @@ test("finish() makes the MP4 with media.mjs: poster, sped-up still screen, escap
 // the mean is made again, under its own name; the last must meet the same limit on its own, and every other check runs
 // on it. A cut that isn't corrected at all lands about 0.1 s early every time, and fails all three. The trade: a fault
 // that throws the line-up off in only some recordings can pass.
-// With three or more other full runs going, every recording missed (SPB-236): Playwright's recorder puts frames later
-// and later through a recording under load (waitForOtherRuns above says why), which no lag measured from the page can
-// follow. So the test first waits for the other runs' files (in the beforeEach, outside its time limit), and again,
-// for up to 5 minutes, before a second or third recording. The 0.05 s limit is unchanged.
+// With three or more other full runs going, every recording missed (SPB-236): Playwright's recorder slips the picture
+// later in steps where the page changes under load (waitForOtherRuns says why), which no lag measured from the page
+// can follow. So the test first waits for the other runs' files (in the beforeEach, outside its time limit, up to 45
+// minutes), and again, for up to 5 minutes, before each second or third recording of either capture (up to four such
+// waits). A wait that runs out records anyway, and the result line says it was recorded under load. The 0.05 s limit
+// is unchanged.
 async function lineUp(ff, capture, attempt) {
   // with a title card, as a demo has: Playwright's lag is measured at the card, just before the flashes (SPB-211). The
   // flash before the sign-in alone left the cut 0.06 to 0.09 s off with a second full run going: the recorder's lag
@@ -844,10 +851,12 @@ async function lineUp(ff, capture, attempt) {
 // The time limit: opts' 10 minutes, times the up to three tries each capture may take. node's test
 // timeout covers the test's own body only, not the beforeEach above that waits for this file's lock (checked on node 26:
 // a 3 s beforeEach with a 2 s timeout and a 1 s body passes, a 3 s body fails), so the time a run reports for this test
-// can be far longer than the limit when another run held the lock first (review of SPB-232). Plus the two waits of up
-// to 5 minutes for other runs before a second or third recording (SPB-236).
+// can be far longer than the limit when another run held the lock first (review of SPB-232). Plus a wait of up to 5
+// minutes for other runs before each retry: two retries for each of the two captures, so four (SPB-236). Each wait
+// ends by its limit (waitForOtherRuns gives each listing and pause only the time left).
 const RETRY_QUIET_MS = 5 * 60000;
-test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)`, { ...opts, timeout: 3 * opts.timeout + 2 * RETRY_QUIET_MS }, async () => {
+const RETRY_WAITS = 2 * 2;
+test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177)`, { ...opts, timeout: 3 * opts.timeout + RETRY_WAITS * RETRY_QUIET_MS }, async () => {
   const ff = findFullFfmpeg();
   for (const capture of ["playwright", "screencast"]) {
     let got;
@@ -855,12 +864,12 @@ test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (
       got = await lineUp(ff, capture, attempt);
       if (attempt >= 3 || Math.abs(got.mean) < 0.05) break;
       process.stderr.write(`screen-demo-live: ${capture}'s line-up was ${got.mean.toFixed(3)} s off (${got.errs.map((e) => e.toFixed(2)).join(", ")}); recording again, ${attempt + 1} of 3 (SPB-232)\n`);
-      await waitForOtherRuns(RETRY_QUIET_MS);
+      if (await waitForOtherRuns(RETRY_QUIET_MS) === "load") quiet = "load";
     }
     const { out, errs, mean } = got;
-    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")})\n`);
+    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")})${quiet === "load" ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
     // Playwright's recorder lags its clock by about 0.1 s: uncorrected, the black lands that much early
-    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})`);
+    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})${quiet === "load" ? "; recorded under load (SPB-236)" : ""}`);
     // the end is all there: the end card's 3 s and the 0.3 s after it (the recorder drops its last moments at close)
     const endCard = readVtt(out).at(-1);
     assert.match(endCard.text, /^That's it/);

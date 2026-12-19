@@ -38,7 +38,7 @@ name (kebab-case). The rest:
 | `setup`, `teardown` | — | `async (s) => {...}`: steps in their own browser with no video, before and after (make and remove demo data) |
 | `record` | `true` | `false`: look only (probes, screenshots); no video |
 | `cutSignIn` | `true` | `false` keeps the sign-in at the start, and the title card shows after it (see `mark()`) |
-| `capture` | the project's `screenDemo.capture`, else `"screencast"` | `"screencast"`: the browser's own frames, encoded sharp by the suite; `"playwright"`: Playwright's recorder (blurrier, and on a busy machine its picture falls behind the subtitles as the video goes on; the fallback) |
+| `capture` | the project's `screenDemo.capture`, else `"screencast"` | `"screencast"`: the browser's own frames, encoded sharp by the suite; `"playwright"`: Playwright's recorder (blurrier, and on a busy machine its picture slips later than the subtitles where the page changes, by up to about half a second; the fallback) |
 | `speedUp` | `true` | the MP4 takes still stretches out (`SPED UP`); `false` keeps the running time |
 | `mp4` | demo / tutorial | make the `.mp4` copy |
 | `timeout` | `8000` | how long a step waits for its widget, in ms |

@@ -17,7 +17,7 @@ import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
 import { exactText, urlFor, olderLibrary, cardHold } from "../skills/screen-demo/scripts/demo-lib.mjs";
-import { otherRunFiles } from "./other-runs-helpers.mjs";
+import { otherRunFiles, waitForOtherRuns } from "./other-runs-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -293,4 +293,28 @@ test("other runs' test files: a runner, this run's own files and another screen-
   assert.deepEqual(otherRunFiles(procs, { self: 101, parent: 100 }), ["uia-hung.test.mjs", "revive.test.mjs", "side-repos.test.mjs"]);
   // the other run alone, its files done: nothing to wait for (its own screen-demo-live and runner are not counted)
   assert.deepEqual(otherRunFiles(procs.filter((p) => [100, 101, 200, 201].includes(p.pid)), { self: 101, parent: 100 }), []);
+});
+
+// SPB-236 review: a wait ends by its limit, a slow listing included (each listing and pause gets only the time left).
+test("waitForOtherRuns ends by its limit, a slow listing included, and says it records under load (SPB-236)", async () => {
+  const busy = [{ pid: 9001, ppid: 9000, cmd: "node C:/x/test/hooks.test.mjs" }];
+  const lines = [];
+  const log = (m) => lines.push(m);
+  // a listing that takes 1.5 s, or the time it is given if less (as spawnSync's timeout does), and finds a busy run
+  const slow = (left) => new Promise((r) => setTimeout(() => r(left >= 1500 ? busy : null), Math.min(1500, left)));
+  let t = Date.now();
+  assert.equal(await waitForOtherRuns(2000, { list: slow, pause: 15000, log }), "load");
+  let took = Date.now() - t;
+  const first = took;
+  assert.ok(took < 3000, `took ${took} ms against a 2000 ms limit`);
+  assert.match(lines.at(-1), /recording anyway, UNDER LOAD/);
+  // a listing that never comes back in time: still ends by the limit, and says load, not "could not be listed"
+  t = Date.now();
+  assert.equal(await waitForOtherRuns(1000, { list: (left) => new Promise((r) => setTimeout(() => r(null), left)), log }), "load");
+  took = Date.now() - t;
+  assert.ok(took < 2000, `took ${took} ms against a 1000 ms limit`);
+  // nothing else running: at once; a listing that fails at once: no wait
+  assert.equal(await waitForOtherRuns(60000, { list: () => [], log }), "quiet");
+  assert.equal(await waitForOtherRuns(60000, { list: () => null, log }), "unknown");
+  process.stderr.write(`waitForOtherRuns: 2000 ms limit, 1.5 s listing, 15 s pause: ${first} ms; 1000 ms limit, listing that never answers: ${took} ms; lines: ${JSON.stringify(lines)}\n`);
 });

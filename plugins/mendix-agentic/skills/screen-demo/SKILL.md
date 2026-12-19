@@ -51,9 +51,9 @@ ffmpeg is installed into that folder the first time one is needed (`npm install 
 `MENDIX_FFMPEG` names another. The video is made from the browser's own frames and encoded by that
 ffmpeg, which keeps small text sharp (`capture: "screencast"`, the default, or the project's
 `screenDemo.capture`). `capture: "playwright"` uses Playwright's own recorder, which is blurrier and,
-on a busy machine, lets the picture fall further behind the subtitles as the video goes on (half a
-second and more with three test runs going); it is also the fallback when the browser's frames can't
-be had (a `CAPTURE` line says so).
+on a busy machine, puts the picture later than the subtitles: it slips in steps where the page changes
+(the sign-in, the title card), 0.28 to 0.52 s after the title card with three test runs going; it is
+also the fallback when the browser's frames can't be had (a `CAPTURE` line says so).
 
 ## Rules
 
