@@ -303,3 +303,4 @@ Titan Time (pid 3396) is not touched.
   After round 2 I re-check the probes myself and merge.
 
 - 2026-12-18: SPB-240 review round 2 fixed (6608bc3f); re-ran the unit file myself (20/20) and checked the whole-second window read and the 7.51/7.53/7.59 test. Merged as 8de19aef (test-file conflict with SPB-236 resolved by keeping both). Changelog line added.
+- 2026-12-18: close-out notes drafted for SPB-228/229/234/132/232/233/235/237/236/240 (validate OK). SPB-132 "CHANGELOG" criterion ticks at the 2.39.0 release. Candidate follow-ups not filed: load-proof re-runs (SPB-236) and busy-Studio-Pro proof (SPB-228) are testing-only (Josh cancelled that category); SPB-233 warning gap, SPB-132 re-begin gap and SPB-228 300 s give-up are documented known limits; replacing the Playwright fallback (SPB-240) would be a feature.
