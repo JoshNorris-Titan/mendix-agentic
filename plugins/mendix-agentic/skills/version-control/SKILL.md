@@ -97,7 +97,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   with "Keep me signed in". The step cancels it, and, before anything is done, the windows Studio Pro opens after
   it anyway (the Commit window, the step's own); once a step is under way only the box, never Studio Pro's own
   windows. Studio Pro may carry on after the cancel (on 11.12.2 and 11.17 a push, pull, rebase and commit all
-  landed against a local remote), so `vc.mjs` then waits for git to settle (at most 60 s) and says what git shows,
+  landed against a local remote), so `vc.mjs` then waits for git to settle (about 60 s, more with a slow server), looks again at Studio Pro's open windows, and says what git shows,
   naming any window of Studio Pro's still open: **"PUSHED / PULLED / COMMITTED ... after the sign-in box was
   cancelled"** means it happened (not a failure: don't run it again); with **"But Studio Pro's ... window ... Josh
   closes it"** it happened but left a window open (exit 1): tell Josh, and run nothing else until he has closed it;

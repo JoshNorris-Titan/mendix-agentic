@@ -35,7 +35,8 @@ import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { open as openVc, nothingToCommit } from "../../../lib/vc-connection.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
-import { describeAfterSignIn, gitView, metSignIn, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
+import { describeAfterSignIn, gitView, metSignIn, trackedChanges, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
+import { findSignInBox } from "../../../lib/sign-in-box.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
@@ -160,14 +161,18 @@ function checkPulled(theirs, serverBefore, how) {
 }
 // SPB-243: sp-merge.ps1 met Studio Pro's version-control Sign In box and cancelled it (only a person can answer it).
 // Studio Pro may carry on: on 11.12.2 and 11.17.0, against a file:// remote, a push, a pull, a rebase and a held commit
-// all landed after the cancel (SPB-203). So wait for git to stop changing (10 s still, 60 s at most; Studio Pro is never
-// touched meanwhile), then say what git shows (lib/after-sign-in.mjs): landed, half, nothing, or unsure. before: the
-// { head, server } read before the step; branch: the branch the step was on.
+// all landed after the cancel (SPB-203). So wait for git to stop changing (10 s still, about 60 s at most, plus one git
+// read: up to about 90 s more with a slow server; Studio Pro is never touched meanwhile), look again (read-only) at the
+// windows Studio Pro has open, then say what git shows (lib/after-sign-in.mjs): landed, landed with a window left open,
+// half, nothing, or unsure. before: the { head, server[, changed] } read before the step; branch: the branch it was on.
 async function afterSignIn(kind, before, branch, failed, opts = {}) {
-  console.log(`Studio Pro asked to sign in to the version control server and the box was cancelled; waiting up to 60 s for Studio Pro to finish or stop, then reading git`);
-  const view = gitView(checkout, branch);
+  console.log(`Studio Pro asked to sign in to the version control server, and the box was cancelled or may still be open; waiting about 60 s at most for Studio Pro to finish or stop, then reading git`);
+  const view = gitView(checkout, branch, { changes: kind === "commit" });
   const w = await waitForGit(view.read);
-  const d = describeAfterSignIn(kind, before, w.state, { branch, failed, has: view.has, count: view.count, settled: w.settled, waitedSec: Math.round(w.waitedMs / 1000), ...opts });
+  // the windows open now (the probe lib/sign-in-box.ps1 lists them, read-only); a look that fails is null, never "none"
+  const look = findSignInBox(mpr);
+  const windowsNow = look.state === "failed" ? null : (look.windows ?? []);
+  const d = describeAfterSignIn(kind, before, w.state, { branch, failed, has: view.has, count: view.count, settled: w.settled, waitedSec: Math.round(w.waitedMs / 1000), windowsNow, ...opts });
   const left = windowsLeft(failed);
   // the windows left are in the text already for landed-open and half, and for unsure when they made it so
   const named = left && !d.text.includes(left);
@@ -177,7 +182,7 @@ async function afterSignIn(kind, before, branch, failed, opts = {}) {
 // landed, but a window the step left is still open in Studio Pro: said as done (never run it again), exit 1 so the
 // next step waits for Josh to close it (SPB-243 review)
 const landedOpen = (a, extra = "") => { console.log(`${a.text}.${extra}\n${a.note}`); process.exit(1); };
-const SIGNED_OUT = "Studio Pro asked to sign in to the version control server and the box was cancelled";
+const SIGNED_OUT = "Studio Pro asked to sign in to the version control server, and the box was cancelled or may still be open";
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
@@ -240,10 +245,11 @@ if (step === "commit") {
   const before = git("rev-parse", "HEAD");
   const serverBefore = serverNow();
   const branch0 = branchNow();
+  const changedBefore = trackedChanges(checkout);
   const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : viaConn ? await connCommit(message) : sp("-Step", "commit", "-Message", message);
   if (r.failed && metSignIn(r.failed)) {
     // SPB-243: what git shows after the box was cancelled, never a bare failure
-    const a = await afterSignIn("commit", { head: before, server: serverBefore }, branch0, r.failed);
+    const a = await afterSignIn("commit", { head: before, server: serverBefore, changed: changedBefore }, branch0, r.failed, { how: behind > 0 ? pass.combine : "" });
     const open = stillOpen(r.failed);
     if (open) refuse(open);
     const noteLine = () => ` Studio Pro note: ${tryGit("notes", "--ref=mx_metadata", "show", a.state.head) ? "yes" : "MISSING"}.`;
@@ -344,10 +350,11 @@ if (step === "commit") {
   let saved = null;
   if (changed.length) {
     const before = git("rev-parse", "HEAD");
+    const changedBefore = trackedChanges(checkout);
     const c = conn ? await connCommit(saveMsg, { local: true }) : sp("-Step", "commit", "-Message", saveMsg, "-Local");
     if (c.failed && metSignIn(c.failed)) {
       // SPB-243: what git shows after the box was cancelled. The pull itself doesn't run either way
-      const a = await afterSignIn("commit", { head: before, server: serverBefore }, branch0, c.failed, { local: true });
+      const a = await afterSignIn("commit", { head: before, server: serverBefore, changed: changedBefore }, branch0, c.failed, { local: true });
       if (a.outcome === "landed" || a.outcome === "landed-open") refuse(`${a.text}: your changes ARE committed locally (${a.state.head.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again. ${a.note}`);
       refuse(`${SIGNED_OUT}: ${a.text}. The pull didn't run. ${a.note}`);
     }

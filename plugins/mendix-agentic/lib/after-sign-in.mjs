@@ -5,7 +5,8 @@
 // session may run the step again. So vc.mjs, when a step failed on the box, waits a bounded time for Studio Pro to
 // finish or stop (git stops changing), then reads git (HEAD, and the server's branch asked of the server itself) and
 // says what happened: landed, half landed, nothing done, or not sure.
-// Read-only: git rev-parse, ls-remote and merge-base only; nothing is fetched, pushed or changed.
+// Read-only git commands only (rev-parse, symbolic-ref, ls-remote, merge-base, rev-list, status); nothing is fetched,
+// pushed or changed.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
@@ -25,13 +26,22 @@ export function windowsLeft(failed) {
   return out.join("; ");
 }
 
-// git's view of a checkout, read-only. read(): { head, onBranch, server, open }: head is the branch's own ref
+// the tracked files with changes (git status, untracked files left out), or null when git can't say
+export function trackedChanges(checkout, { timeoutMs = 15_000 } = {}) {
+  try {
+    const out = execFileSync("git", ["-C", checkout, "status", "--porcelain", "-z", "--untracked-files=no"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
+    return out.split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l)).sort();
+  } catch { return null; }
+}
+
+// git's view of a checkout, read-only. read(): { head, onBranch, server, open[, changed] }: head is the branch's own ref
 // (refs/heads/<branch>), not HEAD, so a detached HEAD left at the server's commit isn't read as the branch moving;
 // onBranch: HEAD is that branch (false when detached or on another); server: the branch on the server, asked of the
 // server (null when it can't be read, the 15 s limit included); open: a rebase or merge in progress.
+// changed (with changes: true, for a commit): trackedChanges.
 // has(a, b): commit a is in b's history; count(range): rev-list --count of the range, or null.
 // Every git call has a 15 s limit and can't prompt (a server asking for a sign-in fails at once instead).
-export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_000 } = {}) {
+export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_000, changes = false } = {}) {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
   const run = (a, stdio = ["ignore", "pipe", "pipe"]) => execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio, timeout: timeoutMs, env, windowsHide: true });
   const g = (...a) => { try { return run(a).trim(); } catch { return null; } };
@@ -41,7 +51,7 @@ export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_00
     const server = (g("ls-remote", remote, `refs/heads/${branch}`) ?? "").split(/\s/)[0] || null;
     const p = (x) => g("rev-parse", "--path-format=absolute", "--git-path", x);
     const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) || !!g("rev-parse", "-q", "--verify", "MERGE_HEAD");
-    return { head, onBranch, server, open };
+    return changes ? { head, onBranch, server, open, changed: trackedChanges(checkout, { timeoutMs }) } : { head, onBranch, server, open };
   };
   const has = (a, b) => {
     if (!a || !b) return false;
@@ -57,7 +67,7 @@ export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_00
 export async function waitForGit(read, { quietMs = 10_000, maxMs = 60_000, pollMs = 1_000, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const start = now();
   let last = read(), since = now();
-  const key = (s) => `${s.head}|${s.onBranch}|${s.server}|${s.open}`;
+  const key = (s) => `${s.head}|${s.onBranch}|${s.server}|${s.open}|${JSON.stringify(s.changed ?? null)}`;
   for (;;) {
     if (!last.open && now() - since >= quietMs) return { state: last, settled: true, waitedMs: now() - start };
     if (now() - start >= maxMs) return { state: last, settled: false, waitedMs: now() - start };
@@ -79,9 +89,11 @@ export const startedFailure = (failed) => /after the step had started|may still 
 //   pushed; "nothing": git shows nothing done and the box came before the step began; "unsure": anything else (git
 //   moved some other way, still changing or a rebase or merge open at the bound, HEAD off the branch, the server not
 //   read, or nothing landed yet on a step that had started).
-// before / after: gitView's read. opts: branch; failed (sp-merge.ps1's failure line); local (Commit locally: nothing
-// pushed); how ("rebase" / "merge", a pull's combine); waitedSec; settled; has, count (gitView's).
-export function describeAfterSignIn(step, before, after, { branch = "the branch", failed = "", local = false, how = "", waitedSec = 0, settled = true, has = () => false, count = () => null } = {}) {
+// before / after: gitView's read (a commit's with changed: the tracked files with changes). opts: branch; failed
+// (sp-merge.ps1's failure line); local (Commit locally: nothing pushed); how ("rebase" / "merge": a pull's combine, or a
+// commit's when the server was ahead); waitedSec; settled; has, count (gitView's); windowsNow: Studio Pro's windows
+// looked at again after the wait (an array of names; null when that look failed; left out when there was no look).
+export function describeAfterSignIn(step, before, after, { branch = "the branch", failed = "", local = false, how = "", waitedSec = 0, settled = true, has = () => false, count = () => null, windowsNow } = {}) {
   const read = `git read after waiting ${waitedSec} s for Studio Pro`;
   const moved = (k) => !!after[k] && after[k] !== before[k];
   const same = (k) => !!after[k] && after[k] === before[k];
@@ -122,6 +134,18 @@ export function describeAfterSignIn(step, before, after, { branch = "the branch"
     }
   } else {
     if (moved("head")) {
+      // a commit is a NEW commit on the branch: not one the server already had (a pull's fast-forward moves HEAD too),
+      // on top of what was here unless the work was combined, and the changed files taken (a combine of commits that
+      // were already here moves HEAD without taking them)
+      const isNew = !before.server || !has(after.head, before.server);
+      const onTop = how ? true : has(before.head, after.head);
+      const before0 = Array.isArray(before.changed) ? before.changed : null, after0 = Array.isArray(after.changed) ? after.changed : null;
+      const taken = before0 && before0.length ? !!after0 && !before0.some((f) => after0.includes(f)) : !how;
+      if (!isNew) return unsure(`${branch} moved from ${short(before.head)} to ${short(after.head)}, a commit the server already had: no new commit of yours (a pull, not a commit)`);
+      if (!onTop) return unsure(`${branch} moved from ${short(before.head)} to ${short(after.head)}, which doesn't have what was here in it: not what a commit gives`);
+      if (!taken) return unsure(before0 && before0.length
+        ? `${branch} moved from ${short(before.head)} to ${short(after.head)}, but the changed files are still changed (${(after0 ?? []).filter((f) => before0.includes(f)).slice(0, 5).join(", ") || "git status couldn't be read"}): the changes weren't committed`
+        : `${branch} moved from ${short(before.head)} to ${short(after.head)} by a ${how}, and with no changed files on disk git can't tell a new commit from older ones combined`);
       const pushed = !local && after.server === after.head;
       outcome = local || pushed ? "landed" : "half";
       text = local
@@ -141,10 +165,16 @@ export function describeAfterSignIn(step, before, after, { branch = "the branch"
     const what = step === "push" ? "pushed" : step === "pull" ? "pulled" : "committed";
     return { outcome: "unsure", text: `nothing has been ${what} yet: ${text.replace(/^nothing was \w+: /, "")}. But the step had started when the box came${left ? ` (${left})` : ""}, so Studio Pro may still finish it: never run the ${step} again; tell Josh, and check git log after he has dealt with Studio Pro` };
   }
-  // done, but a window of the step is still open in Studio Pro: the next step would meet it
-  if (outcome === "landed" && left) {
-    return { outcome: "landed-open", text: `${text}. But ${left}: Josh closes it in Studio Pro before the next version-control step` };
+  // done, but a window of the step may still be open in Studio Pro: the next step would meet it. The look made after the
+  // wait decides when there is one (a window that opened during the wait, a push's Information box, a combine's Rebase
+  // complete, counts); without it, the windows the failure named, and a combine's own end window
+  const open = windowsNow === undefined
+    ? (left ? left : how ? `Studio Pro's ${how === "merge" ? "merge" : "Rebase complete"} window may be still open` : "")
+    : windowsNow === null ? "Studio Pro's windows couldn't be looked at after the wait, so one of the step's may be still open"
+    : windowsNow.filter((n) => n && n !== "Notification Stack").length ? `Studio Pro's ${windowsNow.filter((n) => n && n !== "Notification Stack").join(", ")} window is still open` : "";
+  if (outcome === "landed" && open) {
+    return { outcome: "landed-open", text: `${text}. But ${open}: Josh closes it in Studio Pro before the next version-control step` };
   }
-  if (outcome === "half" && left) text += `. ${left}: Josh closes it in Studio Pro first`;
+  if (outcome === "half" && open) text += `. ${open}: Josh closes it in Studio Pro first`;
   return { outcome, text };
 }

@@ -109,7 +109,7 @@ test("pull with work on both sides LANDED by rebase after the box was cancelled 
     w.commit(w.app, "mine");
     const before = w.view.read();
     c = carryOn(w.app, 1200, [["fetch", "-q", "origin"], ["rebase", "-q", "origin/main"]]);
-    const r = await after(w, "pull", before, { how: "rebase" });
+    const r = await after(w, "pull", before, { how: "rebase", windowsNow: [] });
     assert.equal(r.outcome, "landed", r.text);
     assert.ok(w.view.has(tip, r.state.head));
     assert.match(r.text, /in it, combined by rebase; nothing pushed/);
@@ -290,14 +290,15 @@ test("(L3, L4) not settled, or a rebase or merge still open: 'unsure', even when
 });
 
 test("(L5) a commit made but the server not readable: 'unsure', never 'NOT pushed'; NOT pushed says pull first if the server is ahead", () => {
-  const u = describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: null }, { branch: "main" });
+  const onTop = (a, b) => a === b || (a === B.head && b === sha("c"));
+  const u = describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: null }, { branch: "main", has: onTop });
   assert.equal(u.outcome, "unsure");
   assert.match(u.text, /the server's main couldn't be read/);
-  const h = describeAfterSignIn("commit", B, { ...B, head: sha("c") }, { branch: "main" });
+  const h = describeAfterSignIn("commit", B, { ...B, head: sha("c") }, { branch: "main", has: onTop });
   assert.equal(h.outcome, "half");
   assert.match(h.text, /NOT pushed[^]*push it \(vc\.mjs push\); if the server is ahead, pull first/);
   // a local commit doesn't need the server
-  assert.equal(describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: null }, { local: true }).outcome, "landed");
+  assert.equal(describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: null }, { local: true, has: onTop }).outcome, "landed");
 });
 
 test("(L6) git calls are bounded and can't prompt; a server that can't be read is null", () => {
@@ -319,4 +320,89 @@ test("vc.mjs: landed-open is said as done and exits 1, for commit, push and pull
   assert.equal((s.match(/a\.outcome === "landed-open"/g) || []).length, 4, "commit, push, the pull's local commit, the pull");
   assert.match(s, /process\.exit\(a\.outcome === "landed" \? 0 : 1\)/);
   assert.match(s, /failed, has: view\.has, count: view\.count/);
+});
+
+// ---- review round 2 ----
+// a view that also reads the changed files, as vc.mjs's for a commit
+async function afterCommit(w, before, opts = {}) {
+  const v = gitView(w.app, "main", { changes: true });
+  const r = await waitForGit(v.read, FAST);
+  return { ...r, ...describeAfterSignIn("commit", before, r.state, { branch: "main", has: v.has, count: v.count, settled: r.settled, waitedSec: Math.round(r.waitedMs / 1000), ...opts }) };
+}
+const readChanged = (w) => gitView(w.app, "main", { changes: true }).read();
+
+test("(round 2) a cancelled commit whose pull half only fast-forwarded: 'unsure', never COMMITTED AND PUSHED", async () => {
+  const w = setup();
+  let c;
+  try {
+    w.theirs();
+    fs.writeFileSync(path.join(w.app, "App.mpr"), "changed");
+    const before = readChanged(w);
+    assert.deepEqual(before.changed, ["App.mpr"]);
+    c = carryOn(w.app, 800, [["fetch", "-q", "origin"], ["merge", "-q", "--ff-only", "origin/main"]]);
+    const r = await afterCommit(w, before, { how: "rebase" });
+    assert.equal(r.outcome, "unsure", r.text);
+    assert.match(r.text, /a commit the server already had: no new commit of yours/);
+    // the pull's own local commit, the same way
+    const l = describeAfterSignIn("commit", before, r.state, { local: true, has: gitView(w.app, "main").has });
+    assert.equal(l.outcome, "unsure", l.text);
+  } finally { await stopChild(c); await c?.done; w.done(); }
+});
+
+test("(round 2) only older unpushed commits rebased and pushed, the changes still on disk: 'unsure'", async () => {
+  const w = setup();
+  let c;
+  try {
+    w.theirs();
+    w.commit(w.app, "older");
+    fs.writeFileSync(path.join(w.app, "App.mpr"), "changed");
+    const before = readChanged(w);
+    c = carryOn(w.app, 800, [["fetch", "-q", "origin"], ["rebase", "-q", "--autostash", "origin/main"], ["push", "-q", "origin", "main"]]);
+    const r = await afterCommit(w, before, { how: "rebase" });
+    assert.equal(r.state.server, r.state.head, "the rebased older commit is on the server");
+    assert.equal(r.outcome, "unsure", r.text);
+    assert.match(r.text, /the changed files are still changed \(App\.mpr\)/);
+  } finally { await stopChild(c); await c?.done; w.done(); }
+});
+
+test("(round 2) a real commit that took the changes (and was pushed) is still COMMITTED AND PUSHED", async () => {
+  const w = setup();
+  let c;
+  try {
+    fs.writeFileSync(path.join(w.app, "App.mpr"), "changed");
+    const before = readChanged(w);
+    c = carryOn(w.app, 800, [["commit", "-q", "-am", "held"], ["push", "-q", "origin", "main"]]);
+    const r = await afterCommit(w, before, { windowsNow: [] });
+    assert.equal(r.outcome, "landed", r.text);
+    assert.match(r.text, /^COMMITTED AND PUSHED/);
+  } finally { await stopChild(c); await c?.done; w.done(); }
+});
+
+test("(round 2) the windows looked at after the wait decide landed or landed-open", () => {
+  const landed = (opts) => describeAfterSignIn("push", B, { ...B, server: B.head }, { branch: "main", failed: STARTED, ...opts });
+  // a window that opened during the wait (the failure named none)
+  const a = landed({ windowsNow: ["Information"] });
+  assert.equal(a.outcome, "landed-open", a.text);
+  assert.match(a.text, /But Studio Pro's Information window is still open: Josh closes it/);
+  assert.equal(landed({ windowsNow: [] }).outcome, "landed");
+  assert.equal(landed({ windowsNow: ["Notification Stack"] }).outcome, "landed", "the toast isn't a window of the step");
+  const f = landed({ windowsNow: null });
+  assert.equal(f.outcome, "landed-open", "a look that failed is never plain landed");
+  assert.match(f.text, /couldn't be looked at after the wait/);
+  // the failure named a window but it has closed since: landed
+  assert.equal(landed({ failed: `${STARTED}. Studio Pro's Information window may be still open (left as it is): look at Studio Pro and deal with it there first`, windowsNow: [] }).outcome, "landed");
+  // a combining pull with no look: its end window may be open
+  const p = describeAfterSignIn("pull", B, { ...B, head: sha("d") }, { failed: STARTED, how: "rebase", has: () => true, count: () => 1 });
+  assert.equal(p.outcome, "landed-open", p.text);
+  assert.match(p.text, /Rebase complete window may be still open/);
+  assert.equal(describeAfterSignIn("pull", B, { ...B, head: sha("d") }, { failed: STARTED, how: "rebase", has: () => true, count: () => 1, windowsNow: [] }).outcome, "landed");
+});
+
+test("(round 2) vc.mjs looks at Studio Pro's windows after the wait, reads the changed files for a commit, and words the box as cancelled or still open", () => {
+  const s = fs.readFileSync(path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs"), "utf8");
+  assert.match(s, /const look = findSignInBox\(mpr\);\s*const windowsNow = look\.state === "failed" \? null : \(look\.windows \?\? \[\]\);/);
+  assert.match(s, /gitView\(checkout, branch, \{ changes: kind === "commit" \}\)/);
+  assert.equal((s.match(/changed: changedBefore/g) || []).length, 2, "the commit and the pull's local commit");
+  assert.match(s, /how: behind > 0 \? pass\.combine : ""/);
+  assert.match(s, /the box was cancelled or may still be open/);
 });

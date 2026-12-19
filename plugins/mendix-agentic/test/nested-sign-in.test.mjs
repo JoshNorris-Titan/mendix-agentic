@@ -21,10 +21,10 @@ const FIX = path.join(PLUGIN, "test", "fixtures");
 const win = process.platform === "win32";
 
 // the stand-in, once every window is shown: { child, pid, log, dir }
-async function standIn({ inner = true, elements = 0, winforms = false } = {}) {
+async function standIn({ inner = true, elements = 0, winforms = false, childSignIn = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nested-sign-in-"));
   const info = path.join(dir, "w.info"), log = path.join(dir, "pressed.log");
-  const args = winforms ? [path.join(FIX, "child-form-windows.ps1"), "-Info", info, "-LifeSec", "150"]
+  const args = winforms ? [path.join(FIX, "child-form-windows.ps1"), "-Info", info, "-LifeSec", "150", ...(childSignIn ? ["-ChildSignIn"] : [])]
     : [path.join(FIX, "nested-wpf-windows.ps1"), "-Info", info, "-Log", log, "-LifeSec", "150", "-Elements", String(elements), ...(inner ? [] : ["-NoInner"])];
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", ...args], { stdio: "ignore", windowsHide: true });
   const deadline = Date.now() + 60000;
@@ -154,4 +154,21 @@ test("the look inside a dialog timing out: Get-Dialogs returns the dialogs it fo
     assert.equal(r.failed, undefined, JSON.stringify(r));
     assert.deepEqual(r.dialogs, ["Rebase"]);
   } finally { await stopChild(w.child); removeTemp(w.dir); }
+});
+
+// review round 2: a Sign In box shown as a child window inside the dialog (not an owned window) is still found; the
+// owner test is waived for the box's name only, so the pane beside it still isn't listed
+test("a Sign In box that is a child window inside a dialog is found; the pane beside it still isn't listed", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  const w = await standIn({ winforms: true, childSignIn: true });
+  try {
+    let r;
+    for (let i = 0; i < 10 && !(r = harness(w, "look")).dialogs?.includes("Sign In"); i++) await new Promise((res) => setTimeout(res, 500));
+    assert.deepEqual([...r.dialogs].sort(), ["Rebase", "Sign In"], JSON.stringify(r));
+  } finally { await stopChild(w.child); removeTemp(w.dir); }
+});
+
+test("review round 2: the inner look is one try and waits at most 5 s for a Studio Pro that isn't responding", () => {
+  const uia = fs.readFileSync(path.join(SCRIPTS, "uia.ps1"), "utf8");
+  assert.match(uia, /function Get-InnerWindows\(\$dlg, \[int\]\$depth = 4, \[int\]\$tries = 1, \[int\]\$hungWaitSec = \[Math\]::Min\(5, \$UiaHungWaitSec\)\)/);
+  assert.match(uia, /-tries \$tries -hungWaitSec \$hungWaitSec/);
 });
