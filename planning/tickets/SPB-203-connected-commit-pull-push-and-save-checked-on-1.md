@@ -2,7 +2,7 @@
 id: SPB-203
 title: Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: M
