@@ -140,9 +140,11 @@ export function flashLagIn(rgb, markerAt, { fps = 50 } = {}) {
  */
 export function cardLag(ff, file, cardAt, { fps = 50, fadeAt = null, before = 1.5, after = 1.0, seek = false } = {}) {
   if (!ff || !(cardAt > 0)) return null;
-  // seek (the end card, SPB-240): decode only the window (from a second before it), not the video from its start;
-  // times in the window are counted from s0 and put back after. The title card keeps the whole-video read it had.
-  const s0 = seek ? Math.max(0, cardAt - before - 1) : 0;
+  // seek (the end card, SPB-240): decode only the window (from a second or more before it), not the video from its
+  // start; times in the window are counted from s0 and put back after. s0 is a whole second, which is on a frame at
+  // the recorder's 25 fps: from anywhere else, ffmpeg starts at the next frame and every time read 0.01 to 0.03 s
+  // early. The title card keeps the whole-video read it had.
+  const s0 = seek ? Math.max(0, Math.floor(cardAt - before - 1)) : 0;
   const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", ...(s0 > 0 ? ["-ss", s0.toFixed(3)] : []), "-t", String(cardAt - s0 + after + 1.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
   if (r.status !== 0 || !r.stdout?.length) return null;
   const got = cardLagIn(r.stdout, cardAt - s0, { fps, fadeAt: fadeAt !== null ? fadeAt - s0 : null, before, after });
@@ -235,12 +237,20 @@ export function startLagOf(atCard, flash) {
  * frame repeats it over slots already written, so everything after lands later in the video (0.4 to 0.9 s by the end
  * card under load). startLag: the lag the cut was moved by (seconds the recorder runs behind the steps' clock), null
  * when it wasn't measured (startLagOf); endLag: the same, measured at the end card, null when the card wasn't found.
- * A line saying the subtitles may drift when the two differ by more than `limit`, else "". On the fixture a quiet
- * machine gave 0.03 to 0.075 s (the start's measurement is good to about 0.04 s, a 25 fps frame), a busy one 0.11 s
- * and up, SPB-236's 0.4 to 0.9 s: 0.1 s keeps quiet runs quiet. Nothing about the video changes: the screencast
- * capture (the default) places frames by their own stamps and doesn't drift. from: where capture "playwright" came
- * from ("option": startDemo's, "project": mendix-project.json's screenDemo.capture, "fallback": the screencast
- * didn't start), for the advice.
+ * A line saying the subtitles may drift when the two differ by more than `limit`, else "". On the stand-in app
+ * (2026-12-18, the final code, 25 recordings): quiet runs 0.00 to 0.03 s; with other Playwright recordings going,
+ * 0.04 to 0.06 s where a viewer would see the end card within 0.03 s of its place, and 0.106 to 0.598 s where it was
+ * 0.054 s or more late; SPB-236's were 0.4 to 0.9 s. So 0.1 s keeps quiet runs quiet; one run under CPU load alone
+ * read 0.094 s with 0.074 s visible, and was not said. Nothing about the video
+ * changes: the screencast capture (the default) places frames by their own stamps and doesn't drift. from: where
+ * capture "playwright" came from ("option": startDemo's, "project": mendix-project.json's screenDemo.capture, "both":
+ * the two, "fallback": the screencast didn't start), for the advice.
+ * Known limits: the two ends are timed differently. The start is usually the title card's fade middle (else the
+ * settled card, or the flash), the end the instant end card's first frame. Against what a viewer sees (the end card
+ * against its subtitle, less the screencast's 0.04 s), the figure read 0.02 to 0.06 s high with a fade-timed start and
+ * 0.01 to 0.03 s high with a settled one on those runs, so the line can come at about 0.05 s of visible drift. It is
+ * not corrected for: an offset fitted to 25 recordings would be a guess, and the line only advises. A drift that is
+ * already there at the title card (the start's timing then includes it) is not seen.
  */
 export const DRIFT_LIMIT = 0.1;
 export function recorderDrift(startLag, endLag, { limit = DRIFT_LIMIT, from = "option" } = {}) {
@@ -252,6 +262,7 @@ export function recorderDrift(startLag, endLag, { limit = DRIFT_LIMIT, from = "o
   const fix = {
     fallback: "the screencast capture, which doesn't drift, didn't start on this run (see CAPTURE); record again when it does",
     project: "the screencast capture doesn't drift: this project's mendix-project.json sets screenDemo.capture to \"playwright\"; set it to \"screencast\" (or remove it) and record again",
+    both: "the screencast capture doesn't drift: both the script's startDemo({ capture: \"playwright\" }) and this project's mendix-project.json screenDemo.capture ask for Playwright's recorder; remove the option and set screenDemo.capture to \"screencast\" (or remove it), and record again",
   }[from] ?? "the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" })";
   return `DRIFT: Playwright's recorder drifted during this recording: the end card is about ${how} in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; ${fix}.`;
 }

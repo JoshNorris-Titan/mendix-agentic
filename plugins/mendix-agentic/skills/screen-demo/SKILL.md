@@ -258,8 +258,10 @@ dot) also gets a still of just that part (`d.shot(file, { target })`).
 - **DRIFT** (Playwright's recorder only): the end card is more than 0.1 s off where the start's
   timing puts it, so the subtitles drift from the picture towards the end. The video is unchanged.
   Record again with the screencast capture (the default: drop `capture: "playwright"` from
-  `startDemo`, or from the project's `screenDemo.capture`, whichever the line names), or on a
-  quieter machine.
+  `startDemo`, from the project's `screenDemo.capture`, or both, whichever the line names; after the
+  fallback, once the screencast starts again), or on a quieter machine. It says nothing when the
+  start's lag wasn't measured (only the fixed guess) or the end card wasn't found. The two ends are
+  timed differently, so it can come at about 0.05 s of drift you can see.
 - **NOT REPLACED**: the last video of that name is open in a player; this one was saved beside it
   under the name the line gives. Close the player.
 - **HIDE SKIPPED**: a `hide` entry isn't a valid CSS selector; the others still apply. Fix it.

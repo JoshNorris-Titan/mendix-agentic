@@ -480,7 +480,9 @@ export async function startDemo(options = {}) {
   // the same clock as the steps), or "playwright", Playwright's recorder; the fallback when the screencast can't start.
   const capture = options.capture ?? projectSd.capture ?? "screencast";
   // where it came from, for the drift line's advice (SPB-240); "fallback" when the screencast doesn't start
-  let captureFrom = options.capture != null ? "option" : projectSd.capture != null ? "project" : "default";
+  let captureFrom = options.capture != null
+    ? (options.capture === "playwright" && projectSd.capture === "playwright" ? "both" : "option")
+    : projectSd.capture != null ? "project" : "default";
   testHooks.lastEndLag = null;
   if (!["screencast", "playwright"].includes(capture)) throw new Error(`REFUSED: capture must be "screencast" or "playwright", not ${capture}.`);
   let cast = null, captureNote = "", markerAt = null, cardAt = null, fadeAt = null, cardStart = null, endCardAt = null;
@@ -1360,9 +1362,10 @@ export async function startDemo(options = {}) {
         cutTo = endAt !== null ? endAt - lag : null;
         // the recorder's lag at the end card (SPB-240): on a busy machine it drifts later through the recording, and
         // the subtitles, lined up at the start, run ahead of the video by the end. Said, not corrected: the video is
-        // unchanged. The window reaches 2 s after the card (0.9 s of drift was seen) and 0.5 s before it, and only it is
+        // unchanged. The window reaches 2 s after the card (0.9 s of drift was seen) and 1 s before it (the flash's lag
+        // range), and only it is
         // decoded. Only against a start lag that was measured: the RECORDER_LAG guess against a measurement isn't drift.
-        const atEnd = endCardAt !== null ? cardLag(ffl, dest, endCardAt, { before: 0.5, after: 2.0, seek: true }) : null;
+        const atEnd = endCardAt !== null ? cardLag(ffl, dest, endCardAt, { before: 1.0, after: 2.0, seek: true }) : null;
         testHooks.lastEndLag = atEnd?.lag ?? null;
         const drift = recorderDrift(start.measured ? lag : null, atEnd?.lag ?? null, { from: captureFrom });
         if (drift) lines.push(drift);

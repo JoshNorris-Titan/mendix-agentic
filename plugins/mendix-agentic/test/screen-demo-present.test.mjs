@@ -298,6 +298,7 @@ test("Playwright's recorder: a recording that drifted between the title card and
   assert.match(recorderDrift(0.1, 0.3), /the end card is about 0\.200 s earlier in the video/);
   // the advice names where capture "playwright" came from
   assert.match(recorderDrift(0, -0.5, { from: "project" }), /this project's mendix-project\.json sets screenDemo\.capture to "playwright"; set it to "screencast" \(or remove it\)/);
+  assert.match(recorderDrift(0, -0.5, { from: "both" }), /both the script's startDemo\(\{ capture: "playwright" \}\) and this project's mendix-project\.json screenDemo\.capture ask for Playwright's recorder/);
   assert.match(recorderDrift(0, -0.5, { from: "fallback" }), /the screencast capture, which doesn't drift, didn't start on this run \(see CAPTURE\)/);
   // the end card not found, or a start lag that wasn't measured: nothing said
   assert.equal(recorderDrift(0.1, null), "");
@@ -331,9 +332,10 @@ test("Playwright's recorder: the end card (no fade) is found up to 2 s late with
   // a light page, then the end card at once (no fade) to the end of the video, 50 frames a second
   const page = [240, 242, 245], card = [30, 62, 120];
   const video = (cardFrom, n = 400) => Buffer.from(Array.from({ length: n }, (_, i) => (i / 50 < cardFrom ? page : card)).flat());
-  const end = { before: 0.5, after: 2.0 };
-  // drawn at 4.0 s on the steps' clock: on time, 0.1 s early (the recorder's usual lag), 0.9 s late (drifted)
-  for (const [from, lag] of [[4.0, 0], [3.9, 0.1], [4.9, -0.9], [5.8, -1.8]]) {
+  const end = { before: 1.0, after: 2.0 };
+  // drawn at 4.0 s on the steps' clock: on time, 0.1 s early (the recorder's usual lag), 0.9 s early (the top of the
+  // flash's 0 to 1 s range), 0.9 s late (drifted)
+  for (const [from, lag] of [[4.0, 0], [3.9, 0.1], [3.1, 0.9], [4.9, -0.9], [5.8, -1.8]]) {
     const r = cardLagIn(video(from), 4.0, end);
     assert.ok(r && Math.abs(r.lag - lag) <= 0.021, `${from}: ${JSON.stringify(r)}`);
     assert.equal(r.from, "settled");
@@ -341,8 +343,10 @@ test("Playwright's recorder: the end card (no fade) is found up to 2 s late with
   // the opening card's window stops 1 s after: a 1.5 s drift would not be found there
   assert.equal(cardLagIn(video(5.5), 4.0), null);
   assert.ok(Math.abs(cardLagIn(video(5.5), 4.0, end).lag + 1.5) <= 0.021);
+  // the window reaches 1 s before the card (it was 0.5 s): a card 0.9 s early in the video is missed with 0.5
+  assert.equal(cardLagIn(video(3.1), 4.0, { before: 0.5, after: 2.0 }), null);
   // the card up before the window opens: no answer, not a made-up lag
-  assert.equal(cardLagIn(video(3.0), 4.0, end), null);
+  assert.equal(cardLagIn(video(2.5), 4.0, end), null);
 });
 
 test("Playwright's recorder: the end card's lag read from its window alone matches the whole video's read (SPB-240)", { skip: findFullFfmpeg(process.env) ? false : "the full ffmpeg isn't installed" }, () => {
@@ -354,11 +358,15 @@ test("Playwright's recorder: the end card's lag read from its window alone match
     const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "color=c=0xf0f2f5:s=320x180:r=25:d=8", "-f", "lavfi", "-i", "color=c=0x1e3e78:s=320x180:r=25:d=4",
       "-filter_complex", "[0][1]concat=n=2:v=1[v]", "-map", "[v]", "-c:v", "libvpx", "-b:v", "500k", file], { encoding: "utf8" });
     assert.equal(r.status, 0, r.stderr);
-    const end = { before: 0.5, after: 2.0 };
-    // drawn at 7.5 s on the steps' clock: in the video at 8.0, so 0.5 s later
-    const whole = cardLag(ff, file, 7.5, end), seek = cardLag(ff, file, 7.5, { ...end, seek: true });
-    assert.ok(whole && seek, JSON.stringify({ whole, seek }));
-    assert.ok(Math.abs(seek.lag + 0.5) <= 0.041, JSON.stringify(seek));
-    assert.ok(Math.abs(seek.lag - whole.lag) <= 0.021 && Math.abs(seek.cardFrom - whole.cardFrom) <= 0.021, JSON.stringify({ whole, seek }));
+    const end = { before: 1.0, after: 2.0 };
+    // drawn at cardAt on the steps' clock, in the video at 8.0: the window's read matches the whole video's to 5 ms,
+    // also where its start (cardAt - 2 s) doesn't fall on a frame (from there ffmpeg starts at the next frame: the
+    // first cut read 0.01 to 0.03 s early)
+    for (const cardAt of [7.5, 7.51, 7.53, 7.59]) {
+      const whole = cardLag(ff, file, cardAt, end), seek = cardLag(ff, file, cardAt, { ...end, seek: true });
+      assert.ok(whole && seek, JSON.stringify({ cardAt, whole, seek }));
+      assert.ok(Math.abs(seek.lag - (cardAt - 8.0)) <= 0.041, JSON.stringify({ cardAt, seek }));
+      assert.ok(Math.abs(seek.lag - whole.lag) <= 0.005 && Math.abs(seek.cardFrom - whole.cardFrom) <= 0.005, JSON.stringify({ cardAt, whole, seek }));
+    }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
