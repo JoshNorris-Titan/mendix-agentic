@@ -46,6 +46,12 @@ try {
     $wins += @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" -tries 1)
   }
   $wins = @($wins | Where-Object { (Read-Uia $_ Name) -ne 'Notification Stack' })
+  # and the windows inside those (SPB-242: on 11.12.2 the box opened inside the Rebase window); a dialog that closed
+  # since it was listed is skipped
+  $wins += @(foreach ($w in @($wins)) {
+    try { Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::Window) "the windows inside a Studio Pro dialog" { ($n = Read-Uia $_ Name) -and $n -ne 'Notification Stack' } -tries 1 }
+    catch { if (-not (Test-UiaGone $_)) { throw } }
+  })
   $box = $null; $match = $null
   # by its title, the main window too: Windows may call an unowned box the process's main window
   $titled = @($wins) + @(if ($main) { $main })
