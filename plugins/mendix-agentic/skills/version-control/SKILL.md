@@ -99,9 +99,12 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   windows. Studio Pro may carry on after the cancel (on 11.12.2 and 11.17 a push, pull, rebase and commit all
   landed against a local remote), so `vc.mjs` then waits for git to settle (at most 60 s) and says what git shows,
   naming any window of Studio Pro's still open: **"PUSHED / PULLED / COMMITTED ... after the sign-in box was
-  cancelled"** means it happened (not a failure: don't run it again); "COMMITTED ... but NOT pushed" means run `push`,
-  never commit again; **"nothing was pushed / pulled / committed"** means git shows nothing done; anything it isn't
-  sure of says to read `git log` again: do that and tell Josh before any retry. The sign-in is kept per Studio Pro
+  cancelled"** means it happened (not a failure: don't run it again); with **"But Studio Pro's ... window ... Josh
+  closes it"** it happened but left a window open (exit 1): tell Josh, and run nothing else until he has closed it;
+  "COMMITTED ... but NOT pushed" means run `push` (pull first if the server is ahead), never commit again;
+  **"nothing was pushed / pulled / committed"** means git shows nothing done and the box came before the step began;
+  **"nothing has been ... yet"** means the step had started and Studio Pro may still finish it: never run it again,
+  tell Josh; anything it isn't sure of says to read `git log` again: do that and tell Josh before any retry. The sign-in is kept per Studio Pro
   version, so Josh signs in once in each version he uses. If a window couldn't be closed, it says it may be
   still open: Josh presses Cancel there. On 11.17, where the commit and push go through
   Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it): a box already

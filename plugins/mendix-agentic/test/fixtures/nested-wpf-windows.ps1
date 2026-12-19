@@ -3,9 +3,10 @@
 # planning/reviews/SPB-203-evidence/11.12.2-run.txt). Studio Pro is WPF and its dialogs are owned windows, which UI
 # Automation lists under their owner. Nothing is activated. The Sign In box has Studio Pro's words, a Cancel button
 # (closes the box and appends "Sign In:Cancel" to -Log) and an OK button that does nothing. -NoInner: no Sign In box.
+# -Elements: that many texts inside the outer window (a big dialog tree, for timing).
 # Writes "<pid> <main hwnd>" and a newline to -Info once every window is shown; closes itself after -LifeSec.
 param([Parameter(Mandatory)][string]$Info, [Parameter(Mandatory)][string]$Log, [string]$Outer = 'Rebase',
-      [switch]$NoInner, [int]$LifeSec = 120)
+      [switch]$NoInner, [int]$LifeSec = 120, [int]$Elements = 0)
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 function New-Win([string]$title, [int]$left, [int]$top) {
   $w = New-Object Windows.Window
@@ -24,7 +25,11 @@ $ready = { $h = (New-Object Windows.Interop.WindowInteropHelper($main)).Handle; 
 $main.Add_ContentRendered({
   if ($script:outerWin) { return }
   $script:outerWin = New-Win $Outer 60 60; $script:outerWin.Owner = $main
-  $script:outerWin.Content = New-Object Windows.Controls.TextBlock -Property @{ Text = "Stand-in $Outer window" }
+  # -Elements: that many texts in it, for a dialog with a big tree (the review's timing check)
+  $op = New-Object Windows.Controls.StackPanel
+  [void]$op.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = "Stand-in $Outer window" }))
+  for ($i = 0; $i -lt $Elements; $i++) { [void]$op.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = "row $i" })) }
+  $sv = New-Object Windows.Controls.ScrollViewer; $sv.Content = $op; $script:outerWin.Content = $sv
   $script:outerWin.Add_ContentRendered({
     if ($NoInner) { & $ready; return }
     if ($script:box) { return }

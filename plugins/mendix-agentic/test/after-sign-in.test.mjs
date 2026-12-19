@@ -55,7 +55,7 @@ function carryOn(cwd, delayMs, cmds) {
 }
 async function after(w, step, before, opts = {}) {
   const r = await waitForGit(w.view.read, FAST);
-  return { ...r, ...describeAfterSignIn(step, before, r.state, { branch: "main", has: w.view.has, settled: r.settled, waitedSec: Math.round(r.waitedMs / 1000), ...opts }) };
+  return { ...r, ...describeAfterSignIn(step, before, r.state, { branch: "main", has: w.view.has, count: w.view.count, settled: r.settled, waitedSec: Math.round(r.waitedMs / 1000), ...opts }) };
 }
 
 test("push LANDED after the box was cancelled: said plainly, not reported as failed", async () => {
@@ -190,7 +190,7 @@ test("the wait is bounded: git still changing (or a rebase open) at the bound is
   const b = { head: "a", server: "b" };
   const d = describeAfterSignIn("push", b, { ...b }, { settled: false });
   assert.equal(d.outcome, "unsure");
-  assert.match(d.text, /still changing[^]*read git log again/);
+  assert.match(d.text, /still changing[^]*Read git log/);
 });
 
 test("metSignIn knows sp-merge.ps1's two sign-in failures, not the 11.17 connection's box-first refusal", () => {
@@ -218,4 +218,105 @@ test("vc.mjs reads git after a cancelled box for commit, push and pull (and the 
     assert.equal((body.match(/metSignIn\(/g) || []).length, n, name);
     assert.match(body, /afterSignIn\(/, name);
   }
+});
+
+// ---- review round 1 ----
+const STARTED = "FAILED: the step didn't finish: Studio Pro asked to sign in to the version control server after the step had started, and the box was cancelled, so Studio Pro may still finish it: check git log and the server before running it again. Sign in once in Studio Pro with 'Keep me signed in'";
+const PRE = "FAILED: Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again";
+const sha = (c) => c.repeat(40);
+const B = { head: sha("a"), onBranch: true, server: sha("b"), open: false };
+
+test("(M1) landed, but a window the step left is still open: 'landed-open', not plain landed", () => {
+  const failed = `${STARTED}. Studio Pro's Information window may be still open (left as it is): look at Studio Pro and deal with it there first`;
+  const r = describeAfterSignIn("push", B, { ...B, server: B.head }, { branch: "main", failed });
+  assert.equal(r.outcome, "landed-open", r.text);
+  assert.match(r.text, /^PUSHED after the sign-in box was cancelled[^]*But Studio Pro's Information window may be still open \(left as it is\): Josh closes it in Studio Pro before the next version-control step$/);
+  const p = describeAfterSignIn("pull", B, { ...B, head: B.server }, { branch: "main", failed: `${STARTED}. Studio Pro's Rebase complete window may be still open (left as it is): look at Studio Pro and deal with it there first`, has: () => true });
+  assert.equal(p.outcome, "landed-open", p.text);
+  // no window named: plain landed
+  assert.equal(describeAfterSignIn("push", B, { ...B, server: B.head }, { failed: STARTED }).outcome, "landed");
+});
+
+test("(M2) git quiet but the step had started: 'unsure' (may still finish), never 'nothing'; a box before the step began stays 'nothing'", () => {
+  for (const step of ["push", "pull", "commit"]) {
+    const r = describeAfterSignIn(step, B, { ...B }, { branch: "main", failed: STARTED });
+    assert.equal(r.outcome, "unsure", `${step}: ${r.text}`);
+    assert.match(r.text, new RegExp(`^nothing has been \\w+ yet: [^]*Studio Pro may still finish it: never run the ${step} again`), step);
+  }
+  const held = describeAfterSignIn("commit", B, { ...B }, { failed: `${STARTED}. Studio Pro's Commit window was still open after 3 minutes` });
+  assert.equal(held.outcome, "unsure", held.text);
+  assert.match(held.text, /Commit window was still open after 3 minutes[^]*never run the commit again/);
+  // the box at the Commit window, before anything: nothing done
+  assert.equal(describeAfterSignIn("commit", B, { ...B }, { failed: PRE }).outcome, "nothing");
+  // ... unless a window couldn't be closed
+  assert.equal(describeAfterSignIn("commit", B, { ...B }, { failed: `${PRE}. Studio Pro's Commit window is still open: look at Studio Pro and deal with it there first` }).outcome, "unsure");
+});
+
+test("(L1) a detached HEAD left at the server's commit, the branch unmoved: 'unsure', not PULLED", async () => {
+  const w = setup();
+  try {
+    w.theirs();
+    const before = w.view.read();
+    assert.equal(before.onBranch, true);
+    git(w.app, "fetch", "-q", "origin"); git(w.app, "checkout", "-q", "--detach", "origin/main");
+    const r = await after(w, "pull", before);
+    assert.equal(r.state.head, before.head, "the branch's own ref, not HEAD");
+    assert.equal(r.outcome, "unsure", r.text);
+    assert.match(r.text, /HEAD isn't on main any more/);
+  } finally { w.done(); }
+});
+
+test("(L2) a combining pull that lost the local work (reset to the server's commit): 'unsure', not PULLED", async () => {
+  const w = setup();
+  try {
+    w.theirs();
+    w.commit(w.app, "mine");
+    const before = w.view.read();
+    git(w.app, "fetch", "-q", "origin"); git(w.app, "reset", "-q", "--hard", "origin/main");
+    for (const how of ["rebase", "merge"]) {
+      const r = await after(w, "pull", before, { how });
+      assert.equal(r.outcome, "unsure", `${how}: ${r.text}`);
+      assert.match(r.text, /isn't on top of it/);
+    }
+  } finally { w.done(); }
+});
+
+test("(L3, L4) not settled, or a rebase or merge still open: 'unsure', even when it looks landed", () => {
+  assert.equal(describeAfterSignIn("push", B, { ...B, server: B.head }, { settled: false }).outcome, "unsure");
+  assert.equal(describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: sha("c") }, { settled: false }).outcome, "unsure");
+  const o = describeAfterSignIn("pull", B, { ...B, head: B.server, open: true }, { has: () => true });
+  assert.equal(o.outcome, "unsure");
+  assert.match(o.text, /a rebase or merge is still open/);
+});
+
+test("(L5) a commit made but the server not readable: 'unsure', never 'NOT pushed'; NOT pushed says pull first if the server is ahead", () => {
+  const u = describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: null }, { branch: "main" });
+  assert.equal(u.outcome, "unsure");
+  assert.match(u.text, /the server's main couldn't be read/);
+  const h = describeAfterSignIn("commit", B, { ...B, head: sha("c") }, { branch: "main" });
+  assert.equal(h.outcome, "half");
+  assert.match(h.text, /NOT pushed[^]*push it \(vc\.mjs push\); if the server is ahead, pull first/);
+  // a local commit doesn't need the server
+  assert.equal(describeAfterSignIn("commit", B, { ...B, head: sha("c"), server: null }, { local: true }).outcome, "landed");
+});
+
+test("(L6) git calls are bounded and can't prompt; a server that can't be read is null", () => {
+  const src = fs.readFileSync(path.join(PLUGIN, "lib", "after-sign-in.mjs"), "utf8");
+  assert.match(src, /timeoutMs = 15_000/);
+  assert.match(src, /GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never"/);
+  assert.match(src, /timeout: timeoutMs/);
+  const w = setup();
+  try {
+    const v = gitView(w.app, "main", { remote: "no-such-remote" });
+    assert.equal(v.read().server, null);
+    assert.equal(gitView(w.app, "main", { timeoutMs: 1 }).read().server, null, "a call past its limit counts as not read");
+  } finally { w.done(); }
+});
+
+test("vc.mjs: landed-open is said as done and exits 1, for commit, push and pull", () => {
+  const s = fs.readFileSync(path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs"), "utf8");
+  assert.match(s, /const landedOpen = \(a, extra = ""\) => \{ console\.log\([^)]*\); process\.exit\(1\); \}/);
+  assert.equal((s.match(/a\.outcome === "landed-open"/g) || []).length, 4, "commit, push, the pull's local commit, the pull");
+  assert.match(s, /process\.exit\(a\.outcome === "landed" \? 0 : 1\)/);
+  assert.match(s, /failed, has: view\.has, count: view\.count/);
 });

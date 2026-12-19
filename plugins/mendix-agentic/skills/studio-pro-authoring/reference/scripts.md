@@ -405,7 +405,8 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
   `ui.ps1` Get-Dialogs, SPB-242) and is cancelled, since only Josh can answer it. On 11.12.2 and 11.17 a cancelled box
   doesn't stop a push, pull, rebase or held commit against a `file://` remote, so `vc.mjs` then waits for git to
   settle (at most 60 s) and reports what git shows (`lib/after-sign-in.mjs`, SPB-243): landed after the cancel (not a
-  failure), committed but not pushed, nothing done, or not sure. Details in `tested-limits.md`.
+  failure), landed but a window left open (exit 1: Josh closes it), committed but not pushed, nothing done (only for a
+  box before the step began), nothing yet on a step that had started (Studio Pro may still finish it), or not sure. Details in `tested-limits.md`.
 - `mcp-call.mjs <port> tools | <tool> '<json>'`: one raw connection call, for diagnosis.
 - `probe-readonly.mjs`, `probe-writes.mjs`: the connection re-test (`tested-limits.md`). Their document reads work on every
   version and say how the connection took them: depth accepted, `DEPTH REFUSED` (its own words) and read path by path, or a script.

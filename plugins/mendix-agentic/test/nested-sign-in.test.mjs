@@ -21,12 +21,13 @@ const FIX = path.join(PLUGIN, "test", "fixtures");
 const win = process.platform === "win32";
 
 // the stand-in, once every window is shown: { child, pid, log, dir }
-async function standIn({ inner = true } = {}) {
+async function standIn({ inner = true, elements = 0, winforms = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nested-sign-in-"));
   const info = path.join(dir, "w.info"), log = path.join(dir, "pressed.log");
-  const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(FIX, "nested-wpf-windows.ps1"),
-    "-Info", info, "-Log", log, "-LifeSec", "150", ...(inner ? [] : ["-NoInner"])], { stdio: "ignore", windowsHide: true });
-  const deadline = Date.now() + 40000;
+  const args = winforms ? [path.join(FIX, "child-form-windows.ps1"), "-Info", info, "-LifeSec", "150"]
+    : [path.join(FIX, "nested-wpf-windows.ps1"), "-Info", info, "-Log", log, "-LifeSec", "150", "-Elements", String(elements), ...(inner ? [] : ["-NoInner"])];
+  const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", ...args], { stdio: "ignore", windowsHide: true });
+  const deadline = Date.now() + 60000;
   for (;;) {
     try { const t = fs.readFileSync(info, "utf8"); if (/^\d+ \d+\s*\n$/.test(t)) return { child, pid: Number(t.split(" ")[0]), log, dir }; } catch { /* not yet */ }
     if (Date.now() > deadline) { await stopChild(child); removeTemp(dir); throw new Error("the stand-in windows didn't show within 40 s"); }
@@ -112,6 +113,45 @@ test("every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Fini
   assert.match(close, /Get-Dialogs \$p \| Where-Object/);
   // the windows inside each dialog, searched in the dialog only (never the main window's whole tree)
   const gd = ui.slice(ui.indexOf("function Get-Dialogs"), ui.indexOf("function Wait-Dialog"));
-  assert.match(gd, /foreach \(\$d in \$outer\)[\s\S]*Find-Uia \$d \$Desc \(Cond \$AE::ControlTypeProperty \$CT::Window\)/);
-  assert.doesNotMatch(gd, /Find-Uia \$main \$Desc/);
+  assert.match(gd, /foreach \(\$d in \$outer\) \{ \$inner \+= @\(Get-InnerWindows \$d\) \}/);
+  assert.doesNotMatch(gd, /\$Desc/, "never a whole-tree search");
+  const uia = fs.readFileSync(path.join(SCRIPTS, "uia.ps1"), "utf8");
+  const inner = uia.slice(uia.indexOf("function Get-InnerWindows"));
+  assert.match(inner, /Find-Uia \$w \$Kids \(Cond \$AE::ControlTypeProperty \$CT::Window\)[^\n]*\n[^\n]*\[UiaOwner\]::Of\(\$kh\) -eq \$h/);
+  assert.doesNotMatch(inner.slice(0, inner.indexOf("\n}")), /\$Desc/);
+});
+
+// review round 1 (M3): a dialog with a big tree. The whole-tree search of each dialog cost 1.6 s a look at 3000
+// elements (5.1 s at 10000); Get-Dialogs now looks only at owned windows, a level at a time
+test("a dialog with 3000 elements: Get-Dialogs still finds the nested box, quickly", { skip: !win && "Windows only", timeout: 180000 }, async () => {
+  const w = await standIn({ elements: 3000 });
+  try {
+    let r;
+    for (let i = 0; i < 10 && !(r = harness(w, "time")).dialogs?.includes("Sign In"); i++) await new Promise((res) => setTimeout(res, 500));
+    console.log(`Get-Dialogs: ${r.getDialogsMs} ms a look; the whole-tree search it replaced: ${r.wholeTreeMs} ms`);
+    assert.deepEqual(r.dialogs, ["Rebase", "Sign In"], JSON.stringify(r));
+    assert.ok(r.getDialogsMs < 500, `Get-Dialogs took ${r.getDialogsMs} ms a look`);
+  } finally { await stopChild(w.child); removeTemp(w.dir); }
+});
+
+// review round 1 (L7): a Window-typed element inside a dialog that isn't an owned window (a WinForms child form) is
+// not a dialog
+test("a child form inside a dialog isn't listed as a dialog; the owned Sign In box is", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  const w = await standIn({ winforms: true });
+  try {
+    let r;
+    for (let i = 0; i < 10 && !(r = harness(w, "look")).dialogs?.includes("Sign In"); i++) await new Promise((res) => setTimeout(res, 500));
+    assert.deepEqual(r.dialogs, ["Rebase", "Sign In"], JSON.stringify(r));
+  } finally { await stopChild(w.child); removeTemp(w.dir); }
+});
+
+// review round 1 (M3): the look inside a dialog timing out doesn't fail Get-Dialogs
+test("the look inside a dialog timing out: Get-Dialogs returns the dialogs it found", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  const w = await standIn();
+  try {
+    let r;
+    for (let i = 0; i < 10 && !(r = harness(w, "inner-timeout")).dialogs?.includes("Rebase"); i++) await new Promise((res) => setTimeout(res, 500));
+    assert.equal(r.failed, undefined, JSON.stringify(r));
+    assert.deepEqual(r.dialogs, ["Rebase"]);
+  } finally { await stopChild(w.child); removeTemp(w.dir); }
 });

@@ -25,23 +25,31 @@ export function windowsLeft(failed) {
   return out.join("; ");
 }
 
-// git's view of a checkout, read-only. read(): { head, server, open } (server: the branch on the server, asked of the
-// server; null when it can't be read); has(a, b): commit a is in b's history.
-export function gitView(checkout, branch, { remote = "origin" } = {}) {
-  const g = (...a) => { try { return execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); } catch { return null; } };
+// git's view of a checkout, read-only. read(): { head, onBranch, server, open }: head is the branch's own ref
+// (refs/heads/<branch>), not HEAD, so a detached HEAD left at the server's commit isn't read as the branch moving;
+// onBranch: HEAD is that branch (false when detached or on another); server: the branch on the server, asked of the
+// server (null when it can't be read, the 15 s limit included); open: a rebase or merge in progress.
+// has(a, b): commit a is in b's history; count(range): rev-list --count of the range, or null.
+// Every git call has a 15 s limit and can't prompt (a server asking for a sign-in fails at once instead).
+export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_000 } = {}) {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
+  const run = (a, stdio = ["ignore", "pipe", "pipe"]) => execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio, timeout: timeoutMs, env, windowsHide: true });
+  const g = (...a) => { try { return run(a).trim(); } catch { return null; } };
   const read = () => {
-    const head = g("rev-parse", "HEAD");
+    const head = g("rev-parse", "--verify", "-q", `refs/heads/${branch}`);
+    const onBranch = g("symbolic-ref", "-q", "HEAD") === `refs/heads/${branch}`;
     const server = (g("ls-remote", remote, `refs/heads/${branch}`) ?? "").split(/\s/)[0] || null;
     const p = (x) => g("rev-parse", "--path-format=absolute", "--git-path", x);
     const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) || !!g("rev-parse", "-q", "--verify", "MERGE_HEAD");
-    return { head, server, open };
+    return { head, onBranch, server, open };
   };
   const has = (a, b) => {
     if (!a || !b) return false;
     if (a === b) return true;
-    try { execFileSync("git", ["-C", checkout, "merge-base", "--is-ancestor", a, b], { stdio: "ignore" }); return true; } catch { return false; }
+    try { run(["merge-base", "--is-ancestor", a, b], "ignore"); return true; } catch { return false; }
   };
-  return { read, has };
+  const count = (range) => { const n = g("rev-list", "--count", range); return n == null ? null : Number(n); };
+  return { read, has, count };
 }
 
 // Waits for Studio Pro to finish or stop: git unchanged for quietMs (and no rebase or merge open), at most maxMs.
@@ -49,7 +57,7 @@ export function gitView(checkout, branch, { remote = "origin" } = {}) {
 export async function waitForGit(read, { quietMs = 10_000, maxMs = 60_000, pollMs = 1_000, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const start = now();
   let last = read(), since = now();
-  const key = (s) => `${s.head}|${s.server}|${s.open}`;
+  const key = (s) => `${s.head}|${s.onBranch}|${s.server}|${s.open}`;
   for (;;) {
     if (!last.open && now() - since >= quietMs) return { state: last, settled: true, waitedMs: now() - start };
     if (now() - start >= maxMs) return { state: last, settled: false, waitedMs: now() - start };
@@ -61,15 +69,31 @@ export async function waitForGit(read, { quietMs = 10_000, maxMs = 60_000, pollM
 
 const short = (x) => (x ? x.slice(0, 10) : "missing");
 
+// the failure said the step had started (the box came after it was under way, or a window of the step was still
+// open): Studio Pro may still finish it, so a quiet git isn't "nothing done"
+export const startedFailure = (failed) => /after the step had started|may still finish it|didn't finish|still open/i.test(String(failed ?? "")) || !!windowsLeft(failed);
+
 // What git shows after the cancelled box, for the step: { outcome, text }.
-//   outcome "landed": the step happened anyway; "half": a commit made but not pushed; "nothing": git shows nothing
-//   done; "unsure": git moved, but not the way the step would move it, or was still changing at the bound.
-// before / after: { head, server } (gitView's read). opts: branch; local (a commit that isn't pushed: Commit locally);
-// how ("rebase" / "merge", a pull's combine); waitedSec; settled; has (gitView's has).
-export function describeAfterSignIn(step, before, after, { branch = "the branch", local = false, how = "", waitedSec = 0, settled = true, has = () => false } = {}) {
+//   "landed": the step happened anyway and nothing of Studio Pro's is left open; "landed-open": it happened, but a
+//   window the step left is still open in Studio Pro (the next step would meet it); "half": a commit made but not
+//   pushed; "nothing": git shows nothing done and the box came before the step began; "unsure": anything else (git
+//   moved some other way, still changing or a rebase or merge open at the bound, HEAD off the branch, the server not
+//   read, or nothing landed yet on a step that had started).
+// before / after: gitView's read. opts: branch; failed (sp-merge.ps1's failure line); local (Commit locally: nothing
+// pushed); how ("rebase" / "merge", a pull's combine); waitedSec; settled; has, count (gitView's).
+export function describeAfterSignIn(step, before, after, { branch = "the branch", failed = "", local = false, how = "", waitedSec = 0, settled = true, has = () => false, count = () => null } = {}) {
   const read = `git read after waiting ${waitedSec} s for Studio Pro`;
   const moved = (k) => !!after[k] && after[k] !== before[k];
   const same = (k) => !!after[k] && after[k] === before[k];
+  const left = windowsLeft(failed);
+  const started = startedFailure(failed);
+  const unsure = (why) => ({ outcome: "unsure", text: `not sure what happened: ${why} (${read}). Read git log and the server's ${branch} again before doing anything, and tell Josh; don't run the step again until that shows it didn't land` });
+  // git that can't be read as a finished step: never landed, never nothing
+  if (!settled) return unsure(`git was still changing, or a rebase or merge was open, when the wait ended: Studio Pro may still be at it`);
+  if (after.open) return unsure(`a rebase or merge is still open in the checkout`);
+  if (after.onBranch === false) return unsure(`HEAD isn't on ${branch} any more (detached, or on another branch)`);
+  if (!after.head) return unsure(`${branch} couldn't be read`);
+  if (!(step === "commit" && local) && !after.server) return unsure(`the server's ${branch} couldn't be read`);
   let outcome, text;
   if (step === "push") {
     if (moved("server") && after.server === after.head) {
@@ -79,41 +103,48 @@ export function describeAfterSignIn(step, before, after, { branch = "the branch"
       outcome = "nothing";
       text = `nothing was pushed: the server's ${branch} is still ${short(before.server)} and the checkout still ${short(before.head)} (${read})`;
     } else {
-      outcome = "unsure";
-      text = `the server's ${branch} is now ${short(after.server)} (was ${short(before.server)}) and the checkout ${short(after.head)} (was ${short(before.head)}): not what this push alone gives (${read}). Check git log and the server before pushing again`;
+      return unsure(`the server's ${branch} is now ${short(after.server)} (was ${short(before.server)}) and the checkout ${short(after.head)} (was ${short(before.head)}): not what this push alone gives`);
     }
   } else if (step === "pull") {
     const target = before.server;
     if (moved("head") && has(target, after.head)) {
+      // a combine must keep the work that was here: merge, the old HEAD in the new one's history; rebase, commits on
+      // top of the server's (a reset to the server's commit would also have the server's commit in it)
+      const kept = !how ? true : how === "merge" ? has(before.head, after.head) : (count(`${target}..${after.head}`) ?? 0) > 0;
+      if (!kept) return unsure(`${branch} is now at ${short(after.head)} with the server's ${short(target)} in it, but the work that was here (${short(before.head)}) isn't on top of it: not what a ${how} gives`);
       outcome = "landed";
       text = `PULLED after the sign-in box was cancelled: Studio Pro carried on, and ${branch} is now at ${short(after.head)} (was ${short(before.head)}) with the server's ${short(target)} in it${how ? `, combined by ${how}` : ""}; nothing pushed (${read})`;
     } else if (same("head")) {
       outcome = "nothing";
       text = `nothing was pulled: ${branch} is still at ${short(before.head)}, without the server's ${short(target)} (${read})`;
     } else {
-      outcome = "unsure";
-      text = `${branch} moved from ${short(before.head)} to ${short(after.head)}, but the server's ${short(target)} isn't in it: not what a pull gives (${read}). Check git log before doing anything else`;
+      return unsure(`${branch} moved from ${short(before.head)} to ${short(after.head)}, but the server's ${short(target)} isn't in it: not what a pull gives`);
     }
   } else {
     if (moved("head")) {
-      const pushed = !local && after.server && after.server === after.head;
+      const pushed = !local && after.server === after.head;
       outcome = local || pushed ? "landed" : "half";
       text = local
         ? `COMMITTED LOCALLY after the sign-in box was cancelled: Studio Pro carried on, and ${branch} is now at ${short(after.head)} (was ${short(before.head)}); not pushed (${read})`
         : pushed
           ? `COMMITTED AND PUSHED after the sign-in box was cancelled: Studio Pro carried on, and ${branch} and the server's ${branch} are now at ${short(after.head)} (was ${short(before.head)}) (${read})`
-          : `COMMITTED after the sign-in box was cancelled: Studio Pro carried on, and ${branch} is now at ${short(after.head)} (was ${short(before.head)}), but NOT pushed: the server's ${branch} is ${short(after.server)} (${read}). Never commit again: push it (vc.mjs push)`;
+          : `COMMITTED after the sign-in box was cancelled: Studio Pro carried on, and ${branch} is now at ${short(after.head)} (was ${short(before.head)}), but NOT pushed: the server's ${branch} is ${short(after.server)} (${read}). Never commit again: push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push`;
     } else if (same("head") && (local || same("server"))) {
       outcome = "nothing";
       text = `nothing was committed: ${branch} is still at ${short(before.head)}${local ? "" : ` and the server's ${branch} at ${short(before.server)}`} (${read})`;
     } else {
-      outcome = "unsure";
-      text = `no commit here (${branch} still at ${short(before.head)}), but the server's ${branch} moved from ${short(before.server)} to ${short(after.server)} (${read}). Check git log and the server before committing again`;
+      return unsure(`no commit here (${branch} still at ${short(before.head)}), but the server's ${branch} moved from ${short(before.server)} to ${short(after.server)}`);
     }
   }
-  if (!settled) {
-    text += `. Git was still changing, or a rebase or merge was open, when the wait ended: Studio Pro may still be at it; read git log again before doing anything`;
-    if (outcome === "nothing") outcome = "unsure";
+  // nothing in git yet, but the step was under way when the box came: Studio Pro may still carry it out
+  if (outcome === "nothing" && started) {
+    const what = step === "push" ? "pushed" : step === "pull" ? "pulled" : "committed";
+    return { outcome: "unsure", text: `nothing has been ${what} yet: ${text.replace(/^nothing was \w+: /, "")}. But the step had started when the box came${left ? ` (${left})` : ""}, so Studio Pro may still finish it: never run the ${step} again; tell Josh, and check git log after he has dealt with Studio Pro` };
   }
+  // done, but a window of the step is still open in Studio Pro: the next step would meet it
+  if (outcome === "landed" && left) {
+    return { outcome: "landed-open", text: `${text}. But ${left}: Josh closes it in Studio Pro before the next version-control step` };
+  }
+  if (outcome === "half" && left) text += `. ${left}: Josh closes it in Studio Pro first`;
   return { outcome, text };
 }

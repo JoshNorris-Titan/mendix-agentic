@@ -22,25 +22,22 @@ function Get-MprStudioPro([string]$Mpr) {
   if (-not $p) { throw "$Mpr isn't open in Studio Pro" }
   $p
 }
-# the dialogs of that Studio Pro: its other top-level windows, the windows inside its main one, and the windows inside
-# those (SPB-242: on 11.12.2 the version-control Sign In box opened INSIDE the Rebase window, whose child it is in UI
+# the dialogs of that Studio Pro: its other top-level windows, the windows inside its main one, and the windows those
+# own (SPB-242: on 11.12.2 the version-control Sign In box opened INSIDE the Rebase window, whose child it is in UI
 # Automation, and a look at the first two levels only never saw it: Finish-Combine waited its 300 s and blamed the
-# rebase). The windows inside a dialog are searched in the dialog only (its own small tree), never in the main window's
-# whole tree (a search that timed out on 11.17). They come after the dialogs that hold them. The toast window
-# ("Notification Stack") is left out: its own Close button once took a click meant for a dialog.
+# rebase). uia.ps1's Get-InnerWindows finds those: owned windows only, a level at a time, never a dialog's whole tree.
+# They come after the dialogs that hold them. If that inner look times out (a busy dialog), the dialogs already found
+# are returned without it, as before SPB-242, rather than failing the caller's look. The toast window ("Notification
+# Stack") is left out: its own Close button once took a click meant for a dialog.
 function Get-Dialogs($p) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   $outer = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" {
       (Read-Uia $_ NativeWindowHandle) -ne $p.MainWindowHandle -and ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' }) +
     @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" {
       ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' })
-  # a dialog that closed since it was listed has no windows inside it: skipped, never read as Studio Pro going away
-  $inner = @(foreach ($d in $outer) {
-    try {
-      Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Window) "the windows inside a Studio Pro dialog" {
-        ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' }
-    } catch { if (-not (Test-UiaGone $_)) { throw } }
-  })
+  $inner = @()
+  try { foreach ($d in $outer) { $inner += @(Get-InnerWindows $d) } }
+  catch { if (-not (Test-UiaTimeout $_) -and -not (Test-UiaGone $_)) { throw }; $inner = @() }
   @($outer) + @($inner)
 }
 function Wait-Dialog($p, [scriptblock]$match, [int]$seconds = 30) {

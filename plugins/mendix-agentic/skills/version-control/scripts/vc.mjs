@@ -167,11 +167,16 @@ async function afterSignIn(kind, before, branch, failed, opts = {}) {
   console.log(`Studio Pro asked to sign in to the version control server and the box was cancelled; waiting up to 60 s for Studio Pro to finish or stop, then reading git`);
   const view = gitView(checkout, branch);
   const w = await waitForGit(view.read);
-  const d = describeAfterSignIn(kind, before, w.state, { branch, has: view.has, settled: w.settled, waitedSec: Math.round(w.waitedMs / 1000), ...opts });
+  const d = describeAfterSignIn(kind, before, w.state, { branch, failed, has: view.has, count: view.count, settled: w.settled, waitedSec: Math.round(w.waitedMs / 1000), ...opts });
   const left = windowsLeft(failed);
-  const note = `Sign in once in Studio Pro with 'Keep me signed in' (each Studio Pro version keeps its own sign-in), so the next step isn't stopped${left ? `. ${left}: look at Studio Pro` : ""}`;
+  // the windows left are in the text already for landed-open and half, and for unsure when they made it so
+  const named = left && !d.text.includes(left);
+  const note = `Sign in once in Studio Pro with 'Keep me signed in' (each Studio Pro version keeps its own sign-in), so the next step isn't stopped${named ? `. ${left}: look at Studio Pro` : ""}`;
   return { ...d, state: w.state, note };
 }
+// landed, but a window the step left is still open in Studio Pro: said as done (never run it again), exit 1 so the
+// next step waits for Josh to close it (SPB-243 review)
+const landedOpen = (a, extra = "") => { console.log(`${a.text}.${extra}\n${a.note}`); process.exit(1); };
 const SIGNED_OUT = "Studio Pro asked to sign in to the version control server and the box was cancelled";
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
@@ -241,7 +246,9 @@ if (step === "commit") {
     const a = await afterSignIn("commit", { head: before, server: serverBefore }, branch0, r.failed);
     const open = stillOpen(r.failed);
     if (open) refuse(open);
-    if (a.outcome === "landed") { console.log(`${a.text}.\n${a.note}`); console.log(`Studio Pro note: ${tryGit("notes", "--ref=mx_metadata", "show", a.state.head) ? "yes" : "MISSING"}`); process.exit(0); }
+    const noteLine = () => ` Studio Pro note: ${tryGit("notes", "--ref=mx_metadata", "show", a.state.head) ? "yes" : "MISSING"}.`;
+    if (a.outcome === "landed") { console.log(`${a.text}.${noteLine()}\n${a.note}`); process.exit(0); }
+    if (a.outcome === "landed-open") landedOpen(a, noteLine());
     // nothing done and the box came before the step began (its Commit window): his ask still stands, as before
     if (a.outcome === "nothing" && untouched({ before, after: a.state.head, failed: r.failed }) && untouched({ before: serverBefore, after: a.state.server })) acting = false;
     refuse(`${SIGNED_OUT}: ${a.text}. ${a.note}`);
@@ -289,6 +296,7 @@ if (step === "commit") {
     const open = stillOpen(r.failed);
     if (open) refuse(open);
     if (a.outcome === "landed") { console.log(`${a.text}.\n${a.note}`); console.log(`pushed ${n} commit(s) on ${branch0}`); process.exit(0); }
+    if (a.outcome === "landed-open") landedOpen(a);
     giveBack(false, r.failed);
     refuse(`${SIGNED_OUT}: ${a.text}. ${a.note}`);
   }
@@ -340,7 +348,7 @@ if (step === "commit") {
     if (c.failed && metSignIn(c.failed)) {
       // SPB-243: what git shows after the box was cancelled. The pull itself doesn't run either way
       const a = await afterSignIn("commit", { head: before, server: serverBefore }, branch0, c.failed, { local: true });
-      if (a.outcome === "landed") refuse(`${a.text}: your changes ARE committed locally (${a.state.head.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again. ${a.note}`);
+      if (a.outcome === "landed" || a.outcome === "landed-open") refuse(`${a.text}: your changes ARE committed locally (${a.state.head.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again. ${a.note}`);
       refuse(`${SIGNED_OUT}: ${a.text}. The pull didn't run. ${a.note}`);
     }
     const now = tryGit("rev-parse", "HEAD");
@@ -362,12 +370,12 @@ if (step === "commit") {
     const a = await afterSignIn("pull", { head: headBefore, server: serverBefore }, branch0, r.failed, { how: both ? pass.combine : "" });
     const open = stillOpen(r.failed);
     if (open) refuse(open);
-    if (a.outcome === "landed") {
+    if (a.outcome === "landed" || a.outcome === "landed-open") {
       console.log(`${a.text}.\n${a.note}`);
       checkPulled(theirs, serverBefore, both ? `combined with your ${mine} commit(s) by ${pass.combine}` : "");
-      process.exit(0);
+      process.exit(a.outcome === "landed" ? 0 : 1);
     }
-    if (untouched({ before: headBefore, after: a.state.head, failed: r.failed })) acting = false;
+    if (a.outcome === "nothing" && untouched({ before: headBefore, after: a.state.head, failed: r.failed })) acting = false;
     refuse(`${SIGNED_OUT}: ${a.text}.${kept} ${a.note}`);
   }
   // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands
