@@ -1,0 +1,19 @@
+Run 2. State found at 23:58: pids 2204 and 20640 not running (11.12.2 log: shut down 23:57:36; 11.17.0: 23:58:24). Git logs: 'The user credentials has been set' first appears in 11.12.2 at 23:57:27 and 11.17.0 at 23:58:16 (Josh's sign-ins). Both checkouts clean and level with their bare remotes (spb-190-proof main 0413dbc notes 5132208; spb-049-proof-b main f950e8e notes 385bbdc). Reopened here:
+== 2026-12-18 23:59:03 open-app.ps1 -App spb-190-proof (11.12.2)
+settings: model port 8808 from apps.json; args '' from apps.json; token name spb-190-proof from the apps.json key
+not side by side: Studio Pro 11.12.2 refuses while another Studio Pro 11.12.2 is open (they share one MCP port setting)
+port: {"version":"11.12.2","before":7808,"after":7808,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-19T05-59-04-376Z.bak"}
+model service: 127.0.0.1:8808, token in C:\Users\josh52\AppData\Local\mendix-agentic\spb-190-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: spb-190-proof is held by studiopro pid 12868 (24 s after the launch)
+mcp: {"port":7808,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["pg_read_page","pg_patch_page","search_mendix_knowledge_base"],"appOpen":true}
+exit=0
+== 2026-12-18 23:59:54 open-app.ps1 -App spb-049-proof-b (11.17.0)
+settings: model port 8805 from apps.json; args '--enable-automation-mode' from apps.json; token name spb-049-proof-b from the apps.json key
+side by side: Studio Pro 11.17.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.17.0","before":7801,"after":7801,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-19T05-59-56-123Z.bak"}
+model service: 127.0.0.1:8805, token in C:\Users\josh52\AppData\Local\mendix-agentic\spb-049-proof-b.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: spb-049-proof-b is held by studiopro pid 6724 (25 s after the launch)
+mcp: {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+exit=0

@@ -1,0 +1,88 @@
+== RUN 2, Studio Pro 11.12.2 pid 12868 (opened by me, run2-open.txt), proof copy /c/Users/josh52/Mendix/spb-190-proof, MCP 7808. Released 2.39.0 scripts, no override.
+== 1. a real unsaved change: entity Spb203_Run2 added to ZZ_SPB190 over MCP
+.mpr time before: 2026-12-18 22:56:17.745499500 -0600; git sees 0 changed
+SUCCESS: Applying operations (1)
+.mpr time 15 s after: 2026-12-18 22:56:17.745499500 -0600; git sees 0 changed
+
+== 2. save: save-app.ps1 (00:01:03)
+saved: C:\Users\josh52\Mendix\spb-190-proof\Sales.mpr (studiopro pid 12868) at 00:01:06 by File > Save All
+exit=0
+.mpr time after: 2026-12-19 00:01:06.308836100 -0600; git sees 2 changed
+
+== 3. commit: vc.mjs commit (Commit and Push through Studio Pro's window)
+workspace /c/Users/josh52/Mendix/spb-190-proof; checkout C:\Users\josh52\Mendix\spb-190-proof; 2026-12-19 00:01:07 -0600
+before: HEAD 0413dbc21a bare main 0413dbc21a bare notes 513220817c changed 2
+Doing: COMMIT AND PUSH on main through Studio Pro (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+Commit message: SPB-203 run 2 on 11.12.2: commit and push entity Spb203_Run2
+committed
+committed 6d933ea664 on main; pushed; Studio Pro note: yes
+exit=0
+after: HEAD 6d933ea664 bare main 6d933ea664 bare notes aac0032ee4 changed 0; ahead/behind 0/0
+  6d933ea Joshua Norris 06:01:28 | SPB-203 run 2 on 11.12.2: commit and push entity Spb203_Run2
+  0413dbc Joshua Norris 22:57:34 | server: spb203-server-b.txt
+  3176ef6 Joshua Norris 22:48:20 | SPB-203 proof setup: Spb203_Save entity (command line)
+  HEAD note: {"BranchName":"","ModelerVersion":"11.12.2","ModelChanges":[{"Status":"Modified","UnitID":"1eaff611-cca1-4f6a-af49-ab04b22d7c3e","UnitType":"DomainModels$Domain
+
+== 4. pull with an uncommitted change and the server 1 ahead (vc.mjs pull: Commit locally, then Pull, rebase)
+SUCCESS: Applying operations (1)
+saved: C:\Users\josh52\Mendix\spb-190-proof\Sales.mpr (studiopro pid 12868) at 00:02:09 by File > Save All
+save exit=0
+server main now 2bf0dd39f82ffc23b614371280811f030a2604c5
+workspace /c/Users/josh52/Mendix/spb-190-proof; checkout C:\Users\josh52\Mendix\spb-190-proof; 2026-12-19 00:02:10 -0600
+before: HEAD 6d933ea664 bare main 2bf0dd39f8 bare notes aac0032ee4 changed 2
+Doing: on main through Studio Pro: COMMIT your 2 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 2c2588e0db (not pushed)
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at 3d4fd39440; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: HEAD 3d4fd39440 bare main 2bf0dd39f8 bare notes aac0032ee4 changed 0; ahead/behind 1/0
+  3d4fd39 Joshua Norris 06:02:38 | local changes saved before pull
+  2bf0dd3 Joshua Norris 00:02:10 | server: spb203-run2-server-a.txt
+  6d933ea Joshua Norris 06:01:28 | SPB-203 run 2 on 11.12.2: commit and push entity Spb203_Run2
+  HEAD note: {"BranchName":"","ModelerVersion":"11.12.2","ModelChanges":[{"Status":"Modified","UnitID":"1eaff611-cca1-4f6a-af49-ab04b22d7c3e","UnitType":"DomainModels$Domain
+UI tree after:
+TOP 'Sales (Main line ('main'), private server, Git)' hwnd=94242440 type=ControlType.Window
+   window 'Notification Stack' hwnd=106694004 parent='Sales (Main line ('main'), private server, Git)'
+
+== 5. push the commit waiting (vc.mjs push)
+workspace /c/Users/josh52/Mendix/spb-190-proof; checkout C:\Users\josh52\Mendix\spb-190-proof; 2026-12-19 00:03:20 -0600
+before: HEAD 3d4fd39440 bare main 2bf0dd39f8 bare notes aac0032ee4 changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+pushed
+pushed 1 commit(s) on main
+exit=0
+after: HEAD 3d4fd39440 bare main 3d4fd39440 bare notes 25e415d28f changed 0; ahead/behind 0/0
+  3d4fd39 Joshua Norris 06:02:38 | local changes saved before pull
+  2bf0dd3 Joshua Norris 00:02:10 | server: spb203-run2-server-a.txt
+  6d933ea Joshua Norris 06:01:28 | SPB-203 run 2 on 11.12.2: commit and push entity Spb203_Run2
+  HEAD note: {"BranchName":"","ModelerVersion":"11.12.2","ModelChanges":[{"Status":"Modified","UnitID":"1eaff611-cca1-4f6a-af49-ab04b22d7c3e","UnitType":"DomainModels$Domain
+
+== 6. pull, clean checkout, server 1 ahead (vc.mjs pull, fast-forward)
+server main now d8832fb86e2389bd8076ff2d0ffaf8ae3db19b39
+workspace /c/Users/josh52/Mendix/spb-190-proof; checkout C:\Users\josh52\Mendix\spb-190-proof; 2026-12-19 00:03:29 -0600
+before: HEAD 3d4fd39440 bare main d8832fb86e bare notes 25e415d28f changed 0
+Doing: PULL the latest from the server into main through Studio Pro
+Project: SPB-190 proof copy (11.12.2)
+Checkout: C:\Users\josh52\Mendix\spb-190-proof
+Branch now: main
+updated
+pulled 1 commit(s); main at d8832fb86e; nothing pushed; Studio Pro note: MISSING
+exit=0
+after: HEAD d8832fb86e bare main d8832fb86e bare notes 25e415d28f changed 0; ahead/behind 0/0
+  d8832fb Joshua Norris 00:03:29 | server: spb203-run2-server-b.txt
+  3d4fd39 Joshua Norris 06:02:38 | local changes saved before pull
+  2bf0dd3 Joshua Norris 00:02:10 | server: spb203-run2-server-a.txt
+  HEAD note: error: no note found for object d8832fb86e2389bd8076ff2d0ffaf8ae3db19b39.
+UI tree after:
+TOP 'Sales (Main line ('main'), private server, Git)' hwnd=94242440 type=ControlType.Window
+   window 'Notification Stack' hwnd=106694004 parent='Sales (Main line ('main'), private server, Git)'

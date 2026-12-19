@@ -1,0 +1,42 @@
+== RUN 2, Studio Pro 11.17.0 pid 6724 (opened by me, run2-open.txt), proof copy /c/Users/Josh/Mendix/spb-049-proof-b/ameristar, MCP 7801, model service 8805. Released 2.39.0 scripts, no override.
+git at start: ## main...origin/main, 0 changed
+== 1. a real change: Main's domain model documentation set through the model service (ms-write.mjs)
+.mpr time before: 2026-12-18 23:07:29.516119700 -0600
+{"unit":"679c2e05-af3e-4403-bd7d-f8425298b92b","write":"documentation = SPB-203 run 2 on 11.17","mprTimeMoved":true}
+.mpr time: 2026-12-19 00:04:15.487259200 -0600; git sees 2 changed
+
+== 2. save: save-app.ps1 (00:04:30)
+not confirmed: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar\App.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+exit=2
+.mpr time after: 2026-12-19 00:04:15.487259200 -0600
+
+== 3. commit: vc.mjs commit (11.17: Studio Pro's connection, vc_commit + vc_push)
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:05:04 -0600
+before: HEAD f950e8e845 bare main f950e8e845 bare notes 385bbdc7f1 changed 2
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+Commit message: SPB-203 run 2 on 11.17: commit and push Main domain model documentation
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed 8a0901b37c on main; pushed; Studio Pro note: yes
+exit=0
+after: HEAD 8a0901b37c bare main 8a0901b37c bare notes e4c9875cc6 changed 0; ahead/behind 0/0
+  8a0901b Joshua Norris 00:05:27 | SPB-203 run 2 on 11.17: commit and push Main domain model documentation
+  f950e8e Joshua Norris 23:09:46 | server: spb203-server-a.txt
+  8b6f196 Joshua Norris 23:07:26 | SPB-203 connected check on 11.17: commit and push Main domain model documentation
+  HEAD note: {"BranchName":"","ModelerVersion":"11.17.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+UI tree after:
+TOP 'App (Main line ('main'), private server, Git)' hwnd=87950262 type=ControlType.Window
+   window 'Notification Stack' hwnd=22872902 parent='App (Main line ('main'), private server, Git)'
+
+== 4. pull with an uncommitted model change and the server 1 ahead (vc.mjs pull: Commit locally via the connection, then Pull window, rebase)
+{"unit":"679c2e05-af3e-4403-bd7d-f8425298b92b","write":"documentation = SPB-203 run 2 on 11.17, pull case","mprTimeMoved":true}
+server main now 32fad6c863be935b201595bc08622c3dd96bae67
+workspace /c/Users/Josh/Mendix/spb-049-proof-b; checkout C:\Users\Josh\Mendix\spb-049-proof-b\ameristar; 2026-12-19 00:06:05 -0600
+before: HEAD 8a0901b37c bare main 32fad6c863 bare notes e4c9875cc6 changed 2
+Doing: on main through Studio Pro: COMMIT your 2 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: Ameristar 11.17 second copy (SPB-049)
+Checkout: C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+Branch now: main
+Commit message: local changes saved before pull

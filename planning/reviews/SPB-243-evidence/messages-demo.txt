@@ -1,0 +1,31 @@
+$ node demo-243.mjs plugins/mendix-agentic/lib/after-sign-in.mjs   (scratch script, copied here as demo-243.mjs; the real lib on temp checkouts with a local bare remote)
+== push, landed after the cancel
+before: HEAD a46a576899 server cfbb240c23
+after:  HEAD a46a576899 server a46a576899  (waited 13.6 s, settled true)
+outcome: landed
+PUSHED after the sign-in box was cancelled: Studio Pro carried on, and the server's main is now a46a576899 (was cfbb240c23), level with the checkout (git read after waiting 14 s for Studio Pro)
+
+== push, not landed
+before: HEAD b98a32160a server eefbab8e83
+after:  HEAD b98a32160a server eefbab8e83  (waited 10.6 s, settled true)
+outcome: nothing
+nothing was pushed: the server's main is still eefbab8e83 and the checkout still b98a32160a (git read after waiting 11 s for Studio Pro)
+
+== pull (clean), landed after the cancel
+before: HEAD bb6c75ee42 server 35ca562ec3
+after:  HEAD 35ca562ec3 server 35ca562ec3  (waited 13.9 s, settled true)
+outcome: landed
+PULLED after the sign-in box was cancelled: Studio Pro carried on, and main is now at 35ca562ec3 (was bb6c75ee42) with the server's 35ca562ec3 in it; nothing pushed (git read after waiting 14 s for Studio Pro)
+
+== pull (both sides ahead, rebase), landed after the cancel
+before: HEAD edb49e0b75 server 90642214ea
+after:  HEAD 9c6ccc1885 server 90642214ea  (waited 13.2 s, settled true)
+outcome: landed
+PULLED after the sign-in box was cancelled: Studio Pro carried on, and main is now at 9c6ccc1885 (was edb49e0b75) with the server's 90642214ea in it, combined by rebase; nothing pushed (git read after waiting 13 s for Studio Pro)
+
+== pull, not landed
+before: HEAD 1f2e20d240 server 868bd7a9fa
+after:  HEAD 1f2e20d240 server 868bd7a9fa  (waited 11.5 s, settled true)
+outcome: nothing
+nothing was pulled: main is still at 1f2e20d240, without the server's 868bd7a9fa (git read after waiting 11 s for Studio Pro)
+
