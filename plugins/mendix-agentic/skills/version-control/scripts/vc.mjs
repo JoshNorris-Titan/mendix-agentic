@@ -35,6 +35,7 @@ import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { open as openVc, nothingToCommit } from "../../../lib/vc-connection.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
+import { describeAfterSignIn, gitView, metSignIn, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
@@ -157,6 +158,21 @@ function checkPulled(theirs, serverBefore, how) {
   if (left > 0) { console.log(`but the server still has ${left} commit(s) ${branchNow()} doesn't`); process.exit(1); }
   if (server !== serverBefore) console.log(`note: the server's ${branchNow()} moved during the pull (now ${server.slice(0, 10) || "missing"}); someone else pushed, or check Studio Pro`);
 }
+// SPB-243: sp-merge.ps1 met Studio Pro's version-control Sign In box and cancelled it (only a person can answer it).
+// Studio Pro may carry on: on 11.12.2 and 11.17.0, against a file:// remote, a push, a pull, a rebase and a held commit
+// all landed after the cancel (SPB-203). So wait for git to stop changing (10 s still, 60 s at most; Studio Pro is never
+// touched meanwhile), then say what git shows (lib/after-sign-in.mjs): landed, half, nothing, or unsure. before: the
+// { head, server } read before the step; branch: the branch the step was on.
+async function afterSignIn(kind, before, branch, failed, opts = {}) {
+  console.log(`Studio Pro asked to sign in to the version control server and the box was cancelled; waiting up to 60 s for Studio Pro to finish or stop, then reading git`);
+  const view = gitView(checkout, branch);
+  const w = await waitForGit(view.read);
+  const d = describeAfterSignIn(kind, before, w.state, { branch, has: view.has, settled: w.settled, waitedSec: Math.round(w.waitedMs / 1000), ...opts });
+  const left = windowsLeft(failed);
+  const note = `Sign in once in Studio Pro with 'Keep me signed in' (each Studio Pro version keeps its own sign-in), so the next step isn't stopped${left ? `. ${left}: look at Studio Pro` : ""}`;
+  return { ...d, state: w.state, note };
+}
+const SIGNED_OUT = "Studio Pro asked to sign in to the version control server and the box was cancelled";
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
@@ -218,7 +234,18 @@ if (step === "commit") {
     : `COMMIT AND PUSH on ${branchNow()} through Studio Pro${viaConn ? "'s connection, no window" : ""} (${changes}).`, message);
   const before = git("rev-parse", "HEAD");
   const serverBefore = serverNow();
+  const branch0 = branchNow();
   const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : viaConn ? await connCommit(message) : sp("-Step", "commit", "-Message", message);
+  if (r.failed && metSignIn(r.failed)) {
+    // SPB-243: what git shows after the box was cancelled, never a bare failure
+    const a = await afterSignIn("commit", { head: before, server: serverBefore }, branch0, r.failed);
+    const open = stillOpen(r.failed);
+    if (open) refuse(open);
+    if (a.outcome === "landed") { console.log(`${a.text}.\n${a.note}`); console.log(`Studio Pro note: ${tryGit("notes", "--ref=mx_metadata", "show", a.state.head) ? "yes" : "MISSING"}`); process.exit(0); }
+    // nothing done and the box came before the step began (its Commit window): his ask still stands, as before
+    if (a.outcome === "nothing" && untouched({ before, after: a.state.head, failed: r.failed }) && untouched({ before: serverBefore, after: a.state.server })) acting = false;
+    refuse(`${SIGNED_OUT}: ${a.text}. ${a.note}`);
+  }
   if (r.failed) {
     // a Sign In or Error box during the push half, or a clash while combining, leaves a commit made but not pushed
     const now = tryGit("rev-parse", "HEAD");
@@ -248,6 +275,7 @@ if (step === "commit") {
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
   const serverAt = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
   const remoteBefore = serverAt();
+  const headBefore = git("rev-parse", "HEAD"), branch0 = branchNow();
   // the connection's push starts a pull flow in Studio Pro when the server has moved on, so it is used only when it hasn't
   const viaConn = !!conn && tryGit("fetch", "-q", "origin") != null && behindBy() === 0;
   if (!viaConn) needDesktop();
@@ -255,6 +283,15 @@ if (step === "commit") {
   const r = viaConn ? await connPush() : sp("-Step", "push");
   // nothing reached the server: his ask still stands
   const giveBack = (open = false, failed = "") => { if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false; };
+  if (r.failed && metSignIn(r.failed)) {
+    // SPB-243: what git shows after the box was cancelled, never a bare failure
+    const a = await afterSignIn("push", { head: headBefore, server: remoteBefore }, branch0, r.failed);
+    const open = stillOpen(r.failed);
+    if (open) refuse(open);
+    if (a.outcome === "landed") { console.log(`${a.text}.\n${a.note}`); console.log(`pushed ${n} commit(s) on ${branch0}`); process.exit(0); }
+    giveBack(false, r.failed);
+    refuse(`${SIGNED_OUT}: ${a.text}. ${a.note}`);
+  }
   if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? r.failed); }
   console.log(r);
   const remote = serverAt();
@@ -295,10 +332,17 @@ if (step === "commit") {
     ? `on ${branchNow()} through Studio Pro: ${save}PULL the server's ${theirs} newer commit(s) and combine them with your work by ${HOW[pass.combine]}. Nothing is pushed. If the two clash, the combine is backed out.`
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`, changed.length ? saveMsg : null);
   const serverBefore = serverNow();
+  const branch0 = branchNow();
   let saved = null;
   if (changed.length) {
     const before = git("rev-parse", "HEAD");
     const c = conn ? await connCommit(saveMsg, { local: true }) : sp("-Step", "commit", "-Message", saveMsg, "-Local");
+    if (c.failed && metSignIn(c.failed)) {
+      // SPB-243: what git shows after the box was cancelled. The pull itself doesn't run either way
+      const a = await afterSignIn("commit", { head: before, server: serverBefore }, branch0, c.failed, { local: true });
+      if (a.outcome === "landed") refuse(`${a.text}: your changes ARE committed locally (${a.state.head.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again. ${a.note}`);
+      refuse(`${SIGNED_OUT}: ${a.text}. The pull didn't run. ${a.note}`);
+    }
     const now = tryGit("rev-parse", "HEAD");
     if (c.failed && now && now !== before) refuse(`${c.failed}. Your changes ARE committed locally (${now.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again`);
     if (c.failed) refuse(/NO-LOCAL:/.test(c.failed)
@@ -313,6 +357,19 @@ if (step === "commit") {
   const headBefore = tryGit("rev-parse", "HEAD");
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
   const kept = saved ? ` Your changes are committed locally as ${saved.slice(0, 10)}: never commit them again.` : "";
+  if (r.failed && metSignIn(r.failed)) {
+    // SPB-243: what git shows after the box was cancelled, never a bare failure
+    const a = await afterSignIn("pull", { head: headBefore, server: serverBefore }, branch0, r.failed, { how: both ? pass.combine : "" });
+    const open = stillOpen(r.failed);
+    if (open) refuse(open);
+    if (a.outcome === "landed") {
+      console.log(`${a.text}.\n${a.note}`);
+      checkPulled(theirs, serverBefore, both ? `combined with your ${mine} commit(s) by ${pass.combine}` : "");
+      process.exit(0);
+    }
+    if (untouched({ before: headBefore, after: a.state.head, failed: r.failed })) acting = false;
+    refuse(`${SIGNED_OUT}: ${a.text}.${kept} ${a.note}`);
+  }
   // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands
   if (r.failed && untouched({ before: headBefore, after: tryGit("rev-parse", "HEAD"), open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;
   if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.${kept}`) ?? `${r.failed}.${kept}`);
