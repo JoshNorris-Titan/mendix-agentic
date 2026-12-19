@@ -1,0 +1,17 @@
+$ node --test plugins/mendix-agentic/test/*.test.mjs   (SPB-242 changes, before the SPB-243 commit; DESKTOP-7AKO0SC)
+ℹ tests 1082
+ℹ suites 0
+ℹ pass 1076
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 830164.7814
+
+--- skipped:
+﹣ copy answers, clipboard allowed: every pick and comment, each under its own question (0.1878ms) # Playwright isn't installed where Node can find it
+﹣ copy answers, clipboard blocked: the same text, shown and selected for Ctrl+C (0.054ms) # Playwright isn't installed where Node can find it
+﹣ approval round: the copied text carries the approval and its comment (0.0372ms) # Playwright isn't installed where Node can find it
+﹣ in the frame: the theme arrives, tabs switch, group boxes collapse, popups open and close, combo boxes pick and close (0.0321ms) # Playwright isn't installed where Node can find it
+﹣ hostile text stays text: title, labels, summary, question and theme can't run script or break the page (0.0338ms) # Playwright isn't installed where Node can find it
+﹣ design frames are sandboxed: a design script can't reach the page, and still reports its error (0.0903ms) # Playwright isn't installed where Node can find it

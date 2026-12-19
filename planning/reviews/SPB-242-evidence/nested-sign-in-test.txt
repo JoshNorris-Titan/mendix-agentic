@@ -1,0 +1,14 @@
+$ node --test plugins/mendix-agentic/test/nested-sign-in.test.mjs   (2026-12-18T23:36:24-06:00, DESKTOP-7AKO0SC, worktree branch worktree-agent-a852af4cab8ef9b35)
+✔ Get-Dialogs finds a Sign In box opened inside another Studio Pro window; the old two-level look didn't (1808.7498ms)
+✔ no box inside: Get-Dialogs lists only the Rebase window (1729.6745ms)
+✔ a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase (17697.9102ms)
+✔ the read-only sign-in probe (lib/sign-in-box.ps1) finds a nested box too (1642.9217ms)
+✔ every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Finish-Combine, the pull loop, Close-AfterSignIn) (1.0009ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27942.0347
