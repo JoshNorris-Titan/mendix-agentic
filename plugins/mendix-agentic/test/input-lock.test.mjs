@@ -42,6 +42,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { removeTemp } from "./temp-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = path.join(ROOT, "skills", "autonomous", "scripts");
@@ -727,10 +728,7 @@ test("revive's close step doubles every quote PowerShell ends a '...' string at,
     const r = ps(`${line.replace("$script:InputLockName", "$v")}\n[IO.File]::WriteAllText('${probe.replace(/['‘’‚‛]/g, "$&$&")}', $v)`);
     assert.equal(r.code, 0, r.err);
     assert.equal(fs.readFileSync(probe, "utf8"), "x'y‘z’w‚v‛u");
-  } finally {
-    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
-    catch (e) { console.error(`left ${dir} in place: ${e.code || e.message}`); }
-  }
+  } finally { removeTemp(dir); }
 });
 
 test("revive's close step: input lock held by another agent -> nothing is closed", { skip: !win, timeout: 240000 }, async () => {

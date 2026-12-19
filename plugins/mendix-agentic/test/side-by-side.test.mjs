@@ -12,6 +12,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OSP = path.join(ROOT, "skills", "open-studio-pro", "scripts");
@@ -108,21 +109,31 @@ test("two launches on one version started together run one after the other; anot
 
 test("a launch that can't get the lock in time refuses and names it; a holder that dies frees it", { skip: !win, timeout: 120000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-launch-lock-"));
+  const kids = [];   // every holder started here; whatever is still running is stopped before the folder goes
+  const start = (opts) => { const c = holder(dir, "11.17.0", opts); kids.push(c); return c; };
   try {
-    const long = holder(dir, "11.17.0", { hold: 60000 });
-    const got = new Promise((resolve) => long.stdout.on("data", (c) => { if (/GOT/.test(String(c))) resolve(); }));
-    await got;
-    const late = await finished(holder(dir, "11.17.0", { wait: 3 }));
+    const long = start({ hold: 60000 });
+    let said = "";
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`the holder didn't take the lock within 30 s:\n${said}`)), 30000);
+      long.stdout.on("data", (c) => { said += c; if (/GOT/.test(said)) { clearTimeout(t); resolve(); } });
+      long.stderr.on("data", (c) => { said += c; });
+      long.on("exit", (code) => { clearTimeout(t); reject(new Error(`the holder ended (exit ${code}) before it took the lock:\n${said}`)); });
+    });
+    const late = await finished(start({ wait: 3 }));
     assert.equal(late.code, 2, late.out);
     assert.match(late.out, /REFUSED Another launch of Studio Pro 11\.17\.0 held its launch lock/);
     // killed without Exit-VersionLaunch: Windows closes its handle, and the next launch gets the lock at once
     const ended = finished(long);
     spawnSync("taskkill", ["/PID", String(long.pid), "/T", "/F"]);
     await ended;
-    const next = await finished(holder(dir, "11.17.0", { wait: 10 }));
+    const next = await finished(start({ wait: 10 }));
     assert.equal(next.code, 0, next.out);
     assert.doesNotMatch(next.out, /REFUSED/);
-  } finally { removeTemp(dir); }
+  } finally {
+    for (const c of kids) await stopChild(c);
+    removeTemp(dir);
+  }
 });
 
 test("side by side, a launch refuses while another open Studio Pro serves the same app's model-service token", { skip: !win, timeout: 120000 }, () => {
@@ -322,20 +333,6 @@ async function settingsDb(port) {
 }
 const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
 const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
-// Removes a test's temp folder. Under load a file in it can still be held open for a moment (EPERM/EBUSY),
-// so it retries, and a folder that still won't go is left in %TEMP% rather than failing the test (SPB-239).
-function removeTemp(dir) {
-  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
-  catch (e) { console.error(`left ${dir} in place: ${e.code || e.message}`); }
-}
-// Stops a child a test started, if it is still running, and waits (up to capMs) for it to exit, so a file it holds
-// open (Settings.sqlite) is let go before removeTemp runs. Safe on a child that has already exited, or on none.
-async function stopChild(child, capMs = 5000) {
-  if (!child || child.exitCode !== null || child.signalCode !== null) return;
-  const exited = new Promise((resolve) => child.once("exit", resolve));
-  child.kill();
-  await Promise.race([exited, new Promise((r) => setTimeout(r, capMs))]);
-}
 function guard(dir, args) {
   const child = spawn(process.execPath, ["--no-warnings", GUARD, ...args.map(String)], { env: { ...process.env, LOCALAPPDATA: dir }, windowsHide: true });
   return { child, done: finished(child) };
