@@ -17,6 +17,7 @@ import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
 import { exactText, urlFor, olderLibrary, cardHold } from "../skills/screen-demo/scripts/demo-lib.mjs";
+import { otherRunFiles } from "./other-runs-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -275,4 +276,21 @@ test("Playwright's recorder: the lag is measured at the title card, where the ca
   // the card already up before the window opens (the recorder more than 1.5 s behind): no answer, not about 1.5
   assert.equal(cardLagIn(video(1.2), 3.0), null);
   assert.equal(cardLagIn(Buffer.from(Array(300).fill(page).flat()), 3.0), null);
+});
+
+// SPB-236: the line-up test waits while other runs' test files run; not for this run's own, a runner, or a
+// screen-demo-live waiting on the lock.
+test("other runs' test files: a runner, this run's own files and another screen-demo-live are not counted (SPB-236)", () => {
+  const child = (pid, ppid, file) => ({ pid, ppid, cmd: `"C:\\Program Files\\nodejs\\node.exe" --use-largepages=off --test-isolation=process --test-concurrency=0 --test-timeout=0 --inspect-port=127.0.0.1:9229 plugins\\mendix-agentic\\test\\${file}` });
+  const runner = (pid, ppid) => ({ pid, ppid, cmd: '"C:\\Program Files\\nodejs\\node.exe" --test plugins/mendix-agentic/test/access-rules.test.mjs plugins/mendix-agentic/test/hooks.test.mjs' });
+  const procs = [
+    runner(100, 1), child(101, 100, "screen-demo-live.test.mjs"), child(102, 100, "hooks.test.mjs"),   // this run
+    runner(200, 2), child(201, 200, "screen-demo-live.test.mjs"), child(202, 200, "uia-hung.test.mjs"), child(203, 200, "revive.test.mjs"),
+    { pid: 300, ppid: 3, cmd: "node C:/x/plugins/mendix-agentic/skills/autonomous/scripts/role-screens.mjs" },
+    { pid: 301, ppid: 3, cmd: null },
+    { pid: 400, ppid: 4, cmd: "/usr/bin/node /home/x/test/side-repos.test.mjs" },
+  ];
+  assert.deepEqual(otherRunFiles(procs, { self: 101, parent: 100 }), ["uia-hung.test.mjs", "revive.test.mjs", "side-repos.test.mjs"]);
+  // the other run alone, its files done: nothing to wait for (its own screen-demo-live and runner are not counted)
+  assert.deepEqual(otherRunFiles(procs.filter((p) => [100, 101, 200, 201].includes(p.pid)), { self: 101, parent: 100 }), []);
 });
