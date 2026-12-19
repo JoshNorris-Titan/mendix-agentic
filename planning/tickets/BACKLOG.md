@@ -3,14 +3,14 @@
 
 # Backlog
 
-_240 tickets, 9 open._
+_242 tickets, 11 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 8 |
-| in-progress | 1 |
+| in-progress | 3 |
 | done | 196 |
 | cancelled | 35 |
 
@@ -19,6 +19,8 @@ _240 tickets, 9 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | in-progress | P3 | M |
+| [SPB-242](SPB-242-sign-in-box-opened-inside-the-rebase-or-pull-win.md) | Sign In box opened inside the Rebase or Pull window isn't seen | bug | in-progress | P2 |  |
+| [SPB-243](SPB-243-a-step-reported-failed-after-the-sign-in-box-is.md) | A step reported failed after the Sign In box is cancelled can still land | bug | in-progress | P2 |  |
 
 ## Ready to pick up
 
@@ -300,6 +302,8 @@ _cancelled · 0/9 done_
 | [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | done | P3 | S |
 | [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | done | P3 | M |
 | [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | done | P3 |  |
+| [SPB-242](SPB-242-sign-in-box-opened-inside-the-rebase-or-pull-win.md) | Sign In box opened inside the Rebase or Pull window isn't seen | bug | in-progress | P2 |  |
+| [SPB-243](SPB-243-a-step-reported-failed-after-the-sign-in-box-is.md) | A step reported failed after the Sign In box is cancelled can still land | bug | in-progress | P2 |  |
 
 ## Closed
 

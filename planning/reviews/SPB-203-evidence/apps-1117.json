@@ -1,0 +1,14 @@
+{
+  "studioPro": "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe",
+  "version": "11.17.0",
+  "apps": {
+    "spb-049-proof-b": {
+      "mpr": "C:/Users/Josh/Mendix/spb-049-proof-b/ameristar/App.mpr",
+      "port": 7801,
+      "args": ["--enable-automation-mode"],
+      "version": "11.17.0",
+      "studioPro": "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe",
+      "modelPort": 8805
+    }
+  }
+}

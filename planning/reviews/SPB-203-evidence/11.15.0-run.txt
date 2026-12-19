@@ -1,0 +1,157 @@
+== Studio Pro 11.15.0 pid 9312, proof copy /c/Users/Josh/Mendix/spb-1115-proof-b/main (remote: C:\Users\Josh\Mendix\spb-1115-proof-b-remote.git), MCP 7803
+bare before: refs/heads/main c25fde6 refs/notes/mx_metadata 80eae55 
+== 1. a real change: entity Spb203_Save added to Main's domain model over MCP (ped_update_document)
+.mpr time before: 2026-12-11 10:45:52.000000000 -0600; git sees 0 changed
+SUCCESS: All operations have been performed successfully.
+.mpr time 15 s after the write: 2026-12-18 22:59:54.393708700 -0600; git sees 53 changed:
+ M App.mpr
+ M mprcontents/67/9c/679c2e05-af3e-4403-bd7d-f8425298b92b.mxunit
+D  vendorlib/annotations-2.60.4.jar
+A  vendorlib/annotations-2.61.3.jar
+R  vendorlib/apache-client-2.60.4.jar -> vendorlib/apache-client-2.61.3.jar
+R  vendorlib/apache5-client-2.60.4.jar -> vendorlib/apache5-client-2.61.3.jar
+R  vendorlib/arns-2.60.4.jar -> vendorlib/arns-2.61.3.jar
+D  vendorlib/auth-2.60.4.jar
+A  vendorlib/auth-2.61.3.jar
+R  vendorlib/aws-core-2.60.4.jar -> vendorlib/aws-core-2.61.3.jar
+R  vendorlib/aws-json-protocol-2.60.4.jar -> vendorlib/aws-json-protocol-2.61.3.jar
+R  vendorlib/aws-query-protocol-2.60.4.jar -> vendorlib/aws-query-protocol-2.61.3.jar
+R  vendorlib/aws-xml-protocol-2.60.4.jar -> vendorlib/aws-xml-protocol-2.61.3.jar
+R  vendorlib/checksums-2.60.4.jar -> vendorlib/checksums-2.61.3.jar
+R  vendorlib/checksums-spi-2.60.4.jar -> vendorlib/checksums-spi-2.61.3.jar
+R  vendorlib/crt-core-2.60.4.jar -> vendorlib/crt-core-2.61.3.jar
+R  vendorlib/endpoints-spi-2.60.4.jar -> vendorlib/endpoints-spi-2.61.3.jar
+R  vendorlib/eventstream-2.60.4.jar -> vendorlib/eventstream-2.61.3.jar
+R  vendorlib/http-auth-2.60.4.jar -> vendorlib/http-auth-2.61.3.jar
+R  vendorlib/http-auth-aws-2.60.4.jar -> vendorlib/http-auth-aws-2.61.3.jar
+D  vendorlib/http-auth-aws-eventstream-2.60.4.jar
+A  vendorlib/http-auth-aws-eventstream-2.61.3.jar
+R  vendorlib/http-auth-spi-2.60.4.jar -> vendorlib/http-auth-spi-2.61.3.jar
+R  vendorlib/http-client-spi-2.60.4.jar -> vendorlib/http-client-spi-2.61.3.jar
+R  vendorlib/identity-spi-2.60.4.jar -> vendorlib/identity-spi-2.61.3.jar
+R  vendorlib/json-utils-2.60.4.jar -> vendorlib/json-utils-2.61.3.jar
+R  vendorlib/metrics-spi-2.60.4.jar -> vendorlib/metrics-spi-2.61.3.jar
+R  vendorlib/netty-buffer-4.1.138.Final.jar -> vendorlib/netty-buffer-4.1.140.Final.jar
+R  vendorlib/netty-codec-4.1.138.Final.jar -> vendorlib/netty-codec-4.1.140.Final.jar
+R  vendorlib/netty-codec-http-4.1.138.Final.jar -> vendorlib/netty-codec-http-4.1.140.Final.jar
+R  vendorlib/netty-codec-http2-4.1.138.Final.jar -> vendorlib/netty-codec-http2-4.1.140.Final.jar
+R  vendorlib/netty-common-4.1.138.Final.jar -> vendorlib/netty-common-4.1.140.Final.jar
+R  vendorlib/netty-handler-4.1.138.Final.jar -> vendorlib/netty-handler-4.1.140.Final.jar
+R  vendorlib/netty-nio-client-2.60.4.jar -> vendorlib/netty-nio-client-2.61.3.jar
+R  vendorlib/netty-resolver-4.1.138.Final.jar -> vendorlib/netty-resolver-4.1.140.Final.jar
+R  vendorlib/netty-transport-4.1.138.Final.jar -> vendorlib/netty-transport-4.1.140.Final.jar
+R  vendorlib/netty-transport-classes-epoll-4.1.138.Final.jar -> vendorlib/netty-transport-classes-epoll-4.1.140.Final.jar
+R  vendorlib/netty-transport-native-unix-common-4.1.138.Final.jar -> vendorlib/netty-transport-native-unix-common-4.1.140.Final.jar
+R  vendorlib/profiles-2.60.4.jar -> vendorlib/profiles-2.61.3.jar
+R  vendorlib/protocol-core-2.60.4.jar -> vendorlib/protocol-core-2.61.3.jar
+R  vendorlib/regions-2.60.4.jar -> vendorlib/regions-2.61.3.jar
+R  vendorlib/retries-2.60.4.jar -> vendorlib/retries-2.61.3.jar
+R  vendorlib/retries-spi-2.60.4.jar -> vendorlib/retries-spi-2.61.3.jar
+R  vendorlib/sdk-core-2.60.4.jar -> vendorlib/sdk-core-2.61.3.jar
+R  vendorlib/smithy-rpcv2-protocol-2.60.4.jar -> vendorlib/smithy-rpcv2-protocol-2.61.3.jar
+D  vendorlib/textract-2.60.4.jar
+A  vendorlib/textract-2.61.3.jar
+R  vendorlib/third-party-jackson-core-2.60.4.jar -> vendorlib/third-party-jackson-core-2.61.3.jar
+R  vendorlib/third-party-jackson-dataformat-cbor-2.60.4.jar -> vendorlib/third-party-jackson-dataformat-cbor-2.61.3.jar
+R  vendorlib/url-connection-client-2.60.4.jar -> vendorlib/url-connection-client-2.61.3.jar
+R  vendorlib/utils-2.60.4.jar -> vendorlib/utils-2.61.3.jar
+R  vendorlib/utils-lite-2.60.4.jar -> vendorlib/utils-lite-2.61.3.jar
+M  vendorlib/vendorlib-sbom.json
+
+== 1b. the MCP write saved itself on 11.15 (as tested-limits says), so a second change through the model service (127.0.0.1:8804), to try for a really unsaved one: ms-write.mjs
+{"unit":"679c2e05-af3e-4403-bd7d-f8425298b92b","write":"documentation = SPB-203 save check on 11.15","mprTimeMoved":true}
+.mpr time: 2026-12-18 23:00:21.560224500 -0600
+
+== 2. save: shipped save-app.ps1 (23:00:42); both writes above already reached disk, so nothing should be unsaved
+saved: C:\Users\Josh\Mendix\spb-1115-proof-b\main\App.mpr (studiopro pid 9312) at 23:00:44 by File > Save All
+exit=0
+.mpr time after: 2026-12-18 23:00:44.743247300 -0600
+
+== 3. commit: vc.mjs commit (11.15: Commit and Push through Studio Pro's Version Control window, sp-merge.ps1). The changes include 51 vendorlib jar updates Studio Pro's Java dependency sync staged on opening (AWS SDK 2.60.4 -> 2.61.3)
+workspace /c/Users/Josh/Mendix/spb-1115-proof-b; checkout C:\Users\Josh\Mendix\spb-1115-proof-b\main; 2026-12-18 23:00:49 -0600
+before: HEAD c25fde6f86 bare main c25fde6f86 bare notes 80eae55d7f changed 53
+Doing: COMMIT AND PUSH on main through Studio Pro (95 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: Ameristar 11.15 second copy (SPB-093)
+Checkout: C:\Users\Josh\Mendix\spb-1115-proof-b\main
+Branch now: main
+Commit message: SPB-203 connected check on 11.15: commit and push entity Spb203_Save
+committed
+committed 8558c5619c on main; pushed; Studio Pro note: yes
+exit=0
+after: HEAD 8558c5619c bare main 8558c5619c bare notes 2b770443f1 changed 0; ahead/behind 0/0
+  8558c56 Joshua Norris 23:01:10 | SPB-203 connected check on 11.15: commit and push entity Spb203_Save
+  c25fde6 Joshua Norris 09:55:14 | SPB-050 proof commit, no errors
+  6e630f9 Joshua Norris 17:11:44 | Automatic commit of changes for cloud deployment.
+  HEAD note: {"BranchName":"","ModelerVersion":"11.15.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+
+== 4. pull with an uncommitted model change here and the server 1 ahead (vc.mjs pull: Commit locally, then Pull, combine by rebase)
+SUCCESS: All operations have been performed successfully.
+server main now bf909b139fb64607609746266cc7366e9beb59c9
+workspace /c/Users/Josh/Mendix/spb-1115-proof-b; checkout C:\Users\Josh\Mendix\spb-1115-proof-b\main; 2026-12-18 23:01:40 -0600
+before: HEAD 8558c5619c bare main bf909b139f bare notes 2b770443f1 changed 2
+Doing: on main through Studio Pro: COMMIT your 2 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: Ameristar 11.15 second copy (SPB-093)
+Checkout: C:\Users\Josh\Mendix\spb-1115-proof-b\main
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 631425886e (not pushed)
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at 09bd2c0aee; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: HEAD 09bd2c0aee bare main bf909b139f bare notes 2b770443f1 changed 0; ahead/behind 1/0
+  09bd2c0 Joshua Norris 23:02:02 | local changes saved before pull
+  bf909b1 Joshua Norris 23:01:40 | server: spb203-server-a.txt
+  8558c56 Joshua Norris 23:01:10 | SPB-203 connected check on 11.15: commit and push entity Spb203_Save
+  HEAD note: {"BranchName":"","ModelerVersion":"11.15.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+
+== 5. push the commit waiting (vc.mjs push through Studio Pro's Version Control > Push)
+workspace /c/Users/Josh/Mendix/spb-1115-proof-b; checkout C:\Users\Josh\Mendix\spb-1115-proof-b\main; 2026-12-18 23:02:32 -0600
+before: HEAD 09bd2c0aee bare main bf909b139f bare notes 2b770443f1 changed 0
+Doing: PUSH 1 commit(s) on main to the server through Studio Pro
+Project: Ameristar 11.15 second copy (SPB-093)
+Checkout: C:\Users\Josh\Mendix\spb-1115-proof-b\main
+Branch now: main
+pushed
+pushed 1 commit(s) on main
+exit=0
+after: HEAD 09bd2c0aee bare main 09bd2c0aee bare notes 9a3755e08f changed 0; ahead/behind 0/0
+  09bd2c0 Joshua Norris 23:02:02 | local changes saved before pull
+  bf909b1 Joshua Norris 23:01:40 | server: spb203-server-a.txt
+  8558c56 Joshua Norris 23:01:10 | SPB-203 connected check on 11.15: commit and push entity Spb203_Save
+  HEAD note: {"BranchName":"","ModelerVersion":"11.15.0","ModelChanges":[{"Status":"Modified","UnitID":"679c2e05-af3e-4403-bd7d-f8425298b92b","UnitType":"DomainModels$Domain
+
+== 6. pull, clean checkout, server 1 ahead (vc.mjs pull, fast-forward)
+server main now ed4703809bcb6e35ac9327e01563eda649dc5b09
+workspace /c/Users/Josh/Mendix/spb-1115-proof-b; checkout C:\Users\Josh\Mendix\spb-1115-proof-b\main; 2026-12-18 23:02:41 -0600
+before: HEAD 09bd2c0aee bare main ed4703809b bare notes 9a3755e08f changed 0
+Doing: PULL the latest from the server into main through Studio Pro
+Project: Ameristar 11.15 second copy (SPB-093)
+Checkout: C:\Users\Josh\Mendix\spb-1115-proof-b\main
+Branch now: main
+updated
+pulled 1 commit(s); main at ed4703809b; nothing pushed; Studio Pro note: MISSING
+exit=0
+after: HEAD ed4703809b bare main ed4703809b bare notes 9a3755e08f changed 0; ahead/behind 0/0
+  ed47038 Joshua Norris 23:02:41 | server: spb203-server-b.txt
+  09bd2c0 Joshua Norris 23:02:02 | local changes saved before pull
+  bf909b1 Joshua Norris 23:01:40 | server: spb203-server-a.txt
+  HEAD note: error: no note found for object ed4703809bcb6e35ac9327e01563eda649dc5b09.
+UI tree after (read-only):
+TOP 'Ameristar Orion X (Main line ('main'), Git)' hwnd=13304478 type=ControlType.Window
+   window 'Notification Stack' hwnd=22086754 parent='Ameristar Orion X (Main line ('main'), Git)'
+
+Sign In box: none at any step on 11.15 (11.15.0 git log has no 'credentials has been set' line ever on this box, and no box was seen or cancelled; the scripts report a cancelled box as a failure).
+
+== close: planning/tools/close-app.ps1 -App ameristar-1115-b (23:03:07)
+closing: ameristar-1115-b, Studio Pro pid 9312 [Ameristar Orion X (Main line ('main'), Git)]
+closed: ameristar-1115-b (Studio Pro pid 9312); lock present: False
+exit=0
+INFO: No tasks are running which match the specified criteria.
+bare at the end:
+  ed47038 server: spb203-server-b.txt
+  09bd2c0 local changes saved before pull
+  bf909b1 server: spb203-server-a.txt
+  8558c56 SPB-203 connected check on 11.15: commit and push entity Spb203_Save
+  c25fde6 SPB-050 proof commit, no errors
+  refs/heads/main ed47038
+  refs/notes/mx_metadata 9a3755e

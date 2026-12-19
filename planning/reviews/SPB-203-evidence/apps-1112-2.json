@@ -1,0 +1,14 @@
+{
+  "studioPro": "C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe",
+  "version": "11.12.2",
+  "apps": {
+    "spb-190-proof": {
+      "mpr": "C:/Users/josh52/Mendix/spb-190-proof/Sales.mpr",
+      "port": 7808,
+      "args": [],
+      "version": "11.12.2",
+      "studioPro": "C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe",
+      "modelPort": 8808
+    }
+  }
+}

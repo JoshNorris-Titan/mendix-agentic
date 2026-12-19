@@ -1,0 +1,9 @@
+== 2026-12-18 22:43:03 open-app.ps1 -App spb-190-proof (11.12.2)
+settings: model port 8808 from apps.json; args '' from apps.json; token name spb-190-proof from the apps.json key
+not side by side: Studio Pro 11.12.2 refuses while another Studio Pro 11.12.2 is open (they share one MCP port setting)
+port: {"version":"11.12.2","before":7808,"after":7808,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-19T04-43-04-641Z.bak"}
+model service: 127.0.0.1:8808, token in C:\Users\josh52\AppData\Local\mendix-agentic\spb-190-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: spb-190-proof is held by studiopro pid 7748 (51 s after the launch)
+mcp: {"port":7808,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["pg_read_page","pg_patch_page","search_mendix_knowledge_base"],"appOpen":true}
+exit=0

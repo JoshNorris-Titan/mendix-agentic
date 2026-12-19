@@ -307,3 +307,7 @@ Titan Time (pid 3396) is not touched.
 - 2026-12-18: SPB-238/239/241 round-2 fixes (96065f7b) re-checked and merged (1775bf7d). Suites on merged main: 1071/0 (6 skipped), 17/0, 66/0. Released mendix-agentic 2.39.0 + starter 2.3.6 at 2c24e59c (main, release, both tags match). Closed SPB-132, 238, 239, 241 (all wave-5 tickets now done). Notes review running. SPB-201: Josh signed in on box 2 (throwaway opened for it); throwaway opened on box 1 for the same (box 1 opener tasks fail: old suite 2.22.0 for throwaway, Enter-VersionLaunch missing; Titan Time on box 1 shut down normally at 21:58:32, cause unknown).
 - 2026-12-18: notes review found 9 misstatements + 7 omissions (wrong begin path, SPB-233 guard claim, SPB-228 bounds, etc.); corrected on main as 0f2cef5a. Wave 5 complete: open tickets are only features (034, 115, 125, 191-193), Josh-only (201, 203) and event-waiting (075, 200). Backlog opened.
 - 2026-12-18: SPB-201 closed (box 1 Titan Time pull after sign-in: FETCH_HEAD 22:39:20, no 401). Josh: "run 203" — agent started on SPB-203 (connected commit/pull/push/save on 11.12.2, 11.15, 11.17 proof copies on box 2, no override).
+
+## Wave 6 (2026-12-18)
+- SPB-203 run 1: 11.15.0 all passed; 11.12.2 save passed, VC ops met the Sign In box; 11.17.0 VC ops met it. Cause: sign-in kept per Studio Pro version (SPB-201 was 11.12.6). Needs Josh to sign in on 11.12.2 and 11.17.0, then rerun those two.
+- Filed SPB-242 (nested Sign In box missed: ui.ps1 Get-Dialogs) and SPB-243 (steps reported failed that landed after the cancel). One worktree agent on both.

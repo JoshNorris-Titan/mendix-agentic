@@ -1,0 +1,40 @@
+SPB-203 evidence, studio-box-2 (DESKTOP-7AKO0SC), 2026-12-18 22:43-23:11 local.
+
+Scripts: the shipped mendix-agentic 2.39.0, exported unchanged from tag mendix-agentic--v2.39.0 (git archive) to the scratchpad
+and run from there: skills/version-control/scripts/vc.mjs (which calls skills/autonomous/scripts/sp-merge.ps1 or Studio Pro's
+connection), skills/autonomous/scripts/save-app.ps1. vc.sh here issues the guard's one-use pass exactly as guard-vc does
+(lib/vc-pass.mjs issuePass) and runs vc.mjs; srv.sh makes "someone else's push" on the bare remote with git plumbing.
+No override: no ui-override.ps1, nothing that hides, answers or cancels the Sign In box during a step. Where a box was left
+open after a step had ENDED, it was cancelled by hand afterwards (cancel.ps1, logged as "cleanup") so Studio Pro could be closed.
+Studio Pros opened with planning/tools/open-app.ps1 and closed with planning/tools/close-app.ps1 (CloseMainWindow), all normally.
+Never touched: pid 3396 (Titan Time), pid 1488 (throwaway).
+
+| version | proof copy (bare remote)                                   | pid   | MCP  | commit | pull | push | save | Sign In box |
+|---------|------------------------------------------------------------|-------|------|--------|------|------|------|-------------|
+| 11.12.2 | C:\Users\josh52\Mendix\spb-190-proof (spb-190-proof-remote.git) | 7748 | 7808 | BLOCKED | BLOCKED | BLOCKED | PASS (really unsaved) | yes, every VC step |
+| 11.15.0 | C:\Users\Josh\Mendix\spb-1115-proof-b\main (spb-1115-proof-b-remote.git) | 9312 | 7803 | PASS | PASS (commit-locally+rebase; fast-forward) | PASS | ran, "saved" (writes save themselves) | none |
+| 11.17.0 | C:\Users\Josh\Mendix\spb-049-proof-b\ameristar (ameristar-remote.git) | 21360 | 7801 | BLOCKED | BLOCKED | BLOCKED | ran, "not confirmed" (nothing unsaved) | yes, every VC step |
+
+Cause of every BLOCKED: Studio Pro's version-control Sign In box ("Please enter the username and password for the version
+control server", App repository address = the file:// bare remote). Studio Pro keeps that sign-in per version: the 11.12.6 git
+log has "The user credentials has been set: username=<Josh's>" from 21:55 (SPB-201's sign-in, made in 11.12.6); the
+11.12.2, 11.15.0 and 11.17.0 git logs have no such line ever. 11.15.0 asked nothing for a file:// remote; 11.12.2 and 11.17.0 ask.
+
+Files: open-<v>.txt (launch), <v>-run.txt (every step: command, output, HEAD/bare before and after, git log, note),
+screenshots <v>-*.png, apps-1112-2.json / apps-1117.json (open-app configs for the two copies apps.json lacks), vc.sh, srv.sh,
+ms-write.mjs (one model-service write).
+
+Bare remotes, before -> after:
+  spb-190-proof-remote.git    main 7e69482 notes 7b93cd7 -> main 0413dbc notes 5132208
+  spb-1115-proof-b-remote.git main c25fde6 notes 80eae55 -> main ed47038 notes 9a3755e
+  spb-049-proof-b ameristar-remote.git main aa7c52c notes cd5b3cd -> main f950e8e notes 385bbdc
+
+Side effects: Studio Pro's MCP port setting for 11.15.0 is now 7803 (was 7790) and for 11.17.0 7801 (was 7800); 11.12.2 stays
+7808. Each project's opener sets its own port before launching. Settings.sqlite backups in %LOCALAPPDATA%\Mendix\settings-backups
+(2026-12-19T04-43-04-641Z, 04-58-30-385Z, 05-03-21-234Z). The 11.15 and 11.17 copies' commits include ~50 vendorlib jar
+updates Studio Pro's Java dependency sync staged on opening (AWS SDK 2.60.x -> 2.61.3).
+
+Script defect found (11.12.2, pull with both sides ahead, 11.12.2-run.txt step 5): the Sign In box opened INSIDE Studio Pro's
+Rebase window (UI tree: Sign In's parent is Rebase). ui.ps1 Get-Dialogs (lines 27-33) looks only at Studio Pro's top-level
+windows and the main window's direct Window children, so sp-merge.ps1 Finish-Combine (lines 180-188) never saw the box, waited
+its full 300 s and failed "the rebase didn't finish in time; look at Studio Pro" instead of naming the sign-in.

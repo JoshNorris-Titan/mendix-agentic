@@ -1,0 +1,9 @@
+== 2026-12-18 22:58:29 open-app.ps1 -App ameristar-1115-b (11.15.0, C:/Users/Josh/Mendix/spb-1115-proof-b/main, MCP 7803)
+settings: model port 8804 from apps.json; args '' from apps.json; token name ameristar-1115-b from the apps.json key
+side by side: Studio Pro 11.15.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.15.0","before":7790,"after":7803,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-19T04-58-30-385Z.bak"}
+model service: 127.0.0.1:8804, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1115-b.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: ameristar-1115-b is held by studiopro pid 9312 (42 s after the launch)
+mcp: {"port":7803,"server":"mendix-studio-pro 11.15.0","tools":16,"sample":["execute_handler","glob","list_modules"],"appOpen":true}
+exit=0
