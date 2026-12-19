@@ -1,0 +1,11 @@
+$ node --test --test-name-pattern="port guard puts the port back" plugins/mendix-agentic/test/side-by-side.test.mjs
+✔ the port guard puts the port back, through a busy database, and stops once the port listens (3698.204ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3786.2657
+exit 0
