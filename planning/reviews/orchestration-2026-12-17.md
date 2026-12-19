@@ -294,3 +294,10 @@ Titan Time (pid 3396) is not touched.
   - the warning wording and precision;
   - stale lastEndLag;
   - no timeout on the end-card evaluate.
+- SPB-240 round 1 fixed in cf06482c. Review 2 found the video untouched, with three medium findings and two low. Sent as round 2, the last one:
+  - the seek decode reads 0.01-0.03 s early when s0 isn't on a frame (medium);
+  - the 0.1 evidence comes from first-commit code, so a re-record was asked for (medium);
+  - fade versus settled timing bias of about +0.05 (medium);
+  - advice when both the option and the project say playwright (low);
+  - end window before:1.0 (low).
+  After round 2 I re-check the probes myself and merge.
