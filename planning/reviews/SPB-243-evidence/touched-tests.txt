@@ -1,0 +1,102 @@
+$ node --test plugins/mendix-agentic/test/after-sign-in.test.mjs plugins/mendix-agentic/test/nested-sign-in.test.mjs plugins/mendix-agentic/test/sign-in-box-close.test.mjs plugins/mendix-agentic/test/guard-vc.test.mjs plugins/mendix-agentic/test/direct-vc.test.mjs   (2026-12-18T23:57:16-06:00, DESKTOP-7AKO0SC)
+✔ push LANDED after the box was cancelled: said plainly, not reported as failed (8529.5797ms)
+✔ push NOT landed: says nothing was pushed, after the bounded wait (6648.4112ms)
+✔ pull LANDED (clean, fast-forward) after the box was cancelled (9898.5909ms)
+✔ pull with work on both sides LANDED by rebase after the box was cancelled (the 11.12.2 case) (9704.7429ms)
+✔ pull NOT landed: says nothing was pulled (6800.4308ms)
+✔ commit: landed and pushed, landed but not pushed, landed locally, and nothing (23895.7822ms)
+✔ git moving some other way is 'unsure', never 'nothing' or 'landed' (0.3679ms)
+✔ the wait is bounded: git still changing (or a rebase open) at the bound is 'unsure', never 'nothing' (1.0019ms)
+✔ metSignIn knows sp-merge.ps1's two sign-in failures, not the 11.17 connection's box-first refusal (0.4461ms)
+✔ vc.mjs reads git after a cancelled box for commit, push and pull (and the commit a pull makes first) (0.6593ms)
+✔ directRoute: 11.17 and later only (2.3846ms)
+✔ commit: a clean checkout level with the server passes; the message is checked (2364.5879ms)
+✔ commit: an agent file among the changes is refused (1345.6812ms)
+✔ the server has newer work: refused, pointing at vc.mjs, for a commit and a push (3129.5555ms)
+✔ push: nothing to push is refused; a commit waiting passes (2457.2878ms)
+✔ a branch with nothing on the server, and a server that can't be reached, are refused (2544.9687ms)
+✔ Josh's message names another branch: refused; naming this one, or none, passes (3318.0158ms)
+✔ the sign-in box: showing is refused with nothing sent; a look that fails is a note (2045.8188ms)
+✔ after: a commit made, one not made, one that timed out; a push level with the server or not (4487.8654ms)
+✔ guard-handlers: 11.17 allows a commit that passes, with what to do next; refusals are denies (3245.0353ms)
+✔ guard-handlers: 11.15, 11.12 and no version stay on vc.mjs (3045.0596ms)
+✔ guard-handlers reads Josh's latest message for a branch he names (983.5257ms)
+✔ after-vc: reports from git, matched to the guard's note; other handlers and versions are left alone (3968.6566ms)
+✔ review fixes: a branch tracking a differently named server branch; own handler names only; one note per handler (6019.4168ms)
+✔ a command without vc.mjs is left alone (123.5495ms)
+✔ Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box) (759.9247ms)
+✔ Josh didn't ask for that step: refused (204.1537ms)
+✔ only Josh's latest message counts, not an older one, a tool result, Claude's own text or a reminder (577.5813ms)
+✔ no transcript (a hands-off run) for a branch change, or an unknown step: refused (394.4941ms)
+✔ a question or a 'don't' about the step is not asking for it (738.2961ms)
+✔ with origin on entries, only one a person typed counts (512.4075ms)
+✔ a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it (601.1492ms)
+✔ hooks.json sends shell commands to guard-vc, and the floor lists it (3.9622ms)
+✔ ordinary sentences that use the words for something else don't ask (453.8433ms)
+✔ an allowed call gets a one-use pass for that step; a refusal clears it (211.4019ms)
+✔ vc.mjs does nothing without the guard's pass, so a path the guard didn't recognise gets nowhere (812.4525ms)
+✔ one message allows each branch step once: spent when vc.mjs takes the pass, given back if it refuses first (886.6031ms)
+✔ "commit to" a branch, and ordinary requests, are asks (1361.4543ms)
+✔ the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (271.5092ms)
+✔ the pass goes to the workspace above the shell's folder (94.7261ms)
+✔ reading or searching the scripts isn't running them (467.1371ms)
+✔ a mention, a near-miss branch name, another project, or a declined prompt isn't asking (670.789ms)
+✔ a report word inside an ask to fix something doesn't make the sentence a report (SPB-072) (4336.4157ms)
+✔ SPB-046: a push or pull goes ahead whatever Josh's latest message says, and spends none of his asks (1219.8969ms)
+✔ the pass always carries a way to combine for commit and pull: rebase unless he says merge (3234.8049ms)
+✔ vc.mjs takes the rebase or merge from the pass, never from a flag (131.5132ms)
+✔ a session in a workspace runs version control only there (204.1306ms)
+✔ sixth review: "commit to" a branch (190.2619ms)
+✔ a branch his message names goes in the pass, for vc.mjs to check against the one checked out (1431.3685ms)
+✔ seventh review: a branch counts only in the step's own clause; commit with a message; version control (1521.1965ms)
+✔ untouched: only a step that left everything where it was gives the ask back (0.5201ms)
+✔ vc.mjs gives the ask back on every Studio Pro failure that changed nothing (0.547ms)
+✔ a pull commits local changes locally first, with the same checks as a commit, and never pushes (100.2041ms)
+✔ a commit goes ahead whatever Josh's latest message says, and spends none of his asks (1031.4767ms)
+✔ every Studio Pro commit wait refuses the errors Warning through the one shared answer (1.4439ms)
+✔ the errors Warning, run on fake windows: No pressed, never Yes, and the ask kept unless it closed (61148.8373ms)
+✔ sp-merge.ps1, sp-commit.ps1 and ui.ps1 parse (947.0696ms)
+✔ Get-Dialogs finds a Sign In box opened inside another Studio Pro window; the old two-level look didn't (3817.4908ms)
+✔ no box inside: Get-Dialogs lists only the Rebase window (2479.0505ms)
+✖ a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase (19386.7726ms)
+✔ the read-only sign-in probe (lib/sign-in-box.ps1) finds a nested box too (2517.019ms)
+✔ every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Finish-Combine, the pull loop, Close-AfterSignIn) (1.5014ms)
+✔ a cancelled Sign In box: the Commit window Studio Pro opens after it is closed too, and the step fails naming the sign-in (5031.5085ms)
+✔ a window that won't close is named as still open, which vc.mjs reads as unsettled (0.3542ms)
+✔ a window that opens 10 s after the box is cancelled is still caught (a 15 s quiet period) (0.1689ms)
+✔ a window that keeps opening again until the cap is never reported clean (0.13ms)
+✔ Studio Pro not answering UI Automation while windows are closed is unsettled, not an unread error (0.2719ms)
+✔ sp-commit.ps1 uses the same close-out (1.4204ms)
+✔ Expect closes a window that asks before anything is done (Merge) with the box, and fails as not finished (0.2428ms)
+✔ a push under way: only the box is cancelled, the result window is named, not pressed (0.2043ms)
+✔ Wait-CommitClosed: a Sign In box after the button is cancelled, Studio Pro's own Commit window never, and a commit that settles ends normally (0.2359ms)
+✔ Wait-CommitClosed: a commit that doesn't settle after the box fails as not finished, never 'nothing done' (0.6356ms)
+✔ Finish-Combine cancels only the box and names the windows left (Pull, Rebase complete), pressing nothing else (0.2416ms)
+✔ mid-operation, Studio Pro's own Commit, Committing and Pushing windows are never pressed (Finish-Combine, sp-commit.ps1 after Commit and Push) (0.312ms)
+✔ a Warning is never closed by the close-out (its answer is never Yes): it is named (0.1155ms)
+✔ Studio Pro closing while its windows are closed is unsettled, not an unread error (0.1239ms)
+✔ every Sign In in sp-merge.ps1 goes through Close-AfterSignIn; no single Cancel-then-fail is left (0.4342ms)
+ℹ tests 77
+ℹ suites 0
+ℹ pass 76
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84794.7529
+
+✖ failing tests:
+
+test at plugins\mendix-agentic\test\nested-sign-in.test.mjs:67:1
+✖ a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase (19386.7726ms)
+  AssertionError [ERR_ASSERTION]: the window left open is named
+      at TestContext.<anonymous> (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a852af4cab8ef9b35/plugins/mendix-agentic/test/nested-sign-in.test.mjs:80:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "FAILED: the step didn't finish: Studio Pro asked to sign in to the version control server after the step had started, and the box was cancelled, so Studio Pro may still finish it: check git log and the server before running it again. Sign in once in Studio Pro with 'Keep me signed in'",
+    expected: /Rebase window may be still open \(left as it is\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
