@@ -301,3 +301,5 @@ Titan Time (pid 3396) is not touched.
   - advice when both the option and the project say playwright (low);
   - end window before:1.0 (low).
   After round 2 I re-check the probes myself and merge.
+
+- 2026-12-18: SPB-240 review round 2 fixed (6608bc3f); re-ran the unit file myself (20/20) and checked the whole-second window read and the 7.51/7.53/7.59 test. Merged as 8de19aef (test-file conflict with SPB-236 resolved by keeping both). Changelog line added.
