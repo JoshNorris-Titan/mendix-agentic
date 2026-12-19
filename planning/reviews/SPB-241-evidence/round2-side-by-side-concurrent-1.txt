@@ -1,0 +1,33 @@
+$ node --test plugins/mendix-agentic/test/side-by-side.test.mjs   (copy 1 of 2, started together)
+✔ side by side is proven on 11.12.6, 11.15.0 and 11.17.0 only; every other version keeps the refusal (7.2626ms)
+✔ Get-OpenProblems: another 11.17.0 open is no refusal when side by side; the other refusals still fire (3834.5177ms)
+✔ two launches on one version started together run one after the other; another version doesn't wait (8766.635ms)
+✔ a launch that can't get the lock in time refuses and names it; a holder that dies frees it (5405.4991ms)
+✔ side by side, a launch refuses while another open Studio Pro serves the same app's model-service token (2542.571ms)
+✔ both launchers hold the launch lock from before the port write until after the MCP check, and pass sideBySide (1.4772ms)
+✔ the plan's open-app.ps1 holds the launch lock from before the port write until after the MCP check, with the guard, as the suite's launchers do (1.6324ms)
+✔ the port guard puts back only the one port text, and leaves a row that already says it alone (1.3586ms)
+✔ the MCP ports per process are read from the listener table, in the 11.15 and 11.17 forms (1.0597ms)
+✔ the listener table read fails as unknown (null), never as a partial table (0.5764ms)
+✔ Test-PortServedBy: $true and $false from a table, $null when it can't be read or is empty (4745.3676ms)
+✔ Test-PortServedBy reads the listener table again before giving up: one failed read doesn't refuse a good launch (2078.6013ms)
+✔ Stop-PortGuard stops a guard that is still running, and a second call does nothing (830.0404ms)
+✔ the port guard puts the port back, through a busy database, and stops once the port listens (3730.1365ms)
+✔ the port guard stops when its launcher is gone, and gives up at its limit (3827.4024ms)
+✔ the port guard never creates a missing Settings.sqlite (81.5583ms)
+✔ the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen (1248.3956ms)
+✔ revive: on a side-by-side version the port refusal stands unless the listener table names the hung Studio Pro (0.2929ms)
+✔ the port guard's read and write are one transaction: a writer in between waits and isn't undone (3216.0327ms)
+✔ side by side, a known workspace on the version with the same mcpPort is a warning; other versions and ports aren't (90.8543ms)
+✔ a launch reports another Studio Pro of the version that stopped serving its port, and nothing else (423.9273ms)
+✔ revive: another Studio Pro of a side-by-side version doesn't stop a reopen; on other versions it still does (0.4705ms)
+✔ open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time) (3.0781ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40931.7633
+exit 0

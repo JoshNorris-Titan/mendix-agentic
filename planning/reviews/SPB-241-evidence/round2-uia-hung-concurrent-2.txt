@@ -1,0 +1,6 @@
+$ node --test plugins/mendix-agentic/test/uia-hung.test.mjs   (copy 2 of 2, started together)
+✔ the test window's info is read only as a whole "<pid> <hwnd>" line (SPB-241) (2.0145ms)
+✔ Find-Uia's check reads the process from the runtime id and from a ProcessId condition, never through the window (1776.6352ms)
+check: 1.73 ms a call; a whole Find-Uia of the window: 11.63 ms
+✔ a responding window: Find-Uia finds as before, and the check costs a few milliseconds a search (2387.187ms)
+✔ a polling loop that starts while the window isn't responding waits it out and finds the window (SPB-228 review) (14049.5642ms)
