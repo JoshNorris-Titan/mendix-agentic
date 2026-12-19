@@ -86,7 +86,7 @@ const LINE_UP = "the cut video lines up with the subtitles";
 // --test-timeout=N) applies to hooks too, and one shorter than this wait fails the hook. Nothing in this repository
 // passes one today.
 const QUIET_MAX_MS = 45 * 60000;
-let quiet = "quiet";   // the line-up test's waits: "load" once any of them ran out with other runs still going
+let lastWait = "quiet";   // the line-up test's latest wait for other runs: each recording is labelled by the one before it
 
 beforeEach(async (t) => {
   if (!playwright) return;
@@ -120,7 +120,7 @@ beforeEach(async (t) => {
   }, 60000);
   keepFresh.unref();
   // outside the test's time limit, as the lock's wait is
-  if (String(t?.name || "").startsWith(LINE_UP)) quiet = await waitForOtherRuns(QUIET_MAX_MS);
+  if (String(t?.name || "").startsWith(LINE_UP)) lastWait = await waitForOtherRuns(QUIET_MAX_MS);
 });
 afterEach(() => {
   if (!playwright) return;
@@ -805,7 +805,7 @@ test("finish() makes the MP4 with media.mjs: poster, sped-up still screen, escap
 // the mean is made again, under its own name; the last must meet the same limit on its own, and every other check runs
 // on it. A cut that isn't corrected at all lands about 0.1 s early every time, and fails all three. The trade: a fault
 // that throws the line-up off in only some recordings can pass.
-// With three or more other full runs going, every recording missed (SPB-236): Playwright's recorder slips the picture
+// With three other full runs going, every recording missed (SPB-236): Playwright's recorder slips the picture
 // later in steps where the page changes under load (waitForOtherRuns says why), which no lag measured from the page
 // can follow. So the test first waits for the other runs' files (in the beforeEach, outside its time limit, up to 45
 // minutes), and again, for up to 5 minutes, before each second or third recording of either capture (up to four such
@@ -861,15 +861,15 @@ test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (
   for (const capture of ["playwright", "screencast"]) {
     let got;
     for (let attempt = 1; ; attempt++) {
-      got = await lineUp(ff, capture, attempt);
+      got = { ...await lineUp(ff, capture, attempt), underLoad: lastWait === "load" };
       if (attempt >= 3 || Math.abs(got.mean) < 0.05) break;
       process.stderr.write(`screen-demo-live: ${capture}'s line-up was ${got.mean.toFixed(3)} s off (${got.errs.map((e) => e.toFixed(2)).join(", ")}); recording again, ${attempt + 1} of 3 (SPB-232)\n`);
-      if (await waitForOtherRuns(RETRY_QUIET_MS) === "load") quiet = "load";
+      lastWait = await waitForOtherRuns(RETRY_QUIET_MS);
     }
     const { out, errs, mean } = got;
-    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")})${quiet === "load" ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
+    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")})${got.underLoad ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
     // Playwright's recorder lags its clock by about 0.1 s: uncorrected, the black lands that much early
-    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})${quiet === "load" ? "; recorded under load (SPB-236)" : ""}`);
+    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
     // the end is all there: the end card's 3 s and the 0.3 s after it (the recorder drops its last moments at close)
     const endCard = readVtt(out).at(-1);
     assert.match(endCard.text, /^That's it/);

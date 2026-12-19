@@ -17,7 +17,7 @@ import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
 import { exactText, urlFor, olderLibrary, cardHold } from "../skills/screen-demo/scripts/demo-lib.mjs";
-import { otherRunFiles, waitForOtherRuns } from "./other-runs-helpers.mjs";
+import { otherRunFiles, waitForOtherRuns, nodeProcesses } from "./other-runs-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -288,33 +288,68 @@ test("other runs' test files: a runner, this run's own files and another screen-
     runner(200, 2), child(201, 200, "screen-demo-live.test.mjs"), child(202, 200, "uia-hung.test.mjs"), child(203, 200, "revive.test.mjs"),
     { pid: 300, ppid: 3, cmd: "node C:/x/plugins/mendix-agentic/skills/autonomous/scripts/role-screens.mjs" },
     { pid: 301, ppid: 3, cmd: null },
-    { pid: 400, ppid: 4, cmd: "/usr/bin/node /home/x/test/side-repos.test.mjs" },
+    { pid: 4, ppid: 1, cmd: "/usr/bin/node --test /home/x/test/side-repos.test.mjs" }, { pid: 400, ppid: 4, cmd: "/usr/bin/node /home/x/test/side-repos.test.mjs" },
+    // a file left behind by a runner that has died (500 is not in the list): not counted
+    { pid: 501, ppid: 500, cmd: "node C:/x/test/uia-find.test.mjs" },
   ];
   assert.deepEqual(otherRunFiles(procs, { self: 101, parent: 100 }), ["uia-hung.test.mjs", "revive.test.mjs", "side-repos.test.mjs"]);
   // the other run alone, its files done: nothing to wait for (its own screen-demo-live and runner are not counted)
   assert.deepEqual(otherRunFiles(procs.filter((p) => [100, 101, 200, 201].includes(p.pid)), { self: 101, parent: 100 }), []);
 });
 
-// SPB-236 review: a wait ends by its limit, a slow listing included (each listing and pause gets only the time left).
-test("waitForOtherRuns ends by its limit, a slow listing included, and says it records under load (SPB-236)", async () => {
-  const busy = [{ pid: 9001, ppid: 9000, cmd: "node C:/x/test/hooks.test.mjs" }];
+// SPB-236 review: a wait ends by its limit, a slow listing included (each listing gets the time left, at most 60 s,
+// and each pause no more than the time left); a failed or throwing listing is tried again; the last good one decides.
+test("waitForOtherRuns ends by its limit, retries a failed listing, and the last good listing decides (SPB-236)", async () => {
+  const busy = [{ pid: 9000, ppid: 1, cmd: "node --test C:/x/test/hooks.test.mjs" }, { pid: 9001, ppid: 9000, cmd: "node C:/x/test/hooks.test.mjs" }];
   const lines = [];
   const log = (m) => lines.push(m);
-  // a listing that takes 1.5 s, or the time it is given if less (as spawnSync's timeout does), and finds a busy run
+  const timed = async (f) => { const t = Date.now(); const r = await f(); return [r, Date.now() - t]; };
+  const got = {};
+  // a listing that takes 1.5 s (or the time it is given, as the child's timeout does) and finds a busy run
   const slow = (left) => new Promise((r) => setTimeout(() => r(left >= 1500 ? busy : null), Math.min(1500, left)));
-  let t = Date.now();
-  assert.equal(await waitForOtherRuns(2000, { list: slow, pause: 15000, log }), "load");
-  let took = Date.now() - t;
-  const first = took;
+  let [r, took] = await timed(() => waitForOtherRuns(2000, { list: slow, pause: 15000, log }));
+  got.slow = took;
+  assert.equal(r, "load");
   assert.ok(took < 3000, `took ${took} ms against a 2000 ms limit`);
   assert.match(lines.at(-1), /recording anyway, UNDER LOAD/);
-  // a listing that never comes back in time: still ends by the limit, and says load, not "could not be listed"
-  t = Date.now();
-  assert.equal(await waitForOtherRuns(1000, { list: (left) => new Promise((r) => setTimeout(() => r(null), left)), log }), "load");
-  took = Date.now() - t;
+  // the listing is given at most 60 s, however long the wait
+  let asked = 0;
+  await waitForOtherRuns(45 * 60000, { list: (left) => { asked = left; return []; }, log });
+  assert.equal(asked, 60000);
+  // a listing that never answers in time, and none ever did: "unknown", not under load, and ended by the limit
+  [r, took] = await timed(() => waitForOtherRuns(1000, { list: (left) => new Promise((res) => setTimeout(() => res(null), left)), log }));
+  got.neverAnswers = took;
+  assert.equal(r, "unknown");
   assert.ok(took < 2000, `took ${took} ms against a 1000 ms limit`);
-  // nothing else running: at once; a listing that fails at once: no wait
+  assert.match(lines.at(-1), /could not be listed/);
+  // busy, then a failure, a throw, then quiet: the failures are passing, the wait goes on to "quiet"
+  const seq = [busy, null, "throw", []];
+  [r] = await timed(() => waitForOtherRuns(10000, { list: () => { const v = seq.shift(); if (v === "throw") throw new Error("WMI"); return v; }, pause: 10, log }));
+  assert.equal(r, "quiet");
+  // busy, then failures to the end: the last good listing showed other runs, so "load"
+  let n = 0;
+  [r, took] = await timed(() => waitForOtherRuns(500, { list: () => (n++ ? null : busy), pause: 50, log }));
+  assert.equal(r, "load");
+  assert.ok(took < 1500, `took ${took} ms`);
+  // never a good listing: three failures in a row end it early ("unknown"); nothing else running: "quiet" at once
+  [r, took] = await timed(() => waitForOtherRuns(60000, { list: () => { throw new Error("no WMI"); }, pause: 10, log }));
+  got.threeFailures = took;
+  assert.equal(r, "unknown");
+  assert.ok(took < 1000, `took ${took} ms`);
   assert.equal(await waitForOtherRuns(60000, { list: () => [], log }), "quiet");
-  assert.equal(await waitForOtherRuns(60000, { list: () => null, log }), "unknown");
-  process.stderr.write(`waitForOtherRuns: 2000 ms limit, 1.5 s listing, 15 s pause: ${first} ms; 1000 ms limit, listing that never answers: ${took} ms; lines: ${JSON.stringify(lines)}\n`);
+  process.stderr.write(`waitForOtherRuns: ${JSON.stringify(got)} ms; lines: ${JSON.stringify(lines)}\n`);
+});
+
+// SPB-236 review: the listing is asynchronous, so a timer (the screen-demo-live lock's heartbeat) keeps running while
+// the machine answers. A real listing, with a 100 ms interval counting beside it.
+test("nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236)", async () => {
+  let ticks = 0;
+  const iv = setInterval(() => ticks++, 100);
+  const t = Date.now();
+  const procs = await nodeProcesses(60000);
+  const took = Date.now() - t;
+  clearInterval(iv);
+  assert.ok(Array.isArray(procs) && procs.some((p) => p.pid === process.pid), "this process is in the listing");
+  process.stderr.write(`nodeProcesses: ${procs.length} node processes in ${took} ms; the 100 ms timer fired ${ticks} times meanwhile\n`);
+  if (took >= 300) assert.ok(ticks >= 1 && ticks >= Math.floor(took / 100) - 2, `${ticks} ticks in ${took} ms`);
 });
