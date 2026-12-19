@@ -7,21 +7,23 @@
   (`setup-approval.mjs start`) now needs a setup the starter began (see Setup approval). Starter 2.3.5 or older never
   marks one, so a brand-new setup on it gets "REFUSED: setup isn't under way here" and its model writes are parked.
   - A setup already running on starter 2.3.x keeps renewing on its own record if it resumes within 3 days of that
-    record running out. Past that, or for a brand-new setup begun on 2.3.5: run
-    `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs begin` once while the
-    workspace is still evidently new (its own git repo, not shallow, not inside another repo, no commit older than 24
-    hours), then `start`. Otherwise Josh runs the `begin --josh` line that the refusal prints, from the workspace root,
+    record running out. Past that, or for a brand-new setup begun on 2.3.5: from the workspace root, run
+    the starter's `node "<starter>/scripts/suite.mjs" skills/autonomous/scripts/setup-approval.mjs begin` (or the suite's
+    `node "<suite>/skills/autonomous/scripts/setup-approval.mjs" begin`) once while the workspace is still evidently new
+    (its own git repo, not shallow, not inside another repo, no commit older than 24 hours) and `work/setup.md` is there
+    with no ticket work and no ended approval, then `start`. Otherwise Josh runs the `begin --josh` line that the refusal prints, from the workspace root,
     in a terminal of his own (it refuses inside a Claude Code session).
 - Nothing else. Workspaces that are set up keep working as before.
 
 **Setup approval**
 - **`setup-approval.mjs start` needs a setup the starter began (SPB-132).** A ledger (`work/setup.md`) alone used to
-  open setup's 24-hour write approval in any workspace with no ticket work yet, including a finished one or a clone.
+  open setup's 24-hour write approval in any workspace with no ticket work yet, including a clone of a finished one, or a
+  finished one whose `end` never ran or whose `.claude/state` was removed.
   New `setup-approval.mjs begin` marks a setup as under way in `.claude/state/setup-approval.begun`. It is keyed by the
   workspace folder, needs no `.mpr` (the starter runs it at scaffold-workspace step 5.4, minutes after `git init`), and
   marks only a workspace that is evidently new: its own git repo, not shallow, not inside another repo, with no commit
   (reachable or not; author or committer date) older than 24 hours; `GIT_*` variables are ignored. It never writes over
-  another marker. The mark counts for 30 days from `begin` or the last `start`; `end` removes it. `start` needs the mark,
+  a marker that still counts or isn't this workspace's; one past its 30 days is replaced. The mark counts for 30 days from `begin` or the last `start`; `end` removes it (and says so if it can't; the mark then no longer counts). `start` needs the mark,
   or an older starter's un-ended record that ran out at most 3 days ago. A setup really still under way that can't show
   it goes to Josh: `begin --josh`, in his own terminal. The write gate's setup hints now appear only where setup is under
   way or has ended. A finished workspace, a clone, or a file copy in another folder gets "REFUSED: setup isn't under way
@@ -34,13 +36,14 @@
   used to give UI Automation empty or partial answers that scripts could take for "nothing there". `Find-Uia` (uia.ps1)
   now asks Windows, before and after each search, whether Studio Pro's windows are responding. While they aren't, it
   waits (checking every 250 ms), then searches, or searches again if Studio Pro stopped responding during the search. The
-  wait is up to 300 s for the whole search, nested searches included: the longest wait any suite script makes. One-try
-  checks in run-app and close-app wait at most 75 s, their stated per-round bound. Only a wait that runs out gives the
+  wait is up to 300 s for the whole search, nested searches included: the longest loop any Studio Pro UI script makes (sp-merge.ps1's waits, run-app's default `-TimeoutSec`). In run-app's
+  and close-app's one-try checks, each search waits at most 75 s (one UI Automation timeout, the bound they already had
+  per search); run-app's multi-try searches get the full 300 s. Only a wait that runs out gives the
   named "isn't responding … close any dialog, wait, and run this again" error. The check costs a few milliseconds a
   search; on an idle Studio Pro 11.17 it never waited. `lib/sign-in-box.ps1` uses the same check and doesn't wait: it
   reports a not-responding Studio Pro at once (`hung: true`), also when the hang is caught inside a search.
   - Known limits: a window busy for longer than 300 s now gives up where it used to be waited on; one-try checks give up
-    after 75 s against a busy window (they took up to about 132 s before); Windows only calls a window not responding
+    after 75 s a search against a busy window (they took up to about 132 s before); Windows only calls a window not responding
     after 5 s without messages, so a block that starts just before a search can still give a partial answer; an element
     whose runtime id isn't a window's or a WPF element's, or a desktop search whose `ProcessId` is only inside an Or/Not
     condition (no script searches that way), isn't checked; a complete answer is thrown away if Studio Pro stops
@@ -57,8 +60,9 @@
   port from 1 to 65535 and 1 to 60 minutes (anything else exits 2).
 - **Session start warns when the session runs from the Mendix checkout (SPB-233).** A session started in the checkout
   (as the workspace's settings name it), a folder inside it, or a folder whose own folder or git repository top holds an
-  `.mpr`, is told that files it writes there sit inside the app and could be committed with it, and which workspace
-  folder to start from instead; the warning is the first session line. Before, it got no message at all. Not said when
+  `.mpr`, is told that files it writes there sit inside the app and could be committed with it, and to start from the workspace folder instead (named when a workspace's settings name
+  the checkout); the warning is the first session line. It is also given where the workspace's settings fail to parse,
+  and in a folder outside the suite that plainly is a Mendix app. Before, nothing warned it. Not said when
   `keepInCheckout` lists `.claude` or `.claude/agent-memory`, at the top of a workspace that is its own checkout
   (`checkout: "."`), or for a stray `.mpr` in a parent folder or at a workspace's top level.
   - Known limit: Claude Code reads a project's `.claude/settings.json` only from the folder the session starts in, so a
@@ -68,15 +72,17 @@
 
 **Review agents**
 - **The memory-note guard finds the checkout from the workspace's settings too (SPB-233).** It refuses wherever 2.38.0
-  did (any folder at or above the session's folder holding an `.mpr`) and also in the checkout a workspace's settings
-  name, so a nested checkout such as `apps/main` is now found; a workspace's `keepInCheckout` counts for it. The refusal
-  says what it found.
+  did (any folder at or above the session's folder holding an `.mpr`) and also inside a checkout that a workspace's
+  settings name when no `.mpr` is found on the way up. The refusal says what it found.
+  - Known limit (unchanged): `keepInCheckout` is read only from the checkout's own settings and the folder just above
+    it, so a nested checkout such as `apps/main` is still refused even when the workspace keeps `.claude`, though session
+    start doesn't warn there.
 - **`list-documents` and `list-modules` are not 11.17 reads (SPB-234).** Studio Pro 11.17.0 answers "unknown form" to
   both, and its script tool's own description lists only find-document, list-folder, read, describe and check-errors, so
   a review agent's script using them is still refused. The refusal now names them and says to list documents with
   `find-document` or `list-folder` and modules with the `list_modules` tool. A script refused for another reason says
   why: a comment ("send it without comments"; the comment's text is never quoted), a form with no command name, a
-  command written as a string, or the unknown command by name. A known write gets the usual refusal.
+  command written as a string, or the unknown command by name. A known write with no comment gets the usual refusal.
 
 **Workspace doctor**
 - **A new app that isn't created yet says so (SPB-229).** A workspace whose starter stopped before the app existed
@@ -90,14 +96,22 @@
   `.claude/mendix-project.json` had no `autonomous` block or there were no settings at all. They now print one line,
   `REFUSED: … has no "autonomous" block. Add it with node "…/setup.mjs" …` (or `REFUSED: no workspace: …`), and exit 1,
   also when run through a junction, symlink or short path. Hooks are unchanged: `require-approval` still blocks a run
-  whose settings don't load.
+  whose settings don't load. The message thrown to importers (hooks, tests) has the same new wording.
+
+**Docs**
+- `studio-pro-authoring/reference/scripts.md` now says a second launch waits 30 minutes (2 under the input lock),
+  about 26 minutes at the longest; it said 10.
+- The 2.38.0 and starter 2.3.5 entries below were corrected after their release: revive's figure for a hands-off run
+  with the model service, the scripts.md note, an SPB-235 known limit (fixed here), an SPB-218 limit (a `keepInCheckout`
+  naming a folder below `.claude/agent-memory`), and the Get-StartedSince test wording.
 
 **Screen demos**
 - **A DRIFT line when Playwright's recorder drifted (SPB-240).** A video made by Playwright's recorder
   (`capture: "playwright"` in the script, the project's `screenDemo.capture`, or both, or the fallback when the
   screencast can't start) now gets a `DRIFT` line when the end card is more than 0.1 s off where the start's timing
   puts it. On a busy machine that recorder falls further behind as the recording goes on, so subtitles can be off
-  towards the end. The line names what to change to record with the default screencast capture. It is silent when the
+  towards the end. The line names what to change (after the fallback, to record again once the screencast starts). It needs a
+  title card and an end card. It is silent when the
   start's lag wasn't measured or the end card wasn't found. Known limit: the two ends are timed differently, so the line
   can come at about 0.05 s of visible drift. The video and its length are unchanged.
 

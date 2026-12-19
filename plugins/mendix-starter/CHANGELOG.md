@@ -3,7 +3,8 @@
 ## 2.3.6 (2026-12-18)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 2.39.0** (the
-dependency is now `^2.39.0`): an older suite doesn't know `setup-approval.mjs begin`.
+dependency is now `^2.39.0`): an older suite doesn't know `setup-approval.mjs begin`. A setup already under way on starter 2.3.5 that resumes more than 3 days after its
+approval ran out needs `begin`; see mendix-agentic 2.39.0's "What a project must do".
 
 **scaffold-workspace marks the setup as under way (SPB-132).** Step 5.4 runs `setup-approval.mjs begin` right after
 `setup.mjs`, while the workspace is minutes old, so the suite knows this workspace's setup is under way; a check 3 that
