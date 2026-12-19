@@ -399,6 +399,14 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
 ## Also here
 
 - `park.mjs`: park a document the error check cannot clear now (stale checker, waits on Josh).
+- The version-control sign-in (`version-control` skill's `vc.mjs`, through `autonomous/scripts/sp-merge.ps1`): Studio
+  Pro keeps its sign-in **per version** (one made in 11.12.6 doesn't cover 11.12.2 or 11.17); 11.15.0 asked for nothing
+  with a `file://` remote. The Sign In box is found even when it opens inside another window (Rebase, Pull, Commit;
+  `ui.ps1` Get-Dialogs, SPB-242) and is cancelled, since only Josh can answer it. On 11.12.2 and 11.17 a cancelled box
+  doesn't stop a push, pull, rebase or held commit against a `file://` remote, so `vc.mjs` then waits for git to
+  settle (about 60 s, more with a slow server), looks again at Studio Pro's open windows and reports what git shows (`lib/after-sign-in.mjs`, SPB-243): landed after the cancel (not a
+  failure), landed but a window left open (exit 1: Josh closes it), committed but not pushed, nothing done (only for a
+  box before the step began), nothing yet on a step that had started (Studio Pro may still finish it), or not sure. Details in `tested-limits.md`.
 - `mcp-call.mjs <port> tools | <tool> '<json>'`: one raw connection call, for diagnosis.
 - `probe-readonly.mjs`, `probe-writes.mjs`: the connection re-test (`tested-limits.md`). Their document reads work on every
   version and say how the connection took them: depth accepted, `DEPTH REFUSED` (its own words) and read path by path, or a script.

@@ -22,14 +22,23 @@ function Get-MprStudioPro([string]$Mpr) {
   if (-not $p) { throw "$Mpr isn't open in Studio Pro" }
   $p
 }
-# the dialogs of that Studio Pro: its other top-level windows and the windows inside its main one. The toast window
-# ("Notification Stack") is left out: its own Close button once took a click meant for a dialog.
+# the dialogs of that Studio Pro: its other top-level windows, the windows inside its main one, and the windows those
+# own (SPB-242: on 11.12.2 the version-control Sign In box opened INSIDE the Rebase window, whose child it is in UI
+# Automation, and a look at the first two levels only never saw it: Finish-Combine waited its 300 s and blamed the
+# rebase). uia.ps1's Get-InnerWindows finds those: owned windows only, a level at a time, never a dialog's whole tree.
+# They come after the dialogs that hold them. If that inner look times out (a busy dialog), the dialogs already found
+# are returned without it, as before SPB-242, rather than failing the caller's look. The toast window ("Notification
+# Stack") is left out: its own Close button once took a click meant for a dialog.
 function Get-Dialogs($p) {
   $main = $AE::FromHandle($p.MainWindowHandle)
-  @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" {
+  $outer = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" {
       (Read-Uia $_ NativeWindowHandle) -ne $p.MainWindowHandle -and ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' }) +
     @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" {
       ($dlgName = Read-Uia $_ Name) -and $dlgName -ne 'Notification Stack' })
+  $inner = @()
+  try { foreach ($d in $outer) { $inner += @(Get-InnerWindows $d) } }
+  catch { if (-not (Test-UiaTimeout $_) -and -not (Test-UiaGone $_)) { throw }; $inner = @() }
+  @($outer) + @($inner)
 }
 function Wait-Dialog($p, [scriptblock]$match, [int]$seconds = 30) {
   $until = (Get-Date).AddSeconds($seconds)

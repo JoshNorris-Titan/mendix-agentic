@@ -252,3 +252,36 @@ public static class UiaHung {
 }
 '@
 function Get-ForegroundPid { [UiaFg]::Pid() }
+# The windows a Studio Pro dialog owns, and the windows those own, down to $depth levels (SPB-242; review round 1).
+# On 11.12.2 the version-control Sign In box opened inside the Rebase window: an owned window, which UI Automation lists
+# as a child of its owner. So only each window's direct Window-typed children are looked at (never the dialog's whole
+# tree, which on a big dialog costs seconds a look), and a child counts only when Windows says the window it belongs to
+# (GetWindow GW_OWNER) is that parent: a Window-typed element that is a pane or a child form inside the dialog is not
+# a dialog. One exception: a direct child named "Sign In" is taken whatever its owner, so the box is found even if a
+# Studio Pro shows it as a child window inside the dialog (review round 2; by its name only: a text search of every
+# child would cost what the owner test saves). Each search is one try (-tries) and waits at most -hungWaitSec (5 s, or
+# less when the caller's $UiaHungWaitSec is less) for a Studio Pro that isn't responding, so a polling loop's look
+# can't take Find-Uia's 300 s per dialog. A window that closed meanwhile is skipped. Errors (a timeout) are thrown on
+# to the caller, which decides (Get-Dialogs keeps the outer list; the sign-in probe calls the look failed).
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class UiaOwner {
+  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+  public static long Of(long h) { return h == 0 ? 0 : GetWindow(new IntPtr(h), 4).ToInt64(); }
+}
+'@
+function Get-InnerWindows($dlg, [int]$depth = 4, [int]$tries = 1, [int]$hungWaitSec = [Math]::Min(5, $UiaHungWaitSec)) {
+  $out = @(); $level = @($dlg)
+  for ($i = 0; $i -lt $depth -and $level.Count; $i++) {
+    $next = @(foreach ($w in $level) {
+      $h = [long](Read-Uia $w NativeWindowHandle)
+      if (-not $h) { continue }
+      try {
+        Find-Uia $w $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the windows inside a Studio Pro dialog" {
+          ($n = Read-Uia $_ Name) -and $n -ne 'Notification Stack' -and ($n -eq 'Sign In' -or (($kh = [long](Read-Uia $_ NativeWindowHandle)) -and [UiaOwner]::Of($kh) -eq $h)) } -tries $tries -hungWaitSec $hungWaitSec
+      } catch { if (-not (Test-UiaGone $_)) { throw } }
+    })
+    $out += $next; $level = $next
+  }
+  $out
+}
