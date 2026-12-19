@@ -1,0 +1,44 @@
+// SPB-240 evidence: the line-up test's steps on the stand-in app, recorded with a given copy of the suite.
+// node rec240.mjs <plugin dir> <label> <capture> [runs]
+import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+import { pathToFileURL } from "node:url";
+const [dir, label, capture, runs = "1"] = process.argv.slice(2);
+const P = (f) => pathToFileURL(path.join(dir, f)).href;
+const { startFixture, PASSWORD } = await import(P("test/fixtures/screen-demo-app/server.mjs"));
+const { findFullFfmpeg } = await import(P("skills/screen-demo/scripts/lib/ffmpeg.mjs"));
+const { durationOf } = await import(P("skills/screen-demo/scripts/lib/media.mjs"));
+const { spawnSync } = await import("node:child_process");
+const { cardLagIn } = await import(P("skills/screen-demo/scripts/lib/capture.mjs"));
+// independent of demo-lib: the first end-card-coloured frame of the cut video at or after 1 s before the end card's cue
+const blue = ([r, g, b]) => b - r > 40 && b - g > 20 && r < 90;
+const endCardIn = (ff, file, cueAt) => {
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", file, "-vf", "fps=50,scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 26 });
+  let first = null;
+  for (let i = Math.floor((cueAt - 1) * 50); i * 3 + 2 < r.stdout.length; i++) if (blue(r.stdout.subarray(i * 3, i * 3 + 3))) { first = i / 50; break; }
+  // and where demo-lib's cardLagIn (the end card's window) puts the settled card in the same video
+  return { first, settled: cardLagIn(r.stdout, cueAt, { before: 0.5, after: 2.0 })?.cardFrom ?? null };
+};
+const app = await startFixture();
+const ws = fs.mkdtempSync(path.join(os.tmpdir(), "sd240-ws-")), art = fs.mkdtempSync(path.join(os.tmpdir(), "sd240-art-"));
+fs.mkdirSync(path.join(ws, ".claude"));
+fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Fixture App", localAppUrl: app.url, screenDemo: { hide: [".chat-bubble"] } }));
+Object.assign(process.env, { CLAUDE_PROJECT_DIR: ws, MENDIX_ARTIFACTS_DIR: art, MX_TEST_PASSWORD: PASSWORD });
+delete process.env.MX_APP_URL;
+const { startDemo, testHooks } = await import(P("skills/screen-demo/scripts/demo-lib.mjs"));
+testHooks.routeTo = app.url;
+const ff = findFullFfmpeg();
+try {
+  for (let n = 1; n <= +runs; n++) {
+    const d = await startDemo({ kind: "demo", folder: "fx", name: `${label}-${capture}-${n}`, title: "Weeks", capture, mp4: false, end: "That's it" });
+    const out = await d.run(async () => {
+      await d.signIn("Consultant");
+      await d.say("The weeks list", { hold: 1000 });
+      for (let i = 1; i <= 4; i++) { await d.say(`Now ${i}`, { hold: 1200 }); }
+    });
+    const webm = out.split("\n")[0];
+    const vtt = fs.readFileSync(webm.replace(/\.webm$/, ".vtt"), "utf8");
+    const lastCue = [...vtt.matchAll(/(\d\d):(\d\d):(\d\d)\.(\d{3}) -->/g)].at(-1);
+    console.log(JSON.stringify({ label, capture, n, duration: +durationOf(ff, webm).toFixed(3), endCueAt: lastCue ? +lastCue[2] * 60 + +lastCue[3] + +lastCue[4] / 1000 : null,
+      endCardInVideo: lastCue ? endCardIn(ff, webm, +lastCue[2] * 60 + +lastCue[3] + +lastCue[4] / 1000) : null, lag: testHooks.lastLag, lagAt: testHooks.lastLagAt, endLag: testHooks.lastEndLag ?? "n/a", lines: out.split("\n").filter((l) => /^(DRIFT|CAPTURE|NOT CUT|CHECKS)/.test(l)) }));
+  }
+} finally { await app.close(); fs.rmSync(ws, { recursive: true, force: true }); fs.rmSync(art, { recursive: true, force: true }); }

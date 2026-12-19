@@ -1,0 +1,27 @@
+# SPB-240: the line-up test's steps (title card, sign-in, 5 captions, end card) on the stand-in app, recorded with HEAD's suite (base, git archive of d3224368) and this branch (new).
+# duration = the cut .webm; endCueAt = the end card's subtitle start; endCardInVideo = first end-card-coloured frame of the cut video (independent of demo-lib; round 1 has the first frame only); lag = the lag demo-lib cut by; endLag = this branch's end-card lag (n/a: base or screencast). The DRIFT line fires when |lag - endLag| > 0.05.
+# Screencast's end card sits 0.035-0.05 s after its cue on every run: that is the cue's own offset (logged when Node gets the answer), not drift.
+
+## round 1: CPU load 94% at the start (other agents' runs going)
+{"label":"base","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.888,"endCardInVideo":9.04,"lag":0.06199999999999983,"lagAt":"card fade","endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"base","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.887,"endCardInVideo":8.92,"lag":0.03750000000000009,"lagAt":"card fade","endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"base","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.87,"endCardInVideo":8.92,"lag":0.08749999999999991,"lagAt":"card fade","endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"new","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.877,"endCardInVideo":8.96,"lag":-0.0009999999999998899,"lagAt":"card fade","endLag":-0.11399999999999899,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card lands 0.11 s after its subtitle, though the start lines up, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without capture: \"playwright\".","CHECKS OK"]}
+{"label":"new","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.889,"endCardInVideo":9.08,"lag":0.02400000000000002,"lagAt":"card settled","endLag":-0.15500000000000114,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card lands 0.18 s after its subtitle, though the start lines up, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without capture: \"playwright\".","CHECKS OK"]}
+{"label":"new","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.879,"endCardInVideo":9,"lag":0.04999999999999982,"lagAt":"card fade","endLag":-0.06400000000000006,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card lands 0.11 s after its subtitle, though the start lines up, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without capture: \"playwright\".","CHECKS OK"]}
+{"label":"base","capture":"screencast","n":1,"duration":12.2,"endCueAt":8.882,"endCardInVideo":8.92,"lag":null,"lagAt":null,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"base","capture":"screencast","n":2,"duration":12.2,"endCueAt":8.871,"endCardInVideo":8.92,"lag":null,"lagAt":null,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"base","capture":"screencast","n":3,"duration":12.2,"endCueAt":8.886,"endCardInVideo":8.92,"lag":null,"lagAt":null,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"new","capture":"screencast","n":1,"duration":12.2,"endCueAt":8.877,"endCardInVideo":8.92,"lag":null,"lagAt":null,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"new","capture":"screencast","n":2,"duration":12.2,"endCueAt":8.884,"endCardInVideo":8.92,"lag":null,"lagAt":null,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"new","capture":"screencast","n":3,"duration":12.2,"endCueAt":8.875,"endCardInVideo":8.92,"lag":null,"lagAt":null,"endLag":"n/a","lines":["CHECKS OK"]}
+
+## round 2: quiet machine (CPU load % before and after on the first and last line)
+7
+{"label":"new","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.854,"endCardInVideo":{"first":8.88,"settled":8.88},"lag":0.11450000000000005,"lagAt":"card fade","endLag":0.06700000000000017,"lines":["CHECKS OK"]}
+{"label":"new","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.861,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.08999999999999986,"lagAt":"card fade","endLag":0.015000000000000568,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card lands 0.07 s after its subtitle, though the start lines up, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without capture: \"playwright\".","CHECKS OK"]}
+{"label":"new","capture":"playwright","n":3,"duration":12.16,"endCueAt":8.862,"endCardInVideo":{"first":8.88,"settled":8.88},"lag":0.09949999999999992,"lagAt":"card fade","endLag":0.06300000000000061,"lines":["CHECKS OK"]}
+{"label":"new","capture":"playwright","n":4,"duration":12.16,"endCueAt":8.847,"endCardInVideo":{"first":8.88,"settled":8.88},"lag":0.11000000000000032,"lagAt":"card fade","endLag":0.08099999999999952,"lines":["CHECKS OK"]}
+{"label":"base","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.877,"endCardInVideo":{"first":8.96,"settled":8.96},"lag":0.10000000000000009,"lagAt":"card fade","endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"base","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.868,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.11450000000000049,"lagAt":"card fade","endLag":"n/a","lines":["CHECKS OK"]}
+1
