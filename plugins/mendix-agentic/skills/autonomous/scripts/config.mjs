@@ -19,6 +19,9 @@ import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
 // on 11.12.2, a copy of Titan Time; on 11.17.0, a copy of Ameristar Orion X, SPB-076: plan to a pushed ticket branch with
 // model writes as scripts and the commit and push through Studio Pro's connection). kickoff.ps1 and run.mjs refuse a
 // hands-off run on any other until a project's onboarding proves it and adds it.
+// this folder: the scripts that run as commands, and setup.mjs, which writes the "autonomous" block
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+
 export const PROVEN_VERSIONS = ["11.12.6", "11.12.2", "11.17.0"];
 
 const hasProject = (dir) => dir && fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
@@ -38,7 +41,7 @@ function load() {
   const project = readSettings(workspace);
   if (project.error) throw new Error(project.error);
   const auto = project.autonomous;
-  if (!auto) throw new Error(`${workspace} hasn't switched the autonomous mode on (no "autonomous" in .claude/mendix-project.json); run setup.mjs`);
+  if (!auto) throw new Error(`${workspace} hasn't switched the autonomous mode on: .claude/mendix-project.json has no "autonomous" block. Add it with node "${path.join(HERE, "setup.mjs")}" from the workspace root (the autonomous skill's SKILL.md, "Switching it on")`);
   const version = project.studioProVersion;
   const checkout = project.checkoutDir;
   if (!project.mprPath) throw new Error(`no .mpr in ${checkout} (set "mpr" or "checkout" in .claude/mendix-project.json)`);
@@ -75,13 +78,23 @@ function load() {
   };
 }
 
-const cli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// Windows paths compare without case; both sides as real paths, since argv[1] keeps a junction, symlink, 8.3 short
+// name or subst drive that import.meta.url has already resolved
+const same = (x, y) => (process.platform === "win32" ? x.toLowerCase() === y.toLowerCase() : x === y);
+const real = (p) => { try { return fs.realpathSync.native(p); } catch { try { return fs.realpathSync(p); } catch { return p; } } };
+const entry = process.argv[1] ? real(path.resolve(process.argv[1])) : "";
+const cli = !!entry && same(entry, real(fileURLToPath(import.meta.url)));
+// run as a command from this folder (config.mjs itself, or any script here that imports it, directly, through
+// approvals.mjs or model.mjs, statically or not): settings that don't load end the command with one REFUSED line
+// and exit 1, never a stack trace (SPB-237). Imported by anything else (a hook, a test, another skill's script), it
+// throws as before, so a hook still decides for itself what a failed load means (require-approval blocks a run).
+const command = !!entry && same(path.dirname(entry), real(HERE));
 let loaded;
 try { loaded = load(); }
 catch (e) {
-  // a script that imports this can't run without settings; on the command line, say why in one line
-  if (!cli) throw e;
-  console.error(`REFUSED: ${e.message}`); process.exit(1);
+  if (!command) throw e;
+  const line = String(e?.message ?? e).replace(/\s*\r?\n\s*/g, " ");
+  console.error(/^REFUSED: /.test(line) ? line : `REFUSED: ${line}`); process.exit(1);
 }
 export const cfg = loaded;
 export const cfgPath = path.join(cfg.workspace, ".claude", "mendix-project.json");
