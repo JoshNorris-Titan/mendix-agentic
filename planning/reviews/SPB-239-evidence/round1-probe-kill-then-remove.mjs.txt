@@ -1,0 +1,19 @@
+// Review round 1, item 1: a child holding Settings.sqlite open is killed, then its folder removed.
+import { spawn } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+const N = 15;
+function holder(file) {
+  const c = spawn(process.execPath, ["--no-warnings", "-e", `const {DatabaseSync}=require("node:sqlite");const d=new DatabaseSync(${JSON.stringify(file)});d.exec("BEGIN IMMEDIATE");console.log("held");setInterval(()=>{},1000)`], { windowsHide: true });
+  return new Promise((r) => c.stdout.once("data", () => r(c)));
+}
+async function stopChild(child, capMs = 5000) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((resolve) => child.once("exit", resolve));
+  child.kill(); await Promise.race([exited, new Promise((r) => setTimeout(r, capMs))]);
+}
+function removeTemp(dir) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); return "ok"; } catch (e) { return e.code; } }
+async function mk() { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-probe239-")); const f = path.join(dir, "Settings.sqlite"); fs.writeFileSync(f, ""); return { dir, c: await holder(f) }; }
+const old = {}, now = {};
+for (let i = 0; i < N; i++) { const { dir, c } = await mk(); c.kill(); let r; try { fs.rmSync(dir, { recursive: true, force: true }); r = "ok"; } catch (e) { r = e.code; } old[r] = (old[r] || 0) + 1; await stopChild(c); removeTemp(dir); }
+for (let i = 0; i < N; i++) { const { dir, c } = await mk(); const t = Date.now(); await stopChild(c); const r = removeTemp(dir); now[r] = (now[r] || 0) + 1; now.maxMs = Math.max(now.maxMs || 0, Date.now() - t); }
+console.log(`kill, then plain rmSync at once (old):   ${JSON.stringify(old)}`);
+console.log(`stopChild, then removeTemp (new):        ${JSON.stringify(now)}`);

@@ -1,0 +1,28 @@
+$ node --test plugins/mendix-agentic/test/input-lock.test.mjs   (copy 1 of 2, started together)
+✔ input-lock.ps1 is the shared mutex and defines functions only (2.7262ms)
+✔ the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash (1.0592ms)
+✔ ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fronts check it first (3.9109ms)
+✔ every file in the plugin that drives Studio Pro is listed, and each listing holds (200.84ms)
+✔ the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (38.4799ms)
+✔ the rule's own check catches every form the old check missed, before the lock, and passes it after (1.961ms)
+✔ the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (0.5819ms)
+✔ the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (0.3342ms)
+✔ the scan sees an unlisted file's other ways to start or stop Studio Pro, in every scanned file type (review round 2) (0.5885ms)
+✔ the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (0.2318ms)
+✔ Assert-UiInputLock refuses while another process holds the mutex, then takes it once free (1524.2304ms)
+✔ a failure that isn't another agent holding the lock is reported as itself (643.905ms)
+✔ an entry script's finally releases the lock however it ends, so the next Enter isn't Abandoned (7035.1427ms)
+✔ the order check judges the main body: a helper defined above it may drive Studio Pro, a lock inside one doesn't count (0.3784ms)
+✔ revive's close step takes the lock before it closes or kills anything and releases it after (0.3021ms)
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (536.0241ms)
+✔ revive's close step: input lock held by another agent -> nothing is closed (1991.9297ms)
+✔ revive's close step: lock free -> it closes (here force-stops) the target and releases the lock (4070.3742ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16154.7194
+exit 0

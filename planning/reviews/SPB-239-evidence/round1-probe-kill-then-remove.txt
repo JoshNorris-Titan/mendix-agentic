@@ -1,0 +1,4 @@
+$ node probe239.mjs
+kill, then plain rmSync at once (old):   {"EPERM":15}
+stopChild, then removeTemp (new):        {"ok":15,"maxMs":18}
+exit 0

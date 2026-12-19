@@ -1,0 +1,15 @@
+$ node --test --test-name-pattern="port guard" plugins/mendix-agentic/test/side-by-side.test.mjs
+✔ the port guard puts back only the one port text, and leaves a row that already says it alone (2.964ms)
+✔ the port guard puts the port back, through a busy database, and stops once the port listens (3619.4501ms)
+✔ the port guard stops when its launcher is gone, and gives up at its limit (3832.6562ms)
+✔ the port guard never creates a missing Settings.sqlite (87.2664ms)
+✔ the port guard's read and write are one transaction: a writer in between waits and isn't undone (3172.5029ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10824.844
+exit 0

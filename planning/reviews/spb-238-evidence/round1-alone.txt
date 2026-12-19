@@ -1,0 +1,11 @@
+$ node --test --test-name-pattern="doubles every quote" plugins/mendix-agentic/test/input-lock.test.mjs
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (289.3683ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 394.0505
+exit 0
