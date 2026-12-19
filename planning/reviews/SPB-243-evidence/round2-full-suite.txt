@@ -1,0 +1,11 @@
+$ node --test plugins/mendix-agentic/test/*.test.mjs   (review round 2, at ad2b6fbd; DESKTOP-7AKO0SC)
+ℹ tests 1110
+ℹ suites 0
+ℹ pass 1104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 881980.7746
+skipped: 6 Playwright page tests (Playwright not installed here)
+Get-Dialogs: 40 ms a look; the whole-tree search it replaced: 1751 ms
