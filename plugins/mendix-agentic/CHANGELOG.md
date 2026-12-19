@@ -4,38 +4,59 @@
 
 **What a project must do:** nothing in the project. On each machine, sign in once in **each** Studio Pro version you
 use (account menu or the version-control Sign In box, with "Keep me signed in"): the version-control sign-in is kept
-per Studio Pro version, so a sign-in made in 11.12.6 doesn't cover 11.12.2 or 11.17.0.
+per Studio Pro version, so a sign-in made in 11.12.6 doesn't cover 11.12.2 or 11.17.0. Until then, on 11.17 a commit or
+push sent through Studio Pro's connection still times out on the box as before: answer it, then check git log, and
+never run the step again.
 
 **Version control**
 - **A Sign In box inside another Studio Pro window is found (SPB-242).** On 11.12.2 the version-control Sign In box can
   open inside the Rebase window, where the dialog lookup didn't look, so a pull or rebase waited 300 s and then said
-  the rebase didn't finish. The lookup (`ui.ps1` Get-Dialogs, and the read-only sign-in look) now also looks at the
-  windows each dialog owns, and at a window named Sign In inside a dialog, one level at a time, up to 4 levels, at most
-  5 s for a Studio Pro that isn't responding. Such a pull or rebase now fails in about 18 s naming the sign-in (about
-  30 s in all with `vc.mjs`'s own wait). Panes inside a dialog aren't taken for dialogs, and on a 3000-element dialog
-  a look takes about 40 ms.
+  the rebase didn't finish. `ui.ps1` Get-Dialogs now also returns the windows each dialog owns, and a window named
+  Sign In inside a dialog, one level at a time, up to 4 levels; each search inside a dialog waits at most 5 s for a
+  Studio Pro that isn't responding. This changes what every caller sees (Wait-Dialog, Expect, Close-AfterSignIn,
+  Wait-CommitClosed in `sp-merge.ps1` and `sp-commit.ps1`): windows nested in dialogs are listed after their owners. If
+  the look inside a dialog times out, Get-Dialogs returns the outer dialogs only. On a stand-in, such a pull or rebase
+  fails in about 18 s naming the sign-in (about 30 s or more in all with `vc.mjs`'s wait for git); panes inside a dialog
+  aren't taken for dialogs, and on a 3000-element dialog a look takes about 40 ms. The read-only sign-in look finds a
+  nested box too.
   - Known limits: that Studio Pro's box is a window owned by the dialog it shows in was read from 11.12.2's UI tree,
-    not checked live; a box shown as a child window whose name isn't Sign In isn't found.
+    not checked live; a box shown as a child window whose name isn't Sign In isn't found by Get-Dialogs (the read-only
+    look finds it by its text).
 - **After a cancelled Sign In box, `vc.mjs` says what really happened (SPB-243).** On 11.12.2 and 11.17.0 against a
-  `file://` remote, a cancelled box doesn't stop a push, pull, rebase or a commit already under way: Studio Pro carries
-  on and the step lands, which `vc.mjs` used to report as failed. It now waits for git to settle (10 s without change
-  and no rebase or merge open; about 60 s at most, plus one git read, which can take up to about 90 s more with a slow
-  server), looks again at Studio Pro's open windows, and compares the branch and the server's branch with before:
-  - landed, nothing left open: "PUSHED / PULLED / COMMITTED (AND PUSHED) after the sign-in box was cancelled", exit 0;
+  `file://` remote, cancelling the box doesn't stop a step already under way: Studio Pro carries on and the step lands,
+  which `vc.mjs` used to report as failed. For every step `sp-merge.ps1` runs (push, pull and its rebase or merge, a
+  commit, which on 11.17 goes through `sp-merge.ps1` only when the server is ahead, and the commit a pull makes first),
+  `vc.mjs` now waits for git to settle (10 s without change and no rebase or merge open; about 60 s at most, plus one
+  git read of up to about 105 s with a slow server), looks again at Studio Pro's open windows (up to 30 s), and compares
+  the branch and the server's branch with before:
+  - landed, nothing left open: "PUSHED", "PULLED" or "COMMITTED AND PUSHED after the sign-in box was cancelled", exit 0.
+    A landed pull still exits 1 if the server has commits the branch lacks. When the commit a pull makes first lands, it
+    says "COMMITTED LOCALLY … the pull didn't run; run it again", exit 1;
   - landed, but a Studio Pro window is still open (or the windows couldn't be looked at): says so, exit 1, so the window
     is closed before the next version-control step;
   - a commit counts only when it is new, on top of what was there, and took the changed files; one made but not
-    pushed says to push it (pull first if the server is ahead), never to commit again;
+    pushed ("COMMITTED … but NOT pushed") says to push it (pull first if the server is ahead), never to commit again,
+    exit 1;
   - a step that had started but shows nothing yet: "nothing has been … yet; Studio Pro may still finish it: never run
     it again", exit 1; "nothing was …" only when the box came before the step began;
   - anything unclear (HEAD off the branch, local work gone, the server unreadable, git still changing): "not sure", read
-    git log and tell Josh. Every git call has a 15 s limit and never prompts.
-  - The guard's pass is spent or given back exactly as before. Known limit: not re-run against a real 11.12.2 or 11.17
-    with no saved sign-in; a real Team Server may truly stop a step on cancel, which then reads as nothing done.
+    git log and tell Josh, exit 1.
+  - The git reads that decide the outcome have a 15 s limit each and never prompt. Every sign-in failure on these paths
+    now begins "Studio Pro asked to sign in to the version control server, and the box was cancelled or may still be
+    open: …" and ends with the per-version sign-in advice.
+  - The guard's pass is given back only when git, read after the wait, shows nothing done and the box came before the
+    step began; otherwise it stays spent (an unsure answer now keeps it spent, where before a box before the step gave
+    it back whatever git showed).
+  - Known limits: on 11.17, a commit or push sent through Studio Pro's connection (the usual route when the server isn't
+    ahead) still times out on the box as before, without the git read; hands-off runs (`commit.mjs` / `sp-commit.ps1`)
+    still stop on the box; not re-run against a real 11.12.2 or 11.17 with no saved sign-in; a real Team Server may truly
+    stop a step on cancel, which then reads as nothing done.
 - **Docs.** `tested-limits.md`, `scripts.md` and the version-control skill say the sign-in is kept per Studio Pro version,
   that 11.15.0 asked for nothing with a `file://` remote, and what a cancelled box does on 11.12.2 and 11.17.0 (checked
   live on proof copies in SPB-203: after signing in, commit, pull and push ran on 11.12.2, 11.15.0 and 11.17.0 with no
-  Sign In box). A stale "150 s" comment in `lib/sign-in-box.ps1` (fixed on main after 2.39.0) now says 300 s.
+  Sign In box). A stale "150 s" comment in `lib/sign-in-box.ps1` now says 300 s. The 2.39.0 and starter 2.3.6 entries
+  below were corrected after their release (the `begin` command's path and preconditions, the SPB-233 guard, SPB-228's
+  bounds, and other wording).
 
 ## 2.39.0 (2026-12-18)
 
