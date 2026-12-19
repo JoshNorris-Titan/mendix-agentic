@@ -1,0 +1,11 @@
+#!/bin/bash
+S=C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad
+WT=/c/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a8cc8fb5d96d43a75
+for i in 1 2; do
+  ( cd "$S/load$i" && echo "[$(date +%T)] full$i start" > "$S/r4-full$i.out" && node --test plugins/mendix-agentic/test/*.test.mjs 2>&1 | while IFS= read -r l; do echo "[$(date +%T)] $l"; done >> "$S/r4-full$i.out"; echo "[$(date +%T)] full$i exit ${PIPESTATUS[0]}" >> "$S/r4-full$i.out" ) &
+done
+cd "$WT"
+echo "[$(date +%T)] worktree full suite start (2 other full runs started with it)" > "$S/r4-worktree.out"
+node --test plugins/mendix-agentic/test/*.test.mjs 2>&1 | while IFS= read -r l; do echo "[$(date +%T)] $l"; done >> "$S/r4-worktree.out"
+echo "[$(date +%T)] worktree exit ${PIPESTATUS[0]}" >> "$S/r4-worktree.out"
+wait

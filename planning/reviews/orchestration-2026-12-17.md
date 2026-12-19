@@ -283,3 +283,5 @@ Titan Time (pid 3396) is not touched.
 - E launched: SPB-237 (raw stack trace with no autonomous block), worktree from main 71937c03. SPB-236 waits for A (shared screen-demo-live test).
 - Box 2 pruned: 27 merged clean worktrees removed (2 in use kept). A merged (6464d4d0; conflict in guard-reviewers.mjs imports, kept both). F launched: SPB-236.
 - E merged (f4dd70e3) after 1 small round (junction paths, require-approval test).
+
+- 2026-12-18: F reported SPB-236 (c1e357ff on worktree-agent-a8cc8fb5d96d43a75): test waits for other runs; root cause is Playwright recorder frame ordering. Fresh review launched. Filed SPB-238 (input-lock fixed temp file), SPB-239 (side-by-side EPERM cleanup), SPB-240 (spike: recorder drift in real demos). Agents G (238/239) and H (240) launched in worktrees for this release.

@@ -1,0 +1,14 @@
+#!/bin/bash
+# one proof round: 3 other runs of the suite's files (all but screen-demo-live) and the line-up test from the worktree
+S=C:/Users/josh52/AppData/Local/Temp/claude/s/536737672187/scratchpad
+WT=/c/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a8cc8fb5d96d43a75
+r=$1
+for i in 1 2 3; do
+  ( cd "$S/load$i" && files=$(ls plugins/mendix-agentic/test/*.test.mjs | grep -v screen-demo-live) && echo "[$(date +%T)] load$i start" > "$S/r$r-load$i.out" && node --test $files >> "$S/r$r-load$i.out" 2>&1; echo "[$(date +%T)] load$i exit $?" >> "$S/r$r-load$i.out" ) &
+done
+sleep 60
+cd "$WT"
+echo "[$(date +%T)] line-up start (3 other runs started 60 s before)" > "$S/r$r-lineup.out"
+node --test --test-name-pattern "the cut video lines up" plugins/mendix-agentic/test/screen-demo-live.test.mjs 2>&1 | while IFS= read -r l; do echo "[$(date +%T)] $l"; done >> "$S/r$r-lineup.out"
+echo "[$(date +%T)] line-up exit ${PIPESTATUS[0]}" >> "$S/r$r-lineup.out"
+wait

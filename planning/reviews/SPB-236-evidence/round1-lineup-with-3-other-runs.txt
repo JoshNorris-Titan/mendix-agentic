@@ -1,0 +1,44 @@
+# SPB-236 round 1: three other runs of the suite (every file but screen-demo-live; scratch worktrees load1-3 at main a363c30a) started 60 s before the line-up test, run alone from the SPB-236 worktree. Load runs' start/exit lines and pass/fail counts:
+[18:10:42] load1 start
+ℹ tests 1035
+ℹ pass 1028
+ℹ fail 1
+[18:27:35] load1 exit 0
+[18:10:42] load2 start
+ℹ tests 1035
+ℹ pass 1029
+ℹ fail 0
+[18:27:34] load2 exit 0
+[18:10:42] load3 start
+ℹ tests 1035
+ℹ pass 1029
+ℹ fail 0
+[18:27:36] load3 exit 0
+
+# the line-up test:
+[18:11:41] line-up start (3 other runs started 60 s before)
+[18:11:45] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, desktop-state.test.mjs, direct-vc.test.mjs, gate-1-page.test.mjs, guard-exec.test.mjs, ...) (SPB-236)
+[18:12:51] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, desktop-state.test.mjs, direct-vc.test.mjs, guard-vc.test.mjs, hooks.test.mjs, ...) (SPB-236)
+[18:14:00] screen-demo-live: waiting for other test runs to finish 14 file(s) before recording (auto-push-release.test.mjs, guard-vc.test.mjs, hooks.test.mjs, mf-build.test.mjs, model-token.test.mjs, ...) (SPB-236)
+[18:15:06] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, hooks.test.mjs, open-on-start.test.mjs, phase-exit.test.mjs, pre-commit.test.mjs, ...) (SPB-236)
+[18:16:13] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, open-on-start.test.mjs, phase-exit.test.mjs, preflight.test.mjs, reviewer.test.mjs, ...) (SPB-236)
+[18:17:22] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (preflight.test.mjs, revive.test.mjs, screen-demo-media.test.mjs, settings.test.mjs, setup-approval.test.mjs, ...) (SPB-236)
+[18:18:38] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (preflight.test.mjs, screen-demo-media.test.mjs, setup-approval.test.mjs, side-by-side.test.mjs, side-repos.test.mjs, ...) (SPB-236)
+[18:19:51] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (preflight.test.mjs, screen-demo-media.test.mjs, setup-approval.test.mjs, side-repos.test.mjs, sign-in-box.test.mjs, ...) (SPB-236)
+[18:21:01] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, setup-approval.test.mjs, side-repos.test.mjs, sign-in-box.test.mjs, six-gates.test.mjs, ...) (SPB-236)
+[18:22:13] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, side-repos.test.mjs, six-gates.test.mjs, stale-lock.test.mjs, suite-version-review.test.mjs, ...) (SPB-236)
+[18:23:24] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, six-gates.test.mjs, stale-lock.test.mjs, suite-version-review.test.mjs, suite-version.test.mjs, ...) (SPB-236)
+[18:24:31] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, suite-version-review.test.mjs, suite-version.test.mjs, ticket-flow.test.mjs, uia-find.test.mjs, ...) (SPB-236)
+[18:25:40] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, suite-version-review.test.mjs, suite-version.test.mjs, uia-find.test.mjs, uia-hung.test.mjs, ...) (SPB-236)
+[18:26:48] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, suite-version-review.test.mjs, uia-hung.test.mjs, unelevated-start.test.mjs, unit-gate.test.mjs, ...) (SPB-236)
+[18:27:36] screen-demo-live: no other test run's files are running now; recording
+[18:28:31] ✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (1006959.0739ms)
+[18:28:31] ℹ tests 1
+[18:28:31] ℹ suites 0
+[18:28:31] ℹ pass 1
+[18:28:31] ℹ fail 0
+[18:28:31] ℹ cancelled 0
+[18:28:31] ℹ skipped 0
+[18:28:31] ℹ todo 0
+[18:28:31] ℹ duration_ms 1009184.2667
+[18:28:31] line-up exit 0

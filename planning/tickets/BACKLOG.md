@@ -3,14 +3,14 @@
 
 # Backlog
 
-_236 tickets, 19 open._
+_239 tickets, 22 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 10 |
-| in-progress | 9 |
+| in-progress | 12 |
 | done | 182 |
 | cancelled | 35 |
 
@@ -27,6 +27,9 @@ _236 tickets, 19 open._
 | [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
 | [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | in-progress | P3 | S |
 | [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | in-progress | P3 | S |
+| [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
+| [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
+| [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | in-progress | P3 | M |
 
 ## Ready to pick up
 
@@ -304,6 +307,9 @@ _cancelled · 0/9 done_
 | [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
 | [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | in-progress | P3 | S |
 | [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | in-progress | P3 | S |
+| [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
+| [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
+| [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | in-progress | P3 | M |
 
 ## Closed
 

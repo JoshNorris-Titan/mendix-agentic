@@ -1,0 +1,46 @@
+# SPB-236 round 2: three other runs of the suite (every file but screen-demo-live; scratch worktrees load1-3 at main a363c30a) started 60 s before the line-up test, run alone from the SPB-236 worktree. Load runs' start/exit lines and pass/fail counts:
+[18:28:31] load1 start
+ℹ tests 1035
+ℹ pass 1029
+ℹ fail 0
+[18:45:10] load1 exit 0
+[18:28:31] load2 start
+ℹ tests 1035
+ℹ pass 1029
+ℹ fail 0
+[18:45:10] load2 exit 0
+[18:28:31] load3 start
+ℹ tests 1035
+ℹ pass 1028
+ℹ fail 1
+[18:45:11] load3 exit 0
+
+# the line-up test:
+[18:29:31] line-up start (3 other runs started 60 s before)
+[18:29:36] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, desktop-state.test.mjs, direct-vc.test.mjs, guard-exec.test.mjs, guard-vc.test.mjs, ...) (SPB-236)
+[18:30:42] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, desktop-state.test.mjs, direct-vc.test.mjs, guard-vc.test.mjs, hooks.test.mjs, ...) (SPB-236)
+[18:31:51] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, guard-vc.test.mjs, hooks.test.mjs, mf-build.test.mjs, model-token.test.mjs, ...) (SPB-236)
+[18:32:57] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, hooks.test.mjs, open-on-start.test.mjs, phase-exit.test.mjs, pre-commit.test.mjs, ...) (SPB-236)
+[18:34:03] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (auto-push-release.test.mjs, open-on-start.test.mjs, phase-exit.test.mjs, preflight.test.mjs, revive.test.mjs, ...) (SPB-236)
+[18:35:11] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (preflight.test.mjs, revive.test.mjs, screen-demo-media.test.mjs, settings.test.mjs, setup-approval.test.mjs, ...) (SPB-236)
+[18:36:20] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (preflight.test.mjs, screen-demo-media.test.mjs, setup-approval.test.mjs, side-by-side.test.mjs, side-repos.test.mjs, ...) (SPB-236)
+[18:37:33] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (preflight.test.mjs, screen-demo-media.test.mjs, setup-approval.test.mjs, side-repos.test.mjs, sign-in-box.test.mjs, ...) (SPB-236)
+[18:38:44] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, side-repos.test.mjs, sign-in-box.test.mjs, six-gates.test.mjs, stale-lock.test.mjs, ...) (SPB-236)
+[18:39:56] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, side-repos.test.mjs, six-gates.test.mjs, stale-lock.test.mjs, suite-version-review.test.mjs, ...) (SPB-236)
+[18:41:06] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, six-gates.test.mjs, stale-lock.test.mjs, suite-version-review.test.mjs, suite-version.test.mjs, ...) (SPB-236)
+[18:42:15] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, six-gates.test.mjs, suite-version-review.test.mjs, suite-version.test.mjs, ticket-flow.test.mjs, ...) (SPB-236)
+[18:43:24] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, suite-version-review.test.mjs, suite-version.test.mjs, uia-find.test.mjs, uia-hung.test.mjs, ...) (SPB-236)
+[18:44:32] screen-demo-live: waiting for other test runs to finish 15 file(s) before recording (screen-demo-media.test.mjs, suite-version-review.test.mjs, unelevated-start.test.mjs, unit-gate.test.mjs, video-subtitles.test.mjs, ...) (SPB-236)
+[18:45:20] screen-demo-live: no other test run's files are running now; recording
+[18:45:49] screen-demo-live: playwright's line-up: 0.015 s off on average (0.01, 0.04, 0.00, 0.01)
+[18:46:14] screen-demo-live: screencast's line-up: 0.024 s off on average (0.03, 0.02, 0.01, 0.03)
+[18:46:14] ✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (1000149.0191ms)
+[18:46:14] ℹ tests 1
+[18:46:14] ℹ suites 0
+[18:46:14] ℹ pass 1
+[18:46:14] ℹ fail 0
+[18:46:14] ℹ cancelled 0
+[18:46:14] ℹ skipped 0
+[18:46:14] ℹ todo 0
+[18:46:14] ℹ duration_ms 1002553.907
+[18:46:14] line-up exit 0
