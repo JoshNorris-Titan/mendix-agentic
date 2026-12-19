@@ -3,25 +3,19 @@
 
 # Backlog
 
-_240 tickets, 14 open._
+_240 tickets, 10 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 10 |
-| in-progress | 4 |
-| done | 191 |
+| done | 195 |
 | cancelled | 35 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | in-progress | P2 | S |
-| [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
-| [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
-| [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | in-progress | P3 |  |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -228,7 +222,7 @@ _cancelled · 0/9 done_
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | done | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | done | P3 | S |
-| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | in-progress | P2 | S |
+| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | done | P2 | S |
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | done | P3 | S |
@@ -299,10 +293,10 @@ _cancelled · 0/9 done_
 | [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | done | P3 | S |
 | [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | done | P3 | S |
 | [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | done | P3 | S |
-| [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
-| [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
+| [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | done | P3 | S |
+| [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | done | P3 | S |
 | [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | done | P3 | M |
-| [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | in-progress | P3 |  |
+| [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | done | P3 |  |
 
 ## Closed
 
@@ -434,6 +428,7 @@ _cancelled · 0/9 done_
 | [SPB-129](SPB-129-check-the-docs-say-11-12-6-create-needs-document.md) | Check the docs say 11.12.6 create needs documentContent on every document and plain-string enum captions | chore | done | P3 |  |
 | [SPB-130](SPB-130-prove-module-pace-mjs-still-reads-the-old-spb-bo.md) | prove-module-pace.mjs still reads the old spb-box token path, failing SPB-090's guard test on main | bug | done | P2 |  |
 | [SPB-131](SPB-131-the-release-steps-run-planning-tools-tests-as-we.md) | The release steps run planning/tools' tests as well as the plugin's | chore | done | P3 | S |
+| [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | done | P2 | S |
 | [SPB-133](SPB-133-mf-build-compare-exits-2-not-1-when-it-can-t-con.md) | mf-build --compare exits 2, not 1, when it can't connect | bug | done | P3 | S |
 | [SPB-134](SPB-134-prove-mf-build-s-step-kinds-and-the-queued-call.md) | Prove mf-build's step kinds and the queued-call check on tt-proof (11.12.2) | task | done | P3 | M |
 | [SPB-135](SPB-135-route-the-remaining-direct-depth-reads-through-r.md) | Route the remaining direct depth reads through readDocument so they work on 11.12.6 | bug | done | P3 | S |
@@ -533,4 +528,7 @@ _cancelled · 0/9 done_
 | [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | done | P3 | S |
 | [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | done | P3 | S |
 | [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | done | P3 | S |
+| [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | done | P3 | S |
+| [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | done | P3 | S |
 | [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | done | P3 | M |
+| [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | done | P3 |  |

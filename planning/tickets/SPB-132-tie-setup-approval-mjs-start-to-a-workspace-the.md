@@ -2,7 +2,7 @@
 id: SPB-132
 title: Tie setup-approval.mjs start to a workspace the starter is still setting up
 type: story
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: S
@@ -22,10 +22,11 @@ From the 2.28.0 changelog review (2026-12-11): setup-approval.mjs start succeeds
 
 - [x] `start` refuses in a workspace whose setup is finished or wasn't made by the starter, with a test for each
 - [x] The starter's resume and final pass still renew it (tests)
-- [ ] CHANGELOG says what changed
+- [x] CHANGELOG says what changed
 ## Notes
 
 **Close-out (2026-12-18)**
+- CHANGELOG: mendix-agentic 2.39.0 ("Setup approval" and "What a project must do") and mendix-starter 2.3.6 (step 5.4 `begin`, dependency `^2.39.0`), released as 2c24e59c (tags mendix-agentic--v2.39.0, mendix-starter--v2.3.6; release branch moved).
 
 - Criterion 1 (met): `planning/reviews/SPB-132-evidence/round3-setup-approval-tests.txt`, 20/20 pass, including "start refuses outside a new app's setup: no ledger, a hands-off run, ticket work, after end", "a finished workspace with its state gone, or a copy of one: start refuses and begin can't reopen it", "a file copy of a workspace mid-setup carries the mark, but it doesn't count in the copy's folder" and "evidently new rules out a shallow clone, an orphan branch, an amended first commit, GIT_DIR, and a repo inside another". `round3-probe.txt` (the reviewer's probe, re-run by the orchestrator): begin and start are refused with no repo, history over 24 h, an orphan branch, an amended root, a shallow or full clone of an old repo, a nested repo, GIT_DIR set, a file copy, a year-old mark, another app's mark, after end, and for `begin --josh` with CLAUDECODE set (even empty).
 - Criterion 2 (met): `round3-setup-approval-tests.txt` "a new workspace: begin, start, a resume and the final pass renew, end removes the mark and leaves a ledger start refuses"; `round3-starter-tests.txt` 17/17, including "only scaffold-workspace begins a setup; a resume and the final pass renew with start alone, and end leaves a ledger start refuses".
