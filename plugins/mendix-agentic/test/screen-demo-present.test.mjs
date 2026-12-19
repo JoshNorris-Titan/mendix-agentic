@@ -6,15 +6,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   KINDS, chooseKind, BUDGET, PRESETS, DEVICES, frameFor, outputDir, plainText, holdFor, captionSide, vttTime, cuesFrom,
   toVtt, chaptersVtt, stepsMarkdown, parseMasks, applyMasks, testDataIn, analyseFrames, checkLines,
   teachingLines, uncaptioned, MAX_HOLD,
 } from "../skills/screen-demo/scripts/lib/present.mjs";
-import { framesBetween, concatList, encodeArgs, cardLagIn, isCardColour } from "../skills/screen-demo/scripts/lib/capture.mjs";
+import { framesBetween, concatList, encodeArgs, cardLagIn, cardLag, isCardColour, recorderDrift, DRIFT_LIMIT, flashLag, flashLagIn, startLagOf, RECORDER_LAG } from "../skills/screen-demo/scripts/lib/capture.mjs";
 import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
-import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
+import { fullFfmpegPath, findFullFfmpeg, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
 import { exactText, urlFor, olderLibrary, cardHold } from "../skills/screen-demo/scripts/demo-lib.mjs";
 import { otherRunFiles, waitForOtherRuns, nodeProcesses } from "./other-runs-helpers.mjs";
@@ -352,4 +354,96 @@ test("nodeProcesses: a real listing leaves the event loop free; a timer keeps fi
   assert.ok(Array.isArray(procs) && procs.some((p) => p.pid === process.pid), "this process is in the listing");
   process.stderr.write(`nodeProcesses: ${procs.length} node processes in ${took} ms; the 100 ms timer fired ${ticks} times meanwhile\n`);
   if (took >= 300) assert.ok(ticks >= 1 && ticks >= Math.floor(took / 100) - 2, `${ticks} ticks in ${took} ms`);
+});
+
+test("Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240)", () => {
+  assert.equal(DRIFT_LIMIT, 0.1);
+  // clean: the same lag at both ends, or within 0.1 s either way (quiet runs on the fixture gave 0.03 to 0.075 s)
+  for (const [start, end] of [[0.1, 0.1], [0.12, 0.08], [0.08, 0.12], [-0.03, 0.01], [0.114, 0.015], [0.14, 0.0401]]) {
+    assert.equal(recorderDrift(start, end), "", `${start} / ${end}`);
+  }
+  // drifted: SPB-236's under load (the lag used for the cut, then the end card's), and this ticket's busy runs
+  for (const [start, end, by] of [[-0.026, -0.433, "0.407"], [0.001, -0.578, "0.579"], [-0.454, -0.925, "0.471"], [0.024, -0.155, "0.179"], [-0.001, -0.114, "0.113"]]) {
+    const line = recorderDrift(start, end);
+    assert.match(line, /^DRIFT: Playwright's recorder drifted/, `${start} / ${end}`);
+    assert.ok(line.includes(`the end card is about ${by} s later in the video than the start's timing predicts`), line);
+    assert.match(line, /The video is as recorded; the screencast capture doesn't drift: record again without startDemo\(\{ capture: "playwright" \}\)/);
+  }
+  // just over the limit reads as over it (rounded up), not as 0.100
+  assert.match(recorderDrift(0.2004, 0.1), /about 0\.101 s later/);
+  // the other way (the video ahead by the end)
+  assert.match(recorderDrift(0.1, 0.3), /the end card is about 0\.200 s earlier in the video/);
+  // the advice names where capture "playwright" came from
+  assert.match(recorderDrift(0, -0.5, { from: "project" }), /this project's mendix-project\.json sets screenDemo\.capture to "playwright"; set it to "screencast" \(or remove it\)/);
+  assert.match(recorderDrift(0, -0.5, { from: "both" }), /both the script's startDemo\(\{ capture: "playwright" \}\) and this project's mendix-project\.json screenDemo\.capture ask for Playwright's recorder/);
+  assert.match(recorderDrift(0, -0.5, { from: "fallback" }), /the screencast capture, which doesn't drift, didn't start on this run \(see CAPTURE\)/);
+  // the end card not found, or a start lag that wasn't measured: nothing said
+  assert.equal(recorderDrift(0.1, null), "");
+  assert.equal(recorderDrift(null, -0.8), "");
+});
+
+test("Playwright's recorder: the drift check runs only against a start lag that was measured, never the RECORDER_LAG guess (SPB-240)", () => {
+  const magenta = [230, 20, 230], page = [240, 242, 245];
+  const video = (at, n = 200) => Buffer.from(Array.from({ length: n }, (_, i) => (at !== null && i / 50 >= at && i / 50 < at + 0.2 ? magenta : page)).flat());
+  // the flash found: measured
+  const found = flashLagIn(video(1.9), 2.0);
+  assert.ok(found.found && Math.abs(found.lag - 0.1) <= 0.021, JSON.stringify(found));
+  // no flash, or one more than 1 s off: the guess, not measured
+  assert.deepEqual(flashLagIn(video(null), 2.0), { lag: RECORDER_LAG, found: false });
+  assert.deepEqual(flashLagIn(video(0.5), 2.0), { lag: RECORDER_LAG, found: false });
+  assert.deepEqual(flashLagIn(video(2.5), 2.0), { lag: RECORDER_LAG, found: false });
+  // no ffmpeg or no marker (cutSignIn: false, or mark() before the sign-in): the guess
+  assert.deepEqual(flashLag(null, "x.webm", 2.0), { lag: RECORDER_LAG, found: false });
+  assert.deepEqual(flashLag("ffmpeg", "x.webm", null), { lag: RECORDER_LAG, found: false });
+  // the card's lag wins and is measured; else the flash's, measured only when found
+  assert.deepEqual(startLagOf({ lag: 0.05, from: "fade" }, { lag: RECORDER_LAG, found: false }), { lag: 0.05, at: "card fade", measured: true });
+  assert.deepEqual(startLagOf(null, { lag: 0.08, found: true }), { lag: 0.08, at: "flash", measured: true });
+  assert.deepEqual(startLagOf(null, { lag: RECORDER_LAG, found: false }), { lag: RECORDER_LAG, at: "guess", measured: false });
+  // as demo-lib passes it: a cutSignIn: false story on a quiet machine (guess 0.14, end card measured 0.02) says nothing
+  const start = startLagOf(null, flashLag("ffmpeg", "x.webm", null));
+  assert.equal(recorderDrift(start.measured ? start.lag : null, 0.02), "");
+  assert.notEqual(recorderDrift(0.14, 0.02), "", "the same numbers, measured, would be said");
+});
+
+test("Playwright's recorder: the end card (no fade) is found up to 2 s late with the end card's window (SPB-240)", () => {
+  // a light page, then the end card at once (no fade) to the end of the video, 50 frames a second
+  const page = [240, 242, 245], card = [30, 62, 120];
+  const video = (cardFrom, n = 400) => Buffer.from(Array.from({ length: n }, (_, i) => (i / 50 < cardFrom ? page : card)).flat());
+  const end = { before: 1.0, after: 2.0 };
+  // drawn at 4.0 s on the steps' clock: on time, 0.1 s early (the recorder's usual lag), 0.9 s early (the top of the
+  // flash's 0 to 1 s range), 0.9 s late (drifted)
+  for (const [from, lag] of [[4.0, 0], [3.9, 0.1], [3.1, 0.9], [4.9, -0.9], [5.8, -1.8]]) {
+    const r = cardLagIn(video(from), 4.0, end);
+    assert.ok(r && Math.abs(r.lag - lag) <= 0.021, `${from}: ${JSON.stringify(r)}`);
+    assert.equal(r.from, "settled");
+  }
+  // the opening card's window stops 1 s after: a 1.5 s drift would not be found there
+  assert.equal(cardLagIn(video(5.5), 4.0), null);
+  assert.ok(Math.abs(cardLagIn(video(5.5), 4.0, end).lag + 1.5) <= 0.021);
+  // the window reaches 1 s before the card (it was 0.5 s): a card 0.9 s early in the video is missed with 0.5
+  assert.equal(cardLagIn(video(3.1), 4.0, { before: 0.5, after: 2.0 }), null);
+  // the card up before the window opens: no answer, not a made-up lag
+  assert.equal(cardLagIn(video(2.5), 4.0, end), null);
+});
+
+test("Playwright's recorder: the end card's lag read from its window alone matches the whole video's read (SPB-240)", { skip: findFullFfmpeg(process.env) ? false : "the full ffmpeg isn't installed" }, () => {
+  const ff = findFullFfmpeg(process.env);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sd240-"));
+  try {
+    // 8 s of a light page, then the end card's blue for 4 s, at 25 fps (as the recorder writes)
+    const file = path.join(dir, "end.webm");
+    const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "color=c=0xf0f2f5:s=320x180:r=25:d=8", "-f", "lavfi", "-i", "color=c=0x1e3e78:s=320x180:r=25:d=4",
+      "-filter_complex", "[0][1]concat=n=2:v=1[v]", "-map", "[v]", "-c:v", "libvpx", "-b:v", "500k", file], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    const end = { before: 1.0, after: 2.0 };
+    // drawn at cardAt on the steps' clock, in the video at 8.0: the window's read matches the whole video's to 5 ms,
+    // also where its start (cardAt - 2 s) doesn't fall on a frame (from there ffmpeg starts at the next frame: the
+    // first cut read 0.01 to 0.03 s early)
+    for (const cardAt of [7.5, 7.51, 7.53, 7.59]) {
+      const whole = cardLag(ff, file, cardAt, end), seek = cardLag(ff, file, cardAt, { ...end, seek: true });
+      assert.ok(whole && seek, JSON.stringify({ cardAt, whole, seek }));
+      assert.ok(Math.abs(seek.lag - (cardAt - 8.0)) <= 0.041, JSON.stringify({ cardAt, seek }));
+      assert.ok(Math.abs(seek.lag - whole.lag) <= 0.005 && Math.abs(seek.cardFrom - whole.cardFrom) <= 0.005, JSON.stringify({ cardAt, whole, seek }));
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

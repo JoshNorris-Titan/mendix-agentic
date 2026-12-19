@@ -51,7 +51,7 @@ import {
 import { INSPECT_LAUNCH, openVideo, greyFrames, contactSheet } from "./lib/inspect.mjs";
 import { ensureFullFfmpeg, findFullFfmpeg } from "./lib/ffmpeg.mjs";
 import { finishMp4, cuesToVtt } from "./lib/media.mjs";
-import { startScreencast, encodeFrames, recorderLag, cardLag, framesBetween } from "./lib/capture.mjs";
+import { startScreencast, encodeFrames, flashLag, cardLag, startLagOf, recorderDrift, framesBetween } from "./lib/capture.mjs";
 
 /**
  * For the suite's tests only: cutRange (so a test can make the cut fail), startScreencast (so a test can make the
@@ -59,7 +59,7 @@ import { startScreencast, encodeFrames, recorderLag, cardLag, framesBetween } fr
  * that a deployed environment's requests are answered from (the stand-in app), so the deployed paths can be tested
  * without signing in anywhere real. routeTo is refused unless it is this machine.
  */
-export const testHooks = { cutRange, routeTo: null, startScreencast, lastLag: null, lastLagAt: null, lastCardAt: null, lastFlashLag: null, afterCardDrawn: null };
+export const testHooks = { cutRange, routeTo: null, startScreencast, lastLag: null, lastLagAt: null, lastCardAt: null, lastFlashLag: null, lastEndLag: null, afterCardDrawn: null };
 
 /**
  * The title card's hold after the browser drew it (SPB-211), when its answer reached Node lateMs after: sleep what is
@@ -321,8 +321,15 @@ function pageRuntime(cfg) {
       if (tag) { const t = document.createElement("small"); t.textContent = tag; c.appendChild(t); }
       const h = document.createElement("h1"); h.textContent = title; c.appendChild(h);
       if (subtitle) { const p = document.createElement("p"); p.textContent = subtitle; c.appendChild(p); }
-      // instant (the end card): no fade, so the page never shows through it (SPB-174)
-      if (instant) { c.style.transition = "none"; c.classList.add("on"); document.body.appendChild(c); return; }
+      // instant (the end card): no fade, so the page never shows through it (SPB-174). endDrawn: when it was drawn,
+      // timed as the opening card's drawn is (two frames on), for Playwright's recorder's drift check (SPB-240); not
+      // awaited, so the end card's time on the steps' clock is as before
+      if (instant) {
+        c.style.transition = "none"; c.classList.add("on"); document.body.appendChild(c);
+        this.endDrawn = null;
+        requestAnimationFrame(() => requestAnimationFrame(() => { this.endDrawn = Date.now(); }));
+        return;
+      }
       document.body.appendChild(c);
       if (!drawn) { requestAnimationFrame(() => c.classList.add("on")); return; }
       return new Promise((done) => {
@@ -472,8 +479,13 @@ export async function startDemo(options = {}) {
   // How the video is captured (SPB-177): "screencast", the browser's own frames encoded by the suite (sharp, and on
   // the same clock as the steps), or "playwright", Playwright's recorder; the fallback when the screencast can't start.
   const capture = options.capture ?? projectSd.capture ?? "screencast";
+  // where it came from, for the drift line's advice (SPB-240); "fallback" when the screencast doesn't start
+  let captureFrom = options.capture != null
+    ? (options.capture === "playwright" && projectSd.capture === "playwright" ? "both" : "option")
+    : projectSd.capture != null ? "project" : "default";
+  testHooks.lastEndLag = null;
   if (!["screencast", "playwright"].includes(capture)) throw new Error(`REFUSED: capture must be "screencast" or "playwright", not ${capture}.`);
-  let cast = null, captureNote = "", markerAt = null, cardAt = null, fadeAt = null, cardStart = null;
+  let cast = null, captureNote = "", markerAt = null, cardAt = null, fadeAt = null, cardStart = null, endCardAt = null;
   // The video starts with the page; seconds since then, for the cut and the subtitle file.
   let t0 = Date.now();
   const elapsed = () => (Date.now() - t0) / 1000;
@@ -505,6 +517,7 @@ export async function startDemo(options = {}) {
       try {
         cast = await testHooks.startScreencast(ctx, p, { dir: `${raw}frames`, width: frame.video.width, height: frame.video.height, t0 });
       } catch (e) {
+        captureFrom = "fallback";
         captureNote = `CAPTURE: the browser's screencast didn't start (${String(e.message || e).split("\n")[0]}); recorded with Playwright's recorder instead.`;
         await ctx.close().catch(() => {});
         ctx = await makeContext(true);
@@ -1278,7 +1291,15 @@ export async function startDemo(options = {}) {
         endUrl = p.url();
         // the recorder drops its last moments when the browser closes: keep the end inside what it wrote (cut off,
         // so the video is no longer)
-        if (!cast) await sleep(700).catch(() => {});
+        if (!cast) {
+          await sleep(700).catch(() => {});
+          // when the end card was drawn, read after endAt so the cut is unchanged (SPB-240)
+          if (story && end) {
+            // at most 2 s: a hung page must not hold up the close
+            const at = await Promise.race([p.evaluate(() => window.__demo?.endDrawn ?? null).catch(() => null), sleep(2000).then(() => null, () => null)]);
+            if (typeof at === "number" && at > t0) endCardAt = (at - t0) / 1000;
+          }
+        }
       }
       if (cast) frames = await cast.stop().catch(() => null);
       await signOut().catch(() => {});
@@ -1325,18 +1346,29 @@ export async function startDemo(options = {}) {
         // measured where the cut starts when a title card opens it (SPB-211): the recorder's lag drifts on a busy
         // machine, so the flash before the sign-in is used only when there is no card, or it isn't found
         const ffl = findFullFfmpeg();
-        const flashLag = recorderLag(ffl, dest, markerAt);
+        const flash = flashLag(ffl, dest, markerAt);
         const atCard = cardAt !== null && fromClock === cardStart ? cardLag(ffl, dest, cardAt, { fadeAt }) : null;
-        const lag = atCard?.lag ?? flashLag;
+        // the card's lag, else the flash's (or, with no flash found, the RECORDER_LAG guess: measured false)
+        const start = startLagOf(atCard, flash);
+        const lag = start.lag;
         testHooks.lastLag = lag;
-        testHooks.lastLagAt = atCard ? `card ${atCard.from}` : "flash";
-        testHooks.lastCardAt = cardAt; testHooks.lastFlashLag = flashLag;
+        testHooks.lastLagAt = start.at;
+        testHooks.lastCardAt = cardAt; testHooks.lastFlashLag = flash.lag;
         cutFrom = Math.max(0, fromClock - lag);
         // the lag is timed at the fade's middle (or at the settled card); a recorder that stretched the fade, or a lag
         // overstated by a late fade end, could put the start before the card has settled: start at the settled card
         // instead, and the steps' clock with it (the video is shorter, never longer)
         if (atCard && atCard.cardFrom > cutFrom) { fromClock += atCard.cardFrom - cutFrom; cutFrom = atCard.cardFrom; }
         cutTo = endAt !== null ? endAt - lag : null;
+        // the recorder's lag at the end card (SPB-240): on a busy machine it drifts later through the recording, and
+        // the subtitles, lined up at the start, run ahead of the video by the end. Said, not corrected: the video is
+        // unchanged. The window reaches 2 s after the card (0.9 s of drift was seen) and 1 s before it (the flash's lag
+        // range), and only it is
+        // decoded. Only against a start lag that was measured: the RECORDER_LAG guess against a measurement isn't drift.
+        const atEnd = endCardAt !== null ? cardLag(ffl, dest, endCardAt, { before: 1.0, after: 2.0, seek: true }) : null;
+        testHooks.lastEndLag = atEnd?.lag ?? null;
+        const drift = recorderDrift(start.measured ? lag : null, atEnd?.lag ?? null, { from: captureFrom });
+        if (drift) lines.push(drift);
         if (mp4 ?? story) { copyFileSync(dest, uncut); mp4Source = uncut; }
         try {
           // an end a little past the last frame the recorder wrote is clamped by the cut; past that, cut the start alone
