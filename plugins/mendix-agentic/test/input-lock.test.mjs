@@ -723,10 +723,14 @@ test("revive's close step doubles every quote PowerShell ends a '...' string at,
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-q-probe-"));
   const probe = path.join(dir, "probe.txt");
   try {
-    const r = ps(`${line.replace("$script:InputLockName", "$v")}\n[IO.File]::WriteAllText('${probe.replace(/'/g, "''")}', $v)`);
+    // every quote PowerShell ends a '...' string at is doubled in the path too, curly ones included
+    const r = ps(`${line.replace("$script:InputLockName", "$v")}\n[IO.File]::WriteAllText('${probe.replace(/['‘’‚‛]/g, "$&$&")}', $v)`);
     assert.equal(r.code, 0, r.err);
     assert.equal(fs.readFileSync(probe, "utf8"), "x'y‘z’w‚v‛u");
-  } finally { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} }
+  } finally {
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+    catch (e) { console.error(`left ${dir} in place: ${e.code || e.message}`); }
+  }
 });
 
 test("revive's close step: input lock held by another agent -> nothing is closed", { skip: !win, timeout: 240000 }, async () => {
