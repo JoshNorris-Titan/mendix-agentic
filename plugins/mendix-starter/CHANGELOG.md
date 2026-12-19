@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.6 (2026-12-18)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 2.39.0** (the
+dependency is now `^2.39.0`): an older suite doesn't know `setup-approval.mjs begin`.
+
+**scaffold-workspace marks the setup as under way (SPB-132).** Step 5.4 runs `setup-approval.mjs begin` right after
+`setup.mjs`, while the workspace is minutes old, so the suite knows this workspace's setup is under way; a check 3 that
+waited days for the checkout still counts. Check 3, resumes and the final pass run `start` alone, and `end` removes the
+mark. new-mendix-project's resume step says what to do when `start` refuses: record it, park the items that need
+setup's approval, go on, and in the final report tell Josh to run the printed `begin --josh` line in a terminal of his
+own; the next resume's `start` then succeeds.
+
 ## 2.3.5 (2026-12-18)
 
 **What a project must do:** nothing. **`scaffold-model-structure` and `scaffold-workspace` quote the suite's longer
