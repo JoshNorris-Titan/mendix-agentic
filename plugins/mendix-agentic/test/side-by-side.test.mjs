@@ -12,6 +12,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OSP = path.join(ROOT, "skills", "open-studio-pro", "scripts");
@@ -103,26 +104,36 @@ test("two launches on one version started together run one after the other; anot
     // the other version's lock is its own: it never waited for 11.17.0's
     assert.doesNotMatch(other.out, /waiting/);
     assert.ok(fs.existsSync(path.join(dir, "Mendix", "launch-11.17.0.lock")));
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { removeTemp(dir); }
 });
 
 test("a launch that can't get the lock in time refuses and names it; a holder that dies frees it", { skip: !win, timeout: 120000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-launch-lock-"));
+  const kids = [];   // every holder started here; whatever is still running is stopped before the folder goes
+  const start = (opts) => { const c = holder(dir, "11.17.0", opts); kids.push(c); return c; };
   try {
-    const long = holder(dir, "11.17.0", { hold: 60000 });
-    const got = new Promise((resolve) => long.stdout.on("data", (c) => { if (/GOT/.test(String(c))) resolve(); }));
-    await got;
-    const late = await finished(holder(dir, "11.17.0", { wait: 3 }));
+    const long = start({ hold: 60000 });
+    let said = "";
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`the holder didn't take the lock within 30 s:\n${said}`)), 30000);
+      long.stdout.on("data", (c) => { said += c; if (/GOT/.test(said)) { clearTimeout(t); resolve(); } });
+      long.stderr.on("data", (c) => { said += c; });
+      long.on("exit", (code) => { clearTimeout(t); reject(new Error(`the holder ended (exit ${code}) before it took the lock:\n${said}`)); });
+    });
+    const late = await finished(start({ wait: 3 }));
     assert.equal(late.code, 2, late.out);
     assert.match(late.out, /REFUSED Another launch of Studio Pro 11\.17\.0 held its launch lock/);
     // killed without Exit-VersionLaunch: Windows closes its handle, and the next launch gets the lock at once
     const ended = finished(long);
     spawnSync("taskkill", ["/PID", String(long.pid), "/T", "/F"]);
     await ended;
-    const next = await finished(holder(dir, "11.17.0", { wait: 10 }));
+    const next = await finished(start({ wait: 10 }));
     assert.equal(next.code, 0, next.out);
     assert.doesNotMatch(next.out, /REFUSED/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally {
+    for (const c of kids) await stopChild(c);
+    removeTemp(dir);
+  }
 });
 
 test("side by side, a launch refuses while another open Studio Pro serves the same app's model-service token", { skip: !win, timeout: 120000 }, () => {
@@ -142,7 +153,7 @@ test("side by side, a launch refuses while another open Studio Pro serves the sa
     const own = openProblems({ version: "11.17.0", sideBySide: true, procs: [other("tok-123")], holder: 10, modelApp: "app1", localAppData: dir });
     assert.equal(own.length, 1, own.join("\n"));
     assert.match(own[0], /B is already open/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { removeTemp(dir); }
 });
 
 test("both launchers hold the launch lock from before the port write until after the MCP check, and pass sideBySide", () => {
@@ -331,10 +342,10 @@ test("the port guard puts the port back, through a busy database, and stops once
   const port = await freePort();
   const { dir, file, DatabaseSync } = await settingsDb(port + 1);
   const busy = new DatabaseSync(file);
-  let server;
+  let server, g;
   try {
     busy.exec("BEGIN EXCLUSIVE");
-    const g = guard(dir, ["11.17.0", port, 30]);
+    g = guard(dir, ["11.17.0", port, 30]);
     await new Promise((r) => setTimeout(r, 3000));
     const released = Date.now();
     busy.exec("COMMIT");
@@ -351,16 +362,18 @@ test("the port guard puts the port back, through a busy database, and stops once
   } finally {
     try { busy.close(); } catch {}
     server?.close();
-    fs.rmSync(dir, { recursive: true, force: true });
+    await stopChild(g?.child);
+    removeTemp(dir);
   }
 });
 
 test("the port guard stops when its launcher is gone, and gives up at its limit", { timeout: 60000 }, async () => {
   const port = await freePort();
   const { dir } = await settingsDb(port);
+  let launcher, g, lim;
   try {
-    const launcher = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { windowsHide: true });
-    const g = guard(dir, ["11.17.0", port, 30, launcher.pid]);
+    launcher = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { windowsHide: true });
+    g = guard(dir, ["11.17.0", port, 30, launcher.pid]);
     await new Promise((r) => setTimeout(r, 1500));
     const killed = Date.now();
     launcher.kill();
@@ -368,10 +381,14 @@ test("the port guard stops when its launcher is gone, and gives up at its limit"
     assert.equal(r.code, 3, r.out);
     assert.match(r.out, new RegExp(`the launch \\(pid ${launcher.pid}\\) is gone`));
     assert.ok(Date.now() - killed < 8000, "stopped within a few ticks");
-    const limit = await guard(dir, ["11.17.0", port, 2]).done;
+    lim = guard(dir, ["11.17.0", port, 2]);
+    const limit = await lim.done;
     assert.equal(limit.code, 1, limit.out);
     assert.match(limit.out, /gave up after 2 s and 0 rewrite/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally {
+    for (const c of [g?.child, lim?.child, launcher]) await stopChild(c);
+    removeTemp(dir);
+  }
 });
 
 test("the port guard never creates a missing Settings.sqlite", { timeout: 30000 }, async () => {
@@ -382,7 +399,7 @@ test("the port guard never creates a missing Settings.sqlite", { timeout: 30000 
     assert.match(r.out, /nothing to guard/);
     assert.equal(fs.existsSync(path.join(dir, "Mendix", "Settings.sqlite")), false);
     assert.equal(fs.existsSync(path.join(dir, "Mendix")), false);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { removeTemp(dir); }
 });
 
 test("the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen", { timeout: 60000 }, async () => {
@@ -481,9 +498,9 @@ test("the port guard's read and write are one transaction: a writer in between w
     assert.equal(row.McpServerPort, port, "the guard's write stands");
     assert.equal(row.ProjectSpecificSettings["C:\\w\\b\\App.mpr"]?.ActiveConfigurationID, "run-config", "and so does the other writer's");
   } finally {
-    g.child.kill();
+    await stopChild(g.child);
     server?.close();
-    fs.rmSync(dir, { recursive: true, force: true });
+    removeTemp(dir);
   }
 });
 
@@ -513,7 +530,7 @@ test("side by side, a known workspace on the version with the same mcpPort is a 
     assert.deepEqual(await knownMprs("11.12.6", { file }), []);
     assert.deepEqual(await knownMprs("11.17.0", { file: path.join(dir, "none.sqlite") }), []);
     assert.equal(fs.existsSync(path.join(dir, "none.sqlite")), false);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { removeTemp(dir); }
 });
 
 test("a launch reports another Studio Pro of the version that stopped serving its port, and nothing else", { skip: !win, timeout: 60000 }, () => {
@@ -557,6 +574,6 @@ test("open-on-start: a side-by-side version's session-start lock is per workspac
     assert.equal(lockPath("11.12.2", "C:/w/a"), lockPath("11.12.2"));
   } finally {
     if (before === undefined) delete process.env.OPEN_ON_START_LOCK_DIR; else process.env.OPEN_ON_START_LOCK_DIR = before;
-    fs.rmSync(dir, { recursive: true, force: true });
+    removeTemp(dir);
   }
 });

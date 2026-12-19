@@ -11,6 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UIA = path.join(PLUGIN, "skills", "autonomous", "scripts", "uia.ps1");
@@ -21,10 +22,40 @@ async function wpfWindow(dir, blockSec, title = "Stand-in Studio Pro") {
   const info = path.join(dir, "w.info"), flag = path.join(dir, "w.flag");
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "test", "fixtures", "blocked-wpf-window.ps1"),
     "-Title", title, "-Text", "Nothing to sign in to", "-Info", info, "-BlockFlag", flag, "-BlockSec", String(blockSec), "-LifeSec", "120"], { stdio: "ignore", windowsHide: true });
+  const started = Date.now();
   for (let i = 0; i < 120 && !fs.existsSync(info); i++) await new Promise((res) => setTimeout(res, 250));
-  const [pid, hwnd] = fs.readFileSync(info, "utf8").trim().split(/\s+/);
-  return { child, pid: Number(pid), hwnd, flag };
+  // the window may still be writing it (EBUSY) or have written only part of it: read until it parses (SPB-241)
+  const deadline = Date.now() + 10000;
+  let last;
+  for (;;) {
+    try { return { child, ...parseWindowInfo(fs.readFileSync(info, "utf8")), flag }; } catch (e) { last = e; }
+    if (Date.now() >= deadline) {
+      await stopChild(child);
+      throw new Error(`the test window's ${info} didn't read as "<pid> <hwnd>" within ${Math.round((Date.now() - started) / 1000)} s ` +
+        `(up to 30 s for it to appear, then 10 s to read it); last: ${last?.message}`);
+    }
+    await new Promise((res) => setTimeout(res, 100));
+  }
 }
+// The window writes "<pid> <hwnd>" and a newline (Set-Content). Without the newline it may be cut off ("4242 98" of
+// "4242 987654"), so only a whole line counts.
+function parseWindowInfo(text) {
+  if (!/\n$/.test(text)) throw new Error(`not a whole line yet: ${JSON.stringify(text)}`);
+  const parts = text.trim().split(/\s+/).filter(Boolean);
+  const [pid, hwnd] = parts;
+  if (parts.length !== 2 || !/^\d+$/.test(pid) || Number(pid) <= 0 || !/^\d+$/.test(hwnd)) throw new Error(`not "<pid> <hwnd>": ${JSON.stringify(parts.join(" "))}`);
+  return { pid: Number(pid), hwnd };
+}
+
+test("the test window's info is read only as a whole \"<pid> <hwnd>\" line (SPB-241)", () => {
+  assert.deepEqual(parseWindowInfo("4242 987654\r\n"), { pid: 4242, hwnd: "987654" });
+  assert.deepEqual(parseWindowInfo("4242 987654\n"), { pid: 4242, hwnd: "987654" });
+  assert.throws(() => parseWindowInfo("4242 98"), /not a whole line yet: "4242 98"/);
+  assert.throws(() => parseWindowInfo(""), /not a whole line yet/);
+  assert.throws(() => parseWindowInfo("garbage\n"), /not "<pid> <hwnd>": "garbage"$/);
+  assert.throws(() => parseWindowInfo("0 5\n"), /not "<pid> <hwnd>"/);
+  assert.throws(() => parseWindowInfo("4242 98 7\n"), /not "<pid> <hwnd>"/);
+});
 
 // runs a script that has uia.ps1 loaded and $W (the test window's element), $Pid2 (its pid), $Flag set; prints $out as JSON
 function ps(w, body) {
@@ -45,8 +76,9 @@ $out | ConvertTo-Json -Compress -Depth 4`;
 
 async function withWindow(blockSec, fn, title) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uia-hung-"));
-  const w = await wpfWindow(dir, blockSec, title);
-  try { return await fn(w); } finally { w.child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  let w;
+  try { w = await wpfWindow(dir, blockSec, title); return await fn(w); }
+  finally { await stopChild(w?.child); removeTemp(dir); }
 }
 
 const giveUp = (k) => `catch { $out.${k} = [ordered]@{ type = $_.Exception.GetType().Name; message = $_.Exception.Message; timeout = Test-UiaTimeout $_; gaveUp = [bool](Test-UiaGaveUp $_); hung = [bool](Test-UiaGaveUp $_).Hung; ms = $sw.ElapsedMilliseconds } }`;

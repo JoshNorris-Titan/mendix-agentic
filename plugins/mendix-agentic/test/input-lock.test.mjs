@@ -42,6 +42,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { removeTemp } from "./temp-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = path.join(ROOT, "skills", "autonomous", "scripts");
@@ -719,10 +720,15 @@ test("revive's close step doubles every quote PowerShell ends a '...' string at,
   const line = s.split("\n").find((l) => l.startsWith("$script:InputLockName"));
   assert.equal(line, "$script:InputLockName = 'x''y‘‘z’’w‚‚v‛‛u'");
   // and PowerShell reads it back as the one string it was
-  const r = ps(`${line.replace("$script:InputLockName", "$v")}\n[IO.File]::WriteAllText('${path.join(os.tmpdir(), "mx-q-probe.txt")}', $v)`);
-  assert.equal(r.code, 0, r.err);
-  assert.equal(fs.readFileSync(path.join(os.tmpdir(), "mx-q-probe.txt"), "utf8"), "x'y‘z’w‚v‛u");
-  fs.rmSync(path.join(os.tmpdir(), "mx-q-probe.txt"), { force: true });
+  // a folder of its own per run, so two runs at once never share the probe file (SPB-238)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-q-probe-"));
+  const probe = path.join(dir, "probe.txt");
+  try {
+    // every quote PowerShell ends a '...' string at is doubled in the path too, curly ones included
+    const r = ps(`${line.replace("$script:InputLockName", "$v")}\n[IO.File]::WriteAllText('${probe.replace(/['‘’‚‛]/g, "$&$&")}', $v)`);
+    assert.equal(r.code, 0, r.err);
+    assert.equal(fs.readFileSync(probe, "utf8"), "x'y‘z’w‚v‛u");
+  } finally { removeTemp(dir); }
 });
 
 test("revive's close step: input lock held by another agent -> nothing is closed", { skip: !win, timeout: 240000 }, async () => {
