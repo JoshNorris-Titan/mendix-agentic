@@ -3,14 +3,14 @@
 
 # Backlog
 
-_239 tickets, 22 open._
+_240 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 10 |
-| in-progress | 12 |
+| in-progress | 13 |
 | done | 182 |
 | cancelled | 35 |
 
@@ -30,6 +30,7 @@ _239 tickets, 22 open._
 | [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
 | [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
 | [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | in-progress | P3 | M |
+| [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | in-progress | P3 |  |
 
 ## Ready to pick up
 
@@ -310,6 +311,7 @@ _cancelled · 0/9 done_
 | [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
 | [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
 | [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | in-progress | P3 | M |
+| [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | in-progress | P3 |  |
 
 ## Closed
 

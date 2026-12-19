@@ -1,3 +1,5 @@
+# FIRST COMMIT'S NUMBERS (0c6a5fe4): 'new' here is that commit's code: the end card read from the whole video, the old
+# wording ('lands X s after its subtitle'), DRIFT_LIMIT 0.05. The final code's recordings are round3-fixture-runs.txt.
 # SPB-240: the line-up test's steps (title card, sign-in, 5 captions, end card) on the stand-in app, recorded with HEAD's suite (base, git archive of d3224368) and this branch (new).
 # duration = the cut .webm; endCueAt = the end card's subtitle start; endCardInVideo = first end-card-coloured frame of the cut video (independent of demo-lib; round 1 has the first frame only); lag = the lag demo-lib cut by; endLag = this branch's end-card lag (n/a: base or screencast). The DRIFT line fires when |lag - endLag| > 0.05.
 # Screencast's end card sits 0.035-0.05 s after its cue on every run: that is the cue's own offset (logged when Node gets the answer), not drift.

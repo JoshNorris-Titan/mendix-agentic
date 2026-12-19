@@ -1,0 +1,13 @@
+// SPB-240 round 3: per recording, the drift figure (lag - endLag), what a viewer sees (end card in the cut video - its
+// cue - 0.04 s, the screencast's own offset on every run), whether DRIFT fired, and the cut video's length.
+import fs from "node:fs";
+for (const f of process.argv.slice(2)) {
+  console.log(`## ${f.split(/[\\/]/).pop()}`);
+  for (const l of fs.readFileSync(f, "utf8").split("\n")) {
+    if (!l.startsWith("{")) continue;
+    const r = JSON.parse(l);
+    const seen = +(r.endCardInVideo.first - r.endCueAt - 0.04).toFixed(3);
+    const drift = typeof r.endLag === "number" ? +(r.lag - r.endLag).toFixed(3) : "n/a";
+    console.log(JSON.stringify({ run: `${r.label}-${r.n}`, lagAt: r.lagAt, drift, seen, fired: r.lines.some((x) => x.startsWith("DRIFT")), duration: r.duration }));
+  }
+}

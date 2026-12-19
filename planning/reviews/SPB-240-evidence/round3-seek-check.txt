@@ -1,0 +1,4 @@
+{"cardAt":7.5,"wholeLag":-0.5,"unsnappedLag":-0.48,"snappedLag":-0.5}
+{"cardAt":7.51,"wholeLag":-0.49,"unsnappedLag":-0.48,"snappedLag":-0.49}
+{"cardAt":7.53,"wholeLag":-0.47,"unsnappedLag":-0.44,"snappedLag":-0.47}
+{"cardAt":7.59,"wholeLag":-0.41,"unsnappedLag":-0.4,"snappedLag":-0.41}

@@ -1,0 +1,4 @@
+// SPB-240 round 3: load for the busy runs, one busy loop per worker for the given seconds
+import { Worker, isMainThread, workerData } from "node:worker_threads";
+if (isMainThread) { const [n, secs] = process.argv.slice(2).map(Number); for (let i = 0; i < n; i++) new Worker(new URL(import.meta.url), { workerData: secs }); }
+else { const end = Date.now() + workerData * 1000; let x = 0; while (Date.now() < end) x += Math.sqrt(x + 1); }

@@ -1,0 +1,112 @@
+# SPB-240 round 3: the final code (this branch's working tree, round-3 fixes in) on the stand-in app, rec240.mjs (round3-rec240.mjs.txt), the line-up test's steps, capture playwright.
+# 'final' = the measured runs; 'load1-3' = the three recordings run at the same time as the busy-recordings round (also the final code, also measured); 'bload1-3' = HEAD's code before SPB-240 (d3224368) under the same three-recorders load, for the length comparison.
+# drift = lag - endLag (what DRIFT compares with 0.1); seen = the end card in the cut video - its subtitle cue - 0.04 s (the screencast's own offset on every run), i.e. the drift a viewer sees, independent of demo-lib; duration = the cut .webm.
+
+# raw lines
+## quiet: CPU load before
+50
+{"label":"final","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.865,"endCardInVideo":{"first":8.88,"settled":8.88},"lag":0.11850000000000005,"lagAt":"card fade","flashLag":0.097,"endLag":0.09299999999999908,"lines":["CHECKS OK"]}
+{"label":"final","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.883,"endCardInVideo":{"first":8.88,"settled":8.88},"lag":0.08950000000000014,"lagAt":"card fade","flashLag":0.116,"endLag":0.0909999999999993,"lines":["CHECKS OK"]}
+{"label":"final","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.887,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.10500000000000043,"lagAt":"card fade","flashLag":0.112,"endLag":0.08300000000000018,"lines":["CHECKS OK"]}
+{"label":"final","capture":"playwright","n":4,"duration":12.2,"endCueAt":8.863,"endCardInVideo":{"first":8.88,"settled":8.88},"lag":0.125,"lagAt":"card fade","flashLag":0.124,"endLag":0.11899999999999977,"lines":["CHECKS OK"]}
+## quiet: CPU load after
+9
+## busy: 6 busy-loop workers (burn.mjs, one per core) started 5 s before; CPU load before
+81
+{"label":"final","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.881,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.07899999999999974,"lagAt":"card fade","flashLag":0.11000000000000001,"endLag":0.060999999999999055,"lines":["CHECKS OK"]}
+{"label":"final","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.864,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.27249999999999996,"lagAt":"card fade","flashLag":0.198,"endLag":0.22299999999999964,"lines":["CHECKS OK"]}
+{"label":"final","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.886,"endCardInVideo":{"first":9,"settled":9},"lag":0.09350000000000014,"lagAt":"card fade","flashLag":0.114,"endLag":0,"lines":["CHECKS OK"]}
+## busy: CPU load after
+100
+## busy (recordings): 3 other rec240.mjs processes recording with Playwright at the same time (load1-3, 5 runs each) and burn.mjs's 6 workers, as SPB-236's other full runs did; CPU load before
+91
+{"label":"final","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.892,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.09799999999999986,"lagAt":"card fade","flashLag":0.066,"endLag":0.06200000000000072,"lines":["CHECKS OK"]}
+{"label":"final","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.866,"endCardInVideo":{"first":8.96,"settled":8.96},"lag":0.08950000000000014,"lagAt":"card fade","flashLag":0.093,"endLag":-0.017000000000000348,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.107 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"final","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.874,"endCardInVideo":{"first":9.04,"settled":9.04},"lag":0.09050000000000002,"lagAt":"card fade","flashLag":0.089,"endLag":-0.08000000000000007,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.171 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+## busy (recordings): CPU load after
+100
+## load1.txt
+{"label":"load1","capture":"playwright","n":1,"duration":12.24,"endCueAt":8.906,"endCardInVideo":{"first":8.96,"settled":8.96},"lag":0.06350000000000033,"lagAt":"card fade","flashLag":0.086,"endLag":0.0019999999999997797,"lines":["CHECKS OK"]}
+{"label":"load1","capture":"playwright","n":2,"duration":12.16,"endCueAt":8.853,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.0794999999999999,"lagAt":"card fade","flashLag":0.094,"endLag":0.018000000000000682,"lines":["CHECKS OK"]}
+{"label":"load1","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.881,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.05799999999999983,"lagAt":"card fade","flashLag":0.098,"endLag":0.016000000000000014,"lines":["CHECKS OK"]}
+{"label":"load1","capture":"playwright","n":4,"duration":12.2,"endCueAt":8.88,"endCardInVideo":{"first":9.08,"settled":9.08},"lag":0.026499999999999524,"lagAt":"card fade","flashLag":0.11100000000000002,"endLag":-0.16999999999999948,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.197 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load1","capture":"playwright","n":5,"duration":12.24,"endCueAt":8.901,"endCardInVideo":{"first":9.16,"settled":9.16},"lag":-0.01100000000000012,"lagAt":"card settled","flashLag":0.13299999999999998,"endLag":-0.238,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.227 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+## load2.txt
+{"label":"load2","capture":"playwright","n":1,"duration":12.16,"endCueAt":8.853,"endCardInVideo":{"first":9.04,"settled":9.04},"lag":-0.19700000000000006,"lagAt":"card settled","flashLag":0.101,"endLag":-0.3759999999999999,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.179 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load2","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.876,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.07599999999999962,"lagAt":"card fade","flashLag":0.09,"endLag":0.03699999999999992,"lines":["CHECKS OK"]}
+{"label":"load2","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.889,"endCardInVideo":{"first":9,"settled":9},"lag":0.028500000000000192,"lagAt":"card fade","flashLag":0.094,"endLag":-0.0779999999999994,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.107 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load2","capture":"playwright","n":4,"duration":12.2,"endCueAt":8.863,"endCardInVideo":{"first":9.12,"settled":9.12},"lag":0.009000000000000341,"lagAt":"card settled","flashLag":0.10200000000000001,"endLag":-0.22999999999999998,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.239 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load2","capture":"playwright","n":5,"duration":12.2,"endCueAt":8.874,"endCardInVideo":{"first":9.24,"settled":9.24},"lag":-0.033500000000000085,"lagAt":"card fade","flashLag":0.087,"endLag":-0.3889999999999998,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.356 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+## load3.txt
+{"label":"load3","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.892,"endCardInVideo":{"first":9.12,"settled":9.12},"lag":-0.11399999999999988,"lagAt":"card settled","flashLag":0.098,"endLag":-0.3349999999999995,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.221 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load3","capture":"playwright","n":2,"duration":12.12,"endCueAt":8.793,"endCardInVideo":{"first":8.84,"settled":8.84},"lag":-0.025499999999999634,"lagAt":"card fade","flashLag":0.097,"endLag":-0.06700000000000106,"lines":["CHECKS OK"]}
+{"label":"load3","capture":"playwright","n":3,"duration":12.24,"endCueAt":8.892,"endCardInVideo":{"first":9,"settled":9},"lag":0.06600000000000028,"lagAt":"card fade","flashLag":0.099,"endLag":-0.06100000000000039,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.127 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load3","capture":"playwright","n":4,"duration":12.24,"endCueAt":8.896,"endCardInVideo":{"first":9.08,"settled":9.08},"lag":0.04400000000000048,"lagAt":"card fade","flashLag":0.1,"endLag":-0.15599999999999925,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.200 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+{"label":"load3","capture":"playwright","n":5,"duration":12.2,"endCueAt":8.852,"endCardInVideo":{"first":9.44,"settled":9.44},"lag":-0.03849999999999998,"lagAt":"card fade","flashLag":0.134,"endLag":-0.6360000000000001,"lines":["DRIFT: Playwright's recorder drifted during this recording: the end card is about 0.598 s later in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" }).","CHECKS OK"]}
+## bload1.txt (base code)
+{"label":"bload1","capture":"playwright","n":1,"duration":12.2,"endCueAt":8.889,"endCardInVideo":{"first":9.2,"settled":9.2},"lag":0.03999999999999959,"lagAt":"card settled","flashLag":0.1,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload1","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.868,"endCardInVideo":{"first":9,"settled":9},"lag":0.0990000000000002,"lagAt":"card fade","flashLag":0.099,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload1","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.855,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.01049999999999951,"lagAt":"card fade","flashLag":0.14999999999999997,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload1","capture":"playwright","n":4,"duration":12.2,"endCueAt":8.887,"endCardInVideo":{"first":9.12,"settled":9.12},"lag":0.054999999999999716,"lagAt":"card settled","flashLag":0.101,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload1","capture":"playwright","n":5,"duration":12.2,"endCueAt":8.876,"endCardInVideo":{"first":8.96,"settled":8.96},"lag":0.03299999999999992,"lagAt":"card fade","flashLag":0.099,"endLag":"n/a","lines":["CHECKS OK"]}
+## bload2.txt (base code)
+{"label":"bload2","capture":"playwright","n":1,"duration":12.24,"endCueAt":8.91,"endCardInVideo":{"first":9.2,"settled":9.2},"lag":0.07099999999999973,"lagAt":"card fade","flashLag":0.10700000000000001,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload2","capture":"playwright","n":2,"duration":12.2,"endCueAt":8.889,"endCardInVideo":{"first":9.16,"settled":9.16},"lag":0.005999999999999783,"lagAt":"card settled","flashLag":0.134,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload2","capture":"playwright","n":3,"duration":12.2,"endCueAt":8.882,"endCardInVideo":{"first":9.16,"settled":9.16},"lag":0.07299999999999995,"lagAt":"card settled","flashLag":0.141,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload2","capture":"playwright","n":4,"duration":12.2,"endCueAt":8.876,"endCardInVideo":{"first":9,"settled":9},"lag":-0.023999999999999577,"lagAt":"card fade","flashLag":0.07899999999999999,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload2","capture":"playwright","n":5,"duration":12.24,"endCueAt":8.897,"endCardInVideo":{"first":9.04,"settled":9.04},"lag":0.07699999999999996,"lagAt":"card fade","flashLag":0.137,"endLag":"n/a","lines":["CHECKS OK"]}
+## bload3.txt (base code)
+{"label":"bload3","capture":"playwright","n":1,"duration":12.24,"endCueAt":8.9,"endCardInVideo":{"first":9.04,"settled":9.04},"lag":0.009500000000000064,"lagAt":"card fade","flashLag":0.094,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload3","capture":"playwright","n":2,"duration":12.24,"endCueAt":8.898,"endCardInVideo":{"first":8.96,"settled":8.96},"lag":0.05650000000000066,"lagAt":"card fade","flashLag":0.1,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload3","capture":"playwright","n":3,"duration":12.24,"endCueAt":8.9,"endCardInVideo":{"first":8.92,"settled":8.92},"lag":0.1365000000000003,"lagAt":"card fade","flashLag":0.129,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload3","capture":"playwright","n":4,"duration":12.24,"endCueAt":8.903,"endCardInVideo":{"first":9.08,"settled":9.08},"lag":0.018000000000000238,"lagAt":"card settled","flashLag":0.00899999999999998,"endLag":"n/a","lines":["CHECKS OK"]}
+{"label":"bload3","capture":"playwright","n":5,"duration":12.2,"endCueAt":8.898,"endCardInVideo":{"first":9.12,"settled":9.12},"lag":-0.019000000000000128,"lagAt":"card fade","flashLag":0.087,"endLag":"n/a","lines":["CHECKS OK"]}
+
+# summary
+## round3.txt
+{"run":"final-1","lagAt":"card fade","drift":0.026,"seen":-0.025,"fired":false,"duration":12.2}
+{"run":"final-2","lagAt":"card fade","drift":-0.001,"seen":-0.043,"fired":false,"duration":12.2}
+{"run":"final-3","lagAt":"card fade","drift":0.022,"seen":-0.007,"fired":false,"duration":12.2}
+{"run":"final-4","lagAt":"card fade","drift":0.006,"seen":-0.023,"fired":false,"duration":12.2}
+{"run":"final-1","lagAt":"card fade","drift":0.018,"seen":-0.001,"fired":false,"duration":12.2}
+{"run":"final-2","lagAt":"card fade","drift":0.05,"seen":0.016,"fired":false,"duration":12.2}
+{"run":"final-3","lagAt":"card fade","drift":0.094,"seen":0.074,"fired":false,"duration":12.2}
+{"run":"final-1","lagAt":"card fade","drift":0.036,"seen":-0.012,"fired":false,"duration":12.2}
+{"run":"final-2","lagAt":"card fade","drift":0.107,"seen":0.054,"fired":true,"duration":12.2}
+{"run":"final-3","lagAt":"card fade","drift":0.171,"seen":0.126,"fired":true,"duration":12.2}
+## load1.txt
+{"run":"load1-1","lagAt":"card fade","drift":0.062,"seen":0.014,"fired":false,"duration":12.24}
+{"run":"load1-2","lagAt":"card fade","drift":0.061,"seen":0.027,"fired":false,"duration":12.16}
+{"run":"load1-3","lagAt":"card fade","drift":0.042,"seen":-0.001,"fired":false,"duration":12.2}
+{"run":"load1-4","lagAt":"card fade","drift":0.196,"seen":0.16,"fired":true,"duration":12.2}
+{"run":"load1-5","lagAt":"card settled","drift":0.227,"seen":0.219,"fired":true,"duration":12.24}
+## load2.txt
+{"run":"load2-1","lagAt":"card settled","drift":0.179,"seen":0.147,"fired":true,"duration":12.16}
+{"run":"load2-2","lagAt":"card fade","drift":0.039,"seen":0.004,"fired":false,"duration":12.2}
+{"run":"load2-3","lagAt":"card fade","drift":0.106,"seen":0.071,"fired":true,"duration":12.2}
+{"run":"load2-4","lagAt":"card settled","drift":0.239,"seen":0.217,"fired":true,"duration":12.2}
+{"run":"load2-5","lagAt":"card fade","drift":0.355,"seen":0.326,"fired":true,"duration":12.2}
+## load3.txt
+{"run":"load3-1","lagAt":"card settled","drift":0.221,"seen":0.188,"fired":true,"duration":12.2}
+{"run":"load3-2","lagAt":"card fade","drift":0.042,"seen":0.007,"fired":false,"duration":12.12}
+{"run":"load3-3","lagAt":"card fade","drift":0.127,"seen":0.068,"fired":true,"duration":12.24}
+{"run":"load3-4","lagAt":"card fade","drift":0.2,"seen":0.144,"fired":true,"duration":12.24}
+{"run":"load3-5","lagAt":"card fade","drift":0.598,"seen":0.548,"fired":true,"duration":12.2}
+## bload1.txt
+{"run":"bload1-1","lagAt":"card settled","drift":"n/a","seen":0.271,"fired":false,"duration":12.2}
+{"run":"bload1-2","lagAt":"card fade","drift":"n/a","seen":0.092,"fired":false,"duration":12.2}
+{"run":"bload1-3","lagAt":"card fade","drift":"n/a","seen":0.025,"fired":false,"duration":12.2}
+{"run":"bload1-4","lagAt":"card settled","drift":"n/a","seen":0.193,"fired":false,"duration":12.2}
+{"run":"bload1-5","lagAt":"card fade","drift":"n/a","seen":0.044,"fired":false,"duration":12.2}
+## bload2.txt
+{"run":"bload2-1","lagAt":"card fade","drift":"n/a","seen":0.25,"fired":false,"duration":12.24}
+{"run":"bload2-2","lagAt":"card settled","drift":"n/a","seen":0.231,"fired":false,"duration":12.2}
+{"run":"bload2-3","lagAt":"card settled","drift":"n/a","seen":0.238,"fired":false,"duration":12.2}
+{"run":"bload2-4","lagAt":"card fade","drift":"n/a","seen":0.084,"fired":false,"duration":12.2}
+{"run":"bload2-5","lagAt":"card fade","drift":"n/a","seen":0.103,"fired":false,"duration":12.24}
+## bload3.txt
+{"run":"bload3-1","lagAt":"card fade","drift":"n/a","seen":0.1,"fired":false,"duration":12.24}
+{"run":"bload3-2","lagAt":"card fade","drift":"n/a","seen":0.022,"fired":false,"duration":12.24}
+{"run":"bload3-3","lagAt":"card fade","drift":"n/a","seen":-0.02,"fired":false,"duration":12.24}
+{"run":"bload3-4","lagAt":"card settled","drift":"n/a","seen":0.137,"fired":false,"duration":12.24}
+{"run":"bload3-5","lagAt":"card fade","drift":"n/a","seen":0.182,"fired":false,"duration":12.2}

@@ -1,0 +1,16 @@
+// SPB-240 round 3: the end card's window read from an unsnapped s0 (the round-2 code) vs a whole-second s0 (now) vs the whole video.
+import { spawnSync } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const P = (f) => pathToFileURL(path.join(process.argv[2], f)).href;
+const { findFullFfmpeg } = await import(P("skills/screen-demo/scripts/lib/ffmpeg.mjs"));
+const { cardLag, cardLagIn } = await import(P("skills/screen-demo/scripts/lib/capture.mjs"));
+const ff = findFullFfmpeg(process.env), dir = fs.mkdtempSync(path.join(os.tmpdir(), "sd240s-")), file = path.join(dir, "end.webm");
+spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=0xf0f2f5:s=320x180:r=25:d=8", "-f", "lavfi", "-i", "color=c=0x1e3e78:s=320x180:r=25:d=4", "-filter_complex", "[0][1]concat=n=2:v=1[v]", "-map", "[v]", "-c:v", "libvpx", "-b:v", "500k", file]);
+const end = { before: 1.0, after: 2.0 };
+for (const cardAt of [7.5, 7.51, 7.53, 7.59]) {
+  const s0 = cardAt - end.before - 1;
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-ss", s0.toFixed(3), "-t", String(cardAt - s0 + 3.5), "-i", file, "-vf", "fps=50,scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 24 });
+  const old = cardLagIn(r.stdout, cardAt - s0, end);
+  const whole = cardLag(ff, file, cardAt, end), now = cardLag(ff, file, cardAt, { ...end, seek: true });
+  console.log(JSON.stringify({ cardAt, wholeLag: +whole.lag.toFixed(3), unsnappedLag: +old.lag.toFixed(3), snappedLag: +now.lag.toFixed(3) }));
+}
+fs.rmSync(dir, { recursive: true, force: true });
