@@ -322,6 +322,12 @@ async function settingsDb(port) {
 }
 const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
 const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
+// Removes a guard test's temp LOCALAPPDATA. Under load a file in it can still be held open for a moment (EPERM/EBUSY),
+// so it retries, and a folder that still won't go is left in %TEMP% rather than failing the test (SPB-239).
+function removeTemp(dir) {
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
+  catch (e) { console.error(`left ${dir} in place: ${e.code || e.message}`); }
+}
 function guard(dir, args) {
   const child = spawn(process.execPath, ["--no-warnings", GUARD, ...args.map(String)], { env: { ...process.env, LOCALAPPDATA: dir }, windowsHide: true });
   return { child, done: finished(child) };
@@ -351,7 +357,7 @@ test("the port guard puts the port back, through a busy database, and stops once
   } finally {
     try { busy.close(); } catch {}
     server?.close();
-    fs.rmSync(dir, { recursive: true, force: true });
+    removeTemp(dir);
   }
 });
 
@@ -371,7 +377,7 @@ test("the port guard stops when its launcher is gone, and gives up at its limit"
     const limit = await guard(dir, ["11.17.0", port, 2]).done;
     assert.equal(limit.code, 1, limit.out);
     assert.match(limit.out, /gave up after 2 s and 0 rewrite/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { removeTemp(dir); }
 });
 
 test("the port guard never creates a missing Settings.sqlite", { timeout: 30000 }, async () => {
@@ -382,7 +388,7 @@ test("the port guard never creates a missing Settings.sqlite", { timeout: 30000 
     assert.match(r.out, /nothing to guard/);
     assert.equal(fs.existsSync(path.join(dir, "Mendix", "Settings.sqlite")), false);
     assert.equal(fs.existsSync(path.join(dir, "Mendix")), false);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { removeTemp(dir); }
 });
 
 test("the launch waits for the version lock only briefly under the input lock, and revive's timeout outlasts the whole reopen", { timeout: 60000 }, async () => {
