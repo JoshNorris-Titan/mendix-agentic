@@ -1,0 +1,11 @@
+✔ every js example in the screen-demo docs parses, imports the library, uses real helpers and saves nothing on a deployed environment (SPB-175) (1445.6416ms)
+✔ the checks catch what the old examples did wrong (SPB-175) (197.179ms)
+✔ writing-a-demo.md lists the whole look-only word list, as the library has it (SPB-175) (2.2829ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1915.7597

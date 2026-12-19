@@ -1,0 +1,10 @@
+# SPB-240 round 2: the fixture runs (fixture-runs.txt, this branch, Playwright) re-scored with DRIFT_LIMIT 0.1 (no new recordings)
+## round 1: CPU load 94% at the start (other agents' runs going)
+{"n":1,"lag":-0.001,"endLag":-0.114,"diff":0.113,"fires":true,"duration":12.2}
+{"n":2,"lag":0.024,"endLag":-0.155,"diff":0.179,"fires":true,"duration":12.2}
+{"n":3,"lag":0.05,"endLag":-0.064,"diff":0.114,"fires":true,"duration":12.2}
+## round 2: quiet machine (CPU load % before and after on the first and last line)
+{"n":1,"lag":0.115,"endLag":0.067,"diff":0.047,"fires":false,"duration":12.2}
+{"n":2,"lag":0.09,"endLag":0.015,"diff":0.075,"fires":false,"duration":12.2}
+{"n":3,"lag":0.099,"endLag":0.063,"diff":0.036,"fires":false,"duration":12.16}
+{"n":4,"lag":0.11,"endLag":0.081,"diff":0.029,"fires":false,"duration":12.16}

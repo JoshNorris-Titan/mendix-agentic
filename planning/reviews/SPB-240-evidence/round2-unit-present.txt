@@ -1,0 +1,28 @@
+✔ kinds: proof by default; demo and tutorial; anything else refused (SPB-160) (3.0659ms)
+✔ folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160) (10.6819ms)
+✔ sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163) (1.1044ms)
+✔ captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159) (0.7363ms)
+✔ subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159) (1.0455ms)
+✔ masks and the test-data scan (SPB-161) (4.9684ms)
+✔ checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162) (99.3939ms)
+✔ the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163) (1.0748ms)
+✔ the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163) (5.8514ms)
+✔ reels: their own spec or a deployment-summary spec; one size for every part (SPB-164) (2.3192ms)
+✔ helpers: exact text matching and paths with or without a slash (SPB-156) (0.6054ms)
+✔ an old copy of the library is named, a source checkout or the newest is not (SPB-160) (0.7301ms)
+✔ the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174) (0.5779ms)
+✔ the screencast's frames are cut on their own clock (SPB-177) (0.6567ms)
+✔ the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211) (0.2922ms)
+✔ Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211) (22.5093ms)
+✔ Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240) (0.5188ms)
+✔ Playwright's recorder: the drift check runs only against a start lag that was measured, never the RECORDER_LAG guess (SPB-240) (18.8753ms)
+✔ Playwright's recorder: the end card (no fade) is found up to 2 s late with the end card's window (SPB-240) (1.4873ms)
+✔ Playwright's recorder: the end card's lag read from its window alone matches the whole video's read (SPB-240) (13242.9286ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13987.7084
