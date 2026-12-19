@@ -4,3 +4,15 @@ $ node --test plugins/mendix-agentic/test/uia-hung.test.mjs   (copy 1 of 2, star
 check: 1.81 ms a call; a whole Find-Uia of the window: 11.98 ms
 ✔ a responding window: Find-Uia finds as before, and the check costs a few milliseconds a search (2406.0157ms)
 ✔ a polling loop that starts while the window isn't responding waits it out and finds the window (SPB-228 review) (14018.8289ms)
+✔ a window not responding for longer than the wait: Find-Uia gives up with UiaGaveUpException (Hung), for the window, an element in it, the desktop by pid, a menu and a nested search (18278.2306ms)
+✔ a window that stops responding during the search: Find-Uia throws that answer away, waits, and searches again (25073.4924ms)
+✔ a Find-Uia inside another one's filter waits no longer than the outer search's deadline, and it is restored after (9875.9368ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76520.5695
+exit 0

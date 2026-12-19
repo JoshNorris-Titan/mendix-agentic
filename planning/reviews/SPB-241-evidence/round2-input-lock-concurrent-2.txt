@@ -1,0 +1,28 @@
+$ node --test plugins/mendix-agentic/test/input-lock.test.mjs   (copy 2 of 2, started together)
+✔ input-lock.ps1 is the shared mutex and defines functions only (2.5114ms)
+✔ the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash (0.9032ms)
+✔ ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fronts check it first (3.6239ms)
+✔ every file in the plugin that drives Studio Pro is listed, and each listing holds (175.7051ms)
+✔ the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (39.2038ms)
+✔ the rule's own check catches every form the old check missed, before the lock, and passes it after (1.7027ms)
+✔ the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (0.5514ms)
+✔ the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (0.2738ms)
+✔ the scan sees an unlisted file's other ways to start or stop Studio Pro, in every scanned file type (review round 2) (0.5726ms)
+✔ the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (0.2242ms)
+✔ Assert-UiInputLock refuses while another process holds the mutex, then takes it once free (2766.9871ms)
+✔ a failure that isn't another agent holding the lock is reported as itself (359.4287ms)
+✔ an entry script's finally releases the lock however it ends, so the next Enter isn't Abandoned (3621.4403ms)
+✔ the order check judges the main body: a helper defined above it may drive Studio Pro, a lock inside one doesn't count (0.3274ms)
+✔ revive's close step takes the lock before it closes or kills anything and releases it after (0.2706ms)
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (269.7553ms)
+✔ revive's close step: input lock held by another agent -> nothing is closed (925.6959ms)
+✔ revive's close step: lock free -> it closes (here force-stops) the target and releases the lock (5237.6705ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13542.2552
+exit 0

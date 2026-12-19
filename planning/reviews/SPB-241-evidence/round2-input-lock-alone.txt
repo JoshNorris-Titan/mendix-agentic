@@ -1,0 +1,28 @@
+$ node --test plugins/mendix-agentic/test/input-lock.test.mjs
+✔ input-lock.ps1 is the shared mutex and defines functions only (2.4517ms)
+✔ the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash (0.8368ms)
+✔ ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fronts check it first (3.2231ms)
+✔ every file in the plugin that drives Studio Pro is listed, and each listing holds (153.5746ms)
+✔ the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (34.1837ms)
+✔ the rule's own check catches every form the old check missed, before the lock, and passes it after (1.6181ms)
+✔ the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (0.3989ms)
+✔ the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (0.2553ms)
+✔ the scan sees an unlisted file's other ways to start or stop Studio Pro, in every scanned file type (review round 2) (0.4344ms)
+✔ the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (0.193ms)
+✔ Assert-UiInputLock refuses while another process holds the mutex, then takes it once free (1118.1639ms)
+✔ a failure that isn't another agent holding the lock is reported as itself (316.5868ms)
+✔ an entry script's finally releases the lock however it ends, so the next Enter isn't Abandoned (3341.3048ms)
+✔ the order check judges the main body: a helper defined above it may drive Studio Pro, a lock inside one doesn't count (0.3363ms)
+✔ revive's close step takes the lock before it closes or kills anything and releases it after (0.2621ms)
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (255.8864ms)
+✔ revive's close step: input lock held by another agent -> nothing is closed (757.2372ms)
+✔ revive's close step: lock free -> it closes (here force-stops) the target and releases the lock (5109.1132ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11191.8274
+exit 0
