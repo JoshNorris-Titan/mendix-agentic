@@ -103,18 +103,32 @@ export const RECORDER_LAG = 0.14;
  * for a moment (it is cut off with the sign-in) at markerAt, seconds on the steps' clock; the first magenta frame of
  * the video says where that landed. Returns seconds (0 to 1), or RECORDER_LAG when there is no flash to find.
  */
-export function recorderLag(ff, file, markerAt, { fps = 50, within = 120 } = {}) {
-  if (!ff || !(markerAt >= 0)) return RECORDER_LAG;
+export function recorderLag(ff, file, markerAt, opts = {}) {
+  return flashLag(ff, file, markerAt, opts).lag;
+}
+
+/**
+ * recorderLag, saying whether the flash was found: { lag, found }. found is false when RECORDER_LAG stands in (no
+ * marker, no ffmpeg, no flash in the video, or a lag outside 0 to 1 s); SPB-240's drift check needs a measured lag.
+ */
+export function flashLag(ff, file, markerAt, { fps = 50, within = 120 } = {}) {
+  const guess = { lag: RECORDER_LAG, found: false };
+  if (!ff || !(markerAt >= 0)) return guess;
   const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-t", String(Math.min(within, markerAt + 5)), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
-  if (r.status !== 0 || !r.stdout?.length) return RECORDER_LAG;
-  for (let i = 0; i * 3 + 2 < r.stdout.length; i++) {
-    const [red, green, blue] = r.stdout.subarray(i * 3, i * 3 + 3);
+  if (r.status !== 0 || !r.stdout?.length) return guess;
+  return flashLagIn(r.stdout, markerAt, { fps });
+}
+
+/** flashLag's search over rgb24 1x1 frames (pure, for the tests): the first magenta frame. */
+export function flashLagIn(rgb, markerAt, { fps = 50 } = {}) {
+  for (let i = 0; i * 3 + 2 < rgb.length; i++) {
+    const [red, green, blue] = rgb.subarray(i * 3, i * 3 + 3);
     if (red > 200 && blue > 200 && green < 80) {
       const lag = markerAt - i / fps;
-      return lag >= 0 && lag <= 1 ? lag : RECORDER_LAG;
+      return lag >= 0 && lag <= 1 ? { lag, found: true } : { lag: RECORDER_LAG, found: false };
     }
   }
-  return RECORDER_LAG;
+  return { lag: RECORDER_LAG, found: false };
 }
 
 /**
@@ -124,11 +138,15 @@ export function recorderLag(ff, file, markerAt, { fps = 50, within = 120 } = {})
  * (cardFrom: where the settled card starts in the video; from: "fade" or "settled", where the lag was timed), or null
  * when the card isn't found where it can be (the caller keeps the flash's lag).
  */
-export function cardLag(ff, file, cardAt, { fps = 50, fadeAt = null, before = 1.5, after = 1.0 } = {}) {
+export function cardLag(ff, file, cardAt, { fps = 50, fadeAt = null, before = 1.5, after = 1.0, seek = false } = {}) {
   if (!ff || !(cardAt > 0)) return null;
-  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-t", String(cardAt + after + 1.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
+  // seek (the end card, SPB-240): decode only the window (from a second before it), not the video from its start;
+  // times in the window are counted from s0 and put back after. The title card keeps the whole-video read it had.
+  const s0 = seek ? Math.max(0, cardAt - before - 1) : 0;
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", ...(s0 > 0 ? ["-ss", s0.toFixed(3)] : []), "-t", String(cardAt - s0 + after + 1.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
   if (r.status !== 0 || !r.stdout?.length) return null;
-  return cardLagIn(r.stdout, cardAt, { fps, fadeAt, before, after });
+  const got = cardLagIn(r.stdout, cardAt - s0, { fps, fadeAt: fadeAt !== null ? fadeAt - s0 : null, before, after });
+  return got && { ...got, cardFrom: got.cardFrom + s0 };
 }
 
 /**
@@ -202,23 +220,38 @@ export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null, befor
 }
 
 /**
+ * The lag the cut is moved by, and whether it was measured (SPB-240): the title card's when it was found (atCard,
+ * cardLag's answer), else the flash's ({ lag, found }, flashLag's answer). measured is false when the flash's
+ * RECORDER_LAG guess stands in, and the drift check then says nothing (a guess against a measurement is not drift).
+ */
+export function startLagOf(atCard, flash) {
+  if (atCard) return { lag: atCard.lag, at: `card ${atCard.from}`, measured: true };
+  return { lag: flash.lag, at: flash.found ? "flash" : "guess", measured: Boolean(flash.found) };
+}
+
+/**
  * Playwright's recorder drifts later through a recording on a busy machine (SPB-236, SPB-240): Playwright 1.61.1's
  * FfmpegVideoRecorder drops a frame stamped earlier than the one before but still makes it the last frame, and the next
  * frame repeats it over slots already written, so everything after lands later in the video (0.4 to 0.9 s by the end
- * card under load). The cut is moved by the lag measured where the video starts (startLag, seconds the recorder runs
- * behind the steps' clock); endLag is the same, measured at the end card. A line that says the subtitles may drift when
- * the two differ by more than `limit` (the line-up test's 0.05 s), else "". Nothing about the video changes: the
- * screencast capture (the default) places frames by their own stamps and doesn't drift. endLag null (the end card not
- * found) says nothing.
+ * card under load). startLag: the lag the cut was moved by (seconds the recorder runs behind the steps' clock), null
+ * when it wasn't measured (startLagOf); endLag: the same, measured at the end card, null when the card wasn't found.
+ * A line saying the subtitles may drift when the two differ by more than `limit`, else "". On the fixture a quiet
+ * machine gave 0.03 to 0.075 s (the start's measurement is good to about 0.04 s, a 25 fps frame), a busy one 0.11 s
+ * and up, SPB-236's 0.4 to 0.9 s: 0.1 s keeps quiet runs quiet. Nothing about the video changes: the screencast
+ * capture (the default) places frames by their own stamps and doesn't drift. from: where capture "playwright" came
+ * from ("option": startDemo's, "project": mendix-project.json's screenDemo.capture, "fallback": the screencast
+ * didn't start), for the advice.
  */
-export const DRIFT_LIMIT = 0.05;
-export function recorderDrift(startLag, endLag, { limit = DRIFT_LIMIT, fallback = false } = {}) {
+export const DRIFT_LIMIT = 0.1;
+export function recorderDrift(startLag, endLag, { limit = DRIFT_LIMIT, from = "option" } = {}) {
   if (!Number.isFinite(startLag) || !Number.isFinite(endLag)) return "";
   const d = startLag - endLag;
   if (!(Math.abs(d) > limit)) return "";
-  const how = d > 0 ? `${d.toFixed(2)} s after` : `${(-d).toFixed(2)} s before`;
-  const fix = fallback
-    ? "the screencast capture, which doesn't drift, didn't start on this run (see CAPTURE); record again when it does"
-    : "the screencast capture doesn't drift: record again without capture: \"playwright\"";
-  return `DRIFT: Playwright's recorder drifted during this recording: the end card lands ${how} its subtitle, though the start lines up, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; ${fix}.`;
+  // rounded up, so a value over the limit never reads as the limit
+  const how = `${(Math.ceil(Math.abs(d) * 1000 - 1e-6) / 1000).toFixed(3)} s ${d > 0 ? "later" : "earlier"}`;
+  const fix = {
+    fallback: "the screencast capture, which doesn't drift, didn't start on this run (see CAPTURE); record again when it does",
+    project: "the screencast capture doesn't drift: this project's mendix-project.json sets screenDemo.capture to \"playwright\"; set it to \"screencast\" (or remove it) and record again",
+  }[from] ?? "the screencast capture doesn't drift: record again without startDemo({ capture: \"playwright\" })";
+  return `DRIFT: Playwright's recorder drifted during this recording: the end card is about ${how} in the video than the start's timing predicts, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; ${fix}.`;
 }

@@ -255,9 +255,11 @@ dot) also gets a still of just that part (`d.shot(file, { target })`).
 - **CAPTURE**: the browser's frames couldn't be had, so Playwright's recorder made this video (less
   sharp). **NO VIDEO**: nothing was drawn, or the frames couldn't be encoded (they are kept in the
   `raw-<name>\frames` folder); run again with `startDemo({ capture: "playwright" })`.
-- **DRIFT** (Playwright's recorder only): the end card landed more than 0.05 s off where the start
-  says it should, so the subtitles drift from the picture towards the end. The video is unchanged.
-  Record again with the screencast capture (the default), or on a quieter machine.
+- **DRIFT** (Playwright's recorder only): the end card is more than 0.1 s off where the start's
+  timing puts it, so the subtitles drift from the picture towards the end. The video is unchanged.
+  Record again with the screencast capture (the default: drop `capture: "playwright"` from
+  `startDemo`, or from the project's `screenDemo.capture`, whichever the line names), or on a
+  quieter machine.
 - **NOT REPLACED**: the last video of that name is open in a player; this one was saved beside it
   under the name the line gives. Close the player.
 - **HIDE SKIPPED**: a `hide` entry isn't a valid CSS selector; the others still apply. Fix it.
