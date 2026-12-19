@@ -1,0 +1,11 @@
+$ node --test plugins/mendix-agentic/test/*.test.mjs   (at 787c1477, SPB-242 + SPB-243; DESKTOP-7AKO0SC, 2026-12-19T00:22:02-06:00)
+ℹ tests 1092
+ℹ suites 0
+ℹ pass 1086
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 873824.2708
+skipped: 6 Playwright page tests (Playwright not installed here)
+(nested-sign-in: Rebase window named this run)
