@@ -12,7 +12,7 @@ import {
   toVtt, chaptersVtt, stepsMarkdown, parseMasks, applyMasks, testDataIn, analyseFrames, checkLines,
   teachingLines, uncaptioned, MAX_HOLD,
 } from "../skills/screen-demo/scripts/lib/present.mjs";
-import { framesBetween, concatList, encodeArgs, cardLagIn, isCardColour } from "../skills/screen-demo/scripts/lib/capture.mjs";
+import { framesBetween, concatList, encodeArgs, cardLagIn, isCardColour, recorderDrift, DRIFT_LIMIT } from "../skills/screen-demo/scripts/lib/capture.mjs";
 import { cutArgs } from "../skills/screen-demo/scripts/trim.mjs";
 import { fullFfmpegPath, mp4Args, gifArgs, ffmpegInstallHint } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
 import { reelPlan, joinFilter, sideFilter } from "../skills/screen-demo/scripts/reel.mjs";
@@ -275,4 +275,44 @@ test("Playwright's recorder: the lag is measured at the title card, where the ca
   // the card already up before the window opens (the recorder more than 1.5 s behind): no answer, not about 1.5
   assert.equal(cardLagIn(video(1.2), 3.0), null);
   assert.equal(cardLagIn(Buffer.from(Array(300).fill(page).flat()), 3.0), null);
+});
+
+test("Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240)", () => {
+  assert.equal(DRIFT_LIMIT, 0.05);
+  // clean: the same lag at both ends, or within the line-up test's 0.05 s either way (a 25 fps frame is 0.04 s)
+  for (const [start, end] of [[0.1, 0.1], [0.12, 0.08], [0.08, 0.12], [-0.03, 0.01], [0.14, 0.0901]]) {
+    assert.equal(recorderDrift(start, end), "", `${start} / ${end}`);
+  }
+  // drifted, as SPB-236 measured under load (the lag used for the cut, then the end card's): the end lands later
+  for (const [start, end, by] of [[-0.026, -0.433, "0.41"], [0.001, -0.578, "0.58"], [-0.454, -0.925, "0.47"], [0.1, 0.04, "0.06"]]) {
+    const line = recorderDrift(start, end);
+    assert.match(line, /^DRIFT: Playwright's recorder drifted/, `${start} / ${end}`);
+    assert.ok(line.includes(`the end card lands ${by} s after its subtitle`), line);
+    assert.match(line, /The video is as recorded; the screencast capture doesn't drift: record again without capture: "playwright"/);
+  }
+  // the other way (the video ahead by the end) is said too
+  assert.match(recorderDrift(0.1, 0.3), /the end card lands 0\.20 s before its subtitle/);
+  // the fallback: the screencast didn't start, so the line says that rather than to choose it
+  assert.match(recorderDrift(0, -0.5, { fallback: true }), /the screencast capture, which doesn't drift, didn't start on this run \(see CAPTURE\)/);
+  // the end card not found: nothing said
+  assert.equal(recorderDrift(0.1, null), "");
+  assert.equal(recorderDrift(null, 0.1), "");
+});
+
+test("Playwright's recorder: the end card (no fade) is found up to 2 s late with the end card's window (SPB-240)", () => {
+  // a light page, then the end card at once (no fade) to the end of the video, 50 frames a second
+  const page = [240, 242, 245], card = [30, 62, 120];
+  const video = (cardFrom, n = 400) => Buffer.from(Array.from({ length: n }, (_, i) => (i / 50 < cardFrom ? page : card)).flat());
+  const end = { before: 0.5, after: 2.0 };
+  // drawn at 4.0 s on the steps' clock: on time, 0.1 s early (the recorder's usual lag), 0.9 s late (drifted)
+  for (const [from, lag] of [[4.0, 0], [3.9, 0.1], [4.9, -0.9], [5.8, -1.8]]) {
+    const r = cardLagIn(video(from), 4.0, end);
+    assert.ok(r && Math.abs(r.lag - lag) <= 0.021, `${from}: ${JSON.stringify(r)}`);
+    assert.equal(r.from, "settled");
+  }
+  // the opening card's window stops 1 s after: a 1.5 s drift would not be found there
+  assert.equal(cardLagIn(video(5.5), 4.0), null);
+  assert.ok(Math.abs(cardLagIn(video(5.5), 4.0, end).lag + 1.5) <= 0.021);
+  // the card up before the window opens: no answer, not a made-up lag
+  assert.equal(cardLagIn(video(3.0), 4.0, end), null);
 });

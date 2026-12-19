@@ -124,11 +124,11 @@ export function recorderLag(ff, file, markerAt, { fps = 50, within = 120 } = {})
  * (cardFrom: where the settled card starts in the video; from: "fade" or "settled", where the lag was timed), or null
  * when the card isn't found where it can be (the caller keeps the flash's lag).
  */
-export function cardLag(ff, file, cardAt, { fps = 50, fadeAt = null } = {}) {
+export function cardLag(ff, file, cardAt, { fps = 50, fadeAt = null, before = 1.5, after = 1.0 } = {}) {
   if (!ff || !(cardAt > 0)) return null;
-  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-t", String(cardAt + 2.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-nostdin", "-t", String(cardAt + after + 1.5), "-i", file, "-vf", `fps=${fps},scale=1:1:flags=area,format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24, timeout: 120000 });
   if (r.status !== 0 || !r.stdout?.length) return null;
-  return cardLagIn(r.stdout, cardAt, { fps, fadeAt });
+  return cardLagIn(r.stdout, cardAt, { fps, fadeAt, before, after });
 }
 
 /**
@@ -147,10 +147,11 @@ export const isCardColour = ([red, green, blue]) => blue - red > 40 && blue - gr
  * vary by two or three levels), and the card starts at the first frame within `tol` of it on every channel. Under
  * load the recorder held a fade frame 6 levels off the card for a tenth of a second (2026-12-18): 4 keeps that out.
  */
-export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null } = {}) {
+export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null, before = 1.5, after = 1.0 } = {}) {
   const n = Math.floor(rgb.length / 3);
   const px = (i) => rgb.subarray(i * 3, i * 3 + 3);
-  const from = Math.max(1, Math.floor((cardAt - 1.5) * fps)), to = Math.min(n - 1, Math.ceil((cardAt + 1.0) * fps));
+  // before / after: the window (seconds either side of cardAt); the end card's is wider after it (recorderDrift)
+  const from = Math.max(1, Math.floor((cardAt - before) * fps)), to = Math.min(n - 1, Math.ceil((cardAt + after) * fps));
   const hold = Math.round(0.5 * fps);
   let start = -1;
   for (let i = from; i <= to && start < 0; i++) {
@@ -198,4 +199,26 @@ export function cardLagIn(rgb, cardAt, { fps = 50, tol = 4, fadeAt = null } = {}
     }
   }
   return { lag: cardAt - cardFrom, cardFrom, from: "settled" };
+}
+
+/**
+ * Playwright's recorder drifts later through a recording on a busy machine (SPB-236, SPB-240): Playwright 1.61.1's
+ * FfmpegVideoRecorder drops a frame stamped earlier than the one before but still makes it the last frame, and the next
+ * frame repeats it over slots already written, so everything after lands later in the video (0.4 to 0.9 s by the end
+ * card under load). The cut is moved by the lag measured where the video starts (startLag, seconds the recorder runs
+ * behind the steps' clock); endLag is the same, measured at the end card. A line that says the subtitles may drift when
+ * the two differ by more than `limit` (the line-up test's 0.05 s), else "". Nothing about the video changes: the
+ * screencast capture (the default) places frames by their own stamps and doesn't drift. endLag null (the end card not
+ * found) says nothing.
+ */
+export const DRIFT_LIMIT = 0.05;
+export function recorderDrift(startLag, endLag, { limit = DRIFT_LIMIT, fallback = false } = {}) {
+  if (!Number.isFinite(startLag) || !Number.isFinite(endLag)) return "";
+  const d = startLag - endLag;
+  if (!(Math.abs(d) > limit)) return "";
+  const how = d > 0 ? `${d.toFixed(2)} s after` : `${(-d).toFixed(2)} s before`;
+  const fix = fallback
+    ? "the screencast capture, which doesn't drift, didn't start on this run (see CAPTURE); record again when it does"
+    : "the screencast capture doesn't drift: record again without capture: \"playwright\"";
+  return `DRIFT: Playwright's recorder drifted during this recording: the end card lands ${how} its subtitle, though the start lines up, so the subtitles may be off by up to that much towards the end (SPB-240). The video is as recorded; ${fix}.`;
 }
