@@ -22,8 +22,18 @@ async function wpfWindow(dir, blockSec, title = "Stand-in Studio Pro") {
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "test", "fixtures", "blocked-wpf-window.ps1"),
     "-Title", title, "-Text", "Nothing to sign in to", "-Info", info, "-BlockFlag", flag, "-BlockSec", String(blockSec), "-LifeSec", "120"], { stdio: "ignore", windowsHide: true });
   for (let i = 0; i < 120 && !fs.existsSync(info); i++) await new Promise((res) => setTimeout(res, 250));
-  const [pid, hwnd] = fs.readFileSync(info, "utf8").trim().split(/\s+/);
-  return { child, pid: Number(pid), hwnd, flag };
+  // the window may still be writing it (EBUSY) or have written only part of it: read until "<pid> <hwnd>" parses (SPB-241)
+  const deadline = Date.now() + 10000;
+  let last;
+  for (;;) {
+    try {
+      const [pid, hwnd, ...rest] = fs.readFileSync(info, "utf8").trim().split(/\s+/);
+      if (/^\d+$/.test(pid) && Number(pid) > 0 && /^\d+$/.test(hwnd || "") && !rest.length) return { child, pid: Number(pid), hwnd, flag };
+      last = new Error(`not yet "<pid> <hwnd>": ${JSON.stringify([pid, hwnd, ...rest].join(" "))}`);
+    } catch (e) { last = e; }
+    if (Date.now() >= deadline) { child.kill(); throw new Error(`the test window's ${info} didn't read as "<pid> <hwnd>" within 10 s; last: ${last?.code || ""} ${last?.message}`); }
+    await new Promise((res) => setTimeout(res, 100));
+  }
 }
 
 // runs a script that has uia.ps1 loaded and $W (the test window's element), $Pid2 (its pid), $Flag set; prints $out as JSON
