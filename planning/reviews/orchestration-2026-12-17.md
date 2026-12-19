@@ -287,3 +287,10 @@ Titan Time (pid 3396) is not touched.
 - 2026-12-18: F reported SPB-236 (c1e357ff on worktree-agent-a8cc8fb5d96d43a75): test waits for other runs; root cause is Playwright recorder frame ordering. Fresh review launched. Filed SPB-238 (input-lock fixed temp file), SPB-239 (side-by-side EPERM cleanup), SPB-240 (spike: recorder drift in real demos). Agents G (238/239) and H (240) launched in worktrees for this release.
 - SPB-236 merged (52a584e4 via merge). Round 2 cap reached; re-checked: present+docs 22/22, helper read. Changelog line added.
 - SPB-238/239 (agent G, branch worktree-agent-a50297b19937a1af9, 4450af03 + 27ef1638): review 1 says SPB-238 met and SPB-239 met only for the named test. Findings sent back as round 1: the transaction test kills the child then rmSync's at once (EPERM 30/30 in a probe); the other plain rmSync calls; children left running on failure; input-lock's silent catch; and a curly-quote nit. Note: spb-238-evidence (lowercase) also holds an old real-before/.claude/settings.local.json from 3ab4cab6 (mendix MCP only).
+- SPB-240 (agent H, branch worktree-agent-aadf0dba238b69a38, 0c6a5fe4): review 1 found no change to the video, cut, length or step timing. Sent back as round 1:
+  - the start lag can be the 0.14 guess and is still compared;
+  - raise the limit 0.05 to 0.1, which drops the follow-up ticket;
+  - the advice ignores the project screenDemo.capture setting;
+  - the warning wording and precision;
+  - stale lastEndLag;
+  - no timeout on the end-card evaluate.
