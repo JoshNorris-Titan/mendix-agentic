@@ -1,0 +1,15 @@
+✔ every command that loads config.mjs, in a workspace with no autonomous block: one REFUSED line, no stack, exit 1 (13080.906ms)
+✔ no settings at all (no .claude/mendix-project.json anywhere up): one REFUSED line, exit 1 (1323.2812ms)
+✔ imported from outside the scripts folder, config.mjs still throws (a hook or test decides for itself) (372.6874ms)
+✔ require-approval in a run, in a workspace with no autonomous block: passes before loading any settings (mode off) (262.1269ms)
+✔ require-approval in a run, where the block is there but config.mjs can't load (no .mpr): still blocks (662.0341ms)
+✔ a command run through a junction to the scripts folder still refuses in one line (811.8289ms)
+✔ a workspace with the block: config.mjs apps still prints its settings (396.1741ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17840.8261

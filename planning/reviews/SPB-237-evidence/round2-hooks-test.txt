@@ -1,0 +1,47 @@
+✔ no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell (25.955ms)
+✔ every tool matcher in hooks.json is *, exact names or anchored round all of it, and reaches only its own tools, never a look-alike (26.0185ms)
+✔ the matcher check catches an alternation anchored only at its ends, and an unanchored one (15.937ms)
+✔ error gate: a write blocks the stop until a clean error check of that document (4052.7067ms)
+✔ error gate: the block gives the error-check call in the project's version's shape (3859.0556ms)
+✔ error gate on 11.15: a filtered check clears only what its filter covers (3402.7937ms)
+✔ error gate: a parked document does not block, is reported once, and a clean check clears it (4359.6526ms)
+✔ after-tool: a repeated Check ID after a write is flagged as a stale checker (4298.8418ms)
+✔ handler guard: commit and push denied; run/stop follow allowRunApp; status passes (5373.6086ms)
+✔ reviewer guard: review agents write only to their memory folder (4757.4349ms)
+✔ reviewer guard: a memory note is refused when the session runs from the Mendix checkout, unless .claude is kept there (4687.1824ms)
+✔ reviewer guard on 11.17: a review agent's scripts may read, never write (10528.9006ms)
+✔ session start mentions parked plans (3235.0649ms)
+✔ error gate: a subagent is held only for its own writes (5012.1625ms)
+✔ after a failed write, Claude is told it may still have landed (5710.8788ms)
+✔ SPB-058: a refused ped_create_document is not recorded as written and gets no save note (7302.0868ms)
+✔ SPB-058: a refused update, page patch or module create keeps its check (only creates are cleared) (12884.928ms)
+✔ SPB-058: a refused create never clears a name another write made, with or without an id (11644.8084ms)
+✔ SPB-058: a create is cleared only by name, only when asked for once; a bare ERROR clears nothing (20590.3198ms)
+✔ SPB-058: a content list sent as a JSON string is read; a refusal that keeps a name keeps its save note (9756.7809ms)
+✔ SPB-058: replies that don't say a create was refused clear nothing (8104.0158ms)
+✔ SPB-058: a create that succeeds is still tracked, and a refusal never clears what succeeded or an earlier write (7601.991ms)
+✔ SPB-089: live 11.12.6 refused-create replies clear exactly the documents Studio Pro refused (20337.6099ms)
+✔ session start re-states unchecked and unsaved documents (4240.1541ms)
+✔ a write is only called unsaved on a Studio Pro version whose writes don't save themselves (6205.4138ms)
+✔ which Studio Pro versions save a write by themselves (13.8041ms)
+✔ an 11.12 error check with an empty documents list clears nothing (it checked nothing) (3195.8664ms)
+✔ auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo (16317.6679ms)
+✔ auto-push: without a .gitignore it still never records the checkout, a nested repo or its state (6212.0928ms)
+✔ hooks stay silent outside a starter workspace (877.4783ms)
+✔ 11.17: a writing script gets a restore point and owes a check; a read-only one gets neither (3794.8176ms)
+✔ 11.17: a clean check-errors clears what it covers: a case-sensitive prefix, a type, or everything (3891.1834ms)
+✔ 11.17: a check before a write in the same script doesn't clear that write (3864.8615ms)
+✔ 11.17: a clean check after a method call in the same script clears nothing; one in its own call does (SPB-071) (3357.9289ms)
+✔ 11.17: stand-ins: one entry per create; only their own call names them; a timed-out one waits for its module's check (review, SPB-072) (5681.2949ms)
+✔ 11.17: second review (SPB-072): two module documents keep both checks; a refused write isn't a change; a skipped create keeps a landed one (6643.6653ms)
+✔ 11.17: a create named by a binding takes Studio Pro's name; a skipped create owes nothing; a delete owes a whole-app check (5626.4189ms)
+✔ 11.17: no save note after a write, and the note names check-errors (3426.6851ms)
+✔ 11.17: a builder may write only its brief's documents, and must name a created document literally (3654.2686ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235040.1733
