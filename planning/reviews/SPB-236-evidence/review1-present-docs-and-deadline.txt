@@ -1,0 +1,34 @@
+✔ every js example in the screen-demo docs parses, imports the library, uses real helpers and saves nothing on a deployed environment (SPB-175) (1041.2464ms)
+✔ the checks catch what the old examples did wrong (SPB-175) (91.4696ms)
+✔ writing-a-demo.md lists the whole look-only word list, as the library has it (SPB-175) (2.4465ms)
+✔ kinds: proof by default; demo and tutorial; anything else refused (SPB-160) (41.8235ms)
+✔ folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160) (11.8561ms)
+✔ sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163) (0.6357ms)
+✔ captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159) (5.8778ms)
+✔ subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159) (0.8519ms)
+✔ masks and the test-data scan (SPB-161) (6.3531ms)
+✔ checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162) (53.6253ms)
+✔ the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163) (0.7593ms)
+✔ the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163) (8.2436ms)
+✔ reels: their own spec or a deployment-summary spec; one size for every part (SPB-164) (1.4338ms)
+✔ helpers: exact text matching and paths with or without a slash (SPB-156) (8.4518ms)
+✔ an old copy of the library is named, a source checkout or the newest is not (SPB-160) (0.5178ms)
+✔ the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174) (0.5037ms)
+✔ the screencast's frames are cut on their own clock (SPB-177) (5.3396ms)
+✔ the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211) (2.3669ms)
+✔ Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211) (8.9519ms)
+✔ other runs' test files: a runner, this run's own files and another screen-demo-live are not counted (SPB-236) (0.6186ms)
+waitForOtherRuns: 2000 ms limit, 1.5 s listing, 15 s pause: 2011 ms; 1000 ms limit, listing that never answers: 1003 ms; lines: ["screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running after 0 min; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: other test runs were still running after 0 min; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n"]
+✔ waitForOtherRuns ends by its limit, a slow listing included, and says it records under load (SPB-236) (3014.3595ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3595.8445
+exit 0
+screen-demo-live: waiting for other test runs to finish 4 file(s) before recording (phase-exit.test.mjs, screen-demo-media.test.mjs, setup-approval.test.mjs, setup-ids.test.mjs) (SPB-236)
+screen-demo-live: other test runs were still running after 0 min; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)
+live listing: load 5015 ms; other files now: 4
