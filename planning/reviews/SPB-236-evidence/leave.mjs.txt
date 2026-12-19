@@ -1,0 +1,18 @@
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+const W = "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a8cc8fb5d96d43a75/plugins/mendix-agentic/";
+const { findFullFfmpeg } = await import(W + "skills/screen-demo/scripts/lib/ffmpeg.mjs");
+const ff = findFullFfmpeg();
+const rows = fs.readFileSync(process.argv[2], "utf8").split("\n").filter((l) => l.startsWith("PROBE ")).map((l) => JSON.parse(l.slice(6)));
+for (const row of rows) {
+  const vtt = fs.readFileSync(row.raw.replace(".webm.raw.webm", ".vtt"), "utf8");
+  const cues = [...vtt.matchAll(/(\d\d):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})\n([^\n]+)/g)].map((m) => ({ s: +m[3] + +m[4] / 1000 + 60 * +m[2], e: +m[7] + +m[8] / 1000 + 60 * +m[6], t: m[9] }));
+  const card = cues[0];
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", row.raw, "-vf", "fps=50,scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 26 });
+  const n = r.stdout.length / 3, px = (i) => [...r.stdout.subarray(i * 3, i * 3 + 3)];
+  const c0 = Math.round((row.card.cardFrom + 0.6) * 50); const ref = px(c0);
+  let j = c0; while (j < n && Math.max(...[0, 1, 2].map((c) => Math.abs(px(j)[c] - ref[c]))) <= 4) j++;
+  // timeline of the whole raw: list every frame index where the 1x1 colour changes by > 4 from the previous
+  const ch = []; for (let i = 1; i < n; i++) if (Math.max(...[0,1,2].map((c) => Math.abs(px(i)[c] - px(i-1)[c]))) > 4) ch.push(i / 50);
+  console.log(JSON.stringify({ n: row.n, used: row.used, cardCue: [card.t, card.s, card.e], leaveStepsAt: +(card.e + row.fromClock).toFixed(3), leaveVideo: j / 50, leaveLag: +((card.e + row.fromClock) - j / 50).toFixed(3) }));
+}

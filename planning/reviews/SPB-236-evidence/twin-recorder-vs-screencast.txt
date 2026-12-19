@@ -1,0 +1,25 @@
+# SPB-236: Playwright's recorder and the suite's own CDP screencast recording the same page at once (twin.mjs.txt),
+# 12 black flashes timed on the steps' clock; with three other full runs going. pwLag / castLag = steps' time - where
+# the flash landed in each video. (The probe and twin needed two diagnostic lines in demo-lib/capture.mjs, since reverted:
+# testHooks.lastFadeAt/lastMarkerAt/lastFromClock, and noTs/arrive on each screencast frame.)
+
+## run 1: no navigation. pwLag - castLag is 0.08 s (or 0.04, one 25 fps frame) throughout: the recorder sits a fixed
+## offset from the frames' own stamps.
+{"rows":[{"t":0.74,"pwLag":0.1,"castLag":0.02},{"t":1.799,"pwLag":0.119,"castLag":0.039},{"t":2.823,"pwLag":0.063,"castLag":0.023},{"t":3.833,"pwLag":0.073,"castLag":-0.007},{"t":4.854,"pwLag":0.094,"castLag":0.014},{"t":5.91,"pwLag":0.11,"castLag":0.03},{"t":6.955,"pwLag":0.075,"castLag":-0.005},{"t":7.973,"pwLag":0.093,"castLag":0.013},{"t":9,"pwLag":0.08,"castLag":0.04},{"t":10.019,"pwLag":0.099,"castLag":0.019},{"t":11.067,"pwLag":0.107,"castLag":0.027},{"t":12.155,"pwLag":0.115,"castLag":0.075}]}
+
+## run 2: a sign-in (navigation) after flash 3. The screencast stays on the clock (castLag -0.014..0.025); the recorder's
+## offset from it drops from 0.08-0.12 to 0.04: everything after the sign-in lands later in Playwright's video.
+{"rows":[{"t":0.665,"pwLag":0.105,"castLag":0.025},{"t":1.69,"pwLag":0.09,"castLag":0.01},{"t":2.706,"pwLag":0.106,"castLag":-0.014},{"t":5.472,"pwLag":0.032,"castLag":-0.008},{"t":6.516,"pwLag":0.036,"castLag":-0.004},{"t":7.528,"pwLag":0.048,"castLag":0.008},{"t":8.559,"pwLag":0.039,"castLag":-0.001},{"t":9.588,"pwLag":0.028,"castLag":-0.012},{"t":10.622,"pwLag":0.062,"castLag":0.022},{"t":11.665,"pwLag":0.065,"castLag":0.025},{"t":12.673,"pwLag":0.033,"castLag":-0.007},{"t":13.704,"pwLag":0.064,"castLag":0.024}]}
+frames 32 noTs 0 arrive-ts max 0.086 median 0.015
+
+## run 3: the same, counting the screencast's frames whose stamp is earlier than the frame before (out of order) and
+## what Playwright's recorder would make of them (frameNumber = floor((stamp - first) * 25); a frame numbered below the
+## one before is later repeated up to the next, so each such step back adds its size in frames to the video).
+frames 33 noTs 0 arrive-ts max 0.208 median 0.064
+out-of-order 3 extra frames 5 same-slot 1 [["0.17",-2],["5.53",-2],["5.75",-1]]
+
+# Playwright 1.61.1 (C:\Users\josh52\AppData\Local\mendix-agentic\playwright\node_modules\playwright-core\lib\coreBundle.js,
+# FfmpegVideoRecorder._writeFrame): frameNumber = Math.floor((timestamp - this._firstFrameTimestamp) * fps);
+# repeatCount = frameNumber - this._lastFrame.frameNumber; the last frame is pushed repeatCount times; a negative
+# repeatCount pushes nothing but still makes this frame the last, so the next frame repeats it over slots already
+# written. The suite's screencast capture (lib/capture.mjs framesBetween) places frames by their stamps instead.

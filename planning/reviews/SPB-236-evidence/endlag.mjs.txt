@@ -1,0 +1,19 @@
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+const W = "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a8cc8fb5d96d43a75/plugins/mendix-agentic/";
+const { findFullFfmpeg } = await import(W + "skills/screen-demo/scripts/lib/ffmpeg.mjs");
+const { isCardColour } = await import(W + "skills/screen-demo/scripts/lib/capture.mjs");
+const ff = findFullFfmpeg();
+const rows = fs.readFileSync(process.argv[2], "utf8").split("\n").filter((l) => l.startsWith("PROBE ")).map((l) => JSON.parse(l.slice(6)));
+for (const row of rows) {
+  const vtt = fs.readFileSync(row.raw.replace(".webm.raw.webm", ".vtt"), "utf8");
+  const cues = [...vtt.matchAll(/(\d\d):(\d\d):(\d\d)\.(\d{3}) --> [^\n]+\n([^\n]+)/g)].map((m) => ({ s: +m[2] * 60 + +m[3] + +m[4] / 1000, t: m[5] }));
+  const end = cues.at(-1), say = cues.find((c) => c.t === "The weeks list");
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", row.raw, "-vf", "fps=50,scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 26 });
+  const n = r.stdout.length / 3, px = (i) => [...r.stdout.subarray(i * 3, i * 3 + 3)];
+  const lastBlack = row.blacks.at(-1);
+  let i = Math.floor(lastBlack * 50); while (i < n && !isCardColour(px(i))) i++;
+  // the card leaving: first frame after the card that is no longer card-coloured
+  let j = Math.floor((row.fromClock + 1) * 50); while (j < n && isCardColour(px(j))) j++;
+  console.log(JSON.stringify({ n: row.n, used: row.used, endCue: end.t, endLag: +((end.s + row.fromClock) - i / 50).toFixed(3), cardLeaveVideo: j / 50, sayAt: +(say.s + row.fromClock).toFixed(3), blacks: row.blacks }));
+}

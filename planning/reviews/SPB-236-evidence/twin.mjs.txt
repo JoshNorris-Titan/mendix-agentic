@@ -1,0 +1,46 @@
+// Playwright's recorder and a CDP screencast of the same page at once: where each flash lands on each.
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { spawnSync } from "node:child_process";
+const W = "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a8cc8fb5d96d43a75/plugins/mendix-agentic/";
+const { loadChromium } = await import(W + "skills/screen-demo/scripts/lib/env.mjs");
+const { startScreencast, encodeFrames } = await import(W + "skills/screen-demo/scripts/lib/capture.mjs");
+const { findFullFfmpeg } = await import(W + "skills/screen-demo/scripts/lib/ffmpeg.mjs");
+const { startFixture, PASSWORD } = await import(W + "test/fixtures/screen-demo-app/server.mjs");
+const ff = findFullFfmpeg();
+const app = await startFixture();
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "twin-"));
+const browser = await loadChromium(null).launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
+const p = await ctx.newPage();
+const t0 = Date.now();
+const cast = await startScreencast(ctx, p, { dir: path.join(dir, "frames"), width: 1280, height: 720, t0 });
+await p.goto(app.url + "/login.html");
+const el = () => (Date.now() - t0) / 1000;
+const times = [];
+const sess = await ctx.newCDPSession(p);
+const meta = [];
+for (let i = 0; i < Number(process.env.FLASHES || 12); i++) {
+  if (i === 3) { await p.fill("#usernameInput", "consultant.1@example.invalid"); await p.fill("#passwordInput", PASSWORD); await p.click("#loginButton"); await p.waitForTimeout(1500); times.push(null); }
+  await p.waitForTimeout(500);
+  await p.evaluate(() => new Promise((r) => { const f = document.createElement("div"); f.id = "bk"; f.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#000"; document.documentElement.appendChild(f); requestAnimationFrame(() => r()); }));
+  times.push(el());
+  await p.waitForTimeout(500);
+  await p.evaluate(() => document.getElementById("bk").remove());
+}
+await p.waitForTimeout(800);
+const frames = await cast.stop();
+const video = p.video();
+await ctx.close(); await browser.close(); await app.close();
+const pw = await video.path();
+const castOut = path.join(dir, "cast.webm");
+encodeFrames(ff, frames, castOut, { from: 0, to: frames.at(-1).at + 0.3, width: 1280, height: 720 });
+const blacks = (file) => { const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", file, "-vf", "fps=50,scale=1:1:flags=area,format=gray", "-f", "rawvideo", "-"], { maxBuffer: 1 << 26 }); const o = []; const b = [...r.stdout]; for (let i = 1; i < b.length; i++) if (b[i] < 30 && b[i - 1] >= 30) o.push(i / 50); return o; };
+const a = blacks(pw), c = blacks(castOut);
+const tt = times.filter((t) => t !== null);
+const rows = tt.map((t, i) => ({ t: +t.toFixed(3), pwLag: +(t - a[i]).toFixed(3), castLag: +(t - c[i]).toFixed(3) }));
+console.log(JSON.stringify({ load: process.env.LOADTAG || "", rows }));
+const noTs = frames.filter((f) => f.noTs).length; const d = frames.map((f) => f.arrive - f.at); console.log("frames", frames.length, "noTs", noTs, "arrive-ts max", Math.max(...d).toFixed(3), "median", d.sort((x,y)=>x-y)[d.length>>1].toFixed(3));
+let last = null, extra = 0, ooo = 0, same = 0; const ev = []; for (const f of frames) { const fn = Math.floor((f.at - frames[0].at) * 25); if (last !== null) { const rc = fn - last; if (rc < 0) { ooo++; extra -= rc; ev.push([f.arrive.toFixed(2), rc]); } if (rc === 0) same++; } last = fn; } console.log("out-of-order", ooo, "extra frames", extra, "same-slot", same, JSON.stringify(ev));
+fs.rmSync(dir, { recursive: true, force: true });

@@ -1,0 +1,34 @@
+# SPB-236 diagnosis, 2026-12-18. Probe: the line-up test's steps recorded with capture: playwright, 3 green flashes before the sign-in and 4 black flashes after the title card, all timed on the steps' clock as the line-up test times its flashes; the uncut recording kept. Three other full runs (scratch worktrees load1-3) going, plus other agents' work.
+# 'lag' = steps' clock time - where it landed in the uncut video. used = what demo-lib measured and cut by (at the title card). err = used - the blacks' mean (what the line-up test reports).
+
+## raw probe lines
+PROBE {"raw":"C:\\Users\\josh52\\AppData\\Local\\Temp\\sd-art-xZrTQp\\demos\\fixture-app\\fx\\probe-1.webm.raw.webm","pre":[0.016,0.636,1.268],"blacks":[9.578,10.711,11.845,12.978],"cardAt":5.414,"fadeAt":4.934,"markerAt":2.236,"fromClock":5.414,"n":1,"used":-0.026,"at":"card settled","flashLag":0.076,"card":{"lag":-0.026,"cardFrom":5.44,"from":"settled"},"settled":-0.026,"fadeLen":0.48,"preTrue":[0.016,0.076,0.068],"blackTrue":[-0.422,0.351,0.365,0.358],"preMean":0.053,"blackMean":0.163,"err":-0.189}
+PROBE {"raw":"C:\\Users\\josh52\\AppData\\Local\\Temp\\sd-art-xZrTQp\\demos\\fixture-app\\fx\\probe-2.webm.raw.webm","pre":[0.02,0.651,1.286],"blacks":[9.431,10.563,11.685,12.817],"cardAt":5.281,"fadeAt":4.798,"markerAt":2.181,"fromClock":5.281,"n":2,"used":0.001,"at":"card settled","flashLag":0.101,"card":{"lag":0.001,"cardFrom":5.28,"from":"settled"},"settled":0.001,"fadeLen":0.483,"preTrue":[0.02,0.091,0.086],"blackTrue":[-0.529,0.363,0.365,0.357],"preMean":0.066,"blackMean":0.139,"err":-0.138}
+PROBE {"raw":"C:\\Users\\josh52\\AppData\\Local\\Temp\\sd-art-xZrTQp\\demos\\fixture-app\\fx\\probe-3.webm.raw.webm","pre":[0.015,0.717,1.346],"blacks":[9.565,10.69,11.826,12.975],"cardAt":5.378,"fadeAt":4.96,"markerAt":2.202,"fromClock":5.378,"n":3,"used":-0.222,"at":"card settled","flashLag":0.082,"card":{"lag":-0.222,"cardFrom":5.6,"from":"settled"},"settled":-0.222,"fadeLen":0.418,"preTrue":[0.015,0.157,0.106],"blackTrue":[-0.675,0.35,0.366,0.355],"preMean":0.093,"blackMean":0.099,"err":-0.321}
+PROBE {"raw":"C:\\Users\\josh52\\AppData\\Local\\Temp\\sd-art-xZrTQp\\demos\\fixture-app\\fx\\probe-4.webm.raw.webm","pre":[0.037,0.659,1.275],"blacks":[9.35,10.485,11.616,12.754],"cardAt":5.209,"fadeAt":4.757,"markerAt":2.124,"fromClock":5.209,"n":4,"used":-0.037,"at":"card fade","flashLag":0.084,"card":{"lag":-0.037,"cardFrom":5.16,"from":"fade"},"settled":0.049,"fadeLen":0.452,"preTrue":[-0.563,0.059,0.075],"blackTrue":[-0.45,0.365,0.356,0.354],"preMean":-0.143,"blackMean":0.156,"err":-0.193}
+PROBE {"raw":"C:\\Users\\josh52\\AppData\\Local\\Temp\\sd-art-xZrTQp\\demos\\fixture-app\\fx\\probe-5.webm.raw.webm","pre":[0.048,0.726,1.463],"blacks":[12.116,13.265,14.401,15.526],"cardAt":7.946,"fadeAt":7.464,"markerAt":4.747,"fromClock":7.946,"n":5,"used":-0.454,"at":"card settled","flashLag":0.067,"card":{"lag":-0.454,"cardFrom":8.4,"from":"settled"},"settled":-0.454,"fadeLen":0.482,"preTrue":[0.008,0.046,0.103],"blackTrue":[-0.844,0.305,0.241,0.246],"preMean":0.052,"blackMean":-0.013,"err":-0.441}
+PROBE {"raw":"C:\\Users\\josh52\\AppData\\Local\\Temp\\sd-art-xZrTQp\\demos\\fixture-app\\fx\\probe-6.webm.raw.webm","pre":[0.032,0.694,1.339],"blacks":[9.612,10.786,11.964,13.108],"cardAt":5.46,"fadeAt":5.012,"markerAt":2.238,"fromClock":5.46,"n":6,"used":-0.18,"at":"card settled","flashLag":0.038,"card":{"lag":-0.18,"cardFrom":5.64,"from":"settled"},"settled":-0.18,"fadeLen":0.448,"preTrue":[-0.608,0.054,0.059],"blackTrue":[-0.468,0.366,0.364,0.368],"preMean":-0.165,"blackMean":0.158,"err":-0.337}
+
+## per flash (runs.mjs)
+{"n":1,"used":-0.026,"at":"card settled","flash":0.076,"cardFade":-0.026,"settled":-0.026,"fadeLen":0.48,"green":[0.016,0.076,0.068],"magentaVideo":[2.16],"markerAt":2.236,"black":[-0.422,-0.409,-0.395,-0.422],"blackMean":-0.412,"err":0.386,"dur":18.12}
+{"n":2,"used":0.001,"at":"card settled","flash":0.101,"cardFade":0.001,"settled":0.001,"fadeLen":0.483,"green":[0.02,0.091,0.086],"magentaVideo":[2.08],"markerAt":2.181,"black":[-0.529,-0.517,-0.515,-0.503],"blackMean":-0.516,"err":0.517,"dur":17.96}
+{"n":3,"used":-0.222,"at":"card settled","flash":0.082,"cardFade":-0.222,"settled":-0.222,"fadeLen":0.418,"green":[0.015,0.157,0.106],"magentaVideo":[2.12],"markerAt":2.202,"black":[-0.675,-0.67,-0.694,-0.665],"blackMean":-0.676,"err":0.454,"dur":18.44}
+{"n":4,"used":-0.037,"at":"card fade","flash":0.084,"cardFade":-0.037,"settled":0.049,"fadeLen":0.452,"green":[-0.563,-0.541,null],"magentaVideo":[2.04],"markerAt":2.124,"black":[-0.45,-0.475,-0.464,-0.446],"blackMean":-0.459,"err":0.422,"dur":17.92}
+{"n":5,"used":-0.454,"at":"card settled","flash":0.067,"cardFade":-0.454,"settled":-0.454,"fadeLen":0.482,"green":[0.008,0.046,0.103],"magentaVideo":[4.68],"markerAt":4.747,"black":[-0.844,-0.895,-0.879,-0.874],"blackMean":-0.873,"err":0.419,"dur":21.04}
+{"n":6,"used":-0.18,"at":"card settled","flash":0.038,"cardFade":-0.18,"settled":-0.18,"fadeLen":0.448,"green":[-0.608,-0.586,null],"magentaVideo":[2.2],"markerAt":2.238,"black":[-0.468,-0.454,-0.476,-0.452],"blackMean":-0.463,"err":0.283,"dur":18.4}
+
+## the end card (endlag.mjs)
+{"n":1,"used":-0.026,"endCue":"That's it","endLag":-0.433,"cardLeaveVideo":8.32,"sayAt":8.432,"blacks":[9.578,10.711,11.845,12.978]}
+{"n":2,"used":0.001,"endCue":"That's it","endLag":-0.578,"cardLeaveVideo":8.52,"sayAt":8.303,"blacks":[9.431,10.563,11.685,12.817]}
+{"n":3,"used":-0.222,"endCue":"That's it","endLag":-0.717,"cardLeaveVideo":8.36,"sayAt":8.394,"blacks":[9.565,10.69,11.826,12.975]}
+{"n":4,"used":-0.037,"endCue":"That's it","endLag":-0.474,"cardLeaveVideo":8.08,"sayAt":8.222,"blacks":[9.35,10.485,11.616,12.754]}
+{"n":5,"used":-0.454,"endCue":"That's it","endLag":-0.925,"cardLeaveVideo":11.16,"sayAt":10.967,"blacks":[12.116,13.265,14.401,15.526]}
+{"n":6,"used":-0.18,"endCue":"That's it","endLag":-0.473,"cardLeaveVideo":8.4,"sayAt":8.474,"blacks":[9.612,10.786,11.964,13.108]}
+
+## the title card leaving (leave.mjs)
+{"n":1,"used":-0.026,"cardCue":["Weeks",0,2.564],"leaveStepsAt":7.978,"leaveVideo":8.24,"leaveLag":-0.262}
+{"n":2,"used":0.001,"cardCue":["Weeks",0,2.5620000000000003],"leaveStepsAt":7.843,"leaveVideo":8.2,"leaveLag":-0.357}
+{"n":3,"used":-0.222,"cardCue":["Weeks",0,2.561],"leaveStepsAt":7.939,"leaveVideo":8.32,"leaveLag":-0.381}
+{"n":4,"used":-0.037,"cardCue":["Weeks",0,2.56],"leaveStepsAt":7.769,"leaveVideo":8,"leaveLag":-0.231}
+{"n":5,"used":-0.454,"cardCue":["Weeks",0,2.552],"leaveStepsAt":10.498,"leaveVideo":11.04,"leaveLag":-0.542}
+{"n":6,"used":-0.18,"cardCue":["Weeks",0,2.553],"leaveStepsAt":8.013,"leaveVideo":8.32,"leaveLag":-0.307}

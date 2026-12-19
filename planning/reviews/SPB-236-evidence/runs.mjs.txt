@@ -1,0 +1,16 @@
+// list colour runs in a raw probe video: node runs.mjs <probe.out>
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+import { findFullFfmpeg } from "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a8cc8fb5d96d43a75/plugins/mendix-agentic/skills/screen-demo/scripts/lib/ffmpeg.mjs";
+const ff = findFullFfmpeg();
+const rows = fs.readFileSync(process.argv[2], "utf8").split("\n").filter((l) => l.startsWith("PROBE ")).map((l) => JSON.parse(l.slice(6)));
+for (const row of rows) {
+  if (!fs.existsSync(row.raw)) { console.log(row.n, "no raw"); continue; }
+  const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", row.raw, "-vf", "fps=50,scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 26 });
+  const n = r.stdout.length / 3, px = (i) => [...r.stdout.subarray(i * 3, i * 3 + 3)];
+  const runs = (ok) => { const o = []; for (let i = 0; i < n; i++) if (ok(px(i)) && (i === 0 || !ok(px(i - 1)))) o.push(i / 50); return o; };
+  const g = runs(([R, G, B]) => G > 200 && R < 80 && B < 80), k = runs(([R, G, B]) => R < 30 && G < 30 && B < 30), m = runs(([R, G, B]) => R > 200 && B > 200 && G < 80);
+  const lagsG = row.pre.map((t, i) => +(t - g[i]).toFixed(3)), lagsK = row.blacks.map((t, i) => +(t - k[i]).toFixed(3));
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  console.log(JSON.stringify({ n: row.n, used: row.used, at: row.at, flash: row.flashLag, cardFade: row.card?.lag, settled: row.settled, fadeLen: row.fadeLen, green: lagsG, magentaVideo: m, markerAt: row.markerAt, black: lagsK, blackMean: +mean(lagsK).toFixed(3), err: +(row.used - mean(lagsK)).toFixed(3), dur: n / 50 }));
+}

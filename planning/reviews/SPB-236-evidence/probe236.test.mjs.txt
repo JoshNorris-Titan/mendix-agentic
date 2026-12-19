@@ -1,0 +1,78 @@
+// SPB-236 probe (not committed): where Playwright's recorder lag really is, against what demo-lib measures.
+import { test, before, after } from "node:test";
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+import os from "node:os";
+import path from "node:path";
+import { startFixture, PASSWORD } from "./fixtures/screen-demo-app/server.mjs";
+import { findFullFfmpeg } from "../skills/screen-demo/scripts/lib/ffmpeg.mjs";
+import { cardLag } from "../skills/screen-demo/scripts/lib/capture.mjs";
+
+const N = Number(process.env.PROBE_N || 3);
+let app, ws, artifacts, startDemo, testHooks;
+before(async () => {
+  app = await startFixture();
+  ws = fs.mkdtempSync(path.join(os.tmpdir(), "sd-ws-"));
+  artifacts = fs.mkdtempSync(path.join(os.tmpdir(), "sd-art-"));
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Fixture App", localAppUrl: app.url, screenDemo: { hide: [".chat-bubble"] } }));
+  Object.assign(process.env, { CLAUDE_PROJECT_DIR: ws, MENDIX_ARTIFACTS_DIR: artifacts, MX_TEST_PASSWORD: PASSWORD });
+  delete process.env.MX_APP_URL;
+  ({ startDemo, testHooks } = await import("../skills/screen-demo/scripts/demo-lib.mjs"));
+  testHooks.routeTo = app.url;
+});
+after(async () => { await app?.close(); });
+
+const LOCK = path.join(os.tmpdir(), "mx-screen-demo-live.lock");
+async function locked(fn) {
+  for (;;) { try { fs.mkdirSync(LOCK); break; } catch (e) { if (e.code !== "EEXIST") throw e; } await new Promise((r) => setTimeout(r, 500)); }
+  fs.writeFileSync(path.join(LOCK, "pid"), String(process.pid));
+  const t = setInterval(() => { try { const n = new Date(); fs.utimesSync(LOCK, n, n); } catch {} }, 60000);
+  try { return await fn(); } finally { clearInterval(t); fs.rmSync(LOCK, { recursive: true, force: true }); }
+}
+
+const flash = (page, colour) => page.evaluate((c) => new Promise((r) => {
+  const f = document.createElement("div"); f.id = "probeflash";
+  f.style.cssText = `position:fixed;inset:0;z-index:2147483647;background:${c}`;
+  document.documentElement.appendChild(f);
+  requestAnimationFrame(() => r());
+}), colour);
+
+test("probe", { timeout: 3600000 }, async () => {
+  const ff = findFullFfmpeg();
+  const rows = [];
+  for (let n = 1; n <= N; n++) {
+    await locked(async () => {
+      const realCut = testHooks.cutRange;
+      let rawCopy = null;
+      testHooks.cutRange = (dest, a, b) => { if (!rawCopy) { rawCopy = dest + ".raw.webm"; fs.copyFileSync(dest, rawCopy); } return realCut(dest, a, b); };
+      const pre = [], blacks = [];
+      try {
+        const d = await startDemo({ kind: "demo", folder: "fx", name: `probe-${n}`, title: "Weeks", capture: "playwright", mp4: false, end: "That's it" });
+        await d.run(async () => {
+          for (let i = 0; i < 3; i++) { await flash(d.page, "#0f0"); pre.push(d.clock()); await d.page.waitForTimeout(300); await d.page.evaluate(() => document.getElementById("probeflash").remove()); await d.page.waitForTimeout(300); }
+          await d.signIn("Consultant");
+          await d.say("The weeks list", { hold: 1000 });
+          for (let i = 1; i <= 4; i++) {
+            await d.say(`Now ${i}`, { hold: 100 });
+            await flash(d.page, "#000"); blacks.push(d.clock());
+            await d.page.waitForTimeout(500);
+            await d.page.evaluate(() => document.getElementById("probeflash").remove());
+            await d.page.waitForTimeout(500);
+          }
+        });
+      } finally { testHooks.cutRange = realCut; }
+      const r = spawnSync(ff, ["-hide_banner", "-loglevel", "error", "-i", rawCopy, "-vf", "fps=50,scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 26 });
+      const px = (i) => r.stdout.subarray(i * 3, i * 3 + 3);
+      const nfr = r.stdout.length / 3;
+      const first = (t, ok) => { for (let i = Math.max(0, Math.floor((t - 0.35) * 50)); i < nfr; i++) if (ok(px(i))) return i / 50; return NaN; };
+      const green = pre.map((t) => t - first(t, ([R, G, B]) => G > 200 && R < 80 && B < 80));
+      const black = blacks.map((t) => t - first(t, ([R, G, B]) => R < 40 && G < 40 && B < 40));
+      const card = cardLag(ff, rawCopy, testHooks.lastCardAt, { fadeAt: testHooks.lastFadeAt });
+      const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+      const row = { raw: rawCopy, pre, blacks, cardAt: testHooks.lastCardAt, fadeAt: testHooks.lastFadeAt, markerAt: testHooks.lastMarkerAt, fromClock: testHooks.lastFromClock, n, used: testHooks.lastLag, at: testHooks.lastLagAt, flashLag: testHooks.lastFlashLag, card, settled: card ? testHooks.lastCardAt - card.cardFrom : null, fadeLen: testHooks.lastCardAt - testHooks.lastFadeAt, preTrue: green, blackTrue: black, preMean: mean(green), blackMean: mean(black), err: testHooks.lastLag - mean(black) };
+      rows.push(row);
+      process.stderr.write(`PROBE ${JSON.stringify(row, (k, v) => typeof v === "number" ? Number(v.toFixed(3)) : v)}\n`);
+    });
+  }
+});
