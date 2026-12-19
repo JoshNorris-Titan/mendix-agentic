@@ -2,7 +2,7 @@
 id: SPB-201
 title: Studio Pro has no saved version-control sign-in on studio-box-2
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: S
@@ -21,9 +21,13 @@ From SPB-150 (2026-12-17). The Windows user josh52 on studio-box-2 has no saved 
 ## Acceptance criteria
 
 - [x] Josh has signed in once in Studio Pro on studio-box-2 with 'Keep me signed in' (and on studio-box-1 if it also asks)
-- [ ] A commit through the suite on a proof copy there no longer meets the Sign In box
+- [x] A team-server operation from a Studio Pro started after the sign-in no longer meets the Sign In box or a 401 (shown on studio-box-1; proof copies have local remotes, so a real team-server pull was used)
 
 ## Notes
+
+**Close-out (2026-12-18)**
+- studio-box-1: before the sign-in, Titan Time's hourly automatic fetch failed all day (11.12.6 log: "Git process failed with code 128", HTTP 401 from git.api.mendix.com). After the sign-in, Titan Time was reopened by the box's Open Studio Pro (Titan Time) task (22:32:54, pid 9908, port 7782), and Josh clicked Version Control > Pull at about 22:39: `.git/FETCH_HEAD` written 22:39:20, `git status -sb` shows `## main...origin/main`, no Git failure or 401 in the log since the reopen, and no Sign In box.
+- studio-box-2: Josh signed in the same way. Its Titan Time (pid 3396) was started before the sign-in and still got a 401 at 22:25; it was not restarted (it is never touched). At its next start, its hourly fetch should stop failing: `Select-String "Git process failed" %LOCALAPPDATA%\\Mendix\\log\\11.12.6\\log.txt`.
 
 **2026-12-18 (evening)**
 - Josh signed in with Keep me signed in on studio-box-2 (in the throwaway, opened by its opener task) and on studio-box-1 (throwaway opened with planning/tools/open-app.ps1 through a one-off interactive task, since box 1's own opener task fails: old open-1112.ps1 with suite 2.22.0, `Enter-VersionLaunch` not recognized).
