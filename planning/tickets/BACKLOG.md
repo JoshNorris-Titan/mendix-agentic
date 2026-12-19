@@ -3,15 +3,15 @@
 
 # Backlog
 
-_240 tickets, 23 open._
+_240 tickets, 14 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 10 |
-| in-progress | 13 |
-| done | 182 |
+| in-progress | 4 |
+| done | 191 |
 | cancelled | 35 |
 
 ## Now
@@ -19,17 +19,8 @@ _240 tickets, 23 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-132](SPB-132-tie-setup-approval-mjs-start-to-a-workspace-the.md) | Tie setup-approval.mjs start to a workspace the starter is still setting up | story | in-progress | P2 | S |
-| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | in-progress | P3 | S |
-| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | in-progress | P3 | S |
-| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | in-progress | P3 | S |
-| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | in-progress | P3 | S |
-| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | in-progress | P3 | S |
-| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
-| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | in-progress | P3 | S |
-| [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | in-progress | P3 | S |
 | [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
 | [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
-| [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | in-progress | P3 | M |
 | [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | in-progress | P3 |  |
 
 ## Ready to pick up
@@ -298,19 +289,19 @@ _cancelled · 0/9 done_
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | done | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | done | P3 | S |
 | [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | done | P3 | S |
-| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | in-progress | P3 | S |
-| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | in-progress | P3 | S |
+| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | done | P3 | S |
+| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | done | P3 | S |
 | [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | done | P3 | S |
 | [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | done | P3 | S |
-| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | in-progress | P3 | S |
-| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | in-progress | P3 | S |
-| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | in-progress | P3 | S |
-| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | in-progress | P3 | S |
-| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | in-progress | P3 | S |
-| [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | in-progress | P3 | S |
+| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | done | P3 | S |
+| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | done | P3 | S |
+| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | done | P3 | S |
+| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | done | P3 | S |
+| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | done | P3 | S |
+| [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | done | P3 | S |
 | [SPB-238](SPB-238-input-lock-test-uses-a-fixed-temp-file-so-two-te.md) | input-lock test uses a fixed temp file, so two test runs collide | bug | in-progress | P3 | S |
 | [SPB-239](SPB-239-side-by-side-test-cleanup-fails-with-eperm-under.md) | side-by-side test cleanup fails with EPERM under load | bug | in-progress | P3 | S |
-| [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | in-progress | P3 | M |
+| [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | done | P3 | M |
 | [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | in-progress | P3 |  |
 
 ## Closed
@@ -532,5 +523,14 @@ _cancelled · 0/9 done_
 | [SPB-225](SPB-225-a-hard-time-limit-per-find-uia-search.md) | A hard time limit per Find-Uia search | spike | done | P3 | S |
 | [SPB-226](SPB-226-open-app-ps1-timed-out-waiting-for-ameristar-111.md) | open-app.ps1 timed out waiting for ameristar-1117's lock file though Studio Pro had started | bug | done | P3 | S |
 | [SPB-227](SPB-227-the-suite-s-launcher-waits-a-fixed-5-minutes-for.md) | The suite's launcher waits a fixed 5 minutes for the lock file | bug | done | P3 | S |
+| [SPB-228](SPB-228-find-uia-checks-whether-studio-pro-is-responding.md) | Find-Uia checks whether Studio Pro is responding before and after each search | bug | done | P3 | S |
+| [SPB-229](SPB-229-workspace-doctor-says-the-app-isn-t-created-yet.md) | Workspace doctor says the app isn't created yet when a new-app workspace waits for its checkout | story | done | P3 | S |
 | [SPB-230](SPB-230-studio-box-1-s-talon-scheduler-workspace-is-9-da.md) | studio-box-1's Talon Scheduler workspace is 9 days behind and has uncommitted changes | chore | done | P3 | S |
 | [SPB-231](SPB-231-prune-stale-agent-worktrees-on-studio-box-1.md) | Prune stale agent worktrees on studio-box-1 | chore | done | P3 | S |
+| [SPB-232](SPB-232-two-more-tests-that-fail-only-when-full-runs-sha.md) | Two more tests that fail only when full runs share a machine | bug | done | P3 | S |
+| [SPB-233](SPB-233-session-start-warns-when-the-session-runs-from-t.md) | Session start warns when the session runs from the Mendix checkout instead of the workspace | story | done | P3 | S |
+| [SPB-234](SPB-234-check-whether-list-documents-and-list-modules-ar.md) | Check whether list-documents and list-modules are reads in 11.17 lisp scripts | spike | done | P3 | S |
+| [SPB-235](SPB-235-session-start-s-mcp-ping-gives-up-after-5-minute.md) | Session start's MCP ping gives up after 5 minutes while a launch can take 26 | bug | done | P3 | S |
+| [SPB-236](SPB-236-video-line-up-test-still-fails-when-three-or-mor.md) | Video line-up test still fails when three or more full test runs share a machine | bug | done | P3 | S |
+| [SPB-237](SPB-237-suite-scripts-print-a-raw-stack-trace-in-a-works.md) | Suite scripts print a raw stack trace in a workspace with no autonomous block | bug | done | P3 | S |
+| [SPB-240](SPB-240-playwright-recorder-drifts-behind-subtitles-on-a.md) | Playwright recorder drifts behind subtitles on a busy machine in real demos | spike | done | P3 | M |

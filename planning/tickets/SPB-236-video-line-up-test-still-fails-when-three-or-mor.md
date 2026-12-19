@@ -2,7 +2,7 @@
 id: SPB-236
 title: Video line-up test still fails when three or more full test runs share a machine
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S

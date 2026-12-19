@@ -2,7 +2,7 @@
 id: SPB-235
 title: "Session start's MCP ping gives up after 5 minutes while a launch can take 26"
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S

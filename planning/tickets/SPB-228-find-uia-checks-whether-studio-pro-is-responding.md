@@ -2,7 +2,7 @@
 id: SPB-228
 title: Find-Uia checks whether Studio Pro is responding before and after each search
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S

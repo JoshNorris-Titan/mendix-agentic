@@ -2,7 +2,7 @@
 id: SPB-240
 title: Playwright recorder drifts behind subtitles on a busy machine in real demos
 type: spike
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: M

@@ -2,7 +2,7 @@
 id: SPB-232
 title: Two more tests that fail only when full runs share a machine
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S
