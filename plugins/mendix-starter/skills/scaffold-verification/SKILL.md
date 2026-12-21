@@ -83,7 +83,7 @@ From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
 |---|---|---|
 | A6 | Java action `Core.JA_TestProof_Register` (folder `995. Unit Tests`, no parameters, returns Boolean) | `ped_read_document` |
 | B1 | Paste `UnitTesting.RemoteApiPassword` from `.claude/state/unittest-password` | the unit-test run authenticates |
-| B4 | Update all widgets, only if the whole-app check flags the module's widgets | whole-app `ped_check_errors` (by version: `new-mendix-project/reference/manual-steps.md` → *The whole-app error check*) |
+| B4 | Update all widgets, only if the whole-app check flags the module's widgets | the whole-app error check (by version: `new-mendix-project/reference/manual-steps.md` → *The whole-app error check*; on 11.12.x `mx-check.mjs`, which flags it as `CE0463`) |
 
 Granting `UnitTesting.TestRunner` to the administrator is not part of setup; it is a security
 change for a later plan, only if Josh wants the module's own overview page.
@@ -94,9 +94,10 @@ Report each as **passed**, **failed**, **parked** or **not run**, with the call 
 returned:
 
 1. `list_modules` shows `UnitTesting` (record its version).
-2. The whole-app `ped_check_errors` → `No errors found.` (parked as B4 if only the widgets are
-   flagged). 11.15: no filter. 11.12.x: every document named, the `UnitTesting` module's
-   included (`new-mendix-project/reference/manual-steps.md` → *The whole-app error check*).
+2. The whole-app error check is clean (parked as B4 if only the widgets are flagged). 11.15:
+   `ped_check_errors` with no filter → `No errors found.` 11.12.x: `mx-check.mjs` → `CLEAN`, which
+   covers the `UnitTesting` module with the rest (`new-mendix-project/reference/manual-steps.md` →
+   *The whole-app error check*).
 3. Local configuration read back: `UnitTesting.Enabled` True, `FindJUnitTests` False,
    `RemoteApiEnabled` True, `RemoteApiPassword` private, `Core.CONST_IsTestEnv` True,
    `runtimePortOnlyLocal` true. No other configuration enables the module or the API.

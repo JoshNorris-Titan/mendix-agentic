@@ -96,7 +96,7 @@ export function livePending(dir, ledger) {
   return out;
 }
 
-function liveWrites(dir, ledger) {
+export function liveWrites(dir, ledger) {
   const refused = loadRefused(dir);
   return refused.size ? ledger.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId)) : ledger.writes;
 }
@@ -185,6 +185,24 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
     };
     ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
   });
+  saveLedger(dir, ledger);
+}
+
+// A connection write with no document name: a project-level document (ped_update_document on Settings$ProjectSettings,
+// as turning on OQL v2 does, with no documentName). documentsWritten leaves it out, since no error check can name it, so
+// it owes no check; but it is a write, and on a version whose writes wait for a save it waits too. recordLogOnly puts
+// it in the write log alone (not pending) under "(project) <documentType>", so "written since the last save" (the
+// after-write note, mx-check.mjs) sees it (SPB-075).
+export function projectLevelWrites(toolName, input) {
+  const tool = toolName.startsWith(MCP_PREFIX) ? toolName.slice(MCP_PREFIX.length) : toolName;
+  if (tool === "ped_update_document" && input && !input.documentName) return [{ name: `(project) ${input.documentType || "settings"}` }];
+  return [];
+}
+
+export function recordLogOnly(dir, event, writes, now = Date.now()) {
+  if (!writes.length) return;
+  const ledger = loadLedger(dir);
+  for (const w of writes) ledger.writes.push({ at: now, name: w.name, toolUseId: event.tool_use_id || null, logOnly: true });
   saveLedger(dir, ledger);
 }
 

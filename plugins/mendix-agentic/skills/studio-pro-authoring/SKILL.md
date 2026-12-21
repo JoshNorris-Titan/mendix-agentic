@@ -50,7 +50,8 @@ current record is `reference/tested-limits.md`.
   document's qualified name (the module name for a domain model); on **11.12.x**, which refuses
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
   name answers `Could not find`, which is not a pass); on **11.17.x**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
-  tool's input schema. Both shapes, and the whole-app check some setup steps ask for, are in
+  tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
+  `mx check` through `scripts/mx-check.mjs`), are in
   `reference/expressions-and-errors.md` (Gate 5's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
   after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
   written document is unchecked.* In an unattended run (`new-mendix-project`, or a batch Josh

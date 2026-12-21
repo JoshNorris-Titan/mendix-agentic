@@ -135,7 +135,8 @@ on. Creating the empty folders by hand is optional and never asked for.
 6. **Nothing at a module root.** `ped_list_folder` on Main and Core lists no documents other
    than the singletons (domain model, module settings, module security).
 7. **Leftovers gone (Sitting A1).** `list_modules` shows no `MyFirstModule` and no
-   `ZZ_ConnTest`; the whole-app `ped_check_errors` is clean (11.15: no filter; 11.12.x: every
-   document named, `new-mendix-project/reference/manual-steps.md` → *The whole-app error check*). Parked until Sitting A is done.
+   `ZZ_ConnTest`; the whole-app error check is clean (11.15: `ped_check_errors` with no filter;
+   11.12.x: `mx-check.mjs`, `mx check` on the saved model; `new-mendix-project/reference/manual-steps.md` →
+   *The whole-app error check*). Parked until Sitting A is done.
 
 Record each result in `work/setup.md` and carry on.

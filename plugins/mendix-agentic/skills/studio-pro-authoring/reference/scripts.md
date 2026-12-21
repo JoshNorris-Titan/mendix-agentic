@@ -52,6 +52,34 @@ node app-run.mjs --wait unittests
 - The last line is `URL=<url>`, also written to `.claude/state/app-url` for
   `run-unit-tests.mjs`. Exit 0 up, 1 did not come up (the line before says why), 2 refused.
 
+## mx-check.mjs: the whole-app error check from disk
+
+```text
+node mx-check.mjs [--settle 8]
+```
+
+- `mx check` on the workspace's `.mpr`, with the project version's `mx.exe` (`MENDIX_MX` when set,
+  `lib/mx-path.mjs`). Read-only; no connection needed; works while Studio Pro has the app open
+  (11.12.6). The whole-app check on 11.12.x, where `ped_check_errors` has none (SPB-075).
+- Waits first for the `.mpr` to be still for `--settle` seconds (default 8, 0 skips, 60 s at most;
+  anything else is `BAD SETTLE`, exit 2).
+- It checks the saved model only: save everything first. On a version whose writes don't save
+  themselves (11.12.2) it refuses with `NOT SAVED` while the hooks' write log holds a connection write
+  (a project-level one included, logged as `(project) <type>`) after the last `save-app.ps1` attempt
+  that saved. The `.mpr`'s own time and a failed attempt don't count; writes marked failed or refused
+  are skipped. `--saved-confirmed` skips the guard: only after `save-app.ps1` answered that File >
+  Save All is greyed out, or Josh said everything is saved. On every version it prints a `NOTE` that
+  only the saved model was checked: the guard can't see script or hand edits, or Josh's unsaved edits.
+  It reads `.claude/state` without creating it.
+- Output: an `MX` line, then `CLEAN` (exit 0: a 0 count, exit 0 and no error line), `ERRORS n` with each
+  `[error] [CE....]` line (exit 1; `CE0066` adds an `UPDATE SECURITY` line, `CE0463` an `UPDATE ALL
+  WIDGETS` line), or `UNKNOWN` (with mx's error lines and last lines; check `studioProVersion` and
+  `MENDIX_MX` match the version that saved the app, else the sweep), `MX MISSING`, `MX FAILED`,
+  `NO MPR`, `NO WORKSPACE`, `BAD SETTLE`, `NOT SAVED` (exit 2, not a pass).
+- Proven on a file copy of the throwaway (11.12.6, `planning/reviews/SPB-075-evidence/`): clean
+  0 errors in about 13 s; a deleted microflow still called (`CE1613`) and a changed widget
+  definition (`CE0463`) both found.
+
 ## check-all.mjs: error-check several documents and catch a stale checker
 
 ```text
