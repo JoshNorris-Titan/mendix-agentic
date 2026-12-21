@@ -9,13 +9,20 @@ _242 tickets, 8 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 8 |
+| backlog | 3 |
+| in-progress | 5 |
 | done | 199 |
 | cancelled | 35 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | in-progress | P3 | S |
+| [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | in-progress | P3 | S |
+| [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | in-progress | P3 |  |
+| [SPB-125](SPB-125-name-private-constants-with-no-value-before-a-co.md) | Name private constants with no value before a commit | story | in-progress | P3 |  |
+| [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | in-progress | P3 | S |
 
 ## Ready to pick up
 
@@ -134,7 +141,7 @@ _cancelled · 0/9 done_
 | [SPB-025](SPB-025-two-plugin-tests-fail-under-the-full-parallel-ru.md) | Two plugin tests fail under the full parallel run but pass alone | bug | cancelled | P3 |  |
 | [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 | [SPB-033](SPB-033-prove-the-suite-s-studio-pro-save-on-a-real-unsa.md) | Prove the suite's Studio Pro save on a real unsaved change, and settle whether 11.12.2 writes save themselves | spike | cancelled | P2 | S |
-| [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | backlog | P3 | S |
+| [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | in-progress | P3 | S |
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | done | P1 | L |
@@ -166,7 +173,7 @@ _cancelled · 0/9 done_
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | done | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | done | P3 | S |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
-| [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
+| [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | in-progress | P3 | S |
 | [SPB-077](SPB-077-prove-save-app-s-file-save-all-on-11-12-2-with-a.md) | Prove save-app's File › Save All on 11.12.2 with a really unsaved change | task | done | P3 | S |
 | [SPB-078](SPB-078-authoring-skill-still-says-josh-commits-from-stu.md) | Authoring skill still says Josh commits from Studio Pro — match the version-control skill | bug | done | P3 | S |
 | [SPB-079](SPB-079-commit-and-push-through-the-connection-on-11-15.md) | Commit and push through the connection on 11.15, with the sign-in box answered once | spike | cancelled | P3 | S |
@@ -205,7 +212,7 @@ _cancelled · 0/9 done_
 | [SPB-112](SPB-112-gate-5-no-logic-reads-a-mixed-tier-line-such-as.md) | Gate 5 --no-logic reads a mixed tier line such as 'cosmetic / logic' as cosmetic | bug | done | P3 |  |
 | [SPB-113](SPB-113-a-mendix-mx-override-for-gate-result-s-mx-lookup.md) | A MENDIX_MX override for gate-result's mx lookup, and a run.md note on the extra app start for unit tests | task | done | P3 |  |
 | [SPB-114](SPB-114-live-check-a-hands-off-run-uses-websearch-and-a.md) | Live check — a hands-off run uses WebSearch and a hand session in a trusted workspace gets the project's allow list | task | cancelled | P3 |  |
-| [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | backlog | P3 |  |
+| [SPB-115](SPB-115-proof-runs-opt-out-of-workspace-trust-by-default.md) | Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state | story | in-progress | P3 |  |
 | [SPB-116](SPB-116-workspace-trust-s-known-limits-byte-for-byte-rew.md) | Workspace trust's known limits — byte-for-byte rewrite, CLAUDE_CONFIG_DIR, matcher anchoring, rename gap | task | done | P3 |  |
 | [SPB-117](SPB-117-webcoquote-side-of-spb-108-spb-109-and-spb-110.md) | WebCoQuote side of SPB-108, SPB-109 and SPB-110 | chore | done | P2 |  |
 | [SPB-118](SPB-118-route-the-remaining-ui-automation-reads-and-sear.md) | Route the remaining UI Automation reads and searches through the bounded helpers | task | done | P3 |  |
@@ -215,7 +222,7 @@ _cancelled · 0/9 done_
 | [SPB-122](SPB-122-planning-tools-loose-ends-from-spb-090-094-096-a.md) | Planning tools' loose ends from SPB-090, 094, 096 and 100 | chore | done | P3 |  |
 | [SPB-123](SPB-123-prove-the-commit-over-errors-refusal-on-11-12-6.md) | Prove the commit-over-errors refusal on 11.12.6 and through vc.mjs end to end | task | cancelled | P3 |  |
 | [SPB-124](SPB-124-check-whether-11-17-s-connection-commit-goes-thr.md) | Check whether 11.17's connection commit goes through over model errors | spike | cancelled | P3 |  |
-| [SPB-125](SPB-125-name-private-constants-with-no-value-before-a-co.md) | Name private constants with no value before a commit | story | backlog | P3 |  |
+| [SPB-125](SPB-125-name-private-constants-with-no-value-before-a-co.md) | Name private constants with no value before a commit | story | in-progress | P3 |  |
 | [SPB-126](SPB-126-live-prove-the-after-the-button-errors-warning-a.md) | Live-prove the after-the-button errors Warning and sp-commit.ps1's refusal on 11.15 | task | cancelled | P3 |  |
 | [SPB-127](SPB-127-re-run-module-hang-burst-rounds-with-studio-pro.md) | Re-run module-hang burst rounds with Studio Pro's auto git fetch switched off | spike | cancelled | P3 |  |
 | [SPB-128](SPB-128-restructure-tools-loose-ends-paced-in-the-repro.md) | Restructure tools' loose ends — paced() in the repro and prove scripts, themesource leftovers, held folders | chore | done | P3 |  |
@@ -255,7 +262,7 @@ _cancelled · 0/9 done_
 | [SPB-197](SPB-197-old-proof-copies-on-studio-box-2-share-ameristar.md) | Old proof copies on studio-box-2 share Ameristar's and Titan Time's review ports | chore | done | P3 | S |
 | [SPB-198](SPB-198-timing-tests-fail-under-load-in-screen-demo-live.md) | Timing tests fail under load in screen-demo-live and phase-exit | bug | done | P3 | S |
 | [SPB-199](SPB-199-close-app-ps1-can-t-close-the-throwaway-or-other.md) | close-app.ps1 can't close the throwaway or other planning apps | bug | done | P3 | S |
-| [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | backlog | P3 | S |
+| [SPB-200](SPB-200-brookfield-s-commit-message-changes-and-its-push.md) | Brookfield's commit message 'changes' and its push are still unexplained | spike | in-progress | P3 | S |
 | [SPB-201](SPB-201-studio-pro-has-no-saved-version-control-sign-in.md) | Studio Pro has no saved version-control sign-in on studio-box-2 | task | done | P2 | S |
 | [SPB-202](SPB-202-studio-pro-11-12-2-on-studio-box-2-has-a-jdk-tha.md) | Studio Pro 11.12.2 on studio-box-2 has a JDK that doesn't match Java 21 | bug | done | P3 | S |
 | [SPB-203](SPB-203-connected-commit-pull-push-and-save-checked-on-1.md) | Connected commit, pull, push and save checked on 11.12.2, 11.15 and 11.17 | task | done | P3 | M |

@@ -2,7 +2,7 @@
 id: SPB-115
 title: Proof runs opt out of workspace trust by default, and workspace-doctor shows the trust state
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

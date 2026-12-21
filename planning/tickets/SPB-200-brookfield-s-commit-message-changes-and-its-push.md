@@ -2,7 +2,7 @@
 id: SPB-200
 title: "Brookfield's commit message 'changes' and its push are still unexplained"
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-125
 title: Name private constants with no value before a commit
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

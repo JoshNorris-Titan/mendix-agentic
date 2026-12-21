@@ -317,3 +317,8 @@ Titan Time (pid 3396) is not touched.
 - 2026-12-19: SPB-242/243 review 2: M1 commit "COMMITTED AND PUSHED" exit 0 with changes still uncommitted (probe p1); M2 landed exit 0 while a window opened after the last look (p2); L1 true child Sign In missed by owner test (p3 child); L2 inner look adds 300 s hung wait; L3 wording/docs. Sent as final fix round 2; orchestrator re-runs probes p1/p2/p3 (scratchpad review-242-r2) then merges.
 - 2026-12-19: re-ran round-2 probes myself (p1 fixed; p2 covered by vc.mjs re-look; p3 child shape = known limit). Merged bb3126a1; suites 1104/0, 17/0, 66/0. Released mendix-agentic 2.40.0 at dd22e81f (main, release, tag match; starter unchanged except notes, no starter release). Closed SPB-242, 243. Notes review running.
 - 2026-12-19: 2.40.0 notes review found 8 misstatements + 5 omissions (chief: 11.17 connection commit/push not covered by SPB-243); corrected on main. Not filed as a ticket: documented known limit; the per-version sign-in (done on box 2) avoids it.
+
+## Wave 7 (2026-12-21)
+
+Josh asked for SPB-034, 075, 115, 125 and 200 this session. SPB-115 decision: proof copies opt out of workspace trust by default (Josh, 2026-12-21). Lanes: 034 = box 2 throwaway 11.12.6/7796; 125 = box 2 spb-072-proof 11.17; 075, 115, 200 = no Studio Pro. Titan Time (box 2 pid 3396) untouched.
+

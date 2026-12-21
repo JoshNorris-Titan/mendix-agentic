@@ -2,7 +2,7 @@
 id: SPB-075
 title: "11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run"
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
