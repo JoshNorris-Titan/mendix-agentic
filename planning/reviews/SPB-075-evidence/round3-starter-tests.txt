@@ -1,0 +1,27 @@
+✔ every jobs.mjs event-new line in the starter is whole, uses only flags event-new knows, and is one jobs.mjs accepts (46.7218ms)
+✔ the checks above catch what they're for: a cut command, an unknown flag, and --enabled on a new event (0.673ms)
+✔ the starter's two events have the schedules it promises (20.4477ms)
+✔ no starter doc hands a scheduled event to Josh as Sitting B2, or says the events can't be made (26.1594ms)
+✔ the suite's setup.mjs, as scaffold-workspace runs it, gives a new app the model-service settings and a launch that starts the service (379.9822ms)
+✔ setup's skills reopen Studio Pro with the model service and start and end setup's approval, with scripts the suite has (9.1707ms)
+✔ the scheduled events are parked only when jobs.mjs is still refused, not because setup lacks the service or the approval (1.3694ms)
+✔ a Studio Pro --no-force couldn't close: the docs quote revive's own message and say what answering the save prompt does (SPB-139) (27.9855ms)
+✔ only scaffold-workspace begins a setup; a resume and the final pass renew with start alone, and end leaves a ledger start refuses (SPB-132) (5745.2875ms)
+✔ a new app's settings hold none of the retired settings (15.9444ms)
+✔ the workspace templates and every shipped file say nothing about the retired design copy (224.0377ms)
+✔ every gate the starter names is one of the six (178.2408ms)
+✔ settings come from the suite's reader: the checkout defaults to main (329.1221ms)
+✔ no settings file, or one that doesn't parse, fails; a parent folder's file is never used (672.7898ms)
+✔ setProjectSetting writes one field, keeping every other field, the BOM, line endings and indent (13.1255ms)
+✔ a settings field set to something other than a block is never overwritten (22.7711ms)
+✔ the settings template carries no git rules, and it and scaffold check 2 describe ask rules (1.3226ms)
+✔ manual-steps.md: 11.12.x runs mx-check.mjs through suite.mjs; the sweep is only its fallback (7.4008ms)
+✔ the scaffold skills' whole-app checks name mx-check.mjs on 11.12.x, never every document named (16.5422ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6466.4449

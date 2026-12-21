@@ -1,0 +1,19 @@
+fatal: not a git repository (or any of the parent directories): .git
+✔ parseMxCheck: clean only with exit 0 and the 0-errors line; errors listed with their codes and Josh's step (16.3948ms)
+✔ settleSeconds: a number from 0 to 60, 8 by default; anything else is BAD SETTLE (0.5648ms)
+✔ savedState: 11.12.2 refuses unsaved writes; every version gets a NOTE that only the saved model was checked (0.7824ms)
+✔ mx-check.mjs end to end: CLEAN exit 0, ERRORS exit 1 with Josh's step, UNKNOWN and a missing mx exit 2 (1702.3225ms)
+✔ mx-check.mjs UNKNOWN shows mx's ERROR line (an unsupported .mpr version) (248.9177ms)
+✔ mx-check.mjs on 11.12.2: the unsaved guard counts only a confirmed save after the last write (1967.4581ms)
+✔ a project-level update (no documentName) reaches the write log, owes no check, and mx-check sees it unsaved on 11.12.2 (297.6713ms)
+✔ mx-check.mjs: an mx.exe that can't start is MX FAILED, exit 2 (255.3777ms)
+✔ mx-check.mjs refuses with no workspace or no .mpr (325.3768ms)
+✔ the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep only as its fallback (4.3227ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5118.5357

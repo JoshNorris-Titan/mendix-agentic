@@ -1,0 +1,15 @@
+=== B3 the OQL v2 write through the real PreToolUse part (before-write.mjs), then mx-check (11.12.2 project, MENDIX_MX = mx 11.12.6 for this 11.12.6 copy)
+hook exit 0
+pending {} writes ["(project) Settings$ProjectSettings"]
+NOT SAVED: (project) Settings$ProjectSettings written since the last confirmed save; on 11.12.2 a write can wait for a save, so mx check would read the old model. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>/.claude/state), then run this again. If save-app.ps1 answers that File > Save All is greyed out (nothing unsaved), run this again with --saved-confirmed; any other "not confirmed": use the sweep fallback.
+exit 2
+=== B4 after a confirmed save (save-attempt.json saved:true)
+MX        C:\Program Files\Mendix\11.12.6\modeler\mx.exe (MENDIX_MX) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075-review2\ws\main\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.2 a connection write can wait for a save, the guard sees only the writes the hooks recorded, and an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 12 s)
+exit 0
+=== A4 A1's state with --saved-confirmed (save-app.ps1 found Save All greyed out)
+MX        C:\Program Files\Mendix\11.12.6\modeler\mx.exe (MENDIX_MX) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075-review2\ws\main\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: the unsaved guard was skipped (--saved-confirmed), and an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 9 s)
+exit 0
