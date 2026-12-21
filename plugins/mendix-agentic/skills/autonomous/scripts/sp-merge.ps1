@@ -79,17 +79,17 @@ function Wait-CommitClosed {
 }
 # commit without pushing: the unnamed arrow right beside the main button (Commit and Push, or Commit and combine when
 # the server is ahead) opens a menu whose "Commit locally" commits here only. Mapped on 11.12.6 and 11.15 (SPB-047).
-# NO-LOCAL in the failure tells vc.mjs this Studio Pro has no way to commit without pushing.
-function Commit-Locally($d, $main) {
-  $cancel = { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { try { Press $c } catch {} } }
-  if (-not $main) { & $cancel; Fail 'the Commit window has no Commit and Push or Commit and combine button' }
+# Opens the menu and returns its Commit locally item, for Commit-Window to press; throws when there is none. NO-LOCAL in
+# the failure tells vc.mjs this Studio Pro has no way to commit without pushing.
+function Find-CommitLocally($d, $main) {
+  if (-not $main) { throw 'the Commit window has no Commit and Push or Commit and combine button' }
   # read with Read-Uia and searched with Find-Uia (SPB-118)
   $r = Read-Uia $main BoundingRectangle "where the Commit window's main button is"; $mainName = Read-Uia $main Name "the Commit window's main button"
   $arrow = Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the arrow beside $mainName" { -not (Read-Uia $_ Name) -and ($br = Read-Uia $_ BoundingRectangle) -and $r -and
     [math]::Abs($br.Top - $r.Top) -lt 4 -and [math]::Abs($br.Left - $r.Right) -lt 4 } -First
-  if (-not $arrow) { & $cancel; Fail "NO-LOCAL: the Commit window has no arrow beside $mainName, so this Studio Pro can't commit without pushing" }
+  if (-not $arrow) { throw "NO-LOCAL: the Commit window has no arrow beside $mainName, so this Studio Pro can't commit without pushing" }
   # a greyed-out arrow (and main button): Studio Pro sees nothing to commit, which isn't a missing feature
-  if (-not (Read-Uia $arrow IsEnabled "whether the arrow beside $mainName is enabled")) { & $cancel; Fail "the Commit window's buttons are greyed out: Studio Pro sees nothing to commit" }
+  if (-not (Read-Uia $arrow IsEnabled "whether the arrow beside $mainName is enabled")) { throw "the Commit window's buttons are greyed out: Studio Pro sees nothing to commit" }
   Press $arrow
   $until = (Get-Date).AddSeconds(10); $item = $null
   do {
@@ -97,45 +97,61 @@ function Commit-Locally($d, $main) {
     $item = Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the menu items beside Commit' } |
       Where-Object { (Read-Uia $_ Name) -eq 'Commit locally' -and (Read-Uia $_ IsEnabled) } | Select-Object -First 1
   } until ($item -or (Get-Date) -gt $until)
-  if (-not $item) { & $cancel; Fail "NO-LOCAL: the arrow beside $mainName offers no Commit locally, so this Studio Pro can't commit without pushing" }
-  Press $item
-  Wait-CommitClosed
+  if (-not $item) { throw "NO-LOCAL: the arrow beside $mainName offers no Commit locally, so this Studio Pro can't commit without pushing" }
+  $item
 }
 # SPB-050: Studio Pro's "The project contains errors. Do you still want to commit?" Warning, before or after the
 # Commit window: answered No and the step fails naming why (ui.ps1's Get-CommitWarningRefusal, shared with sp-commit.ps1)
 function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }
 function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
   $d = Expect @('Commit', 'Warning') 90
-  if ((Read-Uia $d Name 'the commit dialog''s name') -eq 'Warning') { Refuse-CommitWarning $d }
-  # the ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by its name
-  $e = Find-In $d 'Message' $CT::Edit
-  if (-not $e) { $es = @(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Edit) "the Commit window's text boxes" { Read-Uia $_ IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
-  # an empty message keeps the one Studio Pro filled in (a merge's own "Merge commit")
-  if ($msg) { Set-Text $e $msg }
-  $b = Find-In $d 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $d 'Commit and Push' $CT::Button }
-  # the server has commits this branch lacks: the window offers only "Commit and combine" (rebase or merge)
-  $cc = if (-not $b) { Find-In $d 'Commit and combine' $CT::Button }
-  if ($local) { Commit-Locally $d $(if ($b) { $b } else { $cc }); return 'committed locally' }
-  if ($cc -and -not $combine) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first' }
-  if ($cc) {
-    Select-Radio $d $combine
-    Press $cc
+  # a name read that times out is a failure in the Commit window like any other below (SPB-200)
+  $dName = try { Read-Uia $d Name 'the commit dialog''s name' } catch { Fail (Close-CommitUnpressed $p $d "$($_.Exception.Message)") }
+  if ($dName -eq 'Warning') { Refuse-CommitWarning $d }
+  # SPB-200: from the window's arrival to the button press everything is in one try, and any failure there cancels the
+  # window first and says whether it closed (ui.ps1 Close-CommitUnpressed): it is never left open with Commit and Push
+  # waiting. The ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by
+  # its name. An empty message keeps the one Studio Pro filled in (a merge's own "Merge commit").
+  $press = $null; $then = 'commit'
+  try {
+    Set-CommitMessage $d $msg
+    $b = Find-In $d 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $d 'Commit and Push' $CT::Button }
+    # the server has commits this branch lacks: the window offers only "Commit and combine" (rebase or merge)
+    $cc = if (-not $b) { Find-In $d 'Commit and combine' $CT::Button }
+    if ($local) { $press = Find-CommitLocally $d $(if ($b) { $b } else { $cc }); $then = 'local' }
+    elseif ($cc -and -not $combine) { throw 'the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first' }
+    elseif ($cc) { Pick-Radio $d $combine; $press = $cc; $then = 'combine' }
+    elseif (-not $b) { throw 'no Commit and Push button in the Commit window' }
+    else { $press = $b }
+  } catch { Fail (Close-CommitUnpressed $p $d "$($_.Exception.Message)") }
+  # a press that fails (Studio Pro not answering) may still have been taken: never read as nothing done
+  $what = @{ local = 'Commit locally'; combine = 'Commit and combine'; commit = 'Commit and Push' }[$then]
+  try { Press $press $what } catch { Fail "pressing $what failed ($($_.Exception.Message)): the commit may still go through and Studio Pro's Commit window may be still open; read git log and look at Studio Pro before anything else" }
+  if ($then -eq 'local') { Wait-CommitClosed; return 'committed locally' }
+  if ($then -eq 'combine') {
     # the Commit window closes and the combine's own windows follow
     $until = (Get-Date).AddSeconds(90)
     while ((Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Commit' }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
     return (Finish-Combine $combine)
   }
-  if (-not $b) { Fail 'no Commit and Push button in the Commit window' }
-  Press $b
   Wait-CommitClosed
 }
 
-function Select-Radio($d, [string]$name) {
+# an option button picked; throws when there is none or it won't stay picked
+function Pick-Radio($d, [string]$name) {
   $r = Find-In $d $name $CT::RadioButton
-  if (-not $r) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail "no $name option in the $((Read-Uia $d Name)) window" }
+  if (-not $r) { $wn = try { "the $(Read-Uia $d Name "a window's name") window" } catch { 'that window' }; throw "no $name option in $wn" }
   $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
   Start-Sleep -Milliseconds 500
-  if (-not $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { Fail "couldn't pick $name" }
+  if (-not $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { throw "couldn't pick $name" }
+}
+# the Pull window's: a missing option cancels the window, and the step fails
+function Select-Radio($d, [string]$name) {
+  try { Pick-Radio $d $name } catch {
+    $m = "$($_.Exception.Message)"
+    if ($m -like 'no * option in *') { try { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c } } catch { $m = "$m; its Cancel couldn't be pressed, so the window may be still open" } }
+    Fail $m
+  }
 }
 # Find-Button (a button by its name, or by the text inside it) is in ui.ps1
 # the merge bar across the top of Studio Pro: its message, and the buttons in it (no ids on 11.12.6), found by its Abort Merge

@@ -375,9 +375,12 @@ if (step === "commit") {
     }
     const now = tryGit("rev-parse", "HEAD");
     if (c.failed && now && now !== before) refuse(`${c.failed}. Your changes ARE committed locally (${now.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again`);
+    // SPB-200: a failure in the Commit window already says whether it was cancelled ("nothing was committed") or may
+    // be still open; that isn't said twice
+    const said = (f) => /nothing was committed|may be still open|may still go through/i.test(f) ? "The pull didn't run" : "Nothing was committed and the pull didn't run";
     if (c.failed) refuse(/NO-LOCAL:/.test(c.failed)
-      ? `${c.failed.replace(/^FAILED:\s*(NO-LOCAL:\s*)?/, "")}. Nothing was committed and the pull didn't run: tell Josh; he commits or sets the changes aside himself, then pulls`
-      : `${c.failed}. Nothing was committed and the pull didn't run`);
+      ? `${c.failed.replace(/^FAILED:\s*(NO-LOCAL:\s*)?/, "")}. ${said(c.failed)}: tell Josh; he commits or sets the changes aside himself, then pulls`
+      : `${c.failed}. ${said(c.failed)}`);
     if (now === before) refuse("Studio Pro's Commit window closed but no commit was made, so the pull didn't run (if Josh cancelled it, leave it)");
     if (serverNow() !== serverBefore) refuse(`your changes were committed (${now.slice(0, 10)}), but the server's ${branchNow()} moved while that ran; the pull didn't run. Tell Josh before doing anything else`);
     saved = now;

@@ -526,15 +526,15 @@ test("every Studio Pro commit wait refuses the errors Warning through the one sh
   // sp-merge: before the Commit window, after its button (Wait-CommitClosed: commit, commit locally, the merge bar's
   // Commit), and during a commit-and-combine
   const cw = merge.slice(merge.indexOf("function Commit-Window"));
-  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n\s+if \(\(Read-Uia \$d Name 'the commit dialog''s name'\) -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
-  const wc = merge.slice(merge.indexOf("function Wait-CommitClosed"), merge.indexOf("function Commit-Locally"));
+  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n(?:\s+#[^\n]*\n)?\s+\$dName = try \{ Read-Uia \$d Name 'the commit dialog''s name' \} catch \{[^\n]*\}\r?\n\s+if \(\$dName -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
+  const wc = merge.slice(merge.indexOf("function Wait-CommitClosed"), merge.indexOf("function Find-CommitLocally"));
   assert.ok(wc.includes("if ($warn) { Refuse-CommitWarning $warn }"), "a Warning after the button");
   const fc = merge.slice(merge.indexOf("function Finish-Combine"));
   assert.ok(fc.includes("-like '*contains errors*'") && fc.includes("if ($ew) { Refuse-CommitWarning $ew }"), "during a combine");
   assert.ok(merge.includes("function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }"));
   // sp-commit (the hands-off commit.mjs route): before the window and while it closes
   assert.ok(commit.includes("{ (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning' } 90"));
-  assert.ok(commit.includes("if ($dlgName -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }"));
+  assert.ok(commit.includes("if ($dlgName -eq 'Warning') { $as = Get-CommitWarningRefusal $p $dlg; throw $as }"));
   // SPB-095: the new code reads names with Read-Uia (a .Current getter that times out is $null in PowerShell 5.1)
   for (const s of [fn.slice(0, fn.indexOf("\n}")), ui.slice(ui.indexOf("function Find-Button"), ui.indexOf("function Get-CommitWarningRefusal"))]) {
     assert.doesNotMatch(s, /\.Current\./, "no .Current read in the SPB-050 code");

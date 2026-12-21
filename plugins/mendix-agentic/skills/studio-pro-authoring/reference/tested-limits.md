@@ -177,8 +177,61 @@ UI step logged with HEAD and the bare remote's `main` read after it. Evidence: `
 | The suite's own `sp-merge.ps1 -Step commit -Local`, server ahead; and `vc.mjs pull`'s commit-first | Same: `committed locally`, nothing reached the bare. **Run through a proof copy of the plugin** (`planning/reviews/SPB-190-evidence/ui-override.ps1`: HEAD's scripts plus one override that cancels the Sign In box and hides it from the scripts), because this Windows user has no saved sign-in: the shipped scripts stop at the box. With SPB-047's rounds (laptop, saved sign-in, shipped scripts) that is 8 local commits through this menu, none pushed. |
 | Commit locally with the **message box left empty** | Nothing committed: the Commit window stays open with "Please enter a descriptive commit message." Studio Pro doesn't fill in a message of its own. |
 | `BranchName` in the commit's note | `""` for Commit locally **and** for Commit and Push, so the note can't tell afterwards which button made a commit. |
-| Brookfield's commit on 2026-12-11 (Team Server remote: "changes" and pushed, after the script chose Commit locally) | **Not reproduced.** Neither the message nor the push happens through this menu on a local remote. Not tried against a real Team Server: don't use Commit locally on a real project's checkout as a no-push guarantee beyond what `vc.mjs pull` already does. |
+| Brookfield's commit on 2026-12-11 (Team Server remote: "changes" and pushed, after the script chose Commit locally) | **Not this menu (SPB-200, next section).** The script never reached Commit locally: it died before the arrow and left the Commit window open, and Commit **and Push** was later pressed in it with "changes" typed in. Nothing here says Commit locally pushes on a Team Server; it still hasn't been tried against one, so don't use it on a real project's checkout as a no-push guarantee beyond what `vc.mjs pull` already does. |
 | **The Sign In box** ("Please enter the username and password for the version control server", App repository address `file:///…-remote.git`, Username, Password, Keep me signed in Yes/No, Sign in, Cancel; no automation ids) | Shows at Version Control > Commit over Prepare commit, and again after Commit locally is pressed, even for a local remote. **Cancel doesn't end the step:** Studio Pro opens its Commit window about 4 s later anyway, and a commit or push to a local remote then goes through. **So on a Windows user with no saved sign-in the shipped scripts stop at the box** every time, until Josh signs in once with "Keep me signed in" (in each Studio Pro version: the sign-in is kept per version). What `vc.mjs` then reports, read from git, is in the next section (SPB-243): a step may have landed anyway. Before SPB-150, `sp-merge.ps1` failed at once and left the Commit window open. Now every place `sp-merge.ps1` and `sp-commit.ps1` meet the box goes through `ui.ps1` `Close-AfterSignIn`. **Before anything is done** (the box at a commit's, merge's or revert's first window) it cancels the box and every window that follows it (Prepare commit, Commit, the step's own window) until none has shown for 15 s, at most 60 s. **Once a step is under way** (a push's result, the pull's wait, a combine, after the commit button in `sp-merge.ps1` Wait-CommitClosed and `sp-commit.ps1`) only the box is cancelled: Studio Pro's own windows (Commit, Committing, Pushing, Pull, Rebase complete) are never pressed mid-operation, and the step fails as "didn't finish ... check git log" (Wait-CommitClosed first waits for the commit to settle within its 3 minutes; one that settles is read from git). A **Warning** is never closed by it (its answer stays SPB-050's, never Yes). Afterwards every window of that Studio Pro still open, whether it closes it or not, is named as possibly still open; nothing is pressed on a window it doesn't know. **Limits:** a window opening more than 15 s after the last one isn't seen; windows that keep reopening until the 60 s cap, Studio Pro not answering UI Automation, or Studio Pro closing meanwhile are reported as possibly still open or not finished, never clean. Proven on stand-in windows (`test/sign-in-box-close.test.mjs`); live, only the Commit window path on 11.12.6 (`sign-in-box-after-fix.txt`, recorded with 46033bc's code, before the review fixes). A real Team Server with no sign-in wasn't tried. |
+
+## Why Brookfield's commit was "changes" and pushed (SPB-200, 2026-12-21)
+
+**Cause: a Commit window left open by a failed script, then Commit and Push pressed in it by hand.** Read from the
+laptop's own records (read only): Brookfield's git log, reflog and notes, Studio Pro 11.12.6's git log
+(`%LOCALAPPDATA%\Mendix\log\11.12.6\git\git.log.4.txt`) and main log, and the one-off script itself
+(`C:\Users\Josh\sb\bf-commit-local.ps1`, kept on the laptop). Evidence: `planning/reviews/SPB-200-evidence/`.
+
+1. 15:20:47 (laptop time, UTC-6) the script opened Version Control > Commit; Studio Pro's log shows the window ready
+   at 15:20:50.
+2. The script looked the message box up by its id alone (`FindFirst` on AutomationId `Message`, no type). On 11.12.6
+   the **GroupBox around the message box has the same id** and comes first, so it got the GroupBox, which has no value
+   to set: `Set-Text` threw "Unsupported Pattern" and, with `ErrorActionPreference Stop`, the script ended there,
+   **before the arrow and before Commit locally**, with the Commit window still open and its message box empty. (The
+   suite's scripts always ask for a text box, `Find-In $d 'Message' $CT::Edit`; this was the one-off's own lookup.)
+   The throw also skipped the line that tells `sb-run.ps1` the script finished, which is why that run "timed out with
+   no output kept".
+3. For 3 minutes Studio Pro ran no commands other than its own status polling: nothing was pressed.
+4. 15:23:59 a commit button was pressed in that window. Its git commands are the same as those of the window's opening
+   at 15:20:47 (user name and email, `log @{u}..HEAD`, `remote -v`, a fetch); what marks it as a press is that the
+   main log has **no "Commit content synchronization" line** after it, where each opening (15:18:46, 15:19:34,
+   15:20:06, 15:20:47) has one about 3 s later. That missing line is also the only sign the press was made in the
+   script's window from 15:20:47 rather than in a newly opened one. The commit was made at 15:24:13 (author time
+   15:24:02 UTC-6), and **at 15:24:14 Studio Pro ran `git push --quiet origin refs/heads/main:refs/heads/main
+   refs/notes/mx_metadata:refs/notes/mx_metadata`**; `origin/main` moved "update by push" at 15:24:29.
+5. **The button was Commit and Push, not Commit locally.** Besides the push itself, the commit has Commit and Push's
+   mark on 11.12.6: its `mx_metadata` note was written by libgit2 ("Notes added by 'git_note_create' from libgit2", a
+   notes reflog entry with no message), as on spb-throwaway-b's two Commit and Push commits (8028973, a497061). Commit
+   locally writes its note with git itself (`git notes --ref=mx_metadata add --force`, "Notes added by 'git notes
+   add'") and runs a fetch, not a push, after the commit. (Times in UTC and `BranchName ""` don't tell them apart:
+   both buttons write them.)
+6. **"changes" was typed by whoever pressed it**: the script never set a message (step 2), Studio Pro refuses an empty
+   one (SPB-150 round 4) and doesn't fill one in, and no other script is known to have run then. Most likely a person at the
+   laptop's desktop (the laptop was on a phone hotspot at the time), who found a Commit window open and
+   pressed its main button. Not confirmed with Josh.
+
+**What changed (SPB-200):** a Commit window must never be left open behind a failed step, because its main button,
+and Enter, commit and push. `sp-commit.ps1` (Get-CommitButton) and `sp-merge.ps1` (Commit-Window) handle everything
+from the window's arrival to the button press as one: the window's name read, the Sign In look (`sp-commit.ps1`), the
+change counts, the message (`ui.ps1` Set-CommitMessage: the message box as a text box, or the window's one enabled
+text box when the ids are missing), the button lookup, a combine's Rebase or Merge option, and Commit locally's arrow
+and menu (Find-CommitLocally). Any failure there, a UI Automation timeout included, goes to `ui.ps1`
+Close-CommitUnpressed, which presses Cancel and looks again for up to 5 s. The step says "Studio Pro's Commit was
+cancelled before its button was pressed: nothing was committed" only when Cancel was found and pressed without error
+and no Commit, Committing or Pushing window is seen afterwards; otherwise "Studio Pro's Commit window may be still open:
+close it with Cancel, never Commit and Push" (which vc-pass reads as unsettled). The refusals that already dealt with
+their window (the Sign In box, an Error box, SPB-050's Warning answered No) go through as before. A press of the button
+itself that fails says the commit may still go through and the window may be still open. `sp-commit.ps1` also gains
+the missing-ids fallback `sp-merge.ps1` already had (before, it pressed nothing and left the window open on an 11.12.6
+with no ids). Not covered: `Expect` / `Wait-Dialog` while the window is still arriving (as before).
+Proven on a stand-in window (`test/commit-window-left-open.test.mjs`), not on
+a real Studio Pro. **Lesson for one-off scripts:** look up the Commit window's message box by type as well as id,
+and cancel the window in a `catch`, not only in the paths you expect.
 
 ## The version-control sign-in on 11.12.2, 11.15.0 and 11.17.0 (SPB-203, SPB-242, SPB-243, 2026-12-18)
 

@@ -80,6 +80,42 @@ function Set-Text($el, [string]$text) {
   $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $v.SetValue($text)
   if ($v.Current.Value -ne $text) { throw "read-back was '$($v.Current.Value)'" }
 }
+# SPB-200: Studio Pro's Commit window must never be left open behind a step that failed before pressing its button. Its
+# main button is Commit and Push, so anyone who then presses it, or Enter, pushes. Brookfield, 2026-12-11: a one-off
+# script picked the window's GroupBox (it has the id 'Message' too) instead of the text box, couldn't set the message
+# and died with the window open; three minutes later the window was committed with the message "changes" and pushed.
+# The callers (sp-commit.ps1 Get-CommitButton, sp-merge.ps1 Commit-Window) run everything from the window's arrival to
+# the button press in one try, and any failure there comes here: the window is cancelled, then looked for again (up to
+# 5 s), and the failure text says which: closed and nothing committed, or maybe still open. Never presses anything but
+# Cancel; a Cancel that can't be found or pressed, or a look that fails, reads as maybe still open.
+function Close-CommitUnpressed($p, $d, [string]$why) {
+  # clean only when Cancel was found and pressed without error and afterwards no Commit, Committing or Pushing window
+  # is seen: a window that went away some other way (someone pressed its button) isn't "nothing committed"
+  $cancelled = $false
+  try { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c "the Commit window's Cancel"; $cancelled = $true } } catch { $cancelled = $false }
+  $open = $true
+  if ($cancelled) {
+    for ($i = 0; $i -lt 10 -and $open; $i++) {
+      Start-Sleep -Milliseconds 500
+      try { $open = [bool](@(Get-Dialogs $p) | Where-Object { (Read-Uia $_ Name 'a window''s name') -in 'Commit', 'Committing', 'Pushing' }) } catch { $open = $true; break }
+    }
+  }
+  if (-not $open) { return "$why. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed" }
+  "$why. Studio Pro's Commit window may be still open: close it with Cancel, never Commit and Push"
+}
+# The Commit window's message box filled in with $msg (an empty $msg leaves what Studio Pro put there, a merge's own
+# "Merge commit"). The box by its id, typed as a text box (the GroupBox around it has the same id), or, when the ids are
+# missing (11.12.6 on studio-box-2, SPB-150), the window's one enabled text box. Throws on any failure; the caller's
+# catch closes the window (Close-CommitUnpressed).
+function Set-CommitMessage($d, [string]$msg) {
+  $e = Find-In $d 'Message' $CT::Edit
+  if (-not $e) {
+    $es = @(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Edit) "the Commit window's text boxes" { Read-Uia $_ IsEnabled })
+    if ($es.Count -ne 1) { throw "the Commit window has $($es.Count) text boxes, not one message box" }
+    $e = $es[0]
+  }
+  if ($msg) { try { Set-Text $e $msg } catch { throw "the commit message couldn't be set: $($_.Exception.Message)" } }
+}
 # the text of every message in a dialog (error and information boxes put it in an element with id "message")
 # When the ids are missing (11.12.6), the dialog's texts other than its buttons' own words.
 # Names are read with Read-Uia (SPB-118): a read Studio Pro doesn't answer is a named TimeoutException, not a blank message.

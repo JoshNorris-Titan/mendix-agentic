@@ -28,14 +28,35 @@ function Stop-OnSignIn([switch]$Started) {
 # (names read with Read-Uia, SPB-095: a .Current getter that times out reads as $null in PowerShell 5.1)
 $dlg = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning' } 90
 if (-not $dlg) { throw 'No Commit window within 90 s' }
-Stop-OnSignIn
-$dlgName = Read-Uia $dlg Name 'the commit dialog''s name'
-if ($dlgName -eq 'Error') { throw "Studio Pro: $(Get-Message $dlg)" }
-if ($dlgName -eq 'Warning') { throw (Get-CommitWarningRefusal $p $dlg) }
-$changes = (Find-Uia $dlg $Desc $Any "the Commit window's change counts" { (Read-Uia $_ Name) -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { Read-Uia $_ Name }) -join ', '
-"commit window: $changes"
-Set-Text (Find-In $dlg 'Message' $CT::Edit) $Message
-Press (Find-In $dlg 'CommitandPush' $CT::Button)
+# From the window's arrival to the button press, every failure cancels the window first and says whether it closed,
+# so it is never left open with Commit and Push waiting (SPB-200; ui.ps1 Close-CommitUnpressed): a UI Automation
+# timeout reading the window too. The refusals that already dealt with their window (the Sign In box, an Error box,
+# SPB-050's Warning answered No) go through as they are. The message box also when the ids are missing (11.12.6), the
+# button by its id or its name, left in $script:CommitButton for the press.
+function Get-CommitButton($dlg, [string]$Message) {
+  $as = $null
+  try {
+    try { Stop-OnSignIn } catch { if (-not (Test-UiaTimeout $_)) { $as = "$($_.Exception.Message)" }; throw }
+    $dlgName = Read-Uia $dlg Name 'the commit dialog''s name'
+    if ($dlgName -eq 'Error') { $as = "Studio Pro: $(Get-Message $dlg)"; throw $as }
+    if ($dlgName -eq 'Warning') { $as = Get-CommitWarningRefusal $p $dlg; throw $as }
+    $changes = (Find-Uia $dlg $Desc $Any "the Commit window's change counts" { (Read-Uia $_ Name) -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { Read-Uia $_ Name }) -join ', '
+    "commit window: $changes"
+    Set-CommitMessage $dlg $Message
+    $b = Find-In $dlg 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $dlg 'Commit and Push' $CT::Button }
+    if (-not $b) { throw 'no Commit and Push button in the Commit window' }
+  } catch { if ($as) { throw $as }; throw (Close-CommitUnpressed $p $dlg "$($_.Exception.Message)") }
+  $script:CommitButton = $b
+}
+# a press that fails (Studio Pro not answering) may still have been taken: never read as nothing done
+function Press-CommitButton {
+  try { Press $script:CommitButton 'Commit and Push' } catch {
+    throw "pressing Commit and Push failed ($($_.Exception.Message)): the commit and push may still go through and Studio Pro's Commit window may be still open; read git log and look at Studio Pro before anything else"
+  }
+}
+$script:CommitButton = $null
+Get-CommitButton $dlg $Message
+Press-CommitButton
 # done when the Commit window is gone and no error box came up
 $until = (Get-Date).AddMinutes(3)
 do {
