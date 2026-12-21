@@ -1,0 +1,24 @@
+== delete the probes over the model service (2026-12-21T13:45:37-06:00)
+""
+""
+== left: 
+(none)
+== save-app.ps1 -App throwaway
+C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a543d2aec58f6f464\plugins\mendix-agentic\ski
+lls\autonomous\scripts\save-app.ps1 : A parameter cannot be found that matches parameter name 'App'.
+    + CategoryInfo          : InvalidArgument: (:) [save-app.ps1], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : NamedParameterNotFound,save-app.ps1
+ 
+exit 1
+== save-app.ps1 -Mpr (the -App try above was a wrong parameter; nothing ran)
+not confirmed: C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+exit 2
+== close-app.ps1 -App throwaway
+closing: throwaway, Studio Pro pid 10884 [SPB Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway (Studio Pro pid 10884); lock present: False
+exit 0
+== studiopro processes after
+3396 Titan Time (Main line ('main'), Git)
+== git -C C:\Users\josh52\Mendix\spb-throwaway status --short (left as Studio Pro staged it; not reset)
+MM "SPB Throwaway.mpr"
+AD mprcontents/a6/6b/a66b7c44-6246-4a9a-9040-9d91570201bb.mxunit

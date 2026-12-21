@@ -1,0 +1,77 @@
+SPB-034 round 3 (after the second no-context review): live runs with the final convert-ui.ps1 / convert-flow.mjs, worktree
+agent-a543d2aec58f6f464 (uncommitted at run time; the only later change to those files is comment text). Throwaway on
+studio-box-2, Studio Pro 11.12.6 pid 10884 (opened for this run with planning/tools/open-app.ps1 -App throwaway).
+Probe flows made over the model service: Administration.MF_SPB034_Probe (Marketplace module 4.3.2, folder
+User Management/User, id a8db335d-...) and MyFirstModule.MF_SPB034_Plain. App Explorer collapsed (Collapse All) before each.
+New in these lines: 'right-clicked the App Explorer row ... (still selected)' (Test-DocStill passed before Convert
+was pressed) and the read-back's 'no other flow changed'.
+
+=== collapse all, then: node convert-flow.mjs --app-dir C:\Users\josh52\Mendix\spb-throwaway Administration.MF_SPB034_Probe nanoflow  (2026-12-21T13:39:07-06:00)
+App 'SPB Throwaway'
+System
+MyFirstModule
+SPCommitTest
+ZZ_SPB105
+ZZ_H1
+ZZ_H3
+ZZ_H2
+ZZ_H4
+ZZ_H5
+Main
+Core
+SPBThrowaway_Theme
+ZZ_AccessRules
+[+34.8s] saved: nothing was unsaved
+[+35.6s] WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+[+49.9s] searched the App Explorer for 'MF_SPB034_Probe'
+[+49.9s] right-clicked the App Explorer row 'MF_SPB034_Probe' under 'Administration' (found by search; still selected)
+[+49.9s] invoked 'Convert to nanoflow' on Administration.MF_SPB034_Probe
+[+49.9s] done
+[+87.4s] read back: Administration.NF_SPB034_Probe is a new nanoflow (463a0070-2897-4953-92ca-2faa8b27f4c8); the microflow Administration.MF_SPB034_Probe is gone; no other flow changed
+[+87.4s] WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+[+87.4s] exit 0
+
+=== collapse all, then: node convert-flow.mjs --app-dir C:\Users\josh52\Mendix\spb-throwaway Administration.NF_SPB034_Probe microflow  (2026-12-21T13:40:40-06:00)
+App 'SPB Throwaway'
+System
+MyFirstModule
+SPCommitTest
+ZZ_SPB105
+ZZ_H1
+ZZ_H3
+ZZ_H2
+ZZ_H4
+ZZ_H5
+Main
+Core
+SPBThrowaway_Theme
+ZZ_AccessRules
+[+35.5s] saved: nothing was unsaved
+[+37.4s] WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+[+49.7s] searched the App Explorer for 'NF_SPB034_Probe'
+[+49.7s] right-clicked the App Explorer row 'NF_SPB034_Probe' under 'Administration' (found by search; still selected)
+[+49.7s] invoked 'Convert to microflow' on Administration.NF_SPB034_Probe
+[+49.7s] done
+[+85.4s] read back: Administration.MF_SPB034_Probe is a new microflow (a66b7c44-6246-4a9a-9040-9d91570201bb); the nanoflow Administration.NF_SPB034_Probe is gone; no other flow changed
+[+85.4s] WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+[+85.5s] exit 0
+
+---- ordinary module ----
+=== collapse all, then: node convert-flow.mjs --app-dir C:\Users\josh52\Mendix\spb-throwaway MyFirstModule.MF_SPB034_Plain nanoflow  (2026-12-21T13:42:23-06:00)
+[+37.1s] saved: nothing was unsaved
+[+58.4s] searched the App Explorer for 'MF_SPB034_Plain'
+[+58.4s] right-clicked the App Explorer row 'MF_SPB034_Plain' under 'MyFirstModule' (found by search; still selected)
+[+58.4s] invoked 'Convert to nanoflow' on MyFirstModule.MF_SPB034_Plain
+[+58.4s] done
+[+91.9s] read back: MyFirstModule.NF_SPB034_Plain is a new nanoflow (9a21ef08-9c7e-4c59-b893-f3d59de8517a); the microflow MyFirstModule.MF_SPB034_Plain is gone; no other flow changed
+[+91.9s] exit 0
+
+=== collapse all, then: node convert-flow.mjs --app-dir C:\Users\josh52\Mendix\spb-throwaway MyFirstModule.NF_SPB034_Plain microflow  (2026-12-21T13:44:01-06:00)
+[+33.6s] saved: nothing was unsaved
+[+45.6s] searched the App Explorer for 'NF_SPB034_Plain'
+[+45.6s] right-clicked the App Explorer row 'NF_SPB034_Plain' under 'MyFirstModule' (found by search; still selected)
+[+45.6s] invoked 'Convert to microflow' on MyFirstModule.NF_SPB034_Plain
+[+45.6s] done
+[+79.2s] read back: MyFirstModule.MF_SPB034_Plain is a new microflow (2fe0d859-6bf5-4ae6-a4e6-be98aea29809); the nanoflow MyFirstModule.NF_SPB034_Plain is gone; no other flow changed
+[+79.2s] exit 0
+
