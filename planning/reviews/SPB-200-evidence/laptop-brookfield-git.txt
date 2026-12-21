@@ -2,9 +2,9 @@
 
 $ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main log -3 --format=fuller
 commit a1586b6f864c75c6810e59244d067a3d3d30ce6a
-Author:     Joshua Norris <jnorris@titanconsulting.net>
+Author:     Joshua Norris <<josh's work email>>
 AuthorDate: Fri Dec 11 21:24:02 2026 +0000
-Commit:     Joshua Norris <jnorris@titanconsulting.net>
+Commit:     Joshua Norris <<josh's work email>>
 CommitDate: Fri Dec 11 21:24:02 2026 +0000
 
     changes

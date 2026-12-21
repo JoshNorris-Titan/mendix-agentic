@@ -14,7 +14,7 @@ AND PUSH was pressed in that window with "changes" typed in (most likely by a pe
    of log files to this box's scratchpad).
 
 2. Brookfield's git (laptop-brookfield-git.txt):
-   a1586b6, parent b1f78fd, author = committer = Joshua Norris <jnorris@...>, 2026-12-11T21:24:02Z, message "changes".
+   a1586b6, parent b1f78fd, author = committer = Joshua Norris <<josh's work email>>, 2026-12-11T21:24:02Z, message "changes".
    reflog: HEAD/main "commit: changes" 15:24:13 -0600; notes/mx_metadata 15:24:13 (empty reflog message);
            origin/main "update by push" 15:24:29 -0600.
    notes ref commit 5f47177: "Notes added by 'git_note_create' from libgit2"; note BranchName "", ModelerVersion 11.12.6.
@@ -26,8 +26,11 @@ AND PUSH was pressed in that window with "changes" typed in (most likely by a pe
    "Commit content synchronization"): 15:18:46, 15:19:34, 15:20:06, 15:20:47 (ready 15:20:50). These match the probe
    runs (bf-split.ps1 saved 15:19:28, bf-split2.ps1 15:20:00) and bf-commit-local.ps1 (saved 15:20:41).
    15:20:51 - 15:23:58: only Studio Pro's own status polling. Nothing pressed.
-   15:23:59: the pre-commit sequence a commit-button press runs (same as SPB-150 round 1 after "pressed Commit
-   locally"; no "Commit content synchronization" line, so not a window opening).
+   15:23:59: a commit-button press. Its git commands are the same as an opening's (user name/email, log @{u}..HEAD,
+   remote -v, fetch); what marks it as a press is that the main log has NO "Commit content synchronization" line after
+   it, where every opening has one ~3 s later. That missing line is also the only sign the press was made in the
+   window the script opened at 15:20:47, not in a newly opened one. (SPB-150 round 1 shows the same commands after
+   "pressed Commit locally".)
    15:24:13: commit made (mendix.commits-since-gc 1; rev-list HEAD...@{u} "1 0").
    15:24:14: "git push --quiet origin refs/heads/main:refs/heads/main refs/notes/mx_metadata:refs/notes/mx_metadata".
    15:24:29 (reflog): origin/main update by push.
@@ -58,7 +61,7 @@ AND PUSH was pressed in that window with "changes" typed in (most likely by a pe
 7. Who typed "changes" and pressed the button. Not the script (dead at step 5); not the suite (no suite script ran on
    the laptop then; the suite's sp-commit/sp-merge always set the message they are given). Studio Pro refuses an empty
    message and fills none in (SPB-150 round 4). So it was typed into the open window, most likely by a person at the
-   laptop's desktop (the session the window was on; the laptop's address at the time, 172.20.10.2, is a phone-hotspot
+   laptop's desktop (the session the window was on; the laptop's address at the time, <laptop's hotspot address>, is a phone-hotspot
    range, suggesting Josh had the laptop with him). Not confirmed: worth one question to Josh.
    Checked and empty: laptop Task Scheduler/Operational and PowerShell event logs for 15:10-15:40 (no events kept);
    laptop Claude transcripts (none from that day; the 12-11 orchestrator ran on studio-box-1, which isn't reachable from
@@ -69,10 +72,11 @@ AND PUSH was pressed in that window with "changes" typed in (most likely by a pe
    skill's remark that people's Studio Pro commits are often "fix" or "Changes").
 
 == What changed in the suite (separate commit, not pushed)
-   A failed step must not leave the Commit window open, since its main button pushes. ui.ps1 Set-CommitMessage /
-   Close-CommitUnpressed; sp-commit.ps1 and sp-merge.ps1 Commit-Window use them; sp-commit.ps1 gains the no-ids fallback.
-   Test: plugins/mendix-agentic/test/commit-window-left-open.test.mjs (+ fixtures/commit-message-harness.ps1); 3 of its
-   6 tests fail on the old scripts. Doc: studio-pro-authoring/reference/tested-limits.md, "Why Brookfield's commit was
+   A failed step must not leave the Commit window open, since its main button pushes. sp-commit.ps1 Get-CommitButton and
+   sp-merge.ps1 Commit-Window run everything from the window's arrival to the button press in one try; any failure goes
+   to ui.ps1 Close-CommitUnpressed (Cancel, then look again for up to 5 s, and say closed or maybe still open).
+   Commits 0b5dc5ca and the review fix after it (see probe-after-review-fix.txt).
+   Test: plugins/mendix-agentic/test/commit-window-left-open.test.mjs (+ fixtures/commit-message-harness.ps1). Doc: studio-pro-authoring/reference/tested-limits.md, "Why Brookfield's commit was
    'changes' and pushed (SPB-200)".
 
 == Still not tried (not needed for this cause)

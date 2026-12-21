@@ -768,3 +768,21 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 ✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (8902.0235ms)
 ✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (23127.2308ms)
 ✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (18282.5889ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (66318.0636ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (29379.9862ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (7013.9977ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (17291.88ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (10773.6923ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (4425.2891ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (27955.0103ms)
+lag-cut: lag 0.090 s, timed at the card fade
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (21468.2004ms)
+ℹ lag-cut: passed on recording 1 of 3
+✔ the title card stays its old length in the video when the browser's answer is slow (SPB-211) (40194.2512ms)
+✔ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (58077.5565ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (13602.5799ms)
+✔ finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left (75585.6593ms)
+screen-demo-live: waiting for other test runs to finish 5 file(s) before recording (after-sign-in.test.mjs, desktop-state.test.mjs, direct-vc.test.mjs, guard-vc.test.mjs, input-lock.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 5 file(s) before recording (after-sign-in.test.mjs, desktop-state.test.mjs, guard-vc.test.mjs, sign-in-box.test.mjs, uia-find.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (uia-hung.test.mjs) (SPB-236)

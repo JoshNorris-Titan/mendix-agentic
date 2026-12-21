@@ -126,7 +126,7 @@
 2026-12-11 15:16:02.2344 <9:16 PM_57261520>: 1>Joshua Norris
 2026-12-11 15:16:02.2586 <9:16 PM_57261520>: Git process completed successfully. 
 2026-12-11 15:16:02.2586 <9:16 PM_57289702>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:16:02.3472 <9:16 PM_57289702>: 1>jnorris@titanconsulting.net
+2026-12-11 15:16:02.3472 <9:16 PM_57289702>: 1><josh's work email>
 2026-12-11 15:16:02.3760 <9:16 PM_57289702>: Git process completed successfully. 
 2026-12-11 15:16:02.3760 <9:16 PM_62503282>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:16:02.5375 <9:16 PM_62503282>: Git process completed successfully. 
@@ -210,7 +210,7 @@
 2026-12-11 15:18:46.8814 <9:18 PM_36638769>: 1>Joshua Norris
 2026-12-11 15:18:46.8814 <9:18 PM_36638769>: Git process completed successfully. 
 2026-12-11 15:18:46.8814 <9:18 PM_38131899>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:18:46.9420 <9:18 PM_38131899>: 1>jnorris@titanconsulting.net
+2026-12-11 15:18:46.9420 <9:18 PM_38131899>: 1><josh's work email>
 2026-12-11 15:18:46.9420 <9:18 PM_38131899>: Git process completed successfully. 
 2026-12-11 15:18:46.9420 <9:18 PM_38213866>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:18:46.9996 <9:18 PM_38213866>: Git process completed successfully. 
@@ -271,7 +271,7 @@
 2026-12-11 15:19:00.4977 <9:19 PM_17341532>: 1>Joshua Norris
 2026-12-11 15:19:00.4977 <9:19 PM_17341532>: Git process completed successfully. 
 2026-12-11 15:19:00.4977 <9:19 PM_2149793>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:19:00.5536 <9:19 PM_2149793>: 1>jnorris@titanconsulting.net
+2026-12-11 15:19:00.5536 <9:19 PM_2149793>: 1><josh's work email>
 2026-12-11 15:19:00.5536 <9:19 PM_2149793>: Git process completed successfully. 
 2026-12-11 15:19:00.5536 <9:19 PM_65713093>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:19:00.6153 <9:19 PM_65713093>: Git process completed successfully. 
@@ -330,7 +330,7 @@
 2026-12-11 15:19:35.1379 <9:19 PM_56014786>: 1>Joshua Norris
 2026-12-11 15:19:35.1423 <9:19 PM_56014786>: Git process completed successfully. 
 2026-12-11 15:19:35.1423 <9:19 PM_65813966>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:19:35.1827 <9:19 PM_65813966>: 1>jnorris@titanconsulting.net
+2026-12-11 15:19:35.1827 <9:19 PM_65813966>: 1><josh's work email>
 2026-12-11 15:19:35.1863 <9:19 PM_65813966>: Git process completed successfully. 
 2026-12-11 15:19:35.1863 <9:19 PM_60182798>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:19:35.2331 <9:19 PM_60182798>: Git process completed successfully. 
@@ -395,7 +395,7 @@
 2026-12-11 15:20:06.5912 <9:20 PM_56097331>: 1>Joshua Norris
 2026-12-11 15:20:06.5912 <9:20 PM_56097331>: Git process completed successfully. 
 2026-12-11 15:20:06.5912 <9:20 PM_62335348>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:20:06.6392 <9:20 PM_62335348>: 1>jnorris@titanconsulting.net
+2026-12-11 15:20:06.6392 <9:20 PM_62335348>: 1><josh's work email>
 2026-12-11 15:20:06.6392 <9:20 PM_62335348>: Git process completed successfully. 
 2026-12-11 15:20:06.6392 <9:20 PM_24706515>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:20:06.6923 <9:20 PM_24706515>: Git process completed successfully. 
@@ -460,7 +460,7 @@
 2026-12-11 15:20:47.8211 <9:20 PM_17278897>: 1>Joshua Norris
 2026-12-11 15:20:47.8267 <9:20 PM_17278897>: Git process completed successfully. 
 2026-12-11 15:20:47.8267 <9:20 PM_7478282>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:20:47.8786 <9:20 PM_7478282>: 1>jnorris@titanconsulting.net
+2026-12-11 15:20:47.8786 <9:20 PM_7478282>: 1><josh's work email>
 2026-12-11 15:20:47.8786 <9:20 PM_7478282>: Git process completed successfully. 
 2026-12-11 15:20:47.8786 <9:20 PM_50153057>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:20:47.9694 <9:20 PM_50153057>: Git process completed successfully. 
@@ -523,7 +523,7 @@
 2026-12-11 15:23:59.3845 <9:23 PM_58312444>: 1>Joshua Norris
 2026-12-11 15:23:59.3892 <9:23 PM_58312444>: Git process completed successfully. 
 2026-12-11 15:23:59.3892 <9:23 PM_57610731>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:23:59.4429 <9:23 PM_57610731>: 1>jnorris@titanconsulting.net
+2026-12-11 15:23:59.4429 <9:23 PM_57610731>: 1><josh's work email>
 2026-12-11 15:23:59.4429 <9:23 PM_57610731>: Git process completed successfully. 
 2026-12-11 15:23:59.4429 <9:23 PM_65073992>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:23:59.5012 <9:23 PM_65073992>: Git process completed successfully. 
@@ -572,7 +572,7 @@
 2026-12-11 15:24:02.4479 <9:24 PM_16643505>: 1>Joshua Norris
 2026-12-11 15:24:02.4517 <9:24 PM_16643505>: Git process completed successfully. 
 2026-12-11 15:24:02.4517 <9:24 PM_5411863>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:24:02.5143 <9:24 PM_5411863>: 1>jnorris@titanconsulting.net
+2026-12-11 15:24:02.5143 <9:24 PM_5411863>: 1><josh's work email>
 2026-12-11 15:24:02.5143 <9:24 PM_5411863>: Git process completed successfully. 
 2026-12-11 15:24:04.2766 <9:24 PM_64865665>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:24:04.3102 <9:24 PM_66305297>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
@@ -775,7 +775,7 @@
 2026-12-11 15:24:39.5428 <9:24 PM_5201282>: 1>Joshua Norris
 2026-12-11 15:24:39.5467 <9:24 PM_5201282>: Git process completed successfully. 
 2026-12-11 15:24:39.5467 <9:24 PM_45549575>: Git process started. command used: --no-optional-locks config --get user.email process output:
-2026-12-11 15:24:39.6259 <9:24 PM_45549575>: 1>jnorris@titanconsulting.net
+2026-12-11 15:24:39.6259 <9:24 PM_45549575>: 1><josh's work email>
 2026-12-11 15:24:39.6259 <9:24 PM_45549575>: Git process completed successfully. 
 2026-12-11 15:24:39.6259 <9:24 PM_38702912>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:24:39.7005 <9:24 PM_38702912>: Git process completed successfully. 

@@ -1,0 +1,26 @@
+# The no-context reviewer's probe (probe.ps1), adapted to the fixed harness's layout (probe-adapted.ps1: Window-*/Case taken by the parser; sp-commit's lines from '$script:CommitButton = $null' to the press). Run 2026-12-21 on the review-fix code.
+sp-commit lines run:
+$script:CommitButton = $null
+Get-CommitButton $dlg $Message
+Press $script:CommitButton
+---
+spc-ids                          open=False pressed=[Commit and Push] msg='SPB-200: a whole message'
+    failed: 
+spc-no-ids                       open=False pressed=[Commit and Push] msg='SPB-200: a whole message'
+    failed: 
+spc-two-text-boxes               open=False pressed=[Cancel] msg=''
+    failed: the Commit window has 2 text boxes, not one message box. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+spc-no-main-button               open=False pressed=[Cancel] msg='SPB-200: a whole message'
+    failed: no Commit and Push button in the Commit window. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+spc-stuck                        open=True  pressed=[Cancel] msg=''
+    failed: the commit message couldn't be set: read-back was ''. Studio Pro's Commit window may be still open: close it with Cancel, never Commit and Push
+spc-button-lookup-times-out      open=False pressed=[Cancel] msg='SPB-200: a whole message'
+    failed: Studio Pro didn't answer UI Automation. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+merge-button-lookup-times-out    open=False pressed=[Cancel] msg='SPB-200: a whole message'
+    failed: FAILED: Studio Pro didn't answer UI Automation. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+combine-no-radio                 open=False pressed=[Cancel] msg='SPB-200: a whole message'
+    failed: FAILED: no Rebase option in the Commit window. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+combine-radio-select-throws      open=False pressed=[Cancel] msg='SPB-200: a whole message'
+    failed: FAILED: Method invocation failed because [Selected.System.Management.Automation.PSCustomObject] does not contain a method named 'GetCurrentPattern'.. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+combine-without-flag             open=False pressed=[Cancel] msg='SPB-200: a whole message'
+    failed: FAILED: the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
