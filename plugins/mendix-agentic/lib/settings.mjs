@@ -176,7 +176,7 @@ function defaults(home) {
     // Trust the workspace in Claude Code (lib/workspace-trust.mjs, run by kickoff), so a session there gets the
     // project's permissions.allow. On by default, unlike other new settings: Josh's decision (SPB-103, SPB-105).
     // false: the suite never trusts it. A value that isn't true or false counts as false (wrongIs), so a typo never
-    // trusts; unset or null takes the default.
+    // trusts; unset or null takes the default. A proof copy (isProofCopy below) defaults to false instead (SPB-115).
     trustWorkspace: { value: true, kind: "boolean", wrongIs: false },
     // The suite version the project records (upgrade-suite).
     suite: { value: null, kind: "string" },
@@ -220,6 +220,19 @@ function setPath(obj, dotted, value) {
   o[keys.at(-1)] = value;
 }
 
+// Whether a workspace is a proof copy: the throwaway app (spb-throwaway, spb-throwaway-b, throwaway-1117) or a copy
+// of a project made to prove a change (tt-proof, wq-proof, spb-072-proof, spb-049-proof-b, SPB-153-proof2). Read
+// from the workspace folder's own name only, never a folder above it: the word "proof" or "throwaway", any case,
+// standing alone between the name's start or end and anything that isn't a letter or digit, with digits allowed
+// straight after it ("proof2"). "waterproof" and "proofing" aren't. A proof copy isn't trusted in Claude Code
+// unless its mendix-project.json sets "trustWorkspace": true (SPB-115, Josh's decision 2026-12-21). Getting this
+// wrong only ever leaves a workspace untrusted, the safe side; true in the file always wins.
+export const PROOF_COPY_NAME = /(^|[^a-z0-9])(proof|throwaway)\d*([^a-z0-9]|$)/i;
+export function isProofCopy(workspace) {
+  if (!workspace || typeof workspace !== "string") return false;
+  return PROOF_COPY_NAME.test(path.basename(path.resolve(workspace)));
+}
+
 // The workspace for a command: the nearest folder up from `start` with a settings file.
 export function findWorkspace(start = process.env.CLAUDE_PROJECT_DIR || process.cwd()) {
   for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
@@ -254,6 +267,20 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
       setPath(s, field, structuredClone(value ?? null));
     }
   }
+  // where trustWorkspace came from: "setting" (the file's own true or false, or a wrong value read as false),
+  // "proof copy" (unset in a proof copy, so false: SPB-115) or "default" (unset elsewhere, so true)
+  // Settings this reader returned before (they carry any of trustWorkspaceFrom, proofCopy, problems, checkoutDir,
+  // none of which a settings file has) keep their trustWorkspace only when it came from the file ("setting"); a
+  // value the reader filled in, or one whose origin was lost (a copy without trustWorkspaceFrom), counts as unset.
+  // So normalizing twice, or for another workspace than the first time (none, say), gives this workspace's default,
+  // and a proof copy never comes out trusted by a default carried over from a real project. The one loss is on the
+  // safe side: a copy that dropped trustWorkspaceFrom also drops a file's own true, so a proof copy reads false.
+  s.proofCopy = isProofCopy(workspace);
+  const readBefore = ["trustWorkspaceFrom", "proofCopy", "problems", "checkoutDir"].some((k) => k in eff);
+  const givenTrust = readBefore && eff.trustWorkspaceFrom !== "setting" ? undefined : eff.trustWorkspace;
+  if (givenTrust !== undefined && givenTrust !== null) s.trustWorkspaceFrom = "setting";
+  else if (s.proofCopy) { s.trustWorkspace = false; s.trustWorkspaceFrom = "proof copy"; }
+  else { s.trustWorkspace = true; s.trustWorkspaceFrom = "default"; }
   s.workspace = workspace;
   s.checkoutDir = workspace ? path.resolve(workspace, s.checkout) : null;
   s.mprPath = null;

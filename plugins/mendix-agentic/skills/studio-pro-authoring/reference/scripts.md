@@ -469,6 +469,13 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
   workspace, is a new app the starter is still waiting for:
   it warns "app not created yet" and says to create the app in that folder, then run `/new-mendix-project`,
   which resumes from its ledger, `work/setup.md`);
+  then **Claude Code trust** (SPB-115, read only): whether `~/.claude.json` trusts the workspace (its own entry,
+  in any case, or a folder above it) and whether `trustWorkspace` opts it out: its own `false`, a wrong value, or a
+  proof copy (the throwaway, a `*-proof` copy) with it unset. An opted-out workspace that is still trusted warns and
+  names every entry that trusts it; the suite never takes trust away, so it says what Josh can remove by hand, and
+  that a workspace trusted through a folder above it can't be untrusted on its own. A throwaway or proof copy an
+  earlier kickoff trusted now gives that warning. A settings file that doesn't parse warns that kickoff won't trust
+  it; not trusted yet, or no Claude Code config, is shown, not warned;
   then `which-app`.
 
 ## Launch helpers in open-studio-pro/scripts (SPB-049)

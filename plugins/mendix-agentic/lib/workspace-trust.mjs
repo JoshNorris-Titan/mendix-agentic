@@ -1,5 +1,7 @@
 // Trusts a project workspace in Claude Code (SPB-105). Every project workspace is trusted by default; a project opts
-// out with "trustWorkspace": false in .claude/mendix-project.json. Trust is what lets a session there use the
+// out with "trustWorkspace": false in .claude/mendix-project.json. A proof copy (the throwaway, a *-proof copy:
+// settings.mjs isProofCopy, by the workspace folder's name) is opted out unless its file sets "trustWorkspace": true
+// (SPB-115). Trust is what lets a session there use the
 // project's own permissions.allow (and permissions.additionalDirectories): claude drops them in a folder that was
 // never trusted, and a `claude -p` session never shows the dialog that would grant it (SPB-084,
 // planning/reviews/spb-084-evidence/finding.md). kickoff.ps1 runs this before it starts a run's session.
@@ -67,13 +69,19 @@ const isAbsKey = (k, win) => (win ? /^([A-Za-z]:[\\/]|[\\/]{2}[^\\/])/.test(k) :
 const norm = (k, win) => (win ? trustKey(k).toLowerCase() : trustKey(k));
 // the trusted entry that covers the key: the key itself or a folder above it
 function coveringTrust(projects, key, win) {
+  return coveringTrustAll(projects, key, win)[0] ?? null;
+}
+// Every key that trusts the folder, in the file's order: its own entry (under any case claude wrote it in, so there
+// can be more than one on Windows) and every folder above it.
+function coveringTrustAll(projects, key, win) {
   const want = norm(key, win);
+  const all = [];
   for (const [k, v] of Object.entries(projects)) {
     if (!isAbsKey(k, win) || !isObj(v) || v.hasTrustDialogAccepted !== true) continue;
     const have = norm(k, win);
-    if (want === have || want.startsWith(have.endsWith("/") ? have : `${have}/`)) return k;
+    if (want === have || want.startsWith(have.endsWith("/") ? have : `${have}/`)) all.push(k);
   }
-  return null;
+  return all;
 }
 
 function parseConfig(file, bytes) {
@@ -163,12 +171,31 @@ function writeBackups(file, bytes) {
   return mine;
 }
 
-// Whether the workspace is trusted: { trusted, by } (by: the key that trusts it), or { missing } / { error }.
+// Whether the workspace is trusted: { trusted, by, own, parents } or { missing } / { error }. by: the first key that
+// trusts it; own: every entry for the folder itself that does (more than one when claude wrote it in two cases);
+// parents: every folder above it that does.
 export function trustState(workspace, { file = claudeConfigFile(), platform = process.platform } = {}) {
   const r = readConfig(file);
   if (r.missing || r.error) return r;
-  const by = coveringTrust(r.cfg.projects || {}, trustKey(workspace), platform === "win32");
-  return { trusted: !!by, by };
+  const win = platform === "win32", key = trustKey(workspace);
+  const all = coveringTrustAll(isObj(r.cfg.projects) ? r.cfg.projects : {}, key, win);
+  const own = all.filter((k) => norm(k, win) === norm(key, win));
+  return { trusted: all.length > 0, by: all[0] ?? null, own, parents: all.filter((k) => !own.includes(k)) };
+}
+
+// For a workspace that opts out but is still trusted (SPB-115): which entries trust it, that the suite never takes
+// trust away, and what Josh can do by hand. An entry for the folder itself can be untrusted on its own; a folder
+// above it can't be untrusted without untrusting every project under that folder, so the workspace can't be
+// untrusted on its own while that folder is trusted. st: trustState's answer, with trusted true.
+export function stillTrustedNote(st, file) {
+  const list = (a) => a.map((k) => `"${k}"`).join(", ");
+  const parts = [];
+  if (st.own.length) parts.push(`its own ${st.own.length > 1 ? "entries" : "entry"} ${list(st.own)} in ${file} ${st.own.length > 1 ? "trust" : "trusts"} it`);
+  if (st.parents.length) parts.push(`${st.parents.length > 1 ? "the folders" : "the folder"} above it ${list(st.parents)} ${st.parents.length > 1 ? "trust" : "trusts"} it, and everything under ${st.parents.length > 1 ? "them" : "it"}`);
+  let fix = "";
+  if (st.own.length) fix += ` To untrust it by hand, take hasTrustDialogAccepted out of ${st.own.length > 1 ? "each of those entries" : "that entry"}.`;
+  if (st.parents.length) fix += ` It can't be untrusted on its own while ${list(st.parents)} ${st.parents.length > 1 ? "are" : "is"} trusted: untrusting ${st.parents.length > 1 ? "those folders" : "that folder"} would untrust every project under ${st.parents.length > 1 ? "them" : "it"} too.`;
+  return `still trusted in Claude Code: ${parts.join("; ")}. The suite never takes trust away; Josh may remove it by hand.${fix}`;
 }
 
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -234,6 +261,15 @@ export function trustWorkspace(workspace, { file = claudeConfigFile(), platform 
   } finally { release(); }
 }
 
+// Why a workspace's settings opt it out of trust, or null when they don't: its own false, a wrong value read as
+// false, or a proof copy with trustWorkspace unset (SPB-115). s: settings.mjs's reading of its mendix-project.json.
+export function optOutReason(s) {
+  if (!s || s.trustWorkspace !== false) return null;
+  if (s.trustWorkspaceFrom === "proof copy") return `it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it`;
+  const raw = isObj(s.raw) ? s.raw.trustWorkspace : undefined;
+  return raw === false ? "trustWorkspace is false" : `trustWorkspace is ${JSON.stringify(raw)}, which isn't true or false and counts as false`;
+}
+
 // The step kickoff runs: trust unless the project opts out. Returns { code, line }.
 export function runStep({ workspace, file = claudeConfigFile(), check = false, platform = process.platform }) {
   const s = readSettings(workspace);
@@ -241,12 +277,12 @@ export function runStep({ workspace, file = claudeConfigFile(), check = false, p
   if (s.error) return { code: 1, line: `trust: ${s.error}; the workspace wasn't trusted` };
   const key = trustKey(workspace);
   // settings.mjs reads a value that isn't true or false as false, so a mistyped "false" never trusts
+  // a proof copy with trustWorkspace unset is false too (SPB-115)
   if (s.trustWorkspace === false) {
-    const raw = isObj(s.raw) ? s.raw.trustWorkspace : undefined;
     const st = trustState(workspace, { file, platform });
-    const still = st.trusted ? `, but it is still trusted (${st.by} in ${file}); take that entry's hasTrustDialogAccepted out by hand to untrust it` : "";
-    const why = raw === false ? "trustWorkspace is false" : `trustWorkspace is ${JSON.stringify(raw)}, which isn't true or false and counts as false`;
-    return { code: 0, line: `trust: ${key} opts out (${why}), so it wasn't trusted${still}. The project's permissions.allow doesn't apply to an unattended session there` };
+    const why = optOutReason(s);
+    if (st.trusted) return { code: 0, line: `trust: ${key} opts out (${why}), so the suite didn't trust it, but it is ${stillTrustedNote(st, file)} While it stays trusted, the project's permissions.allow applies to an unattended session there` };
+    return { code: 0, line: `trust: ${key} opts out (${why}), so it wasn't trusted. The project's permissions.allow doesn't apply to an unattended session there` };
   }
   if (check) {
     const st = trustState(workspace, { file, platform });

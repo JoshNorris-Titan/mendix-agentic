@@ -27,8 +27,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, and stray agent
-    settings in one go;
+    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
+    settings and whether Claude Code trusts the workspace in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at Gate 5 once the app has run (`role-visibility.mjs`);
@@ -142,7 +142,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
 | `launch.lockWaitMinutes` | `10` | how long a launch (`open-studio-pro.ps1`, a hands-off run's `open-app.ps1`, `revive.mjs`) waits, from the start, for Studio Pro to open the app (its `.mpr.lock`), in whole minutes from 1 to 15. A slow machine that times out while Studio Pro is still opening the app can set it higher; anything else is warned about and 10 is used |
-| `trustWorkspace` | `true` | the hands-off kickoff trusts the workspace in Claude Code before it starts a session, so the project's own `permissions.allow` applies there (it writes only this workspace's entry in `~/.claude.json`, keeping a `.mendix-agentic.bak` copy; `node lib/workspace-trust.mjs` does the same by hand, `--check` only looks). `false`, or a value that isn't `true` or `false` (read as `false`; unset or `null` takes the default): the suite never trusts it. It never takes away trust given earlier |
+| `trustWorkspace` | `true` | the hands-off kickoff trusts the workspace in Claude Code before it starts a session, so the project's own `permissions.allow` applies there (it writes only this workspace's entry in `~/.claude.json`, keeping a `.mendix-agentic.bak` copy; `node lib/workspace-trust.mjs` does the same by hand, `--check` only looks). `false`, or a value that isn't `true` or `false` (read as `false`; unset or `null` takes the default): the suite never trusts it. It never takes away trust given earlier. **A proof copy defaults to `false`** (SPB-115): a workspace whose own folder name has the word `proof` or `throwaway` in it, standing alone and digits allowed after it (`spb-throwaway`, `throwaway-1117`, `tt-proof`, `spb-049-proof-b`, `SPB-153-proof2`; not `waterproof`), isn't trusted unless its file sets `true`. `workspace-doctor.mjs` shows whether the workspace is trusted and why it opts out |
 | `autonomous` | off | the block that switches hands-off runs on (`skills/autonomous/scripts/setup.mjs` writes it; `reference/run.md`). Without it no run starts |
 | `autonomous.app` | the project's name, as kebab-case | the run's name for the app (state, logs, the app list the PowerShell scripts read) |
 | `autonomous.reviewPort` | `8810` | the port of the run's local review page |

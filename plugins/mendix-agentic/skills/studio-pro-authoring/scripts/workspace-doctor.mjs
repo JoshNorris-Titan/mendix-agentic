@@ -20,12 +20,17 @@
 //               can't be approved at the prompt (the upgrade moves them); an info line names the project's own deny
 //               rules for a form of the six (they still refuse it outright). Only the shared .claude/settings.json
 //               counts; settings.local.json and user settings are not read for this
+//   trust       whether the workspace is trusted in Claude Code (~/.claude.json, read only; lib/workspace-trust.mjs),
+//               and whether trustWorkspace opts it out: its own false, or a proof copy (the throwaway, a *-proof
+//               copy) with it unset (SPB-115). Opted out but still trusted warns (the suite never takes trust
+//               away); not trusted yet is shown, not warned, since kickoff trusts it before a hands-off run
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
-import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
+import { normalize, keptInCheckout, readSettings } from "../../../lib/settings.mjs";
+import { claudeConfigFile, trustKey, trustState, optOutReason, stillTrustedNote } from "../../../lib/workspace-trust.mjs";
 import { otherWorkspaces, reviewPortClashes } from "../../autonomous/scripts/setup-ids.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules, ASK_RULES, ASKED_GIT } from "../../../lib/git-ask.mjs";
 import { pathToFileURL } from "node:url";
@@ -83,8 +88,31 @@ export function holdsFiles(p) {
 }
 export const EMPTY_FOLDER_NOTE = "no file in it, so git ships nothing yet. A file written there would ship: when a session runs from the checkout instead of the workspace folder, Claude Code makes the model reviewer's memory folder (.claude/agent-memory/) here. Run sessions from the workspace folder; the empty folder can be deleted";
 
-// localAppData: where the machine's list of workspaces is (tests pass their own)
-export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA } = {}) {
+// The trust section's lines (SPB-115): [kind, text], kind "ok", "warn" or "info". s: the workspace's settings as
+// settings.mjs reads them; file: Claude Code's config. Reads only.
+export function trustLines(root, s, { file = claudeConfigFile(), platform = process.platform } = {}) {
+  const key = trustKey(root);
+  const st = trustState(root, { file, platform });
+  // a settings file that doesn't parse: kickoff's trust step refuses (lib/workspace-trust.mjs runStep, exit 1), so say that
+  if (s && s.error) {
+    const now = st.missing || st.error ? "" : st.trusted ? ` It is ${stillTrustedNote(st, file)}` : " It isn't trusted in Claude Code.";
+    return [["warn", `kickoff won't trust ${key}: ${s.error}. Fix the file first.${now}`]];
+  }
+  const why = optOutReason(s);
+  if (st.missing) return [["info", `no Claude Code config at ${file}, so ${key} isn't trusted in Claude Code yet${why ? `; it opts out (${why})` : "; kickoff trusts it before a hands-off run"}`]];
+  if (st.error) return [["info", `couldn't read whether ${key} is trusted in Claude Code: ${st.error}${why ? `; it opts out (${why})` : ""}`]];
+  const by = st.trusted && st.by !== key ? ` (through ${st.by})` : "";
+  if (why && st.trusted) return [["warn", `${key} opts out (${why}), but it is ${stillTrustedNote(st, file)} Or set "trustWorkspace": true to keep it trusted`]];
+  // the proof-copy default: the file says nothing, so this is the suite's reading of the folder name, shown as such
+  if (why && s.trustWorkspaceFrom === "proof copy") return [["info", `${key} is treated as a proof copy by its folder name ("${path.basename(root)}"), so it isn't trusted in Claude Code and the project's permissions.allow doesn't apply to a hands-off session there. If it's a real project, set "trustWorkspace": true in .claude/mendix-project.json`]];
+  if (why) return [["ok", `${key} isn't trusted in Claude Code, as its settings ask: it opts out (${why}). The project's permissions.allow doesn't apply to a hands-off session there`]];
+  const from = s && s.trustWorkspaceFrom === "setting" ? "trustWorkspace is true" : "trustWorkspace is unset (on by default)";
+  if (st.trusted) return [["ok", `${key} is trusted in Claude Code${by}; ${from}`]];
+  return [["info", `${key} isn't trusted in Claude Code yet; ${from}, so kickoff trusts it before a hands-off run (or run node lib/workspace-trust.mjs)`]];
+}
+
+// localAppData: where the machine's list of workspaces is (tests pass their own); claudeConfig: Claude Code's config
+export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA, claudeConfig = claudeConfigFile() } = {}) {
   // settings straight from the file get the shared reader's defaults (checkoutDir among them)
   if (!project.checkoutDir) project = normalize(project, root);
   const lines = [];
@@ -190,6 +218,18 @@ export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA 
       .filter((x) => typeof x === "string" && !ASK_RULES.includes(x) && new RegExp(`^(Bash|PowerShell)\\(git (${ASKED_GIT.join("|")})\\b`, "i").test(x.trim()));
     if (own.length) info(`.claude/settings.json's own deny rules still refuse these outright, with no prompt (the project's rule, kept by the upgrade): ${own.join(", ")}`);
   }
+
+  // Whether Claude Code trusts the workspace, and whether its settings opt it out (SPB-115). Read from the
+  // workspace's own file, as kickoff's trust step reads it (one that doesn't parse is what that step refuses); with
+  // no file (a project passed in by a caller), from the project given, read again for this workspace so the
+  // proof-copy default holds whatever it was read for before.
+  lines.push("== Claude Code trust ==");
+  const fromFile = readSettings(root);
+  // what the file said: settings read before (raw and problems), perhaps more than once, unwrapped to the file's own
+  let given = project;
+  while (given && given.raw && typeof given.raw === "object" && Array.isArray(given.problems) && given.raw !== given) given = given.raw;
+  const trustSettings = fromFile ?? normalize(given, root);
+  for (const [kind, t] of trustLines(root, trustSettings, { file: claudeConfig })) ({ ok, warn, info })[kind](t);
   return { lines, bad, checkoutDir };
 }
 

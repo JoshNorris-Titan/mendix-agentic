@@ -103,7 +103,8 @@ if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro's MCP on port $($a.port) isn't ans
 "mcp: $ping"
 
 # Trust the workspace in Claude Code before the session starts (claude reads trust at startup), unless the project
-# opts out with trustWorkspace: false. workspace-trust.mjs is the suite's one writer of ~/.claude.json: it changes
+# opts out with trustWorkspace: false (a proof copy, the throwaway or a *-proof copy, opts out unless it sets
+# trustWorkspace: true; SPB-115). workspace-trust.mjs is the suite's one writer of ~/.claude.json: it changes
 # only this workspace's entry and keeps a backup. A failure is only a warning: the run's own --allowedTools below
 # still gives a run what it needs, and claude prints which allow entries it ignored.
 # It gets 60 s (its lock wait is 10 s); past that it is stopped, so it can never hang a run.
@@ -154,7 +155,8 @@ if ($Print) {
   # permissions.allow (and, per the docs, permissions.additionalDirectories) (stderr, shown in this script's output: "Ignoring N
   # permissions.allow entries ... has not been trusted") and keeps the rest of its settings: ask and deny rules,
   # defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
-  # The trust step above (lib/workspace-trust.mjs) trusts the workspace unless it opts out (trustWorkspace: false), so
+  # The trust step above (lib/workspace-trust.mjs) trusts the workspace unless it opts out (trustWorkspace: false; a
+  # proof copy, the throwaway or a *-proof copy by its folder name, opts out unless it sets true: SPB-115), so
   # the project's own allow list applies on top of this one: Josh's decision (SPB-103, SPB-105), reversing SPB-084's
   # "never trust from here". An opted-out workspace gets this list alone, as before.
   # WebSearch: Josh approved web searches in hands-off runs (SPB-102, SPB-104); an untrusted workspace's allow list
