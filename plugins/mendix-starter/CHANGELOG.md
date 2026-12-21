@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.3.7 (2026-12-21)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 2.41.0** (the
+dependency is now `^2.41.0`): an older suite has no `mx-check.mjs`. With an older suite, `suite.mjs` answers `REFUSED`
+and setup falls back to the document sweep.
+
+**On 11.12.x setup's whole-app error check is `mx check` (SPB-075).** These run the suite's `mx-check.mjs` through
+`suite.mjs` instead of naming every document over the connection: Sitting B3 and B4, the final pass,
+scaffold-model-structure check 7, scaffold-verification check 2, and the Unit Testing module step 6.
+- It flags B3 by CE0066 (Update security) and B4 by CE0463 (Update all widgets).
+- `CLEAN` means the saved model is clean; Josh's Sitting B work must be saved first.
+- `NOT SAVED` (11.12.2) is cleared by a confirmed save; when Save All is greyed out, the run passes `--saved-confirmed`.
+- The old sweep is used only when the script can't run or can't confirm a save, including when `suite.mjs` answers
+  `REFUSED` with an older suite.
+
 ## 2.3.6 (2026-12-18)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 2.39.0** (the
