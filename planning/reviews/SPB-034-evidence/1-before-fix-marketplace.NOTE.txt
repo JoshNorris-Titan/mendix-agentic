@@ -1,0 +1,7 @@
+About 1-before-fix-marketplace.txt (review item 7): the file was captured, not edited. It was written by `tee` straight
+from the command shown in its first line. The doubled tail ("... (Marketplace modules sit in a collapsed group) sit in a
+collapsed group)") is convert-flow.mjs's own output: it kept the first two stderr lines that weren't PowerShell context,
+and the second was the error record's wrapped CategoryInfo line, which repeats the end of a long message.
+Reproduced with a one-line script that throws the same message (same doubled text). Fixed in the review commit:
+convert-flow.mjs psErrorText keeps only the message lines before the record's "At <file>" line
+(test/convert-ui-search.test.mjs "psErrorText ..."). It wasn't recaptured; the old code would print it the same way.

@@ -1,0 +1,15 @@
+App 'SPB Throwaway': ExpandPath,RevNormalSmall,Project
+System: ExpandPath,RevNormalSmall,ModuleNotEditable
+MyFirstModule: ExpandPath,RevNormalSmall,Module
+SPCommitTest: ExpandPath,RevNormalSmall,Module
+ZZ_SPB105: ExpandPath,RevNormalSmall,Module
+ZZ_H1: ExpandPath,RevNormalSmall,Module
+ZZ_H3: ExpandPath,RevNormalSmall,Module
+ZZ_H2: ExpandPath,RevNormalSmall,Module
+ZZ_H4: ExpandPath,RevNormalSmall,Module
+ZZ_H5: ExpandPath,RevNormalSmall,Module
+Main: ExpandPath,RevNormalSmall,Module
+Core: ExpandPath,RevNormalSmall,Module
+SPBThrowaway_Theme: ExpandPath,RevNormalSmall,Module
+ZZ_AccessRules: ExpandPath,RevNormalSmall,Module
+Mendix.Modeler.MxAssist.BestPracticeBot.View.Controls.RecommendationsTree.RecommendationsTreeItemViewModel: ExpandPath
