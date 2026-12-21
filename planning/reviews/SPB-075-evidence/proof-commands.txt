@@ -1,0 +1,23 @@
+SPB-075 proof, 2026-12-21, studio-box-2 (DESKTOP-7AKO0SC). Nothing opened, saved or closed Studio Pro; no Studio Pro was touched.
+Source: C:\Users\josh52\Mendix\spb-throwaway (11.12.6), files copied (cp -r: .mpr, mprcontents, javasource, javascriptsource,
+modules, resources, widgets, theme, themesource, userlib) to the session scratch folder as three copies:
+  tw         unchanged copy
+  tw-broken  break-unit.py removed microflow MyFirstModule.MF_SPB021_Target (its Unit row in the .mpr and its .mxunit file);
+             MF_SPB021_Caller still calls it
+  tw-widget  change-widget-definition.py added a property to widgets/Badge.mpk's Badge.xml (two Badges are on pages)
+Each copy had its own workspace folder (ws-<copy>\.claude\mendix-project.json: studioProVersion 11.12.6, checkout = the copy).
+
+Raw mx (C:/Program Files/Mendix/11.12.6/modeler/mx.exe check "<copy>\SPB Throwaway.mpr"):
+  mx-check-raw-clean.txt    exit 0, "The app contains: 0 errors.", 11 s
+  mx-check-raw-ce1613.txt   exit 1, [CE1613] "The selected microflow 'MyFirstModule.MF_SPB021_Target' no longer exists.", 7 s
+  mx-check-raw-ce0463.txt   exit 1, 2 x [CE0463] "The definition of this widget has changed ..." (Sitting B4's trigger)
+
+The script (cd ws-<copy>; node <worktree>/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mx-check.mjs):
+  script-clean.txt     CLEAN     0 errors (mx check, 13 s)              exit 0
+  script-ce1613.txt    ERRORS 1, the CE1613 line                        exit 1
+  script-ce0463.txt    ERRORS 2, both CE0463 lines, UPDATE ALL WIDGETS  exit 1
+(the times include the default 8 s wait for the .mpr to settle)
+
+Sitting B3's trigger, CE0066 "Entity access is out of date", is reported by mx check too:
+planning/reviews/spb-028-evidence/11.12.2-mx-check.txt line 15 (11.12.2).
+mx check works while Studio Pro has the app open on 11.12.6 (tested-limits.md, SPB-040 row: about 8 s).

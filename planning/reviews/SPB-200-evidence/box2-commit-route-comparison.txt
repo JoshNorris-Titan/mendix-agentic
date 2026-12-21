@@ -1,0 +1,54 @@
+# Comparison on studio-box-2 (read only): what Studio Pro 11.12.6 runs for Commit locally vs Commit and Push
+# Source: C:\Users\josh52\AppData\Local\Mendix\log\11.12.6\git\git.log.3.txt (several Studio Pros write this file; lines kept by time).
+
+## SPB-150 round 1 (spb-throwaway-b, Commit locally pressed 15:26:07.643 per round-1-server-level-model-change.txt):
+2026-12-17 15:26:08.7588 <9:26 PM_39977070>: Git process started. command used: --no-optional-locks config --get user.name process output:
+2026-12-17 15:26:08.9762 <9:26 PM_51003474>: Git process started. command used: --no-optional-locks config --get user.email process output:
+2026-12-17 15:26:09.1369 <9:26 PM_16216119>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
+2026-12-17 15:26:09.3367 <9:26 PM_282736>: Git process started. command used: remote -v process output:
+2026-12-17 15:26:09.5381 <9:26 PM_42127729>: Git process started. command used: config --get remote.origin.fetch process output:
+2026-12-17 15:26:10.9164 No credentials for git.
+2026-12-17 15:26:10.9164 <9:26 PM_46695932>: Git process started. command used: -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +r
+2026-12-17 15:26:12.6370 <9:26 PM_15676446>: Git process started. command used: --no-optional-locks config --get user.name process output:
+2026-12-17 15:26:12.8323 <9:26 PM_54089122>: Git process started. command used: --no-optional-locks config --get user.email process output:
+2026-12-17 15:26:14.7574 <9:26 PM_20632578>: Git process started. command used: --no-optional-locks config --get mendix.lineEndingResetDone process output:
+2026-12-17 15:26:15.0087 <9:26 PM_54355293>: Git process started. command used: config core.autocrlf false process output:
+2026-12-17 15:26:15.3921 <9:26 PM_45875011>: Git process started. command used: rm --cached -r . process output:
+2026-12-17 15:26:16.2583 <9:26 PM_57381514>: Git process started. command used: reset --hard HEAD process output:
+2026-12-17 15:26:18.8663 <9:26 PM_27019962>: Git process started. command used: config mendix.lineEndingResetDone true process output:
+2026-12-17 15:26:24.1160 <9:26 PM_49752295>: Git process started. command used: --no-optional-locks config --get user.name process output:
+2026-12-17 15:26:24.3898 <9:26 PM_14991130>: Git process started. command used: --no-optional-locks config --get user.email process output:
+2026-12-17 15:26:24.6208 <9:26 PM_42043714>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
+2026-12-17 15:26:24.8202 <9:26 PM_14529735>: Git process started. command used: notes --ref refs/notes/mx_metadata show bda2b7631aa8d6bbc1342d9795bd9f0bf3285d58 process output:
+2026-12-17 15:26:25.0682 <9:26 PM_13898624>: Git process started. command used: remote -v process output:
+2026-12-17 15:26:25.3345 <9:26 PM_42509753>: Git process started. command used: config --get remote.origin.fetch process output:
+2026-12-17 15:26:26.1366 No credentials for git.
+2026-12-17 15:26:26.1366 <9:26 PM_60934801>: Git process started. command used: -c http.extraHeader=Fetch-Mode:automatic fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/*
+2026-12-17 15:26:27.1956 <9:26 PM_44654255>: Git process started. command used: notes --ref=mx_metadata add --force -m {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified",
+  => after the commit: notes add --force (git CLI) and a fetch; no push.
+
+## SPB-150 round 4 (empty message, Commit locally pressed 15:44:20.907): nothing until another Studio Pro's poll at 15:46:26
+  (no lines: a refused press runs no git)
+
+## spb-throwaway-b (read only): commits by route and the writer of their mx_metadata note
+  bda2b76 a:2026-12-17T21:26:12Z c:2026-12-17T21:26:12Z | SPB-150 round one: add an entity, keep this whole message
+  8028973 a:2026-12-17T21:35:32Z c:2026-12-17T21:35:32Z | SPB-190 connected check: commit and push a new entity
+  a497061 a:2026-12-17T21:56:13Z c:2026-12-17T21:56:13Z | SPB-190 connected check: commit and push again
+  cf920cc a:2026-12-17T21:50:32Z c:2026-12-17T15:52:12-06:00 | SPB-150 round five: the suite's own Commit locally, server ahead
+  notes commits:
+    cc991a0 2026-12-17T21:56:13Z Notes added by 'git_note_create' from libgit2
+    49df414 2026-12-17T15:52:25-06:00 Notes added by 'git notes add'
+    70402e7 2026-12-17T15:40:43-06:00 Notes added by 'git notes copy'
+    45d4de0 2026-12-17T15:40:37-06:00 Notes added by 'git notes add'
+    bdd56a6 2026-12-17T21:35:32Z Notes added by 'git_note_create' from libgit2
+    6e4b0cf 2026-12-17T15:35:28-06:00 Notes added by 'git notes add'
+    1161eda 2026-12-17T15:35:28-06:00 Notes added by 'git notes add'
+    564ab6d 2026-12-17T15:35:27-06:00 Notes added by 'git notes add'
+  note commit -> annotated commit:
+    cc991a0 -> a497061a99f61962503b7eaf6a290dc697d430ab
+    bdd56a6 -> 802897354e4173818c8faacdccd632aa3e99091a
+    49df414 -> cf920ccfe01825411ebfdfab02ad29b4543f10b5
+    6e4b0cf -> a468229832da211005876bf6626ad594ffbd39bd
+  => Commit and Push (8028973, a497061; SPB-190 connected checks): note by libgit2 'git_note_create'.
+  => Commit locally: note by 'git notes add' (Studio Pro runs git notes ... add --force, see round 1 above).
+  => Brookfield a1586b6's note: "Notes added by 'git_note_create' from libgit2" -> the Commit and Push route.

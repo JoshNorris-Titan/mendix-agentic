@@ -1,0 +1,8 @@
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.6'.
+Loading the mpr file.
+The mpr file version is '11.12.6'.
+Checking app for errors...
+[error] [CE1613] "The selected microflow 'MyFirstModule.MF_SPB021_Target' no longer exists." at Call microflow activity 'MF_SPB021_Target'
+The app contains: 1 errors.

@@ -1,0 +1,18 @@
+Regression on an ordinary module, with text already in the App Explorer's search box (it must be given back)
+App Explorer search box holds: 'ZZ_H'
+> node plugins/mendix-agentic/skills/mendix-nanoflows/convert-flow.mjs --app-dir C:/Users/josh52/Mendix/spb-throwaway MyFirstModule.MF_SPB034_Plain nanoflow
+saved: nothing was unsaved
+searched the App Explorer for 'MF_SPB034_Plain'
+invoked 'Convert to nanoflow' on MyFirstModule.MF_SPB034_Plain
+done
+read back: MyFirstModule.NF_SPB034_Plain is a new nanoflow (472d302c-f28b-4e2e-a652-b78b9c5bac16); the microflow MyFirstModule.MF_SPB034_Plain is gone
+exit 0
+App Explorer search box holds: 'ZZ_H'
+> node plugins/mendix-agentic/skills/mendix-nanoflows/convert-flow.mjs --app-dir C:/Users/josh52/Mendix/spb-throwaway MyFirstModule.NF_SPB034_Plain microflow
+saved: nothing was unsaved
+searched the App Explorer for 'NF_SPB034_Plain'
+invoked 'Convert to microflow' on MyFirstModule.NF_SPB034_Plain
+done
+read back: MyFirstModule.MF_SPB034_Plain is a new microflow (b717a426-a974-4195-9993-d254daa908d7); the nanoflow MyFirstModule.NF_SPB034_Plain is gone
+exit 0
+App Explorer search box holds: 'ZZ_H'

@@ -1,0 +1,21 @@
+SPB-125 evidence (studio-box-2, DESKTOP-7AKO0SC, 2026-12-21)
+
+01-open-app.txt                  open-app.ps1 -App ameristar-1117: spb-072-proof opened in Studio Pro 11.17.0, pid 20556
+                                 (it set 11.17.0's MCP port 7801 -> 7800, backup in settings-backups, as it always does)
+02-studio-pro-check-errors-1117.txt  Studio Pro's own check over its connection, (check-errors :severities (error)):
+                                 CE7159 for 'Core.CONST_TestAccountPassword', 'UnitTesting.RemoteApiPassword' in Configuration 'Default'
+03-suite-check-spb-072-proof.txt node lib/private-constants.mjs --workspace C:/Users/Josh/Mendix/spb-072-proof, same moment:
+                                 the same two constants, same configuration, exit 1, with the fix
+04-close-app.txt                 close-app.ps1 -App ameristar-1117: closed normally, lock gone; the proof copy's 51 staged
+                                 vendorlib changes untouched (git status: 51 entries before and after)
+05-full-suite.txt                node --test plugins/mendix-agentic/test/*.test.mjs
+06-fixture-tests.txt             node --test test/private-constants.test.mjs test/direct-vc.test.mjs
+
+Where the values were found (read-only, values never printed): %LOCALAPPDATA%\Mendix\Settings.sqlite, row 11.17.0,
+ProjectSpecificSettings["C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr"].Secrets has both keys
+StudioPro.Settings.Default.ConstantValue.<constant>, but both DPAPI blobs fail to decrypt for this Windows user
+("Key not valid for use in specified state"): made on another machine. The forward-slash entry
+"C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr" (the spelling open-app.ps1 opens by) has no secrets.
+The 2026-12-18 backup (before SPB-216) already held the same two undecryptable blobs.
+The same check on WebCoQuote's workspace on this box (read-only) names its two private values
+(Encryption.EncryptionKey, DocumentGeneration.CustomNodePath in "Josh's Local Configuration") as unreadable here too.

@@ -1,0 +1,92 @@
+# Brookfield checkout on the laptop (codingjosh), read only, over SSH from studio-box-2, 2026-12-21
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main log -3 --format=fuller
+commit a1586b6f864c75c6810e59244d067a3d3d30ce6a
+Author:     Joshua Norris <jnorris@titanconsulting.net>
+AuthorDate: Fri Dec 11 21:24:02 2026 +0000
+Commit:     Joshua Norris <jnorris@titanconsulting.net>
+CommitDate: Fri Dec 11 21:24:02 2026 +0000
+
+    changes
+
+commit b1f78fd27408dbd7592ab62f3fff35a5692b404e
+Author:     Mendix Team Server <noreply@mendix.com>
+AuthorDate: Tue Oct 27 13:48:54 2026 +0000
+Commit:     Mendix Team Server <noreply@mendix.com>
+CommitDate: Tue Oct 27 13:48:54 2026 +0000
+
+    Import app template
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main log -3 --format="%H parents:%P / a:%an %aI / c:%cn %cI / %s"
+a1586b6f864c75c6810e59244d067a3d3d30ce6a parents:b1f78fd27408dbd7592ab62f3fff35a5692b404e / a:Joshua Norris 2026-12-11T21:24:02Z / c:Joshua Norris 2026-12-11T21:24:02Z / changes
+b1f78fd27408dbd7592ab62f3fff35a5692b404e parents: / a:Mendix Team Server 2026-10-27T13:48:54Z / c:Mendix Team Server 2026-10-27T13:48:54Z / Import app template
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main show --stat=120 --format=%H a1586b6
+a1586b6f864c75c6810e59244d067a3d3d30ce6a
+
+ .gitignore                                                                  |    11 +-
+ App.mpr                                                                     |   Bin 73728 -> 90112 bytes
+ javascriptsource/brookfield_theme/actions/JS_FocusMain.js                   |    20 +
+ javascriptsource/unittesting/actions/JS_CopyToClipboard.js                  |    22 +
+ javasource/core/actions/JA_GetApplicationRootUrl.java                       |     0
+ javasource/core/actions/JA_GetObjectKey.java                                |     0
+ javasource/core/actions/JA_TestProof_Register.java                          |     0
+ javasource/core/impl/TestProofHandler.java                                  |   140 +
+ javasource/unittesting/AbstractUnitTest.java                                |    22 +
+ javasource/unittesting/ConfigurationManager.java                            |    70 +
+ javasource/unittesting/JUnitExample1.java                                   |    31 +
+ javasource/unittesting/JUnitExample2.java                                   |    33 +
+ javasource/unittesting/JavaTestDiscovery.java                               |   140 +
+ javasource/unittesting/ModelUpdateSubscriber.java                           |    49 +
+ javasource/unittesting/RemoteApiServlet.java                                |   205 +
+ javasource/unittesting/TestExecutionContext.java                            |   226 +
+ javasource/unittesting/TestManager.java                                     |   695 +
+ javasource/unittesting/UnitTestContextManager.java                          |    31 +
+ javasource/unittesting/UnitTestRunListener.java                             |   130 +
+ javasource/unittesting/actions/AssertUsingExpression.java                   |    74 +
+ javasource/unittesting/actions/FindAllUnitTests.java                        |    44 +
+ javasource/unittesting/actions/Initialize.java                              |    44 +
+ javasource/unittesting/actions/IsEnabled.java                               |    43 +
+ javasource/unittesting/actions/IsInitialized.java                           |    43 +
+ javasource/unittesting/actions/RegisterModelUpdateSubscriber.java           |    57 +
+ javasource/unittesting/actions/ReportStepJava.java                          |    50 +
+ javasource/unittesting/actions/RunAllUnitTestsWrapper.java                  |    68 +
+ javasource/unittesting/actions/RunUnitTest.java                             |    55 +
+ javasource/unittesting/actions/StartRemoteApiServlet.java                   |    54 +
+ javasource/unittesting/actions/StartRunAllSuites.java                       |    44 +
+ javasource/unittesting/actions/TestRefreshRequired.java                     |    43 +
+ javasource/unittesting/actions/ThrowAssertionFailed.java                    |    53 +
+ javasource/unittesting/actions/UpdateTestSuiteCountersAndResult.java        |    55 +
+ javasource/unittesting/activities/AssertActivity.java                       |    36 +
+ javasource/unittesting/activities/ExceptionExecutionActivity.java           |    14 +
+ javasource/unittesting/activities/ExecutionActivity.java                    |    13 +
+ javasource/unittesting/activities/StartEndExecutionActivity.java            |    26 +
+ javasource/unittesting/activities/StepExecutionActivity.java                |    15 +
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main reflog show --all --date=iso --format=%gd%x20%h%x20%gs
+origin/main@{2026-12-11 15:24:29 -0600} a1586b6 update by push
+main@{2026-12-11 15:24:13 -0600} a1586b6 commit: changes
+notes/mx_metadata@{2026-12-11 15:24:13 -0600} 5f47177 
+HEAD@{2026-12-11 15:24:13 -0600} a1586b6 commit: changes
+HEAD@{2026-10-27 10:33:44 -0500} b1f78fd checkout: moving from main to main
+HEAD@{2026-10-27 10:33:43 -0500} b1f78fd reset: moving to HEAD
+notes/mx_metadata@{2026-10-27 10:33:42 -0500} 2794bba fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata: storing ref
+main@{2026-10-27 10:33:39 -0500} b1f78fd clone: from https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+origin@{2026-10-27 10:33:39 -0500} b1f78fd clone: from https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+HEAD@{2026-10-27 10:33:39 -0500} b1f78fd clone: from https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main log -3 --format=%H%x20%aI%x20%s refs/notes/mx_metadata
+5f4717700f7c9b8385d555b0513bc1ce6b167a09 2026-12-11T21:24:02Z Notes added by 'git_note_create' from libgit2
+2794bba3bcb237ac19b58587312a7168c650c689 2026-10-27T13:48:55Z Notes added by 'git notes add'
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main reflog show --date=iso refs/notes/mx_metadata
+5f47177 refs/notes/mx_metadata@{2026-12-11 15:24:13 -0600}: 
+2794bba refs/notes/mx_metadata@{2026-10-27 10:33:42 -0500}: fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata: storing ref
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main notes --ref=mx_metadata show a1586b6
+{"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"4e70063d-53e1-477a-ab92-6b763330c293","UnitType":"Settings$ProjectSettings","UnitName":"","Module":""},{"Status":"Modified","UnitID":"b62986ab-1ec9-5c84-9d33-1f0829ffce9b","UnitType":"Navigation$NavigationDocument","UnitName":"","Module":""},{"Status":"Modified","UnitID":"bd6f65bd-2393-539d-9388-4684a54d0646
+
+$ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main remote get-url origin
+https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+
+(show --stat is cut at 40 lines; the commit changed 240 files)

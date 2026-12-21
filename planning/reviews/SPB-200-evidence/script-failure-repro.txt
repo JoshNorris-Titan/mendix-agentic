@@ -1,0 +1,42 @@
+﻿# The one-off script's failure, reproduced without Studio Pro (studio-box-2, 2026-12-21)
+# inner.ps1: ui.ps1's Set-Text (as on the laptop), ErrorActionPreference Stop, called on an element with no ValuePattern
+# (the desktop root stands in for the Commit window's GroupBox, id 'Message', which has none either: spb-047-evidence/commit-window-11.12.6.txt).
+# Run through sb-run.ps1's own wrapper command (laptop-sb-run-2026-12-11.ps1, $cmd).
+
+--- inner.ps1
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+function Set-Text($el, [string]$text) {
+  $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $v.SetValue($text)
+  if ($v.Current.Value -ne $text) { throw "read-back was '$($v.Current.Value)'" }
+}
+try {
+  "window open (stand-in: the desktop root element, which like a GroupBox has no ValuePattern)"
+  $group = [Windows.Automation.AutomationElement]::RootElement
+  Set-Text $group 'Import app template and modules; ...'
+  "message set -- NOT REACHED"
+  "arrow pressed, Commit locally chosen -- NOT REACHED"
+} finally { "finally: Exit-UiInputLock" }
+
+--- stderr of the task's powershell
+powershell.exe : Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+At line:4 char:9
++ $err = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -Command  ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Exception calli...orted Pattern.":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+At C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\inner.ps1:4 char:3
++   $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Patte ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidOperationException
+--- powershell exit: 1
+--- .done file written (what sb-run waits for): False
+--- the log sb-run would print:
+window open (stand-in: the desktop root element, which like a GroupBox has no ValuePattern)
+finally: Exit-UiInputLock
+
+=> The script stops at Set-Text, before the arrow and Commit locally; the window stays open with an empty message.
+=> No .done file: sb-run waits until its deadline (TimeoutMin+1, default 61 min) and its finally deletes the log; the
+   caller's own command limit (about 9-10 min) ran out first: "timed out at 9 min with no output kept".

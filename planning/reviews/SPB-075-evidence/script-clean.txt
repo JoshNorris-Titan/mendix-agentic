@@ -1,0 +1,3 @@
+MX        C:/Program Files/Mendix/11.12.6/modeler/mx.exe (the Studio Pro install folder) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075\tw\SPB Throwaway.mpr"
+CLEAN     0 errors (mx check, 13 s)
+exit 0

@@ -1,0 +1,25 @@
+
+### Titan Time  file: {}  -> trustWorkspace=true (from default), proofCopy=false
+doctor before kickoff: [info] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/Titan Time isn't trusted in Claude Code yet; trustWorkspace is unset (on by default), so kickoff trusts it before a hands-off run (or run node lib/workspace-trust.mjs)
+kickoff trust step:    trust: C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/Titan Time is now trusted in Claude Code (C:\Users\josh52\AppData\Local\Temp\spb115-demo-ae1EJG\cfg\.claude.json; the file as it was is in C:\Users\josh52\AppData\Local\Temp\spb115-demo-ae1EJG\cfg\.claude.json.mendix-agentic.20261221-163928098.bak)
+doctor after kickoff:  [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/Titan Time is trusted in Claude Code; trustWorkspace is unset (on by default)
+
+### Titan Time-optout  file: {"trustWorkspace":false}  -> trustWorkspace=false (from setting), proofCopy=false
+doctor before kickoff: [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/Titan Time-optout isn't trusted in Claude Code, as its settings ask: it opts out (trustWorkspace is false). The project's permissions.allow doesn't apply to a hands-off session there
+kickoff trust step:    trust: C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/Titan Time-optout opts out (trustWorkspace is false), so it wasn't trusted. The project's permissions.allow doesn't apply to an unattended session there
+doctor after kickoff:  [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/Titan Time-optout isn't trusted in Claude Code, as its settings ask: it opts out (trustWorkspace is false). The project's permissions.allow doesn't apply to a hands-off session there
+
+### spb-throwaway  file: {}  -> trustWorkspace=false (from proof copy), proofCopy=true
+doctor before kickoff: [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/spb-throwaway isn't trusted in Claude Code, as its settings ask: it opts out (it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it). The project's permissions.allow doesn't apply to a hands-off session there
+kickoff trust step:    trust: C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/spb-throwaway opts out (it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it), so it wasn't trusted. The project's permissions.allow doesn't apply to an unattended session there
+doctor after kickoff:  [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/spb-throwaway isn't trusted in Claude Code, as its settings ask: it opts out (it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it). The project's permissions.allow doesn't apply to a hands-off session there
+
+### tt-proof  file: {}  -> trustWorkspace=false (from proof copy), proofCopy=true
+doctor before kickoff: [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/tt-proof isn't trusted in Claude Code, as its settings ask: it opts out (it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it). The project's permissions.allow doesn't apply to a hands-off session there
+kickoff trust step:    trust: C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/tt-proof opts out (it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it), so it wasn't trusted. The project's permissions.allow doesn't apply to an unattended session there
+doctor after kickoff:  [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/tt-proof isn't trusted in Claude Code, as its settings ask: it opts out (it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it). The project's permissions.allow doesn't apply to a hands-off session there
+
+### wq-proof  file: {"trustWorkspace":true}  -> trustWorkspace=true (from setting), proofCopy=true
+doctor before kickoff: [info] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/wq-proof isn't trusted in Claude Code yet; trustWorkspace is true, so kickoff trusts it before a hands-off run (or run node lib/workspace-trust.mjs)
+kickoff trust step:    trust: C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/wq-proof is now trusted in Claude Code (C:\Users\josh52\AppData\Local\Temp\spb115-demo-ae1EJG\cfg\.claude.json; the file as it was is in C:\Users\josh52\AppData\Local\Temp\spb115-demo-ae1EJG\cfg\.claude.json.mendix-agentic.20261221-163928207.bak)
+doctor after kickoff:  [ok] C:/Users/josh52/AppData/Local/Temp/spb115-demo-ae1EJG/wq-proof is trusted in Claude Code; trustWorkspace is true

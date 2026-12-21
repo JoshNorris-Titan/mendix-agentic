@@ -1,0 +1,11 @@
+$ node plugins/mendix-agentic/lib/private-constants.mjs --workspace C:/Users/Josh/Mendix/spb-072-proof   (Studio Pro 11.17.0 pid 20556 open on it, studio-box-2)
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - Core.CONST_TestAccountPassword: a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)
+  - UnitTesting.RemoteApiPassword: a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)
+How to fix: in Studio Pro 11.17.0, App > Settings > Configurations > 'Default' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Then commit again.
+(read from C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit=1
+
+$ ... --json
+{"checked":true,"version":"11.17.0","config":"Default","assumedActive":false,"missing":[{"constant":"Core.CONST_TestAccountPassword","why":"unreadable"},{"constant":"UnitTesting.RemoteApiPassword","why":"unreadable"}],"ok":[],"partial":[]}
+exit=1

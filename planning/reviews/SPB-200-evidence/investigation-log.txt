@@ -1,0 +1,82 @@
+SPB-200: why Brookfield's commit a1586b6 has the message "changes" and was pushed to the Team Server
+Investigated 2026-12-21 from studio-box-2 (DESKTOP-7AKO0SC), read only. No fetch, pull, checkout or write in any
+Brookfield checkout; no Studio Pro opened or touched; nothing pushed anywhere; no Team Server proof run.
+
+RESULT: CAUSE FOUND. Not Studio Pro's Commit locally and not the suite. The one-off script bf-commit-local.ps1 died
+before choosing Commit locally and left Studio Pro's Commit window open with an empty message; 3 min 9 s later Commit
+AND PUSH was pressed in that window with "changes" typed in (most likely by a person at the laptop; not confirmed).
+
+== Step by step (what was looked at, and what it showed)
+
+1. Where Brookfield lives. Not on studio-box-2 (apps.json: C:/Users/Josh/code/JoshNorris-Titan/Brookfield; absent
+   here). The commit was made on the laptop (codingjosh). The laptop answers SSH from this box (~/.ssh/config Host
+   codingjosh), so everything below was read there over SSH, read only (git log/show/reflog/notes show, file reads, scp
+   of log files to this box's scratchpad).
+
+2. Brookfield's git (laptop-brookfield-git.txt):
+   a1586b6, parent b1f78fd, author = committer = Joshua Norris <jnorris@...>, 2026-12-11T21:24:02Z, message "changes".
+   reflog: HEAD/main "commit: changes" 15:24:13 -0600; notes/mx_metadata 15:24:13 (empty reflog message);
+           origin/main "update by push" 15:24:29 -0600.
+   notes ref commit 5f47177: "Notes added by 'git_note_create' from libgit2"; note BranchName "", ModelerVersion 11.12.6.
+
+3. Studio Pro 11.12.6's git log on the laptop (laptop-studio-pro-git-log-15h15-15h25.txt; the orchestrator on 12-11
+   only searched the main log.txt, which has no commit or push lines, hence "cause not established"):
+   15:15:37 Studio Pro started (main log), 15:16 opened Brookfield.
+   Commit-window openings (user.name/email, log @{u}..HEAD, remote -v, fetch Fetch-Mode:manual, then the main log's
+   "Commit content synchronization"): 15:18:46, 15:19:34, 15:20:06, 15:20:47 (ready 15:20:50). These match the probe
+   runs (bf-split.ps1 saved 15:19:28, bf-split2.ps1 15:20:00) and bf-commit-local.ps1 (saved 15:20:41).
+   15:20:51 - 15:23:58: only Studio Pro's own status polling. Nothing pressed.
+   15:23:59: the pre-commit sequence a commit-button press runs (same as SPB-150 round 1 after "pressed Commit
+   locally"; no "Commit content synchronization" line, so not a window opening).
+   15:24:13: commit made (mendix.commits-since-gc 1; rev-list HEAD...@{u} "1 0").
+   15:24:14: "git push --quiet origin refs/heads/main:refs/heads/main refs/notes/mx_metadata:refs/notes/mx_metadata".
+   15:24:29 (reflog): origin/main update by push.
+
+4. Which button. Commit locally never pushes on 11.12.6 (SPB-150, 8 commits) and after its commit Studio Pro runs
+   `git notes --ref=mx_metadata add --force` and a fetch (box2-commit-route-comparison.txt). Commit and Push writes the
+   note through libgit2 ("git_note_create"), as on spb-throwaway-b's 8028973 and a497061 (vc.mjs commits, SPB-190), and
+   pushes. Brookfield's note was written by libgit2 and the push ran: Commit and Push.
+   (UTC times and BranchName "" are written by both buttons, so they don't tell them apart.)
+
+5. The script (laptop C:\Users\Josh\sb\bf-commit-local.ps1, kept; copy laptop-bf-commit-local.ps1):
+     $edit = $dlg.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'Message'))
+     Set-Text $edit $Message
+   On 11.12.6 the Commit window has a GroupBox with AutomationId 'Message' around the TextBox with the same id, and
+   the GroupBox comes first in tree order (planning/reviews/spb-047-evidence/commit-window-11.12.6.txt, lines 14 and 21).
+   The GroupBox has no ValuePattern: Set-Text throws "Unsupported Pattern"; ui.ps1 sets ErrorActionPreference Stop,
+   so the script ends there (finally only releases the input lock): no arrow, no Commit locally, no Close-All. The
+   Commit window stays open, message empty. Its message was a long one ('Import app template and modules; widgets
+   and design properties updated; Main.Home_Web home page'), never "changes".
+   (The earlier bf-commit.ps1 and the suite use Find-In $dlg 'Message' $CT::Edit, which asks for a text box.)
+
+6. Why the run "timed out at 9 min with no output kept": sb-run.ps1 (12-11 version, laptop-sb-run-2026-12-11.ps1)
+   wraps the script as `& { & script *>&1 | Out-File log; $LASTEXITCODE | Out-File done }`. The script's throw ends
+   that block before the .done line, so sb-run waits until its own deadline (61 min by default) and deletes the log in
+   its finally; the caller's command limit ran out first. Reproduced without Studio Pro: script-failure-repro.txt
+   (.done never written; the log holds only the lines before the throw).
+
+7. Who typed "changes" and pressed the button. Not the script (dead at step 5); not the suite (no suite script ran on
+   the laptop then; the suite's sp-commit/sp-merge always set the message they are given). Studio Pro refuses an empty
+   message and fills none in (SPB-150 round 4). So it was typed into the open window, most likely by a person at the
+   laptop's desktop (the session the window was on; the laptop's address at the time, 172.20.10.2, is a phone-hotspot
+   range, suggesting Josh had the laptop with him). Not confirmed: worth one question to Josh.
+   Checked and empty: laptop Task Scheduler/Operational and PowerShell event logs for 15:10-15:40 (no events kept);
+   laptop Claude transcripts (none from that day; the 12-11 orchestrator ran on studio-box-1, which isn't reachable from
+   here, and this box has no transcripts before 2026-12-16 other than this session's).
+
+8. This repo at that date: no suite path writes "changes" (grep of plugins/ and planning/tools for a 'changes' default:
+   none; `git log -S"'changes'"` / `-S'"changes"'` find only the SPB-091/150/200 notes and the deployment-summary
+   skill's remark that people's Studio Pro commits are often "fix" or "Changes").
+
+== What changed in the suite (separate commit, not pushed)
+   A failed step must not leave the Commit window open, since its main button pushes. ui.ps1 Set-CommitMessage /
+   Close-CommitUnpressed; sp-commit.ps1 and sp-merge.ps1 Commit-Window use them; sp-commit.ps1 gains the no-ids fallback.
+   Test: plugins/mendix-agentic/test/commit-window-left-open.test.mjs (+ fixtures/commit-message-harness.ps1); 3 of its
+   6 tests fail on the old scripts. Doc: studio-pro-authoring/reference/tested-limits.md, "Why Brookfield's commit was
+   'changes' and pushed (SPB-200)".
+
+== Still not tried (not needed for this cause)
+   Commit locally against a real Team Server remote. A proof would need: a Team Server app made for it (never
+   Brookfield's), a copy checked out on a box with a saved 11.12.6 sign-in, the SPB-150 local-log.ps1 run against it
+   (HEAD, origin/main and `git ls-remote origin` after each UI step), and Studio Pro's git log read after each press.
+   Not done, as instructed.

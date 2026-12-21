@@ -1,0 +1,7 @@
+Timing: the slow second step in 4-ordinary-module-round-trip.txt (over 3 minutes) didn't repeat. convert-ui.ps1 alone, then convert-flow.mjs back, each line stamped with seconds since the start:
+> convert-ui.ps1 -Mpr ... -Module MyFirstModule -Name MF_SPB034_Plain -To nanoflow
+[+16.5s] searched the App Explorer for 'MF_SPB034_Plain'
+[+21.9s] invoked 'Convert to nanoflow' on MyFirstModule.MF_SPB034_Plain
+[+29.8s] done
+[+31.7s] exit 0
+> convert-flow.mjs --app-dir C:/Users/josh52/Mendix/spb-throwaway MyFirstModule.NF_SPB034_Plain microflow

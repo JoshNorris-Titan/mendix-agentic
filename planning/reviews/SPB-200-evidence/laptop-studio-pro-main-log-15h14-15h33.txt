@@ -1,0 +1,33 @@
+# Studio Pro 11.12.6 main log, laptop, log.4.txt, 2026-12-11 15:14-15:33 (laptop time)
+2026-12-11 15:14:37.2266 INFO lambda_method529 Unloading all app-level extensions
+2026-12-11 15:14:38.6722 INFO lambda_method1801 Gradle daemon C:\Program Files\Mendix\gradle-8.5\bin\gradle.bat stopped
+2026-12-11 15:14:39.8541 INFO Mendix.Modeler.MainWindow.ProgramInitializer Mendix Studio Pro 11.12.6+sha.6b75acfa with session ID a1dd7f5e-b033-4146-a43f-2b23f1af52b6 has shut down. 
+2026-12-11 15:15:37.5963 INFO Mendix.Modeler.MainWindow.ProgramInitializer Starting Mendix Studio Pro 11.12.6+sha.6b75acfa.
+2026-12-11 15:15:37.6181 INFO Mendix.Modeler.MainWindow.ProgramInitializer Running on .NET 10.0.16.
+2026-12-11 15:15:43.8337 INFO lambda_method283 Loading IDE extensions
+2026-12-11 15:15:44.3195 INFO Mendix.Modeler.Main.ModelerSettingsManager ModelerSettings for version 11.17.0 could not be read. Skipping.
+2026-12-11 15:15:44.3195 INFO Mendix.Modeler.Main.ModelerSettingsManager ModelerSettings for version 11.15.0 could not be read. Skipping.
+2026-12-11 15:15:46.0604 INFO lambda_method1398 MCP server started on port 7795
+2026-12-11 15:15:51.3650 INFO Mendix.Modeler.UserManagement.ContextCreator Getting openid configuration succeeded.
+2026-12-11 15:15:55.4217 INFO Mendix.Modeler.MainWindow.ProgramInitializer Mendix Studio Pro 11.12.6+sha.6b75acfa with session ID ac7f3f6a-2abe-4060-bbeb-269f84466f4f has started.
+2026-12-11 15:15:56.6901 INFO lambda_method280 Loading add-on module extensions as a result of protected modules changed event (Synchronize mode ProjectOpen)
+2026-12-11 15:15:58.1218 INFO Mendix.Modeler.ExtensionLoader.Services.LogService Initializing Search Tab... [Occurred in: Init in file: Mendix.Modeler.Marketplace\Web\SearchView\SearchTabViewModel.cs]
+2026-12-11 15:15:58.1270 INFO Mendix.Modeler.ExtensionLoader.Services.LogService Checking Marketplace availability... [Occurred in: CheckMarketplaceAvailable in file: Mendix.Modeler.Marketplace\Utils\HTTPUtils.cs]
+2026-12-11 15:15:59.1085 INFO Mendix.Modeler.ExtensionLoader.Services.LogService Initialization complete. [Occurred in: Init in file: Mendix.Modeler.Marketplace\Web\SearchView\SearchTabViewModel.cs]
+2026-12-11 15:15:59.1085 INFO lambda_method26 The project database format is Version2
+2026-12-11 15:17:23.0160 INFO lambda_method26 The project database format is Version2
+2026-12-11 15:17:33.9897 INFO lambda_method26 The project database format is Version2
+2026-12-11 15:17:55.0356 INFO lambda_method26 The project database format is Version2
+2026-12-11 15:17:56.5450 INFO lambda_method26 The project database format is Version2
+2026-12-11 15:18:06.9468 INFO lambda_method26 The project database format is Version2
+2026-12-11 15:18:49.2165 INFO lambda_method665 Commit content synchronization started
+2026-12-11 15:18:49.2165 INFO lambda_method665 Commit content synchronization finished in 0.5644 ms with 1 synchronizers.
+2026-12-11 15:19:37.2169 INFO lambda_method665 Commit content synchronization started
+2026-12-11 15:19:37.2169 INFO lambda_method665 Commit content synchronization finished in 0.0448 ms with 1 synchronizers.
+2026-12-11 15:20:08.9054 INFO lambda_method665 Commit content synchronization started
+2026-12-11 15:20:08.9054 INFO lambda_method665 Commit content synchronization finished in 0.0047 ms with 1 synchronizers.
+2026-12-11 15:20:50.1874 INFO lambda_method665 Commit content synchronization started
+2026-12-11 15:20:50.1874 INFO lambda_method665 Commit content synchronization finished in 0.0051 ms with 1 synchronizers.
+2026-12-11 15:32:07.8857 INFO lambda_method529 Unloading all app-level extensions
+2026-12-11 15:32:10.1441 INFO lambda_method1801 Gradle daemon C:\Program Files\Mendix\gradle-8.5\bin\gradle.bat stopped
+2026-12-11 15:32:11.0684 INFO Mendix.Modeler.MainWindow.ProgramInitializer Mendix Studio Pro 11.12.6+sha.6b75acfa with session ID ac7f3f6a-2abe-4060-bbeb-269f84466f4f has shut down. 

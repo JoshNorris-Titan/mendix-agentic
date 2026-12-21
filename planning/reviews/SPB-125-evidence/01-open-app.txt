@@ -1,0 +1,8 @@
+settings: model port 8802 from apps.json; args '--enable-automation-mode' from apps.json; token name ameristar-1117 from the apps.json key
+side by side: Studio Pro 11.17.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+port: {"version":"11.17.0","before":7801,"after":7800,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-21T16-34-51-911Z.bak"}
+model service: 127.0.0.1:8802, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: ameristar-1117 is held by studiopro pid 20556 (55 s after the launch)
+mcp: {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+exit=0

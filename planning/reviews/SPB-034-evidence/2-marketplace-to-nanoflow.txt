@@ -1,0 +1,10 @@
+App Explorer collapsed first (Collapse All): Marketplace modules group and Administration closed
+> node plugins/mendix-agentic/skills/mendix-nanoflows/convert-flow.mjs --app-dir C:/Users/josh52/Mendix/spb-throwaway Administration.MF_SPB034_Probe nanoflow
+saved: nothing was unsaved
+WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'MF_SPB034_Probe'
+invoked 'Convert to nanoflow' on Administration.MF_SPB034_Probe
+done
+read back: Administration.NF_SPB034_Probe is a new nanoflow (afee6a94-10ae-4116-b5f1-98e95995d805); the microflow Administration.MF_SPB034_Probe is gone
+WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+exit 0
