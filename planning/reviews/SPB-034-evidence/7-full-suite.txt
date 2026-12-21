@@ -1,0 +1,867 @@
+✔ fixture: six rules, 14 members, PreApprovedHours* are members 12 and 13 (1.3994ms)
+✔ absent accessRights and defaultMemberAccessRights read as None (2.5876ms)
+✔ single match: Consultant picks rule 1 and sets both members, one call each (2.6536ms)
+✔ ambiguous role: ProjectManager is in rules 2 and 4; XPath picks one (0.5637ms)
+✔ ambiguous role: Administrator is in rules 0 and 5, refused with both candidates (0.2495ms)
+✔ unknown member: refused with the rule's members listed (0.2723ms)
+✔ other roles in the matched rule are called out (0.3017ms)
+✔ 11.12.2 retires the rule for member rights, default rights and rule removal (SPB-032): XPath to [false()], then the corrected copy (20.8275ms)
+✔ 11.12.2 retire: check passes on the landed shape (old rule at [false()] + corrected copy) and fails otherwise; retired rules aren't matched (79.4308ms)
+✔ review (SPB-032): retire switches create/delete off, needs a known-persistent entity, refuses a retired twin, and matching only passes over retired rules when another matches (104.2127ms)
+✔ review 2 (SPB-032): on 11.12.2 a change that alters nothing is refused, and [false()] can't be set by --xpath (40.5029ms)
+✔ roles: add by array add, remove by index; set is never used; foreign roles refused (0.7376ms)
+✔ new rule: house style, every member, explicit None default (1.2383ms)
+✔ check: intended member change lands -> CHANGED only, ok (0.7719ms)
+✔ check: a re-added rule at the end still compares; a side change is UNEXPECTED; a missing one NOT LANDED (98.2073ms)
+✔ check: an added rule compares by content (1.3175ms)
+✔ review 1: error check passes only when clean; shape per version; rule order is MOVED information (0.9587ms)
+✔ review 2: an XPath, add-role or remove-role change that equals another rule's roles + XPath is DUPLICATE (26.1677ms)
+✔ review 2b: add-role is refused as DUPLICATE when the result equals another rule (0.2052ms)
+✔ review 3: XPath normalisation keeps literals, ignores spaces around operators; --xpath-is selects exactly (0.1816ms)
+✔ review 4: only 11.12.6 and 11.15.0 (any build) are trusted; 11.12.2.<build> gets the 11.12.2 note (0.26ms)
+✔ CLI: usage errors exit 2 without connecting (3194.5254ms)
+✔ review 6: security.md's per-version table and the helper agree, change by change (136.434ms)
+✔ review 1: --remove-rule selects by roles + XPath, removes on trusted versions, and check confirms the removal (39.7685ms)
+✔ review 2: untested versions get Studio Pro steps for every change; 11.12.2 keeps its calls (32.134ms)
+✔ review 3: the first rule on an entity with no rules lists its own attributes and owned associations (1.0652ms)
+✔ review 5: default rights other than None need --exception, which is echoed (23.7474ms)
+✔ final 1: create/delete true and an empty XPath need --exception, which is echoed (0.9378ms)
+✔ final 2: generalization read conservatively; check flags members Studio Pro added to a first rule (0.7695ms)
+✔ final 4: security.md explains the FALLBACK block (0.6619ms)
+✔ 11.17: every change but remove-role is a script; the script addresses rules and members by id (35.3123ms)
+✔ push LANDED after the box was cancelled: said plainly, not reported as failed (36551.7526ms)
+✔ push NOT landed: says nothing was pushed, after the bounded wait (28253.9103ms)
+✔ pull LANDED (clean, fast-forward) after the box was cancelled (42454.432ms)
+✔ pull with work on both sides LANDED by rebase after the box was cancelled (the 11.12.2 case) (53062.7179ms)
+✔ pull NOT landed: says nothing was pulled (35271.7833ms)
+✔ commit: landed and pushed, landed but not pushed, landed locally, and nothing (90379.5737ms)
+✔ git moving some other way is 'unsure', never 'nothing' or 'landed' (0.7007ms)
+✔ the wait is bounded: git still changing (or a rebase open) at the bound is 'unsure', never 'nothing' (17.386ms)
+✔ metSignIn knows sp-merge.ps1's two sign-in failures, not the 11.17 connection's box-first refusal (0.3657ms)
+✔ vc.mjs reads git after a cancelled box for commit, push and pull (and the commit a pull makes first) (51.7072ms)
+✔ (M1) landed, but a window the step left is still open: 'landed-open', not plain landed (0.3609ms)
+✔ (M2) git quiet but the step had started: 'unsure' (may still finish), never 'nothing'; a box before the step began stays 'nothing' (0.7257ms)
+✔ (L1) a detached HEAD left at the server's commit, the branch unmoved: 'unsure', not PULLED (35916.2083ms)
+✔ (L2) a combining pull that lost the local work (reset to the server's commit): 'unsure', not PULLED (45169.5955ms)
+✔ (L3, L4) not settled, or a rebase or merge still open: 'unsure', even when it looks landed (0.6067ms)
+✔ (L5) a commit made but the server not readable: 'unsure', never 'NOT pushed'; NOT pushed says pull first if the server is ahead (0.3746ms)
+✔ (L6) git calls are bounded and can't prompt; a server that can't be read is null (13758.0345ms)
+✔ vc.mjs: landed-open is said as done and exits 1, for commit, push and pull (4.216ms)
+✔ (round 2) a cancelled commit whose pull half only fast-forwarded: 'unsure', never COMMITTED AND PUSHED (42816.1733ms)
+✔ (round 2) only older unpushed commits rebased and pushed, the changes still on disk: 'unsure' (46309.8636ms)
+✔ (round 2) a real commit that took the changes (and was pushed) is still COMMITTED AND PUSHED (29464.0568ms)
+✔ (round 2) the windows looked at after the wait decide landed or landed-open (0.5259ms)
+✔ (round 2) vc.mjs looks at Studio Pro's windows after the wait, reads the changed files for a commit, and words the box as cancelled or still open (1.3227ms)
+✔ nothing changed: nothing lost (7289.7929ms)
+✔ a change that keeps every grant passes, even when the rules are reordered (8311.4956ms)
+✔ a page and an access rule that lost the anonymous role are reported (9013.8073ms)
+✔ a deleted document that held a grant is reported (10798.0499ms)
+✔ guest access turned off, or a module role taken from the guest user role, is reported (10439.8565ms)
+✔ an app with no anonymous access at the base has nothing to keep (9352.71ms)
+✔ --base compares with an older commit (15540.0519ms)
+✔ --to compares two commits, ignoring the files on disk (13488.6511ms)
+✔ a widget moved into a new container keeps its grant; one whose grant is dropped is LOST (16825.5054ms)
+✔ two anonymous rules on one entity, one dropped: reported as 1 of 2 (8982.0428ms)
+✔ --json with no anonymous access prints JSON; a bad ref is exit 2 (10194.1687ms)
+✔ an entity reference with a role's name (System.User) is not a grant (10894.7292ms)
+✔ on a connection with no execute_handler (11.12.x) it says in one line what runs the app instead, exit 2 (9682.2758ms)
+✔ an unexpected failure is one line and exit 2, not a stack trace (5422.226ms)
+✔ auto-push (SAG-087): a valid release lock holds every plugins/ path, commits planning/, and says the release is in progress (40338.2273ms)
+✔ auto-push (SAG-087): with no lock, a plugin.json version that differs from HEAD's holds plugins/ (47484.4489ms)
+✔ auto-push (SAG-087): an expired, dead-pid or unreadable lock is reported and plugins/ stays held until it is removed (214293.3025ms)
+✔ auto-push (SAG-087): the hook never creates or pushes tags, even with push.followTags on (28395.7857ms)
+✔ auto-push (SAG-087 review): during a lock, a plugins/ commit made by hand is not pushed, and it says why (22546.5277ms)
+✔ auto-push (SAG-087 review): a version bump committed by hand with no lock holds plugins/ and isn't pushed (41237.5213ms)
+✔ auto-push (SAG-087 review): during a lock, a staged rename out of plugins/ leaves the plugins/ deletion unstaged (29826.7749ms)
+✔ auto-push (SAG-087 review 2): during a lock, a staged rename into plugins/ doesn't commit the deletion of its source (29000.4884ms)
+✔ auto-push (SAG-087 review): on a detached HEAD nothing is committed or pushed (16287.2339ms)
+✔ auto-push (SAG-087 review): a branch named like a tag, with tag push refspecs configured, pushes only the branch (24783.5483ms)
+✔ auto-push (SAG-087 review 2): on a new branch with no upstream, a committed bump is held against origin/main (19706.1674ms)
+✔ auto-push (SAG-087 review 2): a lock that starts in the future, or ran past 24 h, is stale (44840.0642ms)
+✔ auto-push: a release fetched from elsewhere but not pulled is not a local version change (30018.4734ms)
+✔ auto-push: a new branch from an older main is not a local version change (29154.1673ms)
+✔ auto-push: during a lock, a move out of plugins/ that isn't staged is held whole (28014.3267ms)
+✔ auto-push: during a lock, a move into plugins/ that isn't staged keeps its source (26899.1947ms)
+✔ auto-push: during a lock, merging a pushed branch that bumps the plugin doesn't push it to main (A: fast-forward) (21212.2542ms)
+✔ auto-push: with no lock, a bump merged from a pushed branch is held from main (B: version hold) (20562.3405ms)
+✔ auto-push: during a lock, a merge commit of a pushed bump isn't pushed either (C: --no-ff) (24508.516ms)
+✔ auto-push: with no hold, a merged branch goes up as usual (D: control) (23513.779ms)
+✔ auto-push: during a lock, a new file that can't be read doesn't cancel the move check; it is held with the other side (27850.2768ms)
+✔ auto-push (SAG-039): backup.autoPush is read from a settings file with a UTF-8, UTF-16 LE or UTF-16 BE byte-order mark (74622.6587ms)
+✔ readSettings reads UTF-8, UTF-16 LE and UTF-16 BE with a byte-order mark the same as plain UTF-8 (157.8023ms)
+✔ release-lock.mjs: start writes the lock the hook reads, refuses a second, a bad version, --minutes or --pid; end removes it (4293.4575ms)
+✔ errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version (52.3638ms)
+✔ check-all on 11.12.x sends documents with each type, and an unknown name is not a pass (6684.3187ms)
+✔ check-all on 11.15 sends filters.documentNamePrefix (2832.1514ms)
+✔ check-all with no version set switches to documents when filters are refused (2142.3556ms)
+✔ check-all on an untested version (11.16) tries filters and falls back to documents (3570.9634ms)
+✔ check-all: a name can carry its own type, so a mixed list runs at once (6749.4658ms)
+✔ check-all on 11.12.6: errors listed with no Check ID are errors, not unknown (SPB-041) (3003.5625ms)
+✔ waits through the old build and a restart, then reports this commit running (16332.1623ms)
+✔ a later build that contains the commit counts (12150.299ms)
+✔ an older build never counts; it times out with exit 4 (13011.2091ms)
+✔ a stand-in that isn't on this machine is refused (686.68ms)
+✔ a failed read is retried, not fatal (12646.6066ms)
+✔ a model version ending in a build number is never taken for a hash (12331.9534ms)
+✔ every command that loads config.mjs, in a workspace with no autonomous block: one REFUSED line, no stack, exit 1 (35212.0248ms)
+✔ no settings at all (no .claude/mendix-project.json anywhere up): one REFUSED line, exit 1 (4578.2439ms)
+✔ imported from outside the scripts folder, config.mjs still throws (a hook or test decides for itself) (1024.314ms)
+✔ require-approval in a run, in a workspace with no autonomous block: passes before loading any settings (mode off) (594.4014ms)
+✔ require-approval in a run, where the block is there but config.mjs can't load (no .mpr): still blocks (2138.0966ms)
+✔ a command run through a junction to the scripts folder still refuses in one line (4909.8081ms)
+✔ a workspace with the block: config.mjs apps still prints its settings (790.6582ms)
+✔ arguments: app folder, Module.Flow and a direction are all required (43.1777ms)
+✔ the new name: Studio Pro swaps an MF_/NF_ prefix and keeps any other name (0.2762ms)
+✔ a flow is converted only from the other kind, in its own module (0.3537ms)
+✔ a name clash refuses, since Studio Pro would pick another name (0.135ms)
+✔ convert-ui.ps1: -Mpr skips only the hands-off gate, and the usages warning is never answered with Convert (1.5859ms)
+✔ convert-flow.mjs runs the hazard scan before a convert to microflow, and saves before reading (43.0148ms)
+✔ convert-ui.ps1 finds a flow in a closed Marketplace group and folder through the App Explorer's search, and gives the box back (19840.9622ms)
+✔ convert-ui.ps1: the search comes before the module row is looked for, the old expand is only the fallback, and the box is given back in a finally (34.5803ms)
+✔ the Marketplace warning: only for a Marketplace module, naming it, its version and that an update undoes the convert (0.6595ms)
+✔ convert-flow.mjs and convert.mjs print the warning before converting and again after the read-back (13.4053ms)
+✔ core: under 5,000 characters, with every general section (31.8825ms)
+✔ session start names the git ask rules the project's settings.json is missing, and any still denied (8781.8597ms)
+✔ the main session is told to read the Studio Pro server's system prompt before its first connection call (2.4694ms)
+✔ session start: every Mendix session gets the core whole, and the project's lines after it (2848.0188ms)
+✔ session start: a settings file that doesn't parse still gets the core, with the problem (3143.2588ms)
+✔ session start: a folder that isn't a Mendix workspace gets nothing (1184.4735ms)
+✔ session start: many project lines are cut, never the core, and the total stays under Claude Code's limit (8227.106ms)
+✔ compose: everything that fits is kept; the cut note says how many were left out (0.5703ms)
+✔ conventions: unset by default; "starter" names the house-style chapter at session start; anything else is a problem (66.6181ms)
+✔ each longer section the starter used to copy has a home in the suite (74.7947ms)
+✔ the starter writes only project sections, and marks a new app as starter-style (128.7005ms)
+✔ session start runs on every way a session starts, /clear included (2.108ms)
+✔ a core that can't be read is said, not left out silently (0.1728ms)
+✔ a cancelled or finished plan isn't reported as work in progress; the cut note points at the plans (1162.887ms)
+✔ a wrong conventions value is said at session start (0.4383ms)
+✔ no suite or starter file still points at the old workspace manual (5853.5626ms)
+✔ the depth check finds every form of a depth key in a ped_read_document call, and skips comments and messages (2.1399ms)
+✔ only lib/mcp.mjs sends depth in a ped_read_document call (2917.7991ms)
+✔ app-run: the configured port is read where depth is refused, and where it is taken (5477.7288ms)
+✔ find-affected-tests: a name deep in a test flow is found where depth is refused, and where it is taken (4927.99ms)
+✔ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (3067.8315ms)
+✔ probe-readonly: reads where depth is refused and still shows the refusal; an unreachable document is recorded (22616.1791ms)
+✔ probe-writes: its read-backs work where depth is refused and still show the refusal (35164.4291ms)
+✔ readDocument from a path: the same answer either way, a missing path is an error, cut counts what is below the read (1178.1051ms)
+✔ readDocument from a path on 11.17: the script reads that much deeper and the path is picked out of its answer (37.9489ms)
+✔ review 1: a whole-document read whose answer is an error, or empty, fails with the connection's words (4220.4231ms)
+✔ review 4: "" and "/" read the whole document on every connection; a path ending in "/" is refused on every one (629.6941ms)
+✔ review 3: keys with "/" or "~" are escaped in path reads and decoded in an 11.17 path (RFC 6901) (344.8267ms)
+✔ review 2: on 11.17 a depth past the script's cap of 8 is reported in cut, which callers warn on (0.3525ms)
+✔ review 6: find-affected-tests lists its exit codes, and nothing answering is exit 2, NO CONNECTION (1060.6374ms)
+✔ a starter-style project's designs are checked against the starter's screen rules (1179.5103ms)
+✔ any other project designs to its own rule files, and the starter's rules are not checked (903.5067ms)
+✔ no project facts given: each agent is told to get them, and the starter's rules are conditional (19.2116ms)
+✔ the skill hands the workflow the project facts (3.2086ms)
+✔ standard Mendix mode: designs use Data grid 2 and stock widgets, which are never a break (1369.6032ms)
+✔ standard Mendix mode off: the starter's designs keep hand-built tables, word for word as before (1408.1808ms)
+✔ level 3 by default: three design agents, two designs each, six designs A-F (1.1149ms)
+✔ level 4 by default: six design agents, twelve designs (36.0332ms)
+✔ agent count and designs per agent are parameters, held to the level's ranges (45.0858ms)
+✔ given directions set the agent count and skip the directions agent (1.248ms)
+✔ designs are drawn in Mendix's own markup for the Gate 1 page, against the app's compiled theme (88.2131ms)
+✔ a design agent that returns nothing is reported as dropped (0.6241ms)
+✔ a rerun redraws just the missing directions, with ids past every slot the first run used (2.641ms)
+✔ the workflow refuses rerun and firstId values it can't use (0.7491ms)
+✔ the workflow's ids win over any id a design agent sets (0.3715ms)
+✔ the class-order rule is the same in the markup reference, the Gate 1 skill and the design agents' brief (49.2944ms)
+✔ design options belongs to Gate 1 now: no mirror and no old gate numbers in its texts (0.64ms)
+✔ Get-DesktopState: the four answers from Windows' connect state and lock flag (3931.963ms)
+✔ the real query answers for a session, and 'unknown' for one that doesn't exist (6595.9903ms)
+✔ sp-merge.ps1 -Step check, disconnected: fails at once on one line that names it (12236.127ms)
+✔ sp-merge.ps1 -Step commit, disconnected: fails at once on one line that names it (12193.5238ms)
+✔ sp-merge.ps1 -Step pull, disconnected: fails at once on one line that names it (13172.7163ms)
+✔ sp-merge.ps1 -Step push, disconnected: fails at once on one line that names it (9919.1091ms)
+✔ sp-merge.ps1 -Step check is ready when connected, locked or unknown; sp-commit.ps1 names a disconnected session (40587.7115ms)
+✔ sp-merge.ps1: a session that drops during pull's or push's retries ends them; abort is still tried (23905.4869ms)
+✔ save-app.ps1, disconnected: NOT SAVED, never 'carry on', and not recorded as an attempt (6107.7878ms)
+✔ save-app.ps1, locked: the menu is still used (9243.6707ms)
+✔ save-app.ps1, locked and the menu route failed: NOT SAVED, but a greyed-out Save All is only 'not confirmed' (16708.6396ms)
+✔ save-app.ps1: a session that drops partway is NOT SAVED (10864.8211ms)
+✔ vc.mjs checks before announcing a window commit or push, and not when the connection does it (2.228ms)
+✔ Assert-Front refuses both, opening a menu only a disconnected session (34252.0727ms)
+✔ a menu that stays shut says it didn't open; an open one without the item still says not found (38895.3859ms)
+✔ vc.mjs pull, disconnected: refused before it announces or commits anything (35958.3707ms)
+✔ directRoute: 11.17 and later only (40.7341ms)
+✔ commit: a clean checkout level with the server passes; the message is checked (17721.0936ms)
+✔ commit: an agent file among the changes is refused (9829.289ms)
+✔ the server has newer work: refused, pointing at vc.mjs, for a commit and a push (30008.3035ms)
+✔ push: nothing to push is refused; a commit waiting passes (21928.1083ms)
+✔ a branch with nothing on the server, and a server that can't be reached, are refused (18573.4245ms)
+✔ Josh's message names another branch: refused; naming this one, or none, passes (22271.3114ms)
+✔ the sign-in box: showing is refused with nothing sent; a look that fails is a note (18867.5638ms)
+✔ after: a commit made, one not made, one that timed out; a push level with the server or not (27205.2607ms)
+✔ guard-handlers: 11.17 allows a commit that passes, with what to do next; refusals are denies (28317.5783ms)
+✔ guard-handlers: 11.15, 11.12 and no version stay on vc.mjs (25244.4007ms)
+✔ guard-handlers reads Josh's latest message for a branch he names (8147.0023ms)
+✔ after-vc: reports from git, matched to the guard's note; other handlers and versions are left alone (42400.4964ms)
+✔ review fixes: a branch tracking a differently named server branch; own handler names only; one note per handler (59038.9358ms)
+✔ the suite's Gate 1 has exactly one marked core (25.8141ms)
+✔ each personal gate-1 on this machine carries the suite's core word for word (2.5064ms)
+✔ the core check notices a one-word drift (8.8999ms)
+✔ Gate 1 is always the local page, in every project: no chat/page setting (38.2907ms)
+✔ the design level is asked in one chat line before a visible change, with the four levels (38.3956ms)
+✔ designs are one-to-one: the compiled theme, Mendix's own markup, only the part that changes (42.2979ms)
+✔ the answer loop rebuilds the same page, and auto-approve is recorded for Gate 2 (0.6329ms)
+✔ six gates, numbered the same in every project (0.4438ms)
+✔ a visible change: summary, designs with picks and notes, questions with comment boxes, one copy button (1324.9402ms)
+✔ designs are scoped: each is its own frame document, the theme is in the page once and never in its styles (1696.9166ms)
+✔ the theme's files are inlined from --web; remote loads other than Google Fonts are removed (1971.3654ms)
+✔ nothing loads from anywhere but Google Fonts (1991.241ms)
+✔ light and dark themes, a phone gutter, and no horizontal page scroll (1329.7483ms)
+✔ a background-only change: no design section, no theme, the questions or approval only (526.4376ms)
+✔ nothing open: the approval choice appears, Approved preselected, with auto-approve and Not yet (1773.3576ms)
+✔ the builder refuses what the page can't show honestly (6660.1238ms)
+✔ the page's scripts parse, and the copy text covers picks, comments, approval and notes (0.8322ms)
+✔ the markup reference covers the widgets a design is built from (0.7835ms)
+✔ question and design ids must be unique and plain; an unnamed one never silently collides (3237.5868ms)
+✔ a malformed page or an unwritable output is a failed line, not a stack trace (3560.9649ms)
+✔ fonts: a variable font's range reaching 300-700 is kept; a missing file leaves the face as it was; a local @import is named as local (1389.385ms)
+✔ several designs with none recommended: nothing preselected, and a warning (941.9094ms)
+✔ two designs and no questions: the design pick is still open, so no approval choice (712.2086ms)
+✔ Josh's approval is recorded in the JSON's approval field, which Gate 2 reads (8512.1574ms)
+﹣ copy answers, clipboard allowed: every pick and comment, each under its own question (0.2159ms) # Playwright isn't installed where Node can find it
+﹣ copy answers, clipboard blocked: the same text, shown and selected for Ctrl+C (0.0553ms) # Playwright isn't installed where Node can find it
+﹣ approval round: the copied text carries the approval and its comment (0.0384ms) # Playwright isn't installed where Node can find it
+﹣ in the frame: the theme arrives, tabs switch, group boxes collapse, popups open and close, combo boxes pick and close (0.0329ms) # Playwright isn't installed where Node can find it
+﹣ hostile text stays text: title, labels, summary, question and theme can't run script or break the page (0.0359ms) # Playwright isn't installed where Node can find it
+✔ the approval answer must be one of the two own values: no prototype names, no lists, a failed line not a stack trace (3207.3569ms)
+✔ the approval's date must be ISO, and its round no later than the page's (7527.4418ms)
+✔ <!-- in a design script or the theme can't swallow the scripts after it (1068.4299ms)
+✔ labels can't forge lines in the copied answers, and the page's own option can't be listed (3241.1201ms)
+✔ inputs that used to be quietly reshaped are refused (2605.3257ms)
+﹣ design frames are sandboxed: a design script can't reach the page, and still reports its error (0.0953ms) # Playwright isn't installed where Node can find it
+✔ gate 2's bug section sends the planner to the known traps before the first hypothesis (2.6584ms)
+✔ the plan template's Approach asks a bug plan which trap matched (29.0866ms)
+✔ what gate 2 points at exists: the Traps table, tested-limits, and the grid styling trap's symptom (1.3436ms)
+✔ gate 2 reads Auto-approve from the plan and goes on without a stop (54.6939ms)
+✔ gate 2 still stops, saying why, when the plan finds something Gate 1 never mentioned (34.804ms)
+✔ auto-approve never touches the summary's stop or a branch change (48.7244ms)
+✔ gate 5 proves a visible change against the Gate 1 design and lists a styling change's reach (11.1005ms)
+✔ gate 2 makes access rule changes Claude's steps where they work and flags widening for Josh (SPB-017) (45.1842ms)
+✔ mxcli: every model-writing form is refused, from Bash and PowerShell (25918.2169ms)
+✔ mxcli: reads, help and mere mentions go through (18617.7718ms)
+✔ mx: only its looking commands go through (7791.3194ms)
+✔ shell writes into the checkout are not the guard's (SPB-038) (20543.1857ms)
+✔ mxcli forms the reviews found: prefixes, MDL, splatting, nested shells, built commands, mentions (34219.8689ms)
+✔ fails closed: an unreadable event, and an internal error on a command naming mxcli or mx, are refused (3236.155ms)
+✔ guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor (726.1197ms)
+✔ a command without vc.mjs is left alone (979.6648ms)
+✔ Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box) (7415.8955ms)
+✔ Josh didn't ask for that step: refused (1598.0096ms)
+✔ only Josh's latest message counts, not an older one, a tool result, Claude's own text or a reminder (5587.7286ms)
+✔ no transcript (a hands-off run) for a branch change, or an unknown step: refused (3332.2711ms)
+✔ a question or a 'don't' about the step is not asking for it (6946.7859ms)
+✔ with origin on entries, only one a person typed counts (3485.9367ms)
+✔ a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it (3681.7062ms)
+✔ hooks.json sends shell commands to guard-vc, and the floor lists it (35.0954ms)
+✔ ordinary sentences that use the words for something else don't ask (4006.9154ms)
+✔ an allowed call gets a one-use pass for that step; a refusal clears it (2402.4156ms)
+✔ vc.mjs does nothing without the guard's pass, so a path the guard didn't recognise gets nowhere (11334.3433ms)
+✔ one message allows each branch step once: spent when vc.mjs takes the pass, given back if it refuses first (10474.7556ms)
+✔ "commit to" a branch, and ordinary requests, are asks (14436.1259ms)
+✔ the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (2894.2866ms)
+✔ the pass goes to the workspace above the shell's folder (795.0951ms)
+✔ reading or searching the scripts isn't running them (2685.9551ms)
+✔ a mention, a near-miss branch name, another project, or a declined prompt isn't asking (5439.7858ms)
+✔ a report word inside an ask to fix something doesn't make the sentence a report (SPB-072) (32016.7939ms)
+✔ SPB-046: a push or pull goes ahead whatever Josh's latest message says, and spends none of his asks (9399.0589ms)
+✔ the pass always carries a way to combine for commit and pull: rebase unless he says merge (22687.1192ms)
+✔ vc.mjs takes the rebase or merge from the pass, never from a flag (625.4893ms)
+✔ a session in a workspace runs version control only there (1466.6749ms)
+✔ sixth review: "commit to" a branch (1318.4087ms)
+✔ a branch his message names goes in the pass, for vc.mjs to check against the one checked out (6204.789ms)
+✔ seventh review: a branch counts only in the step's own clause; commit with a message; version control (8890.2468ms)
+✔ untouched: only a step that left everything where it was gives the ask back (0.6171ms)
+✔ vc.mjs gives the ask back on every Studio Pro failure that changed nothing (2.4274ms)
+✔ a pull commits local changes locally first, with the same checks as a commit, and never pushes (756.0247ms)
+✔ a commit goes ahead whatever Josh's latest message says, and spends none of his asks (8903.5184ms)
+✔ every Studio Pro commit wait refuses the errors Warning through the one shared answer (29.6063ms)
+✔ the errors Warning, run on fake windows: No pressed, never Yes, and the ask kept unless it closed (64287.9672ms)
+✔ sp-merge.ps1, sp-commit.ps1 and ui.ps1 parse (11899.8546ms)
+✔ run-app.ps1 clears .claude/state/app-url before a start and on a confirmed stop, and writes it once a start is proven (48.7659ms)
+✔ live: Clear-AppUrl removes the file, and is quiet when there is none (4926.2091ms)
+✔ 11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2 (2.1106ms)
+✔ a run's unattended sessions may run Gate 4's model-review workflow, and no other workflow (1.6ms)
+✔ page.mjs reads a manifest with a BOM (Windows PowerShell 5.1) and a summaryFile relative to the workspace (86.4227ms)
+✔ no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell (198.4ms)
+✔ every tool matcher in hooks.json is *, exact names or anchored round all of it, and reaches only its own tools, never a look-alike (56.9929ms)
+✔ the matcher check catches an alternation anchored only at its ends, and an unanchored one (17.7166ms)
+✔ error gate: a write blocks the stop until a clean error check of that document (11880.2172ms)
+✔ error gate: the block gives the error-check call in the project's version's shape (10995.0795ms)
+✔ error gate on 11.15: a filtered check clears only what its filter covers (9498.7063ms)
+✔ error gate: a parked document does not block, is reported once, and a clean check clears it (12606.0347ms)
+✔ after-tool: a repeated Check ID after a write is flagged as a stale checker (10515.8305ms)
+✔ handler guard: commit and push denied; run/stop follow allowRunApp; status passes (17844.636ms)
+✔ reviewer guard: review agents write only to their memory folder (8168.1289ms)
+✔ reviewer guard: a memory note is refused when the session runs from the Mendix checkout, unless .claude is kept there (8857.0872ms)
+✔ session start warns when the session runs from the Mendix checkout or a folder under it, not from the workspace (13287.0266ms)
+✔ session start: a stray .mpr above a workspace or an ordinary folder says nothing; a git checkout with no workspace does (5460.8123ms)
+✔ checkout folders the settings don't name: the guard refuses as SPB-218 did, session start warns where it is plainly an app (10701.3398ms)
+✔ session start: a workspace that is its own checkout is quiet at its top level, and a folder under it is sent there (2282.0892ms)
+✔ reviewer guard on 11.17: a review agent's scripts may read, never write (19486.5825ms)
+✔ session start mentions parked plans (5881.7212ms)
+✔ error gate: a subagent is held only for its own writes (8901.9158ms)
+✔ after a failed write, Claude is told it may still have landed (7070.0056ms)
+✔ SPB-058: a refused ped_create_document is not recorded as written and gets no save note (8422.7107ms)
+✔ SPB-058: a refused update, page patch or module create keeps its check (only creates are cleared) (13553.1723ms)
+✔ SPB-058: a refused create never clears a name another write made, with or without an id (14010.5147ms)
+✔ SPB-058: a create is cleared only by name, only when asked for once; a bare ERROR clears nothing (34083.2662ms)
+✔ SPB-058: a content list sent as a JSON string is read; a refusal that keeps a name keeps its save note (15517.3991ms)
+✔ SPB-058: replies that don't say a create was refused clear nothing (9917.8938ms)
+✔ SPB-058: a create that succeeds is still tracked, and a refusal never clears what succeeded or an earlier write (7027.6252ms)
+✔ SPB-089: live 11.12.6 refused-create replies clear exactly the documents Studio Pro refused (30406.1297ms)
+✔ session start re-states unchecked and unsaved documents (7058.3136ms)
+✔ a write is only called unsaved on a Studio Pro version whose writes don't save themselves (9669.5092ms)
+✔ which Studio Pro versions save a write by themselves (43.5263ms)
+✔ an 11.12 error check with an empty documents list clears nothing (it checked nothing) (5671.5055ms)
+✔ auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo (28910.9804ms)
+✔ auto-push: without a .gitignore it still never records the checkout, a nested repo or its state (12972.3834ms)
+✔ hooks stay silent outside a starter workspace (2767.5463ms)
+✔ 11.17: a writing script gets a restore point and owes a check; a read-only one gets neither (7537.0609ms)
+✔ 11.17: a clean check-errors clears what it covers: a case-sensitive prefix, a type, or everything (9511.899ms)
+✔ 11.17: a check before a write in the same script doesn't clear that write (9608.0861ms)
+✔ 11.17: a clean check after a method call in the same script clears nothing; one in its own call does (SPB-071) (6947.0497ms)
+✔ 11.17: stand-ins: one entry per create; only their own call names them; a timed-out one waits for its module's check (review, SPB-072) (14073.9245ms)
+✔ 11.17: second review (SPB-072): two module documents keep both checks; a refused write isn't a change; a skipped create keeps a landed one (13801.5444ms)
+✔ 11.17: a create named by a binding takes Studio Pro's name; a skipped create owes nothing; a delete owes a whole-app check (8601.8944ms)
+✔ 11.17: no save note after a write, and the note names check-errors (4334.819ms)
+✔ 11.17: a builder may write only its brief's documents, and must name a created document literally (5053.141ms)
+✔ input-lock.ps1 is the shared mutex and defines functions only (2.9703ms)
+✔ the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash (1.0718ms)
+✔ ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fronts check it first (15.6208ms)
+✔ every file in the plugin that drives Studio Pro is listed, and each listing holds (6826.5361ms)
+✔ the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (462.0817ms)
+✔ the rule's own check catches every form the old check missed, before the lock, and passes it after (9.2135ms)
+✔ the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (0.6598ms)
+✔ the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (1.7039ms)
+✔ the scan sees an unlisted file's other ways to start or stop Studio Pro, in every scanned file type (review round 2) (2.2652ms)
+✔ the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (0.2367ms)
+✔ Assert-UiInputLock refuses while another process holds the mutex, then takes it once free (6608.5897ms)
+✔ a failure that isn't another agent holding the lock is reported as itself (2546.826ms)
+✔ an entry script's finally releases the lock however it ends, so the next Enter isn't Abandoned (13865.9764ms)
+✔ the order check judges the main body: a helper defined above it may drive Studio Pro, a lock inside one doesn't count (0.3829ms)
+✔ revive's close step takes the lock before it closes or kills anything and releases it after (0.3199ms)
+✔ revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1) (1788.6388ms)
+✔ revive's close step: input lock held by another agent -> nothing is closed (4665.1084ms)
+✔ revive's close step: lock free -> it closes (here force-stops) the target and releases the lock (7054.8582ms)
+✔ error-check instructions give both argument shapes, each right for its version (8.3309ms)
+✔ Gate 5's error check is the local build, with a fallback that says what it didn't check (222.5777ms)
+✔ builder and build-step texts name events, editability and {1} among the page-check findings (26.2103ms)
+✔ parallelism: a whole number of 1 or more, or a constant (1.8991ms)
+✔ queue-new: defaults, flags, and no --excluded on a new queue (17.7096ms)
+✔ queue-set: one operation per flag, on the right element; nothing given refuses (0.4695ms)
+✔ retry: none by default; fixed and exponential with defaults; wrong flags refused (3.9389ms)
+✔ calls: microflow and Java action calls, inside loops too (6.7141ms)
+✔ pickCall: the one call; several need --activity; none names what is there (28.1072ms)
+✔ queue-use creates a queue setting and sets it on the call; queue-off sets it to null (0.7175ms)
+✔ reader: a flag with no value, or another flag after it, is refused (0.1811ms)
+✔ --parallel's constant must be an Integer or a Long (0.3893ms)
+✔ plain: ids dropped and keys sorted, so a read-back in the model's order compares equal (0.1927ms)
+✔ only a microflow or Java action that returns Nothing can be queued (CE7033 / CE7038) (0.654ms)
+✔ queue-use refuses a call to something that returns a value, before writing anything (94.6479ms)
+✔ show event prints its folder path from the containers, and null when they can't be read (0.9777ms)
+✔ schedules: every kind, from its flags (23.8159ms)
+✔ schedules: out-of-range numbers and wrong combinations are refused (mx check doesn't catch them) (0.8693ms)
+✔ event-new: the app's time zone, disabled, start now; refusals (3.9ms)
+✔ event-set: one operation per flag; a new schedule is created then set; nothing given refuses (0.7343ms)
+✔ an event's microflow takes no parameters (0.3248ms)
+✔ --start: a date is midnight UTC; a date-time needs its zone; impossible or junk dates are refused (0.299ms)
+✔ names: exactly Module.Name (0.309ms)
+✔ json tree: every fixture sample builds exactly the tree Studio Pro 11.15.0 built, or is refused on purpose (324.8178ms)
+✔ json tree: names follow Studio Pro (Humanizer singulars, reserved words, numbering ignoring case) (0.9824ms)
+✔ json tree: types and values follow Studio Pro (Integer/Long/Decimal, dates, strings) (0.7514ms)
+✔ json tree: dates Newtonsoft can't parse stay text; odd forms come out as Newtonsoft writes them (0.3958ms)
+✔ json tree: refuses samples that lose a type, muddle a list or aren't JSON (0.6314ms)
+✔ json tree: diffFields lists the fields added and removed (0.2793ms)
+✔ json.mjs: create writes the tree, reads it back, and refuses a second create (81.7513ms)
+✔ json.mjs: a write that doesn't read back as written fails (0.7555ms)
+✔ json.mjs: update replaces the tree, lists fields added and removed, and names the mappings that use it (71.7518ms)
+✔ json.mjs: with no model service the command says how to get one, and never to use MCP (1317.5576ms)
+✔ json mapping: entities, associations and both mappings follow the rules mx check 11.15.0 accepted (30.8812ms)
+✔ json mapping: refuses what it can't map (a list at the top, a list of lists) (32.3ms)
+✔ json.mjs: mapping creates the entities, then the mappings, and refuses clashes (108.9695ms)
+✔ json.mjs: mapping checks names before writing anything, and a later call reuses the same entities (6.0387ms)
+✔ json.mjs: a failed read-back removes everything the call made (72.0483ms)
+✔ json mapping: reserved words never become entity or attribute names (0.5283ms)
+✔ a complete register passes (742.8023ms)
+✔ a rule turned off with no row, or a row with no reason, fails (1389.0661ms)
+✔ no register at the configured place fails; lint.register moves it (1593.5649ms)
+✔ a row for a rule that is on again is STALE (722.5751ms)
+✔ findings: accepted ones pass, others are listed, prefixes match (577.0496ms)
+✔ a fast-mode run, or output with no result line, is not counted as clean (1524.2655ms)
+✔ output with no catalog line saying full mode is NO MODE; a STALE row fails the check (923.4339ms)
+✔ lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude (2248.1943ms)
+✔ lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace (1025.5388ms)
+✔ --command: running exactly what it prints on an app with no catalog gives a full-mode run (4998.754ms)
+✔ connection kind, error-check shape and saving by version (26.8024ms)
+✔ parse: strings in either quote with escapes, keywords, numbers, commas as space (16.4647ms)
+✔ readScript: reads vs writes, and the documents each write touches (17.7249ms)
+✔ readObjects: a real 11.17 read becomes the objects a JSON read gave (50.1918ms)
+✔ answers: results per command, created names, clean checks, check ids, find-document (1.5239ms)
+✔ check-all on 11.17: check-errors per document, a missing name is NOT FOUND, errors counted; no version needed (2737.6014ms)
+✔ readScript: list-documents and list-modules are not 11.17 commands, so they count as writes; unknownCommands names them (1.777ms)
+✔ writeReason: a known write, a comment, a headless form, unknown commands; listing advice only for list-documents/list-modules (1.3896ms)
+✔ readScript: a write that names no document owes the whole app (review, SPB-072) (0.3224ms)
+✔ every cloud script uses the shared client and keeps no Deploy API access of its own (118.6305ms)
+✔ readToken: MENDIX_PAT, trimmed; nothing set is null (52.4243ms)
+✔ the client sends GET with MxToken, resolves the subdomain, and redacts the token from errors (210.6646ms)
+✔ a test override that names another machine is refused (11.6223ms)
+✔ deployment-summary's builds.mjs reads through the shared client (749.5919ms)
+✔ no token: each script stops with exit 2 and the same NO-TOKEN line (16.2881ms)
+NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json), so the return type is 11.15's string. On 11.12.x pass --version.
+✔ 11.12.2 and 11.12.6: the return type is an object, the entity inside it (2844.7951ms)
+✔ no version says so on stderr; a bare --version is refused (1199.7125ms)
+✔ 11.15.0, and no version at all: the return type stays a string, the entity beside it (3196.9139ms)
+✔ queuedCalls finds queued calls in split branches too; returnTypeOf reads every shape a connection gives (0.6857ms)
+✔ queuedCallProblems: Void passes; a value, an unreadable type, an unknown microflow or an out is refused (2.9702ms)
+✔ readDocument on 11.12.x: depth refused, so the document is read path by path, depth levels down (965.4311ms)
+✔ readDocument on 11.12.x: a large document is read in few calls, and past the budget fails loudly by name (969.9181ms)
+✔ path reads match answers by path: a dropped answer is an error, never another path's value (142.5352ms)
+✔ readDocument on 11.12.x: the budget is time; a 400-entity domain model reads through (4768.9379ms)
+✔ mf-build on 11.12.x reads the called microflow without depth and refuses a value, writing nothing (3955.6486ms)
+✔ mf-build on 11.15 reads the return type by path (a whole read leaves Void out) and refuses a value, writing nothing (10134.0863ms)
+NOTE: Studio Pro 11.12.0 gets positions as x and y (unproven there; 11.12.2 and 11.12.6 ignore them and stack every object at 0,0). Run --compare after the create to see where they landed.
+✔ mf-build with a queued call and no port or no Studio Pro refuses and writes nothing (1874.028ms)
+✔ 11.12.x other than 11.12.2 and 11.12.6: a stderr NOTE that positions go as x and y (unproven there) (3990.5016ms)
+✔ 11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.12.0 and 11.15 keep x and y (5123.0921ms)
+✔ 11.12.2: a retrieve with a range is refused before anything is written, in a split and with a build number too (SPB-134); other versions build it (7591.9739ms)
+✔ --compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left (4045.1044ms)
+✔ --compare on 11.12.x: reads path by path, and matches a type read back as DataTypes and a retrieve by association (3848.11ms)
+✔ --compare on 11.15: what a deep read leaves out is read by path before it counts as a difference (4514.4469ms)
+✔ ds-smoke: a domain model read that fails is a failure, not an entity that isn't there (11.12.x fake) (9877.8025ms)
+✔ ds-smoke on 11.12.6: user roles from the model service, else the checkout, else NOT SUPPORTED naming both (10333.1808ms)
+✔ ds-smoke on 11.12.6 (review): wrong app, unheld role, why not the model service, bare options, bad units (7333.0616ms)
+✔ project-security.mjs: no reply body in errors, a time limit per step, bad units and role lists named (817.111ms)
+✔ --compare: a position missing from the read is read by path, and one that can't be read is a difference (7574.3991ms)
+✔ --compare with nothing listening exits 2 with one NO CONNECTION line, never 1 (differences) or a stack trace (1788.6195ms)
+✔ the create script is the one proven on 11.17, with no positions (685.8586ms)
+✔ the hooks read each built script as a write to that flow (100.8991ms)
+✔ --update after the create: the main update, from the read's ids, with no check yet (range and sort pending) (1871.0113ms)
+✔ --update after the main update: the range and sort on Studio Pro's source, then the check (2086.6276ms)
+✔ --compare is refused on 11.17 (784.232ms)
+✔ idsFromRead refuses a flow that isn't the one the spec builds (1.7234ms)
+✔ strings: double quotes, with quotes and backslashes escaped (36.1437ms)
+✔ tokenFileFor names %LOCALAPPDATA%\mendix-agentic\<app>.model-token; readModelToken reads it or says what's missing (419.269ms)
+✔ review of SPB-090: an app name that isn't one plain file-name part is refused, so the file stays in mendix-agentic (115.9572ms)
+✔ review of SPB-090: LOCALAPPDATA unset, empty or relative is refused, not turned into a relative path (0.6174ms)
+✔ model.mjs and probe-json-structures.mjs take the token's place from lib/model-token.mjs (75.2737ms)
+✔ no plugin script builds the old spb-box token path (comments may still name it) (4058.6993ms)
+✔ launch-core's Get-ModelAppNameProblem agrees with the reader's name rule, name by name (3322.2203ms)
+✔ model.mjs reads its token through readModelToken, and an unset autonomous.app says the settings need one (1011.3231ms)
+✔ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (64.6471ms)
+✔ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (2455.6615ms)
+✔ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (1241.0948ms)
+✔ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (188.0807ms)
+✔ mxPath refuses a .cmd or .bat shim, bare or full; runMx says when mx couldn't start (488.6403ms)
+✔ merge.mjs refuses before it starts when mx can't run; commit.mjs and merge.mjs run mx through runMx (985.5855ms)
+✔ Get-Dialogs finds a Sign In box opened inside another Studio Pro window; the old two-level look didn't (24906.3964ms)
+✔ no box inside: Get-Dialogs lists only the Rebase window (15164.4796ms)
+✔ a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase (32270.0674ms)
+✔ the read-only sign-in probe (lib/sign-in-box.ps1) finds a nested box too (11314.372ms)
+✔ every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Finish-Combine, the pull loop, Close-AfterSignIn) (24.4988ms)
+Get-Dialogs: 84 ms a look; the whole-tree search it replaced: 2693 ms
+✔ a dialog with 3000 elements: Get-Dialogs still finds the nested box, quickly (27436.3362ms)
+✔ a child form inside a dialog isn't listed as a dialog; the owned Sign In box is (14642.6506ms)
+✔ the look inside a dialog timing out: Get-Dialogs returns the dialogs it found (13246.5912ms)
+✔ a Sign In box that is a child window inside a dialog is found; the pane beside it still isn't listed (10256.033ms)
+✔ review round 2: the inner look is one try and waits at most 5 s for a Studio Pro that isn't responding (0.5719ms)
+✔ settings: the next-task list is docs/next-tasks.md, taken from unless nextTask.from is jira (57.6512ms)
+✔ the top item is the first as written: no re-sorting by id, priority or anything else (1009.0342ms)
+✔ a parked or on-hold top item stops it: the second one is never taken (4027.5069ms)
+✔ a missing or empty list says so in one line (1824.7506ms)
+✔ a project whose list is its Jira board is taken by the Jira path (1144.7129ms)
+✔ next-ticket and my-tickets are folded into next-task: folders gone, old names still trigger it (0.6988ms)
+✔ the fill rules come from the project's rule files, not the suite (1226.6018ms)
+✔ the template parses: its Queue has one item, and its examples are not items (1.2761ms)
+✔ parked said in the note column or an indented detail line also stops it (1888.1803ms)
+✔ fill rules: only a heading named Next-task list starts them, and fenced code is skipped (670.2583ms)
+✔ the skill starts at Gate 1 and never edits an outside board (51.924ms)
+✔ the hook is registered on every session start and on ToolSearch, and starts nothing in the background (72.3687ms)
+✔ who is skipped: no suite workspace, a hands-off run, no port; the retired switch is ignored (438.0655ms)
+✔ a launch lock is live while its launcher runs, and never past the limit (133.7312ms)
+✔ the lock: one holder; a dead one is cleared; two callers clearing the same dead lock leave one winner (15007.5461ms)
+✔ the app counts as answering only when it is open, not when the server merely answers (4577.8537ms)
+✔ the hook says nothing and starts nothing outside a suite workspace or in a hands-off run (7072.4657ms)
+✔ the app closed at session start: the session is told so, with the launch command for later; nothing is started (10111.7542ms)
+✔ the app open at session start or after a search: nothing is said (6159.4196ms)
+✔ the safety net: which ToolSearch calls count as looking for the mendix tools and finding none (0.9253ms)
+✔ the safety net: a mendix search that finds nothing while the app is closed tells the session to open it; nothing is started (3215.1101ms)
+✔ the launch command runs the launch once and drops its lock (4987.3233ms)
+✔ while a launch runs: a session is told it is opening, at start and after a search, and a second launch is refused (5036.9964ms)
+✔ the lock is per Studio Pro version: two workspaces on one version share it, another version doesn't (2.0762ms)
+✔ the launch command the session is told to run passes every shell guard, in Bash and PowerShell (8186.0862ms)
+✔ the messages name the app, the port, the command, and load the tools with ToolSearch before /mcp (14.3213ms)
+✔ the session pings for the launch's whole budget, sized from the project's launch.lockWaitMinutes (SPB-235) (23.9904ms)
+✔ --wait-for-app pings, pausing 20 s after each miss, until the app answers or the window runs out (SPB-235) (47065.471ms)
+✔ session start tells a closed app's session the project's own ping window (SPB-235) (1900.6354ms)
+✔ the launch script takes the input lock before the launcher, releases it in a finally, and holds no path (10.756ms)
+✔ a workspace with curly quotes reaches the launcher as itself and can't inject code (review round 1) (10395.0781ms)
+✔ OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and only for a test mutex name (review round 1) (0.497ms)
+✔ --launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why (7695.3518ms)
+✔ --launch with the input lock free: the launcher runs holding it, and it is released however the launch ends (42098.8802ms)
+✔ Josh's own /open-studio-pro is unchanged: the launcher itself takes no input lock (3.3025ms)
+✔ the launch command quotes the workspace for Bash: $( ), backticks, $NAME and ' stay as written (review round 2) (3425.0423ms)
+✔ OPEN_ON_START_LAUNCHER is honoured only under the test runner and only for a .ps1 in the temp folder (review round 2) (0.5363ms)
+✔ a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review round 2) (20894.2579ms)
+✔ close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2) (18713.862ms)
+✔ versions compare by number, part by part (101.4115ms)
+✔ a model saved by another Studio Pro version is refused, in either direction (104.7281ms)
+✔ the branch warning: only on another branch, and a detached checkout counts (0.3787ms)
+✔ the machine checks: a listening port and too little free memory each refuse (29.931ms)
+✔ the launch settings need no autonomous block, and Josh's launch adds no arguments, not a run's (3305.2336ms)
+✔ Josh's launch turns on the model service, and only that, for a project set up for it (SPB-057) (9368.2682ms)
+✔ the launchers share one model-service step (launch-core.ps1 Get-ModelServiceArgs) (2.4309ms)
+✔ the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught (5475.3033ms)
+✔ on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named (6676.7931ms)
+✔ a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node (0.6311ms)
+✔ the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged (3810.1941ms)
+✔ the launcher's command line: settings without an autonomous block print a plan, not a refusal to read them (4532.2867ms)
+✔ checkout check: the branch it should be on comes from the workspace, and unsaved edits are named on older versions (5840.5796ms)
+✔ the launch settings carry launch.lockWaitMinutes, default 10, a wrong one warned about and 10 used; both launchers pass it on (9651.504ms)
+✔ left-running lines parse into the run record's shape (20.4215ms)
+✔ the runner moves on when the process exits, though a child it left still holds its output (1435.8654ms)
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (12678.6503ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (4802.9141ms)
+✔ a review page server the session left running is kept, and named as kept (11162.4962ms)
+✔ the suite's own hook still running as the session exits (the backup push) is kept (12626.1705ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (9438.6699ms)
+✔ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (21613.4534ms)
+✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (16615.9506ms)
+✔ an ended session whose result is an error exits 1 (21783.9399ms)
+✔ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (18005.0748ms)
+✔ ended-by-the-run lines parse (0.2324ms)
+✔ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (13574.4023ms)
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (17196.0134ms)
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'javasource/Thing.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.claude/mendix-project.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'main/.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'main/javasource/Thing.java', LF will be replaced by CRLF the next time Git touches it
+✔ settings: unit tests on, no test folder, new end-to-end specs allowed and no project checks by default (25.012ms)
+✔ settings: the test folder comes from tests.unitFolder, else the starter's layout for a starter-style project (2.5674ms)
+✔ settings: tests.unit and tests.newEndToEnd false each put one plain line in the session's notes (10.9966ms)
+✔ settings: preCommit.checks needs a name and a command for each check (1.5124ms)
+✔ change set: every model document changed since the commit, by name, module and folder, and the other files (5858.7806ms)
+✔ change set: nothing changed is an empty list, not an error; a non-MPR v2 folder is refused (9850.9538ms)
+✔ touches: a lint finding's element belongs to the change when it names a touched document or entity (0.4597ms)
+✔ project checks: every check runs, in order; one that fails stops the commit and shows its output (5332.2518ms)
+✔ project checks: all passing, or none set, lets the commit go ahead (8841.8477ms)
+✔ lint: only a new finding on something the change touched, not accepted, stops the commit (8337.8983ms)
+✔ lint: findings that were all there before the change don't stop the commit (8327.2593ms)
+✔ lint: a run that couldn't see (fast-mode catalog) stops the commit, whatever it found (8280.3096ms)
+✔ lint: on, with no saved run and no mxcli to make one, stops the commit as not run (8247.4716ms)
+✔ lint: a new finding with no element can't be placed, so it counts as on the change (8460.2851ms)
+✔ project checks: a lint or preCommit setting written wrongly stops the commit instead of switching the checks off (13327.9155ms)
+✔ change set: a checkout in a subfolder of its repo, and the saved time from the newest changed unit (9313.926ms)
+✔ which app: the listener table and netstat name the process on the connection port (142.1441ms)
+✔ which app: proven, another app, not open, and the optional module and marker checks (6692.2406ms)
+✔ checkout current: current, ahead, behind, unreachable; read-only (21617.2543ms)
+✔ preflight hook: behind stops (a retired whenBehind: warn too), unreachable asks until an allowed write runs, a refused write leaves the error gate alone (60234.7012ms)
+✔ builder brief: a builder may write only its brief's documents; others are untouched (10807.4218ms)
+✔ pre-write: one hook runs the brief check, the ledger and restore point, and the preflight (23850.4447ms)
+✔ page facts: each kind of loss is reported, additions and an identical page are quiet (328.7694ms)
+✔ page facts: a text's {1}, a field's events and its editability are seen (38.7074ms)
+✔ page revert: only the changed parts, each at its own path; the page comes back exactly (322.7489ms)
+✔ page guard self-test passes (900.7157ms)
+✔ who sees what: compiled gates are read, compared and can go red (58.4302ms)
+✔ workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports (8456.9357ms)
+✔ workspace doctor: no checkout folder and mpr empty says the app isn't created yet; a named mpr still says missing (574.9832ms)
+✔ workspace doctor: a review port another known workspace uses warns, beside this one or listed elsewhere on the machine (9042.5808ms)
+✔ workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (15877.7587ms)
+✔ workspace doctor: an agent settings folder with no file in it is shown, not warned; a file in it warns (9262.0313ms)
+✔ workspace doctor: an empty agent folder still warns in a checkout that isn't its own git repo (7249.272ms)
+✔ workspace doctor: holdsFiles walks a very deep empty tree without overflowing the stack (195626.4209ms)
+✔ workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (6933.8128ms)
+✔ workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns (13898.876ms)
+✔ who sees what: a written page with no build before is NOT COMPARED, never a pass (8574.365ms)
+✔ the connection port follows Claude Code's scopes: local, then .mcp.json, then user (8292.8036ms)
+✔ a write Josh is asked about keeps its ledger entry, whoever saves the ledger meanwhile (28891.4792ms)
+✔ an asked page write still gets its before-record (23521.6728ms)
+✔ builder shell guard: ordinary routes refused, reads allowed (10050.1972ms)
+✔ who sees what: a page new in the change shows its gates as ADDED (6697.5961ms)
+✔ pre-write hook: netsh and the checkout run against a hard deadline under the hook's limit, wherever the read starts (104.5579ms)
+✔ pre-write hook: the deadline and the budget count from the process's start, time before preflight() included (22.2678ms)
+✔ checkoutCurrent: an ls-remote killed at its time limit reads as out of time, not as git's message (5.5657ms)
+✔ checkoutCurrent with a deadline: none left means unreachable (asked), never behind, and no git call runs (5136.8495ms)
+✔ clean: checked before and after, kept (106.6672ms)
+✔ errors after the change: undone by itself, the app as it was (209.2568ms)
+✔ errors before the change: refused, nothing changed (28.143ms)
+✔ a check that can't answer: kept and flagged, not undone (1.1909ms)
+✔ a reference to a gone name left: undone without asking the error check (37.8025ms)
+✔ apply failing partway: undone (27.9135ms)
+✔ the undo failing too: undo-incomplete (72.7308ms)
+✔ app settings: a new mx check error undoes it; an old one doesn't count (26.7267ms)
+✔ a plan file applied before is refused: a second undo would skip what the first one counted (1.267ms)
+✔ a plan with STOP lines is refused before any check, not rolled back (0.4971ms)
+✔ refused at the first write: a refusal (nothing changed), and the plan can be applied again (17.3561ms)
+✔ a check that throws after the change: kept and flagged, not exit 2 (1.0167ms)
+✔ a menu item removed: the outcome says the menu was checked only by the read-back (21.2542ms)
+✔ mx errors: a renamed or moved document's old error isn't new; a second copy of a line is (0.3859ms)
+✔ readCheckAll: with no summary (timed out), the ERRORS lines already printed still count (0.4385ms)
+✔ paced: a write right after a module create or delete waits out the 15 s; other writes don't start the wait (42.0795ms)
+✔ paced: a module call that fails still counts (it may land), and a second wrapper of the same model shares the clock (92.4282ms)
+✔ apply a module delete: the checks start 15 s after it, and its themesource folder is held out of the checkout (381.0748ms)
+✔ undo a module delete: the module comes back 15 s after the delete, and so does its own themesource folder (661.3335ms)
+✔ a rollback right after a module delete waits before making the module again (258.7185ms)
+✔ a deleted module with no themesource folder, or one whose name a module still has, holds nothing (63.9789ms)
+✔ the checkout's folder can't all be removed (a file held open): it is put back whole, and nothing is left held (215.7318ms)
+✔ apply and undo wait out the gap even when they fail (75.4475ms)
+✔ undo over a folder with files the module's own hasn't: that folder is set aside, not deleted (367.5352ms)
+✔ a second plan holding into the same hold folder doesn't write over the first's copy; a relative hold folder is made absolute (234.9795ms)
+✔ a document delete starts no wait and holds no folder (7.2421ms)
+✔ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (32.4757ms)
+✔ ageOutHolds: a kept apply's hold goes after 30 days and the plan says when; anything else stays (723.8527ms)
+✔ ageOutHolds: a plan with no finishedAt (made before SPB-128) is aged by its file's time (229.9059ms)
+✔ ageOutHolds: the temp folder's holds (library callers) go after 30 days, an empty one at once, a set-aside one never (59.1295ms)
+✔ apply records when it finished; an undo after the hold aged out says why the folder can't come back (263.2251ms)
+✔ dropEmptyHold removes a hold with only empty folders and keeps one with a file (45.4456ms)
+✔ ageOutHolds: an odd entry (a plan file holding null or a list, a broken link in the temp folder) doesn't stop the sweep (290.1055ms)
+✔ ageOutHolds: a plan whose undo is running or stopped short, or that was written in the last hour, keeps its hold (230.2626ms)
+✔ undo records its outcome in the plan: undone when it finishes, undo-incomplete when it stops short (and the hold then stays) (306.8919ms)
+✔ ageOutHolds: a temp hold whose top folder is old but has something changed inside it in the last hour is left (7.2368ms)
+✔ an apply refused at its first write leaves no undoOutcome behind (it can be applied again) (4.6974ms)
+✔ a rollback (applyChecked undoing itself) records undoOutcome undone (222.6068ms)
+✔ delete: what only it used goes too; a kept caller has the call spliced out (185.7528ms)
+✔ delete with --replace-with points callers at the replacement, caption too (0.7341ms)
+✔ a flagged-as-used document is never deleted along (0.366ms)
+✔ a reference that can't be taken out is a STOP (33.8907ms)
+✔ a menu item and a button that used the deleted thing are removed (0.822ms)
+✔ rename: every caller follows, parameters by prefix (0.815ms)
+✔ refusals: Marketplace and System modules, a module rename, a clash (1.5201ms)
+✔ move across modules: copy, repoint callers, roles mapped by name, old deleted (0.8184ms)
+✔ delete a module: everything in it goes, callers outside are fixed (10.9247ms)
+✔ inverse puts back removed elements at their place and old values (34.4176ms)
+✔ references skips the units it's told to and finds names under a name (0.239ms)
+✔ names are found as whole tokens, inside expressions, never inside string literals (0.3613ms)
+✔ rename an enumeration or a constant: expressions and run configurations follow (10.9508ms)
+✔ delete an enumeration used in an expression or as a type: STOP; --replace-with rewrites instead (42.2895ms)
+✔ an expression that is only the name is a STOP, not a call to splice out (0.4597ms)
+✔ delete a constant: its run-configuration values go with it (0.5324ms)
+✔ delete a snippet: taken off kept pages; on a layout it's a STOP; the only page using one takes it along (0.7962ms)
+✔ delete a nanoflow: a nanoflow call is spliced out, a button that ran it removed (26.4278ms)
+✔ delete --replace-with a constant: a configuration that already has the replacement's value drops the old one (0.2751ms)
+✔ two calls in a row to what is deleted: STOP, not a splice aimed at a removed flow (0.4172ms)
+✔ two calls to what is deleted with another call between them: both spliced (0.2693ms)
+✔ rename a queue: every call on it follows (0.4957ms)
+✔ delete a queue in use: each call is taken off it (runs right away), not spliced out, not a STOP (0.3043ms)
+✔ delete a queue --replace-with another: the calls move to it (0.2765ms)
+✔ delete a microflow a scheduled event runs: the event is deleted too and listed, not a STOP (44.8235ms)
+✔ delete with --replace-with: the event is pointed at the replacement and kept (0.5536ms)
+✔ delete with --replace-with a microflow that takes parameters: STOP for the event (0.2185ms)
+✔ rename a microflow a scheduled event runs: the event follows; renaming the event itself works (0.3218ms)
+✔ delete the module a scheduled event lives in: the event goes with it, deleted once (0.2932ms)
+✔ email list: docs.emailCatalog when set, the starter's place for a starter project, otherwise none (144.0223ms)
+✔ review facts: a project's own rule files, resolved in the workspace, and no starter house style (881.5825ms)
+✔ review facts: a starter project gets the house style, the starter's naming rules and the default email list (549.3998ms)
+✔ review facts: no email list named means the reviewer skips that row (373.7616ms)
+✔ the reviewer reads the project's rules first and lets them win (0.4015ms)
+✔ the starter's house style binds only a starter project; nothing fixed to the starter's places (0.7051ms)
+✔ every reviewer launch carries the project facts (0.1538ms)
+✔ the reviewer and the brief name only facts the settings reader prints (1029.5635ms)
+✔ a setting written wrongly reaches the brief, so the reviewer knows the facts fell back (515.6472ms)
+✔ the default rule file not being there is not reported as MISSING; a named one is (1470.4973ms)
+✔ a project's own naming file is resolved and marked when missing (621.9421ms)
+✔ unit tests: the brief names the project's folder, the starter's, or none (1804.2899ms)
+✔ agent files kept in the checkout reach the reviewer's brief, and the reviewer treats them as not strays (1122.3081ms)
+✔ an absolute email list path is kept as given (0.6442ms)
+✔ the adjudicator gets the project facts and can reject a finding a project rule allows by name (15.0731ms)
+✔ the workflow puts the project facts into each reviewer's and adjudicator's prompt (1.3932ms)
+✔ Gate 4: a review fix that changes logic is re-run in the app before it counts as fixed (8.8453ms)
+✔ a Studio Pro that answers: 'answering', exit 0, nothing else happens (1803.3795ms)
+✔ nothing on the port and the app not open: a dry run says it would open it, exit 1 (2814.2332ms)
+✔ a server that accepts and never answers counts as not answering, and the holder is named (dry run) (46244.6119ms)
+✔ a launch check that would stop the reopen: nothing is closed, exit 1 (3116.9208ms)
+✔ no settings: exit 2 (8.2327ms)
+✔ the lock's pid is read (a BOM too) (23.4676ms)
+✔ only a studiopro whose command line names this .mpr is the holder; other Studio Pros of the version refuse (2.9432ms)
+✔ the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure) (0.5527ms)
+✔ --model-service: MCP and the model service both answer: 'answering', exit 0, nothing closed (1247.0992ms)
+✔ --model-service: MCP answers but the model service doesn't: the holder is named for a reopen (dry run), exit 1 (6746.1178ms)
+✔ --model-service with no model-service settings: exit 2 and what writes them, nothing pinged (155.0131ms)
+✔ modelPing: a wrong token is not an answer (149.0408ms)
+✔ --model-service: a slow model service that answers on its third try is not closed (1023.8383ms)
+✔ pingModelPatiently: up to 3 tries, the pause between them, the last answer (148.9088ms)
+✔ --model-service: an answering Studio Pro not proven to be this app's is never closed (stale lock, another process on the port) (3681.9883ms)
+✔ the worst case the docs quote is the one revive.mjs adds up (29.6304ms)
+✔ --no-force: the close step asks only; a target still open is left running and handed to Josh (5244.239ms)
+✔ --no-force: the locked reopen's close gives up before any force-stop, and a dry run says it only asks (2073.3977ms)
+✔ --expect-red: a test that fails against the broken flow is SHOWN RED; collateral failures don't count (4089.1946ms)
+✔ --expect-red: a test that still passes against the broken flow is NOT RED (blind) (3994.7507ms)
+✔ --expect-red: a named test the module doesn't know is NOT DISCOVERED (4148.5422ms)
+✔ without --expect-red a failure still fails the run (3845.1933ms)
+✔ --expect-red with no proof endpoint: a failed named test is SHOWN RED, a passing one NOT RED (8048.9484ms)
+✔ every js example in the screen-demo docs parses, imports the library, uses real helpers and saves nothing on a deployed environment (SPB-175) (3558.8403ms)
+✔ the checks catch what the old examples did wrong (SPB-175) (390.3898ms)
+✔ writing-a-demo.md lists the whole look-only word list, as the library has it (SPB-175) (2.2609ms)
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 208 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 238 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 269 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 299 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 16 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 47 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 47 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 48 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 78 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 109 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 139 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 169 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 199 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 230 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 260 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 5 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 35 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 5 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 26 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 6 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 37 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 40 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 41 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 11 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 29 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 60 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 5 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 35 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 21 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 51 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 11 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 42 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 7576 for 34 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 9 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 5 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 6 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 2 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 8 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 29 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 11 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 23 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 53 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 11 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 8 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 19 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 9 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 39 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 11 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 28 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 58 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 13 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 43 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 14 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 44 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 14 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 44 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 15 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 45 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 15 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 46 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 16 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 47 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 47 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 18 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 48 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 18 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 48 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 19 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 49 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 19 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 20260 for 49 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 27 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 8 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 18 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 9 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 18 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 1 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 13 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 43 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 7 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 1 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 1 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 41 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 29 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 60 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 24 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 13 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 43 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 13 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 44 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 13 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 44 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 14 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 44 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 14 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 45 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 15 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 45 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 15 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 45 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 16 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 46 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 16 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 47 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 47 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 17 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 48 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 18 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 48 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 16040 for 18 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 6 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 1 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 25 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 30 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 1 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 31 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 61 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 91 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 34 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 7 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 7 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 14 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 29 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 7 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 22 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 7 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 13 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 44 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 74 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 4 s
