@@ -1,0 +1,4 @@
+MX        C:/Program Files/Mendix/11.12.6/modeler/mx.exe (the Studio Pro install folder) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075\tw\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.6 every connection write is on disk, but an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 14 s)
+exit 0

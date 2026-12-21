@@ -1,0 +1,16 @@
+✔ parseMxCheck: clean only with exit 0 and the 0-errors line; errors listed with their codes and Josh's step (3.3ms)
+✔ settleSeconds: a number from 0 to 60, 8 by default; anything else is BAD SETTLE (0.5244ms)
+✔ savedState: 11.12.2 refuses unsaved writes; every version gets a NOTE that only the saved model was checked (0.7029ms)
+✔ mx-check.mjs end to end: CLEAN exit 0, ERRORS exit 1 with Josh's step, UNKNOWN and a missing mx exit 2 (2814.8354ms)
+✔ mx-check.mjs UNKNOWN shows mx's ERROR line (an unsupported .mpr version) (594.0488ms)
+✔ mx-check.mjs on 11.12.2: an unsaved write is NOT SAVED, still after a failed save attempt; a real save runs (2062.6879ms)
+✔ mx-check.mjs refuses with no workspace or no .mpr (452.498ms)
+✔ the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep only as its fallback (6.496ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6312.4115

@@ -44,3 +44,17 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 11 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 42 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 14 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 28 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 59 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 19 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 49 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 10876 for 18 s
+✔ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (1582527.7107ms)
+✔ the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed (16454.9127ms)
+✔ app errors stop the demo: the error box and a failing server call (9255.6566ms)
+✔ a deployed sign-in that hits an app error after the credentials are sent still signs out (SPB-168) (5817.4811ms)
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (7366.0866ms)
+✔ TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168) (29456.1988ms)
+✔ run(): a failed step is reported with the partial video, finish() twice is safe, setup runs off camera (11267.9608ms)
+✔ Ctrl-C: the run stops, signs out, saves what was recorded, runs the teardown, then exits 130 (SPB-168) (20627.1882ms)
+✔ keeping the sign-in: the video starts on the sign-in page, not the blank page before it (46179.8527ms)

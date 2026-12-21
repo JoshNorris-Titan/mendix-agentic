@@ -1,0 +1,15 @@
+Round 2 cleanup, 2026-12-21. Throwaway git status before opening Studio Pro: clean (empty).
+Microflows$Microflow 48282c3f-ea50-4d1f-8461-f64bab67d80e Administration.MF_SPB034_Probe
+Microflows$Microflow 1fdfd043-70d8-4e06-a063-46268877b359 MyFirstModule.MF_SPB034_Plain
+delete 48282c3f-ea50-4d1f-8461-f64bab67d80e: ""
+delete 1fdfd043-70d8-4e06-a063-46268877b359: ""
+left: []
+App Explorer search box holds: ''
+not confirmed: C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+save exit 2
+closing: throwaway, Studio Pro pid 11876 [SPB Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway (Studio Pro pid 11876); lock present: False
+close exit 0
+> git -C C:/Users/josh52/Mendix/spb-throwaway status --short   (left as is for the coordinator: no reset this time)
+MM "SPB Throwaway.mpr"
+AD mprcontents/48/28/48282c3f-ea50-4d1f-8461-f64bab67d80e.mxunit

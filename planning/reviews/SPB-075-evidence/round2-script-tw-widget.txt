@@ -1,0 +1,7 @@
+MX        C:/Program Files/Mendix/11.12.6/modeler/mx.exe (the Studio Pro install folder) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075\tw-widget\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.6 every connection write is on disk, but an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+ERRORS 2 (mx check, 16 s)
+  [error] [CE0463] "The definition of this widget has changed. Update this widget by right-clicking it and selecting 'Update widget', or select 'Update all widgets' to update all widgets in the app." at Badge 'badge1'
+  [error] [CE0463] "The definition of this widget has changed. Update this widget by right-clicking it and selecting 'Update widget', or select 'Update all widgets' to update all widgets in the app." at Badge 'badge2'
+UPDATE ALL WIDGETS: a widget's definition changed (Studio Pro: App -> Update all widgets)
+exit 1

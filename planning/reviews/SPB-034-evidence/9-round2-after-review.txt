@@ -25,3 +25,13 @@ saved: nothing was unsaved
 searched the App Explorer for 'MF_SPB034_Plain'
 invoked 'Convert to nanoflow' on MyFirstModule.MF_SPB034_Plain
 done
+read back: MyFirstModule.NF_SPB034_Plain is a new nanoflow (a4192838-efd1-410c-830d-cf0acc95c6a7); the microflow MyFirstModule.MF_SPB034_Plain is gone
+exit 0
+App Explorer collapsed (Collapse All)
+> node plugins/mendix-agentic/skills/mendix-nanoflows/convert-flow.mjs --app-dir C:/Users/josh52/Mendix/spb-throwaway MyFirstModule.NF_SPB034_Plain microflow
+saved: nothing was unsaved
+searched the App Explorer for 'NF_SPB034_Plain'
+invoked 'Convert to microflow' on MyFirstModule.NF_SPB034_Plain
+done
+read back: MyFirstModule.MF_SPB034_Plain is a new microflow (1fdfd043-70d8-4e06-a063-46268877b359); the nanoflow MyFirstModule.NF_SPB034_Plain is gone
+exit 0
