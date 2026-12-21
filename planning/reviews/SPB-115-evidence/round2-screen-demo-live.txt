@@ -6,3 +6,12 @@ screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 3 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 33 s
 screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 10 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 7 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 37 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 4 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 34 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 5 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 16 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 46 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 3 s
+screen-demo-live: waiting for C:\Users\josh52\AppData\Local\Temp\mx-screen-demo-live.lock, held by pid 9060 for 33 s
