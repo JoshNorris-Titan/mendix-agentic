@@ -125,14 +125,20 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
 - **Private constants with no value are named before a commit** (SPB-125). A constant set as Private in the
   active run configuration whose value this machine doesn't have (none stored, or stored by another machine or
   Windows user, so it can't be read) is error CE7159 to Studio Pro, though `mx check` and `check-all.mjs` show 0.
-  `vc.mjs commit`, the local commit `vc.mjs pull` makes first, and the 11.17 guard before `vc_commit` refuse with
-  "PRIVATE CONSTANTS WITHOUT A VALUE", each constant, the configuration and how to fix it, before anything is done,
-  so his ask is given back. Tell Josh: he enters the values in Studio Pro (App > Settings > Configurations > the
-  configuration > Edit > Constants > the constant > Private); on a proof copy `private-value.ps1` sets one. Then run
-  the step again. A check that can't run is a note, never a refusal. To look without committing:
-  `node "<suite>/lib/private-constants.mjs"` in the workspace (exit 1 names them). It reads the model as last saved
-  and Studio Pro's settings on this machine (`%LOCALAPPDATA%\Mendix\Settings.sqlite`) and never shows a value.
-  Tested on a fixture (`test/private-constants.test.mjs`) and against Studio Pro 11.17.0's own check on a proof copy.
+  `vc.mjs commit`, the local commit `vc.mjs pull` makes first, the 11.17 guard before `vc_commit`, and a hands-off
+  `commit.mjs` through Studio Pro refuse with "PRIVATE CONSTANTS WITHOUT A VALUE", each constant, the configuration
+  and how to fix it, before anything is done, so his ask is given back. Tell Josh: he enters the values in Studio Pro
+  (App > Settings > Configurations > the configuration > Edit > Constants > the constant > Private); on a proof copy
+  `private-value.ps1` sets one (`-Config` for a configuration other than Default). **Studio Pro stores an entered
+  value on this machine only when it closes** (seen on 11.17.0), so he then closes Studio Pro normally and it is
+  reopened (`open-studio-pro`) before the step runs again. Lines starting "note:" never refuse: a check that can't
+  run (no Studio Pro settings on this machine, say), a value stored under only some spellings of the app's path, or
+  settings that disagree on which run configuration is active when it can't be told which spelling Studio Pro has
+  open. To look without committing: `node "<suite>/lib/private-constants.mjs"` in the workspace (exit 1 names them,
+  2 couldn't check). It reads the model as last saved and Studio Pro's settings on this machine
+  (`%LOCALAPPDATA%\Mendix\Settings.sqlite`) and never shows a value. Tested on a fixture
+  (`test/private-constants.test.mjs`) and live against Studio Pro 11.17.0's own check on a proof copy, with a value
+  Studio Pro stored (read as present) and one copied from another machine (read as missing): both matched Studio Pro.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
 - **After a commit, merge or pull made outside Studio Pro** (git, another tool, or Josh in another window), Studio Pro
   still holds its own copy of the model in memory, and the next save writes that copy over what the merge put on

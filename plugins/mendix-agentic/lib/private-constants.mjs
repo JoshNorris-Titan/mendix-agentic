@@ -9,17 +9,24 @@
 //     field at all. Read from the checkout on disk (mprcontents, MPR v2; the .mpr's Unit table, MPR v1): the last save.
 //   * the value: %LOCALAPPDATA%\Mendix\Settings.sqlite, the ModelerSettings row of the Studio Pro version, JSON
 //     ProjectSpecificSettings[<the .mpr's path>].Secrets["StudioPro.Settings.<configuration name>.ConstantValue.<Module.Constant>"],
-//     a Windows DPAPI blob (CurrentUser). A blob made by another Windows user or machine (a copied Settings.sqlite, a
-//     copied checkout) doesn't decrypt, and Studio Pro then counts the value as missing: what spb-072-proof showed on
-//     box 2, where both stored values failed to decrypt. The same entry holds ActiveConfigurationID, the configuration
+//     the value's UTF-8 bytes protected with Windows DPAPI for the current user, with Studio Pro's fixed additional
+//     entropy (the three bytes 4D 58 0D, "MX\r": Mendix.Modeler.Utility.Windows DataProtector, the same in 11.12.2,
+//     11.12.6, 11.15.0 and 11.17.0). A value Studio Pro stored on this machine decrypts with it (proven live on
+//     11.17.0); one made by another Windows user or machine (a copied Settings.sqlite) doesn't, and Studio Pro then
+//     counts it as missing (spb-072-proof on box 2). The same entry holds ActiveConfigurationID, the configuration
 //     Studio Pro runs and checks ("" until one is picked: then the first configuration).
-// Studio Pro keys the entry by the path it was opened with, and one app can have several entries (C:\a\App.mpr and
-// C:/a/App.mpr); every entry for the same file is read, and a value in any of them counts.
+//   * Studio Pro writes a value entered in App Settings to Settings.sqlite only when it closes (11.17.0, seen live:
+//     nothing written on entry or on the model's save, the value written at a normal close), so a value entered in the
+//     open Studio Pro isn't visible here until Studio Pro has been closed and reopened.
+// Studio Pro keys the entry by the spelling of the path it was opened with (C:\a\App.mpr and C:/a/App.mpr are two
+// entries). The entry of the spelling Studio Pro has open (its command line, when the .mpr.lock names a running one)
+// gives the active configuration; with no such entry, entries that disagree on it make the result uncertain (notes,
+// no refusal). A value under any spelling counts, with a note when only some spellings have it.
 //
 // Read-only throughout. A value is never printed, logged or returned: only whether it is there and can be read.
 //
 //   node lib/private-constants.mjs [--workspace <dir>] [--json]
-//     exit 0: none missing; 1: some missing (each named, with the fix); 2: couldn't check (said why)
+//     exit 0: none missing (notes may follow); 1: some missing (each named, with the fix); 2: couldn't check (said why)
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -28,9 +35,14 @@ import { DatabaseSync } from "node:sqlite";
 import { decode, clean } from "../skills/studio-pro-authoring/scripts/lib/bson.mjs";
 
 const PS_TYPE = "Settings$ProjectSettings";
-export const SETTINGS_SQLITE = () => path.join(process.env.LOCALAPPDATA ?? "", "Mendix", "Settings.sqlite");
+// Studio Pro's DPAPI additional entropy (see above)
+export const STUDIO_PRO_ENTROPY = [0x4d, 0x58, 0x0d];
+// the machine's Studio Pro settings file, or null when LOCALAPPDATA isn't set
+export const SETTINGS_SQLITE = () => (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Mendix", "Settings.sqlite") : null);
 export const secretKey = (config, constant) => `StudioPro.Settings.${config}.ConstantValue.${constant}`;
 const samePath = (a, b) => path.resolve(String(a)).toLowerCase() === path.resolve(String(b)).toLowerCase();
+// one spelling of a path as typed: case aside, the slashes kept (Studio Pro keys by the spelling)
+const spelling = (p) => String(p).toLowerCase();
 
 // The app's run configurations, from the checkout on disk: [{ id, name, privates: [constant, ...] }], in model order.
 // Throws when there is no project settings unit to read.
@@ -73,54 +85,111 @@ export function readConfigurations(mpr) {
 }
 
 // What Studio Pro <version> keeps on this machine for this .mpr: every entry for the same file (any spelling of its
-// path), each { key, active, secrets: { name: blob } }. [] when it has none, or no row for the version.
+// path), each { key, active, secrets: { name: blob } }; [] when Studio Pro has never opened it. Throws (so the check
+// says it couldn't run) when there is no settings file to read or no row for the version: then nothing is known.
+// An error never quotes the file's text (it holds the blobs).
 export function readStored(version, mpr, { file = SETTINGS_SQLITE() } = {}) {
-  if (!fs.existsSync(file)) return [];
+  if (!file) throw new Error("LOCALAPPDATA isn't set, so Studio Pro's settings can't be found");
+  if (!fs.existsSync(file)) throw new Error(`there is no ${file}, so the values Studio Pro keeps can't be read`);
+  let row;
   const db = new DatabaseSync(file, { readOnly: true });
   try {
     db.exec("PRAGMA query_only = ON");
-    const row = db.prepare("select Settings from ModelerSettings where Version = ?").get(version);
-    if (!row) return [];
-    const all = JSON.parse(row.Settings).ProjectSpecificSettings ?? {};
-    return Object.entries(all).filter(([k]) => samePath(k, mpr))
-      .map(([key, s]) => ({ key, active: s?.ActiveConfigurationID || "", secrets: s?.Secrets && typeof s.Secrets === "object" ? s.Secrets : {} }));
-  } finally { db.close(); }
+    row = db.prepare("select Settings from ModelerSettings where Version = ?").get(version);
+  } catch (e) { throw new Error(`couldn't read ${file} (${String(e.message).split("\n")[0].slice(0, 120)})`); }
+  finally { db.close(); }
+  if (!row) throw new Error(`${file} has no settings for Studio Pro ${version}`);
+  let all;
+  try { all = JSON.parse(row.Settings).ProjectSpecificSettings ?? {}; } catch { throw new Error(`Studio Pro ${version}'s settings in ${file} aren't readable JSON`); }
+  return Object.entries(all).filter(([k]) => samePath(k, mpr))
+    .map(([key, s]) => ({ key, active: s?.ActiveConfigurationID || "", secrets: s?.Secrets && typeof s.Secrets === "object" ? s.Secrets : {} }));
 }
 
-// Whether each DPAPI blob decrypts for this Windows user: "ok", "empty" (decrypts to nothing) or "bad". Through one
-// PowerShell call; the blobs go in on stdin and only those words come back, never a value. Off Windows: "unknown".
+// The spelling of the .mpr's path the Studio Pro open on it was started with (its command line), or null: none open,
+// or it was opened from inside Studio Pro (no path on its command line), or Windows wouldn't say.
+export function openSpelling(mpr) {
+  if (process.platform !== "win32") return null;
+  let pid;
+  try { pid = Number(JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8")).ProcessId); } catch { return null; }
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  let line;
+  try {
+    line = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
+      `$p = Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}'; if ($p -and $p.Name -match '^studiopro') { $p.CommandLine }`],
+    { encoding: "utf8", timeout: 20000, stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch { return null; }
+  if (!line) return null;
+  const args = [...line.matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
+  return args.find((a) => /\.mpr$/i.test(a) && samePath(a, mpr)) ?? null;
+}
+
+// Whether each DPAPI blob decrypts for this Windows user with Studio Pro's entropy: "ok", "empty" (decrypts to
+// nothing) or "bad". One PowerShell call; the blobs go in on stdin and only those words come back, never a value.
+// Off Windows, or when the call fails: "unknown".
 export function dpapiStates(blobs) {
   if (!blobs.length) return [];
   if (process.platform !== "win32") return blobs.map(() => "unknown");
+  const entropy = STUDIO_PRO_ENTROPY.map((b) => `0x${b.toString(16)}`).join(",");
   const script = "Add-Type -AssemblyName System.Security; $in = [Console]::In.ReadToEnd() -split \"`n\" | Where-Object { $_.Trim() }; " +
-    "foreach ($l in $in) { try { $b = [Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($l.Trim()), $null, 'CurrentUser'); if ($b.Length -gt 0) { 'ok' } else { 'empty' } } catch { 'bad' } }";
+    `$e = [byte[]](${entropy}); ` +
+    "foreach ($l in $in) { try { $b = [Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($l.Trim()), $e, 'CurrentUser'); if ($b.Length -gt 0) { 'ok' } else { 'empty' } } catch { 'bad' } }";
   try {
-    const out = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { input: blobs.join("\n"), encoding: "utf8", timeout: 30000, stdio: ["pipe", "pipe", "ignore"] });
+    // base64 has no white space; any in a stored text would split it across lines
+    const out = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { input: blobs.map((b) => String(b).replace(/\s+/g, "")).join("\n"), encoding: "utf8", timeout: 30000, stdio: ["pipe", "pipe", "ignore"] });
     const words = out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     return words.length === blobs.length ? words : blobs.map(() => "unknown");
   } catch { return blobs.map(() => "unknown"); }
 }
 
-// The check itself, from what was read: { config, assumedActive, missing: [{ constant, why }], ok: [constant],
-// partial: [{ constant, under: [entry key] }] }.
-// why: "none" (no value stored on this machine), "unreadable" (stored, but this Windows user can't decrypt it: made
-// on another machine or by another user), "empty" (stored, empty). A blob that couldn't be tested counts as there.
-export function judge(configs, stored, { decrypt = dpapiStates } = {}) {
-  if (!configs.length) return { config: null, assumedActive: false, missing: [], ok: [], partial: [] };
-  const picked = stored.map((s) => s.active).find((id) => id && configs.some((c) => c.id === id));
-  const config = picked ? configs.find((c) => c.id === picked) : configs[0];
+// One configuration's private constants against the stored entries: { missing, ok, partial }
+function valuesFor(config, stored, decrypt) {
   const missing = [], ok = [], partial = [];
   for (const constant of config.privates) {
-    const held = stored.filter((s) => typeof s.secrets[secretKey(config.name, constant)] === "string" && s.secrets[secretKey(config.name, constant)]);
+    const k = secretKey(config.name, constant);
+    const held = stored.filter((s) => typeof s.secrets[k] === "string" && s.secrets[k]);
     if (!held.length) { missing.push({ constant, why: "none" }); continue; }
-    const states = decrypt(held.map((s) => s.secrets[secretKey(config.name, constant)]));
+    const states = decrypt(held.map((s) => s.secrets[k]));
     const good = held.filter((_, i) => states[i] === "ok" || states[i] === "unknown");
     if (!good.length) { missing.push({ constant, why: states.includes("empty") ? "empty" : "unreadable" }); continue; }
     ok.push(constant);
     // Studio Pro keeps one entry per spelling of the path it was opened by; a value under only some of them is a note
     if (good.length < stored.length) partial.push({ constant, under: good.map((s) => s.key) });
   }
-  return { config: config.name, assumedActive: !picked, missing, ok, partial };
+  return { missing, ok, partial };
+}
+
+// The check itself, from what was read. openAs: the spelling Studio Pro has the app open under, or null.
+// → { config, assumedActive, missing: [{ constant, why }], ok: [constant], partial: [{ constant, under }],
+//     uncertain: null | [{ config, under: [entry key], missing }] }
+// why: "none" (no value stored on this machine), "unreadable" (stored, but this Windows user can't decrypt it: made on
+// another machine or by another user), "empty" (stored, empty). A blob that couldn't be tested counts as there.
+// uncertain: the entries name different active configurations and none is the open spelling's: nothing is refused.
+export function judge(configs, stored, { decrypt = dpapiStates, openAs = null } = {}) {
+  const none = { config: null, assumedActive: false, missing: [], ok: [], partial: [], uncertain: null };
+  if (!configs.length) return none;
+  const resolve = (s) => configs.find((c) => s.active && c.id === s.active) ?? null;
+  const open = openAs ? stored.find((s) => spelling(s.key) === spelling(openAs)) : null;
+  let candidates;
+  if (open) candidates = [{ config: resolve(open) ?? configs[0], assumed: !resolve(open), under: [open.key] }];
+  else if (!stored.length) candidates = [{ config: configs[0], assumed: true, under: [] }];
+  else {
+    const by = new Map();
+    for (const s of stored) {
+      const c = resolve(s) ?? configs[0];
+      if (!by.has(c.id)) by.set(c.id, { config: c, assumed: !resolve(s), under: [] });
+      const e = by.get(c.id);
+      e.under.push(s.key);
+      if (resolve(s)) e.assumed = false;
+    }
+    candidates = [...by.values()];
+  }
+  if (candidates.length === 1) {
+    const [c] = candidates;
+    return { config: c.config.name, assumedActive: c.assumed, ...valuesFor(c.config, stored, decrypt), uncertain: null };
+  }
+  const per = candidates.map((c) => ({ config: c.config.name, under: c.under, ...valuesFor(c.config, stored, decrypt) }));
+  return { config: per.map((p) => p.config).join(" / "), assumedActive: false, missing: [], ok: [...new Set(per.flatMap((p) => p.ok))],
+    partial: [], uncertain: per.map((p) => ({ config: p.config, under: p.under, missing: p.missing })) };
 }
 
 const WHY = {
@@ -128,31 +197,41 @@ const WHY = {
   unreadable: "a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)",
   empty: "the value stored for it is empty",
 };
+const configArg = (config) => (config === "Default" ? "" : ` -Config '${String(config).replace(/'/g, "''")}'`);
 
-// The report: lines naming each missing constant and the fix.
+// The report: lines naming each missing constant and the fix. Lines starting "note:" never refuse anything.
 export function describe(result, { version, mpr } = {}) {
-  const notes = (result.partial ?? []).map((p) => `  note: ${p.constant}'s value is stored only under ${p.under.join(", ")}; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing`);
+  const notes = (result.partial ?? []).map((p) => `note: ${p.constant}'s value is stored only under ${p.under.join(", ")}; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing`);
+  if (result.uncertain) {
+    const lines = [`note: Studio Pro's settings for this app disagree on the active run configuration (${result.uncertain.map((u) => `'${u.config}' under ${u.under.join(", ")}`).join("; ")}), and it can't be told which spelling Studio Pro has open, so nothing is refused.`];
+    for (const u of result.uncertain) lines.push(u.missing.length
+      ? `note: if '${u.config}' is the active one, these private constants have no value on this machine and Studio Pro will refuse the commit (CE7159): ${u.missing.map((m) => `${m.constant} (${WHY[m.why]})`).join("; ")}`
+      : `note: if '${u.config}' is the active one, its private constants all have a value`);
+    return lines;
+  }
   if (!result.missing.length) return [`private constants: every private constant in configuration '${result.config ?? "(none)"}' has a value on this machine${result.ok.length ? ` (${result.ok.join(", ")})` : ""}`, ...notes];
   const lines = [`PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration '${result.config}'${result.assumedActive ? " (Studio Pro has no active configuration recorded for this app, so its first one)" : ""}. Studio Pro counts each as an error (CE7159 \"private constant values that require a value to be entered\") and refuses the commit with \"the app has errors\", though mx check and check-all.mjs show 0:`];
   for (const m of result.missing) lines.push(`  - ${m.constant}: ${WHY[m.why]}`);
-  lines.push(`How to fix: in Studio Pro${version ? ` ${version}` : ""}, App > Settings > Configurations > '${result.config}' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Then commit again.`);
+  lines.push(`How to fix: in Studio Pro${version ? ` ${version}` : ""}, App > Settings > Configurations > '${result.config}' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>${configArg(result.config)}). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.`);
   lines.push(...notes);
   if (mpr) lines.push(`(read from ${mpr} as last saved, and Studio Pro's settings on this machine; values are never shown)`);
   return lines;
 }
 
-// One call for the callers (vc.mjs, lib/direct-vc.mjs; synchronous, so a hook can use it): { checked, missing, lines } or { checked: false, reason }.
+// One call for the callers (vc.mjs, lib/direct-vc.mjs, commit.mjs; synchronous, so a hook can use it):
+// { checked: true, missing, uncertain, lines, ... } or { checked: false, reason }.
 // version: the Studio Pro version whose settings hold the values (the project's studioProVersion, else the .mpr's own).
-export function checkPrivateConstants({ mpr, version, file, decrypt } = {}) {
+// openAs: the spelling Studio Pro has the app open under; by default read from the running Studio Pro (openSpelling).
+export function checkPrivateConstants({ mpr, version, file, decrypt, openAs } = {}) {
   try {
     if (!mpr || !fs.existsSync(mpr)) return { checked: false, reason: `no app file at ${mpr}` };
     const v = version || savedBy(mpr);
     if (!v) return { checked: false, reason: "no Studio Pro version to read the private values of (studioProVersion in .claude/mendix-project.json)" };
     const configs = readConfigurations(mpr);
-    const stored = readStored(v, mpr, { file });
-    const result = judge(configs, stored, decrypt ? { decrypt } : {});
+    const stored = readStored(v, mpr, file === undefined ? {} : { file });
+    const result = judge(configs, stored, { ...(decrypt ? { decrypt } : {}), openAs: openAs === undefined ? openSpelling(mpr) : openAs });
     return { checked: true, version: v, ...result, lines: describe(result, { version: v, mpr }) };
-  } catch (e) { return { checked: false, reason: e.message }; }
+  } catch (e) { return { checked: false, reason: String(e.message).split("\n")[0] }; }
 }
 
 // The Studio Pro version that last saved the .mpr (its _MetaData), or null
@@ -165,18 +244,29 @@ export function savedBy(mpr) {
 
 const cli = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 if (cli) {
-  const { readSettings } = await import("./settings.mjs");
   const args = process.argv.slice(2);
-  const wi = args.indexOf("--workspace");
-  let ws = wi >= 0 ? args[wi + 1] : process.cwd();
-  for (let d = path.resolve(ws); ; d = path.dirname(d)) {
-    if (fs.existsSync(path.join(d, ".claude", "mendix-project.json"))) { ws = d; break; }
-    if (path.dirname(d) === d) break;
-  }
-  const project = readSettings(ws);
-  if (!project || project.error) { console.log(`couldn't check: no readable .claude/mendix-project.json at ${ws}`); process.exit(2); }
-  const r = checkPrivateConstants({ mpr: project.mprPath, version: project.studioProVersion });
-  if (args.includes("--json")) console.log(JSON.stringify(r.checked ? { checked: true, version: r.version, config: r.config, assumedActive: r.assumedActive, missing: r.missing, ok: r.ok, partial: r.partial } : r));
-  else console.log(r.checked ? r.lines.join("\n") : `couldn't check the private constants: ${r.reason}`);
-  process.exit(!r.checked ? 2 : r.missing.length ? 1 : 0);
+  const json = args.includes("--json");
+  const done = (code, r, text) => { console.log(json ? JSON.stringify(r) : text); process.exit(code); };
+  const cantCheck = (reason) => done(2, { checked: false, reason }, `couldn't check the private constants: ${reason}`);
+  try {
+    let ws = process.cwd();
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === "--json") continue;
+      if (args[i] === "--workspace" && args[i + 1] && !args[i + 1].startsWith("--")) { ws = args[++i]; continue; }
+      cantCheck(`usage: node private-constants.mjs [--workspace <dir>] [--json] (not ${JSON.stringify(args[i])}${args[i] === "--workspace" ? " without a folder" : ""})`);
+    }
+    if (!fs.existsSync(ws)) cantCheck(`no folder ${ws}`);
+    for (let d = path.resolve(ws); ; d = path.dirname(d)) {
+      if (fs.existsSync(path.join(d, ".claude", "mendix-project.json"))) { ws = d; break; }
+      if (path.dirname(d) === d) break;
+    }
+    const { readSettings } = await import("./settings.mjs");
+    const project = readSettings(ws);
+    if (!project || project.error) cantCheck(`no readable .claude/mendix-project.json at or above ${ws}`);
+    const r = checkPrivateConstants({ mpr: project.mprPath, version: project.studioProVersion });
+    if (!r.checked) cantCheck(r.reason);
+    done(r.missing.length ? 1 : 0,
+      { checked: true, version: r.version, config: r.config, assumedActive: r.assumedActive, missing: r.missing, ok: r.ok, partial: r.partial, uncertain: r.uncertain, notes: r.lines.filter((l) => /^note:/.test(l)) },
+      r.lines.join("\n"));
+  } catch (e) { cantCheck(`the check failed: ${String(e?.message ?? e).split("\n")[0]}`); }
 }

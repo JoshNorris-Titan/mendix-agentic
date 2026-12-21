@@ -7,6 +7,8 @@
 //   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
 //     *.spec.*; not a fixture, and not a moved spec) to its tests repo
 //   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it)
+//   - committing through Studio Pro (--via studio-pro): a private constant with no value on this machine in the active
+//     run configuration (lib/private-constants.mjs, SPB-125), an error Studio Pro's commit refuses that mx check misses
 //   - there is nothing to commit, or Gate 4 or 5 was recorded (gate-result.mjs) on files other than these
 //     (Studio Pro closed or settled first)
 // Two ways to commit, after the same checks:
@@ -34,6 +36,7 @@ import { fingerprint } from "./gate-result.mjs";
 import { notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
+import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx; // MENDIX_MX when set, else the install folder's (lib/mx-path.mjs)
@@ -94,6 +97,13 @@ const ps = (script, ...args) => execFileSync("powershell", ["-NoProfile", "-Exec
 if (viaStudioPro) {
   // the last write is on disk once the .mpr has stopped changing
   await settleMpr(path.join(cfg.checkout, mpr));
+  // SPB-125: Studio Pro's commit refuses an app with a private constant that has no value in the active run
+  // configuration (CE7159, which mx check doesn't see); name them first, so the run parks with the fix. Not on the git
+  // route, which commits without Studio Pro's check. A check that can't run is a note.
+  const pc = checkPrivateConstants({ mpr: path.join(cfg.checkout, mpr), version: project.studioProVersion });
+  if (!pc.checked) console.log(`note: couldn't check the private constants (${pc.reason})`);
+  else if (pc.missing.length) refuse(`${pc.lines.join("\n")}\nNothing was committed or pushed; park for Josh (only he has the values).`);
+  else for (const l of pc.lines.filter((x) => /^note:/.test(x))) console.log(l);
 } else {
   // Studio Pro closed, so the last write is on disk and nothing changes under git
   console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));

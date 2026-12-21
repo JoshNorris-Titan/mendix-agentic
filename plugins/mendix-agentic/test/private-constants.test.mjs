@@ -1,23 +1,28 @@
 // lib/private-constants.mjs (SPB-125): private constants with no value in the active run configuration, an error to
-// Studio Pro (CE7159) that mx check doesn't see, named before a commit (vc.mjs, lib/direct-vc.mjs) with the fix.
-// Each test builds a fixture app (an .mpr with mprcontents, or an MPR v1 .mpr) and a stand-in Settings.sqlite in the
-// OS temp folder, shaped like what Studio Pro 11.17.0 and 11.12.2 keep (seen on studio-box-2, 2026-12-21).
+// Studio Pro (CE7159) that mx check doesn't see, named before a commit (vc.mjs, lib/direct-vc.mjs, commit.mjs) with the
+// fix. Each test builds a fixture app (an .mpr with mprcontents, or an MPR v1 .mpr) and a stand-in Settings.sqlite in
+// the OS temp folder, shaped like what Studio Pro 11.17.0 and 11.12.2 keep (seen on studio-box-2, 2026-12-21). No test
+// reads this machine's own Settings.sqlite: in-process calls name the stand-in, and child processes get a temp
+// LOCALAPPDATA.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { checkPrivateConstants, readConfigurations, readStored, judge, describe, dpapiStates, secretKey } from "../lib/private-constants.mjs";
+import { checkPrivateConstants, readConfigurations, readStored, judge, describe, dpapiStates, secretKey, STUDIO_PRO_ENTROPY } from "../lib/private-constants.mjs";
 import { checkBefore } from "../lib/direct-vc.mjs";
 import { readSettings } from "../lib/settings.mjs";
-import { removeTemp } from "./temp-helpers.mjs";
+import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LIB = path.join(PLUGIN, "lib", "private-constants.mjs");
 const VC = path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs");
+const COMMIT = path.join(PLUGIN, "skills", "autonomous", "scripts", "commit.mjs");
+const WIN = process.platform === "win32";
 
 // ---- a small BSON writer, enough for a Settings$ProjectSettings unit ----------------------------------------------
 function bson(doc, isArray = false) {
@@ -73,6 +78,8 @@ function makeApp(dir, { v1 = false, configs = CONFIGS, version = "11.17.0" } = {
 
 // a stand-in Settings.sqlite: entries = { "<mpr path as Studio Pro keyed it>": { active, secrets } }
 function makeSettings(file, version, entries) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.rmSync(file, { force: true });
   const db = new DatabaseSync(file);
   db.exec("CREATE TABLE ModelerSettings (Version TEXT PRIMARY KEY NOT NULL, Settings TEXT NOT NULL)");
   db.exec("CREATE TABLE GlobalSettings (Name TEXT PRIMARY KEY NOT NULL, Value TEXT NOT NULL)");
@@ -88,16 +95,22 @@ function fixture(opts = {}) {
   const file = path.join(root, "Settings.sqlite");
   return { root, mpr, file, done: () => removeTemp(root) };
 }
-// a stand-in decrypter: every blob reads as `word`, or by blob text
+// a stand-in decrypter: every blob reads as "ok", or the word its text maps to
 const reads = (map) => (blobs) => blobs.map((b) => map[b] ?? "ok");
-const K = (c) => secretKey("Default", c);
+const K = (c, cfg = "Default") => secretKey(cfg, c);
+// a DPAPI blob as Studio Pro makes it (this Windows user, Studio Pro's entropy), or with no entropy
+function protect(value, { entropy = true } = {}) {
+  const e = entropy ? `[byte[]](${STUDIO_PRO_ENTROPY.join(",")})` : "$null";
+  return execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
+    `Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes([Console]::In.ReadToEnd()), ${e}, 'CurrentUser'))`], { input: value, encoding: "utf8" }).trim();
+}
+const check = (f, extra = {}) => checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, openAs: null, decrypt: reads({}), ...extra });
 
 test("the model half: each configuration's private constants, from mprcontents and from an MPR v1 file", () => {
   for (const v1 of [false, true]) {
     const f = fixture({ v1 });
     try {
-      const configs = readConfigurations(f.mpr);
-      assert.deepEqual(configs, [
+      assert.deepEqual(readConfigurations(f.mpr), [
         { id: "cfg-default", name: "Default", privates: ["Core.CONST_TestAccountPassword", "UnitTesting.RemoteApiPassword"] },
         { id: "cfg-acc", name: "Acceptance", privates: ["Core.CONST_ApiKey"] },
       ], v1 ? "MPR v1" : "MPR v2");
@@ -105,11 +118,11 @@ test("the model half: each configuration's private constants, from mprcontents a
   }
 });
 
-test("no value stored on this machine: both named, in the first configuration when none is active, with the fix", () => {
+test("no value stored for an app Studio Pro has opened: both named, in the first configuration when none is active, with the fix", () => {
   const f = fixture();
   try {
     makeSettings(f.file, "11.17.0", { [f.mpr.replace(/\\/g, "/")]: { active: "" } });
-    const r = checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({}) });
+    const r = check(f);
     assert.equal(r.checked, true);
     assert.equal(r.config, "Default");
     assert.equal(r.assumedActive, true);
@@ -119,122 +132,189 @@ test("no value stored on this machine: both named, in the first configuration wh
     assert.match(text, /CE7159/);
     assert.match(text, /- Core\.CONST_TestAccountPassword: no value is stored/);
     assert.match(text, /How to fix: in Studio Pro 11\.17\.0, App > Settings > Configurations > 'Default' > Edit > Constants/);
-    assert.match(text, /private-value\.ps1/);
+    assert.match(text, /-ValueFile <path>\)/, "Default needs no -Config");
+    assert.match(text, /only when it closes, so then close Studio Pro normally and open it again/);
+    // an app this version has never opened (no entry): no values either
+    makeSettings(f.file, "11.17.0", {});
+    assert.deepEqual(check(f).missing.map((m) => m.why), ["none", "none"]);
   } finally { f.done(); }
 });
 
-test("an app Studio Pro has never opened (no entry, no row for the version, no Settings.sqlite) has no values", () => {
+test("nothing to read is 'couldn't check', never 'none': no Settings.sqlite, LOCALAPPDATA unset, no row for the version, unreadable JSON", () => {
   const f = fixture();
+  const saved = process.env.LOCALAPPDATA;
   try {
-    assert.deepEqual(checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file }).missing.map((m) => m.why), ["none", "none"]);
-    makeSettings(f.file, "11.15.0", { [f.mpr]: { secrets: { [K("Core.CONST_TestAccountPassword")]: "blob" } } });
-    assert.equal(checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file }).missing.length, 2, "another version's values don't count");
-  } finally { f.done(); }
+    let r = check(f);
+    assert.equal(r.checked, false); assert.match(r.reason, /there is no .*Settings\.sqlite/);
+    delete process.env.LOCALAPPDATA;
+    r = checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", openAs: null });
+    assert.equal(r.checked, false); assert.match(r.reason, /LOCALAPPDATA isn't set/);
+    process.env.LOCALAPPDATA = saved;
+    makeSettings(f.file, "11.15.0", { [f.mpr]: {} });
+    r = check(f);
+    assert.equal(r.checked, false); assert.match(r.reason, /no settings for Studio Pro 11\.17\.0/);
+    // a broken row: the reason never quotes the file's text (it holds the blobs)
+    const db = new DatabaseSync(f.file);
+    db.prepare("INSERT INTO ModelerSettings VALUES (?, ?)").run("11.17.0", '{"ProjectSpecificSettings":{"x":{"Secrets":{"k":"FAKEBLOB_AQAAANCM"}}}, oops');
+    db.close();
+    r = check(f);
+    assert.equal(r.checked, false); assert.doesNotMatch(r.reason, /FAKEBLOB/);
+  } finally { process.env.LOCALAPPDATA = saved; f.done(); }
 });
 
-test("values stored and readable: nothing missing; a value this Windows user can't decrypt or an empty one counts as missing", () => {
+test("values stored and readable: nothing missing; one this Windows user can't decrypt, or an empty one, is missing", () => {
   const f = fixture();
   try {
     makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "cfg-default", secrets: { [K("Core.CONST_TestAccountPassword")]: "good", [K("UnitTesting.RemoteApiPassword")]: "good2" } } });
-    const ok = checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({}) });
+    const ok = check(f);
     assert.deepEqual(ok.missing, []);
     assert.deepEqual(ok.ok, ["Core.CONST_TestAccountPassword", "UnitTesting.RemoteApiPassword"]);
     assert.equal(ok.assumedActive, false);
     assert.match(ok.lines[0], /every private constant in configuration 'Default' has a value/);
-    const bad = checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({ good: "bad", good2: "empty" }) });
+    const bad = check(f, { decrypt: reads({ good: "bad", good2: "empty" }) });
     assert.deepEqual(bad.missing, [{ constant: "Core.CONST_TestAccountPassword", why: "unreadable" }, { constant: "UnitTesting.RemoteApiPassword", why: "empty" }]);
     assert.match(bad.lines.join("\n"), /can't read it \(it was set on another machine/);
     // a blob that couldn't be tested (off Windows, PowerShell missing) counts as there: never a false refusal
-    assert.deepEqual(checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({ good: "unknown", good2: "unknown" }) }).missing, []);
+    assert.deepEqual(check(f, { decrypt: reads({ good: "unknown", good2: "unknown" }) }).missing, []);
   } finally { f.done(); }
 });
 
-test("the active configuration is Studio Pro's ActiveConfigurationID: only its private constants count", () => {
+test("the active configuration is Studio Pro's ActiveConfigurationID; the fix names a configuration other than Default", () => {
   const f = fixture();
   try {
-    makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "cfg-acc", secrets: {} } });
-    const r = checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({}) });
+    makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "cfg-acc" } });
+    const r = check(f);
     assert.equal(r.config, "Acceptance");
     assert.deepEqual(r.missing, [{ constant: "Core.CONST_ApiKey", why: "none" }]);
+    assert.match(r.lines.join("\n"), /-ValueFile <path> -Config 'Acceptance'\)/);
     // a value under another configuration's name doesn't count for this one
-    fs.rmSync(f.file);
     makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "cfg-acc", secrets: { [K("Core.CONST_ApiKey")]: "b" } } });
-    assert.deepEqual(checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({}) }).missing, [{ constant: "Core.CONST_ApiKey", why: "none" }]);
+    assert.deepEqual(check(f).missing, [{ constant: "Core.CONST_ApiKey", why: "none" }]);
     // an id that names no configuration (deleted since) falls back to the first one
-    fs.rmSync(f.file);
     makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "gone" } });
-    assert.equal(checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({}) }).config, "Default");
+    assert.equal(check(f).config, "Default");
+    assert.match(describe({ config: "Josh's Local", assumedActive: false, missing: [{ constant: "A.B", why: "none" }], ok: [], partial: [] }).join("\n"), /-Config 'Josh''s Local'/);
   } finally { f.done(); }
 });
 
-test("every spelling of the app's path is read; a value under only some of them is a note, not a refusal", () => {
+// the review's crafted cases (spb125-review/probe-crafted.mjs 1, 1b, 2)
+const TWO = [{ id: "cfg-default", name: "Default", privates: ["A.X"] }, { id: "cfg-acc", name: "Acceptance", privates: ["A.Y"] }];
+const SPLIT = [
+  { key: "C:\\a\\App.mpr", active: "cfg-acc", secrets: {} },
+  { key: "C:/a/App.mpr", active: "", secrets: { [K("A.X")]: "blob" } },
+];
+test("two spellings that disagree on the active configuration, neither known to be open: notes naming both, no refusal (cases 1, 1b)", () => {
+  for (const stored of [SPLIT, [...SPLIT].reverse()]) {
+    const r = judge(TWO, stored, { decrypt: reads({}) });
+    assert.deepEqual(r.missing, [], "nothing refused");
+    assert.deepEqual(r.uncertain.map((u) => [u.config, u.missing.map((m) => m.constant)]).sort(), [["Acceptance", ["A.Y"]], ["Default", []]]);
+    const lines = describe(r);
+    assert.ok(lines.every((l) => /^note:/.test(l)), lines.join("\n"));
+    assert.match(lines[0], /disagree on the active run configuration \('.*' under .*; '.*' under .*\)/);
+    assert.match(lines.join("\n"), /if 'Acceptance' is the active one, .*A\.Y/);
+  }
+});
+
+test("the spelling Studio Pro has open decides the active configuration (case 1 with Studio Pro open)", () => {
+  // opened by the forward-slash spelling, active "" = Default, whose value is there: passes
+  let r = judge(TWO, SPLIT, { decrypt: reads({}), openAs: "c:/A/App.mpr" });
+  assert.equal(r.uncertain, null); assert.equal(r.config, "Default"); assert.deepEqual(r.missing, []);
+  // opened by the backslash spelling, whose active configuration is Acceptance: A.Y has no value, refused
+  r = judge(TWO, SPLIT, { decrypt: reads({}), openAs: "C:\\a\\App.mpr" });
+  assert.equal(r.config, "Acceptance"); assert.deepEqual(r.missing, [{ constant: "A.Y", why: "none" }]);
+  // open under a spelling with no entry: as if unknown
+  assert.notEqual(judge(TWO, SPLIT, { decrypt: reads({}), openAs: "\\\\?\\C:\\a\\App.mpr" }).uncertain, null);
+});
+
+test("one spelling's value bad, the other's good: passes with a note naming where it is (case 2)", () => {
+  const r = judge(TWO.slice(0, 1), [
+    { key: "C:\\a\\App.mpr", active: "cfg-default", secrets: { [K("A.X")]: "bad1" } },
+    { key: "C:/a/App.mpr", active: "", secrets: { [K("A.X")]: "good" } },
+  ], { decrypt: reads({ bad1: "bad" }) });
+  assert.deepEqual(r.missing, []);
+  assert.deepEqual(r.partial, [{ constant: "A.X", under: ["C:/a/App.mpr"] }]);
+  assert.match(describe(r).join("\n"), /note: A\.X's value is stored only under C:\/a\/App\.mpr/);
+});
+
+test("every spelling of the app's path is read, and only this app's", () => {
   const f = fixture();
   try {
-    const back = f.mpr.replace(/\//g, "\\"), fwd = f.mpr.replace(/\\/g, "/").toUpperCase();
     makeSettings(f.file, "11.17.0", {
-      [back]: { active: "cfg-default", secrets: { [K("Core.CONST_TestAccountPassword")]: "a", [K("UnitTesting.RemoteApiPassword")]: "b" } },
-      [fwd]: { active: "" },
-      "C:/elsewhere/App.mpr": { secrets: { [K("Core.CONST_TestAccountPassword")]: "c" } },
+      [f.mpr.replace(/\//g, "\\")]: { active: "cfg-default", secrets: { [K("Core.CONST_TestAccountPassword")]: "a", [K("UnitTesting.RemoteApiPassword")]: "b" } },
+      [f.mpr.replace(/\\/g, "/").toUpperCase()]: { active: "cfg-default" },
+      "C:/elsewhere/App.mpr": { active: "cfg-acc", secrets: { [K("Core.CONST_TestAccountPassword")]: "c" } },
     });
-    assert.equal(readStored("11.17.0", f.mpr, { file: f.file }).length, 2, "the other app's entry isn't read");
-    const r = checkPrivateConstants({ mpr: f.mpr, version: "11.17.0", file: f.file, decrypt: reads({}) });
+    assert.equal(readStored("11.17.0", f.mpr, { file: f.file }).length, 2);
+    const r = check(f);
     assert.deepEqual(r.missing, []);
     assert.equal(r.partial.length, 2);
-    assert.match(r.lines.join("\n"), /note: Core\.CONST_TestAccountPassword's value is stored only under/);
   } finally { f.done(); }
 });
 
 test("a check that can't run says why and refuses nothing (no app file, an app file that isn't SQLite)", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb125-"));
   try {
-    assert.equal(checkPrivateConstants({ mpr: path.join(root, "none.mpr"), version: "11.17.0" }).checked, false);
+    assert.equal(checkPrivateConstants({ mpr: path.join(root, "none.mpr"), version: "11.17.0", openAs: null }).checked, false);
     fs.writeFileSync(path.join(root, "Demo.mpr"), "index");
-    const r = checkPrivateConstants({ mpr: path.join(root, "Demo.mpr"), version: "11.17.0", file: path.join(root, "S.sqlite") });
+    const r = checkPrivateConstants({ mpr: path.join(root, "Demo.mpr"), version: "11.17.0", file: path.join(root, "S.sqlite"), openAs: null });
     assert.equal(r.checked, false);
     assert.ok(r.reason);
+    assert.equal(judge([], []).config, null);
   } finally { removeTemp(root); }
 });
 
-test("a value is never printed: describe names constants only", () => {
-  const lines = describe({ config: "Default", assumedActive: false, missing: [{ constant: "A.B", why: "unreadable" }], ok: [], partial: [] }, { version: "11.17.0", mpr: "C:/x/App.mpr" });
-  assert.ok(!lines.join("\n").includes("SECRET"));
-  assert.equal(judge([], []).config, null);
-});
-
-test("DPAPI: a blob this Windows user made reads as ok, one from elsewhere as bad; nothing but those words comes back", { skip: process.platform !== "win32" }, () => {
-  const mine = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
-    "Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('spb125-fixture-value'), $null, 'CurrentUser'))"], { encoding: "utf8" }).trim();
+test("DPAPI with Studio Pro's entropy: a blob made like Studio Pro's reads ok, one with other entropy or another key bad", { skip: !WIN }, () => {
+  const mine = protect("spb125-fixture-value");
+  const noEntropy = protect("spb125-fixture-value", { entropy: false });
   const foreign = Buffer.from("not a DPAPI blob from this machine").toString("base64");
-  assert.deepEqual(dpapiStates([mine, foreign]), ["ok", "bad"]);
+  const wrapped = mine.slice(0, 20) + "\n" + mine.slice(20);
+  assert.deepEqual(dpapiStates([mine, noEntropy, foreign, wrapped, protect("")]), ["ok", "bad", "bad", "ok", "empty"]);
   assert.deepEqual(dpapiStates([]), []);
 });
 
-test("the command line: exit 1 naming them for a workspace whose values are missing, 0 once they're there", { skip: process.platform !== "win32" }, () => {
+// a workspace for a child process: the fixture app under app/, a stand-in LOCALAPPDATA with its Settings.sqlite
+function workspace(f, { version = "11.17.0", extra = {} } = {}) {
+  const ws = f.root;
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Fixture", checkout: "app", mpr: "App.mpr", studioProVersion: version, ...extra }));
+  const local = path.join(ws, "local");
+  return { ws, local, settings: path.join(local, "Mendix", "Settings.sqlite"), env: { ...process.env, LOCALAPPDATA: local } };
+}
+
+test("the command line: exit 1 naming them, 0 once Studio Pro-style values are there; exit 2 for bad arguments, always JSON with --json; a value is never printed", { skip: !WIN }, () => {
   const f = fixture();
   try {
-    const ws = path.dirname(path.dirname(f.mpr));
-    fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
-    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Fixture", checkout: "app", mpr: "App.mpr", studioProVersion: "11.17.0" }));
-    const local = path.join(ws, "local");
-    fs.mkdirSync(path.join(local, "Mendix"), { recursive: true });
-    const run = () => spawnSync("node", [LIB, "--workspace", ws], { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: local } });
-    let r = run();
+    const w = workspace(f);
+    const run = (...a) => spawnSync("node", [LIB, ...a], { encoding: "utf8", env: w.env });
+    let r = run("--workspace", w.ws);
+    assert.equal(r.status, 2, "no Settings.sqlite: couldn't check"); assert.match(r.stdout, /couldn't check/);
+    makeSettings(w.settings, "11.17.0", { [f.mpr]: {} });
+    r = run("--workspace", w.ws);
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stdout, /UnitTesting\.RemoteApiPassword: no value is stored/);
-    const blob = (v) => execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
-      `Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('${v}'), $null, 'CurrentUser'))`], { encoding: "utf8" }).trim();
-    makeSettings(path.join(local, "Mendix", "Settings.sqlite"), "11.17.0", { [f.mpr]: { secrets: { [K("Core.CONST_TestAccountPassword")]: blob("one"), [K("UnitTesting.RemoteApiPassword")]: blob("two") } } });
-    r = run();
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /every private constant in configuration 'Default' has a value/);
-    assert.ok(!/one|two/.test(r.stdout.replace(/configuration|Core|Account|RemoteApi/g, "")), "no value printed");
+    const secrets = ["spb125-SECRET-" + crypto.randomBytes(6).toString("hex"), "spb125-SECRET-" + crypto.randomBytes(6).toString("hex")];
+    makeSettings(w.settings, "11.17.0", { [f.mpr]: { secrets: { [K("Core.CONST_TestAccountPassword")]: protect(secrets[0]), [K("UnitTesting.RemoteApiPassword")]: protect(secrets[1]) } } });
+    for (const args of [["--workspace", w.ws], ["--workspace", w.ws, "--json"]]) {
+      r = run(...args);
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      for (const s of secrets) assert.ok(!(r.stdout + r.stderr).includes(s), "the value is never printed");
+    }
+    assert.match(run("--workspace", w.ws).stdout, /every private constant in configuration 'Default' has a value/);
+    assert.deepEqual(JSON.parse(run("--json", "--workspace", w.ws).stdout).missing, []);
+    for (const bad of [["--workspace"], ["--bogus"], ["--workspace", path.join(w.ws, "nope")]]) {
+      for (const json of [false, true]) {
+        r = run(...bad, ...(json ? ["--json"] : []));
+        assert.equal(r.status, 2, `${bad} ${json}`);
+        if (json) assert.equal(JSON.parse(r.stdout).checked, false);
+      }
+    }
   } finally { f.done(); }
 });
 
-test("direct-vc: a vc_commit is denied naming the constants; a push isn't checked; a check that can't run is a note", () => {
+test("direct-vc: a vc_commit is denied naming the constants; a push isn't checked; a check that can't run, or an uncertain one, is a note", () => {
   const f = fixture();
   try {
-    const ws = path.dirname(path.dirname(f.mpr));
+    const { ws } = workspace(f);
     const app = path.dirname(f.mpr);
     const server = path.join(ws, "server.git");
     const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
@@ -243,20 +323,22 @@ test("direct-vc: a vc_commit is denied naming the constants; a push isn't checke
     git(app, "config", "user.email", "t@example.com"); git(app, "config", "user.name", "Test");
     git(app, "add", "-A"); git(app, "commit", "-q", "-m", "init");
     git(app, "remote", "add", "origin", server); git(app, "push", "-q", "-u", "origin", "main");
-    fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
-    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Fixture", checkout: "app", mpr: "App.mpr", studioProVersion: "11.17.0" }));
     const project = readSettings(ws);
     const absent = () => ({ state: "absent", detail: "no box" });
     makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "" } });
-    const privates = (a) => checkPrivateConstants({ ...a, file: f.file, decrypt: reads({}) });
+    const privates = (a) => checkPrivateConstants({ ...a, file: f.file, decrypt: reads({}), openAs: null });
     const r = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
     assert.equal(r.ok, false);
     assert.match(r.reason, /PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
-    assert.match(r.reason, /Core\.CONST_TestAccountPassword/);
     assert.match(r.reason, /How to fix/);
     const cant = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates: () => ({ checked: false, reason: "no app file" }) });
     assert.equal(cant.ok, true);
     assert.ok(cant.notes.some((n) => /couldn't check the private constants \(no app file\)/.test(n)));
+    // split entries disagreeing on the active configuration: notes, not a refusal
+    makeSettings(f.file, "11.17.0", { [f.mpr.replace(/\//g, "\\")]: { active: "cfg-acc" }, [f.mpr.replace(/\\/g, "/")]: { active: "" } });
+    const unsure = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
+    assert.equal(unsure.ok, true, unsure.reason);
+    assert.ok(unsure.notes.some((n) => /disagree on the active run configuration/.test(n)), unsure.notes.join("; "));
     let called = false;
     fs.writeFileSync(path.join(app, "x.txt"), "x"); git(app, "add", "-A"); git(app, "commit", "-q", "-m", "local");
     const push = checkBefore({ handler: "vc_push", payload: {}, project, signIn: absent, privates: () => { called = true; return { checked: true, missing: [{ constant: "A.B", why: "none" }], lines: ["x"] }; } });
@@ -265,15 +347,86 @@ test("direct-vc: a vc_commit is denied naming the constants; a push isn't checke
   } finally { f.done(); }
 });
 
-test("vc.mjs checks before a commit and before the local commit a pull makes, ahead of announce() (his ask given back)", () => {
-  const src = fs.readFileSync(VC, "utf8");
-  assert.match(src, /import \{ checkPrivateConstants \} from "\.\.\/\.\.\/\.\.\/lib\/private-constants\.mjs"/);
-  const commitAt = src.indexOf('if (step === "commit") {');
-  const pullAt = src.indexOf('} else if (step === "pull") {');
-  const c = src.indexOf('privateConstantsFirst("committed")', commitAt);
-  assert.ok(c > commitAt && c < src.indexOf("announce(", commitAt), "commit: checked before announce");
-  const p = src.indexOf("privateConstantsFirst(\"committed and the pull didn't run\")", pullAt);
-  assert.ok(p > pullAt && p < src.indexOf("announce(", pullAt), "pull: checked before announce");
-  // a check that can't run is a note, never a refusal
-  assert.match(src, /if \(!r\.checked\) \{ console\.log\(`note: couldn't check the private constants/);
+// A stand-in Studio Pro for vc.mjs's "Studio Pro open" check (the .mpr.lock names a running process whose image is
+// studiopro*): a copy of ping.exe, which just waits.
+function fakeStudioPro(dir) {
+  const exe = path.join(dir, "studiopro.exe");
+  fs.copyFileSync(path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "PING.EXE"), exe);
+  return spawn(exe, ["-n", "120", "127.0.0.1"], { stdio: "ignore" });
+}
+const gitIn = (cwd) => (...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
+
+test("vc.mjs commit: refused naming the constants before anything is done, and the ask is given back", { skip: !WIN }, async () => {
+  const f = fixture();
+  let sp;
+  const passDir = fs.mkdtempSync(path.join(os.tmpdir(), "spb125-pass-"));
+  try {
+    const w = workspace(f, { version: "11.15.0" });
+    const app = path.dirname(f.mpr);
+    const g = gitIn(app);
+    g("init", "-q", "-b", "main"); g("config", "user.email", "t@example.com"); g("config", "user.name", "T");
+    g("add", "-A"); g("commit", "-q", "-m", "init");
+    const bare = path.join(w.ws, "origin.git");
+    execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
+    g("remote", "add", "origin", bare); g("push", "-q", "-u", "origin", "main");
+    fs.writeFileSync(path.join(app, "changed.txt"), "a change to commit");
+    // the version the fixture app says it was saved by
+    makeSettings(w.settings, "11.15.0", { [f.mpr]: {} });
+    sp = fakeStudioPro(w.ws);
+    fs.writeFileSync(`${f.mpr}.lock`, JSON.stringify({ ProcessId: sp.pid }));
+    const env = { ...w.env, MENDIX_VC_PASS_DIR: passDir, CLAUDE_PROJECT_DIR: "" };
+    const pass = await import(pathToFileURL(path.join(PLUGIN, "lib", "vc-pass.mjs")).href + `?d=${Date.now()}`);
+    const prev = process.env.MENDIX_VC_PASS_DIR;
+    process.env.MENDIX_VC_PASS_DIR = passDir;
+    try {
+      pass.issuePass("commit", null, null, w.ws, "m-125");
+      const before = g("rev-parse", "HEAD");
+      const r = spawnSync("node", [VC, "commit", "-m", "TT-1: a change"], { cwd: w.ws, encoding: "utf8", env });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stderr, /REFUSED: PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'/);
+      assert.match(r.stderr, /Core\.CONST_TestAccountPassword: no value is stored/);
+      assert.match(r.stderr, /Nothing was committed\./);
+      assert.doesNotMatch(r.stdout, /Doing:/, "refused before announcing anything");
+      assert.equal(g("rev-parse", "HEAD"), before);
+      assert.equal(pass.wasSpent("m-125", "commit"), false, "the ask is given back");
+    } finally { if (prev === undefined) delete process.env.MENDIX_VC_PASS_DIR; else process.env.MENDIX_VC_PASS_DIR = prev; }
+  } finally { await stopChild(sp); removeTemp(passDir); f.done(); }
+});
+
+test("commit.mjs --via studio-pro: a hands-off commit through Studio Pro is refused naming the constants; the git route isn't checked", { skip: !WIN }, () => {
+  const f = fixture();
+  try {
+    const w = workspace(f, { extra: { mcpPort: 7799, autonomous: { app: "run", reviewPort: 8898 } } });
+    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Run", checkout: "app", mpr: "App.mpr", mcpPort: 7799, studioProVersion: "11.17.0", autonomous: { app: "run", reviewPort: 8898 } }));
+    fs.mkdirSync(path.join(w.ws, "work", "plans"), { recursive: true });
+    fs.writeFileSync(path.join(w.ws, "work", "plans", "T-1.md"), "# T-1 — a title\n\n**Mirror:** skipped\n");
+    const state = path.join(w.ws, ".claude", "state", "autonomous");
+    fs.mkdirSync(path.join(state, "tickets"), { recursive: true });
+    fs.writeFileSync(path.join(state, "current-ticket"), "T-1");
+    fs.writeFileSync(path.join(state, "tickets", "T-1.json"), JSON.stringify({ side: [] }));
+    fs.writeFileSync(path.join(state, "tickets", "T-1-gates.json"), JSON.stringify({ version: 2, 4: "green", 5: "green" }));
+    const env = { ...w.env, MENDIX_WORKSPACE: w.ws };
+    const approvals = pathToFileURL(path.join(PLUGIN, "skills", "autonomous", "scripts", "approvals.mjs")).href;
+    const rec = spawnSync("node", ["--input-type=module", "-e", `const a = await import(${JSON.stringify(approvals)}); a.record("T-1", "plan", a.planHash("T-1"), "test");`], { cwd: w.ws, encoding: "utf8", env });
+    assert.equal(rec.status, 0, rec.stderr);
+    const app = path.dirname(f.mpr);
+    const g = gitIn(app);
+    g("init", "-q", "-b", "ticket/T-1"); g("config", "user.email", "t@example.com"); g("config", "user.name", "T");
+    g("add", "-A"); g("commit", "-q", "-m", "init");
+    g("notes", "--ref=mx_metadata", "add", "-m", "{}", "HEAD");
+    const bare = path.join(w.ws, "origin.git");
+    execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
+    g("remote", "add", "origin", bare); g("push", "-q", "origin", "ticket/T-1", "refs/notes/mx_metadata");
+    makeSettings(w.settings, "11.17.0", { [f.mpr]: {} });
+    const before = g("rev-parse", "HEAD");
+    const r = spawnSync("node", [COMMIT, "--via", "studio-pro"], { cwd: w.ws, encoding: "utf8", env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /REFUSED: PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
+    assert.match(r.stderr, /Nothing was committed or pushed; park for Josh/);
+    assert.equal(g("rev-parse", "HEAD"), before);
+    // the check sits on the Studio Pro route only
+    const src = fs.readFileSync(COMMIT, "utf8");
+    const at = src.indexOf("checkPrivateConstants({");
+    assert.ok(at > src.indexOf("if (viaStudioPro) {\n  // the last write") && at < src.indexOf("} else {\n  // Studio Pro closed"), "inside the Studio Pro branch");
+  } finally { f.done(); }
 });

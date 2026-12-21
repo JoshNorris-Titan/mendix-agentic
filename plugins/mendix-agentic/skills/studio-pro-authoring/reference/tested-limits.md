@@ -199,17 +199,26 @@ studio-box-2, Studio Pro 11.17.0 on `spb-072-proof` (and the 11.12.2 entries of 
 override of a constant as **Private** is a `Settings$PrivateValue` in the model with no value field; the value is in
 `%LOCALAPPDATA%\Mendix\Settings.sqlite`, the `ModelerSettings` row of the Studio Pro version, JSON
 `ProjectSpecificSettings[<.mpr path>].Secrets["StudioPro.Settings.<configuration name>.ConstantValue.<Module.Constant>"]`,
-a Windows DPAPI blob for the current user. The same entry's `ActiveConfigurationID` is the configuration Studio Pro runs
+the value's UTF-8 bytes under Windows DPAPI for the current user with Studio Pro's fixed additional entropy, the three
+bytes `4D 58 0D` (`Mendix.Modeler.Utility.Windows.dll` DataProtector, the same in 11.12.2, 11.12.6, 11.15.0 and
+11.17.0; without it Unprotect says "The data is invalid"; a blob from another machine says "Key not valid for use in
+specified state"). **Studio Pro writes an entered value only when it closes**: a value entered through App Settings
+(private-value.ps1) on 11.17.0 was in Studio Pro's own check at once, but Settings.sqlite didn't change on entry or on
+the model's save, only at the normal close, so a check reading the file sees it after a close and reopen. The same entry's `ActiveConfigurationID` is the configuration Studio Pro runs
 and checks (empty: its first one). Studio Pro keys the entry by the spelling of the path it was opened with, so one app
 can have two entries (`C:\…\App.mpr` and `C:/…/App.mpr`; open-app.ps1 opens by the forward-slash one). A private constant
 with no value there, or one that doesn't decrypt for this Windows user, is error CE7159 ("The active configuration contains
 private constant values that require a value to be entered") in Studio Pro's own check (11.17 `check-errors`, 11.15
 `ped_check_errors`), which `mx check` and `check-all.mjs` don't report, and Studio Pro's commit then refuses with "the app
 has errors" (SPB-050). On box 2 both values were stored under the backslash entry but had been made on another machine
-(the Settings.sqlite came with the box's copy), so neither decrypted and 11.17.0 listed both constants. `lib/private-constants.mjs`
-reads both halves (read-only, values never shown) and named the same two constants in the same configuration; `vc.mjs`
-commit and pull, and the 11.17 `vc_commit` guard, refuse on it before anything is done. Not proven: whether Studio Pro
-reads a value stored only under another spelling of the path (the suite counts a value under any spelling, with a note).
+(the Settings.sqlite came with the box's copy), so neither decrypted and 11.17.0 listed both constants. After a dummy
+value was entered for `Core.CONST_TestAccountPassword` and Studio Pro closed and reopened, Studio Pro listed only
+`UnitTesting.RemoteApiPassword`, and `lib/private-constants.mjs` (read-only, values never shown) read the first as
+present and the second as missing: the same. (Studio Pro's first `check-errors` right after a reopen can answer "No
+problems found" before its checker has run; ask again.) `vc.mjs` commit and pull, the 11.17 `vc_commit` guard and
+`commit.mjs --via studio-pro` refuse on it before anything is done. Not proven: whether Studio Pro reads a value stored
+only under another spelling of the path (the suite counts a value under any spelling, with a note); when the settings'
+spellings disagree on the active configuration and the open one can't be told, the suite only notes it.
 Evidence: `planning/reviews/SPB-125-evidence/`.
 
 ## Import and export mappings (SPB-029, 2026-11-16)

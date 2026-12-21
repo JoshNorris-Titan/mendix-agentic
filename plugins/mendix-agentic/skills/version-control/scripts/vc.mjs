@@ -240,10 +240,11 @@ if (step === "commit") {
   if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and run it again");
   const behind = behindBy();
   if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit, and the guard's pass carries no way to combine (rebase or merge). Run the commit again through the guard`);
-  privateConstantsFirst("committed");
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
   await settleMpr(mpr, { maxMs: 60_000 });
+  // read once the model has settled on disk
+  privateConstantsFirst("committed");
   const files = changed.length;
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
   // the connection's own list of changes (its in-memory model too): nothing there and nothing on disk is nothing to commit
@@ -347,8 +348,8 @@ if (step === "commit") {
     if (agent.length) refuse(`the checkout has uncommitted changes the pull would commit first, and these agent files are among them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them, then pull again`);
     const bad = forbidden(saveMsg);
     if (bad.length) refuse(`the commit made before the pull would say "${saveMsg}", and ${bad.map((w) => `"${w}"`).join(", ")} is forbidden by this project's outward.forbid; commit the changes yourself (vc.mjs commit), then pull`);
-    privateConstantsFirst("committed and the pull didn't run");
     await settleMpr(mpr, { maxMs: 60_000 });
+    privateConstantsFirst("committed and the pull didn't run");
   }
   const both = mine0 > 0 || changed.length > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has work not on the server and the server has ${theirs} new commit(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
