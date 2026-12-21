@@ -58,10 +58,11 @@ refuses: Path C), presses Convert, saves again and reads the saved model back. E
 | 3 | Studio Pro warned that some usages can't be re-pointed. It pressed **Show usages**, never Convert; each usage is printed as `USAGE: ...` and **nothing was converted** | stop, give Josh the usage list, ask how to handle them |
 | 1 | refused, or failed (the message says which; "the convert was invoked" means check the model before retrying) | if it couldn't reach Studio Pro or the App Explorer (not open, the row not found), fall back to asking Josh to right-click; otherwise report it |
 
-It finds the document with the App Explorer's own search box (put back as it was afterwards),
-which opens every closed group and folder on the way, so a flow in a **Marketplace module**
-(under the App's closed *Marketplace modules* group) or a closed folder converts like any
-other (SPB-034). For a Marketplace module it prints a `WARNING:` line before and after: the
+It finds the document with the App Explorer's own search box, which opens every closed group
+and folder on the way, so a flow in a **Marketplace module** (under the App's closed
+*Marketplace modules* group) or a closed folder converts like any other (SPB-034). The box gets
+its text back afterwards, but the groups and folders the search opened stay open. If the search
+doesn't bring the flow up under its module, it opens the module's row instead, as before. For a Marketplace module it prints a `WARNING:` line before and after: the
 conversion changes the module's own copy, and updating the module from the Marketplace replaces
 its documents and undoes it. Pass that warning on to Josh in your report, and record the
 conversion so it can be redone after an update.

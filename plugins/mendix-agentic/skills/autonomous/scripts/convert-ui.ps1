@@ -11,8 +11,9 @@
 #   in another module (the App Explorer is a flat grid of rows)
 # The document is brought into view with the App Explorer's own search box (SPB-034): a search shows every row that
 # matches with all its ancestors opened, so a flow in a Marketplace module (in the App's collapsed "Marketplace modules"
-# group on 11.12.6) or in a collapsed folder is reached like any other. The box is given back what it held before.
-# Without a search box this falls back to opening the module's row, as before SPB-034.
+# group on 11.12.6) or in a collapsed folder is reached like any other. The box gets its text back afterwards; the
+# groups and folders the search opened stay open. Without a search box, or when the search doesn't show the document,
+# this falls back to opening the module's row, as before SPB-034.
 param([string]$App, [string]$Mpr, [Parameter(Mandatory)][string]$Module, [Parameter(Mandatory)][string]$Name,
       [Parameter(Mandatory)][ValidateSet('microflow', 'nanoflow')][string]$To, [Parameter(Mandatory)][string]$Modules)
 . (Join-Path $PSScriptRoot 'ui.ps1')
@@ -31,7 +32,8 @@ $rows = { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) "
 # The App Explorer only has rows for what's on screen, so a big app's document can be out of view (Titan Time,
 # seen in testing): scroll its grid from the top a page at a time, keeping track of whether we're between $Module's row and
 # the next module's row. A name is unique within a module, so the first document row named $Name in there is the one;
-# a folder row of that name (a search shows the folders on the way down) is passed over.
+# a folder row of that name (a search shows the folders on the way down) is passed over. A row counts as a module's only
+# by its icon too (Test-ModuleRow): a folder named after a module, which a search opens, is neither the start nor the end.
 function Find-Doc($rows, $mod, [string]$Module, [string]$Name, [string[]]$allModules) {
   # the nearest element above the module row that scrolls (its grid, past any grouping element in between)
   $sp = $null; $up = $mod; $root = Get-UiaId $AE::RootElement
@@ -45,8 +47,10 @@ function Find-Doc($rows, $mod, [string]$Module, [string]$Name, [string[]]$allMod
       # rows kept just outside the view can't be clicked; every row is on screen on some page, so judge it there
       if (Read-Uia $r IsOffscreen) { continue }
       $n = Read-Uia $r Name
-      if ($n -eq $Module) { $inside = $true; continue }
-      if ($allModules -contains $n) { if ($inside) { return $null } else { continue } }
+      if ($allModules -contains $n -and (Test-ModuleRow $r)) {
+        if ($n -eq $Module) { $inside = $true; continue }
+        if ($inside) { return $null } else { continue }
+      }
       if ($inside -and $n -eq $Name -and -not (Test-FolderRow $r)) { return $r }
     }
     if (-not ($sp -and $sp.Current.VerticallyScrollable) -or $sp.Current.VerticalScrollPercent -ge 99.9) { return $null }
@@ -54,10 +58,25 @@ function Find-Doc($rows, $mod, [string]$Module, [string]$Name, [string[]]$allMod
   }
   $null
 }
-# Whether an App Explorer row is a folder: its icon's automation id is 'Folder' (a document's is its kind, 'Microflow' or
-# 'Nanoflow', on 11.12.6). A row with no such icon counts as a document, as every row named $Name did before SPB-034.
-function Test-FolderRow($r) {
-  [bool](Find-Uia $r $Desc (Both (Cond $AE::ControlTypeProperty $CT::Image) (Cond $AE::AutomationIdProperty 'Folder')) 'the icon of an App Explorer row' -First)
+# The automation ids of an App Explorer row's icons. On 11.12.6 each row has its kind's icon: 'Project' (the App),
+# 'Module' (an app's own module), 'ModuleNotEditable' (System), 'ModuleImported' (the Marketplace group and a Marketplace
+# module), 'ModuleResource' (another Marketplace module), 'Folder', 'Microflow', 'Nanoflow', ... beside 'ExpandPath' (the
+# expand arrow) and 'RevNormalSmall'.
+function Get-RowIcons($r) {
+  @(Find-Uia $r $Desc (Cond $AE::ControlTypeProperty $CT::Image) 'the icons of an App Explorer row' | ForEach-Object { Read-Uia $_ AutomationId } | Where-Object { $_ })
+}
+# Whether a row is a folder: it has the 'Folder' icon. A row with no such icon counts as a document, as every row named
+# $Name did before SPB-034.
+function Test-FolderRow($r) { (Get-RowIcons $r) -contains 'Folder' }
+# Whether a row is a module's: it has a module icon (an id starting 'Module'). A row with no icon ids at all is taken by
+# its name, as before SPB-034; one with any other icon (a folder, a document) is not a module, whatever its name.
+function Test-ModuleRow($r) {
+  $icons = @(Get-RowIcons $r | Where-Object { $_ -notin 'ExpandPath', 'CollapsePath', 'RevNormalSmall' })
+  (-not $icons.Count) -or [bool]($icons | Where-Object { $_ -like 'Module*' })
+}
+# The first row on screen that is $Module's own row (by its name and Test-ModuleRow)
+function Find-ModuleRow($rows, [string]$Module) {
+  & $rows | Where-Object { (Read-Uia $_ Name) -eq $Module -and -not (Read-Uia $_ IsOffscreen) -and (Test-ModuleRow $_) } | Select-Object -First 1
 }
 # The App Explorer's own search box: the nearest box named SearchBox above one of its rows (the App's row or a module's),
 # looked for in the panes around the grid first and never in the whole main window, which holds other panes' boxes.
@@ -73,50 +92,51 @@ function Get-ExplorerSearch($main, $rowsNow, [string[]]$allModules) {
   }
   $null
 }
-# Puts $text in the search box (its value, not keystrokes) and waits up to $seconds for a row named $text on screen
+# Puts $text in the search box (its value, not keystrokes) and waits up to $seconds for the filter to have run: the rows
+# on screen are no longer the ones there before (unless the box held $text already), the same on two looks in a row, and
+# one of them is named $text. $true when that happened, $false when the wait ran out.
 function Set-ExplorerSearch($box, [string]$text, $rows, [int]$seconds = 10) {
-  $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($text)
-  $until = (Get-Date).AddSeconds($seconds)
+  $vp = $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+  $same = "$($vp.Current.Value)" -eq $text
+  $shown = { @(& $rows | Where-Object { -not (Read-Uia $_ IsOffscreen) } | ForEach-Object { "$(Get-UiaId $_)|$(Read-Uia $_ Name)" }) -join "`n" }
+  $before = & $shown
+  $vp.SetValue($text)
+  $until = (Get-Date).AddSeconds($seconds); $last = $null
   do {
     Start-Sleep -Milliseconds 500
-    $shown = & $rows | Where-Object { (Read-Uia $_ Name) -eq $text -and -not (Read-Uia $_ IsOffscreen) } | Select-Object -First 1
-  } until ($shown -or (Get-Date) -gt $until)
+    $now = & $shown
+    $hit = ($same -or $now -ne $before) -and $now -eq $last -and ($now -split "`n" | Where-Object { ($_ -split '\|', 2)[1] -eq $text })
+    $last = $now
+  } until ($hit -or (Get-Date) -gt $until)
+  [bool]$hit
 }
-# the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
-# view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
-# selected Find Results tab's rows are in the UI tree.
-function Get-UsageRows($p) {
-  $m = $AE::FromHandle($p.MainWindowHandle)
-  @(Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the Find Results rows' { (Read-Uia $_ Name) -like '*FindResultViewModel' } | ForEach-Object {
-    (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
-  } | Where-Object { $_ })
+# Gives the search box back what it held ($st.Was), once; never throws (a warning instead)
+function Restore-ExplorerSearch($st) {
+  if (-not $st.Box -or $st.Restored) { return }
+  $st.Restored = $true
+  try { $st.Box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue("$($st.Was)"); Start-Sleep -Milliseconds 500 }
+  catch { Write-Warning "couldn't give the App Explorer's search box back its text: $($_.Exception.Message)" }
 }
-$toTop = {
-  # an earlier search may have left the App Explorer scrolled past the module rows: back to the top
-  foreach ($g in @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataGrid) "the App Explorer's grids")) {
+# Back to the top of the App Explorer's own grid: the nearest scrolling element above one of its rows. Only when none of
+# its rows is in the tree are all the grids scrolled, as before SPB-034.
+function Reset-ExplorerScroll($main, $rowsNow, [string[]]$allModules) {
+  $row = $rowsNow | Where-Object { ($n = Read-Uia $_ Name) -like "App '*'" -or $allModules -contains $n } | Select-Object -First 1
+  $grids = @()
+  if ($row) {
+    $top = Get-UiaId $main
+    for ($up = Get-UiaParent $row; $up -and (Get-UiaId $up) -ne $top; $up = Get-UiaParent $up) {
+      if (Read-Uia $up IsScrollPatternAvailable) { $grids = @($up); break }
+    }
+  }
+  if (-not $grids.Count) { $grids = @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataGrid) "the App Explorer's grids") }
+  foreach ($g in $grids) {
     $s = $null; try { $s = $g.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
     if ($s -and $s.Current.VerticallyScrollable) { $s.SetScrollPercent(-1, 0) }
   }
   Start-Sleep -Milliseconds 400
 }
-$search = $null; $searchWas = $null
-try {   # the search box is given back in this try's finally, however the script ends
-$search = Get-ExplorerSearch $main (& $rows) $allModules
-if (-not $search) { & $toTop; $search = Get-ExplorerSearch $main (& $rows) $allModules }
-if ($search) {
-  $searchWas = "$($search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value)"
-  Set-ExplorerSearch $search $Name $rows
-  "searched the App Explorer for '$Name'"
-}
-$isMod = { (Read-Uia $_ Name) -eq $Module -and -not (Read-Uia $_ IsOffscreen) }
-$mod = & $rows | Where-Object $isMod | Select-Object -First 1
-if (-not $mod) { & $toTop; $mod = & $rows | Where-Object $isMod | Select-Object -First 1 }
-if (-not $mod) {
-  if ($search) { throw "Module row '$Module' not found after searching the App Explorer for '$Name'; is the document in that module?" }
-  throw "Module row '$Module' not found, and the App Explorer has no search box; is the App Explorer showing? (Marketplace modules sit in a collapsed group)"
-}
-if (-not $search) {
-  # no search box (a layout not seen on 11.12.6): open the module's row, as before SPB-034
+# The old route (before SPB-034): open the module's row so its documents get rows
+function Open-ModuleRow($p, $mod) {
   # an expanded row may not offer the expand pattern any more (the original spike had the same guard); then it's open already
   $ec = $null; try { $ec = $mod.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
   if ($ec -and $ec.Current.ExpandCollapseState -ne 'Expanded') { $ec.Expand(); Start-Sleep -Seconds 2 }
@@ -129,8 +149,46 @@ if (-not $search) {
     Click-At $p $mod; Start-Sleep -Milliseconds 500; [Windows.Forms.SendKeys]::SendWait('{RIGHT}'); Start-Sleep -Seconds 2
   }
 }
-$doc = Find-Doc $rows $mod $Module $Name $allModules
-if (-not $doc) { throw "No row named '$Name' under '$Module' in the App Explorer, scrolled top to bottom" }
+# Finds the document's row into $st.Doc ($st.Route says how; $st.Notes, what to print). First the App Explorer's search;
+# if there is no search box, or the search doesn't show the document under $Module's row, the box is given back and the
+# old route is taken: the module's row (scrolled to from the top) is opened and the document looked for under it.
+function Find-DocRow($p, $main, $rows, [string]$Module, [string]$Name, [string[]]$allModules, $st) {
+  $st.Box = Get-ExplorerSearch $main (& $rows) $allModules
+  if (-not $st.Box) { Reset-ExplorerScroll $main (& $rows) $allModules; $st.Box = Get-ExplorerSearch $main (& $rows) $allModules }
+  if ($st.Box) {
+    $st.Was = "$($st.Box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value)"
+    $matched = Set-ExplorerSearch $st.Box $Name $rows
+    if ($matched) {
+      $mod = Find-ModuleRow $rows $Module
+      if ($mod) { $doc = Find-Doc $rows $mod $Module $Name $allModules; if ($doc) { $st.Doc = $doc; $st.Route = 'search'; $st.Notes += "searched the App Explorer for '$Name'"; return } }
+    }
+    $st.Notes += "searching the App Explorer for '$Name' didn't show it under '$Module'$(if (-not $matched) { ' (no row of that name appeared)' }); trying the module's row"
+    Restore-ExplorerSearch $st
+  }
+  $mod = Find-ModuleRow $rows $Module
+  if (-not $mod) { Reset-ExplorerScroll $main (& $rows) $allModules; $mod = Find-ModuleRow $rows $Module }
+  if (-not $mod) {
+    $how = if ($st.Box) { "searched for '$Name' too" } else { 'the App Explorer has no search box' }
+    throw "Module row '$Module' not found ($how); is the App Explorer showing? (Marketplace modules sit in a closed group under the App's row)"
+  }
+  Open-ModuleRow $p $mod
+  $doc = Find-Doc $rows $mod $Module $Name $allModules
+  if (-not $doc) { throw "No row named '$Name' under '$Module' in the App Explorer, scrolled top to bottom" }
+  $st.Doc = $doc; $st.Route = 'module row'
+}
+# the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
+# view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
+# selected Find Results tab's rows are in the UI tree.
+function Get-UsageRows($p) {
+  $m = $AE::FromHandle($p.MainWindowHandle)
+  @(Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the Find Results rows' { (Read-Uia $_ Name) -like '*FindResultViewModel' } | ForEach-Object {
+    (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
+  } | Where-Object { $_ })
+}
+$st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }
+try {   # the search box is given back in this try's finally, however the script ends
+try { Find-DocRow $p $main $rows $Module $Name $allModules $st } finally { $st.Notes }
+$doc = $st.Doc
 $before = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ NativeWindowHandle) })
 Click-At $p $doc
 Start-Sleep -Milliseconds 500
@@ -171,7 +229,7 @@ foreach ($d in Get-Dialogs $p) {
 }
 'done'
 } finally {
-  # the search box back as it was (an empty box shows the whole tree again; the rows the search opened stay open)
-  if ($search) { try { $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($searchWas) } catch { Write-Warning "couldn't give the App Explorer's search box back its text: $($_.Exception.Message)" } }
+  # the search box's text back as it was (an empty box shows the whole tree again; the rows the search opened stay open)
+  Restore-ExplorerSearch $st
 }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

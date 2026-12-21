@@ -7,8 +7,13 @@
 # same-named rows apart.
 # Search as Studio Pro's: a search shows every row whose name contains the text, with all its ancestors, and opens those
 # ancestors; emptying the box shows the tree again with them still open.
+# -Tree folder-module: module Admin holds a folder named "Reporting" (the name of another module) with its own MF_Export,
+#   before the module Reporting and its MF_Export (the review's case: a folder named after a module isn't the module).
+# -SearchFindsNothing: a search shows no rows at all (a search that doesn't bring the document up).
+# -Open: ids of rows open from the start (e.g. main: module Main's documents have rows without a search).
 # Nothing is activated. Writes "<pid> <main hwnd>" and a newline to -Info once shown; closes itself after -LifeSec.
-param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120)
+param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [ValidateSet('marketplace', 'folder-module')][string]$Tree = 'marketplace',
+      [switch]$SearchFindsNothing, [string[]]$Open = @())
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 Add-Type -TypeDefinition @'
 public class AxRow {
@@ -51,7 +56,14 @@ $xaml = @'
 $w = [Windows.Markup.XamlReader]::Parse($xaml)
 $search = $w.FindName('Search'); $grid = $w.FindName('Grid')
 # name, icon, id, parent index (-1: a top row)
-$spec = @(
+$spec = if ($Tree -eq 'folder-module') { @(
+  @("App 'Stand-in'", 'Project', 'app', -1),
+  @('Admin', 'ModuleResource', 'admin', -1),
+  @('Reporting', 'Folder', 'admin-folder-reporting', 1),   # a folder in Admin named as another module
+  @('MF_Export', 'Microflow', 'admin-doc', 2),             # the same flow name, in Admin
+  @('Reporting', 'ModuleResource', 'reporting', -1),
+  @('MF_Export', 'Microflow', 'reporting-doc', 4)          # the flow asked for: Reporting.MF_Export
+) } else { @(
   @("App 'Stand-in'", 'Project', 'app', -1),
   @('Settings', 'Settings', 'settings', 0),
   @('Marketplace modules', 'ModuleImported', 'group', 0),
@@ -65,19 +77,21 @@ $spec = @(
   @('MF_Other', 'Microflow', 'mfm-other', 9),
   @('Main', 'ModuleResource', 'main', -1),
   @('MF_Probe', 'Microflow', 'main-doc', 11)           # the same name in another module, after it
-)
+) }
 $nodes = @($spec | ForEach-Object { New-Object AxRow -Property @{ Name = $_[0]; Icon = $_[1]; Id = $_[2]; Parent = $_[3] } })
-$script:open = @{}
+$script:isOpen = @{}
+for ($i = 0; $i -lt $nodes.Count; $i++) { if ($Open -contains $nodes[$i].Id) { $script:isOpen[$i] = $true } }
 function Get-Ancestors([int]$i) { $a = @(); for ($p = $nodes[$i].Parent; $p -ge 0; $p = $nodes[$p].Parent) { $a += $p }; $a }
 function Update-Rows {
   $text = $search.Text.Trim()
   $show = @{}
-  if ($text) {
+  if ($text -and $SearchFindsNothing) { }
+  elseif ($text) {
     for ($i = 0; $i -lt $nodes.Count; $i++) {
-      if ($nodes[$i].Name -like "*$text*") { $show[$i] = $true; foreach ($a in Get-Ancestors $i) { $show[$a] = $true; $script:open[$a] = $true } }
+      if ($nodes[$i].Name -like "*$text*") { $show[$i] = $true; foreach ($a in Get-Ancestors $i) { $show[$a] = $true; $script:isOpen[$a] = $true } }
     }
   } else {
-    for ($i = 0; $i -lt $nodes.Count; $i++) { if (@(Get-Ancestors $i | Where-Object { -not $script:open[$_] }).Count -eq 0) { $show[$i] = $true } }
+    for ($i = 0; $i -lt $nodes.Count; $i++) { if (@(Get-Ancestors $i | Where-Object { -not $script:isOpen[$_] }).Count -eq 0) { $show[$i] = $true } }
   }
   $list = New-Object 'System.Collections.Generic.List[AxRow]'
   for ($i = 0; $i -lt $nodes.Count; $i++) { if ($show[$i]) { $list.Add($nodes[$i]) } }

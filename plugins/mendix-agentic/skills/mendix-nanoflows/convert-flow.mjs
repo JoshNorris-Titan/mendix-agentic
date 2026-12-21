@@ -65,6 +65,17 @@ export function marketplaceModules(units) {
   return out;
 }
 
+// What went wrong, from a PowerShell script's stderr: the message lines before the error record's "At <file>" line. The
+// lines after it are the record's context, and a long message comes back wrapped in its CategoryInfo, which used to be
+// kept as a second line ("... group) sit in a collapsed group)", SPB-034's evidence). A first line that is a bare
+// "At <file>" (no message before it) falls back to the lines that aren't context, as before.
+export function psErrorText(stderr) {
+  const lines = String(stderr ?? "").trim().split("\n").map((l) => l.trim());
+  const at = lines.findIndex((l) => /^At /.test(l));
+  const msg = at > 0 ? lines.slice(0, at) : lines.filter((l) => !/^(At |\+ |char:|C:\\)/.test(l));
+  return msg.filter(Boolean).slice(0, 2).join(" ");
+}
+
 // every microflow and nanoflow in the saved model, with its module, plus the module names and the Marketplace
 // modules (marketplaceModules)
 export async function readFlows(dir) {
@@ -129,8 +140,7 @@ async function main() {
   if (out) console.log(out);
   if (ui.status === 3) { console.log(`NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a ${to}. Ask Josh how to handle them.`); process.exit(3); }
   if (ui.status !== 0) {
-    // a PowerShell error's first line can be a bare "At <file>"; keep the lines that say what went wrong
-    const err = (ui.stderr || "").trim().split("\n").map((l) => l.trim()).filter((l) => l && !/^(At |\+ |char:|C:\\)/.test(l)).slice(0, 2).join(" ") || `exit ${ui.status}`;
+    const err = psErrorText(ui.stderr) || `exit ${ui.status}`;
     throw new Error(`${err}${/invoked/.test(out) ? " (the convert was invoked: check the model before retrying)" : " (nothing was converted)"}`);
   }
   // read back from disk, saving and retrying while Studio Pro finishes

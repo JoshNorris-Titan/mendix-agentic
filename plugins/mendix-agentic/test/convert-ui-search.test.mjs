@@ -3,17 +3,21 @@
 // asking Josh. The script now puts the flow's name in the App Explorer's own search box, which shows the matching rows
 // with every ancestor opened (the group, the module, its folders), and gives the box back what it held.
 // Nothing here opens Studio Pro: the stand-in is test/fixtures/app-explorer-standin.ps1 (a WPF grid of tree rows with its
-// own search box, and another pane's search box ahead of it), and the script's own functions run against it through
-// test/fixtures/app-explorer-harness.ps1. The live proof is in planning/reviews/SPB-034-evidence/.
-// The warning convert-flow.mjs and convert.mjs print for a Marketplace module is checked here too.
+// own search box, and another pane's search box ahead of it), and the script's own functions (Find-DocRow and all it
+// calls) and its own finally run against it through test/fixtures/app-explorer-harness.ps1; only the one function that
+// clicks and presses a key (Open-ModuleRow, the old route) is replaced by one that records the row it was given.
+// The live proof is in planning/reviews/SPB-034-evidence/.
+// The warning convert-flow.mjs and convert.mjs print for a Marketplace module is checked here too: convert.mjs is run
+// against a stand-in model service, with a stand-in for PowerShell (no Studio Pro, no UI).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { marketplaceModules, marketplaceWarning } from "../skills/mendix-nanoflows/convert-flow.mjs";
+import { marketplaceModules, marketplaceWarning, psErrorText } from "../skills/mendix-nanoflows/convert-flow.mjs";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,11 +26,11 @@ const FIX = path.join(PLUGIN, "test", "fixtures");
 const win = process.platform === "win32";
 const list = (v) => (v == null ? [] : [].concat(v)); // ConvertTo-Json writes a one-item array as the item
 
-async function standIn() {
+async function standIn(args = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-explorer-"));
   const info = path.join(dir, "w.info");
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-    path.join(FIX, "app-explorer-standin.ps1"), "-Info", info, "-LifeSec", "150"], { stdio: "ignore", windowsHide: true });
+    path.join(FIX, "app-explorer-standin.ps1"), "-Info", info, "-LifeSec", "150", ...args], { stdio: "ignore", windowsHide: true });
   const deadline = Date.now() + 60000;
   for (;;) {
     try { const t = fs.readFileSync(info, "utf8"); if (/^\d+ \d+\s*\n$/.test(t)) return { child, pid: Number(t.split(" ")[0]), dir }; } catch { /* not yet */ }
@@ -34,56 +38,84 @@ async function standIn() {
     await new Promise((r) => setTimeout(r, 200));
   }
 }
-
-test("convert-ui.ps1 finds a flow in a closed Marketplace group and folder through the App Explorer's search, and gives the box back", { skip: !win && "Windows only", timeout: 150000 }, async () => {
-  const w = await standIn();
+// one harness case against a fresh stand-in (args: the stand-in's switches)
+async function harness(kase, args = []) {
+  const w = await standIn(args);
   try {
     let r;
-    // a moment more for UI Automation to see the rows
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 10; i++) {   // a moment more for UI Automation to see the rows
       const out = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(FIX, "app-explorer-harness.ps1"),
-        "-Scripts", SCRIPTS, "-StandIn", String(w.pid)], { encoding: "utf8", timeout: 120000, windowsHide: true });
+        "-Scripts", SCRIPTS, "-StandIn", String(w.pid), "-Case", kase], { encoding: "utf8", timeout: 120000, windowsHide: true });
       try { r = JSON.parse(out.stdout.trim()); } catch { r = { error: `no JSON: ${out.stdout}${out.stderr}` }; }
-      if (list(r.before).length) break;
+      if (r.functions) break;
       await new Promise((res) => setTimeout(res, 500));
     }
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.deepEqual(list(r.functions).sort(), ["Find-Doc", "Get-ExplorerSearch", "Set-ExplorerSearch", "Test-FolderRow"], "the script's own functions were run");
-    // the gap: with the App's row closed, the Marketplace module has no row at all
-    assert.deepEqual(list(r.before), ["App 'Stand-in'", "System", "MyFirstModule", "Main"]);
-    // the App Explorer's own box, found from a module's row while text in it hides the App's row, not the other pane's
-    // box that a search of the whole window takes first
-    assert.deepEqual(list(r.preset), ["System"]);
-    assert.equal(r.firstBoxInWindow, "toolbox");
-    assert.equal(r.box, "explorer");
-    assert.equal(r.otherBox, "", "the other pane's box is left alone");
-    // the search opens the group, the module and its folders
-    assert.deepEqual(list(r.searched), ["App 'Stand-in'", "Marketplace modules", "Administration", "MF_Probe", "User Management", "User", "MF_Probe", "Main", "MF_Probe"]);
-    // the flow under the asked module, past a folder of the same name; the same name in another module is that module's
-    assert.equal(r.doc, "admin-doc");
-    assert.equal(r.docNoFolderCheck, "admin-folder", "without the folder check the folder would be taken");
-    assert.equal(r.docMain, "main-doc");
-    assert.equal(r.docMissing, true, "a name not under the module finds nothing");
-    // the box holds what it held before
-    assert.equal(r.restored, "Sys");
-    assert.deepEqual(list(r.after), ["System"]);
+    assert.equal(list(r.functions).length, 10, "the script's own functions were run");
+    assert.equal(r.finallies, 1, "the script's own finally that gives the box back was found and run");
+    return r;
   } finally { await stopChild(w.child); removeTemp(w.dir); }
+}
+const WIN = { skip: !win && "Windows only", timeout: 200000 };
+
+test("a flow in a closed Marketplace group and folder is found through the App Explorer's search, and the script's finally gives the box back", WIN, async () => {
+  const r = await harness("search");
+  // the gap: with the App's row closed, the Marketplace module has no row at all
+  assert.deepEqual(list(r.before), ["App 'Stand-in'", "System", "MyFirstModule", "Main"]);
+  // the App Explorer's own box, found from a module's row while text in it hides the App's row, not the other pane's
+  // box that a search of the whole window takes first
+  assert.deepEqual(list(r.preset), ["System"]);
+  assert.equal(r.firstBoxInWindow, "toolbox");
+  assert.equal(r.box, "explorer");
+  assert.equal(r.otherBox, "", "the other pane's box is left alone");
+  // the search opens the group, the module and its folders; the flow under the module, past a folder of the same name
+  assert.deepEqual(list(r.admin.shownWhileFound), ["App 'Stand-in'", "Marketplace modules", "Administration", "MF_Probe", "User Management", "User", "MF_Probe", "Main", "MF_Probe"]);
+  assert.equal(r.admin.doc, "admin-doc");
+  assert.equal(r.admin.route, "search");
+  assert.deepEqual(list(r.admin.opened), [], "the old route (a click and a key) wasn't needed");
+  assert.equal(r.adminNoFolderCheck.doc, "admin-folder", "without the folder check the folder would be taken");
+  // the same name in another module is that module's
+  assert.equal(r.main.doc, "main-doc");
+  // the script's own finally put back what the box held
+  for (const k of ["admin", "main"]) { assert.equal(r[k].restored, true); assert.equal(r[k].boxAfter, "Sys"); assert.deepEqual(list(r[k].after), ["System"]); }
 });
 
-test("convert-ui.ps1: the search comes before the module row is looked for, the old expand is only the fallback, and the box is given back in a finally", () => {
+test("a folder named after a module is neither that module's row nor the end of another's (review)", WIN, async () => {
+  const r = await harness("folder-module", ["-Tree", "folder-module"]);
+  // module Admin holds a folder "Reporting" with its own MF_Export, before the module Reporting
+  assert.equal(r.reporting.doc, "reporting-doc", JSON.stringify(r.reporting));
+  assert.equal(r.admin.doc, "admin-doc", "the folder doesn't end Admin before its flow");
+  assert.equal(r.reportingByNameOnly.doc, "admin-doc", "taken by name alone, the folder's flow would be converted");
+  assert.equal(r.reporting.boxAfter, "");
+});
+
+test("a search that shows nothing: the box is given back and the old route (the module's row) finds the flow", WIN, async () => {
+  const r = await harness("fallback", ["-SearchFindsNothing", "-Open", "main"]);
+  assert.equal(r.main.doc, "main-doc", JSON.stringify(r.main));
+  assert.equal(r.main.route, "module row");
+  assert.deepEqual(list(r.main.opened), ["Main=main"], "the module's own row was opened");
+  assert.match(list(r.main.notes).join("\n"), /didn't show it under 'Main' \(no row of that name appeared\); trying the module's row/);
+  assert.equal(r.main.boxAfter, "");
+  assert.equal(r.main.restored, true);
+});
+
+test("the search shows the name but not under the module: the old route, then a plain failure, and the box given back", WIN, async () => {
+  const r = await harness("fallback-missing");
+  assert.match(r.mfm.error, /^No row named 'MF_Probe' under 'MyFirstModule' in the App Explorer/);
+  assert.equal(r.mfm.doc, null);
+  assert.deepEqual(list(r.mfm.opened), ["MyFirstModule=mfm"]);
+  assert.match(list(r.mfm.notes).join("\n"), /didn't show it under 'MyFirstModule'; trying the module's row/);
+  assert.equal(r.mfm.boxAfter, "");
+});
+
+test("convert-ui.ps1: the box is given back in the try's finally, inside the input lock's own (still the last line); the drive is only in Open-ModuleRow", () => {
   const s = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8").replace(/\r\n/g, "\n");
-  const at = (t) => { const i = s.indexOf(t); assert.ok(i >= 0, t); return i; };
-  assert.ok(at("$search = Get-ExplorerSearch $main (& $rows) $allModules") < at("$mod = & $rows | Where-Object $isMod"));
-  assert.ok(at("Set-ExplorerSearch $search $Name $rows") < at("$mod = & $rows | Where-Object $isMod"));
-  // the Click + Right on the module row runs only without a search box
-  const fallback = s.slice(at("if (-not $search) {\n  # no search box"), at("$doc = Find-Doc"));
-  assert.match(fallback, /SendWait\('\{RIGHT\}'\)/);
-  assert.equal((s.match(/SendWait\('\{RIGHT\}'\)/g) || []).length, 1, "no other Right key press");
-  // given back in an inner finally, before the input lock's own finally (which stays the script's last line)
-  assert.match(s, /\} finally \{\n  # the search box back as it was[^\n]*\n  if \(\$search\) \{ try \{ \$search\.GetCurrentPattern\(\[Windows\.Automation\.ValuePattern\]::Pattern\)\.SetValue\(\$searchWas\) \}/);
-  assert.match(s, /\n\} finally \{ Exit-UiInputLock \}[^\n]*\n?$/);
+  assert.match(s, /\} finally \{\n  # the search box's text back as it was[^\n]*\n  Restore-ExplorerSearch \$st\n\}\n\} finally \{ Exit-UiInputLock \}[^\n]*\n?$/);
+  assert.equal((s.match(/SendWait\('\{RIGHT\}'\)/g) || []).length, 1, "one Right key press");
+  const open = s.slice(s.indexOf("function Open-ModuleRow("), s.indexOf("\n}\n", s.indexOf("function Open-ModuleRow(")));
+  assert.match(open, /SendWait\('\{RIGHT\}'\)/);
   // the box is looked for above a row, never in the whole main window
-  const getBox = s.slice(at("function Get-ExplorerSearch("), s.indexOf("\n}\n", at("function Get-ExplorerSearch(")));
+  const getBox = s.slice(s.indexOf("function Get-ExplorerSearch("), s.indexOf("\n}\n", s.indexOf("function Get-ExplorerSearch(")));
   assert.doesNotMatch(getBox, /Find-Uia \$main /);
 });
 
@@ -105,18 +137,86 @@ test("the Marketplace warning: only for a Marketplace module, naming it, its ver
   assert.match(marketplaceWarning("Atlas_Core", mp), /^WARNING: Atlas_Core is a Marketplace module: /);
 });
 
-test("convert-flow.mjs and convert.mjs print the warning before converting and again after the read-back", () => {
+// convert.mjs run for real against a stand-in model service, in a workspace whose ticket is approved (a session Josh
+// drives: its Gate 1 record and plan), with a stand-in for PowerShell first on PATH: a small program built here that
+// prints what convert-ui.ps1 prints and tells the model service the convert happened. No Studio Pro, no UI.
+test("convert.mjs prints the Marketplace warning before converting and after its read-back; none for another module", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "convert-mjs-"));
+  const mark = path.join(tmp, "converted");
+  let ms;
+  try {
+    const bin = path.join(tmp, "bin"); fs.mkdirSync(bin);
+    const src = path.join(tmp, "fake.cs");
+    fs.writeFileSync(src, 'public static class P { public static int Main(string[] a) { System.IO.File.WriteAllText(System.Environment.GetEnvironmentVariable("FAKE_CONVERT_MARK"), string.Join(" ", a)); System.Console.WriteLine("invoked \'Convert to nanoflow\' (stand-in)"); System.Console.WriteLine("done"); return 0; } }');
+    const built = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `Add-Type -Path '${src}' -OutputAssembly '${path.join(bin, "powershell.exe")}' -OutputType ConsoleApplication`], { encoding: "utf8", windowsHide: true });
+    assert.equal(built.status, 0, built.stderr);
+    const converted = () => fs.existsSync(mark);
+    const units = (type) => {
+      if (type === "Projects$Module") return [{ $ID: "a", name: "Administration", fromAppStore: true, appStoreVersion: "4.3.2" }, { $ID: "b", name: "Main", fromAppStore: false, appStoreVersion: "" }];
+      const mf = [{ $ID: "m1", $ModuleName: "Administration", name: "MF_Probe" }, { $ID: "m2", $ModuleName: "Main", name: "MF_Plain" }];
+      const done = converted() ? fs.readFileSync(mark, "utf8") : "";
+      const gone = (u) => done.includes(`-Module ${u.$ModuleName} -Name ${u.name} `);
+      if (type === "Microflows$Microflow") return mf.filter((u) => !gone(u));
+      if (type === "Microflows$Nanoflow") return mf.filter(gone).map((u) => ({ $ID: `n-${u.$ID}`, $ModuleName: u.$ModuleName, name: `NF_${u.name.slice(3)}` }));
+      return [];
+    };
+    ms = http.createServer((req, res) => {
+      const u = new URL(req.url, "http://x");
+      if (u.pathname === "/model/units") return res.end(JSON.stringify(units(u.searchParams.get("documentType"))));
+      if (u.pathname.startsWith("/model/unit/by-id/")) return res.end(JSON.stringify({ $ID: u.pathname.split("/").pop() }));
+      res.writeHead(404); res.end();
+    });
+    await new Promise((r) => ms.listen(0, "127.0.0.1", r));
+    const ws = path.join(tmp, "ws");
+    fs.mkdirSync(path.join(ws, "main"), { recursive: true }); fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
+    fs.mkdirSync(path.join(ws, ".claude"));
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Conv", mcpPort: 7799, studioProVersion: "11.12.6", autonomous: { app: "conv", reviewPort: 8898 } }));
+    fs.mkdirSync(path.join(ws, "work", "gate-1"), { recursive: true }); fs.mkdirSync(path.join(ws, "work", "plans"));
+    fs.writeFileSync(path.join(ws, "work", "gate-1", "T-9.json"), JSON.stringify({ approval: { answer: "approved-auto-approve", round: 1, at: "2026-11-19" } }));
+    fs.writeFileSync(path.join(ws, "work", "plans", "T-9.md"), "# plan\n");
+    const lad = path.join(tmp, "lad"); fs.mkdirSync(path.join(lad, "mendix-agentic"), { recursive: true });
+    fs.writeFileSync(path.join(lad, "mendix-agentic", "conv.model-token"), `${ms.address().port} tok`);
+    const env = { ...process.env, MENDIX_WORKSPACE: ws, MENDIX_TICKET: "T-9", LOCALAPPDATA: lad, FAKE_CONVERT_MARK: mark, PATH: `${bin}${path.delimiter}${process.env.PATH}` };
+    delete env.MENDIX_AUTONOMOUS_RUN;
+    const run = (q) => new Promise((resolve) => {
+      const c = spawn(process.execPath, [path.join(SCRIPTS, "convert.mjs"), q, "nanoflow"], { cwd: ws, env });
+      let out = "", err = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (err += d)); c.on("close", (status) => resolve({ status, out, err }));
+    });
+    const a = await run("Administration.MF_Probe");
+    assert.equal(a.status, 0, a.out + a.err);
+    const lines = a.out.trim().split(/\r?\n/);
+    const warn = /^WARNING: Administration is a Marketplace module \(version 4\.3\.2\): .*updating Administration from the Marketplace replaces its documents/;
+    assert.match(lines[0], warn, "before the convert");
+    assert.match(lines.at(-2), /^read back: Administration\.NF_Probe is a new nanoflow/);
+    assert.match(lines.at(-1), warn, "after the read-back");
+    assert.match(fs.readFileSync(mark, "utf8"), /convert-ui\.ps1 -App conv -Module Administration -Name MF_Probe -To nanoflow/);
+    fs.rmSync(mark);
+    const b = await run("Main.MF_Plain");
+    assert.equal(b.status, 0, b.out + b.err);
+    assert.doesNotMatch(b.out, /WARNING/);
+    assert.match(b.out, /read back: Main\.NF_Plain is a new nanoflow/);
+  } finally { ms?.close(); removeTemp(tmp); }
+});
+
+test("convert-flow.mjs prints the warning before converting and again after the read-back", () => {
   const flow = fs.readFileSync(path.join(PLUGIN, "skills/mendix-nanoflows/convert-flow.mjs"), "utf8");
   const main = flow.slice(flow.indexOf("async function main()"));
   const i = (src, t, from = 0) => { const n = src.indexOf(t, from); assert.ok(n >= 0, t); return n; };
   const first = i(main, "if (warning) console.log(warning);");
   assert.ok(first < i(main, "convert-ui.ps1"));
   assert.ok(i(main, "read back:") < i(main, "if (warning) console.log(warning);", first + 1));
-  const auto = fs.readFileSync(path.join(SCRIPTS, "convert.mjs"), "utf8");
-  assert.match(auto, /import \{ marketplaceWarning \} from "\.\.\/\.\.\/mendix-nanoflows\/convert-flow\.mjs";/);
-  const a1 = i(auto, "if (warning) console.log(warning);");
-  assert.ok(a1 < i(auto, `path.join(here, "convert-ui.ps1")`));
-  assert.ok(i(auto, "read back:") < i(auto, "if (warning) console.log(warning);", a1 + 1));
-  // the model service's module list carries fromAppStore and appStoreVersion (seen on 11.12.6)
-  assert.match(auto, /mods\.filter\(\(u\) => u\.fromAppStore\)\.map\(\(u\) => \[u\.name, u\.appStoreVersion \?\? ""\]\)/);
+});
+
+// the evidence's 1-before-fix-marketplace.txt showed the message twice ("... group) sit in a collapsed group)"): the
+// second copy was the error record's wrapped CategoryInfo. Only the lines before "At <file>" are the message now.
+test("psErrorText: a thrown message once, without the error record's wrapped context", { skip: !win && "Windows only", timeout: 60000 }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ps-error-"));
+  try {
+    const f = path.join(tmp, "t.ps1");
+    fs.writeFileSync(f, "try { throw \"Module row 'Administration' not found; is the App Explorer showing? (Marketplace modules sit in a collapsed group)\" } finally { }\n");
+    const r = spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", f], { encoding: "utf8", windowsHide: true });
+    assert.equal(psErrorText(r.stderr), "Module row 'Administration' not found; is the App Explorer showing? (Marketplace modules sit in a collapsed group)");
+  } finally { removeTemp(tmp); }
+  assert.equal(psErrorText("At C:\\x.ps1:1 char:1\r\n+ throw\r\nthe message\r\n"), "the message", "a bare At line first: as before");
+  assert.equal(psErrorText(""), "");
 });
