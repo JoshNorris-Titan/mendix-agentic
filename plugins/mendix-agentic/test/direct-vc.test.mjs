@@ -62,7 +62,8 @@ test("commit: a clean checkout level with the server passes; the message is chec
     assert.equal(ok.ok, true, ok.reason);
     assert.equal(ok.branch, "main");
     assert.equal(ok.head, git(w.app, "rev-parse", "HEAD"));
-    assert.deepEqual(ok.notes, []);
+    // the stand-in Demo.mpr isn't an app file, so the private-constant check (SPB-125) can only say it couldn't run
+    assert.deepEqual(ok.notes.filter((n) => !/couldn't check the private constants/.test(n)), []);
     assert.match(checkBefore({ handler: "vc_commit", payload: {}, project: w.project(), signIn: absent }).reason, /needs a message/);
     assert.match(checkBefore({ handler: "vc_commit", payload: { message: "-x" }, project: w.project(), signIn: absent }).reason, /dash/);
     assert.match(checkBefore({ handler: "vc_commit", payload: { message: "TT-1: built by Claude" }, project: w.project(), signIn: absent }).reason, /"Claude".*outward\.forbid/);
@@ -130,7 +131,7 @@ test("the sign-in box: showing is refused with nothing sent; a look that fails i
     assert.match(checkBefore({ ...p, signIn: present }).reason, /answer Studio Pro's sign-in box first/);
     const r = checkBefore({ ...p, signIn: () => ({ state: "failed", detail: "UI Automation failed" }) });
     assert.equal(r.ok, true);
-    assert.match(r.notes[0], /couldn't look for Studio Pro's sign-in box \(UI Automation failed\)/);
+    assert.ok(r.notes.some((n) => /couldn't look for Studio Pro's sign-in box \(UI Automation failed\)/.test(n)), r.notes.join("; "));
   } finally { w.done(); }
 });
 

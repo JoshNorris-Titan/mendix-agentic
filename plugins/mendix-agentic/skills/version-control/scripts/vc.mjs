@@ -37,6 +37,7 @@ import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs"
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { describeAfterSignIn, gitView, metSignIn, trackedChanges, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
 import { findSignInBox } from "../../../lib/sign-in-box.mjs";
+import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
@@ -207,6 +208,17 @@ function agentFiles(changed) {
   return changed.filter((f) => AGENT.some((s) => under(f, s) && !keptInCheckout(project, s)));
 }
 const forbidden = (msg) => findForbidden(msg, outwardRules(project));
+// SPB-125: a private constant with no value in the active run configuration is an error to Studio Pro (CE7159) that mx
+// check and check-all.mjs don't see, so its commit refuses with "the app has errors". Named here, before anything is
+// done (his ask is given back). A check that can't run is a note, never a refusal.
+// noteOnly: the commit goes over Studio Pro's connection (vc_commit, 11.17), where a refusal over errors is unproven:
+// the gaps are notes and the step goes ahead.
+function privateConstantsFirst(what, noteOnly) {
+  const r = checkPrivateConstants({ mpr, version: project.studioProVersion, noteOnly });
+  if (!r.checked) { console.log(`note: couldn't check the private constants (${r.reason}); going on`); return; }
+  if (r.refuse) refuse(`${r.lines.join("\n")}\nNothing was ${what}.`);
+  for (const l of r.lines.filter((x) => /^\s*note:/.test(x))) console.log(l.trim());
+}
 const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
 
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
@@ -233,6 +245,8 @@ if (step === "commit") {
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
   await settleMpr(mpr, { maxMs: 60_000 });
+  // read once the model has settled on disk
+  privateConstantsFirst("committed", !!conn && behind === 0);
   const files = changed.length;
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
   // the connection's own list of changes (its in-memory model too): nothing there and nothing on disk is nothing to commit
@@ -337,6 +351,7 @@ if (step === "commit") {
     const bad = forbidden(saveMsg);
     if (bad.length) refuse(`the commit made before the pull would say "${saveMsg}", and ${bad.map((w) => `"${w}"`).join(", ")} is forbidden by this project's outward.forbid; commit the changes yourself (vc.mjs commit), then pull`);
     await settleMpr(mpr, { maxMs: 60_000 });
+    privateConstantsFirst("committed and the pull didn't run", !!conn);
   }
   const both = mine0 > 0 || changed.length > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has work not on the server and the server has ${theirs} new commit(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
