@@ -66,7 +66,11 @@ test("savedState: 11.12.2 refuses unsaved writes; every version gets a NOTE that
   }
   const r = savedState("11.12.2", ["Main.ACT_X", "Main.Order_Edit"]);
   assert.equal(r.ok, false);
-  assert.match(r.note, /^NOT SAVED: Main\.ACT_X, Main\.Order_Edit written since the last save; on 11\.12\.2 .*save-app\.ps1/);
+  assert.match(r.note, /^NOT SAVED: Main\.ACT_X, Main\.Order_Edit written since the last confirmed save; on 11\.12\.2 .*save-app\.ps1/);
+  // the caller's confirmation skips it, and says so
+  const c = savedState("11.12.2", ["Main.ACT_X"], true);
+  assert.equal(c.ok, true);
+  assert.match(c.note, /the unsaved guard was skipped \(--saved-confirmed\)/);
   for (const unsaved of [[], null]) {
     const n = savedState("11.12.2", unsaved);
     assert.equal(n.ok, true);
@@ -148,38 +152,101 @@ test("mx-check.mjs UNKNOWN shows mx's ERROR line (an unsupported .mpr version)",
   } finally { s.done(); }
 });
 
-// review of 4d9ad7fd: the unsaved guard goes through the hooks' ledger, and a failed save-app.ps1 attempt (saved: false)
-// doesn't count as a save here (hooks/lib.mjs summary() does count it, for the after-write note)
-test("mx-check.mjs on 11.12.2: an unsaved write is NOT SAVED, still after a failed save attempt; a real save runs", () => {
+// reviews of 4d9ad7fd and 56dcab9f: on a version whose writes wait for a save, the guard reads the hooks' write log and
+// counts only a save-app.ps1 attempt that saved (saved: true) after the last write. A failed attempt (saved: false) and
+// the .mpr's own time (moved by a later create or a checkout, C1/C2 of the review's probe) don't count; writes marked
+// failed or refused are skipped (A3); --saved-confirmed is the documented way out when there is nothing to save (A1/A2).
+test("mx-check.mjs on 11.12.2: the unsaved guard counts only a confirmed save after the last write", () => {
   const s = setup("11.12.2", CLEAN, 0);
   try {
     const mpr = path.join(s.ws, "main", "App.mpr");
     const now = Date.now();
-    fs.utimesSync(mpr, new Date(now - 60000), new Date(now - 60000));
+    fs.utimesSync(mpr, new Date(now - 120000), new Date(now - 120000));
     const state = path.join(s.ws, ".claude", "state");
+    // no .claude/state yet: a run reads it without creating it
+    assert.equal(s.run().status, 0);
+    assert.equal(fs.existsSync(state), false, "a read-only run created .claude/state");
     fs.mkdirSync(state, { recursive: true });
-    fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ pending: {}, parked: {}, writes: [{ at: now - 30000, name: "Main.ACT_Save", toolUseId: "t1" }] }));
+    const ledger = (writes) => fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ pending: {}, parked: {}, writes }));
+    ledger([{ at: now - 60000, name: "Main.ACT_Save", toolUseId: "t1" }]);
     let r = s.run();
     assert.equal(r.status, 2, r.stdout);
-    assert.match(r.stdout, /^NOT SAVED: Main\.ACT_Save written since the last save; on 11\.12\.2/m);
+    assert.match(r.stdout, /^NOT SAVED: Main\.ACT_Save written since the last confirmed save; on 11\.12\.2 .*--saved-confirmed/m);
     assert.doesNotMatch(r.stdout, /^MX {8}/m, "mx never ran");
+    // C2: the .mpr's time moving (a later create, a checkout, a touch) doesn't clear it
+    fs.utimesSync(mpr, new Date(now - 1000), new Date(now - 1000));
+    r = s.run();
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^NOT SAVED: Main\.ACT_Save/m);
     // a save attempt that didn't save (save-app.ps1 exit 2 writes saved: false): still not saved
     fs.writeFileSync(path.join(state, "save-attempt.json"), "\uFEFF" + JSON.stringify({ at: now - 10000, saved: false }));
     r = s.run();
     assert.equal(r.status, 2, r.stdout);
     assert.match(r.stdout, /^NOT SAVED: Main\.ACT_Save/m);
     // the hooks' own summary() treats that attempt as covering the write (so the after-write note stops): the guard here doesn't
-    const { summary } = await_lib;
-    assert.deepEqual(summary(s.ws, { checkoutDir: path.join(s.ws, "main"), studioProVersion: "11.12.2" }).unsavedNames, []);
-    // a save attempt that saved: it runs
+    assert.deepEqual(await_lib.summary(s.ws, { checkoutDir: path.join(s.ws, "main"), studioProVersion: "11.12.2" }).unsavedNames, []);
+    // A1/A2's way out: save-app.ps1 found Save All greyed out (nothing to save), so the run confirms it
+    r = s.run(undefined, ["--saved-confirmed"]);
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /^NOTE: this checked the saved model only: the unsaved guard was skipped \(--saved-confirmed\)/m);
+    // a save attempt that saved, after the write: it runs
     fs.writeFileSync(path.join(state, "save-attempt.json"), JSON.stringify({ at: now - 10000, saved: true }));
     r = s.run();
     assert.equal(r.status, 0, r.stdout);
     assert.match(r.stdout, /^CLEAN /m);
-    // and with no attempt, a .mpr written after the write (a save by hand): it runs
+    // a write after that save: not saved again
+    ledger([{ at: now - 60000, name: "Main.ACT_Save", toolUseId: "t1" }, { at: now - 5000, name: "Main.Order_Edit", toolUseId: "t2" }]);
+    r = s.run();
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^NOT SAVED: Main\.Order_Edit written/m);
+    // A3: writes marked failed (after-tool.mjs) or refused by a hook changed nothing: skipped
     fs.rmSync(path.join(state, "save-attempt.json"));
-    fs.utimesSync(mpr, new Date(now), new Date(now));
+    ledger([{ at: now - 60000, name: "Main.ACT_Bad", toolUseId: "t3", failed: true }, { at: now - 50000, name: "Main.ACT_No", toolUseId: "t4" }]);
+    fs.writeFileSync(path.join(state, "refused.log"), "t4\n");
     assert.equal(s.run().status, 0);
+    fs.appendFileSync(path.join(state, "refused.log"), "-t4\n"); // taken back: it ran
+    assert.match(s.run().stdout, /^NOT SAVED: Main\.ACT_No written/m);
+  } finally { s.done(); }
+});
+
+// review of 56dcab9f (B): turning on OQL v2 is a ped_update_document on Settings$ProjectSettings with no documentName.
+// documentsWritten still leaves it out (no error check can name it, so it owes none, and builder-scope is unchanged),
+// but before-write.mjs puts it in the write log as "(project) Settings$ProjectSettings", so the guard sees it.
+test("a project-level update (no documentName) reaches the write log, owes no check, and mx-check sees it unsaved on 11.12.2", async () => {
+  const s = setup("11.12.2", CLEAN, 0);
+  try {
+    const input = { documentType: "Settings$ProjectSettings", patch: { useOQLVersion2: true } };
+    assert.deepEqual(await_lib.documentsWritten("mcp__mendix__ped_update_document", input), []);
+    assert.deepEqual(await_lib.projectLevelWrites("mcp__mendix__ped_update_document", input), [{ name: "(project) Settings$ProjectSettings" }]);
+    assert.deepEqual(await_lib.projectLevelWrites("mcp__mendix__ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_X" }), []);
+    assert.deepEqual(await_lib.projectLevelWrites("mcp__mendix__ped_create_document", { documents: [] }), []);
+    const { recordWrite } = await import(new URL("../hooks/before-write.mjs", import.meta.url).href);
+    const had = process.env.CLAUDE_PROJECT_DIR;
+    process.env.CLAUDE_PROJECT_DIR = s.ws; // the hook writes the ledger of CLAUDE_PROJECT_DIR: this workspace, not the real one
+    try { recordWrite({ tool_name: "mcp__mendix__ped_update_document", tool_input: input, tool_use_id: "oql", cwd: s.ws }); }
+    finally { if (had === undefined) delete process.env.CLAUDE_PROJECT_DIR; else process.env.CLAUDE_PROJECT_DIR = had; }
+    const led = JSON.parse(fs.readFileSync(path.join(s.ws, ".claude", "state", "ledger.json"), "utf8"));
+    assert.deepEqual(led.pending, {}, "owes no error check");
+    assert.equal(led.writes.length, 1);
+    assert.equal(led.writes[0].name, "(project) Settings$ProjectSettings");
+    assert.equal(led.writes[0].toolUseId, "oql");
+    const r = s.run();
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^NOT SAVED: \(project\) Settings\$ProjectSettings written since the last confirmed save/m);
+    // the after-write note's own reckoning names it too
+    assert.ok(await_lib.summary(s.ws, { checkoutDir: path.join(s.ws, "main"), studioProVersion: "11.12.2" }).unsavedNames.includes("(project) Settings$ProjectSettings"));
+  } finally { s.done(); }
+});
+
+test("mx-check.mjs: an mx.exe that can't start is MX FAILED, exit 2", () => {
+  const s = setup("11.12.6", CLEAN, 0);
+  try {
+    const bad = path.join(s.ws, "mx.exe");
+    fs.writeFileSync(bad, "");
+    const r = s.run({ MENDIX_MX: bad });
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^MX FAILED: .*mx\.exe couldn't be run/m);
+    assert.doesNotMatch(r.stdout, /^CLEAN/m);
   } finally { s.done(); }
 });
 
@@ -203,15 +270,20 @@ test("the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep
   assert.match(sect, /is `mx check` on the saved model/);
   assert.match(sect, /scripts\/mx-check\.mjs"/);
   assert.ok(sect.indexOf("mx-check.mjs") < sect.indexOf("read-unit.mjs"), "mx-check.mjs comes before the sweep");
-  assert.match(sect, /\*\*Only when `mx-check\.mjs` can't run\*\* \(it says `MX MISSING` or `MX FAILED`, or the installed suite doesn't have it\s+yet: from the starter, `suite\.mjs` answers `REFUSED`\)/);
+  assert.match(sect, /\*\*Only when `mx-check\.mjs` can't run\*\* \(it says `MX MISSING`, `MX FAILED`, `UNKNOWN` with the versions matching,\s+or `NOT SAVED` after a `save-app\.ps1` "not confirmed" that isn't the greyed-out Save All, or the installed suite\s+doesn't have it yet: from the starter, `suite\.mjs` answers `REFUSED`\)/);
+  // NOT SAVED's way out, and what UNKNOWN means (review of 56dcab9f)
+  assert.match(sect, /If `save-app\.ps1` answers `not confirmed` because File > Save All is greyed out \(nothing unsaved\),\s+run `mx-check\.mjs --saved-confirmed`/);
+  assert.match(sect, /The\s+`\.mpr`'s own time doesn't count/);
+  assert.match(sect, /`UNKNOWN`: check that `studioProVersion` \(and `MENDIX_MX`, when set\) is the version that last saved the app/);
   assert.match(sect, /`CLEAN` \(exit 0\) is the whole \*\*saved\*\* model clean, nothing more/);
   assert.match(sect, /Josh's own unsaved hand edits included, on 11\.12\.6\s+too/);
   assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /on 11\.12\.x, `mx check` on the saved model through\s+`scripts\/mx-check\.mjs`, not a sweep of every document/);
   const runbook = read("skills/release-runbook/SKILL.md");
   assert.match(runbook, /on 11\.12\.x, which has no\s+whole-app form over the connection, `mx check` on the checkout instead/);
-  assert.match(runbook, /\| Whole-app error check \| `ped_check_errors` \(11\.15\.x\) or `mx-check\.mjs` \(11\.12\.x\)/);
+  assert.match(runbook, /\| Whole-app error check \| `ped_check_errors` \(11\.15\.x\), `mx-check\.mjs` \(11\.12\.x\) or the shape another version's input schema asks for/);
   assert.doesNotMatch(runbook, /^- `ped_check_errors` over the whole app\.$/m);
-  assert.match(read("skills/release-runbook/reference/runbook-data.md"), /`mx-check\.mjs` on 11\.12\.x\): any\s+error is a step/);
+  assert.match(read("skills/release-runbook/reference/runbook-data.md"), /`mx-check\.mjs` on 11\.12\.x, on\s+another version the whole-app shape its input schema asks for, 11\.17\.x's `check-errors` with neither filter\):\s+any error is a step/);
+  assert.match(runbook, /on another version \(11\.17\.x, or\s+none set\), the whole-app shape its input schema asks for/);
   assert.match(read("skills/studio-pro-authoring/reference/scripts.md"), /^## mx-check\.mjs: the whole-app error check from disk$/m);
   // the outputs the docs name are ones the script prints
   const script = fs.readFileSync(SCRIPT, "utf8");

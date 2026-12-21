@@ -1,6 +1,7 @@
 // Part of pre-write.mjs (PreToolUse on Studio Pro write tools); runs on its own too, for the tests.
 //
-// 1. Records the documents this write touches in the ledger BEFORE the write is sent. A
+// 1. Records the documents this write touches in the ledger BEFORE the write is sent (a project-level update, with no
+//    document name, in the write log only: it owes no error check, but it can wait for a save). A
 //    write that hits the 30 s connection timeout reports as a failure but still lands, so
 //    recording only after success would miss exactly the risky case.
 // 2. Takes a restore point of the Mendix checkout with `git stash create`, which captures
@@ -11,7 +12,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, isMain, isModelWrite, MCP_PREFIX } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, projectLevelWrites, recordLogOnly, isMain, isModelWrite, MCP_PREFIX } from "./lib.mjs";
 
 export function recordWrite(event) {
   const toolName = String(event.tool_name || "");
@@ -22,6 +23,8 @@ export function recordWrite(event) {
   const now = Date.now();
   try {
     recordWrites(dir, event, documentsWritten(toolName, event.tool_input), now);
+    // a project-level update (no documentName): in the write log only, owing no check (SPB-075)
+    recordLogOnly(dir, event, projectLevelWrites(toolName, event.tool_input), now);
   } catch (e) {
     process.stderr.write(`before-write: ledger not updated (${e.message})\n`);
   }

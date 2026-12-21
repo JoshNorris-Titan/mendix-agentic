@@ -66,14 +66,21 @@ events, module security). It needs no connection and works while Studio Pro has 
 (Update all widgets); anything else (exit 2) is not a pass. It reads the **saved** model only, on every
 version: an edit not yet saved in Studio Pro isn't in it (Josh's own unsaved hand edits included, on 11.12.6
 too), so save everything first. On 11.12.6 every connection write is on disk; on 11.12.2 an update waits for a
-save, so it refuses (`NOT SAVED`) while the hooks' ledger shows a connection write after the last save (the
-`.mpr`'s time, or a `save-app.ps1` attempt that really saved; save with `skills/autonomous/scripts/save-app.ps1`
-first). That guard sees only connection writes the hooks recorded, not script or hand edits, so passing it is
-no proof the model is saved; the script's `NOTE` line says so on every version. A known gap: a private constant with no value entered is not an `mx check` error,
+save, so it refuses (`NOT SAVED`) while the hooks' write log holds a connection write (a project-level one with no
+document name included, such as turning on OQL v2) made after the last `save-app.ps1` attempt that saved. The
+`.mpr`'s own time doesn't count (a later create or a checkout moves it while an update is still unsaved), nor does
+a failed attempt. Save with `skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>\.claude\state`
+and run it again. If `save-app.ps1` answers `not confirmed` because File > Save All is greyed out (nothing unsaved),
+run `mx-check.mjs --saved-confirmed`; any other `not confirmed`, use the fallback below; never pass
+`--saved-confirmed` otherwise. That guard sees only connection writes the hooks recorded, not script or hand
+edits, so passing it is no proof the model is saved; the script's `NOTE` line says so on every version.
+`UNKNOWN`: check that `studioProVersion` (and `MENDIX_MX`, when set) is the version that last saved the app,
+since `mx` can't read another version's `.mpr`; if they match, use the fallback below. A known gap: a private constant with no value entered is not an `mx check` error,
 though Studio Pro's commit check counts it as one (`version-control`).
 
-**Only when `mx-check.mjs` can't run** (it says `MX MISSING` or `MX FAILED`, or the installed suite doesn't have it
-yet: from the starter, `suite.mjs` answers `REFUSED`), fall back to naming every
+**Only when `mx-check.mjs` can't run** (it says `MX MISSING`, `MX FAILED`, `UNKNOWN` with the versions matching,
+or `NOT SAVED` after a `save-app.ps1` "not confirmed" that isn't the greyed-out Save All, or the installed suite
+doesn't have it yet: from the starter, `suite.mjs` answers `REFUSED`), fall back to the live model, naming every
 document, as the starter's *The whole-app error check* (`new-mendix-project/reference/manual-steps.md`)
 does: for each module `list_modules` shows (except `System`), list its documents from disk
 (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/read-unit.mjs" --list <Module>`; on 11.12.6

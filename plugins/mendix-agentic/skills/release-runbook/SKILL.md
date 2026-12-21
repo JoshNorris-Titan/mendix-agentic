@@ -70,7 +70,9 @@ Read `facts.json` → `notes` first; each note is either a phase 1 step or a que
 Over the Studio Pro connection, read-only (Studio Pro on the To commit; if it is on another commit,
 say so in the footer):
 
-- The whole-app error check: `ped_check_errors` with no filter (`{}`) on 11.15.x; on 11.12.x, which has no
+- The whole-app error check: `ped_check_errors` with no filter (`{}`) on 11.15.x; on another version (11.17.x, or
+  none set), the whole-app shape its input schema asks for (11.17.x: `(check-errors)` with neither filter, through
+  `lisp_run_script`, `studio-pro-authoring/reference/studio-pro-11.17.md`); on 11.12.x, which has no
   whole-app form over the connection, `mx check` on the checkout instead
   (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/mx-check.mjs"`, read-only, about 10 s, Studio Pro
   may stay open), never a sweep of every document (`studio-pro-authoring/reference/expressions-and-errors.md`,
@@ -116,6 +118,6 @@ Quiet mode: two numbered lists.
 | Production read | `facts.json` has the production environment and its package version |
 | Deployed commit found | `facts.deployed.commit` is set, or Josh gave `--from` |
 | Register compared | `facts.portal` has an entry per environment with no `error` |
-| Whole-app error check | `ped_check_errors` (11.15.x) or `mx-check.mjs` (11.12.x) reports no errors, or each error is a phase 1 step |
+| Whole-app error check | `ped_check_errors` (11.15.x), `mx-check.mjs` (11.12.x) or the shape another version's input schema asks for (11.17.x: `check-errors` with neither filter) reports no errors, or each error is a phase 1 step |
 | Destructive work covered | every destructive migration has a backup step before deploy and a callout |
 | Page written | `write-runbook.mjs` printed the path and the page opened |

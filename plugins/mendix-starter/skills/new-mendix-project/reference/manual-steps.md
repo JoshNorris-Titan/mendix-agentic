@@ -92,14 +92,22 @@ the starter means this. The form depends on the version; read `ped_check_errors`
   isn't in it, Josh's own included (on 11.12.6 too), so everything must be saved first (Josh confirms
   his Sitting B work is saved before the final pass). `ERRORS n` (exit 1) lists every error with its code; it
   names B3 for `CE0066` (entity access out of date) and B4 for `CE0463` (a widget's definition
-  changed). Exit 2 is not a pass: read its line. `NOT SAVED` means a connection write on this Studio Pro
-  version isn't on disk yet: save (`skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr>`, never ask Josh),
-  then run it again. That guard sees only the connection writes the hooks recorded, not script or hand
-  edits, so its silence doesn't prove the model is saved; the script's `NOTE` line says so. It covers every document, layouts, snippets, nanoflows and scheduled events
+  changed). Exit 2 is not a pass: read its line. `NOT SAVED` (11.12.2) means a connection write the hooks
+  recorded, a project-level one such as a settings change included, came after the last save
+  `save-app.ps1` confirmed: save (`skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir
+  <workspace>\.claude\state`, never ask Josh), then run it again. If `save-app.ps1` answers `not confirmed`
+  because File > Save All is greyed out (nothing unsaved), run `mx-check.mjs --saved-confirmed`; any other
+  `not confirmed`, use the fallback below. Never pass `--saved-confirmed` otherwise. That guard sees only
+  the connection writes the hooks recorded, not script or hand edits, so its silence doesn't prove the
+  model is saved; the script's `NOTE` line says so. `UNKNOWN`: check that `studioProVersion` (and
+  `MENDIX_MX`, when set) is the version that last saved the app, since `mx` can't read another
+  version's `.mpr`; if they match, use the fallback below. It covers every document, layouts, snippets, nanoflows and scheduled events
   included, needs no connection, and works while Studio Pro has the app open.
 
-  **Only when it can't run** (`MX MISSING`, `MX FAILED`, or `suite.mjs` answering `REFUSED` because the
-  installed suite has no `mx-check.mjs` yet): name every document over the connection.
+  **Only when it can't run** (`MX MISSING`, `MX FAILED`, `UNKNOWN` with the versions matching, `NOT SAVED`
+  after a `save-app.ps1` "not confirmed" that isn't the greyed-out Save All, or `suite.mjs` answering
+  `REFUSED` because the installed suite has no `mx-check.mjs` yet): name every document over the
+  connection, which checks the live model, saved or not.
   For each module `list_modules` shows (except `System`),
   list its documents from disk (on 11.12.6 disk matches the model after every write):
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --list <Module>`.
