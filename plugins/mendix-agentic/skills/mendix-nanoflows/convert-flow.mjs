@@ -7,6 +7,8 @@
 //   4. runs convert-ui.ps1 -Mpr; Studio Pro's "usages can't be replaced" warning is never answered with Convert:
 //      its Show usages is pressed, the usages are printed as "USAGE: ..." and this exits 3 with nothing converted
 //   5. saves again and reads back: a new flow of the new kind with the new name, and the old one gone
+// A flow in a Marketplace module converts like any other (SPB-034; convert-ui.ps1 searches the App Explorer, which opens
+// the collapsed "Marketplace modules" group), but a WARNING line says the change is lost when the module is updated.
 // Exit 0 converted and confirmed · 1 refused or failed (the message says which, and whether the model changed)
 // · 3 usages warning (nothing converted). Studio Pro swaps an MF_/NF_ prefix; any other name is kept.
 // Usage: node convert-flow.mjs --app-dir <app folder> <Module.Flow> microflow|nanoflow
@@ -47,7 +49,24 @@ export function plan(flows, qname, to) {
   return { src, module, name, newName, from };
 }
 
-// every microflow and nanoflow in the saved model, with its module, plus the module names
+// The warning printed before and after converting a flow in a Marketplace module (SPB-034): the module's own copy
+// changes, and updating the module from the Marketplace replaces its documents, undoing it. null for any other module.
+export function marketplaceWarning(module, marketplace) {
+  if (!marketplace || !Object.hasOwn(marketplace, module)) return null;
+  const v = marketplace[module];
+  return `WARNING: ${module} is a Marketplace module${v ? ` (version ${v})` : ""}: this conversion changes the module's own copy, ` +
+    `and updating ${module} from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.`;
+}
+
+// the Marketplace modules among decoded units, { name: version }: a module unit with FromAppStore set
+export function marketplaceModules(units) {
+  const out = {};
+  for (const u of units) if ((u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") && u.FromAppStore) out[u.Name] = u.AppStoreVersion || "";
+  return out;
+}
+
+// every microflow and nanoflow in the saved model, with its module, plus the module names and the Marketplace
+// modules (marketplaceModules)
 export async function readFlows(dir) {
   const root = path.join(dir, "mprcontents");
   if (!fs.existsSync(root)) throw new Error(`${dir} has no mprcontents folder: not an MPR v2 app folder`);
@@ -72,7 +91,7 @@ export async function readFlows(dir) {
     if (u.$Type === TYPE.microflow || u.$Type === TYPE.nanoflow) flows.push({ id, type: u.$Type, module: moduleOf(id), name: u.Name });
     else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") modules.push(u.Name);
   }
-  return { flows, modules };
+  return { flows, modules, marketplace: marketplaceModules(units.values()) };
 }
 
 function findMpr(dir) {
@@ -91,8 +110,9 @@ async function main() {
   const { dir, qname, to } = parseArgs(process.argv.slice(2));
   const mpr = findMpr(dir);
   console.log(save(mpr));
-  const { flows, modules } = await readFlows(dir);
+  const { flows, modules, marketplace } = await readFlows(dir);
   const p = plan(flows, qname, to);
+  const warning = marketplaceWarning(p.module, marketplace);
   if (to === "microflow") {
     // the scan matches by name only, so judge just this flow's own unit (a same-named nanoflow in another module must not refuse it)
     const r = spawnSync("python", [path.join(here, "scan-nanoflows.py"), "--project", dir, "--name", p.name, "--json"], { encoding: "utf8" });
@@ -101,6 +121,7 @@ async function main() {
     if (!mine) throw new Error(`scan-nanoflows.py didn't report ${qname} (${p.src.id}); not converting unchecked`);
     if (mine.blockers?.length) throw new Error(`REFUSED: ${qname} holds a nanoflow-only activity (${mine.blockers.join(", ")}); use the skill's Path C`);
   }
+  if (warning) console.log(warning);
   const before = new Set(flows.map((f) => f.id));
   const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"),
     "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(",")], { encoding: "utf8" });
@@ -124,6 +145,7 @@ async function main() {
   }
   if (!made || !gone) throw new Error(`after the convert: a new ${to} ${p.module}.${p.newName} ${made ? "exists" : "is MISSING"}; the old ${p.from} ${gone ? "is gone" : "is STILL THERE"}`);
   console.log(`read back: ${p.module}.${p.newName} is a new ${to} (${made.id}); the ${p.from} ${qname} is gone`);
+  if (warning) console.log(warning);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,13 +1,15 @@
 // Converts a microflow to a nanoflow or back with Studio Pro's own command (convert-ui.ps1), the one step here
 // with no model route, then reads the model back: a flow of the new kind that wasn't there before must exist with
 // the expected name (Studio Pro swaps an MF_/NF_ prefix), and the old one must be gone. Refuses to report success
-// otherwise. Gate 3 must be open; convert-ui.ps1 checks it too.
+// otherwise. Gate 3 must be open; convert-ui.ps1 checks it too. A flow in a Marketplace module converts too (SPB-034),
+// with a WARNING line before and after: updating the module from the Marketplace undoes the conversion.
 // Usage: node convert.mjs [--app <app>] <Module.Flow> microflow|nanoflow
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeGate } from "./approvals.mjs";
 import { model } from "./model.mjs";
+import { marketplaceWarning } from "../../mendix-nanoflows/convert-flow.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -28,7 +30,11 @@ try {
   // a flow of the new kind with the new name may already exist; then Studio Pro would pick another name, so refuse
   const existing = new Set((await m.list(TYPE[to])).map((u) => u.$ID));
   if ((await m.list(TYPE[to])).some((u) => u.$ModuleName === mod && u.name === newName)) throw new Error(`a ${to} ${mod}.${newName} already exists`);
-  const modules = (await m.list("Projects$Module")).map((u) => u.name).join(",");
+  const mods = await m.list("Projects$Module");
+  const modules = mods.map((u) => u.name).join(",");
+  // the model service lists a module's fromAppStore and appStoreVersion (seen on 11.12.6)
+  const warning = marketplaceWarning(mod, Object.fromEntries(mods.filter((u) => u.fromAppStore).map((u) => [u.name, u.appStoreVersion ?? ""])));
+  if (warning) console.log(warning);
   let out;
   try {
     out = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "convert-ui.ps1"),
@@ -48,4 +54,5 @@ try {
   }
   if (!made || !gone) throw new Error(`after the convert: a new ${to} ${mod}.${newName} ${made ? "exists" : "is MISSING"}; the old ${from} ${gone ? "is gone" : "is STILL THERE"}`);
   console.log(`read back: ${mod}.${newName} is a new ${to} (${made.$ID}); the ${from} ${qname} is gone`);
+  if (warning) console.log(warning);
 } catch (e) { console.error(e.message); process.exit(1); }

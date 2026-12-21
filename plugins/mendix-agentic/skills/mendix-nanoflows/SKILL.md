@@ -56,7 +56,15 @@ refuses: Path C), presses Convert, saves again and reads the saved model back. E
 |---|---|---|
 | 0 | converted, and the read-back confirms the new flow exists and the old one is gone | carry on |
 | 3 | Studio Pro warned that some usages can't be re-pointed. It pressed **Show usages**, never Convert; each usage is printed as `USAGE: ...` and **nothing was converted** | stop, give Josh the usage list, ask how to handle them |
-| 1 | refused, or failed (the message says which; "the convert was invoked" means check the model before retrying) | if it couldn't reach Studio Pro or the App Explorer (not open, a Marketplace module in a collapsed group), fall back to asking Josh to right-click; otherwise report it |
+| 1 | refused, or failed (the message says which; "the convert was invoked" means check the model before retrying) | if it couldn't reach Studio Pro or the App Explorer (not open, the row not found), fall back to asking Josh to right-click; otherwise report it |
+
+It finds the document with the App Explorer's own search box (put back as it was afterwards),
+which opens every closed group and folder on the way, so a flow in a **Marketplace module**
+(under the App's closed *Marketplace modules* group) or a closed folder converts like any
+other (SPB-034). For a Marketplace module it prints a `WARNING:` line before and after: the
+conversion changes the module's own copy, and updating the module from the Marketplace replaces
+its documents and undoes it. Pass that warning on to Josh in your report, and record the
+conversion so it can be redone after an update.
 
 Studio Pro swaps an `MF_`/`NF_` prefix when it converts (`MF_Save` becomes `NF_Save`); any
 other name is kept. No confirmation from Josh is needed per conversion: the approved ticket
@@ -212,10 +220,11 @@ way a microflow should look":
   network round-trip. Adding a retrieve inside a loop is much more expensive here than the
   same edit in a microflow.
 
-**Module scope.** Only user-writable modules. A large share of the nanoflows in a mature app
+**Module scope.** Edit only user-writable modules. A large share of the nanoflows in a mature app
 belong to Marketplace modules — half of them (43 of 86) in the project this was built against.
-PED refuses to write those, and converting a Marketplace document is a change you would lose
-on the next module upgrade.
+PED refuses to write those, so Paths A and B can't edit them. `convert-flow.mjs` can convert one
+(SPB-034), but the conversion is lost on the next module upgrade (its `WARNING:` line says so), so
+convert a Marketplace flow only when the ticket asks for that flow to change kind.
 
 ## Verification summary
 

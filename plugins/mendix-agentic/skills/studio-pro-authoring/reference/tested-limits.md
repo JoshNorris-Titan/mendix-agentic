@@ -155,6 +155,23 @@ On `tt-proof` (a Titan Time copy, 11.12.2), module `ZZ_SaveTest`, with `mx check
 | **Does a write save itself?** | **The create does, the updates after it don't.** After `ped_create_document` the `.mpr` time moved; after `ped_update_document` it didn't, the model service read the change but `mx check` saw `CE0008 No action defined`. `save-app.ps1` saved it (confirmed by the `.mpr` time) and `mx check` went to 0 errors. So `writesSaveThemselves("11.12.2")` stays false. |
 | A queued call built by `mf-build.mjs` (with and without a retry), sent over the connection, then saved | Passes on 11.12.2, 11.12.6 and 11.15.0. |
 
+## Converting a flow in a Marketplace module on 11.12.6 (SPB-034, 2026-12-21)
+
+The throwaway on studio-box-2 (Studio Pro 11.12.6), a test microflow put in the Marketplace module `Administration`
+(version 4.3.2, in its folder `User Management/User`) and another in `MyFirstModule`, both removed afterwards.
+Evidence: `planning/reviews/SPB-034-evidence/`.
+
+| What | Result |
+|---|---|
+| Where Marketplace modules are in the App Explorer | Under the App's own row (`App 'SPB Throwaway'`), in a **Marketplace modules** group, after Settings, Security, Navigation, System texts, Maia and Styling. With the App's row closed, neither the group nor its modules have a row at all, so `convert-ui.ps1` before SPB-034 failed "Module row 'Administration' not found" and `convert-flow.mjs` fell back to asking Josh (`1-before-fix-marketplace.txt`). |
+| The rows' expand buttons | A Toggle pattern only: toggling it through UI Automation flips the button's state and arrow but **doesn't open the row** (the rows below don't appear), and the arrow's image id stays `ExpandPath` open or closed, so a row still doesn't say whether it's open (as SPB-063 found). Clicking the row and pressing Right does open it. |
+| **The App Explorer's search box** (AutomationId `SearchBox`, the Value pattern's SetValue, no keys) | Shows every row whose name contains the text, with all its ancestors **opened**: the App's row, Marketplace modules, the module and its folders. Emptying it shows the whole tree again, those rows usually still open (after a convert the tree was once shown closed again). The box sits in the App Explorer's own tool window; other panes have boxes of the same id, so it is found from a row upwards, never by a search of the main window. |
+| Row icons | Each row has an Image whose automation id is its kind: `Project`, `ModuleImported` (the group and a Marketplace module), `ModuleResource` (an ordinary module), `Folder`, `Microflow`, `Nanoflow`. A search shows folders on the way down, so a folder named as the flow is passed over by its `Folder` icon. |
+| **Since SPB-034** `convert-flow.mjs` on the Marketplace flow, App Explorer collapsed first (Collapse All) | Converted to a nanoflow and back with no click from Josh; each read-back confirmed (`2-marketplace-to-nanoflow.txt`, `3-marketplace-back-to-microflow.txt`). A `WARNING:` line before and after names the module and its version and says an update from the Marketplace undoes the conversion. The ordinary module round trip still works, and text already in the search box (`ZZ_H`) was given back (`4-ordinary-module-round-trip.txt`). |
+| After each convert | Studio Pro opens the new flow in an editor tab with its "add an activity" list showing on the flow's line; nothing is pressed in it and the next convert and save went through with it open. |
+| Time | About 30 s for `convert-ui.ps1` (the search took about 16 s of it); one run waited more than 3 minutes before it went on, which didn't repeat (`5-timing.txt`). |
+| Not tried | 11.12.2, 11.15.0 and 11.17.0 (where the App Explorer may be laid out otherwise: with no search box the script falls back to opening the module's row, as before); a hands-off `convert.mjs` run (its warning is checked in tests only). |
+
 ## Copied checkouts need a git remote (SPB-023, 2026-11-16)
 
 | Version | What | Result |
