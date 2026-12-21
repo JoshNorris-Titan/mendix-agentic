@@ -9,10 +9,14 @@
 # ancestors; emptying the box shows the tree again with them still open.
 # -Tree folder-module: module Admin holds a folder named "Reporting" (the name of another module) with its own MF_Export,
 #   before the module Reporting and its MF_Export (the review's case: a folder named after a module isn't the module).
+# -Tree many: 15 Marketplace modules, each with an MF_Probe, ahead of Administration and its MF_Probe, so a search for
+#   MF_Probe shows Administration below the first screen of results (the second review's case).
 # -SearchFindsNothing: a search shows no rows at all (a search that doesn't bring the document up).
+# A third pane ("Find Results"), after the App Explorer, has a grid of its own with a row named MF_Stray: the App
+# Explorer's rows are its grid's only, never another pane's.
 # -Open: ids of rows open from the start (e.g. main: module Main's documents have rows without a search).
 # Nothing is activated. Writes "<pid> <main hwnd>" and a newline to -Info once shown; closes itself after -LifeSec.
-param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [ValidateSet('marketplace', 'folder-module')][string]$Tree = 'marketplace',
+param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [ValidateSet('marketplace', 'folder-module', 'many')][string]$Tree = 'marketplace',
       [switch]$SearchFindsNothing, [string[]]$Open = @())
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 Add-Type -TypeDefinition @'
@@ -24,11 +28,12 @@ public class AxRow {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Stand-in Studio Pro" Width="560" Height="520" Left="20" Top="20" WindowStartupLocation="Manual" ShowActivated="False">
-  <DockPanel>
-    <GroupBox DockPanel.Dock="Left" Header="Toolbox" Width="150" AutomationProperties.Name="Toolbox">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="130" /><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+    <GroupBox Grid.Column="0" Header="Toolbox" AutomationProperties.Name="Toolbox">
       <TextBox x:Name="OtherSearch" AutomationProperties.AutomationId="SearchBox" AutomationProperties.HelpText="toolbox" />
     </GroupBox>
-    <GroupBox Header="App Explorer" AutomationProperties.Name="App Explorer">
+    <GroupBox Grid.Column="1" Header="App Explorer" AutomationProperties.Name="App Explorer">
       <DockPanel>
         <TextBox x:Name="Search" DockPanel.Dock="Top" AutomationProperties.AutomationId="SearchBox" AutomationProperties.HelpText="explorer" />
         <DataGrid x:Name="Grid" AutoGenerateColumns="False" HeadersVisibility="None" IsReadOnly="True" CanUserAddRows="False">
@@ -50,13 +55,42 @@ $xaml = @'
         </DataGrid>
       </DockPanel>
     </GroupBox>
-  </DockPanel>
+    <GroupBox Grid.Column="2" Header="Find Results" AutomationProperties.Name="Find Results">
+      <DataGrid x:Name="Other" AutoGenerateColumns="False" HeadersVisibility="None" IsReadOnly="True" CanUserAddRows="False">
+        <DataGrid.RowStyle>
+          <Style TargetType="DataGridRow"><Setter Property="AutomationProperties.HelpText" Value="{Binding Id}" /></Style>
+        </DataGrid.RowStyle>
+        <DataGrid.Columns>
+          <DataGridTemplateColumn>
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal">
+                  <Image Width="16" Height="16" AutomationProperties.AutomationId="{Binding Icon}" />
+                  <TextBlock Text="{Binding Name}" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </GroupBox>
+  </Grid>
 </Window>
 '@
 $w = [Windows.Markup.XamlReader]::Parse($xaml)
 $search = $w.FindName('Search'); $grid = $w.FindName('Grid')
+$other = New-Object 'System.Collections.Generic.List[AxRow]'; $other.Add((New-Object AxRow -Property @{ Name = 'MF_Stray'; Icon = 'Microflow'; Id = 'other-stray'; Parent = -1 }))
+$w.FindName('Other').ItemsSource = $other
 # name, icon, id, parent index (-1: a top row)
-$spec = if ($Tree -eq 'folder-module') { @(
+$spec = if ($Tree -eq 'many') {
+  $l = New-Object System.Collections.ArrayList
+  [void]$l.Add(@("App 'Stand-in'", 'Project', 'app', -1))
+  [void]$l.Add(@('Marketplace modules', 'ModuleImported', 'group', 0))
+  for ($k = 1; $k -le 15; $k++) { $mi = $l.Count; [void]$l.Add(@("Aaa$k", 'ModuleImported', "aaa$k", 1)); [void]$l.Add(@('MF_Probe', 'Microflow', "aaa$k-doc", $mi)) }
+  $ai = $l.Count; [void]$l.Add(@('Administration', 'ModuleImported', 'admin', 1)); [void]$l.Add(@('MF_Probe', 'Microflow', 'admin-doc', $ai))
+  [void]$l.Add(@('Main', 'ModuleResource', 'main', -1))
+  ,$l.ToArray()
+} elseif ($Tree -eq 'folder-module') { @(
   @("App 'Stand-in'", 'Project', 'app', -1),
   @('Admin', 'ModuleResource', 'admin', -1),
   @('Reporting', 'Folder', 'admin-folder-reporting', 1),   # a folder in Admin named as another module

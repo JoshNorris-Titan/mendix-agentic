@@ -17,7 +17,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { marketplaceModules, marketplaceWarning, psErrorText } from "../skills/mendix-nanoflows/convert-flow.mjs";
+import { marketplaceModules, marketplaceWarning, otherFlowChanges, psErrorText } from "../skills/mendix-nanoflows/convert-flow.mjs";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,7 +51,7 @@ async function harness(kase, args = []) {
       await new Promise((res) => setTimeout(res, 500));
     }
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(list(r.functions).length, 10, "the script's own functions were run");
+    assert.equal(list(r.functions).length, 14, "the script's own functions were run");
     assert.equal(r.finallies, 1, "the script's own finally that gives the box back was found and run");
     return r;
   } finally { await stopChild(w.child); removeTemp(w.dir); }
@@ -108,6 +108,44 @@ test("the search shows the name but not under the module: the old route, then a 
   assert.equal(r.mfm.boxAfter, "");
 });
 
+test("a module listed below the first screen of search results is paged to, by the search and by the old route (second review)", WIN, async () => {
+  const r = await harness("many", ["-Tree", "many"]);
+  // 15 Marketplace modules, each with an MF_Probe, come before Administration: its row is below the first screen
+  assert.equal(r.admin.doc, "admin-doc", JSON.stringify(r.admin));
+  assert.equal(r.admin.route, "search");
+  assert.ok(!list(r.admin.shownWhileFound).includes("Aaa1"), "the grid was paged down to it");
+  assert.equal(r.admin.boxAfter, "");
+  assert.equal(r.adminOldRoute.doc, "admin-doc", JSON.stringify(r.adminOldRoute));
+  assert.equal(r.adminOldRoute.route, "module row");
+  assert.deepEqual(list(r.adminOldRoute.opened), ["Administration=admin"]);
+});
+
+test("the box already holding text that shows the same rows ('MF_Prob' for 'MF_Probe') counts as settled, without the 10 s wait (second review)", WIN, async () => {
+  const r = await harness("prefix");
+  assert.equal(r.admin.route, "search", JSON.stringify(r.admin));
+  assert.equal(r.admin.doc, "admin-doc");
+  assert.ok(r.seconds < 8, `took ${r.seconds} s`);
+  assert.equal(r.admin.boxAfter, "MF_Prob", "the box's own text given back");
+});
+
+test("the App Explorer's rows are its grid's only: another pane's row named as the flow is never taken (second review)", WIN, async () => {
+  const r = await harness("other-pane");
+  assert.ok(list(r.allRowsInWindow).includes("MF_Stray"), "the other pane's row is in the window");
+  assert.match(r.main.error, /^No row named 'MF_Stray' under 'Main' in the App Explorer/, JSON.stringify(r.main));
+  assert.equal(r.main.doc, null);
+  assert.equal(r.mainByWindow.doc, "other-stray", "taken from the whole window, the other pane's row would be clicked");
+});
+
+test("Test-DocStill: the row found and selected is still the document; selected elsewhere, under another module, or refreshed away, it isn't (second review)", WIN, async () => {
+  const r = await harness("still");
+  assert.equal(r.doc, "admin-doc");
+  assert.equal(r.selected, "", "found, selected and under Administration: fine");
+  assert.equal(r.afterKeepingRefresh, "", "a refresh that keeps it in place: still fine");
+  assert.match(r.wrongModule, /is under 'Administration' now/);
+  assert.match(r.otherSelected, /isn't the selected one|another row/);
+  assert.notEqual(r.afterRefresh, "", "after a refresh that drops it, not converted");
+});
+
 test("convert-ui.ps1: the box is given back in the try's finally, inside the input lock's own (still the last line); the drive is only in Open-ModuleRow", () => {
   const s = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8").replace(/\r\n/g, "\n");
   assert.match(s, /\} finally \{\n  # the search box's text back as it was[^\n]*\n  Restore-ExplorerSearch \$st\n\}\n\} finally \{ Exit-UiInputLock \}[^\n]*\n?$/);
@@ -117,6 +155,13 @@ test("convert-ui.ps1: the box is given back in the try's finally, inside the inp
   // the box is looked for above a row, never in the whole main window
   const getBox = s.slice(s.indexOf("function Get-ExplorerSearch("), s.indexOf("\n}\n", s.indexOf("function Get-ExplorerSearch(")));
   assert.doesNotMatch(getBox, /Find-Uia \$main /);
+  // the row under the menu is checked before the menu item is pressed; when it moved, Esc and a throw, nothing pressed
+  const want = s.indexOf("if (-not $want)"), check = s.indexOf("$moved = Test-DocStill $rows $doc $Module $Name $allModules"), press = s.indexOf("Press $want");
+  assert.ok(want > 0 && want < check && check < press, "Test-DocStill between finding the menu item and pressing it");
+  assert.match(s.slice(check, press), /if \(\$moved\) \{ \[Windows\.Forms\.SendKeys\]::SendWait\('\{ESC\}'\); throw "Not converting: \$moved/);
+  assert.match(s.slice(check, press), /"right-clicked the App Explorer row '\$\(Read-Uia \$doc Name\)' under '\$Module'/);
+  // the rows are the App Explorer grid's, never the main window's
+  assert.match(s, /\n\$rows = \{ Get-ExplorerRows \$main \$allModules \}\n/);
 });
 
 test("the Marketplace warning: only for a Marketplace module, naming it, its version and that an update undoes the convert", () => {
@@ -151,9 +196,11 @@ test("convert.mjs prints the Marketplace warning before converting and after its
     const built = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `Add-Type -Path '${src}' -OutputAssembly '${path.join(bin, "powershell.exe")}' -OutputType ConsoleApplication`], { encoding: "utf8", windowsHide: true });
     assert.equal(built.status, 0, built.stderr);
     const converted = () => fs.existsSync(mark);
+    let bystanderGoes = false; // the third run: another flow goes too, as if another row had been converted
     const units = (type) => {
       if (type === "Projects$Module") return [{ $ID: "a", name: "Administration", fromAppStore: true, appStoreVersion: "4.3.2" }, { $ID: "b", name: "Main", fromAppStore: false, appStoreVersion: "" }];
-      const mf = [{ $ID: "m1", $ModuleName: "Administration", name: "MF_Probe" }, { $ID: "m2", $ModuleName: "Main", name: "MF_Plain" }];
+      const mf = [{ $ID: "m1", $ModuleName: "Administration", name: "MF_Probe" }, { $ID: "m2", $ModuleName: "Main", name: "MF_Plain" }, { $ID: "m3", $ModuleName: "Main", name: "MF_Bystander" }]
+        .filter((u) => !(bystanderGoes && converted() && u.$ID === "m3"));
       const done = converted() ? fs.readFileSync(mark, "utf8") : "";
       const gone = (u) => done.includes(`-Module ${u.$ModuleName} -Name ${u.name} `);
       if (type === "Microflows$Microflow") return mf.filter((u) => !gone(u));
@@ -187,14 +234,19 @@ test("convert.mjs prints the Marketplace warning before converting and after its
     const lines = a.out.trim().split(/\r?\n/);
     const warn = /^WARNING: Administration is a Marketplace module \(version 4\.3\.2\): .*updating Administration from the Marketplace replaces its documents/;
     assert.match(lines[0], warn, "before the convert");
-    assert.match(lines.at(-2), /^read back: Administration\.NF_Probe is a new nanoflow/);
+    assert.match(lines.at(-2), /^read back: Administration\.NF_Probe is a new nanoflow \(n-m1\); the microflow Administration\.MF_Probe is gone; no other flow changed$/);
     assert.match(lines.at(-1), warn, "after the read-back");
     assert.match(fs.readFileSync(mark, "utf8"), /convert-ui\.ps1 -App conv -Module Administration -Name MF_Probe -To nanoflow/);
     fs.rmSync(mark);
     const b = await run("Main.MF_Plain");
     assert.equal(b.status, 0, b.out + b.err);
     assert.doesNotMatch(b.out, /WARNING/);
-    assert.match(b.out, /read back: Main\.NF_Plain is a new nanoflow/);
+    assert.match(b.out, /read back: Main\.NF_Plain is a new nanoflow \(n-m2\); the microflow Main\.MF_Plain is gone; no other flow changed/);
+    fs.rmSync(mark); bystanderGoes = true;
+    const c = await run("Administration.MF_Probe");
+    assert.equal(c.status, 1, c.out + c.err);
+    assert.match(c.err, /after the convert: a new nanoflow Administration\.NF_Probe exists; the old microflow is gone; other flows changed too: Main\.MF_Bystander \(microflow\) is gone \(check the model\)/);
+    assert.doesNotMatch(c.out, /read back:/);
   } finally { ms?.close(); removeTemp(tmp); }
 });
 
@@ -219,4 +271,17 @@ test("psErrorText: a thrown message once, without the error record's wrapped con
   } finally { removeTemp(tmp); }
   assert.equal(psErrorText("At C:\\x.ps1:1 char:1\r\n+ throw\r\nthe message\r\n"), "the message", "a bare At line first: as before");
   assert.equal(psErrorText(""), "");
+  // a message that itself starts with "At " is kept (second review)
+  assert.equal(psErrorText("At least one row was expected under 'Main'\r\nAt C:\\x\\p.ps1:1 char:1\r\n+ throw \"At least\"\r\n    + CategoryInfo : OperationStopped: (At least one ro...ed under 'Main':String) [], RuntimeException\r\n"),
+    "At least one row was expected under 'Main'");
+  assert.equal(psErrorText("At least two\r\nAt line:1 char:1\r\n+ x\r\n"), "At least two");
+});
+
+test("otherFlowChanges: only flows other than the one converted and the one made", () => {
+  const MF = "Microflows$Microflow", NF = "Microflows$Nanoflow";
+  const before = [{ id: "a", type: MF, module: "Administration", name: "MF_Probe" }, { id: "b", type: MF, module: "Main", name: "MF_X" }];
+  assert.deepEqual(otherFlowChanges(before, [{ id: "n", type: NF, module: "Administration", name: "NF_Probe" }, before[1]], "a", "n"), []);
+  assert.deepEqual(otherFlowChanges(before, [{ id: "n", type: NF, module: "Administration", name: "NF_Probe" }, { id: "y", type: NF, module: "Main", name: "NF_X" }], "a", "n"),
+    ["Main.MF_X (microflow) is gone", "Main.NF_X (nanoflow) appeared"]);
+  assert.deepEqual(otherFlowChanges(before, before, "a", undefined), [], "nothing else changed (the converted one still there is the read-back's to report)");
 });
