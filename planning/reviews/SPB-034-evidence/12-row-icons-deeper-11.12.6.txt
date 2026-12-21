@@ -1,0 +1,58 @@
+SPB-034 round 3: the icon ids of deeper App Explorer rows on Studio Pro 11.12.6 (throwaway, studio-box-2), read live with
+convert-ui.ps1's own Get-ExplorerGrid / Get-ExplorerSearch / Set-ExplorerSearch / Get-RowIcons / Test-FolderRow / Test-ModuleRow
+(loaded from the script by its syntax tree; no click, no key: the search box set through its value and given back).
+Rows shown: a Marketplace module's folder rows and microflow (Administration, the probe flow made for this run), and
+another Marketplace module's folders and nanoflow (FeedbackModule.ACT_SubmitFeedback). 'BulletOrange' and 'AddSmall' are
+change markers (changed / added since the last commit), 'RevNormalSmall' unchanged. Script: icons.ps1 below.
+
+Studio Pro pid 10884 (SPB Throwaway (Main line ('main'), private server, Git)), captured 2026-12-21T13:31:13
+App Explorer grid: ControlType ControlType.DataGrid, class 'TreeControlEtoDataGrid', rows in it: 14; DataItems in the whole main window: 19
+search box text before: ''
+
+== search 'MF_SPB034_Probe' (settled: True) ==
+App 'SPB Throwaway'                      icons: ExpandPath,BulletOrange,Project               folder:False module:False SelectionItem:True selected:False
+Marketplace modules                      icons: ExpandPath,BulletOrange,ModuleImported        folder:False module:True SelectionItem:True selected:False
+Administration                           icons: ExpandPath,BulletOrange,ModuleImported        folder:False module:True SelectionItem:True selected:False
+User Management                          icons: ExpandPath,BulletOrange,Folder                folder:True module:False SelectionItem:True selected:False
+User                                     icons: ExpandPath,BulletOrange,Folder                folder:True module:False SelectionItem:True selected:False
+MF_SPB034_Probe                          icons: AddSmall,Microflow                            folder:False module:False SelectionItem:True selected:True
+
+== search 'ACT_SubmitFeedback' (settled: True) ==
+App 'SPB Throwaway'                      icons: ExpandPath,BulletOrange,Project               folder:False module:False SelectionItem:True selected:False
+Marketplace modules                      icons: ExpandPath,BulletOrange,ModuleImported        folder:False module:True SelectionItem:True selected:False
+FeedbackModule                           icons: ExpandPath,RevNormalSmall,ModuleResource      folder:False module:True SelectionItem:True selected:False
+USE_ME                                   icons: ExpandPath,RevNormalSmall,Folder              folder:True module:False SelectionItem:True selected:False
+Nanoflows                                icons: ExpandPath,RevNormalSmall,Folder              folder:True module:False SelectionItem:True selected:False
+ACT_SubmitFeedback                       icons: RevNormalSmall,Nanoflow                       folder:False module:False SelectionItem:True selected:True
+
+search box given back: ''
+
+---- icons.ps1 ----
+param([int]$SpPid, [string[]]$Names, [string]$Modules)
+$ErrorActionPreference = 'Stop'
+$S = 'C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a543d2aec58f6f464\plugins\mendix-agentic\skills\autonomous\scripts'
+. (Join-Path $S 'uia.ps1')
+$ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $S 'convert-ui.ps1'), [ref]$null, [ref]$null)
+foreach ($f in $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true)) { . ([scriptblock]::Create($f.Extent.Text)) }
+$allModules = $Modules -split ','
+$main = $AE::FromHandle((Get-Process -Id $SpPid).MainWindowHandle)
+$script:axGrid = $null
+$rows = { Get-ExplorerRows $main $allModules }
+$g = Get-ExplorerGrid $main $allModules
+"Studio Pro pid $SpPid ($((Get-Process -Id $SpPid).MainWindowTitle)), captured $(Get-Date -Format s)"
+"App Explorer grid: ControlType $((Read-Uia $g ControlType).ProgrammaticName), class '$(Read-Uia $g ClassName)', rows in it: $(@(& $rows).Count); DataItems in the whole main window: $(@(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'all').Count)"
+$box = Get-ExplorerSearch $main $allModules
+$vp = $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $was = "$($vp.Current.Value)"
+"search box text before: '$was'"
+try {
+  foreach ($n in ($Names -split ",")) {
+    $ok = Set-ExplorerSearch $box $n $rows
+    ""
+    "== search '$n' (settled: $ok) =="
+    foreach ($r in & $rows) {
+      if (Read-Uia $r IsOffscreen) { continue }
+      $icons = (Get-RowIcons $r) -join ','
+      "{0,-40} icons: {1,-45} folder:{2} module:{3} SelectionItem:{4} selected:{5}" -f (Read-Uia $r Name), $icons, (Test-FolderRow $r), (Test-ModuleRow $r), (Read-Uia $r IsSelectionItemPatternAvailable), (Read-Uia $r ([Windows.Automation.SelectionItemPattern]::IsSelectedProperty))
+    }
+  }
+} finally { $vp.SetValue($was); Start-Sleep -Milliseconds 500; "" ; "search box given back: '$($vp.Current.Value)'" }
