@@ -24,3 +24,34 @@ The same check on WebCoQuote's workspace on this box (read-only) names its two p
 (after-sign-in.test.mjs x2: 30 s git-wait timings; screen-demo-present.test.mjs: SPB-236 event-loop timer), run while
 another session's test run was on the box. 07-rerun-failed-files.txt: those two files alone, 46/46 pass.
 06-fixture-tests.txt: private-constants + direct-vc + guard-vc, 59/59 pass.
+
+ROUND 2 (after the no-context review), 2026-12-21, studio-box-2
+10-settings-before.txt          the 11.17.0 entries for spb-072-proof before (key names, blob length and sha1 prefix only)
+11-open-app.txt                 open-app.ps1 -App ameristar-1117 -> Studio Pro 11.17.0 pid 18776
+12-private-value.txt            private-value.ps1 -Constant Core.CONST_TestAccountPassword -ValueFile <dummy in the session
+                                scratchpad, value never printed>: "set the private value ... in configuration Default"
+13-settings-after-entry.txt     Settings.sqlite NOT written on entry: mtime 19:07:35 (from the open), entries unchanged,
+                                though the value was entered 19:07:52-19:08:25 and Studio Pro saved App.mpr
+14-check-errors-after-entry.txt Studio Pro (value in memory): CE7159 now lists only 'UnitTesting.RemoteApiPassword'
+15-close-app.txt                close-app.ps1: closed normally
+16-settings-after-close.txt     written AT CLOSE (mtime 19:08:55): the forward-slash entry (the spelling open-app.ps1 opens by)
+                                now has active = Default's id and a new Core.CONST_TestAccountPassword blob; the backslash
+                                entry is unchanged
+17-suite-check-after-close.txt  the round-1 code (DPAPI without entropy) still said "unreadable" for the new blob: the
+                                review's HIGH finding was real
+Studio Pro's DPAPI entropy: Mendix.Modeler.Utility.Windows.dll DataProtector (.cctor: ldc.i4.3, newarr byte,
+InitializeArray; Protect/Unprotect pass it with CurrentUser), the 3 bytes 4D 58 0D; read with dnfile from 11.12.2,
+11.12.6, 11.15.0 and 11.17.0's DLLs. Unprotect of the new blob: no entropy -> "The data is invalid" (0x8007000D);
+4D 58 0D -> decrypts, and equals the dummy file (compared, never printed). The copied blobs: "Key not valid for use in
+specified state" (0x8009000B) with any entropy.
+18-reopen-app.txt               reopened, Studio Pro 11.17.0 pid 21200
+19-positive-proof-1117.txt      the fixed check while Studio Pro is open: Core.CONST_TestAccountPassword ok (note: only
+                                under the forward-slash spelling), UnitTesting.RemoteApiPassword missing (unreadable),
+                                exit 1; openSpelling found the forward-slash spelling from Studio Pro's command line.
+                                Studio Pro's check-errors (second read; the first came before its checker ran): CE7159
+                                for 'UnitTesting.RemoteApiPassword' only. The two agree.
+20-close-app.txt                closed normally; the 51 staged vendorlib changes still staged
+21-settings-after-second-close.txt
+The dummy value stays in place on the proof copy: Core.CONST_TestAccountPassword, configuration Default, in Studio Pro
+11.17.0's settings under C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr on studio-box-2. The value entry also left
+App.mpr modified (unstaged) in the proof copy.
