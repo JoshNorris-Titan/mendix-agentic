@@ -3,8 +3,8 @@
 ## 2.41.0 (2026-12-21)
 
 **What a project must do:** nothing in the project. Three things to know:
-- **Commits through Studio Pro's Commit window (11.12, 11.15) now stop when a private constant has no value on this
-  machine** (SPB-125). Studio Pro refuses those commits anyway (error CE7159); the suite now says so first and names
+- **Commits through Studio Pro's Commit window (11.12, 11.15, and 11.17 when the server is ahead) now stop when a
+  private constant has no value on this machine** (SPB-125). Studio Pro refuses those commits anyway (error CE7159); the suite now says so first and names
   each constant. On studio-box-2 that is Ameristar Orion X and Talon Scheduler (no value stored) and WebCoQuote (values
   stored by another machine or Windows user). Enter the values in that project's Studio Pro, then close it normally and
   open it again: Studio Pro stores an entered value only when it closes.
@@ -12,38 +12,51 @@
   already trusted (on studio-box-2, `spb-throwaway`) now gets a WARN in `workspace-doctor.mjs`: set
   `"trustWorkspace": true` in its `.claude/mendix-project.json`, or remove its trust from `~/.claude.json` by hand. The
   suite never removes trust.
-- **On 11.12.2, `mx-check.mjs` refuses (`NOT SAVED`) until a write is saved** (SPB-075): run `save-app.ps1` first.
+- **`mx-check.mjs` refuses (`NOT SAVED`) until a recorded write is saved** (SPB-075) on every version whose writes
+  aren't known to save themselves: all but 11.12.6, 11.15 and 11.17 (so 11.12.2, and a workspace with no
+  `studioProVersion`). Run `save-app.ps1` first.
 
 **Version control**
 - **Private constants with no value are named before a commit (SPB-125).**
   - **What it checks:** a constant set as Private in the active run configuration whose value this machine doesn't
-    have, or can't read because it was set on another machine or by another Windows user. Studio Pro counts that as
+    have, can't read because it was set on another machine or by another Windows user, or reads as empty. Studio Pro counts that as
     error CE7159 and its commit refuses with "the app has errors", though `mx check` and `check-all.mjs` show 0.
-  - **Where it refuses:** commits through Studio Pro's Commit window on 11.12 and 11.15 (`vc.mjs commit`, the local
-    commit `vc.mjs pull` makes first, `commit.mjs --via studio-pro`). They refuse before anything is done with
-    "PRIVATE CONSTANTS WITHOUT A VALUE", naming each constant, the configuration and the fix (App > Settings >
-    Configurations > Edit > Constants > Private; `private-value.ps1 … -Config` on a proof copy), and give the ask back.
+  - **Where it refuses:** `vc.mjs commit` through Studio Pro's Commit window (11.12, 11.15, and 11.17 when the server
+    is ahead), the local commit `vc.mjs pull` makes first without a connection, and `commit.mjs --via studio-pro` on
+    versions before 11.17. They refuse before anything is done with "PRIVATE CONSTANTS WITHOUT A VALUE", naming each
+    constant, the configuration and the fix (App > Settings > Configurations > Edit > Constants > Private;
+    `private-value.ps1 … -Config` on a proof copy), and give the ask back.
   - **Where it only warns:** on 11.17's commit over the connection (`vc_commit`) it isn't yet proven that Studio Pro
-    refuses an app with errors, so there the same lines are notes and the commit goes ahead.
+    refuses an app with errors, so there the same lines are notes and the commit goes ahead: `vc.mjs commit` over the
+    connection, the pull's local commit with a connection, the guard before every `vc_commit` (which also notes
+    "couldn't check the private constants" when it can't), and `commit.mjs --via studio-pro` on 11.17 and later. In
+    `commit.mjs` this goes by version, so an 11.17 commit that falls back to the Commit window is not refused.
   - **How it reads:** the model as last saved and `%LOCALAPPDATA%\Mendix\Settings.sqlite`, decrypting the way Studio
-    Pro does (Windows DPAPI with Studio Pro's own fixed entropy). It never shows a value. When Studio Pro is open, the
-    spelling of the app's path it was opened by picks the settings entry.
+    Pro does (Windows DPAPI with Studio Pro's own fixed entropy). It never shows a value. When Studio Pro is open and
+    the spelling of the app's path it was opened by has a settings entry, that entry is used; otherwise every entry is
+    read, with a note. The look at Studio Pro's command line gives up after 10 s, with a note.
   - **Notes, never refusals:** a check that can't run, values that couldn't be tested, a value stored under another
-    spelling of the app's path only, and an app with more than one configuration and none recorded as active (Studio
-    Pro is assumed to use the first; proven with one configuration only).
+    spelling of the app's path only, the open spelling with no settings entry yet, a recorded active configuration that
+    no longer exists, entries that disagree on the active configuration, and an app with more than one configuration
+    and none recorded as active (Studio Pro is assumed to use the first; proven with one configuration only).
   - **By hand:** `node <suite>/lib/private-constants.mjs [--workspace <dir>] [--json]` (exit 1 names them, 2 couldn't
     check). The pre-commit check's secrets step runs it too.
   - Proven live on 11.17.0: a value entered through Studio Pro reads as present and Studio Pro's own check agrees.
 - **Studio Pro's Commit window is never left open behind a failed step (SPB-200).** Its main button is Commit and
   Push, so a window left open could be committed and pushed by anyone who pressed it; Brookfield's "changes" commit on
   2026-12-11 was exactly that (a one-off script's failure, not the suite; cause in tested-limits.md). From the window's
-  arrival to the button press, `sp-commit.ps1` and `sp-merge.ps1` treat every failure alike (the window's name, the
+  arrival to the button press, `sp-commit.ps1` and `sp-merge.ps1` treat these failures alike (the window's name, the
   message box, a button, a combine option or the Commit locally menu not found or not set, or Studio Pro not answering
-  UI Automation): they press Cancel and look again. The step says "nothing was committed" only when Cancel itself was
-  pressed and no Commit, Committing or Pushing window remains; otherwise it says the window may be still open ("close
-  it with Cancel, never Commit and Push"). A failed press of the button itself says the commit may still go through:
-  read git log first. `sp-commit.ps1` also finds the message box and Commit and Push when 11.12.6 shows no automation
-  ids. A Pull window with no Rebase or Merge option is cancelled even when its name can't be read.
+  UI Automation): they press Cancel and look again. The refusals that already dealt with their window go through as
+  before: the Sign In box, an Error box, and SPB-050's Warning answered No. The step says "nothing was committed" only
+  when Cancel itself was pressed and no Commit, Committing or Pushing window remains; otherwise it says the window may
+  be still open ("close it with Cancel, never Commit and Push"). A failed press of the button itself says the commit
+  may still go through: read git log first. `sp-commit.ps1` also finds the message box and Commit and Push when 11.12.6
+  shows no automation ids. A Pull window with no Rebase or Merge option is cancelled even when its name can't be read.
+  When the Commit window step already said "nothing was committed", "may be still open" or "may still go through",
+  `vc.mjs pull`'s refusal now ends only "The pull didn't run".
+  - Proven on a stand-in Commit window (`test/commit-window-left-open.test.mjs`), not on a real Studio Pro. The time
+    while the window is still arriving (`Expect` / `Wait-Dialog`) isn't covered.
 
 **Error checks**
 - **On 11.12.x the whole-app error check outside Gate 5 is `mx check`, not a sweep of every document (SPB-075).** New
@@ -54,14 +67,16 @@
     CE0066 adds `UPDATE SECURITY`, CE0463 adds `UPDATE ALL WIDGETS`. Anything else is exit 2, never a pass; `UNKNOWN`
     shows mx's own error lines and says to check `studioProVersion` / `MENDIX_MX`.
   - It checks the **saved** model only, and says so on every version.
-  - On 11.12.2 it refuses (`NOT SAVED`) while the hooks' write log holds a connection write after the last
-    `save-app.ps1` attempt that saved. The `.mpr` file's own time and failed attempts don't count; failed and refused
+  - On a version whose writes aren't known to save themselves (all but 11.12.6, 11.15 and 11.17; 11.12.2 among them,
+    and a workspace with no `studioProVersion`) it refuses (`NOT SAVED`) while the hooks' write log holds a connection
+    write after the last `save-app.ps1` attempt that saved. The `.mpr` file's own time and failed attempts don't count; failed and refused
     writes are skipped. `--saved-confirmed` is for when `save-app.ps1` finds File > Save All greyed out.
-  - Turning on OQL v2, the release runbook and *The whole-app check on 11.12.x* now use it on 11.12.x. Before, they
-    named every document over the connection, which timed out on Titan Time. That sweep is now the fallback when
-    `mx-check.mjs` can't run or can't confirm a save. The release runbook also names 11.17.x's shape (`check-errors`
-    with neither filter). 11.15.x and Gate 5 are unchanged.
-  - Proven on a copy of the throwaway (11.12.6): 0 errors in about 11 s; CE1613 and CE0463 found.
+  - Turning on OQL v2, the release runbook, lint-toolkit's validate-project and *The whole-app check on 11.12.x* now
+    use it on 11.12.x. Before, they named every document over the connection, which timed out on Titan Time. In
+    *The whole-app check on 11.12.x* (and the starter's setup) that sweep is now the fallback when `mx-check.mjs` can't
+    run or can't confirm a save; the release runbook has no fallback (it never sweeps every document). The release
+    runbook also names 11.17.x's shape (`check-errors` with neither filter). 11.15.x and Gate 5 are unchanged.
+  - Proven on a copy of the throwaway (11.12.6): 0 errors in 9–14 s; CE1613 and CE0463 found.
   - Known gap: a private constant with no value isn't an `mx check` error (the commit check above covers it).
 - **The hooks log a project-level update** (a `ped_update_document` with no document name, such as turning on OQL v2)
   in the write log as `(project) <type>`. It owes no error check; on 11.12.2 the after-write note and `mx-check.mjs`
@@ -72,11 +87,15 @@
   Marketplace modules in a closed "Marketplace modules" group, so `convert-ui.ps1` couldn't find the module and
   `convert-flow.mjs` fell back to asking Josh. The script now finds the flow through the App Explorer's own search box
   (set through its value, no keys), which opens the group, the module and any closed folder; the box gets its text back
-  afterwards (the rows it opened stay open). Only the App Explorer's own rows are used, paged from the top. A row counts
-  as a module's only with a module icon, so a folder named after a module isn't taken for it, and a folder named as the
-  flow is passed over. If there is no search box, or the search doesn't show the flow under its module, the script
-  opens the module's row as before. Before pressing Convert it checks the row it right-clicked is still that flow,
-  selected and under its module; otherwise it presses Esc and converts nothing. It prints the row it right-clicked.
+  afterwards (the rows it opened stay open). Only the App Explorer's own rows are used, paged from the top. A row with
+  icon ids counts as a module's only with a module icon, so a folder named after a module isn't taken for it (a row
+  with no icon ids at all is still taken by its name, as before), and a folder named as the flow is passed over. If
+  there is no search box, or the search doesn't show the flow under its module, the script opens the module's row as
+  before. Before pressing Convert it checks the row it right-clicked is still in the grid, still that flow, the only
+  selected row and under its module; otherwise it presses Esc and fails "Not converting: …" without converting. It
+  prints the row it right-clicked. The mendix-nanoflows skill now converts a Marketplace flow only when the ticket asks
+  for that flow to change kind, passes the `WARNING:` on to Josh and records the conversion; Studio Pro opens the new
+  flow in an editor tab with its "add an activity" list, which is left alone.
   - `convert-flow.mjs` and the hands-off `convert.mjs` print a `WARNING:` before and after converting a flow in a
     Marketplace module: updating the module from the Marketplace undoes the conversion. Their read-back now also fails
     if any other flow appeared or went. A PowerShell error from the convert is reported once.
@@ -93,7 +112,9 @@
   folder above it), and whether `trustWorkspace` or the proof-copy default opts it out. An opted-out workspace that is
   still trusted is a WARN naming every entry that trusts it; a workspace trusted through a folder above it can't be
   untrusted on its own, and the doctor says so rather than advising to untrust the parent. A `mendix-project.json` that
-  doesn't parse warns that kickoff won't trust the workspace.
+  doesn't parse warns that kickoff won't trust the workspace. A proof copy recognised by its folder name gets an info
+  line ("If it's a real project, set "trustWorkspace": true"), the only sign a real project with such a name gets; no
+  `~/.claude.json` is an info line too.
 
 ## 2.40.0 (2026-12-19)
 
