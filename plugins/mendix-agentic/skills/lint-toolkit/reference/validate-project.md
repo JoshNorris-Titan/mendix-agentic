@@ -46,6 +46,11 @@ own scripts use (`lib/mx-path.mjs`). The app file is
 `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`. If that `mx` is missing,
 `mxcli setup mxbuild -p "<app>.mpr"` fetches one. Say which state it validated when you report.
 
+`studio-pro-authoring/scripts/mx-check.mjs` does all of that in one command (the project's `mx`, its
+`.mpr`, a wait for the file to settle, a refusal while a write on 11.12.2 isn't saved yet) and is the
+whole-app check on 11.12.x, where `ped_check_errors` has no whole-app form
+(`studio-pro-authoring/reference/expressions-and-errors.md`).
+
 ## Related
 
 - `lint.md`: convention and security rules, also read from disk.

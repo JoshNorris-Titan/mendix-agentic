@@ -45,8 +45,8 @@ it (only after you confirm it is saved, and never by force).
 | # | In Studio Pro | Exact shape | Claude checks it by |
 |---|---|---|---|
 | B1 | Paste the two private values | App Settings → Configurations → Default → Constants: `UnitTesting.RemoteApiPassword` from `.claude/state/unittest-password`; `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` (Claude opens both files in VS Code) | the unit-test run authenticates; the seed flow signs in |
-| B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | whole-app `ped_check_errors` (by version, below) |
-| B4 | Update all widgets, only if flagged | App → *Update all widgets* | whole-app `ped_check_errors` (by version, below) |
+| B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | the whole-app error check (by version, below; on 11.12.x `mx check` flags it as `CE0066`) |
+| B4 | Update all widgets, only if flagged | App → *Update all widgets* | the whole-app error check (by version, below; on 11.12.x `mx check` flags it as `CE0463`) |
 | B5 | Delete the Administration module | After the account pages exist (6b) | `list_modules` |
 | B6 | Every parked item | One row each, added during the run: the exact action and how Claude checks it | as written on the row |
 | B7 | Best Practice Recommender | Look at the pane; anything left goes into `docs/security.md` as an accepted exception or a fix | Josh's word (no tool reads it) |
@@ -74,19 +74,29 @@ closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save is expected to bu
 leaves it open. If no prompt is showing, Josh finishes what's open in Studio Pro and closes it himself.
 Then Claude runs `revive.mjs --model-service --no-force` again, which opens it with the model service; if
 Studio Pro is still open, that run says so again and Claude hands it back to Josh.
-Then: whole-app `ped_check_errors` (below), app
+Then: the whole-app error check (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
 and as one test account. The result goes in `work/setup.md`, and `setup-approval.mjs end` closes setup's approval (and removes the mark step 1's `begin` made).
 
 ## The whole-app error check
 
-Every "whole-app `ped_check_errors`" or "`ped_check_errors` with no filter" in the starter means
-this. The argument depends on the version; read `ped_check_errors`'s own input schema:
+Every "whole-app `ped_check_errors`", "whole-app error check" or "`ped_check_errors` with no filter" in
+the starter means this. The form depends on the version; read `ped_check_errors`'s own input schema:
 
 - **It takes `filters` (11.15 and later):** call it with no filter (`{}`).
-- **It takes `documents` (11.12.x):** there is no whole-app form. `{}` and `filters` are input
-  errors, and `documents: []` answers `No errors found.` having checked nothing, so it never
-  counts. Name every document instead. For each module `list_modules` shows (except `System`),
+- **It takes `documents` (11.12.x):** there is no whole-app form over the connection (`{}` and
+  `filters` are input errors, and `documents: []` answers `No errors found.` having checked nothing).
+  Run `mx check` on the saved model instead (SPB-075):
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/mx-check.mjs`.
+  `CLEAN` (exit 0) is the whole app clean. `ERRORS n` (exit 1) lists every error with its code; it
+  names B3 for `CE0066` (entity access out of date) and B4 for `CE0463` (a widget's definition
+  changed). Exit 2 is not a pass: read its line. `NOT SAVED` means a write on this Studio Pro version
+  isn't on disk yet: save (`skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr>`, never ask Josh),
+  then run it again. It covers every document, layouts, snippets, nanoflows and scheduled events
+  included, needs no connection, and works while Studio Pro has the app open.
+
+  **Only when it can't run** (`MX MISSING`, `MX FAILED`): name every document over the connection.
+  For each module `list_modules` shows (except `System`),
   list its documents from disk (on 11.12.6 disk matches the model after every write):
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --list <Module>`.
   Each row becomes one `{documentType, documentName}` entry, with these changes:
@@ -95,13 +105,13 @@ this. The argument depends on the version; read `ped_check_errors`'s own input s
   - a page is listed on disk as `Forms$Page`; send it as `Pages$Page`;
   - leave out what the 11.12.6 connection can't read: module security, module settings,
     nanoflows, scheduled events, snippets and layouts (`tested-limits.md`). Say in the report
-    which types were left out. (Scheduled events are still checked: `mx check` on the `.mpr` reports
-    an event whose microflow is missing (`CE1613`) or that has no schedule (`CE0190`), and `jobs.mjs`
-    reads each one back as it writes it; `jobs.mjs show event <Module.Event>` reads it again.)
+    which types were left out.
 
   Send the entries in batches (20 per call is a safe size) and read every answer: an answer of
   `Could not find '<name>'` or an unknown-type error is a failure for that entry, not a pass.
-  The check is clean only when every batch answers `No errors found.`
+  The check is clean only when every batch answers `No errors found.` On a large app this is slow
+  and batches time out (Titan Time, 11.12.6: 7 batches of 20 at the 30-second limit); say so in the
+  report and why `mx-check.mjs` couldn't run.
 
 ## Parking during the run
 

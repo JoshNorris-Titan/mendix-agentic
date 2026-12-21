@@ -52,6 +52,26 @@ node app-run.mjs --wait unittests
 - The last line is `URL=<url>`, also written to `.claude/state/app-url` for
   `run-unit-tests.mjs`. Exit 0 up, 1 did not come up (the line before says why), 2 refused.
 
+## mx-check.mjs: the whole-app error check from disk
+
+```text
+node mx-check.mjs [--settle 8]
+```
+
+- `mx check` on the workspace's `.mpr`, with the project version's `mx.exe` (`MENDIX_MX` when set,
+  `lib/mx-path.mjs`). Read-only; no connection needed; works while Studio Pro has the app open
+  (11.12.6). The whole-app check on 11.12.x, where `ped_check_errors` has none (SPB-075).
+- Waits first for the `.mpr` to be still for `--settle` seconds (default 8, 0 skips, 60 s at most).
+- On a version whose writes don't save themselves (11.12.2) it refuses with `NOT SAVED` while the
+  hooks' ledger shows a write after the last save (`save-app.ps1` first), and otherwise prints a
+  `NOTE` that it checked the saved model.
+- Output: an `MX` line, then `CLEAN` (exit 0), `ERRORS n` with each `[error] [CE....]` line (exit 1;
+  `CE0066` adds an `UPDATE SECURITY` line, `CE0463` an `UPDATE ALL WIDGETS` line), or `UNKNOWN`,
+  `MX MISSING`, `MX FAILED`, `NO MPR`, `NO WORKSPACE` (exit 2, not a pass).
+- Proven on a file copy of the throwaway (11.12.6, `planning/reviews/SPB-075-evidence/`): clean
+  0 errors in about 13 s; a deleted microflow still called (`CE1613`) and a changed widget
+  definition (`CE0463`) both found.
+
 ## check-all.mjs: error-check several documents and catch a stale checker
 
 ```text
