@@ -44,7 +44,11 @@ says when a newer release is out; this is the one step that moves the project to
    (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/workspace-doctor.mjs"`). Its
    *git ask rules*
    section warns when any of the twelve is missing from `permissions.ask` or still in `permissions.deny`;
-   run the upgrade again to fix it.
+   run the upgrade again to fix it. Its *Claude Code trust* section (SPB-115) says whether Claude Code trusts the
+   workspace and whether `trustWorkspace` opts it out. From the release with SPB-115, a throwaway or `*-proof` copy
+   an earlier kickoff trusted warns there: it now opts out by default, and the suite never takes trust away. Either
+   set `"trustWorkspace": true` in its settings, or take the trust out of `~/.claude.json` by hand as the warning
+   says; the upgrade does neither.
 
 A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
 changed, except the git ask rules when the line says they were changed (a test copy's refusal is then

@@ -16,6 +16,8 @@ import { runStep, optOutReason, trustKey } from "../lib/workspace-trust.mjs";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TRUST_CLI = path.join(PLUGIN, "lib", "workspace-trust.mjs");
 const { doctor, trustLines } = await import(new URL("../skills/studio-pro-authoring/scripts/workspace-doctor.mjs", import.meta.url));
+// how the doctor's command line reads the project: defaults when the file doesn't parse
+const { readProject } = await import(new URL("../skills/studio-pro-authoring/scripts/lib/workspace.mjs", import.meta.url));
 
 // a workspace folder named `name` with the given settings, and a Claude Code config trusting `trusted` folders
 function setup(name, settings = {}, { trusted = [], config = true } = {}) {
@@ -142,13 +144,13 @@ test("workspace-doctor: opted out by trustWorkspace false or by the proof-copy d
   t = setup("spb-throwaway", {}, { trusted: ["."] });
   try {
     const { section, all } = doctorTrust(t);
-    assert.match(section[0], /^  WARN  .* is trusted in Claude Code, but it opts out \(it is a proof copy .*\)\. The suite never takes trust away/);
+    assert.match(section[0], /^  WARN  .* opts out \(it is a proof copy .*\), but it is still trusted in Claude Code: its own entry .*The suite never takes trust away; Josh may remove it by hand\./);
     assert.ok(all.bad >= 1);
   } finally { t.done(); }
   t = setup("spb-throwaway", { trustWorkspace: "no" }, { trusted: ["."] });
   try {
     const { section } = doctorTrust(t);
-    assert.match(section[0], /^  WARN  .*but it opts out \(trustWorkspace is "no", which isn't true or false and counts as false\)/);
+    assert.match(section[0], /^  WARN  .* opts out \(trustWorkspace is "no", which isn't true or false and counts as false\), but it is still trusted/);
   } finally { t.done(); }
 });
 
@@ -169,15 +171,104 @@ test("workspace-doctor: no Claude Code config, or one that doesn't parse, is sho
   } finally { t.done(); }
 });
 
-test("workspace-doctor: a project passed without its raw file still gets the proof-copy default; the doctor writes nothing", () => {
+test("settings: reading settings twice, or for another workspace first, keeps the proof-copy default and the file's own value", () => {
+  const proof = path.join(os.tmpdir(), "spb-throwaway"), real = path.join(os.tmpdir(), "Titan Time");
+  const twice = S.normalize(S.normalize({ checkout: "main" }, proof), proof);
+  assert.equal(twice.trustWorkspace, false);
+  assert.equal(twice.trustWorkspaceFrom, "proof copy");
+  // read for no workspace (default true), then for the proof copy: the proof default, not "setting"
+  const noWs = S.normalize(S.normalize({ checkout: "main" }, null), proof);
+  assert.equal(noWs.trustWorkspace, false);
+  assert.equal(noWs.trustWorkspaceFrom, "proof copy");
+  // read for the proof copy, then for a real project: the real default comes back
+  const back = S.normalize(S.normalize({}, proof), real);
+  assert.equal(back.trustWorkspace, true);
+  assert.equal(back.trustWorkspaceFrom, "default");
+  // the file's own value stays the file's
+  for (const v of [true, false]) {
+    const r = S.normalize(S.normalize({ trustWorkspace: v }, proof), proof);
+    assert.equal(r.trustWorkspace, v);
+    assert.equal(r.trustWorkspaceFrom, "setting");
+  }
+});
+
+test("workspace-doctor: with no settings file, a project passed in plain or already read (for no workspace, or twice) still gets the proof-copy default; the doctor writes nothing", () => {
   const t = setup("spb-072-proof", {}, { trusted: [] });
   try {
+    fs.rmSync(path.join(t.ws, ".claude", "mendix-project.json"));
     const before = fs.readFileSync(t.file);
-    const lines = trustLines(t.ws, S.normalize({ checkout: "main" }, t.ws), { file: t.file });
-    assert.equal(lines[0][0], "ok");
-    const r = doctor(t.ws, { checkout: "main", mcpPort: 7799 }, { localAppData: t.lad, claudeConfig: t.file });
-    assert.ok(r.lines.some((l) => /opts out \(it is a proof copy/.test(l)), r.lines.join("\n"));
+    const raw = { checkout: "main", mcpPort: 7799 };
+    for (const [label, project] of [["plain", { ...raw }], ["read for no workspace", S.normalize({ ...raw }, null)],
+      ["read twice", S.normalize(S.normalize({ ...raw }, t.ws), t.ws)]]) {
+      const r = doctor(t.ws, project, { localAppData: t.lad, claudeConfig: t.file });
+      const i = r.lines.indexOf("== Claude Code trust ==");
+      assert.match(r.lines[i + 1], /^  ok    .*isn't trusted in Claude Code, as its settings ask: it opts out \(it is a proof copy/, label);
+    }
+    // a wrong value read once still reads as the wrong value it was
+    const wrong = doctor(t.ws, S.normalize({ ...raw, trustWorkspace: "no" }, null), { localAppData: t.lad, claudeConfig: t.file });
+    assert.ok(wrong.lines.some((l) => /trustWorkspace is "no", which isn't true or false/.test(l)), wrong.lines.join("\n"));
     assert.ok(fs.readFileSync(t.file).equals(before));
     assert.deepEqual(fs.readdirSync(path.dirname(t.file)), [".claude.json"]);
   } finally { t.done(); }
+});
+
+test("still trusted while opted out: every entry that trusts it is named, in the doctor and the trust step", () => {
+  const t = setup("spb-throwaway");
+  try {
+    const k = trustKey(t.ws), lower = k.replace(/^([A-Z]):/, (m, d) => `${d.toLowerCase()}:`);
+    fs.writeFileSync(t.file, JSON.stringify({ projects: { [k]: { hasTrustDialogAccepted: true }, [lower]: { hasTrustDialogAccepted: true } } }));
+    const before = fs.readFileSync(t.file);
+    const { section, all } = doctorTrust(t);
+    assert.equal(section.length, 1);
+    assert.match(section[0], /^  WARN  /);
+    assert.ok(all.bad >= 1);
+    if (process.platform === "win32" && k !== lower) {
+      assert.ok(section[0].includes(`its own entries "${k}", "${lower}"`), section[0]);
+      assert.match(section[0], /take hasTrustDialogAccepted out of each of those entries/);
+    }
+    assert.match(section[0], /The suite never takes trust away; Josh may remove it by hand\./);
+    assert.doesNotMatch(section[0], /can't be untrusted on its own/);
+    const r = runStep({ workspace: t.ws, file: t.file });
+    assert.equal(r.code, 0);
+    if (process.platform === "win32" && k !== lower) assert.ok(r.line.includes(`"${k}", "${lower}"`), r.line);
+    assert.match(r.line, /The suite never takes trust away; Josh may remove it by hand/);
+    assert.ok(fs.readFileSync(t.file).equals(before), "nothing written");
+  } finally { t.done(); }
+});
+
+test("still trusted through a folder above it: no advice to untrust that folder; it can't be untrusted on its own", () => {
+  const t = setup("tt-proof");
+  try {
+    const parent = trustKey(t.box);
+    fs.writeFileSync(t.file, JSON.stringify({ projects: { [parent]: { hasTrustDialogAccepted: true } } }));
+    const { section } = doctorTrust(t);
+    assert.match(section[0], /^  WARN  /);
+    assert.ok(section[0].includes(`the folder above it "${parent}" trusts it, and everything under it`), section[0]);
+    assert.ok(section[0].includes(`It can't be untrusted on its own while "${parent}" is trusted: untrusting that folder would untrust every project under it too.`), section[0]);
+    assert.doesNotMatch(section[0], /take hasTrustDialogAccepted out/);
+    const r = runStep({ workspace: t.ws, file: t.file });
+    assert.match(r.line, /can't be untrusted on its own/);
+    assert.doesNotMatch(r.line, /take hasTrustDialogAccepted out/);
+    // its own entry and a parent: both named, and only its own entry is offered to take out
+    fs.writeFileSync(t.file, JSON.stringify({ projects: { [parent]: { hasTrustDialogAccepted: true }, [trustKey(t.ws)]: { hasTrustDialogAccepted: true } } }));
+    const both = doctorTrust(t).section[0];
+    assert.ok(both.includes(`its own entry "${trustKey(t.ws)}"`) && both.includes(`"${parent}"`), both);
+    assert.match(both, /take hasTrustDialogAccepted out of that entry\. It can't be untrusted on its own while/);
+  } finally { t.done(); }
+});
+
+test("a settings file that doesn't parse: the doctor warns that kickoff won't trust it, as the trust step refuses", () => {
+  for (const name of ["Titan Time", "spb-throwaway"]) {
+    const t = setup(name, {}, { trusted: [] });
+    try {
+      fs.writeFileSync(path.join(t.ws, ".claude", "mendix-project.json"), "{ broken");
+      const step = runStep({ workspace: t.ws, file: t.file });
+      assert.equal(step.code, 1);
+      assert.match(step.line, /doesn't parse/);
+      const r = doctor(t.ws, readProject(t.ws), { localAppData: t.lad, claudeConfig: t.file });
+      const line = r.lines[r.lines.indexOf("== Claude Code trust ==") + 1];
+      assert.match(line, /^  WARN  kickoff won't trust .*: .*doesn't parse.*\. Fix the file first\. It isn't trusted in Claude Code\./, name);
+      assert.doesNotMatch(line, /kickoff trusts it|as its settings ask/);
+    } finally { t.done(); }
+  }
 });

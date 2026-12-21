@@ -269,11 +269,15 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   }
   // where trustWorkspace came from: "setting" (the file's own true or false, or a wrong value read as false),
   // "proof copy" (unset in a proof copy, so false: SPB-115) or "default" (unset elsewhere, so true)
+  // Settings read once already (they carry raw and problems) are read again from what the file said: a value this
+  // reader filled in ("default" or "proof copy") counts as unset, so normalizing twice, or for another workspace
+  // than the first time (none, say), gives the same answer as reading the file for this one.
   s.proofCopy = isProofCopy(workspace);
-  const givenTrust = eff.trustWorkspace;
+  const readBefore = "raw" in eff && "problems" in eff && ["default", "proof copy"].includes(eff.trustWorkspaceFrom);
+  const givenTrust = readBefore ? undefined : eff.trustWorkspace;
   if (givenTrust !== undefined && givenTrust !== null) s.trustWorkspaceFrom = "setting";
   else if (s.proofCopy) { s.trustWorkspace = false; s.trustWorkspaceFrom = "proof copy"; }
-  else s.trustWorkspaceFrom = "default";
+  else { s.trustWorkspace = true; s.trustWorkspaceFrom = "default"; }
   s.workspace = workspace;
   s.checkoutDir = workspace ? path.resolve(workspace, s.checkout) : null;
   s.mprPath = null;
