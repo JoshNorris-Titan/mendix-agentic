@@ -1,0 +1,248 @@
+✔ push LANDED after the box was cancelled: said plainly, not reported as failed (13321.7005ms)
+✔ push NOT landed: says nothing was pushed, after the bounded wait (11036.0841ms)
+✔ pull LANDED (clean, fast-forward) after the box was cancelled (14935.2246ms)
+✔ pull with work on both sides LANDED by rebase after the box was cancelled (the 11.12.2 case) (17965.9415ms)
+✔ pull NOT landed: says nothing was pulled (11573.8716ms)
+✔ commit: landed and pushed, landed but not pushed, landed locally, and nothing (35375.1672ms)
+✔ git moving some other way is 'unsure', never 'nothing' or 'landed' (0.6322ms)
+✔ the wait is bounded: git still changing (or a rebase open) at the bound is 'unsure', never 'nothing' (2.5361ms)
+✔ metSignIn knows sp-merge.ps1's two sign-in failures, not the 11.17 connection's box-first refusal (0.9727ms)
+✔ vc.mjs reads git after a cancelled box for commit, push and pull (and the commit a pull makes first) (1.9169ms)
+✔ (M1) landed, but a window the step left is still open: 'landed-open', not plain landed (0.5183ms)
+✔ (M2) git quiet but the step had started: 'unsure' (may still finish), never 'nothing'; a box before the step began stays 'nothing' (4.5248ms)
+✔ (L1) a detached HEAD left at the server's commit, the branch unmoved: 'unsure', not PULLED (8250.445ms)
+✔ (L2) a combining pull that lost the local work (reset to the server's commit): 'unsure', not PULLED (13705.2654ms)
+✔ (L3, L4) not settled, or a rebase or merge still open: 'unsure', even when it looks landed (0.3315ms)
+✔ (L5) a commit made but the server not readable: 'unsure', never 'NOT pushed'; NOT pushed says pull first if the server is ahead (0.2608ms)
+✔ (L6) git calls are bounded and can't prompt; a server that can't be read is null (1227.2613ms)
+✔ vc.mjs: landed-open is said as done and exits 1, for commit, push and pull (0.5484ms)
+✔ (round 2) a cancelled commit whose pull half only fast-forwarded: 'unsure', never COMMITTED AND PUSHED (9820.6331ms)
+✔ (round 2) only older unpushed commits rebased and pushed, the changes still on disk: 'unsure' (15869.2576ms)
+✔ (round 2) a real commit that took the changes (and was pushed) is still COMMITTED AND PUSHED (9700.2077ms)
+✔ (round 2) the windows looked at after the wait decide landed or landed-open (0.597ms)
+✔ (round 2) vc.mjs looks at Studio Pro's windows after the wait, reads the changed files for a commit, and words the box as cancelled or still open (0.7925ms)
+✔ every command that loads config.mjs, in a workspace with no autonomous block: one REFUSED line, no stack, exit 1 (6169.1642ms)
+✔ no settings at all (no .claude/mendix-project.json anywhere up): one REFUSED line, exit 1 (771.2789ms)
+✔ imported from outside the scripts folder, config.mjs still throws (a hook or test decides for itself) (317.8836ms)
+✔ require-approval in a run, in a workspace with no autonomous block: passes before loading any settings (mode off) (234.0771ms)
+✔ require-approval in a run, where the block is there but config.mjs can't load (no .mpr): still blocks (645.4036ms)
+✔ a command run through a junction to the scripts folder still refuses in one line (1033.9418ms)
+✔ a workspace with the block: config.mjs apps still prints its settings (301.5967ms)
+✔ Get-DesktopState: the four answers from Windows' connect state and lock flag (813.4101ms)
+✔ the real query answers for a session, and 'unknown' for one that doesn't exist (1415.5636ms)
+✔ sp-merge.ps1 -Step check, disconnected: fails at once on one line that names it (2954.9465ms)
+✔ sp-merge.ps1 -Step commit, disconnected: fails at once on one line that names it (2703.3612ms)
+✔ sp-merge.ps1 -Step pull, disconnected: fails at once on one line that names it (3628.1611ms)
+✔ sp-merge.ps1 -Step push, disconnected: fails at once on one line that names it (3062.6041ms)
+✔ sp-merge.ps1 -Step check is ready when connected, locked or unknown; sp-commit.ps1 names a disconnected session (13224.7189ms)
+✔ sp-merge.ps1: a session that drops during pull's or push's retries ends them; abort is still tried (8209.2219ms)
+✔ save-app.ps1, disconnected: NOT SAVED, never 'carry on', and not recorded as an attempt (2534.5952ms)
+✔ save-app.ps1, locked: the menu is still used (3429.2622ms)
+✔ save-app.ps1, locked and the menu route failed: NOT SAVED, but a greyed-out Save All is only 'not confirmed' (8361.3579ms)
+✔ save-app.ps1: a session that drops partway is NOT SAVED (2974.5509ms)
+✔ vc.mjs checks before announcing a window commit or push, and not when the connection does it (0.5896ms)
+✔ Assert-Front refuses both, opening a menu only a disconnected session (13482.0372ms)
+✔ a menu that stays shut says it didn't open; an open one without the item still says not found (28419.0575ms)
+✔ vc.mjs pull, disconnected: refused before it announces or commits anything (13324.5199ms)
+✔ directRoute: 11.17 and later only (5.1515ms)
+✔ commit: a clean checkout level with the server passes; the message is checked (3910.3528ms)
+✔ commit: an agent file among the changes is refused (2095.7973ms)
+✔ the server has newer work: refused, pointing at vc.mjs, for a commit and a push (8489.6406ms)
+✔ push: nothing to push is refused; a commit waiting passes (6685.9625ms)
+✔ a branch with nothing on the server, and a server that can't be reached, are refused (4176.5231ms)
+✔ Josh's message names another branch: refused; naming this one, or none, passes (6975.1263ms)
+✔ the sign-in box: showing is refused with nothing sent; a look that fails is a note (3549.8793ms)
+✔ after: a commit made, one not made, one that timed out; a push level with the server or not (6776.5499ms)
+✔ guard-handlers: 11.17 allows a commit that passes, with what to do next; refusals are denies (10158.3975ms)
+✔ guard-handlers: 11.15, 11.12 and no version stay on vc.mjs (6461.569ms)
+✔ guard-handlers reads Josh's latest message for a branch he names (2175.5619ms)
+✔ after-vc: reports from git, matched to the guard's note; other handlers and versions are left alone (10964.8893ms)
+✔ review fixes: a branch tracking a differently named server branch; own handler names only; one note per handler (15384.412ms)
+✔ a command without vc.mjs is left alone (245.3247ms)
+✔ Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box) (1516.8732ms)
+✔ Josh didn't ask for that step: refused (392.8774ms)
+✔ only Josh's latest message counts, not an older one, a tool result, Claude's own text or a reminder (1126.1978ms)
+✔ no transcript (a hands-off run) for a branch change, or an unknown step: refused (660.6323ms)
+✔ a question or a 'don't' about the step is not asking for it (1309.1167ms)
+✔ with origin on entries, only one a person typed counts (791.2647ms)
+✔ a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it (1120.1451ms)
+✔ hooks.json sends shell commands to guard-vc, and the floor lists it (3.2716ms)
+✔ ordinary sentences that use the words for something else don't ask (1137.6957ms)
+✔ an allowed call gets a one-use pass for that step; a refusal clears it (776.3394ms)
+✔ vc.mjs does nothing without the guard's pass, so a path the guard didn't recognise gets nowhere (2694.8689ms)
+✔ one message allows each branch step once: spent when vc.mjs takes the pass, given back if it refuses first (2815.9819ms)
+✔ "commit to" a branch, and ordinary requests, are asks (4126.2541ms)
+✔ the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (1653.8003ms)
+✔ the pass goes to the workspace above the shell's folder (325.8896ms)
+✔ reading or searching the scripts isn't running them (752.4575ms)
+✔ a mention, a near-miss branch name, another project, or a declined prompt isn't asking (1840.5037ms)
+✔ a report word inside an ask to fix something doesn't make the sentence a report (SPB-072) (8490.6514ms)
+✔ SPB-046: a push or pull goes ahead whatever Josh's latest message says, and spends none of his asks (2199.6584ms)
+✔ the pass always carries a way to combine for commit and pull: rebase unless he says merge (6007.3666ms)
+✔ vc.mjs takes the rebase or merge from the pass, never from a flag (335.0825ms)
+✔ a session in a workspace runs version control only there (527.4543ms)
+✔ sixth review: "commit to" a branch (494.1727ms)
+✔ a branch his message names goes in the pass, for vc.mjs to check against the one checked out (2474.7878ms)
+✔ seventh review: a branch counts only in the step's own clause; commit with a message; version control (2719.055ms)
+✔ untouched: only a step that left everything where it was gives the ask back (0.5421ms)
+✔ vc.mjs gives the ask back on every Studio Pro failure that changed nothing (0.4142ms)
+✔ a pull commits local changes locally first, with the same checks as a commit, and never pushes (276.4225ms)
+✔ a commit goes ahead whatever Josh's latest message says, and spends none of his asks (3347.605ms)
+✔ every Studio Pro commit wait refuses the errors Warning through the one shared answer (1.3972ms)
+✔ the errors Warning, run on fake windows: No pressed, never Yes, and the ask kept unless it closed (61742.2983ms)
+✔ sp-merge.ps1, sp-commit.ps1 and ui.ps1 parse (1779.2342ms)
+✔ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (52.6052ms)
+✔ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (1090.5634ms)
+✔ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (525.2563ms)
+✔ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (37.4257ms)
+✔ mxPath refuses a .cmd or .bat shim, bare or full; runMx says when mx couldn't start (224.0596ms)
+✔ merge.mjs refuses before it starts when mx can't run; commit.mjs and merge.mjs run mx through runMx (382.2831ms)
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'javasource/Thing.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.claude/mendix-project.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'main/.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'main/javasource/Thing.java', LF will be replaced by CRLF the next time Git touches it
+✔ settings: unit tests on, no test folder, new end-to-end specs allowed and no project checks by default (14.5358ms)
+✔ settings: the test folder comes from tests.unitFolder, else the starter's layout for a starter-style project (13.3612ms)
+✔ settings: tests.unit and tests.newEndToEnd false each put one plain line in the session's notes (0.5467ms)
+✔ settings: preCommit.checks needs a name and a command for each check (1.4561ms)
+✔ change set: every model document changed since the commit, by name, module and folder, and the other files (3041.9772ms)
+✔ change set: nothing changed is an empty list, not an error; a non-MPR v2 folder is refused (4453.9101ms)
+✔ touches: a lint finding's element belongs to the change when it names a touched document or entity (0.6347ms)
+✔ project checks: every check runs, in order; one that fails stops the commit and shows its output (2855.2143ms)
+✔ project checks: all passing, or none set, lets the commit go ahead (4205.1965ms)
+✔ lint: only a new finding on something the change touched, not accepted, stops the commit (4048.3095ms)
+✔ lint: findings that were all there before the change don't stop the commit (2753.0319ms)
+✔ lint: a run that couldn't see (fast-mode catalog) stops the commit, whatever it found (2196.7779ms)
+✔ lint: on, with no saved run and no mxcli to make one, stops the commit as not run (2885.5938ms)
+✔ lint: a new finding with no element can't be placed, so it counts as on the change (3101.4569ms)
+✔ project checks: a lint or preCommit setting written wrongly stops the commit instead of switching the checks off (5869.7571ms)
+✔ change set: a checkout in a subfolder of its repo, and the saved time from the newest changed unit (4088.915ms)
+✔ the model half: each configuration's private constants, from mprcontents and from an MPR v1 file (229.2147ms)
+✔ no value stored for an app Studio Pro has opened: both named, with the fix, and the fix text says to reopen Studio Pro (399.4787ms)
+✔ more than one configuration and none recorded as active ("the first one" is assumed, unproven): notes, no refusal (285.1326ms)
+✔ nothing to read is 'couldn't check', never 'none': no Settings.sqlite, LOCALAPPDATA unset, no row for the version, unreadable JSON (220.516ms)
+✔ values stored and readable: nothing missing; one this Windows user can't decrypt, or an empty one, is missing (234.8695ms)
+✔ the active configuration is Studio Pro's ActiveConfigurationID; the fix names a configuration other than Default (295.8583ms)
+✔ two spellings that disagree on the active configuration, neither known to be open: notes naming both, no refusal (cases 1, 1b) (0.7431ms)
+✔ the spelling Studio Pro has open decides the active configuration (case 1 with Studio Pro open) (0.4225ms)
+✔ the open spelling's entry is judged alone: a value only under another spelling is a note (probe 1); none anywhere is refused (8.6737ms)
+✔ the open spelling has no entry yet (Studio Pro writes it at close): the others are read, with a note (probe 2) (0.3019ms)
+✔ a value whose state couldn't be tested counts as there, with a note saying so (probe 5) (0.3861ms)
+✔ on the 11.17 route (noteOnly) missing values are notes and nothing is refused (161.4647ms)
+✔ one spelling's value bad, the other's good: passes with a note naming where it is (case 2) (0.209ms)
+✔ every spelling of the app's path is read, and only this app's (174.297ms)
+✔ a check that can't run says why and refuses nothing (no app file, an app file that isn't SQLite) (3.4228ms)
+✔ DPAPI with Studio Pro's entropy: a blob made like Studio Pro's reads ok, one with other entropy or another key bad (4548.8546ms)
+✔ the command line: exit 1 naming them, 0 once Studio Pro-style values are there; exit 2 for bad arguments, always JSON with --json; a value is never printed (14077.2772ms)
+✔ direct-vc: a vc_commit (11.17, refusal over errors unproven) gets the constants as notes, never a denial; a push isn't checked (8858.4177ms)
+✔ vc.mjs commit: refused naming the constants before anything is done, and the ask is given back (13843.9104ms)
+✔ commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio Pro's window commit); a note on 11.17 (vc_commit); the git route isn't checked (19601.599ms)
+✔ the two outside calls (which spelling is open, DPAPI) are capped at 10 s each, well inside the guard hook's 90 s (1.039ms)
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'merged.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'new.test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'old.test.sh', LF will be replaced by CRLF the next time Git touches it
+✔ start --branch puts the checkout and a working copy of the tests repo on the ticket's branch, and nothing else (8059.9179ms)
+✔ commitSide commits and pushes the tests copy to the ticket's branch; leaveSide removes it (7415.9887ms)
+✔ the next ticket's start takes the checkout back to main, brought up to date with the remote (6480.847ms)
+✔ the next ticket's start refuses a checkout left with uncommitted changes on the last ticket's branch (4142.3207ms)
+✔ undoSide (a park) removes the tests' working copy and its branch (5056.9182ms)
+✔ leaveSide drops a tests branch the run left empty (4958.3263ms)
+✔ a rerun of a ticket whose branch exists is refused before any repo moves (5089.414ms)
+✔ commitSide never throws: a side repo that fails is a line for the summary (3881.1645ms)
+✔ a ticket record naming a side repo of another kind leaves that repo alone (2099.1268ms)
+✔ addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed (11788.0979ms)
+✔ addedTestFiles: a spec moved to another folder isn't a new one, staged or not (9920.9543ms)
+warning: in the working copy of 'themesource/main/web/tokens.scss', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/main/web/main.scss', LF will be replaced by CRLF the next time Git touches it
+✔ style-reach: SCSS nesting, lists and the classes a selector needs (6.4113ms)
+✔ style-reach: a changed rule reaches the pages that set its class, through snippets, layouts and dynamic classes (89.8899ms)
+✔ style-reach: a selector list over several lines, an @media header and a header whose { is on the next line (35.3612ms)
+✔ style-reach: CRLF on one side only, a two-class selector, a token defined from a token, renamed files (843.1492ms)
+✔ style-reach on the command line: the changed file against git HEAD, then the pages, then RESULT (1124.3035ms)
+✔ style-reach: on a Studio Pro older than 11.15 it says the model on disk is the last save (138.196ms)
+✔ hands-off run: Gate 3 needs the plan approved, nothing else; another gate's line counts for nothing (1194.3626ms)
+✔ a session Josh drives: model writes pass on his Gate 1 approval with the plan written; a run still needs the review page (SPB-057) (2952.7238ms)
+✔ hands-off run: gate results are Gates 4 and 5 with a version marker; commit and merge read them the same way (878.4547ms)
+✔ hands-off run: the plan's hash covers everything but the review page's own approval lines (99.5969ms)
+✔ the approval hook: no session edits, rewrites or adds to a plan's Approvals section (1995.6068ms)
+✔ the approval hook: quoting the approval wording passes; a full approval line is refused wherever it goes (SPB-059) (3239.2148ms)
+✔ the approval hook: plain and chained reads of an approved plan pass; a command that could write it is refused (SPB-083) (3695.7376ms)
+✔ the approval hook: the review's probes (hidden options, expansions, globs, split edits, other tools) are refused (11903.6042ms)
+✔ the approval hook: the final review's probes are refused; Phase A's setup and globbed reads pass (15566.6161ms)
+✔ style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names (108.1223ms)
+✔ hands-off run: commit.mjs and merge.mjs refuse red, missing and old gate results, and pass green ones (5292.9779ms)
+✔ hands-off run: the approval hook holds a Studio Pro write until the plan is approved, and ignores file edits (1155.3388ms)
+✔ the write hooks run on Studio Pro tools only, through anchored matchers; one pre-write hook (1.1187ms)
+✔ provenVersion: 11.17 and later only (2.8891ms)
+✔ nothingToCommit: both of Studio Pro's lists empty (0.258ms)
+note: couldn't look for Studio Pro's sign-in box (no .mpr to find Studio Pro by); going on with the commit
+note: couldn't look for Studio Pro's sign-in box (no .mpr to find Studio Pro by); going on with the push
+✔ open on 11.17 commits and pushes through the handlers (95.5231ms)
+✔ open is null on 11.15 (unproven: its sign-in box holds the commit) and on 11.12 (39.5775ms)
+✔ open is null without the handlers, or with no port, or nothing listening (13.6856ms)
+note: couldn't look for Studio Pro's sign-in box (no .mpr to find Studio Pro by); going on with the push
+✔ a refusal from Studio Pro is not ok, with its own words (19.5901ms)
+✔ vc.mjs and commit.mjs use the connection, and keep Studio Pro's window when it is null (1.4805ms)
+✔ sign-in box present: the commit and the push refuse with 'answer Studio Pro's sign-in box first', sending nothing (16.1183ms)
+✔ sign-in box absent: the commit and push go through as before, with no warning (17.0561ms)
+✔ the look fails: a warning, then the commit goes ahead as it did before the check (the conservative choice) (14.9548ms)
+✔ a commit that times out with the box showing by then says so, and stays 'timed out' (it may still land) (523.7711ms)
+✔ vc.mjs and commit.mjs turn the box into a refusal that names it (0.9919ms)
+✔ pushRefusal: a push that timed out may still land, so it never says the push didn't go (0.3029ms)
+✔ pushRefusal: ok:false, timed out and the sign-in box all park; a successful push doesn't (0.3013ms)
+✔ a push the connection answers without success (no timeout, no box) comes back ok:false and parks (15.9692ms)
+ℹ tests 181
+ℹ suites 0
+ℹ pass 181
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162990.9769

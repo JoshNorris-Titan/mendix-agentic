@@ -55,3 +55,9 @@ specified state" (0x8009000B) with any entropy.
 The dummy value stays in place on the proof copy: Core.CONST_TestAccountPassword, configuration Default, in Studio Pro
 11.17.0's settings under C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr on studio-box-2. The value entry also left
 App.mpr modified (unstaged) in the proof copy.
+
+Round 3 (commit daa066db, 2026-12-21, studio-box-2, no Studio Pro opened):
+- 25-round3-touched-tests.txt: private-constants, direct-vc, guard-vc, after-sign-in, config-missing-block,
+  desktop-state, mx-path, side-repos, six-gates, vc-connection, pre-commit: 181 tests, 181 pass, 0 fail.
+- 26-round3-real-workspaces.txt: the CLI (read-only) on every workspace on this box except Titan Time (not read).
+  Values are never shown.

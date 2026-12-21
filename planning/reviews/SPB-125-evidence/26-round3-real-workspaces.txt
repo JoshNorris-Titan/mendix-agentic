@@ -1,0 +1,62 @@
+=== /c/Users/Josh/Mendix/Ameristar Orion X
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - Core.CONST_TestAccountPassword: no value is stored for it on this machine
+  - UnitTesting.RemoteApiPassword: no value is stored for it on this machine
+How to fix: in Studio Pro 11.15.0, App > Settings > Configurations > 'Default' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+(read from C:\Users\Josh\Mendix\Ameristar Orion X\main\App.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit 1
+=== /c/Users/Josh/Mendix/Purchasing
+note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+exit 0
+=== /c/Users/Josh/Mendix/Talon Scheduler
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - UnitTesting.RemoteApiPassword: no value is stored for it on this machine
+  - Core.CONST_TestAccountPassword: no value is stored for it on this machine
+How to fix: in Studio Pro 11.15.0, App > Settings > Configurations > 'Default' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+(read from C:\Users\Josh\Mendix\Talon Scheduler\main\Talon Scheduler.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit 1
+=== /c/Users/Josh/Mendix/WebCoQuote
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Josh's Local Configuration'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - Encryption.EncryptionKey: a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)
+  - DocumentGeneration.CustomNodePath: a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)
+How to fix: in Studio Pro 11.12.2, App > Settings > Configurations > 'Josh's Local Configuration' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path> -Config 'Josh''s Local Configuration'). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.
+(read from C:\Users\Josh\Mendix\WebCoQuote\Sales-main\Sales.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit 1
+=== /c/Users/Josh/Mendix/spb-049-proof-b
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - Core.CONST_TestAccountPassword: no value is stored for it on this machine
+  - UnitTesting.RemoteApiPassword: no value is stored for it on this machine
+How to fix: in Studio Pro 11.17.0, App > Settings > Configurations > 'Default' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+(read from C:\Users\Josh\Mendix\spb-049-proof-b\ameristar\App.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit 1
+=== /c/Users/Josh/Mendix/spb-072-proof
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - UnitTesting.RemoteApiPassword: a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)
+How to fix: in Studio Pro 11.17.0, App > Settings > Configurations > 'Default' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.
+note: Core.CONST_TestAccountPassword's value is stored only under C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing
+(read from C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit 1
+=== /c/Users/Josh/Mendix/spb-1115-proof-b
+private constants: every private constant in configuration 'Default' has a value on this machine
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+exit 0
+=== /c/Users/Josh/Mendix/spb-1115-proof
+private constants: every private constant in configuration 'Default' has a value on this machine
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+exit 0
+=== /c/Users/josh52/Mendix/spb-190-proof
+note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+exit 0
+=== /c/Users/josh52/Mendix/spb-throwaway-b
+private constants: every private constant in configuration 'Default' has a value on this machine
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+exit 0
+=== /c/Users/josh52/Mendix/spb-throwaway
+private constants: every private constant in configuration 'Default' has a value on this machine
+note: no active run configuration is recorded for this app; its only one, 'Default', is used
+exit 0
