@@ -37,6 +37,7 @@ import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs"
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { describeAfterSignIn, gitView, metSignIn, trackedChanges, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
 import { findSignInBox } from "../../../lib/sign-in-box.mjs";
+import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
@@ -207,6 +208,15 @@ function agentFiles(changed) {
   return changed.filter((f) => AGENT.some((s) => under(f, s) && !keptInCheckout(project, s)));
 }
 const forbidden = (msg) => findForbidden(msg, outwardRules(project));
+// SPB-125: a private constant with no value in the active run configuration is an error to Studio Pro (CE7159) that mx
+// check and check-all.mjs don't see, so its commit refuses with "the app has errors". Named here, before anything is
+// done (his ask is given back). A check that can't run is a note, never a refusal.
+function privateConstantsFirst(what) {
+  const r = checkPrivateConstants({ mpr, version: project.studioProVersion });
+  if (!r.checked) { console.log(`note: couldn't check the private constants (${r.reason}); going on`); return; }
+  if (r.missing.length) refuse(`${r.lines.join("\n")}\nNothing was ${what}.`);
+  for (const l of r.lines.filter((x) => /^\s*note:/.test(x))) console.log(l.trim());
+}
 const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
 
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
@@ -230,6 +240,7 @@ if (step === "commit") {
   if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and run it again");
   const behind = behindBy();
   if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit, and the guard's pass carries no way to combine (rebase or merge). Run the commit again through the guard`);
+  privateConstantsFirst("committed");
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
   await settleMpr(mpr, { maxMs: 60_000 });
@@ -336,6 +347,7 @@ if (step === "commit") {
     if (agent.length) refuse(`the checkout has uncommitted changes the pull would commit first, and these agent files are among them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them, then pull again`);
     const bad = forbidden(saveMsg);
     if (bad.length) refuse(`the commit made before the pull would say "${saveMsg}", and ${bad.map((w) => `"${w}"`).join(", ")} is forbidden by this project's outward.forbid; commit the changes yourself (vc.mjs commit), then pull`);
+    privateConstantsFirst("committed and the pull didn't run");
     await settleMpr(mpr, { maxMs: 60_000 });
   }
   const both = mine0 > 0 || changed.length > 0;

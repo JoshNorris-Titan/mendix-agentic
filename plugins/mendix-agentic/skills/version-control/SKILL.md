@@ -121,7 +121,18 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   answered, or the step didn't finish, his ask stays spent: Josh answers it No in Studio Pro and checks
   `git log`. **Unproven on 11.17**, where the commit goes through Studio Pro's connection (`vc_commit`) and no
   window: whether that commits over errors hasn't been checked. Errors Studio Pro counts that `mx check`
-  doesn't include private constant values with nothing entered (a copy, a new machine).
+  doesn't include private constant values with nothing entered (a copy, a new machine): the next point.
+- **Private constants with no value are named before a commit** (SPB-125). A constant set as Private in the
+  active run configuration whose value this machine doesn't have (none stored, or stored by another machine or
+  Windows user, so it can't be read) is error CE7159 to Studio Pro, though `mx check` and `check-all.mjs` show 0.
+  `vc.mjs commit`, the local commit `vc.mjs pull` makes first, and the 11.17 guard before `vc_commit` refuse with
+  "PRIVATE CONSTANTS WITHOUT A VALUE", each constant, the configuration and how to fix it, before anything is done,
+  so his ask is given back. Tell Josh: he enters the values in Studio Pro (App > Settings > Configurations > the
+  configuration > Edit > Constants > the constant > Private); on a proof copy `private-value.ps1` sets one. Then run
+  the step again. A check that can't run is a note, never a refusal. To look without committing:
+  `node "<suite>/lib/private-constants.mjs"` in the workspace (exit 1 names them). It reads the model as last saved
+  and Studio Pro's settings on this machine (`%LOCALAPPDATA%\Mendix\Settings.sqlite`) and never shows a value.
+  Tested on a fixture (`test/private-constants.test.mjs`) and against Studio Pro 11.17.0's own check on a proof copy.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
 - **After a commit, merge or pull made outside Studio Pro** (git, another tool, or Josh in another window), Studio Pro
   still holds its own copy of the model in memory, and the next save writes that copy over what the merge put on

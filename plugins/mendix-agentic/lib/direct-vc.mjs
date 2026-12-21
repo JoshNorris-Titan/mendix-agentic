@@ -8,6 +8,8 @@
 //   * the server: the branch is on it, it can be reached, and it has nothing the branch lacks. When it has, Studio Pro
 //     must combine first, which its connection can't: that stays vc.mjs's job (Josh, SPB-153 Gate 1)
 //   * a push has something to push
+//   * a commit: no private constant without a value in the active run configuration (lib/private-constants.mjs,
+//     SPB-125), an error Studio Pro counts that mx check doesn't; a check that can't run is a note
 //   * Studio Pro isn't showing its version-control sign-in box (lib/sign-in-box.mjs, read-only); a look that fails is
 //     a note and the step goes ahead, as in vc.mjs
 // Older versions (11.12 has no handlers; on 11.15 vc_commit waits past the connection's limit) keep vc.mjs, and a
@@ -21,6 +23,7 @@ import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { asksFor, branchNamedFor } from "./vc-words.mjs";
 import { STRAYS } from "../skills/studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
+import { checkPrivateConstants } from "./private-constants.mjs";
 
 export const STEP = { vc_commit: "commit", vc_push: "push" };
 // the commit or push step a handler name is, or null (own names only: "constructor" is no step)
@@ -61,7 +64,7 @@ export function agentFiles(project, changed) {
 
 // Before a vc_commit or vc_push: { ok: true, head, notes: [...] } or { ok: false, reason }.
 // said: Josh's latest message (lib/vc-words.mjs latestWords().text), or null.
-export function checkBefore({ handler, payload = {}, project, said = null, signIn = findSignInBox }) {
+export function checkBefore({ handler, payload = {}, project, said = null, signIn = findSignInBox, privates = checkPrivateConstants }) {
   const step = STEP[handler];
   const no = (reason) => ({ ok: false, reason });
   const checkout = project.checkoutDir;
@@ -86,6 +89,10 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
   if (step === "commit") {
     const agent = agentFiles(project, changedFiles(git));
     if (agent.length) return no(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
+    const pc = privates({ mpr: project.mprPath, version: project.studioProVersion });
+    if (!pc.checked) notes.push(`couldn't check the private constants (${pc.reason})`);
+    else if (pc.missing.length) return no(pc.lines.join("\n"));
+    else notes.push(...pc.lines.filter((l) => /^\s*note:/.test(l)).map((l) => l.trim().replace(/^note:\s*/, "")));
   }
 
   const up = upstreamOf(tryGit);
