@@ -61,15 +61,19 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/mx-check.mjs"
 It runs the project version's `mx.exe` (or `MENDIX_MX`) on the workspace's `.mpr`, one run for every
 document, including the types the 11.12.6 connection can't check (layouts, snippets, nanoflows, scheduled
 events, module security). It needs no connection and works while Studio Pro has the app open (11.12.6, about
-10 s on the throwaway). `CLEAN` (exit 0) is the whole app clean; `ERRORS n` (exit 1) lists each
+10 s on the throwaway). `CLEAN` (exit 0) is the whole **saved** model clean, nothing more; `ERRORS n` (exit 1) lists each
 `[error] [CE....]` line, and names Josh's Studio Pro step for `CE0066` (Update security) and `CE0463`
-(Update all widgets); anything else (exit 2) is not a pass. It reads the **saved** model: on 11.12.6 every
-write is on disk; on 11.12.2 an update waits for a save, so it refuses while the hooks' ledger shows a write
-after the last save (save with `skills/autonomous/scripts/save-app.ps1` first) and otherwise notes that it
-checked the saved model. A known gap: a private constant with no value entered is not an `mx check` error,
+(Update all widgets); anything else (exit 2) is not a pass. It reads the **saved** model only, on every
+version: an edit not yet saved in Studio Pro isn't in it (Josh's own unsaved hand edits included, on 11.12.6
+too), so save everything first. On 11.12.6 every connection write is on disk; on 11.12.2 an update waits for a
+save, so it refuses (`NOT SAVED`) while the hooks' ledger shows a connection write after the last save (the
+`.mpr`'s time, or a `save-app.ps1` attempt that really saved; save with `skills/autonomous/scripts/save-app.ps1`
+first). That guard sees only connection writes the hooks recorded, not script or hand edits, so passing it is
+no proof the model is saved; the script's `NOTE` line says so on every version. A known gap: a private constant with no value entered is not an `mx check` error,
 though Studio Pro's commit check counts it as one (`version-control`).
 
-**Only when `mx-check.mjs` can't run** (it says `MX MISSING` or `MX FAILED`), fall back to naming every
+**Only when `mx-check.mjs` can't run** (it says `MX MISSING` or `MX FAILED`, or the installed suite doesn't have it
+yet: from the starter, `suite.mjs` answers `REFUSED`), fall back to naming every
 document, as the starter's *The whole-app error check* (`new-mendix-project/reference/manual-steps.md`)
 does: for each module `list_modules` shows (except `System`), list its documents from disk
 (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/read-unit.mjs" --list <Module>`; on 11.12.6

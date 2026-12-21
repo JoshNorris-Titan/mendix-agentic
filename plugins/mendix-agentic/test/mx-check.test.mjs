@@ -13,8 +13,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "mx-check.mjs");
-const { parseMxCheck, savedState, STEP_FOR } = await import(pathToFileURL(SCRIPT).href);
+const { parseMxCheck, savedState, settleSeconds, STEP_FOR } = await import(pathToFileURL(SCRIPT).href);
 const read = (rel) => fs.readFileSync(path.join(PLUGIN, rel), "utf8");
+const await_lib = await import(new URL("../hooks/lib.mjs", import.meta.url).href);
 
 // mx 11.12.6's own output, captured on a copy of the throwaway (planning/reviews/SPB-075-evidence/)
 const HEAD = "Checking your app for issues...\nChecking the version of the mpr file.\nThe mpr file version is '11.12.6'.\nLoading the mpr file.\nThe mpr file version is '11.12.6'.\nChecking app for errors...\n";
@@ -44,17 +45,32 @@ test("parseMxCheck: clean only with exit 0 and the 0-errors line; errors listed 
   assert.equal(parseMxCheck(CLEAN, 1).status, "UNKNOWN");
   assert.equal(parseMxCheck("", null).status, "UNKNOWN");
   assert.equal(parseMxCheck(undefined, 0).status, "UNKNOWN");
+  // a 0 count with an error listed is not clean (review of 4d9ad7fd)
+  assert.equal(parseMxCheck(`${HEAD}[error] [CE1613] "x" at y\nThe app contains: 0 errors.\n`, 0).status, "UNKNOWN");
 });
 
-test("savedState: a version whose writes save themselves needs nothing; 11.12.2 refuses unsaved writes and notes the rest", () => {
-  for (const v of ["11.12.6", "11.15.0", "11.17.0"]) assert.deepEqual(savedState(v, ["Main.ACT_X"]), { ok: true, note: null }, v);
+test("settleSeconds: a number from 0 to 60, 8 by default; anything else is BAD SETTLE", () => {
+  assert.deepEqual(settleSeconds(undefined), { secs: 8 });
+  assert.deepEqual(settleSeconds("0"), { secs: 0 });
+  assert.deepEqual(settleSeconds("12.5"), { secs: 12.5 });
+  assert.deepEqual(settleSeconds("60"), { secs: 60 });
+  for (const v of [true, "", "abc", "NaN", "-1", "61", "Infinity"]) assert.match(settleSeconds(v).error ?? "", /^BAD SETTLE: --settle takes a number of seconds from 0 to 60/, String(v));
+  assert.match(settleSeconds(true).error, /\(got no value\)$/);
+});
+
+test("savedState: 11.12.2 refuses unsaved writes; every version gets a NOTE that only the saved model was checked", () => {
+  for (const v of ["11.12.6", "11.15.0", "11.17.0"]) {
+    const r = savedState(v, ["Main.ACT_X"]);
+    assert.equal(r.ok, true, v);
+    assert.match(r.note, new RegExp(`^NOTE: this checked the saved model only: on ${v.replace(/\./g, "\\.")} every connection write is on disk, but an edit not yet saved in Studio Pro \\(Josh's own included\\) isn't in it\\. Save everything first`), v);
+  }
   const r = savedState("11.12.2", ["Main.ACT_X", "Main.Order_Edit"]);
   assert.equal(r.ok, false);
   assert.match(r.note, /^NOT SAVED: Main\.ACT_X, Main\.Order_Edit written since the last save; on 11\.12\.2 .*save-app\.ps1/);
   for (const unsaved of [[], null]) {
     const n = savedState("11.12.2", unsaved);
     assert.equal(n.ok, true);
-    assert.match(n.note, /^NOTE: this checked the saved model; on 11\.12\.2 an edit not yet saved in Studio Pro isn't in it/);
+    assert.match(n.note, /^NOTE: this checked the saved model only: on 11\.12\.2 a connection write can wait for a save, the guard sees only the writes the hooks recorded, and an edit not yet saved/);
   }
   assert.match(savedState(undefined, null).note, /on a version not set/);
 });
@@ -85,7 +101,14 @@ test("mx-check.mjs end to end: CLEAN exit 0, ERRORS exit 1 with Josh's step, UNK
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /^MX {8}.+ \(MENDIX_MX\) check ".*App\.mpr"$/m);
     assert.match(r.stdout, /^CLEAN {5}0 errors \(mx check, \d+ s\)$/m);
-    assert.doesNotMatch(r.stdout, /NOTE/, "11.12.6 saves every write: no note");
+    assert.match(r.stdout, /^NOTE: this checked the saved model only: on 11\.12\.6/m, "the note on every version");
+    // a bad --settle is refused before anything runs
+    for (const args of [["--settle"], ["--settle", "soon"]]) {
+      const b = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: path.join(s.ws, "fake-mx"), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: s.ws, MENDIX_MX: process.execPath } });
+      assert.equal(b.status, 2, args.join(" "));
+      assert.match(b.stdout, /^BAD SETTLE: /m);
+      assert.doesNotMatch(b.stdout, /^MX {8}/m, "mx never ran");
+    }
     // mx can't run: named, exit 2, nothing claimed
     const m = s.run({ MENDIX_MX: path.join(s.ws, "nothing.exe") });
     assert.equal(m.status, 2);
@@ -109,8 +132,54 @@ test("mx-check.mjs end to end: CLEAN exit 0, ERRORS exit 1 with Josh's step, UNK
   try {
     const r = s.run();
     assert.equal(r.status, 2);
-    assert.match(r.stdout, /^UNKNOWN {3}mx check exited 0 without "The app contains: 0 errors\."; not a pass/m);
-    assert.match(r.stdout, /^NOTE: this checked the saved model; on 11\.12\.2/m);
+    assert.match(r.stdout, /^UNKNOWN {3}mx check exited 0 without a clean "The app contains: 0 errors\."; not a pass/m);
+    assert.match(r.stdout, /^NOTE: this checked the saved model only: on 11\.12\.2/m);
+  } finally { s.done(); }
+});
+
+test("mx-check.mjs UNKNOWN shows mx's ERROR line (an unsupported .mpr version)", () => {
+  const s = setup("11.12.6", "Checking your app for issues...\nERROR: The version '11.12.6' of the mpr file is not supported by this version of mx.\nline a\nline b\nline c\nline d\nline e\n", 1);
+  try {
+    const r = s.run();
+    assert.equal(r.status, 2);
+    assert.match(r.stdout, /^UNKNOWN /m);
+    assert.match(r.stdout, /^ {2}ERROR: The version '11\.12\.6' of the mpr file is not supported/m);
+    assert.doesNotMatch(r.stdout, /^CLEAN/m);
+  } finally { s.done(); }
+});
+
+// review of 4d9ad7fd: the unsaved guard goes through the hooks' ledger, and a failed save-app.ps1 attempt (saved: false)
+// doesn't count as a save here (hooks/lib.mjs summary() does count it, for the after-write note)
+test("mx-check.mjs on 11.12.2: an unsaved write is NOT SAVED, still after a failed save attempt; a real save runs", () => {
+  const s = setup("11.12.2", CLEAN, 0);
+  try {
+    const mpr = path.join(s.ws, "main", "App.mpr");
+    const now = Date.now();
+    fs.utimesSync(mpr, new Date(now - 60000), new Date(now - 60000));
+    const state = path.join(s.ws, ".claude", "state");
+    fs.mkdirSync(state, { recursive: true });
+    fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ pending: {}, parked: {}, writes: [{ at: now - 30000, name: "Main.ACT_Save", toolUseId: "t1" }] }));
+    let r = s.run();
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^NOT SAVED: Main\.ACT_Save written since the last save; on 11\.12\.2/m);
+    assert.doesNotMatch(r.stdout, /^MX {8}/m, "mx never ran");
+    // a save attempt that didn't save (save-app.ps1 exit 2 writes saved: false): still not saved
+    fs.writeFileSync(path.join(state, "save-attempt.json"), "\uFEFF" + JSON.stringify({ at: now - 10000, saved: false }));
+    r = s.run();
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^NOT SAVED: Main\.ACT_Save/m);
+    // the hooks' own summary() treats that attempt as covering the write (so the after-write note stops): the guard here doesn't
+    const { summary } = await_lib;
+    assert.deepEqual(summary(s.ws, { checkoutDir: path.join(s.ws, "main"), studioProVersion: "11.12.2" }).unsavedNames, []);
+    // a save attempt that saved: it runs
+    fs.writeFileSync(path.join(state, "save-attempt.json"), JSON.stringify({ at: now - 10000, saved: true }));
+    r = s.run();
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /^CLEAN /m);
+    // and with no attempt, a .mpr written after the write (a save by hand): it runs
+    fs.rmSync(path.join(state, "save-attempt.json"));
+    fs.utimesSync(mpr, new Date(now), new Date(now));
+    assert.equal(s.run().status, 0);
   } finally { s.done(); }
 });
 
@@ -134,7 +203,9 @@ test("the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep
   assert.match(sect, /is `mx check` on the saved model/);
   assert.match(sect, /scripts\/mx-check\.mjs"/);
   assert.ok(sect.indexOf("mx-check.mjs") < sect.indexOf("read-unit.mjs"), "mx-check.mjs comes before the sweep");
-  assert.match(sect, /\*\*Only when `mx-check\.mjs` can't run\*\* \(it says `MX MISSING` or `MX FAILED`\)/);
+  assert.match(sect, /\*\*Only when `mx-check\.mjs` can't run\*\* \(it says `MX MISSING` or `MX FAILED`, or the installed suite doesn't have it\s+yet: from the starter, `suite\.mjs` answers `REFUSED`\)/);
+  assert.match(sect, /`CLEAN` \(exit 0\) is the whole \*\*saved\*\* model clean, nothing more/);
+  assert.match(sect, /Josh's own unsaved hand edits included, on 11\.12\.6\s+too/);
   assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /on 11\.12\.x, `mx check` on the saved model through\s+`scripts\/mx-check\.mjs`, not a sweep of every document/);
   const runbook = read("skills/release-runbook/SKILL.md");
   assert.match(runbook, /on 11\.12\.x, which has no\s+whole-app form over the connection, `mx check` on the checkout instead/);
@@ -144,7 +215,7 @@ test("the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep
   assert.match(read("skills/studio-pro-authoring/reference/scripts.md"), /^## mx-check\.mjs: the whole-app error check from disk$/m);
   // the outputs the docs name are ones the script prints
   const script = fs.readFileSync(SCRIPT, "utf8");
-  for (const tag of ["MX MISSING", "MX FAILED", "NOT SAVED", "NO MPR", "NO WORKSPACE"]) {
+  for (const tag of ["MX MISSING", "MX FAILED", "NOT SAVED", "NO MPR", "NO WORKSPACE", "BAD SETTLE"]) {
     assert.match(script, new RegExp("`" + tag + ":|\"" + tag + ":|" + tag + ": "), tag);
     assert.ok(read("skills/studio-pro-authoring/reference/scripts.md").includes(tag), `scripts.md names ${tag}`);
   }

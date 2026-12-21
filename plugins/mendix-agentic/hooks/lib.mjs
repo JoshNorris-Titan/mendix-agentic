@@ -96,7 +96,7 @@ export function livePending(dir, ledger) {
   return out;
 }
 
-function liveWrites(dir, ledger) {
+export function liveWrites(dir, ledger) {
   const refused = loadRefused(dir);
   return refused.size ? ledger.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId)) : ledger.writes;
 }

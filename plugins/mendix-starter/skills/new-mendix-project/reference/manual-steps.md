@@ -88,14 +88,18 @@ the starter means this. The form depends on the version; read `ped_check_errors`
   `filters` are input errors, and `documents: []` answers `No errors found.` having checked nothing).
   Run `mx check` on the saved model instead (SPB-075):
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/mx-check.mjs`.
-  `CLEAN` (exit 0) is the whole app clean. `ERRORS n` (exit 1) lists every error with its code; it
+  `CLEAN` (exit 0) is the **saved** model clean, nothing more: an edit not yet saved in Studio Pro
+  isn't in it, Josh's own included (on 11.12.6 too), so everything must be saved first (Josh confirms
+  his Sitting B work is saved before the final pass). `ERRORS n` (exit 1) lists every error with its code; it
   names B3 for `CE0066` (entity access out of date) and B4 for `CE0463` (a widget's definition
-  changed). Exit 2 is not a pass: read its line. `NOT SAVED` means a write on this Studio Pro version
-  isn't on disk yet: save (`skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr>`, never ask Josh),
-  then run it again. It covers every document, layouts, snippets, nanoflows and scheduled events
+  changed). Exit 2 is not a pass: read its line. `NOT SAVED` means a connection write on this Studio Pro
+  version isn't on disk yet: save (`skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr>`, never ask Josh),
+  then run it again. That guard sees only the connection writes the hooks recorded, not script or hand
+  edits, so its silence doesn't prove the model is saved; the script's `NOTE` line says so. It covers every document, layouts, snippets, nanoflows and scheduled events
   included, needs no connection, and works while Studio Pro has the app open.
 
-  **Only when it can't run** (`MX MISSING`, `MX FAILED`): name every document over the connection.
+  **Only when it can't run** (`MX MISSING`, `MX FAILED`, or `suite.mjs` answering `REFUSED` because the
+  installed suite has no `mx-check.mjs` yet): name every document over the connection.
   For each module `list_modules` shows (except `System`),
   list its documents from disk (on 11.12.6 disk matches the model after every write):
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --list <Module>`.

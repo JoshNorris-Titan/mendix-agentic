@@ -17,7 +17,12 @@ test("manual-steps.md: 11.12.x runs mx-check.mjs through suite.mjs; the sweep is
   assert.match(sect, /`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/suite\.mjs" skills\/studio-pro-authoring\/scripts\/mx-check\.mjs`/);
   assert.ok(fs.existsSync(SUITE_SCRIPT), "the suite has the script suite.mjs is told to run");
   assert.ok(sect.indexOf("mx-check.mjs") < sect.indexOf("read-unit.mjs"), "mx-check.mjs comes before the sweep");
-  assert.match(sect, /\*\*Only when it can't run\*\* \(`MX MISSING`, `MX FAILED`\)/);
+  // the fallback also covers an installed suite without the script (suite.mjs answers REFUSED) (review of 4d9ad7fd)
+  assert.match(sect, /\*\*Only when it can't run\*\* \(`MX MISSING`, `MX FAILED`, or `suite\.mjs` answering `REFUSED` because the\s+installed suite has no `mx-check\.mjs` yet\)/);
+  assert.match(fs.readFileSync(path.join(root, "scripts", "suite.mjs"), "utf8"), /REFUSED: \$\{target\} is not a file in the/);
+  // CLEAN is the saved model only, Josh's unsaved edits not seen, on 11.12.6 too
+  assert.match(sect, /`CLEAN` \(exit 0\) is the \*\*saved\*\* model clean, nothing more: an edit not yet saved in Studio Pro\s+isn't in it, Josh's own included \(on 11\.12\.6 too\)/);
+  assert.match(sect, /its silence doesn't prove the model is saved/);
   assert.match(sect, /B3 for `CE0066`/);
   assert.match(sect, /B4 for `CE0463`/);
   assert.match(sect, /`NOT SAVED`/);
