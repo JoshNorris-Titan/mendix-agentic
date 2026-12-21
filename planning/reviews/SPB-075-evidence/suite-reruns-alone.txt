@@ -1,0 +1,52 @@
+✔ error-check instructions give both argument shapes, each right for its version (59.9794ms)
+✔ Gate 5's error check is the local build, with a fallback that says what it didn't check (17.5802ms)
+✔ builder and build-step texts name events, editability and {1} among the page-check findings (5.1445ms)
+✔ parseMxCheck: clean only with exit 0 and the 0-errors line; errors listed with their codes and Josh's step (4.1497ms)
+✔ savedState: a version whose writes save themselves needs nothing; 11.12.2 refuses unsaved writes and notes the rest (0.5773ms)
+✔ mx-check.mjs end to end: CLEAN exit 0, ERRORS exit 1 with Josh's step, UNKNOWN and a missing mx exit 2 (618.7869ms)
+✔ mx-check.mjs refuses with no workspace or no .mpr (188.8944ms)
+✔ the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep only as its fallback (18.5326ms)
+✔ Get-Dialogs finds a Sign In box opened inside another Studio Pro window; the old two-level look didn't (2413.2047ms)
+✔ no box inside: Get-Dialogs lists only the Rebase window (2068.2869ms)
+✔ a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase (18893.6347ms)
+✔ the read-only sign-in probe (lib/sign-in-box.ps1) finds a nested box too (1901.0674ms)
+✔ every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Finish-Combine, the pull loop, Close-AfterSignIn) (1.0554ms)
+Get-Dialogs: 36 ms a look; the whole-tree search it replaced: 2208 ms
+✔ a dialog with 3000 elements: Get-Dialogs still finds the nested box, quickly (14353.3883ms)
+✔ a child form inside a dialog isn't listed as a dialog; the owned Sign In box is (3407.4336ms)
+✔ the look inside a dialog timing out: Get-Dialogs returns the dialogs it found (3662.8838ms)
+✔ a Sign In box that is a child window inside a dialog is found; the pane beside it still isn't listed (3902.6715ms)
+✔ review round 2: the inner look is one try and waits at most 5 s for a Studio Pro that isn't responding (0.5707ms)
+✔ kinds: proof by default; demo and tutorial; anything else refused (SPB-160) (3.2549ms)
+✔ folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160) (0.92ms)
+✔ sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163) (0.5692ms)
+✔ captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159) (0.402ms)
+✔ subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159) (2.9321ms)
+✔ masks and the test-data scan (SPB-161) (1.4175ms)
+✔ checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162) (21.4043ms)
+✔ the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163) (1.0982ms)
+✔ the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163) (2.2151ms)
+✔ reels: their own spec or a deployment-summary spec; one size for every part (SPB-164) (5.4619ms)
+✔ helpers: exact text matching and paths with or without a slash (SPB-156) (0.3958ms)
+✔ an old copy of the library is named, a source checkout or the newest is not (SPB-160) (0.7846ms)
+✔ the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174) (0.6867ms)
+✔ the screencast's frames are cut on their own clock (SPB-177) (0.569ms)
+✔ the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211) (0.1682ms)
+✔ Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211) (4.117ms)
+✔ other runs' test files: a runner, this run's own files and another screen-demo-live are not counted (SPB-236) (1.7957ms)
+waitForOtherRuns: {"slow":2011,"neverAnswers":1005,"threeFailures":32} ms; lines: ["screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 2 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: no other test run's files are running now; recording\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 1 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n"]
+✔ waitForOtherRuns ends by its limit, retries a failed listing, and the last good listing decides (SPB-236) (3599.0186ms)
+nodeProcesses: 13 node processes in 547 ms; the 100 ms timer fired 4 times meanwhile
+✔ nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236) (547.2959ms)
+✔ Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240) (0.5772ms)
+✔ Playwright's recorder: the drift check runs only against a start lag that was measured, never the RECORDER_LAG guess (SPB-240) (5.0797ms)
+✔ Playwright's recorder: the end card (no fade) is found up to 2 s late with the end card's window (SPB-240) (1.2656ms)
+✔ Playwright's recorder: the end card's lag read from its window alone matches the whole video's read (SPB-240) (1424.9515ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55776.1498
