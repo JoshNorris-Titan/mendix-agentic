@@ -1,0 +1,62 @@
+
+=== A1 11.12.2, write after .mpr time, save attempt saved:false (nothing to save)
+exit 2
+NOT SAVED: Main.ACT_New written since the last confirmed save; on 11.12.2 a write can wait for a save, so mx check would read the old model. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>/.claude/state), then run this again. If save-app.ps1 answers that File > Save All is greyed out (nothing unsaved), run this again with --saved-confirmed; any other "not confirmed": use the sweep fallback.
+
+
+=== A2 same, run again (no route out but a .mpr time move)
+exit 2
+NOT SAVED: Main.ACT_New written since the last confirmed save; on 11.12.2 a write can wait for a save, so mx check would read the old model. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>/.claude/state), then run this again. If save-app.ps1 answers that File > Save All is greyed out (nothing unsaved), run this again with --saved-confirmed; any other "not confirmed": use the sweep fallback.
+
+
+=== A3 11.12.2, only a write after-tool marked failed (changed nothing)
+exit 0
+MX        C:\Program Files\Mendix\11.12.6\modeler\mx.exe (MENDIX_MX) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075-review2\ws\main\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.2 a connection write can wait for a save, the guard sees only the writes the hooks recorded, and an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 12 s)
+
+
+=== B1 documentsWritten for the project-level OQL v2 write
+[]
+
+=== B2 11.12.2, OQL v2 write unsaved (nothing in ledger): mx-check result
+exit 0
+MX        C:\Program Files\Mendix\11.12.6\modeler\mx.exe (MENDIX_MX) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075-review2\ws\main\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.2 a connection write can wait for a save, the guard sees only the writes the hooks recorded, and an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 12 s)
+
+
+=== C1 before the .mpr time moves
+exit 2
+NOT SAVED: Main.ACT_Updated written since the last confirmed save; on 11.12.2 a write can wait for a save, so mx check would read the old model. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>/.claude/state), then run this again. If save-app.ps1 answers that File > Save All is greyed out (nothing unsaved), run this again with --saved-confirmed; any other "not confirmed": use the sweep fallback.
+
+
+=== C2 after the .mpr time moved (create / checkout), update still unsaved
+exit 2
+NOT SAVED: Main.ACT_Updated written since the last confirmed save; on 11.12.2 a write can wait for a save, so mx check would read the old model. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>/.claude/state), then run this again. If save-app.ps1 answers that File > Save All is greyed out (nothing unsaved), run this again with --saved-confirmed; any other "not confirmed": use the sweep fallback.
+
+
+=== D1 11.12.2 project, install-folder mx 11.12.2 on an 11.12.6 model
+exit 2
+MX        C:/Program Files/Mendix/11.12.2/modeler/mx.exe (the Studio Pro install folder) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075-review2\ws\main\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.2 a connection write can wait for a save, the guard sees only the writes the hooks recorded, and an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+UNKNOWN   mx check exited 1 without a clean "The app contains: 0 errors."; not a pass.
+  ERROR: System.InvalidOperationException: The version '11.12.6' of the mpr file is not supported.
+Its last lines:
+   at Mendix.MxToolset.MxToolset.<>c__DisplayClass32_0.<ProcessArguments>b__1(CheckOptions options) in Mendix.MxToolset\MxToolset.cs:line 114
+   at CommandLine.ParserResultExtensions.WithParsed[T](ParserResult`1 result, Action`1 action)
+   at Mendix.MxToolset.MxToolset.ProcessArguments(String[] commandLineArgs) in Mendix.MxToolset\MxToolset.cs:line 113
+   at Mendix.MxToolset.Program.<>c__DisplayClass0_0.<Main>b__0(IMxToolset mxToolset) in Mendix.MxToolset\Program.cs:line 11
+   at Mendix.CommandLine.Shared.ProgramHelper.InitializeAndRun[T](Func`2 program, Assembly[] extraAssemblies) in Mendix.CommandLine.Shared\ProgramHelper.cs:line 24
+Check that studioProVersion in .claude/mendix-project.json (and MENDIX_MX, when set) is the version that last saved the app (mx can't read another version's .mpr); if they match, use the sweep fallback.
+
+
+=== D2 11.12.6 project, install-folder mx 11.12.6 (real run)
+exit 0
+MX        C:/Program Files/Mendix/11.12.6/modeler/mx.exe (the Studio Pro install folder) check "C:\Users\josh52\AppData\Local\Temp\claude\s\536737672187\scratchpad\spb075-review2\ws\main\SPB Throwaway.mpr"
+NOTE: this checked the saved model only: on 11.12.6 every connection write is on disk, but an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 10 s)
+
+
+=== D3 .claude/state created by a 'read-only' run?
+false
