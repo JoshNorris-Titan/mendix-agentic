@@ -322,3 +322,9 @@ Titan Time (pid 3396) is not touched.
 
 Josh asked for SPB-034, 075, 115, 125 and 200 this session. SPB-115 decision: proof copies opt out of workspace trust by default (Josh, 2026-12-21). Lanes: 034 = box 2 throwaway 11.12.6/7796; 125 = box 2 spb-072-proof 11.17; 075, 115, 200 = no Studio Pro. Titan Time (box 2 pid 3396) untouched.
 
+
+- Wave 7 merged: SPB-115 (6f8e3538), SPB-075, SPB-125 (5190bf45), SPB-200 squashed (b81c6fd9, to keep the laptop address out of history), SPB-034. Each had two or three no-context reviews; I re-ran each final reviewer's probes on the final code before merging. Full suites on merged main: 1171 pass / 0 fail / 8 skipped; starter 19/0; tools 66/0.
+- Released mendix-agentic 2.41.0 and mendix-starter 2.3.7 (^2.41.0) at 527b2b29: main, release and both tags checked with ls-remote. Notes review running.
+- Closed SPB-034, 075, 115, 125. SPB-200 in-review: criterion 1 met only by a reconstruction from logs; waiting on Josh.
+- Filed SPB-244 (Gate 5 11.12.x fallback via mx-check), SPB-245 (timing tests under parallel runs), SPB-246 (laptop sb-run loses output on a throw).
+- Left for Josh: the throwaway's leftover Studio Pro staging (MM SPB Throwaway.mpr, AD one mxunit); spb-072-proof's dummy private value and modified App.mpr; spb-throwaway already trusted (doctor WARN); email/laptop/Brookfield address in earlier history (the email is also the plugins' author field).
