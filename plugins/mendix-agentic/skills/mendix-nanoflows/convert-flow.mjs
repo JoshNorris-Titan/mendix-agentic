@@ -6,7 +6,10 @@
 //   3. to a microflow: runs scan-nanoflows.py on it; a nanoflow-only activity refuses (the skill's Path C)
 //   4. runs convert-ui.ps1 -Mpr; Studio Pro's "usages can't be replaced" warning is never answered with Convert:
 //      its Show usages is pressed, the usages are printed as "USAGE: ..." and this exits 3 with nothing converted
-//   5. saves again and reads back: a new flow of the new kind with the new name, and the old one gone
+//   5. saves again and reads back: a new flow of the new kind with the new name, the old one gone, and no other flow
+//      appeared or gone (otherFlowChanges)
+// A flow in a Marketplace module converts like any other (SPB-034; convert-ui.ps1 searches the App Explorer, which opens
+// the collapsed "Marketplace modules" group), but a WARNING line says the change is lost when the module is updated.
 // Exit 0 converted and confirmed · 1 refused or failed (the message says which, and whether the model changed)
 // · 3 usages warning (nothing converted). Studio Pro swaps an MF_/NF_ prefix; any other name is kept.
 // Usage: node convert-flow.mjs --app-dir <app folder> <Module.Flow> microflow|nanoflow
@@ -47,7 +50,49 @@ export function plan(flows, qname, to) {
   return { src, module, name, newName, from };
 }
 
-// every microflow and nanoflow in the saved model, with its module, plus the module names
+// The warning printed before and after converting a flow in a Marketplace module (SPB-034): the module's own copy
+// changes, and updating the module from the Marketplace replaces its documents, undoing it. null for any other module.
+export function marketplaceWarning(module, marketplace) {
+  if (!marketplace || !Object.hasOwn(marketplace, module)) return null;
+  const v = marketplace[module];
+  return `WARNING: ${module} is a Marketplace module${v ? ` (version ${v})` : ""}: this conversion changes the module's own copy, ` +
+    `and updating ${module} from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.`;
+}
+
+// the Marketplace modules among decoded units, { name: version }: a module unit with FromAppStore set
+export function marketplaceModules(units) {
+  const out = {};
+  for (const u of units) if ((u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") && u.FromAppStore) out[u.Name] = u.AppStoreVersion || "";
+  return out;
+}
+
+// What went wrong, from a PowerShell script's stderr: the message lines before the error record's "At <file>:<line>" line
+// (or "At line:<n>"). The lines after it are the record's context, and a long message comes back wrapped in its
+// CategoryInfo, which used to be kept as a second line ("... group) sit in a collapsed group)", SPB-034's evidence). A
+// message that itself starts with "At " ("At least one ...") is kept: only an "At" followed by a path or "line:" is the
+// context. With no message before the context line, the lines that aren't context, as before.
+const PS_CONTEXT = /^(At ([A-Za-z]:\\|\\\\|line:\d)|\+ |char:\d|[A-Za-z]:\\)/;
+export function psErrorText(stderr) {
+  const lines = String(stderr ?? "").trim().split("\n").map((l) => l.trim());
+  const at = lines.findIndex((l) => /^At ([A-Za-z]:\\|\\\\|line:\d)/.test(l));
+  const msg = at > 0 ? lines.slice(0, at) : lines.filter((l) => !PS_CONTEXT.test(l));
+  return msg.filter(Boolean).slice(0, 2).join(" ");
+}
+
+// The flows other than the one converted that disappeared or appeared across the convert (another row converted, say):
+// "<Module.Name> (<kind>) is gone" / "... appeared". before, after: [{ id, type, module, name }]; srcId: the flow
+// converted (expected gone), madeId: the new one (expected new).
+export function otherFlowChanges(before, after, srcId, madeId) {
+  const label = (f) => `${f.module}.${f.name} (${f.type === TYPE.nanoflow ? "nanoflow" : "microflow"})`;
+  const mine = (f) => f.id === srcId || f.id === madeId; // the read-back's own to judge
+  const b = new Map(before.filter((f) => !mine(f)).map((f) => [f.id, f]));
+  const a = new Map(after.filter((f) => !mine(f)).map((f) => [f.id, f]));
+  return [...[...b.values()].filter((f) => !a.has(f.id)).map((f) => `${label(f)} is gone`),
+    ...[...a.values()].filter((f) => !b.has(f.id)).map((f) => `${label(f)} appeared`)];
+}
+
+// every microflow and nanoflow in the saved model, with its module, plus the module names and the Marketplace
+// modules (marketplaceModules)
 export async function readFlows(dir) {
   const root = path.join(dir, "mprcontents");
   if (!fs.existsSync(root)) throw new Error(`${dir} has no mprcontents folder: not an MPR v2 app folder`);
@@ -72,7 +117,7 @@ export async function readFlows(dir) {
     if (u.$Type === TYPE.microflow || u.$Type === TYPE.nanoflow) flows.push({ id, type: u.$Type, module: moduleOf(id), name: u.Name });
     else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") modules.push(u.Name);
   }
-  return { flows, modules };
+  return { flows, modules, marketplace: marketplaceModules(units.values()) };
 }
 
 function findMpr(dir) {
@@ -91,8 +136,9 @@ async function main() {
   const { dir, qname, to } = parseArgs(process.argv.slice(2));
   const mpr = findMpr(dir);
   console.log(save(mpr));
-  const { flows, modules } = await readFlows(dir);
+  const { flows, modules, marketplace } = await readFlows(dir);
   const p = plan(flows, qname, to);
+  const warning = marketplaceWarning(p.module, marketplace);
   if (to === "microflow") {
     // the scan matches by name only, so judge just this flow's own unit (a same-named nanoflow in another module must not refuse it)
     const r = spawnSync("python", [path.join(here, "scan-nanoflows.py"), "--project", dir, "--name", p.name, "--json"], { encoding: "utf8" });
@@ -101,6 +147,7 @@ async function main() {
     if (!mine) throw new Error(`scan-nanoflows.py didn't report ${qname} (${p.src.id}); not converting unchecked`);
     if (mine.blockers?.length) throw new Error(`REFUSED: ${qname} holds a nanoflow-only activity (${mine.blockers.join(", ")}); use the skill's Path C`);
   }
+  if (warning) console.log(warning);
   const before = new Set(flows.map((f) => f.id));
   const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"),
     "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(",")], { encoding: "utf8" });
@@ -108,22 +155,25 @@ async function main() {
   if (out) console.log(out);
   if (ui.status === 3) { console.log(`NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a ${to}. Ask Josh how to handle them.`); process.exit(3); }
   if (ui.status !== 0) {
-    // a PowerShell error's first line can be a bare "At <file>"; keep the lines that say what went wrong
-    const err = (ui.stderr || "").trim().split("\n").map((l) => l.trim()).filter((l) => l && !/^(At |\+ |char:|C:\\)/.test(l)).slice(0, 2).join(" ") || `exit ${ui.status}`;
+    const err = psErrorText(ui.stderr) || `exit ${ui.status}`;
     throw new Error(`${err}${/invoked/.test(out) ? " (the convert was invoked: check the model before retrying)" : " (nothing was converted)"}`);
   }
   // read back from disk, saving and retrying while Studio Pro finishes
-  let made, gone;
+  let made, gone, now;
   for (let i = 0; i < 5; i++) {
     save(mpr);
-    const now = (await readFlows(dir)).flows;
+    now = (await readFlows(dir)).flows;
     made = now.find((f) => f.module === p.module && f.name === p.newName && f.type === TYPE[to] && !before.has(f.id));
     gone = !now.some((f) => f.id === p.src.id);
     if (made && gone) break;
     await new Promise((r) => setTimeout(r, 2000));
   }
-  if (!made || !gone) throw new Error(`after the convert: a new ${to} ${p.module}.${p.newName} ${made ? "exists" : "is MISSING"}; the old ${p.from} ${gone ? "is gone" : "is STILL THERE"}`);
-  console.log(`read back: ${p.module}.${p.newName} is a new ${to} (${made.id}); the ${p.from} ${qname} is gone`);
+  // no other flow may have appeared or gone (another row converted instead of, or as well as, this one)
+  const others = otherFlowChanges(flows, now, p.src.id, made?.id);
+  const also = others.length ? `; other flows changed too: ${others.join(", ")} (check the model)` : "";
+  if (!made || !gone || others.length) throw new Error(`after the convert: a new ${to} ${p.module}.${p.newName} ${made ? "exists" : "is MISSING"}; the old ${p.from} ${gone ? "is gone" : "is STILL THERE"}${also}`);
+  console.log(`read back: ${p.module}.${p.newName} is a new ${to} (${made.id}); the ${p.from} ${qname} is gone; no other flow changed`);
+  if (warning) console.log(warning);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
