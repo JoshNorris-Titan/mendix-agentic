@@ -139,7 +139,10 @@ test("workspace-doctor: opted out by trustWorkspace false or by the proof-copy d
   t = setup("tt-proof");
   try {
     const { section } = doctorTrust(t);
-    assert.match(section[0], /^  ok    .* isn't trusted in Claude Code, as its settings ask: it opts out \(it is a proof copy .*set "trustWorkspace": true to trust it\)/);
+    // the file says nothing, so it is shown as the suite's reading of the folder name, not as what the settings ask
+    assert.equal(section.length, 1);
+    assert.match(section[0], /^  --    .* is treated as a proof copy by its folder name \("tt-proof"\), so it isn't trusted in Claude Code .*If it's a real project, set "trustWorkspace": true in \.claude\/mendix-project\.json$/);
+    assert.doesNotMatch(section[0], /as its settings ask/);
   } finally { t.done(); }
   t = setup("spb-throwaway", {}, { trusted: ["."] });
   try {
@@ -202,7 +205,7 @@ test("workspace-doctor: with no settings file, a project passed in plain or alre
       ["read twice", S.normalize(S.normalize({ ...raw }, t.ws), t.ws)]]) {
       const r = doctor(t.ws, project, { localAppData: t.lad, claudeConfig: t.file });
       const i = r.lines.indexOf("== Claude Code trust ==");
-      assert.match(r.lines[i + 1], /^  ok    .*isn't trusted in Claude Code, as its settings ask: it opts out \(it is a proof copy/, label);
+      assert.match(r.lines[i + 1], /^  --    .* is treated as a proof copy by its folder name \("spb-072-proof"\), so it isn't trusted/, label);
     }
     // a wrong value read once still reads as the wrong value it was
     const wrong = doctor(t.ws, S.normalize({ ...raw, trustWorkspace: "no" }, null), { localAppData: t.lad, claudeConfig: t.file });
@@ -271,4 +274,37 @@ test("a settings file that doesn't parse: the doctor warns that kickoff won't tr
       assert.doesNotMatch(line, /kickoff trusts it|as its settings ask/);
     } finally { t.done(); }
   }
+});
+
+test("a settings file that doesn't parse and no Claude Code config: the doctor still warns that kickoff won't trust it", () => {
+  for (const name of ["Titan Time", "spb-throwaway"]) {
+    const t = setup(name, {}, { config: false });
+    try {
+      fs.writeFileSync(path.join(t.ws, ".claude", "mendix-project.json"), "{ broken");
+      const step = runStep({ workspace: t.ws, file: t.file });
+      assert.equal(step.code, 1);
+      assert.match(step.line, /doesn't parse/);
+      const r = doctor(t.ws, readProject(t.ws), { localAppData: t.lad, claudeConfig: t.file });
+      const i = r.lines.indexOf("== Claude Code trust ==");
+      assert.deepEqual(r.lines.slice(i + 1), [r.lines[i + 1]], "one trust line");
+      assert.match(r.lines[i + 1], /^  WARN  kickoff won't trust .*: .*doesn't parse.*\. Fix the file first\.$/, name);
+      assert.doesNotMatch(r.lines[i + 1], /no Claude Code config|kickoff trusts it|proof copy/);
+      assert.ok(r.bad >= 1);
+      assert.equal(fs.existsSync(t.file), false, "no config created");
+    } finally { t.done(); }
+  }
+});
+
+test("settings: a reader's output re-read without trustWorkspaceFrom or raw never makes a proof copy trusted", () => {
+  const real = path.join(os.tmpdir(), "Titan Time"), proof = path.join(os.tmpdir(), "spb-throwaway");
+  const once = S.normalize({}, real);
+  const { trustWorkspaceFrom, ...noFrom } = once;
+  const { raw, ...noRaw } = once;
+  for (const [label, input] of [["without trustWorkspaceFrom", noFrom], ["without raw", noRaw], ["JSON copy", JSON.parse(JSON.stringify(once))]]) {
+    const r = S.normalize(input, proof);
+    assert.equal(r.trustWorkspace, false, label);
+    assert.equal(r.trustWorkspaceFrom, "proof copy", label);
+  }
+  // the file's own true still holds when its origin is kept
+  assert.equal(S.normalize(S.normalize({ trustWorkspace: true }, real), proof).trustWorkspace, true);
 });

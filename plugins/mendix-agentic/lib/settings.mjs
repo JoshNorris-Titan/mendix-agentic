@@ -269,12 +269,15 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   }
   // where trustWorkspace came from: "setting" (the file's own true or false, or a wrong value read as false),
   // "proof copy" (unset in a proof copy, so false: SPB-115) or "default" (unset elsewhere, so true)
-  // Settings read once already (they carry raw and problems) are read again from what the file said: a value this
-  // reader filled in ("default" or "proof copy") counts as unset, so normalizing twice, or for another workspace
-  // than the first time (none, say), gives the same answer as reading the file for this one.
+  // Settings this reader returned before (they carry any of trustWorkspaceFrom, proofCopy, problems, checkoutDir,
+  // none of which a settings file has) keep their trustWorkspace only when it came from the file ("setting"); a
+  // value the reader filled in, or one whose origin was lost (a copy without trustWorkspaceFrom), counts as unset.
+  // So normalizing twice, or for another workspace than the first time (none, say), gives this workspace's default,
+  // and a proof copy never comes out trusted by a default carried over from a real project. The one loss is on the
+  // safe side: a copy that dropped trustWorkspaceFrom also drops a file's own true, so a proof copy reads false.
   s.proofCopy = isProofCopy(workspace);
-  const readBefore = "raw" in eff && "problems" in eff && ["default", "proof copy"].includes(eff.trustWorkspaceFrom);
-  const givenTrust = readBefore ? undefined : eff.trustWorkspace;
+  const readBefore = ["trustWorkspaceFrom", "proofCopy", "problems", "checkoutDir"].some((k) => k in eff);
+  const givenTrust = readBefore && eff.trustWorkspaceFrom !== "setting" ? undefined : eff.trustWorkspace;
   if (givenTrust !== undefined && givenTrust !== null) s.trustWorkspaceFrom = "setting";
   else if (s.proofCopy) { s.trustWorkspace = false; s.trustWorkspaceFrom = "proof copy"; }
   else { s.trustWorkspace = true; s.trustWorkspaceFrom = "default"; }

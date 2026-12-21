@@ -155,7 +155,8 @@ if ($Print) {
   # permissions.allow (and, per the docs, permissions.additionalDirectories) (stderr, shown in this script's output: "Ignoring N
   # permissions.allow entries ... has not been trusted") and keeps the rest of its settings: ask and deny rules,
   # defaultMode, env, hooks, .mcp.json servers, skills, CLAUDE.md, --plugin-dir hooks.
-  # The trust step above (lib/workspace-trust.mjs) trusts the workspace unless it opts out (trustWorkspace: false), so
+  # The trust step above (lib/workspace-trust.mjs) trusts the workspace unless it opts out (trustWorkspace: false; a
+  # proof copy, the throwaway or a *-proof copy by its folder name, opts out unless it sets true: SPB-115), so
   # the project's own allow list applies on top of this one: Josh's decision (SPB-103, SPB-105), reversing SPB-084's
   # "never trust from here". An opted-out workspace gets this list alone, as before.
   # WebSearch: Josh approved web searches in hands-off runs (SPB-102, SPB-104); an untrusted workspace's allow list

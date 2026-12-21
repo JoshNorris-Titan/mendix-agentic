@@ -103,6 +103,8 @@ export function trustLines(root, s, { file = claudeConfigFile(), platform = proc
   if (st.error) return [["info", `couldn't read whether ${key} is trusted in Claude Code: ${st.error}${why ? `; it opts out (${why})` : ""}`]];
   const by = st.trusted && st.by !== key ? ` (through ${st.by})` : "";
   if (why && st.trusted) return [["warn", `${key} opts out (${why}), but it is ${stillTrustedNote(st, file)} Or set "trustWorkspace": true to keep it trusted`]];
+  // the proof-copy default: the file says nothing, so this is the suite's reading of the folder name, shown as such
+  if (why && s.trustWorkspaceFrom === "proof copy") return [["info", `${key} is treated as a proof copy by its folder name ("${path.basename(root)}"), so it isn't trusted in Claude Code and the project's permissions.allow doesn't apply to a hands-off session there. If it's a real project, set "trustWorkspace": true in .claude/mendix-project.json`]];
   if (why) return [["ok", `${key} isn't trusted in Claude Code, as its settings ask: it opts out (${why}). The project's permissions.allow doesn't apply to a hands-off session there`]];
   const from = s && s.trustWorkspaceFrom === "setting" ? "trustWorkspace is true" : "trustWorkspace is unset (on by default)";
   if (st.trusted) return [["ok", `${key} is trusted in Claude Code${by}; ${from}`]];
