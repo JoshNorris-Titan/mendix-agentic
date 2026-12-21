@@ -19,3 +19,8 @@ StudioPro.Settings.Default.ConstantValue.<constant>, but both DPAPI blobs fail t
 The 2026-12-18 backup (before SPB-216) already held the same two undecryptable blobs.
 The same check on WebCoQuote's workspace on this box (read-only) names its two private values
 (Encryption.EncryptionKey, DocumentGeneration.CustomNodePath in "Josh's Local Configuration") as unreadable here too.
+
+05-full-suite.txt: 1122 tests, 1113 pass, 3 fail, 6 skipped. The 3 failures are in files this change doesn't touch
+(after-sign-in.test.mjs x2: 30 s git-wait timings; screen-demo-present.test.mjs: SPB-236 event-loop timer), run while
+another session's test run was on the box. 07-rerun-failed-files.txt: those two files alone, 46/46 pass.
+06-fixture-tests.txt: private-constants + direct-vc + guard-vc, 59/59 pass.

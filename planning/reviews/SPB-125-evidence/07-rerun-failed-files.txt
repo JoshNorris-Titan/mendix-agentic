@@ -1,0 +1,57 @@
+✔ push LANDED after the box was cancelled: said plainly, not reported as failed (7973.9269ms)
+✔ push NOT landed: says nothing was pushed, after the bounded wait (5961.3203ms)
+✔ pull LANDED (clean, fast-forward) after the box was cancelled (9147.447ms)
+✔ pull with work on both sides LANDED by rebase after the box was cancelled (the 11.12.2 case) (9132.0849ms)
+✔ pull NOT landed: says nothing was pulled (7319.662ms)
+✔ commit: landed and pushed, landed but not pushed, landed locally, and nothing (25711.0751ms)
+✔ git moving some other way is 'unsure', never 'nothing' or 'landed' (0.383ms)
+✔ the wait is bounded: git still changing (or a rebase open) at the bound is 'unsure', never 'nothing' (1.0821ms)
+✔ metSignIn knows sp-merge.ps1's two sign-in failures, not the 11.17 connection's box-first refusal (0.2744ms)
+✔ vc.mjs reads git after a cancelled box for commit, push and pull (and the commit a pull makes first) (1.2816ms)
+✔ (M1) landed, but a window the step left is still open: 'landed-open', not plain landed (0.277ms)
+✔ (M2) git quiet but the step had started: 'unsure' (may still finish), never 'nothing'; a box before the step began stays 'nothing' (0.3755ms)
+✔ (L1) a detached HEAD left at the server's commit, the branch unmoved: 'unsure', not PULLED (7088.2059ms)
+✔ (L2) a combining pull that lost the local work (reset to the server's commit): 'unsure', not PULLED (11351.1639ms)
+✔ (L3, L4) not settled, or a rebase or merge still open: 'unsure', even when it looks landed (0.3052ms)
+✔ (L5) a commit made but the server not readable: 'unsure', never 'NOT pushed'; NOT pushed says pull first if the server is ahead (0.2805ms)
+✔ (L6) git calls are bounded and can't prompt; a server that can't be read is null (1071.658ms)
+✔ vc.mjs: landed-open is said as done and exits 1, for commit, push and pull (1.0564ms)
+✔ (round 2) a cancelled commit whose pull half only fast-forwarded: 'unsure', never COMMITTED AND PUSHED (8328.8176ms)
+✔ (round 2) only older unpushed commits rebased and pushed, the changes still on disk: 'unsure' (9298.4498ms)
+✔ (round 2) a real commit that took the changes (and was pushed) is still COMMITTED AND PUSHED (8304.6702ms)
+✔ (round 2) the windows looked at after the wait decide landed or landed-open (0.45ms)
+✔ (round 2) vc.mjs looks at Studio Pro's windows after the wait, reads the changed files for a commit, and words the box as cancelled or still open (1.3259ms)
+✔ kinds: proof by default; demo and tutorial; anything else refused (SPB-160) (1.8822ms)
+✔ folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160) (0.6584ms)
+✔ sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163) (0.428ms)
+✔ captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159) (0.3413ms)
+✔ subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159) (0.6751ms)
+✔ masks and the test-data scan (SPB-161) (1.1863ms)
+✔ checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162) (9.106ms)
+✔ the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163) (0.6005ms)
+✔ the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163) (0.4738ms)
+✔ reels: their own spec or a deployment-summary spec; one size for every part (SPB-164) (2.0287ms)
+✔ helpers: exact text matching and paths with or without a slash (SPB-156) (0.5281ms)
+✔ an old copy of the library is named, a source checkout or the newest is not (SPB-160) (0.7243ms)
+✔ the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174) (0.5082ms)
+✔ the screencast's frames are cut on their own clock (SPB-177) (0.4286ms)
+✔ the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211) (0.1456ms)
+✔ Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211) (4.3119ms)
+✔ other runs' test files: a runner, this run's own files and another screen-demo-live are not counted (SPB-236) (0.8128ms)
+waitForOtherRuns: {"slow":2017,"neverAnswers":1008,"threeFailures":32} ms; lines: ["screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 2 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: no other test run's files are running now; recording\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 1 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n"]
+✔ waitForOtherRuns ends by its limit, retries a failed listing, and the last good listing decides (SPB-236) (3607.7837ms)
+nodeProcesses: 13 node processes in 497 ms; the 100 ms timer fired 4 times meanwhile
+✔ nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236) (497.2225ms)
+✔ Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240) (0.4817ms)
+✔ Playwright's recorder: the drift check runs only against a start lag that was measured, never the RECORDER_LAG guess (SPB-240) (4.0977ms)
+✔ Playwright's recorder: the end card (no fade) is found up to 2 s late with the end card's window (SPB-240) (1.0926ms)
+✔ Playwright's recorder: the end card's lag read from its window alone matches the whole video's read (SPB-240) (1096.3031ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110815.8689
+exit=0
