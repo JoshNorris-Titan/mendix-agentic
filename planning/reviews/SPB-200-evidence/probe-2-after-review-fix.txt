@@ -1,0 +1,8 @@
+# Second no-context review's probe (spb200-review2/probe.ps1), with sp-commit's new Press-CommitButton and Stop-OnSignIn loaded too (probe-2-adapted.ps1). Run 2026-12-21 on the second review fix.
+P1-no-cancel-window-gone-elsewhere   open=true pressed= | FAILED: the commit message couldn't be set: read-back was ''. Studio Pro's Commit window may be still open: close it with Cancel, never Commit and Push
+P1s-no-cancel-window-gone-elsewhere  open=true pressed= | the commit message couldn't be set: read-back was ''. Studio Pro's Commit window may be still open: close it with Cancel, never Commit and Push
+P2-name-read-times-out               open=false pressed=Cancel | FAILED: Studio Pro didn't answer UI Automation while reading the commit dialog's name. Studio Pro's Commit was cancelled before its button was pressed: nothing was committed
+P3-press-times-out                   open=true pressed=Commit and Push(timeout) | FAILED: pressing Commit and Push failed (Studio Pro didn't answer UI Automation while pressing Commit and Push (0x80131505).): the commit may still go through and Studio Pro's Commit window may be still open; read git log and look at Studio Pro before anything else
+P3s-press-times-out                  open=true pressed=Commit and Push(timeout) | pressing Commit and Push failed (Studio Pro didn't answer UI Automation while pressing Commit and Push (0x80131505).): the commit and push may still go through and Studio Pro's Commit window may be still open; read git log and look at Studio Pro before anything else
+P4-pull-no-radio-name-timeout        open=false pressed=Cancel | FAILED: no Rebase option in that window
+P4b-pull-no-radio                    open=false pressed=Cancel | FAILED: no Rebase option in the Pull window

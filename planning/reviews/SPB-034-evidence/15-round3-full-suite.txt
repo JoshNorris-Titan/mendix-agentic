@@ -1,0 +1,62 @@
+SPB-034 round 3: node --test over every plugins/mendix-agentic/test/*.test.mjs except screen-demo-live.test.mjs, whose lock
+(%TEMP%\mx-screen-demo-live.lock, pid 13576, not this run's) was held at 13:46. Summary, then the convert tests' lines:
+ℹ tests 1097
+ℹ suites 0
+ℹ pass 1091
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 538581.49
+
+✔ guest access turned off, or a module role taken from the guest user role, is reported (1405.7441ms)
+✔ a flow is converted only from the other kind, in its own module (0.5697ms)
+✔ convert-ui.ps1: -Mpr skips only the hands-off gate, and the usages warning is never answered with Convert (1.2595ms)
+✔ convert-flow.mjs runs the hazard scan before a convert to microflow, and saves before reading (4.1942ms)
+✔ a flow in a closed Marketplace group and folder is found through the App Explorer's search, and the script's finally gives the box back (11370.2394ms)
+✔ a folder named after a module is neither that module's row nor the end of another's (review) (10807.0076ms)
+✔ a search that shows nothing: the box is given back and the old route (the module's row) finds the flow (15755.4989ms)
+✔ the search shows the name but not under the module: the old route, then a plain failure, and the box given back (6708.9824ms)
+✔ a module listed below the first screen of search results is paged to, by the search and by the old route (second review) (13287.7124ms)
+✔ Test-DocStill: the row found and selected is still the document; selected elsewhere, under another module, or refreshed away, it isn't (second review) (8952.8893ms)
+✔ convert-ui.ps1: the box is given back in the try's finally, inside the input lock's own (still the last line); the drive is only in Open-ModuleRow (0.9339ms)
+✔ the Marketplace warning: only for a Marketplace module, naming it, its version and that an update undoes the convert (0.4783ms)
+✔ convert.mjs prints the Marketplace warning before converting and after its read-back; none for another module (5151.6456ms)
+✔ convert-flow.mjs prints the warning before converting and again after the read-back (0.6013ms)
+✔ psErrorText: a thrown message once, without the error record's wrapped context (587.3804ms)
+✔ otherFlowChanges: only flows other than the one converted and the one made (0.3816ms)
+✔ find-affected-tests: a flow deeper than the read says so, and one that can't be read stops the search (555.8305ms)
+✔ reading or searching the scripts isn't running them (495.924ms)
+✔ SPB-058: a refused update, page patch or module create keeps its check (only creates are cleared) (3514.475ms)
+✔ 11.17: stand-ins: one entry per create; only their own call names them; a timed-out one waits for its module's check (review, SPB-072) (1914.2049ms)
+✔ 11.17: second review (SPB-072): two module documents keep both checks; a refused write isn't a change; a skipped create keeps a landed one (1870.662ms)
+✔ lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude (1050.6529ms)
+✔ readScript: list-documents and list-modules are not 11.17 commands, so they count as writes; unknownCommands names them (0.6899ms)
+✔ writeReason: a known write, a comment, a headless form, unknown commands; listing advice only for list-documents/list-modules (7.7028ms)
+✔ the app open at session start or after a search: nothing is said (2230.2427ms)
+✔ the safety net: a mendix search that finds nothing while the app is closed tells the session to open it; nothing is started (1467.176ms)
+✔ while a launch runs: a session is told it is opening, at start and after a search, and a second launch is refused (1899.6731ms)
+✔ change set: every model document changed since the commit, by name, module and folder, and the other files (3429.348ms)
+✔ which app: proven, another app, not open, and the optional module and marker checks (940.4543ms)
+✔ paced: a write right after a module create or delete waits out the 15 s; other writes don't start the wait (2.665ms)
+✔ paced: a module call that fails still counts (it may land), and a second wrapper of the same model shares the clock (0.5673ms)
+✔ apply a module delete: the checks start 15 s after it, and its themesource folder is held out of the checkout (17.2241ms)
+✔ undo a module delete: the module comes back 15 s after the delete, and so does its own themesource folder (19.0029ms)
+✔ a rollback right after a module delete waits before making the module again (14.9259ms)
+✔ a deleted module with no themesource folder, or one whose name a module still has, holds nothing (9.6784ms)
+✔ undo over a folder with files the module's own hasn't: that folder is set aside, not deleted (22.8817ms)
+✔ themesourceDir: a name that leads out of themesource, or deeper into it, is refused; a module name is not (1.6392ms)
+✔ refusals: Marketplace and System modules, a module rename, a clash (1.4263ms)
+✔ move across modules: copy, repoint callers, roles mapped by name, old deleted (0.4826ms)
+✔ delete a module: everything in it goes, callers outside are fixed (0.4829ms)
+✔ delete the module a scheduled event lives in: the event goes with it, deleted once (0.5142ms)
+✔ --expect-red: a named test the module doesn't know is NOT DISCOVERED (3172.7742ms)
+✔ no script in the plugin makes a UI Automation search (FindAll / FindFirst) outside Find-Uia (119.8939ms)
+✔ the scan for raw searches catches the forms it is for (0.2077ms)
+✔ a Find-Uia in a filter that gives up ends the outer search at once, naming the inner search (3105.0649ms)
+✔ a responding window: Find-Uia finds as before, and the check costs a few milliseconds a search (6083.2709ms)
+✔ a window not responding for longer than the wait: Find-Uia gives up with UiaGaveUpException (Hung), for the window, an element in it, the desktop by pid, a menu and a nested search (20956.8477ms)
+✔ a window that stops responding during the search: Find-Uia throws that answer away, waits, and searches again (29382.5911ms)
+✔ a Find-Uia inside another one's filter waits no longer than the outer search's deadline, and it is restored after (11537.7141ms)
+✔ the box already holding text that shows the same rows ('MF_Prob' for 'MF_Probe') counts as settled, without the 10 s wait (second review) (8185.3576ms)
+✔ the App Explorer's rows are its grid's only: another pane's row named as the flow is never taken (second review) (16893.3247ms)

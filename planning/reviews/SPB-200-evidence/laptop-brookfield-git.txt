@@ -71,9 +71,9 @@ HEAD@{2026-12-11 15:24:13 -0600} a1586b6 commit: changes
 HEAD@{2026-10-27 10:33:44 -0500} b1f78fd checkout: moving from main to main
 HEAD@{2026-10-27 10:33:43 -0500} b1f78fd reset: moving to HEAD
 notes/mx_metadata@{2026-10-27 10:33:42 -0500} 2794bba fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata: storing ref
-main@{2026-10-27 10:33:39 -0500} b1f78fd clone: from https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
-origin@{2026-10-27 10:33:39 -0500} b1f78fd clone: from https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
-HEAD@{2026-10-27 10:33:39 -0500} b1f78fd clone: from https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+main@{2026-10-27 10:33:39 -0500} b1f78fd clone: from <Brookfield's Team Server repo>
+origin@{2026-10-27 10:33:39 -0500} b1f78fd clone: from <Brookfield's Team Server repo>
+HEAD@{2026-10-27 10:33:39 -0500} b1f78fd clone: from <Brookfield's Team Server repo>
 
 $ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main log -3 --format=%H%x20%aI%x20%s refs/notes/mx_metadata
 5f4717700f7c9b8385d555b0513bc1ce6b167a09 2026-12-11T21:24:02Z Notes added by 'git_note_create' from libgit2
@@ -87,6 +87,6 @@ $ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main notes --ref=mx_meta
 {"BranchName":"","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"4e70063d-53e1-477a-ab92-6b763330c293","UnitType":"Settings$ProjectSettings","UnitName":"","Module":""},{"Status":"Modified","UnitID":"b62986ab-1ec9-5c84-9d33-1f0829ffce9b","UnitType":"Navigation$NavigationDocument","UnitName":"","Module":""},{"Status":"Modified","UnitID":"bd6f65bd-2393-539d-9388-4684a54d0646
 
 $ git -C C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main remote get-url origin
-https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+<Brookfield's Team Server repo>
 
 (show --stat is cut at 40 lines; the commit changed 240 files)

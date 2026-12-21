@@ -89,7 +89,7 @@
 2026-12-11 15:16:00.4057 <9:16 PM_61268692>: Git process completed successfully. 
 2026-12-11 15:16:00.4198 <9:16 PM_38244679>: Git process completed successfully. 
 2026-12-11 15:16:00.4477 <9:16 PM_27418787>: Git process started. command used: --no-optional-locks config --get remote.origin.url process output:
-2026-12-11 15:16:00.5133 <9:16 PM_27418787>: 1>https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:16:00.5133 <9:16 PM_27418787>: 1><Brookfield's Team Server repo>
 2026-12-11 15:16:00.5133 <9:16 PM_27418787>: Git process completed successfully. 
 2026-12-11 15:16:00.5133 <9:16 PM_56476027>: Git process started. command used: config core.longpaths true process output:
 2026-12-11 15:16:00.5903 <9:16 PM_56476027>: Git process completed successfully. 
@@ -131,8 +131,8 @@
 2026-12-11 15:16:02.3760 <9:16 PM_62503282>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:16:02.5375 <9:16 PM_62503282>: Git process completed successfully. 
 2026-12-11 15:16:02.5375 <9:16 PM_20382694>: Git process started. command used: remote -v process output:
-2026-12-11 15:16:02.6906 <9:16 PM_20382694>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:16:02.6906 <9:16 PM_20382694>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:16:02.6906 <9:16 PM_20382694>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:16:02.6906 <9:16 PM_20382694>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:16:02.7038 <9:16 PM_20382694>: Git process completed successfully. 
 2026-12-11 15:16:02.7038 <9:16 PM_12702188>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:16:03.0381 <9:16 PM_12702188>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -142,7 +142,7 @@
 2026-12-11 15:16:03.8277 The user credentials has been set: username=rat password=36 characters long.
 2026-12-11 15:16:03.8277 <9:16 PM_41855605>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:automatic fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:16:03.9156 <9:16 PM_41855605>: 2>15:16:03.914633 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
-2026-12-11 15:16:03.9465 <9:16 PM_41855605>: 2>15:16:03.949260 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:16:03.9465 <9:16 PM_41855605>: 2>15:16:03.949260 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:16:04.0327 <9:16 PM_32784338>: Git process completed successfully. 
 2026-12-11 15:16:04.0681 <9:16 PM_50427238>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:16:04.1194 <9:16 PM_50427238>: 1>origin/main
@@ -150,7 +150,7 @@
 2026-12-11 15:16:04.1265 <9:16 PM_62662838>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:16:04.1792 <9:16 PM_62662838>: 1>0	0
 2026-12-11 15:16:04.1792 <9:16 PM_62662838>: Git process completed successfully. 
-2026-12-11 15:16:05.3777 <9:16 PM_41855605>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:16:05.3777 <9:16 PM_41855605>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:16:05.3777 <9:16 PM_41855605>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:16:05.3777 <9:16 PM_41855605>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:16:05.3931 <9:16 PM_41855605>: Git process completed successfully. 
@@ -215,8 +215,8 @@
 2026-12-11 15:18:46.9420 <9:18 PM_38213866>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:18:46.9996 <9:18 PM_38213866>: Git process completed successfully. 
 2026-12-11 15:18:46.9996 <9:18 PM_41902381>: Git process started. command used: remote -v process output:
-2026-12-11 15:18:47.0445 <9:18 PM_41902381>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:18:47.0445 <9:18 PM_41902381>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:18:47.0445 <9:18 PM_41902381>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:18:47.0445 <9:18 PM_41902381>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:18:47.0445 <9:18 PM_41902381>: Git process completed successfully. 
 2026-12-11 15:18:47.0445 <9:18 PM_6558996>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:18:47.0975 <9:18 PM_6558996>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -225,7 +225,7 @@
 2026-12-11 15:18:47.0975 <9:18 PM_26719391>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:18:47.1554 <9:18 PM_26719391>: 2>15:18:47.161796 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:18:47.1554 <9:18 PM_6326606>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
-2026-12-11 15:18:47.1879 <9:18 PM_26719391>: 2>15:18:47.187801 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:18:47.1879 <9:18 PM_26719391>: 2>15:18:47.187801 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:18:47.3330 <9:18 PM_6326606>: Git process completed successfully. 
 2026-12-11 15:18:47.3563 <9:18 PM_13075469>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:18:47.4066 <9:18 PM_13075469>: 1>origin/main
@@ -233,7 +233,7 @@
 2026-12-11 15:18:47.4066 <9:18 PM_40537615>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:18:47.4705 <9:18 PM_40537615>: 1>0	0
 2026-12-11 15:18:47.4705 <9:18 PM_40537615>: Git process completed successfully. 
-2026-12-11 15:18:48.6528 <9:18 PM_26719391>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:18:48.6528 <9:18 PM_26719391>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:18:48.6528 <9:18 PM_26719391>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:18:48.6528 <9:18 PM_26719391>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:18:48.6747 <9:18 PM_26719391>: Git process completed successfully. 
@@ -276,8 +276,8 @@
 2026-12-11 15:19:00.5536 <9:19 PM_65713093>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:19:00.6153 <9:19 PM_65713093>: Git process completed successfully. 
 2026-12-11 15:19:00.6153 <9:19 PM_4411087>: Git process started. command used: remote -v process output:
-2026-12-11 15:19:00.6680 <9:19 PM_4411087>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:19:00.6680 <9:19 PM_4411087>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:19:00.6680 <9:19 PM_4411087>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:19:00.6680 <9:19 PM_4411087>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:19:00.6725 <9:19 PM_4411087>: Git process completed successfully. 
 2026-12-11 15:19:00.6725 <9:19 PM_7577953>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:19:00.7294 <9:19 PM_7577953>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -286,7 +286,7 @@
 2026-12-11 15:19:00.7335 <9:19 PM_33661036>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:automatic fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:19:00.7838 <9:19 PM_33661036>: 2>15:19:00.791309 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:19:00.7946 <9:19 PM_65298824>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
-2026-12-11 15:19:00.8128 <9:19 PM_33661036>: 2>15:19:00.816314 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:19:00.8128 <9:19 PM_33661036>: 2>15:19:00.816314 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:19:00.9659 <9:19 PM_65298824>: Git process completed successfully. 
 2026-12-11 15:19:01.0004 <9:19 PM_36162518>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:19:01.0597 <9:19 PM_36162518>: 1>origin/main
@@ -294,7 +294,7 @@
 2026-12-11 15:19:01.0635 <9:19 PM_13588574>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:19:01.1232 <9:19 PM_13588574>: 1>0	0
 2026-12-11 15:19:01.1232 <9:19 PM_13588574>: Git process completed successfully. 
-2026-12-11 15:19:02.3381 <9:19 PM_33661036>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:19:02.3381 <9:19 PM_33661036>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:19:02.3381 <9:19 PM_33661036>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:19:02.3381 <9:19 PM_33661036>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:19:02.3486 <9:19 PM_33661036>: Git process completed successfully. 
@@ -335,8 +335,8 @@
 2026-12-11 15:19:35.1863 <9:19 PM_60182798>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:19:35.2331 <9:19 PM_60182798>: Git process completed successfully. 
 2026-12-11 15:19:35.2331 <9:19 PM_50365237>: Git process started. command used: remote -v process output:
-2026-12-11 15:19:35.2831 <9:19 PM_50365237>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:19:35.2831 <9:19 PM_50365237>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:19:35.2831 <9:19 PM_50365237>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:19:35.2831 <9:19 PM_50365237>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:19:35.2831 <9:19 PM_50365237>: Git process completed successfully. 
 2026-12-11 15:19:35.2831 <9:19 PM_53992852>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:19:35.3440 <9:19 PM_53992852>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -345,7 +345,7 @@
 2026-12-11 15:19:35.3440 <9:19 PM_46749746>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:19:35.3960 <9:19 PM_46749746>: 2>15:19:35.395297 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:19:35.3960 <9:19 PM_3577139>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
-2026-12-11 15:19:35.4252 <9:19 PM_46749746>: 2>15:19:35.430301 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:19:35.4252 <9:19 PM_46749746>: 2>15:19:35.430301 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:19:35.5608 <9:19 PM_3577139>: Git process completed successfully. 
 2026-12-11 15:19:35.5939 <9:19 PM_15619974>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:19:35.6370 <9:19 PM_15619974>: 1>origin/main
@@ -353,7 +353,7 @@
 2026-12-11 15:19:35.6406 <9:19 PM_64190705>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:19:35.6855 <9:19 PM_64190705>: 1>0	0
 2026-12-11 15:19:35.6855 <9:19 PM_64190705>: Git process completed successfully. 
-2026-12-11 15:19:36.7502 <9:19 PM_46749746>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:19:36.7502 <9:19 PM_46749746>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:19:36.7502 <9:19 PM_46749746>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:19:36.7502 <9:19 PM_46749746>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:19:36.7714 <9:19 PM_46749746>: Git process completed successfully. 
@@ -400,8 +400,8 @@
 2026-12-11 15:20:06.6392 <9:20 PM_24706515>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:20:06.6923 <9:20 PM_24706515>: Git process completed successfully. 
 2026-12-11 15:20:06.6923 <9:20 PM_41725824>: Git process started. command used: remote -v process output:
-2026-12-11 15:20:06.7368 <9:20 PM_41725824>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:20:06.7368 <9:20 PM_41725824>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:20:06.7368 <9:20 PM_41725824>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:20:06.7368 <9:20 PM_41725824>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:20:06.7368 <9:20 PM_41725824>: Git process completed successfully. 
 2026-12-11 15:20:06.7368 <9:20 PM_351643>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:20:06.7861 <9:20 PM_351643>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -410,7 +410,7 @@
 2026-12-11 15:20:06.7861 <9:20 PM_13010819>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:20:06.8264 <9:20 PM_13010819>: 2>15:20:06.832590 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:20:06.8264 <9:20 PM_6167655>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
-2026-12-11 15:20:06.8578 <9:20 PM_13010819>: 2>15:20:06.857061 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:20:06.8578 <9:20 PM_13010819>: 2>15:20:06.857061 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:20:07.0168 <9:20 PM_6167655>: Git process completed successfully. 
 2026-12-11 15:20:07.0407 <9:20 PM_53356031>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:20:07.1175 <9:20 PM_53356031>: 1>origin/main
@@ -418,7 +418,7 @@
 2026-12-11 15:20:07.1223 <9:20 PM_32347602>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:20:07.1896 <9:20 PM_32347602>: 1>0	0
 2026-12-11 15:20:07.1896 <9:20 PM_32347602>: Git process completed successfully. 
-2026-12-11 15:20:08.4893 <9:20 PM_13010819>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:20:08.4893 <9:20 PM_13010819>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:20:08.4893 <9:20 PM_13010819>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:20:08.4893 <9:20 PM_13010819>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:20:08.5001 <9:20 PM_13010819>: Git process completed successfully. 
@@ -465,8 +465,8 @@
 2026-12-11 15:20:47.8786 <9:20 PM_50153057>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:20:47.9694 <9:20 PM_50153057>: Git process completed successfully. 
 2026-12-11 15:20:47.9694 <9:20 PM_5862566>: Git process started. command used: remote -v process output:
-2026-12-11 15:20:48.0760 <9:20 PM_5862566>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:20:48.0760 <9:20 PM_5862566>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:20:48.0760 <9:20 PM_5862566>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:20:48.0760 <9:20 PM_5862566>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:20:48.0760 <9:20 PM_5862566>: Git process completed successfully. 
 2026-12-11 15:20:48.0760 <9:20 PM_50492996>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:20:48.2027 <9:20 PM_50492996>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -475,7 +475,7 @@
 2026-12-11 15:20:48.2027 <9:20 PM_23398490>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:20:48.2975 <9:20 PM_23398490>: 2>15:20:48.296412 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:20:48.2975 <9:20 PM_24876022>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
-2026-12-11 15:20:48.3305 <9:20 PM_23398490>: 2>15:20:48.338936 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:20:48.3305 <9:20 PM_23398490>: 2>15:20:48.338936 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:20:48.5498 <9:20 PM_24876022>: Git process completed successfully. 
 2026-12-11 15:20:48.5893 <9:20 PM_35640903>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:20:48.6724 <9:20 PM_35640903>: 1>origin/main
@@ -483,7 +483,7 @@
 2026-12-11 15:20:48.6724 <9:20 PM_57944395>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:20:48.7741 <9:20 PM_57944395>: 1>0	0
 2026-12-11 15:20:48.7820 <9:20 PM_57944395>: Git process completed successfully. 
-2026-12-11 15:20:49.7439 <9:20 PM_23398490>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:20:49.7439 <9:20 PM_23398490>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:20:49.7439 <9:20 PM_23398490>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:20:49.7439 <9:20 PM_23398490>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:20:49.7544 <9:20 PM_23398490>: Git process completed successfully. 
@@ -528,8 +528,8 @@
 2026-12-11 15:23:59.4429 <9:23 PM_65073992>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:23:59.5012 <9:23 PM_65073992>: Git process completed successfully. 
 2026-12-11 15:23:59.5012 <9:23 PM_28362479>: Git process started. command used: remote -v process output:
-2026-12-11 15:23:59.5497 <9:23 PM_28362479>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:23:59.5497 <9:23 PM_28362479>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:23:59.5497 <9:23 PM_28362479>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:23:59.5497 <9:23 PM_28362479>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:23:59.5497 <9:23 PM_28362479>: Git process completed successfully. 
 2026-12-11 15:23:59.5497 <9:23 PM_62000558>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:23:59.6050 <9:23 PM_62000558>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -538,7 +538,7 @@
 2026-12-11 15:23:59.6102 <9:23 PM_35556096>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:23:59.6570 <9:23 PM_35556096>: 2>15:23:59.665802 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:23:59.6570 <9:23 PM_16502743>: Git process started. command used: --no-optional-locks status -u --porcelain process output:
-2026-12-11 15:23:59.6861 <9:23 PM_35556096>: 2>15:23:59.690265 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:23:59.6861 <9:23 PM_35556096>: 2>15:23:59.690265 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:23:59.8572 <9:23 PM_16502743>: Git process completed successfully. 
 2026-12-11 15:23:59.8891 <9:23 PM_61203297>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:23:59.9570 <9:23 PM_61203297>: 1>origin/main
@@ -546,7 +546,7 @@
 2026-12-11 15:23:59.9570 <9:23 PM_22015347>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:24:00.0385 <9:23 PM_22015347>: 1>0	0
 2026-12-11 15:24:00.0483 <9:23 PM_22015347>: Git process completed successfully. 
-2026-12-11 15:24:01.0877 <9:23 PM_35556096>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:24:01.0877 <9:23 PM_35556096>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:24:01.0877 <9:23 PM_35556096>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:24:01.0877 <9:23 PM_35556096>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:24:01.0972 <9:23 PM_35556096>: Git process completed successfully. 
@@ -642,7 +642,7 @@
 2026-12-11 15:24:14.2786 <9:24 PM_39824478>: 2>15:24:14.278389 git.c:502               trace: built-in: git push --quiet origin refs/heads/main:refs/heads/main refs/notes/mx_metadata:refs/notes/mx_metadata
 2026-12-11 15:24:14.2786 <9:24 PM_45984314>: 1>1
 2026-12-11 15:24:14.2786 <9:24 PM_45984314>: Git process completed successfully. 
-2026-12-11 15:24:14.3045 <9:24 PM_39824478>: 2>15:24:14.308936 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:24:14.3045 <9:24 PM_39824478>: 2>15:24:14.308936 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:24:14.9358 <9:24 PM_36704058>: Git process started. command used: rev-parse --abbrev-ref --symbolic-full-name @{u} process output:
 2026-12-11 15:24:15.0163 <9:24 PM_36704058>: 1>origin/main
 2026-12-11 15:24:15.0163 <9:24 PM_36704058>: Git process completed successfully. 
@@ -654,7 +654,7 @@
 2026-12-11 15:24:15.3168 <9:24 PM_58476706>: 1>1
 2026-12-11 15:24:15.3264 <9:24 PM_58476706>: Git process completed successfully. 
 2026-12-11 15:24:15.4130 <9:24 PM_16566054>: Git process completed successfully. 
-2026-12-11 15:24:15.5979 <9:24 PM_39824478>: 2>15:24:15.597022 git.c:502               trace: built-in: git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ --stdin
+2026-12-11 15:24:15.5979 <9:24 PM_39824478>: 2>15:24:15.597022 git.c:502               trace: built-in: git send-pack --stateless-rpc --helper-status --thin --quiet --no-progress <Brookfield's Team Server repo> --stdin
 2026-12-11 15:24:15.6427 <9:24 PM_39824478>: 2>15:24:15.651288 git.c:502               trace: built-in: git pack-objects --all-progress-implied --revs --stdout --thin --delta-base-offset -q
 2026-12-11 15:24:16.2006 <9:24 PM_18102896>: Git process started. command used: --no-optional-locks config --get mendix.commits-since-gc process output:
 2026-12-11 15:24:16.3006 <9:24 PM_18102896>: 1>1
@@ -780,8 +780,8 @@
 2026-12-11 15:24:39.6259 <9:24 PM_38702912>: Git process started. command used: log @{u}..HEAD --pretty=format:%H process output:
 2026-12-11 15:24:39.7005 <9:24 PM_38702912>: Git process completed successfully. 
 2026-12-11 15:24:39.7005 <9:24 PM_66378672>: Git process started. command used: remote -v process output:
-2026-12-11 15:24:39.7722 <9:24 PM_66378672>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (fetch)
-2026-12-11 15:24:39.7722 <9:24 PM_66378672>: 1>origin	https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/ (push)
+2026-12-11 15:24:39.7722 <9:24 PM_66378672>: 1>origin	<Brookfield's Team Server repo> (fetch)
+2026-12-11 15:24:39.7722 <9:24 PM_66378672>: 1>origin	<Brookfield's Team Server repo> (push)
 2026-12-11 15:24:39.7722 <9:24 PM_66378672>: Git process completed successfully. 
 2026-12-11 15:24:39.7786 <9:24 PM_25350557>: Git process started. command used: config --get remote.origin.fetch process output:
 2026-12-11 15:24:39.8454 <9:24 PM_25350557>: 1>+refs/heads/*:refs/remotes/origin/*
@@ -789,7 +789,7 @@
 2026-12-11 15:24:39.8454 The user credentials has been set: username=rat password=36 characters long.
 2026-12-11 15:24:39.8454 <9:24 PM_2577673>: Git process started. command used: -c credential.helper= -c credential.helper=!"/c/Program Files/Mendix/11.12.6/modeler/GitCredentialMxEnv.exe" -c http.extraHeader=Fetch-Mode:automatic fetch --verbose --prune --no-auto-gc origin +refs/heads/*:refs/remotes/origin/* +refs/notes/mx_metadata:refs/notes/mx_metadata process output:
 2026-12-11 15:24:39.8919 <9:24 PM_2577673>: 2>15:24:39.900355 git.c:502               trace: built-in: git fetch --verbose --prune --no-auto-gc origin '+refs/heads/*:refs/remotes/origin/*' +refs/notes/mx_metadata:refs/notes/mx_metadata
-2026-12-11 15:24:39.9317 <9:24 PM_2577673>: 2>15:24:39.929951 git.c:809               trace: exec: git-remote-https origin https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee.git/
+2026-12-11 15:24:39.9317 <9:24 PM_2577673>: 2>15:24:39.929951 git.c:809               trace: exec: git-remote-https origin <Brookfield's Team Server repo>
 2026-12-11 15:24:40.2025 <9:24 PM_19286390>: Git process started. command used: --no-optional-locks config --get mendix.commits-since-gc process output:
 2026-12-11 15:24:40.3050 <9:24 PM_19286390>: 1>1
 2026-12-11 15:24:40.3102 <9:24 PM_19286390>: Git process completed successfully. 
@@ -801,7 +801,7 @@
 2026-12-11 15:24:40.9217 <9:24 PM_29695685>: Git process started. command used: rev-list --left-right --count HEAD...@{u} process output:
 2026-12-11 15:24:41.0092 <9:24 PM_29695685>: 1>0	0
 2026-12-11 15:24:41.0136 <9:24 PM_29695685>: Git process completed successfully. 
-2026-12-11 15:24:41.2024 <9:24 PM_2577673>: 2>From https://git.api.mendix.com/f592edb5-b148-48ad-a27b-99ce1cad76ee
+2026-12-11 15:24:41.2024 <9:24 PM_2577673>: 2>From <Brookfield's Team Server repo>
 2026-12-11 15:24:41.2024 <9:24 PM_2577673>: 2> = [up to date]      main                   -> origin/main
 2026-12-11 15:24:41.2024 <9:24 PM_2577673>: 2> = [up to date]      refs/notes/mx_metadata -> refs/notes/mx_metadata
 2026-12-11 15:24:41.2024 <9:24 PM_22434402>: Git process started. command used: --no-optional-locks config --get mendix.commits-since-gc process output:
