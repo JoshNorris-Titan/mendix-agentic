@@ -1,0 +1,16 @@
+$ (check-errors :severities (error)) over 7800, Studio Pro 11.17.0 reopened after the dummy value was entered and Studio Pro closed
+("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>")
+
+$ node lib/private-constants.mjs --workspace C:/Users/Josh/Mendix/spb-072-proof (same moment)
+PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'. Studio Pro counts each as an error (CE7159 "private constant values that require a value to be entered") and refuses the commit with "the app has errors", though mx check and check-all.mjs show 0:
+  - UnitTesting.RemoteApiPassword: a value is stored, but this Windows user can't read it (it was set on another machine or by another user, e.g. a copied checkout or Settings.sqlite)
+How to fix: in Studio Pro 11.17.0, App > Settings > Configurations > 'Default' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.
+note: Core.CONST_TestAccountPassword's value is stored only under C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing
+(read from C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr as last saved, and Studio Pro's settings on this machine; values are never shown)
+exit=1
+{"checked":true,"version":"11.17.0","config":"Default","assumedActive":false,"missing":[{"constant":"UnitTesting.RemoteApiPassword","why":"unreadable"}],"ok":["Core.CONST_TestAccountPassword"],"partial":[{"constant":"Core.CONST_TestAccountPassword","under":["C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr"]}],"uncertain":null,"notes":["note: Core.CONST_TestAccountPassword's value is stored only under C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing"]}
+exit=1
+openSpelling: C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr
+
+$ the same check again about 60 s later (the first answer above came before Studio Pro's checker had run after the reopen):
+("(problems (nil Settings$ProjectSettings (error \"The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword'\" (\"Configuration 'Default'\"))) :check 2 :page (1 1 1))")

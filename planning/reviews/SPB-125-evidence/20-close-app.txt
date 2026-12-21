@@ -1,0 +1,3 @@
+closing: ameristar-1117, Studio Pro pid 21200 [App (ticket/SPB-153-proof2, private server, Git)]
+closed: ameristar-1117 (Studio Pro pid 21200); lock present: False
+exit=0
