@@ -1,0 +1,26 @@
+Cleanup of the throwaway (C:\Users\josh52\Mendix\spb-throwaway, studio-box-2), 2026-12-21
+
+Start: `git status --short` empty (clean), HEAD 0a70d92.
+Test flows made over the model service (127.0.0.1:8797, the launch's token), copies of MyFirstModule.MyFirstLogic
+without its annotation:
+  Administration.MF_SPB034_Probe  in Administration / User Management / User (Marketplace module, 4.3.2)
+  MyFirstModule.MF_SPB034_Plain   in MyFirstModule
+After the converts both were microflows again with new ids; both deleted (DELETE /model/unit/by-id/<id>):
+  Microflows$Microflow 2a477362-082e-4c42-b3fb-9741c81c1ce2 Administration.MF_SPB034_Probe  -> deleted
+  Microflows$Microflow 81d2b8bb-2096-440b-9e99-722c941e2c89 MyFirstModule.MF_SPB034_Plain   -> deleted
+save-app.ps1: "not confirmed ... File > Save All* is disabled" (nothing unsaved), exit 2.
+App Explorer search box set back to '' (it was '' at the start; 'ZZ_H' was put there only for the round trip in 4-).
+
+Studio Pro had staged files in git on its own (it adds what it writes):
+  MM "SPB Throwaway.mpr"
+  AD mprcontents/2a/47/2a477362-082e-4c42-b3fb-9741c81c1ce2.mxunit
+Closed the throwaway's Studio Pro (pid 15440, the one this session opened):
+  > powershell -File planning\tools\close-app.ps1 -App throwaway
+  closing: throwaway, Studio Pro pid 15440 [SPB Throwaway (Main line ('main'), private server, Git)]
+  closed: throwaway (Studio Pro pid 15440); lock present: False
+Then, with Studio Pro closed, back to HEAD (nothing committed):
+  > git reset -q HEAD -- "SPB Throwaway.mpr" "mprcontents/2a/47/2a477362-082e-4c42-b3fb-9741c81c1ce2.mxunit"
+  > git checkout -- "SPB Throwaway.mpr"
+  > git status --short
+  (empty: clean), HEAD 0a70d92
+Titan Time's Studio Pro (pid 3396) was not touched.
