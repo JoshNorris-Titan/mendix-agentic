@@ -8,8 +8,9 @@
 //   * the server: the branch is on it, it can be reached, and it has nothing the branch lacks. When it has, Studio Pro
 //     must combine first, which its connection can't: that stays vc.mjs's job (Josh, SPB-153 Gate 1)
 //   * a push has something to push
-//   * a commit: no private constant without a value in the active run configuration (lib/private-constants.mjs,
-//     SPB-125), an error Studio Pro counts that mx check doesn't; a check that can't run is a note
+//   * a commit: a private constant without a value in the active run configuration (lib/private-constants.mjs,
+//     SPB-125), an error Studio Pro counts that mx check doesn't, is named as a note, never a refusal: whether
+//     vc_commit refuses an app with errors is unproven (SPB-124); a check that can't run is a note too
 //   * Studio Pro isn't showing its version-control sign-in box (lib/sign-in-box.mjs, read-only); a look that fails is
 //     a note and the step goes ahead, as in vc.mjs
 // Older versions (11.12 has no handlers; on 11.15 vc_commit waits past the connection's limit) keep vc.mjs, and a
@@ -89,9 +90,9 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
   if (step === "commit") {
     const agent = agentFiles(project, changedFiles(git));
     if (agent.length) return no(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
-    const pc = privates({ mpr: project.mprPath, version: project.studioProVersion });
+    const pc = privates({ mpr: project.mprPath, version: project.studioProVersion, noteOnly: true });
     if (!pc.checked) notes.push(`couldn't check the private constants (${pc.reason})`);
-    else if (pc.missing.length) return no(pc.lines.join("\n"));
+    else if (pc.refuse) return no(pc.lines.join("\n"));
     else notes.push(...pc.lines.filter((l) => /^\s*note:/.test(l)).map((l) => l.trim().replace(/^note:\s*/, "")));
   }
 

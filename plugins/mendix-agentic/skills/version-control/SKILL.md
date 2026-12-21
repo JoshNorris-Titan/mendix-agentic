@@ -125,17 +125,25 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
 - **Private constants with no value are named before a commit** (SPB-125). A constant set as Private in the
   active run configuration whose value this machine doesn't have (none stored, or stored by another machine or
   Windows user, so it can't be read) is error CE7159 to Studio Pro, though `mx check` and `check-all.mjs` show 0.
-  `vc.mjs commit`, the local commit `vc.mjs pull` makes first, the 11.17 guard before `vc_commit`, and a hands-off
-  `commit.mjs` through Studio Pro refuse with "PRIVATE CONSTANTS WITHOUT A VALUE", each constant, the configuration
-  and how to fix it, before anything is done, so his ask is given back. Tell Josh: he enters the values in Studio Pro
+  Where Studio Pro's own commit is known to refuse over errors (its Commit window on 11.12 and 11.15: `vc.mjs commit`,
+  the local commit `vc.mjs pull` makes first, a hands-off `commit.mjs --via studio-pro`), the step refuses with
+  "PRIVATE CONSTANTS WITHOUT A VALUE", each constant, the configuration and how to fix it, before anything is done,
+  so his ask is given back. **On 11.17 the commit goes over Studio Pro's connection (`vc_commit`), and whether that
+  refuses an app with errors is unproven, so there the same lines come as notes and the commit goes ahead** (the 11.17
+  guard before `vc_commit`, and the same scripts when they commit over the connection); if Studio Pro then refuses
+  it, the notes say why. Tell Josh: he enters the values in Studio Pro
   (App > Settings > Configurations > the configuration > Edit > Constants > the constant > Private); on a proof copy
   `private-value.ps1` sets one (`-Config` for a configuration other than Default). **Studio Pro stores an entered
   value on this machine only when it closes** (seen on 11.17.0), so he then closes Studio Pro normally and it is
   reopened (`open-studio-pro`) before the step runs again. Lines starting "note:" never refuse: a check that can't
-  run (no Studio Pro settings on this machine, say), a value stored under only some spellings of the app's path, or
-  settings that disagree on which run configuration is active when it can't be told which spelling Studio Pro has
-  open. To look without committing: `node "<suite>/lib/private-constants.mjs"` in the workspace (exit 1 names them,
-  2 couldn't check). It reads the model as last saved and Studio Pro's settings on this machine
+  run (no Studio Pro settings on this machine, or Windows not answering within 10 s), a value stored only under a
+  spelling of the app's path other than the one Studio Pro has open, the open spelling having no settings entry yet
+  (Studio Pro writes one at close), values whose readability couldn't be tested, an active configuration recorded
+  that no longer exists, or settings that disagree on which run configuration is active. **With no active
+  configuration recorded, Studio Pro is assumed to use the app's first one**: that is only proven with one
+  configuration, so in an app with more than one it gives notes, not a refusal. To look without committing:
+  `node "<suite>/lib/private-constants.mjs"` in the workspace (exit 1 names them, 2 couldn't check; `--json` carries
+  the same lines). It reads the model as last saved and Studio Pro's settings on this machine
   (`%LOCALAPPDATA%\Mendix\Settings.sqlite`) and never shows a value. Tested on a fixture
   (`test/private-constants.test.mjs`) and live against Studio Pro 11.17.0's own check on a proof copy, with a value
   Studio Pro stored (read as present) and one copied from another machine (read as missing): both matched Studio Pro.

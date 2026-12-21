@@ -14,14 +14,18 @@
 //     11.12.6, 11.15.0 and 11.17.0). A value Studio Pro stored on this machine decrypts with it (proven live on
 //     11.17.0); one made by another Windows user or machine (a copied Settings.sqlite) doesn't, and Studio Pro then
 //     counts it as missing (spb-072-proof on box 2). The same entry holds ActiveConfigurationID, the configuration
-//     Studio Pro runs and checks ("" until one is picked: then the first configuration).
+//     Studio Pro runs and checks ("" until one is picked: then, assumed, the first configuration).
 //   * Studio Pro writes a value entered in App Settings to Settings.sqlite only when it closes (11.17.0, seen live:
 //     nothing written on entry or on the model's save, the value written at a normal close), so a value entered in the
 //     open Studio Pro isn't visible here until Studio Pro has been closed and reopened.
 // Studio Pro keys the entry by the spelling of the path it was opened with (C:\a\App.mpr and C:/a/App.mpr are two
-// entries). The entry of the spelling Studio Pro has open (its command line, when the .mpr.lock names a running one)
-// gives the active configuration; with no such entry, entries that disagree on it make the result uncertain (notes,
-// no refusal). A value under any spelling counts, with a note when only some spellings have it.
+// entries). When the spelling Studio Pro has open is known (its command line, when the .mpr.lock names a running one)
+// and has an entry, that entry alone gives the active configuration and the values; a value only under another
+// spelling is a note, not a refusal (refused only when no spelling has one). Otherwise every entry is read: entries
+// that disagree on the active configuration, or none recorded in an app with more than one (Studio Pro's "first one"
+// is assumed, proven only with one configuration), give notes and no refusal.
+// On the 11.17 route (vc_commit over Studio Pro's connection), whether Studio Pro refuses an app with errors is
+// unproven, so the callers pass noteOnly there: the gaps are notes and the commit goes ahead.
 //
 // Read-only throughout. A value is never printed, logged or returned: only whether it is there and can be read.
 //
@@ -105,27 +109,32 @@ export function readStored(version, mpr, { file = SETTINGS_SQLITE() } = {}) {
     .map(([key, s]) => ({ key, active: s?.ActiveConfigurationID || "", secrets: s?.Secrets && typeof s.Secrets === "object" ? s.Secrets : {} }));
 }
 
-// The spelling of the .mpr's path the Studio Pro open on it was started with (its command line), or null: none open,
-// or it was opened from inside Studio Pro (no path on its command line), or Windows wouldn't say.
-export function openSpelling(mpr) {
-  if (process.platform !== "win32") return null;
+// The spelling of the .mpr's path the Studio Pro open on it was started with (its command line): { spelling, note }.
+// spelling null: none open, opened from inside Studio Pro (no path on its command line), or Windows didn't say in
+// time (then a note). At most 10 s, so a hook's own limit (guard-handlers.mjs, 90 s) is never near.
+export const LOOK_TIMEOUT_MS = 10000;
+export function openSpellingInfo(mpr) {
+  if (process.platform !== "win32") return { spelling: null, note: null };
   let pid;
-  try { pid = Number(JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8")).ProcessId); } catch { return null; }
-  if (!Number.isInteger(pid) || pid <= 0) return null;
+  try { pid = Number(JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8")).ProcessId); } catch { return { spelling: null, note: null }; }
+  if (!Number.isInteger(pid) || pid <= 0) return { spelling: null, note: null };
   let line;
   try {
     line = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
       `$p = Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}'; if ($p -and $p.Name -match '^studiopro') { $p.CommandLine }`],
-    { encoding: "utf8", timeout: 20000, stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch { return null; }
-  if (!line) return null;
+    { encoding: "utf8", timeout: LOOK_TIMEOUT_MS, stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch (e) {
+    return { spelling: null, note: `note: couldn't tell which spelling of the app's path Studio Pro has open (${e.code === "ETIMEDOUT" || e.signal ? "no answer from Windows within 10 s" : "Windows didn't say"}); every spelling's settings were read` };
+  }
+  if (!line) return { spelling: null, note: null };
   const args = [...line.matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
-  return args.find((a) => /\.mpr$/i.test(a) && samePath(a, mpr)) ?? null;
+  return { spelling: args.find((a) => /\.mpr$/i.test(a) && samePath(a, mpr)) ?? null, note: null };
 }
+export const openSpelling = (mpr) => openSpellingInfo(mpr).spelling;
 
 // Whether each DPAPI blob decrypts for this Windows user with Studio Pro's entropy: "ok", "empty" (decrypts to
-// nothing) or "bad". One PowerShell call; the blobs go in on stdin and only those words come back, never a value.
-// Off Windows, or when the call fails: "unknown".
+// nothing) or "bad". One PowerShell call (10 s at most); the blobs go in on stdin and only those words come back,
+// never a value. Off Windows, or when the call fails or runs out of time: "unknown".
 export function dpapiStates(blobs) {
   if (!blobs.length) return [];
   if (process.platform !== "win32") return blobs.map(() => "unknown");
@@ -135,61 +144,10 @@ export function dpapiStates(blobs) {
     "foreach ($l in $in) { try { $b = [Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($l.Trim()), $e, 'CurrentUser'); if ($b.Length -gt 0) { 'ok' } else { 'empty' } } catch { 'bad' } }";
   try {
     // base64 has no white space; any in a stored text would split it across lines
-    const out = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { input: blobs.map((b) => String(b).replace(/\s+/g, "")).join("\n"), encoding: "utf8", timeout: 30000, stdio: ["pipe", "pipe", "ignore"] });
+    const out = execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { input: blobs.map((b) => String(b).replace(/\s+/g, "")).join("\n"), encoding: "utf8", timeout: LOOK_TIMEOUT_MS, stdio: ["pipe", "pipe", "ignore"] });
     const words = out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     return words.length === blobs.length ? words : blobs.map(() => "unknown");
   } catch { return blobs.map(() => "unknown"); }
-}
-
-// One configuration's private constants against the stored entries: { missing, ok, partial }
-function valuesFor(config, stored, decrypt) {
-  const missing = [], ok = [], partial = [];
-  for (const constant of config.privates) {
-    const k = secretKey(config.name, constant);
-    const held = stored.filter((s) => typeof s.secrets[k] === "string" && s.secrets[k]);
-    if (!held.length) { missing.push({ constant, why: "none" }); continue; }
-    const states = decrypt(held.map((s) => s.secrets[k]));
-    const good = held.filter((_, i) => states[i] === "ok" || states[i] === "unknown");
-    if (!good.length) { missing.push({ constant, why: states.includes("empty") ? "empty" : "unreadable" }); continue; }
-    ok.push(constant);
-    // Studio Pro keeps one entry per spelling of the path it was opened by; a value under only some of them is a note
-    if (good.length < stored.length) partial.push({ constant, under: good.map((s) => s.key) });
-  }
-  return { missing, ok, partial };
-}
-
-// The check itself, from what was read. openAs: the spelling Studio Pro has the app open under, or null.
-// → { config, assumedActive, missing: [{ constant, why }], ok: [constant], partial: [{ constant, under }],
-//     uncertain: null | [{ config, under: [entry key], missing }] }
-// why: "none" (no value stored on this machine), "unreadable" (stored, but this Windows user can't decrypt it: made on
-// another machine or by another user), "empty" (stored, empty). A blob that couldn't be tested counts as there.
-// uncertain: the entries name different active configurations and none is the open spelling's: nothing is refused.
-export function judge(configs, stored, { decrypt = dpapiStates, openAs = null } = {}) {
-  const none = { config: null, assumedActive: false, missing: [], ok: [], partial: [], uncertain: null };
-  if (!configs.length) return none;
-  const resolve = (s) => configs.find((c) => s.active && c.id === s.active) ?? null;
-  const open = openAs ? stored.find((s) => spelling(s.key) === spelling(openAs)) : null;
-  let candidates;
-  if (open) candidates = [{ config: resolve(open) ?? configs[0], assumed: !resolve(open), under: [open.key] }];
-  else if (!stored.length) candidates = [{ config: configs[0], assumed: true, under: [] }];
-  else {
-    const by = new Map();
-    for (const s of stored) {
-      const c = resolve(s) ?? configs[0];
-      if (!by.has(c.id)) by.set(c.id, { config: c, assumed: !resolve(s), under: [] });
-      const e = by.get(c.id);
-      e.under.push(s.key);
-      if (resolve(s)) e.assumed = false;
-    }
-    candidates = [...by.values()];
-  }
-  if (candidates.length === 1) {
-    const [c] = candidates;
-    return { config: c.config.name, assumedActive: c.assumed, ...valuesFor(c.config, stored, decrypt), uncertain: null };
-  }
-  const per = candidates.map((c) => ({ config: c.config.name, under: c.under, ...valuesFor(c.config, stored, decrypt) }));
-  return { config: per.map((p) => p.config).join(" / "), assumedActive: false, missing: [], ok: [...new Set(per.flatMap((p) => p.ok))],
-    partial: [], uncertain: per.map((p) => ({ config: p.config, under: p.under, missing: p.missing })) };
 }
 
 const WHY = {
@@ -198,19 +156,80 @@ const WHY = {
   empty: "the value stored for it is empty",
 };
 const configArg = (config) => (config === "Default" ? "" : ` -Config '${String(config).replace(/'/g, "''")}'`);
+const uniq = (xs) => [...new Set(xs)];
+
+// One configuration's private constants. use: the entries Studio Pro reads (the open spelling's, else all);
+// stored: every entry for the app. → { missing, ok, notes, untested }
+function valuesFor(config, use, stored, decrypt) {
+  const missing = [], ok = [], notes = [];
+  let untested = false;
+  const others = stored.filter((s) => !use.includes(s));
+  for (const constant of config.privates) {
+    const k = secretKey(config.name, constant);
+    const held = stored.filter((s) => typeof s.secrets[k] === "string" && s.secrets[k]);
+    if (!held.length) { missing.push({ constant, why: "none" }); continue; }
+    const states = decrypt(held.map((s) => s.secrets[k]));
+    if (states.includes("unknown")) untested = true;
+    const good = held.filter((_, i) => states[i] === "ok" || states[i] === "unknown");
+    if (!good.length) { missing.push({ constant, why: states.includes("empty") ? "empty" : "unreadable" }); continue; }
+    ok.push(constant);
+    const goodUse = good.filter((s) => use.includes(s));
+    if (!goodUse.length) notes.push(`note: ${constant} has a value only under ${good.map((s) => s.key).join(", ")}, not under ${use.map((s) => s.key).join(", ")}, the spelling of the app's path Studio Pro has open, so Studio Pro may count it as missing (not refused: some spelling has it)`);
+    else if (others.length === 0 && good.length < stored.length) notes.push(`note: ${constant}'s value is stored only under ${good.map((s) => s.key).join(", ")}; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing`);
+  }
+  return { missing, ok, notes, untested };
+}
+
+// The check itself, from what was read. openAs: the spelling Studio Pro has the app open under, or null.
+// → { config, missing: [{ constant, why }], ok: [constant], notes: ["note: ..."], uncertain: bool }
+// why: "none" (no value stored on this machine), "unreadable" (stored, but this Windows user can't decrypt it: made on
+// another machine or by another user), "empty" (stored, empty). A value whose state couldn't be tested counts as there,
+// with a note. uncertain: which configuration is active can't be told (the entries disagree, or none is recorded in an
+// app with more than one: Studio Pro's "first one" rule is assumed, proven only with one configuration); then nothing
+// is missing and each candidate's gaps are notes.
+export function judge(configs, stored, { decrypt = dpapiStates, openAs = null } = {}) {
+  const notes = [];
+  if (!configs.length) return { config: null, missing: [], ok: [], notes, uncertain: false };
+  let use = stored;
+  if (openAs) {
+    const open = stored.find((s) => spelling(s.key) === spelling(openAs));
+    if (open) use = [open];
+    else if (stored.length) notes.push(`note: Studio Pro has the app open as ${openAs}, which has no settings entry yet (Studio Pro writes one when it closes), so ${stored.map((s) => s.key).join(", ")} ${stored.length > 1 ? "were" : "was"} read instead; Studio Pro may not use ${stored.length > 1 ? "them" : "it"}`);
+  }
+  const first = configs[0];
+  const resolved = use.map((s) => ({ s, c: configs.find((c) => s.active && c.id === s.active) ?? null }));
+  for (const r of resolved) if (r.s.active && !r.c) notes.push(`note: ${r.s.key} names an active run configuration (${r.s.active}) that is no longer in the app; Studio Pro is assumed to use the first one, '${first.name}'`);
+  const assumed = !use.length || resolved.some((r) => !r.c);
+  const candidates = uniq([...resolved.filter((r) => r.c).map((r) => r.c), ...(assumed ? [first] : [])]);
+  const certain = candidates.length === 1 && (!assumed || configs.length === 1 || resolved.some((r) => r.c === first));
+  if (certain) {
+    const [config] = candidates;
+    if (assumed && configs.length === 1 && !resolved.some((r) => r.c)) notes.push(`note: no active run configuration is recorded for this app; its only one, '${config.name}', is used`);
+    const v = valuesFor(config, use, stored, decrypt);
+    if (v.untested) notes.push("note: whether the stored values can be read couldn't be tested (Windows' DPAPI didn't answer, or this isn't Windows); they were counted as present");
+    return { config: config.name, missing: v.missing, ok: v.ok, notes: [...notes, ...v.notes], uncertain: false };
+  }
+  notes.push(candidates.length > 1
+    ? `note: Studio Pro's settings for this app disagree on the active run configuration (${candidates.map((c) => `'${c.name}'`).join(", ")}), and it can't be told which one Studio Pro uses, so nothing is refused`
+    : `note: ${resolved.some((r) => r.s.active && !r.c) ? "the active run configuration recorded for this app no longer exists" : "no active run configuration is recorded for this app"} and it has ${configs.length}; Studio Pro is assumed to use the first one, '${first.name}' (assumed: only proven with one configuration), so nothing is refused`);
+  let untested = false;
+  for (const c of candidates) {
+    const v = valuesFor(c, use, stored, decrypt);
+    untested ||= v.untested;
+    notes.push(v.missing.length
+      ? `note: if '${c.name}' is the active one, these private constants have no value on this machine and Studio Pro will count each as an error (CE7159): ${v.missing.map((m) => `${m.constant} (${WHY[m.why]})`).join("; ")}`
+      : `note: if '${c.name}' is the active one, its private constants all have a value`);
+  }
+  if (untested) notes.push("note: whether the stored values can be read couldn't be tested (Windows' DPAPI didn't answer, or this isn't Windows); they were counted as present");
+  return { config: candidates.map((c) => c.name).join(" / "), missing: [], ok: [], notes, uncertain: true };
+}
 
 // The report: lines naming each missing constant and the fix. Lines starting "note:" never refuse anything.
 export function describe(result, { version, mpr } = {}) {
-  const notes = (result.partial ?? []).map((p) => `note: ${p.constant}'s value is stored only under ${p.under.join(", ")}; Studio Pro keeps its settings per spelling of the app's path, so opened by another spelling it may count the value as missing`);
-  if (result.uncertain) {
-    const lines = [`note: Studio Pro's settings for this app disagree on the active run configuration (${result.uncertain.map((u) => `'${u.config}' under ${u.under.join(", ")}`).join("; ")}), and it can't be told which spelling Studio Pro has open, so nothing is refused.`];
-    for (const u of result.uncertain) lines.push(u.missing.length
-      ? `note: if '${u.config}' is the active one, these private constants have no value on this machine and Studio Pro will refuse the commit (CE7159): ${u.missing.map((m) => `${m.constant} (${WHY[m.why]})`).join("; ")}`
-      : `note: if '${u.config}' is the active one, its private constants all have a value`);
-    return lines;
-  }
+  const notes = result.notes ?? [];
+  if (result.uncertain) return notes;
   if (!result.missing.length) return [`private constants: every private constant in configuration '${result.config ?? "(none)"}' has a value on this machine${result.ok.length ? ` (${result.ok.join(", ")})` : ""}`, ...notes];
-  const lines = [`PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration '${result.config}'${result.assumedActive ? " (Studio Pro has no active configuration recorded for this app, so its first one)" : ""}. Studio Pro counts each as an error (CE7159 \"private constant values that require a value to be entered\") and refuses the commit with \"the app has errors\", though mx check and check-all.mjs show 0:`];
+  const lines = [`PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration '${result.config}'. Studio Pro counts each as an error (CE7159 \"private constant values that require a value to be entered\") and refuses the commit with \"the app has errors\", though mx check and check-all.mjs show 0:`];
   for (const m of result.missing) lines.push(`  - ${m.constant}: ${WHY[m.why]}`);
   lines.push(`How to fix: in Studio Pro${version ? ` ${version}` : ""}, App > Settings > Configurations > '${result.config}' > Edit > Constants: select each constant above, Edit, and enter its value under Private (only Josh has the real values; this machine keeps them outside the model and git). On a proof copy or the throwaway, the hands-off private-value.ps1 sets one from a value file (skills/autonomous/scripts/private-value.ps1 -Constant <Module.Constant> -ValueFile <path>${configArg(result.config)}). If the constant shouldn't be private in this configuration, change its override to a shared value or remove it there, as a model change. Studio Pro writes an entered value to this machine's settings only when it closes, so then close Studio Pro normally and open it again before committing again.`);
   lines.push(...notes);
@@ -218,19 +237,29 @@ export function describe(result, { version, mpr } = {}) {
   return lines;
 }
 
+// Where Studio Pro's commit over its connection (vc_commit, 11.17) goes: whether it refuses an app with errors is
+// unproven (SPB-124), so there the gaps are notes and the commit goes ahead.
+export const NOTE_ONLY = "note: not refused on this route: whether Studio Pro's commit over its connection (vc_commit, 11.17) refuses an app with errors is unproven, so the commit goes ahead; if Studio Pro refuses it, this is why:";
+const asNotes = (lines) => [NOTE_ONLY, ...lines.map((l) => (/^note:/.test(l) ? l : `note: ${l.trim()}`))];
+
 // One call for the callers (vc.mjs, lib/direct-vc.mjs, commit.mjs; synchronous, so a hook can use it):
-// { checked: true, missing, uncertain, lines, ... } or { checked: false, reason }.
-// version: the Studio Pro version whose settings hold the values (the project's studioProVersion, else the .mpr's own).
-// openAs: the spelling Studio Pro has the app open under; by default read from the running Studio Pro (openSpelling).
-export function checkPrivateConstants({ mpr, version, file, decrypt, openAs } = {}) {
+// { checked: true, refuse, missing, uncertain, lines, ... } or { checked: false, reason }. refuse: missing values on a
+// route that refuses (not noteOnly). version: the Studio Pro version whose settings hold the values (the project's
+// studioProVersion, else the .mpr's own). openAs: the spelling Studio Pro has the app open under; by default read from
+// the running Studio Pro. noteOnly: the commit goes through vc_commit (11.17): gaps are notes.
+export function checkPrivateConstants({ mpr, version, file, decrypt, openAs, noteOnly = false } = {}) {
   try {
     if (!mpr || !fs.existsSync(mpr)) return { checked: false, reason: `no app file at ${mpr}` };
     const v = version || savedBy(mpr);
     if (!v) return { checked: false, reason: "no Studio Pro version to read the private values of (studioProVersion in .claude/mendix-project.json)" };
     const configs = readConfigurations(mpr);
     const stored = readStored(v, mpr, file === undefined ? {} : { file });
-    const result = judge(configs, stored, { ...(decrypt ? { decrypt } : {}), openAs: openAs === undefined ? openSpelling(mpr) : openAs });
-    return { checked: true, version: v, ...result, lines: describe(result, { version: v, mpr }) };
+    const look = openAs === undefined ? openSpellingInfo(mpr) : { spelling: openAs, note: null };
+    const result = judge(configs, stored, { ...(decrypt ? { decrypt } : {}), openAs: look.spelling });
+    if (look.note) result.notes.unshift(look.note);
+    const lines = describe(result, { version: v, mpr });
+    const refuse = result.missing.length > 0 && !noteOnly;
+    return { checked: true, version: v, ...result, refuse, lines: result.missing.length && noteOnly ? asNotes(lines) : lines };
   } catch (e) { return { checked: false, reason: String(e.message).split("\n")[0] }; }
 }
 
@@ -266,7 +295,7 @@ if (cli) {
     const r = checkPrivateConstants({ mpr: project.mprPath, version: project.studioProVersion });
     if (!r.checked) cantCheck(r.reason);
     done(r.missing.length ? 1 : 0,
-      { checked: true, version: r.version, config: r.config, assumedActive: r.assumedActive, missing: r.missing, ok: r.ok, partial: r.partial, uncertain: r.uncertain, notes: r.lines.filter((l) => /^note:/.test(l)) },
+      { checked: true, version: r.version, config: r.config, uncertain: r.uncertain, missing: r.missing, ok: r.ok, notes: r.lines.filter((l) => /^note:/.test(l)), lines: r.lines },
       r.lines.join("\n"));
   } catch (e) { cantCheck(`the check failed: ${String(e?.message ?? e).split("\n")[0]}`); }
 }

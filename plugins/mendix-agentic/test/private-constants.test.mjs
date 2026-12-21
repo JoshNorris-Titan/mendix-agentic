@@ -13,7 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { checkPrivateConstants, readConfigurations, readStored, judge, describe, dpapiStates, secretKey, STUDIO_PRO_ENTROPY } from "../lib/private-constants.mjs";
+import { checkPrivateConstants, readConfigurations, readStored, judge, describe, dpapiStates, secretKey, STUDIO_PRO_ENTROPY, LOOK_TIMEOUT_MS } from "../lib/private-constants.mjs";
 import { checkBefore } from "../lib/direct-vc.mjs";
 import { readSettings } from "../lib/settings.mjs";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
@@ -83,7 +83,7 @@ function makeSettings(file, version, entries) {
   const db = new DatabaseSync(file);
   db.exec("CREATE TABLE ModelerSettings (Version TEXT PRIMARY KEY NOT NULL, Settings TEXT NOT NULL)");
   db.exec("CREATE TABLE GlobalSettings (Name TEXT PRIMARY KEY NOT NULL, Value TEXT NOT NULL)");
-  const pss = Object.fromEntries(Object.entries(entries).map(([k, e]) => [k, { ActiveConfigurationID: e.active ?? "", CurrentLanguageCode: "en_US", Secrets: e.secrets ?? {}, AppTrustSettings: { IsTrusted: false } }]));
+  const pss = Object.fromEntries(Object.entries(entries).map(([k, e]) => [k, { ActiveConfigurationID: e.active ?? "cfg-default", CurrentLanguageCode: "en_US", Secrets: e.secrets ?? {}, AppTrustSettings: { IsTrusted: false } }]));
   db.prepare("INSERT INTO ModelerSettings VALUES (?, ?)").run(version, JSON.stringify({ SerializationVersion: 1, ProjectSpecificSettings: pss, McpServerPort: 7800 }));
   db.prepare("INSERT INTO ModelerSettings VALUES (?, ?)").run("11.12.6", JSON.stringify({ ProjectSpecificSettings: {} }));
   db.close();
@@ -118,14 +118,14 @@ test("the model half: each configuration's private constants, from mprcontents a
   }
 });
 
-test("no value stored for an app Studio Pro has opened: both named, in the first configuration when none is active, with the fix", () => {
+test("no value stored for an app Studio Pro has opened: both named, with the fix, and the fix text says to reopen Studio Pro", () => {
   const f = fixture();
   try {
-    makeSettings(f.file, "11.17.0", { [f.mpr.replace(/\\/g, "/")]: { active: "" } });
+    makeSettings(f.file, "11.17.0", { [f.mpr.replace(/\\/g, "/")]: {} });
     const r = check(f);
     assert.equal(r.checked, true);
     assert.equal(r.config, "Default");
-    assert.equal(r.assumedActive, true);
+    assert.equal(r.refuse, true);
     assert.deepEqual(r.missing, [{ constant: "Core.CONST_TestAccountPassword", why: "none" }, { constant: "UnitTesting.RemoteApiPassword", why: "none" }]);
     const text = r.lines.join("\n");
     assert.match(text, /PRIVATE CONSTANTS WITHOUT A VALUE in the active run configuration 'Default'/);
@@ -134,9 +134,31 @@ test("no value stored for an app Studio Pro has opened: both named, in the first
     assert.match(text, /How to fix: in Studio Pro 11\.17\.0, App > Settings > Configurations > 'Default' > Edit > Constants/);
     assert.match(text, /-ValueFile <path>\)/, "Default needs no -Config");
     assert.match(text, /only when it closes, so then close Studio Pro normally and open it again/);
-    // an app this version has never opened (no entry): no values either
-    makeSettings(f.file, "11.17.0", {});
-    assert.deepEqual(check(f).missing.map((m) => m.why), ["none", "none"]);
+    // a single-configuration app with no active one recorded, or never opened (no entry): its only one, refused
+    const one = fixture({ configs: [CONFIGS[0]] });
+    try {
+      for (const entries of [{ [one.mpr]: { active: "" } }, {}]) {
+        makeSettings(one.file, "11.17.0", entries);
+        const o = check(one);
+        assert.deepEqual(o.missing.map((m) => m.why), ["none", "none"]);
+        assert.equal(o.refuse, true);
+      }
+      assert.match(check(one).lines.join("\n"), /note: no active run configuration is recorded for this app; its only one, 'Default', is used/);
+    } finally { one.done(); }
+  } finally { f.done(); }
+});
+
+test("more than one configuration and none recorded as active (\"the first one\" is assumed, unproven): notes, no refusal", () => {
+  const f = fixture();
+  try {
+    for (const entries of [{ [f.mpr]: { active: "" } }, {}]) {
+      makeSettings(f.file, "11.17.0", entries);
+      const r = check(f);
+      assert.equal(r.uncertain, true); assert.deepEqual(r.missing, []); assert.equal(r.refuse, false);
+      assert.ok(r.lines.every((l) => /^note:/.test(l)), r.lines.join("\n"));
+      assert.match(r.lines.join("\n"), /no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' \(assumed: only proven with one configuration\)/);
+      assert.match(r.lines.join("\n"), /if 'Default' is the active one, .*Core\.CONST_TestAccountPassword/);
+    }
   } finally { f.done(); }
 });
 
@@ -169,7 +191,6 @@ test("values stored and readable: nothing missing; one this Windows user can't d
     const ok = check(f);
     assert.deepEqual(ok.missing, []);
     assert.deepEqual(ok.ok, ["Core.CONST_TestAccountPassword", "UnitTesting.RemoteApiPassword"]);
-    assert.equal(ok.assumedActive, false);
     assert.match(ok.lines[0], /every private constant in configuration 'Default' has a value/);
     const bad = check(f, { decrypt: reads({ good: "bad", good2: "empty" }) });
     assert.deepEqual(bad.missing, [{ constant: "Core.CONST_TestAccountPassword", why: "unreadable" }, { constant: "UnitTesting.RemoteApiPassword", why: "empty" }]);
@@ -190,10 +211,14 @@ test("the active configuration is Studio Pro's ActiveConfigurationID; the fix na
     // a value under another configuration's name doesn't count for this one
     makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "cfg-acc", secrets: { [K("Core.CONST_ApiKey")]: "b" } } });
     assert.deepEqual(check(f).missing, [{ constant: "Core.CONST_ApiKey", why: "none" }]);
-    // an id that names no configuration (deleted since) falls back to the first one
+    // an id that names no configuration (deleted since) says so, and with two configurations nothing is refused
     makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "gone" } });
-    assert.equal(check(f).config, "Default");
-    assert.match(describe({ config: "Josh's Local", assumedActive: false, missing: [{ constant: "A.B", why: "none" }], ok: [], partial: [] }).join("\n"), /-Config 'Josh''s Local'/);
+    const stale = check(f);
+    assert.equal(stale.uncertain, true); assert.equal(stale.refuse, false);
+    assert.match(stale.lines.join("\n"), /names an active run configuration \(gone\) that is no longer in the app/);
+    assert.match(stale.lines.join("\n"), /the active run configuration recorded for this app no longer exists/);
+    assert.doesNotMatch(stale.lines.join("\n"), /no active run configuration is recorded/);
+    assert.match(describe({ config: "Josh's Local", missing: [{ constant: "A.B", why: "none" }], ok: [], notes: [] }).join("\n"), /-Config 'Josh''s Local'/);
   } finally { f.done(); }
 });
 
@@ -207,23 +232,68 @@ test("two spellings that disagree on the active configuration, neither known to 
   for (const stored of [SPLIT, [...SPLIT].reverse()]) {
     const r = judge(TWO, stored, { decrypt: reads({}) });
     assert.deepEqual(r.missing, [], "nothing refused");
-    assert.deepEqual(r.uncertain.map((u) => [u.config, u.missing.map((m) => m.constant)]).sort(), [["Acceptance", ["A.Y"]], ["Default", []]]);
+    assert.equal(r.uncertain, true);
     const lines = describe(r);
     assert.ok(lines.every((l) => /^note:/.test(l)), lines.join("\n"));
-    assert.match(lines[0], /disagree on the active run configuration \('.*' under .*; '.*' under .*\)/);
+    assert.match(lines.join("\n"), /disagree on the active run configuration \('(Acceptance|Default)', '(Acceptance|Default)'\)/);
+    assert.match(lines.join("\n"), /if 'Default' is the active one, its private constants all have a value/);
     assert.match(lines.join("\n"), /if 'Acceptance' is the active one, .*A\.Y/);
   }
 });
 
 test("the spelling Studio Pro has open decides the active configuration (case 1 with Studio Pro open)", () => {
-  // opened by the forward-slash spelling, active "" = Default, whose value is there: passes
+  // opened by the forward-slash spelling, active "" in an app with two configurations: assumed, so notes only
   let r = judge(TWO, SPLIT, { decrypt: reads({}), openAs: "c:/A/App.mpr" });
-  assert.equal(r.uncertain, null); assert.equal(r.config, "Default"); assert.deepEqual(r.missing, []);
+  assert.equal(r.uncertain, true); assert.deepEqual(r.missing, []);
+  // the same with Default recorded there: its value is under that spelling, passes
+  r = judge(TWO, [SPLIT[0], { ...SPLIT[1], active: "cfg-default" }], { decrypt: reads({}), openAs: "c:/A/App.mpr" });
+  assert.equal(r.uncertain, false); assert.equal(r.config, "Default"); assert.deepEqual(r.missing, []);
   // opened by the backslash spelling, whose active configuration is Acceptance: A.Y has no value, refused
   r = judge(TWO, SPLIT, { decrypt: reads({}), openAs: "C:\\a\\App.mpr" });
   assert.equal(r.config, "Acceptance"); assert.deepEqual(r.missing, [{ constant: "A.Y", why: "none" }]);
-  // open under a spelling with no entry: as if unknown
-  assert.notEqual(judge(TWO, SPLIT, { decrypt: reads({}), openAs: "\\\\?\\C:\\a\\App.mpr" }).uncertain, null);
+  // open under a spelling with no entry: as if unknown, with a note naming it
+  r = judge(TWO, SPLIT, { decrypt: reads({}), openAs: "C:\\a\\x\\..\\App.mpr" });
+  assert.equal(r.uncertain, true);
+  assert.match(describe(r).join("\n"), /Studio Pro has the app open as C:\\a\\x\\\.\.\\App\.mpr, which has no settings entry yet/);
+});
+
+// the second review's probes (spb125-review2/probe-judge.mjs 1, 2, 5)
+const ONE = [{ id: "d", name: "Default", privates: ["M.P"] }];
+const KP = secretKey("Default", "M.P");
+test("the open spelling's entry is judged alone: a value only under another spelling is a note (probe 1); none anywhere is refused", () => {
+  const stored = [{ key: "C:\\a\\App.mpr", active: "d", secrets: {} }, { key: "C:/a/App.mpr", active: "d", secrets: { [KP]: "x" } }];
+  let r = judge(ONE, stored, { decrypt: reads({}), openAs: "C:\\a\\App.mpr" });
+  assert.deepEqual(r.missing, []);
+  assert.match(describe(r).join("\n"), /note: M\.P has a value only under C:\/a\/App\.mpr, not under C:\\a\\App\.mpr, the spelling of the app's path Studio Pro has open/);
+  r = judge(ONE, [stored[0], { ...stored[1], secrets: {} }], { decrypt: reads({}), openAs: "C:\\a\\App.mpr" });
+  assert.deepEqual(r.missing, [{ constant: "M.P", why: "none" }]);
+  // the open spelling's own value: no note
+  r = judge(ONE, [{ ...stored[0], secrets: { [KP]: "y" } }, stored[1]], { decrypt: reads({}), openAs: "C:\\a\\App.mpr" });
+  assert.deepEqual(r.missing, []); assert.deepEqual(r.notes, []);
+});
+
+test("the open spelling has no entry yet (Studio Pro writes it at close): the others are read, with a note (probe 2)", () => {
+  const r = judge(ONE, [{ key: "C:/a/App.mpr", active: "d", secrets: { [KP]: "x" } }], { decrypt: reads({}), openAs: "C:\\a\\App.mpr" });
+  assert.deepEqual(r.missing, []);
+  assert.match(describe(r).join("\n"), /note: Studio Pro has the app open as C:\\a\\App\.mpr, which has no settings entry yet \(Studio Pro writes one when it closes\), so C:\/a\/App\.mpr was read instead/);
+});
+
+test("a value whose state couldn't be tested counts as there, with a note saying so (probe 5)", () => {
+  const r = judge(ONE, [{ key: "C:/a/App.mpr", active: "d", secrets: { [KP]: "x" } }], { decrypt: reads({ x: "unknown" }) });
+  assert.deepEqual(r.missing, []);
+  assert.match(describe(r).join("\n"), /note: whether the stored values can be read couldn't be tested/);
+});
+
+test("on the 11.17 route (noteOnly) missing values are notes and nothing is refused", () => {
+  const f = fixture();
+  try {
+    makeSettings(f.file, "11.17.0", { [f.mpr]: {} });
+    const r = check(f, { noteOnly: true });
+    assert.equal(r.refuse, false); assert.equal(r.missing.length, 2);
+    assert.ok(r.lines.every((l) => /^note:/.test(l)), r.lines.join("\n"));
+    assert.match(r.lines[0], /not refused on this route: whether Studio Pro's commit over its connection \(vc_commit, 11\.17\) refuses an app with errors is unproven/);
+    assert.match(r.lines.join("\n"), /note: - Core\.CONST_TestAccountPassword: no value is stored/);
+  } finally { f.done(); }
 });
 
 test("one spelling's value bad, the other's good: passes with a note naming where it is (case 2)", () => {
@@ -232,7 +302,6 @@ test("one spelling's value bad, the other's good: passes with a note naming wher
     { key: "C:/a/App.mpr", active: "", secrets: { [K("A.X")]: "good" } },
   ], { decrypt: reads({ bad1: "bad" }) });
   assert.deepEqual(r.missing, []);
-  assert.deepEqual(r.partial, [{ constant: "A.X", under: ["C:/a/App.mpr"] }]);
   assert.match(describe(r).join("\n"), /note: A\.X's value is stored only under C:\/a\/App\.mpr/);
 });
 
@@ -247,7 +316,7 @@ test("every spelling of the app's path is read, and only this app's", () => {
     assert.equal(readStored("11.17.0", f.mpr, { file: f.file }).length, 2);
     const r = check(f);
     assert.deepEqual(r.missing, []);
-    assert.equal(r.partial.length, 2);
+    assert.equal(r.notes.filter((n) => /stored only under/.test(n)).length, 2);
   } finally { f.done(); }
 });
 
@@ -292,6 +361,11 @@ test("the command line: exit 1 naming them, 0 once Studio Pro-style values are t
     r = run("--workspace", w.ws);
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stdout, /UnitTesting\.RemoteApiPassword: no value is stored/);
+    r = run("--workspace", w.ws, "--json");
+    assert.equal(r.status, 1);
+    const j = JSON.parse(r.stdout);
+    assert.match(j.lines.join("\n"), /UnitTesting\.RemoteApiPassword: no value is stored/);
+    assert.match(j.lines.join("\n"), /How to fix:/);
     const secrets = ["spb125-SECRET-" + crypto.randomBytes(6).toString("hex"), "spb125-SECRET-" + crypto.randomBytes(6).toString("hex")];
     makeSettings(w.settings, "11.17.0", { [f.mpr]: { secrets: { [K("Core.CONST_TestAccountPassword")]: protect(secrets[0]), [K("UnitTesting.RemoteApiPassword")]: protect(secrets[1]) } } });
     for (const args of [["--workspace", w.ws], ["--workspace", w.ws, "--json"]]) {
@@ -311,7 +385,7 @@ test("the command line: exit 1 naming them, 0 once Studio Pro-style values are t
   } finally { f.done(); }
 });
 
-test("direct-vc: a vc_commit is denied naming the constants; a push isn't checked; a check that can't run, or an uncertain one, is a note", () => {
+test("direct-vc: a vc_commit (11.17, refusal over errors unproven) gets the constants as notes, never a denial; a push isn't checked", () => {
   const f = fixture();
   try {
     const { ws } = workspace(f);
@@ -325,12 +399,15 @@ test("direct-vc: a vc_commit is denied naming the constants; a push isn't checke
     git(app, "remote", "add", "origin", server); git(app, "push", "-q", "-u", "origin", "main");
     const project = readSettings(ws);
     const absent = () => ({ state: "absent", detail: "no box" });
-    makeSettings(f.file, "11.17.0", { [f.mpr]: { active: "" } });
+    makeSettings(f.file, "11.17.0", { [f.mpr]: {} });
     const privates = (a) => checkPrivateConstants({ ...a, file: f.file, decrypt: reads({}), openAs: null });
     const r = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
-    assert.equal(r.ok, false);
-    assert.match(r.reason, /PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
-    assert.match(r.reason, /How to fix/);
+    assert.equal(r.ok, true, r.reason);
+    const said = r.notes.join("\n");
+    assert.match(said, /not refused on this route: whether Studio Pro's commit over its connection \(vc_commit, 11\.17\) refuses an app with errors is unproven/);
+    assert.match(said, /PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
+    assert.match(said, /Core\.CONST_TestAccountPassword: no value is stored/);
+    assert.match(said, /How to fix/);
     const cant = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates: () => ({ checked: false, reason: "no app file" }) });
     assert.equal(cant.ok, true);
     assert.ok(cant.notes.some((n) => /couldn't check the private constants \(no app file\)/.test(n)));
@@ -339,6 +416,7 @@ test("direct-vc: a vc_commit is denied naming the constants; a push isn't checke
     const unsure = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
     assert.equal(unsure.ok, true, unsure.reason);
     assert.ok(unsure.notes.some((n) => /disagree on the active run configuration/.test(n)), unsure.notes.join("; "));
+    assert.ok(!unsure.notes.some((n) => /not refused on this route/.test(n)), "nothing missing for sure, so no route note");
     let called = false;
     fs.writeFileSync(path.join(app, "x.txt"), "x"); git(app, "add", "-A"); git(app, "commit", "-q", "-m", "local");
     const push = checkBefore({ handler: "vc_push", payload: {}, project, signIn: absent, privates: () => { called = true; return { checked: true, missing: [{ constant: "A.B", why: "none" }], lines: ["x"] }; } });
@@ -389,15 +467,20 @@ test("vc.mjs commit: refused naming the constants before anything is done, and t
       assert.doesNotMatch(r.stdout, /Doing:/, "refused before announcing anything");
       assert.equal(g("rev-parse", "HEAD"), before);
       assert.equal(pass.wasSpent("m-125", "commit"), false, "the ask is given back");
+      // on 11.17's commit over the connection (no combine), the same gaps are notes: Studio Pro's refusal is unproven there
+      const src = fs.readFileSync(VC, "utf8");
+      assert.match(src, /privateConstantsFirst\("committed", !!conn && behind === 0\)/);
+      assert.match(src, /if \(r\.refuse\) refuse\(/);
     } finally { if (prev === undefined) delete process.env.MENDIX_VC_PASS_DIR; else process.env.MENDIX_VC_PASS_DIR = prev; }
   } finally { await stopChild(sp); removeTemp(passDir); f.done(); }
 });
 
-test("commit.mjs --via studio-pro: a hands-off commit through Studio Pro is refused naming the constants; the git route isn't checked", { skip: !WIN }, () => {
+test("commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio Pro's window commit); a note on 11.17 (vc_commit); the git route isn't checked", { skip: !WIN }, () => {
   const f = fixture();
   try {
     const w = workspace(f, { extra: { mcpPort: 7799, autonomous: { app: "run", reviewPort: 8898 } } });
-    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Run", checkout: "app", mpr: "App.mpr", mcpPort: 7799, studioProVersion: "11.17.0", autonomous: { app: "run", reviewPort: 8898 } }));
+    const setVersion = (v) => fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Run", checkout: "app", mpr: "App.mpr", mcpPort: 7799, studioProVersion: v, autonomous: { app: "run", reviewPort: 8898 } }));
+    setVersion("11.15.0");
     fs.mkdirSync(path.join(w.ws, "work", "plans"), { recursive: true });
     fs.writeFileSync(path.join(w.ws, "work", "plans", "T-1.md"), "# T-1 — a title\n\n**Mirror:** skipped\n");
     const state = path.join(w.ws, ".claude", "state", "autonomous");
@@ -417,16 +500,34 @@ test("commit.mjs --via studio-pro: a hands-off commit through Studio Pro is refu
     const bare = path.join(w.ws, "origin.git");
     execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
     g("remote", "add", "origin", bare); g("push", "-q", "origin", "ticket/T-1", "refs/notes/mx_metadata");
-    makeSettings(w.settings, "11.17.0", { [f.mpr]: {} });
+    makeSettings(w.settings, "11.15.0", { [f.mpr]: {} });
     const before = g("rev-parse", "HEAD");
     const r = spawnSync("node", [COMMIT, "--via", "studio-pro"], { cwd: w.ws, encoding: "utf8", env });
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /REFUSED: PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
     assert.match(r.stderr, /Nothing was committed or pushed; park for Josh/);
     assert.equal(g("rev-parse", "HEAD"), before);
+    // 11.17 commits over the connection: the same gaps are notes and the run goes on (to fail later here: no Studio Pro)
+    setVersion("11.17.0");
+    makeSettings(w.settings, "11.17.0", { [f.mpr]: {} });
+    const n = spawnSync("node", [COMMIT, "--via", "studio-pro"], { cwd: w.ws, encoding: "utf8", env });
+    assert.match(n.stdout, /note: not refused on this route/, n.stdout + n.stderr);
+    assert.match(n.stdout, /note: - Core\.CONST_TestAccountPassword: no value is stored/);
+    assert.doesNotMatch(n.stderr, /REFUSED: PRIVATE CONSTANTS/);
+    assert.equal(g("rev-parse", "HEAD"), before);
     // the check sits on the Studio Pro route only
     const src = fs.readFileSync(COMMIT, "utf8");
     const at = src.indexOf("checkPrivateConstants({");
     assert.ok(at > src.indexOf("if (viaStudioPro) {\n  // the last write") && at < src.indexOf("} else {\n  // Studio Pro closed"), "inside the Studio Pro branch");
   } finally { f.done(); }
+});
+
+test("the two outside calls (which spelling is open, DPAPI) are capped at 10 s each, well inside the guard hook's 90 s", () => {
+  assert.ok(LOOK_TIMEOUT_MS <= 10000);
+  const hooks = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
+  const guard = JSON.stringify(hooks).match(/guard-handlers[^}]*?"timeout":\s*(\d+)/);
+  assert.ok(guard && Number(guard[1]) >= 2 * LOOK_TIMEOUT_MS / 1000 + 30, guard && guard[1]);
+  const src = fs.readFileSync(LIB, "utf8");
+  assert.equal((src.match(/timeout: LOOK_TIMEOUT_MS/g) ?? []).length, 2);
+  assert.doesNotMatch(src, /timeout: \d{5,}/);
 });
