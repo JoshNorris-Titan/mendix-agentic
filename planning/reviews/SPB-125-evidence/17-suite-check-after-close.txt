@@ -1,0 +1,1 @@
+{"checked":true,"version":"11.17.0","config":"Default","assumedActive":false,"missing":[{"constant":"Core.CONST_TestAccountPassword","why":"unreadable"},{"constant":"UnitTesting.RemoteApiPassword","why":"unreadable"}],"ok":[],"partial":[]}

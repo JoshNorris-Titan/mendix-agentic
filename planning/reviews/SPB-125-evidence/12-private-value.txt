@@ -1,0 +1,5 @@
+$ private-value.ps1 -App ameristar-1117 -Constant Core.CONST_TestAccountPassword -ValueFile <scratchpad dummy, value never printed> (Studio Pro 11.17.0 pid 18776)
+2026-12-21T19:07:52Z
+set the private value of Core.CONST_TestAccountPassword in configuration Default
+exit=0
+2026-12-21T19:08:25Z
