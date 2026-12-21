@@ -26,7 +26,7 @@ function workspace(settings) {
   fs.mkdirSync(path.join(ws, "main"));
   fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
-  return { ws, noList: { localAppData: path.join(box, "lad") }, done: () => fs.rmSync(box, { recursive: true, force: true }) };
+  return { ws, noList: { localAppData: path.join(box, "lad"), claudeConfig: path.join(box, "no-claude", ".claude.json") }, done: () => fs.rmSync(box, { recursive: true, force: true }) };
 }
 const cli = (ws, ...args) => spawnSync(process.execPath, [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", ws, ...args], { encoding: "utf8" });
 

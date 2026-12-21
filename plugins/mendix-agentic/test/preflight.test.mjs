@@ -19,7 +19,8 @@ const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 // The workspace doctor reads the machine's list of workspaces (SPB-140); every doctor() here reads an empty one of its
 // own instead, never this machine's.
 const LIST_HOME = tmp("mx-pf-lad-");
-const NO_LIST = { localAppData: path.join(LIST_HOME, "lad") };
+// It also reads Claude Code's config for the trust section (SPB-115): a missing one here, never this machine's.
+const NO_LIST = { localAppData: path.join(LIST_HOME, "lad"), claudeConfig: path.join(LIST_HOME, "no-claude", ".claude.json") };
 after(() => fs.rmSync(LIST_HOME, { recursive: true, force: true }));
 
 function hook(name, event, env = {}) {
@@ -503,7 +504,7 @@ test("workspace doctor: a review port another known workspace uses warns, beside
     const project = JSON.parse(fs.readFileSync(file, "utf8"));
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7791/mcp" } } }));
     const other = (dir, p) => { fs.mkdirSync(path.join(dir, ".claude"), { recursive: true }); fs.writeFileSync(path.join(dir, ".claude", "mendix-project.json"), typeof p === "string" ? p : JSON.stringify(p)); return dir; };
-    const run = (p = project) => { const r = doctor(w.ws, p, { localAppData: lad }); return { bad: r.bad, text: r.lines.join("\n") }; };
+    const run = (p = project) => { const r = doctor(w.ws, p, { localAppData: lad, claudeConfig: NO_LIST.claudeConfig }); return { bad: r.bad, text: r.lines.join("\n") }; };
     assert.equal(run().bad, 0);
     // beside it, as Talon Scheduler and Ameristar were; a shared mcpPort or model port alone isn't this check's
     const beside = other(path.join(path.dirname(w.ws), "Ameristar"), { name: "Ameristar", mcpPort: 7791, autonomous: { app: "a", reviewPort: 8810, modelPort: 8791 } });

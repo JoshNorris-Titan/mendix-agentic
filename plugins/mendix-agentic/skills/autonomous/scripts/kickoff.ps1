@@ -103,7 +103,8 @@ if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro's MCP on port $($a.port) isn't ans
 "mcp: $ping"
 
 # Trust the workspace in Claude Code before the session starts (claude reads trust at startup), unless the project
-# opts out with trustWorkspace: false. workspace-trust.mjs is the suite's one writer of ~/.claude.json: it changes
+# opts out with trustWorkspace: false (a proof copy, the throwaway or a *-proof copy, opts out unless it sets
+# trustWorkspace: true; SPB-115). workspace-trust.mjs is the suite's one writer of ~/.claude.json: it changes
 # only this workspace's entry and keeps a backup. A failure is only a warning: the run's own --allowedTools below
 # still gives a run what it needs, and claude prints which allow entries it ignored.
 # It gets 60 s (its lock wait is 10 s); past that it is stopped, so it can never hang a run.

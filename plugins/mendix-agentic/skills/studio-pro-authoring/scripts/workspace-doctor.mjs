@@ -20,12 +20,17 @@
 //               can't be approved at the prompt (the upgrade moves them); an info line names the project's own deny
 //               rules for a form of the six (they still refuse it outright). Only the shared .claude/settings.json
 //               counts; settings.local.json and user settings are not read for this
+//   trust       whether the workspace is trusted in Claude Code (~/.claude.json, read only; lib/workspace-trust.mjs),
+//               and whether trustWorkspace opts it out: its own false, or a proof copy (the throwaway, a *-proof
+//               copy) with it unset (SPB-115). Opted out but still trusted warns (the suite never takes trust
+//               away); not trusted yet is shown, not warned, since kickoff trusts it before a hands-off run
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
+import { claudeConfigFile, trustKey, trustState, optOutReason } from "../../../lib/workspace-trust.mjs";
 import { otherWorkspaces, reviewPortClashes } from "../../autonomous/scripts/setup-ids.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules, ASK_RULES, ASKED_GIT } from "../../../lib/git-ask.mjs";
 import { pathToFileURL } from "node:url";
@@ -83,8 +88,24 @@ export function holdsFiles(p) {
 }
 export const EMPTY_FOLDER_NOTE = "no file in it, so git ships nothing yet. A file written there would ship: when a session runs from the checkout instead of the workspace folder, Claude Code makes the model reviewer's memory folder (.claude/agent-memory/) here. Run sessions from the workspace folder; the empty folder can be deleted";
 
-// localAppData: where the machine's list of workspaces is (tests pass their own)
-export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA } = {}) {
+// The trust section's lines (SPB-115): [kind, text], kind "ok", "warn" or "info". s: the workspace's settings as
+// settings.mjs reads them; file: Claude Code's config. Reads only.
+export function trustLines(root, s, { file = claudeConfigFile(), platform = process.platform } = {}) {
+  const key = trustKey(root);
+  const why = optOutReason(s);
+  const st = trustState(root, { file, platform });
+  if (st.missing) return [["info", `no Claude Code config at ${file}, so ${key} isn't trusted in Claude Code yet${why ? `; it opts out (${why})` : "; kickoff trusts it before a hands-off run"}`]];
+  if (st.error) return [["info", `couldn't read whether ${key} is trusted in Claude Code: ${st.error}${why ? `; it opts out (${why})` : ""}`]];
+  const by = st.trusted && st.by !== key ? ` (through ${st.by})` : "";
+  if (why && st.trusted) return [["warn", `${key} is trusted in Claude Code${by}, but it opts out (${why}). The suite never takes trust away: take hasTrustDialogAccepted out of ${st.by}'s entry in ${file} by hand to untrust it, or set "trustWorkspace": true to keep it`]];
+  if (why) return [["ok", `${key} isn't trusted in Claude Code, as its settings ask: it opts out (${why}). The project's permissions.allow doesn't apply to a hands-off session there`]];
+  const from = s && s.trustWorkspaceFrom === "setting" ? "trustWorkspace is true" : "trustWorkspace is unset (on by default)";
+  if (st.trusted) return [["ok", `${key} is trusted in Claude Code${by}; ${from}`]];
+  return [["info", `${key} isn't trusted in Claude Code yet; ${from}, so kickoff trusts it before a hands-off run (or run node lib/workspace-trust.mjs)`]];
+}
+
+// localAppData: where the machine's list of workspaces is (tests pass their own); claudeConfig: Claude Code's config
+export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA, claudeConfig = claudeConfigFile() } = {}) {
   // settings straight from the file get the shared reader's defaults (checkoutDir among them)
   if (!project.checkoutDir) project = normalize(project, root);
   const lines = [];
@@ -190,6 +211,12 @@ export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA 
       .filter((x) => typeof x === "string" && !ASK_RULES.includes(x) && new RegExp(`^(Bash|PowerShell)\\(git (${ASKED_GIT.join("|")})\\b`, "i").test(x.trim()));
     if (own.length) info(`.claude/settings.json's own deny rules still refuse these outright, with no prompt (the project's rule, kept by the upgrade): ${own.join(", ")}`);
   }
+
+  // Whether Claude Code trusts the workspace, and whether its settings opt it out (SPB-115). The settings are read
+  // again from what the file holds, so a project passed in without trustWorkspace still gets the proof-copy default.
+  lines.push("== Claude Code trust ==");
+  const trustSettings = normalize(project.raw && typeof project.raw === "object" ? project.raw : project, root);
+  for (const [kind, t] of trustLines(root, trustSettings, { file: claudeConfig })) ({ ok, warn, info })[kind](t);
   return { lines, bad, checkoutDir };
 }
 

@@ -27,7 +27,8 @@ and notes for the ticket.
   first, so the project's own allow list usually applies as well. It doesn't when the project opts
   out (`trustWorkspace: false`) or kickoff couldn't trust the workspace, and the workspace was never
   trusted in Claude Code before. Then kickoff's output (not your session's log) shows a warning that
-  the workspace's permissions.allow entries are being ignored; that is expected. So a tool outside
+  the workspace's permissions.allow entries are being ignored; that is expected. A proof copy (the
+  throwaway, a `*-proof` copy) opts out unless its settings set `trustWorkspace: true`. So a tool outside
   the list, such as WebFetch, can be refused. Treat that as any other refusal: do without it, or
   park if the step can't be done without it. The project's ask and deny rules and the hooks always
   apply. A known limit: kickoff trusts the workspace in the Claude Code config its own environment

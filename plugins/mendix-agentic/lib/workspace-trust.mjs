@@ -1,5 +1,7 @@
 // Trusts a project workspace in Claude Code (SPB-105). Every project workspace is trusted by default; a project opts
-// out with "trustWorkspace": false in .claude/mendix-project.json. Trust is what lets a session there use the
+// out with "trustWorkspace": false in .claude/mendix-project.json. A proof copy (the throwaway, a *-proof copy:
+// settings.mjs isProofCopy, by the workspace folder's name) is opted out unless its file sets "trustWorkspace": true
+// (SPB-115). Trust is what lets a session there use the
 // project's own permissions.allow (and permissions.additionalDirectories): claude drops them in a folder that was
 // never trusted, and a `claude -p` session never shows the dialog that would grant it (SPB-084,
 // planning/reviews/spb-084-evidence/finding.md). kickoff.ps1 runs this before it starts a run's session.
@@ -234,6 +236,15 @@ export function trustWorkspace(workspace, { file = claudeConfigFile(), platform 
   } finally { release(); }
 }
 
+// Why a workspace's settings opt it out of trust, or null when they don't: its own false, a wrong value read as
+// false, or a proof copy with trustWorkspace unset (SPB-115). s: settings.mjs's reading of its mendix-project.json.
+export function optOutReason(s) {
+  if (!s || s.trustWorkspace !== false) return null;
+  if (s.trustWorkspaceFrom === "proof copy") return `it is a proof copy by its folder name, and trustWorkspace isn't set; set "trustWorkspace": true to trust it`;
+  const raw = isObj(s.raw) ? s.raw.trustWorkspace : undefined;
+  return raw === false ? "trustWorkspace is false" : `trustWorkspace is ${JSON.stringify(raw)}, which isn't true or false and counts as false`;
+}
+
 // The step kickoff runs: trust unless the project opts out. Returns { code, line }.
 export function runStep({ workspace, file = claudeConfigFile(), check = false, platform = process.platform }) {
   const s = readSettings(workspace);
@@ -241,11 +252,11 @@ export function runStep({ workspace, file = claudeConfigFile(), check = false, p
   if (s.error) return { code: 1, line: `trust: ${s.error}; the workspace wasn't trusted` };
   const key = trustKey(workspace);
   // settings.mjs reads a value that isn't true or false as false, so a mistyped "false" never trusts
+  // a proof copy with trustWorkspace unset is false too (SPB-115)
   if (s.trustWorkspace === false) {
-    const raw = isObj(s.raw) ? s.raw.trustWorkspace : undefined;
     const st = trustState(workspace, { file, platform });
     const still = st.trusted ? `, but it is still trusted (${st.by} in ${file}); take that entry's hasTrustDialogAccepted out by hand to untrust it` : "";
-    const why = raw === false ? "trustWorkspace is false" : `trustWorkspace is ${JSON.stringify(raw)}, which isn't true or false and counts as false`;
+    const why = optOutReason(s);
     return { code: 0, line: `trust: ${key} opts out (${why}), so it wasn't trusted${still}. The project's permissions.allow doesn't apply to an unattended session there` };
   }
   if (check) {
