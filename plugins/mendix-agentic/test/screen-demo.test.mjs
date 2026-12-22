@@ -259,7 +259,7 @@ test("a flow ending on a page is demoed from every screen that can start it (SPB
   const plan = read("skills", "solution-architect", "SKILL.md");
   assert.match(plan, /\*\*A flow that opens a page or returns to one at its end\*\*/);
   assert.match(plan, /the Demo line lists \*\*every\s+screen that can start it\*\*, found from the live model \(the flows that call it, up to a page;\s+the buttons and events on pages and snippets that run it; menu items; the home page\)/);
-  assert.match(plan, /the reviewer checks the list is complete/);
+  assert.match(plan, /[Tt]he reviewer checks the list is complete/);
   assert.match(read("skills", "solution-architect", "templates", "plan.md"), /for a flow that opens or returns to a page at its end, \*\*start screens:\*\*\s+every screen that can start it, from the model \(callers, buttons, menu items\), each recorded\s+once/);
   const demo = read("skills", "screen-demo", "SKILL.md");
   assert.match(demo, /record the flow\s+once from \*\*each\*\* listed screen, and let the captions name the start screen/);
