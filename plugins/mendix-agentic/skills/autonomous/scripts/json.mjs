@@ -11,7 +11,7 @@
 //                                             each child to its parent) and the mappings on them (json-mapping.mjs);
 //                                             --root names the top entity (default: the structure's name without JSON_)
 // Samples with null values, empty lists, or a list whose items disagree on a type are refused: give a fuller sample.
-// Every write is read back and compared; a mismatch fails. Writes need Gate 3 open. Check with `mx check` after:
+// Every write is read back and compared; a mismatch fails. Writes need the build approved. Check with `mx check` after:
 // on 11.12.x Studio Pro's own error check doesn't know JSON structures.
 // Usage: node json.mjs [--app <app>] <command> ...
 import crypto from "node:crypto";

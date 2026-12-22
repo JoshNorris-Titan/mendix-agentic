@@ -7,7 +7,7 @@ description: Pull a mendix-agentic app's recent Mendix Cloud runtime logs throug
 
 Read-only. It never restarts, deploys or changes an environment, and it is **not** a gated
 change: it touches nothing in the model, so run it straight through and report. If it finds
-something that needs a model fix, that fix enters the gates at Gate 1 like any other; say so,
+something that needs a model fix, that fix starts with the Project Manager like any other; say so,
 don't start it.
 
 ## 1. The token
@@ -84,7 +84,7 @@ app, when it started and whether it is still happening. Then one item for the on
 line for the expected noise, and a line for anything not read (a refused call, a missing day).
 Name the raw log folder's full path once.
 
-**2. Next steps** — what is on Josh: a fix to take to Gate 1, a read to approve, a token to set,
+**2. Next steps** — what is on Josh: a fix to take to the Project Manager, a read to approve, a token to set,
 or "Nothing blocking". Never start the fix.
 
 Times are UTC; say so once.

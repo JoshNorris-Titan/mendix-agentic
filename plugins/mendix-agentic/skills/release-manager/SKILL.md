@@ -1,9 +1,9 @@
 ---
-name: gate-6-summary
-description: Gate 6 of the mendix-agentic workflow — draft the ticket summary (Gate 1 wording, then one block per changed element), reconcile its change list against the reviewer's list and the app's uncommitted changes, add one process lesson, and post only the exact text Josh approves (to the ticket system if the workspace has one, otherwise as text to paste). Then retire the plan file. Also answers "what changed for <KEY>-<n>" from committed history (after-commit mode). Use after Gate 5, when Josh says "summarise it" / "gate 6", or asks "what changed for <KEY>-123", "summarize ticket X", "list the changes I made for this ticket".
+name: release-manager
+description: The Release Manager of the mendix-agentic workflow — draft the ticket summary (the approved summary, then one block per changed element), the deploy checklist and the commit message, reconcile the change list against the reviewer's list and the app's uncommitted changes, add one process lesson, and post only the exact text Josh approves (to the ticket system if the workspace has one, otherwise as text to paste). Then retire the ticket's working files. Also answers "what changed for <KEY>-<n>" from committed history (after-commit mode). Use after QA, when Josh says "release manager", "summarise it" / "gate 6", or asks "what changed for <KEY>-123", "summarize ticket X", "list the changes I made for this ticket".
 ---
 
-# Gate 6 — ticket summary
+# Release Manager — ticket summary
 
 The app has no pull request (it is committed by the `version-control` skill, by Josh, or by a
 hands-off run's `commit.mjs`), so the summary on the ticket is its
@@ -12,7 +12,8 @@ before Josh sees it.
 
 ## 1. Draft
 
-1. **The intended change**: the plain-language wording from Gate 1, unchanged.
+1. **The intended change**: the plain-language summary Josh approved, unchanged. Any acceptance criterion QA
+   didn't find met or couldn't check goes right under it, in QA's words; when all were met, say so in one line.
 2. **Summary of changes**: one block per changed element, microflows and pages both first class,
    each saying what changed and why. Include the decision report's choices, review fixes, and
    tests or docs written. The block shape and its rules (headers `UPDATED` / `ADDED NEW
@@ -20,12 +21,12 @@ before Josh sees it.
    noise, most important first, leftovers flagged after the blocks) are in
    `reference/block-shape.md`. Take the content from this session's own record and live reads, not
    from git history (the work is uncommitted).
-3. **Deploy checklist**: Gate 4's DEPLOY list, every item saying what, who does it and where
+3. **Deploy checklist**: the Code Reviewer's DEPLOY list, every item saying what, who does it and where
    (Josh in Studio Pro, Josh in the Cloud Portal for a named environment, a data step against a
    named environment). When there is nothing, write **Deploy checklist: none**, never leave it out.
 4. **Review level**: the level the review ran at and, when it wasn't Josh's pick (a hands-off
    run), why it was chosen.
-5. **Demo**: the local path of each `screen-demo` recording, and Gate 5's comparison page (the app beside the Gate 1 design, and any before and after pictures of a styling change), as lines for Josh; with `screenDemo.target` `"deployed"` and no recording yet, "owed: to be recorded in the deployed environment once deployed". Recordings and pictures are
+5. **Demo**: the local path of each `screen-demo` recording, and QA's comparison page (the app beside the approved design, and any before and after pictures of a styling change), as lines for Josh; with `screenDemo.target` `"deployed"` and no recording yet, "owed: to be recorded in the deployed environment once deployed". Recordings and pictures are
    never attached or posted; when the summary goes to the ticket system, leave this line out of
    the posted text.
 
@@ -37,7 +38,7 @@ only the write-up; sections 2 to 6 don't apply.
 ## 2. Reconcile three change lists
 
 - **A:** the summary's elements.
-- **B:** the Gate 4 reviewer's CHANGE SET.
+- **B:** the reviewer's CHANGE SET.
 - **C:** `read_file /version-control/changes.json` over the connection: every uncommitted
   document in the app. It doesn't exist before 11.15: there, once Josh has saved,
   `node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/change-set.mjs"` lists the same
@@ -100,4 +101,4 @@ In a hands-off run the push goes to a ticket branch, which doesn't deploy: the s
 ## 6. Retire the plan
 
 Once the summary is approved, delete `work/plans/<TICKET>.md` and the ticket's files under
-`work/gate-1/` and `work/prove/`. Git history keeps them; the workspace stays small.
+`work/project-manager/`, `work/ui-ux-designer/`, `work/gate-1/` (an older ticket's) and `work/prove/`. Git history keeps them; the workspace stays small.

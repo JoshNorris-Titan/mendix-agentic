@@ -20,13 +20,13 @@
 //   delete event <Module.Name>                            (restructure.mjs)
 //   show event|queue <Module.Name>                       (with "folder": Module/Folder, read from the .mpr on disk)
 // An event's microflow must exist and take no parameters. Deleting a microflow an event runs deletes the event too
-// (restructure.mjs, Josh, Gate 1 SPB-052); renaming or moving the microflow repoints it.
+// (restructure.mjs, Josh, SPB-052); renaming or moving the microflow repoints it.
 // queue-use puts a Call Microflow or Call Java Action on a queue (replacing any queue setting it had); --call names
 // what the step calls, and --activity picks one when the flow calls it more than once. What it calls must return Nothing
 // (Studio Pro's CE7033 / CE7038; proven SPB-053), or queue-use refuses. The queue flags and the
 // operations they become are in jobs-core.mjs (SPB-051).
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
-// Usage: node jobs.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
+// Usage: node jobs.mjs [--app <app>] <command> ...   Writes need the build approved. Check with `mx check` after.
 // Library: runJobs(m, args, { restructure, containers }) runs one command on m (model.mjs's model(), or anything with the same
 // byName/list/create/ops/remove); restructure(action, target, { to, replaceWith }) handles a queue or event rename or delete
 // and returns an exit code; containers() gives unit id -> container id (show's folder). The command line hands

@@ -26,8 +26,8 @@ text. A nanoflow cannot be read over the connection: read it from the model on d
 | Changed code inside a Marketplace module | `docs/marketplace-patches.md` has the entry; every patched line has the marker comment. |
 | Used a new log node | `docs/log-nodes.md` lists it. |
 | Changed a status | The flow writes `Core.ChangeLog` (the reviewer checks this too; here, only whether a doc claims otherwise). |
-| Changed how work is done (gates, tools, conventions) | The skill that owns it, or the project's `CLAUDE.md` when the rule is the project's own. |
-| Finished what a plan described | The plan's Status is updated by the gates; nothing to delete here. |
+| Changed how work is done (roles, tools, conventions) | The skill that owns it, or the project's `CLAUDE.md` when the rule is the project's own. |
+| Finished what a plan described | The plan's Status is updated by the roles; nothing to delete here. |
 
 ### B3 — docs the change silently falsified
 

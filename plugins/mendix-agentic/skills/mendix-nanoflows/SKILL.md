@@ -76,7 +76,7 @@ other name is kept. Studio Pro opens the new flow in an editor tab, with its "ad
 list showing on the flow's line; leave it: nothing in it needs pressing, and the next convert
 or save goes through with it open. No confirmation from Josh is needed per conversion: the approved ticket
 covers it (SPB-021). Hands-off runs use `autonomous/scripts/convert.mjs` instead, which also
-checks Gate 3.
+checks that the build is approved.
 
 ## Path A — editing an existing nanoflow (default)
 

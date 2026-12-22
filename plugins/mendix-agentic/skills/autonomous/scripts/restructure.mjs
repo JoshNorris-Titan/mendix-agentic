@@ -13,7 +13,7 @@
 //         a call spliced out of its flow, a button or menu item removed), what moves, and any change to who can use
 //         what. STOP lines are references it won't touch (a home page, a layout, a data source, ...): Josh decides.
 //         Saves the plan with a copy of every unit it will change or delete, for undo. Changes nothing. Exit 1 on a STOP.
-// apply   needs Gate 3 open (like every model write) and a plan with no STOP. First error-checks the documents it will
+// apply   needs the build approved (like every model write) and a plan with no STOP. First error-checks the documents it will
 //         edit and refuses (exit 2, nothing changed) if one already has errors. Copies (a move) first, then the
 //         dependents' fixes, then deletes, so nothing is left pointing at a missing document. Then proves it (SPB-041):
 //         reads the model back for references to a gone name, error-checks every changed document (check-all.mjs), and
@@ -405,7 +405,7 @@ const needsMx = (entries, units) => entries.some((e) => e.startsWith("Pages$Snip
 // apply, then prove it (SPB-041). Ends one of four ways, in P.outcome (P.why says what was found):
 //   clean             every touched document checked clean, nothing points at a gone name, mx check has no new error
 //   kept-unconfirmed  nothing was wrong, but a check couldn't answer (stale, unknown, no connection, mx didn't run):
-//                     the change stays and Josh is told which to check (his call, Gate 1 2026-11-17)
+//                     the change stays and Josh is told which to check (his call, 2026-11-17)
 //   rolled-back       apply failed partway, a reference to a gone name was left, a document has errors, or mx check
 //                     has an error it didn't have before: undone by itself, the app is as it was
 //   undo-incomplete   the undo failed too: put the rest back from the restore point
@@ -445,7 +445,7 @@ export async function applyChecked(m, P, mprDir, save = () => {}, { check, mx })
   };
   try { await applyPlan(m, P, mprDir, save); }
   catch (e) {
-    // refused at the first write (Gate 3 closed, a refusal from the service): nothing recorded as written. The undo still
+    // refused at the first write (the build not approved, a refusal from the service): nothing recorded as written. The undo still
     // runs (it only puts back what is missing), and then it is a refusal, not a rollback
     const wrote = P.done?.length || P.created?.length || P.createdFolders?.length || P.undo?.length;
     if (!wrote) {
@@ -457,7 +457,7 @@ export async function applyChecked(m, P, mprDir, save = () => {}, { check, mx })
     return finish("rolled-back");
   }
   if (P.left.length) { P.why.push(`left pointing at a gone name:\n  ${P.left.join("\n  ")}`); return finish("rolled-back"); }
-  // the menu (Navigation) can't be named to the error check: the read-back above is its check (Josh, Gate 1 2026-11-17)
+  // the menu (Navigation) can't be named to the error check: the read-back above is its check (Josh, 2026-11-17)
   if (touched.some((u) => u && !u.$QualifiedName && u.$Type === "Navigation$NavigationDocument"))
     P.why.push("the menu changed: checked by the read-back for references to a gone name only (the error check can't be pointed at it)");
   let unsure = false;

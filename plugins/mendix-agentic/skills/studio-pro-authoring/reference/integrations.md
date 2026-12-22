@@ -97,7 +97,7 @@ flow with a Call REST action and a mapping.
   without a cap).
 - Treat every response as outside input: map into non-persistent entities, validate, then copy.
 
-## Outside-input checklist (reviewer, Gate 4)
+## Outside-input checklist (Code Reviewer)
 
 For every published service, upload, import and token link:
 

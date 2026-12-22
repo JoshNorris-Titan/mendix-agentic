@@ -43,7 +43,7 @@ test("a name clash refuses, since Studio Pro would pick another name", () => {
 
 test("convert-ui.ps1: -Mpr skips only the hands-off gate, and the usages warning is never answered with Convert", () => {
   const ui = fs.readFileSync(path.join(ROOT, "skills/autonomous/scripts/convert-ui.ps1"), "utf8");
-  assert.match(ui, /if \(\$Mpr\) \{ \$p = Get-MprStudioPro \$Mpr \}\s*else \{\s*\$gate = & node \(Join-Path \$PSScriptRoot 'gate\.mjs'\) 3/);
+  assert.match(ui, /if \(\$Mpr\) \{ \$p = Get-MprStudioPro \$Mpr \}\s*else \{\s*\$gate = & node \(Join-Path \$PSScriptRoot 'gate\.mjs'\) developer/);
   const usages = ui.slice(ui.indexOf("$show = Find-In $d 'Show usages'"), ui.indexOf("exit 3"));
   assert.ok(usages.length > 0, "the usages branch is there");
   assert.match(usages, /Press \$show/);

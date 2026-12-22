@@ -79,7 +79,7 @@ function Get-WindowsPrompt {
   [pscustomobject]@{ Handle = $w[0]; Id = [int]$w[1]; Title = $title; Left = $w[2]; Top = $w[3]; Right = $w[4]; Bottom = $w[5]; Dpi = $w[6]; Program = $program }
 }
 # Java and Node only, and only where installing needs an administrator: a java.exe or node.exe anywhere else is Josh's to
-# answer (his decision at SPB-273's Gate 1: Claude presses Allow for Java and Node, anything else waits for him)
+# answer (his decision on SPB-273: Claude presses Allow for Java and Node, anything else waits for him)
 function Test-PromptAllowed([string]$program) {
   if (-not $program) { return $false }
   $full = try { [IO.Path]::GetFullPath($program) } catch { return $false }

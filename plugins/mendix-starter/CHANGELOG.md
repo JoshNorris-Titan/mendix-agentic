@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0 (2026-12-22)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.0.0** (the dependency is now `^3.0.0`).
+
+**New apps use the role names (SPB-249):** the setup steps and the files a new app starts with name the Project Manager, UI/UX Designer,
+Solution Architect, Developer, Code Reviewer, QA Tester and Release Manager instead of Gates 1 to 6. The number follows the suite's.
+
 ## 2.3.7 (2026-12-21)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 2.41.0** (the

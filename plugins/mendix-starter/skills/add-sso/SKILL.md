@@ -11,7 +11,7 @@ adds the OIDC SSO module, links each person's existing account on their first SS
 switches password handling off for linked accounts. Write `docs/sso.md` from
 `templates/sso.md` and keep it current.
 
-Gates apply: security tier, review level 5, plan critique.
+The suite's roles apply: security tier, review level 5, plan critique.
 
 ## 1. Pick a module version that is not affected
 

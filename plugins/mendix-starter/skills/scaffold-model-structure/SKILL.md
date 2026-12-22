@@ -90,7 +90,7 @@ production. Details in `reference/conventions.md` → Configuration.
 
 ## 5. Naming rules are live
 
-The Gate 4 reviewer checks every rule in the suite's `rules/naming.json` (flow and enumeration
+The reviewer checks every rule in the suite's `rules/naming.json` (flow and enumeration
 prefixes, constants, boolean attributes, page suffixes, `shared_` containers, unit-test names and
 placement) against what a change adds or renames. There is no write-time naming check (removed in
 mendix-agentic 2.4.0), so a bad name is caught at review, not when it is written.
@@ -131,7 +131,7 @@ on. Creating the empty folders by hand is optional and never asked for.
    "Core.CONST_IsTestEnv"}]`. On 11.12.x `filters` is refused as an input error.
 4. **Structure record.** `docs/model-structure.md` exists and has no `{{` placeholders left.
 5. **Naming rules set.** `.claude/mendix-project.json` has `"naming": { "rules": "starter" }`,
-   so the Gate 4 reviewer applies the starter naming rules.
+   so the reviewer applies the starter naming rules.
 6. **Nothing at a module root.** `ped_list_folder` on Main and Core lists no documents other
    than the singletons (domain model, module settings, module security).
 7. **Leftovers gone (Sitting A1).** `list_modules` shows no `MyFirstModule` and no

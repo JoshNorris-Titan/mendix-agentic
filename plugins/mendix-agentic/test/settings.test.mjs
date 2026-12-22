@@ -71,16 +71,16 @@ test("settings: an empty file gets every approved default", () => {
   assert.deepEqual(S.normalize({ jira: { board: "42" } }, null).problems, []);
   assert.deepEqual(s.problems, []);
   assert.deepEqual(S.steps(s).map((x) => `${x.key}=${x.name}=${x.skill}`), [
-    "understand=Gate 1=gate-1-understand", "plan=Gate 2=gate-2-plan", "build=Gate 3=gate-3-build",
-    "review=Gate 4=gate-4-review", "prove=Gate 5=gate-5-prove", "summary=Gate 6=gate-6-summary",
+    "understand=Project Manager=project-manager", "design=UI/UX Designer=ui-ux-designer", "plan=Solution Architect=solution-architect", "build=Developer=developer",
+    "review=Code Reviewer=code-reviewer", "prove=QA Tester=qa-tester", "summary=Release Manager=release-manager",
   ]);
   assert.deepEqual(S.sessionNotes(s), []);
 });
 
-test("six gates, every gate's skill exists, and only the plan stop can be left out", () => {
-  assert.equal(S.STEPS.length, 6);
+test("seven roles, every role's skill exists, and only the plan stop can be left out", () => {
+  assert.equal(S.STEPS.length, 7);
   for (const st of S.STEPS) assert.ok(fs.existsSync(path.join(PLUGIN, "skills", st.skill, "SKILL.md")), st.skill);
-  for (const gone of ["gate-3-mirror", "gate-4-build", "gate-5-review", "gate-6-verify", "gate-7-summary"]) {
+  for (const gone of ["gate-1-understand", "gate-2-plan", "gate-3-build", "gate-4-review", "gate-5-prove", "gate-6-summary", "gate-3-mirror", "gate-4-build", "gate-5-review", "gate-6-verify", "gate-7-summary"]) {
     assert.ok(!fs.existsSync(path.join(PLUGIN, "skills", gone)), `${gone} is gone`);
   }
   assert.deepEqual(S.SKIPPABLE, ["plan"]);
@@ -88,12 +88,12 @@ test("six gates, every gate's skill exists, and only the plan stop can be left o
   for (const st of S.STEPS) assert.match(fs.readFileSync(path.join(PLUGIN, "skills", st.skill, "SKILL.md"), "utf8"), new RegExp(`^---\\r?\\nname: ${st.skill}\\r?\\n`));
 });
 
-test("the steps command prints the six gates, the same in every project", () => {
-  const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { build: "Build it", plan: "Gate 1" } } });
+test("the steps command prints the seven roles, the same in every project", () => {
+  const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { build: "Build it", plan: "Plan first" } } });
   try {
     const steps = JSON.parse(execFileSync("node", [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", w.ws, "steps"], { encoding: "utf8" }));
     assert.deepEqual(steps.map((x) => `${x.name} ${x.key}${x.skipped ? " (skipped)" : ""}`), [
-      "Gate 1 understand", "Gate 2 plan (skipped)", "Gate 3 build", "Gate 4 review", "Gate 5 prove", "Gate 6 summary",
+      "Project Manager understand", "UI/UX Designer design", "Solution Architect plan (skipped)", "Developer build", "Code Reviewer review", "QA Tester prove", "Release Manager summary",
     ]);
   } finally { w.done(); }
 });
@@ -258,11 +258,11 @@ test("backup: the workspace is pushed only when backup.autoPush is on", () => {
   } finally { w.done(); }
 });
 
-test("workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers", () => {
+test("workflow: a project that skips the plan stop is told so at session start, in the roles' names", () => {
   const w = workspace({ name: "Demo", workflow: { skip: ["plan"] } });
   try {
     const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, w.env);
-    assert.match(out, /leaves out the plan stop .*Gate 1's approval is the go-ahead.*straight on to Gate 3/);
+    assert.match(out, /leaves out the plan stop .*Josh's approval of the Project Manager's summary \(and of the design, when a screen changes\) is the go-ahead.*the Developer goes straight on/);
     assert.doesNotMatch(out, /mirror/i);
   } finally { w.done(); }
 });

@@ -1,4 +1,4 @@
-// The design-options workflow (Gate 1 design levels 3 and 4) checks designs against the right screen rules:
+// The design-options workflow (Design levels 3 and 4) checks designs against the right screen rules:
 // the starter's only for a project marked conventions: "starter", otherwise the project's own rule files from the
 // project facts. Its agent count and designs per agent follow the level.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -24,7 +24,7 @@ async function run(args) {
     if (opts.phase === "Directions") return { directions: [1, 2, 3, 4, 5, 6, 7].map((i) => ({ name: `d${i}`, idea: `idea ${i}` })) };
     if (opts.phase === "Design") {
       const n = Number((p.match(/Draw exactly ([0-9]+) design/) || [])[1]);
-      return { designs: Array.from({ length: n }, () => ({ title: "t", summary: "s", markup: "<div data-g1-changed></div>", css: "", script: "", frame: {}, good: [], watchOut: [], buildNotes: [] })) };
+      return { designs: Array.from({ length: n }, () => ({ title: "t", summary: "s", markup: "<div data-ux-changed></div>", css: "", script: "", frame: {}, good: [], watchOut: [], buildNotes: [] })) };
     }
     return { verdict: "ok", issues: [] };
   };
@@ -125,7 +125,7 @@ test("standard Mendix mode off: the starter's designs keep hand-built tables, wo
   for (const p of prompts.Check) assert.match(p, /Report only real breaks: Atlas use, inline styles, raw colours, a layout grid or table widget/);
 });
 
-// Gate 1 design levels: level 3 = 2-4 agents and 6-8 designs, level 4 = 5-7 agents and 10-15 designs.
+// Design levels: level 3 = 2-4 agents and 6-8 designs, level 4 = 5-7 agents and 10-15 designs.
 test("level 3 by default: three design agents, two designs each, six designs A-F", async () => {
   const { prompts, out } = await run(base);
   assert.equal(out.level, 3);
@@ -166,14 +166,14 @@ test("given directions set the agent count and skip the directions agent", async
   await assert.rejects(run({ ...base, level: 4, directions: ["a", "b", "c"] }), /level 4 uses 5-7 design agents/);
 });
 
-test("designs are drawn in Mendix's own markup for the Gate 1 page, against the app's compiled theme", async () => {
-  const { prompts } = await run({ ...base, themeCss: "work/gate-1/theme.css" });
+test("designs are drawn in Mendix's own markup for the Designer's page, against the app's compiled theme", async () => {
+  const { prompts } = await run({ ...base, themeCss: "work/ui-ux-designer/theme.css" });
   for (const p of prompts.Design) {
-    assert.match(p, /gate-1-understand\/reference\/widget-markup\.md/);
-    assert.match(p, /data-g1-changed/);
+    assert.match(p, /ui-ux-designer\/reference\/widget-markup\.md/);
+    assert.match(p, /data-ux-changed/);
     assert.match(p, /Show ONLY the part that changes, in place, with a slim edge/);
-    assert.match(p, /work\/gate-1\/theme\.css/);
-    assert.match(p, /data-g1-popup/);
+    assert.match(p, /work\/ui-ux-designer\/theme\.css/);
+    assert.match(p, /data-ux-popup/);
     assert.doesNotMatch(p, /tokens/i);
   }
   for (const p of prompts.Check) assert.match(p, /markup Mendix would not render for the widget it claims to be/);
@@ -247,19 +247,20 @@ test("the workflow's ids win over any id a design agent sets", async () => {
   assert.deepEqual(out.designs.map((d) => d.id), ["A", "B", "C", "D", "E", "F"]);
 });
 
-test("the class-order rule is the same in the markup reference, the Gate 1 skill and the design agents' brief", async () => {
-  const ref = read(PLUGIN, "skills", "gate-1-understand", "reference", "widget-markup.md");
-  const g1 = read(PLUGIN, "skills", "gate-1-understand", "SKILL.md");
+test("the class-order rule is the same in the markup reference, the Designer skill and the design agents' brief", async () => {
+  const ref = read(PLUGIN, "skills", "ui-ux-designer", "reference", "widget-markup.md");
+  const designer = read(PLUGIN, "skills", "ui-ux-designer", "SKILL.md");
   const { prompts } = await run(base);
-  for (const [name, text] of [["widget-markup.md", ref], ["gate-1 SKILL.md", g1], ["design prompt", prompts.Design[0]]]) {
+  for (const [name, text] of [["widget-markup.md", ref], ["ui-ux-designer SKILL.md", designer], ["design prompt", prompts.Design[0]]]) {
     assert.match(text, /mx-name-\{(?:Widget)?Name\} \{Class\} \{design-property classes\}/, name);
     assert.doesNotMatch(text, /mx-name-\{(?:Widget)?Name\}`? first/, name);
   }
 });
 
-test("design options belongs to Gate 1 now: no mirror and no old gate numbers in its texts", () => {
+test("design options belongs to the Designer: its texts name that page, with no mirror and no old gate numbers", () => {
   for (const text of [skill, read(PLUGIN, "skills", "design-options", "reference", "workflow-args.md"), workflow]) {
     assert.doesNotMatch(text, /mirror/i);
-    assert.doesNotMatch(text, /Gate [3-7]\b/);
+    assert.doesNotMatch(text, /Gate \d|gate-\d/);
+    assert.doesNotMatch(text, /on the Project Manager(?:'s)? page|work\/project-manager/);
   }
 });

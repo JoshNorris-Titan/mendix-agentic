@@ -57,9 +57,9 @@ is fine: the expected value is a literal, but the value under test comes from ca
 ## Where the Mendix skill's workflow differs
 
 - Its Phase 0 (check `UnitTesting` is installed) still applies: `list_modules`.
-- Its Phase 2 (stop for approval of the test list) is replaced by the gates: which tests to
+- Its Phase 2 (stop for approval of the test list) is replaced by the roles: which tests to
   write comes from the plan's definition of done.
-- Ignore its "single completion line" output style; report per the gates.
+- Ignore its "single completion line" output style; report as the role's skill says.
 
 ## Running, and reporting honestly
 

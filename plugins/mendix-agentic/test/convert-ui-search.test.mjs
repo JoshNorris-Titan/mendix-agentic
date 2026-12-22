@@ -183,7 +183,7 @@ test("the Marketplace warning: only for a Marketplace module, naming it, its ver
 });
 
 // convert.mjs run for real against a stand-in model service, in a workspace whose ticket is approved (a session Josh
-// drives: its Gate 1 record and plan), with a stand-in for PowerShell first on PATH: a small program built here that
+// drives: its Project Manager record and plan), with a stand-in for PowerShell first on PATH: a small program built here that
 // prints what convert-ui.ps1 prints and tells the model service the convert happened. No Studio Pro, no UI.
 test("convert.mjs prints the Marketplace warning before converting and after its read-back; none for another module", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "convert-mjs-"));
@@ -218,8 +218,8 @@ test("convert.mjs prints the Marketplace warning before converting and after its
     fs.mkdirSync(path.join(ws, "main"), { recursive: true }); fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
     fs.mkdirSync(path.join(ws, ".claude"));
     fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Conv", mcpPort: 7799, studioProVersion: "11.12.6", autonomous: { app: "conv", reviewPort: 8898 } }));
-    fs.mkdirSync(path.join(ws, "work", "gate-1"), { recursive: true }); fs.mkdirSync(path.join(ws, "work", "plans"));
-    fs.writeFileSync(path.join(ws, "work", "gate-1", "T-9.json"), JSON.stringify({ approval: { answer: "approved-auto-approve", round: 1, at: "2026-11-19" } }));
+    fs.mkdirSync(path.join(ws, "work", "project-manager"), { recursive: true }); fs.mkdirSync(path.join(ws, "work", "plans"));
+    fs.writeFileSync(path.join(ws, "work", "project-manager", "T-9.json"), JSON.stringify({ round: 1, screenChanges: false, approval: { answer: "approved", round: 1, at: "2026-11-19" } }));
     fs.writeFileSync(path.join(ws, "work", "plans", "T-9.md"), "# plan\n");
     const lad = path.join(tmp, "lad"); fs.mkdirSync(path.join(lad, "mendix-agentic"), { recursive: true });
     fs.writeFileSync(path.join(lad, "mendix-agentic", "conv.model-token"), `${ms.address().port} tok`);

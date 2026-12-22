@@ -1,6 +1,6 @@
 // box-merge: merges a green ticket's branch into main through Studio Pro, one ticket at a time, and reports.
 //   1. waits its turn (one merge at a time: <workspace>/.claude/state/autonomous/merge.lock; a lock whose process has died is taken over)
-//   2. checks: the ticket's Gates 5 and 6 are green, ticket/<id> is on the remote, the remote has the notes ref,
+//   2. checks: the ticket's review and QA are green, ticket/<id> is on the remote, the remote has the notes ref,
 //      Studio Pro is open on main, and the tree is clean (Studio Pro's line-ending rewrite of the generated
 //      exclusion .scss is put back first, since it alone blocks a merge)
 //   3. catches main up through Studio Pro's Pull, never `git pull` under an open Studio Pro

@@ -33,8 +33,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
     settings and whether Claude Code trusts the workspace in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
-    each widget is compared at Gate 5 once the app has run (`role-visibility.mjs`);
-  - a builder agent for Gate 3 (`model-builder`) that can write only the documents in its brief;
+    each widget is compared at QA once the app has run (`role-visibility.mjs`);
+  - a builder agent the Developer uses (`model-builder`) that can write only the documents in its brief;
   - read-only review agents;
   - outward-facing wording limits: a Jira or Confluence write, or a hands-off commit, with a word
     the project forbids is refused (`outward-wording`);
@@ -44,17 +44,19 @@ mendix-starter; its history is in `CHANGELOG.md`.
     an error it keeps only words from a fixed list, so names, values and secrets are left out
     (`studio-pro-authoring/reference/scripts.md`);
   - an automatic backup of the workspace repo that never pushes a commit someone else authored.
-- **Working process:** six gates, numbered the same in every project: 1 understand (one local
-  page with the plain-language summary, a true-to-life design of a visible change, and the open
-  questions), 2 plan, 3 build, 4 review, 5 prove, 6 summary. "Auto-approve" with Gate 1's approval
-  lets the plan and the review level go through unless the plan finds something Gate 1 never
-  mentioned (`gate-2-plan`). Beside them: `next-task` (the top of the list the project keeps, or
+- **Working process:** seven roles, the same in every project, each a skill: `project-manager` (one
+  local page with the plain-language summary, the acceptance criteria and the open questions),
+  `ui-ux-designer` (only when a screen changes: true-to-life designs on a page of their own),
+  `solution-architect` (the plan), `developer`, `code-reviewer`, `qa-tester` (a result against each
+  acceptance criterion, and the demo) and `release-manager` (the summary). The Project Manager, Designer,
+  Architect and Release Manager stop for Josh; the Developer stops only for his review-level pick.
+  Until 3.0.0 these were Gates 1 to 6; the old words and records still work. Beside them: `next-task` (the top of the list the project keeps, or
   its board, or in list-mine mode every board ticket assigned to Josh; read-only on the board),
   `screen-demo` (captioned videos made in a hidden browser: proof that a ticket's change
-  works, recorded on the local app when review closes or on a deployed environment once deployed,
+  works, recorded on the local app during QA or on a deployed environment once deployed,
   by `screenDemo.target`; feature demos and how-to tutorials to share; release videos and
   before-and-after videos), `handoff`,
-  `design-options` (the helper workflow behind Gate 1's design levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
+  `design-options` (the helper workflow behind the Designer's levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos). The cloud skills
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
   Cloud connection, `lib/mendix-cloud.mjs`: the `MENDIX_PAT` token (`mx:deployment:read` only), GET only.
@@ -64,9 +66,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
   well as the model, flags files that shouldn't ship and agent settings inside the checkout,
   confirms existing anonymous access survives a security change (`anon-access.mjs`), and ends
   with a deploy checklist that names who does each item and where, or says none.
-- **Proof:** each changed screen in the running app beside the design Josh approved at Gate 1,
+- **Proof:** each changed screen in the running app beside the design Josh approved,
   every difference named; for a theme styling change, every screen the changed rules can reach
-  (`gate-5-prove/scripts/style-reach.mjs`), with before and after pictures where the project allows
+  (`qa-tester/scripts/style-reach.mjs`), with before and after pictures where the project allows
   running the app. A passing test counts only once it has been shown able to fail
   (`run-unit-tests.mjs --expect-red`); `cloud-dev-proof` proves a change on the Mendix Cloud dev
   environment after it is deployed, into one evidence file (off unless a project turns it on).
@@ -75,7 +77,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   anything with no route is parked and shown. Proven on Studio Pro 11.12.6, 11.12.2 and 11.17.0
   (SPB-076, an Ameristar copy, committing through Studio Pro's connection); other versions, 11.15
   included, are refused until a project's onboarding proves them.
-  It binds only a run's own sessions, and a project's own rule files win over the gate skills
+  It binds only a run's own sessions, and a project's own rule files win over the role skills
   (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
   tested per Studio Pro version.
@@ -116,26 +118,26 @@ the workspace doctor and session start name each one to delete or rename.
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
 | `workflow.rules` | `["CLAUDE.md"]` | the project's own instruction files, which win over the suite |
-| `workflow.skip` | none | `["plan"]`: the project leaves out the plan stop (Gate 1's approval is the go-ahead; Gate 2 still writes the plan file). The only step a project can leave out |
+| `workflow.skip` | none | `["plan"]`: the project leaves out the plan stop (Josh's approval of the summary, and of the design when a screen changes, is the go-ahead; the Solution Architect still writes the plan file). The only step a project can leave out |
 | `workflow.tests` | none | an end-to-end test repository |
 | `workflow.roleScreens` | `false` | a hands-off run's prove step signs in to the local app as each role |
-| `naming.rules` | none, no check | the rule set the Gate 4 reviewer applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
+| `naming.rules` | none, no check | the rule set the reviewer applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
 | `standardMendixMode` | `false` | `true`: standard Mendix mode. The suite builds with Mendix's own widgets: a table is a Data grid 2, and layout grids, group boxes, combo boxes and the app's other stock and Marketplace widgets are used where they fit (`studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*). The builder, the plan, design options and the reviewer follow it, session start and the workspace doctor say it is on, and the Data grid 2 styling checks run as before. `false`: tables are hand-built (`grid-tables.md`), as always |
-| `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the Gate 4 reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
+| `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
 | `keepInCheckout` | none | agent files the project keeps inside its checkout on purpose, relative to the checkout (e.g. `["CLAUDE.md", ".claude"]`): the workspace doctor shows them instead of warning, and the reviewer's brief names them so it doesn't flag them as strays. Any other agent file in the checkout still warns, unless the checkout's git ignores it (then no commit carries it, and the doctor shows it). In a checkout that is its own git repo, an agent folder with no file in it (such as the empty `.claude/agent-memory/` Claude Code makes when a session runs from the checkout) is shown, not warned, with a note to run sessions from the workspace folder; SVN versions empty folders, so there it still warns. A review agent's memory note is refused when the session runs from the checkout or a folder inside it: any folder at or above the session's folder that holds an .mpr, or the checkout a workspace's settings name. Session start warns the session itself where a workspace's settings name the checkout holding its folder, or where the session's own folder, or the top of its git repository, holds an .mpr (not at the top of a workspace whose settings name another checkout). A folder inside an SVN checkout, or inside any checkout that isn't a git repository, that no workspace's settings name is refused by the guard but not warned about. Neither happens when this setting lists `.claude` (or `.claude/agent-memory`); the guard reads it only from the checkout's own settings and the folder just above it, so a deeper checkout such as `apps/main` is still refused. Nor is session start's warning given at the top of a workspace that is its own checkout (`checkout: "."`). Known limit: a session started in the checkout doesn't read the workspace's `.claude/settings.json`, where the suite is turned on (Claude Code reads it from the folder the session starts in), so the warning shows there only where the suite is turned on some other way, such as user settings |
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
-| `allowRunApp` | `false` | Claude may run the app locally without asking; needed for the local screen demo and for Gate 5's pictures (the app beside the design, and before and after pictures of a styling change), and for Gate 5's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, Gate 5 falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
+| `allowRunApp` | `false` | Claude may run the app locally without asking; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
 | `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses a new spec file (`*.test.*` or `*.spec.*`; not a fixture or a moved spec) |
-| `preCommit.checks` | none | the project's own checks before a commit, in order, after lint: `[{ "name", "run", "cwd" }]` (`run` a shell command, `cwd` relative to the workspace). Any that fails stops the commit (`pre-commit-check` step L; a hands-off run's Gate 5), and so does a `lint` or `preCommit` setting written wrongly |
-| `jira.site`, `jira.project` | none | the ticket board for `next-task` (its Jira path and list-mine mode) and Gate 6's comment |
+| `preCommit.checks` | none | the project's own checks before a commit, in order, after lint: `[{ "name", "run", "cwd" }]` (`run` a shell command, `cwd` relative to the workspace). Any that fails stops the commit (`pre-commit-check` step L; a hands-off run's QA), and so does a `lint` or `preCommit` setting written wrongly |
+| `jira.site`, `jira.project` | none | the ticket board for `next-task` (its Jira path and list-mine mode) and the Release Manager's comment |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
-| `jira.postComments` | `true` | `false`: Claude never comments on the board. Gate 6 gives its approved summary in a fenced block to paste, and the `outward-wording` hook refuses Jira comment writes on any server: a Jira tool (one with "jira" in its name, server included) that isn't a read, by its leading verb (get, list, search, read, fetch, find, lookup, query, view, show, retrieve, download), and has "comment" in its name or carries a comment anywhere in its input (an issue edit or transition that adds one, JSON text included). Worklogs and other writes aren't refused (the `outward.forbid` wording check still applies to them). A value that isn't `true` or `false` counts as `false`; unset or `null` takes the default. `next-task` and reading tickets still work |
+| `jira.postComments` | `true` | `false`: Claude never comments on the board. The Release Manager gives its approved summary in a fenced block to paste, and the `outward-wording` hook refuses Jira comment writes on any server: a Jira tool (one with "jira" in its name, server included) that isn't a read, by its leading verb (get, list, search, read, fetch, find, lookup, query, view, show, retrieve, download), and has "comment" in its name or carries a comment anywhere in its input (an issue edit or transition that adds one, JSON text included). Worklogs and other writes aren't refused (the `outward.forbid` wording check still applies to them). A value that isn't `true` or `false` counts as `false`; unset or `null` takes the default. `next-task` and reading tickets still work |
 | `nextTask.from` | `"list"` | where `next-task` takes the next task from: `"list"` the project's own list file, `"jira"` the board's To Do column (its Jira path) |
 | `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
 | `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
@@ -178,7 +180,7 @@ is ignored the same way and can be deleted.
 
 **The next-task list** (`next-task`). A project keeps its own list of what to do next, and
 `/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in
-full and started at Gate 1. A parked item at the top (a `[parked]` or `[on hold]` tag, or "parked"
+full and started with the Project Manager. A parked item at the top (a `[parked]` or `[on hold]` tag, or "parked"
 or "on hold" in its note or a detail line under it) makes it stop and ask; a missing or empty list
 says so in one line. It never edits an outside board. To start a list, copy
 `skills/next-task/templates/next-tasks.md` to `docs/next-tasks.md`. **How the list is filled is
@@ -337,9 +339,9 @@ bounded wait would skip those tests in the second run, and a full run that skipp
 ## The mirror (retired)
 
 Until 2026-11-13 the suite carried a UI mirror: a generated React copy of each app, shown at a
-Gate 3 of its own before the build. It was retired. Its job, seeing a change before
-it is built, moved to Gate 1's page (a true-to-life design of the part that changes); its checks
-moved to Gate 5 (the running app beside that design, and the screens a styling change can reach).
+step of its own before the build. It was retired. Its job, seeing a change before
+it is built, moved to the Designer's page (a true-to-life design of the part that changes); its checks
+moved to QA (the running app beside that design, and the screens a styling change can reach).
 The engine, its tests, the port hooks and the nightly check are gone; the history is in
 `CHANGELOG.md`.
 

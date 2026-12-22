@@ -37,7 +37,7 @@ If any is missing, stop and tell Josh: "Token links need the email add-on first
 
 ## 3. Plan and build
 
-Gates apply: security tier, review level 5, plan critique before Josh reads the plan. Build from
+The suite's roles apply: security tier, review level 5, plan critique before Josh reads the plan. Build from
 the design reference: the link specialization (no rules), the view and input entities (anonymous
 rules on these only, default None), the issue, open, action and revoke flows, the two pages, the
 module role, the constant, the template and its catalog entry, the unit tests.
@@ -67,7 +67,7 @@ Report each as passed, failed or not run, with the call and what it showed:
 4. **Link entity locked**: `<Mod>.<Rec>Link` and `Core.AccessLink` have no access rules.
 5. **Every action re-checks**: each action flow (`ACT_<Rec>Link_<Act>`) calls
    `Core.SUB_AccessLink_Find` and the actionable check before its first change (read it back).
-6. **Unit tests pass** through the remote API (`gate-5-prove`).
+6. **Unit tests pass** through the remote API (`qa-tester`).
 7. **Local run** (allowRunApp): as an anonymous visitor, a valid link (from
    `ACT_<Rec>Link_IssueForTest`, shown on screen and never logged) shows only the listed
    fields; a wrong token, a used link and an expired link all show the same invalid-link page.

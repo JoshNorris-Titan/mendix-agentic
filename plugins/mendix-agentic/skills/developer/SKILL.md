@@ -1,16 +1,22 @@
 ---
-name: gate-3-build
-description: Gate 3 of the mendix-agentic workflow — build the approved plan in the Mendix app over the Studio Pro connection, report every choice the build forced (decision report), speak only when blocked, then recommend a review level from what was actually built and wait for Josh's pick (with auto-approve, or in a hands-off run, take the recommendation and record it) before review. Use when Gate 2 has been approved (or auto-approved), or when Josh says "build it" / "gate 3".
+name: developer
+description: The Developer of the mendix-agentic workflow — build the approved plan and design in the Mendix app over the Studio Pro connection, report every choice the build forced (decision report), speak only when blocked, then recommend a review level from what was actually built and wait for Josh's pick (in a hands-off run, take the recommendation and record it). Use once the plan has been approved, or when Josh says "developer", "build it" or "gate 3".
 ---
 
-# Gate 3 — build it in the app
+# Developer — build it in the app
 
-Gate 2's approval is the go-ahead (Gate 1's, when the project leaves out the plan step or Josh
-said "auto-approve" and the plan found nothing to stop for); this gate needs no approval of its
-own. **No plan file yet** (`work/plans/<TICKET>.md`)? Write it first, as
-`mendix-agentic:gate-2-plan` says for a project that leaves out the plan step: the documents list
-there is what this gate builds and what Gate 4 checks. It ends when every document in the plan is
+Josh's approval of the plan is the go-ahead (his approval of the summary, and of the design when a
+screen changes, when the project leaves out the plan stop); this role needs no approval of its own
+to start. **No plan file yet** (`work/plans/<TICKET>.md`)? Write it first, as
+`mendix-agentic:solution-architect` says for a project that leaves out the plan step: the documents list
+there is what this role builds and what the review checks. It ends when every document in the plan is
 built, each has a clean error check, and the decision report goes out.
+
+**Check the approvals before the first write** in a session Josh drives; an ordinary write over the connection isn't
+stopped by a missing one: `node "${CLAUDE_PLUGIN_ROOT}/lib/role-records.mjs" <TICKET>` must say `ok` (the summary, and
+the design when a screen changes), and the plan's **Status** must say he approved it. An older plan marked
+auto-approved, not built yet, hasn't been seen by him: show it to him first. (A project that leaves out the plan
+stop needs only the first; a hands-off run uses `gate.mjs developer`.)
 
 ## Build
 
@@ -18,15 +24,15 @@ built, each has a clean error check, and the decision report goes out.
   chapter for the change in hand.
 - **Build only the documents in the plan's list.** Needing another one is a deviation: make the
   call if it is small and obvious, report it, and add it to the plan's documents list.
-- **Build the design Josh approved at Gate 1** (the Gate 1 page named in the plan) for every
+- **Build the design Josh approved** (the plan's `Design page:`; an older plan's `Gate 1 page:`) for every
   screen it shows. Where the app can't match it exactly, build the nearest and name the
-  difference in the decision report; Gate 5 puts the real screen beside the design.
+  difference in the decision report; QA puts the real screen beside the design.
 - **Before the first change to the theme's styling** (an SCSS file in the checkout), list the
   screens the rules you will change can reach:
-  `node "${CLAUDE_PLUGIN_ROOT}/skills/gate-5-prove/scripts/style-reach.mjs" --selector "<selector>"`
+  `node "${CLAUDE_PLUGIN_ROOT}/skills/qa-tester/scripts/style-reach.mjs" --selector "<selector>"`
   (once per rule; `--class <name>` for a class). Where the project allows running the app
   (`allowRunApp`), take a **before** picture of each listed screen in the running app now, as
-  each role the plan names, and keep the paths in the plan's **Status**: Gate 5 takes the after
+  each role the plan names, and keep the paths in the plan's **Status**: QA takes the after
   pictures and puts them side by side. Where it doesn't, the list is enough.
 - Each document ends with `ped_check_errors` filtered to it. One fix attempt after a check; if
   errors remain, stop and report them.
@@ -50,7 +56,7 @@ built, each has a clean error check, and the decision report goes out.
   `build-brief.mjs add <doc>` and send it back; either way it goes in the report. When the
   build is done, `build-brief.mjs clear`.
 
-## The decision report — this gate's deliverable
+## The decision report — this role's deliverable
 
 Building turns up choices the plan could not settle. **Make the call, then report it.** One entry
 each:
@@ -61,9 +67,9 @@ each:
 - **How to reverse it** — the specific undo, naming the document.
 
 Also report, every time: **deviations from the approved plan**, one line each, and **departures
-from the design approved at Gate 1**, one line each (a part built differently because the app
+from the approved design**, one line each (a part built differently because the app
 can't do it as drawn, a value that differs, anything left out), or "none". A silent choice is the
-failure this gate exists to prevent.
+failure this role exists to prevent.
 
 ## Reporting while building — speak only when blocked
 
@@ -76,23 +82,20 @@ heading with nothing above it.
   is more than one way forward, explain each.
 - **Finished → `# Review level`:** one line saying the build is done and saved, uncommitted, with
   the decision report, then the review level you recommend **from what was actually built**, not
-  from the plan: the tier table in `gate-2-plan` step 5 applied to the documents that really
+  from the plan: the tier table in `solution-architect` step 5 applied to the documents that really
   changed, the highest tier any of them hits, with a one-line why and, at levels 4–5, the angles.
   If Josh picks a level that needs more angles than you named (4 needs 2, 5 needs 3), name the
-  missing ones in one line and go on; those angles, not the plan's, are what Gate 4 uses.
+  missing ones in one line and go on; those angles, not the plan's, are what the review uses.
   Say so when it differs from the plan's level. **Wait for Josh to pick the level** (his pick
-  stands, even below your recommendation), then go to Gate 4 at it.
-  - **With auto-approve** (`Auto-approve: yes` in the plan, `gate-2-plan`): don't wait. Take your
-    recommendation, write the level, the why and the angles at levels 4–5 to the plan's
-    **Status**, say so in the finished line, and go straight on to Gate 4.
+  stands, even below your recommendation), then go to `mendix-agentic:code-reviewer` at it. He always picks: there is no auto-approve.
   - **In a hands-off run** nobody is there to pick: choose the level yourself the same way, write
     it, the why, the angles at levels 4–5 and the plan's level to
     `work/autonomous/<TICKET>-decisions.md`, with the tier from what was built as a line of its
-    own, `**Tier:** <cosmetic | logic | risk surface> — <why>` (Gate 5 reads it), and go straight
+    own, `**Tier:** <cosmetic | logic | risk surface> — <why>` (QA reads it), and go straight
     on. A cosmetic line's why says what was touched ("captions only") and never uses a word that
-    starts with logic or risk ("logical", "riskless" and "at-risk" count too), not even "no logic": Gate 5
+    starts with logic or risk ("logical", "riskless" and "at-risk" count too), not even "no logic": QA
     refuses those. A re-tier to cosmetic is "re-tiered from the higher tier". The summary shows it.
 
 If both kinds of block are open, send both headings, `# Questions` first.
 
-Update the plan's **Status** when the gate ends or work pauses.
+Update the plan's **Status** when the build ends or work pauses.

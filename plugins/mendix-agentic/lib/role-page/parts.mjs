@@ -1,8 +1,8 @@
-// The Gate 1 page's own look and scripts, used by build-gate1-page.mjs.
+// The role pages' own look and scripts, used by build.mjs.
 //   PAGE_CSS      the page chrome (never reaches a design: each design is its own frame document)
 //   PAGE_SCRIPT   builds the design frames, hands them the theme, sizes them, copies the answers
 //   FRAME_HELPER  runs inside each design frame: takes the theme, reports its height, and makes the
-//                 common Mendix clicks work (tabs, group boxes, combo boxes, popups, data-g1-* helpers)
+//                 common Mendix clicks work (tabs, group boxes, combo boxes, popups, data-ux-* helpers)
 
 export const PAGE_CSS = String.raw`
 :root {
@@ -53,7 +53,7 @@ section { display: grid; gap: 14px; }
 .summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; gap: 14px; }
 .moved { border-left: 3px solid var(--human); padding-left: 14px; }
 .moved b { color: var(--human); }
-ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+ul.plain, ol.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
 .settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .settled li { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
@@ -92,9 +92,9 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 
 export const PAGE_SCRIPT = String.raw`
 (function () {
-  var data = JSON.parse(document.getElementById("g1-data").textContent);
-  var theme = document.getElementById("g1-theme").textContent;
-  var fonts = JSON.parse(document.getElementById("g1-fonts").textContent);
+  var data = JSON.parse(document.getElementById("ux-data").textContent);
+  var theme = document.getElementById("ux-theme").textContent;
+  var fonts = JSON.parse(document.getElementById("ux-fonts").textContent);
   var mark = document.getElementById("mark");
   var frames = {};
   // window messages go through .call: the suite's input-lock scan reads a bare "postMessage(" as Win32 PostMessage
@@ -102,12 +102,12 @@ export const PAGE_SCRIPT = String.raw`
 
   window.addEventListener("message", function (e) {
     var m = e.data || {};
-    if (!m.g1) return;
+    if (!m.ux) return;
     var fr = frames[m.id];
     if (!fr || e.source !== fr.el.contentWindow) return;
     if (m.type === "ready") {
-      tell(e.source, { g1: 1, type: "theme", css: theme, fonts: fonts });
-      tell(e.source, { g1: 1, type: "mark", on: !mark || mark.checked });
+      tell(e.source, { ux: 1, type: "theme", css: theme, fonts: fonts });
+      tell(e.source, { ux: 1, type: "mark", on: !mark || mark.checked });
     } else if (m.type === "themed") {
       fr.el.setAttribute("data-themed", "1");
     } else if (m.type === "size") {
@@ -136,15 +136,16 @@ export const PAGE_SCRIPT = String.raw`
   if (mark) mark.addEventListener("change", function () {
     Object.keys(frames).forEach(function (id) {
       var w = frames[id].el.contentWindow;
-      if (w) tell(w, { g1: 1, type: "mark", on: mark.checked });
+      if (w) tell(w, { ux: 1, type: "mark", on: mark.checked });
     });
   });
 
   function val(sel) { var el = document.querySelector(sel); return el ? el.value.trim() : ""; }
   function answers() {
-    var lines = [(data.ticket ? data.ticket + " " : "") + "Gate 1 round " + data.round + " answers"];
+    var lines = [(data.ticket ? data.ticket + " " : "") + data.role + " round " + data.round + " answers"];
+    var picked = null;
     if (data.designs.length > 1) {
-      var picked = document.querySelector('input[name="design"]:checked');
+      picked = document.querySelector('input[name="design"]:checked');
       var title = "";
       data.designs.forEach(function (d) { if (picked && d.id === picked.value) title = d.title; });
       lines.push("Design: " + (!picked ? "(none picked)" : picked.value === "none" ? "None of these" : picked.value + ". " + title));
@@ -161,8 +162,10 @@ export const PAGE_SCRIPT = String.raw`
       if (n) lines.push("  Comment: " + n);
     });
     if (data.offerApproval) {
-      var a = document.querySelector('input[name="approval"]:checked');
-      lines.push("Approval: " + (a ? a.value : "(none)"));
+      var a = document.querySelector('input[name="approval"]:checked'), said = a ? a.value : "(none)";
+      // an approval with no design behind it approves nothing
+      if (data.designs.length > 1 && (!picked || picked.value === "none") && /^Approved/.test(said)) said = "Not yet (no design picked)";
+      lines.push("Approval: " + said);
       var ac = val("#approval-note");
       if (ac) lines.push("  Comment: " + ac);
     }
@@ -192,16 +195,16 @@ export const PAGE_SCRIPT = String.raw`
 export const FRAME_HELPER = String.raw`
 (function () {
   var ID = __ID__;
-  var root = document.getElementById("g1-root");
+  var root = document.getElementById("ux-root");
   var extra = 0;
-  function send(m) { m.g1 = 1; m.id = ID; try { parent.postMessage.call(parent, m, "*"); } catch (e) {} }
+  function send(m) { m.ux = 1; m.id = ID; try { parent.postMessage.call(parent, m, "*"); } catch (e) {} }
   function size() { send({ type: "size", h: Math.max(Math.ceil(root.getBoundingClientRect().height), extra) }); }
   window.addEventListener("message", function (e) {
     var d = e.data || {};
-    if (!d.g1 || e.source !== parent) return;
-    if (d.type === "theme" && !document.getElementById("g1-theme")) {
+    if (!d.ux || e.source !== parent) return;
+    if (d.type === "theme" && !document.getElementById("ux-theme")) {
       var s = document.createElement("style");
-      s.id = "g1-theme";
+      s.id = "ux-theme";
       s.textContent = d.css;
       document.head.insertBefore(s, document.head.firstChild);
       (d.fonts || []).forEach(function (href) {
@@ -212,14 +215,14 @@ export const FRAME_HELPER = String.raw`
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
       openPopups().forEach(place);
     } else if (d.type === "mark") {
-      document.documentElement.classList.toggle("g1-nomark", !d.on);
+      document.documentElement.classList.toggle("ux-nomark", !d.on);
     }
   });
   if (window.ResizeObserver) new ResizeObserver(size).observe(root);
   window.addEventListener("load", size);
 
   function qsa(sel, from) { try { return Array.prototype.slice.call((from || document).querySelectorAll(sel)); } catch (e) { return []; } }
-  function openPopups() { return qsa("[data-g1-popup]").filter(function (p) { return !p.hidden; }); }
+  function openPopups() { return qsa("[data-ux-popup]").filter(function (p) { return !p.hidden; }); }
   // A popup sits where the Mendix client puts it, and the frame grows to fit it.
   function place(p) {
     var w = p.querySelector(".mx-window, .modal-dialog");
@@ -235,31 +238,31 @@ export const FRAME_HELPER = String.raw`
   function show(el) {
     el.hidden = false;
     if (el.style.display === "none") el.style.display = "";
-    if (el.hasAttribute("data-g1-popup")) place(el);
+    if (el.hasAttribute("data-ux-popup")) place(el);
     size();
   }
   function hide(el) {
     if (!el) return;
     el.hidden = true;
-    if (el.hasAttribute("data-g1-popup") && !openPopups().length) extra = 0;
+    if (el.hasAttribute("data-ux-popup") && !openPopups().length) extra = 0;
     size();
   }
   function toggle(el) { if (el.hidden || el.style.display === "none") show(el); else hide(el); }
-  qsa("[data-g1-popup]:not([hidden])").forEach(function (p) { setTimeout(function () { place(p); }, 0); });
+  qsa("[data-ux-popup]:not([hidden])").forEach(function (p) { setTimeout(function () { place(p); }, 0); });
 
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('a[href="#"]')) e.preventDefault();
 
-    var op = t.closest("[data-g1-open]");
-    if (op) qsa(op.getAttribute("data-g1-open")).forEach(show);
-    var tg = t.closest("[data-g1-toggle]");
-    if (tg) qsa(tg.getAttribute("data-g1-toggle")).forEach(toggle);
-    var cl = t.closest("[data-g1-close]");
-    if (cl) { var sel = cl.getAttribute("data-g1-close"); (sel ? qsa(sel) : [cl.closest("[data-g1-popup]")]).forEach(hide); }
-    var x = t.closest("[data-g1-popup] .mx-window-header .close");
-    if (x) hide(x.closest("[data-g1-popup]"));
+    var op = t.closest("[data-ux-open]");
+    if (op) qsa(op.getAttribute("data-ux-open")).forEach(show);
+    var tg = t.closest("[data-ux-toggle]");
+    if (tg) qsa(tg.getAttribute("data-ux-toggle")).forEach(toggle);
+    var cl = t.closest("[data-ux-close]");
+    if (cl) { var sel = cl.getAttribute("data-ux-close"); (sel ? qsa(sel) : [cl.closest("[data-ux-popup]")]).forEach(hide); }
+    var x = t.closest("[data-ux-popup] .mx-window-header .close");
+    if (x) hide(x.closest("[data-ux-popup]"));
 
     // Tab container: the clicked tab and its pane become active.
     var tab = t.closest('.mx-tabcontainer-tabs [role="tab"]');

@@ -1,4 +1,4 @@
-// SPB-075: on 11.12.x the whole-app error check outside Gate 5 (the starter's setup, turning on OQL v2, the release
+// SPB-075: on 11.12.x the whole-app error check outside QA (the starter's setup, turning on OQL v2, the release
 // runbook) is `mx check` on the saved model through studio-pro-authoring/scripts/mx-check.mjs, not a sweep of every
 // document over the connection (which timed out on Titan Time). These check the script's reading of mx's output, its
 // refusal of an unsaved model, the script end to end against a stand-in mx, and that the docs point at it.
@@ -264,9 +264,9 @@ test("mx-check.mjs refuses with no workspace or no .mpr", () => {
   } finally { fs.rmSync(empty, { recursive: true, force: true }); }
 });
 
-test("the 11.12.x whole-app check outside Gate 5 is mx-check.mjs, with the sweep only as its fallback", () => {
+test("the 11.12.x whole-app check outside QA is mx-check.mjs, with the sweep only as its fallback", () => {
   const ref = read("skills/studio-pro-authoring/reference/expressions-and-errors.md");
-  const sect = ref.slice(ref.indexOf("**The whole-app check on 11.12.x**"), ref.indexOf("**Gate 5 doesn't use this sweep.**"));
+  const sect = ref.slice(ref.indexOf("**The whole-app check on 11.12.x**"), ref.indexOf("**QA doesn't use this sweep.**"));
   assert.match(sect, /is `mx check` on the saved model/);
   assert.match(sect, /scripts\/mx-check\.mjs"/);
   assert.ok(sect.indexOf("mx-check.mjs") < sect.indexOf("read-unit.mjs"), "mx-check.mjs comes before the sweep");

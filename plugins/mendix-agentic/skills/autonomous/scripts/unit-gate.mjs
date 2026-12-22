@@ -1,8 +1,8 @@
-// Gate 5's unit-test rule for a hands-off run (SPB-106): with no clean unit-test run since Gate 4's result, the run
+// QA's unit-test rule for a hands-off run (SPB-106): with no clean unit-test run since the review's result, the run
 // parks unless the change has no logic (wording or styling only; the line is drawn in rules/logic-or-wording.md).
-// gate-result.mjs 5 green asks this before anything else; a change with no logic passes with "unit tests not run"
+// gate-result.mjs qa-tester green asks this before anything else; a change with no logic passes with "unit tests not run"
 // and the reason noted.
-//   clean:   run-unit-tests.mjs exit 0 with at least one test run, after Gate 4's result, not a --expect-red run
+//   clean:   run-unit-tests.mjs exit 0 with at least one test run, after the review's result, not a --expect-red run
 //   exit 3:  the tests ran (the module counts at least one) but which ones can't be proven: passes, noted
 //   anything else (no run, a refusal, a run that never completed, exit 1: a test failed or didn't run): not clean
 import fs from "node:fs";
@@ -22,7 +22,7 @@ export function readRecord(workspace) {
 }
 
 
-// Every review tier recorded in a text: the plan's "**Tier:**" line (gate-2-plan), the "**Tier:**" line Gate 3 writes
+// Every review tier recorded in a text: the plan's "**Tier:**" line (solution-architect), the "**Tier:**" line the Developer writes
 // to the decisions file, a reviewer's "TIER" line. Any case, bold or not, with or without a colon, and indented,
 // quoted (>), bulleted or numbered. Each is the words before its "—", except a cosmetic one whose "why" names logic or
 // risk ("cosmetic — captions, then logic after the fix"): that is the whole text, so isCosmetic sees it (SPB-112).
@@ -31,7 +31,7 @@ const TIER_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\*\*)?tier\b(?:\*\*)?[
 // don't. Text is read after NFKC, so full-width letters ("ＬＯＧＩＣ") are plain ones.
 // Known limits (SPB-112 review): letters from another alphabet that only look Latin (a Cyrillic "о" in "lоgic"), and
 // letters NFKC leaves alone or maps to something else (small capitals "ʀɪsᴋ", "ª"), aren't read as these words, and a mixed tier that names no such word ("cosmetic, then a microflow change") reads as
-// cosmetic. Gate 4's reviewers tier from what was built, and their TIER lines are read here too.
+// cosmetic. The reviewers tier from what was built, and their TIER lines are read here too.
 const NAMES_LOGIC = /(?<![a-z])(?:logic|risk)/i;
 const plain = (s) => String(s ?? "").normalize("NFKC");
 const tierOf = (raw) => {
@@ -83,9 +83,9 @@ export function decisionTiers(text) {
 
 // unitOff:   the project has no unit tests by its own choice (tests.unit false)
 // record:    readRecord()'s result
-// since:     when Gate 4's result was recorded; with none, no record proves a run for this change
+// since:     when the review's result was recorded; with none, no record proves a run for this change
 // planTiers: tiers() of the plan
-// decisions: { from, text } the decisions file, or null when there is none (a hands-off run's Gate 3 writes one)
+// decisions: { from, text } the decisions file, or null when there is none (a hands-off run's Developer writes one)
 // noLogic:   the reason given with --no-logic, or undefined when it wasn't given
 // Returns { ok: true, note?, info? } or { ok: false, reason }. note goes in the gate record; info is only printed.
 export function unitTestVerdict({ unitOff = false, record = null, since = null, planTiers = [], decisions = null, noLogic } = {}) {
@@ -97,8 +97,8 @@ export function unitTestVerdict({ unitOff = false, record = null, since = null, 
   const count = isPlain(record) && Number.isFinite(record.tests) ? record.tests : null;
   if (record === null || record === undefined) why = "no unit-test run was recorded (run-unit-tests.mjs)";
   else if (!isPlain(record) || record.unreadable) why = `the unit-test record is unreadable (${isPlain(record) ? record.unreadable : "not a record"})`;
-  else if (!since) why = "no Gate 4 result is recorded, so no unit-test run can be shown to be for this change";
-  else if (!(Date.parse(record.at) >= Date.parse(since))) why = `the last unit-test run (${typeof record.at === "string" ? record.at : "no time"}) is from before Gate 4's result (${since})`;
+  else if (!since) why = "no review result is recorded, so no unit-test run can be shown to be for this change";
+  else if (!(Date.parse(record.at) >= Date.parse(since))) why = `the last unit-test run (${typeof record.at === "string" ? record.at : "no time"}) is from before the review's result (${since})`;
   else if (record.expectRed) why = "the last unit-test run was a --expect-red run, not a clean run";
   else if (record.ran !== true) why = typeof record.why === "string" && record.why ? record.why : "the record doesn't say the tests ran";
   else if (record.exit === 1) why = "a unit test failed or didn't run (run-unit-tests.mjs exit 1)";
@@ -106,16 +106,16 @@ export function unitTestVerdict({ unitOff = false, record = null, since = null, 
   else if (!(count > 0)) why = `no tests can be shown to have run (run-unit-tests.mjs exit ${record.exit}, ${count === null ? "no test count recorded" : `${count} tests`})`;
   else if (record.exit === 3) note = `unit tests ran (${count} by the module's count), but which tests ran is unproven (run-unit-tests.mjs exit 3: no proof endpoint)`;
   if (!why) return { ok: true, ...(note ? { note } : {}), ...(given ? { info: "--no-logic ignored: the unit tests ran" } : {}) };
-  const head = `no clean unit-test run since Gate 4 (${why})`;
+  const head = `no clean unit-test run since the review (${why})`;
   if (!given) return { ok: false, reason: `${head} and the change has logic (rules/logic-or-wording.md); park. A change with no logic says so with --no-logic "<why>"` };
   const refuse = (what) => ({ ok: false, reason: `${head}, and --no-logic is refused: ${what}` });
   if (!planTiers.length) return refuse("the plan has no review tier line");
   const planNot = planTiers.find((t) => !isCosmetic(t));
   if (planNot !== undefined) return refuse(`the plan records the review tier "${planNot}", not cosmetic${reword(planNot)}`);
-  if (!decisions) return refuse("there is no decisions file, so the tier Gate 3 picked from what was built is unknown");
+  if (!decisions) return refuse("there is no decisions file, so the tier the Developer picked from what was built is unknown");
   const d = decisionTiers(decisions.text);
   if (d.suspect.length) return refuse(`${decisions.from} names a tier that isn't cosmetic: "${d.suspect[0]}"${reword(tierOf(d.suspect[0]) ?? "")}`);
-  if (!d.tiers.length) return refuse(`${decisions.from} has no tier line (Gate 3 writes one: **Tier:** <tier> — <why>)`);
+  if (!d.tiers.length) return refuse(`${decisions.from} has no tier line (the Developer writes one: **Tier:** <tier> — <why>)`);
   const decNot = d.tiers.find((t) => !isCosmetic(t));
   if (decNot !== undefined) return refuse(`${decisions.from} records the review tier "${decNot}", not cosmetic`);
   return { ok: true, note: `unit tests not run clean: ${why}; no logic: ${String(noLogic).trim()}` };

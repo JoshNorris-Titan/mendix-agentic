@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { recordsStarted } from "../../../lib/role-records.mjs";
 
 export const BEGIN_FRESH_HOURS = 24;
 export const BEGUN_MAX_DAYS = 30;
@@ -74,8 +75,7 @@ export function ticketWorkAt(ws) {
   try { current = fs.readFileSync(path.join(state(ws), "autonomous", "current-ticket"), "utf8").trim(); } catch {}
   if (current) found.push(`a current ticket (${current})`);
   const names = (dir, ok) => { try { return fs.readdirSync(dir).filter(ok); } catch { return []; } };
-  const records = names(path.join(ws, "work", "gate-1"), (n) => n.toLowerCase().endsWith(".json"));
-  if (records.length) found.push(`a Gate 1 record (work/gate-1/${records[0]})`);
+  found.push(...recordsStarted(ws));
   const plans = names(path.join(ws, "work", "plans"), (n) => n.toLowerCase().endsWith(".md"));
   if (plans.length) found.push(`a plan (work/plans/${plans[0]})`);
   return found;

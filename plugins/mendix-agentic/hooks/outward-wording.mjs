@@ -3,7 +3,7 @@
 // .claude/mendix-project.json; hooks/outward.mjs). Reads go through untouched, and a workspace with no list
 // passes everything. Registered in hooks.json on Atlassian write tools and on any MCP tool with "jira" in its name,
 // whatever the server is named; a Jira read (by its leading verb, below) exits at once, wording check included.
-// It also refuses every Jira comment write in a project that sets jira.postComments to false (SPB-108): Gate 6 then
+// It also refuses every Jira comment write in a project that sets jira.postComments to false (SPB-108): the Release Manager then
 // hands over its summary to paste. A comment write is a Jira write (a "jira" tool that isn't a read) whose name has
 // "comment" in it, or whose input carries a comment anywhere (any key matching /comment/i, at any depth, JSON text
 // included), so an issue edit or transition that adds a comment is refused too. Worklogs are not refused.

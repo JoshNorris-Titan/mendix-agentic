@@ -47,15 +47,15 @@ With a ticket system (`jira.site` and `jira.project` in `.claude/mendix-project.
 connector available): one search, on the site `jira.cloudId` names (else `jira.site`), for every
 ticket in the project updated since the old build's date, asking for `summary`, `status` and `resolutiondate`, then a second search on the candidates
 for `comment`. A large reply is saved to a file; read it with Python and
-`sys.stdout.reconfigure(encoding="utf-8")`, because the Windows console is cp1252 and Gate 6
-summaries contain arrows. Without one: the `work/plans/` history and the Gate 6 summaries in
+`sys.stdout.reconfigure(encoding="utf-8")`, because the Windows console is cp1252 and ticket
+summaries contain arrows. Without one: the `work/plans/` history and the ticket summaries in
 `git log` are the sources.
 
 Match on, strongest first:
 
 1. **a ticket ID in the commit message**, or in a doc the commit changed;
 2. **what the commit touched** against the ticket's own record of what it changed (its named
-   microflows, pages, actions and theme files): the posted Gate 6 summary (*AI Generated Summary*),
+   microflows, pages, actions and theme files): the posted ticket summary (*AI Generated Summary*),
    or, when none was posted, the ticket's `EVIDENCE.md` under `Desktop\artifacts\recordings\<project>\<ticket>\`
    (where `cloud-dev-proof` writes it) and the ticket's own description;
 3. **dates**: a summary or `EVIDENCE.md` written the day before a commit, with nothing else to
@@ -79,7 +79,7 @@ choose for him.
 
 ## 5. The videos
 
-Each ticket's Gate 4 `screen-demo` recording is the first choice:
+Each ticket's proof recording from QA is the first choice:
 `Desktop\artifacts\recordings\<project>\<ticket>\`. Watch its contact sheet before using it; a
 recording from before a later fix is out of date.
 
@@ -123,8 +123,8 @@ Write the spec (`examples/spec.json`): `appName`, a `title` that is a name ("Ord
 Changes"), `intro`, `facts` (version, date, environment), one entry per video ticket — `key`, `who`
 (roles), `title`, `body`, optional `note`, `videos` — and `alsoIn` for the rest.
 
-The words are Gate 1's: what the person using the app sees and why it helps, no microflow, page,
-entity or widget names, short active sentences. Start from the ticket's Gate 1 wording and cut it to
+The words are the Project Manager's: what the person using the app sees and why it helps, no microflow, page,
+entity or widget names, short active sentences. Start from the ticket's approved summary and cut it to
 three or four sentences.
 
 ```

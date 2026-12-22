@@ -3,12 +3,12 @@
 //   plan    approves the plan file's text, pinned by its hash: editing the plan afterwards voids the approval
 // The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is
 // there now, so Josh can't approve a version he didn't see.
-// Gate 3 (build in the app) needs a valid plan approval. Until 2026-11-13 a run also had a mirror approval between the
+// The Developer (the build in the app) needs a valid plan approval. Until 2026-11-13 a run also had a mirror approval between the
 // plan and the build; the mirror was retired then. Only "**plan**" lines are left out of the plan's hash: any
 // other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan
 // approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).
 // The approval hook (the plugin's hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.
-// Model writes (writeGate, at the bottom) also pass in a session Josh drives on his Gate 1 approval, and in a new app's
+// Model writes (writeGate, at the bottom) also pass in a session Josh drives on his approval of the summary and the design, and in a new app's
 // setup, before any ticket work, on setup's own approval (setupGate, setup-approval.mjs; SPB-097).
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -17,6 +17,7 @@ import { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, begunFileAt, josh
 
 // the workspace's settings (config.mjs)
 import { cfg, cfgPath } from "./config.mjs";
+import { approvedWork, recordsStarted, ticketRecords } from "../../../lib/role-records.mjs";
 export { cfg, cfgPath };
 export const validTicket = (t) => typeof t === "string" && /^[A-Za-z0-9._-]+$/.test(t);
 export const planPath = (ticket) => path.join(cfg.workspace, "work", "plans", `${ticket}.md`);
@@ -91,12 +92,12 @@ export function status(ticket, gate) {
   return { ok: true, at: latest.at };
 }
 
-// Gate 3, the build, may start once the plan is approved and still the approved text.
+// The Developer may start once the plan is approved and still the approved text. It is the only role held this way.
 export function checkGate(ticket, gate) {
   if (!validTicket(ticket)) return { ok: false, reason: "no current ticket" };
-  if (gate !== 3) return { ok: false, reason: `unknown gate ${gate}` };
+  if (gate !== "developer") return { ok: false, reason: `unknown gate ${gate} (the only one is "developer")` };
   const plan = status(ticket, "plan");
-  return plan.ok ? plan : { ok: false, reason: `Gate 3 needs the plan approved: ${plan.reason}` };
+  return plan.ok ? plan : { ok: false, reason: `the build needs the plan approved: ${plan.reason}` };
 }
 
 export function currentTicket() {
@@ -104,16 +105,15 @@ export function currentTicket() {
 }
 
 // ---- a session Josh drives by hand (no MENDIX_AUTONOMOUS_RUN) ----
-// It runs on the project's own gates (require-approval.mjs binds only a run), so its go-ahead for a model write is
-// Josh's Gate 1 approval: work/gate-1/<ticket>.json carries an "approval" for its latest round (the record Gate 2
-// reads, gate-2-plan), and the plan is written (work/plans/<ticket>.md, or <ticket>-<date>.md for work with no ticket).
-// The ticket: MENDIX_TICKET when set, else the work in progress: of every Gate 1 record, approved or not, the one
-// whose record or plan changed last. So an older ticket's approval left behind never opens the gate for newer work
-// whose Gate 1 is still open (SPB-057 review).
+// It runs on the project's own roles (require-approval.mjs binds only a run), so its go-ahead for a model write is
+// Josh's approval of the Project Manager's summary, and of the design when a screen changes (lib/role-records.mjs reads
+// both, and an old Gate 1 record), with the plan written (work/plans/<ticket>.md, or <ticket>-<date>.md for work with
+// no ticket).
+// The ticket: MENDIX_TICKET when set, else the work in progress: of every record, approved or not, the one whose
+// record or plan changed last. So an older ticket's approval left behind never opens the gate for newer work that is
+// still waiting for its own (SPB-057 review).
 // A run's review-page approval passes a hand session only for that same ticket: the work in progress is the run's
-// current ticket (no Gate 1 record, or its record is the newest), never an older run's ticket left behind.
-const GATE1_ANSWERS = new Set(["approved", "approved-auto-approve"]);
-const gate1Dir = () => path.join(cfg.workspace, "work", "gate-1");
+// current ticket (no record, or its record is the newest), never an older run's ticket left behind.
 const plansDir = () => path.join(cfg.workspace, "work", "plans");
 
 // the plan file for a hand session's ticket, or null: <ticket>.md first, else the latest <ticket>-YYYY-MM-DD.md
@@ -126,43 +126,30 @@ function handPlan(ticket) {
   return dated.length ? path.join(plansDir(), dated.at(-1)) : null;
 }
 
-// Gate 1's recorded approval for a ticket: { ok, at } or { ok: false, reason }
-export function gate1Status(ticket) {
+// Josh's approval of the summary, and the design when a screen changes: { ok, at } or { ok: false, reason }
+export function workStatus(ticket) {
   if (!validTicket(ticket)) return { ok: false, reason: `"${ticket}" isn't a ticket name` };
-  const file = path.join(gate1Dir(), `${ticket}.json`);
-  let page;
-  try { page = JSON.parse(fs.readFileSync(file, "utf8")); }
-  catch (e) { return { ok: false, reason: e.code === "ENOENT" ? `no Gate 1 record for ${ticket} (work/gate-1/${ticket}.json)` : `work/gate-1/${ticket}.json doesn't read (${e.message})` }; }
-  const round = Number.isInteger(page?.round) && page.round > 0 ? page.round : 1;
-  const ap = page?.approval;
-  if (!ap) return { ok: false, reason: `Gate 1 for ${ticket} isn't approved yet` };
-  if (!GATE1_ANSWERS.has(ap.answer) || !Number.isInteger(ap.round) || typeof ap.at !== "string" || !ap.at) return { ok: false, reason: `work/gate-1/${ticket}.json's approval isn't in its own shape` };
-  if (ap.round !== round) return { ok: false, reason: `Gate 1 for ${ticket} was approved in round ${ap.round} but is now on round ${round}` };
-  return { ok: true, at: ap.at };
+  return approvedWork(cfg.workspace, ticket);
 }
 
 // a hand session's go-ahead for one ticket
 export function handGate(ticket) {
-  const g1 = gate1Status(ticket);
-  if (!g1.ok) return g1;
+  const work = workStatus(ticket);
+  if (!work.ok) return work;
   const plan = handPlan(ticket);
-  if (!plan) return { ok: false, reason: `Gate 1 for ${ticket} is approved, but there's no plan for it in work/plans yet` };
-  return { ok: true, at: g1.at, ticket, plan };
+  if (!plan) return { ok: false, reason: `Josh has approved the work on ${ticket}, but there's no plan for it in work/plans yet` };
+  return { ok: true, at: work.at, ticket, plan };
 }
 
-// the hand session's ticket: MENDIX_TICKET, else the ticket whose Gate 1 record or plan changed last, approved or not
+// the hand session's ticket: MENDIX_TICKET, else the ticket whose record or plan changed last, approved or not
 export function handTicket() {
   if (process.env.MENDIX_TICKET) return process.env.MENDIX_TICKET.trim();
-  let names = [];
-  try { names = fs.readdirSync(gate1Dir()).filter((n) => n.endsWith(".json")); } catch { return ""; }
   let best = "", bestTime = -1;
-  for (const n of names) {
-    const t = n.slice(0, -5);
-    // a ticket's own record only: not <ticket>.build-notes.json or another file kept beside it (design-options)
-    if (!validTicket(t) || t.includes(".")) continue;
-    const plan = handPlan(t);
-    const time = Math.max(fs.statSync(path.join(gate1Dir(), n)).mtimeMs, plan ? fs.statSync(plan).mtimeMs : -1);
-    if (time > bestTime) { best = t; bestTime = time; }
+  for (const { ticket, mtimeMs } of ticketRecords(cfg.workspace)) {
+    if (!validTicket(ticket)) continue;
+    const plan = handPlan(ticket);
+    const time = Math.max(mtimeMs, plan ? fs.statSync(plan).mtimeMs : -1);
+    if (time > bestTime) { best = ticket; bestTime = time; }
   }
   return best;
 }
@@ -174,9 +161,9 @@ export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 // through jobs.mjs, the moves through restructure.mjs) go through the model service like any other, so setup records
 // that approval with setup-approval.mjs start, and ends it with setup-approval.mjs end after its final pass. It is
 // narrow on purpose: it only counts in a session Josh drives (never a hands-off run), only for the workspace's own app
-// (model.mjs's gate), only while work/setup.md exists and no ticket work has started (no Gate 1 record, no plan, no
+// (model.mjs's gate), only while work/setup.md exists and no ticket work has started (no role's record, no plan, no
 // current ticket, no MENDIX_TICKET: setup comes before any ticket, and from the first ticket on, the ticket's own
-// gates are the only way in), for at most SETUP_HOURS from its start, and never after end. Like the Gate 1 record, it
+// gates are the only way in), for at most SETUP_HOURS from its start, and never after end. Like those records, it
 // is a file a session could write by hand: it stops slips, not a determined session.
 // start also needs setup to be under way here (SPB-132, setup-begin.mjs): the starter's own begin marker, which
 // scaffold-workspace makes once (setup-approval.mjs begin, step 5.4) and end removes, or, for a setup an older starter
@@ -206,8 +193,7 @@ export function ticketWork() {
   if (process.env.MENDIX_TICKET?.trim()) found.push(`MENDIX_TICKET is set (${process.env.MENDIX_TICKET.trim()})`);
   if (currentTicket()) found.push(`a current ticket (${currentTicket()})`);
   const names = (dir, ok) => { try { return fs.readdirSync(dir).filter(ok); } catch { return []; } };
-  const records = names(gate1Dir(), (n) => n.toLowerCase().endsWith(".json"));
-  if (records.length) found.push(`a Gate 1 record (work/gate-1/${records[0]})`);
+  found.push(...recordsStarted(cfg.workspace));
   const plans = names(plansDir(), (n) => n.toLowerCase().endsWith(".md"));
   if (plans.length) found.push(`a plan (work/plans/${plans[0]})`);
   return found;
@@ -310,7 +296,7 @@ export function endSetupApproval(now = Date.now()) {
 }
 
 // The gate every model write checks (model.mjs, convert.mjs, gate.mjs with no ticket): a run's approval on the
-// review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written, or, before any
+// review page in a hands-off run; in a hand session that, or his approval of the summary and the design with the plan written, or, before any
 // ticket work, a new app's setup approval (setupGate). The setup hints are given only where setup is under way (or ended).
 export function writeGate() {
   const r = ticketWriteGate();
@@ -320,8 +306,8 @@ export function writeGate() {
   // in a new app's setup (its ledger there, no ticket work yet), say what setup's own approval lacks
   if (hasLedger() && !ticketWork().length && (!setupUnderWay() || endMarked() || readSetupApproval().rec?.ended)) {
     // once ended, it never opens again: say what applies now
-    if (endMarked() || readSetupApproval().rec?.ended) return { ok: false, ticket: "setup", reason: s.reason, fix: "Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's Gate 1 approval and its plan" };
-    return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for Gate 1's approval and the plan" };
+    if (endMarked() || readSetupApproval().rec?.ended) return { ok: false, ticket: "setup", reason: s.reason, fix: "Setup's approval has ended for good (setup-approval.mjs start refuses now); model writes now wait for a ticket's own approvals and its plan" };
+    return { ok: false, ticket: "setup", reason: s.reason, fix: "In a new app's setup, model writes wait for setup's approval: setup-approval.mjs start (new-mendix-project); outside setup, for the ticket's own approvals and the plan" };
   }
   return r;
 }
@@ -329,16 +315,16 @@ export function writeGate() {
 function ticketWriteGate() {
   const current = currentTicket();
   if (handsOffRun()) {
-    const run = checkGate(current, 3);
+    const run = checkGate(current, "developer");
     return run.ok ? { ...run, ticket: current } : { ...run, ticket: current, fix: "Model writes wait for Josh's approval on the review page." };
   }
   const ticket = handTicket() || current;
   if (ticket && ticket === current) {
-    const run = checkGate(current, 3);
+    const run = checkGate(current, "developer");
     if (run.ok) return { ...run, ticket: current };
   }
-  if (!ticket) return { ok: false, reason: "no Gate 1 record in work/gate-1", fix: "In a session Josh drives, model writes wait for his Gate 1 approval (recorded in work/gate-1/<ticket>.json) and the plan (work/plans/<ticket>.md); set MENDIX_TICKET to name the ticket." };
+  if (!ticket) return { ok: false, reason: "no ticket's record in work/project-manager", fix: "In a session Josh drives, model writes wait for his approval of the summary (work/project-manager/<ticket>.json), of the design when a screen changes (work/ui-ux-designer/<ticket>.json), and the plan (work/plans/<ticket>.md); set MENDIX_TICKET to name the ticket." };
   const r = handGate(ticket);
-  const named = process.env.MENDIX_TICKET ? "" : ` (${ticket} is the work in progress: its Gate 1 record or plan changed last; set MENDIX_TICKET to name another)`;
-  return r.ok ? r : { ...r, ticket, fix: `In a session Josh drives, model writes wait for his Gate 1 approval (recorded in work/gate-1/<ticket>.json) and the plan (work/plans/<ticket>.md)${named}.` };
+  const named = process.env.MENDIX_TICKET ? "" : ` (${ticket} is the work in progress: its record or plan changed last; set MENDIX_TICKET to name another)`;
+  return r.ok ? r : { ...r, ticket, fix: `In a session Josh drives, model writes wait for his approval of the summary (work/project-manager/<ticket>.json), of the design when a screen changes (work/ui-ux-designer/<ticket>.json), and the plan (work/plans/<ticket>.md)${named}.` };
 }

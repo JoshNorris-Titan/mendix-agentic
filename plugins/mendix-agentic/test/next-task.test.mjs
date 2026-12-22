@@ -160,9 +160,9 @@ test("fill rules: only a heading named Next-task list starts them, and fenced co
   assert.doesNotMatch(fillRules[0].text, /Not this|Not the fill rules|a fenced example/);
 });
 
-test("the skill starts at Gate 1 and never edits an outside board", () => {
+test("the skill starts with the Project Manager and never edits an outside board", () => {
   const skill = read(SKILL, "SKILL.md");
-  assert.match(skill, /run\s+`mendix-agentic:gate-1-understand`/);
+  assert.match(skill, /run\s+`mendix-agentic:project-manager`/);
   assert.match(skill, /Edit an outside board: no status change, assignment, comment or edit/);
   assert.match(skill, /Re-sort the list or skip the top item/);
   assert.match(skill, /writing \*\*this list file\s+only\*\*/);

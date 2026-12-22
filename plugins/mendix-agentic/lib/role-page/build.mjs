@@ -1,17 +1,18 @@
-#!/usr/bin/env node
-// Builds the Gate 1 page: the plain-language summary, the designs of the part of the screen that
-// changes (each in its own frame, styled by the app's own compiled theme), the open questions, and
-// one "Copy answers" button. The same file is rebuilt every round until Josh approves.
+// Builds a role's page for Josh. Two roles use it, each through its own skills/<role>/scripts/build-page.mjs:
+//   project-manager   the plain-language summary, what "done" means (the acceptance criteria) and the open questions
+//   ui-ux-designer    the designs of the part of the screen that changes (each in its own frame, styled by the app's own
+//                     compiled theme) and any question about them; only once the Project Manager's page is approved
+// Both carry the approval choice with the questions, so Josh can answer and approve in one reply, and one "Copy answers"
+// button. The same file is rebuilt every round until he approves.
 //
-//   node build-gate1-page.mjs <page.json> <out.html> [--theme <compiled theme .css>] [--css <more .css>]...
-//                             [--web <folder>]... [--all-fonts]
+//   node build-page.mjs <page.json> <out.html> [--theme <compiled theme .css>] [--css <more .css>]...
+//                       [--web <folder>]... [--all-fonts]
 //
-// page.json: see ../reference/page.md. Designs are authored HTML (the markup Mendix renders, from
-// ../reference/widget-markup.md). --theme is the CSS compile-theme.mjs writes; it is required when the
-// page has a design. --css adds more CSS after it (a pluggable widget's own .css). --web names a folder
-// the theme's url()s resolve against (the app's deployment/web); fonts and small images found there are
-// inlined so the page works straight off disk. Fonts: normal-style faces of weight 300-700 only, unless
-// --all-fonts.
+// page.json: see ../../skills/<role>/reference/page.md. Designs are authored HTML (the markup Mendix renders, from
+// ../../skills/ui-ux-designer/reference/widget-markup.md). --theme is the CSS compile-theme.mjs writes; the Designer's page needs it.
+// --css adds more CSS after it (a pluggable widget's own .css). --web names a folder the theme's url()s resolve
+// against (the app's deployment/web); fonts and small images found there are inlined so the page works straight off
+// disk. Fonts: normal-style faces of weight 300-700 only, unless --all-fonts.
 //
 // Scoping: each design is an <iframe srcdoc> document of its own. The theme CSS is in the page once and
 // is handed to every frame by postMessage, so it styles the designs and never touches the page around them.
@@ -20,9 +21,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { PAGE_CSS, PAGE_SCRIPT, FRAME_HELPER } from "./gate1-page-parts.mjs";
+import { DESIGNER, PM, projectManagerStatus, roundOf } from "../role-records.mjs";
+import { PAGE_CSS, PAGE_SCRIPT, FRAME_HELPER } from "./parts.mjs";
 
-const argv = process.argv.slice(2);
+const ROLES = { [PM]: "Project Manager", [DESIGNER]: "UI/UX Designer" };
+
+export function run(role, argv = process.argv.slice(2)) {
+const roleName = ROLES[role];
+const isPM = role === PM;
 const pos = [];
 const opt = { css: [], web: [] };
 for (let i = 0; i < argv.length; i++) {
@@ -35,7 +41,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 const [inPath, outPath] = pos;
 if (!inPath || !outPath) {
-  console.error("usage: node build-gate1-page.mjs <page.json> <out.html> [--theme file.css] [--css file.css]... [--web folder]... [--all-fonts]");
+  console.error("usage: node build-page.mjs <page.json> <out.html> [--theme file.css] [--css file.css]... [--web folder]... [--all-fonts]");
   process.exit(2);
 }
 
@@ -43,8 +49,8 @@ const fail = (msg) => { console.log(`failed  ${msg}`); process.exit(1); };
 const note = (msg) => console.log(`note    ${msg}`);
 const pass = (msg) => console.log(`passed  ${msg}`);
 
-let page;
-try { page = JSON.parse(fs.readFileSync(inPath, "utf8")); } catch (e) { fail(`read ${inPath}: ${e.message}`); }
+let page, pm = null;
+try { page = JSON.parse(fs.readFileSync(inPath, "utf8").replace(/^\uFEFF/, "")); } catch (e) { fail(`read ${inPath}: ${e.message}`); }
 if (!page || typeof page !== "object" || Array.isArray(page)) fail(`${inPath} is not a JSON object`);
 
 // ---- the page's content ----------------------------------------------------------------------------
@@ -53,6 +59,19 @@ const str = (x) => (typeof x === "string" ? x.trim() : "");
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 // Ids go into attributes, selectors and the frame's script: letters, digits, _ and - only.
 const ID_RE = /^[A-Za-z0-9_-]+$/;
+// The Designer starts only once the Project Manager's page is approved, for that page's round (lib/role-records.mjs reads
+// the same two files for the model-write gate).
+if (!isPM) {
+  const dir = path.dirname(path.resolve(inPath));
+  if (path.basename(dir) !== DESIGNER || path.basename(path.dirname(dir)) !== "work") fail(`the Designer's record belongs in the workspace's work/${DESIGNER}/ folder, not ${dir}`);
+  const st = projectManagerStatus(path.dirname(path.dirname(dir)), path.basename(inPath, ".json"));
+  if (!st.ok) fail(`the Designer starts only once the Project Manager is approved: ${st.reason}`);
+  pm = st.page;
+  if (pm.screenChanges === false) fail("the Project Manager's record says no screen changes, so there is nothing to design; if one does, reopen that page and say so");
+  const want = roundOf(pm);
+  if (page.projectManagerRound !== want) fail(`"projectManagerRound" must be the approved round of the Project Manager's page this design is for (${want}), not ${JSON.stringify(page.projectManagerRound)}`);
+  page = { ...page, title: str(page.title) || pm.title, kind: str(page.kind) || pm.kind, ticket: str(page.ticket) || pm.ticket, summary: page.summary ?? pm.summary };
+}
 if (!str(page.title)) fail('page has no "title" (the plain-language headline)');
 if (!str(page.kind)) fail('page has no "kind" ("Bug" or "Feature", optionally with a few words after)');
 const summary = arr(page.summary).map(str).filter(Boolean);
@@ -66,10 +85,26 @@ const idOf = (x, fallback, what) => {
   if (typeof x !== "string") fail(`${what} id must be a string, not ${JSON.stringify(x)}`);
   return x.trim() || fallback;
 };
+// The Project Manager's own fields: what "done" means, and whether a screen changes.
+const criteria = [];
+if (isPM) {
+  if (page.designs !== undefined) fail('"designs" don\'t go on the Project Manager\'s page: the UI/UX Designer draws them once this page is approved');
+  if (!Array.isArray(page.criteria) || !page.criteria.length) fail('page has no "criteria" (what "done" means: a list of plain-language lines)');
+  page.criteria.forEach((c, i) => {
+    if (!str(c)) fail(`criterion ${i + 1} must be a line of plain text`);
+    oneLine(str(c), `criterion ${i + 1}`);
+    criteria.push(str(c));
+  });
+  if (typeof page.screenChanges !== "boolean") fail('"screenChanges" must be true or false: whether the work changes what a user sees (true sends it to the UI/UX Designer)');
+  if (page.screenChanges && !(Number.isInteger(page.designLevel) && page.designLevel >= 1 && page.designLevel <= 4)) fail('"designLevel" must be 1 to 4 when a screen changes: the level Josh picked in chat');
+  if (!page.screenChanges && page.designLevel !== undefined) fail('"designLevel" is set but "screenChanges" is false');
+} else if (!Array.isArray(page.designs) || !page.designs.length) fail('the Designer\'s page needs at least one design in "designs"');
 if (page.designs !== undefined && !Array.isArray(page.designs)) fail('"designs" must be a list');
 if (page.questions !== undefined && !Array.isArray(page.questions)) fail('"questions" must be a list');
 arr(page.designs).forEach((d, i) => { if (!isObj(d)) fail(`design ${i + 1} is not an object`); });
-const designs = arr(page.designs).map((d, i) => ({ ...d, id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) }));
+// designs drawn before suite 3.0.0 mark things data-g1-*; the frame's helper now reads data-ux-*
+const renamed = (x) => (typeof x === "string" ? x.replace(/\bdata-g1-/g, "data-ux-") : x);
+const designs = arr(page.designs).map((d, i) => ({ ...d, markup: renamed(d.markup), script: renamed(d.script), css: renamed(d.css), id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) }));
 const ids = new Set();
 for (const d of designs) {
   if (!ID_RE.test(d.id)) fail(`design id "${d.id}" may hold only letters, digits, _ and -`);
@@ -111,23 +146,25 @@ for (const q of questions) {
 }
 const designOpen = designs.length > 1;
 const nothingOpen = !designOpen && questions.length === 0;
-// "approval" is Josh's recorded answer, the field Gate 2 reads:
-//   { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }. Absent = not approved yet.
-const APPROVALS = { approved: "Approved", "approved-auto-approve": "Approved, auto-approve" };
+// "approval" is Josh's recorded answer, the field the model-write gate and the Solution Architect read:
+//   { "answer": "approved", "round": N, "at": "<ISO date>" }. Absent = not approved yet.
 let approvedAs = null;
 if (page.approval !== undefined) {
   const ap = page.approval;
-  if (!isObj(ap) || typeof ap.answer !== "string" || !Object.hasOwn(APPROVALS, ap.answer)) fail(`"approval" must be { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }, not ${JSON.stringify(ap)}`);
+  if (isObj(ap) && ap.answer === "approved-auto-approve") fail('auto-approve is retired: record "approved" (the plan always stops for Josh)');
+  if (!isObj(ap) || ap.answer !== "approved") fail(`"approval" must be { "answer": "approved", "round": N, "at": "<ISO date>" }, not ${JSON.stringify(ap)}`);
   if (!Number.isInteger(ap.round) || ap.round < 1 || ap.round > round) fail(`"approval.round" must be the round Josh approved in: a whole number from 1 to this page's round (${round})`);
   const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
   if (typeof ap.at !== "string" || !ISO.test(ap.at) || Number.isNaN(Date.parse(ap.at))) fail('"approval.at" must be an ISO date, e.g. "2026-11-13T17:40:00Z"');
-  approvedAs = APPROVALS[ap.answer];
+  // reopened since: that approval no longer counts, so the page asks again
+  if (ap.round < round) note(`the recorded approval is for round ${ap.round} and this is round ${round}: it no longer counts, so the page asks for approval again`);
+  else if (!isPM && ap.projectManagerRound !== page.projectManagerRound) fail(`"approval.projectManagerRound" must be the round of the Project Manager's summary Josh approved this design for (${page.projectManagerRound}), not ${JSON.stringify(ap.projectManagerRound)}; if the summary was reopened since, take "approval" out, raise "round" and show him again`);
+  else approvedAs = "Approved";
 }
-if (approvedAs && !nothingOpen) fail('"approval" is recorded but there are still open questions or more than one design');
-// "offerApproval" overrides when the approval choice shows; by default exactly when nothing is open.
-const approval = !approvedAs && (page.offerApproval === undefined ? nothingOpen : page.offerApproval === true);
-if (approval && !nothingOpen) fail('"offerApproval" is on but there are still open questions or more than one design');
-pass(`${designs.length} design(s), ${questions.length} open question(s), round ${round}${approval ? ", approval offered" : ""}${approvedAs ? `, ${approvedAs.toLowerCase()}` : ""}`);
+if (approvedAs && !nothingOpen) fail('"approval" is recorded but there are still open questions or more than one design: move each answered question to "settled" and keep only the design Josh picked');
+// Josh can approve in the same reply as his answers, so the choice is there from round 1; "offerApproval": false hides it.
+const approval = !approvedAs && page.offerApproval !== false;
+pass(`${isPM ? `${criteria.length} acceptance criteria` : `${designs.length} design(s)`}, ${questions.length} open question(s), round ${round}${approval ? ", approval offered" : ""}${approvedAs ? `, ${approvedAs.toLowerCase()}` : ""}`);
 
 // ---- the theme -------------------------------------------------------------------------------------
 let themeCss = "";
@@ -142,7 +179,7 @@ if (designs.length) {
   themeCss = prepareCss(raw);
   pass(`theme: ${path.resolve(opt.theme)}${opt.css.length ? ` + ${opt.css.length} more file(s)` : ""}, ${Math.round(Buffer.byteLength(themeCss) / 1024)} KB after inlining`);
 } else if (opt.theme) {
-  note("no designs on this page, so the theme is not included");
+  note("the Project Manager's page has no designs, so the theme is not included");
 }
 
 function prepareCss(css) {
@@ -221,7 +258,7 @@ if (designs.length) {
     // mx-name-* is the widget's name, and the theme rarely styles every Mendix structural class (row, tr, …): those are expected
     const missing = [...new Set(used.filter((c) => !known.has(c) && !/^mx-name-/.test(c)))];
     if (missing.length) note(`design ${d.id}: ${missing.length} class(es) the theme doesn't style (expected for some of Mendix's own structural classes; anything made up needs the design's css): ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? " …" : ""}`);
-    if (!/\bdata-g1-changed\b/.test(d.markup)) note(`design ${d.id}: nothing is marked data-g1-changed, so the page can't outline what changes`);
+    if (!/\bdata-ux-changed\b/.test(d.markup)) note(`design ${d.id}: nothing is marked data-ux-changed, so the page can't outline what changes`);
     if (/\bstyle\s*=/.test(d.markup)) note(`design ${d.id}: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut`);
   }
 }
@@ -232,7 +269,7 @@ const jsonForScript = (v) => JSON.stringify(v).replace(/</g, String.fromCharCode
 // Raw text going into a script element: neither a closing tag nor "<!--" may appear as written.
 const scriptSafe = (t) => String(t).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
 const ticket = str(page.ticket);
-const eyebrow = [ticket, "Gate 1", `round ${round}`, approvedAs ? approvedAs.toLowerCase() : approval ? "waiting for your approval" : "waiting for your answers"].filter(Boolean).join(" · ");
+const eyebrow = [ticket, roleName, `round ${round}`, approvedAs ? approvedAs.toLowerCase() : nothingOpen ? "waiting for your approval" : "waiting for your answers"].filter(Boolean).join(" · ");
 const kind = str(page.kind);
 const kindClass = /^bug\b/i.test(kind) ? "kind bug" : "kind";
 
@@ -271,10 +308,18 @@ const designSection = designs.length ? `
     ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design" value="none"><span>None of these, see my notes</span></label>` : ""}
   </section>` : "";
 
+const yes = isPM ? (questions.length ? "Approved, with the answers above" : "Approved") : designs.length > 1 ? "Approved, build the design I picked" : "Approved, build this design";
+const no = isPM ? "Not yet, see my comment" : "Not yet, redraw it from my notes first";
+const doneSection = isPM ? `
+  <section aria-labelledby="h-done">
+    <h2 id="h-done">Done means</h2>
+    <ol class="plain">${criteria.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
+    <p class="muted">QA checks the finished work against each of these. ${page.screenChanges ? "This changes a screen, so the UI/UX Designer goes next." : "No screen changes, so there is no design step."}</p>
+  </section>` : "";
 const questionSection = `
   <section aria-labelledby="h-q">
-    <h2 id="h-q">${approval || approvedAs ? "Your call" : "Questions"}</h2>
-    ${approvedAs ? `<p class="approved"><b>${esc(approvedAs)}</b> in round ${page.approval.round}, ${esc(page.approval.at.slice(0, 10))}.</p>` : questions.length ? "" : `<p class="muted">${esc(str(page.noQuestionsNote) || (approval ? "Nothing is open. Approve, or say what still needs to change." : "None open."))}</p>`}
+    <h2 id="h-q">${questions.length ? "Questions" : "Your call"}</h2>
+    ${approvedAs ? `<p class="approved"><b>${esc(approvedAs)}</b> in round ${page.approval.round}, ${esc(page.approval.at.slice(0, 10))}.</p>` : questions.length ? "" : `<p class="muted">${esc(str(page.noQuestionsNote) || (approval ? designOpen ? "Pick a design above and approve, or say what still needs to change." : "Nothing is open. Approve, or say what still needs to change." : "None open."))}</p>`}
     ${questions.map((q, qi) => `
     <fieldset class="q" data-q="${esc(q.id)}">
       <legend>${esc(q.id)}. ${esc(q.text)}</legend>
@@ -285,10 +330,9 @@ const questionSection = `
     </fieldset>`).join("")}
     ${approval ? `
     <fieldset class="q" id="approval">
-      <legend>Approve Gate 1?</legend>
-      <label class="opt"><input type="radio" name="approval" value="Approved" checked><span>Approved</span></label>
-      <label class="opt"><input type="radio" name="approval" value="Approved, auto-approve"><span>Approved, auto-approve <small>The plan goes through without stopping and the review runs at the level I recommend, unless the plan finds something this page never mentioned.</small></span></label>
-      <label class="opt"><input type="radio" name="approval" value="Not yet, see my comment"><span>Not yet, see my comment</span></label>
+      <legend>Approve?</legend>
+      <label class="opt"><input type="radio" name="approval" value="${esc(yes)}" checked><span>${esc(yes)}</span></label>
+      <label class="opt"><input type="radio" name="approval" value="${esc(no)}"><span>${esc(no)}</span></label>
       <textarea class="note" id="approval-note" aria-label="Comment on the approval" placeholder="Comment (optional)"></textarea>
     </fieldset>` : ""}
   </section>`;
@@ -306,15 +350,15 @@ function frameDoc(d) {
   const markup = pageClass ? `<div class="mx-page ${esc(pageClass)}">${d.markup}</div>` : d.markup;
   const script = str(d.script);
   const userScript = script
-    ? `<script>try{(function(root){\n${scriptSafe(script)}\n})(document.getElementById("g1-root"))}catch(e){window.__g1err=String(e&&e.message||e)}</script>`
+    ? `<script>try{(function(root){\n${scriptSafe(script)}\n})(document.getElementById("ux-root"))}catch(e){window.__uxerr=String(e&&e.message||e)}</script>`
     : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${[...fontLinks].map((u) => `<link rel="stylesheet" href="${esc(u)}">`).join("")}
-<style id="g1-frame">#g1-root{display:flow-root;padding:16px}[data-g1-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.g1-nomark [data-g1-changed]{outline:none}[data-g1-popup][hidden]{display:none!important}[data-g1-popup] .mx-underlay{left:0}</style>
-${str(d.css) ? `<style id="g1-design">${d.css.replace(/<\/style/gi, "<\\/style")}</style>` : ""}
-</head><body><div id="g1-root">${markup}</div>
+<style id="ux-frame">#ux-root{display:flow-root;padding:16px}[data-ux-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.ux-nomark [data-ux-changed]{outline:none}[data-ux-popup][hidden]{display:none!important}[data-ux-popup] .mx-underlay{left:0}</style>
+${str(d.css) ? `<style id="ux-design">${d.css.replace(/<\/style/gi, "<\\/style")}</style>` : ""}
+</head><body><div id="ux-root">${markup}</div>
 <script>${FRAME_HELPER.replace("__ID__", () => jsonForScript(d.id))}</script>${userScript}
-<script>if(window.__g1err)parent.postMessage.call(parent,{g1:1,id:${jsonForScript(d.id)},type:"error",msg:window.__g1err},"*")</script>
+<script>if(window.__uxerr)parent.postMessage.call(parent,{ux:1,id:${jsonForScript(d.id)},type:"error",msg:window.__uxerr},"*")</script>
 </body></html>`;
 }
 
@@ -323,7 +367,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc([ticket, "Gate 1"].filter(Boolean).join(" "))}</title>
+<title>${esc([ticket, roleName].filter(Boolean).join(" "))}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 ${PAGE_CSS}
@@ -340,6 +384,7 @@ ${PAGE_CSS}
     ${summary.map(para).join("\n    ")}
     ${moved ? `<p class="moved"><b>Where my reading has moved:</b> ${esc(moved)}</p>` : ""}
   </section>
+  ${doneSection}
   ${outside.length ? `<section aria-labelledby="h-out"><h2 id="h-out">What changes outside the app</h2>${list(outside)}</section>` : ""}
   ${settled.length ? `<section aria-labelledby="h-set"><h2 id="h-set">Settled so far</h2><ul class="settled">${settled.map((s) => `<li><b>${esc(s.topic)}</b><span>${esc(s.answer)}</span></li>`).join("")}</ul></section>` : ""}
   ${designSection}
@@ -351,9 +396,9 @@ ${PAGE_CSS}
     <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
   </section>
 </main>
-<script type="application/json" id="g1-data">${jsonForScript({ ticket, round, designs: designData, questions: questions.map((q) => ({ id: q.id, text: str(q.text) })), offerApproval: approval })}</script>
-<script type="text/plain" id="g1-theme">${scriptSafe(themeCss)}</script>
-<script type="application/json" id="g1-fonts">${jsonForScript([...fontLinks])}</script>
+<script type="application/json" id="ux-data">${jsonForScript({ ticket, role: roleName, round, designs: designData, questions: questions.map((q) => ({ id: q.id, text: str(q.text) })), offerApproval: approval })}</script>
+<script type="text/plain" id="ux-theme">${scriptSafe(themeCss)}</script>
+<script type="application/json" id="ux-fonts">${jsonForScript([...fontLinks])}</script>
 <script>
 ${PAGE_SCRIPT}
 </script>
@@ -368,3 +413,4 @@ try {
 const kb = Math.round(Buffer.byteLength(html) / 1024);
 if (kb > 15 * 1024) note(`the page is ${kb} KB; a browser opens it, but think about fewer designs or --web without --all-fonts`);
 pass(`page written: ${path.resolve(outPath)} (${kb} KB)`);
+}

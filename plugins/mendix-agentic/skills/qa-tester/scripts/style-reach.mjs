@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Which pages a change to the theme's styling can reach. Read-only. Gate 5 lists them, and where the
+// Which pages a change to the theme's styling can reach. Read-only. QA lists them, and where the
 // project allows running the app (allowRunApp), Josh gets a before and an after picture of each. It took over from
 // the mirror's `npm run blast` when the mirror was retired; the ideas are the same, without compiling Sass:
 //

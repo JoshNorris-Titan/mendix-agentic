@@ -5,7 +5,7 @@ description: The autonomous mode of the mendix-agentic workflow — a ticket run
 
 # Autonomous mode
 
-The suite's gates (`gate-2-plan` to `gate-6-summary`) normally stop and ask Josh in chat. In this
+The suite's roles (`project-manager` to `release-manager`) normally stop and ask Josh in chat. In this
 mode they don't: Josh approves the plan once, on a review page served on this machine, and every other
 decision is made and recorded by the agent, or the ticket is parked. Nothing merges to `main` by
 itself; a finished ticket is pushed to `ticket/<id>` for Josh.
@@ -32,15 +32,15 @@ takes over a minute, such as reading one folder on a share that doesn't answer, 
 take a live setup's lock); to skip the wait on a younger one left by a killed
 setup, delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock`. `--off` switches
 it off again; with it off the approval hook and the scripts leave the workspace alone and the
-gates behave as before.
+roles behave as before.
 
 **The approval check binds only a hands-off run.** In a run's sessions (the kickoff marks them),
 the approval hook refuses every Studio Pro write unless the current ticket's
 plan is approved on the review page. A session Josh drives by hand in the same
-workspace isn't held by it and keeps the project's own gates.
+workspace isn't held by it and keeps the project's own stops.
 
 **A project with its own rules** (like Titan Time) names its rules files in `workflow.rules`, and a
-run reads them before anything else; the gates are the suite's six in every project
+run reads them before anything else; the roles are the suite's seven in every project
 (`reference/run.md`). A run refuses while `.claude/mendix-project.json` still has settings the
 suite retired with the mirror; the workspace doctor lists them. Two more setup switches fit such a
 project: `--commit-via studio-pro` when a command-line commit would break its deploys, and

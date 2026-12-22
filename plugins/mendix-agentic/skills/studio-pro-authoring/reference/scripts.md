@@ -226,7 +226,7 @@ node ds-smoke.mjs --prefix ACT_
 
 The connection has no delete, move or rename. `restructure.mjs` (in the `autonomous` skill's `scripts/`)
 does all three through Studio Pro's model service, so the app must be open with the model service on
-(a `modelPort` in the workspace's `autonomous` settings). Writes need Gate 3 open, like every model write.
+(a `modelPort` in the workspace's `autonomous` settings). Writes need the build approved, like every model write.
 
 ```
 node <autonomous scripts>/restructure.mjs plan delete <target> [--replace-with Module.Doc]
@@ -239,7 +239,7 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
 `<target>` is a document (`Module.Name`), a module (`Module`) or a folder (`Module/Folder`).
 
 - **`plan` changes nothing.** It reads the whole model at once and prints what happens. Put that output
-  in the Gate 2 plan as printed. It lists:
+  in the plan file as printed. It lists:
   - **DELETED:** the target, and for a module or folder everything in it.
   - **DELETED ALONG WITH IT:** a flow, page or snippet that only the deleted things used. The same check
     then runs on what those used. A document marked "used" is never deleted this way.
@@ -276,7 +276,7 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   - **Before:** it error-checks every document it will edit (and what a move copies). If one already
     has errors, it refuses and changes nothing (exit 2): it couldn't tell those from errors it made.
     Fix them first. It also refuses (exit 2, nothing changed) a plan with STOP lines, a plan file that
-    was applied before (make a fresh plan), and a first write that is refused (Gate 3 closed).
+    was applied before (make a fresh plan), and a first write that is refused (the build not approved).
   - It goes in this order: copies (for a move), then the dependents' fixes, then the deletes. Nothing
     ever points at something that isn't there.
   - **After:** it reads the model back for anything still pointing at a gone or old name, and runs
@@ -397,7 +397,7 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
 ## Scheduled events: jobs.mjs
 
 The connection can't create, read or change a scheduled event. `jobs.mjs` (in the `autonomous` skill's
-`scripts/`) does, through the model service, like `restructure.mjs` (same setup; writes need Gate 3 open).
+`scripts/`) does, through the model service, like `restructure.mjs` (same setup; writes need the build approved).
 The flags are in `autonomous/reference/tools.md` (*Scheduled events*) and the script's header.
 
 ```

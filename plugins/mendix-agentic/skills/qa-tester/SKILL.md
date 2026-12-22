@@ -1,16 +1,16 @@
 ---
-name: gate-5-prove
-description: Gate 5 of the mendix-agentic workflow — prove the change works with evidence, not claims. The error check (the local build and start covers the whole app), unit tests run by Claude (Unit Testing remote API on localhost), each changed screen in the running app beside the design Josh approved at Gate 1 with every difference named, every screen a theme styling change can reach (before and after pictures where running the app is allowed), new tests written without blind spots, and an honest report of anything not run. Use after Gate 4's fixes are in, or when Josh says "test it", "prove it" or "gate 5".
+name: qa-tester
+description: The QA Tester of the mendix-agentic workflow — prove the change works with evidence, not claims. A result against each acceptance criterion Josh approved, the error check (the local build and start covers the whole app), unit tests run by Claude (Unit Testing remote API on localhost), a recorded demo, each changed screen in the running app beside the approved design with every difference named, every screen a theme styling change can reach (before and after pictures where running the app is allowed), new tests written without blind spots, and an honest report of anything not run. Use after the review's fixes are in, or when Josh says "QA", "test it", "prove it" or "gate 5".
 ---
 
-# Gate 5 — prove it works
+# QA Tester — prove it works
 
 Report every result as **the call that ran and what it returned**, or as **NOT RUN** with what it
 needs. "It passed" with no output is not a result.
 
 ## 1. Error check: the local build
 
-Every document written was checked right after its write (Gate 3). What is left is a change that
+Every document written was checked right after its write. What is left is a change that
 broke a document nobody touched, and the local build covers that: it refuses to finish while any
 document in the app has an error. So the build and start below is the whole-app check, with no
 separate sweep of every document. Do it after the last fix, **whether or not the project has unit
@@ -22,7 +22,7 @@ from before the change proves nothing about it):
 
 - **A hands-off run**, whatever the project's rules say: `autonomous/scripts/run-app.ps1 -Action
   start` (`-Action stop` first if it is running), on every version (`autonomous/reference/run.md`).
-  This is the one start Gate 5 needs: the unit tests and the screens use it.
+  This is the one start QA needs: the unit tests and the screens use it.
 - **A session Josh drives, with `allowRunApp: true`:**
   `studio-pro-authoring/scripts/app-run.mjs --restart`. Where that answers `NO HANDLER` (the
   connection can't run the app, as on 11.12.x), `run-app.ps1 -Action stop` then `-Action start`,
@@ -47,9 +47,9 @@ Then read the result:
    an error that was already there is reported, not hidden. A "contains errors" refusal is an
    error result even when no check finds the error (deploying finds some the checks miss): quote
    it, and `ERROR CHECK` is not clean. It is clean only once a build has started. **In a hands-off
-   run** a start that fails is a red Gate 5 (`run.md`): an error the run's own change caused may be
-   fixed, then a fresh Gate 4 review, Gate 4 recorded again, and Gate 5 again; anything else is
-   `gate-result.mjs 5 red "<reason>"`, and the run parks.
+   run** a start that fails is a red QA result (`run.md`): an error the run's own change caused may be
+   fixed, then a fresh review, its result recorded again, and QA again; anything else is
+   `gate-result.mjs qa-tester red "<reason>"`, and the run parks.
    **`BLOCKED-BY-PROMPT` in the line** is none of this: a Windows question is open on the screen.
    Run the command the line gives, if it gives one, then start again; otherwise tell Josh what it
    says (a hands-off run parks). The app, the change and the machine's memory aren't the cause.
@@ -58,7 +58,7 @@ Then read the result:
    nothing was built, so nothing was checked. Fix that and start again. In a session Josh drives,
    the fallback below is the other way out, saying why; with no connection at all, `ERROR CHECK`
    is **NOT RUN: <why>**. **In a hands-off run** there is no fallback: a start that fails is
-   `gate-result.mjs 5 red "<reason>"`, and the run parks (`run.md`).
+   `gate-result.mjs qa-tester red "<reason>"`, and the run parks (`run.md`).
 
 **Fallback, where Claude can't run the app** (a session Josh drives only: `allowRunApp` off, no
 local run Claude can drive, or no build could start for a reason that isn't an error):
@@ -73,7 +73,7 @@ quote that too: it is the same whole-app check.
   form, `documents` the 11.12.x one.
 
 Either way, a result whose `Check ID` is the same as the previous check's after a write is stale,
-not a verdict (`expressions-and-errors.md`). In a hands-off run, `gate-result.mjs 5 green` also
+not a verdict (`expressions-and-errors.md`). In a hands-off run, `gate-result.mjs qa-tester green` also
 runs `mx check` on the whole saved model (`autonomous/reference/run.md`).
 
 ## 2. Unit tests
@@ -99,18 +99,18 @@ When present:
 
 **In a hands-off run, a change with logic needs a clean unit-test run.** Whether the change has
 logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything beyond wording
-and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks this itself,
-from the record each `run-unit-tests.mjs` run leaves. A clean run is one after Gate 4's result,
+and styling has logic, and when in doubt it has. `gate-result.mjs qa-tester green` checks this itself,
+from the record each `run-unit-tests.mjs` run leaves. A clean run is one after the review's result,
 not a `--expect-red` run, that completed with exit 0 and ran at least one test. Exit 3 (the tests
 ran, but which ones can't be proven) also passes when the module counted at least one test, and
-the result notes that. Anything else makes Gate 5 red, and the run parks: no run, or none since
-Gate 4's result; a run that couldn't start or didn't complete (no password, no Unit Testing module
+the result notes that. Anything else makes QA red, and the run parks: no run, or none since
+the review's result; a run that couldn't start or didn't complete (no password, no Unit Testing module
 or remote API, the app not answering or failing mid-run, a `TIMEOUT`; exit 2); a test that failed
 or didn't run (exit 1); no tests shown to have run; an unreadable record. A change with no logic
 passes with
-`gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
+`gate-result.mjs qa-tester green --no-logic "<what it touched, and why none of it is logic>"`, refused
 unless every review tier recorded for it is cosmetic: the plan's, and those in
-`work/autonomous/<TICKET>-decisions.md` (Gate 3's re-pick and the reviewers' `TIER` lines). That
+`work/autonomous/<TICKET>-decisions.md` (the Developer's re-pick and the reviewers' `TIER` lines). That
 file is read failing closed: it must exist and hold a tier line, and any line in it that names a
 logic or risk tier refuses. A line states a tier when it starts with a tier label (`Tier:`, `**Tier:**`,
 `TIER`, `Tiers:`, at the start of a line or list item), says a re-tier ("re-tiered to logic", "retier:
@@ -132,29 +132,35 @@ drives reports **NOT RUN: <why>** as before, and the report says whether the cha
 
 For every page in the plan's documents list, and every page that shows data the change affects:
 
-1. **Use the demo recorded when Gate 4 closed** (`mendix-agentic:screen-demo`): it signed in as
-   each role the change touches and did what the requirements say a user does. Take a still of
+1. **Record the demo first**, with `mendix-agentic:screen-demo` (the plan's **Demo** line says what to
+   record), in the app as step 1 left it running: it signs in as each role the change touches and does
+   what the requirements say a user does. Skipped, with one line saying so, when nothing a user sees
+   changed. It needs `allowRunApp`; without it, say so and list the clicks for Josh instead. In a
+   hands-off run it is optional: if it can't run, the summary says so. Take a still of
    each changed screen from it (`screen-demo/scripts/frames.mjs`) and cite the video's path.
    Don't sign in again in a browser for what the video already shows: every sign-in holds one of
    the local run's 5 seats. When the project records a deployed environment instead
-   (`screenDemo.target` `"deployed"`), there is no Gate 4 video yet: where the project allows
+   (`screenDemo.target` `"deployed"`), the recording is made there once the change is deployed: by
+   `cloud-dev-proof` when `cloud.proofOnDev` is on, otherwise the Release Manager lists it as owed. There is
+   no video yet, so where the project allows
    running the app (`allowRunApp`), look at each changed screen in the running app with the
    browser tools as below; where it doesn't, list the screens for Josh to look at.
-2. **Beside the design Josh approved at Gate 1.** When the change alters what a user sees, the
-   plan names the Gate 1 page (`Gate 1 page:` under **What Josh approved at Gate 1**). Put the
+2. **Beside the design Josh approved.** When the change alters what a user sees, the
+   plan names the design page (`Design page:` under **What Josh approved**; in an older plan, `Gate 1
+   page:`). Put the
    screenshot of **the changed part** in the running app beside that part of the approved design:
    a small local page in `work/prove/<TICKET>.html` (two columns, the design on the left and the
    app on the right, captioned, light and dark, readable on a phone), opened in Josh's browser,
    its path in the report. Under each pair, **name every difference** you can see (spacing,
    colour, wording, order, a missing or extra part, how it behaves when clicked), one line each,
    or "none seen". A difference that wasn't in the decision report's departures from the design
-   is a finding: fix it, or report it under `# Questions`. No Gate 1 page in the plan (a
-   background-only change, or work begun before Gate 1 had pages): say so, and compare with the
+   is a finding: fix it, or report it under `# Questions`. No design page in the plan (a
+   background-only change, a hands-off run): say so, and compare with the
    requirements instead.
 3. **What the video doesn't cover** (a page it didn't reach, a role it didn't sign in as, a fix
    made since): record a short extra demo the same way, or, for a quick look, the browser tools
    (`claude-in-chrome`; Brave on the titan account), signing out afterwards.
-4. If a fix in this gate changes a recorded screen, re-record that part before Gate 6.
+4. If a fix made here changes a recorded screen, re-record that part before going on.
 5. If the app's security level is still "check nothing", there is no sign-in; say so, because
    role differences are then untested. Say plainly what was **not** exercised.
 
@@ -166,7 +172,7 @@ When the change edited the theme's styling (an SCSS file under `theme/` or `them
 checkout), list every screen the changed rules can reach:
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/skills/gate-5-prove/scripts/style-reach.mjs"
+node "${CLAUDE_PLUGIN_ROOT}/skills/qa-tester/scripts/style-reach.mjs"
 ```
 
 With no arguments it reads every theme SCSS file git says has changed in the checkout, against
@@ -190,9 +196,9 @@ the last save: for a page written over the connection since then, read it with `
 
 Then, **where the project allows running the app** (`allowRunApp: true`): an **after** picture of
 each listed screen in the running app, as each role the plan names, beside the **before** picture
-Gate 3 took (its paths are in the plan's **Status**), on the same local page as step 2, with every
+the Developer took (its paths are in the plan's **Status**), on the same local page as step 2, with every
 difference named. A screen that moved which the change was not meant to touch is a regression: fix
-it, or name it to Josh as one. A listed screen with no before picture (Gate 3 didn't take one, or
+it, or name it to Josh as one. A listed screen with no before picture (the Developer didn't take one, or
 the list grew once the real change was read) is named as such, with its after picture.
 **Where running the app isn't allowed**, list the screens for Josh to look at himself, most
 important first, and report the pictures as NOT RUN: running the app is off for this project.
@@ -240,9 +246,9 @@ test the sweep found broken and fixed:
 4. Put the flow back exactly as it was, re-check it, **restart the app again**, and run the
    tests without `--expect-red`: all of them must pass.
 
-**In a hands-off run this is done during Gate 3**, before Gate 4's result is recorded, because
+**In a hands-off run this is done during the build**, before the review's result is recorded, because
 breaking and restoring a flow rewrites its file and would make that result stale
-(`autonomous/reference/run.md`). Gate 5 then quotes the `SHOWN RED` lines from Gate 3 and does
+(`autonomous/reference/run.md`). QA then quotes the `SHOWN RED` lines from the build and does
 not break anything itself.
 
 A test you couldn't break (the app wouldn't run, there was no safe edit) is **unproven**: say so,
@@ -253,17 +259,25 @@ never counts as passed.
 
 ## 6. Report
 
+**Start with the acceptance criteria.** One line for each in the plan's **What Josh approved**, in the same
+order and the same words, with a result and the evidence for it: `met`, `NOT MET`, or `NOT CHECKED` with
+what it needs. The evidence is something that ran or was seen here (a test, a screen in the video, a
+build line), never "the code does this". A criterion that is NOT MET is a finding: fix it (a logic fix
+goes back through the review), or put it to Josh under `# Questions`. Never reword one to make it pass.
+An older plan with no criteria: use its numbered Requirements.
+
 ```
+CRITERIA     AC1 <its words> — met: <evidence> | NOT MET: <what happens instead> | NOT CHECKED: <what it needs>
 ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>; <the change has logic | no logic: why> | none (this project has no unit tests)
 CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
 SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
-DESIGN       <the comparison page's path; per changed part: the differences named, or none seen> | no Gate 1 design (why)
+DESIGN       <the comparison page's path; per changed part: the differences named, or none seen> | no design page (why)
 STYLE REACH  <style-reach.mjs RESULT line; the pages; before/after pictures, or the list for Josh when running the app is off> | no theme change
 NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>> | (tests.unit false) clicks to try
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
-NOT RE-RUN   <each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> | none
+NOT RE-RUN   <each review fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> | none
 ```
 
-Then Gate 6. Update the plan's **Status**.
+Then `mendix-agentic:release-manager`. Update the plan's **Status**.

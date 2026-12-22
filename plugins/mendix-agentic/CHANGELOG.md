@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.0.0 (2026-12-22)
+
+**What a project must do:** update its own rules files where they name a gate, from the list below. Until then the old names are still
+understood. Tickets already under way carry on.
+
+**The six numbered gates are now seven job roles (SPB-248, SPB-249, SPB-250)**
+
+| Old name | Role | Skill, before | Skill, now |
+|---|---|---|---|
+| Gate 1, the summary and questions | Project Manager | `gate-1-understand` | `project-manager` |
+| Gate 1, the design | UI/UX Designer, only when a screen changes | `gate-1-understand` | `ui-ux-designer` |
+| Gate 2 | Solution Architect | `gate-2-plan` | `solution-architect` |
+| Gate 3 | Developer | `gate-3-build` | `developer` |
+| Gate 4 | Code Reviewer | `gate-4-review` | `code-reviewer` |
+| Gate 5 | QA Tester | `gate-5-prove` | `qa-tester` |
+| Gate 6 | Release Manager | `gate-6-summary` | `release-manager` |
+
+- Saying "gate 1" to "gate 6" still starts the matching role. The old slash commands (`/mendix-agentic:gate-2-plan`) are gone.
+- **Two approvals where Gate 1 had one:** the Project Manager's page has the summary, the acceptance criteria and the questions; the
+  Designer's page has the designs. Each has its own approval. Reopening the first means the design is approved again too.
+- **Josh can answer and approve in one reply.** A page comes back only when an answer changes the work or he asks for a redraw.
+- **Acceptance criteria are approved at the start.** The plan copies them unchanged and the QA Tester reports a result for each.
+- **The demo video is recorded by the QA Tester**, no longer at the end of the review.
+- **Auto-approve is gone.** The plan always stops for Josh, a small change's too, unless the project leaves the stop out
+  (`workflow.skip: ["plan"]`, unchanged). A hands-off run still needs one approval, the plan's.
+
+**Work already under way**
+- An approved `work/gate-1/<TICKET>.json` still counts, as the summary and the design, also when it was approved with auto-approve; the plan
+  still stops. An unapproved one doesn't, and the session says how to carry on.
+- Plans with the old headings still work. A hands-off run's review and QA results from before this version are asked for again.
+- New pages and records are in `work/project-manager/` and `work/ui-ux-designer/`.
+
 ## 2.45.0 (2026-12-22)
 
 **What a project must do:** nothing. Once per machine, `windows-prompt.ps1 -Action rules` lists the Java and Node programs

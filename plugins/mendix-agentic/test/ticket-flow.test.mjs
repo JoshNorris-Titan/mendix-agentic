@@ -116,7 +116,7 @@ test("jira.postComments false: a Jira comment is refused by the hook, on any ser
   for (const v of ["false", 0, "no"]) assert.equal(hook(comment(), { jira: { postComments: v } }).permissionDecision, "deny", JSON.stringify(v));
 });
 
-test("jira.postComments false: reads (next-task, Gate 1) still pass; true, unset or null lets a clean comment through", () => {
+test("jira.postComments false: reads (next-task, the Project Manager) still pass; true, unset or null lets a clean comment through", () => {
   for (const t of ["getJiraIssue", "searchJiraIssuesUsingJql", "getAccessibleAtlassianResources", "getVisibleJiraProjects"])
     assert.equal(hook({ tool_name: `mcp__atlassian__${t}`, tool_input: { issueIdOrKey: "JJ-1", jql: "project = JJ" } }, NO_POST), null, t);
   assert.equal(hook(comment(), { jira: { postComments: true } }), null);
@@ -209,8 +209,8 @@ test("Jira reads are told apart by their leading verb, and skip both checks", ()
   assert.equal(hook({ tool_name: "mcp__mcp-atlassian__jira_create_issue", tool_input: { summary: "the draft" } }, WQ).permissionDecision, "deny");
 });
 
-test("gate-6-summary hands over the text to paste and makes no Jira write when jira.postComments is false", () => {
-  const md = fs.readFileSync(path.join(ROOT, "skills", "gate-6-summary", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+test("release-manager hands over the text to paste and makes no Jira write when jira.postComments is false", () => {
+  const md = fs.readFileSync(path.join(ROOT, "skills", "release-manager", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.match(md, /and `jira\.postComments` not `false`: add it as a comment/);
   assert.match(md, /Without one, or with `jira\.postComments: false`: give him the approved text in a fenced block to paste/);
   assert.match(md, /Make no Jira write at all/);

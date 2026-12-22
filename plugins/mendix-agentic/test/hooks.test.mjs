@@ -522,10 +522,10 @@ test("session start mentions parked plans", () => {
   const w = workspace();
   try {
     fs.mkdirSync(path.join(w.ws, "work", "plans"), { recursive: true });
-    fs.writeFileSync(path.join(w.ws, "work", "plans", "ORX-12.md"), "# ORX-12 — x\n\n**Status:** Gate 4, building · **Updated:** 2026-10-22\n");
+    fs.writeFileSync(path.join(w.ws, "work", "plans", "ORX-12.md"), "# ORX-12 — x\n\n**Status:** the Code Reviewer, building · **Updated:** 2026-10-22\n");
     fs.writeFileSync(path.join(w.ws, "work", "plans", "ORX-9.md"), "# ORX-9 — y\n\n**Status:** done · **Updated:** 2026-10-21\n");
     const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "startup" }), encoding: "utf8", env: { ...process.env, ...w.env } });
-    assert.match(r.stdout, /ORX-12\.md \(Gate 4, building\)/);
+    assert.match(r.stdout, /ORX-12\.md \(the Code Reviewer, building\)/);
     assert.doesNotMatch(r.stdout, /ORX-9/);
   } finally { w.done(); }
 });

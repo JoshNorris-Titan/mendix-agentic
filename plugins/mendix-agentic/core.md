@@ -9,22 +9,20 @@ Keep this under 5,000 characters (tested).
 2. **The project's own rules**: its instruction files, named in `workflow.rules` in
    `.claude/mendix-project.json` (default `CLAUDE.md`).
 3. **The project's settings**: the rest of `.claude/mendix-project.json`.
-4. **The suite's defaults**: its skills, gates and this core.
+4. **The suite's defaults**: its skills, roles and this core.
 
 Josh's global instructions apply everywhere too; the suite never overrides them.
 When the suite and a project disagree, follow the project and say so once.
 
 ## The safety floor
 
-These hold in every project. A project's rules can make them stricter, never looser. Only a named
-setting below loosens one, or Josh's word for that session only.
+A project's rules can make these stricter, never looser. Only a named setting below loosens one, or Josh's
+word for that session. The first four have no such setting.
 
-- **Destructive git needs Josh's OK** (reset, checkout, restore, clean, stash, switch). No setting
-  loosens this.
-- **A restore point is made before every model write.** No setting loosens this.
-- **A session can't finish while something it wrote hasn't passed the error check.** No setting
-  loosens this.
-- **Review agents can't write.** No setting loosens this.
+- **Destructive git needs Josh's OK** (reset, checkout, restore, clean, stash, switch).
+- **A restore point is made before every model write.**
+- **A session can't finish while something it wrote hasn't passed the error check.**
+- **Review agents can't write.**
 - **mxcli never writes the model.** No setting loosens it. Mendix's `mx` may (app shut)
 - **Claude calls `vc_commit` / `vc_push` directly only on 11.17+, after the suite's checks.** Elsewhere
   (11.12, 11.15, a hands-off run, a subagent) commits go through `vc.mjs` or the run's `commit.mjs`.
@@ -33,8 +31,7 @@ setting below loosens one, or Josh's word for that session only.
 - **Before the first model write, the connection is proven to be this checkout's app, and the
   checkout is proven current.**
 
-Run in the workspace, `node "<suite>/lib/settings.mjs" floor` lists the floor and the exceptions
-the project has in effect (`<suite>` is the mendix-agentic plugin's folder).
+`node "<suite>/lib/settings.mjs" floor` lists the floor and this project's exceptions (`<suite>`: this plugin's folder).
 
 ## Working in the app
 
@@ -58,17 +55,21 @@ the project has in effect (`<suite>` is the mendix-agentic plugin's folder).
 
 ## How work runs
 
-Work that changes something enters at Gate 1. The six gates are numbered the same in
-every project, each run by its skill (`mendix-agentic:gate-1-understand` to `gate-6-summary`):
-1 Understand (one page: summary, design, questions), 2 Plan, 3 Build, 4 Review, 5 Prove,
-6 Summary. Understand, Plan and Summary stop for Josh's approval; Build stops only for his
-review-level pick, then Review and Prove run on. "Auto-approve" with Gate 1's approval lets the
-plan and review level through, unless the plan finds something Gate 1 never mentioned
-(`gate-2-plan`). A project can leave out only the plan stop (`workflow.skip`); session start says so.
+Work that changes something goes through seven roles, each a skill (`mendix-agentic:project-manager`, ...):
 
-- Don't skip a step or start the next one while waiting. Josh can opt out ("skip
-  gates", "just do it", or naming a step) and work starts there. Questions stop at Gate 1: if
-  nothing needs changing, the explanation is the answer.
+- **Project Manager**: summary, acceptance criteria, questions. Stops for Josh.
+- **UI/UX Designer**: the design, only when a screen changes. Stops for Josh.
+- **Solution Architect**: the plan. Stops for Josh.
+- **Developer**: builds. Stops only for his review-level pick.
+- **Code Reviewer**, **QA Tester**: run on.
+- **Release Manager**: the summary. Stops for Josh.
+
+A project can leave out only the plan stop (`workflow.skip`); session start says so.
+
+**Old names, also in a project's rules:** Gate 1 = Project Manager then Designer, 2 = Architect,
+3 = Developer, 4 = Code Reviewer, 5 = QA, 6 = Release Manager. "Gate 1" starts the Project Manager.
+
+- Don't skip a role or start the next while waiting. Josh can opt out ("just do it", or naming a role). If nothing needs changing, the Project Manager's explanation is the answer.
 - While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`
   (blocked on anything else) or one finished line.
 - Subagents never launch subagents. Reviewers are read-only; builders write only the documents
@@ -79,7 +80,7 @@ plan and review level through, unless the plan finds something Gate 1 never ment
 ## Working style
 
 - **Quiet mode is the default.** No running commentary while working; finish with what changed
-  and the next steps. Gate deliverables still go out in full.
+  and the next steps. Each role's deliverable still goes out in full.
 - **One piece of work per session, usually.** A batch of small untracked tasks can share one;
   suggest a fresh session when the subject changes.
   After two failed corrections, restart with what was learned.

@@ -13,7 +13,7 @@ restore. Never ask Josh for a token with `mx:deployment:write`.
 
 The runbook is not a gated change: it touches nothing in the model. If it finds something that
 needs a model fix, that fix is a step in phase 1 and, when Josh wants Claude to make it, a new
-piece of work that enters at Gate 1.
+piece of work that starts with the Project Manager.
 
 ## Standing rules, every session
 

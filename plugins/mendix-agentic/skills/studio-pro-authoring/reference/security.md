@@ -53,7 +53,7 @@ Every rule on a stored entity follows all of these:
    of date" until Josh clicked Update security in the domain model editor, which no tool can do
    (seen on 11.15.0, Ameristar Orion X). Update security fills in exactly these missing
    entries, so sending them should make it unnecessary. **Unverified on 11.15:** until a run
-   proves it, if an error check (the domain model's, or the one that lists why Gate 5's
+   proves it, if an error check (the domain model's, or the one that lists why QA's
    build refused) still reports out-of-date entity access, park it as Josh's Update security step in Sitting B (the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app).
 
 ```json
@@ -192,7 +192,7 @@ since SPB-032: it retires instead). The helper prints them; park them in the pla
 After Josh says a step is done, run `access-rules.mjs check` on the same snapshot (exit 0).
 
 Giving more access (a new rule, a wider or removed XPath, more member or default rights, create or
-delete allowed, a role added) is a security change Josh approves in the plan (`gate-2-plan`).
+delete allowed, a role added) is a security change Josh approves in the plan (`solution-architect`).
 
 - Get access right the first time anyway: write the rule complete and minimal, then check it.
 - To shrink access, remove or narrow the rule itself, then check it.
@@ -216,7 +216,7 @@ through the suite, with an `autonomous.app` and `modelPort`). Add or remove modu
   end), then reads every user role back: the changed one must hold exactly the new list and every
   other one must be unchanged, or it exits 1 with `READ-BACK MISMATCH`.
 - Proven on 11.12.2, 11.12.6 and 11.15.0 (SPB-019, `tested-limits.md`). The Administrator and
-  anonymous user roles are changed like any other. Like every model write, it needs Gate 3 open.
+  anonymous user roles are changed like any other. Like every model write, it needs the build approved.
 - Studio Pro steps for a version where it isn't proven: App Explorer → App → Security → User roles
   → the role → Edit → tick or untick the module roles → OK.
 
@@ -244,7 +244,7 @@ The starter has no anonymous screens. The token-link add-on is the one exception
 
 Any rule on a stored entity for an anonymous role is a finding, constrained or not.
 
-## Review checklist (Gate 4)
+## Review checklist (Code Reviewer)
 
 Unconstrained rule; create or delete right; default member right not None; sensitive attribute
 readable; anonymous rule on stored data; page or flow called from the client without roles;

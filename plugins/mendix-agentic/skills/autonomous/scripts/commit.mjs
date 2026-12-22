@@ -2,15 +2,15 @@
 // Refuses, committing and pushing nothing, when the following hold. Only "nothing to commit" and a failed `mx check`
 // are found after Studio Pro has been closed (the default path), so those two refusals leave it closed:
 //   - the target branch isn't ticket/<id> (main included), or the checkout is on any branch but main or ticket/<id>
-//   - any gate is red: the approval (gate.mjs 3), Gates 4 and 5 as recorded in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json
-//     ({"4": "green", "5": "green"}, written when each gate passes), or `mx check` on the checkout
+//   - anything is red: the approval (gate.mjs developer), the review and QA as recorded in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json
+//     ({"code-reviewer": "green", "qa-tester": "green"}, written when each passes), or `mx check` on the checkout
 //   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
 //     *.spec.*; not a fixture, and not a moved spec) to its tests repo
 //   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it)
 //   - committing through Studio Pro's window (--via studio-pro on 11.12 and 11.15): a private constant with no value on
 //     this machine in the active run configuration (lib/private-constants.mjs, SPB-125), an error Studio Pro's commit
 //     refuses that mx check misses (on 11.17's commit over the connection, where that refusal is unproven: a note)
-//   - there is nothing to commit, or Gate 4 or 5 was recorded (gate-result.mjs) on files other than these
+//   - there is nothing to commit, or the review or QA was recorded (gate-result.mjs) on files other than these
 //     (Studio Pro closed or settled first)
 // Two ways to commit, after the same checks:
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
@@ -34,7 +34,7 @@ import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { runMx } from "../../../lib/mx-path.mjs";
 import { open as openVc, provenVersion, pushRefusal } from "../../../lib/vc-connection.mjs";
 import { fingerprint } from "./gate-result.mjs";
-import { notGreen } from "./gates-file.mjs";
+import { GATES, GATE_NAMES, notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
@@ -73,14 +73,14 @@ const head = git("rev-parse", "--abbrev-ref", "HEAD");
 if (viaStudioPro && head !== want) refuse(`Studio Pro commits to the branch it's on, and the checkout is on ${head}, not ${want}`);
 if (head !== "main" && head !== want) refuse(`the checkout is on ${head}; expected main (to branch from) or ${want}`);
 
-// every gate green
+// everything green
 const red = [];
-const approvals = checkGate(ticket, 3);
+const approvals = checkGate(ticket, "developer");
 if (!approvals.ok) red.push(`approvals: ${approvals.reason}`);
 const gatesFile = path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-gates.json`);
 const gates = fs.existsSync(gatesFile) ? JSON.parse(fs.readFileSync(gatesFile, "utf8")) : {};
 red.push(...notGreen(gates));
-if (red.length) refuse(`a gate is red:\n  ${red.join("\n  ")}`);
+if (red.length) refuse(`not everything is green:\n  ${red.join("\n  ")}`);
 if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote has no refs/notes/mx_metadata; Studio Pro couldn't merge or commit this later");
 // the commit message goes to the app's server: hold it to the project's outward-wording limits
 const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
@@ -111,10 +111,10 @@ if (viaStudioPro) {
   console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));
 }
 if (!git("status", "--porcelain")) refuse("nothing to commit");
-// Gates 4 and 5 must have passed on exactly these files: a result recorded before a later change doesn't count
+// The review and QA must have passed on exactly these files: a result recorded before a later change doesn't count
 const now = fingerprint();
-const stale = ["4", "5"].filter((g) => gates[`${g}_tree`] !== now);
-if (stale.length) refuse(`Gate ${stale.join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
+const stale = GATES.filter((g) => gates[`${g}_tree`] !== now);
+if (stale.length) refuse(`${stale.map((g) => GATE_NAMES[g]).join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
 if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
 if (cfg.mxFrom === "MENDIX_MX") console.log(`mx: ${MX} (from MENDIX_MX)`);
 const check = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);

@@ -441,7 +441,7 @@ test("an apply refused at its first write leaves no undoOutcome behind (it can b
   const { dir, m } = moduleScenario();
   const P = await makePlan(m, dir, { action: "delete", target: "A" });
   const remove = m.remove, ops = m.ops;
-  m.remove = m.ops = async () => { throw new Error("Gate 3 is closed"); };
+  m.remove = m.ops = async () => { throw new Error("the Developer is closed"); };
   await assert.rejects(applyChecked(m, P, dir, () => {}, checks()), /REFUSED at the first write/);
   assert.equal(P.undoOutcome, undefined);
   assert.equal(P.done, undefined);

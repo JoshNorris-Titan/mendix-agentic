@@ -31,7 +31,7 @@ Orion X, 2026-10-23: two rounds and a restart). The protocol below turns it into
 
 ### 1. Spec first
 The layout's widget tree, names, classes and render modes come from one place: the plan, built
-from the design Josh approved at Gate 1. Placeholder names
+from the design Josh approved. Placeholder names
 must not be Mendix reserved words: **`Context` is reserved** (use e.g. `TopbarEnd`); check any
 other generic word before it reaches Josh. If the plan uses a name Studio Pro will refuse,
 rename it in the plan (and for every page that fills it) first.

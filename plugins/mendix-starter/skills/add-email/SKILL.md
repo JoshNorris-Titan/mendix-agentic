@@ -9,7 +9,7 @@ The starter does not depend on email; this add-on is run when an app needs it.
 
 ## First: how email is sent (Josh decides, per app)
 
-The sending mechanism is **not decided for the starter**. Settle it at Gate 2 of the ticket that
+The sending mechanism is **not decided for the starter**. Settle it in the plan of the ticket that
 adds email, and record the choice in the plan's decision log and in `docs/email-catalog.md`.
 Check the current Mendix guidance first (Studio Pro's `send-email-common` skill over the
 connection, and the Marketplace page of each module), because it changes between versions.
@@ -32,8 +32,8 @@ and the tests) and send through the Send Email activity instead; mark the steps 
 3. **Welcome and password-reset emails** for local accounts: each carries a set-password link
    that is single-use, expires, and is stored only as a hash. No email ever carries a password.
 
-Gates apply: this is a risk-surface change (Marketplace modules, security, constants, a scheduled
-event). Run it as a ticket: Gate 1 (understand), then a Gate 2 plan at review level 4 or 5 with the plan
+The suite's roles apply: this is a risk-surface change (Marketplace modules, security, constants, a scheduled
+event). Run it as a ticket: the Project Manager first, then a plan at review level 4 or 5 with the plan
 critique, built from this skill.
 
 ## Before starting
@@ -115,7 +115,7 @@ Report each as passed, failed or not run, with the call and what it showed:
    entities, each with default None.
 3. **No password in any email**: the welcome and reset flows put only `LinkURL` and names into
    `Core.EmailData`; the account-creation flow no longer takes a typed password.
-4. **Unit tests pass** through the Unit Testing remote API (`gate-5-prove`).
+4. **Unit tests pass** through the Unit Testing remote API (`qa-tester`).
 5. **Local run** (allowRunApp): the app starts; opening `/p/set-password?token=wrong` as an
    anonymous visitor shows the invalid-link page.
 6. **Real email** (Josh, on the first Cloud environment with a mailbox): the welcome email arrives,
