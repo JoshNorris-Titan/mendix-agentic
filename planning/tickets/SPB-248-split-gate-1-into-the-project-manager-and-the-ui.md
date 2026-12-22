@@ -22,11 +22,12 @@ record and approval. See SPB-247 for the roles and what is decided.
 ## Acceptance criteria
 
 - [ ] The Project Manager's page carries the bug-or-feature label, summary, plain-language acceptance criteria and questions, and no designs.
-- [ ] When the work changes a screen, that page also asks the design level, with a recommendation; chat no longer does.
+- [ ] When the work changes a screen, the design level is still asked in chat, before the Project Manager's page.
+- [ ] Both pages offer approval together with the answers; a page comes back only when an answer changes the work or Josh asks for a redraw.
 - [ ] The Designer starts only after the Project Manager is approved, has its own page and rounds, and is skipped with one line when no screen changes.
 - [ ] The Project Manager's record says whether a screen changes. When it does, or doesn't say, model writes are refused until the design is approved too (tested).
 - [ ] Reopening the Project Manager after approval voids the design approval as well (tested).
-- [ ] Auto-approve given to the Project Manager lets the plan and review level through; the design still stops.
+- [ ] Neither page offers auto-approve.
 - [ ] Design levels 3 and 4 (`design-options`) deliver to the Designer's page.
 - [ ] A hands-off run still works on its one plan approval, with no design page.
 
@@ -58,7 +59,12 @@ hard-coded in `workflows/design-options.js` (line 65).
 
 **Other text that names the folder:** `design-options/SKILL.md` and its `workflow-args.md`, `autonomous/reference/tools.md`, and the plan and summary skills (the summary deletes the ticket's files, so it must clear both folders).
 
-**Prepared 2026-12-22, waiting for Josh's answers:** the Gate 1 page `planning/reviews/spb-248-gate-1.html`, with two sample pages
+**Prepared 2026-12-22, approved by Josh the same day:** the Gate 1 page `planning/reviews/spb-248-gate-1.html`, with two sample pages
 (`spb-248-sample-project-manager.html`, `spb-248-sample-ui-ux-designer.html`). Its questions also cover SPB-249 and SPB-250. Building still waits for SPB-192.
 Drafts in `planning/drafts/roles/`: `roles.md` (seven skill descriptions), `core.md` (core rules with the roles in, 4,953 characters; rebuild with
 `build-core-draft.mjs`), `branch-notes.md` (build in a separate worktree and push it by hand).
+
+**Gate 1 answers (Josh, 2026-12-22): approved.** Criteria with the Project Manager; design level stays in chat; auto-approve dropped completely (his comment);
+demo by QA; approve in the same reply as the answers; this approval covers SPB-248 to SPB-250, then proof before release. The Project Manager sample page still
+shows the design-level question and auto-approve; the build follows these answers, not the sample.
+The builder today refuses an approval while a question is open: change it to record the answers and the approval together.

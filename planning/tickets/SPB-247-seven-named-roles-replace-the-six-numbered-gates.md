@@ -24,7 +24,7 @@ UI/UX Designer stop separately; the names below; his non-Mendix repos use the ro
 |---|---|---|---|
 | Gate 1, first half | Project Manager | Plain-language summary, open questions, acceptance criteria | Yes |
 | Gate 1, second half | UI/UX Designer | True-to-life designs, reworked from his notes; skipped when no screen changes | Yes |
-| Gate 2 | Solution Architect | Technical plan, documents touched, risks | Yes, unless auto-approved |
+| Gate 2 | Solution Architect | Technical plan, documents touched, risks | Yes |
 | Gate 3 | Developer | Builds, reports the choices made | Review-level pick only |
 | Gate 4 | Code Reviewer | Fresh-context review, a verdict on every finding | No |
 | Gate 5 | QA Tester | Tests, screens beside the design, demo recording | No |
@@ -38,10 +38,12 @@ designs are drawn after the scope is settled.
 Order: SPB-248 → SPB-249 → SPB-250 → SPB-251 → SPB-252. The first waits for SPB-191 and SPB-192, which change the suite too. One
 release at the end, so no project sees half-renamed gates. About 120 plugin files outside the changelogs mention the gates (24 are tests).
 
-Proposed by Claude and shown to Josh, who didn't object; confirm at the first ticket's Gate 1:
+Decided by Josh at Gate 1 (2026-12-22, `planning/reviews/spb-248-gate-1.html`), except the last, which is Claude's:
 - Acceptance criteria move from the plan to the Project Manager; QA checks against them.
-- The design-level question moves from chat onto the Project Manager's page.
-- Auto-approve is given to the Project Manager and covers the plan and review level; designs still stop for Josh.
+- The design-level question stays in chat, asked before the Project Manager's page as today.
+- **Auto-approve is dropped completely.** The plan and the review-level pick always stop for Josh. Hands-off runs keep their one approval, and a project's `workflow.skip: ["plan"]` stays.
+- Josh can approve in the same reply as his answers. The page comes back only if an answer changes the work or he asks for a redraw.
+- One approval covers SPB-248 to SPB-250. Then proof goes to Josh before anything is released.
 - The demo recording moves from review to QA.
 - Helper agents keep their names. Renaming `model-reviewer` would cut it off from its saved memory in each project.
 

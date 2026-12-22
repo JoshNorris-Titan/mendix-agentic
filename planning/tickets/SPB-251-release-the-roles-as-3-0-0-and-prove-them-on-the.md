@@ -23,6 +23,8 @@ The roles ship together, as a major version because skill names change. See SPB-
 - [ ] On the throwaway, a visible change runs through all seven roles, and a background-only change skips the Designer.
 - [ ] On the throwaway, a ticket with an old approved Gate 1 record is finished under the new version.
 - [ ] A fresh no-context review of the diff is done and every finding settled.
+- [ ] Josh has seen the proof and approved the release.
+- [ ] The changelog says that auto-approve is gone.
 - [ ] The changelog says what a project gets and which wording in its own rules to update (old name to new name).
 - [ ] The starter plugin is released with it, requiring 3.x of the suite.
 - [ ] A proof copy on 2.x is offered 3.0.0 and updates to it.

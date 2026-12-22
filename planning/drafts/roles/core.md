@@ -64,9 +64,7 @@ Work that changes something goes through seven roles, each a skill (`mendix-agen
 - **Code Reviewer**, **QA Tester**: run on.
 - **Release Manager**: the summary. Stops for Josh.
 
-"Auto-approve" given to the Project Manager lets the plan and review level through, never the design, unless the
-plan finds something Josh hasn't seen (`solution-architect`). A project can leave out only the plan stop
-(`workflow.skip`). Old names: Gate 1 is the first two roles, Gates 2 to 6 the other five in order.
+A project can leave out only the plan stop (`workflow.skip`); session start says so. Old names: Gate 1 is the first two roles, Gates 2 to 6 the other five in order.
 
 - Don't skip a role or start the next while waiting. Josh can opt out ("just do it", or naming a role). If nothing needs changing, the Project Manager's explanation is the answer.
 - While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`

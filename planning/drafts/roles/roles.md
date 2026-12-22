@@ -2,11 +2,11 @@
 
 Drafts only. Each becomes the `description` of that role's skill, so it has to say what the role does and which words start it.
 
-**project-manager** — The first role in the mendix-agentic workflow. Before anything is touched, say back what the work will change in plain language with zero technical detail, write the acceptance criteria the same way, and ask the open questions, all on one local page rebuilt from Josh's answers until he approves. When a screen changes, that page also asks the design level. Use when a piece of work starts (a ticket key, "take my next ticket", a change described in prose, a bug report), or when Josh says "project manager" or "gate 1".
+**project-manager** — The first role in the mendix-agentic workflow. Before anything is touched, say back what the work will change in plain language with zero technical detail, write the acceptance criteria the same way, and ask the open questions, all on one local page rebuilt from Josh's answers until he approves. When a screen changes, ask the design level in chat first. Use when a piece of work starts (a ticket key, "take my next ticket", a change described in prose, a bug report), or when Josh says "project manager" or "gate 1".
 
 **ui-ux-designer** — The second role, only when the work changes what a user sees. Once the Project Manager is approved, draw the part of the screen that changes, true to the running app, at the level Josh picked, on its own local page, and rework it from his notes until he approves. Use after the Project Manager's approval, or when Josh says "designer", "design it" or "show me the design".
 
-**solution-architect** — Writes the technical plan to a file: requirements, what gets touched, approach, decisions, risks, how each acceptance criterion will be checked, and the review level. Risky plans get a fresh critique first. Stops for Josh, or goes on when he said "auto-approve" and nothing new turned up. Use once the Project Manager (and the Designer, when a screen changes) is approved, or when Josh says "architect", "plan it" or "gate 2".
+**solution-architect** — Writes the technical plan to a file: requirements, what gets touched, approach, decisions, risks, how each acceptance criterion will be checked, and the review level. Risky plans get a fresh critique first. Always stops for Josh. Use once the Project Manager (and the Designer, when a screen changes) is approved, or when Josh says "architect", "plan it" or "gate 2".
 
 **developer** — Builds the approved plan and design in the app, reports every choice the build forced, speaks only when blocked, and recommends a review level from what was built. Use once the plan is approved, or when Josh says "developer", "build it" or "gate 3".
 

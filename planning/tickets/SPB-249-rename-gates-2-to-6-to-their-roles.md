@@ -25,6 +25,7 @@ Renames plan, build, review, prove and summary to `solution-architect`, `develop
 - [ ] The plan copies the approved acceptance criteria in unchanged, and QA reports a result against each one.
 - [ ] The demo is recorded by QA, not at the end of review.
 - [ ] `gate-result.mjs` and `gate.mjs` take role names in place of numbers.
+- [ ] Auto-approve is gone from every skill, page, message and test. The plan and the review-level pick always stop in a session Josh drives.
 - [ ] Leaving out the plan stop (`workflow.skip`) still works.
 - [ ] A search of the live plugin files finds no numbered gates except in the changelogs and the old-name handling of SPB-250.
 - [ ] Both plugins' tests pass.

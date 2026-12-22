@@ -22,6 +22,7 @@ the old headings. Without this, updating mid-ticket would lose an approval and b
 ## Acceptance criteria
 
 - [ ] An approved old Gate 1 record still counts as approval of both the summary and its design (tested with a design and without).
+- [ ] An old record approved with auto-approve counts as approved, and the plan still stops for Josh (tested).
 - [ ] An unapproved old record doesn't count, and the session says how to carry on under the new roles (tested).
 - [ ] When a ticket has both an old and a new record, the new one wins (tested).
 - [ ] A plan file with the old headings can be built, reviewed, proven and summarised.

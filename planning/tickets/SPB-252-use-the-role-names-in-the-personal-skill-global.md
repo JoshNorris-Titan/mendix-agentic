@@ -25,6 +25,7 @@ get the Project Manager for now. See SPB-247.
 - [ ] In a Mendix workspace the suite's Project Manager is used, not the personal one.
 - [ ] The global instructions and the personal skills that mention gates (`address-comments`, `autonomous-session`, `github-updates`) use the role names.
 - [ ] This repo's `CLAUDE.md`, `planning/PLAN.md` and its own skills use the role names.
+- [ ] This repo's `CLAUDE.md` and the other instructions no longer mention auto-approve.
 - [ ] The change is on every machine and account that has the personal skill; list each in Notes.
 - [ ] Non-Mendix repos whose instructions mention gates are listed and updated.
 
