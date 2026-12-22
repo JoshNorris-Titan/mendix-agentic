@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.42.0 (2026-12-22)
+
+**What a project must do:** nothing. The log starts by itself with the first failure.
+
+**A failure log per project (SPB-193)**
+- **What it does:** each project now remembers what failed over the Studio Pro connection and how often, so the next
+  session doesn't lose the same time again. It records a call that failed, one that timed out (its own kind: a timed-out
+  write can still have landed), a normal answer whose text says it failed (a refused create or update on 11.12, a failed
+  command in an 11.17 script), and a call one of the suite's hooks refused. The same failure again raises its count.
+- **Session start** shows up to three that keep coming back (three times or more, in two sessions or more, in the last 30
+  days), with the way round where one is known.
+- **By hand:** `node <suite>/lib/failures.mjs` lists the most frequent; `note <id> "<workaround>"` adds what gets round
+  one; `forget <id>` drops one.
+- **Where:** `.claude/state/failures.json` in the workspace, never in git, at most 150 failures and 100 KB.
+- **What it keeps of an error:** its first line, and only words from a fixed list of ordinary error words
+  (`lib/failure-words.mjs`), Mendix type names, error codes and tool parameter names. Every other word is `…` and every
+  number `N`. Known limit: a value that is itself an ordinary error word ("open") stays. A `note` is kept as written.
+- **It is advice only.** No hook reads it to decide anything. Connection calls are logged in the background; logging a
+  hook's refusal added about 15 ms on studio-box-2, and waits at most 150 ms when another session is writing the log.
+- **Not logged:** a question to Josh, the end-of-turn error-check gate, an error check that lists errors, a call Josh
+  interrupted, and what a file read returned.
+- Proven on the throwaway (Studio Pro 11.12.6) in real sessions: a refused create, a refused update, a timed-out read and
+  a hook's refusal, each repeated. The 11.17 script answers and the 11.17 commit and push answers are covered by tests
+  only. No timed-out write was tried live.
+
 ## 2.41.0 (2026-12-21)
 
 **What a project must do:** nothing in the project. Three things to know:

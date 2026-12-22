@@ -567,8 +567,8 @@ node "<suite>/lib/failures.mjs" forget <id>                fixed, or no longer t
 - **What isn't:** a question to Josh, the end-of-turn error-check gate, an error check that lists errors, a call Josh
   interrupted, and what a file read returned.
 - **What is kept of the error:** its first line, and only words from a fixed list of ordinary error words
-  (`lib/failure-words.mjs`), Mendix type names (`Queues$Queue`), error codes, and the name of a property or parameter where
-  the message calls it one. Every other word is `…` and every number `N`, so a name, value, path or secret isn't kept. Known
+  (`lib/failure-words.mjs`), Mendix type names (`Queues$Queue`), error codes, and tool
+  parameter names made of those words (`documentName`). Every other word is `…` and every number `N`, so a name, value, path or secret isn't kept. Known
   limit: a value that is itself an ordinary error word ("open", "missing") stays. A `note` is kept as written: put no app data in it.
 - **Where:** `.claude/state/failures.json`, at most 150 failures and 100 KB; the least useful go first.
 - **Session start** shows up to three that came up three times or more, in two sessions or more, in the last 30 days.

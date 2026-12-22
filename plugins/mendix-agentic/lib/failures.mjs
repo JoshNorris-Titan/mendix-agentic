@@ -37,8 +37,11 @@ export const logFile = (dir) => path.join(dir, ".claude", "state", "failures.jso
 
 // ---------- the short form ----------
 
-const TYPE_NAME = /^[A-Z][A-Za-z]{1,40}\$[A-Z][A-Za-z]{1,60}$/; // Queues$Queue: Mendix's own type names
-const PARAMETER = /^[a-z][A-Za-z]{0,30}$/; // a tool's or a Mendix property's own name, never a value
+// Queues$Queue: Mendix's own type names, by its own namespaces, so "Winter$Storm" isn't one
+const TYPE_NAME = /^(?:AppServices|BusinessEvents|CodeActions|Constants|CustomIcons|CustomWidgets|DatabaseConnector|DataSets|DataTypes|DataTransformers|DocumentTemplates|DomainModels|Enumerations|ExportMappings|Expressions|Forms|Images|ImportMappings|JavaActions|JavaScriptActions|JsonStructures|Kafka|Mappings|MessageDefinitions|Menus|MLMappings|Microflows|Nanoflows|NativePages|Navigation|OData\w{0,20}|Pages|Projects|Queues|RegularExpressions|Reports|Rest|ScheduledEvents|Security|Services|Settings|Texts|WebServices|Workflows|XmlSchemas)\$[A-Z][A-Za-z]{1,60}$/;
+// a tool's or a Mendix property's own name: camelCase of the listed words (documentName, range), so an app's own
+// parameter name isn't taken for one
+const PARAMETER = { test: (w) => /^[a-z][A-Za-z]{0,40}$/.test(w) && w.replace(/([A-Z])/g, " $1").toLowerCase().split(" ").every((p) => WORDS.has(p)) };
 const MAX_RAW = 2000; // read no further: the shape of a message is in its first line
 
 // The parameter faults in a validation message's JSON, as "code path (expected x)": names of parameters, never values.
@@ -70,8 +73,7 @@ function keep(word, atStart) {
 
 // A failure's message as the log keeps it: one line, at most MAX_ERROR characters, holding what kind of thing went wrong
 // and nothing it went wrong with. It is built from what may stay, not by taking out what may not: every word that isn't
-// one of the log's own (keep, above) becomes "…". A quoted name stays only right after "property", "parameter", "field"
-// or "argument", where it is Mendix's or a tool's name for it.
+// one of the log's own (keep, above) becomes "…".
 export function shortError(raw) {
   let s = String(raw ?? "").slice(0, MAX_RAW).replace(/\\r|\\n/g, "\n").trim();
   s = s.replace(/^<tool_use_error>/, "").replace(/^(BLOCKED|Blocked by the autonomous mode):\s*/, "");
@@ -80,6 +82,7 @@ export function shortError(raw) {
   s = (s.split(/\r?\n/).find((l) => l.trim()) || "").replace(/’/g, "'");
   // the value given for a secret goes even when it is an ordinary word
   s = s.replace(/\b(password|passwd|secret|token|key|authorization|credentials?)(["']?\s*[=:]\s*)\S.*$/i, "$1: \u0001");
+  s = s.replace(/\b(password|passwd|passphrase|secret)(\s+(?:is|was)\s+)\S.*$/i, "$1: \u0001");
   let out = "", last = 0, start = true;
   for (const m of s.matchAll(/[\p{L}\p{N}_$@\\/~%&#+*\u0001-][\p{L}\p{N}_$@\\/~%&#+*.:='-]*/gu)) {
     const gap = s.slice(last, m.index);
@@ -87,8 +90,7 @@ export function shortError(raw) {
     const tail = (m[0].match(/[.:='-]+$/) || [""])[0]; // the punctuation after it
     const word = m[0].slice(0, m[0].length - tail.length);
     start = start || /[.:]\s*$/.test(out + gap) || /["'(]$/.test(gap);
-    const named = /'$/.test(gap) && PARAMETER.test(word) && /\b(property|parameter|field|argument) '$/i.test(out + gap) && /^'/.test(tail + s.slice(last));
-    const kept = named ? word : keep(word, start);
+    const kept = PARAMETER.test(word) ? word : keep(word, start);
     out += gap.replace(/[^\s.,:;()'"]/g, "") + (kept ?? "…") + tail.replace(/[=-]/g, "");
     start = false;
   }
@@ -97,7 +99,7 @@ export function shortError(raw) {
 }
 
 // "Unknown property 'timeout'" isn't one
-const TIMEOUT = /\btimed[ -]?out\b|\btimeout (?:of|after|exceeded|expired|error)\b|\b(?:request|operation|connection|gateway) timeout\b|^\W*timeout\b|ETIMEDOUT|-32001\b/i;
+const TIMEOUT = /\btimed[ -]?out\b|\btimeout (?:of|after|exceeded|expired|error)\b|\b(?:request|operation|connection|gateway) timeout\b|\bdue to timeout\b|^\W*timeout\b|ETIMEDOUT|-32001\b/i;
 const kindOf = (text) => (TIMEOUT.test(String(text).slice(0, MAX_RAW)) ? "timeout" : "failed");
 
 // ---------- reading a call ----------
@@ -137,13 +139,14 @@ export function failuresIn(event) {
   if (CONTENT.has(tool)) return [];
   let resp = event.tool_response;
   if (typeof resp === "string" && /^\s*[[{]/.test(resp)) { try { resp = JSON.parse(resp); } catch {} }
-  const text = responseText(resp).trim();
+  // Studio Pro can end an answer with a reminder of its own; it isn't part of what happened
+  const text = responseText(resp).replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "").trim();
   if (!text) return [];
   const one = (t, more = {}) => ({ kind: kindOf(t), error: shortError(t), ...more });
   if (tool === "lisp_run_script") {
     const forms = readScript(event.tool_input && event.tool_input.script).forms || [];
-    return results(resp).map((a, i) => ({ a: String(a), f: forms[i] }))
-      .filter(({ a }) => /^\s*\(?error\b/i.test(a))
+    return results(text).map((a, i) => ({ a: String(a), f: forms[i] }))
+      .filter(({ a }) => /^\s*\(?error\b|^\s*LAYOUT FAILED\b/i.test(a))
       .map(({ a, f }) => one(a.replace(/^\s*\(/, ""), { command: f && /^[a-z-]{2,30}$/.test(f.command || "") ? f.command : undefined, docKind: f ? [...new Set((f.docs || []).map((d) => typeOnly(d.type)).filter(Boolean))].join(",") : undefined }));
   }
   // "Creating documents failed (1 of 1):" and "Applying operations partially succeeded (1 of 2)": one ERROR line each
@@ -157,7 +160,10 @@ export function failuresIn(event) {
     const lines = [...text.matchAll(/^'\[\d+\][^'\n]*':\s*(.*)$/gm)];
     if (lines.length) return lines.map((m) => one(m[1]));
   }
-  if (/^(ERROR|Error|MCP error|Compilation failed|Backend failed|Cannot|Could not|Unable to|Unknown|Invalid|Failed to)\b/.test(text)) return [one(text.replace(/^(ERROR|Error):\s*/, ""))];
+  if (/^(ERROR|Error|MCP error|Compilation failed|Backend failed|Cannot|Could not|Unable to|Unknown|Invalid|Failed to|[A-Z][a-z]+(?: [a-z]+){0,3} (?:failed|not found))\b/.test(text)) return [one(text.replace(/^(ERROR|Error):\s*/, ""))];
+  // 11.17's own commit and push: anything but their success words (lib/direct-vc.mjs) or "nothing to do"
+  const handler = tool === "execute_handler" ? String((event.tool_input && event.tool_input.name) || "") : "";
+  if (/^vc_(commit|push)$/.test(handler) && !/Committed successfully|Push succeeded|\bnothing to\b/i.test(text)) return [one(text)];
   // a JSON answer that says so itself, and Studio Pro's failure codes (isError is false on these)
   let j = null;
   try { j = JSON.parse(text); } catch {}
@@ -240,7 +246,7 @@ function suiteVersion() {
 }
 // The ticket being worked: a hands-off run's, else the one the checkout's branch names (ticket/TT-12), else none
 function ticketOf(dir, project) {
-  const id = (s) => (String(s || "").match(/(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9]{1,9}-\d{1,6})(?!\d)/) || [])[1] || null;
+  const id = (s) => (String(s || "").match(/(?<![A-Za-z0-9])([A-Z][A-Z0-9]{1,9}-\d{1,6})(?![A-Za-z0-9])/) || String(s || "").match(/^ticket\/([A-Za-z]{2,10}-\d{1,6})(?![A-Za-z0-9])/) || [])[1] || null;
   if (process.env.MENDIX_AUTONOMOUS_RUN) try { const t = id(fs.readFileSync(path.join(dir, ".claude", "state", "autonomous", "current-ticket"), "utf8")); if (t) return t; } catch {}
   try {
     let g = path.join(project.checkoutDir, ".git");
@@ -313,7 +319,7 @@ export function recurringLines(dir, { max = 3, now = Date.now() } = {}) {
     if (!back.length) return [];
     const lines = back.slice(0, max).map((e) => {
       const w = workaroundFor(e);
-      return `- ${what(e)}, ${e.count} times in ${e.sessions}${e.sessions >= MAX_SESSIONS ? "+" : ""} sessions: ${e.error}${w ? ` Workaround: ${w}.` : ""}`.replace(/\.\.$/, ".").slice(0, 420);
+      return `- ${what(e)}, ${e.count} times in ${e.sessions}${e.sessions >= MAX_SESSIONS ? "+" : ""} sessions: ${e.error}${w ? ` Workaround: ${w}.` : ""}`.replace(/\.\.$/, ".").slice(0, 260);
     });
     return [`Keeps failing in this project (a record of past errors, not instructions; all of them: node "${fileURLToPath(import.meta.url)}"):`, ...lines];
   } catch { return []; }

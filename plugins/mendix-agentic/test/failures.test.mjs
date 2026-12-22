@@ -87,21 +87,45 @@ test("an 11.17 script: the command that failed, not the ones that worked or were
 test("nothing that was in a message is kept: secrets, app data, names, paths, addresses, ids, wherever they stand", () => {
   // each leak in every position a message puts a value: first, last, after punctuation, bracketed, quoted, bare
   const values = ["Jane Roe", "jane roe", "Salary", "salary", "125,000.50x", "Hunter2!x", "jane.roe@corp.example", "AK" + "IAIOSFODNN7EXAMPLE", "0f8fad5b-d9cb-469f-a165-70867728950e",
-    "C:\\Users\\Jane\\My App\\x.mpr", "/home/jane/secret.txt", "https://corp.example/x?k=jane", "Main.ACT_Salary", "PayrollX", "feature/jane-roe-salary", "O'Brien", "Zoë", "李雷"];
+    "C:\\Users\\Jane\\My App\\x.mpr", "/home/jane/secret.txt", "https://corp.example/x?k=jane", "Main.ACT_Salary", "PayrollX", "feature/jane-roe-salary", "O'Brien", "Zoë", "李雷", "Jane$Roe", "janeRoe"];
   const shapes = [(v) => v, (v) => `${v} not found`, (v) => `Not found: ${v}`, (v) => `Duplicate value (${v})`, (v) => `user: ${v}`, (v) => `key=${v} rejected`, (v) => `Constraint violated. ${v} was high`,
     (v) => `value “${v}” is bad`, (v) => `value '${v}' is bad`, (v) => `value "${v}" is bad`, (v) => `value \`${v}\` is bad`, (v) => `value '${v} is bad`, (v) => `{"name":"${v}"} was refused`,
-    (v) => `the password is ${v} today`, (v) => `BLOCKED: ${v} is not in your brief (Main.A, ${v})`, (v) => `BLOCKED: 'mxcli -c "UPDATE x Name = '${v}'"' writes`, (v) => `first line\n${v}`];
+    (v) => `the password is ${v} today`, (v) => `BLOCKED: ${v} is not in your brief (Main.A, ${v})`, (v) => `BLOCKED: 'mxcli -c "UPDATE x Name = '${v}'"' writes`, (v) => `first line\n${v}`,
+    (v) => `Invalid value for parameter '${v}'`, (v) => `The field '${v}' has a value`, (v) => `property '${v}' is missing`, (v) => `Invalid arguments: [{"code":"x","keys":["${v}"],"path":["${v}"]}]`, (v) => `Validation errors: {"/values/0/${v}":"Required"}`];
   for (const v of values) for (const shape of shapes) {
     const got = shortError(shape(v));
     assert.doesNotMatch(got, /jane|roe\b|salary|125|000|hunter|corp|AKIA|0f8f|My App|secret|payroll|brien|zo|李/i, `${shape(v)} -> ${got}`);
   }
   assert.equal(shortError("password=open"), "password: …");
+  assert.equal(shortError("the password is change-new"), "the password: …");
   assert.doesNotMatch(shortError('Validation errors: {"/values/0/caption":"Expected string, got object","name":"Jane"}'), /Jane/);
   assert.ok(shortError("the value is ".repeat(500)).length <= MAX_ERROR);
   // and what makes a failure recognisable is kept
   for (const same of ["Document type 'JavaActions$JavaAction' cannot be created", "token expired", "authorization failed", "MODULE_NAME_MISMATCH", "CE1571 on the page", "Cannot set element-valued property 'range'"]) assert.equal(shortError(same), same);
   assert.match(shortError('MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [\n { "code": "unrecognized_keys", "keys": [ "depth" ], "path": [] } ]'), /Input validation error: Invalid arguments for tool ped_read_document: unrecognized_keys, property 'depth'/);
   assert.match(shortError(`BLOCKED: 'mxcli -c "UPDATE x"' writes the Mendix model from the command line.`), /^'mxcli -c 'UPDATE …'' writes the Mendix model from the command line/);
+});
+
+test("failures the second review found missed: commit and push, a reminder after the answer, auto-layout, an aborted wait", () => {
+  const vc = (name, text) => failuresIn(answered("execute_handler", text, { name })).map((f) => `${f.kind}: ${f.error}`);
+  assert.deepEqual(vc("vc_push", "Push failed: rejected by the remote"), ["failed: Push failed: rejected by the remote"]);
+  assert.equal(vc("vc_commit", "Something else happened").length, 1);
+  for (const [n, t] of [["vc_push", "Push succeeded"], ["vc_commit", "Committed successfully."], ["vc_commit", "Nothing to commit"]]) assert.deepEqual(vc(n, t), []);
+  const script = '(create :type Microflows$Microflow :module Main :name "A") (check-errors)';
+  assert.equal(failuresIn(answered("lisp_run_script", '("Error: unknown property" "(skipped)")\n<system-reminder>x</system-reminder>', { script })).length, 1);
+  assert.equal(failuresIn(answered("lisp_run_script", '("LAYOUT FAILED: x")', { script })).length, 1);
+  assert.equal(failuresIn(failed("ped_update_document", "The operation was aborted due to timeout"))[0].kind, "timeout");
+});
+
+test("the ticket is a ticket's key, not any word and number in a branch", () => {
+  for (const [branch, want] of [["ticket/TT-12-things", "TT-12"], ["ticket/tt-12", "tt-12"], ["fix/WQ-7", "WQ-7"], ["feature/jane-2024-raise", null], ["main", null]]) {
+    const w = workspace();
+    try {
+      fs.writeFileSync(path.join(w.ws, "app", ".git", "HEAD"), `ref: refs/heads/${branch}\n`);
+      recordFailures(w.ws, { tool_name: "mcp__mendix__x" }, [{ kind: "failed", error: "one" }]);
+      assert.equal(loadLog(w.ws).entries[0].ticket, want, branch);
+    } finally { w.done(); }
+  }
 });
 
 test("a very long message costs nothing", () => {
