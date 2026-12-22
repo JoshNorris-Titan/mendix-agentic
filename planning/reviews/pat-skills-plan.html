@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan: skills for the Mendix Portal</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:880px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag,.small{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.1rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}li{margin:6px 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+code{font:.86em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+textarea{width:100%;box-sizing:border-box;min-height:80px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+summary{cursor:pointer;font-weight:600}#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Skills for everything a token can do in the Mendix Portal</h1>
+<div class="tag">Plan · 2026-12-22 · Nothing is built, and no tickets are filed yet</div>
+
+<section><h2>The plan in short</h2>
+<p>Six new skills, sorted by the job you'd ask for, all using one shared connection to Mendix. Claude could then deploy, change settings, handle backups and manage the team, where today it can only look.</p>
+<p>Two things to know first:</p>
+<ul>
+<li><b>A token can't be limited to one project.</b> It acts as the person who made it, on every app that person can open, and it doesn't expire. You choose what kinds of action it allows, not which app. Question 2 is about this.</li>
+<li><b>This reverses a rule in the suite.</b> The cloud skills are read-only on purpose, and one says never to ask you for a token that can deploy. That rule would be replaced by the ones below.</li>
+</ul></section>
+
+<section><h2>The six skills</h2><div class="wrap"><table>
+<tr><th>Skill</th><th>What you could ask for</th><th>Size</th></tr>
+<tr><td><b>portal-access</b></td><td>Store a project's token, encrypted. Show what it can and can't do, and what is missing.</td><td>M</td></tr>
+<tr><td><b>cloud-deploy</b></td><td>Build a package from a commit, back up, deploy, restart, and check it came up. Put the previous package back. Run a Mendix pipeline and follow it.</td><td>L</td></tr>
+<tr><td><b>cloud-environment</b></td><td>Change constants, scheduled events and runtime settings. Start, stop, scale and tag an environment. Manage webhooks. Keep the project's environment register in step.</td><td>M</td></tr>
+<tr><td><b>cloud-backups</b></td><td>List, make, download and delete backups. Restore one, also into another environment. Empty an environment.</td><td>M</td></tr>
+<tr><td><b>portal-project</b></td><td>Add and remove team members, change roles and environment permissions, change the technical contact. Create a project. Read app feedback and turn it into tickets. Work with Mendix epics and stories.</td><td>L</td></tr>
+<tr><td><b>portal-company</b></td><td>Audit logs, project categories, Maia limits, company certificates, the Catalog, deactivating a user. Most of these need a Mendix Admin.</td><td>M</td></tr>
+</table></div>
+<p>The existing skills stay: check-logs, release-runbook, deployment-summary and cloud-dev-proof keep their read-only token. marketplace-update gains publishing a new release of a component you already own.</p></section>
+
+<section><h2>How it stays safe</h2>
+<ul>
+<li><b>A fixed list of actions.</b> Skills can only run actions on the shared connection's list, each marked with how risky it is. There is no "send any request".</li>
+<li><b>Locked to the project's own app.</b> The connection refuses any app other than the one in the project's settings. This stops mistakes. It isn't a wall, because the token itself still works elsewhere.</li>
+<li><b>Show, then do.</b> A risky action first prints exactly what will change. Only that exact change can then be run, after your yes.</li>
+<li><b>Backup first</b> before a Production deploy, a restore or emptying an environment. If the backup fails, it stops.</li>
+<li><b>Check afterwards.</b> It reads the result back from Mendix instead of trusting "OK", and keeps a log of every change without secret values.</li>
+<li><b>Hands-off runs stay read-only.</b></li>
+</ul>
+<p><b>Mendix has its own lock on Production.</b> Its token access skips the second sign-in step, so Mendix turns it off for Production by default, per person. Leave it off until you want it: unlike our checks, Mendix enforces that one.</p>
+<p>I'd build our own connection rather than use Mendix's ready-made one for AI assistants. Theirs can't upload packages, allows 60 requests a minute, and has none of the stops above.</p></section>
+
+<section><h2>What each project would get</h2><div class="wrap"><table>
+<tr><th>Project</th><th>Hosting, from its settings</th><th>Result</th></tr>
+<tr><td>Titan Time</td><td>Mendix Cloud, several environments</td><td>Everything, subject to your permissions</td></tr>
+<tr><td>Talon Scheduler, Ameristar Orion X</td><td>Free apps</td><td>Building also deploys, and project and team work applies. Mendix's docs rule out settings, logs, start/stop and scaling by token for free apps. They don't say about backups.</td></tr>
+<tr><td>WebCoQuote, Purchasing</td><td>No cloud details recorded</td><td>Unknown until we know where they run</td></tr>
+<tr><td>Brookfield, DataConnect</td><td>Not at the usual path on this machine</td><td>Not checked</td></tr>
+</table></div></section>
+
+<section><h2>What a token can't do</h2>
+<p>Mendix's docs say these stay manual: setting environment variables, uploading a backup file, certificates on a single app, and the first publication of a new Marketplace component.</p>
+<p>I also found no documented way to design a pipeline (only run one), set up custom domains, or read metrics and alerts. Those would need the Portal in your browser.</p></section>
+
+<section><h2>Order of work</h2>
+<ol>
+<li><b>Connection and portal-access.</b> Start with a short trial of every read action, to see where Mendix's docs are wrong. Replace the old read-only rule.</li>
+<li><b>cloud-deploy</b>, tried on a new throwaway free app, then on Titan Time's Development environment with your yes.</li>
+<li><b>cloud-backups</b>, then <b>cloud-environment</b>. Both need a licensed app, so they are also tried on Titan Time Development. Restoring and emptying need an agreed moment, since they replace its data.</li>
+<li><b>portal-project</b>, including creating the Mendix project when starting a new app.</li>
+<li><b>portal-company</b> and Marketplace publishing, only the parts you'd use.</li>
+</ol>
+<p>Each step is its own ticket and suite release. SPB-191 is still in progress, so this starts after it. The planned renaming of the gates (SPB-247 to 251) edits some of the same skill files, so the two shouldn't run at once.</p>
+<p>Not planned: Mendix on Kubernetes and Private Mendix Platform, until a project uses them, and the Agent Registry, which is in private beta.</p></section>
+
+<section><details><summary>Permissions to tick on the token, by skill</summary><div class="wrap"><table>
+<tr><th>Skill</th><th>Scopes</th></tr>
+<tr><td>cloud-deploy</td><td><code>mx:deployment:read</code> <code>mx:deployment:write</code> <code>mx:build:read</code> <code>mx:build:write</code> <code>mx:modelrepository:write</code> <code>mx:modelrepository:repo:read</code> <code>mx:pipelines:read</code> <code>mx:pipelines:write</code></td></tr>
+<tr><td>cloud-environment</td><td><code>mx:deployment:read</code> <code>mx:deployment:write</code> <code>mx:webhook:read</code> <code>mx:webhook:write</code></td></tr>
+<tr><td>cloud-backups</td><td><code>mx:deployment:read</code> <code>mx:deployment:write</code>, plus the Backups Access permission on the environment</td></tr>
+<tr><td>portal-project</td><td><code>mx:app:metadata:read</code> <code>mx:app:roles:read</code> <code>mx:app:write</code> <code>mx:app:team:write</code> <code>mx:app:create</code> <code>mx:feedback:read</code> <code>mx:feedback:write</code> <code>mx:epics:read</code> <code>mx:epics:write</code> <code>mx:deployment:write</code>; <code>mx:app:delete</code> only if you choose it</td></tr>
+<tr><td>portal-company</td><td><code>mx:audit-logging:read</code> <code>mx:app:categories:read</code> <code>mx:app:categories:write</code> <code>mx:maia:adminportal:read</code> <code>mx:maia:adminportal:write</code> <code>mx:datahub:services:read</code> <code>mx:datahub:services:write</code> <code>mx:mxid3:user-identifiers:uuid:read</code>, <code>mx:deployment:write</code> for certificates; <code>mx:user-deactivation:write</code> only if you choose it</td></tr>
+<tr><td>marketplace-update</td><td><code>mx:marketplace-content:read</code> <code>mx:marketplace:write</code></td></tr>
+<tr><td>Git, as today</td><td><code>mx:modelrepository:repo:read</code> <code>mx:modelrepository:repo:write</code></td></tr>
+</table></div><p class="small">Every environment also needs the API Access permission, and Transport Rights to deploy. Names are from Mendix's docs; the list on the token page may differ.</p></details></section>
+
+<section><h2>Not checked yet</h2>
+<p>This comes from Mendix's published docs (their source as of today) and the suite's code. I haven't called Mendix with any token. The first step tests it for real.</p></section>
+
+<h2 style="margin-top:28px">Your decisions</h2>
+<section><h2>1. Which project goes first?</h2>
+<label><input type="radio" name="q1" value="Titan Time" checked> Titan Time <i>(recommended: the only one I found where all of it can be tried)</i></label>
+<label><input type="radio" name="q1" value="Talon Scheduler"> Talon Scheduler (free app, so deploy and project work only)</label>
+<label><input type="radio" name="q1" value="Ameristar Orion X"> Ameristar Orion X (the same limits)</label>
+<label><input type="radio" name="q1" value="Another project, named in the notes"> Another one, named in the notes</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. Whose token is it?</h2>
+<label><input type="radio" name="q2" value="My account, one token per project, locked to its app by the suite" checked> Yours, with a separate token per project and the suite's lock to that app <i>(recommended to start: nothing to set up, and you can delete one without breaking the others)</i></label>
+<label><input type="radio" name="q2" value="A separate Mendix account that is only a member of that project"> A separate Mendix account that belongs only to that project. This is the only real wall between projects. I haven't checked whether it costs a licence, and it couldn't do company-wide work.</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. When should Claude stop and ask you?</h2>
+<label><input type="radio" name="q3" value="Ask for every Production change, anything that destroys data, and any change to people's access; other changes run when I ask for them" checked> For every Production change, anything that destroys data, and any change to people's access. Other changes run when you ask for them. <i>(recommended)</i></label>
+<label><input type="radio" name="q3" value="Ask before every change, on every environment"> Before every change, on every environment</label>
+<label><input type="radio" name="q3" value="Never change Production; otherwise ask only for data loss and people's access"> Claude never changes Production at all. Elsewhere it asks for data loss and people's access.</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>4. Include deleting a project and deactivating a user?</h2>
+<p>Deleting a project removes its repository and cloud resources, and can't be undone.</p>
+<label><input type="radio" name="q4" value="Leave both off the token" checked> Leave both off the token <i>(recommended: rare, and quick to do in the Portal)</i></label>
+<label><input type="radio" name="q4" value="Include both, each with its own typed confirmation"> Include both, each behind a typed confirmation</label>
+<label><input type="radio" name="q4" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>5. Are you a Mendix Admin for Titan?</h2>
+<p>Without it, most of portal-company won't work and I'd drop those parts.</p>
+<label><input type="radio" name="q5" value="Yes"> Yes</label>
+<label><input type="radio" name="q5" value="No"> No</label>
+<label><input type="radio" name="q5" value="Not sure, check it in the first step" checked> Not sure, check it in the first step</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" aria-label="Anything else" placeholder="Optional: skills to drop, add or move up"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok" role="status"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`Mendix Portal skills plan: my answers\n1. First project: ${g('q1')}\n2. Token: ${g('q2')}\n3. When to ask: ${g('q3')}\n4. Delete project / deactivate user: ${g('q4')}\n5. Mendix Admin: ${g('q5')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+const ok=document.getElementById('ok');
+try{await navigator.clipboard.writeText(t);ok.textContent='Copied'}catch(e){
+const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const did=document.execCommand('copy');a.remove();ok.textContent=did?'Copied':t}};
+</script></body></html>
