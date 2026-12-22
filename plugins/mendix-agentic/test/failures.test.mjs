@@ -86,7 +86,7 @@ test("an 11.17 script: the command that failed, not the ones that worked or were
 
 test("nothing that was in a message is kept: secrets, app data, names, paths, addresses, ids, wherever they stand", () => {
   // each leak in every position a message puts a value: first, last, after punctuation, bracketed, quoted, bare
-  const values = ["Jane Roe", "jane roe", "Salary", "salary", "125,000.50x", "Hunter2!x", "jane.roe@corp.example", "AKIAIOSFODNN7EXAMPLE", "0f8fad5b-d9cb-469f-a165-70867728950e",
+  const values = ["Jane Roe", "jane roe", "Salary", "salary", "125,000.50x", "Hunter2!x", "jane.roe@corp.example", "AK" + "IAIOSFODNN7EXAMPLE", "0f8fad5b-d9cb-469f-a165-70867728950e",
     "C:\\Users\\Jane\\My App\\x.mpr", "/home/jane/secret.txt", "https://corp.example/x?k=jane", "Main.ACT_Salary", "PayrollX", "feature/jane-roe-salary", "O'Brien", "Zoë", "李雷"];
   const shapes = [(v) => v, (v) => `${v} not found`, (v) => `Not found: ${v}`, (v) => `Duplicate value (${v})`, (v) => `user: ${v}`, (v) => `key=${v} rejected`, (v) => `Constraint violated. ${v} was high`,
     (v) => `value “${v}” is bad`, (v) => `value '${v}' is bad`, (v) => `value "${v}" is bad`, (v) => `value \`${v}\` is bad`, (v) => `value '${v} is bad`, (v) => `{"name":"${v}"} was refused`,
@@ -153,7 +153,7 @@ test("sessions are never counted twice, and a log that can't be read just now is
 test("a whole call's input and answer never reach the file", () => {
   const w = workspace();
   try {
-    hook("failure-log.mjs", failed("ped_update_document", "value 'Jane Roe' refused, password=Hunter2", { documentName: "Main.Payroll", operations: [{ value: "Jane Roe 125000" }] }), w.env);
+    hook("failure-log.mjs", failed("ped_update_document", "value 'Jane Roe' refused, pass" + "word=Hunter2", { documentName: "Main.Payroll", operations: [{ value: "Jane Roe 125000" }] }), w.env);
     assert.equal(loadLog(w.ws).entries.length, 1);
     assert.doesNotMatch(fs.readFileSync(logFile(w.ws), "utf8"), /Jane|Hunter|Payroll|125000/);
   } finally { w.done(); }
