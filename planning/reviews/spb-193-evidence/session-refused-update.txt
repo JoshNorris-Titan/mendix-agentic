@@ -1,0 +1,14 @@
+CALL ToolSearch {"query":"select:mcp__mendix__ped_update_document"}
+  -> ok [{"type":"tool_reference","tool_name":"mcp__mendix__ped_update_document"}]
+CALL ToolSearch {"query":"select:ReadMcpResourceTool"}
+  -> ok [{"type":"tool_reference","tool_name":"ReadMcpResourceTool"}]
+CALL ReadMcpResourceTool {"server":"mendix","uri":"mendix://studio-pro/system-prompt"}
+  -> ok "{\"contents\":[{\"uri\":\"mendix://studio-pro/system-prompt\",\"mimeType\":\"text/plain\",\"text\":\"You are Maia, an assistant for Mendix application development.\\n\\nIMPORTANT: Refuse to create, modify, or improve code that may be used maliciously. Allow security analysis, vulnerability explanat
+CALL mcp__mendix__ped_update_document {"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/zzNoSuchProperty","operation":{"type":"set","value":"Jane Roe"}}]}
+  -> ok [{"type":"text","text":"ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/zzNoSuchProperty': Validation errors in form {path: message}: {\"\":\"Unknown schema type.\"}. Set operations require the value to conform to the $constructor schema if 
+CALL mcp__mendix__ped_update_document {"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/zzNoSuchProperty","operation":{"type":"set","value":"Jane Roe"}}]}
+  -> ok [{"type":"text","text":"ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/zzNoSuchProperty': Validation errors in form {path: message}: {\"\":\"Unknown schema type.\"}. Set operations require the value to conform to the $constructor schema if 
+CALL ToolSearch {"query":"select:mcp__mendix__ped_check_errors"}
+  -> ok [{"type":"tool_reference","tool_name":"mcp__mendix__ped_check_errors"}]
+CALL mcp__mendix__ped_check_errors {"documents":[{"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule"}]}
+  -> ok [{"type":"text","text":"No errors found."}]

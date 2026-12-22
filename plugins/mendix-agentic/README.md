@@ -38,8 +38,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
     the project forbids is refused (`outward-wording`);
   - a failure log per project (`lib/failures.mjs`, SPB-193): each Studio Pro call that failed or timed out, and each
     call a suite hook refused, counted in `.claude/state/failures.json` (never in git). Session start shows up to three
-    that keep coming back; `node <suite>/lib/failures.mjs` lists them all. It is advice only and holds no secrets, names
-    or values from the app (its one known gap is in `studio-pro-authoring/reference/scripts.md`);
+    that keep coming back; `node <suite>/lib/failures.mjs` lists them all. It is advice only. Of
+    an error it keeps only words from a fixed list, so no secrets, names or values from the app
+    (`studio-pro-authoring/reference/scripts.md`);
   - an automatic backup of the workspace repo that never pushes a commit someone else authored.
 - **Working process:** six gates, numbered the same in every project: 1 understand (one local
   page with the plain-language summary, a true-to-life design of a visible change, and the open

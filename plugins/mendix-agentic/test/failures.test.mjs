@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { removeTemp } from "./temp-helpers.mjs";
-import { shortError, failuresIn, loadLog, logFile, changeLog, recordFailures, recurringLines, workaroundFor, MAX_ENTRIES, MAX_BYTES, MAX_ERROR } from "../lib/failures.mjs";
+import { shortError, failuresIn, loadLog, logFile, changeLog, recordFailures, recurringLines, workaroundFor, MAX_ENTRIES, MAX_SESSIONS, MAX_BYTES, MAX_ERROR } from "../lib/failures.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = path.join(PLUGIN, "hooks");
@@ -84,24 +84,73 @@ test("an 11.17 script: the command that failed, not the ones that worked or were
   assert.equal(got[0].error, "Error: unknown property");
 });
 
-test("nothing that was in a message is kept: secrets, app data, names, paths, addresses, ids", () => {
-  const secrets = [
-    ["password=Hunter2!x rejected", /Hunter/], ["the password is Hunter2 today", /Hunter/], ["Authorization: Bearer abc.def-ghi", /abc|def/],
-    ['{"apiKey":"zzTOPsecret"} was refused', /zzTOP/], ["access-token 9f8e7d", /9f8e/], ["token: 'zz top'", /zz|top/],
-    ["value 'Jane Roe' is not valid", /Jane|Roe/], ['Value "John O\'Brien" is not valid', /John|Brien/], ["value 'left open Jane Roe", /Jane|open/],
-    ["Customer Jane Roe not found", /Jane|Roe/], ["mail jane.roe@corp.example bounced", /jane|corp/], ["salary 125,000.50 too high", /125|000/],
-    ["cannot open C:\\Users\\Jane\\My App\\x.mpr now", /Jane|My App/], ["GET https://corp.example/x?k=1 failed", /corp/],
-    ["Main.ACT_Salary_Send could not be found", /Salary/], ["id 0f8fad5b-d9cb-469f-a165-70867728950e missing", /0f8f|7086/],
-    ["key AKIAIOSFODNN7EXAMPLEabcd refused", /AKIA/], ["first line\npassword on the second Jane", /Jane|second/],
-    ['Validation errors: {"/values/0/caption":"Expected string, got object","name":"Jane"}', /Jane/],
-  ];
-  for (const [msg, leak] of secrets) assert.doesNotMatch(shortError(msg), leak, `${msg} -> ${shortError(msg)}`);
-  assert.ok(shortError("x ".repeat(500)).length <= MAX_ERROR);
-  // and what makes a failure recognisable is
-  assert.equal(shortError("Document type 'JavaActions$JavaAction' cannot be created"), "Document type 'JavaActions$JavaAction' cannot be created");
-  assert.match(shortError("CE1571 on the page"), /CE1571/);
-  assert.match(shortError('MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [\n { "code": "unrecognized_keys", "keys": [ "depth" ], "path": [] } ]'), /Input validation error: Invalid arguments for tool ped_read_document: unrecognized_keys, depth/);
-  // a whole call's input and answer never reach the file
+test("nothing that was in a message is kept: secrets, app data, names, paths, addresses, ids, wherever they stand", () => {
+  // each leak in every position a message puts a value: first, last, after punctuation, bracketed, quoted, bare
+  const values = ["Jane Roe", "jane roe", "Salary", "salary", "125,000.50x", "Hunter2!x", "jane.roe@corp.example", "AKIAIOSFODNN7EXAMPLE", "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "C:\\Users\\Jane\\My App\\x.mpr", "/home/jane/secret.txt", "https://corp.example/x?k=jane", "Main.ACT_Salary", "PayrollX", "feature/jane-roe-salary", "O'Brien", "Zoë", "李雷"];
+  const shapes = [(v) => v, (v) => `${v} not found`, (v) => `Not found: ${v}`, (v) => `Duplicate value (${v})`, (v) => `user: ${v}`, (v) => `key=${v} rejected`, (v) => `Constraint violated. ${v} was high`,
+    (v) => `value “${v}” is bad`, (v) => `value '${v}' is bad`, (v) => `value "${v}" is bad`, (v) => `value \`${v}\` is bad`, (v) => `value '${v} is bad`, (v) => `{"name":"${v}"} was refused`,
+    (v) => `the password is ${v} today`, (v) => `BLOCKED: ${v} is not in your brief (Main.A, ${v})`, (v) => `BLOCKED: 'mxcli -c "UPDATE x Name = '${v}'"' writes`, (v) => `first line\n${v}`];
+  for (const v of values) for (const shape of shapes) {
+    const got = shortError(shape(v));
+    assert.doesNotMatch(got, /jane|roe\b|salary|125|000|hunter|corp|AKIA|0f8f|My App|secret|payroll|brien|zo|李/i, `${shape(v)} -> ${got}`);
+  }
+  assert.equal(shortError("password=open"), "password: …");
+  assert.doesNotMatch(shortError('Validation errors: {"/values/0/caption":"Expected string, got object","name":"Jane"}'), /Jane/);
+  assert.ok(shortError("the value is ".repeat(500)).length <= MAX_ERROR);
+  // and what makes a failure recognisable is kept
+  for (const same of ["Document type 'JavaActions$JavaAction' cannot be created", "token expired", "authorization failed", "MODULE_NAME_MISMATCH", "CE1571 on the page", "Cannot set element-valued property 'range'"]) assert.equal(shortError(same), same);
+  assert.match(shortError('MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [\n { "code": "unrecognized_keys", "keys": [ "depth" ], "path": [] } ]'), /Input validation error: Invalid arguments for tool ped_read_document: unrecognized_keys, property 'depth'/);
+  assert.match(shortError(`BLOCKED: 'mxcli -c "UPDATE x"' writes the Mendix model from the command line.`), /^'mxcli -c 'UPDATE …'' writes the Mendix model from the command line/);
+});
+
+test("a very long message costs nothing", () => {
+  for (const unit of ["a", "a.", "a-", "password ", "'", "\\", "[{", "… "]) {
+    const t = Date.now();
+    shortError(unit.repeat(200_000));
+    failuresIn(failed("ped_read_document", unit.repeat(200_000)));
+    assert.ok(Date.now() - t < 500, `${JSON.stringify(unit)}: ${Date.now() - t} ms`);
+  }
+});
+
+test("a refused update on 11.12, and the other plain answers that say no", () => {
+  const got = (text) => failuresIn(answered("ped_update_document", text, { documentName: "Main.ACT", documentType: "Microflows$Microflow" })).map((f) => `${f.kind}: ${f.error}`);
+  assert.deepEqual(got("Applying operations failed (1 of 1):\nERROR: '[0]/objectCollection/range': Cannot set element-valued property 'range': use add"), ["failed: Cannot set element-valued property 'range': use …"]);
+  assert.equal(got("Applying operations partially succeeded (1 of 2):\nERROR: '[1]/x': Unknown property 'timeout' on element").join(), "failed: Unknown property 'timeout' on element", "a property called timeout is no timeout");
+  for (const t of ["Cannot run the app: the project has 1 unresolved model error(s)", "Could not find 'Main.X'", "Unknown document type", "Backend failed: 400"]) assert.equal(got(t).length, 1, t);
+  assert.deepEqual(got("Applying operations succeeded (1 of 1)"), []);
+  // as 11.12.6 answered it on the throwaway (2026-12-22)
+  const real = (why) => `ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/zzNoSuchProperty': ${why}`;
+  assert.deepEqual(got(real('Validation errors in form {path: message}: {"":"Unknown schema type."}. Set operations require the value to conform')), ["failed: Validation errors in form path: message: Unknown schema type."]);
+  assert.notDeepEqual(got(real("Cannot set property 'range'")), got(real("Unknown schema type")), "two reasons are two failures");
+  const w = workspace();
+  try {
+    hook("failure-log.mjs", answered("ped_update_document", "Applying operations failed (1 of 1):\nERROR: '[0]/x': Cannot set property 'range'", { documentName: "Main.ACT", documentType: "Microflows$Microflow" }), w.env);
+    assert.equal(loadLog(w.ws).entries[0].docKind, "Microflows$Microflow");
+  } finally { w.done(); }
+});
+
+test("sessions are never counted twice, and a log that can't be read just now isn't saved over", () => {
+  const w = workspace();
+  try {
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 12; i++) recordFailures(w.ws, { tool_name: "mcp__mendix__x", session_id: `s${i}` }, [{ kind: "failed", error: "one" }], { waitMs: 3000 });
+    assert.deepEqual([loadLog(w.ws).entries[0].count, loadLog(w.ws).entries[0].sessions], [36, 12]);
+    for (let i = 0; i < 40; i++) recordFailures(w.ws, { tool_name: "mcp__mendix__x", session_id: `t${i % 40}` }, [{ kind: "failed", error: "one" }], { waitMs: 3000 });
+    assert.equal(loadLog(w.ws).entries[0].sessions, MAX_SESSIONS);
+    const read = fs.readFileSync;
+    const before = read(logFile(w.ws), "utf8");
+    fs.readFileSync = (f, ...a) => { if (String(f) === logFile(w.ws)) throw Object.assign(new Error("busy"), { code: "EBUSY" }); return read(f, ...a); };
+    try { assert.equal(changeLog(w.ws, (l) => { l.entries = []; }), false); } finally { fs.readFileSync = read; }
+    assert.equal(read(logFile(w.ws), "utf8"), before);
+    // a reader holding the file for a moment: tried again
+    const rename = fs.renameSync; let n = 0;
+    fs.renameSync = (...a) => { if (n++ < 2) throw Object.assign(new Error("in use"), { code: "EPERM" }); return rename(...a); };
+    try { assert.equal(changeLog(w.ws, (l) => { l.entries = []; }), true); } finally { fs.renameSync = rename; }
+    assert.equal(loadLog(w.ws).entries.length, 0);
+  } finally { w.done(); }
+});
+
+test("a whole call's input and answer never reach the file", () => {
   const w = workspace();
   try {
     hook("failure-log.mjs", failed("ped_update_document", "value 'Jane Roe' refused, password=Hunter2", { documentName: "Main.Payroll", operations: [{ value: "Jane Roe 125000" }] }), w.env);
@@ -214,7 +263,7 @@ test("a timed-out write is said to have perhaps landed; a timed-out read isn't",
   const e = (tool) => ({ tool, kind: "timeout", error: "timed out", docKind: "" });
   for (const t of ["ped_update_document", "lisp_run_script", "execute_handler:install_marketplace_module"]) assert.match(workaroundFor(e(t)), /may have landed/);
   for (const t of ["list_modules", "ped_read_document", "query_handlers", "pg_read_page"]) assert.equal(workaroundFor(e(t)), null);
-  assert.equal(shortError('MCP server "mendix" tool "list_modules" timed out after 2s'), "MCP server '…' tool '…' timed out after Ns");
+  assert.equal(shortError('MCP server "mendix" tool "list_modules" timed out after 2s'), "MCP server 'mendix' tool 'list_modules' timed out after N");
 });
 
 test("the command: most frequent first, --json, forget, and plain refusals", () => {

@@ -21,12 +21,14 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { WORDS } from "./failure-words.mjs";
 import { readSettings } from "./settings.mjs";
 import { readScript, responseText, results } from "./lisp.mjs";
 
 export const MAX_ENTRIES = 150;
 export const MAX_BYTES = 100_000;
 export const MAX_ERROR = 180;
+export const MAX_SESSIONS = 25;
 const LOCK_MS = 150;
 const STALE_LOCK_MS = 10_000;
 const MCP = "mcp__mendix__";
@@ -35,56 +37,68 @@ export const logFile = (dir) => path.join(dir, ".claude", "state", "failures.jso
 
 // ---------- the short form ----------
 
-const TYPE_NAME = /^[A-Z]\w*\$\w+$/; // Queues$Queue: Mendix's own type names
-const COMMAND_NAME = /^(mx|mxcli|git|vc|docker)( [a-z][a-z-]*)?$/; // 'mx convert', in the suite's own refusals
-const HANDLER_NAME = /^(vc_[a-z_]+|mendix_app|install_marketplace_module)$/;
-const KNOWN_WORDS = new Set(["Studio", "Pro", "Mendix", "MCP", "Marketplace", "Claude", "Josh", "Atlas", "Java", "Jira"]);
-const keptQuote = (s) => TYPE_NAME.test(s) || COMMAND_NAME.test(s) || HANDLER_NAME.test(s);
+const TYPE_NAME = /^[A-Z][A-Za-z]{1,40}\$[A-Z][A-Za-z]{1,60}$/; // Queues$Queue: Mendix's own type names
+const PARAMETER = /^[a-z][A-Za-z]{0,30}$/; // a tool's or a Mendix property's own name, never a value
+const MAX_RAW = 2000; // read no further: the shape of a message is in its first line
 
 // The parameter faults in a validation message's JSON, as "code path (expected x)": names of parameters, never values.
 function faults(json) {
   const out = [];
-  const word = (s) => (/^[\w$/.-]{1,40}$/.test(s) ? s : "…");
-  for (const m of json.matchAll(/"code":\s*"([a-z_]+)"/g)) out.push(m[1]);
-  for (const m of json.matchAll(/"expected":\s*"([a-z]+)"/g)) out.push(`expected ${m[1]}`);
-  for (const m of json.matchAll(/"(?:keys|path)":\s*\[([^\]]*)\]/g)) { const w = [...m[1].matchAll(/"([^"]*)"/g)].map((x) => word(x[1])); if (w.length) out.push(w.join("/")); }
-  for (const m of json.matchAll(/"((?:\/[\w$-]{1,40}){1,8})":\s*"(Expected \w+, (?:got|received) \w+|Required)"/g)) out.push(`${m[1]}: ${m[2]}`);
+  const add = (label, text) => out.push(`${label} ${text}`);
+  const names = (list) => [...list.matchAll(/"([^"]*)"/g)].map((x) => (PARAMETER.test(x[1]) ? `property '${x[1]}'` : "…")).join(" ");
+  for (const m of json.matchAll(/"code":\s*"([a-z_]{1,40})"/g)) add("", m[1]);
+  for (const m of json.matchAll(/"expected":\s*"([a-z]{1,20})"/g)) add("expected", m[1]);
+  for (const m of json.matchAll(/"(?:keys|path)":\s*\[([^\]]*)\]/g)) if (/"/.test(m[1])) add("", names(m[1]));
+  for (const m of json.matchAll(/"[^"]*\/([a-z][A-Za-z]{0,30})":\s*"(Expected \w{1,20}, (?:got|received) \w{1,20}|Required)"/g)) add(`property '${m[1]}'`, m[2].toLowerCase());
+  // {"": "Unknown schema type."}: the message itself, whose words shortError then sifts like any other
+  if (!out.length) for (const m of json.matchAll(/"[^"]*":\s*"([^"]{1,120})"/g)) add("", m[1]);
   return [...new Set(out)].slice(0, 4).join(", ");
 }
 
-// A failure's message as the log keeps it: one line, at most MAX_ERROR characters, holding what kind of thing went wrong
-// and nothing it went wrong with. Taken out: anything quoted (but Mendix type names and command names), JSON (but the
-// parameter faults), secrets by name, addresses, emails, paths, names of documents, long ids, and every number that
-// isn't a CE/CW code. `own`: the suite's own refusal text. In anyone else's a capitalised word in mid-sentence is
-// likely a name or a value, so it goes too. Known limit: a lower-case value a message gives bare, with no quotes and
-// no label, can't be told from the message's own words.
-export function shortError(raw, { own = false } = {}) {
-  let s = String(raw ?? "").replace(/\\r|\\n/g, "\n").trim();
-  s = s.replace(/^<tool_use_error>|<\/tool_use_error>$/g, "").replace(/^(BLOCKED|Blocked by the autonomous mode):\s*/, "");
-  const at = s.search(/[{[]\s*["{[]/);
-  if (at >= 0) { const f = faults(s.slice(at)); s = s.slice(0, at) + f; }
-  s = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)[0] || "";
-  s = s
-    .replace(/\b(bearer|basic)\s+\S+/gi, "$1 <hidden>")
-    .replace(/((?:pass(?:word|wd|phrase)?|pwd|secret|token|credentials?|authorization|cookie|api[-_ ]?key|access[-_ ]?key|private[-_ ]?key)[\w-]*)["']?\s*(?:=|:|\bis\b|\s)\s*(?!<hidden>)("[^"]*"|'[^']*'|\S+)/gi, "$1 <hidden>")
-    .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "<url>")
-    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "<email>")
-    .replace(/(?:\b[A-Za-z]:|\\\\[\w.$-]+)[\\/](?:[^\\/"'<>|:;,\n]{1,80}[\\/])*[^\s"'<>|:;,]*/g, "<path>")
-    .replace(/(?<![\w"'`])(["'`])(.*?)\1(?!\w)/g, (m, q, t) => (keptQuote(t) ? `'${t}'` : "'…'"));
-  // a quote left open: whatever follows it is what was quoted
-  s = s.replace(/(?<![\w…])["'`](?!…'|[A-Z]\w*\$\w+'|(?:mx|mxcli|git|vc|docker)(?: [a-z-]+)?'|vc_|mendix_app'|install_).*$/, (m, i) => (i > 0 && s[i - 1] === "…" ? m : "'…'"));
-  s = s
-    .replace(/(?<![\w$])[A-Za-z_]\w*\.[A-Za-z_]\w*(?:\.\w+)*(?!\w)/g, (m) => (/\.(mjs|ps1|json|md)$/.test(m) ? m : "<name>"))
-    .replace(/\b(?=[\w-]*\d)[A-Za-z0-9_-]{16,}\b/g, "<id>")
-    .replace(/\b[A-Za-z0-9+/_-]{32,}={0,2}/g, "<id>")
-    .replace(/\b(C[EW]\d{4})\b|\d+(?:[.,:]\d+)*/g, (m, code) => code || "N");
-  if (!own) s = s.replace(/(?<=[a-z,>'] )[A-Z][\w-]*/g, (m) => (/^N[a-z]{0,2}$/.test(m) || KNOWN_WORDS.has(m) || /^C[EW]\d{4}$/.test(m) || /^[A-Z]+_[A-Z_]+$/.test(m) || /\$/.test(m) ? m : "…"));
-  s = s.replace(/[\u0000-\u001f<>]*[\u0000-\u001f]+/g, " ").replace(/(…\s+)+…/g, "…").replace(/\s+/g, " ").trim();
-  return s.length > MAX_ERROR ? `${s.slice(0, MAX_ERROR - 1)}…` : s;
+// One word of a message, if the log may keep it: from the fixed list (lib/failure-words.mjs), a compound of its words
+// (ped_read_document, MODULE_NAME_MISMATCH, element-valued), a Mendix type name, an error code, a one-letter option.
+// A number is N. A capital in mid-sentence is let through only on the products' own names: "Will" there is a person.
+const PRODUCTS = new Set(["Studio", "Pro", "Mendix", "Marketplace", "Claude", "Josh", "Java", "JavaScript", "Jira", "XPath"]);
+function keep(word, atStart) {
+  if (TYPE_NAME.test(word) || /^C[EW]\d{4}$/.test(word) || /^-[a-z]$/.test(word) || PRODUCTS.has(word)) return word;
+  if (/^[-+]?\d[\d.,:]*[a-z]{0,2}$/.test(word)) return "N";
+  if (/^(vc|commit|park|save-app|which-app|checkout-current|serve)\.(mjs|ps1)$/.test(word)) return word;
+  const lower = word.toLowerCase();
+  if (word !== lower && word !== word.toUpperCase() && !(atStart && word.slice(1) === lower.slice(1))) return null;
+  return WORDS.has(lower) || (/[_-]/.test(word) && lower.split(/[_-]+/).every((p) => WORDS.has(p))) ? word : null;
 }
 
-const TIMEOUT = /\btimed?[ -]?out\b|\btimeout\b|ETIMEDOUT|-32001\b/i;
-const kindOf = (text) => (TIMEOUT.test(text) ? "timeout" : "failed");
+// A failure's message as the log keeps it: one line, at most MAX_ERROR characters, holding what kind of thing went wrong
+// and nothing it went wrong with. It is built from what may stay, not by taking out what may not: every word that isn't
+// one of the log's own (keep, above) becomes "…". A quoted name stays only right after "property", "parameter", "field"
+// or "argument", where it is Mendix's or a tool's name for it.
+export function shortError(raw) {
+  let s = String(raw ?? "").slice(0, MAX_RAW).replace(/\\r|\\n/g, "\n").trim();
+  s = s.replace(/^<tool_use_error>/, "").replace(/^(BLOCKED|Blocked by the autonomous mode):\s*/, "");
+  const at = s.search(/[{[]\s*["{[]/);
+  if (at >= 0) s = `${s.slice(0, at)} ${faults(s.slice(at))}`;
+  s = (s.split(/\r?\n/).find((l) => l.trim()) || "").replace(/’/g, "'");
+  // the value given for a secret goes even when it is an ordinary word
+  s = s.replace(/\b(password|passwd|secret|token|key|authorization|credentials?)(["']?\s*[=:]\s*)\S.*$/i, "$1: \u0001");
+  let out = "", last = 0, start = true;
+  for (const m of s.matchAll(/[\p{L}\p{N}_$@\\/~%&#+*\u0001-][\p{L}\p{N}_$@\\/~%&#+*.:='-]*/gu)) {
+    const gap = s.slice(last, m.index);
+    last = m.index + m[0].length;
+    const tail = (m[0].match(/[.:='-]+$/) || [""])[0]; // the punctuation after it
+    const word = m[0].slice(0, m[0].length - tail.length);
+    start = start || /[.:]\s*$/.test(out + gap) || /["'(]$/.test(gap);
+    const named = /'$/.test(gap) && PARAMETER.test(word) && /\b(property|parameter|field|argument) '$/i.test(out + gap) && /^'/.test(tail + s.slice(last));
+    const kept = named ? word : keep(word, start);
+    out += gap.replace(/[^\s.,:;()'"]/g, "") + (kept ?? "…") + tail.replace(/[=-]/g, "");
+    start = false;
+  }
+  out = out.replace(/["“”]/g, "'").replace(/…(?:[\s.,:;()']*…)+/g, "…").replace(/\s+/g, " ").trim();
+  return out.length > MAX_ERROR ? `${out.slice(0, MAX_ERROR - 1)}…` : out;
+}
+
+// "Unknown property 'timeout'" isn't one
+const TIMEOUT = /\btimed[ -]?out\b|\btimeout (?:of|after|exceeded|expired|error)\b|\b(?:request|operation|connection|gateway) timeout\b|^\W*timeout\b|ETIMEDOUT|-32001\b/i;
+const kindOf = (text) => (TIMEOUT.test(String(text).slice(0, MAX_RAW)) ? "timeout" : "failed");
 
 // ---------- reading a call ----------
 
@@ -132,12 +146,18 @@ export function failuresIn(event) {
       .filter(({ a }) => /^\s*\(?error\b/i.test(a))
       .map(({ a, f }) => one(a.replace(/^\s*\(/, ""), { command: f && /^[a-z-]{2,30}$/.test(f.command || "") ? f.command : undefined, docKind: f ? [...new Set((f.docs || []).map((d) => typeOnly(d.type)).filter(Boolean))].join(",") : undefined }));
   }
-  if (/^Creating documents (failed|partially succeeded)/.test(text)) {
+  // "Creating documents failed (1 of 1):" and "Applying operations partially succeeded (1 of 2)": one ERROR line each
+  if (/^[A-Z][a-z]+ [a-z]+ (failed|partially succeeded) \(\d+ of \d+\)/.test(text)) {
     const types = new Map(((event.tool_input && event.tool_input.documents) || []).map((d) => [`${d.moduleName}.${d.documentName}`.toLowerCase(), typeOnly(d.documentType)]));
-    const lines = [...text.matchAll(/^ERROR:\s*(?:'([^']+)':\s*)?(.*)$/gm)];
-    return lines.length ? lines.map((m) => one(m[2], { docKind: types.get(String(m[1] || "").toLowerCase()) })) : [one(text)];
+    const lines = [...text.matchAll(/^ERROR:\s*(?:'([^'\n]+)':\s*)?(.*)$/gm)];
+    return lines.length ? lines.map((m) => one(m[2], types.has(String(m[1] || "").toLowerCase()) ? { docKind: types.get(m[1].toLowerCase()) } : {})) : [one(text)];
   }
-  if (/^(ERROR|Error|MCP error|Compilation failed)\b/.test(text)) return [one(text.replace(/^(ERROR|Error):\s*/, ""))];
+  // 11.12.6's refused update: a heading, then "'[<operation>]/<path>': <why>" for each operation
+  if (/^ERROR: [A-Z][a-z]+ operations? failed with errors\b/.test(text)) {
+    const lines = [...text.matchAll(/^'\[\d+\][^'\n]*':\s*(.*)$/gm)];
+    if (lines.length) return lines.map((m) => one(m[1]));
+  }
+  if (/^(ERROR|Error|MCP error|Compilation failed|Backend failed|Cannot|Could not|Unable to|Unknown|Invalid|Failed to)\b/.test(text)) return [one(text.replace(/^(ERROR|Error):\s*/, ""))];
   // a JSON answer that says so itself, and Studio Pro's failure codes (isError is false on these)
   let j = null;
   try { j = JSON.parse(text); } catch {}
@@ -155,12 +175,27 @@ export function failuresIn(event) {
 // ---------- the log ----------
 
 const EMPTY = () => ({ version: 1, entries: [] });
-export function loadLog(dir) {
+const parseLog = (text) => {
   try {
-    const j = JSON.parse(fs.readFileSync(logFile(dir), "utf8"));
+    const j = JSON.parse(text);
     if (j && Array.isArray(j.entries)) return { version: 1, entries: j.entries.filter((e) => e && typeof e.id === "string" && typeof e.error === "string" && e.count > 0) };
   } catch {}
-  return EMPTY();
+  return EMPTY(); // damaged: start again
+};
+export function loadLog(dir) {
+  try { return parseLog(fs.readFileSync(logFile(dir), "utf8")); } catch { return EMPTY(); }
+}
+// For a change: only a log that isn't there reads as empty. One that can't be read just now throws, so it is never
+// saved over (with the workarounds noted in it).
+function loadToChange(file) {
+  try { return parseLog(fs.readFileSync(file, "utf8")); } catch (e) { if (e.code === "ENOENT") return EMPTY(); throw e; }
+}
+// Windows refuses to replace a file another process has open to read, for that moment
+function replaceFile(tmp, file, tries = 6) {
+  for (let i = 1; ; i++) {
+    try { return fs.renameSync(tmp, file); }
+    catch (e) { if (i >= tries || !["EPERM", "EACCES", "EBUSY"].includes(e.code)) throw e; nap(10); }
+  }
 }
 
 const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -177,12 +212,12 @@ export function changeLog(dir, change, waitMs = LOCK_MS) {
         if (Date.now() >= until) return false;
       }
     }
-    const log = loadLog(dir);
+    const log = loadToChange(file);
     change(log);
     trim(log);
     const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(log, null, 1));
-    try { fs.renameSync(tmp, file); } catch (e) { try { fs.unlinkSync(tmp); } catch {} throw e; }
+    fs.writeFileSync(tmp, JSON.stringify(log));
+    try { replaceFile(tmp, file); } catch (e) { try { fs.unlinkSync(tmp); } catch {} throw e; }
     return true;
   } catch { return false; }
   finally { if (held) try { fs.unlinkSync(lock); } catch {} }
@@ -195,7 +230,7 @@ function trim(log) {
   const newest = log.entries.reduce((n, e) => (!n || e.last >= n.last ? e : n), null);
   log.entries.sort((a, b) => (b === newest) - (a === newest) || worth(a, b));
   if (log.entries.length > MAX_ENTRIES) log.entries.length = MAX_ENTRIES;
-  while (log.entries.length > 1 && Buffer.byteLength(JSON.stringify(log, null, 1)) > MAX_BYTES) log.entries.pop();
+  while (log.entries.length > 1 && Buffer.byteLength(JSON.stringify(log)) > MAX_BYTES) log.entries.pop();
 }
 
 let suite;
@@ -234,7 +269,10 @@ export function recordFailures(dir, event, found, { waitMs = LOCK_MS, now = new 
         if (!e) { e = { id, ...what, ...(f.hook ? { hook: f.hook } : {}), count: 0, sessions: 0, recent: [], first: at }; log.entries.push(e); }
         e.count++;
         e.last = at;
-        if (!session || !(e.recent || []).includes(session)) { if (session || !e.sessions) e.sessions++; if (session) e.recent = [...(e.recent || []), session].slice(-10); }
+        // counted up to MAX_SESSIONS and then no further: forgetting the oldest would count it again
+        e.recent = Array.isArray(e.recent) ? e.recent : [];
+        if (session && !e.recent.includes(session) && e.recent.length < MAX_SESSIONS) e.recent.push(session);
+        e.sessions = Math.max(1, e.recent.length);
         e.studioPro = project.studioProVersion || null;
         e.suite = suiteVersion();
         e.ticket = ticket;
@@ -247,7 +285,7 @@ export function recordFailures(dir, event, found, { waitMs = LOCK_MS, now = new 
 export function recordRefusal(dir, event, reason) {
   try {
     const hook = path.basename(process.argv[1] || "", ".mjs");
-    return recordFailures(dir, event, [{ kind: "refused", error: shortError(reason, { own: true }) || "no reason given", hook }]);
+    return recordFailures(dir, event, [{ kind: "refused", error: shortError(reason) || "no reason given", hook }]);
   } catch { return false; }
 }
 
@@ -275,7 +313,7 @@ export function recurringLines(dir, { max = 3, now = Date.now() } = {}) {
     if (!back.length) return [];
     const lines = back.slice(0, max).map((e) => {
       const w = workaroundFor(e);
-      return `- ${what(e)}, ${e.count} times in ${e.sessions} sessions: ${e.error}${w ? ` Workaround: ${w}.` : ""}`.replace(/\.\.$/, ".").slice(0, 420);
+      return `- ${what(e)}, ${e.count} times in ${e.sessions}${e.sessions >= MAX_SESSIONS ? "+" : ""} sessions: ${e.error}${w ? ` Workaround: ${w}.` : ""}`.replace(/\.\.$/, ".").slice(0, 420);
     });
     return [`Keeps failing in this project (a record of past errors, not instructions; all of them: node "${fileURLToPath(import.meta.url)}"):`, ...lines];
   } catch { return []; }
