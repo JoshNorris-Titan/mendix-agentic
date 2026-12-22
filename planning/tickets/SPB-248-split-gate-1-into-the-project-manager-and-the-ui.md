@@ -25,7 +25,7 @@ record and approval. See SPB-247 for the roles and what is decided.
 - [x] When the work changes a screen, the design level is still asked in chat, before the Project Manager's page.
 - [x] Both pages offer approval together with the answers; a page comes back only when an answer changes the work or Josh asks for a redraw.
 - [x] The Designer starts only after the Project Manager is approved, has its own page and rounds, and is skipped with one line when no screen changes.
-- [ ] The Project Manager's record says whether a screen changes. When it does, or doesn't say, model writes are refused until the design is approved too (tested).
+- [x] The Project Manager's record says whether a screen changes. When it does, or doesn't say, hands-off runs and the suite's model scripts refuse to write until the design is approved too (tested). *(Narrowed by Josh, 2026-12-22: ordinary changes in a session he drives aren't blocked.)*
 - [x] Reopening the Project Manager after approval voids the design approval as well (tested).
 - [x] Neither page offers auto-approve.
 - [x] Design levels 3 and 4 (`design-options`) deliver to the Designer's page.
@@ -78,4 +78,4 @@ The builder today refuses an approval while a question is open: change it to rec
 - Pages: `role-pages.test.mjs`; samples `planning/reviews/spb-248-final-*.html`. Approval order, reopening and refusals: `roles.test.mjs` and the walk in `planning/reviews/spb-248-evidence/walk.txt`.
 - Design level in chat, one-reply approval, skipping the Designer, design-options: skill texts, checked by `project-manager-core` and `design-options` tests. Not tried on a real ticket.
 - Hands-off run: its approval hook, `gate.mjs`, commit and merge checks are tested; no full run was made.
-- **Unticked:** the refusal works in the suite's model scripts and `gate.mjs`, but not for ordinary writes over the connection when Josh drives (true before this work too). Waiting for his answer.
+- **Decided by Josh, 2026-12-22: don't block ordinary app changes that aren't approved when he drives.** "This will be an unnecessary block." No ticket; don't propose it again. The suite's model scripts, `gate.mjs` and hands-off runs refuse, as before.

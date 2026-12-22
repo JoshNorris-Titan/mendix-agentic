@@ -11,7 +11,7 @@ Studio Pro tools), and the plan for getting that suite into every Mendix project
 Two goals:
 
 1. **The suite works on every project.** A ticket can run from plan to a pushed ticket branch
-   with Josh's only stops being Gate 1 (the design and questions page) and, unless he says "auto-approve", the plan.
+   with Josh's only stops being the Project Manager's page, the UI/UX Designer's page (when a screen changes), the plan and the final summary.
 2. **One versioned suite, with per-project rules on top.** Every project points at the suite
    and picks up its updates when it is updated. Each project can still add its own rules,
    and those win over the suite's defaults where they conflict.
@@ -106,8 +106,8 @@ mark a ticket `done` with unticked boxes.
 **When Josh isn't sure, file a ticket.** A "not sure" or "ticket it" becomes a decision
 ticket (usually a `spike`) with its trigger named in Context, and work carries on.
 
-**Gate 1 goes in a local page, every time.** When a session starts work on a ticket, it
-runs the `gate-1` skill and puts that summary on a local `.html` page in `planning/reviews/`
+**The Project Manager's summary goes in a local page, every time.** When a session starts work on a ticket, it
+runs the `project-manager` skill (once `gate-1`) and puts that summary on a local `.html` page in `planning/reviews/`
 with any open questions answerable on it (radio options with the recommended one preselected,
 a "Not sure, ticket it" option, a free-text box, and one "Copy answers" button). Open it in the
 browser, give the path, and wait for approval.

@@ -13,7 +13,7 @@ copy is a ticket here like any other.
 
 1. **Take.** Run `now`. Resume what's in progress, or take the top of the ready queue
    and move it to `in-progress`. One at a time.
-2. **Gate 1.** A plain-language summary of what will change, on a local page with the
+2. **Project Manager** (once Gate 1). A plain-language summary of what will change, on a local page with the
    open questions answerable on it. Work waits for Josh's approval.
 3. **Work.** Tick acceptance criteria as they become true. See *Mid-flight* when it
    doesn't go tidily.
