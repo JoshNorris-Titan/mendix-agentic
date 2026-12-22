@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-248 Gate 1: seven named roles</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+
+a{color:var(--accent)}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+input.c{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+</style></head><body><main>
+<h1>Seven named roles instead of six numbered gates</h1><div class="tag">SPB-248, with SPB-249 and SPB-250 · Feature · Gate 1 · Nothing is built yet</div>
+<section><h2>What will change</h2>
+<p>Today your work moves through numbered gates, and you have to remember what each number does. After this, each step is named for the job it does, so you can tell at a glance who you're hearing from and what they need.</p>
+<p>The first gate does two jobs at once, so it becomes two steps. The <b>Project Manager</b> tells you what will change, says what "done" means and asks the questions. Once you've approved that, the <b>UI/UX Designer</b> shows you how it will look. Designs are only drawn once the scope is settled, and work that changes no screen skips the Designer.</p>
+<p>Work you've already approved carries on where it is, and saying "gate 1" still works.</p></section>
+<section><h2>The roles</h2><div class="wrap"><table><thead><tr><th>Today</th><th>Role</th><th>What you get</th><th>Waits for you?</th></tr></thead><tbody>
+<tr><td>Gate 1</td><td><b>Project Manager</b></td><td>What will change, what done means, questions</td><td>Yes</td></tr>
+<tr><td>Gate 1</td><td><b>UI/UX Designer</b></td><td>Designs that look like the real app</td><td>Yes, when a screen changes</td></tr>
+<tr><td>Gate 2</td><td><b>Solution Architect</b></td><td>The technical plan and its risks</td><td>Yes, unless auto-approved</td></tr>
+<tr><td>Gate 3</td><td><b>Developer</b></td><td>The change, and the choices it had to make</td><td>Only to pick the review level</td></tr>
+<tr><td>Gate 4</td><td><b>Code Reviewer</b></td><td>Problems found, and what was done about each</td><td>No</td></tr>
+<tr><td>Gate 5</td><td><b>QA Tester</b></td><td>Proof that it works</td><td>No</td></tr>
+<tr><td>Gate 6</td><td><b>Release Manager</b></td><td>The summary, deploy checklist and commit message</td><td>Yes</td></tr>
+</tbody></table></div></section>
+<section><h2>See the two new pages</h2><p>These samples use a made-up ticket. Try the buttons, and in the Designer's page try the designs themselves.</p>
+<ul><li><a href="spb-248-sample-project-manager.html">Sample Project Manager page</a></li><li><a href="spb-248-sample-ui-ux-designer.html">Sample UI/UX Designer page</a></li></ul></section>
+<section><h2>Worth knowing</h2><ul>
+<li><b>This undoes a choice you made in November</b>, when you asked for all of Gate 1's back-and-forth to stay on one page. It becomes two pages, one after the other.</li>
+<li><b>Hands-off runs keep their single approval.</b> They don't show designs today, and that stays the same.</li>
+<li><b>Building waits for the other session.</b> It starts once SPB-191 and SPB-192 are closed, even if you approve this now.</li>
+<li><b>No project changes until the release.</b> The release is a separate ticket, SPB-251, after you've seen it working.</li></ul></section>
+<section><h2 id="q1">1. Who writes the list of what "done" means?</h2><p>Today it's first written in the technical plan. You'd approve it earlier, in plain words, and QA would check the finished work against it.</p><div role="radiogroup" aria-labelledby="q1">
+<label><input type="radio" name="q1" value="The Project Manager writes it, and I approve it there" checked> The Project Manager writes it, and I approve it there <i>(recommended)</i></label>
+<label><input type="radio" name="q1" value="It stays in the technical plan"> It stays in the technical plan</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+<input class="c" id="c1" aria-label="Comment on question 1" placeholder="Comment (optional)"></section>
+<section><h2 id="q2">2. Where should the "how many designs?" question go?</h2><p>Today it's a separate question in chat before Gate 1 starts.</p><div role="radiogroup" aria-labelledby="q2">
+<label><input type="radio" name="q2" value="On the Project Manager's page, with the other questions" checked> On the Project Manager's page, with the other questions <i>(recommended)</i></label>
+<label><input type="radio" name="q2" value="Keep asking in chat"> Keep asking in chat</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+<input class="c" id="c2" aria-label="Comment on question 2" placeholder="Comment (optional)"></section>
+<section><h2 id="q3">3. What should auto-approve cover?</h2><p>You'd give it on the Project Manager's page, before any design exists.</p><div role="radiogroup" aria-labelledby="q3">
+<label><input type="radio" name="q3" value="The technical plan and review level, but the design still comes to me" checked> The technical plan and review level, but the design still comes to me <i>(recommended)</i></label>
+<label><input type="radio" name="q3" value="The design too: take the recommended one and carry on"> The design too: take the recommended one and carry on</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+<input class="c" id="c3" aria-label="Comment on question 3" placeholder="Comment (optional)"></section>
+<section><h2 id="q4">4. Who records the demo video?</h2><p>Today it's made at the end of the review.</p><div role="radiogroup" aria-labelledby="q4">
+<label><input type="radio" name="q4" value="The QA Tester, along with the other proof" checked> The QA Tester, along with the other proof <i>(recommended)</i></label>
+<label><input type="radio" name="q4" value="Keep it at the end of the review"> Keep it at the end of the review</label>
+<label><input type="radio" name="q4" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+<input class="c" id="c4" aria-label="Comment on question 4" placeholder="Comment (optional)"></section>
+<section><h2 id="q5">5. Can you approve in the same reply as your answers?</h2><p>Today, a page with open questions comes back a second time just for approval. With two pages, that would mean more trips.</p><div role="radiogroup" aria-labelledby="q5">
+<label><input type="radio" name="q5" value="Yes: come back only if an answer changes the work or I ask for a redraw" checked> Yes: come back only if an answer changes the work or I ask for a redraw <i>(recommended)</i></label>
+<label><input type="radio" name="q5" value="No: always show me the finished page before I approve"> No: always show me the finished page before I approve</label>
+<label><input type="radio" name="q5" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+<input class="c" id="c5" aria-label="Comment on question 5" placeholder="Comment (optional)"></section>
+<section><h2 id="q6">6. How far does this approval go?</h2><p>The split, the renames and the protection for work in progress only make sense together.</p><div role="radiogroup" aria-labelledby="q6">
+<label><input type="radio" name="q6" value="Build all three (SPB-248 to SPB-250), then show me proof before anything is released" checked> Build all three (SPB-248 to SPB-250), then show me proof before anything is released <i>(recommended)</i></label>
+<label><input type="radio" name="q6" value="Only the split (SPB-248); ask again before each of the others"> Only the split (SPB-248); ask again before each of the others</label>
+<label><input type="radio" name="q6" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+<input class="c" id="c6" aria-label="Comment on question 6" placeholder="Comment (optional)"></section>
+<section><h2>Approve?</h2><div role="radiogroup" aria-label="Approve?"><label><input type="radio" name="ap" value="Approved" checked> Approved with the answers above</label><label><input type="radio" name="ap" value="Not yet"> Not yet, see my notes</label></div></section>
+<section><h2>Anything else</h2><textarea id="notes" aria-label="Anything else" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok" role="status"></span>
+</main><script>
+const N=6;
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector('input[name='+n+']:checked').value;
+const L=['SPB-248 Gate 1 answers: '+g('ap')];
+for(let i=1;i<=N;i++){L.push(document.getElementById('q'+i).textContent+' '+g('q'+i));const c=document.getElementById('c'+i).value.trim();if(c)L.push('   Comment: '+c)}
+L.push('Notes: '+(document.getElementById('notes').value.trim()||'-'));
+const t=L.join('\n'),ok=document.getElementById('ok');
+try{await navigator.clipboard.writeText(t);ok.textContent='Copied'}catch(e){
+const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const did=document.execCommand('copy');a.remove();ok.textContent=did?'Copied':t}};
+</script></body></html>

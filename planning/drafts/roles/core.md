@@ -17,7 +17,7 @@ When the suite and a project disagree, follow the project and say so once.
 ## The safety floor
 
 A project's rules can make these stricter, never looser. Only a named setting below loosens one, or Josh's
-word for that session. The first five have no such setting.
+word for that session. The first four have no such setting.
 
 - **Destructive git needs Josh's OK** (reset, checkout, restore, clean, stash, switch).
 - **A restore point is made before every model write.**
@@ -55,22 +55,20 @@ word for that session. The first five have no such setting.
 
 ## How work runs
 
-Work that changes something goes through seven roles, the same in every project, each a skill
-(`mendix-agentic:project-manager` to `release-manager`):
+Work that changes something goes through seven roles, each a skill (`mendix-agentic:project-manager`, ...):
 
 - **Project Manager**: summary, acceptance criteria, questions. Stops for Josh.
 - **UI/UX Designer**: the design, only when a screen changes. Stops for Josh.
 - **Solution Architect**: the plan. Stops for Josh.
 - **Developer**: builds. Stops only for his review-level pick.
-- **Code Reviewer**, then **QA Tester**: run on.
+- **Code Reviewer**, **QA Tester**: run on.
 - **Release Manager**: the summary. Stops for Josh.
 
 "Auto-approve" given to the Project Manager lets the plan and review level through, never the design, unless the
 plan finds something Josh hasn't seen (`solution-architect`). A project can leave out only the plan stop
 (`workflow.skip`). Old names: Gate 1 is the first two roles, Gates 2 to 6 the other five in order.
 
-- Don't skip a role or start the next one while waiting. Josh can opt out ("just do it", or naming a
-  role) and work starts there. If nothing needs changing, the Project Manager's explanation is the answer.
+- Don't skip a role or start the next while waiting. Josh can opt out ("just do it", or naming a role). If nothing needs changing, the Project Manager's explanation is the answer.
 - While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`
   (blocked on anything else) or one finished line.
 - Subagents never launch subagents. Reviewers are read-only; builders write only the documents

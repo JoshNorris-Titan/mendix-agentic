@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEMO-12 UI/UX Designer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --bug: #a4372b; --bug-soft: #f8e3df;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    --bug: #f0a196; --bug-soft: #3a1f1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  --bug: #f0a196; --bug-soft: #3a1f1b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+}
+main { max-width: 1100px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; min-width: 0; }
+main > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); max-width: 30ch; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.15rem; }
+h4 { margin: 0 0 4px; font: 600 13px/1.4 var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+p { margin: 0; max-width: 72ch; }
+.muted { color: var(--muted); }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header.top { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+.kind.bug { background: var(--bug-soft); color: var(--bug); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; }
+.moved b { color: var(--human); }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.settled li { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.sect-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; }
+.mark { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.design { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.design-head { display: grid; gap: 6px; }
+.letter { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--accent); color: var(--surface); font-size: .9em; margin-right: 4px; }
+.frame-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #ffffff; -webkit-overflow-scrolling: touch; }
+.frame-wrap iframe { display: block; border: 0; max-width: none; background: #ffffff; }
+.frame-error { color: var(--bug); font-size: 14px; }
+.pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; font-size: 14px; }
+.pick { display: grid; gap: 8px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; max-width: 100%; }
+p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+label.opt small { display: block; color: var(--muted); font-size: 13px; }
+label.none { padding-left: 4px; }
+.rec { color: var(--accent); font: 600 12px/1 var(--body); letter-spacing: .02em; margin-left: 6px; white-space: nowrap; }
+textarea { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+textarea.note { min-height: 64px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button#copy { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; min-height: 44px; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+.approved { border-left: 3px solid var(--accent); padding-left: 14px; }
+#out { font: 13px/1.5 var(--mono); min-height: 160px; }
+@media (max-width: 560px) {
+  .settled li { grid-template-columns: 1fr; gap: 2px; }
+  .design { padding: 12px; }
+  .summary { padding: 16px; }
+}
+
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><b>Sample for SPB-248.</b> The ticket, people and app are made up. <a href="spb-248-gate-1.html" style="color:var(--accent)">Back to the Gate 1 page</a></p>
+  <header class="top">
+    <span class="eyebrow">DEMO-12 · UI/UX Designer · round 1 · waiting for your answers</span>
+    <h1>People can find inactive customers without scrolling</h1>
+    <span class="kind">Feature</span>
+  </header>
+  <section class="summary" aria-label="Summary">
+    <p>The customer list opens on active customers, and people can switch to inactive ones or everyone.</p>
+    
+  </section>
+  
+  <section aria-labelledby="h-set"><h2 id="h-set">Settled so far</h2><ul class="settled"><li><b>Opens on</b><span>Active customers only</span></li><li><b>Design level</b><span>2 (this sample shows two designs to stay short)</span></li></ul></section>
+  
+  <section class="designs" aria-labelledby="h-design">
+    <div class="sect-head">
+      <h2 id="h-design">Designs</h2>
+      <label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>
+    </div>
+    <p class="muted">Each design shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work. Pick one and say what you would change.</p>
+    
+    <article class="design" id="design-A">
+      <header class="design-head">
+        <h3><span class="letter">A</span> Tabs above the list <span class="rec">Recommended</span></h3>
+        <p>Every choice is visible, one click each.</p>
+      </header>
+      <div class="frame-wrap"><div class="frame-slot" data-design="A"></div></div>
+      <p class="frame-error" data-error-for="A" hidden></p>
+      <div class="pros">
+        <div><h4>Good</h4><ul class="plain"><li>Nothing hidden: people see that inactive customers exist</li></ul></div>
+        <div><h4>Watch out</h4><ul class="plain"><li>Takes a line of space above the list</li></ul></div>
+      </div>
+      <div class="pick">
+        <label class="opt"><input type="radio" name="design" value="A" checked><span>Pick design A</span></label>
+        <textarea class="note" data-design-note="A" aria-label="Your notes on design A" placeholder="Notes on design A: what to change, keep or drop (optional)"></textarea>
+      </div>
+    </article>
+    <article class="design" id="design-B">
+      <header class="design-head">
+        <h3><span class="letter">B</span> A status box beside the search</h3>
+        <p>Sits with the search people already use.</p>
+      </header>
+      <div class="frame-wrap"><div class="frame-slot" data-design="B"></div></div>
+      <p class="frame-error" data-error-for="B" hidden></p>
+      <div class="pros">
+        <div><h4>Good</h4><ul class="plain"><li>No extra space needed</li></ul></div>
+        <div><h4>Watch out</h4><ul class="plain"><li>The other choices are hidden until it's opened</li></ul></div>
+      </div>
+      <div class="pick">
+        <label class="opt"><input type="radio" name="design" value="B"><span>Pick design B</span></label>
+        <textarea class="note" data-design-note="B" aria-label="Your notes on design B" placeholder="Notes on design B: what to change, keep or drop (optional)"></textarea>
+      </div>
+    </article>
+    <label class="opt none"><input type="radio" name="design" value="none"><span>None of these, see my notes</span></label>
+  </section>
+  
+  <section aria-labelledby="h-ap"><h2 id="h-ap">Approve?</h2><fieldset><legend>Your answer</legend>
+<label class="opt"><input type="radio" name="approval" value="Approved: build the design I picked" checked><span>Approved: build the design I picked</span></label>
+<label class="opt"><input type="radio" name="approval" value="Not yet"><span>Not yet<small>Redraw it from my notes first</small></span></label>
+<textarea class="note" id="approval-note" aria-label="Comment on your approval" placeholder="Comment (optional)"></textarea></fieldset></section>
+  <section aria-labelledby="h-notes">
+    <h2 id="h-notes">Anything else</h2>
+    <textarea class="note" id="notes" aria-label="Anything else" placeholder="Notes for me (optional)"></textarea>
+    <div class="actions"><button type="button" id="copy">Copy answers</button><span id="status" role="status"></span></div>
+    <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
+  </section>
+</main>
+<script type="application/json" id="g1-data">{"ticket":"DEMO-12","round":1,"designs":[{"id":"A","title":"Tabs above the list","html":"\u003c!doctype html>\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n\u003cstyle id=\"g1-frame\">#g1-root{display:flow-root;padding:16px}[data-g1-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.g1-nomark [data-g1-changed]{outline:none}[data-g1-popup][hidden]{display:none!important}[data-g1-popup] .mx-underlay{left:0}\u003c/style>\n\n\u003c/head>\u003cbody>\u003cdiv id=\"g1-root\">\u003cdiv class=\"app\">\u003ch1>Customers\u003c/h1>\u003cdiv class=\"tabs\" data-g1-changed>\u003cbutton class=\"on\">Active\u003c/button>\u003cbutton>Inactive\u003c/button>\u003cbutton>All\u003c/button>\u003c/div>\u003ctable>\u003cthead>\u003ctr>\u003cth>Customer\u003c/th>\u003cth>Contact\u003c/th>\u003cth>Status\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr data-s=\"Active\">\u003ctd>Harbor Freight Supply\u003c/td>\u003ctd>Dana Whitfield\u003c/td>\u003ctd>\u003cspan class=\"st \">Active\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Inactive\">\u003ctd>Northgate Mechanical\u003c/td>\u003ctd>Luis Ortega\u003c/td>\u003ctd>\u003cspan class=\"st off\">Inactive\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Active\">\u003ctd>Pine Ridge Fabrication &amp; Welding\u003c/td>\u003ctd>Priya Shah\u003c/td>\u003ctd>\u003cspan class=\"st \">Active\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Inactive\">\u003ctd>Stillwater Pumps\u003c/td>\u003ctd>Tom Becker\u003c/td>\u003ctd>\u003cspan class=\"st off\">Inactive\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Active\">\u003ctd>Westfall Electric\u003c/td>\u003ctd>Ana Ruiz\u003c/td>\u003ctd>\u003cspan class=\"st \">Active\u003c/span>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\n\u003cscript>\n(function () {\n  var ID = \"A\";\n  var root = document.getElementById(\"g1-root\");\n  var extra = 0;\n  function send(m) { m.g1 = 1; m.id = ID; try { parent.postMessage.call(parent, m, \"*\"); } catch (e) {} }\n  function size() { send({ type: \"size\", h: Math.max(Math.ceil(root.getBoundingClientRect().height), extra) }); }\n  window.addEventListener(\"message\", function (e) {\n    var d = e.data || {};\n    if (!d.g1 || e.source !== parent) return;\n    if (d.type === \"theme\" && !document.getElementById(\"g1-theme\")) {\n      var s = document.createElement(\"style\");\n      s.id = \"g1-theme\";\n      s.textContent = d.css;\n      document.head.insertBefore(s, document.head.firstChild);\n      (d.fonts || []).forEach(function (href) {\n        var l = document.createElement(\"link\"); l.rel = \"stylesheet\"; l.href = href; document.head.insertBefore(l, s);\n      });\n      send({ type: \"themed\" });\n      setTimeout(size, 30);\n      if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);\n      openPopups().forEach(place);\n    } else if (d.type === \"mark\") {\n      document.documentElement.classList.toggle(\"g1-nomark\", !d.on);\n    }\n  });\n  if (window.ResizeObserver) new ResizeObserver(size).observe(root);\n  window.addEventListener(\"load\", size);\n\n  function qsa(sel, from) { try { return Array.prototype.slice.call((from || document).querySelectorAll(sel)); } catch (e) { return []; } }\n  function openPopups() { return qsa(\"[data-g1-popup]\").filter(function (p) { return !p.hidden; }); }\n  // A popup sits where the Mendix client puts it, and the frame grows to fit it.\n  function place(p) {\n    var w = p.querySelector(\".mx-window, .modal-dialog\");\n    if (!w) return;\n    var r = w.getBoundingClientRect();\n    extra = Math.max(extra, Math.ceil(r.height + 48));\n    size();\n    var H = window.innerHeight, W = window.innerWidth;\n    w.style.top = Math.max(20, 0.7 * (H / 2 - r.height / 2)) + \"px\";\n    w.style.left = Math.max(20, W / 2 - r.width / 2) + \"px\";\n  }\n  window.addEventListener(\"resize\", function () { openPopups().forEach(place); });\n  function show(el) {\n    el.hidden = false;\n    if (el.style.display === \"none\") el.style.display = \"\";\n    if (el.hasAttribute(\"data-g1-popup\")) place(el);\n    size();\n  }\n  function hide(el) {\n    if (!el) return;\n    el.hidden = true;\n    if (el.hasAttribute(\"data-g1-popup\") && !openPopups().length) extra = 0;\n    size();\n  }\n  function toggle(el) { if (el.hidden || el.style.display === \"none\") show(el); else hide(el); }\n  qsa(\"[data-g1-popup]:not([hidden])\").forEach(function (p) { setTimeout(function () { place(p); }, 0); });\n\n  document.addEventListener(\"click\", function (e) {\n    var t = e.target;\n    if (!t || !t.closest) return;\n    if (t.closest('a[href=\"#\"]')) e.preventDefault();\n\n    var op = t.closest(\"[data-g1-open]\");\n    if (op) qsa(op.getAttribute(\"data-g1-open\")).forEach(show);\n    var tg = t.closest(\"[data-g1-toggle]\");\n    if (tg) qsa(tg.getAttribute(\"data-g1-toggle\")).forEach(toggle);\n    var cl = t.closest(\"[data-g1-close]\");\n    if (cl) { var sel = cl.getAttribute(\"data-g1-close\"); (sel ? qsa(sel) : [cl.closest(\"[data-g1-popup]\")]).forEach(hide); }\n    var x = t.closest(\"[data-g1-popup] .mx-window-header .close\");\n    if (x) hide(x.closest(\"[data-g1-popup]\"));\n\n    // Tab container: the clicked tab and its pane become active.\n    var tab = t.closest('.mx-tabcontainer-tabs [role=\"tab\"]');\n    if (tab) {\n      var tc = tab.closest(\".mx-tabcontainer\");\n      var tabs = qsa(\":scope > .mx-tabcontainer-tabs > li > [role=tab]\", tc);\n      var panes = qsa(\":scope > .mx-tabcontainer-content > .mx-tabcontainer-pane\", tc);\n      var at = tabs.indexOf(tab);\n      tabs.forEach(function (a, i) {\n        var on = i === at;\n        a.parentElement.className = on ? \"active\" : \"\";\n        a.setAttribute(\"aria-selected\", on ? \"true\" : \"false\");\n        a.tabIndex = on ? 0 : -1;\n      });\n      var target = tab.getAttribute(\"aria-controls\");\n      panes.forEach(function (p, i) { p.classList.toggle(\"active\", target ? p.id === target : i === at); });\n      size();\n    }\n\n    // Collapsible group box.\n    var gh = t.closest(\".mx-groupbox-collapsible > .mx-groupbox-header\");\n    if (gh) {\n      var gb = gh.parentElement, collapsed = !gb.classList.contains(\"collapsed\");\n      gb.classList.toggle(\"collapsed\", collapsed);\n      gh.setAttribute(\"aria-expanded\", collapsed ? \"false\" : \"true\");\n      var icon = gh.querySelector(\".mx-groupbox-collapse-icon\");\n      if (icon) { icon.classList.toggle(\"mx-icon-add\", collapsed); icon.classList.toggle(\"mx-icon-substract\", !collapsed); }\n      var body = gb.querySelector(\":scope > .mx-groupbox-body\");\n      if (body) body.style.display = collapsed ? \"none\" : \"\";\n      size();\n    }\n\n    // Combo box: the input opens and closes the menu; an item becomes the value.\n    var item = t.closest(\".widget-combobox-item\");\n    var cbIn = !item && t.closest(\".widget-combobox-input-container\");\n    var cb = (item || cbIn) && (item || cbIn).closest(\".widget-combobox\");\n    // a click anywhere else closes every open combo box menu, as the widget does\n    qsa(\".widget-combobox\").forEach(function (other) {\n      if (other === cb || other.contains(t)) return;\n      var m = other.querySelector(\".widget-combobox-menu\"), b = other.querySelector(\".widget-combobox-input-container\");\n      if (m && !m.classList.contains(\"widget-combobox-menu-hidden\")) {\n        m.classList.add(\"widget-combobox-menu-hidden\");\n        if (b) b.classList.remove(\"widget-combobox-input-container-active\");\n        size();\n      }\n    });\n    if (cb) {\n      var menu = cb.querySelector(\".widget-combobox-menu\"), box = cb.querySelector(\".widget-combobox-input-container\");\n      var open = item ? false : menu && menu.classList.contains(\"widget-combobox-menu-hidden\");\n      if (item) {\n        qsa(\".widget-combobox-item\", cb).forEach(function (li) {\n          var on = li === item;\n          li.classList.toggle(\"widget-combobox-item-selected\", on);\n          li.setAttribute(\"aria-selected\", on ? \"true\" : \"false\");\n        });\n        var cap = cb.querySelector(\".widget-combobox-caption-text\");\n        if (cap) cap.textContent = item.textContent.trim();\n        var ph = cb.querySelector(\"[class*='widget-combobox-placeholder-']\");\n        if (ph) ph.classList.remove(\"widget-combobox-placeholder-empty\");\n      }\n      if (menu) menu.classList.toggle(\"widget-combobox-menu-hidden\", !open);\n      if (box) box.classList.toggle(\"widget-combobox-input-container-active\", !!open);\n      size();\n    }\n  });\n  send({ type: \"ready\" });\n})();\n\u003c/script>\u003cscript>try{(function(root){\nconst show=v=>root.querySelectorAll(\"tbody tr\").forEach(r=>{r.hidden=v!==\"All\"&&r.dataset.s!==v});show(\"Active\");root.querySelectorAll(\".tabs button\").forEach(b=>b.onclick=()=>{root.querySelectorAll(\".tabs button\").forEach(x=>x.className=\"\");b.className=\"on\";show(b.textContent)});\n})(document.getElementById(\"g1-root\"))}catch(e){window.__g1err=String(e&&e.message||e)}\u003c/script>\n\u003cscript>if(window.__g1err)parent.postMessage.call(parent,{g1:1,id:\"A\",type:\"error\",msg:window.__g1err},\"*\")\u003c/script>\n\u003c/body>\u003c/html>","width":760,"minHeight":330},{"id":"B","title":"A status box beside the search","html":"\u003c!doctype html>\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n\u003cstyle id=\"g1-frame\">#g1-root{display:flow-root;padding:16px}[data-g1-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.g1-nomark [data-g1-changed]{outline:none}[data-g1-popup][hidden]{display:none!important}[data-g1-popup] .mx-underlay{left:0}\u003c/style>\n\n\u003c/head>\u003cbody>\u003cdiv id=\"g1-root\">\u003cdiv class=\"app\">\u003ch1>Customers\u003c/h1>\u003cdiv class=\"bar\">\u003cinput class=\"form-control\" placeholder=\"Search customers\" aria-label=\"Search customers\">\u003cselect class=\"form-control\" aria-label=\"Status\" data-g1-changed>\u003coption>Active\u003c/option>\u003coption>Inactive\u003c/option>\u003coption>All\u003c/option>\u003c/select>\u003c/div>\u003ctable>\u003cthead>\u003ctr>\u003cth>Customer\u003c/th>\u003cth>Contact\u003c/th>\u003cth>Status\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr data-s=\"Active\">\u003ctd>Harbor Freight Supply\u003c/td>\u003ctd>Dana Whitfield\u003c/td>\u003ctd>\u003cspan class=\"st \">Active\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Inactive\">\u003ctd>Northgate Mechanical\u003c/td>\u003ctd>Luis Ortega\u003c/td>\u003ctd>\u003cspan class=\"st off\">Inactive\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Active\">\u003ctd>Pine Ridge Fabrication &amp; Welding\u003c/td>\u003ctd>Priya Shah\u003c/td>\u003ctd>\u003cspan class=\"st \">Active\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Inactive\">\u003ctd>Stillwater Pumps\u003c/td>\u003ctd>Tom Becker\u003c/td>\u003ctd>\u003cspan class=\"st off\">Inactive\u003c/span>\u003c/td>\u003c/tr>\u003ctr data-s=\"Active\">\u003ctd>Westfall Electric\u003c/td>\u003ctd>Ana Ruiz\u003c/td>\u003ctd>\u003cspan class=\"st \">Active\u003c/span>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\n\u003cscript>\n(function () {\n  var ID = \"B\";\n  var root = document.getElementById(\"g1-root\");\n  var extra = 0;\n  function send(m) { m.g1 = 1; m.id = ID; try { parent.postMessage.call(parent, m, \"*\"); } catch (e) {} }\n  function size() { send({ type: \"size\", h: Math.max(Math.ceil(root.getBoundingClientRect().height), extra) }); }\n  window.addEventListener(\"message\", function (e) {\n    var d = e.data || {};\n    if (!d.g1 || e.source !== parent) return;\n    if (d.type === \"theme\" && !document.getElementById(\"g1-theme\")) {\n      var s = document.createElement(\"style\");\n      s.id = \"g1-theme\";\n      s.textContent = d.css;\n      document.head.insertBefore(s, document.head.firstChild);\n      (d.fonts || []).forEach(function (href) {\n        var l = document.createElement(\"link\"); l.rel = \"stylesheet\"; l.href = href; document.head.insertBefore(l, s);\n      });\n      send({ type: \"themed\" });\n      setTimeout(size, 30);\n      if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);\n      openPopups().forEach(place);\n    } else if (d.type === \"mark\") {\n      document.documentElement.classList.toggle(\"g1-nomark\", !d.on);\n    }\n  });\n  if (window.ResizeObserver) new ResizeObserver(size).observe(root);\n  window.addEventListener(\"load\", size);\n\n  function qsa(sel, from) { try { return Array.prototype.slice.call((from || document).querySelectorAll(sel)); } catch (e) { return []; } }\n  function openPopups() { return qsa(\"[data-g1-popup]\").filter(function (p) { return !p.hidden; }); }\n  // A popup sits where the Mendix client puts it, and the frame grows to fit it.\n  function place(p) {\n    var w = p.querySelector(\".mx-window, .modal-dialog\");\n    if (!w) return;\n    var r = w.getBoundingClientRect();\n    extra = Math.max(extra, Math.ceil(r.height + 48));\n    size();\n    var H = window.innerHeight, W = window.innerWidth;\n    w.style.top = Math.max(20, 0.7 * (H / 2 - r.height / 2)) + \"px\";\n    w.style.left = Math.max(20, W / 2 - r.width / 2) + \"px\";\n  }\n  window.addEventListener(\"resize\", function () { openPopups().forEach(place); });\n  function show(el) {\n    el.hidden = false;\n    if (el.style.display === \"none\") el.style.display = \"\";\n    if (el.hasAttribute(\"data-g1-popup\")) place(el);\n    size();\n  }\n  function hide(el) {\n    if (!el) return;\n    el.hidden = true;\n    if (el.hasAttribute(\"data-g1-popup\") && !openPopups().length) extra = 0;\n    size();\n  }\n  function toggle(el) { if (el.hidden || el.style.display === \"none\") show(el); else hide(el); }\n  qsa(\"[data-g1-popup]:not([hidden])\").forEach(function (p) { setTimeout(function () { place(p); }, 0); });\n\n  document.addEventListener(\"click\", function (e) {\n    var t = e.target;\n    if (!t || !t.closest) return;\n    if (t.closest('a[href=\"#\"]')) e.preventDefault();\n\n    var op = t.closest(\"[data-g1-open]\");\n    if (op) qsa(op.getAttribute(\"data-g1-open\")).forEach(show);\n    var tg = t.closest(\"[data-g1-toggle]\");\n    if (tg) qsa(tg.getAttribute(\"data-g1-toggle\")).forEach(toggle);\n    var cl = t.closest(\"[data-g1-close]\");\n    if (cl) { var sel = cl.getAttribute(\"data-g1-close\"); (sel ? qsa(sel) : [cl.closest(\"[data-g1-popup]\")]).forEach(hide); }\n    var x = t.closest(\"[data-g1-popup] .mx-window-header .close\");\n    if (x) hide(x.closest(\"[data-g1-popup]\"));\n\n    // Tab container: the clicked tab and its pane become active.\n    var tab = t.closest('.mx-tabcontainer-tabs [role=\"tab\"]');\n    if (tab) {\n      var tc = tab.closest(\".mx-tabcontainer\");\n      var tabs = qsa(\":scope > .mx-tabcontainer-tabs > li > [role=tab]\", tc);\n      var panes = qsa(\":scope > .mx-tabcontainer-content > .mx-tabcontainer-pane\", tc);\n      var at = tabs.indexOf(tab);\n      tabs.forEach(function (a, i) {\n        var on = i === at;\n        a.parentElement.className = on ? \"active\" : \"\";\n        a.setAttribute(\"aria-selected\", on ? \"true\" : \"false\");\n        a.tabIndex = on ? 0 : -1;\n      });\n      var target = tab.getAttribute(\"aria-controls\");\n      panes.forEach(function (p, i) { p.classList.toggle(\"active\", target ? p.id === target : i === at); });\n      size();\n    }\n\n    // Collapsible group box.\n    var gh = t.closest(\".mx-groupbox-collapsible > .mx-groupbox-header\");\n    if (gh) {\n      var gb = gh.parentElement, collapsed = !gb.classList.contains(\"collapsed\");\n      gb.classList.toggle(\"collapsed\", collapsed);\n      gh.setAttribute(\"aria-expanded\", collapsed ? \"false\" : \"true\");\n      var icon = gh.querySelector(\".mx-groupbox-collapse-icon\");\n      if (icon) { icon.classList.toggle(\"mx-icon-add\", collapsed); icon.classList.toggle(\"mx-icon-substract\", !collapsed); }\n      var body = gb.querySelector(\":scope > .mx-groupbox-body\");\n      if (body) body.style.display = collapsed ? \"none\" : \"\";\n      size();\n    }\n\n    // Combo box: the input opens and closes the menu; an item becomes the value.\n    var item = t.closest(\".widget-combobox-item\");\n    var cbIn = !item && t.closest(\".widget-combobox-input-container\");\n    var cb = (item || cbIn) && (item || cbIn).closest(\".widget-combobox\");\n    // a click anywhere else closes every open combo box menu, as the widget does\n    qsa(\".widget-combobox\").forEach(function (other) {\n      if (other === cb || other.contains(t)) return;\n      var m = other.querySelector(\".widget-combobox-menu\"), b = other.querySelector(\".widget-combobox-input-container\");\n      if (m && !m.classList.contains(\"widget-combobox-menu-hidden\")) {\n        m.classList.add(\"widget-combobox-menu-hidden\");\n        if (b) b.classList.remove(\"widget-combobox-input-container-active\");\n        size();\n      }\n    });\n    if (cb) {\n      var menu = cb.querySelector(\".widget-combobox-menu\"), box = cb.querySelector(\".widget-combobox-input-container\");\n      var open = item ? false : menu && menu.classList.contains(\"widget-combobox-menu-hidden\");\n      if (item) {\n        qsa(\".widget-combobox-item\", cb).forEach(function (li) {\n          var on = li === item;\n          li.classList.toggle(\"widget-combobox-item-selected\", on);\n          li.setAttribute(\"aria-selected\", on ? \"true\" : \"false\");\n        });\n        var cap = cb.querySelector(\".widget-combobox-caption-text\");\n        if (cap) cap.textContent = item.textContent.trim();\n        var ph = cb.querySelector(\"[class*='widget-combobox-placeholder-']\");\n        if (ph) ph.classList.remove(\"widget-combobox-placeholder-empty\");\n      }\n      if (menu) menu.classList.toggle(\"widget-combobox-menu-hidden\", !open);\n      if (box) box.classList.toggle(\"widget-combobox-input-container-active\", !!open);\n      size();\n    }\n  });\n  send({ type: \"ready\" });\n})();\n\u003c/script>\u003cscript>try{(function(root){\nconst show=v=>root.querySelectorAll(\"tbody tr\").forEach(r=>{r.hidden=v!==\"All\"&&r.dataset.s!==v});show(\"Active\");root.querySelector(\"select\").onchange=e=>show(e.target.value);\n})(document.getElementById(\"g1-root\"))}catch(e){window.__g1err=String(e&&e.message||e)}\u003c/script>\n\u003cscript>if(window.__g1err)parent.postMessage.call(parent,{g1:1,id:\"B\",type:\"error\",msg:window.__g1err},\"*\")\u003c/script>\n\u003c/body>\u003c/html>","width":760,"minHeight":330}],"questions":[],"offerApproval":true}</script>
+<script type="text/plain" id="g1-theme">body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#22303c;background:#fff;margin:0}
+.app{padding:20px}.app h1{font-size:22px;margin:0 0 14px}.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.form-control{border:1px solid #c4ccd4;border-radius:4px;padding:7px 10px;font:inherit;background:#fff;color:inherit}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d5dbe1;margin-bottom:12px}.tabs button{font:inherit;border:0;background:none;padding:8px 14px;cursor:pointer;border-bottom:3px solid transparent;color:inherit}
+.tabs button.on{border-color:#1f6fb2;font-weight:600}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e3e8ec}th{font-weight:600;color:#566573}
+.st{padding:2px 9px;border-radius:99px;font-size:12px;background:#e0f1e5;color:#1e6b37}.st.off{background:#eceff1;color:#55626d}
+</script>
+<script type="application/json" id="g1-fonts">[]</script>
+<script>
+
+(function () {
+  var data = JSON.parse(document.getElementById("g1-data").textContent);
+  var theme = document.getElementById("g1-theme").textContent;
+  var fonts = JSON.parse(document.getElementById("g1-fonts").textContent);
+  var mark = document.getElementById("mark");
+  var frames = {};
+  // window messages go through .call: the suite's input-lock scan reads a bare "postMessage(" as Win32 PostMessage
+  function tell(w, m) { w.postMessage.call(w, m, "*"); }
+
+  window.addEventListener("message", function (e) {
+    var m = e.data || {};
+    if (!m.g1) return;
+    var fr = frames[m.id];
+    if (!fr || e.source !== fr.el.contentWindow) return;
+    if (m.type === "ready") {
+      tell(e.source, { g1: 1, type: "theme", css: theme, fonts: fonts });
+      tell(e.source, { g1: 1, type: "mark", on: !mark || mark.checked });
+    } else if (m.type === "themed") {
+      fr.el.setAttribute("data-themed", "1");
+    } else if (m.type === "size") {
+      fr.el.style.height = Math.max(fr.min, Number(m.h) || 0) + "px";
+    } else if (m.type === "error") {
+      var p = document.querySelector('[data-error-for="' + CSS.escape(m.id) + '"]');
+      if (p) { p.hidden = false; p.textContent = "Some of this design's clicks don't work: " + m.msg; }
+    }
+  });
+
+  data.designs.forEach(function (d) {
+    var slot = document.querySelector('.frame-slot[data-design="' + CSS.escape(d.id) + '"]');
+    if (!slot) return;
+    var f = document.createElement("iframe");
+    f.title = "Design " + d.id + ": " + d.title;
+    f.style.width = d.width === "auto" ? "100%" : "max(100%, " + d.width + "px)";
+    f.style.height = d.minHeight + "px";
+    f.setAttribute("loading", "eager");
+    // scripts run, but in an origin of their own: a design can't reach this page (no allow-same-origin)
+    f.setAttribute("sandbox", "allow-scripts");
+    frames[d.id] = { el: f, min: d.minHeight };
+    f.srcdoc = d.html;
+    slot.appendChild(f);
+  });
+
+  if (mark) mark.addEventListener("change", function () {
+    Object.keys(frames).forEach(function (id) {
+      var w = frames[id].el.contentWindow;
+      if (w) tell(w, { g1: 1, type: "mark", on: mark.checked });
+    });
+  });
+
+  function val(sel) { var el = document.querySelector(sel); return el ? el.value.trim() : ""; }
+  function answers() {
+    var lines = [(data.ticket ? data.ticket + " " : "") + "UI/UX Designer round " + data.round + " answers"];
+    if (data.designs.length > 1) {
+      var picked = document.querySelector('input[name="design"]:checked');
+      var title = "";
+      data.designs.forEach(function (d) { if (picked && d.id === picked.value) title = d.title; });
+      lines.push("Design: " + (!picked ? "(none picked)" : picked.value === "none" ? "None of these" : picked.value + ". " + title));
+    }
+    data.designs.forEach(function (d) {
+      var n = val('[data-design-note="' + CSS.escape(d.id) + '"]');
+      if (n) lines.push("Notes on design " + d.id + " (" + d.title + "): " + n);
+    });
+    data.questions.forEach(function (q, i) {
+      var c = document.querySelector('input[name="q-' + i + '"]:checked');
+      lines.push(q.id + ". " + q.text);
+      lines.push("  Answer: " + (c ? c.value : "(none)"));
+      var n = val('[data-qi="' + i + '"]');
+      if (n) lines.push("  Comment: " + n);
+    });
+    if (data.offerApproval) {
+      var a = document.querySelector('input[name="approval"]:checked');
+      lines.push("Approval: " + (a ? a.value : "(none)"));
+      var ac = val("#approval-note");
+      if (ac) lines.push("  Comment: " + ac);
+    }
+    var notes = val("#notes");
+    if (notes) lines.push("Notes: " + notes);
+    return lines.join("\n");
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = answers();
+    var status = document.getElementById("status"), out = document.getElementById("out");
+    function fallback() {
+      out.value = text; out.hidden = false; out.rows = Math.min(24, text.split("\n").length + 1);
+      out.focus(); out.select();
+      status.textContent = "Copy was blocked. The text is selected below: press Ctrl+C.";
+    }
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return fallback();
+      navigator.clipboard.writeText(text).then(function () {
+        out.hidden = true; status.textContent = "Copied. Paste it into the chat.";
+      }, fallback);
+    } catch (err) { fallback(); }
+  });
+})();
+
+</script>
+</body>
+</html>

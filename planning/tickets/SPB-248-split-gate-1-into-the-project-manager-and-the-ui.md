@@ -57,3 +57,8 @@ hard-coded in `workflows/design-options.js` (line 65).
 **Tests to change:** `gate-1-page`, `gate-1-core`, `design-options`, `six-gates` (the SPB-057 test), `setup-approval`.
 
 **Other text that names the folder:** `design-options/SKILL.md` and its `workflow-args.md`, `autonomous/reference/tools.md`, and the plan and summary skills (the summary deletes the ticket's files, so it must clear both folders).
+
+**Prepared 2026-12-22, waiting for Josh's answers:** the Gate 1 page `planning/reviews/spb-248-gate-1.html`, with two sample pages
+(`spb-248-sample-project-manager.html`, `spb-248-sample-ui-ux-designer.html`). Its questions also cover SPB-249 and SPB-250. Building still waits for SPB-192.
+Drafts in `planning/drafts/roles/`: `roles.md` (seven skill descriptions), `core.md` (core rules with the roles in, 4,953 characters; rebuild with
+`build-core-draft.mjs`), `branch-notes.md` (build in a separate worktree and push it by hand).
