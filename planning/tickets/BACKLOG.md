@@ -3,13 +3,13 @@
 
 # Backlog
 
-_272 tickets, 27 open._
+_273 tickets, 28 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 22 |
+| backlog | 23 |
 | in-progress | 1 |
 | in-review | 4 |
 | done | 207 |
@@ -355,6 +355,7 @@ _backlog · 0/9 done_
 | [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | cancelled | P3 |  |
 | [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
+| [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
 
 ## Closed
 
