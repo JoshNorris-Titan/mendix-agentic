@@ -20,7 +20,7 @@ Every other skill in the epic needs one connection that knows the allowed action
 
 ## Acceptance criteria
 
-- [ ] A project's token is stored encrypted for the Windows user, one per project, and is never printed or committed
+- [ ] The one general token is stored encrypted for the Windows user, used by every project, and never printed or committed; the plain-text copies are no longer needed
 - [ ] portal-access shows what the token can do on this app and what is missing
 - [ ] A request for another app, or for an action not on the list, is refused before anything is sent
 - [ ] A risky action can't run without the matching shown change and Josh's yes; a changed or reused one is refused

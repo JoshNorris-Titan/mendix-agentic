@@ -20,7 +20,7 @@ Josh is giving a project a Mendix personal access token (PAT) and wants skills f
 
 **Decided by Josh, 2026-12-22:**
 - Titan Time goes first.
-- His own account, one token per project, locked to that project's app by the suite. The lock stops mistakes only: a PAT works on every app its owner can open, and doesn't expire.
+- **One general token for all his projects** (changed later the same day; it was one token per project): the one already saved as `MENDIX_PAT`. The suite still locks each session to its own project's app. The lock stops mistakes only: a PAT works on every app its owner can open, and doesn't expire.
 - Claude asks before every Production change, anything that destroys data, and any change to people's access. Other changes run when he asks for them.
 - Deleting a project and deactivating a user are both included, each with its own typed confirmation.
 - He is **not a Mendix Admin**. Mendix lets only Admins deactivate users, so that action can't work with his token and has no ticket.
@@ -38,3 +38,4 @@ Josh is giving a project a Mendix personal access token (PAT) and wants skills f
 - Not planned until a project uses them: Mendix on Kubernetes, Private Mendix Platform, Agent Registry (private beta).
 - SPB-191, SPB-192 and the role names (SPB-247 to SPB-251) change some of the same suite files, so don't run this alongside them. Josh hasn't said whether this goes before or after the role names.
 - Order: SPB-264 → SPB-265 → SPB-266 → SPB-267 → SPB-268 → SPB-269; then SPB-270, SPB-271 and SPB-272 as wanted.
+- **Production is already open to the token (read 2026-12-22):** on Titan Time, Josh's account has API access, deploy, backup and permission-management rights on Development, Acceptance and Production. Mendix's default Production lock is therefore off, and the suite's own stops are the only ones.

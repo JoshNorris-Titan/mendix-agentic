@@ -27,4 +27,4 @@ Feedback left in an app can be read by token and turned into tickets. Mendix als
 
 ## Notes
 
-- Check first whether any project uses Mendix's board. If none does, drop that part.
+- Purchasing has stories on Mendix's board (read 2026-12-22), so that part stays.

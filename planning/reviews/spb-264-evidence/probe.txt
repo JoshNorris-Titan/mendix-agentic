@@ -1,0 +1,128 @@
+cloud apps v1 200 12
+== Titan Time
+  epics statuses           200 statuses:4
+  repo info                200 object
+  project                  200 members:8
+  pipeline (fake run)      404 {"error":{"code":404,"message":"Not Found"}}
+  branches                 200 items:5
+  webhooks                 200 webhooks:0
+  cloud app                200 object
+  members                  200 items:8
+  stories                  200 stories:0,links:5
+  environments v4          200 Environments:3
+  feedback                 200 items:1
+  subdomain known: true; in the token's cloud app list: true; plan/licence: licensed
+  environments v1          200 3
+  packages                 200 41
+  [Acceptance] status Running
+    settings                 200 ScheduledEvents:9,Constants:37,CustomSettings:1
+    tags                     200 0
+    logs                     200 object
+    backups                  200 snapshots:1
+    permissions              200 permissions:8
+  [Development] status Running
+    settings                 200 ScheduledEvents:10,Constants:47,CustomSettings:1
+    tags                     200 0
+    logs                     200 object
+    backups                  200 snapshots:1
+    permissions              200 permissions:8
+  [Production] status Running
+    settings                 200 ScheduledEvents:9,Constants:37
+    tags                     200 0
+    logs                     200 object
+    backups                  200 snapshots:1
+    permissions              200 permissions:8
+== Talon
+  repo info                200 object
+  stories                  404 {"status":404,"title":"Not Found","detail":"The app does not exist or you do not have access to it"}
+  project                  200 members:1
+  branches                 200 items:1
+  pipeline (fake run)      400 {"error":{"code":400,"message":"AppId is not valid"}}
+  members                  200 items:1
+  epics statuses           404 {"status":404,"title":"Not Found","detail":"The app does not exist or you do not have access to it"}
+  webhooks                 200 webhooks:0
+  cloud app                200 object
+  environments v4          200 Environments:1
+  feedback                 200 items:0
+  subdomain known: true; in the token's cloud app list: true; plan/licence: free
+  environments v1          200 1
+  packages                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+  [Sandbox] status Stopped
+    settings                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    tags                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    logs                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    backups                  200 snapshots:1
+    permissions              404 {"error":{"code":404,"message":"Application '72b27139-d624-4662-83b2-ad8277b7d355' not found","invalid-params":[]}}
+== Ameristar
+  members                  200 items:2
+  repo info                200 object
+  branches                 200 items:1
+  pipeline (fake run)      400 {"error":{"code":400,"message":"AppId is not valid"}}
+  stories                  404 {"status":404,"title":"Not Found","detail":"The app does not exist or you do not have access to it"}
+  project                  200 members:2
+  webhooks                 200 webhooks:0
+  epics statuses           404 {"status":404,"title":"Not Found","detail":"The app does not exist or you do not have access to it"}
+  cloud app                200 object
+  environments v4          200 Environments:1
+  feedback                 200 items:0
+  subdomain known: true; in the token's cloud app list: true; plan/licence: free
+  environments v1          200 1
+  packages                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+  [Sandbox] status Stopped
+    settings                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    tags                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    logs                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    backups                  200 snapshots:1
+    permissions              404 {"error":{"code":404,"message":"Application 'ae288f97-16f5-433b-99b5-b6da3e84440e' not found","invalid-params":[]}}
+== WebCoQuote
+  project                  200 members:8
+  repo info                200 object
+  members                  200 items:8
+  branches                 200 items:2
+  pipeline (fake run)      400 {"error":{"code":400,"message":"AppId is not valid"}}
+  cloud app                200 object
+  webhooks                 200 webhooks:0
+  stories                  200 stories:0,links:5
+  epics statuses           200 statuses:4
+  environments v4          200 Environments:1
+  feedback                 200 items:0
+  subdomain known: true; in the token's cloud app list: true; plan/licence: free
+  environments v1          200 1
+  packages                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+  [Sandbox] status Stopped
+    settings                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    tags                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    logs                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    backups                  200 snapshots:1
+    permissions              404 {"error":{"code":404,"message":"Application '55337c84-5e19-42e2-8061-6276db6b05f3' not found","invalid-params":[]}}
+== Purchasing
+  epics statuses           200 statuses:6
+  members                  200 items:11
+  branches                 200 items:1
+  repo info                200 object
+  pipeline (fake run)      400 {"error":{"code":400,"message":"AppId is not valid"}}
+  project                  200 members:11
+  webhooks                 200 webhooks:0
+  environments v4          200 Environments:1
+  cloud app                200 object
+  stories                  200 stories:20,links:5
+  feedback                 200 items:0
+  subdomain known: true; in the token's cloud app list: true; plan/licence: free
+  environments v1          200 1
+  packages                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+  [Sandbox] status Stopped
+    settings                 403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    tags                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    logs                     403 { "errorMessage": "This action is invalid for sandboxes", "errorCode": "SANDBOX_NOT_ALLOWED" }
+    backups                  200 object
+    permissions              404 {"error":{"code":404,"message":"Application '564811c5-7e5a-49d5-9580-4c461947363f' not found","invalid-params":[]}}
+== Company-wide
+  apps v4                  200 apps:11
+  marketplace              200 items:1
+  catalog search           200 data:0,links:3
+  catalog apps             200 links:4,applications:20
+  audit logs               200 items:100
+  certificates             403 {"error":{"code":403,"message":"user is not a company admin"}} 
+  project roles            200 items:5
+  company projects         200 items:1
+  categories               200 items:0
