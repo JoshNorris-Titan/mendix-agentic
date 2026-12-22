@@ -11,14 +11,14 @@
 // through. Worklogs and other writes are left to the wording check.
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import { outwardRules, findForbidden, inputText } from "./outward.mjs";
 
 // The write tools of the Atlassian connector (the hooks.json matcher sends only these, this re-checks).
 const WRITES = /__(addCommentToJiraIssue|createJiraIssue|editJiraIssue|addWorklogToJiraIssue|transitionJiraIssue|createConfluencePage|updateConfluencePage|createConfluenceFooterComment|createConfluenceInlineComment)$/;
 
 const deny = (reason) => {
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }));
+  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
   process.exit(0);
 };
 // A Jira tool is an MCP tool with "jira" in its name, server name included (any case). It is a read when the
@@ -65,7 +65,7 @@ const rules = outwardRules(project);
 if (!rules.forbid.length) process.exit(0);
 const found = findForbidden(inputText(event.tool_input || {}), rules);
 if (!found.length) process.exit(0);
-process.stdout.write(JSON.stringify({
+reply({
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
@@ -75,5 +75,5 @@ process.stdout.write(JSON.stringify({
       `${found.length > 1 ? "them" : "it"}, describing changes as made in the app, and show Josh the new text before posting. ` +
       `Only the required "${rules.label}" line is exempt.`,
   },
-}));
+});
 process.exit(0);

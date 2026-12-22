@@ -1,0 +1,6 @@
+CALL ToolSearch {"query":"select:mcp__mendix__ped_create_document"}
+CALL ReadMcpResourceTool {"server":"mendix","uri":"mendix://studio-pro/system-prompt"}
+  -> ok [{"type":"tool_reference","tool_name":"mcp__mendix__ped_create_document"}]
+  -> ok "{\"contents\":[{\"uri\":\"mendix://studio-pro/system-prompt\",\"mimeType\":\"text/plain\",\"text\":\"You are Maia, an assistant for Mendix application development.\\n\\nIMPORTANT: Refuse to create, m
+CALL mcp__mendix__ped_create_document {"documents":[{"moduleName":"MyFirstModule","documentName":"ZZ193_Queue","documentType":"Queues$Queue","documentContent":{}}]}
+  -> ok [{"type":"text","text":"Creating documents failed (1 of 1):\nERROR: 'MyFirstModule.ZZ193_Queue': Document type 'Queues$Queue' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE

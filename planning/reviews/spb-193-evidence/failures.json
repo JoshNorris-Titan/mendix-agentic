@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "0faa7d63",
+   "tool": "list_modules",
+   "docKind": "",
+   "kind": "timeout",
+   "error": "MCP server '…' tool '…' timed out after …",
+   "count": 2,
+   "sessions": 1,
+   "recent": [
+    "bd591edc"
+   ],
+   "first": "2026-12-22T15:25:01.899Z",
+   "last": "2026-12-22T15:25:04.640Z",
+   "studioPro": "11.12.6",
+   "suite": "2.41.0",
+   "ticket": null
+  },
+  {
+   "id": "0f74b4a7",
+   "tool": "ped_create_document",
+   "docKind": "Queues$Queue",
+   "kind": "failed",
+   "error": "Document type 'Queues$Queue' cannot be created.",
+   "count": 3,
+   "sessions": 2,
+   "recent": [
+    "aec59e27",
+    "c90665c4"
+   ],
+   "first": "2026-12-22T15:24:17.085Z",
+   "last": "2026-12-22T15:25:00.379Z",
+   "studioPro": "11.12.6",
+   "suite": "2.41.0",
+   "ticket": null
+  },
+  {
+   "id": "9f105f58",
+   "tool": "Bash",
+   "docKind": "",
+   "kind": "refused",
+   "error": "'mxcli rename' writes the Mendix model from the command line. mxcli only reads here: its writes go round Studio Pro, skip the restore point and the error check, and mxcli N's writ…",
+   "hook": "guard-exec",
+   "count": 2,
+   "sessions": 1,
+   "recent": [
+    "aec59e27"
+   ],
+   "first": "2026-12-22T15:24:19.390Z",
+   "last": "2026-12-22T15:24:19.577Z",
+   "studioPro": "11.12.6",
+   "suite": "2.41.0",
+   "ticket": null
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 id: SPB-193
 title: Keep an automatic log of what failed in each project and use it
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: M
@@ -39,3 +39,4 @@ The suite's knowledge of what fails is written by hand: `tested-limits.md` for t
 - **Keep the log advisory.** It shouldn't change which route Claude takes by itself; a wrong lesson would then repeat in every session.
 - Concord's format, for reference: Purchasing's git history, `git show 59f8d182^:.concord/journal/friction-index.jsonl` (fields include `tool`, `errorCode`, `dedupeKey`, `occurrenceCount`, `durationMs`). Concord's log was committed with the app; this one shouldn't be.
 - We have no evidence of how much the log helped Concord. Purchasing used it for two weeks and its notes don't say.
+- **Gate 1 approved by Josh, 2026-12-22** (`planning/reviews/spb-191-192-193-gate-1.html`). Order: 193, 191, 192, each its own release.

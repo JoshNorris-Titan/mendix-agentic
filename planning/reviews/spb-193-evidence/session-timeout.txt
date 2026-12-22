@@ -1,0 +1,6 @@
+CALL ToolSearch {"query":"select:mcp__mendix__list_modules"}
+  -> ok [{"type":"tool_reference","tool_name":"mcp__mendix__list_modules"}]
+CALL mcp__mendix__list_modules {}
+  -> ERR "MCP server \"mendix\" tool \"list_modules\" timed out after 2s"
+CALL mcp__mendix__list_modules {}
+  -> ERR "MCP server \"mendix\" tool \"list_modules\" timed out after 2s"

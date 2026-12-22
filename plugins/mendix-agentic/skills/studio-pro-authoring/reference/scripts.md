@@ -550,6 +550,30 @@ model unless `--allow-stale`. `check` exits 0 no change, 1 a change or a stale b
 written page could not be compared (no build before its first write, or no compiled page now):
 NOT COMPARED is never a pass. Ported from Titan Time's `check_role_visibility.py`.
 
+## failures.mjs: what keeps failing in this project
+
+`<suite>/lib/failures.mjs` (SPB-193), run in the workspace. The log fills itself: nobody has to remember to write to it.
+
+```
+node "<suite>/lib/failures.mjs" [--top 20] [--json]        most frequent first
+node "<suite>/lib/failures.mjs" note <id> "<workaround>"   shown with that failure from then on
+node "<suite>/lib/failures.mjs" forget <id>                fixed, or no longer true
+```
+
+- **What is logged:** a Studio Pro call that failed, one that timed out (its own kind: a timed-out write can still have
+  landed), a normal answer whose text says it failed, and a call a suite hook refused. The same failure again raises its
+  count. Each has the tool, the kind of document, the error in short form, the Studio Pro and suite versions, the ticket
+  (from the hands-off run or the checkout's branch), the first and last time, and how many sessions met it.
+- **What isn't:** a question to Josh, the end-of-turn error-check gate, an error check that lists errors, a call Josh
+  interrupted, and what a file read returned.
+- **What is left out of the error:** anything quoted (but Mendix type names such as `'Queues$Queue'` and command names),
+  secrets, addresses, paths, document names, ids and numbers. Known limit: a lower-case value a message gives with no
+  quotes and no label can't be told from the message's own words. Don't put app data in a `note`; it is kept as written.
+- **Where:** `.claude/state/failures.json`, at most 150 failures and 100 KB; the least useful go first.
+- **Session start** shows up to three that came up three times or more, in two sessions or more, in the last 30 days.
+- **Turning one into a fix:** a failure many sessions meet belongs in a ticket for the suite or a row in
+  `tested-limits.md`; then `forget` it.
+
 ## probe-grid-styling.mjs: re-test the Data grid 2 trap
 
 Writes to the page it is given: throwaway app or proof copy only, with Josh's approval.

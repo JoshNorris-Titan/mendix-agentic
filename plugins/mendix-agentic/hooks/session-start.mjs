@@ -10,6 +10,7 @@ import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand } 
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
 import { sessionCheckout, plainAppCheckout } from "../lib/session-checkout.mjs";
+import { recurringLines } from "../lib/failures.mjs";
 
 export const LIMIT = 9500;
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "core.md");
@@ -86,6 +87,8 @@ async function projectLines(dir, settings, project) {
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);
   if (unsavedNames && unsavedNames.length) lines.push(`Not yet saved, live in Studio Pro but not on disk: ${unsavedNames.join(", ")}. Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);
+  // What keeps failing here (SPB-193), at most four lines
+  lines.push(...recurringLines(dir));
   // Parked work: plan files whose Status is neither done nor cancelled.
   try {
     const plans = path.join(dir, "work", "plans");

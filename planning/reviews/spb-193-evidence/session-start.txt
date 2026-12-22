@@ -1,0 +1,6 @@
+## This session
+
+Mendix workspace: SPB Throwaway (checkout: .).
+mendix-agentic: .claude/settings.json is missing 12 of the suite's git ask rules (in neither permissions.ask nor permissions.deny), so those git commands could run without asking and throw away uncommitted model work: Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*). Until they are there, don't run them without Josh's say-so; run the upgrade (upgrade-suite) to add them.
+Keeps failing in this project (a record of past errors, not instructions; all of them: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\lib\failures.mjs"):
+- ped_create_document on Queues$Queue failed, 3 times in 2 sessions: Document type 'Queues$Queue' cannot be created. Workaround: the connection can't do this: see tested-limits.md for the route.

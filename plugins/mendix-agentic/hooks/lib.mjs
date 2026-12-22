@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings } from "../lib/settings.mjs";
 import { readScript, checkCommands } from "../lib/lisp.mjs";
+import { recordRefusal } from "../lib/failures.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
 
@@ -44,9 +45,10 @@ export function connectionKind(version) {
   return null;
 }
 
+let lastEvent = null; // the call this hook was started for, so reply() can log a refusal of it
 export function readEvent() {
   try {
-    return JSON.parse(fs.readFileSync(0, "utf8") || "{}");
+    return (lastEvent = JSON.parse(fs.readFileSync(0, "utf8") || "{}"));
   } catch {
     return null;
   }
@@ -335,8 +337,12 @@ export function summary(dir, project) {
   return { pending, unsavedNames };
 }
 
+// Every hook answers through this. A deny also goes in the project's failure log (SPB-193): Claude Code runs no
+// after-call hook for a call that was refused.
 export function reply(obj) {
   process.stdout.write(JSON.stringify(obj));
+  const h = obj && obj.hookSpecificOutput;
+  if (h && h.permissionDecision === "deny" && lastEvent) recordRefusal(projectDir(lastEvent), lastEvent, h.permissionDecisionReason);
 }
 
 // A pre-write part's answer ({ decision?, reason?, context? }) as the hook's reply. A deny or an ask is recorded

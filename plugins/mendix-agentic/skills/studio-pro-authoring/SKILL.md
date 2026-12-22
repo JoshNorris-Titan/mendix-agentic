@@ -153,5 +153,7 @@ and says whether Claude Code trusts the workspace and whether `trustWorkspace` o
 copy, the throwaway or a `*-proof` copy, with it unset; still trusted while opted out warns).
 `scripts/mcp-call.mjs <port> tools` lists the tools and their schemas;
 `scripts/probe-readonly.mjs <port> <module>` re-runs the read-only part of the connection test.
+`node "${CLAUDE_PLUGIN_ROOT}/lib/failures.mjs"` lists what has failed in this project before, most frequent first; when you
+find a way round one, note it for the next session (`failures.mjs note <id> "<workaround>"`, `reference/scripts.md`).
 After a Studio Pro upgrade, re-run the test and update `reference/tested-limits.md` before
 trusting any version-tagged fact above.

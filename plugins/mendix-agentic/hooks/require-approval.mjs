@@ -34,6 +34,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings } from "../lib/settings.mjs";
 import { readScript } from "../lib/lisp.mjs";
+import { recordRefusal } from "../lib/failures.mjs";
 
 // mode off: pass everything, before loading settings that a workspace without the mode doesn't have
 const here = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -43,6 +44,7 @@ if (!(settings && !settings.error && settings.autonomous)) process.exit(0);
 process.env.MENDIX_WORKSPACE = here;
 // a hand session never loads them, so settings that fail to load can't block Josh's own work
 const run = !!process.env.MENDIX_AUTONOMOUS_RUN;
+let asked = null; // the tool call, once read, for block() to log; set up here because block() can run before it
 let checkGate, currentTicket;
 if (run) {
   try { ({ checkGate, currentTicket } = await import("../skills/autonomous/scripts/approvals.mjs")); }
@@ -299,7 +301,7 @@ let input = "";
 process.stdin.on("data", (c) => { input += c; });
 process.stdin.on("end", () => {
   let call;
-  try { call = JSON.parse(input); } catch { block("the approval hook couldn't read the tool call"); }
+  try { call = asked = JSON.parse(input); } catch { block("the approval hook couldn't read the tool call"); }
   const tool = call.tool_name ?? "", args = call.tool_input ?? {}, said = strings(args);
   const quoting = FILE_EDITS.has(tool) && !isPlanFile(args.file_path ?? args.notebook_path);
   if (said.some((t) => APPROVAL.test(t)) || (!quoting && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Josh presses Approve");
@@ -324,5 +326,6 @@ function gateFor(tool, input) {
 
 function block(reason) {
   process.stderr.write(`Blocked by the autonomous mode: ${reason}\n`);
+  if (asked) recordRefusal(here, asked, reason); // the project's failure log (SPB-193); never throws
   process.exit(2);
 }

@@ -38,3 +38,5 @@ Split from SPB-191 (Marketplace modules) because each can ship alone. It depends
 - `mx export-update-assistant` lists the Update Assistant's deprecations, which may feed the readiness report. Not tried.
 - Older starting points (Mendix 9 or 10) are out of scope here. File a separate ticket if a project needs one.
 - Concord's claims are from Mendix's post of 2026-11-03 (https://www.mendix.com/blog/bring-your-own-agent-to-studio-pro-meet-concord/). We haven't tested them.
+- **Gate 1 approved by Josh, 2026-12-22** (`planning/reviews/spb-191-192-193-gate-1.html`). Order: 193, 191, 192, each its own release.
+- **Josh's decision, 2026-12-22:** `mx` (Mendix's own command-line tool) may write the model, and not only for updates and conversions: he doesn't want strict safety rules around it. The Studio Pro connection stays the normal route. Read as: keep only app closed and a restore point first; `mxcli` writes stay refused, since they give a model Studio Pro 11.12 won't open. `core.md`, `guard-exec.mjs` and `docs/starter-decisions.md` change to match.
