@@ -8,6 +8,7 @@
 # So menus need a connected session, and keys and clicks an unlocked one too. Never tell the two apart by LogonUI.exe
 # or OpenInputDesktop: both look the same when the session is only locked.
 # The session asked about is Studio Pro's own, not the script's.
+. (Join-Path $PSScriptRoot 'windows-prompt-core.ps1')   # a Windows question that keeps the front (SPB-273)
 if (-not ('BoxSession' -as [type])) { Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class BoxSession {
@@ -48,4 +49,5 @@ function Assert-DesktopUsable($p) {
     throw "LOCKED: the Windows session Studio Pro runs in is at the lock screen, so keys and clicks can't reach it. Unlock $env:COMPUTERNAME, then run this again"
   }
 }
-function Test-NoDesktop($err) { "$(if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception.Message } else { $err })" -match '^(DISCONNECTED|LOCKED): ' }
+# also a Windows question on the screen (windows-prompt-core.ps1): like the other two, trying again changes nothing
+function Test-NoDesktop($err) { "$(if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception.Message } else { $err })" -match '^(DISCONNECTED|LOCKED|BLOCKED-BY-PROMPT): ' }

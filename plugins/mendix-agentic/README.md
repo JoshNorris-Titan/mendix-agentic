@@ -186,6 +186,20 @@ the project's rule, not the suite's:** write it in one of the project's rule fil
 `Next-task list` (any level), for example:
 
 ```markdown
+## Windows' firewall question
+
+The first time a program listens for connections, Windows asks "Do you want to allow public and private networks to
+access this app?". While that is open Studio Pro can't be brought to the front, so the suite can't start the app, commit
+or pull through its window (SPB-273). It can come from another project's app, and it stays until it is answered.
+
+- **It is named.** Those steps stop with one `BLOCKED-BY-PROMPT` line saying which program Windows asks about. Session
+  start, `workspace-doctor.mjs` and a hands-off kickoff look for it before any work.
+- **Who answers.** Claude may press Allow (`windows-prompt.ps1 -Action allow`) for a `java.exe`, `javaw.exe` or `node.exe`
+  under Program Files, and nothing else; any other question waits for Josh.
+- **Set up once per machine.** `windows-prompt.ps1 -Action rules` lists the Java and Node programs Windows would still ask
+  about and prints the command that stops it, to run as administrator once Josh approves that list. A new Java is a new
+  program, so the list shows it again. The firewall and its warnings stay on.
+
 ## Next-task list
 
 Josh adds items by hand. Before taking one, add every ticket assigned to Josh in the board's To Do

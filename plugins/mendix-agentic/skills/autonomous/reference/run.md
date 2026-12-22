@@ -118,6 +118,13 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   start is Gate 5's whole-app error check (`gate-5-prove` step 1), done once at Gate 5. A start
   that fails is a red Gate 5. The summary lists the clicks for Josh to try where the project's
   rules ask for that.
+- **A Windows question on the screen.** `BLOCKED-BY-PROMPT` from any script means Windows is asking
+  something ("Do you want to allow public and private networks to access this app?") and Studio Pro
+  can't be brought to the front until it is answered. Nothing was done. When the line gives a command
+  (`windows-prompt.ps1 -Action allow`: the question is about Java or Node), run it once, then the step
+  again. When it gives none, or that command fails, park with the line as the reason: don't press,
+  close or work round the question, and don't keep retrying. Never close another project's app or
+  Studio Pro over it.
 - **What the unit tests cost.** A logic change's Gate 5 needs a clean unit-test run after Gate 4
   (`gate-result.mjs`), and the tests run against a running app built from the change: they use
   that same start, so a run never starts the app twice for them, but a fix made after they ran

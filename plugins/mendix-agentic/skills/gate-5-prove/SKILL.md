@@ -50,6 +50,9 @@ Then read the result:
    run** a start that fails is a red Gate 5 (`run.md`): an error the run's own change caused may be
    fixed, then a fresh Gate 4 review, Gate 4 recorded again, and Gate 5 again; anything else is
    `gate-result.mjs 5 red "<reason>"`, and the run parks.
+   **`BLOCKED-BY-PROMPT` in the line** is none of this: a Windows question is open on the screen.
+   Run the command the line gives, if it gives one, then start again; otherwise tell Josh what it
+   says (a hands-off run parks). The app, the change and the machine's memory aren't the cause.
 3. **No error found, no "contains errors", and still no start** (a port in use, another dialog,
    a timeout), or `app-run.mjs` ending another way (`NO CONNECTION`, `NO PORT`, `HANDLER CHANGED`):
    nothing was built, so nothing was checked. Fix that and start again. In a session Josh drives,

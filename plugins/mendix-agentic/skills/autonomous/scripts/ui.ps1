@@ -269,7 +269,7 @@ function Assert-Front($p) {
     [BoxInput]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [BoxInput]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
     [BoxInput]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 600
     $fg = Get-ForegroundPid
-    if ($fg -ne $p.Id) { throw 'Studio Pro is not in the foreground; not acting' }
+    if ($fg -ne $p.Id) { throw (Get-NotInFrontReason 'Studio Pro') }
     Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
   }
 }

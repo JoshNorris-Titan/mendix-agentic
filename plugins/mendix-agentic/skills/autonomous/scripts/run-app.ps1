@@ -16,7 +16,9 @@ try {   # the whole script holds the input lock; the finally at the end releases
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
 if (-not $a) { throw "This workspace's app is '$($cfg.app)', not '$App'" }
-function Fail([string]$msg) { Write-Output "FAILED: $msg"; exit 1 }
+# written past the pipeline: Test-StopEnabled is called inside conditions, which swallow a function's output, so every
+# failure in it used to end the script without a word (SPB-273)
+function Fail([string]$msg) { [Console]::Out.WriteLine("FAILED: $msg"); exit 1 }
 
 # the Studio Pro that holds this app's lock
 $holder = try { (Get-Content -LiteralPath "$($a.mpr).lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
@@ -98,6 +100,9 @@ if ($Action -eq 'start') {
   if (& $listening) { Fail "this app is already listening on port $((Get-AppPorts) -join ', '); stop it first" }
   if (Test-StopEnabled) { Fail "the app is already running or starting (Run > Stop is enabled); stop it first" }
   Clear-AppUrl
+  # a Java Windows hasn't been told about brings its question up as the app starts; said before, not found after (SPB-273)
+  $ask = try { @(Get-ProgramsThatAsk | Where-Object { $_ -like '*\java*.exe' }) } catch { @() }
+  if ($ask.Count) { "note: Windows may ask about Java as the app starts (no firewall rule yet for $($ask -join '; ')); windows-prompt.ps1 -Action rules lists them for Josh" }
   Front
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
@@ -134,7 +139,10 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
         # where the app answered: a run configuration on another port than 8080 was otherwise looked for on 8080 (SPB-076)
         try { New-Item -ItemType Directory -Force (Split-Path -Parent $appUrlFile) | Out-Null
               [IO.File]::WriteAllText($appUrlFile, "$url`n") } catch { "warn: couldn't write .claude\state\app-url: $($_.Exception.Message)" }
-        "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0
+        "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"
+        # the app starting is when Windows asks about its Java; left open, the question stops the next step (SPB-273)
+        $q = try { Get-WindowsPrompt } catch { $null }; if ($q) { "note: the app started, but the next step would stop on this: $(Get-PromptLine $q)" }
+        exit 0
       }
     }
   } elseif (-not $missedNow -and ((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec -and -not (& $listening) -and -not (Test-StopEnabled 1)) { Clear-AppUrl; "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
