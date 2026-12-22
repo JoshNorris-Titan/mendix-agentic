@@ -50,3 +50,5 @@ every project on the machine.
   prompt, and whether it comes back after Cancel.
 - The handoff says the suite must not press Allow or Cancel. Josh told Claude on 2026-12-09 to press Allow without asking.
   Gate 1 asks which holds.
+- **Gate 1 approved 2026-12-22** with the recommended answers: (1) set it up once per machine, after Josh approves the exact
+  list; (2) Claude presses Allow for Java and Node only, anything else waits for Josh.
