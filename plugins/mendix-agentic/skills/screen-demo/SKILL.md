@@ -1,6 +1,6 @@
 ---
 name: screen-demo
-description: Record a captioned video of a Mendix app in a hidden browser, so nothing takes over Josh's screen. Three kinds — proof that a ticket's change works (recorded when Gate 4 closes, or by cloud-dev-proof on a deployed environment; private), a feature demo for a client, product owner or sprint review, and a step-by-step how-to tutorial for the people who use the app (both shareable once Josh approves, with title and end cards, subtitles, a step list and an MP4 copy). Also joins videos into one release video, shows a change before and after, and looks at screens without recording. Use at those gates, or when Josh says "/screen-demo", "record a demo", "make a video of it working", "show me it working" as a video, "do the demo from dev", "make a tutorial", "record a how-to", "walkthrough video", "onboarding video", "demo the new feature", "make a release video", "before and after video". Not for a single screenshot (browser tools). Production only when the project turns it on, and then look only.
+description: Record a captioned video of a Mendix app in a hidden browser, so nothing takes over Josh's screen. Three kinds — proof that a ticket's change works (recorded during QA, or by cloud-dev-proof on a deployed environment; private), a feature demo for a client, product owner or sprint review, and a step-by-step how-to tutorial for the people who use the app (both shareable once Josh approves, with title and end cards, subtitles, a step list and an MP4 copy). Also joins videos into one release video, shows a change before and after, and looks at screens without recording. Use at those gates, or when Josh says "/screen-demo", "record a demo", "make a video of it working", "show me it working" as a video, "do the demo from dev", "make a tutorial", "record a how-to", "walkthrough video", "onboarding video", "demo the new feature", "make a release video", "before and after video". Not for a single screenshot (browser tools). Production only when the project turns it on, and then look only.
 ---
 
 # Screen demo — a captioned recording
@@ -15,7 +15,7 @@ may see the video, and how long it should be.
 
 | Kind | For | The path comes from | Length | Saved to |
 |---|---|---|---|---|
-| `proof` (default) | Josh: a ticket's change works | the plan's **Demo** line (Gate 2) | 30–90 s | `Desktop\artifacts\recordings\<project>\<ticket>\` (private) |
+| `proof` (default) | Josh: a ticket's change works | the plan's **Demo** line | 30–90 s | `Desktop\artifacts\recordings\<project>\<ticket>\` (private) |
 | `demo` | a client, product owner or sprint review: what's new | Josh's request or the release notes: the outcome and why it helps | 60–120 s, one story | `Desktop\artifacts\demos\<project>\[<folder>]\` |
 | `tutorial` | the people who use the app: how to do one task | the task the user is trying to do, start to result | about 45–60 s, **one task, one role** | `Desktop\artifacts\tutorials\<project>\[<folder>]\` |
 
@@ -35,14 +35,14 @@ may see the video, and how long it should be.
 
 | Target | What | When it records |
 |---|---|---|
-| `app` (default) | the local run of the app, after the work | when Gate 4 closes, before Gate 5; needs the project to allow running the app (`allowRunApp`) |
-| `deployed` | a deployed environment, `screenDemo.deployed.url` | once that environment runs the change: by `cloud-dev-proof` when `cloud.proofOnDev` is on, otherwise Gate 6 lists it as owed and it is recorded when Josh asks |
+| `app` (default) | the local run of the app, after the review | during QA (`qa-tester` step 3); needs the project to allow running the app (`allowRunApp`) |
+| `deployed` | a deployed environment, `screenDemo.deployed.url` | once that environment runs the change: by `cloud-dev-proof` when `cloud.proofOnDev` is on, otherwise the Release Manager lists it as owed and it is recorded when Josh asks |
 
 Whatever the setting, the deployed environment is recorded when Josh asks for "dev" (or
 `cloud-dev-proof` runs) and `screenDemo.deployed.url` is set. Demos and tutorials usually look
 better on a deployed environment (real-looking data) than on the local seed.
 
-If a later gate fixes anything on a recorded screen, record that part again.
+If a later fix changes anything on a recorded screen, record that part again.
 
 **Playwright and its Chromium** live in one folder for every project:
 `%LOCALAPPDATA%\mendix-agentic\playwright` (or the folder `MENDIX_PLAYWRIGHT_DIR` names). Missing,
@@ -76,9 +76,9 @@ also the fallback when the browser's frames can't be had (a `CAPTURE` line says 
   needs longer gets a `CHECK` line telling you to shorten it. Don't pad with `wait()` or a long
   `hold`. The MP4 takes still stretches out (`SPED UP`); the checks never add time.
 - **Who sees it.** Proof recordings live only under `Desktop\artifacts\recordings\<project>\<ticket>\`.
-  Never attach, upload or post them; Gate 6 cites the local path only. Demos and tutorials are made
+  Never attach, upload or post them; the Release Manager cites the local path only. Demos and tutorials are made
   to be shared, **by Josh, once he has watched them**: Claude never uploads, attaches or posts one.
-- **Captions tell the truth** in plain language (Gate 1 vocabulary: what the person sees and does, no
+- **Captions tell the truth** in plain language (the Project Manager's words: what the person sees and does, no
   page, flow, entity or widget names). Where the target can't show something, the caption says so and
   says what happens in the real app.
 - **Nothing real happens in a tutorial or demo.** No email sent, no file exported or uploaded for
@@ -134,7 +134,7 @@ also the fallback when the browser's frames can't be had (a `CAPTURE` line says 
 
 ## Steps
 
-1. **The path.** For **proof**, from the plan's **Demo** line (Gate 2): the roles, the path, the one
+1. **The path.** For **proof**, from the plan's **Demo** line: the roles, the path, the one
    edge case. No Demo line: derive it from the requirements and say so in the report. **Start
    screens:** when the Demo line lists them (a flow that opens or returns to a page at its end),
    record the flow once from **each** listed screen, and let the captions name the start screen in plain words
@@ -184,7 +184,7 @@ also the fallback when the browser's frames can't be had (a `CAPTURE` line says 
    it doesn't cover what it describes, and the step it names is the one on screen. Re-record when
    it isn't.
 7. **Open it** for Josh: `Start-Process "<path>.webm"` (a demo or tutorial: the `.mp4`).
-8. **Report**, in the quiet-mode shape, and keep it for the gate that asked (Gate 5's SCREENS line,
+8. **Report**, in the quiet-mode shape, and keep it for the role that asked (QA's SCREENS line,
    or `cloud-dev-proof`'s EVIDENCE.md). A direct request: the report is the answer.
    ```
    DEMO   <path> — <target> — <role> — <start screen, when the Demo line lists them> — <numbered list of what the video shows>

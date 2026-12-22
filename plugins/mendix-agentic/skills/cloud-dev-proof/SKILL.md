@@ -1,6 +1,6 @@
 ---
 name: cloud-dev-proof
-description: After a mendix-agentic change is committed, pushed and deployed, prove it on the Mendix Cloud dev environment — wait (read-only, in the background) until dev runs a build of that commit or a later one, gather the evidence there in a set order (a recording, log lines, the startup unit-test results, a screenshot, a received email) and write it into one EVIDENCE.md a reviewer can be pointed at. Off unless the project sets cloud.proofOnDev. Use at the end of Gate 6 when that setting is on, or when Josh says "prove it on dev", "dev evidence", "check it on dev once it's deployed".
+description: After a mendix-agentic change is committed, pushed and deployed, prove it on the Mendix Cloud dev environment — wait (read-only, in the background) until dev runs a build of that commit or a later one, gather the evidence there in a set order (a recording, log lines, the startup unit-test results, a screenshot, a received email) and write it into one EVIDENCE.md a reviewer can be pointed at. Off unless the project sets cloud.proofOnDev. Use at the end of the Release Manager when that setting is on, or when Josh says "prove it on dev", "dev evidence", "check it on dev once it's deployed".
 ---
 
 # Proof on cloud dev
@@ -10,7 +10,7 @@ description: After a mendix-agentic change is committed, pushed and deployed, pr
 token every cloud skill uses (`MENDIX_PAT`, only the `mx:deployment:read` scope; see
 `check-logs`) and the app's `cloud.appId`.
 
-The local checks (Gates 4 and 5) prove the change on this machine. This proves it where people
+The local checks (the review and QA) prove the change on this machine. This proves it where people
 will use it, after the build that carries it is deployed, with evidence a reviewer can check
 without taking anyone's word for it. Some changes have nothing to film locally at all (a startup
 repair, a background job, an email); for them this is the only proof.
@@ -60,7 +60,7 @@ Open it for Josh. It is private, like the recordings: never attached or posted.
 
 ```
 # <TICKET> — <plain title>
-<Gate 1's plain-language wording>
+<The approved plain-language summary>
 
 **Checked on:** <dev environment>, build <model version> (commit <hash>), <date, UTC>
 

@@ -1,7 +1,7 @@
 export const meta = {
   name: 'model-review',
-  description: 'Gate 4 levels 4-5: parallel model-reviewer agents, one per angle; or adjudicate the findings the main session disputes',
-  whenToUse: 'Called by the gate-4-review skill at review level 4 or 5. Run once with mode "review", judge the findings in the main session, then run again with mode "adjudicate" only if some findings are disputed.',
+  description: 'Review levels 4-5: parallel model-reviewer agents, one per angle; or adjudicate the findings the main session disputes',
+  whenToUse: 'Called by the code-reviewer skill at review level 4 or 5. Run once with mode "review", judge the findings in the main session, then run again with mode "adjudicate" only if some findings are disputed.',
   phases: [
     { title: 'Review', detail: 'one mendix-agentic:model-reviewer per angle, in parallel' },
     { title: 'Adjudicate', detail: 'one mendix-agentic:adjudicator per disputed finding' },
@@ -13,7 +13,7 @@ export const meta = {
 // email list), passed through word for word. Missing: each reviewer gets them itself.
 // args (adjudicate): { mode: 'adjudicate', ticket, projectFacts?: string, disputes: [{ id, finding, reviewerEvidence, refutation }] }
 // The script never sees the plan's approach or decision log, and never passes them on.
-// Reports come back as the agents wrote them (plain text): Gate 4 shows every finding unsoftened.
+// Reports come back as the agents wrote them (plain text): the Code Reviewer shows every finding unsoftened.
 
 const a = args || {}
 const mode = a.mode || 'review'
@@ -25,7 +25,7 @@ if (mode === 'review') {
   if (!a.planPath) throw new Error('model-review: planPath is required')
   if (!a.tier) throw new Error('model-review: tier is required (cosmetic | logic | risk surface)')
   const want = level === 4 ? 2 : 3
-  if (angles.length !== want) throw new Error(`model-review: level ${level} needs exactly ${want} angles (from the level pick at Gate 3, else the plan); got ${angles.length}`)
+  if (angles.length !== want) throw new Error(`model-review: level ${level} needs exactly ${want} angles (from the level pick at the end of the build, else the plan); got ${angles.length}`)
 
   phase('Review')
   const reports = await parallel(angles.map((angle, i) => () => {
@@ -35,7 +35,7 @@ if (mode === 'review') {
       ``,
       `Ticket: ${a.ticket || '(none)'}`,
       `Ticket text: ${a.ticketFile || '(no ticket file: say so in your report)'}. Read it yourself first.`,
-      `Plan file: ${a.planPath}. Read only its Gate 1 wording, Requirements, Out of scope and Documents sections, and its Demo line.`,
+      `Plan file: ${a.planPath}. Read only what Josh approved (the summary and the acceptance criteria), Requirements, Out of scope and Documents sections, and its Demo line.`,
       `Base (the commit the ticket started from): ${a.base || '(not given: work it out from the history)'}`,
       `Tier: ${a.tier}`,
       `Level: ${level}`,
@@ -73,7 +73,7 @@ if (mode === 'adjudicate') {
   phase('Adjudicate')
   const rulings = await pipeline(disputes, (d, _item, i) => {
     const prompt = [
-      `One disputed Gate 4 finding. Settle it from the live model.`,
+      `One disputed review finding. Settle it from the live model.`,
       ``,
       `Finding (as the reviewer wrote it):`,
       d.finding,

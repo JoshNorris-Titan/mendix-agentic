@@ -1,9 +1,9 @@
-// PreToolUse hook for the autonomous mode (skills/autonomous): refuses Gate 3 (build) work until Josh has approved the
+// PreToolUse hook for the autonomous mode (skills/autonomous): refuses the build until Josh has approved the
 // plan on the review page (skills/autonomous/scripts/approvals.mjs). Does nothing in a workspace that hasn't switched the
 // mode on (no "autonomous" in .claude/mendix-project.json). The gate binds only a hands-off run's sessions, which
-// kickoff.ps1 marks with MENDIX_AUTONOMOUS_RUN; a session Josh drives by hand keeps the project's own gates. Reads the
+// kickoff.ps1 marks with MENDIX_AUTONOMOUS_RUN; a session Josh drives by hand keeps its own approvals. Reads the
 // hook's JSON on stdin; exit 2 with the reason on stderr blocks the tool call.
-//   Gate 3 work: any tool on an MCP server whose name contains "mendix", except the read-only ones below. An unknown
+//   the build: any tool on an MCP server whose name contains "mendix", except the read-only ones below. An unknown
 //                tool on it counts as a write. Studio Pro 11.17's lisp_run_script is a read when every command in its
 //                script only reads (lib/lisp.mjs).
 //   Always (a hand session too), the plan's approval, which only the review page writes:
@@ -211,9 +211,9 @@ const onlyReads = (cmd, shell) => {
   return !c.some((w) => w.glob) || c.every((w) => GLOB_OK.test(w[0]));
 };
 
-// Phase A's own setup of a new plan (gate-2-plan): mkdir of the plans folder, and a copy of the suite's plan template to
+// Phase A's own setup of a new plan (solution-architect): mkdir of the plans folder, and a copy of the suite's plan template to
 // a plan that doesn't exist yet. Plain literal paths only; anything else in the line must be a read.
-const TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "gate-2-plan", "templates", "plan.md");
+const TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "solution-architect", "templates", "plan.md");
 function setupStep(cmd, shell) {
   const c = simpleCommands(cmd, shell);
   if (!c || !c.length || c.some((w) => w.glob || w.esc)) return false;
@@ -319,9 +319,9 @@ process.stdin.on("end", () => {
 
 function gateFor(tool, input) {
   const m = tool.match(/^mcp__(.+?)__(.+)$/);
-  if (m && /mendix/i.test(m[1]) && m[2] === "lisp_run_script") return readScript(input.script).writes ? 3 : 0;
-  if (m && /mendix/i.test(m[1])) return READS.has(m[2]) ? 0 : 3;
-  return 0;
+  if (m && /mendix/i.test(m[1]) && m[2] === "lisp_run_script") return readScript(input.script).writes ? "developer" : null;
+  if (m && /mendix/i.test(m[1])) return READS.has(m[2]) ? null : "developer";
+  return null;
 }
 
 function block(reason) {

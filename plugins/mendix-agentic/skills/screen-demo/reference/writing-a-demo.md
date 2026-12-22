@@ -319,8 +319,8 @@ console.log(await d.run(async () => {
 
 ## Before and after
 
-The "before" can only be recorded while the old screen still exists. Decide at Gate 2: when the plan's
-Demo line asks for a before and after, record the before **before Gate 3 builds anything**, from the
+The "before" can only be recorded while the old screen still exists. Decide while planning: when the plan's
+Demo line asks for a before and after, record the before **before anything is built**, from the
 local app on the old model. Once the change is built, the only "before" left is an environment still
 on the old build (a deployed environment that hasn't had the deploy yet). With neither, say so in the
 report; never fake the old screen.

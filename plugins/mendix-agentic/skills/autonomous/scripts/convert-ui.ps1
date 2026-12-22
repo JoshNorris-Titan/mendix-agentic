@@ -1,10 +1,10 @@
 # Studio Pro's own right-click "Convert to nanoflow" / "Convert to microflow" in the App Explorer, for convert.mjs
-# (from an earlier spike's convert.ps1). convert.mjs reads the model back afterwards; this checks Gate 3 itself too, so running
+# (from an earlier spike's convert.ps1). convert.mjs reads the model back afterwards; this checks that the build is approved too, so running
 # it directly can't skip the approval. Prints what it did; fails on an error box or a missing or disabled menu item.
 # Usage: powershell -File convert-ui.ps1 [-App <app> | -Mpr <path>] -Module MyFirstModule -Name MF_X -To nanoflow -Modules A,B,...
 #   -Mpr: an interactive session (mendix-nanoflows' convert-flow.mjs): Studio Pro is found by that .mpr's lock and
-#   Gate 3 isn't checked (there is no hands-off approval store; the session's own Gate 1 and plan approval cover it).
-#   Without -Mpr this is a hands-off run and Gate 3 must be open.
+#   the approval isn't checked (there is no hands-off approval store; the session's own approvals of the work and the plan cover it).
+#   Without -Mpr this is a hands-off run and the build must be approved.
 # Studio Pro's warning that some usages can't be re-pointed is never answered with Convert: this presses its
 # Show usages button (which converts nothing), prints each usage as "USAGE: <text>" and exits 3.
 #   -Modules: every module name in the app, so the row is taken only from under -Module, never a same-named flow
@@ -23,8 +23,8 @@ try {   # the whole script holds the input lock; the finally at the end releases
 Add-Type -AssemblyName System.Windows.Forms
 if ($Mpr) { $p = Get-MprStudioPro $Mpr }
 else {
-  $gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 3
-  if ($LASTEXITCODE -ne 0) { throw "Gate 3: $gate" }
+  $gate = & node (Join-Path $PSScriptRoot 'gate.mjs') developer
+  if ($LASTEXITCODE -ne 0) { throw "The build isn't approved: $gate" }
   $p = Get-AppStudioPro $App
 }
 $main = $AE::FromHandle($p.MainWindowHandle)

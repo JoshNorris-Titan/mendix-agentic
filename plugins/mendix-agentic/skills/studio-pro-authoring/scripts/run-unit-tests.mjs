@@ -27,7 +27,7 @@
 // 3 the run finished but which tests ran could not be proven (with --expect-red and no proof
 // endpoint: the named tests were shown red, but the --expect names are unproven).
 // Each run writes its outcome to <workspace>/.claude/state/unit-tests-last.json (exit code, whether the tests ran,
-// why not, how many tests ran and failed); a hands-off run's Gate 5 reads it (gate-result.mjs).
+// why not, how many tests ran and failed); a hands-off run's QA reads it (gate-result.mjs).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,7 +40,7 @@ const root = findWorkspace();
 const project = readProject(root);
 
 // Every run leaves its outcome in <workspace>/.claude/state/unit-tests-last.json, which a hands-off run's
-// `gate-result.mjs 5 green` reads (SPB-106): tests that couldn't run (exit 2, or a run that never completed)
+// `gate-result.mjs qa-tester green` reads (SPB-106): tests that couldn't run (exit 2, or a run that never completed)
 // park a change with logic. ran: true only once the module said the run COMPLETED, with the exit code; otherwise
 // ran: false with why (a refusal, a TIMEOUT, or the app failing mid-run).
 let notRunWhy = null;

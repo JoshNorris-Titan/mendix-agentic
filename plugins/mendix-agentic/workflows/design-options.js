@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-options',
-  description: 'Gate 1 design levels 3-4: 2-7 helper agents each design a different take on the part of the screen that changes, several designs each, in the markup Mendix renders; returns them for the Gate 1 page',
-  whenToUse: 'Called by the gate-1-understand skill (through the design-options skill) at design level 3 or 4. The script cannot write files: the main session saves the designs into the Gate 1 page JSON and builds the page with build-gate1-page.mjs.',
+  description: 'Design levels 3-4: 2-7 helper agents each design a different take on the part of the screen that changes, several designs each, in the markup Mendix renders; returns them for the page Josh picks from',
+  whenToUse: 'Called by the ui-ux-designer skill (through the design-options skill) at design level 3 or 4. The script cannot write files: the main session saves the designs into the design page JSON and builds the page with build-page.mjs.',
   phases: [
     { title: 'Directions', detail: 'one agent proposes one distinct direction per design agent, skipped when the main session supplies them' },
     { title: 'Design', detail: 'one agent per direction, each drawing designsPerAgent designs within it' },
@@ -14,8 +14,8 @@ export const meta = {
 //   mustDo?: string[], constraints?: string[], readFirst?: string[],
 //   projectFacts?: string,      // what `node lib/settings.mjs review` prints in the workspace, word for word
 //   themeCss?: string,          // path to the app's compiled theme (compile-theme.mjs --out), read only
-//   markupGuide?: string,       // path to gate-1-understand/reference/widget-markup.md (default: under CLAUDE_PLUGIN_ROOT)
-//   level?: 3 | 4,              // Gate 1 design level; sets the defaults and the allowed ranges below
+//   markupGuide?: string,       // path to ui-ux-designer/reference/widget-markup.md (default: under CLAUDE_PLUGIN_ROOT)
+//   level?: 3 | 4,              // Design level; sets the defaults and the allowed ranges below
 //   agents?: number,            // design agents: level 3 = 2-4 (default 3), level 4 = 5-7 (default 6)
 //   designsPerAgent?: number,   // 1-3 (defaults: level 3 = 2, level 4 = 2)
 //   directions?: string[],      // one per agent; their count sets agents and skips the directions agent
@@ -62,7 +62,7 @@ if (rerun && firstId + total > L.total[1]) {
 const ids = Array.from({ length: total }, (_, k) => firstId + k).map(i => (i < 26 ? String.fromCharCode(65 + i) : `Z${i - 25}`))
 const idsFor = i => ids.slice(i * designsPerAgent, (i + 1) * designsPerAgent)
 
-const guide = (a.markupGuide && String(a.markupGuide).trim()) || '${CLAUDE_PLUGIN_ROOT}/skills/gate-1-understand/reference/widget-markup.md'
+const guide = (a.markupGuide && String(a.markupGuide).trim()) || '${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-designer/reference/widget-markup.md'
 const themeLine = a.themeCss && String(a.themeCss).trim()
   ? `The app's compiled theme (read only; search it for the classes you use): ${String(a.themeCss).trim()}`
   : `The app's compiled theme was not given: use only classes that the markup reference names or that the app's own theme module defines (read its themesource SCSS, read only).`
@@ -122,9 +122,9 @@ const CHECK_BREAKS = starter === true
     (standard ? `. Standard Mendix mode is on: a Data grid 2 or another stock or Marketplace widget is never a break`
       : starter === null ? `. If the project facts have a "Widgets: standard Mendix mode" line, a Data grid 2, layout grid, table widget or another stock or Marketplace widget is never a break` : '')
 
-const OUTPUT_RULES = `Output contract, per design (it goes straight onto Josh's Gate 1 page, where the app's own compiled theme styles it):
-- markup: the HTML the Mendix client would render for this part of the screen, built exactly from the markup reference (${guide}): the same elements, classes (the widget's own classes where the reference puts them, around the compiled part "mx-name-{WidgetName} {Class} {design-property classes}") and attributes Mendix writes, for the widgets the real build will use. Show ONLY the part that changes, in place, with a slim edge of what surrounds it (the heading above, the neighbouring widgets). Put data-g1-changed on the outermost element(s) of what changes. Realistic names, numbers and dates, never "Lorem" or "Item 1". No script tags, no inline style except where Mendix itself writes one. Use single or double quotes consistently.
-- Working clicks: tabs, collapsible group boxes and combo boxes work by themselves. For a popup, put the window and underlay markup from the reference inside <div data-g1-popup id="…" hidden>, and give the button data-g1-open="#…"; data-g1-close closes it, data-g1-toggle="selector" shows or hides something.
+const OUTPUT_RULES = `Output contract, per design (it goes straight onto the Designer's page Josh sees, where the app's own compiled theme styles it):
+- markup: the HTML the Mendix client would render for this part of the screen, built exactly from the markup reference (${guide}): the same elements, classes (the widget's own classes where the reference puts them, around the compiled part "mx-name-{WidgetName} {Class} {design-property classes}") and attributes Mendix writes, for the widgets the real build will use. Show ONLY the part that changes, in place, with a slim edge of what surrounds it (the heading above, the neighbouring widgets). Put data-ux-changed on the outermost element(s) of what changes. Realistic names, numbers and dates, never "Lorem" or "Item 1". No script tags, no inline style except where Mendix itself writes one. Use single or double quotes consistently.
+- Working clicks: tabs, collapsible group boxes and combo boxes work by themselves. For a popup, put the window and underlay markup from the reference inside <div data-ux-popup id="…" hidden>, and give the button data-ux-open="#…"; data-ux-close closes it, data-ux-toggle="selector" shows or hides something.
 - script: plain browser JavaScript, the body of function(root), for any other behaviour (filtering the sample rows, a button changing a status). Touch only elements inside root; no network, no storage, no endless timers. "" if none.
 - css: only classes the build would add to the app's theme module, if any. Every selector must name one of those new classes. "" if none.
 - frame: { width (desktop px, default 1024), pageClass (the layout's and page's classes, e.g. "layout-atlas layout-atlas-responsive-default"), minHeight (px, room for an opened popup) }.
@@ -166,7 +166,7 @@ const DESIGN = {
   properties: {
     title: { type: 'string', description: '2 to 6 plain words' },
     summary: { type: 'string', description: 'One or two plain sentences: what the person sees and does' },
-    markup: { type: 'string', description: 'The HTML Mendix renders for the changed part plus a slim edge; data-g1-changed on what changes' },
+    markup: { type: 'string', description: 'The HTML Mendix renders for the changed part plus a slim edge; data-ux-changed on what changes' },
     script: { type: 'string', description: 'Body of function(root); empty string if none' },
     css: { type: 'string', description: 'Only new theme-module classes the build would add; empty string if none' },
     frame: { type: 'object', properties: { width: { type: 'number' }, pageClass: { type: 'string' }, minHeight: { type: 'number' } } },
@@ -216,7 +216,7 @@ const results = await pipeline(
     return agent(
       `${RULES}\n\n${themeLine}\nThe Mendix markup reference: ${guide}\n\n` +
         `Check these proposed designs for "${a.element}" against the screen rules above and the markup reference. ` +
-        `Report only real breaks: ${CHECK_BREAKS}; markup Mendix would not render for the widget it claims to be (wrong element, missing or invented class, a hand-drawn stand-in for a stock widget); nothing marked data-g1-changed. ` +
+        `Report only real breaks: ${CHECK_BREAKS}; markup Mendix would not render for the widget it claims to be (wrong element, missing or invented class, a hand-drawn stand-in for a stock widget); nothing marked data-ux-changed. ` +
         `Also report a build note the Studio Pro connection could not carry out. Do not judge taste. Read only; write nothing.\n\nDesigns:\n${JSON.stringify(named)}`,
       { phase: 'Check', label: `check ${idsFor(i).join('')}`, schema: CHECK_SCHEMA, effort: 'medium' }
     ).then(check => ({ designs: named, check }))

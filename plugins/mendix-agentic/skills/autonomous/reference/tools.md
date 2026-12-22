@@ -4,15 +4,16 @@ The connection (the `mendix` MCP server) can't reach everything. These scripts i
 the rest through Studio Pro's internal model service, which the suite's launches start with a fresh
 token each launch (`open-app.ps1`, and Josh's own `open-studio-pro.ps1` for a project with
 `autonomous.app` and `autonomous.modelPort`), or through Studio Pro's own UI. Every command reads its change
-back and refuses on a mismatch. Every model write checks Gate 3 first, because the approval hook only
+back and refuses on a mismatch. Every model write first checks that the build is approved, because the approval hook only
 sees connection tools:
 - **A hands-off run:** the current ticket's plan approved on the review page.
-- **A session Josh drives:** that, or his Gate 1 approval: `work/gate-1/<ticket>.json` approved for its latest
-  round, and the plan written (`work/plans/<ticket>.md`, or `<ticket>-<date>.md`). The ticket is `MENDIX_TICKET`
-  when set, else the work in progress: the ticket whose Gate 1 record or plan changed last, approved or not (so an
+- **A session Josh drives:** that, or his approval of the work: `work/project-manager/<ticket>.json` approved for its latest
+  round and, unless it says `screenChanges: false`, `work/ui-ux-designer/<ticket>.json` too, drawn for that round (an older
+  ticket's approved `work/gate-1/<ticket>.json` covers both), and the plan written (`work/plans/<ticket>.md`, or `<ticket>-<date>.md`). The ticket is `MENDIX_TICKET`
+  when set, else the work in progress: the ticket whose record or plan changed last, approved or not (so an
   older ticket's approval never opens the gate for newer work; a run's review-page approval counts only for that
-  same ticket). `node <scripts>/gate.mjs 3` says which ticket it checked.
-- **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips the gates, so it records
+  same ticket). `node <scripts>/gate.mjs developer` says which ticket it checked.
+- **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips the roles, so it records
   its own approval: `node <scripts>/setup-approval.mjs begin` once in its workspace step, right after the workspace
   repo and settings are made (it needs no `.mpr`; it marks the setup as under way in
   `.claude/state/setup-approval.begun`, keyed by the workspace folder), then `start` (and again on each resume), `end`
@@ -28,9 +29,9 @@ sees connection tools:
   For a setup really still under way that can't show it, Josh runs `setup-approval.mjs begin --josh` in a terminal
   of his own: it skips only the "evidently new" check (and writes over a mark past its 30 days), and refuses inside
   a Claude Code session. It counts only in a session Josh drives (never a hands-off run), only for the workspace's own
-  app, only while `work/setup.md` exists and before any ticket work (a Gate 1 record, a plan, a current ticket or
+  app, only while `work/setup.md` exists and before any ticket work (any role's record, a plan, a current ticket or
   `MENDIX_TICKET` ends it), for at most 24 hours from its last `start`, and never after `end` (`start` then
-  refuses). `gate.mjs 3` names it as `setup`. `end` makes `.claude/state/setup-approval.ended`, which `start` and the
+  refuses). `gate.mjs developer` names it as `setup`. `end` makes `.claude/state/setup-approval.ended`, which `start` and the
   gate check first, so an end racing a start still wins; if it can't make it, it says the approval is NOT ended and to
   make that file by hand (or delete `.claude/state/setup-approval.json`), then check that `status` says closed.
 

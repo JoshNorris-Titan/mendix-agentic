@@ -4,8 +4,8 @@
 // The token is read from %LOCALAPPDATA%\mendix-agentic\<app>.model-token only (tokenFileFor); there is no fallback to
 // the plan's old %LOCALAPPDATA%\spb-box folder, whose token could belong to an earlier launch (SPB-044).
 // The same endpoints Studio Pro's own ModelAccessApi uses: /model/units, /model/unit/by-id/, /model/query,
-// /model/operations. Every write first checks that Gate 3 may start (approvals.mjs writeGate: the review-page approval in
-// a hands-off run; in a session Josh drives, that or his Gate 1 approval with the plan written), because the approval hook only
+// /model/operations. Every write first checks that the build is approved (approvals.mjs writeGate: the review-page approval in
+// a hands-off run; in a session Josh drives, that or his approval of the work with the plan written), because the approval hook only
 // sees MCP tools and a few commands, not this. Writes go only to the workspace's own app (config.mjs).
 // Each command reads its write back and refuses on a mismatch (expect()).
 // Raw writes skip what Studio Pro's editors add, and Studio Pro's Errors pane can miss problems, so check with

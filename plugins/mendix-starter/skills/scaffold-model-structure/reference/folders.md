@@ -77,5 +77,5 @@ Time's tooling on 11.12.2). The starter's choice:
 ## Adding a role or object later
 
 1. Take the next free number from `docs/model-structure.md` and add the row there first.
-2. The plan (Gate 2) names the folder for each new document.
+2. The plan names the folder for each new document.
 3. A new role also needs its module roles and user role (`scaffold-security`).

@@ -41,7 +41,7 @@ goes to the server at the old commit (Studio Pro can't open an app on a branch t
 - **Errors in the project's own part:** fix them over the connection, as usual. The connection may differ from the old
   version's: read `../studio-pro-authoring/reference/tested-limits.md` for this one before the first write.
 - **What Claude can't fix:** write down the document and the reason for the page.
-- **Run it:** `studio-pro-authoring/scripts/app-run.mjs --restart` (or as Gate 5 says). An app with no errors can still fail
+- **Run it:** `studio-pro-authoring/scripts/app-run.mjs --restart` (or as `qa-tester` step 1 says). An app with no errors can still fail
   to start, so the upgrade isn't done until it has answered. Sign in as each kind of user and look at the screens the
   changed modules touch.
 - `workspace-doctor.mjs` in the workspace: the settings, the port and the connection agree again.

@@ -1,6 +1,6 @@
 // A new app's setup approval (approvals.mjs setupGate; SPB-097). mendix-starter's new-mendix-project skips the gates:
 // Josh starting it approves its steps. This records that for the scripts that write through the model service
-// (model.mjs, jobs.mjs, restructure.mjs), whose gate would otherwise wait for a Gate 1 approval setup never has.
+// (model.mjs, jobs.mjs, restructure.mjs), whose gate would otherwise wait for a Project Manager approval setup never has.
 //   node setup-approval.mjs begin    mark this workspace's setup as under way: once, in the starter's step 5.4, right
 //                                    after the workspace's git repo and settings are made; end removes it (SPB-132,
 //                                    setup-begin.mjs). Only in a workspace that is evidently new: its own git repo,
@@ -15,7 +15,7 @@
 //                                    .claude/state/setup-approval.ended, which start and the gate honour first, so an
 //                                    end racing a start still wins; if it can't, it says exactly what to do by hand
 //   node setup-approval.mjs status   whether it opens the gate now, and why not
-// start refuses in a hands-off run, without work/setup.md, once any ticket work exists (a Gate 1 record, a plan, a
+// start refuses in a hands-off run, without work/setup.md, once any ticket work exists (a Project Manager record, a plan, a
 // current ticket, MENDIX_TICKET), after end, over a record that doesn't read, and where setup isn't under way: no
 // begin marker that counts here, and no setup approval for this app that ran out in the last 3 days (an older
 // starter's setup, begun before begin existed). begin refuses in the first five of those cases (it never looks at the

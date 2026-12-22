@@ -1,13 +1,13 @@
 ---
 name: next-task
-description: Take the next task in a mendix-agentic workspace — the first item on the list the project keeps (filled by the project's own rules), or, for a project whose list is its Jira board, the top To Do ticket assigned to Josh — read it in full and start it at Gate 1; or, in list-mine mode, list every board ticket assigned to Josh by status. Read-only on every board. Use when Josh says "/next-task", "next task", "take the next task", "what's next on the list", "pick up the next one", "/next-ticket", "next ticket", "take my next ticket", "grab my next ticket", "what's my next Jira ticket", "pick up the next ticket", "/my-tickets", "my tickets", "jira board", "what am I assigned", "what's on my plate in Jira", or "what's the status of my tickets" in a Mendix workspace.
+description: Take the next task in a mendix-agentic workspace — the first item on the list the project keeps (filled by the project's own rules), or, for a project whose list is its Jira board, the top To Do ticket assigned to Josh — read it in full and start it with the Project Manager; or, in list-mine mode, list every board ticket assigned to Josh by status. Read-only on every board. Use when Josh says "/next-task", "next task", "take the next task", "what's next on the list", "pick up the next one", "/next-ticket", "next ticket", "take my next ticket", "grab my next ticket", "what's my next Jira ticket", "pick up the next ticket", "/my-tickets", "my tickets", "jira board", "what am I assigned", "what's on my plate in Jira", or "what's the status of my tickets" in a Mendix workspace.
 ---
 
 # Next task — take the top of the project's list, or list Josh's tickets
 
 Two modes:
 
-- **Take** (default): take the next task and start it at Gate 1 (steps 1 to 4). A project's list
+- **Take** (default): take the next task and start it with the Project Manager (steps 1 to 4). A project's list
   is either its own list file or its Jira board (the [Jira path](#jira-path)). "Next ticket" /
   `/next-ticket` means take, straight down the Jira path, whatever `nextTask.from` says.
 - **List mine**: "my tickets", "what am I assigned", `/my-tickets`: list every board ticket assigned
@@ -57,7 +57,7 @@ on hold** means: say that, and stop, as in step 1.
 ## 4. Start it
 
 One line: id, title, source (a link for a Jira key: `https://<jira.site>/browse/<KEY>`). Then run
-`mendix-agentic:gate-1-understand` on it.
+`mendix-agentic:project-manager` on it.
 
 ## Connect to the board
 
@@ -101,7 +101,7 @@ For a project with `nextTask.from: "jira"`, or when Josh asks for his next ticke
    connector in; if the answer looks wrong, check with `mcp__<server>__atlassianUserInfo` and say who.
 3. Read it: `mcp__<server>__getJiraIssue` on that key, with comments, as markdown, then step 3
    above (workspace notes; parked or on hold stops it; don't silently take the second ticket, ask).
-4. Start it as in step 4 above: key, summary, link, then `mendix-agentic:gate-1-understand`.
+4. Start it as in step 4 above: key, summary, link, then `mendix-agentic:project-manager`.
 
 ## List mine
 
@@ -141,5 +141,5 @@ in each heading. **Done** goes last; over 10, show the 10 most recently updated 
 - Move, reorder or remove an item when taking it, unless the project's fill rules say to. The list
   is the project's.
 - Edit an outside board: no status change, assignment, comment or edit on a Jira ticket or any
-  other tracker. Gate 6 is the only place the suite posts to a ticket.
-- Start building. Taking a task enters it at Gate 1, like any other request.
+  other tracker. The Release Manager is the only place the suite posts to a ticket.
+- Start building. Taking a task starts it with the Project Manager, like any other request.

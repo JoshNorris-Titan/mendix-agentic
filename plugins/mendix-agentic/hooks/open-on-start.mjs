@@ -213,7 +213,7 @@ const loading = (port, minutes) => `. One of two things is true:
 * If Studio Pro is in fact open with it (still loading, or busy), don't launch: ${connect(port, minutes)}
 * Otherwise it is closed.`;
 export const say = {
-  closed: (name, port, version, cmd, minutes = pingMinutes()) => `${name} isn't answering in Studio Pro${loading(port, minutes)} Don't open it yet: open it only once this session's work needs the app (a model read or write, running the app, an answer only the live app has), and as soon as that is clear, e.g. a Gate 1 that has to read the model, or an approved plan that changes it. Planning, docs and git don't need it. When it is needed, ${howToLaunch(name, port, version, cmd, minutes)}`,
+  closed: (name, port, version, cmd, minutes = pingMinutes()) => `${name} isn't answering in Studio Pro${loading(port, minutes)} Don't open it yet: open it only once this session's work needs the app (a model read or write, running the app, an answer only the live app has), and as soon as that is clear, e.g. a summary that needs the model read, or an approved plan that changes it. Planning, docs and git don't need it. When it is needed, ${howToLaunch(name, port, version, cmd, minutes)}`,
   needed: (name, port, version, cmd, minutes = pingMinutes()) => `No mendix tools came back, and ${name} isn't answering in Studio Pro${loading(port, minutes)} If the work needs the app, open it now: ${howToLaunch(name, port, version, cmd, minutes)}`,
   // another launch's own wait isn't known (another app on the same version, or settings changed since it began): the longest
   already: (name, port) => `A launch of ${name} in Studio Pro is already running (this session's or another's). ${connect(port, pingMinutes())}`,

@@ -6,7 +6,7 @@
 //   * the branch: the one checked out is the one Josh's latest message names, when it names one ("commit to main")
 //   * the changes: no agent file (CLAUDE.md, .claude, .mxcli …) among them, which the commit would take
 //   * the server: the branch is on it, it can be reached, and it has nothing the branch lacks. When it has, Studio Pro
-//     must combine first, which its connection can't: that stays vc.mjs's job (Josh, SPB-153 Gate 1)
+//     must combine first, which its connection can't: that stays vc.mjs's job (Josh, SPB-153)
 //   * a push has something to push
 //   * a commit: a private constant without a value in the active run configuration (lib/private-constants.mjs,
 //     SPB-125), an error Studio Pro counts that mx check doesn't, is named as a note, never a refusal: whether

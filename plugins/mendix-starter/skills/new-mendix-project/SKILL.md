@@ -45,7 +45,7 @@ subagents, so the main session launches every helper.
 | 5 | helpers | Theme helper: theme files, compile and theme checks, `docs/theme.md`. Docs helper: the `docs/` registers | `scaffold-theme` (files part) |
 | 6 | main | Unit Testing module, its settings, the first tests (model only) | `scaffold-verification` steps 1–5 |
 | 7 | main | **Once Sitting A is detected** (each item checked as manual-steps.md says): Java user code, `JS_FocusMain` body, entry and error pages, navigation, account and password pages (6b), test-utilities page, start-up wiring. Items still missing are parked; everything else goes on | `scaffold-theme` (model part), `scaffold-security` (pages), `scaffold-core-module` (test utilities) |
-| 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `gate-5-prove` habits |
+| 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `qa-tester` habits |
 | 9 | none | Environments: skipped unless the kickoff said `with environments` | `reference/environments.md` |
 | 10 | main | The workspace's `CLAUDE.md` holds only project sections, and `.claude/mendix-project.json` has `conventions: "starter"`: the suite's core and house style carry the rest | step 1's template |
 | → | main | **Hand out Sitting B** (`work/handoff.md`) and the final report | below |
@@ -112,7 +112,7 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
      - `mendix-starter:add-sso`: single sign-on through the client's identity provider.
      - `mendix-agentic:release-runbook`: at the first release, then every release.
      - `mendix-agentic:design-options`: when a screen change needs several designs compared side
-       by side (Gate 1).
+       by side (the Designer's page).
 3. When Josh says Sitting B is done: the final pass in `reference/manual-steps.md` (it may ask him one
    thing first, whether his Studio Pro work is saved, before Studio Pro is closed politely; whole-app
    error check, every parked document, app run, unit tests, browser sign-in), and its result in

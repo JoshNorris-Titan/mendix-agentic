@@ -44,12 +44,18 @@ test("core: under 5,000 characters, with every general section", () => {
     "Undo doesn't undo", "Read the live model", "# Questions", "Subagents never launch subagents", "handoff", "Quiet mode is the default"]) {
     assert.ok(core.includes(phrase), phrase);
   }
-  for (let g = 1; g <= 6; g++) assert.match(core, new RegExp(`\\b${g} [A-Z]`), `gate ${g}`);
-  // six gates, the same in every project
-  assert.match(core, /six gates are numbered the same in\s+every project/);
-  assert.match(core, /gate-6-summary/);
-  assert.match(core, /Auto-approve/);
-  assert.doesNotMatch(core, /\b7 [A-Z]|gate-7|rename/);
+  // seven roles, in order, each with whether it stops for Josh, and no auto-approve
+  const roles = core.slice(core.indexOf("## How work runs"));
+  let at = 0;
+  for (const [role, stops] of [["Project Manager", "Stops for Josh"], ["UI/UX Designer", "only when a screen changes. Stops for Josh"], ["Solution Architect", "Stops for Josh"], ["Developer", "Stops only for his review-level pick"], ["Code Reviewer", ""], ["QA Tester", "run on"], ["Release Manager", "Stops for Josh"]]) {
+    const i = roles.indexOf(`**${role}**`, at);
+    assert.ok(i >= at, `${role} comes after the role before it`);
+    assert.ok(roles.slice(i, roles.indexOf("\n", i)).includes(stops), `${role}: ${stops}`);
+    at = i;
+  }
+  assert.doesNotMatch(core, /auto-approve/i);
+  // a project's own rules may still say the old numbers
+  assert.match(core, /Gate 1 = Project Manager then Designer, 2 = Architect,\s+3 = Developer, 4 = Code Reviewer, 5 = QA, 6 = Release Manager/);
 });
 
 test("session start names the git ask rules the project's settings.json is missing, and any still denied", async () => {
@@ -134,7 +140,7 @@ test("session start: many project lines are cut, never the core, and the total s
   const ws = workspace({ name: "Demo" });
   try {
     fs.mkdirSync(path.join(ws, "work", "plans"), { recursive: true });
-    for (let i = 0; i < 200; i++) fs.writeFileSync(path.join(ws, "work", "plans", `ORX-${i}.md`), `**Status:** Gate 4, building a long thing ${"x".repeat(40)}\n`);
+    for (let i = 0; i < 200; i++) fs.writeFileSync(path.join(ws, "work", "plans", `ORX-${i}.md`), `**Status:** the Code Reviewer, building a long thing ${"x".repeat(40)}\n`);
     const out = start(ws);
     assert.ok(out.length <= LIMIT && LIMIT < CLAUDE_CODE_CAP, `output is ${out.length}`);
     assert.ok(out.startsWith(core.trim()));
@@ -168,7 +174,7 @@ test("each longer section the starter used to copy has a home in the suite", () 
   for (const h of ["## Model", "## Security", "## Runtime patterns (Core)", "## Screens and styling"]) assert.ok(style.includes(h), h);
   for (const phrase of ["995 Unit Tests", "defaultMemberAccessRights", "SUB_Migration_HasRun", "_tokens.scss", "check-theme.mjs"]) assert.ok(style.includes(phrase), phrase);
   assert.match(read(PLUGIN, "skills", "studio-pro-authoring", "SKILL.md"), /starter-house-style\.md/);
-  assert.match(read(PLUGIN, "skills", "gate-5-prove", "SKILL.md"), /## 3a\. Styling reach/);
+  assert.match(read(PLUGIN, "skills", "qa-tester", "SKILL.md"), /## 3a\. Styling reach/);
   const release = read(PLUGIN, "skills", "release-runbook", "SKILL.md");
   assert.match(release, /Never restore a production backup into a non-production environment/);
   assert.match(release, /environment-register\.md/);
@@ -205,10 +211,10 @@ test("a cancelled or finished plan isn't reported as work in progress; the cut n
     fs.mkdirSync(path.join(ws, "work", "plans"), { recursive: true });
     fs.writeFileSync(path.join(ws, "work", "plans", "A.md"), "**Status:** Cancelled by Josh 2026-10-29\n");
     fs.writeFileSync(path.join(ws, "work", "plans", "B.md"), "**Status:** done\n");
-    fs.writeFileSync(path.join(ws, "work", "plans", "C.md"), "**Status:** Gate 2 approved\n");
+    fs.writeFileSync(path.join(ws, "work", "plans", "C.md"), "**Status:** the Solution Architect approved\n");
     const out = start(ws);
     assert.doesNotMatch(out, /A\.md|B\.md/);
-    assert.match(out, /work\/plans\/C\.md \(Gate 2 approved\)/);
+    assert.match(out, /work\/plans\/C\.md \(the Solution Architect approved\)/);
     assert.match(compose("C", Array.from({ length: 40 }, () => "z".repeat(400))), /work\/plans\//);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });

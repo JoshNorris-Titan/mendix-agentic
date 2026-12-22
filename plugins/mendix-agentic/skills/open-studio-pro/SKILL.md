@@ -104,7 +104,7 @@ same `mcpPort`; while that one is open, the "port already listening" check refus
 (suite 2.21.0): a fresh token in `%LOCALAPPDATA%\mendix-agentic\<app>.model-token` and Studio Pro's
 `--web-server-*` start-up switches, nothing else (no automation mode). That lets a session Josh drives
 run the scripts that write through it (task queues, scheduled events, layouts, security), on his
-Gate 1 approval (`autonomous/reference/tools.md`). A Studio Pro opened another way has no model
+approvals of the work and the plan (`autonomous/reference/tools.md`). A Studio Pro opened another way has no model
 service; a taken model port only warns.
 
 ## 4. After the launch
@@ -129,7 +129,7 @@ line is about (SPB-049).
 cleared and compacted sessions) only checks whether the app answers on `mcpPort`. When it doesn't, the session is told
 so and given `open-on-start.mjs --launch` (this launcher, with a lock so only one runs), to run as a background command
 once the work needs the app: a model read or write, running the app, an answer only the live app has. It starts the
-launch as soon as that is clear (a Gate 1 that has to read the model, an approved plan that changes it), not for
+launch as soon as that is clear (a summary that needs the model read, an approved plan that changes it), not for
 planning, docs or git. Nothing is started at session start. As a safety net, a ToolSearch for the mendix tools that
 finds none while the app is closed tells the session the same thing (`open-on-start.mjs --need`, a PostToolUse hook).
 The launcher's checks run inside the launch: a refusal prints its `REFUSE` lines and nothing is closed or started.

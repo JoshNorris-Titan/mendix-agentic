@@ -17,9 +17,9 @@
 // On the command line (for skills and PowerShell scripts):
 //   node lib/settings.mjs [--workspace <dir>]            every setting, as JSON
 //   node lib/settings.mjs [--workspace <dir>] <a.b.c>    one field, as JSON
-//   node lib/settings.mjs [--workspace <dir>] steps      the six gates in order: key, name, skill, skipped
+//   node lib/settings.mjs [--workspace <dir>] steps      the seven roles in order: key, name, skill, skipped
 //   node lib/settings.mjs [--workspace <dir>] floor      the safety floor and which named exceptions are in effect
-//   node lib/settings.mjs [--workspace <dir>] review     the project facts every Gate 4 reviewer is handed, as text
+//   node lib/settings.mjs [--workspace <dir>] review     the project facts every reviewer is handed, as text
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,20 +27,20 @@ import { fileURLToPath } from "node:url";
 
 export const SETTINGS_FILE = path.join(".claude", "mendix-project.json");
 
-// The suite's six gates, in order, and the skill that runs each. Numbered the same in every project: a
-// project doesn't rename them.
+// The suite's seven roles, in order, and the skill that runs each. The same in every project: a project doesn't
+// rename them. The keys of the older six steps are unchanged, so a project's workflow.skip keeps working.
 export const STEPS = [
-  { key: "understand", name: "Gate 1", skill: "gate-1-understand" },
-  { key: "plan", name: "Gate 2", skill: "gate-2-plan" },
-  { key: "build", name: "Gate 3", skill: "gate-3-build" },
-  { key: "review", name: "Gate 4", skill: "gate-4-review" },
-  { key: "prove", name: "Gate 5", skill: "gate-5-prove" },
-  { key: "summary", name: "Gate 6", skill: "gate-6-summary" },
+  { key: "understand", name: "Project Manager", skill: "project-manager" },
+  { key: "design", name: "UI/UX Designer", skill: "ui-ux-designer" },
+  { key: "plan", name: "Solution Architect", skill: "solution-architect" },
+  { key: "build", name: "Developer", skill: "developer" },
+  { key: "review", name: "Code Reviewer", skill: "code-reviewer" },
+  { key: "prove", name: "QA Tester", skill: "qa-tester" },
+  { key: "summary", name: "Release Manager", skill: "release-manager" },
 ];
-// The steps a project may leave out. Gate 1 is where Josh approves the work, and the build, review, prove and
-// summary steps are where the safety floor and his last look sit, so those always run. The plan step stays
-// skippable: a project that leaves it out every time, rather than Josh saying "auto-approve" per ticket,
-// still gets the plan file written as the build's notes and no stop; it changes no gate's number.
+// The steps a project may leave out. The Project Manager and the Designer are where Josh approves the work, and the build, review,
+// prove and summary steps are where the safety floor and his last look sit, so those always run. The plan step stays
+// skippable: a project that leaves it out still gets the plan file written as the build's notes, and no stop.
 export const SKIPPABLE = ["plan"];
 
 // The safety floor (core.md). A project's settings can't turn any of these off; the only
@@ -127,8 +127,8 @@ function defaults(home) {
     "jira.project": { value: "", kind: "text" },
     "jira.server": { value: "atlassian", kind: "string" },
     "jira.cloudId": { value: null, kind: "string" },
-    // false: Claude never comments on the board. Gate 6 hands over its approved summary to paste, and the
-    // outward-wording hook refuses Jira comment writes; reads (next-task, Gate 1), worklogs and other writes still
+    // false: Claude never comments on the board. The Release Manager hands over its approved summary to paste, and the
+    // outward-wording hook refuses Jira comment writes; reads (next-task, the Project Manager), worklogs and other writes still
     // work. A value that isn't true or false counts as false (wrongIs); unset or null takes the default. SPB-108.
     "jira.postComments": { value: true, kind: "boolean", wrongIs: false },
     // The project's own list of what to do next, read by next-task: a file in the workspace, filled by the
@@ -356,7 +356,7 @@ export function nextTaskList(s) {
   return { path: abs, rel, from: nt.from || "list", exists: s && s.workspace ? fs.existsSync(abs) : null };
 }
 
-// What every Gate 4 reviewer is handed about the project: its house style, its own rule files (which
+// What every reviewer is handed about the project: its house style, its own rule files (which
 // win over the reviewer's defaults, core.md "Which rules win"), its naming rules, its unit tests, where its email
 // list is, the agent files it keeps in its checkout, and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
 export function reviewFacts(s) {
@@ -413,7 +413,7 @@ export function reviewBrief(s) {
   return lines;
 }
 
-// The six gates in order, each with whether the project leaves it out (only the plan step can be).
+// The seven roles in order, each with whether the project leaves it out (only the plan step can be).
 export function steps(s) {
   const skip = new Set((s && s.workflow && s.workflow.skip) || []);
   return STEPS.map((st) => ({ ...st, skipped: skip.has(st.key) }));
@@ -435,7 +435,7 @@ export function sessionNotes(s) {
   if (!s || s.error) return s && s.error ? [`mendix-agentic: ${s.error}. Hooks that need it treat this as no project.`] : [];
   const lines = [];
   if (steps(s).some((x) => x.key === "plan" && x.skipped)) {
-    lines.push("This project leaves out the plan stop (\"plan\" in workflow.skip): Gate 1's approval is the go-ahead. Gate 2 still writes the plan file as the build's notes, then goes straight on to Gate 3 without stopping.");
+    lines.push("This project leaves out the plan stop (\"plan\" in workflow.skip): Josh's approval of the Project Manager's summary (and of the design, when a screen changes) is the go-ahead. The Solution Architect still writes the plan file as the build's notes, then the Developer goes straight on without stopping.");
   }
   if (s.conventions === "starter") {
     lines.push("This project follows the starter's house style (conventions: \"starter\"): before changing its model, security, start-up work or screens, read studio-pro-authoring/reference/starter-house-style.md in the mendix-agentic plugin.");

@@ -79,11 +79,11 @@ test("start, status, the gate and gate.mjs: a setup approval opens model writes 
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.equal(r.ticket, "setup");
     assert.match(setupCli(w, "status").stdout, /^open: setup approval since /);
-    const g = node(w, [path.join(SCRIPTS, "gate.mjs"), "3"]);
+    const g = node(w, [path.join(SCRIPTS, "gate.mjs"), "developer"]);
     assert.equal(g.status, 0, g.stdout + g.stderr);
-    assert.match(g.stdout, /^ok: Gate 3 may start for setup/);
+    assert.match(g.stdout, /^ok: the Developer may start for setup/);
     // another app than the workspace's: gate.mjs --app refuses, as model.mjs does
-    const other = node(w, [path.join(SCRIPTS, "gate.mjs"), "3", "--app", "other-app"]);
+    const other = node(w, [path.join(SCRIPTS, "gate.mjs"), "developer", "--app", "other-app"]);
     assert.equal(other.status, 1);
     assert.match(other.stdout, /writes to other-app aren't covered/);
     // a resumed setup renews it
@@ -106,13 +106,17 @@ test("start refuses outside a new app's setup: no ledger, a hands-off run, ticke
     s = setupCli(w, "start", { MENDIX_TICKET: "T-1" });
     assert.equal(s.status, 1);
     assert.match(s.stderr, /ticket work has started \(MENDIX_TICKET is set/);
-    fs.mkdirSync(path.join(w.ws, "work", "gate-1"), { recursive: true });
-    fs.writeFileSync(path.join(w.ws, "work", "gate-1", "T-1.json"), "{}");
-    s = setupCli(w, "start");
-    assert.equal(s.status, 1);
-    assert.match(s.stderr, /a Gate 1 record \(work\/gate-1\/T-1\.json\)/);
-    assert.ok(!fs.existsSync(record(w)));
-    fs.rmSync(path.join(w.ws, "work", "gate-1"), { recursive: true });
+    for (const [dir, name] of [["project-manager", "Project Manager"], ["ui-ux-designer", "UI/UX Designer"], ["gate-1", "Gate 1"]]) {
+      fs.mkdirSync(path.join(w.ws, "work", dir), { recursive: true });
+      fs.writeFileSync(path.join(w.ws, "work", dir, "T-1.json"), "{}");
+      for (const cmd of ["begin", "start"]) {
+        s = setupCli(w, cmd);
+        assert.equal(s.status, 1, `${cmd} with ${dir}`);
+        assert.ok(s.stderr.includes(`a ${name} record (work/${dir}/T-1.json)`), `${cmd} with ${dir}: ${s.stderr}`);
+      }
+      assert.ok(!fs.existsSync(record(w)));
+      fs.rmSync(path.join(w.ws, "work", dir), { recursive: true });
+    }
     // the ledger alone isn't a setup under way (SPB-132): begin first
     s = setupCli(w, "start");
     assert.equal(s.status, 1);
@@ -164,8 +168,18 @@ test("narrow: never in a hands-off run, never once ticket work exists, not past 
     r = writeGate(w);
     assert.equal(r.ok, false);
     assert.equal(r.ticket, "B-1");
-    assert.match(r.reason, /Gate 1 for B-1 isn't approved yet/);
+    assert.match(r.reason, /the old Gate 1 page for B-1 isn't approved yet/);
     fs.rmSync(path.join(w.ws, "work", "gate-1"), { recursive: true });
+    // the roles' own folders end it the same way
+    for (const dir of ["project-manager", "ui-ux-designer"]) {
+      fs.mkdirSync(path.join(w.ws, "work", dir), { recursive: true });
+      fs.writeFileSync(path.join(w.ws, "work", dir, "B-1.json"), JSON.stringify({ round: 1 }));
+      assert.match(evalIn(w, "a.setupGate()").reason, new RegExp(`ends where ticket work starts: a .* record \\(work/${dir}/B-1\\.json\\)`));
+      r = writeGate(w);
+      assert.equal(r.ok, false, dir);
+      assert.equal(r.ticket, "B-1");
+      fs.rmSync(path.join(w.ws, "work", dir), { recursive: true });
+    }
     assert.equal(writeGate(w).ok, true);
     // past its limit, or claiming more than 24 hours, or for another app, or not JSON: closed
     const hour = 3600000, now = Date.now();
@@ -188,7 +202,7 @@ test("narrow: never in a hands-off run, never once ticket work exists, not past 
     fs.rmSync(path.join(w.ws, "work", "setup.md"));
     r = writeGate(w);
     assert.equal(r.ok, false);
-    assert.match(r.reason, /no Gate 1 record in work\/gate-1/);
+    assert.match(r.reason, /no ticket's record in work\/project-manager/);
   } finally { w.done(); }
 });
 
@@ -367,7 +381,7 @@ test("the end marker counts whatever the record says; end says exactly what to d
   } finally { w.done(); }
 });
 
-test("a folder named setup.md is no ledger; date-only or numeric times count for nothing; a Gate 1 record in capitals is ticket work", () => {
+test("a folder named setup.md is no ledger; date-only or numeric times count for nothing; a Project Manager record in capitals is ticket work", () => {
   const w = workspace();
   try {
     fs.rmSync(path.join(w.ws, "work", "setup.md"));
@@ -392,7 +406,7 @@ test("a folder named setup.md is no ledger; date-only or numeric times count for
   } finally { w.done(); }
 });
 
-test("after end, the gate says setup's approval has ended for good and that Gate 1 applies now; a second end keeps the first time (review round 4)", () => {
+test("after end, the gate says setup's approval has ended for good and that a ticket's own approvals apply now; a second end keeps the first time (review round 4)", () => {
   const w = workspace();
   try {
     assert.match(writeGate(w).fix, /setup-approval\.mjs start \(new-mendix-project\)/, "before start: start it");
@@ -401,7 +415,7 @@ test("after end, the gate says setup's approval has ended for good and that Gate
     const first = JSON.parse(fs.readFileSync(record(w), "utf8")).ended;
     const g = writeGate(w);
     assert.equal(g.ok, false);
-    assert.match(g.fix, /Setup's approval has ended for good .*a ticket's Gate 1 approval and its plan/);
+    assert.match(g.fix, /Setup's approval has ended for good .*model writes now wait for a ticket's own approvals and its plan/);
     assert.doesNotMatch(g.fix, /setup-approval\.mjs start \(/);
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30);
     assert.equal(setupCli(w, "end").status, 0);

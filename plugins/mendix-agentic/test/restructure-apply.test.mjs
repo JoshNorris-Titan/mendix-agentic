@@ -191,8 +191,8 @@ test("a plan with STOP lines is refused before any check, not rolled back", asyn
 test("refused at the first write: a refusal (nothing changed), and the plan can be applied again", async () => {
   const { units, P, m } = scenario();
   const ops = m.ops; let refuse = true;
-  m.ops = async (...a) => { if (refuse) throw new Error("Gate 3 is closed"); return ops(...a); };
-  await assert.rejects(applyChecked(m, P, noMpr, () => {}, checks({})), /REFUSED at the first write; nothing was changed: Gate 3 is closed/);
+  m.ops = async (...a) => { if (refuse) throw new Error("the Developer is closed"); return ops(...a); };
+  await assert.rejects(applyChecked(m, P, noMpr, () => {}, checks({})), /REFUSED at the first write; nothing was changed: the Developer is closed/);
   await asBefore(m, units);
   refuse = false;
   await applyChecked(m, P, noMpr, () => {}, checks({}, {}));

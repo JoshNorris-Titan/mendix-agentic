@@ -1,5 +1,6 @@
-// The Gate 1 page builder: summary, designs styled by the app's compiled theme in frames of their own,
-// questions with comment boxes, one Copy answers button, rebuilt round by round until approval.
+// The page builder behind two roles. The Project Manager's page: summary, acceptance criteria, questions, approval. The
+// Designer's page: designs styled by the app's compiled theme in frames of their own, each with its notes, and approval;
+// it is built only once the Project Manager's page is approved. One Copy answers button each, rebuilt round by round.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,11 +10,13 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { PAGE_SCRIPT, FRAME_HELPER } from "../skills/gate-1-understand/scripts/gate1-page-parts.mjs";
+import { PAGE_SCRIPT, FRAME_HELPER } from "../lib/role-page/parts.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SKILL = path.join(PLUGIN, "skills", "gate-1-understand");
-const BUILD = path.join(SKILL, "scripts", "build-gate1-page.mjs");
+const PM_SKILL = path.join(PLUGIN, "skills", "project-manager");
+const SKILL = path.join(PLUGIN, "skills", "ui-ux-designer");
+const BUILD = path.join(SKILL, "scripts", "build-page.mjs");
+const PM_BUILD = path.join(PM_SKILL, "scripts", "build-page.mjs");
 
 const THEME = `@import url("https://fonts.googleapis.com/css?family=Open+Sans");
 @import url("https://cdn.example.com/other.css");
@@ -29,7 +32,7 @@ body { font-family: "Open Sans"; background-color: #f8f8f8; }
 `;
 
 function workspace() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "g1-page-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ux-page-"));
   const web = path.join(dir, "web");
   fs.mkdirSync(path.join(web, "fonts"), { recursive: true });
   fs.mkdirSync(path.join(web, "resources", "fonts"), { recursive: true });
@@ -45,11 +48,12 @@ const VISIBLE = {
   title: "People can switch a customer off themselves",
   kind: "Feature",
   round: 1,
+  projectManagerRound: 1,
   summary: ["Today only an administrator can.", "After this, a button on the list does it."],
   moved: "one list instead of two pages",
   outside: ["Nothing outside the app changes."],
   designs: [
-    { id: "A", title: "A filter", summary: "s", recommended: true, markup: "<div class='mx-name-x form-group' data-g1-changed><label class='control-label'>Status</label><input class='form-control'></div>", script: "root.dataset.ok = '1';", frame: { width: 1024, pageClass: "layout-atlas" } },
+    { id: "A", title: "A filter", summary: "s", recommended: true, markup: "<div class='mx-name-x form-group' data-ux-changed><label class='control-label'>Status</label><input class='form-control'></div>", script: "root.dataset.ok = '1';", frame: { width: 1024, pageClass: "layout-atlas" } },
     { id: "B", title: "Tabs", summary: "t", markup: "<div class=\"mx-name-y made-up-class\">x</div><script>alert(1)</script>" },
   ],
   questions: [
@@ -58,29 +62,37 @@ const VISIBLE = {
   ],
 };
 
-function build(page, { theme, web, extra = [] } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "g1-out-"));
-  const json = path.join(dir, "page.json");
-  const out = path.join(dir, "page.html");
-  fs.writeFileSync(json, JSON.stringify(page));
-  const args = [BUILD, json, out, ...(theme ? ["--theme", theme] : []), ...(web ? ["--web", web] : []), ...extra];
+// The Project Manager's record the designs below were drawn for, and the page built from one of its own.
+const PM_OK = { ticket: "TT-900", title: "The approved title", kind: "Feature", round: 1, summary: ["The approved summary."], criteria: ["A manager can switch a customer off."], screenChanges: true, designLevel: 2, approval: { answer: "approved", round: 1, at: "2026-12-22" } };
+const PM_PAGE = { ...VISIBLE, designs: undefined, projectManagerRound: undefined, criteria: ["A manager can switch a customer off from the list.", "Nobody sees a customer they couldn't see before."], screenChanges: true, designLevel: 2 };
+// Builds in a workspace of its own: work/<role>/T.json -> T.html. pm: the Project Manager's record beside a design (null for none).
+function run(role, page, { theme, web, extra = [], pm = PM_OK, folder = path.join("work", role) } = {}) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "ux-out-"));
+  const at = path.join(ws, folder);
+  fs.mkdirSync(at, { recursive: true });
+  if (role === "ui-ux-designer" && pm !== null) { fs.mkdirSync(path.join(ws, "work", "project-manager"), { recursive: true }); fs.writeFileSync(path.join(ws, "work", "project-manager", "T.json"), typeof pm === "string" ? pm : JSON.stringify(pm)); }
+  const json = path.join(at, "T.json"), out = path.join(at, "T.html");
+  fs.writeFileSync(json, typeof page === "string" ? page : JSON.stringify(page));
+  const args = [role === "project-manager" ? PM_BUILD : BUILD, json, out, ...(theme ? ["--theme", theme] : []), ...(web ? ["--web", web] : []), ...extra];
   const r = spawnSync(process.execPath, args, { encoding: "utf8" });
   return { status: r.status, stdout: r.stdout + r.stderr, html: fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "" };
 }
+const build = (page, o) => run("ui-ux-designer", page, o);
+const buildPM = (page, o) => run("project-manager", page, o);
 
-const dataOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="g1-data">([\s\S]*?)<\/script>/)[1]);
-const themeOf = (html) => html.match(/<script type="text\/plain" id="g1-theme">([\s\S]*?)<\/script>/)[1];
+const dataOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="ux-data">([\s\S]*?)<\/script>/)[1]);
+const themeOf = (html) => html.match(/<script type="text\/plain" id="ux-theme">([\s\S]*?)<\/script>/)[1];
 const bodyOf = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style>[\s\S]*?<\/style>/, "");
 const styleOf = (html) => html.match(/<style>([\s\S]*?)<\/style>/)[1];
 
-test("a visible change: summary, designs with picks and notes, questions with comment boxes, one copy button", () => {
+test("the Designer's page: summary, designs with picks and notes, questions with comment boxes, one copy button", () => {
   const w = workspace();
   const { status, stdout, html } = build(VISIBLE, w);
   assert.equal(status, 0, stdout);
   assert.match(stdout, /passed {2}2 design\(s\), 2 open question\(s\), round 1/);
   assert.match(stdout, /passed {2}page written: /);
   assert.match(html, /^<!doctype html>/);
-  assert.match(html, /TT-900 · Gate 1 · round 1 · waiting for your answers/);
+  assert.match(html, /TT-900 · UI\/UX Designer · round 1 · waiting for your answers/);
   assert.match(html, /<span class="kind">Feature<\/span>/);
   assert.match(html, /Where my reading has moved:<\/b> one list instead of two pages/);
   assert.match(html, /What changes outside the app/);
@@ -94,8 +106,10 @@ test("a visible change: summary, designs with picks and notes, questions with co
   assert.match(html, /name="q-0" value="Admins and managers" checked><span>Admins and managers <span class="rec">Recommended<\/span>/);
   assert.equal((html.match(/value="Not sure, ticket it"/g) || []).length, 2);
   assert.equal((bodyOf(html).match(/data-q-note="/g) || []).length, 2);
-  // nothing settled yet, so no approval choice; one Copy answers button and the fallback box
-  assert.doesNotMatch(bodyOf(html), /name="approval"/);
+  // the approval choice is there from round 1, beside the picks; one Copy answers button and the fallback box
+  assert.match(html, /name="approval" value="Approved, build the design I picked" checked>/);
+  assert.match(html, /name="approval" value="Not yet, redraw it from my notes first">/);
+  assert.doesNotMatch(html, /auto-approve|Project Manager round/i);
   assert.equal((html.match(/>Copy answers</g) || []).length, 1);
   assert.match(html, /<textarea id="out" hidden readonly/);
   assert.match(html, /id="notes"/);
@@ -108,7 +122,7 @@ test("designs are scoped: each is its own frame document, the theme is in the pa
   assert.equal(data.designs.length, 2);
   const [a, b] = data.designs;
   assert.match(a.html, /^<!doctype html>/);
-  assert.match(a.html, /<div id="g1-root"><div class="mx-page layout-atlas"><div class='mx-name-x form-group' data-g1-changed>/);
+  assert.match(a.html, /<div id="ux-root"><div class="mx-page layout-atlas"><div class='mx-name-x form-group' data-ux-changed>/);
   assert.match(a.html, /root\.dataset\.ok = '1';/);
   assert.equal(a.width, 1024);
   assert.doesNotMatch(b.html, /alert\(1\)/, "a script tag in the markup is removed");
@@ -123,7 +137,7 @@ test("designs are scoped: each is its own frame document, the theme is in the pa
   // the frames get the theme by message, and the class note names what the theme doesn't style
   assert.match(html, /type: "theme", css: theme/);
   assert.match(stdout, /design B: 1 class\(es\) the theme doesn't style[^\n]*made-up-class/);
-  assert.match(stdout, /design B: nothing is marked data-g1-changed/);
+  assert.match(stdout, /design B: nothing is marked data-ux-changed/);
 });
 
 test("the theme's files are inlined from --web; remote loads other than Google Fonts are removed", () => {
@@ -144,7 +158,7 @@ test("the theme's files are inlined from --web; remote loads other than Google F
 
 test("nothing loads from anywhere but Google Fonts", () => {
   const w = workspace();
-  for (const { html } of [build(VISIBLE, w), build({ ...VISIBLE, designs: undefined })]) {
+  for (const { html } of [build(VISIBLE, w), buildPM(PM_PAGE)]) {
     const text = html + dataOf(html).designs.map((d) => d.html).join("\n");
     const loads = [
       ...text.matchAll(/\b(?:src|href)\s*=\s*["'](https?:)?\/\/([^/"']+)/g),
@@ -156,7 +170,7 @@ test("nothing loads from anywhere but Google Fonts", () => {
 });
 
 test("light and dark themes, a phone gutter, and no horizontal page scroll", () => {
-  const { html } = build({ ...VISIBLE, designs: undefined });
+  const { html } = buildPM(PM_PAGE);
   const css = styleOf(html);
   assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\)/);
   assert.match(css, /:root\[data-theme="dark"\] \{/);
@@ -167,24 +181,90 @@ test("light and dark themes, a phone gutter, and no horizontal page scroll", () 
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1/);
 });
 
-test("a background-only change: no design section, no theme, the questions or approval only", () => {
-  const page = { ...VISIBLE, designs: undefined, kind: "Feature · works in the background" };
-  const { status, html } = build(page);
-  assert.equal(status, 0);
-  assert.doesNotMatch(bodyOf(html), /id="h-design"|name="design"|Outline what changes/);
+test("the Project Manager's page: summary, what done means, questions and the approval together, never a design", () => {
+  const { status, html, stdout } = buildPM(PM_PAGE);
+  assert.equal(status, 0, stdout);
+  assert.match(stdout, /passed {2}2 acceptance criteria, 2 open question\(s\), round 1, approval offered/);
+  const body = bodyOf(html);
+  assert.match(body, /TT-900 · Project Manager · round 1 · waiting for your answers/);
+  assert.match(body, /<h2 id="h-done">Done means<\/h2>\s*<ol class="plain"><li>A manager can switch a customer off from the list\.<\/li><li>Nobody sees a customer they couldn't see before\.<\/li><\/ol>/);
+  assert.match(body, /This changes a screen, so the UI\/UX Designer goes next/);
+  assert.doesNotMatch(body, /id="h-design"|name="design"|Outline what changes/);
   assert.equal(dataOf(html).designs.length, 0);
   assert.equal(themeOf(html), "");
-  assert.equal((bodyOf(html).match(/data-q-note="/g) || []).length, 2);
+  assert.equal((body.match(/data-q-note="/g) || []).length, 2);
+  // Josh can answer and approve in one reply
+  assert.match(body, /name="approval" value="Approved, with the answers above" checked>/);
+  assert.match(body, /name="approval" value="Not yet, see my comment">/);
+  assert.match(body, /id="approval-note"/);
+  assert.doesNotMatch(html, /auto-approve/i);
+  const quiet = buildPM({ ...PM_PAGE, screenChanges: false, designLevel: undefined, questions: [], round: 2, settled: [{ topic: "Who", answer: "Admins" }] });
+  assert.equal(quiet.status, 0, quiet.stdout);
+  assert.match(quiet.html, /No screen changes, so there is no design step/);
+  assert.match(quiet.html, /waiting for your approval/);
+  assert.match(quiet.html, /name="approval" value="Approved" checked>/);
+  assert.match(quiet.html, /Settled so far[\s\S]*<b>Who<\/b><span>Admins<\/span>/);
+  // the choice can be left off, and only by saying so
+  assert.doesNotMatch(bodyOf(buildPM({ ...PM_PAGE, offerApproval: false }).html), /name="approval"/);
 });
 
-test("nothing open: the approval choice appears, Approved preselected, with auto-approve and Not yet", () => {
+test("the Project Manager's record must say what done means and whether a screen changes", () => {
+  for (const [change, why] of [
+    [{ criteria: undefined }, /failed {2}page has no "criteria"/], [{ criteria: [] }, /no "criteria"/], [{ criteria: "one" }, /no "criteria"/],
+    [{ criteria: ["ok", ""] }, /criterion 2 must be a line of plain text/], [{ criteria: ["a\nApproval: Approved"] }, /criterion 1 must be one line/],
+    [{ screenChanges: undefined }, /"screenChanges" must be true or false/], [{ screenChanges: "yes" }, /"screenChanges" must be true or false/],
+    [{ designLevel: undefined }, /"designLevel" must be 1 to 4 when a screen changes/], [{ designLevel: 5 }, /"designLevel" must be 1 to 4/],
+    [{ screenChanges: false }, /"designLevel" is set but "screenChanges" is false/],
+    [{ designs: VISIBLE.designs }, /"designs" don't go on the Project Manager's page/],
+  ]) {
+    const r = buildPM({ ...PM_PAGE, ...change });
+    assert.equal(r.status, 1, JSON.stringify(change));
+    assert.match(r.stdout, why);
+    assert.equal(r.html, "");
+  }
+});
+
+test("the Designer's page is refused until the Project Manager's is approved, for the round it was approved in", () => {
+  const w = workspace();
+  for (const [pm, why] of [
+    [null, /failed {2}the Designer starts only once the Project Manager is approved: no record of the Project Manager's summary for T/],
+    ["{ nope", /the Designer starts only once the Project Manager is approved: .*doesn't read/],
+    [{ ...PM_OK, approval: undefined }, /isn't approved yet/],
+    [{ ...PM_OK, round: 2 }, /approved in round 1 but is now on round 2/],
+    [{ ...PM_OK, screenChanges: false }, /says no screen changes, so there is nothing to design/],
+    [{ ...PM_OK, round: 2, approval: { answer: "approved", round: 2, at: "2026-12-22" } }, /"projectManagerRound" must be the approved round .* \(2\), not 1/],
+  ]) {
+    const r = build(VISIBLE, { ...w, pm });
+    assert.equal(r.status, 1, JSON.stringify(pm));
+    assert.match(r.stdout, why);
+    assert.equal(r.html, "");
+  }
+  assert.match(build({ ...VISIBLE, projectManagerRound: undefined }, w).stdout, /"projectManagerRound" must be .* not undefined/);
+  assert.match(build(VISIBLE, { ...w, folder: "elsewhere" }).stdout, /belongs in the workspace's work\/ui-ux-designer\/ folder/);
+  for (const designs of [undefined, []]) assert.match(build({ ...VISIBLE, designs }, w).stdout, /needs at least one design/);
+  // title, kind, ticket and summary come from the approved page when the record leaves them out
+  const r = build({ ...VISIBLE, title: undefined, kind: undefined, ticket: undefined, summary: undefined }, w);
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.html, /The approved title/);
+  assert.match(r.html, /The approved summary\./);
+});
+
+test("a design drawn before the roles keeps its marks: data-g1-* reads as data-ux-*", () => {
+  const w = workspace();
+  const { status, html, stdout } = build({ ...VISIBLE, questions: [], designs: [{ id: "A", title: "Old", markup: "<button data-g1-open='#p'>x</button><div data-g1-popup id='p' hidden data-g1-changed></div>", script: "root.querySelector('[data-g1-open]');" }] }, w);
+  assert.equal(status, 0, stdout);
+  const frame = dataOf(html).designs[0].html;
+  assert.match(frame, /data-ux-open='#p'[\s\S]*data-ux-popup[\s\S]*data-ux-changed[\s\S]*\[data-ux-open\]/);
+  assert.doesNotMatch(html, /data-g1-/);
+  assert.doesNotMatch(stdout, /nothing is marked/);
+});
+
+test("one design left and nothing open: approve it or ask for a redraw", () => {
   const { html, stdout } = build({ ...VISIBLE, round: 3, designs: [VISIBLE.designs[0]], questions: [], settled: [{ topic: "Who", answer: "Admins" }] }, workspace());
   assert.match(stdout, /round 3, approval offered/);
   assert.match(html, /waiting for your approval/);
-  assert.match(html, /name="approval" value="Approved" checked>/);
-  assert.match(html, /name="approval" value="Approved, auto-approve">/);
-  assert.match(html, /name="approval" value="Not yet, see my comment">/);
-  assert.match(html, /id="approval-note"/);
+  assert.match(html, /name="approval" value="Approved, build this design" checked>/);
+  assert.match(html, /name="approval" value="Not yet, redraw it from my notes first">/);
   assert.match(html, /Settled so far[\s\S]*<b>Who<\/b><span>Admins<\/span>/);
   // a single remaining design keeps its notes box but has nothing to pick
   assert.doesNotMatch(bodyOf(html), /name="design"/);
@@ -197,23 +277,23 @@ test("the builder refuses what the page can't show honestly", () => {
   assert.match(build(VISIBLE).stdout, /failed {2}the page has a design but no --theme/);
   const noRec = { ...VISIBLE, questions: [{ id: "Q1", text: "x", options: [{ label: "a" }, { label: "b" }] }] };
   assert.match(build(noRec, w).stdout, /question Q1 must mark exactly one option "recommended": true \(it has 0\)/);
-  assert.match(build({ ...VISIBLE, summary: [] }, w).stdout, /no "summary"/);
-  assert.match(build({ ...VISIBLE, offerApproval: true }, w).stdout, /"offerApproval" is on but there are still open questions/);
+  assert.match(buildPM({ ...PM_PAGE, summary: [] }).stdout, /no "summary"/);
   const twoRec = { ...VISIBLE, designs: VISIBLE.designs.map((d) => ({ ...d, recommended: true })) };
   assert.match(build(twoRec, w).stdout, /more than one design is marked recommended/);
-  for (const bad of [noRec, { ...VISIBLE, summary: [] }]) assert.equal(build(bad, w).status, 1);
+  assert.equal(build(noRec, w).status, 1);
+  assert.equal(buildPM({ ...PM_PAGE, summary: [] }).status, 1);
 });
 
 test("the page's scripts parse, and the copy text covers picks, comments, approval and notes", () => {
   new Function(PAGE_SCRIPT);
   new Function(FRAME_HELPER.replace("__ID__", '"A"'));
-  for (const s of ['"Design: "', '"Notes on design "', '"  Answer: "', '"  Comment: "', '"Approval: "', '"Notes: "', "Gate 1 round "]) {
+  for (const s of ['"Design: "', '"Notes on design "', '"  Answer: "', '"  Comment: "', '"Approval: "', '"Notes: "', " round "]) {
     assert.ok(PAGE_SCRIPT.includes(s), s);
   }
   // clipboard blocked: the text is shown selected instead
   assert.match(PAGE_SCRIPT, /out\.hidden = false;[\s\S]*out\.select\(\)/);
   // the frame helper makes Mendix's own clicks work
-  for (const s of [".mx-tabcontainer-tabs", ".mx-groupbox-collapsible", ".widget-combobox-item", "data-g1-open", "data-g1-close", "data-g1-toggle", "data-g1-popup"]) {
+  for (const s of [".mx-tabcontainer-tabs", ".mx-groupbox-collapsible", ".widget-combobox-item", "data-ux-open", "data-ux-close", "data-ux-toggle", "data-ux-popup"]) {
     assert.ok(FRAME_HELPER.includes(s), s);
   }
 });
@@ -255,16 +335,16 @@ test("a malformed page or an unwritable output is a failed line, not a stack tra
     assert.match(r.stdout, want);
     assert.doesNotMatch(r.stdout, /\n\s+at /);
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "g1-bad-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ux-bad-"));
   const json = path.join(dir, "p.json");
-  fs.writeFileSync(json, JSON.stringify({ ...VISIBLE, designs: undefined }));
+  fs.writeFileSync(json, JSON.stringify(PM_PAGE));
   fs.writeFileSync(path.join(dir, "file"), "x");
-  const r = spawnSync(process.execPath, [BUILD, json, path.join(dir, "file", "out.html")], { encoding: "utf8" });
+  const r = spawnSync(process.execPath, [PM_BUILD, json, path.join(dir, "file", "out.html")], { encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.match(r.stdout, /failed {2}write /);
   assert.doesNotMatch(r.stdout + r.stderr, /\n\s+at /);
   fs.writeFileSync(json, "null");
-  assert.match(spawnSync(process.execPath, [BUILD, json, path.join(dir, "o.html")], { encoding: "utf8" }).stdout, /is not a JSON object/);
+  assert.match(spawnSync(process.execPath, [PM_BUILD, json, path.join(dir, "o.html")], { encoding: "utf8" }).stdout, /is not a JSON object/);
 });
 
 test("fonts: a variable font's range reaching 300-700 is kept; a missing file leaves the face as it was; a local @import is named as local", () => {
@@ -292,37 +372,31 @@ test("several designs with none recommended: nothing preselected, and a warning"
   assert.doesNotMatch(bodyOf(html), /name="design" value="[^"]*" checked/);
 });
 
-test("two designs and no questions: the design pick is still open, so no approval choice", () => {
-  const { html, stdout } = build({ ...VISIBLE, questions: [] }, workspace());
-  assert.doesNotMatch(stdout, /approval offered/);
-  assert.doesNotMatch(bodyOf(html), /name="approval"/);
-  assert.match(bodyOf(html), /name="design" value="A" checked/);
-  assert.equal(dataOf(html).offerApproval, false);
-});
-
-test("Josh's approval is recorded in the JSON's approval field, which Gate 2 reads", () => {
+test("Josh's approval is recorded in the JSON's approval field, on both pages, and there is no auto-approve", () => {
   const w = workspace();
-  const settledPage = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
-  for (const [answer, label] of [["approved", "Approved"], ["approved-auto-approve", "Approved, auto-approve"]]) {
-    const { status, html, stdout } = build({ ...settledPage, approval: { answer, round: 4, at: "2026-11-13T17:40:00Z" } }, w);
+  const ok = { answer: "approved", round: 4, at: "2026-11-13T17:40:00Z" };
+  const settled = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
+  const settledPM = { ...PM_PAGE, round: 4, questions: [] };
+  for (const [go, page] of [[(p) => build(p, w), settled], [(p) => buildPM(p), settledPM]]) {
+    const { status, html, stdout } = go({ ...page, approval: ok });
     assert.equal(status, 0, stdout);
-    assert.match(stdout, new RegExp(`round 4, ${label.toLowerCase()}`));
-    assert.match(bodyOf(html), new RegExp(`<p class="approved"><b>${label}</b> in round 4, 2026-11-13\\.</p>`));
+    assert.match(stdout, /round 4, approved/);
+    assert.match(bodyOf(html), /<p class="approved"><b>Approved<\/b> in round 4, 2026-11-13\.<\/p>/);
     assert.doesNotMatch(bodyOf(html), /name="approval"/);
     assert.equal(dataOf(html).offerApproval, false);
+    assert.match(go({ ...page, approval: { ...ok, answer: "approved-auto-approve" } }).stdout, /failed {2}auto-approve is retired: record "approved"/);
+    for (const bad of ["approved", { ...ok, answer: "approved-auto" }, { ...ok, answer: "yes" }, null]) {
+      assert.match(go({ ...page, approval: bad }).stdout, /failed {2}"approval" must be \{ "answer": "approved", "round": N, "at": "<ISO date>" \}/);
+    }
+    assert.match(go({ ...page, approval: { ...ok, round: 0 } }).stdout, /failed {2}"approval\.round" must be/);
+    assert.match(go({ ...page, approval: { ...ok, at: "last week" } }).stdout, /failed {2}"approval\.at" must be an ISO date/);
+    // not while anything is open: a question, or (the Designer's) more than one design
+    assert.match(go({ ...page, questions: VISIBLE.questions, approval: ok }).stdout, /failed {2}"approval" is recorded but there are still open questions/);
   }
-  const ok = { answer: "approved", round: 4, at: "2026-11-13T17:40:00Z" };
-  for (const bad of ["approved", { ...ok, answer: "approved-auto" }, { ...ok, answer: "yes" }, null]) {
-    assert.match(build({ ...settledPage, approval: bad }, w).stdout, /failed {2}"approval" must be \{ "answer": "approved" \| "approved-auto-approve", "round": N, "at": "<ISO date>" \}/);
+  assert.match(build({ ...settled, designs: VISIBLE.designs, approval: ok }, w).stdout, /failed {2}"approval" is recorded but there are still open questions or more than one design/);
+  for (const s of [PM_SKILL, SKILL]) {
+    assert.match(fs.readFileSync(path.join(s, "SKILL.md"), "utf8"), /"approval": \{ "answer": "approved", "round": 1, "at": "2026-11-13T17:40:00Z" \}/);
   }
-  assert.match(build({ ...settledPage, approval: { ...ok, round: 0 } }, w).stdout, /failed {2}"approval\.round" must be/);
-  assert.match(build({ ...settledPage, approval: { ...ok, at: "last week" } }, w).stdout, /failed {2}"approval\.at" must be an ISO date/);
-  assert.match(build({ ...VISIBLE, approval: { ...ok, round: 1 } }, w).stdout, /failed {2}"approval" is recorded but there are still open questions/);
-  const doc = fs.readFileSync(path.join(SKILL, "SKILL.md"), "utf8");
-  assert.match(doc, /"approval": \{ "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" \}/);
-  assert.match(doc, /`"approved"` \(Approved\) or `"approved-auto-approve"` \(Approved, auto-approve\)/);
-  assert.match(doc, /whether by the page's copied answers or\s+typed in chat/);
-  assert.match(fs.readFileSync(path.join(SKILL, "reference", "page.md"), "utf8"), /"approval": \{ "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" \}\s+\/\/ Josh's recorded answer/);
 });
 
 // ---- the page and frame scripts in a real browser ------------------------------------------------------------
@@ -331,10 +405,10 @@ try { chromium = createRequire(import.meta.url)("playwright").chromium; } catch 
 const needBrowser = chromium ? false : "Playwright isn't installed where Node can find it";
 
 const BEHAVIOUR = {
-  ticket: "TT-901", title: "Behaviour", kind: "Feature", round: 2, summary: ["s"],
+  ticket: "TT-901", title: "Behaviour", kind: "Feature", round: 2, projectManagerRound: 1, summary: ["s"],
   designs: [
     { id: "A", title: "Widgets", recommended: true, frame: { width: "auto" }, markup: `
-<div class="mx-tabcontainer mx-name-tabs" data-g1-changed><ul class="nav nav-tabs mx-tabcontainer-tabs" role="tablist">
+<div class="mx-tabcontainer mx-name-tabs" data-ux-changed><ul class="nav nav-tabs mx-tabcontainer-tabs" role="tablist">
 <li class="active" role="presentation"><a href="#" id="t0" aria-controls="p0" role="tab" aria-selected="true" tabindex="0">One</a></li>
 <li class="" role="presentation"><a href="#" id="t1" aria-controls="p1" role="tab" aria-selected="false" tabindex="-1">Two</a></li></ul>
 <div class="tab-content mx-tabcontainer-content"><div class="tab-pane mx-tabcontainer-pane active" id="p0" role="tabpanel">one</div><div class="tab-pane mx-tabcontainer-pane" id="p1" role="tabpanel">two</div></div></div>
@@ -342,9 +416,9 @@ const BEHAVIOUR = {
 <div class="widget-combobox"><div class="widget-combobox-input-container form-control" id="cb"><span class="widget-combobox-caption-text">All</span></div>
 <div class="widget-combobox-menu widget-combobox-menu-hidden"><ul class="widget-combobox-menu-list"><li class="widget-combobox-item" role="option">All</li><li class="widget-combobox-item" role="option">Open</li></ul></div></div>
 <p id="elsewhere">elsewhere</p>
-<button type="button" class="btn mx-button" id="opener" data-g1-open="#pop">Open</button>
-<div data-g1-popup id="pop" hidden><div class="modal-dialog mx-window mx-window-active" role="dialog" style="z-index: 102; width: 300px;"><div class="modal-content mx-window-content"><div class="modal-header mx-window-header"><button type="button" class="close" aria-label="close">x</button><h4>Pop</h4></div><div class="modal-body mx-window-body"><button type="button" id="closer" data-g1-close>Done</button></div></div></div><div class="mx-underlay"></div></div>` },
-    { id: "B", title: "Plain", markup: `<p data-g1-changed>b</p>` },
+<button type="button" class="btn mx-button" id="opener" data-ux-open="#pop">Open</button>
+<div data-ux-popup id="pop" hidden><div class="modal-dialog mx-window mx-window-active" role="dialog" style="z-index: 102; width: 300px;"><div class="modal-content mx-window-content"><div class="modal-header mx-window-header"><button type="button" class="close" aria-label="close">x</button><h4>Pop</h4></div><div class="modal-body mx-window-body"><button type="button" id="closer" data-ux-close>Done</button></div></div></div><div class="mx-underlay"></div></div>` },
+    { id: "B", title: "Plain", markup: `<p data-ux-changed>b</p>` },
   ],
   questions: [
     { id: "Q1", text: "First", options: [{ label: "Yes", recommended: true }, { label: "No" }] },
@@ -352,12 +426,12 @@ const BEHAVIOUR = {
   ],
 };
 
-async function open(page, { grant = false, width = 1280, theme } = {}) {
+async function open(page, { grant = false, width = 1280, theme, pm = false } = {}) {
   const w = workspace();
   if (theme) fs.appendFileSync(w.theme, theme);
-  const { html, stdout, status } = build(page, w);
+  const { html, stdout, status } = pm ? buildPM(page) : build(page, w);
   assert.equal(status, 0, stdout);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "g1-b-")), "page.html");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ux-b-")), "page.html");
   fs.writeFileSync(file, html);
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, permissions: grant ? ["clipboard-read", "clipboard-write"] : [] });
@@ -392,7 +466,7 @@ async function fillAndCopy(p) {
 }
 
 const COPIED = [
-  "TT-901 Gate 1 round 2 answers",
+  "TT-901 UI/UX Designer round 2 answers",
   "Design: B. Plain",
   "Notes on design A (Widgets): note on A",
   "Notes on design B (Plain): note on B",
@@ -402,6 +476,7 @@ const COPIED = [
   "Q2. Second",
   "  Answer: Right",
   "  Comment: comment 1",
+  "Approval: Approved, build the design I picked",
   "Notes: general",
 ].join("\n");
 
@@ -428,15 +503,37 @@ test("copy answers, clipboard blocked: the same text, shown and selected for Ctr
   } finally { await browser.close(); }
 });
 
-test("approval round: the copied text carries the approval and its comment", { skip: needBrowser, timeout: 60000 }, async () => {
-  const { browser, p } = await open({ ...BEHAVIOUR, designs: [BEHAVIOUR.designs[1]], questions: [] }, { grant: true });
+const copied = async (p) => {
+  await p.click("#copy");
+  await p.waitForFunction(() => document.getElementById("status").textContent.length > 0);
+  return (await p.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n");
+};
+
+test("the Project Manager's page copies the answers and the approval in one go", { skip: needBrowser, timeout: 60000 }, async () => {
+  const { browser, p, errors } = await open({ ...PM_PAGE, ticket: "TT-903", questions: [BEHAVIOUR.questions[0]] }, { grant: true, pm: true });
   try {
-    await p.check('input[name="approval"][value="Approved, auto-approve"]');
+    await p.check('input[name="q-0"][value="No"]');
     await p.fill("#approval-note", "ship it");
-    await p.click("#copy");
-    await p.waitForFunction(() => document.getElementById("status").textContent.length > 0);
-    const text = (await p.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n");
-    assert.equal(text, "TT-901 Gate 1 round 2 answers\nApproval: Approved, auto-approve\n  Comment: ship it");
+    assert.equal(await copied(p), "TT-903 Project Manager round 1 answers\nQ1. First\n  Answer: No\nApproval: Approved, with the answers above\n  Comment: ship it");
+    await p.check('input[name="approval"][value="Not yet, see my comment"]');
+    assert.match(await copied(p), /^Approval: Not yet, see my comment$/m);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test("an approval with no design picked is copied as not yet, never as an approval", { skip: needBrowser, timeout: 60000 }, async () => {
+  const none = { ...BEHAVIOUR, designs: BEHAVIOUR.designs.map((d) => ({ ...d, recommended: false })), questions: [] };
+  const { browser, p, errors } = await open(none, { grant: true });
+  try {
+    // nothing recommended, so nothing picked
+    assert.match(await copied(p), /^Approval: Not yet \(no design picked\)$/m);
+    await p.check('input[name="design"][value="none"]');
+    const text = await copied(p);
+    assert.match(text, /^Approval: Not yet \(no design picked\)$/m);
+    assert.doesNotMatch(text, /Approved/);
+    await p.check('input[name="design"][value="A"]');
+    assert.match(await copied(p), /^Approval: Approved, build the design I picked$/m);
+    assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
 
@@ -444,8 +541,8 @@ test("in the frame: the theme arrives, tabs switch, group boxes collapse, popups
   const { browser, p, errors } = await open(BEHAVIOUR);
   try {
     const f = p.frameLocator('iframe[title^="Design A"]');
-    assert.equal(await f.locator("#g1-theme").count(), 1);
-    assert.match(await f.locator("#g1-theme").evaluate((s) => s.textContent), /--brand-primary/);
+    assert.equal(await f.locator("#ux-theme").count(), 1);
+    assert.match(await f.locator("#ux-theme").evaluate((s) => s.textContent), /--brand-primary/);
     await f.locator("#t1").click();
     assert.deepEqual(await f.locator("body").evaluate(() => [document.getElementById("p1").classList.contains("active"), document.getElementById("p0").classList.contains("active"),
       document.getElementById("t1").getAttribute("aria-selected"), document.getElementById("t1").parentElement.className]), [true, false, "true", "active"]);
@@ -497,7 +594,7 @@ test("hostile text stays text: title, labels, summary, question and theme can't 
     assert.equal(await p.locator("legend").first().textContent(), "Q1. Q " + X(10));
     assert.equal(await p.locator('input[name="q-0"]').first().getAttribute("value"), "L " + X(12));
     const f = p.frameLocator('iframe[title^="Design A"]');
-    assert.match(await f.locator("#g1-theme").evaluate((s) => s.textContent), /window\.__pwned14=1/, "the theme reaches the frame whole");
+    assert.match(await f.locator("#ux-theme").evaluate((s) => s.textContent), /window\.__pwned14=1/, "the theme reaches the frame whole");
     assert.equal(await f.locator("body").evaluate(() => Object.keys(window).filter((k) => k.startsWith("__pwned")).length), 0);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
@@ -505,7 +602,7 @@ test("hostile text stays text: title, labels, summary, question and theme can't 
 
 // ---- last review round ---------------------------------------------------------------------------------
 
-test("the approval answer must be one of the two own values: no prototype names, no lists, a failed line not a stack trace", () => {
+test("the approval answer must be exactly approved: no prototype names, no lists, a failed line not a stack trace", () => {
   const w = workspace();
   const settledPage = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
   for (const answer of ["toString", "constructor", "__proto__", ["approved"], 1]) {
@@ -564,7 +661,7 @@ test("inputs that used to be quietly reshaped are refused", () => {
   const cases = [
     [{ ...VISIBLE, questions: [{ ...VISIBLE.questions[0], id: 7 }] }, /question 1's id must be a string, not 7/],
     [{ ...VISIBLE, designs: [{ ...VISIBLE.designs[0], id: 7 }, VISIBLE.designs[1]] }, /design 1's id must be a string, not 7/],
-    [{ ...VISIBLE, designs: VISIBLE.designs[0] }, /"designs" must be a list/],
+    [{ ...VISIBLE, designs: VISIBLE.designs[0] }, /needs at least one design in "designs"/],
     [{ ...VISIBLE, questions: VISIBLE.questions[0] }, /"questions" must be a list/],
   ];
   for (const [page, want] of cases) {
@@ -585,7 +682,7 @@ test("design frames are sandboxed: a design script can't reach the page, and sti
     assert.equal(await p.evaluate(() => { try { return !!document.querySelector("iframe").contentDocument; } catch { return false; } }), false);
     // and the frame still works: the theme arrived and its clicks run
     const f = p.frameLocator('iframe[title^="Design A"]');
-    assert.equal(await f.locator("#g1-theme").count(), 1);
+    assert.equal(await f.locator("#ux-theme").count(), 1);
     await f.locator("#t1").click();
     assert.equal(await f.locator("#p1").evaluate((x) => x.classList.contains("active")), true);
     assert.deepEqual(errors, []);

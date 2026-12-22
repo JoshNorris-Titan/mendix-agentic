@@ -37,7 +37,7 @@ write means the save hasn't happened.
 
 Produce a table before going further: element, module, added / modified / deleted, kind. Flag
 anything in `changes.json` or `change-set.mjs` that is not in the plan's documents list: either Josh changed it, or
-the build went outside the plan. Both are worth saying.
+The build went outside the plan. Both are worth saying.
 
 ## Check A — tests the change invalidated
 

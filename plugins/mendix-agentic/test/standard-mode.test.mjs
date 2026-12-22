@@ -90,13 +90,13 @@ test("the authoring guide has the standard-mode recipes, and the default chapter
 
 test("the builder, the plan gate and design options follow the mode", () => {
   assert.match(read(PLUGIN, "agents", "model-builder.md"), /standardMendixMode[\s\S]{0,300}Data grid 2/);
-  const plan = read(PLUGIN, "skills", "gate-2-plan", "SKILL.md");
+  const plan = read(PLUGIN, "skills", "solution-architect", "SKILL.md");
   assert.match(plan, /standardMendixMode/);
   assert.match(plan, /Data grid 2/);
   assert.match(read(PLUGIN, "skills", "design-options", "reference", "workflow-args.md"), /standard Mendix mode/i);
 });
 
-test("mode off: the builder and Gate 2 say nothing new about tables (the project's own rules decide, as before)", () => {
+test("mode off: the builder and the Solution Architect say nothing new about tables (the project's own rules decide, as before)", () => {
   // the only new text is the mode-on paragraph; it never tells a mode-off project to hand-build tables
   // the list item (or numbered step) that mentions the mode
   const para = (text) => {
@@ -107,7 +107,7 @@ test("mode off: the builder and Gate 2 say nothing new about tables (the project
     const next = text.slice(i).search(/\n(- |\d+\. |\n)/);
     return text.slice(from, next < 0 ? undefined : i + next);
   };
-  for (const [name, text] of [["model-builder.md", read(PLUGIN, "agents", "model-builder.md")], ["gate-2-plan", read(PLUGIN, "skills", "gate-2-plan", "SKILL.md")]]) {
+  for (const [name, text] of [["model-builder.md", read(PLUGIN, "agents", "model-builder.md")], ["solution-architect", read(PLUGIN, "skills", "solution-architect", "SKILL.md")]]) {
     const p = para(text);
     assert.doesNotMatch(p, /grid-tables|hand-built|false/i, `${name}: the mode paragraph speaks only of the mode on`);
     assert.doesNotMatch(text, /grid-tables\.md/, `${name}: no table recipe for a mode-off project`);

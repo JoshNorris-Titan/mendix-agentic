@@ -1,12 +1,12 @@
 ---
 name: design-options
-description: Gate 1 design levels 3 and 4 of the mendix-agentic workflow — have helper agents (2–4 at level 3, 5–7 at level 4) each design a genuinely different take on the part of the screen that changes, several designs each (6–8 or 10–15 in all), drawn in the exact markup Mendix renders so the app's own compiled theme styles them, then put them on the Gate 1 page for Josh to pick from. Use when Gate 1 runs at design level 3 or 4, or when Josh says "/design-options", "show me some options for this", "design a few versions of the filter bar" (then ask which level, 3 or 4, with a recommendation).
+description: Design levels 3 and 4 of the UI/UX Designer in the mendix-agentic workflow — have helper agents (2–4 at level 3, 5–7 at level 4) each design a genuinely different take on the part of the screen that changes, several designs each (6–8 or 10–15 in all), drawn in the exact markup Mendix renders so the app's own compiled theme styles them, then put them on the Designer's page for Josh to pick from. Use when the Designer works at level 3 or 4, or when Josh says "/design-options", "show me some options for this", "design a few versions of the filter bar" (then ask which level, 3 or 4, with a recommendation).
 ---
 
 # /design-options
 
-Many real alternatives for one part of a screen, on the Gate 1 page. This is the helper-agent half
-of Gate 1's design step (`mendix-agentic:gate-1-understand`): levels 1 and 2 are drawn by the main
+Many real alternatives for one part of a screen, on the Designer's page. This is the helper-agent half
+of the UI/UX Designer (`mendix-agentic:ui-ux-designer`): levels 1 and 2 are drawn by the main
 session itself; levels 3 and 4 come here. Read-only against the app: nothing writes to the model,
 the checkout or the theme.
 
@@ -22,16 +22,16 @@ and ask once.
 ## 1. Gather the brief (read only)
 
 - **The part and the problem**, in Josh's words: what it is, who uses it, what is wrong or missing
-  today, what a good design must do. At Gate 1 this is the summary you are writing.
-- **What is already decided**: Josh's answers so far (the Gate 1 page's settled list), or the plan's
+  today, what a good design must do. This is the approved summary and acceptance criteria.
+- **What is already decided**: Josh's answers so far (both pages' settled lists), or the plan's
   requirements when this runs later.
 - **How it looks today**: the live page (`pg_read_page`, narrow paths). Note what surrounds the part
   that changes; the designs show a slim edge of it.
 - **The project facts**: run `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review` in the workspace and
   keep its output word for word. It says which screen rules the designs are held to: the starter's
   only for a project marked `conventions: "starter"`, otherwise the project's own rule files.
-- **The compiled theme**: `work/gate-1/theme.css` from Gate 1's design step (compile it there first if
-  it is missing; `gate-1-understand` says how).
+- **The compiled theme**: `work/ui-ux-designer/theme.css` from the Designer's first step (compile it there first if
+  it is missing; `ui-ux-designer` says how).
 
 ## 2. Run the workflow
 
@@ -42,10 +42,10 @@ with these args (full shape: `reference/workflow-args.md`):
 { "ticket": "TT-812", "element": "Orders list filter bar", "level": 3,
   "brief": "<the part, who uses it, what is wrong today, in plain words>",
   "mustDo": ["..."], "constraints": ["<what Josh has already settled>"],
-  "readFirst": ["<the live page's read-out, saved under work/gate-1/>"],
+  "readFirst": ["<the live page's read-out, saved under work/ui-ux-designer/>"],
   "projectFacts": "<what settings.mjs review printed>",
-  "themeCss": "work/gate-1/theme.css",
-  "markupGuide": "${CLAUDE_PLUGIN_ROOT}/skills/gate-1-understand/reference/widget-markup.md" }
+  "themeCss": "work/ui-ux-designer/theme.css",
+  "markupGuide": "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-designer/reference/widget-markup.md" }
 ```
 
 `agents` and `designsPerAgent` override the level's defaults inside its range (the workflow refuses a
@@ -63,22 +63,22 @@ designs may not pass the level's top count (8 at level 3, 15 at level 4); if it 
 `designsPerAgent: 1` or draw the missing ones yourself. If the rerun comes back empty too, carry on
 with what came back and say so on the page.
 
-## 3. Put them on the Gate 1 page
+## 3. Put them on the Designer's page
 
 Workflow scripts cannot write files, so the main session does:
 
 1. Read the checks. Fix a design whose markup Mendix would not render, or drop it and say so. Rule
    notes Josh should weigh go into that design's `watchOut`, in plain words.
 2. Copy each design's `id`, `title`, `summary`, `markup`, `script`, `css`, `frame`, `good` and
-   `watchOut` into the `designs` list of `work/gate-1/<TICKET>.json`; mark the one you recommend
-   `"recommended": true`. Keep each design's `buildNotes` in `work/gate-1/<TICKET>.build-notes.json`
-   for Gate 2.
-3. Build and open the page exactly as `gate-1-understand` says (`build-gate1-page.mjs`).
+   `watchOut` into the `designs` list of `work/ui-ux-designer/<TICKET>.json`; mark the one you recommend
+   `"recommended": true`. Keep each design's `buildNotes` in `work/ui-ux-designer/<TICKET>.build-notes.json`
+   for the Solution Architect.
+3. Build and open the page exactly as `ui-ux-designer` says (`build-page.mjs`).
 
 ## 4. After Josh picks
 
-The answer loop is Gate 1's: the next round keeps only the design Josh described (his notes applied)
-and its build notes. When this skill ran outside Gate 1, record the pick in the plan's
+The answer loop is the Designer's: the next round keeps only the design Josh described (his notes applied)
+and its build notes. When this skill ran outside the Designer's role, record the pick in the plan's
 **Decision log** (Decision, Why in his words, Alternatives by letter with the page path,
 Reversibility) and update Requirements where the pick adds anything.
 
@@ -86,6 +86,6 @@ Reversibility) and update Requirements where the pick adds anything.
 
 1. The workflow returned the level's number of designs (name any dropped and what was done).
 2. Every design kept has markup Mendix renders (the check, plus the builder's class note) and a
-   `data-g1-changed` mark.
-3. `build-gate1-page.mjs` printed `passed  page written` (quote the line).
+   `data-ux-changed` mark.
+3. `build-page.mjs` printed `passed  page written` (quote the line).
 4. Page opened with `Start-Process` (not run if the command failed; give the path anyway).

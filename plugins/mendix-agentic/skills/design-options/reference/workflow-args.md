@@ -11,7 +11,7 @@ by plugin name). It cannot read or write files itself; its agents read, the main
 | `element` | yes | The part of the screen that changes, in a few words ("Orders list filter bar"). |
 | `brief` | yes | Plain description: the screen, who uses it, what is wrong or missing today. |
 | `ticket` | no | Ticket id. |
-| `level` | no | Gate 1 design level, `3` (default) or `4`. Levels 1 and 2 are refused: the main session draws those. |
+| `level` | no | Design level, `3` (default) or `4`. Levels 1 and 2 are refused: the main session draws those. |
 | `agents` | no | Design agents. Level 3: 2–4 (default 3). Level 4: 5–7 (default 6). |
 | `designsPerAgent` | no | Designs each agent draws within its direction, 1–3 (default 2). |
 | `directions` | no | One short string per agent naming the takes to compare; their count sets `agents` and skips the directions agent. |
@@ -21,8 +21,8 @@ by plugin name). It cannot read or write files itself; its agents read, the main
 | `constraints` | no | What Josh has already settled, which the designs must not reopen. |
 | `readFirst` | no | Paths the agents may read: a saved read-out of the live page, a screenshot. |
 | `projectFacts` | no | What `node lib/settings.mjs review` prints in the workspace, word for word. Its House style line picks the screen rules: the starter's for `conventions: "starter"`, otherwise the project's own rule files (named in the facts). Missing: each agent runs it itself. |
-| `themeCss` | no | Path to the app's compiled theme (`work/gate-1/theme.css`); agents search it for the classes they use. |
-| `markupGuide` | no | Path to `gate-1-understand/reference/widget-markup.md` (default: under `${CLAUDE_PLUGIN_ROOT}`). |
+| `themeCss` | no | Path to the app's compiled theme (`work/ui-ux-designer/theme.css`); agents search it for the classes they use. |
+| `markupGuide` | no | Path to `ui-ux-designer/reference/widget-markup.md` (default: under `${CLAUDE_PLUGIN_ROOT}`). |
 
 The total (`agents` × `designsPerAgent`) must fall in the level's range: 6–8 at level 3, 10–15 at
 level 4. A combination outside it is refused with the range named. Pass arrays and objects as real
@@ -34,7 +34,7 @@ JSON values, not as a JSON-encoded string.
    agent, differing in interaction or structure, from the smallest change to a bolder rethink.
 2. **Design**: one agent per direction, in parallel. Each reads the markup reference and draws
    `designsPerAgent` real variants within its direction, as the HTML the Mendix client renders,
-   showing only the part that changes with a slim edge of its surroundings, `data-g1-changed` on
+   showing only the part that changes with a slim edge of its surroundings, `data-ux-changed` on
    what changes, realistic data, and working clicks (the page's built-in helpers, or a small
    script). The screen rules are the starter's (no Atlas; flex/grid containers and the project's
    own classes; theme variables only; ACT_ buttons; holder objects) only for a starter-style
@@ -65,6 +65,6 @@ when the session has it; a design agent may read the live page for the surroundi
   "dropped": ["CD Inline editor"] }
 ```
 
-Each design drops straight into the Gate 1 page JSON's `designs` list
-(`gate-1-understand/reference/page.md`); `buildNotes` stay out of the page (Josh reads plain words)
-and go to Gate 2.
+Each design drops straight into the Designer's page JSON's `designs` list
+(`ui-ux-designer/reference/page.md`); `buildNotes` stay out of the page (Josh reads plain words)
+and go to the Solution Architect.

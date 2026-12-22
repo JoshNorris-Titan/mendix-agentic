@@ -1,6 +1,6 @@
 # What Mendix puts on the screen, widget by widget
 
-A Gate 1 design is built from the markup the Mendix client really renders, so the app's own
+An approved design is built from the markup the Mendix client really renders, so the app's own
 compiled theme styles it exactly as it styles the running app. This page is that markup, one
 widget at a time, read from the Mendix 11.12 / 11.15 client and its pluggable widgets
 (Data widgets 3.x, Combo box 2.7). Copy the shapes; fill in realistic names and data.

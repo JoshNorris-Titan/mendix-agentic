@@ -12,7 +12,7 @@
 // - delete and rename never touch the dependents: they break, and the error check names them.
 // - there is no move: a move is a copy with the same content in the new place, the dependents repointed, the old deleted.
 //
-// The rule for a dependent (Josh, Gate 1 2026-11-17):
+// The rule for a dependent (Josh, 2026-11-17):
 // - it only existed for what is deleted (nothing else uses it any more): it is deleted too, and the same rule runs on
 //   what it used in turn;
 // - it is still used: kept, its reference fixed: pointed at the replacement (--replace-with) or, with none, the
@@ -20,12 +20,12 @@
 // - a reference that can't be taken out without changing what the document is (a home page, a layout, a data source, a
 //   parameter's type, ...): STOP, named for Josh. When it isn't clear whether a dependent is still needed, it is kept.
 // - a use inside an expression, or an enumeration that is an attribute's or parameter's type, is never taken out
-//   (that changes what the logic or the data is): STOP (Josh, Gate 1 SPB-040). A rename, a move or --replace-with
+//   (that changes what the logic or the data is): STOP (Josh, SPB-040). A rename, a move or --replace-with
 //   rewrites the name inside the expression instead. A deleted constant's run-configuration values go with it, and a
 //   deleted snippet is taken off the pages and snippets that show it (in a layout: STOP).
 // - a deleted task queue is taken off every call that ran on it (its queueSettings set to null), so those calls run
-//   the work right away (Josh, Gate 1 SPB-051); --replace-with moves them to another queue instead.
-// - a scheduled event that runs a deleted microflow is deleted too, and listed with what goes along (Josh, Gate 1
+//   the work right away (Josh, SPB-051); --replace-with moves them to another queue instead.
+// - a scheduled event that runs a deleted microflow is deleted too, and listed with what goes along (Josh,
 //   SPB-052); --replace-with points it at the replacement instead. A rename or move repoints it like any reference.
 
 const DOC_TYPES_ORPHANABLE = new Set(["Microflows$Microflow", "Microflows$Nanoflow", "Pages$Page", "Pages$Snippet"]);
@@ -142,7 +142,7 @@ export function guard(ix, t, { allowModule = [] } = {}) {
  * reason it can't be done (a STOP for Josh). */
 export function takeOut(hit) {
   const u = hit.unit;
-  // a call's task queue (Josh, Gate 1 SPB-051): the call loses its queue setting and runs the work right away
+  // a call's task queue (Josh, SPB-051): the call loses its queue setting and runs the work right away
   if (hit.holder.$Type === "Queues$QueueSettings" && hit.prop === "queue") {
     const call = hit.chain.at(-2);
     if (!call) return { stop: `${label(u)}: a queue setting with nothing holding it uses ${hit.value}; Josh decides` };
@@ -244,7 +244,7 @@ export function plan(ix, { action, target, to, replaceWith, allowModule = [] }) 
         const r = repoint(hit, t.unit.$QualifiedName, replaceWith);
         steps.push({ kind: "ops", unitId: hit.unit.$ID, ...r }); report.fixed.push(r.what); continue;
       }
-      // a scheduled event that runs what is deleted only existed to run it: it goes too (Josh, Gate 1 SPB-052)
+      // a scheduled event that runs what is deleted only existed to run it: it goes too (Josh, SPB-052)
       if (hit.unit.$Type === "ScheduledEvents$ScheduledEvent" && hit.holder === hit.unit && hit.prop === "microflow") {
         if (!gone.has(hit.unit.$ID)) {
           gone.add(hit.unit.$ID);

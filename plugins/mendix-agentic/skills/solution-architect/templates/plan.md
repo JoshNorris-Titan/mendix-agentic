@@ -1,13 +1,17 @@
 # {{TICKET}} — {{TITLE}}
 
-**Status:** Gate 2, awaiting approval · **Updated:** {{DATE}}
+**Status:** plan, awaiting approval · **Updated:** {{DATE}}
 
-## What Josh approved at Gate 1
+## What Josh approved
 
-{{GATE_1_WORDING}}
+{{APPROVED_SUMMARY}}
 
-Gate 1 page: {{GATE_1_PAGE_PATH}}
-Auto-approve: {{yes | no}}
+**Acceptance criteria** (unchanged from the approved page):
+
+- AC1:
+
+Project Manager page: {{PROJECT_MANAGER_PAGE_PATH}}
+Design page: {{DESIGN_PAGE_PATH | none: no screen changes}}
 
 ## Requirements
 
@@ -51,12 +55,13 @@ One entry per call that was genuinely open. A decision with no alternative is no
 
 ## How we'll know it worked
 
+- **Each criterion:** AC1 — how QA will check it (screen and role, test, or Josh); …
 - **Claude checks:** error check clean on every document above; …
-- **Claude runs:** unit tests …; the changed screens as …, beside the design approved at Gate 1;
+- **Claude runs:** unit tests …; the changed screens as …, beside the approved design;
   for a theme change, the screens the style can reach (before and after pictures where the
   project allows running the app)
 - **Needs Josh:** …
-- **Demo** (recorded in the local app when Gate 4 closes, or in the deployed environment once
+- **Demo** (recorded in the local app during QA, or in the deployed environment once
   deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge
   case worth seeing; for a flow that opens or returns to a page at its end, **start screens:**
   every screen that can start it, from the model (callers, buttons, menu items), each recorded
@@ -64,7 +69,7 @@ One entry per call that was genuinely open. A decision with no alternative is no
 
 ## Review
 
-**Tier:** cosmetic | logic | risk surface — {{why; for cosmetic, what is touched, with no word that starts with logic or risk, such as "logical" or "at-risk" (Gate 5)}}
+**Tier:** cosmetic | logic | risk surface — {{why; for cosmetic, what is touched, with no word that starts with logic or risk, such as "logical" or "at-risk" (QA)}}
 **Level:** 1–5 — {{why}}; at 4–5, the angles.
 **Plan critique:** not needed | done (findings below)
 
@@ -75,5 +80,5 @@ segments run in parallel or one after another.
 
 ## Status
 
-Where the work stands, for a session that picks it up later: gate reached, what is done, what
-is next, anything waiting on Josh. Updated by `/handoff` and at every gate.
+Where the work stands, for a session that picks it up later: role reached, what is done, what
+is next, anything waiting on Josh. Updated by `/handoff` and by every role.

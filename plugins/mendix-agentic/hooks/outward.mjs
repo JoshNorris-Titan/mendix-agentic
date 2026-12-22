@@ -1,7 +1,7 @@
 // Limits on outward-facing wording. A project lists words and phrases that must never appear
 // in anything posted or committed outside the workspace, in .claude/mendix-project.json:
 //   "outward": { "forbid": ["Claude", "agent*"] }
-// The one required label line ("AI Generated Summary", as Gate 6 posts it) is allowed even when
+// The one required label line ("AI Generated Summary", as the Release Manager posts it) is allowed even when
 // it contains a forbidden word. No list, or an empty one: nothing is limited.
 // Used by hooks/outward-wording.mjs (ticket-system writes) and skills/autonomous/scripts/commit.mjs.
 

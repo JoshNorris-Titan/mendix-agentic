@@ -44,7 +44,7 @@ test("11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2
   assert.ok(!JSON.parse(m[1]).includes("11.15.0"), "11.15 stays unproven");
 });
 
-test("a run's unattended sessions may run Gate 4's model-review workflow, and no other workflow", () => {
+test("a run's unattended sessions may run the Code Reviewer's model-review workflow, and no other workflow", () => {
   const m = read("kickoff.ps1").match(/\$allowed = '([^']+)'/);
   assert.ok(m);
   assert.deepEqual(m[1].split(","), ["mcp__mendix", "Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "WebSearch", "Workflow(mendix-agentic:model-review)"]);

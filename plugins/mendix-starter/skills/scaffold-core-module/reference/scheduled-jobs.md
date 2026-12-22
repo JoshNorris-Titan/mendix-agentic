@@ -72,7 +72,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mj
   `autonomous.modelPort` set) and model writes must be approved (the suite's
   `autonomous/reference/tools.md`). A setup run has both from its workspace step (SPB-097): the
   `autonomous` block (`setup.mjs`), Studio Pro reopened once with the service (`revive.mjs
-  --model-service`) and setup's own approval (`setup-approval.mjs start`); a ticket has its Gate 1
+  --model-service`) and setup's own approval (`setup-approval.mjs start`); a ticket has its own
   design approval and its plan. When either is missing the script says so and writes nothing.
   Then park the event as a row with its exact shape (name, folder, microflow, schedule, time zone
   `Server`, disabled) under Sitting B6 in `work/handoff.md` in a setup run (under the plan's manual
@@ -110,5 +110,5 @@ Scheduled event `ChangeLog_Prune`, daily at 04:00 `Server` (business zone).
 
 Every scheduled event, and every constant, has a row in the workspace's
 `docs/environment-register.md` with its intended state per environment and its fire time. The
-Gate 4 reviewer flags a new event or constant without a row. The template and its column rules
+The Code Reviewer flags a new event or constant without a row. The template and its column rules
 belong to `new-mendix-project` step 9; the release runbook compares the file with the Portal.

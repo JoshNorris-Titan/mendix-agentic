@@ -92,8 +92,8 @@ snippets and layouts, `tested-limits.md`; say which types were left out). It is 
 every batch answers `No errors found.` Batches of 20 entries passed on the SPB Starter, but on Titan
 Time (11.12.6, 2026-12) 7 batches of 20, 140 documents, timed out at the connection's 30-second
 limit and had to be re-checked one document at a time: on a large app, expect slow and partial.
-**Gate 5 doesn't use this sweep.** Its whole-app check is the local build and start, which refuses
-while any document has an error (`gate-5-prove`, step 1); every document written was already
+**QA doesn't use this sweep.** Its whole-app check is the local build and start, which refuses
+while any document has an error (`qa-tester`, step 1); every document written was already
 checked after its write.
 
 - Check one document at a time where you can: a single document gives exact paths, and a

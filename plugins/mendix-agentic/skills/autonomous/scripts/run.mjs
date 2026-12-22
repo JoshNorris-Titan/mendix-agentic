@@ -1,9 +1,9 @@
-// Runs one ticket through the gates with no person but Josh's approval of the plan (from the studio-pro-box research).
+// Runs one ticket through the roles with no person but Josh's approval of the plan (from the studio-pro-box research).
 // Each phase is an unattended session started by kickoff.ps1 -Print; between them this waits for Josh's approval on the
 // review page (serve.mjs must be running) and then continues the same session, so nobody has to tell the agent to go on.
-//   Phase A  Gates 1-2: the plan and its review page, then the session ends
-//   wait     the plan approved (approvals.mjs, as Gate 3 checks it)
-//   Phase C  Gates 3-6: build, review, prove, box-commit to ticket/<id>, the summary page
+//   Phase A  Project Manager and Solution Architect: the plan and its review page, then the session ends
+//   wait     the plan approved (approvals.mjs, as the build checks it)
+//   Phase C  Developer to Release Manager: build, review, prove, box-commit to ticket/<id>, the summary page
 // There is no Phase B since the mirror was retired (2026-11-13); the phase letters are kept so --from C and
 // the run records stay as they were.
 // A phase ends when its session's process exits; anything the session left running is stopped then and listed in the
@@ -114,11 +114,11 @@ async function waitFor(gate, page) {
 }
 
 if (!from) {
-  await phase("A", `Ticket ${ticket}: run Phase A of the mendix-agentic:autonomous skill, Gates 1 and 2. The ticket is work/tickets/${ticket}.md.`, true);
+  await phase("A", `Ticket ${ticket}: run Phase A of the mendix-agentic:autonomous skill: the Project Manager's summary and the Solution Architect's plan. The ticket is work/tickets/${ticket}.md.`, true);
   if (!fs.existsSync(path.join(served, "plan.html"))) finish("stopped: phase A ended without writing the plan page", 1);
 }
-await waitFor(3, "plan");
-await phase("C", `Josh approved the plan for ${ticket} on the review page. Run Phase C of the mendix-agentic:autonomous skill, Gates 3 to 6.`, false);
+await waitFor("developer", "plan");
+await phase("C", `Josh approved the plan for ${ticket} on the review page. Run Phase C of the mendix-agentic:autonomous skill: the Developer to the Release Manager.`, false);
 
 // done means pushed: the remote's ticket branch is the checkout's commit, and the summary page is there
 const git = (...a) => { try { return execFileSync("git", ["-C", cfg.checkout, ...a], { encoding: "utf8" }).trim(); } catch { return ""; } };

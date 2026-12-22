@@ -1,5 +1,5 @@
 // Instruction texts that must stay true for every project: the Studio Pro version and the argument shapes the
-// suite's own manuals give, and the six gates' texts. Each test names the ticket that fixed the text.
+// suite's own manuals give, and the seven roles' texts. Each test names the ticket that fixed the text.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -67,11 +67,11 @@ test("error-check instructions give both argument shapes, each right for its ver
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
 });
 
-// SPB-073: Gate 5's whole-app check is the local build and start, not a ped_check_errors sweep of every document
+// SPB-073: QA's whole-app check is the local build and start, not a ped_check_errors sweep of every document
 // (on 11.12.6 that sweep timed out batch after batch). Where the app can't be run it falls back: one {} call on
-// 11.15.x, the plan's documents on 11.12.x with "the whole app was not checked". The Gate 3 check stays.
-test("Gate 5's error check is the local build, with a fallback that says what it didn't check", () => {
-  const t = read("skills/gate-5-prove/SKILL.md");
+// 11.15.x, the plan's documents on 11.12.x with "the whole app was not checked". The Developer's check stays.
+test("QA's error check is the local build, with a fallback that says what it didn't check", () => {
+  const t = read("skills/qa-tester/SKILL.md");
   const step1 = t.slice(t.indexOf("## 1. Error check"), t.indexOf("## 2. Unit tests"));
   assert.match(step1, /^## 1\. Error check: the local build$/m);
   assert.match(step1, /whole-app check/);
@@ -82,16 +82,16 @@ test("Gate 5's error check is the local build, with a fallback that says what it
   assert.match(step1, /\*\*A hands-off run\*\*, whatever the project's rules say: `autonomous\/scripts\/run-app\.ps1 -Action\s+start`/);
   assert.match(step1, /`app-run\.mjs` answering `REFUSED`/);
   assert.match(read("skills/studio-pro-authoring/scripts/app-run.mjs"), /stop\(2, "REFUSED: allowRunApp is not true/);
-  // the hands-off reference starts the app once, at gate-5-prove step 1, and calls that start the error check
+  // the hands-off reference starts the app once, at qa-tester step 1, and calls that start the error check
   const run = read("skills/autonomous/reference/run.md");
-  assert.match(run, /That\s+start is Gate 5's whole-app error check \(`gate-5-prove` step 1\)/);
-  assert.match(run, /`gate-5-prove` step 1, its error check; don't start it again/);
+  assert.match(run, /That\s+start is QA's whole-app error check \(`qa-tester` step 1\)/);
+  assert.match(run, /`qa-tester` step 1, its error check; don't start it again/);
   assert.match(step1, /Where that answers `NO HANDLER`/);
   assert.match(step1, /needs the workspace's\s+`autonomous` block/);
   assert.match(step1, /look for errors\s+first/);
   assert.match(step1, /"contains errors" refusal is an\s+error result/);
-  assert.match(step1, /a start that fails is a red Gate 5/);
-  assert.match(step1, /`gate-result\.mjs 5 red "<reason>"`, and the run parks/);
+  assert.match(step1, /a start that fails is a red QA result/);
+  assert.match(step1, /`gate-result\.mjs qa-tester red "<reason>"`, and the run parks/);
   assert.match(step1, /\*\*In a hands-off run\*\* there is no fallback/);
   assert.match(step1, /a session Josh drives only/);
   for (const tag of ["NO CONNECTION", "NO PORT", "HANDLER CHANGED"]) {
@@ -120,7 +120,7 @@ test("Gate 5's error check is the local build, with a fallback that says what it
   assert.match(step1, /\*\*11\.12\.x:\*\* every document in the plan's\s+documents\s+list/);
   assert.match(step1, /the\s+whole\s+app\s+was\s+not\s+checked/);
   assert.match(step1, /Check ID/);
-  // no sweep of every document at Gate 5, and no pointer to the 11.12.x sweep
+  // no sweep of every document at QA, and no pointer to the 11.12.x sweep
   assert.doesNotMatch(t, /The whole-app check on 11\.12\.x/);
   assert.doesNotMatch(t, /the whole app clean, not only the\s+documents in the plan/);
   assert.doesNotMatch(t, /every document is\s+named/);
@@ -130,18 +130,18 @@ test("Gate 5's error check is the local build, with a fallback that says what it
   const step2 = t.slice(t.indexOf("## 2. Unit tests"), t.indexOf("## 3."));
   assert.match(step2, /the build and start at step 1/);
   assert.match(t, /^ERROR CHECK  <the build: .*on 11\.12\.x, the whole app was not checked/m);
-  // the reference says Gate 5 doesn't use the 11.12.x sweep; Gate 3's after-write check is untouched
-  assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*Gate 5 doesn't use this sweep\.\*\*/);
-  assert.match(read("skills/gate-3-build/SKILL.md"), /Each document ends with `ped_check_errors` filtered to it\./);
+  // the reference says QA doesn't use the 11.12.x sweep; the Developer's after-write check is untouched
+  assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*QA doesn't use this sweep\.\*\*/);
+  assert.match(read("skills/developer/SKILL.md"), /Each document ends with `ped_check_errors` filtered to it\./);
 });
 
-// the builder and the build step name the screen check's newer findings: field events under ACTION,
+// The builder and the build step name the screen check's newer findings: field events under ACTION,
 // EDITABLE, and the `{1}` a text shows under BINDING / CAPTION. Every finding they name is one pages.md's table has.
 test("builder and build-step texts name events, editability and {1} among the page-check findings", () => {
   const table = read("skills/studio-pro-authoring/reference/pages.md");
   const tags = new Set([...table.matchAll(/^\| `([A-Z-]+)` \|/gm)].map((m) => m[1]));
   for (const t of ["ACTION", "EDITABLE", "BINDING", "CAPTION"]) assert.ok(tags.has(t), t);
-  for (const rel of ["agents/model-builder.md", "skills/gate-3-build/SKILL.md"]) {
+  for (const rel of ["agents/model-builder.md", "skills/developer/SKILL.md"]) {
     const t = read(rel);
     assert.doesNotMatch(t, /widgets, captions, bindings, actions,\s+order, styling/, rel);
     for (const tag of ["ACTION", "EDITABLE", "BINDING", "CAPTION"]) assert.match(t, new RegExp("`" + tag + "`"), `${rel}: ${tag}`);

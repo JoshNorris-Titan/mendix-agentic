@@ -1,5 +1,5 @@
 // Writes one of a ticket's review pages into the workspace's served folder (config.mjs), where serve.mjs serves
-// it to Josh's browser over the ssh forward. Pages: plan (Gates 1–2), summary (Gate 6), and
+// it to Josh's browser over the ssh forward. Pages: plan (the summary and the plan together), summary (the Release Manager's), and
 // parked (written by park.mjs).
 // Usage: node page.mjs plan|summary|parked <manifest.json>
 // Manifests (paths are absolute, or relative to the manifest; one not found there is tried relative to the workspace,
@@ -81,7 +81,7 @@ let body, hash;
 if (kind === "plan") {
   const plan = fs.readFileSync(planPath(m.ticket), "utf8");
   hash = planTextHash(plan);
-  body = `  <section class="card"><span class="kind">Gates 1–2 · the plan</span>
+  body = `  <section class="card"><span class="kind">Project Manager and Solution Architect · the plan</span>
     <p class="muted">The plan file as the box wrote it (<code>${esc(path.basename(planPath(m.ticket)))}</code>). Nothing has been built yet.</p>
     ${md(plan)}
   </section>`;
@@ -110,7 +110,7 @@ if (kind === "plan") {
   const video = m.recording
     ? `<video controls preload="metadata" src="${publish(m.recording, "demo")}">${subs ? trackTag("demo.vtt") : ""}</video>`
     : `<p class="muted">No recording yet.</p>`;
-  // Gate 5's screens as each role, when role-screens.mjs has written them beside the page
+  // QA's screens as each role, when role-screens.mjs has written them beside the page
   const shotsFile = path.join(outDir, "screens.json");
   const shots = fs.existsSync(shotsFile) ? JSON.parse(fs.readFileSync(shotsFile, "utf8")) : [];
   const screensCard = shots.length ? `  <section class="card"><span class="kind">The changed screens, as each role</span>
@@ -118,7 +118,7 @@ if (kind === "plan") {
       ? `<figure><figcaption>${esc(s.role)} · ${esc(s.screen)}</figcaption><p class="err">Not reached: ${esc(s.missing)}</p></figure>`
       : `<figure><figcaption>${esc(s.role)} · ${esc(s.screen)}</figcaption><a href="${esc(s.file)}"><img src="${esc(s.file)}" alt="${esc(s.screen)} as ${esc(s.role)}" loading="lazy"></a></figure>`).join("")}</div>
   </section>\n` : "";
-  body = `  <section class="card"><span class="kind">Gate 6 · what changed</span>${md(summary)}</section>
+  body = `  <section class="card"><span class="kind">Release Manager · what changed</span>${md(summary)}</section>
   <section class="card"><span class="kind">The demo recording</span>${video}</section>
 ${screensCard}
   <section class="card"><span class="kind">The commit</span>

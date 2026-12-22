@@ -1,7 +1,8 @@
 # Running a ticket with no person in the loop
 
-A ticket runs through the suite's six gates with **no person in the loop** except Josh's one
-approval, which he gives by pressing Approve on a review page: the plan (Gates 1–2). `run.mjs`
+A ticket runs through the suite's seven roles with **no person in the loop** except Josh's one
+approval, which he gives by pressing Approve on a review page: the plan page, which carries the Project Manager's
+summary and the Solution Architect's plan. `run.mjs`
 starts you for each phase and continues your session after the approval; it, not you, waits for
 Josh. Each prompt names one phase. Do that phase, then end your turn. (There is no Phase B: it was
 the mirror, retired on 2026-11-13.)
@@ -11,19 +12,19 @@ Run every script from the workspace root: they find the workspace's settings fro
 (`config.mjs`). The ticket is `work/tickets/<TICKET>.md`. `work/autonomous/` holds your manifests
 and notes for the ticket.
 
-## Rules that replace the gates' "ask Josh"
+## Rules that replace the roles' "ask Josh"
 
-- **Never ask Josh anything, and never wait for him.** Where a gate skill says to ask, show or
+- **Never ask Josh anything, and never wait for him.** Where a role's skill says to ask, show or
   wait for Josh, decide yourself and record it, except for the approval: in Phase A in the
   plan's **Decision log**; after Phase A in `work/autonomous/<TICKET>-decisions.md` (see "The plan
   file is frozen" below).
 - **No route means park, not a hand-off.** If a step can't be done with the tools here (the
   connection, `<scripts>`), run
-  `node <scripts>/park.mjs --step "<gate and step>" --why "<what's missing>" --evidence "<what you tried and what it said>"`
+  `node <scripts>/park.mjs --step "<role and step>" --why "<what's missing>" --evidence "<what you tried and what it said>"`
   and end your turn. Don't half-do it and don't work around a refusal from a hook or a script:
   a refusal is the mode doing its job.
 - **Your tools are the run's own list:** the connection (`mcp__mendix`), Bash, PowerShell, the file
-  tools, WebSearch and Gate 4's model-review workflow. Kickoff trusts the workspace in Claude Code
+  tools, WebSearch and the Code Reviewer's model-review workflow. Kickoff trusts the workspace in Claude Code
   first, so the project's own allow list usually applies as well. It doesn't when the project opts
   out (`trustWorkspace: false`) or kickoff couldn't trust the workspace, and the workspace was never
   trusted in Claude Code before. Then kickoff's output (not your session's log) shows a warning that
@@ -47,26 +48,25 @@ and notes for the ticket.
 - **Git:** never run git commands that change anything in the checkout. The only commit is
   `node <scripts>/commit.mjs` in Phase C.
 - **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
-  later edit, even to **Status**, voids it, and Gate 3 and the commit then refuse. Don't write to
-  `work/plans/<TICKET>.md` after Phase A for any reason. Where a gate skill says to update the
+  later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
+  `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
   plan (its Status, its Decision log, a document added to its list), write it to
   `work/autonomous/<TICKET>-status.md` (status) or `work/autonomous/<TICKET>-decisions.md`
-  (decisions and documents added during the build) instead, and hand that file to Gate 4's
-  reviewers and Gate 6 along with the plan.
-- **Error check:** `mx check` is the one to trust. `gate-result.mjs 5 green` and `commit.mjs` run
+  (decisions and documents added during the build) instead, and hand that file to the reviewers and the Release Manager along with the plan.
+- **Error check:** `mx check` is the one to trust. `gate-result.mjs qa-tester green` and `commit.mjs` run
   it themselves, and it needs Studio Pro closed: `gate-result.mjs` does **not** close it, so close
   it yourself first (`powershell -File <scripts>/close-app.ps1`). `commit.mjs` closes it on its own.
   Every script that runs `mx.exe` (`gate-result.mjs`, `commit.mjs`, `merge.mjs`, `restructure.mjs`,
   `set-run-config.mjs`, `run-app.ps1`) runs the one in the project's Studio Pro install folder, or
   the one the `MENDIX_MX` environment variable names when it is set: a full path, or a bare name
-  on PATH. One that can't run is said plainly: a red Gate 5, a refused commit.
-- **Gate 4 must see the final files.** A Gate 4 or 5 result is pinned to the checkout's files, so
-  any change after `gate-result.mjs 4 green` (a test written at Gate 5, a fix) makes it stale and
-  the commit refuses. Write the new unit tests (none where the project sets `tests.unit: false`) during Gate 3, so Gate 4 reviews them and Gate 5
-  only runs them. Show each one red there too (`gate-5-prove` step 5: break the flow, restart
-  the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; Gate 5
-  then quotes those `SHOWN RED` lines. If Gate 5 still has to change something, have a fresh Gate 4 reviewer check that
-  change, then record Gate 4 again, then Gate 5.
+  on PATH. One that can't run is said plainly: a red QA result, a refused commit.
+- **The Code Reviewer must see the final files.** A review or QA result is pinned to the checkout's files, so
+  any change after `gate-result.mjs code-reviewer green` (a test written at QA, a fix) makes it stale and
+  the commit refuses. Write the new unit tests (none where the project sets `tests.unit: false`) during the build, so the Code Reviewer sees them and QA
+  only runs them. Show each one red there too (`qa-tester` step 5: break the flow, restart
+  the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; QA
+  then quotes those `SHOWN RED` lines. If QA still has to change something, have a fresh reviewer check that
+  change, then record the review again, then QA.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
   nanoflows, scheduled events, private values, converting a flow): use the model-service scripts
   in `reference/tools.md`, never a hand-off.
@@ -74,7 +74,7 @@ and notes for the ticket.
 ## A project with its own rules
 
 Some projects came to the suite with their own rules (Titan Time, WebCoQuote). A run follows the
-suite's six gates in every project: a project no longer names its own steps or a mirror
+suite's seven roles in every project: a project no longer names its own steps or a mirror
 (`workflow.steps`, `workflow.mirror` and the `mirror` block were retired, and
 `config.mjs` refuses a run while the settings file still has them; the workspace doctor lists
 them). What a project still sets in its `workflow` block:
@@ -96,10 +96,10 @@ has several (`open-app.ps1` makes it the active one before it opens Studio Pro).
 reaches the run through `config.mjs`, which reads the suite's one settings reader
 (`lib/settings.mjs`).
 
-- **Read every `rules` file before anything else.** Where a gate skill and the project's rules
+- **Read every `rules` file before anything else.** Where a role's skill and the project's rules
   differ, the project's rule wins (core.md, "Which rules win"). This section and the rules above
   still win over both: never ask or wait, park instead of handing over, the approval only on the
-  review page, the plan file frozen, and the gate scripts and `commit.mjs` as below.
+  review page, the plan file frozen, and the result scripts and `commit.mjs` as below.
 - **What the run may do that the project's rules forbid.** Josh lifted three of a project's bans
   for hands-off runs only, through these routes only: saving the app (Studio Pro saves as the
   scripts close it), running it to test (`run-app.ps1`), and committing and pushing to
@@ -115,10 +115,10 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 - **Start the app once, whatever the project's rules say.** Even a project with no unit tests (its
   rules may forbid them) gets one `run-app.ps1 -Action start` after the build, then `-Action stop`:
   Studio Pro finds some errors only when it deploys, and its own error check misses them. That
-  start is Gate 5's whole-app error check (`gate-5-prove` step 1), done once at Gate 5. A start
-  that fails is a red Gate 5. The summary lists the clicks for Josh to try where the project's
+  start is QA's whole-app error check (`qa-tester` step 1), done once at QA. A start
+  that fails is a red QA result. The summary lists the clicks for Josh to try where the project's
   rules ask for that.
-- **What the unit tests cost.** A logic change's Gate 5 needs a clean unit-test run after Gate 4
+- **What the unit tests cost.** A logic change's QA needs a clean unit-test run after the review
   (`gate-result.mjs`), and the tests run against a running app built from the change: they use
   that same start, so a run never starts the app twice for them, but a fix made after they ran
   means another stop, start and test run. A start is one `run-app.ps1 -Action start`: from
@@ -154,7 +154,7 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   for the screens and the tests, not a default.
 - **Committing through Studio Pro.** When `autonomous.commitVia` is `studio-pro` (a project whose
   command-line commits break its deploys), `commit.mjs` presses Studio Pro's own Commit and Push,
-  so Studio Pro must be open: after `gate-result.mjs 5`, open it again
+  so Studio Pro must be open: after `gate-result.mjs qa-tester`, open it again
   (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. On 11.12 and 11.15, if Studio Pro
   asks "The project contains errors. Do you still want to commit?", the commit answers No and refuses
   ("ERRORS: the app has errors"; SPB-050): fix them and commit again. (11.17's connection commit is
@@ -167,58 +167,59 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   Studio Pro's commit (timed out, held by the box, or refused outright) refuses the same way:
   "Never commit again; park".
 
-## Phase A — Gates 1 and 2: the plan
+## Phase A — Project Manager and Solution Architect: the plan
 
-1. Read the ticket. Investigate read-only, as `mendix-agentic:gate-2-plan` says (the live model
+1. Read the ticket. Investigate read-only, as `mendix-agentic:solution-architect` says (the live model
    over the connection; security too when accounts, roles or access are involved).
-2. Write `work/plans/<TICKET>.md` from the suite's plan template, as `gate-2-plan` says. Under
-   **What Josh approved at Gate 1** put the Gate 1 summary: bug or feature, then what changes for
-   the people using the app, in plain words with no technical terms (the `gate-1-understand` rules). Josh
-   approves Gates 1 and 2 together on one page. A run makes no Gate 1 design page: where the change
+2. Write `work/plans/<TICKET>.md` from the suite's plan template, as `solution-architect` says. Under
+   **What Josh approved** put the summary: bug or feature, then what changes for the people using the
+   app, in plain words with no technical terms, and the acceptance criteria (both by the
+   `project-manager` rules). Josh approves the summary, criteria and plan together on one page. A run
+   makes no Project Manager's or Designer's page: where the change
    alters what a user sees, say what the changed part will look like under **Requirements**.
 3. For a risk-surface plan, run the `mendix-agentic:plan-critic` agent on the plan file and put
-   its findings and your verdicts under **Review → Plan critique**, as `gate-2-plan` says.
-4. Set **Status** to `Gate 2, awaiting approval on the review page`.
+   its findings and your verdicts under **Review → Plan critique**, as `solution-architect` says.
+4. Set **Status** to `plan, awaiting approval on the review page`.
 5. Write the plan page: a manifest `work/autonomous/<TICKET>-plan.json` with
    `{ "ticket": "<TICKET>", "title": "<title>" }`, then `node <scripts>/page.mjs plan <manifest>`.
    Don't change the plan after this: an edit voids the approval.
 6. End your turn with one line: the plan page is written.
 
-## Phase C — Gates 3 to 6: build, review, prove, commit, summary
+## Phase C — Developer to Release Manager: build, review, prove, commit, summary
 
-1. `node <scripts>/gate.mjs 3` must say ok; if not, end your turn with its reason.
-2. **Gate 3:** `mendix-agentic:gate-3-build`. Its "speak only when blocked" means park.
-3. **Gate 4:** `mendix-agentic:gate-4-review` at the level Gate 3 picked from what was built and
+1. `node <scripts>/gate.mjs developer` must say ok; if not, end your turn with its reason.
+2. **Developer:** `mendix-agentic:developer`. Its "speak only when blocked" means park.
+3. **Code Reviewer:** `mendix-agentic:code-reviewer` at the level picked at the end of the build, from what was built and
    recorded in `work/autonomous/<TICKET>-decisions.md` (Josh isn't asked), fresh reviewer agents
-   with the ticket file (`work/tickets/<TICKET>.md`), the base commit and the contract only. Fix what's real. The demo recording is optional here; if it can't run, say so in
-   the summary. End the gate with `node <scripts>/gate-result.mjs 4 green`, or `red "<reason>"`
+   with the ticket file (`work/tickets/<TICKET>.md`), the base commit and the contract only. Fix what's real. End the review with `node <scripts>/gate-result.mjs code-reviewer green`, or `red "<reason>"`
    and park.
-4. **Gate 5:** `mendix-agentic:gate-5-prove`: the unit tests through the remote API (all of
+4. **QA Tester:** `mendix-agentic:qa-tester`: a result against each acceptance criterion; the demo
+   recording is optional here (if it can't run, say so in the summary); the unit tests through the remote API (all of
    them, the new ones included), and each changed screen as each affected role with
    `node <scripts>/role-screens.mjs --ticket <TICKET> --roles <roles> --screen <name>:<control>,...`
    (the app must be running: the one `powershell -File <scripts>/run-app.ps1 -Action start` of
-   `gate-5-prove` step 1, its error check; don't start it again). No screen
+   `qa-tester` step 1, its error check; don't start it again). No screen
    changed: say so, and still check home for each affected role. A change to the theme's styling
    also lists every screen it can reach and, where the project allows running the app, pictures
-   them before and after (`gate-5-prove`, *Styling reach*). Then stop the app
+   them before and after (`qa-tester`, *Styling reach*). Then stop the app
    (`run-app.ps1 -Action stop`), close Studio Pro (`close-app.ps1`), and end with
-   `node <scripts>/gate-result.mjs 5 green` (it runs the checks that stop a commit, lint and the
+   `node <scripts>/gate-result.mjs qa-tester green` (it runs the checks that stop a commit, lint and the
    project's `preCommit.checks`, then `mx check`), or `red "<reason>"` and park. A green that comes
    back red names what stopped it: fix it if it's the run's (a lint finding on what it built), then
-   Gate 4 and 5 again; otherwise park. **No clean unit-test run since Gate 4** makes a green come
-   back red when the change has logic (`gate-5-prove` step 2, `rules/logic-or-wording.md`): no
+   the review and QA again; otherwise park. **No clean unit-test run since the review** makes a green come
+   back red when the change has logic (`qa-tester` step 2, `rules/logic-or-wording.md`): no
    run, one that couldn't start or complete (no password, no remote API, the app failing; exit 2),
    a test that failed or didn't run (exit 1), or no tests shown to have run. A failure this run's
-   change caused is fixed, then Gate 4 and 5 again; otherwise park. Exit 3 (which tests ran
+   change caused is fixed, then the review and QA again; otherwise park. Exit 3 (which tests ran
    unproven) passes, noted, when the module counted at least one test. A change with no logic
    (wording or styling only, every recorded tier cosmetic: the plan's and the decisions file's,
-   which must hold Gate 3's `**Tier:**` line and name no logic or risk tier anywhere) ends with
-   `gate-result.mjs 5 green --no-logic "<why>"`, and the summary says the unit tests weren't run
+   which must hold the Developer's `**Tier:**` line and name no logic or risk tier anywhere) ends with
+   `gate-result.mjs qa-tester green --no-logic "<why>"`, and the summary says the unit tests weren't run
    clean and why.
-5. **Commit:** `node <scripts>/commit.mjs`. It checks every gate, commits and pushes to
+5. **Commit:** `node <scripts>/commit.mjs`. It checks every result, commits and pushes to
    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
-   means the build didn't land: park, never go on to Gate 6.
-6. **Gate 6:** `mendix-agentic:gate-6-summary`, but nothing is posted and nothing waits for
+   means the build didn't land: park, never go on to the summary.
+6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for
    Josh: write the summary to `work/summaries/<TICKET>.md`, then a manifest
    `work/autonomous/<TICKET>-summary.json` with `ticket`, `title`, `summaryFile`, `recording` (the
    demo video, or null) and `commit` (`{ "repo": "<checkout path>", "sha": "<the pushed commit>" }`),
