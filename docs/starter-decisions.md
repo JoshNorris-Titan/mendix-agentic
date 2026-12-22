@@ -105,6 +105,9 @@ End-to-end tests are left out of the starter on purpose.
   anything else it does well. The Studio Pro connection stays the normal route. Two basics are kept: the app is
   closed in Studio Pro, and the guard takes a restore point first. mxcli writes stay refused, since they give a model
   Studio Pro 11.12 won't open.
+- **An app moves to a newer Studio Pro by `mx convert`, on a branch of its own** (SPB-192, 2026-12-22, from the decision above):
+  not by opening it in the new version. A trial on a throwaway copy comes first, Josh says yes to the conversion, and pushing,
+  merging and the cloud environments stay his. The skill is `upgrade-studio-pro`.
 - **No mxcli anywhere.** The mxcli write guard is gone, and so is the Starlark lint. The L3/L4
   naming and security rules are checked by the Gate 5 reviewer from a written checklist.
 - **L0 workspace:** one Mendix checkout, always on main, inside an outer workspace folder that holds
