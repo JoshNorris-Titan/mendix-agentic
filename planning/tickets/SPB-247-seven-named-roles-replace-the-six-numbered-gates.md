@@ -35,7 +35,7 @@ designs are drawn after the scope is settled.
 
 ## Plan
 
-Order: SPB-248 → SPB-249 → SPB-250 → SPB-251 → SPB-252. The first waits for SPB-191, which is changing the suite now. One
+Order: SPB-248 → SPB-249 → SPB-250 → SPB-251 → SPB-252. The first waits for SPB-191 and SPB-192, which change the suite too. One
 release at the end, so no project sees half-renamed gates. About 120 plugin files outside the changelogs mention the gates (24 are tests).
 
 Proposed by Claude and shown to Josh, who didn't object; confirm at the first ticket's Gate 1:
@@ -54,6 +54,6 @@ Proposed by Claude and shown to Josh, who didn't object; confirm at the first ti
 
 - **Build on a branch, not `main`.** Projects install from `release`, but any other release cut from `main` (SPB-191, SPB-192)
   would carry a half-finished rename. SPB-248 to SPB-250 go on one branch, merged at SPB-251. Check first how the Stop hook's auto-push treats a branch.
-- **SPB-192 (Studio Pro upgrades) also changes the suite and follows SPB-191.** It doesn't block this, but don't run the two side by side. Josh picks which goes first.
+- **SPB-192 (Studio Pro upgrades) goes first** (Josh, 2026-12-22): this starts once SPB-191 and SPB-192 are both closed. It changes the suite too.
 - **Saved approvals on studio-box-2:** Titan Time 41, Talon Scheduler 22, Ameristar Orion X 2, WebCoQuote 1. All approved, none open. studio-box-1 not checked.
 - Re-check line references at the start: SPB-191 will have moved some.
