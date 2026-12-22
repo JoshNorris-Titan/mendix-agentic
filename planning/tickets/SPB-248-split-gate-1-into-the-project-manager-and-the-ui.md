@@ -2,7 +2,7 @@
 id: SPB-248
 title: Split Gate 1 into the Project Manager and the UI/UX Designer
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-247
 estimate: L

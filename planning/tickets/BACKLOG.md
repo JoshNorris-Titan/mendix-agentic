@@ -9,8 +9,8 @@ _271 tickets, 26 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 25 |
-| in-progress | 1 |
+| backlog | 24 |
+| in-progress | 2 |
 | done | 207 |
 | cancelled | 38 |
 
@@ -18,6 +18,7 @@ _271 tickets, 26 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
+| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | in-progress | P2 | L |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 
 ## Ready to pick up
@@ -112,7 +113,7 @@ _backlog · 0/5 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | backlog | P2 | L |
+| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | in-progress | P2 | L |
 | [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | backlog | P2 | L |
 | [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | backlog | P2 | M |
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | backlog | P2 | M |
