@@ -84,7 +84,7 @@ test("run-app.ps1 with a Windows question on show names it, for start and stop",
   for (const action of ["start", "stop"]) {
     const r = await runAsync(["-File", path.join(d, "run-app.ps1"), "-Action", action, "-Port", "18099"]);
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout.trim(), /^FAILED: [^\r\n]*BLOCKED-BY-PROMPT: [^\r\n]*Windows Security[^\r\n]*PickerHost[^\r\n]*javaw\.exe[^\r\n]*Nothing was done[^\r\n]*-Action allow[^\r\n]*shot\.png$/);
+    assert.match(r.stdout.trim(), /^FAILED: [^\r\n]*BLOCKED-BY-PROMPT: [^\r\n]*Windows Security[^\r\n]*PickerHost[^\r\n]*javaw\.exe[^\r\n]*allow-windows-prompt\.ps1[^\r\n]*shot\.png$/);
   }
 });
 
@@ -121,9 +121,9 @@ test("what Windows does about a program, from its firewall rules", { skip }, () 
   assert.deepEqual(JSON.parse(r.stdout), { none: "asks", allow: "allowed", every: "allowed", block: "blocked", off: "asks", out: "asks", udp: "asks", public: "asks", onePort: "asks" });
 });
 
-test("windows-prompt.ps1: check exits 1 on a question; allow refuses any program but Java or Node; set-up only what rules lists", { skip }, (t) => {
+test("windows-prompt.ps1: check exits 1 on a question; allow-windows-prompt.ps1 refuses any program but Java or Node; set-up only what rules lists", { skip }, (t) => {
   const other = copy(t, question("C:\\Program Files\\Game\\game.exe"));
-  const go = (d, ...a) => run(["-File", path.join(d, "windows-prompt.ps1"), "-Action", ...a]);
+  const go = (d, ...a) => run(a[0] === "allow" ? ["-File", path.join(d, "allow-windows-prompt.ps1")] : ["-File", path.join(d, "windows-prompt.ps1"), "-Action", ...a]);
   const c = go(other, "check");
   assert.equal(c.status, 1, c.stderr);
   assert.match(c.stdout, /^BLOCKED-BY-PROMPT: [^\r\n]*game\.exe[^\r\n]*Only Josh can answer it/);
@@ -158,6 +158,80 @@ test("a commit, pull or push doesn't start with a question on show; abort is sti
   assert.match("FAILED: DISCONNECTED: x", re);
   const n = run(["-Command", `. '${path.join(d, "desktop-state.ps1")}'; Test-NoDesktop 'BLOCKED-BY-PROMPT: x'; Test-NoDesktop 'something else'`]);
   assert.deepEqual(n.stdout.trim().split(/\r?\n/), ["True", "False"]);
+});
+
+// allow-windows-prompt.ps1 with a stand-in screen: what it clicks, and that it believes only the closed question and the rule
+test("allow presses once inside the Allow button and proves it; it fails when the question stays or the rule says otherwise", { skip }, async (t) => {
+  const go = async (net, closes, rule) => {
+    const d = copy(t, `${question(JAVA).replace("Handle = 1;", "Handle = 7;").replace("Right = 10; Bottom = 10; Dpi = 96", "Right = 458; Bottom = 417; Dpi = 96")}
+      function Find-PromptWindow { if (-not ($script:clicked -and $${closes})) { ,@(7, 1, 0, 0, 458, 417, 96, 1) } }
+      function Get-WindowAt { 7 }
+      function Get-ActiveProfiles { '${net}' }
+      function Get-ProgramRules { ConvertFrom-FirewallRule 'r' 'v2.10|Action=${rule}|Active=TRUE|Dir=In|Protocol=6|Profile=${net}|App=${JAVA}|' }`);
+    const f = path.join(d, "allow-windows-prompt.ps1");
+    const src = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+    const stub = src.replace(/function Invoke-PromptClick[\s\S]*?\n\}\n/, () => "function Invoke-PromptClick($x, $y) { $script:clicked = $true; [Console]::Out.WriteLine(\"click $x,$y\") }\n");
+    assert.doesNotMatch(stub, /mouse_event/, "the real click is out of the copy");
+    fs.writeFileSync(f, stub);
+    return runAsync(["-File", f]);
+  };
+  const [ok, domain, open, block] = await Promise.all([go("Private", true, "Allow"), go("Public", true, "Allow"), go("Private", false, "Allow"), go("Private", true, "Block")]);
+  for (const r of [ok, domain]) { assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout.trim(), /^click 124,376\r?\nallowed: [^\r\n]*javaw\.exe/); }
+  assert.equal(open.status, 1);
+  assert.match(open.stdout, /FAILED: pressed where Allow should be, but the question is still open/);
+  assert.equal(open.stdout.match(/click/g).length, 1, "never presses twice");
+  assert.equal(block.status, 1);
+  assert.match(block.stdout, /FAILED: the question about [^\r\n]* closed, but Windows' rule for it reads 'blocked'/);
+});
+
+test("a question's program is trusted only when its process shows nothing else and the window is Windows Security's", { skip }, () => {
+  const r = run(["-Command", `. '${path.join(AUTO, "windows-prompt-core.ps1")}'
+    function Get-PromptStart { [datetime]'2026-12-22' }
+    function Get-PromptRuleEvents { [pscustomobject]@{ At = [datetime]'2026-12-22'; Program = '${JAVA}' } }
+    function Get-Process { [pscustomobject]@{ ProcessName = $script:name } }
+    $src = (Get-Command Get-WindowsPrompt).Definition.Replace('[WinPrompt]::Title($w[0])', '$script:title'); Set-Item function:Get-WindowsPrompt $src
+    foreach ($c in @(1, 'PickerHost', 'Windows Security'), @(2, 'PickerHost', 'Windows Security'), @(1, 'other', 'Windows Security'), @(1, 'PickerHost', 'Something')) {
+      $n, $script:name, $script:title = $c
+      function Find-PromptWindow { ,@(7, 1, 0, 0, 10, 10, 96, $n) }
+      [bool](Get-WindowsPrompt).Program }`]);
+  assert.deepEqual(r.stdout.trim().split(/\r?\n/), ["True", "False", "False", "False"], r.stderr);
+});
+
+test("a question met after Run > Stop was pressed says so; one open after a start doesn't read as a failed start", { skip }, async (t) => {
+  const fake = "$script:n = 0\nfunction Open-Menu { }\nfunction Find-Uia($a, $b, $c, $what) { if ($what -eq 'Run > Stop') { 'stop' } }\nfunction Start-Sleep { }\n";
+  const stop = runApp(t, `${fake}function Read-Uia { $true }\nfunction Assert-Front($p) { $script:n++; if ($script:n -gt 2) { throw 'BLOCKED-BY-PROMPT: x.' } }`);
+  const start = runApp(t, `${fake}function Read-Uia { $false }
+    function Get-NetTCPConnection { if ($script:n -gt 0) { [pscustomobject]@{ OwningProcess = 1; LocalPort = 18099 } }; $script:n++ }
+    function Get-CimInstance { [pscustomobject]@{ CommandLine = '${"$"}($PSScriptRoot)\\deployment'.Replace('$($PSScriptRoot)', $PSScriptRoot) } }
+    function Invoke-WebRequest { [pscustomobject]@{ StatusCode = 200 } }`, question(JAVA));
+  const [a, b] = await Promise.all([runAsync(["-File", path.join(stop, "run-app.ps1"), "-Action", "stop", "-Port", "18099"]), runAsync(["-File", path.join(start, "run-app.ps1"), "-Action", "start", "-Port", "18099"])]);
+  assert.equal(a.status, 1, a.stdout + a.stderr);
+  assert.match(a.stdout.trim(), /^FAILED: [^\r\n]*BLOCKED-BY-PROMPT: x\. Run > Stop had already been pressed/);
+  assert.doesNotMatch(a.stdout, /Nothing was done/);
+  assert.equal(b.status, 0, b.stdout + b.stderr);
+  assert.match(b.stdout, /^started: [^\r\n]*\r?\nnote: the app is running, so don't start it again\.[^\r\n]*javaw\.exe[^\r\n]*allow-windows-prompt\.ps1/m);
+  assert.doesNotMatch(b.stdout, /BLOCKED-BY-PROMPT|run this again/);
+});
+
+test("saving with Save All greyed out and a question on show is 'nothing to save', not an unsaved-work alarm", { skip }, (t) => {
+  const d = copy(t);
+  fs.appendFileSync(path.join(d, "ui.ps1"), "\nfunction Get-MprStudioPro($m) { [pscustomobject]@{ Id = $PID; SessionId = 1; MainWindowHandle = $AE::RootElement.Current.NativeWindowHandle } }\nfunction Get-Dialogs($p) { }\nfunction Assert-DesktopConnected { }\nfunction Find-TopMenu { }\nfunction Invoke-Menu { throw $env:MENU }\nfunction Assert-Front { throw 'BLOCKED-BY-PROMPT: x' }\n");
+  const save = (menu) => run(["-File", path.join(d, "save-app.ps1"), "-Mpr", path.join(d, "App.mpr")], { MENU: menu });
+  const grey = save("File > Save All* is disabled");
+  assert.equal(grey.status, 2, grey.stderr);
+  assert.match(grey.stdout, /a Windows question is open on the screen, so Ctrl\+S/);
+  const other = save("File > Save All* not found");
+  assert.equal(other.status, 1);
+  assert.match(other.stderr, /^NOT SAVED: BLOCKED-BY-PROMPT/);
+});
+
+test("kickoff's look refuses a new ticket on a question and only warns a run already under way", { skip }, (t) => {
+  const k = read("kickoff.ps1");
+  const block = k.slice(k.indexOf("$question = @("), k.indexOf("\n\n$state = "));
+  const go = (extra, resume) => { const d = copy(t, extra); return run(["-Command", `$here = '${d}'; $Resume = $${resume}; function Native([scriptblock]$r) { & $r }; function Refuse($w) { "REFUSED: $w" }; ${block}`]).stdout.trim(); };
+  assert.match(go(question(JAVA), false), /^REFUSED: BLOCKED-BY-PROMPT: [^\r\n]*No ticket was started$/);
+  assert.match(go(question(JAVA), true), /^WARNING: BLOCKED-BY-PROMPT: /);
+  assert.equal(go("function Get-WindowsPrompt { }", false), "");
 });
 
 test("kickoff looks before it starts a new ticket", () => {

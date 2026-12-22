@@ -113,7 +113,7 @@ test("Gate 5's error check is the local build, with a fallback that says what it
   for (const tag of ["NOT STARTED", "TIMEOUT", "FAILED:", "NO HANDLER", "RUNNING", "URL=", "previous build"]) assert.ok(step1.includes(tag), `step 1 names ${tag}`);
   assert.match(step1, /`started: <url> answered 200`/);
   assert.match(runApp, /"started: \$url answered 200 after/);
-  assert.match(runApp, /Write-Output "FAILED: \$msg"/);
+  assert.match(runApp, /\[Console\]::Out\.WriteLine\("FAILED: \$msg"\)/);
   assert.match(step1, /Fix each error this change\s+caused/);
   // the fallback: 11.15.x keeps its one call; 11.12.x checks the plan's documents and says the whole app wasn't checked
   assert.match(step1, /\*\*11\.15\.x:\*\* one call with no filter \(`\{\}`\)/);

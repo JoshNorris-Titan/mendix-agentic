@@ -1,10 +1,10 @@
 # A Windows question on the screen ("Do you want to allow public and private networks to access this app?") keeps the
 # front, so Studio Pro can't be brought forward and its Run menu can't be used (SPB-273). Dot-source it (desktop-state.ps1
-# does); it defines functions only and presses nothing. windows-prompt.ps1 is the command.
+# does); it defines functions only. windows-prompt.ps1 looks and sets up; allow-windows-prompt.ps1 presses.
 # What a real one showed on 2026-12-22 (Windows 11, studio-box-2):
 #   - the window belongs to PickerHost, class Shell_SystemDialog, title "Windows Security". EnumWindows and UI Automation's
 #     tree don't list it, but FindWindowEx does; UI Automation reads no text in it.
-#   - several wait their turn: only the one on show has a size. It isn't always the window in front.
+#   - several wait their turn, each with a PickerHost of its own (4 questions, 4 processes): only the one on show has a size. It isn't always the window in front.
 #   - as it opens, Windows writes inbound Block rules named "TCP|UDP Query User{...}<program>" and logs them (event 2097)
 #     within 0.3 s of PickerHost's start: that is how the program is known. Allow turns the rules to Allow; Cancel leaves
 #     them, and either way Windows doesn't ask about that program again. It stays open after the program has ended.
@@ -24,33 +24,31 @@ public static class WinPrompt {
   [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flags);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
-  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
-  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
-  // the question on show: { window, process id, left, top, right, bottom, dpi }, or null when there is none
+  // the question on show: { window, process id, left, top, right, bottom, dpi, how many such windows that process has },
+  // or null when there is none
   public static long[] Find() {
-    IntPtr h = IntPtr.Zero;
+    IntPtr h = IntPtr.Zero; long[] shown = null; var owners = new System.Collections.Generic.List<long>();
     for (int i = 0; i < 100; i++) {
       h = FindWindowExW(IntPtr.Zero, h, "Shell_SystemDialog", null);
-      if (h == IntPtr.Zero) return null;
-      R r; uint p;
-      if (!IsWindowVisible(h) || !GetWindowRect(h, out r) || r.r <= r.l || r.b <= r.t) continue;
-      GetWindowThreadProcessId(h, out p);
-      return new long[] { h.ToInt64(), p, r.l, r.t, r.r, r.b, GetDpiForWindow(h) };
+      if (h == IntPtr.Zero) break;
+      R r; uint p; GetWindowThreadProcessId(h, out p); owners.Add(p);
+      if (shown != null || !IsWindowVisible(h) || !GetWindowRect(h, out r) || r.r <= r.l || r.b <= r.t) continue;
+      shown = new long[] { h.ToInt64(), p, r.l, r.t, r.r, r.b, GetDpiForWindow(h), 0 };
     }
-    return null;
+    if (shown != null) foreach (long o in owners) if (o == shown[1]) shown[7]++;
+    return shown;
   }
   public static string Title(long h) { var s = new StringBuilder(300); GetWindowTextW(new IntPtr(h), s, 300); return s.ToString(); }
   public static string Class(long h) { var s = new StringBuilder(300); GetClassNameW(new IntPtr(h), s, 300); return s.ToString(); }
   // the window in front: { window, process id }; zeros when nothing is
   public static long[] Front() { IntPtr h = GetForegroundWindow(); uint p = 0; if (h != IntPtr.Zero) GetWindowThreadProcessId(h, out p); return new long[] { h.ToInt64(), p }; }
   public static long RootAt(int x, int y) { P p; p.x = x; p.y = y; return GetAncestor(WindowFromPoint(p), 2).ToInt64(); }
-  public static void Click(int x, int y) {
-    SetCursorPos(x, y); System.Threading.Thread.Sleep(80);
-    mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(40); mouse_event(4, 0, 0, 0, UIntPtr.Zero);
-  }
 }
 '@ }
+# the screen, by name so the tests can stand in for them
+function Find-PromptWindow { [WinPrompt]::Find() }
+function Get-WindowAt([int]$x, [int]$y) { [WinPrompt]::RootAt($x, $y) }
 # when a process started; $null when Windows won't say
 function Get-PromptStart([int]$id) {
   try { return (Get-Process -Id $id -ErrorAction Stop).StartTime } catch { }
@@ -71,11 +69,14 @@ function Select-PromptProgram($start, $events) {
 }
 # the question on show: { Handle; Id; Title; Left; Top; Right; Bottom; Dpi; Program }, or $null
 function Get-WindowsPrompt {
-  $w = [WinPrompt]::Find()
+  $w = Find-PromptWindow
   if (-not $w) { return $null }
-  $start = Get-PromptStart $w[1]
+  # the program is known only for a question that has a process to itself: with a second window in the same one, the time
+  # the process started wouldn't say which of them is on show, and another kind of Windows question isn't the firewall's
+  $title = [WinPrompt]::Title($w[0]); $owner = try { (Get-Process -Id $w[1] -ErrorAction Stop).ProcessName } catch { '' }
+  $start = if ($w[7] -eq 1 -and $owner -eq 'PickerHost' -and $title -eq 'Windows Security') { Get-PromptStart $w[1] } else { $null }
   $program = if ($start) { Select-PromptProgram $start @(Get-PromptRuleEvents $start.AddSeconds(-1)) } else { $null }
-  [pscustomobject]@{ Handle = $w[0]; Id = [int]$w[1]; Title = [WinPrompt]::Title($w[0]); Left = $w[2]; Top = $w[3]; Right = $w[4]; Bottom = $w[5]; Dpi = $w[6]; Program = $program }
+  [pscustomobject]@{ Handle = $w[0]; Id = [int]$w[1]; Title = $title; Left = $w[2]; Top = $w[3]; Right = $w[4]; Bottom = $w[5]; Dpi = $w[6]; Program = $program }
 }
 # Java and Node only, and only where installing needs an administrator: a java.exe or node.exe anywhere else is Josh's to
 # answer (his decision at SPB-273's Gate 1: Claude presses Allow for Java and Node, anything else waits for him)
@@ -87,13 +88,18 @@ function Test-PromptAllowed([string]$program) {
   $false
 }
 $script:PromptCommand = Join-Path $PSScriptRoot 'windows-prompt.ps1'
-# the one line for a question on show. Its first word is what callers match (Test-NoDesktop, vc.mjs, run.md)
-function Get-PromptLine($prompt, [string]$shot = '') {
+$script:AllowCommand = "powershell -NoProfile -File `"$(Join-Path $PSScriptRoot 'allow-windows-prompt.ps1')`""
+# who answers it, and how
+function Get-PromptNext($prompt) {
+  if (Test-PromptAllowed $prompt.Program) { "It is for Java or Node, which Josh lets Claude allow: run $script:AllowCommand" }
+  else { "Only Josh can answer it, on ${env:COMPUTERNAME}: don't press it, close it or keep retrying" }
+}
+# the one line for a question on show. Its first word is what callers match (Test-NoDesktop, vc.mjs, run.md). $far: how
+# far the step had got, which only its caller knows; Assert-Front can come in the middle of one, so it claims nothing
+function Get-PromptLine($prompt, [string]$shot = '', [string]$far = '') {
   $about = if ($prompt.Program) { "whether to let $($prompt.Program) through the firewall" } else { "something that couldn't be read" }
-  $next = if (Test-PromptAllowed $prompt.Program) { "It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File `"$script:PromptCommand`" -Action allow, then run this again" }
-          else { "Only Josh can answer it, on ${env:COMPUTERNAME}: don't press it, close it or keep retrying" }
   $pic = if ($shot) { " Screenshot: $shot" } else { '' }
-  "BLOCKED-BY-PROMPT: a Windows question is open on the screen ('$($prompt.Title)', PickerHost, Shell_SystemDialog), asking $about, so Studio Pro can't be brought to the front. Nothing was done. $next.$pic"
+  "BLOCKED-BY-PROMPT: a Windows question is open on the screen ('$($prompt.Title)', PickerHost, Shell_SystemDialog), asking $about, so Studio Pro can't be brought to the front.$(if ($far) { " $far." }) $(Get-PromptNext $prompt).$pic"
 }
 # a picture of the screen for that line; '' when it can't be taken
 function Save-PromptShot {
@@ -116,7 +122,7 @@ function Get-NotInFrontReason([string]$who) {
   "$who is not in the foreground; not acting (in front: $name, window '$([WinPrompt]::Title($f[0]))', class $([WinPrompt]::Class($f[0])))"
 }
 # before a step of several clicks (a commit, a pull), which must not start and then stop half way
-function Assert-NoWindowsPrompt { $q = Get-WindowsPrompt; if ($q) { throw (Get-PromptLine $q (Save-PromptShot)) } }
+function Assert-NoWindowsPrompt { $q = Get-WindowsPrompt; if ($q) { throw (Get-PromptLine $q (Save-PromptShot) 'Nothing was done') } }
 
 # ---- the firewall rules that keep Windows from asking ----
 # the Java and Node programs installed here that a Mendix app or Studio Pro can run
@@ -145,12 +151,21 @@ function Get-ProgramRules {
   $k = Get-Item 'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules' -ErrorAction Stop
   foreach ($n in $k.GetValueNames()) { $t = "$($k.GetValue($n))"; if ($t -match '\|App=[^|]*\\(java|javaw|node)\.exe\|') { ConvertFrom-FirewallRule $n $t } }
 }
-# 'allowed'  Windows won't ask;  'blocked'  Windows won't ask either (someone pressed Cancel, or a rule says so);  'asks'
-function Get-ProgramState([string]$program, $rules) {
-  $mine = @($rules | Where-Object { $_.Active -and $_.In -and -not $_.Narrow -and $_.Program -eq $program -and (-not $_.Profiles.Count -or $_.Profiles -contains 'Private') -and $_.Protocol -in '', '6' })
+# the firewall profiles of the networks this machine is on ('Private', 'Domain', 'Public'); 'Private' when Windows doesn't say
+function Get-ActiveProfiles {
+  $on = @(try { Get-NetConnectionProfile -ErrorAction Stop | ForEach-Object { "$($_.NetworkCategory)" -replace '^DomainAuthenticated$', 'Domain' } } catch { }) | Sort-Object -Unique
+  if ($on) { @($on) } else { @('Private') }
+}
+# On one kind of network: 'allowed'  Windows won't ask;  'blocked'  Windows won't ask either (someone pressed Cancel, or a
+# rule says so);  'asks'
+function Get-ProgramState([string]$program, $rules, [string]$network = 'Private') {
+  $mine = @($rules | Where-Object { $_.Active -and $_.In -and -not $_.Narrow -and $_.Program -eq $program -and (-not $_.Profiles.Count -or $_.Profiles -contains $network) -and $_.Protocol -in '', '6' })
   if ($mine | Where-Object { $_.Action -eq 'Block' }) { return 'blocked' }
   if ($mine | Where-Object { $_.Action -eq 'Allow' }) { return 'allowed' }
   'asks'
 }
 # the installed programs Windows would still ask about
-function Get-ProgramsThatAsk { $rules = @(Get-ProgramRules); @(Get-AppPrograms | Where-Object { (Get-ProgramState $_ $rules) -eq 'asks' }) }
+function Get-ProgramsThatAsk {
+  $rules = @(Get-ProgramRules); $nets = @(Get-ActiveProfiles)
+  @(Get-AppPrograms | Where-Object { $p = $_; @($nets | Where-Object { (Get-ProgramState $p $rules $_) -eq 'asks' }).Count })
+}

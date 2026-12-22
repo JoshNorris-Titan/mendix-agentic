@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.45.0 (2026-12-22)
+
+**What a project must do:** nothing. Once per machine, `windows-prompt.ps1 -Action rules` lists the Java and Node programs
+Windows would still ask about; once Josh approves that list, the command it prints stops the question.
+
+**A Windows question on the screen no longer stops the work without saying why (SPB-273)**
+- While Windows asked "Do you want to allow public and private networks to access this app?", Studio Pro couldn't be brought to
+  the front, and `run-app.ps1` failed without a word. Now every failure while it looks at Run > Stop prints its reason.
+- **The question is named:** `BLOCKED-BY-PROMPT`, with the program Windows asks about, from starting and stopping the app, saving,
+  committing, pulling and pushing through Studio Pro's window. Any other window that keeps the front is named too.
+- **It is found first:** at session start, by `workspace-doctor.mjs`, and before a hands-off run starts a ticket. A run that meets one
+  later parks with the reason and doesn't keep retrying.
+- **Who answers:** `allow-windows-prompt.ps1` presses Allow for Java or Node under Program Files, and nothing else. Any other
+  question waits for Josh.
+
 ## 2.44.0 (2026-12-22)
 
 **What a project must do:** nothing. Anyone who updated a Marketplace module with 2.43.0 should use this one from now on.

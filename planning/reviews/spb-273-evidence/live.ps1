@@ -1,6 +1,6 @@
 ﻿$S='C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts'
 $d="$env:ProgramFiles\spb273-probe"; if(Test-Path $d){throw 'exists'}
-function WP($a,$x){ $r = if($x){powershell -NoProfile -File "$S\windows-prompt.ps1" -Action $a -Programs $x}else{powershell -NoProfile -File "$S\windows-prompt.ps1" -Action $a}; "[$a] exit $LASTEXITCODE"; $r | ? { $_ -match 'BLOCKED|clear|spb273|FAILED|allowed:' -and $_ -notmatch '^(powershell|note)' } | % { "    $_" } }
+function WP($a,$x){ $r = if($a -eq 'allow'){powershell -NoProfile -File "$S\allow-windows-prompt.ps1"}elseif($x){powershell -NoProfile -File "$S\windows-prompt.ps1" -Action $a -Programs $x}else{powershell -NoProfile -File "$S\windows-prompt.ps1" -Action $a}; "[$a] exit $LASTEXITCODE"; $r | ? { $_ -match 'BLOCKED|clear|spb273|FAILED|allowed:' -and $_ -notmatch '^(powershell|note)' } | % { "    $_" } }
 function Listen($exe,$port){ Start-Process $exe -ArgumentList '-e',"`"require('net').createServer().listen($port,'0.0.0.0');setTimeout(()=>process.exit(),25000)`"" -WindowStyle Hidden; Start-Sleep 3 }
 $np=$null
 try{

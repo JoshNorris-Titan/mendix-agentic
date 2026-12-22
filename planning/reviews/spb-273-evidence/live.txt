@@ -1,11 +1,11 @@
-﻿[check] exit 0
+[check] exit 0
     clear: no Windows question is open
 -- a question about node.exe
 [check] exit 1
-    BLOCKED-BY-PROMPT: a Windows question is open on the screen ('Windows Security', PickerHost, Shell_SystemDialog), asking whether to let c:\program files\spb273-probe\node.exe through the firewall, so Studio Pro can't be brought to the front. Nothing was done. It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts\windows-prompt.ps1" -Action allow, then run this again.
-[Assert-Front] BLOCKED-BY-PROMPT: a Windows question is open on the screen ('Windows Security', PickerHost, Shell_SystemDialog), asking whether to let c:\program files\spb273-probe\node.exe through the firewall, so Studio Pro can't be brought to the front. Nothing was done. It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts\windows-prompt.ps1" -Action allow, then run this again. Screenshot: C:\Users\josh52\AppData\Local\Temp\windows-prompt-20261222-162228.png
+    BLOCKED-BY-PROMPT: a Windows question is open on the screen ('Windows Security', PickerHost, Shell_SystemDialog), asking whether to let c:\program files\spb273-probe\node.exe through the firewall, so Studio Pro can't be brought to the front. It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts\allow-windows-prompt.ps1".
+[Assert-Front] BLOCKED-BY-PROMPT: a Windows question is open on the screen ('Windows Security', PickerHost, Shell_SystemDialog), asking whether to let c:\program files\spb273-probe\node.exe through the firewall, so Studio Pro can't be brought to the front. It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts\allow-windows-prompt.ps1". Screenshot: C:\Users\josh52\AppData\Local\Temp\windows-prompt-20261222-163422.png
 -- session start / doctor
-BLOCKED-BY-PROMPT: a Windows question is open on the screen  1280 ms
+BLOCKED-BY-PROMPT: a Windows question is open on the screen  1697 ms
 [allow] exit 0
     allowed: c:\program files\spb273-probe\node.exe (inbound, the networks Windows offered). The question is closed
 [check] exit 0

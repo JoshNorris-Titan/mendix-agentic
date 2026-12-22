@@ -284,6 +284,8 @@ test("ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fron
 const AUTO = "skills/autonomous/scripts/";
 const OSP = "skills/open-studio-pro/scripts/";
 const REGISTRY = {
+  // SPB-273: presses Allow on a Windows firewall question; only it holds the click
+  [`${AUTO}allow-windows-prompt.ps1`]: { kind: "entry" },
   [`${AUTO}close-app.ps1`]: { kind: "entry" },
   [`${AUTO}convert-ui.ps1`]: { kind: "entry" },
   [`${AUTO}open-app.ps1`]: { kind: "entry" },

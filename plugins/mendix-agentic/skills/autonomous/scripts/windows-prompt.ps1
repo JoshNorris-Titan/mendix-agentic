@@ -1,17 +1,15 @@
 # Windows' firewall question ("Do you want to allow public and private networks to access this app?") keeps the front, so
-# the suite can't drive Studio Pro while it is open (SPB-273). What is known about it: windows-prompt-core.ps1.
+# the suite can't drive Studio Pro while it is open (SPB-273). What is known about it: windows-prompt-core.ps1. This
+# looks, lists and sets up; allow-windows-prompt.ps1 presses Allow.
 #   -Action check    "clear", or the BLOCKED-BY-PROMPT line and exit 1; then a note naming installed Java or Node programs
 #                    Windows would still ask about. Presses and changes nothing.
-#   -Action allow    presses Allow on the question on show, only when it is for a java, javaw or node under Program Files
-#                    (Josh's decision, SPB-273), and proves it: the question is gone and the program's rules say Allow.
-#                    Anything else is refused and left for Josh. One question a call.
 #   -Action rules    lists every installed Java and Node program and what Windows does about it, and the command that stops
 #                    the question for those it would ask about. Changes nothing.
 #   -Action set-up -Programs '<path>;<path>'   makes an inbound Allow rule (private and domain networks) for each named
 #                    program. Run it only after Josh approved that exact list; needs an administrator PowerShell. A program
 #                    that is already blocked is left as it is: Windows doesn't ask about it.
-# Exit 0 done or clear; 1 a question is open, refused or failed (one line says which).
-param([Parameter(Mandatory)][ValidateSet('check', 'allow', 'rules', 'set-up')][string]$Action, [string]$Programs = '')
+# Exit 0 done or clear; 1 a question is open (check), or refused or failed (one line says which).
+param([Parameter(Mandatory)][ValidateSet('check', 'rules', 'set-up')][string]$Action, [string]$Programs = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'windows-prompt-core.ps1')
 function Fail([string]$msg) { [Console]::Out.WriteLine("FAILED: $msg"); exit 1 }
@@ -27,35 +25,12 @@ if ($Action -eq 'check') {
   exit [int][bool]$q
 }
 
-if ($Action -eq 'allow') {
-  . (Join-Path $PSScriptRoot 'input-lock.ps1')
-  try { Assert-UiInputLock } catch { Fail $_.Exception.Message }
-  try {
-    [WinPrompt]::SetProcessDPIAware() | Out-Null   # physical pixels, before the window's place is read
-    $q = Get-WindowsPrompt
-    if (-not $q) { 'clear: no Windows question is open'; exit 0 }
-    if (-not (Test-PromptAllowed $q.Program)) { Fail (Get-PromptLine $q (Save-PromptShot)) }
-    # Allow is the left of the two buttons along the bottom (seen at 100%: 41 px above the edge, 27% across)
-    $x = [int]($q.Left + ($q.Right - $q.Left) * 0.27); $y = [int]($q.Bottom - 41 * $q.Dpi / 96)
-    # the same question must still be the one on show, and be what a click there would reach
-    $now = [WinPrompt]::Find()
-    if (-not $now -or $now[0] -ne $q.Handle -or [WinPrompt]::RootAt($x, $y) -ne $q.Handle) { Fail 'the question changed or something is over it; nothing was pressed. Run this again' }
-    [WinPrompt]::Click($x, $y)
-    $until = (Get-Date).AddSeconds(8)
-    do { Start-Sleep -Milliseconds 300; $now = [WinPrompt]::Find(); $gone = -not $now -or $now[0] -ne $q.Handle } until ($gone -or (Get-Date) -gt $until)
-    if (-not $gone) { Fail "pressed where Allow should be, but the question is still open. Don't press again: Josh has to answer it. Screenshot: $(Save-PromptShot)" }
-    do { $state = Get-ProgramState $q.Program @(Get-ProgramRules); if ($state -eq 'allowed') { break }; Start-Sleep -Milliseconds 300 } until ((Get-Date) -gt $until)
-    if ($state -ne 'allowed') { Fail "the question about $($q.Program) closed, but Windows' rule for it says '$state', not allowed. Tell Josh" }
-    "allowed: $($q.Program) (inbound, the networks Windows offered). The question is closed$(if ($now) { '; another one is open now, run -Action check' })"
-    exit 0
-  } finally { Exit-UiInputLock }
-}
-
 if ($Action -eq 'rules') {
-  $rules = @(Get-ProgramRules); $list = @(Get-AppPrograms); $ask = @()
+  $rules = @(Get-ProgramRules); $list = @(Get-AppPrograms); $ask = @(); $nets = @(Get-ActiveProfiles)
+  # by private networks, which is what set-up covers
   foreach ($p in $list) { $s = Get-ProgramState $p $rules; if ($s -eq 'asks') { $ask += $p }; '{0,-8} {1}' -f $s, $p }
   if (-not $list.Count) { 'no Java or Node is installed under Program Files' }
-  if (@(Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object { "$($_.NetworkCategory)" -eq 'Public' }).Count) { "note: this machine is on a network set as public; these rules cover private and domain networks, so Windows can still ask there" }
+  if ($nets -contains 'Public') { "note: this machine is on a network set as public; these rules cover private and domain networks, so Windows can still ask there" }
   if ($ask.Count) { "To stop the question for the $($ask.Count) marked asks, once Josh approves this exact list, in an administrator PowerShell:"; Get-SetUpCommand $ask }
   else { 'Windows has no question left to ask about these programs' }
   exit 0

@@ -9,6 +9,7 @@
 # Exit 0 saved, 2 not confirmed (nothing was unsaved, or the save didn't go through), 1 not attempted or refused. A session
 # with no desktop (desktop-state.ps1) is a 1 that starts "NOT SAVED: DISCONNECTED" (or LOCKED, when the menu route failed and
 # only the key was left), and isn't recorded as an attempt, so the after-write note goes on naming those writes.
+# A Windows question that keeps the front (BLOCKED-BY-PROMPT, windows-prompt-core.ps1) is treated as LOCKED is.
 # Locked with Save All greyed out is a 2: Studio Pro shows nothing to save.
 # -StateDir (the workspace's .claude/state): records the attempt in save-attempt.json, saved or not, so the after-write
 # note stops repeating for the writes it covered; an unconfirmed save is reported, never handed to Josh.
@@ -42,7 +43,7 @@ foreach ($try in 1, 2) {
     $fm = Find-TopMenu ($AE::FromHandle($p.MainWindowHandle)) 'File'
     try { $ec = $fm.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); if ($ec.Current.ExpandCollapseState -ne 'Collapsed') { $ec.Collapse(); Start-Sleep -Milliseconds 300 } } catch {}
     try { Assert-Front $p } catch {
-      if ((Test-NoDesktop $_) -and $_.Exception.Message -like 'LOCKED: *' -and $menuFailed -like '* is disabled') { $nothingToSave = $true; break }
+      if ((Test-NoDesktop $_) -and $_.Exception.Message -match '^(LOCKED|BLOCKED-BY-PROMPT): ' -and $menuFailed -like '* is disabled') { $nothingToSave = $true; $noKey = if ($_.Exception.Message -like 'LOCKED: *') { 'the screen is locked' } else { 'a Windows question is open on the screen' }; break }
       if (Test-NoDesktop $_) { Stop-NoDesktop "$($_.Exception.Message) (File > Save All didn't work either: $menuFailed)" }
       throw
     }
@@ -54,6 +55,6 @@ foreach ($try in 1, 2) {
 }
 if ($StateDir) { try { @{ at = $attempt; saved = $saved } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} }
 if ($saved) { "saved: $Mpr (studiopro pid $($p.Id)) at $($now.ToLocalTime().ToString('HH:mm:ss')) by $route" }
-elseif ($nothingToSave) { "not confirmed: $Mpr wasn't saved because File > Save All is greyed out, so Studio Pro shows nothing unsaved (the screen is locked, so Ctrl+S wasn't tried as well). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }
+elseif ($nothingToSave) { "not confirmed: $Mpr wasn't saved because File > Save All is greyed out, so Studio Pro shows nothing unsaved ($noKey, so Ctrl+S wasn't tried as well). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }
 else { "not confirmed: $Mpr didn't change after two saves by $route (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }   # exit runs the finally
 } finally { Exit-UiInputLock }   # release the input lock however the script ends
