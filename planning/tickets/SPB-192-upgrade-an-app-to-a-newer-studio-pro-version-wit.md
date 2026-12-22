@@ -2,7 +2,7 @@
 id: SPB-192
 title: Upgrade an app to a newer Studio Pro version with a list of what still needs a person
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: L
@@ -40,3 +40,7 @@ Split from SPB-191 (Marketplace modules) because each can ship alone. It depends
 - Concord's claims are from Mendix's post of 2026-11-03 (https://www.mendix.com/blog/bring-your-own-agent-to-studio-pro-meet-concord/). We haven't tested them.
 - **Gate 1 approved by Josh, 2026-12-22** (`planning/reviews/spb-191-192-193-gate-1.html`). Order: 193, 191, 192, each its own release.
 - **Josh's decision, 2026-12-22:** `mx` (Mendix's own command-line tool) may write the model, and not only for updates and conversions: he doesn't want strict safety rules around it. The Studio Pro connection stays the normal route. Read as: keep only app closed and a restore point first; `mxcli` writes stay refused, since they give a model Studio Pro 11.12 won't open. `core.md`, `guard-exec.mjs` and `docs/starter-decisions.md` change to match.
+- From SPB-191 (2026-12-22): this release also adds a pointer to `marketplace-update` in the authoring guide (`studio-pro-authoring/SKILL.md`). `mx convert` may be used (app closed, restore point first).
+- **First trial, 2026-12-22 (studio-box-2, `~/Mendix/spb-192-proof`: `main` untouched on 11.12.6, `probe` converted; both copies of the throwaway, bare remote beside them).** `mx convert --in-place` with 11.17.0's mx: 17 s, 0 errors before and after, Java stays 21, 76 model files changed. The throwaway is simple, so a clean result there says little about a real app: Ameristar's 11.15 to 11.17 gave 14 new CE1571 errors.
+- **Titan Time tried on a clone, 2026-12-22** (`~/Mendix/spb-192-proof/tt-probe`, own local bare remote; the real checkout only read). 11.12.6 to 11.17.0: 67 s, 0 errors before, **37 after, all CE0456 "Condition for visibility needs to be updated"**; 5 new deprecations (4 CW0785, 1 CW2512); 148 warnings before and after. Next: whether those 37 can be fixed over the connection.
+- `mx check -w -d` before and after is a better source for the readiness report than `mx export-update-assistant`, which said "no deprecations" on both versions of the throwaway where the check shows 1 and 2. Run `mx` with a time limit and its output to a file: in a pipe the export once never closed.

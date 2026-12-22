@@ -33,3 +33,4 @@ has tested. Adding 12 versions to nine lists by hand would leave mistakes. One t
 - **One behaviour does change:** 11.18 loses direct commit and push until SPB-258 proves it. It falls back to `vc.mjs`. No onboarded project on studio-box-2 is on 11.18; check Brookfield and DataConnect, which aren't on this machine.
 - Settle at Gate 1: whether a patch release with no row (11.17.1) borrows its nearest proven patch's facts with a warning, or stays careful. Recommended: stay careful, since 11.12.2 and 11.12.6 differ in saving and access rules.
 - Build-suffix versions (`11.12.6.12345`) must match their row.
+- From SPB-191 (2026-12-22): one more place, `UPDATE_FROM` ("11.17.0") in `marketplace-update/scripts/core.mjs`. 11.12.7 and 11.16 may also do it, by Mendix's release notes; untested.

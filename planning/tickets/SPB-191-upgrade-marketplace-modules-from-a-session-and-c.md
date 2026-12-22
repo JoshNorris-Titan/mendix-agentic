@@ -2,7 +2,7 @@
 id: SPB-191
 title: Upgrade Marketplace modules from a session and clean up what breaks
 type: story
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: L
@@ -94,3 +94,5 @@ Without it, module updates stay a by-hand job in Studio Pro, and changes a proje
   5. Put back: `cancel` on Atlas_Core and on several stopped updates, 0 changed files, same commit.
   6. Claimed versions: updating on 11.17.0 only, proven there; the list on 11.12.6 and 11.17.0.
   7. Docs: SKILL.md, tested-limits, README, CHANGELOG; tests `marketplace-update.test.mjs` and `guard-exec.test.mjs`.
+- **Released in 2.43.0** (50619f91, 2026-12-22): suite 1205 passed and 6 skipped, starter 19, tools 66, 0 failed.
+- Close-out: nothing invalidated. SPB-254 gets this skill's version limit. The authoring guide covers it in `tested-limits.md` only; SPB-192 adds the pointer in its `SKILL.md`.
