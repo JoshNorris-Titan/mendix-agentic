@@ -14,7 +14,7 @@ built, each has a clean error check, and the decision report goes out.
 
 **Check the approvals before the first write** in a session Josh drives; an ordinary write over the connection isn't
 stopped by a missing one: `node "${CLAUDE_PLUGIN_ROOT}/lib/role-records.mjs" <TICKET>` must say `ok` (the summary, and
-the design when a screen changes), and the plan's **Status** must say he approved it. An older plan marked
+the design when a screen changes), and the plan's **Status** must say he approved it, or that building has already started. An older plan marked
 auto-approved, not built yet, hasn't been seen by him: show it to him first. (A project that leaves out the plan
 stop needs only the first; a hands-off run uses `gate.mjs developer`.)
 

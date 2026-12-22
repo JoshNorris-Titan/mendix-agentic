@@ -3,7 +3,9 @@
 ## 3.0.0 (2026-12-22)
 
 **What a project must do:** update its own rules files where they name a gate, from the list below. Until then the old names are still
-understood. Tickets already under way carry on.
+understood. Tickets already under way carry on. **An app that also has the starter installed:** the upgrade may answer
+`REFUSED: … installed at 3.0.0-<letters and digits>, not 3.0.0`. The suite has moved; finish with
+`claude plugin update mendix-starter@mendix-agentic --scope project`, and set `"suite": "3.0.0"` in `.claude/mendix-project.json`.
 
 **The six numbered gates are now seven job roles (SPB-248, SPB-249, SPB-250)**
 

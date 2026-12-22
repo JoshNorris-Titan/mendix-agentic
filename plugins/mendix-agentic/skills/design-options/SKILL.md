@@ -20,8 +20,9 @@ step in a form), never a whole app. If Josh names something bigger, say which pa
 and ask once.
 
 **First, the approval.** The designs go on the Designer's page, which can't be built until the Project Manager's page is
-approved for this work (`node "${CLAUDE_PLUGIN_ROOT}/lib/role-records.mjs" <TICKET>` says where it stands). If it isn't,
-start with `mendix-agentic:project-manager` before launching any helper.
+approved for this work: `node "${CLAUDE_PLUGIN_ROOT}/lib/role-records.mjs" <TICKET> --designer` must say `ok`. If it says the summary
+isn't approved or has no record (a record from before 3.0.0 alone doesn't count here), start with `mendix-agentic:project-manager`
+before launching any helper.
 
 ## 1. Gather the brief (read only)
 

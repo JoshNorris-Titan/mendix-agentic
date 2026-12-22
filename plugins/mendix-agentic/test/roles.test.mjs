@@ -521,6 +521,30 @@ test("the scripts a hands-off run starts ask for the build by the role's name", 
   for (const n of ["convert-ui.ps1", "private-value.ps1"]) assert.match(src(n), /'gate\.mjs'\) developer\b/, n);
 });
 
+test("role-records.mjs --designer asks what the Designer's builder asks: the summary approved and a screen changing (SPB-248)", () => {
+  const w = recordsWorkspace();
+  const run = () => { const r = spawnSync(process.execPath, [path.join(PLUGIN, "lib", "role-records.mjs"), "T-1", w.ws, "--designer"], { encoding: "utf8" }); return [r.status, r.stdout]; };
+  let [code, out] = run();
+  assert.equal(code, 1); assert.match(out, /NOT YET: no record of the Project Manager's summary/);
+  w.pm({ round: 1, screenChanges: true });
+  [code, out] = run(); assert.equal(code, 1); assert.match(out, /isn't approved yet/);
+  w.pm({ round: 1, screenChanges: true, approval: OK() });
+  [code, out] = run(); assert.equal(code, 0); assert.match(out, /^ok: the Designer may start on T-1/);
+  w.pm({ round: 1, screenChanges: false, approval: OK() });
+  [code, out] = run(); assert.equal(code, 1); assert.match(out, /no screen changes/);
+  w.done();
+});
+
+test("an approved design record that still holds several designs doesn't count: it doesn't say which one", () => {
+  const w = recordsWorkspace();
+  w.pm({ round: 1, screenChanges: true, approval: OK() });
+  w.design({ round: 1, projectManagerRound: 1, approval: OKD(1), designs: [{ name: "A" }, { name: "B" }] });
+  assert.match(w.status().reason, /still holds 2 designs/);
+  w.design({ round: 1, projectManagerRound: 1, approval: OKD(1), designs: [{ name: "A" }] });
+  assert.equal(w.status().ok, true);
+  w.done();
+});
+
 test("role-records.mjs says whether the work is approved, for a session to check before its first write", () => {
   const w = recordsWorkspace();
   const cli = (...a) => spawnSync("node", [path.join(PLUGIN, "lib", "role-records.mjs"), ...a], { encoding: "utf8" });

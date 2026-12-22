@@ -7,6 +7,8 @@
 //   work/gate-1/<ticket>.json            the old single record (suite 2.x, "Gate 1"), read only; nothing writes it now
 //   node role-records.mjs <ticket> [workspace]   prints ok or NOT APPROVED with the reason (exit 1); for a session to
 //                                                check before its first write. Reads only; doesn't look at the plan.
+//        ... --designer                          the same for whether the Designer may start: the Project Manager's
+//                                                record approved, and a screen changes
 // Each carries "round" and, once Josh approves, "approval": { answer, round, at }, which counts only for the latest round.
 // The design's approval also holds projectManagerRound: the summary's round it was given for.
 import fs from "node:fs";
@@ -67,10 +69,19 @@ export function approvedWork(ws, ticket) {
   const round = roundOf(pm.page);
   if (design.page && design.page.projectManagerRound !== round) return { ok: false, reason: `the design for ${ticket} was drawn for round ${design.page.projectManagerRound ?? "(none given)"} of the Project Manager's summary, which is now on round ${round}, so its approval no longer counts` };
   if (!design.ok) return { ok: false, reason: `${why}, and ${design.reason}` };
+  if (Array.isArray(design.page.designs) && design.page.designs.length > 1) return { ok: false, reason: `work/${DESIGNER}/${ticket}.json is approved but still holds ${design.page.designs.length} designs, so it doesn't say which one: keep only the one Josh picked and rebuild the page` };
   // the approval names the summary it was given for, so moving only the page's projectManagerRound can't carry it over
   const given = design.page.approval.projectManagerRound;
   if (given !== round) return { ok: false, reason: `the design for ${ticket} was approved for round ${given ?? "(none given)"} of the Project Manager's summary, which is now on round ${round}, so it needs Josh's approval again` };
   return { ok: true, at: design.at > pm.at ? design.at : pm.at };
+}
+
+// Whether the Designer may start: { ok, at } or { ok: false, reason }. The same as its page builder asks for.
+export function designerMayStart(ws, ticket) {
+  const pm = projectManagerStatus(ws, ticket);
+  if (!pm.ok) return { ok: false, reason: pm.reason };
+  if (pm.page.screenChanges === false) return { ok: false, reason: `the Project Manager's record for ${ticket} says no screen changes, so there is no design step` };
+  return { ok: true, at: pm.at };
 }
 
 // Every ticket record there is, approved or not: [{ ticket, mtimeMs }]. Only a ticket's own record: not
@@ -100,9 +111,11 @@ export function recordsStarted(ws) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
-  const [ticket, ws = process.env.CLAUDE_PROJECT_DIR || process.cwd()] = process.argv.slice(2);
-  if (!ticket || !/^[\w.-]+$/.test(ticket)) { console.error("usage: node role-records.mjs <ticket> [workspace]"); process.exit(2); }
-  const r = approvedWork(ws, ticket);
-  console.log(r.ok ? `ok: Josh approved the work on ${ticket} (${r.at})${r.old ? ", on its old Gate 1 page" : ""}` : `NOT APPROVED: ${r.reason}`);
+  const args = process.argv.slice(2), forDesigner = args.includes("--designer");
+  const [ticket, ws = process.env.CLAUDE_PROJECT_DIR || process.cwd()] = args.filter((a) => a !== "--designer");
+  if (!ticket || !/^[\w.-]+$/.test(ticket)) { console.error("usage: node role-records.mjs <ticket> [workspace] [--designer]"); process.exit(2); }
+  const r = forDesigner ? designerMayStart(ws, ticket) : approvedWork(ws, ticket);
+  if (forDesigner) console.log(r.ok ? `ok: the Designer may start on ${ticket}; Josh approved the summary (${r.at})` : `NOT YET: ${r.reason}`);
+  else console.log(r.ok ? `ok: Josh approved the work on ${ticket} (${r.at})${r.old ? ", on its old Gate 1 page" : ""}` : `NOT APPROVED: ${r.reason}`);
   process.exit(r.ok ? 0 : 1);
 }
