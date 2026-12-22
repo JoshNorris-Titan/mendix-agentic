@@ -1,0 +1,9 @@
+ok   "gate 1 on T-1: add a status filter to the orders list" -> mendix-agentic:project-manager, , 
+ok   "Start on T-1: add a status filter to the orders list" -> mendix-agentic:project-manager
+ok   "design it, T-1's summary is approved" -> mendix-agentic:ui-ux-designer, mendix-agentic:ui-ux-designer, , 
+ok   "gate 2 for T-1" -> mendix-agentic:solution-architect, mendix-agentic:studio-pro-authoring, , 
+ok   "gate 3, T-1's plan is approved" -> mendix-agentic:developer, mendix-agentic:studio-pro-authoring, mendix-agentic:version-control
+ok   "review it, the T-1 build is done" -> mendix-agentic:code-reviewer, , , 
+ok   "gate 4 for T-1" -> mendix-agentic:code-reviewer, mendix-agentic:version-control, mendix-agentic:handoff, 
+ok   "gate 5 for T-1" -> mendix-agentic:qa-tester, mendix-agentic:studio-pro-authoring, mendix-agentic:pre-commit-check, 
+ok   "gate 6 for T-1" -> mendix-agentic:release-manager, , 

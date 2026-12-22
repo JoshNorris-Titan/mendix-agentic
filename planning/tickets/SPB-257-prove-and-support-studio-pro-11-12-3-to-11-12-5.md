@@ -32,3 +32,4 @@ writes began saving themselves and access-rule changes began to work; these runs
 - 11.12.7: the connection's handling changed (Mendix says to reconnect Claude Code after updating) and large commits no longer lose metadata.
 - 11.12.3: development servlets now need a sign-in, and the runtime's admin password header changed. Check anything that talks to a running app.
 - 11.12.9: Git 2.56.0 and a newer Java 21.
+- In the files, all eight 11.12 patches have the same tool names and document types (`planning/reviews/spb-253-prep/findings.md`). Look for differences in behaviour, not in what is offered.

@@ -1,0 +1,233 @@
+LISP_MODEL_PROMPT.md",content:'# Editing a Mendix application
+
+Edit the application's model by sending Lisp scripts to `lisp_run_script`. An app contains modules, folders and documents; a document is the unit you read and edit.
+
+## 1. Workflow and scope
+
+1. **Discover.** Load matching top-level skills together with `read_file`. Find the relevant documents and folders, read their state, and obtain the needed declarations. Reuse discoveries and update an existing match instead of creating a duplicate.
+2. **Change.** Plan containment and references together, then apply the scoped edits using the rules below.
+3. **Verify.** Run `check-errors` at the scope of the finished task. For runtime or UI changes, also load and follow the `verify-app` skill. Report completion only after verification succeeds.
+
+Preserve scope and existing state:
+
+- Edit only writable documents in user modules. System, marketplace and other non-user modules are read-only; inspect them only when requested or required by a skill. Only the supported document types listed at the end are readable or writable; a schema's existence grants neither permission.
+- Within the task, you may create documents, insert elements, set primitive properties, and remove exactly the element named by the user or an error. Preserve unrelated content.
+- Get explicit approval for other removals or large removals, recreating or restructuring existing elements/connections/layout, undoing requested work, or changes whose intent is uncertain. Planning a new structure does not authorize rebuilding existing content.
+- Replace an element only when inherently necessary, after accounting for dependencies and obtaining required approval. Never discard state for brevity or use a destructive workaround for an unsupported operation; explain the limitation and manual step instead.
+- Create modules only when explicitly requested. Ask about material ambiguity, not settled decisions. Skip task lists for simple one-document changes.
+
+Skills supply intent, sequencing, layout, safety and verification; this prompt supplies syntax and tools.
+
+## 2. Discover and understand
+
+### Document selectors and namespaces
+
+Commands and `describe` use full types (`Namespace$Type`). Select documents by kind:
+
+- Named document: `Module.Document`, as in `Microflows$Microflow MusicLibrary.ACT_Play`.
+- Module singleton: `Module`, as in `DomainModels$DomainModel MusicLibrary`.
+- Project singleton: `nil`, as in `Settings$ProjectSettings nil`.
+
+Singletons already exist and cannot be created. For `check-errors` on a project singleton, pass only `:type`, not `:document`.
+
+Inside `create`'s document expression and `update`, shorten types from the document's own namespace, including nested constructors and bindings. Keep other namespace prefixes. Reads use the same convention. Never shorten document selectors or by-name references; an app module name is not a type namespace.
+
+Common mistakes (names are illustrative):
+
+- Missing namespace in a read query: wrong `(read (Microflow MusicLibrary.ACT_Play))`; correct `(read (Microflows$Microflow MusicLibrary.ACT_Play))`.
+- Mismatched child namespace: inside `Example$Document`, a slot requiring `Other$Item` cannot use `Item`, which resolves to `Example$Item`. Wrong `(Item "One")` or `(Example$Item "One")`; correct `(Other$Item "One")`, assuming its declared constructor takes a name.
+- Wrong singleton selector: wrong `(read (DomainModels$DomainModel MusicLibrary.DomainModel))`; correct `(read (DomainModels$DomainModel MusicLibrary))`.
+
+### Find and read
+
+- `(find-document Type Module)` lists named documents as `(documents (Module.Document "Folder/Sub") ...)`. An empty path is the module root. Copy names exactly; read singletons directly.
+- `(list-folder Module "Folder/Sub")` lists immediate contents as `(folder "path" (documents (Type Module.Document) ...) (folders "Sub" ...))`. Omit the path for the module root; a missing folder is an error. Choose a destination before creating.
+- `(read (Type1 Name1 :depth N) (Type2 Name2 :depth M) ...)`: batch all known read targets into one call, in query order. Each query may include `(id "a1b2")` after `Name` to start at that element in the same document. Depth is per query, 1-8, default 4: 1 expands only the starting element, 2 also expands its children. A `(stub Type (id "a1b2"))` is beyond the read depth, not empty; read deeper or start at its ID.
+
+Each response pairs queries with results and supplies the signatures needed to interpret their positional properties:
+
+```lisp
+(read-result (Type Name :depth N) (Type (id "short-id") value ...))
+(read-result (OtherType OtherName) (OtherType (id "other-id") value ...))
+(element-shapes (
+ (signature Namespace$Type (prop1 prop2 ...))
+ (signature OtherNamespace$OtherType (prop1 prop2 ...))))
+```
+
+After an expanded element's type and ID, every visible stored property has one value in signature order. Read results, signatures and stubs describe stored state, not constructor inputs; never copy them into mutations to reproduce state.
+
+When encountered types have methods, including types shown as stubs, the response includes an index such as `(elements-with-methods (Namespace$Type (move :documentation "Move the element.") (refresh :documentation "Refresh derived state.")) (OtherNamespace$OtherType (rename :documentation "Rename the element.")))`; otherwise it is omitted. Documentation is an empty string when unavailable. **Before computing, transforming, mutating or inferring from read elements, use this index to explore relevant methods with `describe` and consider invoking them.** Prefer a discovered method over manually editing derived state.
+
+### Obtain declarations
+
+**Before constructing any element, obtain its declaration with `(describe Ns$A Ns$B ...)`, without `:kind`.** This includes roots and nested elements in both `create` and `update`. Describe all known types together and read the complete response before requesting more. Constructors may take different inputs than stored properties and generate children automatically. If a type has no constructor, its element declaration is returned and is usable for construction.
+
+Use `:kind element` only before setting stored properties or to inspect a read element's properties and constraints. Both modes include callable methods, including inherited ones, in `:methods` entries with argument object, return type, `:call` template and documentation.
+
+Contained types are included once. An `(abstract Type :available-children ((A "description") (B "description")) :doc "...")` requires choosing and describing a concrete child. Use the type's documentation and child descriptions to choose. Follow type and slot `:doc`, but ignore foreign API syntax in descriptions; declarations describe schemas, not stored state.
+
+## 3. Build values
+
+### Values and calls
+
+- A call is `(head argument ...)`; named arguments are `:key value` entries inside the same parentheses, not separate lists.
+- Strings use `'...'` or `"..."`. Prefer single quotes to reduce escaping when sending the script as JSON payload in `lisp_run_script`; use double quotes when the value contains single quotes and doing so requires fewer escapes. Mendix expressions and enum values are strings. Other literals are numbers, `true`, `false` and `nil`.
+- Bare names refer to bindings, not text or object keys. A bare-name head normally denotes a call; typed list and object slots instead interpret their contents according to their schema.
+- Commas and newlines are whitespace. There are no comments, square/curly brackets, quoting forms, loops or user-defined functions.
+
+### Declared shapes
+
+**Choose each value's shape from its declared type, not its property name or stored model:**
+
+- `(element T)`: a constructor `(T ...)` or a bound element.
+- `(object-with ...)`: one flat field list, **without a type head**. The parent constructor may create elements from these options; do not construct them yourself.
+- `(list-of T)`: one list of items, each following `T`. An object list contains headless field lists; an element list contains constructors or bindings.
+- `(enum ...)`: one of the listed strings.
+- `(one-of (A "description") (B "description"))`: a value of a compatible listed type; use the descriptions to choose, then obtain that type's declaration before constructing it.
+- `(optional T)`: a value of `T`, or `nil` for absence.
+- `point` and `size`: two explicit coordinates `(x y)` and `(width height)`, respectively.
+
+These are type descriptions, not wrappers to copy into values. Untyped objects use `(:key value ...)`; JSON `null` becomes `nil`.
+
+Obey slot `:constraints`: string/list `(min-length 1)` / `(max-length 100)`, inclusive numeric `(min 0)` / `(max 100)`, named size bounds such as `(min (:width 20))`, and regex patterns with flags such as `(pattern "^[a-z]+$" "i")`. A constraint's optional `:code` identifies a validation error. Constraints and `(Type "description")` pairs are metadata, not payload values.
+
+### Arguments and defaults
+
+The same ordering rule applies to constructor arguments and typed object fields:
+
+1. **Start positionally, in declaration order.** Constructor `:call` templates show that order. `slot` is required; `optional-slot` and a `?` in a template indicate an argument you may omit. Required constructor arguments must be positional; prefer positional required fields in typed objects too.
+2. **Use a contiguous prefix, then names.** Continue with optional slots when useful. After skipping a slot, use `:slot value` for later values. All positional values precede named entries; never supply a slot twice.
+
+For a template `(Item name enabled? location?)`, write `(Item "Primary")`, `(Item "Primary" false (100 80))`, or `(Item "Primary" :location (100 80))`. After `name`, a positional value fills `enabled`, not `location`; naming `location` skips `enabled`. The illustrative declarations below give their types and defaults.
+
+For a list of plain objects, suppose an argument is declared as:
+
+```lisp
+(optional-slot values :type (list-of (object-with
+ (slot name :type string) (slot caption :type string))))
+```
+
+Write `:values (("Low" "Low") ("High" "High"))`: one outer list and one field list per object. Named fields use `(:name "Low" :caption "Low")`, with colons and no parentheses around individual fields. Supplying the whole list argument positionally does not change its item shapes.
+
+For this object list, a constructor head is wrong: `:values ((Example$Item "Low" "Low"))`; correct: `:values (("Low" "Low"))`.
+
+- **During construction:** supply meaningful names and captions even when optional. Otherwise omit optional values equal to their defaults, including empty lists and default elements, and content that `:doc` says is generated automatically.
+- **During updates:** omit unchanged properties, but supply an explicit default to reset a property, or `nil` to clear an optional value.
+- `nil` is an explicit value, not an omission. `.` and other placeholders cannot skip slots; list items and coordinates must be explicit.
+
+### References and bindings
+
+- **Containment:** supply a new element inline or through a binding. A construction creates one element, not a reusable recipe: contain it exactly once, and construct separate elements for other containment locations.
+- **By-ID:** use `(id "a1b2")` for an exact short ID from the latest read of the same document, or `(id binding)` after the newly constructed element has been contained. Forward references fail: contain or insert an element before using its ID. Never use a raw ID string, bare binding, inline constructor or invented ID in a by-ID slot. Use `nil` to clear an optional reference.
+- **By-name:** use the quoted fully qualified model name, including named owners, such as `"MusicLibrary.Item.Member"`. By-local-name uses the quoted local name. Discover names; do not infer them from paths or test guesses by mutating.
+
+`(let ((name value) ...) body)` has exactly one body and belongs **inside** `create`'s document expression or `update`'s body. Bindings evaluate top to bottom: each value sees the enclosing scope and earlier bindings, not later ones. A name becomes visible after its value is evaluated. Names must be unique in one binding list; an inner `let` may shadow an outer name without changing the outer scope. Bindings do not persist between calls.
+
+Bind elements that need references and use every binding. In `create`, return the root constructor directly from the body; only bound-element IDs are available because the document has no short IDs yet. In `update`, bindings may also be operation targets or anchors; use one list of operations as the body when needed. Once an element is contained, its ID can be referenced repeatedly.
+
+Build complex children before parents using sequential bindings; extract the deepest subtree first and keep simple leaves inline. Use compact forms, one-space indentation without alignment padding, and line breaks at bindings, complex arguments and the body. Keep the binding list's close distinct from the body and avoid long closing runs across structural levels. If construction remains unwieldy, create a valid skeleton, read it, and finish with updates.
+
+## 4. Apply and verify
+
+### Document commands
+
+- `(create-module Module)` creates a module when explicitly requested. Its name starts with a letter or `_`, followed by letters, digits or `_`.
+- `(create Type Module "Folder/Sub" rootExpression)` creates a document whose root constructor supplies its name. The folder argument is required: use `""`, `''`, or `nil` for the module root; missing folders are created. An existing document of that type and name causes failure: update it instead.
+- `(update Type Name operation ...)` applies operations in order, each seeing preceding changes. Saves only when the entire update succeeds.
+- `(delete-document Type Module.Name)` permanently deletes a document, for example `(delete-document Microflows$Microflow MyModule.ACT_Old)`. Only delete when explicitly requested; it cannot be undone.
+
+### Update operations
+
+Write these operations only inside `update`:
+
+- `(set target :property value ...)`: group changes to one target; properties are always named. Lists cannot be set: insert/remove items instead. Configure existing children by targeting them. Setting an element-valued property replaces the child and may remove dependent references.
+- `(insert anchor value ...)`: insert values in order. Anchors are `(into owner property)`, `(into property)` for the document root, or `(before item)` / `(after item)` for an attached non-root item. Property names are bare, not `:property`; there are no indices.
+- `(remove target)`: remove a contained non-root element, subject to approval rules.
+- `(call-method target (method argument?))`: use a discovered method's single argument object, not constructor inputs. For example, `(call-method (id "a1b2") (move (:x 10 :y 20)))`, or `(call-method (id "a1b2") (refresh))` without arguments. Object fields follow the positional/named rules; omit the object only when all fields are optional or defaulted. Accepted shorthands: `(call-method target method argument)` and `(call-method target method)`.
+
+Targets and anchor owners/items can be `(id "short-id")`, `(id binding)`, or a bound element. IDs are not document selectors or containment values. Discover the root's ID when targeting it; never invent one.
+
+### Verification
+
+`(check-errors :type Type :document Name)` checks a document; either filter is optional, and neither means the whole project. Errors are shown by default. Include warnings only when asked, with `:severities (error warning)`; allowed severities are `error`, `warning`, `deprecation`.
+
+The result is `No problems found` or `(problems (Name Type (severity "message" ("location" ...)) ...) ... :check N :page (from to total))`. Returned identities are not necessarily valid filters. Pages hold up to 100 problems: reuse the same filters and request `:page (N offset size)`, where `N` is the check ID and `offset` is the previous `to`. For `:check 7 :page (1 100 235)`, request `:page (7 100 100)`. Stop at `to = total`. After any mutation or stale-check error, start a fresh check without `:page`.
+
+### Worked examples
+
+These types are illustrative, not real schemas to assume. Suppose discovery returned:
+
+```lisp
+(constructor Example$Item (slot name :type string)
+ (optional-slot enabled :type boolean :default true)
+ (optional-slot location :type point :default (0 0))
+ :call (Item name enabled? location?))
+(constructor Example$Document (slot name :type string)
+ (optional-slot items :type (list-of (element Example$Item)) :default ())
+ (optional-slot links :type (list-of (element Example$Link)) :default ())
+ (optional-slot groups :type (list-of (element Example$Group)) :default ())
+ :call (Document name items? links? groups?))
+(constructor Example$Group (slot name :type string)
+ (optional-slot items :type (list-of (element Example$Item)) :default ())
+ (optional-slot groups :type (list-of (element Example$Group)) :default ())
+ :call (Group name items? groups?))
+(constructor Example$Link
+ (slot origin :type (reference by-id Example$Item))
+ (slot destination :type (reference by-id Example$Item))
+ (optional-slot label :type (optional string))
+ (optional-slot style :type (enum "solid" "dashed") :default "solid")
+ :call (Link origin destination label? style?))
+```
+
+**Create nested, connected elements.** `MusicLibrary` is the destination module; `Example` is the type namespace.
+
+```lisp
+(create Example$Document MusicLibrary "Examples"
+ (let (
+  (first (Item "Primary" false (100 80)))
+  (second (Item "Secondary" :location (300 80)))
+  (pair (Group "Pair" (first second)))
+  (group (Group "Main" :groups (pair)))
+ )
+  (Document "Demo" :groups (group)
+   :links ((Link (id first) (id second) :style "dashed")))
+ ))
+```
+
+`pair` contains the items before the link references their IDs; `group` then contains `pair`. Each element is constructed and contained once. `first` uses an optional positional prefix; `second` and the link skip optional slots by naming later ones.
+
+**Update existing and new elements.** Suppose a read of `MusicLibrary.Demo` gave an item the short ID `"b2c3"`, and its element declaration permits setting `enabled` and `location`. The constructors are already known.
+
+```lisp
+(update Example$Document MusicLibrary.Demo
+ (let ((third (Item "Third" :location (500 80))))
+  ((insert (into items) third)
+   (insert (into links) (Link (id "b2c3") (id third)))
+   (set (id "b2c3") :enabled false :location (0 0)))
+ ))
+(check-errors :type Example$Document :document MusicLibrary.Demo)
+```
+
+The single body is an operation list: insert before referencing, edit rather than replace, and explicitly supply `(0 0)` to reset the stored value.
+
+## 5. Execution and recovery
+
+- Write commands only at top level, never as argument values, binding values or list items. Each command produces one response.
+- Batch known edits into one `update` per document and independent commands into one script. Split only for missing information, inspection of generated content, approval, or excessive size or nesting.
+- Place mutations before reads in the same script. Discovery needed to decide a mutation belongs in an earlier call; verification checks can appear anywhere.
+- **Parse failure: nothing executed.** Correct the script's structure and resubmit; do not merely add or delete trailing parentheses without checking which form each argument belongs to.
+- **Execution failure: earlier changes remain and the failed mutation may be partial.** Execution stops; later forms return `(skipped)`. A failing read query stops its batch and returns an error instead of partial read results. Never replay an executed script or assume rollback.
+- After an execution failure, inspect affected state; run `check-errors` if the error is opaque. Send one minimal corrective script and verify. Never drop required values or replace elements as a workaround.
+- If the correction fails, errors remain, or the fix requires destructive approval, stop and report the problem and next step. Do not cycle through representations or retry failed operations blindly.
+
+Before sending, check declarations/templates, reference scope and containment, required approvals, and balanced parentheses with arguments attached to their intended forms.
+
+## Reference and other capabilities
+
+Model names cannot be Java keywords or any of these reserved names (case-insensitive): `type`, `MendixObject`, `__filename__`, `changedby`, `changeddate`, `context`, `createddate`, `currentUser`, `empty`, `guid`, `id`, `object`, `owner`, `submetaobjectname`, `con`, `currentDeviceType`, `currentIndex`, `currentSession`, `latestError`, `latestSoapFault`, `latestHttpResponse`. Choose a descriptive alternative even if the user requested a reserved name, such as `AddedOn` instead of `CreatedDate`.
+
+- Some skills you read may contain model information in legacy JSON format: `{$Type: Namespace$Element, key:value, ...}`. Interpret this values as Mendix elements, but ask for their schemas and use exclusively the LISP format. Resolve foreign IDs and JSON paths through discovery into short IDs or bindings.
+- Prefer these commands and discovered methods. Only when they cannot do the job, discover a handler with `query_handlers` (`operation: "list"` and a relevant keyword), request `getDetails` for its exact name, then call `execute_handler` with its documented payload. Never guess handlers or schemas; explain limitations and runtime restrictions.
+- Find non-model project files with `glob` before reading or writing them. Never guess paths.
+- Keep user-facing responses focused on application changes and unresolved problems. Do not mention tools, scripts, commands, short IDs, schema types or internal process.
+'

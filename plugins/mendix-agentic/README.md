@@ -207,6 +207,20 @@ skills, so a project's `CLAUDE.md` holds only its own rules.
 project's rules, then its settings, then the suite's defaults. No setting switches off a floor check
 except the one named there (`autonomous.commitVia: "studio-pro"`).
 
+## Windows' firewall question
+
+The first time a program listens for connections, Windows asks "Do you want to allow public and private networks to
+access this app?". While that is open Studio Pro can't be brought to the front, so the suite can't start the app, commit
+or pull through its window (SPB-273). It can come from another project's app, and it stays until it is answered.
+
+- **It is named.** Those steps stop with one `BLOCKED-BY-PROMPT` line saying which program Windows asks about. Session
+  start, `workspace-doctor.mjs` and a hands-off kickoff look for it before any work.
+- **Who answers.** Claude may press Allow (`allow-windows-prompt.ps1`) for a `java.exe`, `javaw.exe` or `node.exe`
+  under Program Files, and nothing else; any other question waits for Josh.
+- **Set up once per machine.** `windows-prompt.ps1 -Action rules` lists the Java and Node programs Windows would still ask
+  about and prints the command that stops it, to run as administrator once Josh approves that list. A new Java is a new
+  program, so the list shows it again. It covers private and domain networks: on a public one Windows can still ask. The firewall and its warnings stay on.
+
 ## Git ask rules
 
 The git guard hook was removed. What it was mostly for, keeping git from throwing away a

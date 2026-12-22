@@ -41,6 +41,10 @@ before relying on it.
 
 - **Open, close, run:** `powershell -File <scripts>/open-app.ps1` (also starts the model
   service), `close-app.ps1`, `run-app.ps1 -Action start|stop`.
+- **A Windows firewall question on the screen:** `powershell -File <scripts>/windows-prompt.ps1 -Action check|rules|set-up`
+  and `allow-windows-prompt.ps1`. `check` says whether one is open; the second presses Allow, only for Java or Node under
+  Program Files; `rules` lists what
+  Windows would still ask about; `set-up` stops those questions, once per machine, after Josh approves that exact list.
 - **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. The connection can't
   read or write layouts at all.
 - **Security:** `node <scripts>/security.mjs level|module-role|user-role|user-role-modules|page-access|show …`

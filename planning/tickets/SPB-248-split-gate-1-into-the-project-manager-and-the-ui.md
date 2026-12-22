@@ -2,7 +2,7 @@
 id: SPB-248
 title: Split Gate 1 into the Project Manager and the UI/UX Designer
 type: story
-status: backlog
+status: in-review
 priority: P2
 epic: SPB-247
 estimate: L
@@ -21,15 +21,15 @@ record and approval. See SPB-247 for the roles and what is decided.
 
 ## Acceptance criteria
 
-- [ ] The Project Manager's page carries the bug-or-feature label, summary, plain-language acceptance criteria and questions, and no designs.
-- [ ] When the work changes a screen, the design level is still asked in chat, before the Project Manager's page.
-- [ ] Both pages offer approval together with the answers; a page comes back only when an answer changes the work or Josh asks for a redraw.
-- [ ] The Designer starts only after the Project Manager is approved, has its own page and rounds, and is skipped with one line when no screen changes.
+- [x] The Project Manager's page carries the bug-or-feature label, summary, plain-language acceptance criteria and questions, and no designs.
+- [x] When the work changes a screen, the design level is still asked in chat, before the Project Manager's page.
+- [x] Both pages offer approval together with the answers; a page comes back only when an answer changes the work or Josh asks for a redraw.
+- [x] The Designer starts only after the Project Manager is approved, has its own page and rounds, and is skipped with one line when no screen changes.
 - [ ] The Project Manager's record says whether a screen changes. When it does, or doesn't say, model writes are refused until the design is approved too (tested).
-- [ ] Reopening the Project Manager after approval voids the design approval as well (tested).
-- [ ] Neither page offers auto-approve.
-- [ ] Design levels 3 and 4 (`design-options`) deliver to the Designer's page.
-- [ ] A hands-off run still works on its one plan approval, with no design page.
+- [x] Reopening the Project Manager after approval voids the design approval as well (tested).
+- [x] Neither page offers auto-approve.
+- [x] Design levels 3 and 4 (`design-options`) deliver to the Designer's page.
+- [x] A hands-off run still works on its one plan approval, with no design page.
 
 ## Notes
 
@@ -68,3 +68,14 @@ Drafts in `planning/drafts/roles/`: `roles.md` (seven skill descriptions), `core
 demo by QA; approve in the same reply as the answers; this approval covers SPB-248 to SPB-250, then proof before release. The Project Manager sample page still
 shows the design-level question and auto-approve; the build follows these answers, not the sample.
 The builder today refuses an approval while a question is open: change it to record the answers and the approval together.
+
+## Evidence (2026-12-22, branch `roles`, not merged or released)
+
+- Proof page: `planning/reviews/spb-248-proof.html`. Full run at 6048e3ab: suite 1264 passed, 1 failed, 8 skipped of 1273; starter 19 of 19; tools 66 of 66. The failure
+  (a capital letter in `screen-demo.test.mjs`) was fixed after and that file passes. The 7 skipped browser tests passed separately in headless Chrome (`role-pages` 30 of 30). The other skip waits for the personal skill's rename (SPB-251).
+- Reviewed by two fresh no-context agents (code; instruction texts): 26 findings. All fixed except: ordinary connection writes in a session Josh drives aren't refused (his call, on the
+  proof page), and `screenChanges` or other fields hand-edited after approval aren't detected (left: the same trust as any hand edit before).
+- Pages: `role-pages.test.mjs`; samples `planning/reviews/spb-248-final-*.html`. Approval order, reopening and refusals: `roles.test.mjs` and the walk in `planning/reviews/spb-248-evidence/walk.txt`.
+- Design level in chat, one-reply approval, skipping the Designer, design-options: skill texts, checked by `project-manager-core` and `design-options` tests. Not tried on a real ticket.
+- Hands-off run: its approval hook, `gate.mjs`, commit and merge checks are tested; no full run was made.
+- **Unticked:** the refusal works in the suite's model scripts and `gate.mjs`, but not for ordinary writes over the connection when Josh drives (true before this work too). Waiting for his answer.

@@ -1,0 +1,24 @@
+1. Project Manager's page, first round
+   page: passed  5 acceptance criteria, 1 open question(s), round 1, approval offered | passed  page written
+   may the build start? REFUSED: the Project Manager's summary for DEMO-12 isn't approved yet
+2. Designer tried before that page is approved
+   page: failed  the Designer starts only once the Project Manager is approved: the Project Manager's summary for DEMO-12 isn't approved yet
+3. Josh answers and approves in one reply
+   page: passed  5 acceptance criteria, 0 open question(s), round 1, approved | passed  page written
+   may the build start? REFUSED: this work changes a screen, and the design for DEMO-12 isn't approved yet
+4. Designer's page, first round
+   page: passed  2 design(s), 0 open question(s), round 1, approval offered | passed  page written
+   may the build start? REFUSED: this work changes a screen, and the design for DEMO-12 isn't approved yet
+5. Josh picks design A and approves
+   page: passed  1 design(s), 0 open question(s), round 1, approved | passed  page written
+   may the build start? REFUSED: Josh has approved the work on DEMO-12, but there's no plan for it in work/plans yet
+6. The plan is written
+   may the build start? ok: the Developer may start for DEMO-12 (approved 2026-12-22T21:00:00Z)
+7. The Project Manager is reopened and approved again
+   may the build start? REFUSED: the design for DEMO-12 was drawn for round 1 of the Project Manager's summary, which is now on round 2, so its approval no longer counts
+8. The Designer's page is looked at again for round 2
+   may the build start? ok: the Developer may start for DEMO-12 (approved 2026-12-22T21:00:00Z)
+9. Only an old Gate 1 record, not approved
+   may the build start? REFUSED: the old Gate 1 page for DEMO-12 isn't approved yet. Gate 1 is now two roles: carry on with mendix-agentic:project-manager, which writes work/project-manager/DEMO-12.json from it, then mendix-agentic:ui-ux-designer when a screen changes
+10. The old record approved with auto-approve
+   may the build start? ok: the Developer may start for DEMO-12 (approved 2026-12-22T21:00:00Z)

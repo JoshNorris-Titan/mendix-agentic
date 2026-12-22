@@ -85,10 +85,10 @@ function Assert-Front($p) {
     [W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 600
     # check before the Esc, so a refused switch can't send it to another app (or another Studio Pro)
     $fgPid = Get-ForegroundPid
-    if ($fgPid -ne $p.Id) { throw 'Studio Pro for the app is not in the foreground; not acting' }
+    if ($fgPid -ne $p.Id) { throw (Get-NotInFrontReason 'Studio Pro for the app') }
     Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
   }
-  if ($fgPid -ne $p.Id) { throw 'Studio Pro for the app is not in the foreground; not acting' }
+  if ($fgPid -ne $p.Id) { throw (Get-NotInFrontReason 'Studio Pro for the app') }
 }
 function Click-El($p, $e, [switch]$Double) {
   Assert-Front $p

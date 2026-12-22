@@ -10,13 +10,21 @@
 param([string]$App, [Parameter(Mandatory)][ValidateSet('start', 'stop')][string]$Action,
       [int]$TimeoutSec = 300, [int]$Port = 0)
 $ErrorActionPreference = 'Stop'
+$pressed = ''   # what this run has already pressed, for a later failure's message (Front)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'run-app-ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
 if (-not $a) { throw "This workspace's app is '$($cfg.app)', not '$App'" }
-function Fail([string]$msg) { Write-Output "FAILED: $msg"; exit 1 }
+# written past the pipeline: Test-StopEnabled is called inside conditions, which swallow a function's output, so every
+# failure in it used to end the script without a word (SPB-273)
+function Fail([string]$msg) {
+  [Console]::Out.WriteLine("FAILED: $msg")
+  # Stop was pressed and the app is gone, though it couldn't be confirmed: its address mustn't be used by a later step
+  if ($pressed -and -not (& $listening)) { $null = Clear-AppUrl }
+  exit 1
+}
 
 # the Studio Pro that holds this app's lock
 $holder = try { (Get-Content -LiteralPath "$($a.mpr).lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
@@ -70,7 +78,7 @@ $others = { param([int]$tries = $UiaTries)
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
 # The Run menu only lists its items while Studio Pro is in front (seen in testing: "Run > Stop not found" and "Run > Run Locally
 # not found" both went away once it was brought forward), so every look at the menu brings it to the front first.
-function Front { try { Assert-Front $sp } catch { Fail "couldn't bring Studio Pro to the front: $($_.Exception.Message)" } }
+function Front { try { Assert-Front $sp } catch { Fail "couldn't bring Studio Pro to the front: $($_.Exception.Message)$pressed" } }
 # A query Studio Pro doesn't answer ends in FAILED: with Find-Uia's message ($tries per query; the wait loop passes 1).
 # After a timeout the menu isn't collapsed (that would wait out another timeout) and nothing more is asked of it.
 function Test-StopEnabled([int]$tries = $UiaTries) {
@@ -98,6 +106,9 @@ if ($Action -eq 'start') {
   if (& $listening) { Fail "this app is already listening on port $((Get-AppPorts) -join ', '); stop it first" }
   if (Test-StopEnabled) { Fail "the app is already running or starting (Run > Stop is enabled); stop it first" }
   Clear-AppUrl
+  # a Java Windows hasn't been told about brings its question up as the app starts; said before, not found after (SPB-273)
+  $ask = try { @(Get-ProgramsThatAsk | Where-Object { $_ -like '*\java*.exe' }) } catch { @() }
+  if ($ask.Count) { "note: Windows may ask about Java as the app starts (no firewall rule yet for $($ask -join '; ')); windows-prompt.ps1 -Action rules lists them for Josh" }
   Front
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
@@ -108,6 +119,7 @@ if ($Action -eq 'start') {
   }
   Front
   try { Open-Menu $sp.Id 'Run' 'Stop' } catch { Fail "couldn't press Run > Stop: $($_.Exception.Message)" }
+  $pressed = " Run > Stop had already been pressed, so the app may be down: once Studio Pro can come to the front, -Action stop again says whether it is."
 }
 
 $t0 = Get-Date; $uiaMissed = 0
@@ -134,7 +146,10 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
         # where the app answered: a run configuration on another port than 8080 was otherwise looked for on 8080 (SPB-076)
         try { New-Item -ItemType Directory -Force (Split-Path -Parent $appUrlFile) | Out-Null
               [IO.File]::WriteAllText($appUrlFile, "$url`n") } catch { "warn: couldn't write .claude\state\app-url: $($_.Exception.Message)" }
-        "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0
+        "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"
+        # the app starting is when Windows asks about its Java; left open, the question stops the next step (SPB-273)
+        $q = try { Get-WindowsPrompt } catch { $null }; if ($q) { "note: the app is running, so don't start it again. A Windows question is open on the screen$(if ($q.Program) { " about $($q.Program)" }) and would stop the next step in Studio Pro. $(Get-PromptNext $q)" }
+        exit 0
       }
     }
   } elseif (-not $missedNow -and ((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec -and -not (& $listening) -and -not (Test-StopEnabled 1)) { Clear-AppUrl; "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }

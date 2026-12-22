@@ -118,6 +118,14 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   start is QA's whole-app error check (`qa-tester` step 1), done once at QA. A start
   that fails is a red QA result. The summary lists the clicks for Josh to try where the project's
   rules ask for that.
+- **A Windows question on the screen.** `BLOCKED-BY-PROMPT` from any script means Windows is asking
+  something ("Do you want to allow public and private networks to access this app?") and Studio Pro
+  can't be brought to the front until it is answered. The line says what had been done, where the
+  script knows; otherwise look before repeating a step of several parts. When the line gives a command
+  (`allow-windows-prompt.ps1`: the question is about Java or Node), run it once, then carry on with the
+  step. A `note:` about a question after `started:` means the app is up: run the command, don't start again. When it gives none, or that command fails, park with the line as the reason: don't press,
+  close or work round the question, and don't keep retrying. Never close another project's app or
+  Studio Pro over it.
 - **What the unit tests cost.** A logic change's QA needs a clean unit-test run after the review
   (`gate-result.mjs`), and the tests run against a running app built from the change: they use
   that same start, so a run never starts the app twice for them, but a fix made after they ran

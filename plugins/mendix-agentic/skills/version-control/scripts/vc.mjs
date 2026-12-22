@@ -104,10 +104,10 @@ const sp = (...args) => {
   }
 };
 // Before announcing a step that goes through Studio Pro's window: with no desktop (Remote Desktop closed or dropped) its
-// menus can't open, so refuse while nothing has been done. Other failures are left to the step itself.
+// menus can't open, and a Windows question on the screen keeps the front, so refuse while nothing has been done. Other failures are left to the step itself.
 const needDesktop = () => {
   const r = sp("-Step", "check");
-  if (r.failed && /\bDISCONNECTED:/.test(r.failed)) refuse(`${r.failed.replace(/^FAILED:\s*/, "")}. Nothing was committed, pulled or pushed`);
+  if (r.failed && /\b(DISCONNECTED|BLOCKED-BY-PROMPT):/.test(r.failed)) refuse(`${r.failed.replace(/^FAILED:\s*/, "")}. Nothing was committed, pulled or pushed`);
 };
 // Studio Pro's connection's own commit and push (11.17 on), or null (11.12, 11.15: its window). The same answers as sp():
 // a line on success, { failed } with Studio Pro's words otherwise. A call that timed out says "didn't finish", so the

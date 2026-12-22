@@ -34,3 +34,4 @@ The newest release on 2026-12-22, and long-term support, so it is where projects
 - `mx check` rejects bad option combinations and drops `-p` later. Check `mx-check.mjs`.
 - Studio Pro's terminal connects Claude Code to the open app by itself. Check it doesn't clash with the suite's own connection.
 - **Warning for projects:** client certificate sign-in is broken in 11.17.0, 11.17.1 and 11.18.0, and Mendix says not to upgrade apps that use it. Put this in the version's row.
+- From the files (`planning/reviews/spb-253-prep/findings.md`): nanoflow, rule and authentication are new writable types. A read's shapes are called `stored-element-shapes`, where 11.17 said `element-shapes`: check `lib/lisp.mjs` and `lib/mcp.mjs` first. The guide no longer mentions `rename`. `mx module-import`'s exit codes changed meaning.

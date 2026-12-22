@@ -39,7 +39,7 @@ connection can't set a retrieve's range, for example, and no suite change fixes 
 
 ### What is wrong today (read from the code at 2.42.0)
 
-1. **Version facts are scattered and disagree.** At least nine places decide by version: `connectionKind`,
+1. **Version facts are scattered and disagree.** Eleven decisions in ten files go by version (list in `planning/reviews/spb-253-prep/findings.md`), among them: `connectionKind`,
    `writesSaveThemselves`, `errorCheckShape` (`hooks/lib.mjs`), `SIDE_BY_SIDE_VERSIONS` (`launch.mjs`), `versionCaps`
    (`access-rules-core.mjs`), `MIN_VERSION` (`vc-connection.mjs`), `PROVEN_VERSIONS` (`autonomous/scripts/config.mjs`),
    `SAVES_ON_EDIT` (`checkout.mjs`), and the checks in `mf-build.mjs` and `style-reach.mjs`.
@@ -81,3 +81,4 @@ One table of facts, one command that proves a version, then the versions in grou
   answer at `https://artifacts.rnd.mendix.com/modelers/Mendix-<version>-Setup.exe`, about 0.7 GB each. studio-box-1 refused the sign-in from here.
 - **Release-note items to watch** are in the ticket for each version. They come from a summary of Mendix's notes: check the page before relying on one.
 - Sources: https://docs.mendix.com/releasenotes/studio-pro/11/ and https://docs.mendix.com/releasenotes/studio-pro/lts-mts/
+- **Prep done 2026-12-22, read-only** (`planning/reviews/spb-253-prep/findings.md`): the versions compared from their own files, and the suite's answer for each of the 16. Nothing in it is proof; SPB-256 is.

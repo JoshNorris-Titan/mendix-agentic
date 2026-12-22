@@ -24,6 +24,8 @@
 //               and whether trustWorkspace opts it out: its own false, or a proof copy (the throwaway, a *-proof
 //               copy) with it unset (SPB-115). Opted out but still trusted warns (the suite never takes trust
 //               away); not trusted yet is shown, not warned, since kickoff trusts it before a hands-off run
+//   Windows     a Windows question open on the screen, which stops the suite driving Studio Pro (warned), and installed
+//               Java or Node programs Windows would still ask about (shown); windows-prompt.ps1, SPB-273
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
@@ -37,6 +39,7 @@ import { pathToFileURL } from "node:url";
 import { proveApp, mprPath, portOwner, NETSH_SLOW_MS } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
 import { execFileSync } from "node:child_process";
+import { checkPrompt } from "../../../lib/windows-prompt.mjs";
 
 // The ports a locally run Mendix app takes by default (app 8080, admin 8090); a connection or
 // review port on one of these collides the first time the app runs.
@@ -233,6 +236,13 @@ export function doctor(root, project, { localAppData = process.env.LOCALAPPDATA,
   return { lines, bad, checkoutDir };
 }
 
+// The Windows section's lines, [kind, text] as trustLines; c: checkPrompt's answer
+export function promptLines(c) {
+  const out = c.blocked ? [["warn", c.blocked]] : c.error ? [["info", `couldn't look for an open Windows question: ${c.error}`]] : [["ok", "no Windows question is open on the screen"]];
+  if (c.note) out.push(["info", c.note]);
+  return out;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const root = findWorkspace();
   if (!root) {
@@ -243,12 +253,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const r = doctor(root, project);
   console.log(`# ${project.name || root}`);
   for (const l of r.lines) console.log(l);
+  console.log("== Windows ==");
+  let bad = r.bad;
+  for (const [kind, t] of promptLines(checkPrompt())) { console.log(`  ${{ ok: "ok   ", warn: "WARN ", info: "--   " }[kind]} ${t}`); if (kind === "warn") bad++; }
   console.log("== app ==");
   project.checkoutDir = r.checkoutDir;
   // the listener table can take ~25 s on studio-box (SPB-096); a check Josh runs can wait for it
   const proof = await proveApp(project, { owner: (port) => portOwner(port, undefined, NETSH_SLOW_MS) });
   for (const l of proof.lines) console.log(`  ${l}`);
-  let bad = r.bad;
   if (proof.status === "wrong") bad++;
   console.log(bad ? `${bad} warning(s).` : "All clear.");
   process.exit(bad ? 1 : 0);

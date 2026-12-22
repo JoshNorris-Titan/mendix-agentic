@@ -2,7 +2,7 @@
 id: SPB-249
 title: Rename Gates 2 to 6 to their roles
 type: story
-status: backlog
+status: in-review
 priority: P2
 epic: SPB-247
 estimate: L
@@ -21,14 +21,14 @@ Renames plan, build, review, prove and summary to `solution-architect`, `develop
 
 ## Acceptance criteria
 
-- [ ] The five skills carry the new names, and session start, the core rules, README, messages and pages use role names.
-- [ ] The plan copies the approved acceptance criteria in unchanged, and QA reports a result against each one.
-- [ ] The demo is recorded by QA, not at the end of review.
-- [ ] `gate-result.mjs` and `gate.mjs` take role names in place of numbers.
-- [ ] Auto-approve is gone from every skill, page, message and test. The plan and the review-level pick always stop in a session Josh drives.
-- [ ] Leaving out the plan stop (`workflow.skip`) still works.
-- [ ] A search of the live plugin files finds no numbered gates except in the changelogs and the old-name handling of SPB-250.
-- [ ] Both plugins' tests pass.
+- [x] The five skills carry the new names, and session start, the core rules, README, messages and pages use role names.
+- [x] The plan copies the approved acceptance criteria in unchanged, and QA reports a result against each one.
+- [x] The demo is recorded by QA, not at the end of review.
+- [x] `gate-result.mjs` and `gate.mjs` take role names in place of numbers.
+- [x] Auto-approve is gone from every skill, page, message and test. The plan and the review-level pick always stop in a session Josh drives.
+- [x] Leaving out the plan stop (`workflow.skip`) still works.
+- [x] A search of the live plugin files finds no numbered gates except in the changelogs and the old-name handling of SPB-250.
+- [x] Both plugins' tests pass.
 
 ## Notes
 
@@ -49,3 +49,13 @@ Renames plan, build, review, prove and summary to `solution-architect`, `develop
 - **Tests:** `gate-2-plan` 44, `six-gates` 44, `unit-gate` 29, `reviewer` 15, `instruction-texts` 14, `core` and `settings` 8 each.
 - **Starter:** 15 files plus `starter-workspace.test.mjs`, mostly one or two mentions each.
 - Search pattern used: `gate[- ]?[0-9]|gate[0-9]|six gates|g1-`, ignoring case. Leave out `.claude/worktrees`: five old copies there swamp the results.
+
+## Evidence (2026-12-22, branch `roles`, not merged or released)
+
+- Proof page: `planning/reviews/spb-248-proof.html`. Full run at 6048e3ab: suite 1264 passed, 1 failed, 8 skipped of 1273; starter 19 of 19; tools 66 of 66. The failure
+  (a capital letter in `screen-demo.test.mjs`) was fixed after and that file passes. The 7 skipped browser tests passed separately in headless Chrome (`role-pages` 30 of 30). The other skip waits for the personal skill's rename (SPB-251).
+- Reviewed by two fresh no-context agents (code; instruction texts): 26 findings. All fixed except: ordinary connection writes in a session Josh drives aren't refused (his call, on the
+  proof page), and `screenChanges` or other fields hand-edited after approval aren't detected (left: the same trust as any hand edit before).
+- Names, criteria copied into the plan, QA's result per criterion, demo in QA, no auto-approve, plan skip: `roles`, `solution-architect`, `settings`, `core`, `project-manager-core` tests.
+- Leftover names: `roles.test.mjs` "no numbered gate is left" scans the suite with an allow-list; `starter-workspace.test.mjs` scans the starter.
+- A small change's plan now stops too (it could skip the stop before). When Josh drives, only the plan's existence is checked by code, as before.

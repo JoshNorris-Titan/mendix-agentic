@@ -1,0 +1,17 @@
+Constants$Constant rw
+CustomIcons$CustomIconCollection ro
+DataTransformers$DataTransformer rw
+DatabaseConnector$DatabaseConnection rw
+DomainModels$DomainModel rw
+DomainModels$ViewEntitySourceDocument rw
+Enumerations$Enumeration rw
+Images$ImageCollection ro
+JavaActions$JavaAction ro
+JavaScriptActions$JavaScriptAction rw
+JsonStructures$JsonStructure rw
+Menus$MenuDocument rw
+Microflows$Microflow rw
+Navigation$NavigationDocument rw
+Pages$Page rw
+RegularExpressions$RegularExpression ro
+Workflows$Workflow rw

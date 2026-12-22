@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-273 Gate 1: a Windows question stops the work</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>A Windows question on the screen no longer stops the work without saying why</h1><div class="tag">SPB-273 · Bug · Gate 1</div>
+
+<section><h2>What goes wrong today</h2>
+<p>Windows sometimes asks "Do you want to allow public and private networks to access this app?" and waits for an answer. While that question is open, Claude can't start your app to test a finished change. The attempt fails without giving any reason. On Titan Time today that led to three tries and you being told the wrong cause.</p>
+<p>The question can come from a different project's app, so one unanswered question can hold up every project on that machine.</p></section>
+
+<section><h2>What will be different</h2>
+<ul>
+<li><b>You get the real reason the first time.</b> If something is in the way, the message says what it is and what it's asking. Every other failure at this step that is silent today gets its message back too.</li>
+<li><b>It's found before the work starts,</b> not when a finished change is waiting to be tested.</li>
+<li><b>Work running without you doesn't keep retrying.</b> It sets that ticket aside with the reason and tells you.</li>
+<li><b>The question should rarely appear,</b> if you choose that below.</li>
+</ul>
+<p>Your firewall and its warnings stay on, and no other project's app gets closed to clear the way.</p>
+<p><b>Where this differs from the handoff:</b> it suggested leaving prevention until later. I'd do it in the same piece of work, because better messages alone would still leave you with a stopped machine.</p></section>
+
+<section><h2>1. Should we stop the question from appearing?</h2>
+<p>This means telling Windows ahead of time that the Java your apps run on is allowed. An update to Java can bring the question back, so the check would also notice a new Java and tell you.</p>
+<label><input type="radio" name="q1" value="Yes: set it up once per machine, after I approve the list" checked> Yes. Set it up once per machine, after you approve the exact list <i>(recommended: it's the only option that removes the cause)</i></label>
+<label><input type="radio" name="q1" value="No: better messages and the early check only"> No. Only the better messages and the early check</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. If the question still appears, who answers it?</h2>
+<p>The handoff says Claude must never answer it. On December 9 you told me to press Allow and never ask you about it again. I need to know which one holds.</p>
+<label><input type="radio" name="q2" value="Claude presses Allow for Java and Node only; anything else waits for me" checked> Claude presses Allow when it's for Java or Node, the two programs your apps run on. Anything else waits for you <i>(recommended: it keeps to what you said in December, and limits it to programs we know)</i></label>
+<label><input type="radio" name="q2" value="Always wait for me"> Always wait for you. Work on that machine stops until you answer, and this replaces your December instruction</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it (it waits for you until that's decided)</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" aria-label="Anything else" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok" role="status"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector('input[name='+n+']:checked').value;
+const t='SPB-273 Gate 1: approved with these answers\n1. Stop the question appearing: '+g('q1')+'\n2. Who answers it: '+g('q2')+'\nNotes: '+(document.getElementById('notes').value||'-');
+const ok=document.getElementById('ok');
+try{await navigator.clipboard.writeText(t);ok.textContent='Copied'}catch(e){
+const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+const done=document.execCommand('copy');a.remove();ok.textContent=done?'Copied':t}};
+</script></body></html>

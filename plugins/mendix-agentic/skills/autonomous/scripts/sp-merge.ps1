@@ -9,7 +9,8 @@
 #   -Step commit -Message <m>     Version Control > Commit, Commit and Push
 #   -Step commit -Message <m> -Local   the same window's arrow > Commit locally: committed here, nothing pushed, also
 #                                 when the server is ahead (SPB-047; vc.mjs only)
-#   -Step check                   presses nothing: "ready", or fails when Studio Pro's session has no desktop (vc.mjs)
+#   -Step check                   presses nothing: "ready", or fails when Studio Pro's session has no desktop or a
+#                                 Windows question is open on the screen (vc.mjs)
 #   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed"
 # -Combine Rebase|Merge (with -Mpr) on commit or pull: when the server has moved on, Studio Pro combines its work
 #   with this branch's that way and a commit's result is pushed (a pull's isn't, below): the Commit window's Commit and combine, or the Pull window's
@@ -33,7 +34,7 @@ if ($Local -and -not $Mpr) { Fail '-Local is only for vc.mjs (-Mpr)' }
 $p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 # these steps start from a menu, so say at once when there's no desktop, not after a minute of retries. abort and conclude
 # press buttons already showing, which may work without one: they are tried, so a park doesn't leave a merge open untried
-if ($Step -notin 'abort', 'conclude') { try { Assert-DesktopConnected $p } catch { Fail $_.Exception.Message } }
+if ($Step -notin 'abort', 'conclude') { try { Assert-DesktopConnected $p; Assert-NoWindowsPrompt } catch { Fail $_.Exception.Message } }
 function Expect([string[]]$names, [int]$seconds) {
   $d = Wait-Dialog $p { (Read-Uia $_ Name) -in $names -or (Read-Uia $_ Name) -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }

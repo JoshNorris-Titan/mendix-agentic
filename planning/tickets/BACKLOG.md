@@ -3,14 +3,15 @@
 
 # Backlog
 
-_271 tickets, 26 open._
+_272 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 25 |
+| backlog | 22 |
 | in-progress | 1 |
+| in-review | 4 |
 | done | 207 |
 | cancelled | 38 |
 
@@ -18,7 +19,11 @@ _271 tickets, 26 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
+| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | in-review | P2 | L |
+| [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | in-review | P2 | L |
+| [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | in-review | P2 | M |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
+| [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -112,9 +117,9 @@ _backlog · 0/5 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | backlog | P2 | L |
-| [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | backlog | P2 | L |
-| [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | backlog | P2 | M |
+| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | in-review | P2 | L |
+| [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | in-review | P2 | L |
+| [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | in-review | P2 | M |
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | backlog | P2 | M |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | backlog | P2 | M |
 
@@ -349,6 +354,7 @@ _backlog · 0/9 done_
 | [SPB-244](SPB-244-gate-5-s-11-12-x-fallback-checks-the-whole-app-w.md) | Gate 5's 11.12.x fallback checks the whole app with mx-check.mjs | story | cancelled | P3 |  |
 | [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | cancelled | P3 |  |
 | [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
+| [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
 
 ## Closed
 
