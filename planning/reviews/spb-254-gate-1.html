@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-254 Gate 1: one answer per Studio Pro version</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Claude gives one consistent answer about what each Studio Pro version can do</h1><div class="tag">SPB-254 · Feature, mostly behind the scenes · Gate 1 · first step of SPB-253</div>
+
+<section><h2>What goes wrong today</h2>
+<p>What Claude does in an app depends on its Studio Pro version. That knowledge is spread over eleven separate decisions, and they don't agree about versions nobody has tried.</p>
+<ul>
+<li><b>Some things are switched on without proof.</b> On 11.18, Claude would commit your work straight through Studio Pro, though that has never been tried there.</li>
+<li><b>Some things are switched off without a reason.</b> On 11.17.1, a small update to a version that works, every change to who can see what becomes a job for you.</li>
+<li><b>One warning goes missing.</b> On the newest 11.12 updates, Claude isn't sure whether edits are saved as it makes them, but doesn't tell you so.</li>
+</ul></section>
+
+<section><h2>What will be different</h2>
+<ul>
+<li><b>On the four versions already proven, your projects work as they do now.</b> The one difference: on 11.12.6, a warning about unsaved work that was wrong there goes away.</li>
+<li><b>On any other version, Claude takes the careful route</b> everywhere, and tells you once, at the start, that the version hasn't been proven.</li>
+<li><b>Adding a version becomes one small step.</b> That makes the other twelve practical.</li>
+</ul>
+<p>This step doesn't make any new version work. It is the groundwork, and the tests of each version come after it.</p>
+<p><b>What changed since the plan:</b> I compared all 16 versions from their own files. 11.16 was the big unknown, and it looks like it works the same way as 11.15, so the later steps should be no larger than planned. That still has to be proven by running it.</p></section>
+
+<section><h2>1. What should Claude do on a version nobody has proven?</h2>
+<p>Small updates can matter: between 11.12.2 and 11.12.6, both saving and access changes started working differently.</p>
+<label><input type="radio" name="q1" value="Stay careful until that exact version is proven" checked> Stay careful until that exact version is proven <i>(recommended: guessing wrong could lose work, and proving a version will soon be one command)</i></label>
+<label><input type="radio" name="q1" value="Treat it like the closest proven version, with a warning"> Treat it like the closest proven version, with a warning</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. What about things already switched on for 11.17.1 and 11.18?</h2>
+<p>Committing straight through Studio Pro and updating Marketplace modules are on for both today, without proof. None of the five projects on this machine uses either version. I can't see Brookfield or DataConnect from here.</p>
+<label><input type="radio" name="q2" value="Turn them off until proven; commits use the older route" checked> Turn them off until each version is proven. Commits still work, by the older route; module updates wait <i>(recommended: the same rule for everything)</i></label>
+<label><input type="radio" name="q2" value="Leave them on"> Leave them on</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. When should this be built?</h2>
+<p>Two other pieces of work are changing the suite now: the Windows question fix (SPB-273) and the new role names (SPB-248).</p>
+<label><input type="radio" name="q3" value="After SPB-273 is out, and before the role names ship" checked> After the Windows question fix is out, and before the role names ship <i>(recommended: this is the smaller change and mostly touches different parts)</i></label>
+<label><input type="radio" name="q3" value="After the role names ship"> After the role names ship</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" aria-label="Anything else" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok" role="status"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector('input[name='+n+']:checked').value;
+const t='SPB-254 Gate 1: approved with these answers\n1. On an unproven version: '+g('q1')+'\n2. Already on for 11.17.1 and 11.18: '+g('q2')+'\n3. When: '+g('q3')+'\nNotes: '+(document.getElementById('notes').value||'-');
+const ok=document.getElementById('ok');
+try{await navigator.clipboard.writeText(t);ok.textContent='Copied'}catch(e){
+const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+const done=document.execCommand('copy');a.remove();ok.textContent=done?'Copied':t}};
+</script></body></html>

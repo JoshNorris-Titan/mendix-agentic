@@ -35,3 +35,4 @@ every month, that has to be one command with a pass or fail per job.
 - Commit, merge, convert, private value and save drive Studio Pro's windows through `uia.ps1`, so they are the likeliest to break between versions. Take a screenshot on failure.
 - The hands-off ticket run is a separate, longer part. Every version gets it before hands-off is switched on for it.
 - It lives in `planning/tools/`; projects don't need it.
+- `planning/reviews/spb-253-prep/findings.md`, sections 1 and 2, say what to expect from each version (kind of connection, error-check form, document types). A run that disagrees is a finding.
