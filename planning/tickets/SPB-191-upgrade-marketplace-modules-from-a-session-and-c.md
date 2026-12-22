@@ -81,3 +81,6 @@ Without it, module updates stay a by-hand job in Studio Pro, and changes a proje
   - Found on DataWidgets 3.5.0 to 3.11.11: conflicts on **files** too (9 widget packages), whose menu says "Resolve conflict using New". A widget the project already updated past the module's keeps its newer version.
   - Found: Studio Pro rewrites the comments in action files on every run, so only imports and the marked code sections count as a project change.
   - Found: `finish` refused to commit while two files were still unresolved, so the check does its job.
+  - Final code, same copy: DataWidgets 3.5.0 to 3.11.11 (10 conflicts, 30 widget errors, then 0; fc567e47), Administration again (8 conflicts; page and style kept; d2dae99e), WebActions 2.11.0 to 2.11.2 with a script file the project had changed kept (it stopped once with "reopen and run again", and went on from there to 0 errors).
+  - Cause of the half-read lists: a Studio Pro 11.17.0 fault (stack trace read on screen): the Changes list refreshes after each answer and loses its accessibility data. Conflicted files all count as equal there. So files are answered in one go.
+  - Forced failures: stopped half way four times, once by Studio Pro's own "Oops!"; `cancel` gave 0 changed files each time.
