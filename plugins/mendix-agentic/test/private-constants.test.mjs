@@ -487,7 +487,7 @@ test("commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio
     fs.mkdirSync(path.join(state, "tickets"), { recursive: true });
     fs.writeFileSync(path.join(state, "current-ticket"), "T-1");
     fs.writeFileSync(path.join(state, "tickets", "T-1.json"), JSON.stringify({ side: [] }));
-    fs.writeFileSync(path.join(state, "tickets", "T-1-gates.json"), JSON.stringify({ version: 2, 4: "green", 5: "green" }));
+    fs.writeFileSync(path.join(state, "tickets", "T-1-gates.json"), JSON.stringify({ version: 3, "code-reviewer": "green", "qa-tester": "green" }));
     const env = { ...w.env, MENDIX_WORKSPACE: w.ws };
     const approvals = pathToFileURL(path.join(PLUGIN, "skills", "autonomous", "scripts", "approvals.mjs")).href;
     const rec = spawnSync("node", ["--input-type=module", "-e", `const a = await import(${JSON.stringify(approvals)}); a.record("T-1", "plan", a.planHash("T-1"), "test");`], { cwd: w.ws, encoding: "utf8", env });

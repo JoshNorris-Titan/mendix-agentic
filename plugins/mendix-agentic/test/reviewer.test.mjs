@@ -201,7 +201,7 @@ test("the Code Reviewer: a review fix that changes logic is re-run in the app be
   assert.match(prove, /^NOT RE-RUN {3}<each review fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
   // the line between logic and wording is drawn once, and names both gates that use it
   const rule = read(PLUGIN, "rules", "logic-or-wording.md");
-  assert.match(rule, /\*\*the Code Reviewer\*\* \(`code-reviewer`, \*Judge the findings\*\)/);
+  assert.match(rule, /\*\*The Code Reviewer\*\* \(`code-reviewer`, \*Judge the findings\*\)/);
   assert.match(rule, /\*\*QA\*\* \(`qa-tester`, step 2\)/);
   for (const w of ["microflow or nanoflow", "a rule", "an expression", "a data source"]) assert.ok(rule.includes(w), w);
 });

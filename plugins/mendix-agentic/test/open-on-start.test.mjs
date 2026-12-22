@@ -158,7 +158,7 @@ test("the app closed at session start: the session is told so, with the launch c
       assert.equal(r.status, 0);
       assert.match(r.stdout, /Demo isn't answering in Studio Pro\. One of two things is true:\n\* If Studio Pro is in fact open with it \(still loading, or busy\), don't launch: Wait until the app answers/, source);
       assert.match(r.stdout, /\n\* Otherwise it is closed\. Don't open it yet: open it only once this session's work needs the app/, source);
-      assert.match(r.stdout, /a Project Manager that has to read the model, or an approved plan that changes it/);
+      assert.match(r.stdout, /a summary that needs the model read, or an approved plan that changes it/);
       assert.match(r.stdout, /run_in_background.*--launch --workspace/s);
       assert.ok(!fs.existsSync(w.lock), `${source}: no launch started`);
       assert.deepEqual(fs.readdirSync(path.join(w.ws, ".claude", "state")), [], `${source}: no note left for a wake-up`);
