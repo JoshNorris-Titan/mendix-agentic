@@ -28,3 +28,11 @@ the old headings. Without this, updating mid-ticket would lose an approval and b
 - [ ] A hands-off run's old gate results are asked for again, never misread as a pass (tested).
 - [ ] Saying "gate 1" to "gate 6" starts the matching role; "gate 1" starts the Project Manager.
 - [ ] Project rules that say "At Gate 4" and so on are still understood, through one old-to-new line in the core.
+
+## Prep (2026-12-22, read-only)
+
+- **Reading order:** the new record if there is one, else `work/gate-1/<TICKET>.json`. An old approval counts only when its `round` is the file's latest, as today.
+- `handTicket` picks the newest record across all folders, so an old ticket's file must not outrank newer work.
+- Every saved approval on studio-box-2 is approved, so the "old and unapproved" case needs a test fixture; no project here has one.
+- **Plan headings that are read:** `What Josh approved at Gate 1`, `Gate 1 page:` and `Auto-approve:`, by the skills and by the reviewer (told to read only the Gate 1 wording, Requirements, Out of scope, Documents and Demo).
+- Renamed skills lose their old slash commands (`/mendix-agentic:gate-2-plan`). Old words work through the new skills' descriptions, so test by saying them in a session, not only by unit test.

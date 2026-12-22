@@ -36,3 +36,24 @@ record and approval. See SPB-247 for the roles and what is decided.
   `setup-begin.mjs`, `hooks/require-approval.mjs`, the step list in `lib/settings.mjs`.
 - The shared Gate 1 wording between the two markers becomes the Project Manager's; `test/gate-1-core.test.mjs` compares it with the
   personal `gate-1` skill, so that test has to follow the rename (SPB-252).
+
+## Prep (2026-12-22, read-only)
+
+**Proposed records** (settle at the start):
+- `work/project-manager/<TICKET>.json` and `.html`: today's shape without designs, plus `criteria` (list), `screenChanges` (true or false) and `designLevel` (1 to 4).
+- `work/ui-ux-designer/<TICKET>.json` and `.html`: the designs, its own `round` and `approval`, and the Project Manager round it was
+  drawn for. A different round means the design approval no longer counts, which covers the "reopening voids it" criterion.
+- The compiled theme and build notes move to the Designer's folder.
+
+**Where approval is read. All of these must learn both folders:**
+- `autonomous/scripts/approvals.mjs`: `gate1Dir`, `gate1Status`, `handGate`, `handTicket` (picks the ticket in progress by newest record),
+  `ticketWork`, and the refusal wording in `ticketWriteGate` and `writeGate`.
+- `autonomous/scripts/setup-begin.mjs` (line 77) keeps its own copy of the "has ticket work started" check. **Safety:** if it or `ticketWork` misses the new
+  folders, a new app's setup approval could stay open after ticket work begins. Test both.
+
+**The page:** split `build-gate1-page.mjs` and `gate1-page-parts.mjs` so both pages share one set of parts. `widget-markup.md` goes to the Designer; its path is
+hard-coded in `workflows/design-options.js` (line 65).
+
+**Tests to change:** `gate-1-page`, `gate-1-core`, `design-options`, `six-gates` (the SPB-057 test), `setup-approval`.
+
+**Other text that names the folder:** `design-options/SKILL.md` and its `workflow-args.md`, `autonomous/reference/tools.md`, and the plan and summary skills (the summary deletes the ticket's files, so it must clear both folders).

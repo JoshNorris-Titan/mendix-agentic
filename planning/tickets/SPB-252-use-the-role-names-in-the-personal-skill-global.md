@@ -31,4 +31,12 @@ get the Project Manager for now. See SPB-247.
 ## Notes
 
 Checked on studio-box-2's titan account only (2026-12-22): the other machines, the personal and merger accounts, and the
-non-Mendix repos haven't been looked at yet. Do the skill rename right after the release, since the suite's test compares the two.
+non-Mendix repos haven't been looked at yet. Rename this machine's copy just before SPB-251's full test run, since the suite's test compares the two; the rest follows the release.
+
+## Prep (2026-12-22, read-only)
+
+- **studio-box-2:** one personal copy, `C:\Users\josh52\.claude\skills\gate-1`. No other account folder exists here. The only repo under `C:\Users\Josh\code` is this one, so there is no non-Mendix repo to update on this machine.
+- **Not reachable from here:** studio-box-1 refused the sign-in from this box; the laptop and merger-box aren't known to it by the names tried (`desktop`, `merger-box`). Do those from the laptop, or have Josh set up access.
+- **Trap:** `gate-1-core.test.mjs` looks for the personal copy only at `skills/gate-1`. After the rename it would find nothing and skip without a word. Point it at `skills/project-manager`, and make a leftover `skills/gate-1` fail.
+- **The personal skill has no design step**, so it becomes the Project Manager alone. Acceptance criteria inside the shared core means those repos get them too.
+- **Mentions to change:** global `CLAUDE.md` (the code review section, 4 lines), `address-comments` 1, `autonomous-session` 2, `github-updates` 1, this repo's `CLAUDE.md` and `planning/PLAN.md`.

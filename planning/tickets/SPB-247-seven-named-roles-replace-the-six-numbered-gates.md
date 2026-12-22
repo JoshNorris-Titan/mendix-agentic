@@ -49,3 +49,11 @@ Proposed by Claude and shown to Josh, who didn't object; confirm at the first ti
 
 - [ ] SPB-248 to SPB-252 are done, or cancelled with a reason.
 - [ ] A visible change on the throwaway runs through all seven roles, stopping only where the table says.
+
+## Prep (2026-12-22, read-only; at suite 2.42.0)
+
+- **Build on a branch, not `main`.** Projects install from `release`, but any other release cut from `main` (SPB-191, SPB-192)
+  would carry a half-finished rename. SPB-248 to SPB-250 go on one branch, merged at SPB-251. Check first how the Stop hook's auto-push treats a branch.
+- **SPB-192 (Studio Pro upgrades) also changes the suite and follows SPB-191.** It doesn't block this, but don't run the two side by side. Josh picks which goes first.
+- **Saved approvals on studio-box-2:** Titan Time 41, Talon Scheduler 22, Ameristar Orion X 2, WebCoQuote 1. All approved, none open. studio-box-1 not checked.
+- Re-check line references at the start: SPB-191 will have moved some.
