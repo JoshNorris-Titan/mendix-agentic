@@ -3,7 +3,7 @@
 
 # Backlog
 
-_271 tickets, 27 open._
+_271 tickets, 26 open._
 
 ## Status
 
@@ -11,15 +11,13 @@ _271 tickets, 27 open._
 | --- | --- |
 | backlog | 25 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 206 |
+| done | 207 |
 | cancelled | 38 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | in-review | P3 | L |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 
 ## Ready to pick up
@@ -296,7 +294,7 @@ _backlog · 0/9 done_
 | [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | cancelled | P3 | S |
 | [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | done | P1 | S |
 | [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | done | P3 | L |
-| [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | in-review | P3 | L |
+| [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | done | P3 | L |
 | [SPB-193](SPB-193-keep-an-automatic-log-of-what-failed-in-each-pro.md) | Keep an automatic log of what failed in each project and use it | story | done | P3 | M |
 | [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | done | P3 | S |
 | [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | done | P3 | S |
@@ -546,6 +544,7 @@ _backlog · 0/9 done_
 | [SPB-189](SPB-189-screen-demo-later-ideas-from-audit-2.md) | screen-demo — later ideas from audit 2 | epic | cancelled | P3 |  |
 | [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | done | P1 | S |
 | [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | done | P3 | L |
+| [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | done | P3 | L |
 | [SPB-193](SPB-193-keep-an-automatic-log-of-what-failed-in-each-pro.md) | Keep an automatic log of what failed in each project and use it | story | done | P3 | M |
 | [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | done | P3 | S |
 | [SPB-195](SPB-195-re-running-setup-mjs-drops-autonomous-settings-i.md) | Re-running setup.mjs drops autonomous settings it doesn't write | bug | done | P3 | S |

@@ -2,7 +2,7 @@
 id: SPB-192
 title: Upgrade an app to a newer Studio Pro version with a list of what still needs a person
 type: story
-status: in-review
+status: done
 priority: P3
 epic: 
 estimate: L
@@ -29,7 +29,7 @@ Split from SPB-191 (Marketplace modules) because each can ship alone. It depends
 - [x] It ends with one page: what was fixed, what still needs a person and where, and which screens to look at
 - [x] The project's settings match the new version (`studioProVersion`, port) and `workspace-doctor.mjs` passes
 - [x] Proven on a proof copy moving from 11.12.6 to 11.17.0, including a forced failure that leaves the original untouched
-- [ ] The docs, changelog and plugin tests cover it, and it ships as a plugin release
+- [x] The docs, changelog and plugin tests cover it, and it ships as a plugin release
 
 ## Notes
 
@@ -58,3 +58,5 @@ Split from SPB-191 (Marketplace modules) because each can ship alone. It depends
   6. `studioProVersion` moved to 11.17.0 and back; `workspace-doctor.mjs` exit 0 with the app open (2 warnings: the branch isn't `main`, and the proof workspace has no git ask rules).
   7. 11.12.6 to 11.17.0 end to end on a fresh Titan Time copy: ready, convert, open, opened, doctor, page, `back` refused while open, `back`: same commit, same settings, 0 changes. Forced failures with the real converter on the throwaway copy, killed with about 400 files written and a journal open: mx killed, then the command itself killed; both times the app had the same commit, 0 changes, same settings, no journal, no branch; a conversion straight after worked.
 - **Administration 4.3.2 to 4.5.0 again on the new role handling** (2026-12-22): each doubled role was still used by both copies (the module's own uses with one, the app's user roles with the other). Now merged; check CLEAN, 824e2f6a on the proof copy.
+  8. Shipped as mendix-agentic 2.44.0: dc55037b on `main`, `release` and the tag. Tests: suite 1,254 passed, 6 skipped; starter 19; tools 66; none failed.
+- Close-out: no new tickets, none cancelled or moved. SPB-248 can start now.
