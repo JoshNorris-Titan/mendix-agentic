@@ -108,7 +108,21 @@ export function fingerprint(doc, known = null) {
     if (v && typeof v === "object") return Object.fromEntries(Object.keys(v).sort().map((k) => [k, walk(v[k])]));
     return v;
   };
-  return JSON.stringify(walk(plainWidgets(doc, known)));
+  return JSON.stringify(walk(plainWidgets(settle(doc), known)));
+}
+// What Studio Pro itself reorders or fills in, which is nobody's change: a "visible for these values" list gets a
+// "no" for each value a newer Studio Pro added to the enumeration, and a module's setup settings change order.
+const CONDITIONAL = /^Forms\$Conditional(Visibility|Editability)Settings$/;
+const noIds = (v) => JSON.stringify(v, (k, x) => (k === "$ID" ? undefined : x));
+const sorted = (v, by) => [...v].sort((a, b) => (by(a) < by(b) ? -1 : by(a) > by(b) ? 1 : 0));
+function settle(v, setup = false) {
+  if (Array.isArray(v)) { const l = v.map((x) => settle(x, setup)); return setup ? sorted(l, noIds) : l; }
+  if (!v || typeof v !== "object") return v;
+  const inSetup = setup || v.$Type === "Projects$SetupSettings";
+  const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, settle(x, inSetup)]));
+  if (CONDITIONAL.test(v.$Type ?? "") && Array.isArray(o.Conditions))
+    o.Conditions = sorted(o.Conditions.filter((c) => c?.$Type === "Enumerations$Condition" && c.EditableVisible), (c) => c.AttributeValue);
+  return o;
 }
 // A pluggable widget as its settings by name, without the widget's own definition: "update all widgets" rewrites that
 // definition in every page and adds its new settings at their defaults, which is nobody's change. A setting at its
@@ -234,6 +248,18 @@ export function decideFiles(ourFiles, theirFiles, widgetVersions = () => null) {
 }
 // files the new version brings that the old one didn't, where the project already has something else at that place
 export const ownFiles = (newDir, checkoutDir, added) => changedFiles(newDir, checkoutDir, added).filter((x) => x.how === "changed").map((x) => ({ file: x.file, how: "own" }));
+// The documents that must stay as the project has them, by type and name: a module can have a page and a snippet of one name,
+// and only the one the project changed is its own. staying: before the update; strayed: those that differ after it.
+const isUnit = (u, x) => u.label === x.label && (!x.type || u.doc.$Type === x.type);
+export const staying = (units, ours, labels) => ours.filter((x) => x.how !== "removed" && x.label !== "Security" && labels.includes(x.label))
+  .flatMap((x) => units.filter((u) => isUnit(u, x)).map((u) => ({ label: x.label, type: x.type, print: fingerprint(u.doc) })));
+// an update opened by 2.43.0 noted them by name alone
+export const strayed = (units, mine) => (Array.isArray(mine) ? mine : Object.entries(mine || {}).map(([label, print]) => ({ label, print })))
+  .filter((x) => !units.some((u) => isUnit(u, x) && fingerprint(u.doc) === x.print));
+export const cameBack = (units, s, take) => (s.ourUnits ? s.ourUnits.filter((x) => x.how === "removed") : (s.removedDocs || []).map((label) => ({ label })))
+  .filter((x) => !take.includes(x.label) && units.some((u) => isUnit(u, x)));
+// the names among `labels` that more than one document of the module has, in any of the versions
+export const sharedNames = (versions, labels) => [...new Set(labels)].filter((l) => versions.some((units) => units.filter((u) => u.label === l && u.doc?.$Type !== "Projects$Folder").length > 1));
 // the same in both places: alike, or in neither
 export function sameFile(newDir, checkoutDir, f) {
   const a = path.join(newDir, f), b = path.join(checkoutDir, f), there = fs.existsSync(a);
@@ -255,10 +281,13 @@ export function snapshot(model) {
     if (d.$Type === "Security$ProjectSecurity") { for (const r of d.UserRoles || []) userRoles[r.Name] = [...(r.ModuleRoles || [])].sort(); continue; }
     if (d.$Type === "Security$ModuleSecurity") { roles[mod] = (d.ModuleRoles || []).map((r) => ({ name: r.Name, doc: r.Description || "" })); continue; }
     if (d.$Type === "DomainModels$DomainModel") {
+      // an entity that says it is non-persistable holds nothing in the database; one with a generalization may, so it counts
+      const kept = (e) => !(e?.MaybeGeneralization?.$Type === "DomainModels$NoGeneralization" && e.MaybeGeneralization.Persistable === false);
+      const ends = new Map(list(u.doc.Entities).map((e) => [e.$ID, e]));   // from the document itself: clean() drops the ids
       for (const e of d.Entities || []) {
         const en = `${mod}.${e.Name}`;
-        if (e.GUID) stored[en] = e.GUID;
-        for (const a of e.Attributes || []) if (a.GUID) stored[`${en}.${a.Name}`] = a.GUID;
+        if (e.GUID && kept(e)) stored[en] = e.GUID;
+        for (const a of e.Attributes || []) if (a.GUID && kept(e)) stored[`${en}.${a.Name}`] = a.GUID;
         const held = new Set((e.AccessRules || []).flatMap((r) => r.AllowedModuleRoles || r.ModuleRoles || []));
         access[`entity ${en}`] = [...held].sort();
         // what each role may do there, rule by rule, whatever the order
@@ -269,7 +298,7 @@ export function snapshot(model) {
           ].join("|")).sort());
         }
       }
-      for (const a of [...(d.Associations || []), ...(d.CrossAssociations || [])]) if (a.GUID) stored[`${mod}.${a.Name}`] = a.GUID;
+      for (const a of [...list(u.doc.Associations), ...list(u.doc.CrossAssociations)]) if (a.GUID && [a.ParentPointer, a.ChildPointer].every((x) => !ends.has(x) || kept(ends.get(x)))) stored[`${mod}.${a.Name}`] = a.GUID;
       continue;
     }
     const allowed = d.AllowedModuleRoles || d.AllowedRoles;

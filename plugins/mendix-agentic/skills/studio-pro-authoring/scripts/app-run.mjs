@@ -206,11 +206,14 @@ if (opts.restart && (status.running || status.launching)) {
 
 if (!status.running) {
   let tries = 0;
-  let runAt = 0;
+  let runAt = 0, sentAt = 0, late = false;
   async function run() {
     tries++;
-    runAt = Date.now();
-    const r = await app("run", 300000);
+    runAt = sentAt = Date.now(); late = false;
+    // a first build can outlast the connection's limit on one call: the build goes on, and the polling below sees it (SPB-192)
+    let r = null;
+    try { r = await app("run", 300000); }
+    catch (e) { if (!/timed out|timeout/i.test(e.message)) throw e; runAt = Date.now(); late = true; say("WAITING   the connection's call ran out of time; that isn't a failure, so watching the build"); }
     say(`RUN       sent (try ${tries})${r && r.appUrl ? `; Studio Pro says ${r.appUrl}` : ""}${r && r.raw ? `; ${String(r.raw).slice(0, 200)}` : ""}`);
     // 11.17 refuses a run while the model has errors, and says so: running again changes nothing
     if (r && /Cannot run the app[^.]*model error/i.test(String(r.raw ?? r.message ?? JSON.stringify(r)))) stop(1, `MODEL ERRORS: Studio Pro refuses to run the app until they are fixed (${String(r.raw ?? "").slice(0, 160)}). Run check-all or check-errors, fix them, then run again.`);
@@ -221,12 +224,13 @@ if (!status.running) {
   for (;;) {
     await sleep(3000);
     status = { ...status, ...(await app("status")) };
-    if (!built && newestBuildFile() > runAt) { built = true; say(`BUILD     fresh files under deployment/ (${Math.round((Date.now() - runAt) / 1000)} s after run)`); }
+    if (!built && newestBuildFile() > sentAt) { built = true; say(`BUILD     fresh files under deployment/ (${Math.round((Date.now() - sentAt) / 1000)} s after run)`); }
     if (status.running) break;
     const quiet = !built && !status.launching;
-    if (quiet && Date.now() - runAt > 60000) {
+    // a build whose call timed out gets longer before it is sent again: the first in a new version is slow and silent
+    if (quiet && Date.now() - runAt > (late ? 180000 : 60000)) {
       if (tries >= 2) stop(1, "NOT STARTED: no build and no launch after two runs. Check Studio Pro for a dialog or errors (the Errors pane), then try again.");
-      say("RETRY     no build and no launch within 60 s; sending run once more");
+      say(`RETRY     no build and no launch within ${late ? 180 : 60} s; sending run once more`);
       await run();
     }
     if (Date.now() - started > timeoutMs) stop(1, `TIMEOUT: not running after ${Math.round(timeoutMs / 1000)} s (launching=${status.launching}).`);

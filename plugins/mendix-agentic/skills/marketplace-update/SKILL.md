@@ -32,7 +32,7 @@ One module at a time, and each needs Josh's own yes. Never in a hands-off run.
      connection can't change a Marketplace module).
 3. **Update:** Studio Pro open on the app, everything committed. Tell Josh the mouse and keyboard are in use for a minute
    or two, then `<mm> update <Module> --keep A,B --take C`. It gives Studio Pro the two packages, resolves the conflicts,
-   deletes the old one of any doubled module role, gives the app's user roles back what they lost with it, and checks.
+   removes the spare one of any doubled module role, gives the app's user roles back what they lost with it, and checks.
    If it stops half way, look at why; the same command goes on from there. If it says rows couldn't be read, close and
    reopen the app first (the update stays open).
 4. **Clean up** what the check lists, then `<mm> check` again:

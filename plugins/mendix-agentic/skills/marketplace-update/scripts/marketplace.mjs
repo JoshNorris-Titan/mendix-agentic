@@ -2,7 +2,7 @@
 // Marketplace modules of the workspace's app: which are behind, and updating one with the project's own changes to it
 // kept (SPB-191). See ../SKILL.md for the order and what to tell Josh. Commands:
 //
-//   list [--json]                      every Marketplace module: installed, newest that works here, behind or not. Reads only.
+//   list [--json] [--for <version>]    (--for: judged for that Studio Pro, not the app's own) every Marketplace module: installed, newest that works here, behind or not. Reads only.
 //   plan <Module> [--to <version>]     what an update would change, and what the project changed inside it. Reads only
 //                                      (downloads the two packages to a cache); update needs it.
 //   update <Module> [--keep a,b]       Studio Pro 11.17+, open on the app, nothing uncommitted. Updates, resolves the
@@ -173,6 +173,7 @@ function refuseHandsOff() {
 // ---- commands ----
 async function list(opts) {
   const ws = workspace(), token = readToken(), notes = readJson(notesFile(ws)) || {};
+  if (typeof opts.for === "string") ws.version = opts.for;
   const mods = C.marketplaceModules(await C.readModel(ws.dir, path.basename(ws.mpr)));
   const rows = await Promise.all(mods.map(async (m) => C.judgeModule(m, m.contentId ? await versionsOf(m.contentId, token) : null, ws.version, notes[m.name])));
   if (opts.json) return say(JSON.stringify(rows.map(({ target, original, ...r }) => ({ ...r, target: target?.versionNumber || null, originalAvailable: !!original })), null, 1));
@@ -182,7 +183,7 @@ async function list(opts) {
     else if (r.state === "current") say(`  CURRENT  ${r.name} ${r.installed}${C.compareVersions(r.newest, r.installed) > 0 ? ` (${r.newest} needs a newer Studio Pro)` : ""}`);
     else say(`  BEHIND   ${r.name} ${r.installed} -> ${r.target.versionNumber}${r.newest !== r.target.versionNumber ? ` (${r.newest} needs a newer Studio Pro)` : ""}${r.original ? "" : "; the Marketplace no longer has the installed version, so an update can't keep changes"}`);
   }
-  if (!C.canUpdate(ws.version)) say(`Updating them from here needs Studio Pro ${C.UPDATE_FROM} or newer; this app is on ${ws.version}, so this list is all there is.`);
+  if (!C.canUpdate(ws.version)) say(`Updating them from here needs Studio Pro ${C.UPDATE_FROM} or newer; on ${ws.version} this list is all there is.`);
 }
 
 async function plan(name, opts) {
@@ -215,7 +216,7 @@ async function plan(name, opts) {
       const theirFiles = [...C.changedFiles(from.dir, to.dir, from.files), ...added.map((file) => ({ file, how: "added" }))];
       const files = C.decideFiles(ourFiles, theirFiles, (f) => ({ ours: widgetVersion(path.join(ws.dir, f)), theirs: widgetVersion(path.join(to.dir, f)) }));
       const patches = [path.join(ws.dir, "docs", "marketplace-patches.md"), path.join(ws.root, "docs", "marketplace-patches.md")].find((f) => fs.existsSync(f)) || null;
-      saveState(ws, { step: "planned", module: mod.name, from: j.installed, to: target.versionNumber, contentId: mod.contentId, head: git(ws, "rev-parse", "HEAD"), local: [...local, ...files.keep], both: [...both, ...files.ask], takeFiles: files.take, ourFiles: ourFiles.map((x) => x.file), removedFiles: ourFiles.filter((x) => x.how === "removed").map((x) => x.file), removedDocs: ours.filter((x) => x.how === "removed").map((x) => x.label), oldMpk, newMpk });
+      saveState(ws, { step: "planned", module: mod.name, from: j.installed, to: target.versionNumber, contentId: mod.contentId, head: git(ws, "rev-parse", "HEAD"), local: [...local, ...files.keep], both: [...both, ...files.ask], takeFiles: files.take, ourFiles: ourFiles.map((x) => x.file), removedFiles: ourFiles.filter((x) => x.how === "removed").map((x) => x.file), ourUnits: ours, shared: C.sharedNames([here, to.units], [...here, ...to.units].map((x) => x.label)), oldMpk, newMpk });
       say(`PLAN     ${mod.name} ${j.installed} -> ${target.versionNumber}`);
       say(`\nThe project changed inside it (compared with the published ${j.installed}):`);
       if (!ours.length && !ourFiles.length) say("  nothing");
@@ -224,7 +225,8 @@ async function plan(name, opts) {
       say(patches ? `  The project's own list of such changes: ${patches}. Check each entry for ${mod.name} is above.` : "  (the project has no docs/marketplace-patches.md)");
       say(`\nThe publisher changed ${theirs.length} document(s) and ${theirFiles.length} file(s):`);
       for (const t of theirs) say(`  ${t.how.padEnd(8)} ${t.label} (${t.type.split("$").pop()})`);
-      const ask = [...both, ...files.ask];
+      const ask = [...both, ...files.ask], shared = C.sharedNames([here, to.units], ours.map((x) => x.label));
+      if (shared.length) say(`\nSHARED NAME: more than one document is called ${shared.join(", ")}. Studio Pro's list doesn't say which is which, so keep or take goes for all of that name.`);
       if (ask.length) say(`\nJOSH DECIDES, for each: ${ask.join(", ")}\n  Studio Pro takes a whole document or file from one side. --keep it (the project's version; the publisher's changes to it are missed) or --take the new one (the project's change is redone after: a document by hand in Studio Pro, since the connection can't change a Marketplace module; a file by Claude).`);
       return ask.length ? 1 : 0;
     } finally { to.drop(); }
@@ -244,6 +246,7 @@ async function update(name, opts) {
     return carryOn(ws, s);
   }
   if (!s || s.step !== "planned" || s.module.toLowerCase() !== String(name || "").toLowerCase()) throw new Stop(`run plan ${name || "<Module>"} first, and update once Josh has approved it`);
+  if (!s.ourUnits) throw new Stop("the plan was made by an older version of this command; run plan again");
   if (git(ws, "rev-parse", "HEAD") !== s.head) throw new Stop("the app has new commits since the plan; run plan again");
   if (git(ws, "status", "--porcelain")) throw new Stop("the checkout has uncommitted changes; commit them first");
   if (!studioProOpen(ws)) throw new Stop("Studio Pro doesn't have the app open; open it with the session's normal launch command");
@@ -258,7 +261,7 @@ async function update(name, opts) {
   const model = await C.readModel(ws.dir, path.basename(ws.mpr));
   s.before = C.snapshot(model);
   // the documents that stay as they are, so check can tell they did
-  s.mine = Object.fromEntries((C.moduleUnits(model, s.module) || []).filter((u) => u.label !== "Security" && [...s.local, ...keep].includes(u.label)).map((u) => [u.label, C.fingerprint(u.doc)]));
+  s.mine = C.staying(C.moduleUnits(model, s.module) || [], s.ourUnits, [...s.local, ...keep]);
   s.keep = keep; s.take = take; s.step = "updating"; saveState(ws, s);
   try { ui(ws, "start", { Module: s.module, Original: s.oldMpk, New: s.newMpk }); }
   catch (e) {
@@ -273,12 +276,15 @@ async function update(name, opts) {
 async function carryOn(ws, s) {
   try {
     const stay = [...s.local, ...s.keep];
-    ui(ws, "resolve", { KeepFile: stay.filter((x) => !s.ourFiles.includes(x)).join("\n") });
+    ui(ws, "resolve", { KeepFile: stay.filter((x) => !s.ourFiles.includes(x)).join("\n"), SharedFile: (s.shared || []).join("\n") });
     putBackFiles(ws, s, stay.filter((x) => s.ourFiles.includes(x)));
     await settle(ws);
     let now = C.snapshot(await C.readModel(ws.dir, path.basename(ws.mpr)));
     if (C.doubledRoles(now.roles[s.module]).length) {
-      ui(ws, "roles", { Module: s.module, OldRolesFile: (s.before.roles[s.module] || []).map((r) => `${r.name}\t${r.doc.replace(/\s+/g, " ")}`).join("\n") });
+      // who may open what just before, new documents too: those aren't in the picture from before the update
+      if (!s.access) { s.access = now.access; saveState(ws, s); }
+      ui(ws, "roles", { Module: s.module, OldRolesFile: (s.before.roles[s.module] || []).map((r) => `${r.name}\t${r.doc.replace(/\s+/g, " ")}`).join("\n"),
+        UserRolesFile: C.doubledRoles(now.roles[s.module]).map((r) => `${r}\t${Object.values(now.userRoles).filter((held) => held.includes(`${s.module}.${r}`)).length}`).join("\n") });
       await settle(ws);
       now = C.snapshot(await C.readModel(ws.dir, path.basename(ws.mpr)));
     }
@@ -334,10 +340,10 @@ async function check(opts = {}) {
   const problem = (name, text) => all.push({ name, text });
   if (C.fingerprint([s.before]) === C.fingerprint([now]) && !git(ws, "status", "--porcelain")) problem("nothing-updated", "the app is exactly as before the update: nothing was updated");
   const units = C.moduleUnits(model, s.module) || [];
-  for (const [label, print] of Object.entries(s.mine || {})) {
-    if (!units.some((u) => u.label === label && C.fingerprint(u.doc) === print)) problem(label, `${label} was to stay as the project had it, but it is different now: compare it with the commit from before`);
+  for (const { label } of C.strayed(units, s.mine)) {
+    problem(label, `${label} was to stay as the project had it, but it is different now${s.both.includes(label) ? " (both sides changed it and Studio Pro may have merged them)" : ""}: compare it with the commit from before`);
   }
-  for (const label of s.removedDocs.filter((l) => !(s.take || []).includes(l) && units.some((u) => u.label === l))) problem(label, `${label} is back, though the project had deleted it`);
+  for (const { label } of C.cameBack(units, s, s.take || [])) problem(label, `${label} is back, though the project had deleted it`);
   for (const r of (s.before.roles[s.module] || []).filter((x) => !(now.roles[s.module] || []).some((y) => y.name === x.name))) problem(`${s.module}.${r.name}`, `the module role ${s.module}.${r.name} is gone`);
   const doubled = C.doubledRoles(now.roles[s.module]);
   say(`\nCHECK    ${s.module} ${s.from} -> ${s.to}`);
@@ -349,6 +355,7 @@ async function check(opts = {}) {
   if (widget.length) say("  For CE0463: run widgets (it closes Studio Pro), open the app again, then check");
   if (doubled.length) problem("doubled-roles", `doubled module roles: ${doubled.join(", ")}`);
   for (const u of lost.userRoles) problem(u.role, `the user role ${u.role} lost ${u.lost.join(", ")}`);
+  for (const a of s.access ? C.losses({ userRoles: {}, stored: {}, access: s.access }, now).access : []) if (!lost.access.some((x) => x.what === a.what)) lost.access.push(a);
   for (const a of lost.access) problem(a.what, `${a.what} is no longer open to ${a.lost.join(", ")}`);
   for (const d of lost.stored) problem(d.what, `STORED DATA: ${d.what}: ${d.how}. Its data would be lost: cancel, unless Josh knows the publisher removed it on purpose`);
   const to = await unpack(ws, s.newMpk, s.module);

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.44.0 (2026-12-22)
+
+**What a project must do:** nothing. Anyone who updated a Marketplace module with 2.43.0 should use this one from now on.
+
+**Moving an app to a newer Studio Pro (SPB-192)**
+- **`upgrade-studio-pro`** first says what the move would break: it converts a throwaway copy and lists the new errors, where
+  they are and what probably mends them, the modules that are behind on that version, deprecations and Java. Nothing changes.
+- **After Josh's yes** it converts a copy and updates its widgets, and only when that worked switches the app to it, on a branch
+  of its own, and moves the project's version setting. A conversion that fails never touches the app; if the machine stops in
+  the middle, `back` clears it up. `back` also gives the upgrade up later, and never throws away work; `done` ends one that is finished.
+- It ends with one page: what was fixed, what still needs a person and where, and which screens to look at. Only the new branch's
+  name goes to the server, at a commit it already had (Studio Pro won't open the app otherwise); the converted work is never pushed by itself, never in a hands-off run.
+- Proven from 11.12.6 to 11.17.0, on a copy of the throwaway and one of Titan Time (37 errors, all mended by one module update).
+
+**Marketplace updates, fixed (found on Titan Time's Workflow Commons)**
+- **Doubled roles:** 2.43.0 could delete the copy of a role that the module's pages and microflows were tied to, which took
+  that role off all of them. Its check named the loss, but the update couldn't be finished. Now the two are merged and nothing is lost; the check also covers documents
+  that are new in the module's new version.
+- A module with several documents of one name, or many conflicts, can be updated; before, it stopped every time.
+- The plan no longer lists changes Studio Pro made by itself (step types it added to a visibility list, the order of setup
+  settings), and the check no longer calls it lost data when something that was never stored is gone.
+- `list --for <version>` judges the modules for another Studio Pro.
+
+**Running the app:** `app-run.mjs` no longer says FAILED when a long first build outlasts one call; it watches the build.
+
 ## 2.43.0 (2026-12-22)
 
 **What a project must do:** nothing. To use the Marketplace list, Josh makes a read-only Marketplace token once per

@@ -154,3 +154,42 @@ test("the command refuses without a workspace, in a hands-off run, and without a
     assert.equal(run(["nope"])[0], 2);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
+
+test("what Studio Pro reorders or fills in by itself is nobody's change", () => {
+  const cond = (...c) => ({ $Type: "Forms$Snippet", W: { $Type: "Forms$ConditionalVisibilitySettings", Attribute: "A.B.C", Conditions: [2, ...c.map(([v, on], i) => ({ $Type: "Enumerations$Condition", AttributeValue: v, EditableVisible: on }))] } });
+  const f = C.fingerprint;
+  assert.equal(f(cond(["Start", true], ["End", false])), f(cond(["End", false], ["New", false], ["Start", true])));
+  assert.notEqual(f(cond(["Start", true], ["End", false])), f(cond(["Start", true], ["End", true])), "a value switched on counts");
+  assert.notEqual(f(cond(["Start", true])), f(cond(["Start", false])), "a value switched off counts");
+  const setup = (...names) => ({ $Type: "Projects$SetupSettings", Items: [2, ...names.map((n) => ({ Name: n, Items: [2] }))] });
+  assert.equal(f(setup("a", "b")), f(setup("b", "a")));
+  assert.notEqual(f(setup("a", "b")), f(setup("a", "c")));
+  assert.notEqual(f({ $Type: "X", Items: [2, "a", "b"] }), f({ $Type: "X", Items: [2, "b", "a"] }), "order counts everywhere else");
+});
+
+test("a name more than one document has is pointed out", () => {
+  const u = (...l) => l.map((label) => ({ label }));
+  assert.deepEqual(C.sharedNames([u("A", "B", "B"), u("A", "C", "C")], ["A", "B", "C", "B"]), ["B", "C"]);
+  assert.deepEqual(C.sharedNames([[u("Projects$Folder", "D", "D")[0] ?? { label: "D", doc: { $Type: "Projects$Folder" } }, { label: "D", doc: { $Type: "Page" } }]], ["D"]), [], "a folder is not a document");
+});
+
+test("only what the database holds counts as stored data", () => {
+  const ent = (id, Name, gen) => ({ $ID: id, GUID: `g-${Name}`, Name, MaybeGeneralization: gen, Attributes: [2, { Name: "X", GUID: `g-${Name}-X` }], AccessRules: [2] });
+  const none = (Persistable) => ({ $Type: "DomainModels$NoGeneralization", Persistable });
+  const model = [{ id: "m", container: null, doc: { $Type: "Projects$ModuleImpl", Name: "M" } }, { id: "d", container: "m", doc: { $Type: "DomainModels$DomainModel",
+    Entities: [2, ent("1", "Kept", none(true)), ent("2", "Helper", none(false)), ent("3", "Child", { $Type: "DomainModels$Generalization", Generalization: "System.Image" })],
+    Associations: [2, { Name: "Kept_Child", GUID: "a1", ParentPointer: "1", ChildPointer: "3" }, { Name: "Helper_Kept", GUID: "a2", ParentPointer: "2", ChildPointer: "1" }],
+    CrossAssociations: [2, { Name: "Kept_Account", GUID: "a3", ParentPointer: "1", Child: "Administration.Account" }] } }];
+  assert.deepEqual(Object.keys(C.snapshot(model).stored).sort(), ["M.Child", "M.Child.X", "M.Kept", "M.Kept.X", "M.Kept_Account", "M.Kept_Child"]);
+});
+
+test("of two documents with one name, the check follows the one the project changed", () => {
+  const u = ($Type, label, v) => ({ label, doc: { $Type, Name: label, v } }), ours = [{ type: "Page", label: "A", how: "changed" }, { type: "Page", label: "Gone", how: "removed" }];
+  const mine = C.staying([u("Page", "A", "ours"), u("Snippet", "A", 1)], ours, ["A"]);
+  assert.equal(mine.length, 1);
+  assert.equal(C.strayed([u("Page", "A", "theirs"), u("Snippet", "A", 1)], mine).length, 1, "the page lost the change though the snippet is as it was");
+  assert.equal(C.strayed([u("Page", "A", "ours"), u("Snippet", "A", 2)], mine).length, 0, "the snippet was never the project's");
+  assert.deepEqual(C.cameBack([u("Snippet", "Gone", 1)], { ourUnits: ours }, []), []);
+  assert.equal(C.cameBack([u("Page", "Gone", 1)], { ourUnits: ours }, []).length, 1);
+  assert.equal(C.strayed([u("Page", "A", "x")], { A: C.fingerprint(u("Page", "A", "y").doc) }).length, 1, "an update opened by 2.43.0");
+});

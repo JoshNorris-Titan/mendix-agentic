@@ -155,5 +155,7 @@ copy, the throwaway or a `*-proof` copy, with it unset; still trusted while opte
 `scripts/probe-readonly.mjs <port> <module>` re-runs the read-only part of the connection test.
 `node "${CLAUDE_PLUGIN_ROOT}/lib/failures.mjs"` lists what has failed in this project before, most frequent first; when you
 find a way round one, note it for the next session (`failures.mjs note <id> "<workaround>"`, `reference/scripts.md`).
+Marketplace modules are read-only over the connection: `marketplace-update` lists and updates them. Moving the app to a newer
+Studio Pro is `upgrade-studio-pro`.
 After a Studio Pro upgrade, re-run the test and update `reference/tested-limits.md` before
 trusting any version-tagged fact above.

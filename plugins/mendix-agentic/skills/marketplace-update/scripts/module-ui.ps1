@@ -3,8 +3,9 @@
 # connection treats Marketplace modules as read-only.
 #   -Do start    App > Tools > Module Overview > the module > Update > From file, both packages, and its two questions
 #   -Do resolve  every conflicted document: the ones in -KeepFile stay as the project has them, the others become the new
-#                version. Every conflicted file becomes the new one: marketplace.mjs puts back the files that stay
-#   -Do roles    Changes > Security > Go to: deletes the old one of each doubled module role
+#                version. -SharedFile: the names more than one document has; any other name read twice is a misreading. Every conflicted file becomes the new one: marketplace.mjs puts back the files that stay
+#   -Do roles    Changes > Security > Go to: deletes the spare one of each doubled module role. -UserRolesFile: how many of
+#                the app's user roles hold each one (name, a tab, a number); marketplace.mjs gives those back after
 #   -Do commit   the update bar's Commit, then "Commit locally"; never pushes
 #   -Do cancel   the update bar's Cancel update: back to the last commit
 #   -Do close    closes that Studio Pro (nothing unsaved is thrown away: its question is left open and reported)
@@ -12,7 +13,7 @@
 # Prints plain lines; the last is "OK" (exit 0) or "FAILED: why" (exit 1). A question it doesn't know is never answered.
 # Every search and read goes through uia.ps1's bounded helpers, and every click through ui.ps1's checks.
 param([Parameter(Mandatory)][ValidateSet('start', 'resolve', 'roles', 'commit', 'cancel', 'close', 'state')][string]$Do,
-      [Parameter(Mandatory)][string]$Mpr, [string]$Module, [string]$Original, [string]$New, [string]$KeepFile, [string]$OldRolesFile, [string]$MessageFile)
+      [Parameter(Mandatory)][string]$Mpr, [string]$Module, [string]$Original, [string]$New, [string]$KeepFile, [string]$SharedFile, [string]$OldRolesFile, [string]$UserRolesFile, [string]$MessageFile)
 $here = Join-Path $PSScriptRoot '..\..\autonomous\scripts'
 . (Join-Path $here 'ui.ps1')
 try {   # ui.ps1 took the input lock as it loaded; the finally at the end releases it
@@ -126,18 +127,26 @@ function Find-Change([scriptblock]$match) {
 # place and words of one and the same row.
 function Get-Conflicts {
   $gp = (Get-ChangesGrid).GetCurrentPattern([Windows.Automation.GridPattern]::Pattern); $k = @(Get-Kinds); $out = @()
+  $shared = @(Read-List $SharedFile | ForEach-Object { $_ -replace '\\', '/' })
   for ($i = 0; $i -lt $k.Count; $i++) {
     if ($k[$i] -notlike '*Conflict*' -or $k[$i] -like '*FileConflict*') { continue }
-    $r = Get-UiaParent ($gp.GetItem($i, 0)); $cells = @()
+    $r = Get-UiaParent ($gp.GetItem($i, 0)); $cells = @(); $same = 0
     # out of view, a row gives the place and words of whichever row was drawn last: only one with a place of its own counts
     for ($try = 0; $try -lt 12; $try++) {
+      # a row that stays blank is often drawn afresh after the list was scrolled to its other end
+      if ($try -and $try % 4 -eq 0) { try { (Get-ChangesGrid).GetCurrentPattern($ScrollP).SetScrollPercent(-1, $(if ($i -gt $k.Count / 2) { 0 } else { 100 })) } catch {}; Start-Sleep -Milliseconds 400 }
       try { $r.GetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView() } catch {}
       Start-Sleep -Milliseconds 250; $cells = @()
       $r = Get-UiaParent ($gp.GetItem($i, 0)); $y = (Read-Uia $r BoundingRectangle).Y; $alone = -not (Read-Uia $r IsOffscreen)
       foreach ($o in ($i - 1), ($i + 1)) { if ($o -ge 0 -and $o -lt $k.Count) { if ((Read-Uia (Get-UiaParent ($gp.GetItem($o, 0))) BoundingRectangle).Y -eq $y) { if ($o -lt $i -or $try -lt 6) { $alone = $false } } } }
-      if (-not $alone) { continue }
+      if (-not $alone) { $same = 0; continue }
       $cells = @(Find-Uia $r $Desc (Is $CT::Text) 'a change''s cells' | ForEach-Object { NameOf $_ } | Where-Object { $_ })
       if ($cells.Count -ge 2 -and $out.Name -notcontains $cells[1]) { break }
+      # a name seen before is usually the last row read again, but a module can have a page, a template and a snippet of one
+      # name (WorkflowCommons, SPB-192): another one when the module has that name twice and the row itself is another, three
+      # looks running
+      $id = Get-UiaId $r
+      if ($cells.Count -ge 2 -and $id -and $shared -contains ($cells[1] -replace '\\', '/') -and @($out | ForEach-Object { Get-UiaId $_.El }) -notcontains $id) { if (++$same -ge 3) { break } } else { $same = 0 }
       $cells = @()
     }
     if ($cells.Count -lt 2) { throw $Unreadable }
@@ -160,11 +169,16 @@ function Click-FileRow([int]$index, [switch]$Right) {
     $first = [math]::Round($sp.Current.VerticalScrollPercent / 100 * ($count - $view))
   }
   $x = [int]($head.X + $head.Width / 2); $y = [int]($head.Bottom + ($index - $first + 0.5) * $high)
-  if ($index -lt $first -or $y -ge $box.Bottom - 4) { return $false }
+  if ($index -lt $first) { return $false }
   Assert-Front $p
-  for ($e = Get-UiaAt $x $y; $e -and (NameOf $e) -notlike '*VersionControl.Status*StatusItem'; ) { $e = Get-UiaParent $e }
-  if (-not $e -or (NameOf $e) -notlike '*FileConflict*' -or [BoxInput]::RootAt($x, $y) -ne [BoxInput]::RootOf($p.MainWindowHandle)) { return $false }
-  [BoxInput]::Click($x, $y, [bool]$Right); Start-Sleep -Milliseconds 500; $true
+  # in a long list the scroll position can be a row out: the topmost conflicted file within two rows of the reckoned place
+  foreach ($off in -2..2) {
+    $at = [int]($y + $off * $high); if ($at -le $head.Bottom -or $at -ge $box.Bottom - 4) { continue }
+    for ($e = Get-UiaAt $x $at; $e -and (NameOf $e) -notlike '*VersionControl.Status*StatusItem'; ) { $e = Get-UiaParent $e }
+    if (-not $e -or (NameOf $e) -notlike '*FileConflict*' -or [BoxInput]::RootAt($x, $at) -ne [BoxInput]::RootOf($p.MainWindowHandle)) { continue }
+    [BoxInput]::Click($x, $at, [bool]$Right); Start-Sleep -Milliseconds 500; return $true
+  }
+  $false
 }
 # the conflicted files, all in one selection: a click on the first, then Shift+Down over the rest. Whichever were caught
 # become the new version, which is right for every one of them; the next round takes any that were missed.
@@ -184,14 +198,19 @@ function Resolve-Files {
 }
 # answers Studio Pro's "This will replace ... are you sure", as often as it comes; then waits for it to be done
 function Confirm-Replace([int]$most) {
-  for ($q = 0; $q -lt $most; $q++) {
-    $w = Wait-Dialog $p { (NameOf $_) -in 'Warning', 'Error' } 3; if (-not $w) { break }
-    $msg = Get-Message $w
-    if ($msg -notmatch '^This will replace (Local|New) version') { throw "Studio Pro asks, left open: $msg" }
-    Press (Find-Button $w 'Yes') 'Yes'
-  }
-  Start-Sleep -Milliseconds 2000
-  $left = @(Get-Dialogs $p | ForEach-Object { NameOf $_ }); if ($left.Count) { throw "Studio Pro shows '$($left -join ', ')': close it and Studio Pro, open the app again, and run update again; the update stays open" }
+  # its own Progress window stays up for as long as many documents take, and the next question can come after it
+  $until = (Get-Date).AddSeconds(300); $q = 0
+  do {
+    $w = Wait-Dialog $p { (NameOf $_) -in 'Warning', 'Error' } 3
+    if ($w) {
+      $msg = Get-Message $w
+      if ($msg -notmatch '^This will replace (Local|New) version') { throw "Studio Pro asks, left open: $msg" }
+      if (++$q -gt $most) { throw "Studio Pro asks more often than there are documents, left open: $msg" }
+      Press (Find-Button $w 'Yes') 'Yes'
+    }
+    $left = @(Get-Dialogs $p | ForEach-Object { NameOf $_ })
+  } while (($w -or $left -contains 'Progress' -or $left -contains '' -or $left -contains 'Warning') -and (Get-Date) -lt $until)
+  if ($left.Count) { throw "Studio Pro shows '$($left -join ', ')': close it and Studio Pro, open the app again, and run update again; the update stays open" }
 }
 # exactly these rows selected, no more and no less
 function Test-Selected($rows) {
@@ -311,10 +330,11 @@ switch ($Do) {
   'roles' {
     # each line: role name, a tab, its description before the update (which tells the old one from the new)
     $misses = 0; $old = @{}; foreach ($l in Read-List $OldRolesFile) { $x = $l -split "`t", 2; $old[$x[0]] = "$($x[1])" }
+    $held = @{}; foreach ($l in Read-List $UserRolesFile) { $x = $l -split "`t", 2; $held[$x[0]] = [int]$x[1] }
     Open-Changes
     for ($item = $null; -not $item; ) {
       $row = Find-Change { param($r) $r.Name -eq 'Security' -and $r.Status -ne 'Conflicted' }
-      if (-not $row) { throw "no Security in the Changes list$(if ($script:Unread) { " ($($script:Unread) rows couldn't be read: close Studio Pro, open the app again, and run update again; the update stays open)" })" }
+      if (-not $row) { throw "no Security in the Changes list ($($script:Unread) rows couldn't be read): close Studio Pro, open the app again, and run update again; the update stays open" }
       $item = Open-RowMenu $row 'Go to*'
       if (-not $item -and ++$misses -ge 5) { throw "couldn't open the menu of Security in the Changes list" }
     }
@@ -329,20 +349,44 @@ switch ($Do) {
     try {
       if ((NameOf $d) -notlike "*'$Module'*") { throw "that Security window is another module's: $(NameOf $d)" }
       function Get-Roles { @(Find-Uia (Find-In $d 'ModulerolesGridControl') $Desc (Is $CT::DataItem) 'the module roles') | ForEach-Object { $t = @(Find-Uia $_ $Desc (Is $CT::Text) 'a role' | ForEach-Object { NameOf $_ }); [pscustomobject]@{ El = $_; Name = $t[0]; Doc = "$($t[1])" } } }
+      function Select-Role([string]$name) { (@(Get-Roles | Where-Object { $_.Name -eq $name })[0]).El.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400 }
+      function Rename-Role([string]$name, [string]$to) {
+        Select-Role $name; Press (Find-In $d 'Edit' $CT::Button) 'Edit'
+        $e = Wait-Dialog $p { (NameOf $_) -eq 'Edit Module Role' } 10; if (-not $e) { throw "the role '$name' didn't open" }
+        try { Set-Text (Find-Uia $e $Desc (Both (Is $CT::Edit) (Cond $AE::AutomationIdProperty 'Name')) "the role's name" -First) $to; Press (Find-In $e 'OK' $CT::Button) 'OK' }
+        catch { try { Press (Find-In $e 'Cancel' $CT::Button) } catch {}; throw }
+        Start-Sleep -Milliseconds 1200
+        $o = @(Get-Dialogs $p | ForEach-Object { NameOf $_ } | Where-Object { $_ -notlike 'Security of Module*' }); if ($o.Count) { throw "Studio Pro asks something about renaming '$name', left open: $($o -join ', ')" }
+      }
+      # deletes the role if nothing uses it, or exactly $but do; $false, and nothing changed, if something else does
+      function Remove-Unused([string]$name, [int]$but = 0) {
+        Select-Role $name; Press (Find-In $d 'Delete' $CT::Button) 'Delete'; Start-Sleep -Milliseconds 900
+        $w = Wait-Dialog $p { (NameOf $_) -in 'Warning', 'Error' } 2; if (-not $w) { return $true }
+        $msg = Get-Message $w; if ($msg -notmatch "^The module role '.+' is still used") { throw "Studio Pro asks, left open: $msg" }
+        $script:uses += " [$msg]"; $times = if ($msg -match 'still used (one|\d+) time') { if ($Matches[1] -eq 'one') { 1 } else { [int]$Matches[1] } } else { 0 }
+        $script:used[$name] = $times
+        if ($but -and $times -eq $but) { $null = Press (Find-Button $w 'Delete') 'delete the role'; Start-Sleep -Milliseconds 900; return $true }
+        $null = Press (Find-Button $w 'Cancel') 'Cancel'; Start-Sleep -Milliseconds 900; $false
+      }
       for ($i = 0; $i -lt 50; $i++) {
         $g = Get-Roles | Group-Object Name | Where-Object { $_.Count -gt 1 } | Select-Object -First 1
         if (-not $g) { break }
         if (-not $old.ContainsKey($g.Name)) { throw "the role '$($g.Name)' is there twice but wasn't there before" }
-        $same = @($g.Group | Where-Object { ($_.Doc -replace '\s+', ' ').Trim() -eq $old[$g.Name].Trim() })
-        if (-not $same.Count) { throw "can't tell the old '$($g.Name)' from the new one by its description" }
-        # both described alike: they differ in nothing anybody can see or refer to, so either may go; marketplace.mjs compares access after
-        $n = $g.Count
-        $same[0].El.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 300
-        Press (Find-In $d 'Delete' $CT::Button) 'Delete'; Start-Sleep -Milliseconds 900
-        $w = Wait-Dialog $p { (NameOf $_) -in 'Warning', 'Error' } 2
-        if ($w) { $msg = Get-Message $w; if ($msg -notmatch "^The module role '.+' is still used") { throw "Studio Pro asks, left open: $msg" }; Press (Find-Button $w 'Delete') 'Delete'; Start-Sleep -Milliseconds 900 }
-        if (@(Get-Roles | Where-Object { $_.Name -eq $g.Name }).Count -ne $n - 1) { throw "deleting the old '$($g.Name)' didn't take" }
-        "deleted the old role: $($g.Name)"
+        # Studio Pro counts a use by name, so with two of one name each is "still used N times", and deleting either takes the
+        # role off every page, microflow and entity (WorkflowCommons, SPB-192). Renaming one of them parts the two: every use
+        # goes with one, the other is deleted without a question, and the name is put back.
+        $n = $g.Count; $aside = "$($g.Name)MxOther"; if (@(Get-Roles | Where-Object { $_.Name -eq $aside }).Count) { throw "there is already a role '$aside'" }
+        $script:uses = ''; $script:used = @{}; Rename-Role $g.Name $aside
+        # Or the two share them: the module's own uses with one, the app's user roles with the other (Administration). Then the
+        # one that only the user roles hold can go, since they get the role back by its name.
+        $h = [int]$held[$g.Name]
+        $kept = if (Remove-Unused $g.Name) { $aside } elseif (Remove-Unused $aside) { $g.Name }
+          elseif ($h -and $script:used[$aside] -eq $h -and $script:used[$g.Name] -ne $h -and (Remove-Unused $aside $h)) { $g.Name }
+          elseif ($h -and $script:used[$g.Name] -eq $h -and $script:used[$aside] -ne $h -and (Remove-Unused $g.Name $h)) { $aside } else { throw "both copies of the role '$($g.Name)' are still used, so none was deleted:$script:uses" }
+        if ($kept -eq $aside) { Rename-Role $aside $g.Name }
+        $names = @(Get-Roles | ForEach-Object { $_.Name })
+        if (@($names | Where-Object { $_ -eq $g.Name }).Count -ne $n - 1 -or $names -contains $aside) { throw "deleting the doubled '$($g.Name)' didn't take" }
+        "deleted the doubled role: $($g.Name)"
       }
       Press (Find-In $d 'OK' $CT::Button) 'OK'
     } catch {

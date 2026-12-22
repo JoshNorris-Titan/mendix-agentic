@@ -103,7 +103,8 @@ On copies of the throwaway on studio-box-2. The skill is `marketplace-update`.
 | A module that brings widgets or a theme (DataWidgets 3.5.0 to 3.11.11) | Works too, though `mx` refuses it as a theme module. Its widget files come up as conflicts, with "Resolve conflict using Local / New". |
 | **Changes it doesn't keep** (Atlas_Core 4.1.3 to 4.8.0) | A widget the project had **removed** from three documents came back, with no conflict and no message. A snippet the publisher had moved to a new folder was there twice (CE1613). `check` names both; neither can be repaired over the connection, so a person fixes them in Studio Pro or the update is cancelled. |
 | Reading the Changes list by script | Each answer makes Studio Pro refresh it, and afterwards its rows can be blank to UI Automation until a restart; once the refresh raised "Oops! Value cannot be null (Parameter 'item')". All conflicted **files** count as equal, so every one of them reads as the same row. `module-ui.ps1` answers all files at once, and `marketplace.mjs` puts back the ones the project keeps. |
-| Deleting the old roles | Only in the module's Security window: the connection answers "an app store module and System are read-only". It also takes the module's role off the app's **user roles**, with no error. `marketplace.mjs` gives them back over the connection. |
+| Deleting the old roles | Only in the module's Security window: the connection answers "an app store module and System are read-only". **Never delete one of two roles with the same name as it is:** Studio Pro counts uses by name, says both are used, and deleting either took the role off about 180 pages, microflows and entities (WorkflowCommons), or off the app's user roles (Administration), with no error. Rename one first: every use goes with one of them and the other deletes without a question (WorkflowCommons), or the module's own uses stay with one and the app's user roles go with the other (Administration), which then can go because user roles can be given the role back over the connection. Then the name is put back. `marketplace.mjs` does this and compares access after. |
+| A big module (WorkflowCommons 4.3.0 to 4.12.0, on a copy of Titan Time) | 35 documents and 1 file in conflict, resolved in one run. Three documents share one name (page, template, building block); Studio Pro's list doesn't say which is which. Two pages both sides had changed were merged by Studio Pro, both changes kept. |
 | Closing Studio Pro mid-update | The update is still open afterwards, Commit and Cancel update included. |
 | `vc_commit` mid-update | Times out behind "use the module update bar to commit". The bar's Commit has "Commit locally". |
 | Cancel update | Back to the last commit, 0 files changed. Anything uncommitted is thrown away. |
@@ -111,6 +112,21 @@ On copies of the throwaway on studio-box-2. The skill is `marketplace-update`.
 | `mx update-widgets` | Clears CE0463, app closed. Needs the .mpr's full path: a bare file name fails with "Value cannot be null (Parameter 'path')". |
 | The version shown afterwards | The publisher's own label from inside the package (Administration 4.5.0 says 2.0.1), or none (DataWidgets, WebActions). |
 | `install_marketplace_module` with `replace` | Not tried. It doesn't merge. |
+
+## Moving an app to a newer Studio Pro (SPB-192, 2026-12-22)
+
+11.12.6 to 11.17.0 on studio-box-2, on copies of the throwaway and of Titan Time. The skill is `upgrade-studio-pro`.
+
+| What | Result |
+| --- | --- |
+| `mx convert --in-place` with the new version's mx | Works: 17 s on the throwaway (0 errors before and after), 67 s on Titan Time (0 before, 37 after). Java stayed 21; 11.17 calls Java below 25 deprecated for deployment (CW2512). |
+| The 37 errors | One kind (CE0456, "Condition for visibility needs to be updated") in one Marketplace module: a newer Mendix has more workflow step types than WorkflowCommons 4.3.0 knows. Updating it to 4.12.0 mended all of them; the app then had 0 errors, built, started and answered on 11.17.0. |
+| `mx convert` **killed while saving** | Leaves the model half converted, and `mprcontents/mprjournal_*`, which the app's `.gitignore` hides. Putting the files back with git isn't enough: the next program to open the app plays that journal into it. So `upgrade.mjs` converts in a copy (a git worktree) and switches the app only afterwards. |
+| A branch only this machine has | Studio Pro 11.17.0 can't open the app on it: "Oops! Unable to find 'system' property in 'system'", no lock file, though its connection answers. With the branch on the server, even at an older commit, it opens. `convert` puts the name there. |
+| The first opening in the new Studio Pro | Rewrites `vendorlib/vendorlib-sbom.json` by itself, and a module update then refuses because the checkout isn't clean. `upgrade.mjs opened` commits it. The first local run can rewrite a generated Java file's line endings too. |
+| `mx export-update-assistant` | Said "no deprecations" where `mx check -d` listed them, so the report uses `mx check -w -d -j`. |
+| The first build in a new version | Outlasts the connection's 30 s limit on a call: "Request timed out", while the build goes on. |
+| Not tried | Any other pair of versions, Mendix 9 or 10, an app under SVN (refused), going back after the app's database was moved up. |
 
 ## mf-build's step kinds on 11.12.6 and 11.15.0 (SPB-056, SPB-099, 2026-12-11)
 

@@ -89,6 +89,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
   new branch run with Studio Pro closed and nothing uncommitted.
 - **Marketplace modules:** `marketplace-update` lists which are behind (any Studio Pro) and, on 11.17 and newer,
   updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
+- **A newer Studio Pro:** `upgrade-studio-pro` says what moving the app would break (tried on a throwaway copy), then, after
+  Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
+  conversion is put back.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project

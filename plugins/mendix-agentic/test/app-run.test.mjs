@@ -91,3 +91,27 @@ test("an unexpected failure is one line and exit 2, not a stack trace", async ()
     }
   } finally { s.close(); }
 });
+
+test("a run call that times out is not a failure: the build is watched until the app answers (SPB-192)", async () => {
+  let asked = 0, sent = 0;
+  const server = http.createServer((req, res) => {
+    if (req.method === "GET") { res.writeHead(200); return res.end("ok"); }
+    let body = ""; req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const m = JSON.parse(body || "{}"), port = server.address().port;
+      res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" });
+      if (m.id === undefined) return res.end("");
+      const text = (o) => res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: JSON.stringify(o) }] } }));
+      if (m.method === "initialize") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: {} }));
+      if (m.method === "tools/list") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } }));
+      if (m.params.name === "query_handlers") return text({ handlers: [{ inputSchema: { properties: { action: { enum: ["run", "stop", "status"] }, timeoutSeconds: {} } } }] });
+      if (m.params.arguments.payload.action === "run") { asked++; sent = Date.now(); return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message: "Request timed out" } })); }
+      text({ running: !!sent && Date.now() - sent > 7000, launching: !!sent && Date.now() - sent > 4000, appUrl: `http://127.0.0.1:${port}/` });
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const r = await run(server.address().port, { name: "Demo", allowRunApp: true });
+    assert.equal(r.status, 0, r.out); assert.equal(asked, 1); assert.match(r.out, /isn't a failure/); assert.match(r.out, /URL=http/);
+  } finally { server.close(); }
+});
