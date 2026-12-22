@@ -101,6 +101,10 @@ End-to-end tests are left out of the starter on purpose.
 
 ## Decisions made in review
 
+- **Mendix's own `mx` may write the model** (Josh, 2026-12-22; SPB-191), for conversions, widget updates and
+  anything else it does well. The Studio Pro connection stays the normal route. Two basics are kept: the app is
+  closed in Studio Pro, and the guard takes a restore point first. mxcli writes stay refused, since they give a model
+  Studio Pro 11.12 won't open.
 - **No mxcli anywhere.** The mxcli write guard is gone, and so is the Starlark lint. The L3/L4
   naming and security rules are checked by the Gate 5 reviewer from a written checklist.
 - **L0 workspace:** one Mendix checkout, always on main, inside an outer workspace folder that holds
