@@ -7,7 +7,7 @@ param([string]$App, [Parameter(Mandatory)][string]$Message)
 try {   # the whole script holds the input lock; the finally at the end releases it
 $p = Get-AppStudioPro $App
 # written straight to the error stream: PowerShell wraps a thrown message across lines and the caller reads the first
-try { Assert-DesktopConnected $p } catch { [Console]::Error.WriteLine("FAILED: $($_.Exception.Message)"); exit 1 }
+try { Assert-DesktopConnected $p; Assert-NoWindowsPrompt } catch { [Console]::Error.WriteLine("FAILED: $($_.Exception.Message)"); exit 1 }
 Invoke-Menu $p 'Version Control' 'Commit*'
 # Commit first shows "Prepare commit" while it fetches, which can end in an error box instead
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for

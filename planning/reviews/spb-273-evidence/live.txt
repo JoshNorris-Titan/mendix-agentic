@@ -1,0 +1,21 @@
+[check] exit 0
+    clear: no Windows question is open
+-- a question about node.exe
+[check] exit 1
+    BLOCKED-BY-PROMPT: a Windows question is open on the screen ('Windows Security', PickerHost, Shell_SystemDialog), asking whether to let c:\program files\spb273-probe\node.exe through the firewall, so Studio Pro can't be brought to the front. It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts\allow-windows-prompt.ps1".
+[Assert-Front] BLOCKED-BY-PROMPT: a Windows question is open on the screen ('Windows Security', PickerHost, Shell_SystemDialog), asking whether to let c:\program files\spb273-probe\node.exe through the firewall, so Studio Pro can't be brought to the front. It is for Java or Node, which Josh lets Claude allow: run powershell -NoProfile -File "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-spb273\plugins\mendix-agentic\skills\autonomous\scripts\allow-windows-prompt.ps1". Screenshot: C:\Users\josh52\AppData\Local\Temp\windows-prompt-20261222-163758.png
+-- session start / doctor
+BLOCKED-BY-PROMPT: a Windows question is open on the screen  1170 ms
+[allow] exit 0
+    allowed: c:\program files\spb273-probe\node.exe (inbound, the networks Windows offered). The question is closed
+[check] exit 0
+    clear: no Windows question is open
+-- set-up beforehand for java.exe
+[rules] exit 0
+    blocked  C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\javaw.exe
+    asks     C:\Program Files\spb273-probe\bin\java.exe
+[set-up] exit 0
+    allowed: C:\Program Files\spb273-probe\bin\java.exe
+[check] exit 0
+    clear: no Windows question is open
+cleanup: folder False, rules 0, hosts 0

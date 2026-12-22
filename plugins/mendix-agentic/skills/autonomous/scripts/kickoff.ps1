@@ -72,6 +72,11 @@ if (-not $Print) {
   if (-not $approved) { Refuse "the workspace's .claude\settings.json doesn't pre-approve the mendix MCP server (`"enabledMcpjsonServers`": [`"mendix`"]), so a session would stop and ask" }
 }
 
+# a Windows question on the screen would only be found when it's time to run the app (SPB-273). A new ticket isn't started
+# on it; a run that is already under way goes on, and its session parks if it meets it (reference/run.md)
+$question = @(Native { powershell -NoProfile -File (Join-Path $here 'windows-prompt.ps1') -Action check 2>&1 | ForEach-Object { "$_" } } | Where-Object { $_ -match '^BLOCKED-BY-PROMPT: ' })
+if ($question.Count) { if ($Resume) { "WARNING: $($question[0])" } else { Refuse "$($question[0]) No ticket was started" } }
+
 $state = Join-Path (Split-Path -Parent $cfg.currentTicketFile) "tickets\$Ticket.json"
 if ($Resume) {
   if (-not (Test-Path -LiteralPath $state)) { Refuse "$Ticket was never started, so there's nothing to resume; leave out -Resume" }

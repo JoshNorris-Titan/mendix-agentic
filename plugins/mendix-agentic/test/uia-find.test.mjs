@@ -436,7 +436,7 @@ test("both Assert-Fronts ask Windows which process is in front, never UI Automat
     assert.equal((a.match(/= Get-ForegroundPid\n/g) || []).length, 2, `${f}: before and after the switch`);
     assert.doesNotMatch(a, /\.Current\.|\$AE::|GetCurrentPropertyValue|Find-Uia/, `${f}: no UI Automation read`);
   }
-  assert.match(read("run-app.ps1"), /function Front \{ try \{ Assert-Front \$sp \} catch \{ Fail "couldn't bring Studio Pro to the front: \$\(\$_\.Exception\.Message\)" \} \}/);
+  assert.match(read("run-app.ps1"), /function Front \{ try \{ Assert-Front \$sp \} catch \{ Fail "couldn't bring Studio Pro to the front: \$\(\$_\.Exception\.Message\)\$pressed" \} \}/);
   assert.match(read("uia.ps1"), /GetWindowThreadProcessId/);
 });
 
