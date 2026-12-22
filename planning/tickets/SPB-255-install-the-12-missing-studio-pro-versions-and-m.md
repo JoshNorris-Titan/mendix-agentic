@@ -34,3 +34,8 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
 - Keep folder names short and with `-proof` or `throwaway` in them. 11.18 limits a versioned app's folder path to 177 characters.
 - Installers are about 8 GB in all; delete them afterwards. Installed size wasn't measured, so check free space after the first two.
 - One Studio Pro open at a time while proving, unless the proof is about two.
+- **Installs done on studio-box-2, 2026-12-22 (Josh asked for these ahead of the rest of the ticket).** All 12 are in `C:\Program Files\Mendix`, about 1.5 GB each, and each one's `mx.exe` runs. None has been opened in Studio Pro yet, and the four older versions haven't been re-checked by opening their apps, so no box is ticked.
+  - Silent install, from an admin session: `Mendix-<version>-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCLOSEAPPLICATIONS /SP- /LOG=<file>`, one at a time, 2 to 3 minutes each.
+  - **11.14.0 hangs on a hidden box** when Java 25 is already installed: "Eclipse Adoptium 25 (x64) failed; code 1603", in spite of the silent switches. "Ignore" lets it finish (exit code 0). Mendix's notes list this as fixed in 11.15.
+  - Java didn't change: 21.0.13.1 and 25.0.5.1 are still the only two. Each new version's own Java setting isn't checked yet.
+  - 11.18.0's installer also added Mendix CLI 0.9.0-beta (`%LOCALAPPDATA%\mendix-cli\cli`, on the user's PATH). It hasn't been connected to Claude Code.

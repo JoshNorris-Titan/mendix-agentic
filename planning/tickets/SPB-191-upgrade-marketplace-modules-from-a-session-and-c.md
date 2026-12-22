@@ -74,3 +74,10 @@ Without it, module updates stay a by-hand job in Studio Pro, and changes a proje
   - `vc_commit` can't conclude an update: Studio Pro shows "A module update is in progress... use the module update bar to commit" and the call times out. The bar's own Commit does it, and its arrow has "Commit locally". A Sign In box came up on the way; cancelling it still let the local commit through, with its `mx_metadata` note.
   - App > Tools > Update Widgets is something else: it fetches newer widget packages from the Marketplace.
   - Seen once: Studio Pro's WebView2 crashed after a reopen and the connection stopped answering; a restart fixed it.
+- **The real command, run end to end on 11.17.0, 2026-12-22** (`marketplace.mjs`, proof copy `~/Mendix/spb-191-proof/main`):
+  - `list`: 7 of 7 modules on 11.17.0 and on 11.12.6 (3 s). On 11.12.6 `plan` refuses and says why.
+  - Administration 4.3.2 to 4.5.0, a module the project had changed (one page, one style file) and one that breaks things (23 then 10 errors): plan named exactly those changes; `update`, `widgets`, `check`, `finish` ended at 0 errors, access given back to both user roles, committed locally as 54886a8c, not pushed. Afterwards `list` says CURRENT 4.5.0.
+  - Half-done updates put back with `cancel`: 0 changed files each time, same commit as before.
+  - Found on DataWidgets 3.5.0 to 3.11.11: conflicts on **files** too (9 widget packages), whose menu says "Resolve conflict using New". A widget the project already updated past the module's keeps its newer version.
+  - Found: Studio Pro rewrites the comments in action files on every run, so only imports and the marked code sections count as a project change.
+  - Found: `finish` refused to commit while two files were still unresolved, so the check does its job.
