@@ -1,0 +1,4 @@
+$sc='C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\autonomous\scripts'
+. (Join-Path $sc 'ui.ps1'); Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+function Shot($p,[string]$file){ Assert-Front $p; Start-Sleep -Milliseconds 400; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save($file); $g.Dispose(); $i.Dispose() }
+function Dump($d,[int]$max=70){ "DIALOG '$(Read-Uia $d Name)'"; @(Find-Uia $d $Desc $Any 'the dialog') | ForEach-Object { $t=(Read-Uia $_ ControlType).ProgrammaticName -replace 'ControlType\.',''; $n=Read-Uia $_ Name; $a=Read-Uia $_ AutomationId; if($n -or $a){ "  $t name='$n' id='$a' enabled=$(Read-Uia $_ IsEnabled)" } } | Select-Object -First $max }
