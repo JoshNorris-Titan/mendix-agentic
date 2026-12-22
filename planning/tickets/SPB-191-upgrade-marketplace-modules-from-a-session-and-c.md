@@ -65,3 +65,12 @@ Without it, module updates stay a by-hand job in Studio Pro, and changes a proje
   - "Cancel update" put everything back to the last commit both times (0 changed files). It discards anything uncommitted, so commit first.
   - The version label is wrong afterwards: Administration reads 2.0.1, because both published packages say 2.0.1 inside. The "what's behind" list can't trust the label after such an update.
   - `install_marketplace_module` with `replace` is still untested.
+- **Josh approved building it for 11.17 and newer, 2026-12-22;** older versions only get the "what's behind" list, and Titan Time gets updates after SPB-192.
+- **The whole route proven by hand-run scripts on 11.17.0, 2026-12-22 (`clean17` proof copy), ending at 0 errors and a local commit:**
+  - Studio Pro refuses to start an update with anything uncommitted ("There are uncommitted changes").
+  - The doubled roles come out in Studio Pro's own Security window (Changes > Security > Go to, delete the old one of each pair).
+  - **Deleting them silently takes the module's role off the app's user roles.** Administrator lost `Administration.Administrator` and User lost `Administration.User`, with 0 errors reported. Put back over the connection (`insert` into the user role's `moduleRoles`). So access must be compared before and after every update; an error count doesn't show it.
+  - The widget errors (CE0463) need the app closed and `mx update-widgets <full path>`. An open update survives closing and reopening Studio Pro (Commit and Cancel update are still there).
+  - `vc_commit` can't conclude an update: Studio Pro shows "A module update is in progress... use the module update bar to commit" and the call times out. The bar's own Commit does it, and its arrow has "Commit locally". A Sign In box came up on the way; cancelling it still let the local commit through, with its `mx_metadata` note.
+  - App > Tools > Update Widgets is something else: it fetches newer widget packages from the Marketplace.
+  - Seen once: Studio Pro's WebView2 crashed after a reopen and the connection stopped answering; a restart fixed it.
