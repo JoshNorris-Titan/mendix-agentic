@@ -46,7 +46,7 @@ test("what the plan skill points at exists: the Traps table, tested-limits, and 
 test("the plan always stops for Josh: no auto-approve, a small change included", () => {
   const skill = read("solution-architect", "SKILL.md");
   assert.equal(section(skill, "## Auto-approve"), null);
-  assert.match(skill, /\*\*It\s+always stops for him\.\*\* There is no auto-approve/);
+  assert.match(skill, /\*\*It\s+always stops for him\*\*, unless the project leaves out this stop \(below\)\. There is no auto-approve/);
   assert.match(section(skill, "## A small change"), /it still stops for Josh/);
   assert.match(section(skill, "## Then stop"), /Wait for an explicit yes about this plan/);
   // the one way round it is the project's own setting

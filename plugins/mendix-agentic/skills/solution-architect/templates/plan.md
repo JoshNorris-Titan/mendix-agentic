@@ -10,8 +10,8 @@
 
 - AC1:
 
-Project Manager page: {{PROJECT_MANAGER_PAGE_PATH}}
-Design page: {{DESIGN_PAGE_PATH | none: no screen changes}}
+Project Manager page: {{PROJECT_MANAGER_PAGE_PATH | none: hands-off run}}
+Design page: {{DESIGN_PAGE_PATH | none: no screen changes | none: hands-off run}}
 
 ## Requirements
 

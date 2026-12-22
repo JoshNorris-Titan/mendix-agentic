@@ -106,6 +106,9 @@ this ticket's but missing from the plan's documents list is `NOT IN PLAN`.
 
 At 4–5 anything outside your angle goes under NOTED.
 
+**At every tier and level**, also check each acceptance criterion under *What Josh approved* that the model can show:
+one the build doesn't meet is a finding.
+
 Walk only the blocks the change can reach; write `n/a` once per skipped block. Read the narrowest
 path that answers the question.
 

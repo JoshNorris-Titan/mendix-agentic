@@ -261,6 +261,6 @@ test("design options belongs to the Designer: its texts name that page, with no 
   for (const text of [skill, read(PLUGIN, "skills", "design-options", "reference", "workflow-args.md"), workflow]) {
     assert.doesNotMatch(text, /mirror/i);
     assert.doesNotMatch(text, /Gate \d|gate-\d/);
-    assert.doesNotMatch(text, /Project Manager(?:'s)? page|work\/project-manager/);
+    assert.doesNotMatch(text, /on the Project Manager(?:'s)? page|work\/project-manager/);
   }
 });

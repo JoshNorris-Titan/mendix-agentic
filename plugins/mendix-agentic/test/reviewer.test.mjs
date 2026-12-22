@@ -198,7 +198,7 @@ test("the Code Reviewer: a review fix that changes logic is re-run in the app be
   assert.match(judge, /\*\*In a hands-off run\*\*, `role-screens\.mjs` only signs in and reaches a screen: it never submits or\s+saves/);
   assert.match(judge, /Where the path needs\s+more \(a submit, a save, a step through a flow\) and no `screen-demo` script clicked it through,\s+the verdict is \*\*fixed, not re-run\*\*, and the path goes on QA's `NOT RE-RUN` line/);
   const prove = read(PLUGIN, "skills", "qa-tester", "SKILL.md");
-  assert.match(prove, /^NOT RE-RUN {3}<each Code Reviewer fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
+  assert.match(prove, /^NOT RE-RUN {3}<each review fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
   // the line between logic and wording is drawn once, and names both gates that use it
   const rule = read(PLUGIN, "rules", "logic-or-wording.md");
   assert.match(rule, /\*\*the Code Reviewer\*\* \(`code-reviewer`, \*Judge the findings\*\)/);

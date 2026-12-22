@@ -1,6 +1,6 @@
 ---
 name: cloud-dev-proof
-description: After a mendix-agentic change is committed, pushed and deployed, prove it on the Mendix Cloud dev environment — wait (read-only, in the background) until dev runs a build of that commit or a later one, gather the evidence there in a set order (a recording, log lines, the startup unit-test results, a screenshot, a received email) and write it into one EVIDENCE.md a reviewer can be pointed at. Off unless the project sets cloud.proofOnDev. Use at the end of the Release Manager when that setting is on, or when Josh says "prove it on dev", "dev evidence", "check it on dev once it's deployed".
+description: After a mendix-agentic change is committed, pushed and deployed, prove it on the Mendix Cloud dev environment — wait (read-only, in the background) until dev runs a build of that commit or a later one, gather the evidence there in a set order (a recording, log lines, the startup unit-test results, a screenshot, a received email) and write it into one EVIDENCE.md a reviewer can be pointed at. Off unless the project sets cloud.proofOnDev. Use at the end of the Release Manager's work when that setting is on, or when Josh says "prove it on dev", "dev evidence", "check it on dev once it's deployed".
 ---
 
 # Proof on cloud dev

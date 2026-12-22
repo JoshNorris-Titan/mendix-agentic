@@ -54,7 +54,7 @@ doesn't say `screenChanges: false`. Title, kind and the approved summary come fr
   redraw it from my notes first". With several designs and none picked, or "None of these", the copied text
   says `Approval: Not yet (no design picked)` whatever is ticked.
 - **`approval`** has the Project Manager's shape. It is refused while more than one design or any question is
-  left, and it counts only for this page's latest `round` and only while `projectManagerRound` is still that
+  left, and it counts only for this page's latest `round` (take it out when you raise `round`; an earlier round's is ignored and the page asks again) and only while `projectManagerRound` is still that
   page's round.
 - **Copy answers** copies every pick, comment and note as plain text, starting
   `<TICKET> UI/UX Designer round <n> answers`; when the clipboard is blocked it shows the text selected in a

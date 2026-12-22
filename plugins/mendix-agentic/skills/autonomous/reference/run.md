@@ -193,7 +193,9 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    recorded in `work/autonomous/<TICKET>-decisions.md` (Josh isn't asked), fresh reviewer agents
    with the ticket file (`work/tickets/<TICKET>.md`), the base commit and the contract only. Fix what's real. End the review with `node <scripts>/gate-result.mjs code-reviewer green`, or `red "<reason>"`
    and park.
-4. **QA Tester:** `mendix-agentic:qa-tester`: a result against each acceptance criterion; the demo
+4. **QA Tester:** `mendix-agentic:qa-tester`: a result against each acceptance criterion
+   (NOT MET: fix it, then the review and QA again, otherwise `gate-result.mjs qa-tester red` and park; NOT CHECKED: name it
+   in the summary with the clicks for Josh); the demo
    recording is optional here (if it can't run, say so in the summary); the unit tests through the remote API (all of
    them, the new ones included), and each changed screen as each affected role with
    `node <scripts>/role-screens.mjs --ticket <TICKET> --roles <roles> --screen <name>:<control>,...`

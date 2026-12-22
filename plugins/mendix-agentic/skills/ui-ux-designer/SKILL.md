@@ -12,6 +12,8 @@ and nothing is built until he approves it.
 
 - **The Project Manager's page must be approved** (`work/project-manager/<TICKET>.json`, its `approval` in its
   latest `round`). If it isn't, go back to `mendix-agentic:project-manager`. The page builder refuses too.
+- **Only an approved old `work/gate-1/<TICKET>.json`** (work from before the roles): its design is approved with it.
+  Skip this role and go to `mendix-agentic:solution-architect`.
 - **No screen changes** (`screenChanges: false` there): skip this role with one line saying so, and go to
   `mendix-agentic:solution-architect`. If you find that a screen does change after all, reopen the
   Project Manager's page and say so.
@@ -94,10 +96,10 @@ field `"approval"`:
 ```
 
 `round` is this page's round he approved in; `at` is when. The builder refuses an approval while more than
-one design or any question is left. **Every model write checks it**: when a screen changes, nothing can
-be built until this field is there, and it stops counting if the Project Manager's page is reopened
+one design or any question is left. **When a screen changes, nothing
+is built until this field is there** (the Developer checks it, and the suite's own model scripts refuse), and it stops counting if the Project Manager's page is reopened
 (the design was drawn for the earlier round: look at it again against the new summary, set
-`projectManagerRound`, raise `round`, and show Josh).
+`projectManagerRound`, raise `round`, take the `approval` field out, and show Josh).
 
 ## A hands-off run
 

@@ -37,7 +37,7 @@ If any is missing, stop and tell Josh: "Token links need the email add-on first
 
 ## 3. Plan and build
 
-Gates apply: security tier, review level 5, plan critique before Josh reads the plan. Build from
+The suite's roles apply: security tier, review level 5, plan critique before Josh reads the plan. Build from
 the design reference: the link specialization (no rules), the view and input entities (anonymous
 rules on these only, default None), the issue, open, action and revoke flows, the two pages, the
 module role, the constant, the template and its catalog entry, the unit tests.

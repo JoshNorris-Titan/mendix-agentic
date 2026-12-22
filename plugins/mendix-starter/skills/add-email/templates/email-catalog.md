@@ -2,7 +2,7 @@
 
 Every email the app sends: who gets it, what triggers it, which template it uses and which merge
 fields it can use. Update this file in the same change as any new or changed email; the Code Reviewer
-reviewer flags an email that is not here.
+flags an email that is not here.
 
 ## Where the wording lives
 

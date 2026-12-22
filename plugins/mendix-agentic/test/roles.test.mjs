@@ -408,7 +408,7 @@ test("no numbered gate is left in what the suite ships, except where it handles 
     "core.md": /Old names|Gate 1 = Project Manager|"Gate 1" starts/, "README.md": /Until 3\.0\.0 these were Gates 1 to 6/,
     "agents/model-reviewer.md": /"at Gate 1" in an/, "lib/role-records.mjs": /gate-1|Gate 1/, "lib/role-page/build.mjs": /data-g1-/,
     "skills/autonomous/scripts/approvals.mjs": /old Gate 1 record/, "skills/autonomous/reference/tools.md": /work\/gate-1\//,
-    "skills/project-manager/SKILL.md": /gate-1|"gate 1"|"Gate\b|old Gate 1 record/i, "skills/ui-ux-designer/SKILL.md": /Not for "gate 1"/, "skills/ui-ux-designer/reference/page.md": /data-g1-/,
+    "skills/project-manager/SKILL.md": /gate-1|"gate 1"|"Gate\b|old Gate 1 record/i, "skills/ui-ux-designer/SKILL.md": /Not for "gate 1"|approved old `work\/gate-1\//, "skills/ui-ux-designer/reference/page.md": /data-g1-/,
     "skills/solution-architect/SKILL.md": /"gate 2"|work\/gate-1\//, "skills/developer/SKILL.md": /"gate 3"|older plan's `Gate 1 page:`/, "skills/code-reviewer/SKILL.md": /"gate 4"/,
     "skills/qa-tester/SKILL.md": /"gate 5"|older plan, `Gate 1/, "skills/release-manager/SKILL.md": /"gate 6"|work\/gate-1\//,
   };
@@ -506,6 +506,23 @@ test("an approved old Gate 1 record covers the summary and its design; an unappr
     // auto-approve is no answer on a new record
     w.pm({ round: 1, screenChanges: false, approval: OK(1, "approved-auto-approve") });
     assert.match(w.status().reason, /isn't in its own shape/);
+  } finally { w.done(); }
+});
+
+test("role-records.mjs says whether the work is approved, for a session to check before its first write", () => {
+  const w = recordsWorkspace();
+  const cli = (...a) => spawnSync("node", [path.join(PLUGIN, "lib", "role-records.mjs"), ...a], { encoding: "utf8" });
+  try {
+    w.pm({ round: 1, screenChanges: true, approval: OK() });
+    let r = cli("T-1", w.ws);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /^NOT APPROVED: this work changes a screen, and there's no design/);
+    w.design({ round: 1, projectManagerRound: 1, approval: OK() });
+    r = cli("T-1", w.ws);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^ok: Josh approved the work on T-1/);
+    assert.equal(cli().status, 2);
+    assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "developer", "SKILL.md"), "utf8"), /lib\/role-records\.mjs" <TICKET>` must say `ok`/);
   } finally { w.done(); }
 });
 

@@ -62,7 +62,7 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
   spread into later steps (a broken domain model, a security error); then say what failed and
   what fixes it.
 - **Quiet.** No messages between the kickoff summary, the Sitting A handout and the final
-  report. The gates do not apply to setup: starting the skill approves the setup steps. For the
+  report. The suite's roles do not apply to setup: starting the skill approves the setup steps. For the
   suite's scripts that write through the model service (`jobs.mjs`, `restructure.mjs`), whose gate
   would otherwise wait for a ticket's approval, step 1 records that as setup's own approval: it marks the
   setup as under way while the workspace is new (`skills/autonomous/scripts/setup-approval.mjs begin`), then

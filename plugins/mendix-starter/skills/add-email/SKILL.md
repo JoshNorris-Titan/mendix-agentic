@@ -32,7 +32,7 @@ and the tests) and send through the Send Email activity instead; mark the steps 
 3. **Welcome and password-reset emails** for local accounts: each carries a set-password link
    that is single-use, expires, and is stored only as a hash. No email ever carries a password.
 
-Gates apply: this is a risk-surface change (Marketplace modules, security, constants, a scheduled
+The suite's roles apply: this is a risk-surface change (Marketplace modules, security, constants, a scheduled
 event). Run it as a ticket: the Project Manager first, then a plan at review level 4 or 5 with the plan
 critique, built from this skill.
 

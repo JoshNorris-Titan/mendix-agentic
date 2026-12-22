@@ -156,7 +156,9 @@ if (page.approval !== undefined) {
   if (!Number.isInteger(ap.round) || ap.round < 1 || ap.round > round) fail(`"approval.round" must be the round Josh approved in: a whole number from 1 to this page's round (${round})`);
   const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
   if (typeof ap.at !== "string" || !ISO.test(ap.at) || Number.isNaN(Date.parse(ap.at))) fail('"approval.at" must be an ISO date, e.g. "2026-11-13T17:40:00Z"');
-  approvedAs = "Approved";
+  // reopened since: that approval no longer counts, so the page asks again
+  if (ap.round < round) note(`the recorded approval is for round ${ap.round} and this is round ${round}: it no longer counts, so the page asks for approval again`);
+  else approvedAs = "Approved";
 }
 if (approvedAs && !nothingOpen) fail('"approval" is recorded but there are still open questions or more than one design: move each answered question to "settled" and keep only the design Josh picked');
 // Josh can approve in the same reply as his answers, so the choice is there from round 1; "offerApproval": false hides it.
@@ -316,7 +318,7 @@ const doneSection = isPM ? `
 const questionSection = `
   <section aria-labelledby="h-q">
     <h2 id="h-q">${questions.length ? "Questions" : "Your call"}</h2>
-    ${approvedAs ? `<p class="approved"><b>${esc(approvedAs)}</b> in round ${page.approval.round}, ${esc(page.approval.at.slice(0, 10))}.</p>` : questions.length ? "" : `<p class="muted">${esc(str(page.noQuestionsNote) || (approval ? "Nothing is open. Approve, or say what still needs to change." : "None open."))}</p>`}
+    ${approvedAs ? `<p class="approved"><b>${esc(approvedAs)}</b> in round ${page.approval.round}, ${esc(page.approval.at.slice(0, 10))}.</p>` : questions.length ? "" : `<p class="muted">${esc(str(page.noQuestionsNote) || (approval ? designOpen ? "Pick a design above and approve, or say what still needs to change." : "Nothing is open. Approve, or say what still needs to change." : "None open."))}</p>`}
     ${questions.map((q, qi) => `
     <fieldset class="q" data-q="${esc(q.id)}">
       <legend>${esc(q.id)}. ${esc(q.text)}</legend>

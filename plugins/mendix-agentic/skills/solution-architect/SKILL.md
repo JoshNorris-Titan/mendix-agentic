@@ -1,20 +1,21 @@
 ---
 name: solution-architect
-description: The Solution Architect of the mendix-agentic workflow — once Josh has approved the Project Manager's summary (and the design, when a screen changes), write the technical plan to a file (the approved criteria, requirements, documents touched, approach, decision log, how each criterion will be checked, review tier and level), get a fresh-agent critique for risky changes, then always stop for Josh's approval. Use right after those approvals, when Josh says "architect", "solution architect", "plan it" or "gate 2", or when picking up a ticket that has no plan file yet.
+description: The Solution Architect of the mendix-agentic workflow — once Josh has approved the Project Manager's summary (and the design, when a screen changes), write the technical plan to a file (the approved criteria, requirements, documents touched, approach, decision log, how each criterion will be checked, review tier and level), get a fresh-agent critique for risky changes, then stop for Josh's approval (unless the project leaves out the plan stop). Use right after those approvals, when Josh says "architect", "solution architect", "plan it" or "gate 2", or when picking up a ticket that has no plan file yet.
 ---
 
 # Solution Architect — plan, then stop
 
 The plan is written to a file so it outlives the session, and so the Code Reviewer, the QA Tester and
 the Release Manager have something to check against. Josh approves the file, not a chat message. **It
-always stops for him.** There is no auto-approve: if he says it, tell him in one line that the plan still
+always stops for him**, unless the project leaves out this stop (below). There is no auto-approve: if he says it, tell him in one line that the plan still
 comes to him, and carry on.
 
 **When the project leaves out this stop** (`"plan"` in `workflow.skip`; session start says so),
 his approval of the summary, and of the design when a screen changes, is the go-ahead. Write the plan
 file anyway, as the build's working notes: review, QA and the summary all read it. But don't run the
 critic, don't show it to Josh and don't stop: go straight on to the Developer, and say in one line that
-the plan stop was left out.
+the plan stop was left out; when the criteria were written here from an old record, list them in that
+message, since Josh hasn't seen them.
 
 ## What must be approved first
 
@@ -24,9 +25,14 @@ the plan stop was left out.
 - **No new record, but an old `work/gate-1/<TICKET>.json`** approved for its latest round (either answer it
   could hold, `"approved"` or `"approved-auto-approve"`): that covers the summary and its design. It has no
   criteria, so write them in the plan from the approved summary and say in the plan's three-line summary
-  that Josh hasn't seen them before. The plan stops for him whatever the old answer was.
-- **The file wins over the session's words.** Only when there is no file, or no `approval` field in
-  it, take it from Josh's approval words in the session.
+  that Josh hasn't seen them before. The plan stops for him whatever the old answer was. Put `work/gate-1/<TICKET>.html` on the
+  plan's Project Manager line and, when it held a design, on its Design line too.
+- **An old plan marked auto-approved** (`Auto-approve: yes`, or a Status saying so) and not built yet hasn't been seen
+  by Josh: show it to him and stop, as for a new plan.
+- **A hands-off run has neither record.** It writes the summary and criteria straight into the plan, which Josh approves
+  on the review page (`autonomous/reference/run.md`).
+- **The file wins over the session's words.** When Josh approved in chat and the
+  `approval` field is missing, write it into that role's record first. With no record at all, go back to that role.
 
 ## Write the plan file
 
@@ -135,7 +141,8 @@ document, not two.
 ## Screen decisions
 
 How a changed screen looks is settled by the UI/UX Designer, on its page (`work/ui-ux-designer/<TICKET>.html`).
-The plan builds the design Josh approved there; it doesn't design again. Copy the approved design's
+The plan builds the design Josh approved there; it doesn't design again. Read the notes kept with it
+(`work/ui-ux-designer/<TICKET>.build-notes.json`): they say how the picked design is built. Copy the approved design's
 choices into the **Decision log** (with that page's path), and any holder attributes, flows or theme
 classes it needs into Requirements and Documents. When the plan still finds an open question about
 how a screen looks or behaves, it goes back to Josh on the Designer's page, never a guess; one about

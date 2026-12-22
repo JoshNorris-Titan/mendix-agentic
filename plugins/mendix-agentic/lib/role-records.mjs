@@ -5,9 +5,12 @@
 //   work/ui-ux-designer/<ticket>.json    the UI/UX Designer's: the designs, and projectManagerRound, the round of the
 //                                        Project Manager's record they were drawn for
 //   work/gate-1/<ticket>.json            the old single record (suite 2.x, "Gate 1"), read only; nothing writes it now
+//   node role-records.mjs <ticket> [workspace]   prints ok or NOT APPROVED with the reason (exit 1); for a session to
+//                                                check before its first write. Reads only; doesn't look at the plan.
 // Each carries "round" and, once Josh approves, "approval": { answer, round, at }, which counts only for the latest round.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const PM = "project-manager";
 export const DESIGNER = "ui-ux-designer";
@@ -90,4 +93,12 @@ export function recordsStarted(ws) {
     if (names.length) found.push(`a ${dir === PM ? "Project Manager" : dir === DESIGNER ? "UI/UX Designer" : "Gate 1"} record (work/${dir}/${names[0]})`);
   }
   return found;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
+  const [ticket, ws = process.env.CLAUDE_PROJECT_DIR || process.cwd()] = process.argv.slice(2);
+  if (!ticket || !/^[\w.-]+$/.test(ticket)) { console.error("usage: node role-records.mjs <ticket> [workspace]"); process.exit(2); }
+  const r = approvedWork(ws, ticket);
+  console.log(r.ok ? `ok: Josh approved the work on ${ticket} (${r.at})${r.old ? ", on its old Gate 1 page" : ""}` : `NOT APPROVED: ${r.reason}`);
+  process.exit(r.ok ? 0 : 1);
 }

@@ -19,6 +19,10 @@ the checkout or the theme.
 step in a form), never a whole app. If Josh names something bigger, say which part you will design
 and ask once.
 
+**First, the approval.** The designs go on the Designer's page, which can't be built until the Project Manager's page is
+approved for this work (`node "${CLAUDE_PLUGIN_ROOT}/lib/role-records.mjs" <TICKET>` says where it stands). If it isn't,
+start with `mendix-agentic:project-manager` before launching any helper.
+
 ## 1. Gather the brief (read only)
 
 - **The part and the problem**, in Josh's words: what it is, who uses it, what is wrong or missing
@@ -42,7 +46,7 @@ with these args (full shape: `reference/workflow-args.md`):
 { "ticket": "TT-812", "element": "Orders list filter bar", "level": 3,
   "brief": "<the part, who uses it, what is wrong today, in plain words>",
   "mustDo": ["..."], "constraints": ["<what Josh has already settled>"],
-  "readFirst": ["<the live page's read-out, saved under work/ui-ux-designer/>"],
+  "readFirst": ["<the live page's read-out, saved as work/ui-ux-designer/<TICKET>.page.json>"],
   "projectFacts": "<what settings.mjs review printed>",
   "themeCss": "work/ui-ux-designer/theme.css",
   "markupGuide": "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-designer/reference/widget-markup.md" }
@@ -77,8 +81,8 @@ Workflow scripts cannot write files, so the main session does:
 
 ## 4. After Josh picks
 
-The answer loop is the Designer's: the next round keeps only the design Josh described (his notes applied)
-and its build notes. When this skill ran outside the Designer's role, record the pick in the plan's
+Follow `ui-ux-designer`, *Josh's answers*: picked and approved means no new round; a redraw is one. Keep
+only the picked design's build notes. When a plan already exists, record the pick in its
 **Decision log** (Decision, Why in his words, Alternatives by letter with the page path,
 Reversibility) and update Requirements where the pick adds anything.
 

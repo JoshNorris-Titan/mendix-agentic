@@ -126,13 +126,13 @@ test("the answer loop: an approval beside answers is taken, an answer that chang
 });
 
 test("no role offers auto-approve", () => {
-  assert.match(outsideCore(), /There is no auto-approve: the plan always stops for Josh/);
+  assert.match(outsideCore(), /There is no auto-approve: the plan stops for Josh too, unless the project leaves\s+out the plan stop/);
   const dir = path.join(path.dirname(SUITE), "..");
   for (const s of fs.readdirSync(dir)) {
     const f = path.join(dir, s, "SKILL.md");
     if (!fs.existsSync(f)) continue;
     for (const line of fs.readFileSync(f, "utf8").split(/\r?\n/)) {
-      if (/auto-approve/i.test(line)) assert.match(line, /no auto-approve|approved-auto-approve/, `${s}: ${line}`);
+      if (/auto-approve/i.test(line)) assert.match(line, /no auto-approve|approved-auto-approve|marked auto-approved|`Auto-approve: yes`|^auto-approved, not built yet/, `${s}: ${line}`);
     }
   }
 });

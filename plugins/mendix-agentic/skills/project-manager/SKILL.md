@@ -114,7 +114,8 @@ for Josh; the Developer stops only for his review-level pick; review and QA run 
   then does the UI/UX Designer follow. A background-only change (a scheduled event, a data
   clean-up, an integration, a permission rule with no new screen) skips the Designer, with one line
   saying so. When in doubt, a screen changes. A record that doesn't say is treated as if one does:
-  model writes wait for a design.
+  the build waits for a design. **If an answer changes this later:** now a screen changes, ask the design level
+  in chat before rebuilding the page; now none does, take `designLevel` out.
 
 ## The design level: ask in chat before the page, when a screen changes
 
@@ -174,10 +175,11 @@ Josh pastes the copied answers back. Rewrite **the same JSON and the same page f
   rounds). "Not sure, ticket it" is settled as "ticket it": the plan lists it as a follow-up to file
   where the project tracks work.
 - **He approved, and no answer changes the work**: record the approval (below), rebuild the page
-  once, and go on. Don't bring it back to him. Taking an option the page offered, as the page
-  described it, doesn't change the work: apply it to the summary and criteria.
-- **An answer changes the work** (new scope, a criterion he didn't see, a new question it raises), or he
-  said Not yet: `round` goes up by one, no approval is recorded even if he ticked it, the summary and
+  once, and go on. Don't bring it back to him. Taking an option the page offered
+  doesn't change the work when it only settles a detail within the summary and criteria he read: apply it there.
+- **An answer changes the work**: it adds, drops or changes the meaning of a criterion, adds scope, turns
+  `screenChanges` on or off, or raises a new question. This wins even when the page offered that option.
+  Or he said Not yet: `round` goes up by one, no approval is recorded even if he ticked it, the summary and
   criteria are rewritten, "Where my reading has moved" says what changed, and he gets the page again.
 
 Approval given in chat ("approved", "go") counts the same as on the page.
@@ -190,20 +192,25 @@ Approval given in chat ("approved", "go") counts the same as on the page.
 
 `round` is the round he approved in; `at` is when, as an ISO date. No `approval` field means not
 approved. The builder refuses any other shape, and refuses a recorded approval while a question is
-still listed as open. Every model write checks this field, and the Designer and the Solution
-Architect read it. There is no auto-approve: the plan always stops for Josh.
+still listed as open. The Designer, the Solution Architect and the Developer check this field, and
+so do the suite's own model scripts; an ordinary write over the connection isn't stopped by it, so never
+start on a missing one. There is no auto-approve: the plan stops for Josh too, unless the project leaves
+out the plan stop.
 
-**Reopening it after approval** (the scope changed, a criterion was wrong): `round` goes up by one and
-the page goes back to him. The old approval no longer counts, and neither does the design's, which
+**Reopening it after approval** (the scope changed, a criterion was wrong): `round` goes up by one, the
+`approval` field comes out, and the page goes back to him. The old approval no longer counts, and neither does the design's, which
 was drawn for the earlier round.
 
 ## An old Gate 1 record
 
 Work started before the roles has `work/gate-1/<TICKET>.json`. **Approved:** it still counts, for the
-summary and its design both; carry on with the next role and don't ask again. **Not approved:** it
+summary and its design both; go straight to
+`mendix-agentic:solution-architect` (the Designer is already covered) and don't ask again. **Not approved:** it
 doesn't count. Write `work/project-manager/<TICKET>.json` from it (summary, settled answers, open questions, plus
-criteria and `screenChanges`), show Josh the page, and give its designs to the Designer after he
+criteria, `screenChanges` and, when a screen changes, `designLevel`: ask in chat if he never picked one), show Josh the page, and give its designs to the Designer after he
 approves. Once a ticket has a new record, the old one is ignored.
+**Reopening approved old work** (the scope or the look is open again): write the new records from the old one the
+same way, its design going on the Designer's page, and Josh approves both again.
 
 ## What comes after
 

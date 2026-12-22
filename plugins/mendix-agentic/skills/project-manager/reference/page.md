@@ -44,7 +44,8 @@ It prints `passed` / `failed` / `note` lines and exits 1 when the JSON is unusab
   as "Approved, with the answers above" ("Approved" when nothing is open), with "Not yet, see my comment".
 - **`approval`** is `{ "answer": "approved", "round", "at" }`: `round` the round Josh approved in, no later than
   the page's `round`; `at` an ISO date (`2026-11-13` or `2026-11-13T17:40:00Z`). It counts only when its
-  round is the page's latest. Any other shape is refused, and so is an approval while a question is still
+  round is the page's latest: take it out when you raise `round`. One left from an earlier round is ignored with a
+  note, and the page asks again. Any other shape is refused, and so is an approval while a question is still
   listed: move the answered ones to `settled` first. With it set, the page shows the approval instead of
   the choice.
 - **Copy answers** copies every pick, comment and note as plain text, starting

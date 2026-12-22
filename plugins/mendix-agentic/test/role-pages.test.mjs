@@ -393,6 +393,14 @@ test("Josh's approval is recorded in the JSON's approval field, on both pages, a
     // not while anything is open: a question, or (the Designer's) more than one design
     assert.match(go({ ...page, questions: VISIBLE.questions, approval: ok }).stdout, /failed {2}"approval" is recorded but there are still open questions/);
   }
+  // reopened after an approval, the old field left behind: the page asks again instead of showing "Approved"
+  for (const r of [build({ ...settled, round: 5, approval: ok }, w), buildPM({ ...settledPM, round: 5, questions: VISIBLE.questions, approval: ok })]) {
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /note {4}the recorded approval is for round 4 and this is round 5: it no longer counts/);
+    assert.match(r.stdout, /round 5, approval offered/);
+    assert.match(bodyOf(r.html), /name="approval" value="Approved/);
+    assert.doesNotMatch(bodyOf(r.html), /class="approved"/);
+  }
   assert.match(build({ ...settled, designs: VISIBLE.designs, approval: ok }, w).stdout, /failed {2}"approval" is recorded but there are still open questions or more than one design/);
   for (const s of [PM_SKILL, SKILL]) {
     assert.match(fs.readFileSync(path.join(s, "SKILL.md"), "utf8"), /"approval": \{ "answer": "approved", "round": 1, "at": "2026-11-13T17:40:00Z" \}/);
