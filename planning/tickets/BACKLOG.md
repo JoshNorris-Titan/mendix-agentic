@@ -10,7 +10,7 @@ _261 tickets, 18 open._
 | Status | Count |
 | --- | --- |
 | backlog | 17 |
-| in-progress | 1 |
+| in-review | 1 |
 | done | 205 |
 | cancelled | 38 |
 
@@ -18,7 +18,7 @@ _261 tickets, 18 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | in-progress | P3 | L |
+| [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | in-review | P3 | L |
 
 ## Ready to pick up
 
@@ -277,7 +277,7 @@ _backlog · 0/9 done_
 | [SPB-153](SPB-153-commit-and-push-on-11-17-by-calling-studio-pro-s.md) | Commit and push on 11.17 by calling Studio Pro's connection directly — checks move into the hook | story | done | P2 | M |
 | [SPB-154](SPB-154-watch-the-first-real-11-17-session-commit-and-pu.md) | Watch the first real 11.17 session commit and push by calling Studio Pro directly (2.32.0) | task | cancelled | P3 | S |
 | [SPB-190](SPB-190-studio-pro-menu-steps-blame-a-missing-menu-item.md) | Studio Pro menu steps blame a missing menu item when the Windows session is disconnected | bug | done | P1 | S |
-| [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | in-progress | P3 | L |
+| [SPB-191](SPB-191-upgrade-marketplace-modules-from-a-session-and-c.md) | Upgrade Marketplace modules from a session and clean up what breaks | story | in-review | P3 | L |
 | [SPB-192](SPB-192-upgrade-an-app-to-a-newer-studio-pro-version-wit.md) | Upgrade an app to a newer Studio Pro version with a list of what still needs a person | story | backlog | P3 | L |
 | [SPB-193](SPB-193-keep-an-automatic-log-of-what-failed-in-each-pro.md) | Keep an automatic log of what failed in each project and use it | story | done | P3 | M |
 | [SPB-194](SPB-194-sb-run-s-own-exit-code-is-always-0-on-the-laptop.md) | sb-run's own exit code is always 0 on the laptop | bug | done | P3 | S |

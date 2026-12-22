@@ -2,7 +2,7 @@
 id: SPB-191
 title: Upgrade Marketplace modules from a session and clean up what breaks
 type: story
-status: in-progress
+status: in-review
 priority: P3
 epic: 
 estimate: L
@@ -22,13 +22,13 @@ Without it, module updates stay a by-hand job in Studio Pro, and changes a proje
 
 ## Acceptance criteria
 
-- [ ] On request, Claude lists the app's Marketplace modules with the installed version, the newest version that works on the project's Studio Pro, and which are behind; this step changes nothing
-- [ ] Before an update, the plan names any changes the project made inside that module (`docs/marketplace-patches.md` where the project keeps one, and a comparison with the original module) and says how each will be carried over
-- [ ] Claude updates one module at a time, only after Josh approves the plan, with a restore point before each
-- [ ] After each update, the whole-app error check is compared with the one from before, the new errors are fixed, and anything left is listed for a person with the document and the reason
-- [ ] An update that can't be finished is put back, and the app matches its state from before
-- [ ] Proven on a proof copy with a module that breaks something and a module the project had changed, on each Studio Pro version the release claims
-- [ ] The authoring guide, `tested-limits.md`, the changelog and the plugin tests cover it, and it ships as a plugin release
+- [x] On request, Claude lists the app's Marketplace modules with the installed version, the newest version that works on the project's Studio Pro, and which are behind; this step changes nothing
+- [x] Before an update, the plan names any changes the project made inside that module (`docs/marketplace-patches.md` where the project keeps one, and a comparison with the original module) and says how each will be carried over
+- [x] Claude updates one module at a time, only after Josh approves the plan, with a restore point before each
+- [x] After each update, the whole-app error check is compared with the one from before, the new errors are fixed, and anything left is listed for a person with the document and the reason
+- [x] An update that can't be finished is put back, and the app matches its state from before
+- [x] Proven on a proof copy with a module that breaks something and a module the project had changed, on each Studio Pro version the release claims
+- [x] The authoring guide, `tested-limits.md`, the changelog and the plugin tests cover it, and it ships as a plugin release
 
 ## Notes
 
@@ -84,3 +84,13 @@ Without it, module updates stay a by-hand job in Studio Pro, and changes a proje
   - Final code, same copy: DataWidgets 3.5.0 to 3.11.11 (10 conflicts, 30 widget errors, then 0; fc567e47), Administration again (8 conflicts; page and style kept; d2dae99e), WebActions 2.11.0 to 2.11.2 with a script file the project had changed kept (it stopped once with "reopen and run again", and went on from there to 0 errors).
   - Cause of the half-read lists: a Studio Pro 11.17.0 fault (stack trace read on screen): the Changes list refreshes after each answer and loses its accessibility data. Conflicted files all count as equal there. So files are answered in one go.
   - Forced failures: stopped half way four times, once by Studio Pro's own "Oops!"; `cancel` gave 0 changed files each time.
+  - **Atlas_Core 4.1.3 to 4.8.0 can't be finished by Claude:** Studio Pro's update silently put back a widget the project had removed from three documents, and left the snippet LanguageSelectorWidget twice (3 errors, CE1613). `check` named all of it; ended with `cancel`.
+- **Reviews (three fresh no-context reviewers, 2026-12-22):** 10 findings on the command, 8 on the `mx` guard, then 4 on the fixed code. Fixed all but one: `mx` writes don't enter the error-check record, so the docs say to run `mx check` after them.
+- **Evidence for each criterion (2026-12-22, mendix-agentic 2.43.0, proof copies):**
+  1. List: `marketplace.mjs list`, 7 of 7 modules on 11.12.6 and 11.17.0; reads only.
+  2. Plan: names exactly the project's changes on Administration, WebActions and Atlas_Core and none on DataWidgets, and asks keep or take where both sides changed one. `docs/marketplace-patches.md` is pointed to where a project keeps one.
+  3. One at a time: `update` refuses without a plan, an answer for each shared change, a clean tree and an unmoved commit. The restore point is that last commit, which `cancel` returns to.
+  4. Errors: Administration 0 before, 10 after, 0 at the end; DataWidgets 30, then 0. What is left is listed with document and reason (Atlas_Core: 3 errors, 3 documents).
+  5. Put back: `cancel` on Atlas_Core and on several stopped updates, 0 changed files, same commit.
+  6. Claimed versions: updating on 11.17.0 only, proven there; the list on 11.12.6 and 11.17.0.
+  7. Docs: SKILL.md, tested-limits, README, CHANGELOG; tests `marketplace-update.test.mjs` and `guard-exec.test.mjs`.
