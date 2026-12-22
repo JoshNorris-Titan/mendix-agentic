@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.43.0 (2026-12-22)
+
+**What a project must do:** nothing. To use the Marketplace list, Josh makes a read-only Marketplace token once per
+machine (the command says how).
+
+**Marketplace modules: what's behind, and updating one (SPB-191)**
+- **The list** (`marketplace-update`, any Studio Pro): each Marketplace module with the installed version, the newest one
+  that works on this app's Studio Pro, and whether it's behind. It changes nothing.
+- **An update, on Studio Pro 11.17 and newer only:** one module at a time, after Josh's yes to a plan that names every
+  change the project made inside the module. Claude drives Studio Pro's own "Update from file", resolves the conflicts,
+  repairs what the update leaves broken, and compares errors, access and stored data with before. It is committed on this
+  machine and never pushed by itself. One that can't be finished is put back to the commit from before.
+- **Not on 11.12 or 11.15:** 11.12.6 has no such update. Those projects get the list, and updates once they move up.
+- **Studio Pro's update doesn't keep everything.** On Atlas_Core it brought back a widget the project had removed, silently.
+  The check compares every document that should have stayed and names it; that repair is by hand, or the update is put back.
+- Not in a hands-off run: each update is Josh's decision.
+- Tested limits: `studio-pro-authoring/reference/tested-limits.md`, *Marketplace module updates*.
+
+**Mendix's own `mx` may write the model (SPB-191)**
+- The guard used to refuse `mx convert`, `update-widgets`, `module-import` and the like. They run now, with two basics:
+  the app must be closed in Studio Pro, and where it is in git a restore point is taken first, new files included. Run
+  `mx check` afterwards: these writes aren't in the error-check record. The read-only reviewers can't use them. The Studio Pro connection stays the normal
+  route. mxcli's writes are still refused: they give a model Studio Pro 11.12 won't open.
+
 ## 2.42.0 (2026-12-22)
 
 **What a project must do:** nothing. The log starts by itself with the first failure.

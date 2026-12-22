@@ -1,4 +1,4 @@
-// The command-write guard (hooks/guard-exec.mjs): mxcli and mx only read. Shell writes into a Mendix checkout are
+// The command-write guard (hooks/guard-exec.mjs): mxcli only reads and mx writes only a closed app. Shell writes into a Mendix checkout are
 // not its business (SPB-038). Each test runs the hook as Claude Code would (one JSON event on stdin) in a throwaway
 // workspace under the OS temp folder.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -116,15 +116,54 @@ test("mxcli: reads, help and mere mentions go through", () => {
   } finally { w.done(); }
 });
 
-test("mx: only its looking commands go through", () => {
+test("mx: looking always goes through; writing needs the app closed, and takes a restore point", () => {
   const w = workspace();
+  const git = (...a) => { const r = spawnSync("git", ["-C", w.app, "-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+  const lock = path.join(w.app, "Demo.mpr.lock"), log = path.join(w.ws, ".claude", "state", "checkpoints.log");
   try {
+    git("init", "-q"); git("add", "-A"); git("commit", "-qm", "x");
+    fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed");
+    const writes = ["convert --in-place app/Demo.mpr", "update-widgets app/Demo.mpr", "module-import x.mpk app/Demo.mpr", "convert --in-place app", "merge $BASE a b"];
+    // closed (no lock, or one a crash left behind): all of them run, each after a restore point
+    for (const l of [null, JSON.stringify({ ProcessId: 999999999 })]) {
+      if (l) fs.writeFileSync(lock, l);
+      for (const c of writes) passes(w, "Bash", `mx ${c}`);
+    }
+    const lines = fs.readFileSync(log, "utf8").trim().split("\n");
+    assert.equal(lines.length, writes.length * 2);
+    const sha = lines[0].split("\t")[1];
+    assert.match(sha, /^[0-9a-f]{40}$/);
+    assert.equal(git("show", `${sha}:Demo.mpr`), "changed");
+    // open: refused, naming the app; looking still works, and so does writing a copy somewhere else
+    fs.writeFileSync(lock, JSON.stringify({ ProcessId: process.pid }));
+    for (const c of writes) assert.match(denied(w, "Bash", `mx ${c}`), /Demo\.mpr, which is open in Studio Pro/);
+    denied(w, "PowerShell", "& \"C:\\Program Files\\Mendix\\11.12.6\\modeler\\mx.exe\" convert --in-place app\\Demo.mpr");
     passes(w, "PowerShell", "& \"C:\\Program Files\\Mendix\\11.12.6\\modeler\\mx.exe\" check app\\Demo.mpr");
     passes(w, "Bash", "\"/c/Program Files/Mendix/11.12.6/modeler/mx.exe\" show-version app/Demo.mpr");
     passes(w, "Bash", "mx --help");
-    for (const c of ["convert app/Demo.mpr", "update-widgets app/Demo.mpr", "module-import x.mpk app/Demo.mpr", "set-app-version app/Demo.mpr 1.2.3", "merge a b c"])
-      assert.match(denied(w, "Bash", `mx ${c}`), /only looks/);
-    denied(w, "PowerShell", "& \"C:\\Program Files\\Mendix\\11.12.6\\modeler\\mx.exe\" convert app\\Demo.mpr");
+    fs.mkdirSync(path.join(w.ws, "copy")); fs.writeFileSync(path.join(w.ws, "copy", "Demo.mpr"), "x");
+    passes(w, "Bash", "mx convert --in-place copy");
+    passes(w, "Bash", "mx create-project --app-name New");
+    assert.equal(fs.readFileSync(log, "utf8").trim().split("\n").length, writes.length * 2 + 1, "a looking command takes none");
+    // the app is the one the command is in by then
+    passes(w, "Bash", "cd copy && mx update-widgets Demo.mpr");
+    passes(w, "PowerShell", "Set-Location copy; mx convert --in-place .");
+    passes(w, "Bash", "mx convert app/Demo.mpr out"); // only reads app
+    passes(w, "Bash", "mx show-private-values");
+    denied(w, "Bash", "cd copy && cd ../app && mx update-widgets Demo.mpr");
+    denied(w, "Bash", "mx merge $(x) copy/Demo.mpr copy/Demo.mpr"); // the unread name may be the open app
+    denied(w, "Bash", 'MX=$(which mx); "$MX" convert --in-place app/Demo.mpr');
+    denied(w, "PowerShell", "$mx = Join-Path 'C:\\x' 'mx.exe'; & $mx convert --in-place app\\Demo.mpr");
+    denied(w, "PowerShell", "Start-Process mx.exe -ArgumentList 'convert','--in-place','app\\Demo.mpr' -Wait");
+    passes(w, "PowerShell", "Start-Process mx.exe -ArgumentList 'check','app\\Demo.mpr' -Wait");
+    passes(w, "PowerShell", "Start-Process mx.exe -ArgumentList 'update-widgets','copy\\Demo.mpr' -Wait"); // closed, whatever the workspace's app is
+    passes(w, "PowerShell", "& $git merge origin/main");
+    passes(w, "Bash", 'GIT=$(which git); "$GIT" merge origin/main');
+    // new files are in the restore point, and what is staged stays as it was
+    fs.rmSync(lock); git("checkout", "--", "Demo.mpr"); fs.mkdirSync(path.join(w.app, "mprcontents"), { recursive: true }); fs.writeFileSync(path.join(w.app, "mprcontents", "new.mxunit"), "n");
+    passes(w, "Bash", "mx convert --in-place app");
+    assert.equal(git("show", `${fs.readFileSync(log, "utf8").trim().split("\n").at(-1).split("\t")[1]}:mprcontents/new.mxunit`), "n");
+    assert.match(git("status", "--porcelain"), /^\?\? mprcontents/m);
   } finally { w.done(); }
 });
 
@@ -243,7 +282,7 @@ test("guard-exec is wired for Bash and PowerShell, fails closed, and sits on the
   assert.ok(f && f.hooks.includes("guard-exec.mjs") && f.exceptions.length === 0);
   assert.doesNotMatch(f.rule, /checkout/);
   const core = fs.readFileSync(path.join(PLUGIN, "core.md"), "utf8");
-  assert.match(core, /command line never writes the model/);
+  assert.match(core, /mxcli never writes the model/);
   assert.doesNotMatch(core, /checkoutWrites/);
   // other tools are not its business
   const r = spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: "x", content: "mxcli exec" } }), encoding: "utf8" });

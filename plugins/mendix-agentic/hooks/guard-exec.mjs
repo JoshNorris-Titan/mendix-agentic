@@ -5,7 +5,10 @@
 //     command), and -c / --command with any MDL statement that isn't a read it knows (SHOW, DESCRIBE, SELECT, SEARCH,
 //     REFRESH CATALOG ...). Its writes go round Studio Pro and skip the restore point and the error check, and mxcli
 //     0.12's writes give a model Studio Pro 11.12 refuses to open (`mxcli check` doesn't catch it). --help is fine.
-//   * Mendix's own mx.exe only looks: check, show-*, dump-mpr, analyze-mpr, diff, export-*, create-*-package.
+//   * Mendix's own mx.exe may write the model too (Josh, 2026-12-22): convert, update-widgets, module-import, merge ...
+//     Two basics are kept for anything but its looking commands (check, show-*, dump-mpr, analyze-mpr, diff, export-*,
+//     create-*-package): the app it names (else the workspace's) must be closed in Studio Pro, and a restore point of its
+//     folder is taken first where it is in git (.claude/state/checkpoints.log). The read-only reviewers may not write.
 //   * sh -c, bash -c, powershell -Command, cmd /c, eval, Invoke-Expression and a shell fed a here-document or a literal
 //     script on stdin are read inside; text other programs run (node -e, python -c, Start-Process) is checked for mxcli
 //     writes only. Environment variables and literal assignments in the same command are expanded.
@@ -13,10 +16,12 @@
 //   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps: powershell -EncodedCommand;
 //     a script file's own commands (node x.mjs, python x.py, powershell -File, bash x.sh, cat x.sh | bash, bash < x.sh). Git commands are not this
 //     hook's: the ones that throw away work are permission ask rules.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readEvent, reply } from "./lib.mjs";
+import { readEvent, reply, projectDir, loadProject, stateDir } from "./lib.mjs";
 import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands, skipSubst, skipBacktick } from "./shell-read.mjs";
 
 const MARK = "\u0001"; // stands for text the shell builds at run time ($X it can't resolve, $( ))
@@ -179,7 +184,7 @@ const MXCLI_WRITES = new Set(["exec", "rename", "init", "new", "add-tool", "test
 const MDL_READS = new Set(["SHOW", "DESCRIBE", "SELECT", "SEARCH", "REFRESH", "CONNECT", "DISCONNECT", "EXPLAIN", "HELP", "STATUS", "LIST", "EXIT", "QUIT"]);
 const MDL_WRITE_WORD = /(?<![\w.-])(CREATE|ALTER|DROP|RENAME|MOVE|GRANT|REVOKE|DELETE|INSERT|REPLACE|UPDATE|IMPORT|EXECUTE)(?![\w.-])/i;
 const MDL_WRITE_LINE = /^\s*(CREATE|ALTER|DROP|RENAME|MOVE|GRANT|REVOKE|DELETE|INSERT|REPLACE|UPDATE|IMPORT|EXECUTE|SET)\b/im;
-const MX_READS = new Set(["check", "show-version", "show-app-version", "show-module-version", "show-java-version", "dump-mpr", "analyze-mpr", "diff",
+const MX_READS = new Set(["check", "show-version", "show-app-version", "show-module-version", "show-java-version", "show-private-values", "dump-mpr", "analyze-mpr", "diff",
   "export-security-overview", "export-update-assistant", "create-project-package", "create-solution-package", "create-module-package", "help"]);
 
 const MXCLI_MSG = (what) =>
@@ -242,13 +247,22 @@ function judgeMxcli(args) {
   if (sub == null && !cmds.length) refuse(MXCLI_MSG("'mxcli' with no command (the REPL, which runs any MDL it is given)"));
 }
 
+// the mx commands of this call that may change an app: { words (null: built by the shell at run time), cwd (null: unknown) }
+export const mxWrites = [];
+let cwd = null; // where the command is by now: a cd moves it (a cd inside ( ) is taken to last, which is close enough)
+const CD = new Set(["cd", "chdir", "pushd", "set-location", "push-location", "sl"]);
+const winPath = (w) => (process.platform === "win32" ? w.replace(/^\/([a-z])(?=\/|$)/i, "$1:/") : w).replace(/^~(?=[\\/]|$)/, () => os.homedir());
+function moved(args) {
+  const to = args.find((a) => !a.flagLike && !/^\/d$/i.test(a.v));
+  cwd = !to || to.dyn || BUILT.test(to.v) || to.v === "-" ? null : path.isAbsolute(winPath(to.v)) ? path.resolve(winPath(to.v)) : cwd && path.resolve(cwd, winPath(to.v));
+}
+// mx called through a variable ($mx convert ...) or Start-Process: known by its writing commands
+const MX_WRITERS = /^(convert|update-widgets|module-import|merge|git-merge|translate|sync-java-dependencies|rename-design-properties|delete-private-values|set-[\w-]+)$/i;
 function judgeMx(args) {
   if (args.some((a) => /^(-h|--help|\/\?)$/.test(a.v))) return;
   const sub = args.find((a) => !a.flagLike && !/^\/[A-Za-z?]/.test(a.v));
   if (!sub) return; // mx alone prints its commands
-  if (sub.dyn) refuse("'mx' with a command the shell builds at run time: the guard can't tell it only reads. Name the command (mx check ...).");
-  if (!MX_READS.has(sub.v.toLowerCase()))
-    refuse(`'mx ${sub.v}' changes the Mendix app from the command line; mx only looks here (${[...MX_READS].filter((x) => x !== "help").join(", ")}). Model changes go through Studio Pro and its connection, where the restore point and the error check run; Josh runs conversions, merges, version changes and module imports in Studio Pro.`);
+  if (sub.dyn || !MX_READS.has(sub.v.toLowerCase())) mxWrites.push({ words: args.map((a) => (a.dyn || BUILT.test(a.v) ? null : a.v)), cwd });
 }
 
 // Text another program runs (node -e, python -c, Start-Process ...): only mxcli writes can be seen in it.
@@ -286,7 +300,8 @@ const UNSEEN = Symbol("stdin the guard can't read"); // a pipe or file feeding a
 const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switch", "trap", "try", "catch", "finally", "return", "exit", "break", "continue", "param"]);
 
 // Throws a Refusal when the command writes the model from the command line.
-export function judgeCommand(command, { powershell = false } = {}) {
+export function judgeCommand(command, { powershell = false, from = null } = {}) {
+  cwd = from;
   const ctx = { text: String(command || ""), vars: new Map(), pipedText: null, lastEcho: null };
   walk(String(command || ""), powershell, ctx, 0);
 }
@@ -388,13 +403,18 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
   if (i >= words.length) return null;
   const head = words[i];
   const args = words.slice(i + 1);
-  if (head.dyn) { backstop(trimmed); return null; } // a command the shell builds: only an mxcli mention can be judged
+  if (head.dyn) { if (args[0] && MX_WRITERS.test(args[0].v) && /(?<![A-Za-z])mx|\.mpr\b/i.test(trimmed)) judgeMx(args); backstop(trimmed); return null; } // a command the shell builds: only an mxcli mention can be judged
   const name = plain(verbOf(head.v));
   // for NAME in LIST: NAME is the list's one word (a pattern stays a pattern), or unknown
   if (name === "for" && !ps && args[0] && args[1] && args[1].v === "in") ctx.vars.set(args[0].v.toLowerCase(), args.length === 3 ? args[2].v : MARK);
   if (KEYWORDS.has(name)) return name;
   if (name === "mxcli") { judgeMxcli(args); return name; }
   if (name === "mx") { judgeMx(args); return name; }
+  if (CD.has(name)) { moved(args); return name; }
+  if (["start-process", "saps", "start"].includes(name)) {
+    const k = args.findIndex((a) => plain(verbOf(a.v)) === "mx");
+    if (k >= 0) judgeMx(args.slice(k + 1).filter((a) => !/^-(argumentlist|args|wait|nonewwindow|filepath)$/i.test(a.v)).flatMap((a) => (a.parts ? a.parts.map((x) => x.v ?? x) : [a.v]).flatMap((v) => (/\.mpr$/i.test(v) ? [v] : v.split(/[,\s]+/))).map((v) => v.replace(/^['"]|['"]$/g, "")).filter(Boolean).map((v) => ({ ...a, v, flagLike: v.startsWith("-") }))));
+  }
   if (["echo", "printf", "write-output", "write"].includes(name)) {
     const shown = args.filter((a, k) => !(name === "echo" && !ps && a.flagLike && /^-[neE]+$/.test(a.v) && k === 0));
     ctx.lastEcho = shown.some((a) => a.dyn) ? null : name === "printf" && shown[0] ? shown[0].v.replace(/\\n/g, "\n") : shown.map((a) => a.v).join(" ");
@@ -448,6 +468,68 @@ function runShell(name, args, ctx, depth, stdinText) {
   }
 }
 
+// ---------- an mx command that writes: the app closed, a restore point first ----------
+
+// The .mpr files the words name (a file, or a folder holding one); a name that can't be read here is skipped.
+function mprsNamed(words, from) {
+  const out = [];
+  for (const w of words) {
+    if (!w || BUILT.test(w)) continue;
+    if (!from && !path.isAbsolute(winPath(w))) continue;
+    const p = path.resolve(from || "", winPath(w));
+    try {
+      if (/\.mpr$/i.test(p)) { if (fs.existsSync(p)) out.push(p); }
+      else if (fs.statSync(p).isDirectory()) out.push(...fs.readdirSync(p).filter((f) => /\.mpr$/i.test(f)).map((f) => path.join(p, f)));
+    } catch {}
+  }
+  return out;
+}
+const READ_ONLY = /(^|:)(model-reviewer|plan-critic|adjudicator)$/; // as in guard-reviewers.mjs
+function openIn(mpr) {
+  let pid = null;
+  try { pid = JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8").replace(/^\uFEFF/, "")).ProcessId; } catch { return false; }
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; }
+}
+// The app's folder as it is now, new files included (git stash create leaves those out), as a commit on no branch; null when
+// it matches the last commit. Built in an index of its own, so what is staged stays as it is.
+function restorePoint(at) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mx-restore-"));
+  const git = (...a) => execFileSync("git", ["-C", at, ...a], { encoding: "utf8", timeout: 20000, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_INDEX_FILE: path.join(tmp, "index") } }).trim();
+  try {
+    const own = path.resolve(at, execFileSync("git", ["-C", at, "rev-parse", "--git-path", "index"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim());
+    if (fs.existsSync(own)) fs.copyFileSync(own, path.join(tmp, "index"));
+    git("add", "-A", ".");
+    const tree = git("write-tree");
+    if (tree === git("rev-parse", "HEAD^{tree}")) return null;
+    return git("-c", "user.name=mendix-agentic", "-c", "user.email=restore-point@localhost", "commit-tree", tree, "-p", "HEAD", "-m", "restore point before mx");
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+function mxBasics(event, deny) {
+  const dir = projectDir(event), project = loadProject(dir);
+  const targets = new Set();
+  if (mxWrites.length && READ_ONLY.test(String(event.agent_type || ""))) deny(`${event.agent_type} is read-only, and this mx command can change an app. Report the finding instead.`);
+  for (const { words, cwd: from } of mxWrites) {
+    const verb = String(words[0] || "").toLowerCase();
+    if (verb === "create-project") continue;
+    // convert without --in-place reads its inputs and writes its last word
+    const copy = verb === "convert" && !words.some((w) => /^(--in-place|-p)$/.test(w || ""));
+    const named = mprsNamed(copy ? words.slice(-1) : words.slice(1), from);
+    named.forEach((m) => targets.add(m));
+    // a name that can't be read here may be the workspace's own app
+    if (project && project.mprPath && (words.includes(null) || (!named.length && !copy))) targets.add(project.mprPath);
+  }
+  for (const mpr of targets) if (openIn(mpr)) deny(`this mx command can change ${path.basename(mpr)}, which is open in Studio Pro: Studio Pro would overwrite it or be left with an old copy. Close that Studio Pro first, then run it again.`);
+  for (const mpr of targets) {
+    const at = path.dirname(mpr);
+    let line;
+    try {
+      const sha = restorePoint(at);
+      line = sha ? `${sha}\tmx\trestore: git -C "${at}" checkout ${sha} -- .` : "(clean)\tmx\tworking tree matches HEAD";
+    } catch (e) { line = `(failed)\tmx\t${e.message.split("\n")[0]}`; }
+    if (project) try { fs.appendFileSync(path.join(stateDir(dir), "checkpoints.log"), `${new Date().toISOString()}\t${line}\n`); } catch {}
+  }
+}
+
 // ---------- the hook ----------
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
@@ -465,7 +547,8 @@ if (isMain) {
     process.exit(0);
   };
   try {
-    judgeCommand(command, { powershell: tool === "PowerShell" });
+    judgeCommand(command, { powershell: tool === "PowerShell", from: event.cwd || projectDir(event) });
+    if (mxWrites.length) mxBasics(event, deny);
   } catch (e) {
     if (e instanceof Refusal) deny(e.message);
     // An internal error: refuse a command this guard exists for (one that names mxcli or mx), let the rest through.

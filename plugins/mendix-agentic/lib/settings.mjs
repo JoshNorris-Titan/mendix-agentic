@@ -52,7 +52,7 @@ export const FLOOR = [
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
-  { id: "command-writes", rule: "The command line never writes the model (mxcli, mx).", hooks: ["guard-exec.mjs"], exceptions: [] },
+  { id: "command-writes", rule: "mxcli never writes the model; Mendix's own mx may, with the app closed and a restore point first.", hooks: ["guard-exec.mjs"], exceptions: [] },
   {
     id: "studio-pro-commit", rule: "Claude calls vc_commit or vc_push on the Studio Pro connection directly only on Studio Pro 11.17 and later, in the main session, after the suite's checks pass (lib/direct-vc.mjs); everywhere else commits and pushes of the app go through version-control (vc.mjs) or a hands-off run's commit.mjs.",
     hooks: ["guard-handlers.mjs"],

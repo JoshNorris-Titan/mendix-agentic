@@ -91,6 +91,27 @@ On `throwaway-1117` (MCP port 7800). `mx check` on a copy of the checkout afterw
 | JSON structure, import and export mapping | Created; `selectAllElements` + `mapAutomatically` through `call-method`: clean. Automatic mapping created entities `Root`, `Lines`, `Line` (and `Root_1`, … for the second mapping) in the domain model. |
 | `check-errors` after `call-method` in the same script | Stale: the export mapping's same-script check reported problems a check in its own call did not. The hooks don't let such a check clear anything (`after-tool.mjs`). |
 
+## Marketplace module updates (SPB-191, 2026-12-22)
+
+On copies of the throwaway on studio-box-2. The skill is `marketplace-update`.
+
+| What | Result |
+| --- | --- |
+| Update > From file, **11.12.6** | Not in the module's menu, though Mendix's docs say 11.12.3+. Its release notes list lost stored data for 11.12.3 to 11.12.6, fixed in 11.12.7 (not tried). |
+| Update > From file, **11.17.0** (App > Tools > Module Overview) | Works, driven by script. Administration 4.3.2 to 4.5.0 with a changed page and a changed style file: stored ids of every entity, attribute and association kept, both changes kept. Refused while anything is uncommitted. |
+| What it leaves | 8 conflicts, 7 on documents nobody here had changed; both the old and the new Administrator and User module roles (23 errors, CE1613); widget errors behind those (10, CE0463). |
+| A module that brings widgets or a theme (DataWidgets 3.5.0 to 3.11.11) | Works too, though `mx` refuses it as a theme module. Its widget files come up as conflicts, with "Resolve conflict using Local / New". |
+| **Changes it doesn't keep** (Atlas_Core 4.1.3 to 4.8.0) | A widget the project had **removed** from three documents came back, with no conflict and no message. A snippet the publisher had moved to a new folder was there twice (CE1613). `check` names both; neither can be repaired over the connection, so a person fixes them in Studio Pro or the update is cancelled. |
+| Reading the Changes list by script | Each answer makes Studio Pro refresh it, and afterwards its rows can be blank to UI Automation until a restart; once the refresh raised "Oops! Value cannot be null (Parameter 'item')". All conflicted **files** count as equal, so every one of them reads as the same row. `module-ui.ps1` answers all files at once, and `marketplace.mjs` puts back the ones the project keeps. |
+| Deleting the old roles | Only in the module's Security window: the connection answers "an app store module and System are read-only". It also takes the module's role off the app's **user roles**, with no error. `marketplace.mjs` gives them back over the connection. |
+| Closing Studio Pro mid-update | The update is still open afterwards, Commit and Cancel update included. |
+| `vc_commit` mid-update | Times out behind "use the module update bar to commit". The bar's Commit has "Commit locally". |
+| Cancel update | Back to the last commit, 0 files changed. Anything uncommitted is thrown away. |
+| `mx module-import --import-mode update`, **11.17.0** | Fails on every real update: "Specified method is not supported". 11.12.6's `mx module-import` only adds. Mendix also lists lost stored data for it from 11.16.1 to 11.18.0. |
+| `mx update-widgets` | Clears CE0463, app closed. Needs the .mpr's full path: a bare file name fails with "Value cannot be null (Parameter 'path')". |
+| The version shown afterwards | The publisher's own label from inside the package (Administration 4.5.0 says 2.0.1), or none (DataWidgets, WebActions). |
+| `install_marketplace_module` with `replace` | Not tried. It doesn't merge. |
+
 ## mf-build's step kinds on 11.12.6 and 11.15.0 (SPB-056, SPB-099, 2026-12-11)
 
 `planning/tools/prove-mf-build-steps.mjs` built five flows with `mf-build.mjs` and sent them over the connection

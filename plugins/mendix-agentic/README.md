@@ -17,10 +17,12 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a version-control guard (`hooks/guard-vc.mjs`): a commit, push or pull through `version-control` needs no ask
     (Josh undoes one he didn't want; push and pull since 2.16.0); a switch or new branch runs only when Josh's latest
     message asks for it, and that message is the go-ahead (no confirm box since 1.23.0);
-  - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
-    mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), including inside `bash -c`, `powershell -Command`,
+  - a command-write guard (`hooks/guard-exec.mjs`): mxcli only reads (its model writes, the
+    REPL, `diag --fix`, `tui` and `mxcli docker` are refused), including inside `bash -c`, `powershell -Command`,
     `cmd /c` and `eval`. It stops the ordinary forms of an honest mistake and is not a sandbox. Shell writes to files,
-    in the checkout or anywhere else, are not checked (since 2.12.0, SPB-038);
+    in the checkout or anywhere else, are not checked (since 2.12.0, SPB-038).
+    Mendix's own `mx` may write the model (since 2.43.0, SPB-191) with the app closed in Studio Pro; where the app is in
+    git, a restore point is taken first. Run `mx check` after it: these writes aren't in the error-check record;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write (`hooks/pre-write.mjs`, one hook that also runs the
     builder's brief check and the first-write proof below, each part isolated from the others);
@@ -85,6 +87,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   Pro combines the two by rebase (merge if Josh's message says so), and a clash is backed out; a commit pushes the
   result, a pull never pushes. A pull over uncommitted changes commits them locally first. Switch and
   new branch run with Studio Pro closed and nothing uncommitted.
+- **Marketplace modules:** `marketplace-update` lists which are behind (any Studio Pro) and, on 11.17 and newer,
+  updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
