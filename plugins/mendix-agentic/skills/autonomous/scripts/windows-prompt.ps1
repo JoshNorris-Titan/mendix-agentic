@@ -32,7 +32,7 @@ if ($Action -eq 'rules') {
   if (-not $list.Count) { 'no Java or Node is installed under Program Files' }
   if ($nets -contains 'Public') { "note: this machine is on a network set as public; these rules cover private and domain networks, so Windows can still ask there" }
   if ($ask.Count) { "To stop the question for the $($ask.Count) marked asks, once Josh approves this exact list, in an administrator PowerShell:"; Get-SetUpCommand $ask }
-  else { 'Windows has no question left to ask about these programs' }
+  else { 'Windows has no question left to ask about these programs on private networks' }
   exit 0
 }
 

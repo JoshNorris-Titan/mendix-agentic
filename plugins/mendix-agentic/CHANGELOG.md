@@ -3,7 +3,7 @@
 ## 2.45.0 (2026-12-22)
 
 **What a project must do:** nothing. Once per machine, `windows-prompt.ps1 -Action rules` lists the Java and Node programs
-Windows would still ask about; once Josh approves that list, the command it prints stops the question.
+Windows would still ask about; once Josh approves that list, the command it prints stops the question on private and domain networks.
 
 **A Windows question on the screen no longer stops the work without saying why (SPB-273)**
 - While Windows asked "Do you want to allow public and private networks to access this app?", Studio Pro couldn't be brought to

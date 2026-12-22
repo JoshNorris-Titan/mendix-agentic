@@ -166,8 +166,9 @@ test("allow presses once inside the Allow button and proves it; it fails when th
     const d = copy(t, `${question(JAVA).replace("Handle = 1;", "Handle = 7;").replace("Right = 10; Bottom = 10; Dpi = 96", "Right = 458; Bottom = 417; Dpi = 96")}
       function Find-PromptWindow { if (-not ($script:clicked -and $${closes})) { ,@(7, 1, 0, 0, 458, 417, 96, 1) } }
       function Get-WindowAt { 7 }
-      function Get-ActiveProfiles { '${net}' }
-      function Get-ProgramRules { ConvertFrom-FirewallRule 'r' 'v2.10|Action=${rule}|Active=TRUE|Dir=In|Protocol=6|Profile=${net}|App=${JAVA}|' }`);
+      function Get-ProgramRules {
+        ConvertFrom-FirewallRule 'mendix-agentic x' 'v2.10|Action=Allow|Active=TRUE|Dir=In|Profile=Private|App=${JAVA}|'
+        ConvertFrom-FirewallRule 'TCP Query User{1}x' "v2.10|Action=$(if ($script:clicked) { '${rule}' } else { 'Block' })|Active=TRUE|Dir=In|Protocol=6|Profile=${net}|App=${JAVA}|" }`);
     const f = path.join(d, "allow-windows-prompt.ps1");
     const src = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
     const stub = src.replace(/function Invoke-PromptClick[\s\S]*?\n\}\n/, () => "function Invoke-PromptClick($x, $y) { $script:clicked = $true; [Console]::Out.WriteLine(\"click $x,$y\") }\n");
@@ -181,7 +182,7 @@ test("allow presses once inside the Allow button and proves it; it fails when th
   assert.match(open.stdout, /FAILED: pressed where Allow should be, but the question is still open/);
   assert.equal(open.stdout.match(/click/g).length, 1, "never presses twice");
   assert.equal(block.status, 1);
-  assert.match(block.stdout, /FAILED: the question about [^\r\n]* closed, but Windows' rule for it reads 'blocked'/);
+  assert.match(block.stdout, /FAILED: the question about [^\r\n]* closed, but the rule Windows made for it doesn't say Allow/);
 });
 
 test("a question's program is trusted only when its process shows nothing else and the window is Windows Security's", { skip }, () => {

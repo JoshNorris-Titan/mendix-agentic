@@ -122,7 +122,7 @@ function Get-NotInFrontReason([string]$who) {
   "$who is not in the foreground; not acting (in front: $name, window '$([WinPrompt]::Title($f[0]))', class $([WinPrompt]::Class($f[0])))"
 }
 # before a step of several clicks (a commit, a pull), which must not start and then stop half way
-function Assert-NoWindowsPrompt { $q = Get-WindowsPrompt; if ($q) { throw (Get-PromptLine $q (Save-PromptShot) 'Nothing was done') } }
+function Assert-NoWindowsPrompt { $q = Get-WindowsPrompt; if ($q) { throw (Get-PromptLine $q (Save-PromptShot) 'This step did nothing') } }
 
 # ---- the firewall rules that keep Windows from asking ----
 # the Java and Node programs installed here that a Mendix app or Studio Pro can run
@@ -165,7 +165,5 @@ function Get-ProgramState([string]$program, $rules, [string]$network = 'Private'
   'asks'
 }
 # the installed programs Windows would still ask about
-function Get-ProgramsThatAsk {
-  $rules = @(Get-ProgramRules); $nets = @(Get-ActiveProfiles)
-  @(Get-AppPrograms | Where-Object { $p = $_; @($nets | Where-Object { (Get-ProgramState $p $rules $_) -eq 'asks' }).Count })
-}
+# (judged by private networks, as rules and set-up are, so what they settle stays settled; a public one is said by rules)
+function Get-ProgramsThatAsk { $rules = @(Get-ProgramRules); @(Get-AppPrograms | Where-Object { (Get-ProgramState $_ $rules) -eq 'asks' }) }

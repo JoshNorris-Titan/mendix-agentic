@@ -94,7 +94,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   run the step again. Never get round it yourself (`tscon`, a saved password, a restart). On 11.17 a commit or push
   over the connection isn't checked for this; a pull, or either of them when the server is ahead, is.
 - **`BLOCKED-BY-PROMPT`** means a Windows question is open on that machine's screen, so Studio Pro can't be
-  driven. Nothing was done. If the line gives a command (the question is about Java or Node), run it, then the step
+  driven. The blocked step did nothing; an earlier one (a pull's local commit) may have, and the message says so. If the line gives a command (the question is about Java or Node), run it, then the step
   again; otherwise tell Josh what it says and wait. Never press or close it any other way.
 - **A Sign In box** means Studio Pro has no saved sign-in for the server: only Josh can answer it, once,
   with "Keep me signed in". The step cancels it, and, before anything is done, the windows Studio Pro opens after

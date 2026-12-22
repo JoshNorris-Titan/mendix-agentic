@@ -217,7 +217,7 @@ or pull through its window (SPB-273). It can come from another project's app, an
   under Program Files, and nothing else; any other question waits for Josh.
 - **Set up once per machine.** `windows-prompt.ps1 -Action rules` lists the Java and Node programs Windows would still ask
   about and prints the command that stops it, to run as administrator once Josh approves that list. A new Java is a new
-  program, so the list shows it again. The firewall and its warnings stay on.
+  program, so the list shows it again. It covers private and domain networks: on a public one Windows can still ask. The firewall and its warnings stay on.
 
 ## Git ask rules
 
