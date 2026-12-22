@@ -3,13 +3,13 @@
 
 # Backlog
 
-_261 tickets, 17 open._
+_271 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 16 |
+| backlog | 26 |
 | in-progress | 1 |
 | done | 206 |
 | cancelled | 38 |
@@ -133,6 +133,22 @@ _backlog · 0/9 done_
 | [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | backlog | P2 | M |
 | [SPB-261](SPB-261-close-the-gaps-on-11-15-0-and-11-12-2-hands-off.md) | Close the gaps on 11.15.0 and 11.12.2 — hands-off runs and side by side | task | backlog | P2 | M |
 | [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | backlog | P2 | M |
+
+### SPB-263 — Skills for everything a token can do in the Mendix Portal
+
+_backlog · 0/9 done_
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | backlog | P2 | M |
+| [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | backlog | P2 | L |
+| [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | backlog | P2 | L |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | backlog | P2 | M |
+| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | backlog | P2 | M |
+| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | backlog | P2 | M |
+| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | backlog | P3 | M |
+| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | backlog | P3 | S |
+| [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | backlog | P3 | S |
 
 ### No epic
 
