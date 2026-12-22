@@ -3,14 +3,14 @@
 
 # Backlog
 
-_271 tickets, 26 open._
+_272 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 24 |
-| in-progress | 2 |
+| in-progress | 3 |
 | done | 207 |
 | cancelled | 38 |
 
@@ -20,6 +20,7 @@ _271 tickets, 26 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | in-progress | P2 | L |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
+| [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -350,6 +351,7 @@ _backlog · 0/9 done_
 | [SPB-244](SPB-244-gate-5-s-11-12-x-fallback-checks-the-whole-app-w.md) | Gate 5's 11.12.x fallback checks the whole app with mx-check.mjs | story | cancelled | P3 |  |
 | [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | cancelled | P3 |  |
 | [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
+| [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-progress | P1 | M |
 
 ## Closed
 
