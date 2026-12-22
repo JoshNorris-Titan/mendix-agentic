@@ -3,13 +3,13 @@
 
 # Backlog
 
-_245 tickets, 2 open._
+_251 tickets, 8 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 1 |
+| backlog | 7 |
 | in-progress | 1 |
 | done | 205 |
 | cancelled | 38 |
@@ -105,6 +105,18 @@ _cancelled · 0/9 done_
 | [SPB-186](SPB-186-screen-demo-a-masked-field-can-t-be-saved-with-i.md) | screen-demo — a masked field can't be saved with its mask | bug | cancelled | P3 | S |
 | [SPB-187](SPB-187-screen-demo-look-only-knows-which-microflows-sav.md) | screen-demo — look only knows which microflows save, from the app's model | spike | cancelled | P3 | M |
 | [SPB-188](SPB-188-screen-demo-a-gate-says-when-to-record-the-befor.md) | screen-demo — a gate says when to record the before, and the time table is measured | chore | cancelled | P3 | S |
+
+### SPB-247 — Seven named roles replace the six numbered gates
+
+_backlog · 0/5 done_
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-248](SPB-248-split-gate-1-into-the-project-manager-and-the-ui.md) | Split Gate 1 into the Project Manager and the UI/UX Designer | story | backlog | P2 | L |
+| [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | backlog | P2 | L |
+| [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | backlog | P2 | M |
+| [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | backlog | P2 | M |
+| [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | backlog | P2 | M |
 
 ### No epic
 
