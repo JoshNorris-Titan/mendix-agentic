@@ -430,6 +430,7 @@ test("no numbered gate is left in what the suite ships, except where it handles 
 // ---- the summary, the design, and records from before the roles (SPB-248, SPB-250) ----
 const RECORDS = await import(pathToFileURL(path.join(PLUGIN, "lib", "role-records.mjs")).href);
 const OK = (round = 1, answer = "approved") => ({ answer, round, at: "2026-12-22T10:00:00Z" });
+const OKD = (pmRound, round = 1) => ({ ...OK(round), projectManagerRound: pmRound });
 function recordsWorkspace() {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-records-"));
   const put = (dir, ticket, page) => { fs.mkdirSync(path.join(ws, "work", dir), { recursive: true }); fs.writeFileSync(path.join(ws, "work", dir, `${ticket}.json`), typeof page === "string" ? page : JSON.stringify(page)); };
@@ -450,15 +451,15 @@ test("a screen change needs the design approved too; a record that doesn't say i
       assert.match(w.status().reason, why);
       w.design({ round: 1, projectManagerRound: 1 });
       assert.match(w.status().reason, /the design for T-1 isn't approved yet/);
-      w.design({ round: 1, projectManagerRound: 1, approval: OK() });
+      w.design({ round: 1, projectManagerRound: 1, approval: OKD(1, 1) });
       assert.equal(w.status().ok, true, String(says));
     }
     // a design approved in an earlier round of its own page, one that doesn't read, and a design with no summary behind it
-    w.design({ round: 2, projectManagerRound: 1, approval: OK(1) });
+    w.design({ round: 2, projectManagerRound: 1, approval: OKD(1, 1) });
     assert.match(w.status().reason, /the design for T-1 was approved in round 1 but is now on round 2/);
     w.design("{ nope");
     assert.match(w.status().reason, /work\/ui-ux-designer\/T-1\.json doesn't read/);
-    w.design({ round: 1, projectManagerRound: 1, approval: OK() });
+    w.design({ round: 1, projectManagerRound: 1, approval: OKD(1, 1) });
     fs.rmSync(path.join(w.ws, "work", "project-manager"), { recursive: true });
     assert.equal(w.status().ok, false);
   } finally { w.done(); }
@@ -468,7 +469,7 @@ test("reopening the Project Manager after approval voids the design's approval, 
   const w = recordsWorkspace();
   try {
     w.pm({ round: 1, screenChanges: true, approval: OK() });
-    w.design({ round: 1, projectManagerRound: 1, approval: OK() });
+    w.design({ round: 1, projectManagerRound: 1, approval: OKD(1, 1) });
     assert.equal(w.status().ok, true);
     // reopened: a new round, the old approval still in the file
     w.pm({ round: 2, screenChanges: true, approval: OK(1) });
@@ -477,9 +478,14 @@ test("reopening the Project Manager after approval voids the design's approval, 
     w.pm({ round: 2, screenChanges: true, approval: OK(2) });
     assert.equal(w.status().ok, false);
     assert.match(w.status().reason, /drawn for round 1 of the Project Manager's summary, which is now on round 2, so its approval no longer counts/);
+    // only the page's own number moved up: the approval was still given for the earlier summary
+    w.design({ round: 1, projectManagerRound: 2, approval: OKD(1) });
+    assert.match(w.status().reason, /was approved for round 1 of the Project Manager's summary, which is now on round 2, so it needs Josh's approval again/);
+    w.design({ round: 1, projectManagerRound: 2, approval: OK() });
+    assert.match(w.status().reason, /approved for round \(none given\)/);
     w.design({ round: 1, approval: OK() });
     assert.match(w.status().reason, /drawn for round \(none given\)/);
-    w.design({ round: 2, projectManagerRound: 2, approval: OK(2) });
+    w.design({ round: 2, projectManagerRound: 2, approval: OKD(2, 2) });
     assert.equal(w.status().ok, true);
   } finally { w.done(); }
 });
@@ -509,6 +515,12 @@ test("an approved old Gate 1 record covers the summary and its design; an unappr
   } finally { w.done(); }
 });
 
+test("the scripts a hands-off run starts ask for the build by the role's name", () => {
+  const src = (n) => fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", n), "utf8");
+  assert.match(src("run.mjs"), /await waitFor\("developer", "plan"\)/);
+  for (const n of ["convert-ui.ps1", "private-value.ps1"]) assert.match(src(n), /'gate\.mjs'\) developer\b/, n);
+});
+
 test("role-records.mjs says whether the work is approved, for a session to check before its first write", () => {
   const w = recordsWorkspace();
   const cli = (...a) => spawnSync("node", [path.join(PLUGIN, "lib", "role-records.mjs"), ...a], { encoding: "utf8" });
@@ -517,7 +529,7 @@ test("role-records.mjs says whether the work is approved, for a session to check
     let r = cli("T-1", w.ws);
     assert.equal(r.status, 1);
     assert.match(r.stdout, /^NOT APPROVED: this work changes a screen, and there's no design/);
-    w.design({ round: 1, projectManagerRound: 1, approval: OK() });
+    w.design({ round: 1, projectManagerRound: 1, approval: OKD(1, 1) });
     r = cli("T-1", w.ws);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /^ok: Josh approved the work on T-1/);
@@ -543,7 +555,7 @@ test("a session Josh drives: an old record with its plan opens writes, a newer o
     assert.match(write().reason, /no design for NEW-1 yet/);
     put("ui-ux-designer", "NEW-2", { round: 1, projectManagerRound: 1 }, 180);
     assert.equal(write().ticket, "NEW-2", "a design record counts as work in progress too");
-    put("ui-ux-designer", "NEW-1", { round: 1, projectManagerRound: 1, approval: OK() }, 240);
+    put("ui-ux-designer", "NEW-1", { round: 1, projectManagerRound: 1, approval: OKD(1, 1) }, 240);
     assert.deepEqual([write().ok, write().ticket], [true, "NEW-1"]);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });

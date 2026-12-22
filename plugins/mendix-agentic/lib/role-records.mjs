@@ -8,6 +8,7 @@
 //   node role-records.mjs <ticket> [workspace]   prints ok or NOT APPROVED with the reason (exit 1); for a session to
 //                                                check before its first write. Reads only; doesn't look at the plan.
 // Each carries "round" and, once Josh approves, "approval": { answer, round, at }, which counts only for the latest round.
+// The design's approval also holds projectManagerRound: the summary's round it was given for.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,6 +67,9 @@ export function approvedWork(ws, ticket) {
   const round = roundOf(pm.page);
   if (design.page && design.page.projectManagerRound !== round) return { ok: false, reason: `the design for ${ticket} was drawn for round ${design.page.projectManagerRound ?? "(none given)"} of the Project Manager's summary, which is now on round ${round}, so its approval no longer counts` };
   if (!design.ok) return { ok: false, reason: `${why}, and ${design.reason}` };
+  // the approval names the summary it was given for, so moving only the page's projectManagerRound can't carry it over
+  const given = design.page.approval.projectManagerRound;
+  if (given !== round) return { ok: false, reason: `the design for ${ticket} was approved for round ${given ?? "(none given)"} of the Project Manager's summary, which is now on round ${round}, so it needs Josh's approval again` };
   return { ok: true, at: design.at > pm.at ? design.at : pm.at };
 }
 

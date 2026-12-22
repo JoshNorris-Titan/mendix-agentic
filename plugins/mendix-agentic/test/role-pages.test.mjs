@@ -375,9 +375,10 @@ test("several designs with none recommended: nothing preselected, and a warning"
 test("Josh's approval is recorded in the JSON's approval field, on both pages, and there is no auto-approve", () => {
   const w = workspace();
   const ok = { answer: "approved", round: 4, at: "2026-11-13T17:40:00Z" };
+  const okD = { ...ok, projectManagerRound: 1 };
   const settled = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
   const settledPM = { ...PM_PAGE, round: 4, questions: [] };
-  for (const [go, page] of [[(p) => build(p, w), settled], [(p) => buildPM(p), settledPM]]) {
+  for (const [go, page] of [[(p) => build(p.approval && p.approval.answer ? { ...p, approval: { projectManagerRound: 1, ...p.approval } } : p, w), settled], [(p) => buildPM(p), settledPM]]) {
     const { status, html, stdout } = go({ ...page, approval: ok });
     assert.equal(status, 0, stdout);
     assert.match(stdout, /round 4, approved/);
@@ -393,6 +394,9 @@ test("Josh's approval is recorded in the JSON's approval field, on both pages, a
     // not while anything is open: a question, or (the Designer's) more than one design
     assert.match(go({ ...page, questions: VISIBLE.questions, approval: ok }).stdout, /failed {2}"approval" is recorded but there are still open questions/);
   }
+  for (const n of [undefined, 2]) assert.match(build({ ...settled, approval: { ...okD, projectManagerRound: n } }, w).stdout, /failed {2}"approval\.projectManagerRound" must be the round/);
+  // a byte-order mark (Windows PowerShell writes one) reads the same here as in the approval check
+  assert.equal(buildPM("\uFEFF" + JSON.stringify(settledPM)).status, 0);
   // reopened after an approval, the old field left behind: the page asks again instead of showing "Approved"
   for (const r of [build({ ...settled, round: 5, approval: ok }, w), buildPM({ ...settledPM, round: 5, questions: VISIBLE.questions, approval: ok })]) {
     assert.equal(r.status, 0, r.stdout);
@@ -401,9 +405,9 @@ test("Josh's approval is recorded in the JSON's approval field, on both pages, a
     assert.match(bodyOf(r.html), /name="approval" value="Approved/);
     assert.doesNotMatch(bodyOf(r.html), /class="approved"/);
   }
-  assert.match(build({ ...settled, designs: VISIBLE.designs, approval: ok }, w).stdout, /failed {2}"approval" is recorded but there are still open questions or more than one design/);
+  assert.match(build({ ...settled, designs: VISIBLE.designs, approval: okD }, w).stdout, /failed {2}"approval" is recorded but there are still open questions or more than one design/);
   for (const s of [PM_SKILL, SKILL]) {
-    assert.match(fs.readFileSync(path.join(s, "SKILL.md"), "utf8"), /"approval": \{ "answer": "approved", "round": 1, "at": "2026-11-13T17:40:00Z" \}/);
+    assert.match(fs.readFileSync(path.join(s, "SKILL.md"), "utf8"), /"approval": \{ "answer": "approved", "round": 1, (?:"projectManagerRound": 1, )?"at": "2026-11-13T17:40:00Z" \}/);
   }
 });
 
@@ -628,7 +632,7 @@ test("the approval's date must be ISO, and its round no later than the page's", 
     assert.match(build({ ...settledPage, approval: { answer: "approved", round: 4, at } }, w).stdout, /failed {2}"approval\.at" must be an ISO date/, at);
   }
   for (const at of ["2026-11-13", "2026-11-13T17:40:00Z", "2026-11-13T17:40:00.123+01:00"]) {
-    assert.equal(build({ ...settledPage, approval: { answer: "approved", round: 4, at } }, w).status, 0, at);
+    assert.equal(build({ ...settledPage, approval: { answer: "approved", round: 4, projectManagerRound: 1, at } }, w).status, 0, at);
   }
   assert.match(build({ ...settledPage, approval: { answer: "approved", round: 5, at: "2026-11-13" } }, w).stdout, /failed {2}"approval\.round" must be [^\n]*from 1 to this page's round \(4\)/);
   assert.equal(build({ ...settledPage, approval: { answer: "approved", round: 3, at: "2026-11-13" } }, w).status, 0);

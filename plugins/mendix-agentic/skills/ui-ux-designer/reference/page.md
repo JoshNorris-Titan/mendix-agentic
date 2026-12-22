@@ -41,7 +41,7 @@ doesn't say `screenChanges: false`. Title, kind and the approved summary come fr
   }],
   "questions": [],                         // about how it looks or behaves; same shape as the Project Manager's
   "offerApproval": false,                  // optional: hides the approval choice, which otherwise always shows
-  "approval": { "answer": "approved", "round": 1, "at": "2026-11-13T17:40:00Z" }   // Josh's recorded answer, set once he approves
+  "approval": { "answer": "approved", "round": 1, "projectManagerRound": 1, "at": "2026-11-13T17:40:00Z" }   // Josh's recorded answer, set once he approves
 }
 ```
 
@@ -53,7 +53,7 @@ doesn't say `screenChanges: false`. Title, kind and the approved summary come fr
 - **The approval choice** is always there: "Approved, build the design I picked" (preselected) or "Not yet,
   redraw it from my notes first". With several designs and none picked, or "None of these", the copied text
   says `Approval: Not yet (no design picked)` whatever is ticked.
-- **`approval`** has the Project Manager's shape. It is refused while more than one design or any question is
+- **`approval`** has the Project Manager's shape plus `projectManagerRound`, the summary's round he approved it for. It is refused while more than one design or any question is
   left, and it counts only for this page's latest `round` (take it out when you raise `round`; an earlier round's is ignored and the page asks again) and only while `projectManagerRound` is still that
   page's round.
 - **Copy answers** copies every pick, comment and note as plain text, starting

@@ -92,10 +92,10 @@ Approval given in chat ("approved", "go with B") counts the same as on the page.
 field `"approval"`:
 
 ```json
-"approval": { "answer": "approved", "round": 1, "at": "2026-11-13T17:40:00Z" }
+"approval": { "answer": "approved", "round": 1, "projectManagerRound": 1, "at": "2026-11-13T17:40:00Z" }
 ```
 
-`round` is this page's round he approved in; `at` is when. The builder refuses an approval while more than
+`round` is this page's round he approved in, `projectManagerRound` the summary's round he approved it for; `at` is when. The builder refuses an approval while more than
 one design or any question is left. **When a screen changes, nothing
 is built until this field is there** (the Developer checks it, and the suite's own model scripts refuse), and it stops counting if the Project Manager's page is reopened
 (the design was drawn for the earlier round: look at it again against the new summary, set

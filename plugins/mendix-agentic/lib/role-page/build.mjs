@@ -50,7 +50,7 @@ const note = (msg) => console.log(`note    ${msg}`);
 const pass = (msg) => console.log(`passed  ${msg}`);
 
 let page, pm = null;
-try { page = JSON.parse(fs.readFileSync(inPath, "utf8")); } catch (e) { fail(`read ${inPath}: ${e.message}`); }
+try { page = JSON.parse(fs.readFileSync(inPath, "utf8").replace(/^\uFEFF/, "")); } catch (e) { fail(`read ${inPath}: ${e.message}`); }
 if (!page || typeof page !== "object" || Array.isArray(page)) fail(`${inPath} is not a JSON object`);
 
 // ---- the page's content ----------------------------------------------------------------------------
@@ -158,6 +158,7 @@ if (page.approval !== undefined) {
   if (typeof ap.at !== "string" || !ISO.test(ap.at) || Number.isNaN(Date.parse(ap.at))) fail('"approval.at" must be an ISO date, e.g. "2026-11-13T17:40:00Z"');
   // reopened since: that approval no longer counts, so the page asks again
   if (ap.round < round) note(`the recorded approval is for round ${ap.round} and this is round ${round}: it no longer counts, so the page asks for approval again`);
+  else if (!isPM && ap.projectManagerRound !== page.projectManagerRound) fail(`"approval.projectManagerRound" must be the round of the Project Manager's summary Josh approved this design for (${page.projectManagerRound}), not ${JSON.stringify(ap.projectManagerRound)}; if the summary was reopened since, take "approval" out, raise "round" and show him again`);
   else approvedAs = "Approved";
 }
 if (approvedAs && !nothingOpen) fail('"approval" is recorded but there are still open questions or more than one design: move each answered question to "settled" and keep only the design Josh picked');
