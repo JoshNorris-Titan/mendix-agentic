@@ -2,7 +2,7 @@
 id: SPB-245
 title: Timing tests still fail when several sessions run the suite at once
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ From the SPB-034/075/115/125/200 wave (2026-12-21), after SPB-198 and SPB-223. W
 - [ ] 
 
 ## Notes
+
+2026-12-22: cancelled. Josh asked to drop the three follow-ups filed from wave 7; not started.

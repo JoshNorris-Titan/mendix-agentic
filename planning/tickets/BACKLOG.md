@@ -3,15 +3,15 @@
 
 # Backlog
 
-_245 tickets, 6 open._
+_245 tickets, 3 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
+| backlog | 3 |
 | done | 204 |
-| cancelled | 35 |
+| cancelled | 38 |
 
 ## Now
 
@@ -299,9 +299,9 @@ _cancelled · 0/9 done_
 | [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | done | P3 |  |
 | [SPB-242](SPB-242-sign-in-box-opened-inside-the-rebase-or-pull-win.md) | Sign In box opened inside the Rebase or Pull window isn't seen | bug | done | P2 |  |
 | [SPB-243](SPB-243-a-step-reported-failed-after-the-sign-in-box-is.md) | A step reported failed after the Sign In box is cancelled can still land | bug | done | P2 |  |
-| [SPB-244](SPB-244-gate-5-s-11-12-x-fallback-checks-the-whole-app-w.md) | Gate 5's 11.12.x fallback checks the whole app with mx-check.mjs | story | backlog | P3 |  |
-| [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | backlog | P3 |  |
-| [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | backlog | P3 |  |
+| [SPB-244](SPB-244-gate-5-s-11-12-x-fallback-checks-the-whole-app-w.md) | Gate 5's 11.12.x fallback checks the whole app with mx-check.mjs | story | cancelled | P3 |  |
+| [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | cancelled | P3 |  |
+| [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
 
 ## Closed
 
@@ -546,3 +546,6 @@ _cancelled · 0/9 done_
 | [SPB-241](SPB-241-uia-hung-test-reads-its-window-info-file-while-p.md) | uia-hung test reads its window info file while PowerShell may still be writing it | bug | done | P3 |  |
 | [SPB-242](SPB-242-sign-in-box-opened-inside-the-rebase-or-pull-win.md) | Sign In box opened inside the Rebase or Pull window isn't seen | bug | done | P2 |  |
 | [SPB-243](SPB-243-a-step-reported-failed-after-the-sign-in-box-is.md) | A step reported failed after the Sign In box is cancelled can still land | bug | done | P2 |  |
+| [SPB-244](SPB-244-gate-5-s-11-12-x-fallback-checks-the-whole-app-w.md) | Gate 5's 11.12.x fallback checks the whole app with mx-check.mjs | story | cancelled | P3 |  |
+| [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | cancelled | P3 |  |
+| [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |

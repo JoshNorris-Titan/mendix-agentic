@@ -2,7 +2,7 @@
 id: SPB-244
 title: "Gate 5's 11.12.x fallback checks the whole app with mx-check.mjs"
 type: story
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ From SPB-075 (2026-12-21). In gate-5-prove step 1, where Claude can't run the ap
 - [ ] 
 
 ## Notes
+
+2026-12-22: cancelled. Josh asked to drop the three follow-ups filed from wave 7; not started.

@@ -2,7 +2,7 @@
 id: SPB-246
 title: "sb-run on the laptop loses a script's output when the script throws"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ From SPB-200 (2026-12-21). The laptop's sb-run.ps1 marks a script finished only 
 - [ ] 
 
 ## Notes
+
+2026-12-22: cancelled. Josh asked to drop the three follow-ups filed from wave 7; not started.
