@@ -148,3 +148,6 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 - Development got build 2.6.77 at 20:11 UTC, after the Trial 2 backup, not by this session. So the Trial 2 backup is one build behind: a new restore trial needs a new backup.
 **SPB-268 last check (79833f44..d09f594e): 0 high, 2 medium, 8 low.** A few more small fixes went back, with one for backups (restore and emptying must go by the environment's own status, not the list).
 **SPB-270 small fix done: e6bb4f14.** Builder: all twelve, 207/207. That one commit is being reviewed.
+
+**Integration (15:20):** SPB-269 (226f2881) and SPB-271 (dba43da3) are merged into this branch, which holds everything, backups included. Tests: portal 16, project 40, company 23, deploy 26, backups 17, core/hooks/settings/texts 78, all pass. Still to merge: SPB-268's and SPB-270's last commits, and small leftover commits from the 269 and 271 builders. For the release: a separate branch from this one with one commit that holds back SPB-267; that commit is reverted when the restore trial has worked.
+app-restart on Development: DONE in 1 min 46 s; the setting is 10 again and in effect; evidence in spb-268-evidence, spb-269-evidence and spb-271-evidence.
