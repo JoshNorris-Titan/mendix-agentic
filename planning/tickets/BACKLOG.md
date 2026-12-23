@@ -3,13 +3,13 @@
 
 # Backlog
 
-_276 tickets, 20 open._
+_277 tickets, 21 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 17 |
+| backlog | 18 |
 | in-progress | 3 |
 | done | 218 |
 | cancelled | 38 |
@@ -122,7 +122,7 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 2/9 done_
+_backlog · 2/10 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -135,6 +135,7 @@ _backlog · 2/9 done_
 | [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | backlog | P2 | M |
 | [SPB-261](SPB-261-close-the-gaps-on-11-15-0-and-11-12-2-hands-off.md) | Close the gaps on 11.15.0 and 11.12.2 — hands-off runs and side by side | task | backlog | P2 | M |
 | [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | backlog | P2 | M |
+| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | backlog | P2 | L |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
