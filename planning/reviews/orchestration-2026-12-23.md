@@ -113,3 +113,5 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 
 **SPB-268 final review (54fc8213..79833f44): 0 high, 3 medium, 7 low.** No change found that skips a typed yes. Because of the mediums (numbers with a secret's name shown; two false success lines) one small targeted fix went back, all ten points. The main session then checks that diff and its tests itself and has only that diff reviewed.
 **SPB-271 real tries (14:12, ad1dbf95):** `--find` works, on part of a description (6 lines for "backup") and on a whole one (3); `--page 2` works; the type filter works ("Time": OData 0, REST 4, together the 4 without a type). The kind of thing sits in `event.resources[].resourceType` (a list, not `resource`), and names and descriptions are there too: a small fix to send with its final review.
+
+**SPB-271 final review (1d143675..ad1dbf95): 0 high, 2 medium, 7 low.** One small targeted fix went back with the real results (kind of thing in `event.resources[]`; an IPv6 address with a dot stuck to it is printed with --text; a full page without a total). Then only that diff is reviewed.
