@@ -84,7 +84,7 @@ export async function access(portal, { actions = ACTIONS, email = null } = {}) {
   const rows = [], rights = [];
   const attempt = async (id, a, env) => {
     try {
-      const j = await portal.read(id, {}, env?.name);
+      const j = await portal.read(id, a.tried ?? {}, env?.name);
       rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, kind: "works" });
       if (id === "permissions" && env) {
         const mine = email ? (j?.permissions ?? []).find((p) => String(p.member?.userId).toLowerCase() === email.toLowerCase()) : null;
@@ -170,11 +170,16 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
     if (cmd === "read") {
       let answer;
       try { answer = await portal.read(first, given, env); } catch (e) {
-        const a = e.status >= 400 ? actions[first] : {};   // who can do it, and what was never tried (lib/portal-company.mjs)
-        e.message = [e.message, [401, 403].includes(e.status) && a.refused, a.unproven].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
+        if (e.refuse) throw new Refused(e.message);   // values that don't go together; nothing was sent
+        if (!(e.status >= 400)) throw e;
+        const a = actions[first];   // who can do it, and what was never tried (lib/portal-company.mjs)
+        e.message = [e.message, e.status === 401 && `The token is probably wrong, deleted or expired${a.needs ? `; it may also have been made without ${a.needs}` : ""}`, e.status === 403 && a.refused, a.untried?.(e.status, given)].filter(Boolean).join(". ");
         throw e;
       }
-      say(JSON.stringify(hide(actions[first].show ? actions[first].show(answer, given) : answer), null, 2));
+      const a = actions[first];
+      let shown = answer;
+      if (a.show) try { shown = a.show(answer, given); } catch (e) { e.message = `${a.title}: ${e.message}`; throw e; }
+      say(JSON.stringify(hide(shown), null, 2));
       return 0;
     }
     if (cmd === "plan") {
