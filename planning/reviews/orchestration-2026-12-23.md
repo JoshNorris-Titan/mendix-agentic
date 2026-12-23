@@ -122,3 +122,5 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 **Release plan without the restore trial:** the four parts go out without SPB-267: its skill and all backup actions are left out of the release (they stay on this branch) until Josh's trial has worked. Texts in the other parts that point to cloud-backups must be adjusted for that release.
 **SPB-270 fix round 2 (the last) done: efe71813.** Builder: all ten fixed, epic-change and epic-delete taken out, 195/195. Final changelog text and the list of real tries are in its report. A last no-context review of af9c5f5d..efe71813 started, same rule as the others.
 - Tries that write go on SPB Portal Test only; two of them (writing over a description, a story from feedback) need Josh's typed yes, so they go on the end list.
+
+**SPB-271 small fix done: dba43da3.** Builder: all nine and the real-account points, 160/160. Final changelog text is in its report. That one commit is being reviewed; the kind of thing is being confirmed on the real account (scratch `reads271`, f1 to f3).
