@@ -1,0 +1,51 @@
+// prove-version.mjs without a Studio Pro: what counts as working, what a resume goes back to, and what it refuses.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
+import { refusal } from "./prove-version/session.mjs";
+import { PARTS } from "./prove-version/parts.mjs";
+
+const part = (checks, run) => ({ id: "p", title: "P", checks: Object.fromEntries(checks.map((c) => [c, c])), run });
+const run = (p, version = "11.12.6") => ({ version, app: "a", commit: "c", started: "t", parts: { p } });
+
+test("each ending is recorded as itself, and only a pass counts as working", async () => {
+  const p = await runPart(part(["a", "b", "c", "d"], async (_, check) => {
+    await check("a", async () => ({ said: "ok" })); await check("b", async () => assert.equal(1, 2));
+    await check("c", async () => { throw new NotPossible("no such tool"); }); await check("d", async () => { throw new NotRun("needs b"); });
+  }), {});
+  assert.deepEqual(Object.values(p.checks).map((c) => c.result), ["pass", "fail", "not possible", "not run"]);
+  assert.deepEqual(count(run(p)), { pass: 1, fail: 1, "not possible": 1, "not run": 1 });
+});
+test("a part that breaks off, or never reaches a check, leaves it as not run", async () => {
+  const off = await runPart(part(["a", "b"], async (_, check) => { await check("a", async () => {}); throw new Error("Studio Pro went away"); }), {});
+  assert.equal(off.checks.b.result, "not run"); assert.match(off.checks.b.said, /went away/); assert.equal(settled(off), false);
+  const missed = await runPart(part(["a", "b"], async (_, check) => { await check("a", async () => {}); }), {});
+  assert.equal(missed.checks.b.result, "not run"); assert.equal(settled(missed), false);
+});
+test("a failed or impossible check is settled; one never tried isn't, so --resume goes back to it", async () => {
+  const p = await runPart(part(["a", "b"], async (_, check) => { await check("a", async () => assert.fail("x")); await check("b", async () => { throw new NotPossible("y"); }); }), {});
+  assert.equal(settled(p), true); assert.equal(settled(undefined), false);
+});
+test("a check the part never declared, or the same one twice, breaks the part", async () => {
+  assert.match((await runPart(part(["a"], async (_, check) => { await check("z", async () => {}); }), {})).error, /no check 'z'/);
+  assert.match((await runPart(part(["a"], async (_, check) => { await check("a", async () => {}); await check("a", async () => {}); }), {})).error, /twice/);
+});
+test("a fact that differs from the table is named, and one not learnt is null", async () => {
+  const p = await runPart(part(["a"], async (_, check) => { await check("a", async () => ({ facts: { connection: "script" } })); }), {});
+  const s = suggestRow(run(p));
+  assert.deepEqual(s.differs, [{ fact: "connection", table: "documents", run: "script" }]); assert.equal(s.row.errorCheck, null);
+  assert.equal(suggestRow(run(p, "11.99.0")).inTable, false); assert.match(report(run(p)), /Not finished/);
+});
+test("refused: no test app, a project's checkout, another folder, a missing app, a remote that isn't its own", () => {
+  const home = "C:/Users/x", dir = `${home}/Mendix/throwaway-11.12.6`, own = { home, remote: `${dir}-remote.git`, exists: () => true }, e = { mpr: `${dir}/Throwaway.mpr` };
+  assert.equal(refusal("11.12.6", e, own), null);
+  assert.match(refusal("11.12.6", undefined, own), /no test app/);
+  assert.match(refusal("11.12.6", { ...e, workspace: "C:/w" }, own), /project's checkout/);
+  assert.match(refusal("11.12.6", { mpr: "C:/Users/Josh/Mendix/Titan Time/app/App.mpr" }, own), /only the version's own test app/);
+  assert.match(refusal("11.12.6", e, { ...own, exists: () => false }), /isn't there/);
+  assert.match(refusal("11.12.6", e, { ...own, remote: "https://git.api.mendix.com/x.git" }), /team server/);
+});
+test("the parts that take the mouse come last, and no id is used twice", () => {
+  const screen = PARTS.map((p) => !!p.screen); assert.deepEqual(screen, [...screen].sort((a, b) => a - b));
+  assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
+});

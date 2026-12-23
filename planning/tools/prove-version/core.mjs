@@ -1,0 +1,83 @@
+// SPB-256: how prove-version.mjs records what it finds. No Studio Pro here, so it can be tested on its own.
+// Every check a part declares ends as exactly one of:
+//   pass          tried, and what came back was compared with what was wanted
+//   fail          tried, and it didn't do what was wanted
+//   not possible  Studio Pro said it can't (the connection has no such tool, or refused the document type)
+//   not run       nothing was learnt: something before it failed, the part broke off, or it was never reached
+// Only `pass` counts as working. A declared check with no answer is "not run", never left out.
+import fs from "node:fs";
+import { VERSIONS } from "../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
+
+export const RESULTS = ["pass", "fail", "not possible", "not run"];
+export class NotPossible extends Error {}   // throw with Studio Pro's own words
+export class NotRun extends Error {}        // throw with why it couldn't be tried
+const short = (s, n = 1500) => { const t = String(s ?? "").trim(); return t.length > n ? `${t.slice(0, n)}...` : t; };
+
+// Runs one part. part: { id, title, checks: { <id>: "what it proves" }, run(ctx, check) }.
+// check(id, fn): fn returns { said, fact, value } or nothing for a pass, or throws. An assert is a fail; NotPossible and
+// NotRun are those; anything else thrown is a fail too, with its message, since the check was being tried.
+// check() returns the value, or undefined when it didn't pass, so a later check can say it had nothing to work on.
+export async function runPart(part, ctx, now = () => new Date().toISOString()) {
+  const rec = { id: part.id, title: part.title, started: now(), checks: {}, facts: {} };
+  const put = (id, result, said, more = {}) => { rec.checks[id] = { what: part.checks[id], result, said: short(said), ...more }; };
+  const check = async (id, fn) => {
+    if (!Object.hasOwn(part.checks, id)) throw new Error(`part ${part.id} has no check '${id}'`);
+    if (rec.checks[id]) throw new Error(`part ${part.id} ran '${id}' twice`);
+    const t0 = Date.now(), ms = () => ({ seconds: Math.round((Date.now() - t0) / 100) / 10 });
+    try {
+      const r = (await fn()) ?? {};
+      put(id, "pass", r.said, ms());
+      Object.assign(rec.facts, r.facts);
+      return r.value ?? true;
+    } catch (e) {
+      put(id, e instanceof NotPossible ? "not possible" : e instanceof NotRun ? "not run" : "fail", e.message, ms());
+      Object.assign(rec.facts, e.facts);
+      return undefined;
+    } finally { ctx?.log?.(`  ${rec.checks[id].result.padEnd(12)} ${part.id}/${id}${rec.checks[id].result === "pass" ? "" : `: ${rec.checks[id].said.split("\n")[0].slice(0, 300)}`}`); }
+  };
+  try { await part.run(ctx, check); }
+  catch (e) { rec.error = short(e.stack ?? e.message); ctx?.log?.(`  part ${part.id} broke off: ${e.message}`); }
+  for (const id of Object.keys(part.checks)) if (!rec.checks[id]) put(id, "not run", rec.error ? `the part broke off: ${rec.error.split("\n")[0]}` : "never reached");
+  rec.finished = now();
+  return rec;
+}
+
+export const count = (run) => {
+  const n = Object.fromEntries(RESULTS.map((r) => [r, 0]));
+  for (const p of Object.values(run.parts)) for (const c of Object.values(p.checks)) n[c.result]++;
+  return n;
+};
+// a part is settled when every check in it was tried; the others are what --resume runs again
+export const settled = (p) => !!p?.finished && !p.error && Object.values(p.checks).every((c) => c.result !== "not run");
+
+// The row this run supports for studio-pro-versions.mjs: null for each fact it didn't learn, and what differs from the
+// row that's there. Suggestion only; a person puts it in.
+export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-update's own proof (it needs the Marketplace)" };
+export function suggestRow(run) {
+  const facts = Object.assign({}, ...Object.values(run.parts).map((p) => p.facts));
+  const names = Object.keys(VERSIONS["11.17.0"]).filter((n) => n !== "evidence");
+  const row = Object.fromEntries(names.map((n) => [n, facts[n] ?? null]));
+  const have = VERSIONS[run.version];
+  const differs = have ? names.filter((n) => Object.hasOwn(facts, n) && JSON.stringify(facts[n]) !== JSON.stringify(have[n])).map((n) => ({ fact: n, table: have[n], run: facts[n] })) : [];
+  const unknown = names.filter((n) => !Object.hasOwn(facts, n) && !(have && have[n] === null));
+  return { row, differs, unknown: unknown.map((n) => (NOT_HERE[n] ? `${n} (${NOT_HERE[n]})` : n)), inTable: !!have };
+}
+
+export function report(run) {
+  const n = count(run), s = suggestRow(run), l = [];
+  l.push(`# Studio Pro ${run.version}: what works`, "", `Run ${run.started} on ${run.app}, suite commit ${run.commit}${run.finished ? "" : ". **Not finished**: run it again with --resume"}.`, "",
+    `${n.pass} pass, ${n.fail} fail, ${n["not possible"]} not possible, ${n["not run"]} not run.${run.broke ? ` **Broken on purpose: ${run.broke}.**` : ""}`, "");
+  for (const p of Object.values(run.parts)) {
+    l.push(`## ${p.title}`, "", "| Check | Result | What Studio Pro said |", "|---|---|---|");
+    for (const c of Object.values(p.checks)) l.push(`| ${c.what} | ${c.result === "pass" ? "pass" : `**${c.result}**`} | ${c.said.replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400)} |`);
+    l.push("");
+  }
+  l.push("## Suggested row", "", "```js", `"${run.version}": ${JSON.stringify(s.row, null, 2)},`, "```", "");
+  if (s.differs.length) l.push("**Differs from the table:**", "", ...s.differs.map((d) => `- ${d.fact}: the table says ${JSON.stringify(d.table)}, this run says ${JSON.stringify(d.run)}`), "");
+  else if (s.inTable) l.push("Nothing this run learnt differs from the table.", "");
+  if (s.unknown.length) l.push(`Not learnt here, so null: ${s.unknown.join(", ")}.`, "");
+  if (run.restored) l.push(`Test app put back: ${run.restored}`, "");
+  return l.join("\n");
+}
+
+export const save = (run, file) => { fs.writeFileSync(`${file}.json`, JSON.stringify(run, null, 1)); fs.writeFileSync(`${file}.md`, report(run)); };

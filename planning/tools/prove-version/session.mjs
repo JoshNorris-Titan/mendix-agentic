@@ -1,0 +1,137 @@
+// SPB-256: the test app a prove-version run works on: opened, closed, and put back exactly as it was found.
+// Only ~/Mendix/throwaway-<version>, made by make-version-app.mjs, with its own bare remote beside it: anything else is
+// refused before it is opened. The suite's scripts are run against it from a workspace made for the run (a folder with a
+// .claude/mendix-project.json, as a project has), so what is tested is the code a project runs, not a copy of it.
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { connect, resultText } from "../../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
+import { homeDir, loadApps } from "../apps.mjs";
+import { copyClient } from "../copy-client.mjs";
+
+const TOOLS = path.join(import.meta.dirname, "..");
+export const SUITE = path.resolve(TOOLS, "../../plugins/mendix-agentic");
+export const AUTO = path.join(SUITE, "skills/autonomous/scripts"), AUTHOR = path.join(SUITE, "skills/studio-pro-authoring/scripts");
+export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+
+// Why this app may not be tested, or null. home and the git answers are passed in by the test.
+export function refusal(version, entry, { home = homeDir(), remote, exists = fs.existsSync } = {}) {
+  if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) return `'${version}' isn't a Studio Pro version such as 11.12.6`;
+  if (!entry) return `there is no test app for ${version}: node planning/tools/make-version-app.mjs ${version}`;
+  if (entry.workspace) return `apps.json says throwaway-${version} is a project's checkout (it names a workspace); only a test app is proven on`;
+  const dir = path.join(home, "Mendix", `throwaway-${version}`);
+  if (!same(path.dirname(entry.mpr), dir)) return `throwaway-${version} points at ${path.dirname(entry.mpr)}, not ${dir}; only the version's own test app is proven on`;
+  if (!exists(entry.mpr)) return `${entry.mpr} isn't there: node planning/tools/make-version-app.mjs ${version}`;
+  const r = remote ?? gitOut(dir, ["remote", "get-url", "--all", "origin"]);
+  if (!same(r, `${dir}-remote.git`)) return `${dir} pushes to ${r || "nothing"}, not to its own ${dir}-remote.git; nothing here may reach a team server`;
+  return null;
+}
+const gitOut = (dir, args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true, timeout: 120000, stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+export class Session {
+  constructor(version, { log = console.log, broken = null } = {}) {
+    this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log;
+    const cfg = loadApps(); this.entry = cfg.apps[this.app];
+    const no = refusal(version, this.entry); if (no) throw new Error(`REFUSED: ${no}`);
+    this.dir = path.dirname(this.entry.mpr); this.remote = `${this.dir}-remote.git`; this.mpr = path.resolve(this.entry.mpr); this.port = this.entry.port;
+    this.mx = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;
+    this.ws = path.join(os.tmpdir(), "prove-version", version);
+    fs.mkdirSync(path.join(this.ws, ".claude", "state"), { recursive: true });
+    fs.writeFileSync(path.join(this.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: this.app, checkout: this.dir, mpr: "Throwaway.mpr", mcpPort: this.port, studioProVersion: version,
+      localAppUrl: "http://localhost:8080", allowRunApp: true, autonomous: { app: this.app, modelPort: this.entry.modelPort, reviewPort: this.entry.modelPort + 100 } }, null, 1));
+    this.env = { ...process.env, CLAUDE_PROJECT_DIR: this.ws, MENDIX_WORKSPACE: this.ws };
+  }
+  git(...a) { return gitOut(this.dir, a); }
+  refs(dir = this.dir) { return Object.fromEntries(gitOut(dir, ["for-each-ref", "--format=%(refname) %(objectname)"]).split("\n").filter(Boolean).map((l) => l.split(" ")).filter(([r]) => !r.startsWith("refs/remotes/"))); }
+
+  // ---- as it was found ----
+  baseline() {
+    const dirty = this.git("status", "--porcelain");
+    if (dirty) throw new Error(`REFUSED: ${this.dir} has changes that aren't this run's:\n${dirty.split("\n").slice(0, 10).join("\n")}\nLook at them first`);
+    if (this.isOpen()) throw new Error(`REFUSED: ${this.app} is already open in Studio Pro; close it first`);
+    return { branch: this.git("symbolic-ref", "--short", "HEAD"), head: this.git("rev-parse", "HEAD"), refs: this.refs(), remote: this.refs(this.remote) };
+  }
+  // the checkout, its branches and notes, and its remote, back to the baseline; says what it did, throws if it isn't so
+  restore(base) {
+    if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
+    for (const op of ["merge", "rebase", "cherry-pick"]) spawnSync("git", ["-C", this.dir, op, "--abort"], { windowsHide: true });
+    this.git("reset", "--hard", "-q"); this.git("clean", "-fdq"); this.git("checkout", "-q", "-B", base.branch, base.head); this.git("reset", "--hard", "-q", base.head); this.git("clean", "-fdq");
+    for (const [dir, want] of [[this.dir, base.refs], [this.remote, base.remote]]) {
+      const now = this.refs(dir);
+      for (const r of Object.keys(now)) if (!want[r]) gitOut(dir, ["update-ref", "-d", r]);
+      for (const [r, h] of Object.entries(want)) if (now[r] !== h) gitOut(dir, ["update-ref", r, h]);
+    }
+    this.git("fetch", "-q", "--prune", "origin");
+    const left = [this.git("status", "--porcelain") && "the checkout has changes", this.git("rev-parse", "HEAD") !== base.head && "HEAD moved",
+      JSON.stringify(this.refs()) !== JSON.stringify(base.refs) && "its branches differ", JSON.stringify(this.refs(this.remote)) !== JSON.stringify(base.remote) && "its remote differs"].filter(Boolean);
+    if (left.length) throw new Error(`the test app isn't as it was found: ${left.join(", ")}`);
+    return `checkout, branches and remote are at ${base.head.slice(0, 8)}, nothing changed or added`;
+  }
+
+  // ---- open and close ----
+  // --break <name>: that tool or script says it worked and does nothing, so the checks that rest on it have to fail
+  fake(name) { return !!this.broken && this.broken === name; }
+  ps(file, args, timeout = 900) {
+    if (this.fake(path.basename(file))) return { status: 0, out: "done (broken on purpose: nothing was run)" };
+    const r = spawnSync("powershell", ["-NoProfile", "-File", file, ...args], { cwd: this.ws, env: this.env, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
+    return { status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
+  }
+  node(file, args, { input, timeout = 300, cwd = this.ws } = {}) {
+    if (this.fake(path.basename(file))) return { status: 0, stdout: "done (broken on purpose: nothing was run)", stderr: "", out: "done (broken on purpose: nothing was run)" };
+    const r = spawnSync(process.execPath, [file, ...args], { cwd, env: this.env, input, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
+    return { status: r.status, stdout: (r.stdout ?? "").trim(), stderr: (r.stderr ?? "").trim(), out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
+  }
+  isOpen() { const l = `${this.mpr}.lock`; if (!fs.existsSync(l)) return false; try { process.kill(JSON.parse(fs.readFileSync(l, "utf8")).ProcessId, 0); return true; } catch (e) { return e.code === "EPERM"; } }
+  async open() {
+    const t0 = Date.now(), r = this.ps(path.join(TOOLS, "open-app.ps1"), ["-App", this.app]);
+    if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
+    this.opened = Math.round((Date.now() - t0) / 1000);
+    await this.connect(); this.model = copyClient(this.app);
+    return this.opened;
+  }
+  async connect() {
+    const { rpc } = await connect(this.port, { timeoutMs: 120000, client: "prove-version" });
+    this.rpc = rpc; this.tools = (await rpc("tools/list", {})).tools;
+    this.names = this.tools.map((t) => t.name); this.kind = this.names.includes("lisp_run_script") ? "script" : "documents";
+  }
+  close() {
+    const r = this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", this.app], 300);
+    this.rpc = this.model = null;
+    if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
+    return r.out;
+  }
+
+  // ---- the connection ----
+  // The answer's text, whatever it says. A first check after opening can still be running (11.15 up: "taking longer than
+  // usual"; 11.12: no answer in time): neither is a result, so it is asked again.
+  async raw(name, args, tries = name.includes("check") || name === "lisp_run_script" ? 12 : 1) {
+    if (this.fake(name)) return { text: '("success")', error: false };
+    for (;;) {
+      let text, error = false;
+      try { const r = await this.rpc("tools/call", { name, arguments: args }); text = resultText(r); error = !!r.isError; }
+      catch (e) { if (e.name !== "TimeoutError" || tries <= 1) throw e; }
+      if (text !== undefined && !/checking is taking longer than usual/i.test(text)) return { text, error };
+      if (--tries <= 0) throw new Error(`${name}: no result after waiting two minutes: ${text ?? "timed out"}`);
+      await wait(10);
+    }
+  }
+  // 11.12 answers a refused write with isError false and the refusal in the text (SPB-055)
+  async call(name, args) {
+    const { text, error } = await this.raw(name, args);
+    if (error || /^ERROR:|failed \(\d+ of \d+\)|Validation errors|^\s*\(?["'(\\]*error:/im.test(text)) throw new Error(`${name}: ${text.slice(0, 900)}`);
+    return text;
+  }
+  disk() { // newest unit file, for "did it save itself?"
+    let newest = 0, files = 0;
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { files++; newest = Math.max(newest, fs.statSync(p).mtimeMs); } } };
+    walk(path.join(this.dir, "mprcontents")); return { newest, files };
+  }
+  // Studio Pro's own checker, from outside: independent of what the connection says. Needs what's written to be on disk.
+  mxCheck() {
+    const r = spawnSync(this.mx, ["check", this.mpr], { encoding: "utf8", windowsHide: true, timeout: 300000 }), t = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+    if (!/Checking app for errors/.test(t) || !/The app contains:/.test(t)) throw new Error(`mx check didn't check the app: ${r.error?.message ?? t.slice(-400)}`);
+    return { errors: t.split(/\r?\n/).map((l) => l.trim()).filter((l) => /^\[error\]/.test(l)), summary: t.match(/The app contains: .*/)[0] };
+  }
+}
