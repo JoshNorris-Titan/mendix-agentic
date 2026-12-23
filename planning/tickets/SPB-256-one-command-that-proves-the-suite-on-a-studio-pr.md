@@ -2,7 +2,7 @@
 id: SPB-256
 title: One command that proves the suite on a Studio Pro version
 type: story
-status: backlog
+status: ready
 priority: P2
 epic: SPB-253
 estimate: L
@@ -36,3 +36,4 @@ every month, that has to be one command with a pass or fail per job.
 - The hands-off ticket run is a separate, longer part. Every version gets it before hands-off is switched on for it.
 - It lives in `planning/tools/`; projects don't need it.
 - `planning/reviews/spb-253-prep/findings.md`, sections 1 and 2, say what to expect from each version (kind of connection, error-check form, document types). A run that disagrees is a finding.
+- From SPB-255: `read-errors-pane.ps1` reads the Errors pane, the only place App Settings errors show on 11.12 to 11.14. Expect a "Crash Report" box now and then (seen on 11.12.2 with no crash in the log): `close-app.ps1` refuses while it shows, so close the box without sending it.
