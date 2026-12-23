@@ -133,3 +133,10 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 **SPB-270 final review (af9c5f5d..efe71813): 0 high, 3 medium, 9 low.** One small targeted fix went back, all twelve points. Then only that diff is reviewed.
 
 **SPB-269 is ready: 226f2881.** Check of the last commit: 0 high, 0 medium, 5 low. At integration the main session fixes the comment for a mistyped 12-character code and the "ask for the environment by itself" advice, and adds the missing test for running a create after a cut-off try; findings 2 and 3 are stated as limits. Next: the real create of SPB Portal Test.
+
+**SPB Portal Test made for real, 14:58 (20:58 UTC), with 226f2881.** Project 3953068e-4a01-41c8-b3dc-64c1565da6a2, free app https://spbportaltest-sandbox.mxapps.io, workspace C:\Users\josh52\Mendix\spb-portal-test-proof. Took 5 seconds; plan, job, project, environment all as built. So the token may create projects.
+- A second create of the same name from there is refused, naming the project. `people` shows Josh as the only member; permissions of a free app answer 404 (`people` says "couldn't be read": wording could be kinder).
+- It has no Epics board and no feedback, so stories and feedback can't be tried there until Josh switches the board on in the Portal: goes on the end list.
+- A comma in the description is refused, as documented.
+- Delete: needs a linked checkout; then his typed words.
+**SPB-268 small fix done: d09f594e.** Builder: all nine, portal 101/101, others pass; changed changelog lines in its report. That one commit is being reviewed.
