@@ -1,0 +1,47 @@
+// SPB-255: opens the test app of one or more versions (make-version-app.mjs) in its own Studio Pro, one after another,
+// asks its connection for the tool list and the app's errors, writes what it found to <evidence>/<version>.json (and the
+// tool schemas to <version>.tools.json), and closes it. Read-only: nothing in the app is changed.
+//   node planning/tools/smoke-version-app.mjs <version> [...] [--evidence <dir>] [--keep-open]
+// The error check covers App Settings (where a wrong Java path shows: CE6208, CE9803) and the base's own documents, or
+// the whole app where the connection can (lisp_run_script). Exit 1 when a version doesn't open, answer or check clean.
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
+import { loadApps } from "./apps.mjs";
+
+const here = import.meta.dirname, argv = process.argv.slice(2);
+const at = argv.indexOf("--evidence"), out = at >= 0 ? argv.splice(at, 2)[1] : path.join(here, "..", "reviews", "spb-255-evidence");
+const keep = argv.includes("--keep-open"), versions = argv.filter((a) => !a.startsWith("--"));
+if (!versions.length) { console.error("usage: node smoke-version-app.mjs <version> [...]"); process.exit(2); }
+fs.mkdirSync(out, { recursive: true });
+const ps = (script, app) => spawnSync("powershell", ["-NoProfile", "-File", path.join(here, script), "-App", app], { encoding: "utf8", windowsHide: true, timeout: 1000000 });
+const M = "MyFirstModule";
+const DOCS = [["Settings$ProjectSettings"], ["Security$ProjectSecurity"], ["DomainModels$DomainModel", M], ["Pages$Page", `${M}.Order_Page`], ["Microflows$Microflow", `${M}.ACT_Order_Caller`]];
+
+for (const v of versions) {
+  const app = `throwaway-${v}`, rec = { version: v }, t0 = Date.now();
+  try {
+    const o = ps("open-app.ps1", app);
+    rec.openSeconds = Math.round((Date.now() - t0) / 1000);
+    if (o.status !== 0) throw new Error(`open-app: ${(o.stderr || o.stdout || String(o.error)).trim().slice(-900)}`);
+    const { rpc } = await connect(loadApps().apps[app].port, { timeoutMs: 60000, client: "spb-255" });
+    const tools = (await rpc("tools/list", {})).tools;
+    fs.writeFileSync(path.join(out, `${v}.tools.json`), JSON.stringify(tools, null, 1));
+    rec.tools = tools.map((t) => t.name).sort();
+    const call = async (name, args) => { const r = await rpc("tools/call", { name, arguments: args }); return `${r.isError ? "TOOL ERROR " : ""}${resultText(r)}`; };
+    const script = tools.find((t) => t.name === "lisp_run_script"), check = tools.find((t) => t.name === "ped_check_errors");
+    rec.checks = {};
+    if (script) { const p = Object.keys(script.inputSchema.properties); rec.scriptArgs = p; rec.checks["whole app"] = await call("lisp_run_script", { [p.includes("script") ? "script" : p[0]]: "(check-errors)" }); }
+    else {
+      rec.checkForm = Object.keys(check.inputSchema.properties).join(",");
+      for (const [documentType, name] of DOCS) rec.checks[name ?? documentType] = await call("ped_check_errors", check.inputSchema.properties.filters
+        ? { filters: { documentType, ...(name && { documentNamePrefix: name }) } } : { documents: [{ documentType, ...(name && { documentName: name }) }] });
+    }
+    rec.clean = Object.values(rec.checks).every((t) => /No (errors|problems) found/i.test(t));
+  } catch (e) { rec.error = e.message; }
+  if (!keep && rec.openSeconds) { const c = ps("close-app.ps1", app); rec.closed = c.status === 0 ? true : (c.stderr || c.stdout).trim(); }
+  fs.writeFileSync(path.join(out, `${v}.json`), JSON.stringify(rec, null, 1));
+  if (rec.error || !rec.clean || (!keep && rec.closed !== true)) process.exitCode = 1;
+  console.log(`${v}: ${rec.error ? `FAILED ${rec.error}` : `opened in ${rec.openSeconds} s, ${rec.tools.length} tools, ${rec.clean ? "clean" : `CHECK ${JSON.stringify(rec.checks).slice(0, 500)}`}`}; closed ${rec.closed}`);
+}

@@ -164,6 +164,227 @@
         "studio-box-1",
         "studio-box-2"
       ]
+    },
+    "throwaway-base": {
+      "mpr": "~/Mendix/throwaway-base/Throwaway.mpr",
+      "port": 7819,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.2",
+      "studioPro": "C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe",
+      "modelPort": 8819,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.3": {
+      "mpr": "~/Mendix/throwaway-11.12.3/Throwaway.mpr",
+      "port": 7821,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.3",
+      "studioPro": "C:/Program Files/Mendix/11.12.3/modeler/studiopro.exe",
+      "modelPort": 8821,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.2": {
+      "mpr": "~/Mendix/throwaway-11.12.2/Throwaway.mpr",
+      "port": 7820,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.2",
+      "studioPro": "C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe",
+      "modelPort": 8820,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.4": {
+      "mpr": "~/Mendix/throwaway-11.12.4/Throwaway.mpr",
+      "port": 7822,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.4",
+      "studioPro": "C:/Program Files/Mendix/11.12.4/modeler/studiopro.exe",
+      "modelPort": 8822,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.5": {
+      "mpr": "~/Mendix/throwaway-11.12.5/Throwaway.mpr",
+      "port": 7823,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.5",
+      "studioPro": "C:/Program Files/Mendix/11.12.5/modeler/studiopro.exe",
+      "modelPort": 8823,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.6": {
+      "mpr": "~/Mendix/throwaway-11.12.6/Throwaway.mpr",
+      "port": 7824,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.6",
+      "studioPro": "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe",
+      "modelPort": 8824,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.7": {
+      "mpr": "~/Mendix/throwaway-11.12.7/Throwaway.mpr",
+      "port": 7825,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.7",
+      "studioPro": "C:/Program Files/Mendix/11.12.7/modeler/studiopro.exe",
+      "modelPort": 8825,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.8": {
+      "mpr": "~/Mendix/throwaway-11.12.8/Throwaway.mpr",
+      "port": 7826,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.8",
+      "studioPro": "C:/Program Files/Mendix/11.12.8/modeler/studiopro.exe",
+      "modelPort": 8826,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.12.9": {
+      "mpr": "~/Mendix/throwaway-11.12.9/Throwaway.mpr",
+      "port": 7827,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.12.9",
+      "studioPro": "C:/Program Files/Mendix/11.12.9/modeler/studiopro.exe",
+      "modelPort": 8827,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.13.0": {
+      "mpr": "~/Mendix/throwaway-11.13.0/Throwaway.mpr",
+      "port": 7828,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.13.0",
+      "studioPro": "C:/Program Files/Mendix/11.13.0/modeler/studiopro.exe",
+      "modelPort": 8828,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.15.0": {
+      "mpr": "~/Mendix/throwaway-11.15.0/Throwaway.mpr",
+      "port": 7830,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.15.0",
+      "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe",
+      "modelPort": 8830,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.16.0": {
+      "mpr": "~/Mendix/throwaway-11.16.0/Throwaway.mpr",
+      "port": 7831,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.16.0",
+      "studioPro": "C:/Program Files/Mendix/11.16.0/modeler/studiopro.exe",
+      "modelPort": 8831,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.16.1": {
+      "mpr": "~/Mendix/throwaway-11.16.1/Throwaway.mpr",
+      "port": 7832,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.16.1",
+      "studioPro": "C:/Program Files/Mendix/11.16.1/modeler/studiopro.exe",
+      "modelPort": 8832,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.17.0": {
+      "mpr": "~/Mendix/throwaway-11.17.0/Throwaway.mpr",
+      "port": 7833,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.17.0",
+      "studioPro": "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe",
+      "modelPort": 8833,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.17.1": {
+      "mpr": "~/Mendix/throwaway-11.17.1/Throwaway.mpr",
+      "port": 7834,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.17.1",
+      "studioPro": "C:/Program Files/Mendix/11.17.1/modeler/studiopro.exe",
+      "modelPort": 8834,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.18.0": {
+      "mpr": "~/Mendix/throwaway-11.18.0/Throwaway.mpr",
+      "port": 7835,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.18.0",
+      "studioPro": "C:/Program Files/Mendix/11.18.0/modeler/studiopro.exe",
+      "modelPort": 8835,
+      "hosts": [
+        "studio-box-2"
+      ]
+    },
+    "throwaway-11.14.0": {
+      "mpr": "~/Mendix/throwaway-11.14.0/Throwaway.mpr",
+      "port": 7829,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.14.0",
+      "studioPro": "C:/Program Files/Mendix/11.14.0/modeler/studiopro.exe",
+      "modelPort": 8829,
+      "hosts": [
+        "studio-box-2"
+      ]
     }
   }
 }
