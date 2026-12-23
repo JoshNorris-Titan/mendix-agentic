@@ -3,13 +3,13 @@
 
 # Backlog
 
-_278 tickets, 21 open._
+_279 tickets, 22 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 17 |
+| backlog | 18 |
 | in-progress | 4 |
 | done | 219 |
 | cancelled | 38 |
@@ -140,7 +140,7 @@ _backlog · 2/10 done_
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 3/11 done_
+_backlog · 3/12 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -155,6 +155,7 @@ _backlog · 3/11 done_
 | [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | backlog | P3 | S |
 | [SPB-277](SPB-277-delete-the-readable-mendix-pat-setting-once-ever.md) | Delete the readable MENDIX_PAT setting once every project is on 3.1.0 | chore | backlog | P2 | S |
 | [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
+| [SPB-280](SPB-280-find-out-why-a-command-ran-without-josh-s-yes-in.md) | Find out why a command ran without Josh's yes in the permission box | spike | backlog | P1 | S |
 
 ### No epic
 
