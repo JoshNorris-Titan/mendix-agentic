@@ -317,7 +317,9 @@ async function projects(t, pages = 30) {
 const called = (l, name) => l.all.filter((x) => is(one(x.name), one(name)));
 const jobState = (j) => { const s = String(j?.status ?? j?.state ?? "").toLowerCase(), id = j?.projectId ?? j?.project_id ?? null; return { done: (s === "completed" || !s) && UUID.test(id ?? "") ? id : null, failed: s === "failed", why: bare(one(j?.errorMessage ?? j?.error_message)).slice(0, 300) }; };
 const HOUR = 3600000;
-const lastOf = (log, name, state) => log.findLast((l) => l.create && is(one(l.create.name), one(name)) && (!state || l.create.state === state))?.create ?? null;
+// every project made from here under this name, the newest first, each with what was noted of it last
+const madeOf = (log, name) => [...new Map(log.filter((l) => l.create?.state === "made" && is(one(l.create.name), one(name))).map((l) => [l.create.id, l.create])).values()].reverse();
+const lastOf = (log, name) => log.findLast((l) => l.create && is(one(l.create.name), one(name)))?.create ?? null;
 const hosting = async (t, id) => { try { const x = await t.part("new-hosting", { project: id }); return x?.subdomain ? x : null; } catch (e) { if ([400, 404].includes(e.status)) return null; throw e; } };
 // The project made from this folder: { here } with its name now, { gone: true }, or neither when that can't be told. The list of projects may
 // not be readable, so the journal counts until Mendix shows it is gone: a 404, or, when the answer is only a no, the company's whole list
@@ -331,24 +333,24 @@ async function madeHere(t, last, list) {
   }
 }
 // Made already, and only its free environment is missing: that alone is planned. Mendix gives a project one at most.
-async function finish(t, v, id, at) {
-  if (await hosting(t, id)) no(`${v.name} was made from here already, on ${day(at)}: it is project ${id}, and it has its environment. Use that one, or another name.`);
-  return { title: "Make the free environment", name: v.name, finish: id, at };
+async function finish(t, v, id, at, now) {
+  if (await hosting(t, id)) no(`${v.name} was made from here already, on ${day(at)}: it is project ${id}${now ? `, called "${now}" now` : ""}, and it has its environment. Use that one, or another name.`);
+  return { title: "Make the free environment", name: now ?? v.name, finish: id, at, now };
 }
 export async function prepareCreate(t, v) {
   const bad = [...new Set([v.name, v.description ?? ""].flatMap((s) => t.forbidden(s)))];
   if (bad.length) no(`the name or description has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`);
-  const list = await projects(t), free = is(v.free, "yes"), log = t.journal(), last = lastOf(log, v.name), made = lastOf(log, v.name, "made"), past = [];
+  const list = await projects(t), free = is(v.free, "yes"), log = t.journal(), last = lastOf(log, v.name), past = [];
   // A project made from here. When it is there nothing else is made: this stops, or gives the plan for its environment alone. When it was
   // renamed (its name was seen before, and is another now) or is gone, the name is free again, and the plan says so (`past`).
   const known = async (x, was) => {
-    const m = await madeHere(t, x, list);
-    if (m.here && (!x.as || is(m.here, one(x.as)))) { if (free) return finish(t, v, x.id, x.at); no(`${was}. Use that one, or another name. If only its free environment is missing: the same with --free yes asks for that alone.`); }
-    if (!m.here && !m.gone) no(`${was}, and Mendix doesn't show whether it is still there. Use that one, or another name. If it was deleted: make this one from another empty folder.`);
+    const m = await madeHere(t, x, list), now = typeof m.here === "string" && !is(m.here, one(v.name)) ? m.here : null;
+    if (m.here && (!x.as || is(m.here, one(x.as)))) { if (free) return finish(t, v, x.id, x.at, now); no(`${was}${now ? `, called "${now}" now` : ""}. Use that one, or another name. If only its free environment is missing: the same with --free yes asks for that alone.`); }
+    if (!m.here && !m.gone) no(`${was}, and Mendix doesn't show whether it is still there. Josh looks in the Portal. If it is there, or that isn't clear: use that one, and try again later if something is missing. Only if he saw that it is gone: make this one from another empty folder.`);
     past.push({ id: x.id, renamed: m.here ?? null });
     return null;
   };
-  if (made) { const only = await known(made, `${v.name} was made from here already, on ${day(made.at)}: it is project ${made.id}`); if (only) return only; }
+  for (const made of madeOf(log, v.name)) { const only = await known(made, `${v.name} was made from here already, on ${day(made.at)}: it is project ${made.id}`); if (only) return only; }
   // an earlier try from this folder that never said how it ended: did Mendix make it after all?
   const open = last?.state === "sent" ? last : null;
   let ended = false;
@@ -365,7 +367,7 @@ export async function prepareCreate(t, v) {
   return { name: "a new project", sure: list.sure, whole: list.whole, earlier: ended ? null : open?.at ?? null, past, over: ["sent", "made"].includes(last?.state) ? last.at : null };
 }
 export const createSays = (v, f) => (f.finish ? [
-  `Make the free app environment of "${v.name}" (${f.finish}), the project made from this folder on ${day(f.at)}`,
+  `Make the free app environment of "${v.name}" (${f.finish}), the project made from this folder on ${day(f.at)}${f.now ? `. It is called "${f.now}" now` : ""}`,
   "The project itself isn't made again and doesn't change",
   "The environment stays empty until the first build",
 ] : [
@@ -388,7 +390,7 @@ async function freeEnvironment(t, v, id, out) {
   return { ok: true, line: out.join("\n") };
 }
 export async function runCreate(t, v, env, f) {
-  if (f.finish) return freeEnvironment(t, v, f.finish, [`${v.name} is project ${f.finish}.`]);
+  if (f.finish) return freeEnvironment(t, v, f.finish, [`${f.now ?? v.name} is project ${f.finish}.`]);
   const mark = (result, state, more = {}) => t.note({ step: "Make the project", result, create: { name: v.name, state, at: new Date().toISOString(), ...more } });
   const stop = (line) => ({ ok: false, line });
   let before, id = null, job = null, lost = null;
@@ -430,7 +432,7 @@ export async function runCreate(t, v, env, f) {
     const p = await t.step("Check", () => until(t, 3, "Seeing the project", () => t.part("new-project", { project: id })));
     mark("seen", "made", { id, seen: true, ...(p.name ? { as: p.name } : {}) }); if (!is(p.name, v.name)) out.push(`Mendix calls it "${p.name}".`);
   }
-  catch (e) { return stop(`${out[0]}. Mendix says it was made, but it couldn't be looked at: ${e.message}.${is(v.free, "yes") ? ` Its free environment wasn't asked for. ${again}.` : ""}`); }
+  catch (e) { return stop(`${out[0]}. Mendix says it was made, but it couldn't be looked at: ${e.message}.${is(v.free, "yes") ? ` Its free environment wasn't asked for. ${again}. That works once Mendix shows the project; until then it is refused.` : ""}`); }
   return is(v.free, "yes") ? freeEnvironment(t, v, id, out) : { ok: true, line: out.join("\n") };
 }
 
@@ -466,6 +468,7 @@ export async function runGone(t, v, env, f) {
 }
 
 // ---- the list ----
+const isFree = async (t) => { try { return is((await t.read("cloud-app"))?.licenseType, "free"); } catch { return false; } };
 /** The team with its roles, and what each may do on each environment. `t` is an open connection. */
 export async function people(t) {
   const team = await teamOf(t), me = await whoAmI(t, team);
@@ -473,7 +476,7 @@ export async function people(t) {
   try { roles = await rolesOf(t, team.account); } catch (e) { if (e.code === "NO-TOKEN") throw e; }
   try { envs = await t.environments(); } catch (e) { if (e.code === "NO-TOKEN") throw e; hosted = false; }
   const on = [];
-  for (const e of envs) try { const { rows, contact } = await rightsOn(t, e.name); on.push({ env: e.name, production: e.production, contact, people: [...rows.values()] }); } catch (x) { if (x.code === "NO-TOKEN") throw x; on.push({ env: e.name, production: e.production, why: x.message }); }
+  for (const e of envs) try { const { rows, contact } = await rightsOn(t, e.name); on.push({ env: e.name, production: e.production, contact, people: [...rows.values()] }); } catch (x) { if (x.code === "NO-TOKEN") throw x; on.push({ env: e.name, production: e.production, why: x.status === 404 && (await isFree(t)) ? "a free app has no permissions per environment" : `couldn't be read: ${x.message}` }); }
   return { project: team.name, company: team.company, contact: team.contact?.fullName ?? null, hosted, me: t.email(),
     team: team.members.map((m) => ({ ...m, you: isMe(me, m), rights: roles ? rightsOf(roleOf(roles, m)) : null })), roles: roles?.map((r) => ({ id: r.roleId, name: r.roleName, rights: rightsOf(r) })) ?? null, environments: on };
 }
@@ -484,5 +487,5 @@ export const peopleSay = (r) => [
   `Technical contact: ${r.contact ?? "none shown"}`,
   "", "The roles:", ...(r.roles ? r.roles.map((x) => `  - ${x.name}: ${x.rights}`) : ["  Mendix didn't show them."]),
   "", "What each may do per environment (Mendix lists these by e-mail address, and doesn't link them to the team):",
-  ...(!r.environments.length ? [r.hosted ? "  There is no environment." : "  Mendix showed no environments."] : r.environments.flatMap((e) => [`  ${e.env}${e.production ? " (Production)" : ""}:`, ...(e.why ? [`    couldn't be read: ${e.why}`] : e.people.map((p) => `    - ${p.email}${is(p.email, r.me) ? " (you)" : ""}${is(p.email, e.contact) ? " (technical contact)" : ""}: ${canSay(p.can)}`))])),
+  ...(!r.environments.length ? [r.hosted ? "  There is no environment." : "  Mendix showed no environments."] : r.environments.flatMap((e) => [`  ${e.env}${e.production ? " (Production)" : ""}:`, ...(e.why ? [`    ${e.why}`] : e.people.map((p) => `    - ${p.email}${is(p.email, r.me) ? " (you)" : ""}${is(p.email, e.contact) ? " (technical contact)" : ""}: ${canSay(p.can)}`))])),
 ];

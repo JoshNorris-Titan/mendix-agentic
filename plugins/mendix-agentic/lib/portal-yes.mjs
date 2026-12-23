@@ -69,7 +69,7 @@ export function said(session, prompt) {
     if (!m.groups.name) return { word, code: null };
     // "delete ticket 123456" is no yes to anything. Only the code of a deletion that was shown or planned, or its name and
     // something that looks like such a code (lib/portal.mjs: always letters and digits), makes it one that failed.
-    const coded = /^(?=[a-f]*\d)(?=\d*[a-f]).{6}$/.test(word);
+    const coded = /^(?=[a-f]*\d)(?=\d*[a-f])(?:.{6}|.{12})$/.test(word);
     const about = (n) => { const name = nameIn(n.full); return name && (n.code.startsWith(word) || (coded && name.toLowerCase() === m.groups.name.toLowerCase())); };
     const near = mine.filter((n) => n.what === "shown" && about(n)).sort((a, b) => at(b.full) - at(a.full))[0];   // the one shown last
     if (near) return { word, code: null, needs: words(near.code, nameIn(near.full)) };
