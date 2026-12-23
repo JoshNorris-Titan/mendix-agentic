@@ -50,7 +50,7 @@ Values come 100 at a time. When `more` is there the list is only a part, or may 
 - Without `--from`: the week before `--to`, or before today. Newest first, 50 lines a page. Days and times are UTC, and `days` says which were asked for.
 - **"Yesterday" is Josh's day, not UTC's.** In the United States his evening is already the next day in UTC. Ask for one day further (`--to` the day after), turn the times into his, and drop the lines outside his day.
 - `--plain yes` sends no days, order or filter. Mendix then picks up to 100 lines itself, so look at their times before you call them the newest. On 2026-12-23 the first was three months old.
-- `--on` is the kind of thing: `Project`, `Environment`, `User`, `Backup`, `MarketplaceComponent` and so on. A line can be about more than one thing; `on` names every kind. `kind missing` says when Mendix gave none.
+- `--on` is the kind of thing: `Project`, `Environment`, `User`, `Backup`, `MarketplaceComponent` and so on. A line can be about more than one thing; `on` names every kind. `kind missing` says when Mendix gave none, often because its own list was empty. A kind that Mendix's docs don't name isn't printed, because it could be somebody's name.
 - `--find` looks in the description. A part of the description is enough. When it finds nothing, look through the days before you say it didn't happen.
 - Mendix keeps 365 days. The Control Center searches only the last 90. How far back this lookup reaches isn't settled: on 2026-12-23 the first line was from 25 September, and 14 to 19 September gave no lines and no total. No lines that far back doesn't mean nothing happened.
 - **`covers` says whose log it is:** the company's, or only Josh's own account. Tell him which; never call his own log the company's.
@@ -58,6 +58,7 @@ Values come 100 at a time. When `more` is there the list is only a part, or may 
   - `--text yes` adds the description, the things' names and descriptions, where it is and the reason of an error: only when he needs to know what exactly happened. E-mail and IP addresses are taken out,
     but people's names and old or new values can still be in it, and so can an address in an unusual form. Leave those out of your answer unless he asked for them.
     A version number of four parts, such as 1.0.0.12 or v1.0.0.12, can't be told from an IP address, nor can a name such as Feed::Add. They can print as "(address hidden)".
+    A version that ends in a commit's number of eight signs, such as 2.6.76.5a0dc966, stays readable when its first number is under 10. With 10 or more it can be hidden. An address under 10 with exactly that form would show.
   - `--who yes` adds the name of who did it: only when he asked who.
 - **Save nothing.** Not in a file, a ticket, a note, a commit or a page, and don't send the output anywhere. Give Josh the few lines that answer him, in the chat.
 
