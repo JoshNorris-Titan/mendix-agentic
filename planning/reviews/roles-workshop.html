@@ -18,15 +18,15 @@ nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:16px}nav a{padding:10px 
 .lead{color:var(--soft);margin:10px 0 24px}
 .route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
 .route::before{content:"";position:absolute;top:19px;left:7.14%;right:7.14%;height:6px;background:var(--blue)}
-.route button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0 6px 12px;cursor:pointer;text-align:center;border-radius:8px}
+.route button{display:flex;flex-direction:column;justify-content:flex-start;position:relative;font:inherit;color:inherit;background:none;border:0;padding:0 6px 12px;cursor:pointer;text-align:center;border-radius:8px}
 .dot{display:block;width:28px;height:28px;margin:8px auto 14px;border-radius:50%;border:6px solid var(--blue);background:var(--bg)}
 .stop .dot{background:var(--blue)}
-.route b{display:block;font-family:"Space Grotesk";font-weight:600;line-height:1.2}.route small{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
+.route b,.route small{width:100%}.route b{display:block;font-family:"Space Grotesk";font-weight:600;line-height:1.2}.route small{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
 .route [aria-pressed=true]{background:var(--zone);box-shadow:inset 0 -4px var(--blue)}
 .route [aria-pressed=true] .dot{outline:4px solid var(--line)}
 #detail{background:var(--zone);padding:clamp(18px,3vw,32px);margin-top:18px;border-radius:8px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-top:20px}
-.item{border-top:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 36px}
+.item{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 36px}.item fieldset{display:flex;flex-wrap:wrap;gap:0 22px}.item legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .item p{margin-top:6px}.why{color:var(--soft)}.kind{color:var(--blue);font-weight:600}
 fieldset{border:0;padding:0;margin:0}legend{padding:0}
 label.o{display:flex;gap:10px;padding:10px 0;min-height:44px;cursor:pointer}label.o input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--blue)}
