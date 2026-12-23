@@ -44,10 +44,10 @@ function setup(settings = {}) {
   return { ws, app, server, project, other, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
-test("directRoute: 11.17 and later only", () => {
+test("directRoute: only a version it is proven on (11.17.0)", () => {
   assert.equal(directRoute({ studioProVersion: "11.17.0" }), true);
-  assert.equal(directRoute({ studioProVersion: "11.18.1" }), true);
-  assert.equal(directRoute({ studioProVersion: "12.0.0" }), true);
+  assert.equal(directRoute({ studioProVersion: "11.18.0" }), false);
+  assert.equal(directRoute({ studioProVersion: "11.17.1" }), false);
   assert.equal(directRoute({ studioProVersion: "11.15.0" }), false);
   assert.equal(directRoute({ studioProVersion: "11.12.6" }), false);
   assert.equal(directRoute({}), false);

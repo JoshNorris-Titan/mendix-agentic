@@ -97,7 +97,7 @@ const shallow = (v) => (Array.isArray(v) ? v.map(oneLevel) : oneLevel(v));
 // `omit`: pointers a whole 11.15 read leaves out (as it leaves out a variable's Integer type and a create's commit "No").
 // A project-level document (no documentName) is docs.__project; `fail`: name -> a JSON-RPC error its reads answer.
 // ped_find_document lists docs whose key starts with "<module>.". `mangle(results, args)`: rewrite a reply's answers.
-function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {}, mangle } = {}) {
+function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {}, mangle, tools = ["ped_read_document"] } = {}) {
   const reads = [];
   const server = http.createServer((req, res) => {
     let body = "";
@@ -106,7 +106,7 @@ function fakeStudioPro(docs, like = "11.15", { omit = [], fail = {}, mangle } = 
       const msg = body ? JSON.parse(body) : {};
       const reply = (o) => { res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" }); res.end(msg.id === undefined ? "" : JSON.stringify({ jsonrpc: "2.0", id: msg.id, ...o })); };
       const send = (result) => reply({ result });
-      if (msg.method === "tools/list") return send({ tools: [{ name: "ped_read_document" }] });
+      if (msg.method === "tools/list") return send({ tools: tools.map((name) => ({ name })) });
       if (msg.method !== "tools/call") return send({});
       const a = msg.params.arguments || {};
       reads.push(`${msg.params.name} ${a.documentName}${a.paths ? ` ${a.paths}` : ""}`);
@@ -277,20 +277,38 @@ test("mf-build with a queued call and no port or no Studio Pro refuses and write
 });
 
 // ---- SPB-056: the shapes 11.12.6 needs, and how it reads them back ------------------------------------------------
-test("11.12.x other than 11.12.2 and 11.12.6: a stderr NOTE that positions go as x and y (unproven there)", () => {
+test("a version with no row: the connection says whether it takes scripts; a documents one is refused, nothing guessed (SPB-254)", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mf-build-test-"));
   fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(voidFlow));
   const env = { ...process.env, CLAUDE_PROJECT_DIR: dir };
-  const r = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", "11.12.0"], { cwd: dir, encoding: "utf8", env });
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /NOTE: Studio Pro 11\.12\.0 gets positions as x and y \(unproven there; 11\.12\.2 and 11\.12\.6 ignore them and stack every object at 0,0\)/);
-  for (const v of ["11.12.2", "11.12.6", "11.15.0"]) {
-    const q = spawnSync(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", v], { cwd: dir, encoding: "utf8", env });
-    assert.doesNotMatch(q.stderr, /gets positions as x and y/, v);
+  const run = (v, ...more) => new Promise((resolve) => {
+    const c = spawn(process.execPath, [SCRIPT, "--spec", path.join(dir, "spec.json"), "--out", path.join(dir, "out"), "--version", v, ...more], { cwd: dir, env });
+    let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d));
+    c.on("close", (status) => resolve({ status, out, files: fs.existsSync(path.join(dir, "out")) ? fs.readdirSync(path.join(dir, "out")) : [] }));
+  });
+  // every version with no row the same way, next to a proven one or not
+  for (const v of ["11.12.7", "11.16.0", "11.17.1", "12.0.0"]) {
+    const closed = await run(v);
+    assert.equal(closed.status, 2, v);
+    assert.match(closed.out, /NOT PROVEN on Studio Pro .* couldn't be asked .* Open the app in Studio Pro/);
+    const { server, port } = await fakeStudioPro({}, "11.12");
+    try {
+      const docs = await run(v, "--mcp-port", String(port));
+      assert.equal(docs.status, 2, v);
+      assert.match(docs.out, /It takes documents.*--version 11\.12\.6 or --version 11\.15\.0.*Nothing written/s);
+    } finally { server.close(); }
+    assert.deepEqual(closed.files, []);
   }
+  const { server, port } = await fakeStudioPro({}, "11.12", { tools: ["lisp_run_script"] });
+  try {
+    const script = await run("11.17.1", "--mcp-port", String(port));
+    assert.equal(script.status, 0, script.out);
+    assert.deepEqual(script.files, ["create.lisp"]);
+    assert.match(script.out, /NOTE: Studio Pro 11\.17\.1 has no row/);
+  } finally { server.close(); }
 });
 
-test("11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.12.0 and 11.15 keep x and y", () => {
+test("11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are ignored there, SPB-056/SPB-134); 11.15 keeps x and y", () => {
   const spec = { name: "P", module: "M", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }] };
   for (const v of ["11.12.2", "11.12.6"]) {
     const objs = outline(spec, v).objects;
@@ -298,7 +316,7 @@ test("11.12.2 and 11.12.6: positions go in relativeMiddlePoint (x and y are igno
     assert.deepEqual(objs.map((o) => o.relativeMiddlePoint), [{ x: 100, y: 200 }, { x: 100, y: 120 }, { x: 250, y: 200 }, { x: 400, y: 200 }], v);
     assert.ok(objs.every((o) => !("x" in o) && !("y" in o)), v);
   }
-  for (const v of ["11.12.0", "11.15.0"]) {
+  for (const v of ["11.15.0"]) {
     const o2 = outline(spec, v).objects;
     assert.deepEqual(o2.map((o) => [o.x, o.y]), [[100, 200], [100, 120], [250, 200], [400, 200]], v);
     assert.ok(o2.every((o) => !("relativeMiddlePoint" in o)), v);
@@ -329,10 +347,6 @@ test("11.12.2: a retrieve with a range is refused before anything is written, in
     assert.equal(r.status, 0, v);
     assert.doesNotMatch(r.stderr, /range is unproven/, v);
   }
-  // another 11.12.x builds it, with a NOTE that its range is unproven
-  const other = run(flat, "11.12.0");
-  assert.equal(other.status, 0, other.stdout);
-  assert.match(other.stderr, /NOTE: Studio Pro 11\.12\.0: a retrieve's range is unproven there/);
 });
 
 test("--compare on 11.12.2 with a ranged spec still compares (only a build is refused), and shows the range 11.12.2 left", async () => {

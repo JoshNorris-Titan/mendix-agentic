@@ -17,6 +17,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings, LOCK_WAIT_DEFAULT_MINUTES } from "../../../lib/settings.mjs";
+import { fact, versionsWith } from "../../../lib/studio-pro-versions.mjs";
 import { branchWarning, compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
 import { parseNetstat } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
 
@@ -34,8 +35,8 @@ export const MIN_FREE_RAM_GB = 1.5;
 // open). On these the launchers don't refuse because another Studio Pro of the version is open; every launch holds the
 // version's launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers instead. Every
 // other version keeps the refusal until it is proven the same way.
-export const SIDE_BY_SIDE_VERSIONS = ["11.12.6", "11.15.0", "11.17.0"];
-export const sideBySide = (version) => SIDE_BY_SIDE_VERSIONS.includes(String(version ?? ""));
+export const SIDE_BY_SIDE_VERSIONS = versionsWith("sideBySide"); // from lib/studio-pro-versions.mjs
+export const sideBySide = (version) => fact(version, "sideBySide") === true;
 
 // The launch settings for one read project (readSettings's result). `handsOff` picks the hands-off run's arguments.
 // Returns { settings, problems }: problems are settings a launch can't go without.

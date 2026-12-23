@@ -182,7 +182,7 @@ export function touches(touched, element) {
 export function report(cs) {
   const out = [];
   const line = (tag, msg) => out.push(`${(tag + " ").padEnd(10)}${msg}`);
-  line("SAVED", cs.saved ? `${cs.saved} (the model on disk; on Studio Pro before 11.15, an unsaved change is not in it)` : "unknown");
+  line("SAVED", cs.saved ? `${cs.saved} (the model on disk; a change Studio Pro has not saved is not in it)` : "unknown");
   line("BASE", `${cs.base} (${cs.sha.slice(0, 8)})`);
   for (const u of cs.units) {
     const where = [u.module || "?", u.folder, u.name || "(no name)"].filter(Boolean).join(" / ");

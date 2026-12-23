@@ -14,15 +14,12 @@ import { mxPath } from "../../../lib/mx-path.mjs";
 // Josh's own launch (open-studio-pro) reads the same settings without an "autonomous" block; the install path and the
 // launch checks are shared from there, and only a hands-off run's own fields are read here
 import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
+import { fact } from "../../../lib/studio-pro-versions.mjs";
 
-// Studio Pro versions every no-person route here has been proven on (studio-pro-box research on 11.12.6;
-// on 11.12.2, a copy of Titan Time; on 11.17.0, a copy of Ameristar Orion X, SPB-076: plan to a pushed ticket branch with
-// model writes as scripts and the commit and push through Studio Pro's connection). kickoff.ps1 and run.mjs refuse a
-// hands-off run on any other until a project's onboarding proves it and adds it.
+// Studio Pro versions every no-person route here has been proven on: "handsOff" in lib/studio-pro-versions.mjs.
+// kickoff.ps1 and run.mjs refuse a hands-off run on any other until a project's onboarding proves it and its row says so.
 // this folder: the scripts that run as commands, and setup.mjs, which writes the "autonomous" block
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-
-export const PROVEN_VERSIONS = ["11.12.6", "11.12.2", "11.17.0"];
 
 const hasProject = (dir) => dir && fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
 function findWorkspace() {
@@ -74,7 +71,7 @@ function load() {
     studioProArgs: auto.studioProArgs ?? ["--enable-automation-mode"],
     stateDir: state, servedDir: path.join(state, "served"), currentTicketFile: path.join(state, "current-ticket"),
     links: { review: auto.reviewLink ?? `http://127.0.0.1:${auto.reviewPort}` },
-    proven: PROVEN_VERSIONS.includes(version),
+    proven: fact(version, "handsOff") === true,
   };
 }
 

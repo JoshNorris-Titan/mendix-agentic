@@ -1,6 +1,6 @@
 ---
 name: marketplace-update
-description: See which Marketplace modules of the app are behind, and update one with the changes the project made inside it kept, its errors cleaned up, and nothing quietly lost. Use when Josh says "which modules are behind", "are our Marketplace modules up to date", "update the Administration module", "upgrade Atlas", "/marketplace-update", or when a ticket needs a newer module. Listing works on every Studio Pro; updating needs 11.17 or newer.
+description: See which Marketplace modules of the app are behind, and update one with the changes the project made inside it kept, its errors cleaned up, and nothing quietly lost. Use when Josh says "which modules are behind", "are our Marketplace modules up to date", "update the Administration module", "upgrade Atlas", "/marketplace-update", or when a ticket needs a newer module. Listing works on every Studio Pro; updating needs a Studio Pro it is proven on (11.17.0).
 ---
 
 # Marketplace modules: what's behind, and updating one
@@ -11,9 +11,9 @@ Every command ends in plain lines; `STOPPED` says why it didn't go on.
 ## Which are behind (any version, changes nothing)
 
 `<mm> list`. Tell Josh in a short table: module, installed, newest that works on this app's Studio Pro. Name the
-`UNKNOWN` ones and why. Stop there unless he asks for an update. On Studio Pro older than 11.17 the list is all there is:
-11.12.6 has no such update, and Mendix lists lost data for it on 11.12.3 to 11.12.6. Moving the app to a newer Studio Pro
-comes first.
+`UNKNOWN` ones and why. Stop there unless he asks for an update. On any Studio Pro but 11.17.0, the one the update is proven on, the list is all there is:
+11.12.6 has no such update, and Mendix lists lost data for it on 11.12.3 to 11.12.6. On an older one, moving the app to
+11.17.0 comes first; a newer one waits until the suite has proven the update there.
 
 It uses Josh's one saved Mendix token (`portal-access`), else the Marketplace token stored before 3.1.0; with neither, the message says what he does. Never ask him to paste it
 in the chat, and never print it.

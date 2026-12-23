@@ -48,7 +48,7 @@ if ($cfg.commitVia -eq 'studio-pro' -and -not $Resume -and -not $Branch) {
   Refuse "this workspace commits through Studio Pro (autonomous.commitVia), which needs the ticket on its own branch from the start; add -Branch (run.mjs --branch)"
 }
 if (-not $cfg.proven -and -not $Unproven) {
-  Refuse "Studio Pro $($cfg.version) isn't one the autonomous mode's routes are proven on (config.mjs PROVEN_VERSIONS); prove them in this project's onboarding, or -Unproven for its proof runs"
+  Refuse "Studio Pro $($cfg.version) isn't one the autonomous mode's routes are proven on (lib/studio-pro-versions.mjs, handsOff); prove them in this project's onboarding, or -Unproven for its proof runs"
 }
 
 # the session reaches Studio Pro only through the workspace's .mcp.json, and its tools are mcp__mendix__* only when

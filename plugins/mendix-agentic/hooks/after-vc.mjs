@@ -1,5 +1,5 @@
 // PostToolUse and PostToolUseFailure on the Studio Pro connection's execute_handler: after Claude's own vc_commit or
-// vc_push (Studio Pro 11.17 and later, SPB-153), say what really happened, from git: a commit made or not (HEAD against
+// vc_push (on a Studio Pro proven for it, SPB-153), say what really happened, from git: a commit made or not (HEAD against
 // what guard-handlers.mjs noted before it), a push level with the server or not, Studio Pro's mx_metadata note.
 // A step that timed out may still land behind a box in Studio Pro: it says so and that it must not be sent again.
 // Every other handler is left alone.

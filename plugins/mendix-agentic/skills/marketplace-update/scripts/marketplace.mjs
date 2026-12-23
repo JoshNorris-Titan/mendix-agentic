@@ -180,12 +180,12 @@ async function list(opts) {
     else if (r.state === "current") say(`  CURRENT  ${r.name} ${r.installed}${C.compareVersions(r.newest, r.installed) > 0 ? ` (${r.newest} needs a newer Studio Pro)` : ""}`);
     else say(`  BEHIND   ${r.name} ${r.installed} -> ${r.target.versionNumber}${r.newest !== r.target.versionNumber ? ` (${r.newest} needs a newer Studio Pro)` : ""}${r.original ? "" : "; the Marketplace no longer has the installed version, so an update can't keep changes"}`);
   }
-  if (!C.canUpdate(ws.version)) say(`Updating them from here needs Studio Pro ${C.UPDATE_FROM} or newer; on ${ws.version} this list is all there is.`);
+  if (!C.canUpdate(ws.version)) say(`Updating them from here is proven only on Studio Pro ${C.UPDATE_ON}; on ${ws.version} this list is all there is.`);
 }
 
 async function plan(name, opts) {
   const ws = workspace(); needMx(ws);
-  if (!C.canUpdate(ws.version)) throw new Stop(`updating a module with its changes kept needs Studio Pro ${C.UPDATE_FROM} or newer; this app is on ${ws.version}`);
+  if (!C.canUpdate(ws.version)) throw new Stop(`updating a module with its changes kept is proven only on Studio Pro ${C.UPDATE_ON}; this app is on ${ws.version}`);
   if (git(ws, "status", "--porcelain")) throw new Stop("the checkout has uncommitted changes; commit them first (Studio Pro refuses an update otherwise, and undoing one goes back to the last commit)");
   const token = await readToken(), model = await C.readModel(ws.dir, path.basename(ws.mpr));
   const mod = C.marketplaceModules(model).find((m) => m.name.toLowerCase() === String(name || "").toLowerCase());

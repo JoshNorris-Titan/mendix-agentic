@@ -1,0 +1,70 @@
+// What the suite knows about each Studio Pro version it was proven on: the one place such facts are kept (SPB-254).
+// Every script and hook that behaves differently by version asks here; test/studio-pro-versions.test.mjs fails when live
+// code compares a version number anywhere else. The PowerShell scripts take their answers from the Node ones
+// (launch.mjs's settings, config.mjs's cfg).
+//
+// Adding a version: prove it, add its row, name the evidence. A fact not proven stays null ("unknown").
+// A version with no row is unknown throughout: factsFor is null, fact() is null, and unknown takes the careful route at
+// every caller. There is no "this version and later" and no borrowing from a neighbour, since a patch release can change
+// all of this (11.12.2 and 11.12.6 differ in saving, access rules and ranges). Which kind of connection such a version has
+// is read from its own tool list (studio-pro-authoring/scripts/lib/mcp.mjs kind() and checkForm()).
+//
+//   connection     "documents": ped_* tools; "script": one lisp_run_script tool
+//   errorCheck     what the check takes: "documents" (a list of exact documents), "filters" (name prefixes), "script"
+//   savesWrites    a write over the connection is on disk at once: true; false: only once Studio Pro saves
+//   sideBySide     two Studio Pros of this version run at once, each on its own port
+//   accessRules    "full": every change over the connection; "script": every one but taking a role off, as a script;
+//                  "retire": 11.12.2's subset, the rest by retiring the rule (access-rules-core.mjs)
+//   returnType     a new microflow's return type: "object" ({ type, entity }) or "string"; null where it's a script
+//   position       a new microflow object's place: "relativeMiddlePoint" or "xy"; null where it's a script
+//   retrieveRange  the connection can set a retrieve's range
+//   directCommit   commit and push by calling Studio Pro (vc_commit, vc_push); else its window (sp-commit.ps1)
+//   moduleUpdate   Studio Pro's Marketplace update that keeps a project's changes, driven by marketplace-update
+//   handsOff       a run with no person, from the plan to a pushed ticket branch
+export const VERSIONS = {
+  "11.12.2": {
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: false, accessRules: "retire",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: false,
+    directCommit: false, moduleUpdate: false, handsOff: true,
+    evidence: "SPB-015 and SPB-032 (access rules), SPB-055 (saving, return type), SPB-134 (positions, ranges); hands-off on a copy of Titan Time",
+  },
+  "11.12.6": {
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
+    directCommit: false, moduleUpdate: false, handsOff: true,
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-056 (positions), SPB-093 (side by side); hands-off from the studio-pro-box research",
+  },
+  "11.15.0": {
+    connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
+    returnType: "string", position: "xy", retrieveRange: true,
+    directCommit: false, moduleUpdate: false, handsOff: false,
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (direct commit outlasts the connection's 30 s), SPB-093 (side by side); hands-off not tried (SPB-261)",
+  },
+  "11.17.0": {
+    connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
+    returnType: null, position: null, retrieveRange: true,
+    directCommit: true, moduleUpdate: true, handsOff: true,
+    evidence: "SPB-049 (side by side), SPB-066 (saving, scripts), SPB-069 and SPB-153 (commit and push), SPB-071 (access rules), SPB-076 (hands-off), SPB-191 (module update)",
+  },
+};
+
+// "11.12.6", "11.12.6.12345" and "11.12.6+sha" are 11.12.6; "11.12", "Mendix 11.12.6" and nothing are no version
+export function release(version) {
+  const m = String(version ?? "").trim().match(/^(\d+\.\d+\.\d+)(?=$|[.+])/);
+  return m ? m[1] : null;
+}
+export const factsFor = (version) => { const r = release(version); return r && Object.hasOwn(VERSIONS, r) ? VERSIONS[r] : null; };
+// One fact, or null when it isn't known. A misspelt fact is a bug, not an unknown.
+export function fact(version, name) {
+  if (!Object.hasOwn(VERSIONS["11.17.0"], name)) throw new Error(`no such Studio Pro fact: ${name}`);
+  return factsFor(version)?.[name] ?? null;
+}
+export const versionsWith = (name, value = true) => Object.keys(VERSIONS).filter((v) => fact(v, name) === value);
+// "11.12.6, 11.15.0 and 11.17.0", for messages
+export const listed = (versions) => versions.length < 2 ? versions.join("") : `${versions.slice(0, -1).join(", ")} and ${versions.at(-1)}`;
+
+// Session start's line for a project on a version with no row; null when it has one, or no version is set.
+export function unprovenNote(version) {
+  if (!version || factsFor(version)) return null;
+  return `Studio Pro ${version} isn't one the suite has been proven on (${listed(Object.keys(VERSIONS))} are), so it takes the careful route there: save after each change, commit through Studio Pro's window (vc.mjs), access rule changes and Marketplace module updates are Josh's own steps in Studio Pro, no hands-off run. Tell Josh once, in one line.`;
+}

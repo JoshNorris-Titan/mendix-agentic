@@ -34,7 +34,7 @@ export const noteFile = (dir, handler) => path.join(dir, ".claude", "state", `di
 // Studio Pro's answers on success (as lib/vc-connection.mjs reads them)
 export const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
 
-// This project commits and pushes by calling Studio Pro directly: its Studio Pro is 11.17 or later
+// This project commits and pushes by calling Studio Pro directly: its Studio Pro is proven for it (studio-pro-versions.mjs)
 export const directRoute = (project) => !!project && provenVersion(project.studioProVersion);
 
 // the branch's server branch: { remote, branch } from its upstream (origin/ticket/X-1 → origin, ticket/X-1), or null

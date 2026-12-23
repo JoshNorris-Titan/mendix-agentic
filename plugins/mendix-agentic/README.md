@@ -92,7 +92,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   Pro combines the two by rebase (merge if Josh's message says so), and a clash is backed out; a commit pushes the
   result, a pull never pushes. A pull over uncommitted changes commits them locally first. Switch and
   new branch run with Studio Pro closed and nothing uncommitted.
-- **Marketplace modules:** `marketplace-update` lists which are behind (any Studio Pro) and, on 11.17 and newer,
+- **Marketplace modules:** `marketplace-update` lists which are behind (any Studio Pro) and, on 11.17.0,
   updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
 - **A newer Studio Pro:** `upgrade-studio-pro` says what moving the app would break (tried on a throwaway copy), then, after
   Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
