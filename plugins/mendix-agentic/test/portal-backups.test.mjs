@@ -240,6 +240,26 @@ test("a backup of a test environment that was given Production's data is real pe
   assert.ok(!says(await plan("backup-restore", { backup: env("Development").snaps.at(-1).snapshot_id }, "Development", ws), /REAL PEOPLE/));
 });
 
+test("real people's data: a target called Preprod, a restore over it that fails or leaves the files, and downloads", async () => {
+  env("Development").name = "Preprod";
+  let r = await go("backup-restore", { backup: PROD, from: "Production" }, "Preprod");
+  assert.ok(says(r.plan, /REAL PEOPLE'S DATA goes from Production into Preprod/)); assert.equal(env("Preprod").state, "stopped"); assert.match(r.plan.why, /destroys data/);
+  assert.ok(!says(await plan("backup-restore", { backup: NIGHT }, "Preprod"), /REAL PEOPLE/), "its own backup");
+  m = mendix(); seen = []; const ws = workspace(), again = (a, g) => { seen = []; return go(a, g, "Development", ws); };
+  const mine = async () => { await again("backup-make", {}); return env("Development").snaps.at(-1).snapshot_id; };
+  await again("backup-restore", { backup: PROD, from: "Production" });
+  m.restoreEnds = "failed"; await again("backup-restore", { backup: NIGHT }); m.restoreEnds = null;
+  assert.ok(says(await plan("backup-restore", { backup: await mine() }, "Development", ws), /REAL PEOPLE/));
+  await again("backup-restore", { backup: NIGHT, content: "database" });
+  const b = await mine(), d = await plan("backup-download", { backup: b }, "Development", ws);
+  assert.match(d.why, /real people's data in a file/); assert.ok(says(d, /It holds real people's data \(Development was given Production's data/));
+  await again("backup-restore", { backup: NIGHT });
+  assert.equal((await plan("backup-download", { backup: await mine() }, "Development", ws)).why, null, "a whole restore of other data");
+  // stays stopped: no restart, so it doesn't say there is one
+  m = mendix(); hook = (q, json) => /settings$/.test(q.url) && (json({ Constants: [{ Name: "M.U", Value: "a", DeployedValue: "b" }] }), true);
+  const p = await plan("backup-restore", { backup: PROD, from: "Production" }, "Development"); assert.ok(says(p, /The next start makes these waiting settings take effect: M\.U/)); assert.ok(!says(p, /The restart also/));
+});
+
 test("a look that is refused afterwards isn't a refusal of the change", async () => {
   hook = (q, json) => q.method === "GET" && /snapshots\?/.test(q.url) && seen.some((x) => x.method === "DELETE") && (json({}, 403), true);
   assert.match((await go("backup-delete", { backup: NIGHT }, "Development")).line, /Mendix took the delete/);

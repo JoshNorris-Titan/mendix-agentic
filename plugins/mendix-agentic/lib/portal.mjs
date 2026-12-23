@@ -239,7 +239,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
       const args = facts.args ?? {}, about = env ?? facts.env ?? null;
       Object.assign(v, args);
       const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: a.title,
-        where: `${(await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about), facts };
+        where: `${(await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
     }
     const name = (await cloudApp())?.name ?? app.id;

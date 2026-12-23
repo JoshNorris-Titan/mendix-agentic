@@ -18,7 +18,7 @@
 //
 // A change of more than one request has, instead of method, url, body and check (lib/portal-deploy.mjs):
 //   prepare   (t, values, env, production) => the facts it is shown and run by; `args` in them replace the caller's, and
-//             `env` in them is the environment a yes is worked out for
+//             `env` in them is the environment a yes is worked out for, `yes` a reason of its own to ask
 //   steps     (t, values, env, facts) => { ok, line }; parts: the ids of the "part" entries it may send
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //

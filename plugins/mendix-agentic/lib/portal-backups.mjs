@@ -36,6 +36,8 @@ async function pick(t, envName, which) {
   if (!s) no(is(which, "latest") ? `${envName} has no finished backup.` : `${envName} has no backup ${which} (Mendix deletes them when their time is up). To use another environment's, name it with --from.`);
   return { all, s: { id: s.snapshot_id, build: s.model_version ?? null, comment: s.comment ?? "", created: s.created_at, expires: s.expires_at ?? null, state: s.state } };
 }
+// When this environment was given Production's data before that moment, as far as changes.jsonl knows (a restore made in the Portal isn't in it)
+const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
 const finished = (s) => is(s.state, "completed") || no(`that backup isn't finished: Mendix calls it "${s.state}".`);
 const called = (s) => `${day(s.created)} (build ${s.build ?? "unknown"}, "${bare(s.comment).slice(0, 100)}")`;
 const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
@@ -70,13 +72,14 @@ export async function prepareDownload(t, v, env, production) {
   const dir = path.join(t.downloads, plain((await t.app())?.name ?? "app")), repo = inRepository(dir);
   if (repo) no(`${dir} is inside a repository (${repo}), where a backup could be committed. Nothing is downloaded there.`);
   const stamp = new Date(s.created).toISOString().slice(0, 16).replace("T", " ").replace(":", "");
-  return { args: { ...v, backup: s.id }, production, s, file: path.join(dir, `${plain(env.name)} ${stamp} ${s.id.slice(0, 8)}${v.content === "database" ? ".backup" : ".tar.gz"}`) };
+  const given = givenReal(t, env.id, s.created);
+  return { args: { ...v, backup: s.id }, production, given, yes: given ? "it puts real people's data in a file on this machine" : null, s, file: path.join(dir, `${plain(env.name)} ${stamp} ${s.id.slice(0, 8)}${v.content === "database" ? ".backup" : ".tar.gz"}`) };
 }
 export const downloadSays = (v, f) => [
   `Download the backup of ${called(f.s)}: ${v.content === "database" ? "the database only" : "the database and the files"}`,
   `To ${f.file}`,
   ...(fs.existsSync(f.file) ? ["That file is already there; it is replaced"] : []),
-  ...(f.production ? ["It holds real people's data. Anyone who can open that file can read it"] : []),
+  ...(f.production || f.given ? [`It holds real people's data${f.given ? ` (${v.env} was given Production's data on ${day(f.given)})` : ""}. Anyone who can open that file can read it`] : []),
   "It stays there until you delete it. Nothing changes in the app",
 ];
 async function fetchTo(url, file) {
@@ -130,10 +133,10 @@ export async function prepareRestore(t, v, env, production) {
   const from = v.from ? (await t.environments()).find((e) => is(e.name, v.from)) ?? no(`this app has no environment called "${v.from}".`) : env;
   const { all, s } = await pick(t, from.name, v.backup); finished(s);
   // Production's own data, or a backup of an environment that had been given it before that backup was made
-  const had = t.journal().findLast((l) => l.data && is(l.data.env, from.id) && Date.parse(l.at) <= Date.parse(s.created));
-  const same = from.id === env.id, real = !production && (from.production || !!had?.data.real);
+  // Mendix's own flag for the target: `production` is also true for a name like "Preprod", which is right for asking and wrong here.
+  const same = from.id === env.id, had = givenReal(t, from.id, s.created), real = env.isProduction !== true && ((!same && from.production) || !!had);
   const builds = await t.read("packages"), mx = (b) => builds.find((p) => is(p.Version, b))?.MendixVersion ?? null;
-  return { args: { ...v, backup: s.id, from: from.name }, production, state, same, real, given: real && !from.production ? had.at : null, s, from: from.name, ...(await onRestart(t, env, state)),
+  return { args: { ...v, backup: s.id, from: from.name }, production, state, same, real, given: real && had ? had : null, s, from: from.name, ...(await onRestart(t, env, state)),
     build: env.package?.modelVersion ?? null, pkg: env.package?.id ?? null, mendix: env.package?.runtimeVersion ?? null, madeWith: mx(s.build),
     newer: same ? all.filter((x) => is(x.state, "completed") && Date.parse(x.created_at) > Date.parse(s.created)).length : 0,
     restart: state === "running" && !real };
@@ -145,7 +148,7 @@ async function onRestart(t, env, state) {
 }
 const alsoLive = (f) => [
   ...(f.runs && !is(f.runs, f.build) ? [`Build ${f.build} was copied there but isn't running yet (${f.runs} is). The next start makes it live`] : []),
-  ...settingsSay(f),
+  ...settingsSay(f, f.restart ? undefined : "The next start makes"),
 ];
 const firstBackup = (name, comment) => [
   `A backup of ${name} is made first (its comment: "${comment}"). If it doesn't finish, nothing is touched. It is the way back`,
@@ -231,17 +234,19 @@ async function replaceData(t, env, f, { backup, doing, act, done, data }) {
 export const runRestore = (t, v, env, f) => replaceData(t, env, f, { backup: "backup-before-restore", doing: "Restore", data: { env: env.id, real: f.real },
   act: async () => {
     const id = (await t.part("restore-start", { snapshot: f.s.id, ...(v.content === "database" ? { dbOnly: "true" } : {}) }))?.restore_id;
+    // real data is there from the moment Mendix begins; it is gone only once a whole restore of other data has finished
+    t.note({ step: "Restore", result: "taken by Mendix", line: `Restore ${id ?? "without a number"}`, ...(f.real ? { data: { env: env.id, real: true } } : {}) });
     if (!id) throw Object.assign(new Error("Mendix took the restore but gave no number for it"), { job: true });
-    t.note({ step: "Restore", result: "taken by Mendix", line: `Restore ${id}`, data: { env: env.id, real: f.real } });
     try {
       let failed = 0;   // looks in a row: the app is down, so losing sight of it is said after some minutes, not after hours
-      return await until(t, 240, "The restore", async () => {
+      await until(t, 240, "The restore", async () => {
         let r;
         try { r = await t.read("restore", { restore: id }, env.name); failed = 0; } catch (e) { throw ++failed >= 30 ? final(`Mendix no longer says how the restore is going (${e.message})`) : e; }
         if (is(r.state, "failed")) throw final(`the restore failed${r.status_message ? `: ${bare(r.status_message)}` : ""}`);
         return is(r.state, "completed") ? r : undefined;
       });
     } catch (e) { throw Object.assign(e, { job: true, restore: id }); }
+    if (!f.real && v.content !== "database") t.note({ step: "Restore", result: "finished", data: { env: env.id, real: false } });
   },
   done: `The data in ${env.name} is now from the backup of ${f.from} of ${called(f.s)}.` });
 

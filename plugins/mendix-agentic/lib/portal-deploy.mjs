@@ -150,9 +150,9 @@ export async function waitingSettings(t, env) {
   }
   return { waiting: null, custom: [] };
 }
-export const settingsSay = (f) => [
+export const settingsSay = (f, when = "The restart also makes") => [
   ...(f.waiting === null ? ["Couldn't see whether changed settings are waiting for a restart; if there are any, they take effect too"]
-    : f.waiting.length ? [`The restart also makes these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
+    : f.waiting.length ? [`${when} these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
   ...(f.custom.length ? [`Custom runtime settings take effect too if they were changed since the last restart; Mendix doesn't show whether they were (${f.custom.join(", ")})`] : []),
 ];
 export async function prepareDeploy(t, v, env, production) {
