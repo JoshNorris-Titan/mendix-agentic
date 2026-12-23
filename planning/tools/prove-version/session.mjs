@@ -2,7 +2,7 @@
 // Only ~/Mendix/throwaway-<version>, made by make-version-app.mjs, with its own bare remote beside it: anything else is
 // refused before it is opened. The suite's scripts are run against it from a workspace made for the run (a folder with a
 // .claude/mendix-project.json, as a project has), so what is tested is the code a project runs, not a copy of it.
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawn, execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -87,6 +87,27 @@ export class Session {
     if (this.fake(path.basename(file))) return { status: 0, stdout: "done (broken on purpose: nothing was run)", stderr: "", out: "done (broken on purpose: nothing was run)" };
     const r = spawnSync(process.execPath, [file, ...args], { cwd, env: this.env, input, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
     return { status: r.status, stdout: (r.stdout ?? "").trim(), stderr: (r.stderr ?? "").trim(), out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
+  }
+  // ---- version control with no saved sign-in ----
+  // Studio Pro asks for a sign-in even for a local folder when this Windows user has none saved, and the suite's scripts
+  // rightly stop there. Here the box is declined instead: the scripts run from a copy of the suite whose only change is
+  // that (as SPB-190's proof did), and a watcher does it for the steps that go through the connection.
+  vcSuite() {
+    const to = path.join(this.ws, "suite"), ui = path.join(to, "skills/autonomous/scripts/ui.ps1"), was = "function Get-Dialogs($p) {";
+    fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(SUITE, to, { recursive: true });
+    const text = fs.readFileSync(ui, "utf8"); if (text.split(was).length !== 2) throw new Error("ui.ps1's Get-Dialogs has changed, so the sign-in box can't be declined; update prove-version/session.mjs");
+    fs.writeFileSync(ui, text.replace(was, () => `function Get-Dialogs($p) {
+  @(Get-DialogsShipped $p | Where-Object { if ((Read-Uia $_ Name) -eq 'Sign In') { $c = Find-In $_ 'Cancel' $CT::Button; if ($c) { try { Press $c } catch {}; [Console]::Error.WriteLine('declined a Sign In box') }; $false } else { $true } })
+}
+function Get-DialogsShipped($p) {`));
+    return to;
+  }
+  // watch(): declines the box until the function it returns is called, which says how many there were
+  watch() {
+    const stop = path.join(this.ws, `stop-${Date.now()}`), out = `${stop}.txt`, fd = fs.openSync(out, "w");
+    const c = spawn("powershell", ["-NoProfile", "-File", path.join(TOOLS, "prove-version", "decline-sign-in.ps1"), "-Mpr", this.mpr, "-Stop", stop], { stdio: ["ignore", fd, fd], windowsHide: true });
+    c.unref(); fs.closeSync(fd);
+    return () => { fs.writeFileSync(stop, ""); return (fs.readFileSync(out, "utf8").match(/declined a Sign In box/g) ?? []).length; };
   }
   isOpen() { const l = `${this.mpr}.lock`; if (!fs.existsSync(l)) return false; try { process.kill(JSON.parse(fs.readFileSync(l, "utf8")).ProcessId, 0); return true; } catch (e) { return e.code === "EPERM"; } }
   async open() {

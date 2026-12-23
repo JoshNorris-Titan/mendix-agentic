@@ -11,7 +11,7 @@ import { AUTO, SUITE, TOOLS, wait } from "../session.mjs";
 import { NotPossible, NotRun } from "../core.mjs";
 import { copyClient } from "../../copy-client.mjs";
 import { checksOf, client, fresh } from "./everyday.mjs";
-import { colleague, onServer, vc } from "./screen.mjs";
+import { colleague, file as put, onServer, vc } from "./screen.mjs";
 
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
 const MF = "Microflows$Microflow", TARGET = "MyFirstModule.SUB_Order_Target";
@@ -146,7 +146,7 @@ export const clash = {
     const save = async (text) => { const was = fs.readFileSync(file); await w.documentation(MF, TARGET, text); s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]); for (let i = 0; i < 20 && fs.readFileSync(file).equals(was); i++) await wait(1); const now = fs.readFileSync(file); assert.ok(!now.equals(was), "the change never reached the disk"); return now; };
     const noneOpen = () => { for (const d of ["rebase-merge", "rebase-apply", "MERGE_HEAD"]) assert.ok(!fs.existsSync(path.join(s.dir, ".git", d)), `a ${d} was left open`); };
     await check("combine", async () => {
-      await save("mine, alone"); const theirs = colleague(s, "Someone else's file", (d) => fs.writeFileSync(path.join(d, "resources", "theirs.txt"), "hello\n"));
+      await save("mine, alone"); const theirs = colleague(s, "Someone else's file", (d) => put(d, "theirs.txt"));
       const r = vc(s, "commit", "Mine, beside theirs"); assert.equal(r.status, 0, r.out); const now = s.git("rev-parse", "HEAD"); assert.equal(onServer(s), now, `not on the server: ${r.out}`);
       s.git("merge-base", "--is-ancestor", theirs, now); assert.ok(fs.existsSync(path.join(s.dir, "resources", "theirs.txt"))); assert.equal((await w.unit(MF, TARGET)).documentation, "mine, alone"); noneOpen(); return { said: r.out.split("\n").slice(-2).join(" | ") };
     });

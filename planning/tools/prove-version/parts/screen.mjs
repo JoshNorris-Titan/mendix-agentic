@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { AUTHOR, AUTO, SUITE, wait } from "../session.mjs";
+import { AUTHOR, AUTO, wait } from "../session.mjs";
 import { NotPossible, NotRun } from "../core.mjs";
 
 const id = () => crypto.randomUUID(), UT = "UT_SUB_Number_Double_Doubles";
@@ -62,14 +62,16 @@ export const running = {
 };
 
 // vc.mjs runs only on a pass from the guard hook, as in a session: ask the hook first, with the command as Claude would send it
-const VC = path.join(SUITE, "skills/version-control/scripts/vc.mjs");
 export function vc(s, step, message) {
+  const suite = s.vcSuite(), VC = path.join(suite, "skills/version-control/scripts/vc.mjs");
   const command = `cd "${s.ws}" && node "${VC}" ${step}${message ? ` -m "${message}"` : ""}`;
-  const g = s.node(path.join(SUITE, "hooks/guard-vc.mjs"), [], { input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "prove-version", tool_name: "Bash", tool_input: { command }, cwd: s.ws }) });
+  const g = s.node(path.join(suite, "hooks/guard-vc.mjs"), [], { input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "prove-version", tool_name: "Bash", tool_input: { command }, cwd: s.ws }) });
   if (/"deny"/.test(g.out)) throw new Error(`the guard refused: ${g.out}`);
-  return s.node(VC, [step, ...(message ? ["-m", message] : [])], { timeout: 700 });
+  const done = s.watch(), r = s.node(VC, [step, ...(message ? ["-m", message] : [])], { timeout: 700 }), n = done() + (r.out.match(/declined a Sign In box/g) ?? []).length;
+  return { ...r, out: `${r.out}${n ? `\n(no sign-in is saved for this Windows user: ${n} Sign In box(es) declined)` : ""}` };
 }
 const note = (s, sha) => { try { return JSON.parse(s.git("notes", "--ref=mx_metadata", "show", sha)); } catch { return null; } };
+export const file = (dir, name) => { fs.mkdirSync(path.join(dir, "resources"), { recursive: true }); fs.writeFileSync(path.join(dir, "resources", name), "hello\n"); };
 export const onServer = (s) => execFileSync("git", ["-C", s.remote, "rev-parse", "main"], { encoding: "utf8" }).trim();
 // a colleague's commit on the server: another clone of it, one text file, with the note Studio Pro puts on every commit
 export function colleague(s, name, change) {
@@ -102,11 +104,11 @@ export const sharing = {
       return { said: tail(r.out) };
     });
     await check("pull", async () => {
-      need(done, "a first commit"); const sha = colleague(s, "A colleague's work", (d) => fs.writeFileSync(path.join(d, "resources", "colleague.txt"), "hello\n"));
+      need(done, "a first commit"); const sha = colleague(s, "A colleague's work", (d) => file(d, "colleague.txt"));
       const r = vc(s, "pull"); assert.equal(r.status, 0, r.out); assert.equal(s.git("rev-parse", "HEAD"), sha, r.out); assert.ok(fs.existsSync(path.join(s.dir, "resources", "colleague.txt"))); return { said: tail(r.out) };
     });
     await check("push", async () => {
-      need(done, "a first commit"); fs.writeFileSync(path.join(s.dir, "resources", "mine.txt"), "hello\n"); s.git("add", "resources/mine.txt"); s.git("commit", "-q", "-m", "Made earlier", "--", "resources/mine.txt");
+      need(done, "a first commit"); file(s.dir, "mine.txt"); s.git("add", "resources/mine.txt"); s.git("commit", "-q", "-m", "Made earlier", "--", "resources/mine.txt");
       const r = vc(s, "push"); assert.equal(r.status, 0, r.out); assert.equal(onServer(s), s.git("rev-parse", "HEAD"), r.out); return { said: tail(r.out) };
     });
     // both ways of answering are an answer; what counts is that it's what really happened to the commit
@@ -114,12 +116,14 @@ export const sharing = {
       const no = (said) => ({ said, facts: { directCommit: false } });
       if (!s.names.includes("execute_handler")) return no(`no execute_handler in the connection's tools: ${s.names.join(", ")}`);
       await w.documentation(T, N, `direct ${Date.now()}`); await wait(8); const before = s.git("rev-parse", "HEAD");
+      const done = s.watch(); try {
       let c; try { c = await s.raw("execute_handler", { name: "vc_commit", payload: { message: "Proof commit with no window" } }); } catch (e) { c = { error: true, text: e.message }; }
       const now = s.git("rev-parse", "HEAD");
       if (c.error || !/Committed successfully/i.test(c.text)) return no(`vc_commit: ${c.text} (${now === before ? "no commit was made" : "yet a commit was made"})`);
       assert.notEqual(now, before, `it said "${c.text}", but there is no commit`);
       const p = await s.raw("execute_handler", { name: "vc_push", payload: {} }); if (p.error || !/Push succeeded/i.test(p.text)) return no(`committed, but vc_push: ${p.text}`);
       assert.equal(onServer(s), now, `it said "${p.text}", but the server doesn't have it`); assert.ok(note(s, now), "Studio Pro's note is missing"); return { said: `${c.text} ${p.text}`, facts: { directCommit: true } };
+      } finally { done(); }
     });
   },
 };
