@@ -58,3 +58,8 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - After the review: try the five unproven reads on the real token (reads only; the commands are in the agent's report), then correct the skill's table.
 - Merge: it also changes the `read` command in portal.mjs (show/refused/unproven fields). Conflicts possible with 268, 269, 270.
 - Changelog text and a research-notes line are in the agent's report. Category reads need `mx:app:categories:read`.
+
+**SPB-269 fix round 1 done: c1e2c68d.** Builder: all 10 fixed plus the 403 point; portal, core, hooks, texts and settings 163/163. Second no-context review started (597556b1..c1e2c68d).
+- Its slip: one test run wrote four `planned.*.name` notes in the real `%LOCALAPPDATA%\mendix-agentic\portal-yes`; it says it deleted only those.
+- Real tries: "(you)" won't show on SPB Portal Test (only one member); it should on Titan Time. Leaving out `canManagePrivileges` must not turn it off (an access change, so Josh's).
+- Changelog: one more line on the deletion bullet (agent's report).
