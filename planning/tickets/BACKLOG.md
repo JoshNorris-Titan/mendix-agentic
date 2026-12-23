@@ -3,16 +3,16 @@
 
 # Backlog
 
-_275 tickets, 26 open._
+_275 tickets, 24 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 21 |
-| in-progress | 4 |
+| in-progress | 2 |
 | in-review | 1 |
-| done | 211 |
+| done | 213 |
 | cancelled | 38 |
 
 ## Now
@@ -22,8 +22,6 @@ _275 tickets, 26 open._
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
-| [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | in-progress | P3 | S |
-| [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | in-progress | P3 | S |
 
 ## Ready to pick up
 
@@ -356,8 +354,8 @@ _backlog · 0/9 done_
 | [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
 | [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
-| [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | in-progress | P3 | S |
-| [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | in-progress | P3 | S |
+| [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
+| [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
 
 ## Closed
 
@@ -612,3 +610,5 @@ _backlog · 0/9 done_
 | [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | done | P2 | L |
 | [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | done | P2 | M |
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | done | P2 | M |
+| [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
+| [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |

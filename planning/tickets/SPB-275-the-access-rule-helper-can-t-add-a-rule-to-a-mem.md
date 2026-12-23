@@ -2,7 +2,7 @@
 id: SPB-275
 title: "The access-rule helper can't add a rule to a memory-only entity"
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S
@@ -22,9 +22,9 @@ directly and read it back by hand, so the helper's own checks were skipped.
 
 ## Acceptance criteria
 
-- [ ] `--new-rule` on a non-persistable entity works without `--xpath`, and refuses one if given (tested).
-- [ ] A persistable entity, or one that can't be told, still needs `--xpath` (tested).
-- [ ] The security chapter says so.
+- [x] `--new-rule` on a non-persistable entity works without `--xpath`, and refuses one if given (tested).
+- [x] A persistable entity, or one that can't be told, still needs `--xpath` (tested).
+- [x] The security chapter says so.
 
 ## Notes
 
@@ -39,4 +39,9 @@ directly and read it back by hand, so the helper's own checks were skipped.
   one member left out: refused (CE0073 named); both members named: the printed call was made and `check` said
   "OK: every intended change landed, nothing else moved, and the error check is clean", exit 0; then one member widened to ReadWrite,
   same OK. The stored `ZZ_FirstRule` without `--xpath`: "--new-rule needs --xpath". Entity deleted again, checkout clean.
-- **Tests:** four in `access-rules.test.mjs` named SPB-275, one through a stand-in Studio Pro; that one fails when the reading fix is taken out.
+- **Tests:** those in `access-rules.test.mjs` named SPB-275, one through a stand-in Studio Pro; that one fails when the reading fix is taken out.
+- **Other versions, on blank apps (2026-12-22):** 11.12.2 and 11.17.0 also tell the two apart; the helper planned the rule, its call landed and
+  `check` was clean on both.
+- **Security chapter:** `reference/security.md`, *New rule on an entity that is never stored*.
+- **Review:** four fresh reviews; the last found nothing important or minor. A specialization still counts as "can't tell", and the helper says to check
+  the parent. **Tests at 1d62988d:** suite 1265 pass, 0 fail, 7 skipped (browser, passed apart: 30); live 27; starter and tools 85. Released in 3.0.1.

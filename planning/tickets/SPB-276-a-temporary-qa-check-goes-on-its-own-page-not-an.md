@@ -2,7 +2,7 @@
 id: SPB-276
 title: A temporary QA check goes on its own page, not an existing one
 type: task
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: S
@@ -21,8 +21,8 @@ the same, but its internal ids had all changed, so it showed as changed in the c
 
 ## Acceptance criteria
 
-- [ ] The Solution Architect and QA texts say a temporary check goes on its own throwaway page, deleted afterwards.
-- [ ] On the throwaway, a check done that way leaves no existing page in the change list.
+- [x] The Solution Architect and QA texts say a temporary check goes in documents of its own (a flow, and a page only when it needs a screen), deleted afterwards.
+- [x] On the throwaway, a check done that way leaves no existing page in the change list.
 
 ## Notes
 
@@ -37,3 +37,9 @@ the same, but its internal ids had all changed, so it showed as changed in the c
 - **Afterwards:** the temporary documents were deleted; `git status` listed only `SPB Throwaway.mpr`, the index Studio Pro writes on every
   save: no page, flow or menu. They were deleted through the model service from a proof script, not with `restructure.mjs`,
   which needs an approved build; ROLE-2 used that one for its flow.
+- **Criterion 1 reworded** from "on its own throwaway page": the check runs without a page. Told to Josh on 2026-12-22.
+- **A hands-off run makes no temporary check:** it has no browser tool for it, and a save after the review makes the recorded review stale. A unit test
+  covers it, or the summary lists it as not checked.
+- **Texts:** `solution-architect` step 4, its plan template, `qa-tester`, and *A temporary check in the running app* in
+  `studio-pro-authoring/reference/unit-tests.md`. The delete step warns that `restructure.mjs` takes along flows only the check used.
+- No full QA session has followed the new text yet; the steps were proven one by one. Reviews and tests: see SPB-275. Released in 3.0.1.
