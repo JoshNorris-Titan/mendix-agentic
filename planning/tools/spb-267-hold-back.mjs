@@ -11,7 +11,7 @@ edit("lib/portal-actions.mjs",[
  [/  "restore-start": part\([\s\S]*?(?=  "[a-z-]+": part\(|  "clean")/,""],
  [/  "backup-make": \{[\s\S]*?(?=  \.\.\.PROJECT,)/,""],
 ]);
-edit("README.md",[[/`cloud-backups`\r?\n  \(makes, downloads[^\n]*?\), (?=`cloud-environment`)/,""],["since 3.4.0 backups, environments and the project itself","since 3.4.0 environments and the project itself"]]);
+edit("README.md",[[/`cloud-backups`\r?\n  \(makes, downloads[^\n]*?\), (?=`cloud-environment`)/,""],["since 3.4.0 backups, environments, the project itself","since 3.4.0 environments, the project itself"]]);
 edit("skills/cloud-deploy/SKILL.md",[["Restoring data is `cloud-backups`.","Restoring data is Josh's, in the Portal."],["Production's data (`cloud-backups`) does","Production's data does"],["undoes data (`cloud-backups`).","undoes data, and that is Josh's, in the Portal."]]);
 edit("skills/cloud-environment/SKILL.md",[["Production's data (`cloud-backups`) asks","Production's data asks"]]);
 edit("skills/portal-access/reference/scopes.md",[[/\| Backups \(cloud-backups\)[^\n]*\n/,""]]);
