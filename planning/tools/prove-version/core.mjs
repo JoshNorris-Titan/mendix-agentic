@@ -57,7 +57,7 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
 export const EXPLAINED = {
   "11.15.0": { directCommit: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" },
-  "11.17.0": { "nanoflows/there": "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). NANO_TICKET" },
+  "11.17.0": { "nanoflows/there": "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). Its ticket is SPB-280" },
 };
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => x.fact);

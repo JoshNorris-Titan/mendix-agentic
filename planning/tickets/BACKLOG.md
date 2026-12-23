@@ -3,13 +3,13 @@
 
 # Backlog
 
-_278 tickets, 21 open._
+_279 tickets, 22 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
+| backlog | 19 |
 | in-progress | 3 |
 | done | 219 |
 | cancelled | 38 |
@@ -122,7 +122,7 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 2/10 done_
+_backlog · 2/11 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -136,6 +136,7 @@ _backlog · 2/10 done_
 | [SPB-261](SPB-261-close-the-gaps-on-11-15-0-and-11-12-2-hands-off.md) | Close the gaps on 11.15.0 and 11.12.2 — hands-off runs and side by side | task | backlog | P2 | M |
 | [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | backlog | P2 | M |
 | [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | backlog | P2 | L |
+| [SPB-280](SPB-280-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | backlog | P2 | M |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
