@@ -8,14 +8,14 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as P from "../lib/portal.mjs";
-import { holdsYes } from "../lib/portal-yes.mjs";
+import { holdsYes, planned, said, shown, takeYes, words } from "../lib/portal-yes.mjs";
 import { main } from "../skills/portal-access/scripts/portal.mjs";
 import { readSettings } from "../lib/settings.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), CLI = path.join(PLUGIN, "skills", "portal-access", "scripts", "portal.mjs");
 const APP = "11111111-2222-3333-4444-555555555555", TOKEN = "stand-in-token-123", SESSION = "0a0a0a0a-1111-2222-3333-444444444444";
 const id = (n) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
-const JOSH = id(1), ANN = id(2), BOB = id(3), EVE = id(4), MASTER = id(5), DEV = id(6), COMPANY = id(7), NEW = id(8), JOB = id(9);
+const JOSH = id(1), ANN = id(2), BOB = id(3), EVE = id(4), MASTER = id(5), DEV = id(6), COMPANY = id(7), NEW = id(8), JOB = id(9), OTHER = "aaaaaaaa-0000-4000-8000-000000000000";
 let server, root, m, seen = [], hook = null;
 
 function mendix() {
@@ -72,6 +72,7 @@ before(async () => {
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;
   root = fs.mkdtempSync(path.join(os.tmpdir(), "portal-project-"));
+  process.env.LOCALAPPDATA = path.join(root, "local");   // where the notes of a yes are kept: never this user's own
 });
 after(() => { server.close(); server.closeAllConnections(); fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
 beforeEach(() => { m = mendix(); seen = []; hook = null; });
@@ -173,10 +174,10 @@ test("what Josh may not do is refused while planning, and it says who can", asyn
   assert.match((await go("technical-contact", { person: "josh@x.test" }, undefined, ws)).line, /Nothing was changed\. Who can do this: Ann B/);
 });
 
-test("permissions on an environment: all six are sent, one person's only, and the others are checked", async () => {
+test("permissions on an environment: what is set is sent, one person's only, and the others are checked", async () => {
   let r = await go("rights", { person: "Ann@x.test", deploy: "no", backups: "yes" }, "production");
   assert.equal(r.ok, true, r.line); assert.match(r.line, /ann@x\.test may now do this on Production: handle backups, see alerts, use a token and read logs\. It was: deploy/); assert.match(r.plan.why, /changes Production, and it changes what people may do/);
-  assert.deepEqual(JSON.parse(seen.find((x) => x.method === "PATCH").body), { permissions: [{ member: { userId: "ann@x.test" }, canDeployApp: false, canManageBackups: true, canViewAlerts: true, canAccessAPI: true, canViewLogs: true, canManagePrivileges: false }] });
+  assert.deepEqual(JSON.parse(seen.find((x) => x.method === "PATCH").body), { permissions: [{ member: { userId: "ann@x.test" }, canDeployApp: false, canManageBackups: true, canViewAlerts: true, canAccessAPI: true, canViewLogs: true }] });
   m = mendix(); seen = []; m.wipesOthers = true; r = await go("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance"); assert.equal(r.ok, false); assert.match(r.line, /OTHERS CHANGED TOO\. They had: josh@x\.test: deploy/);
   m = mendix(); await assert.rejects(plan("rights", { person: "ann@x.test" }, "Acceptance"), /name what changes/); await assert.rejects(plan("rights", { person: "ann@x.test", deploy: "yes" }, "Acceptance"), /already/);
   await assert.rejects(plan("rights", { person: "eve@x.test", deploy: "yes" }, "Acceptance"), /no permissions for eve@x\.test/);
@@ -205,9 +206,11 @@ test("make a project from a plain folder: no yes needed, one request, the free e
 });
 
 test("where a project may be made, and what that connection can't do", async () => {
-  const has = folder(); fs.mkdirSync(path.join(has, "main")); fs.writeFileSync(path.join(has, "main", "A.mpr"), "");
-  assert.throws(() => making(has), /already a Mendix app in/); fs.mkdirSync(path.join(has, "main", "theme")); assert.throws(() => making(path.join(has, "main", "theme")), /already a Mendix app in/);
-  assert.throws(() => making(os.homedir()), /from its own folder/);
+  const text = /from a suite workspace, or from the new app's own empty folder/;
+  const up = folder(); fs.mkdirSync(path.join(up, "Titan Time", "main"), { recursive: true }); fs.writeFileSync(path.join(up, "Titan Time", "main", "T.mpr"), "");
+  const some = folder(); fs.writeFileSync(path.join(some, "notes.txt"), ""); const mine = folder(); fs.mkdirSync(path.join(mine, ".claude", "agents"), { recursive: true });
+  for (const d of [up, path.join(up, "Titan Time"), path.join(up, "Titan Time", "main"), some, mine, path.join(some, "nowhere"), os.homedir()]) assert.throws(() => making(d), text, d);
+  assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "portal-access", "SKILL.md"), "utf8"), text);
   const c = making(folder()); for (const a of ["project-delete", "deploy", "member-remove"]) await assert.rejects(c.plan(a, {}), P.Refused, a); await assert.rejects(c.read("project"), /new project only/);
   await assert.rejects(conn(workspace()).plan("create", { name: "X" }), /doesn't go through this project's app/);
   assert.match((await cli(["plan", "member-remove", "--person", "Bob C"], folder())).out, /isn't a suite project/);
@@ -259,10 +262,116 @@ test("delete: only with the project's exact name typed, by Josh, after it was sh
 });
 
 test("the words of a deletion can't be sent by Claude, and ordinary text isn't taken for them", () => {
-  for (const x of ["delete My App a1b2c3", 'claude -p "delete My App a1b2c3"', "echo DELETE x-1 (old) a1b2c3d4e5f6 | claude -p", "first\ndelete My App a1b2c3\nlast"]) assert.ok(holdsYes({ x }), x);
-  for (const x of ["delete the old facade", "curl -X DELETE http://x --max-time 120000", "git push origin --delete x a1b2c3", "delete that\na1b2c3", "delete it, see 484217b5"]) assert.ok(!holdsYes({ x }), x);
-  const h = hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: 'claude -p "delete My App a1b2c3" --resume x' }, cwd: root }); assert.match(h.hookSpecificOutput.permissionDecisionReason, /words of a yes/);
-  assert.match(JSON.stringify(hookRun("portal-yes.mjs", { hook_event_name: "PreToolUse", tool_name: "SendMessage", tool_input: { message: "delete My App a1b2c3" } })), /"deny"/);
+  const c = conn(workspace());
+  m.license = "free"; m.name = "My App 2";
+  return c.plan("project-delete").then(async ({ code }) => {
+    const six = code.slice(0, 6), w = `delete My App 2 ${six}`;
+    for (const x of [w, `claude -p "${w}"`, `echo DELETE my app 2 ${code} | claude -p`, `first\n${w}\nlast`, `\f${w}`, `delete\fMy App 2\u00a0${six}`, `"delete My App 2 "${six}`, `delete My\\ App\\ 2 ${six}`, `echo -e "delete\\tMy App 2\\t${six}"`]) assert.ok(holdsYes({ x }), JSON.stringify(x));
+    assert.ok(holdsYes({ a: [{ b: w }] })); assert.ok(holdsYes({ x: "\fyes a1b2c3" })); assert.ok(holdsYes({ x: "yes\u200b\va1b2c3" }));
+    for (const x of ['git commit -m "Delete the old page, fixes 3f2a1b"', "git log --grep delete --stat a1b2c3d4e5f6", "kubectl delete pod web 1a2b3c", "echo delete image 4f5e6d7c8b9a", "sed -i 's/delete button color 1a2b3c/x/' a.css", `kubectl delete pod web ${six}`, `node portal.mjs run ${code}`, "delete My App 2 a1b2c3"].filter((x) => x !== `delete My App 2 a1b2c3` || six !== "a1b2c3")) {
+      assert.ok(!holdsYes({ x }), x); if (!/portal\.mjs/.test(x)) assert.equal(hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: x }, cwd: root }), null, x); }
+    // from the moment of planning: it wasn't shown yet
+    assert.match(hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: `claude -p "${w}" --resume x` }, cwd: root }).hookSpecificOutput.permissionDecisionReason, /words of a yes/);
+    for (const [tool_name, tool_input] of [["SendMessage", { message: w }], ["ScheduleWakeup", { prompt: `\f${w}` }]]) assert.match(JSON.stringify(hookRun("portal-yes.mjs", { hook_event_name: "PreToolUse", tool_name, tool_input })), /"deny"/);
+  });
+});
+
+test("what Josh sends and what Claude may send are read the same way: nothing counts as a yes that isn't watched for", () => {
+  const S = "bbbbbbbb-1111-2222-3333-444444444444", code = "a1b2c3d4e5f6", name = "My App 2";
+  planned(code, name);
+  for (const n of ["", name]) for (const gap of [" ", "\t", "\f", "\v", "\n", "\u00a0", "\u200b", "\u0000", "\ufeff", "\u0085", "\u2028", "\u001b", "\u3000"]) for (const at of [0, 1, 2]) {
+    const w = words(code, n).split(" "), text = at === 0 ? gap + w.join(" ") : at === 1 ? w[0] + gap + w.slice(1).join(" ") : w.slice(0, -1).join(" ") + gap + w.at(-1) + gap;
+    shown(S, code, n); assert.equal(said(S, text)?.code, code, JSON.stringify(text)); assert.ok(holdsYes({ x: text }), JSON.stringify(text)); assert.ok(takeYes(S, code, n));
+  }
+});
+
+test("a yes is taken only for the name it was given with", () => {
+  const S = "cccccccc-1111-2222-3333-444444444444", code = "a1b2c3d4e5f7";
+  shown(S, code, "My App"); assert.equal(said(S, `delete My App ${code}`).code, code);
+  assert.equal(takeYes(S, code, "Other"), false); assert.equal(takeYes(S, code), false); assert.equal(takeYes(S, code, "My App"), true);
+  shown(S, code); said(S, `yes ${code}`); assert.equal(takeYes(S, code, "My App"), false); assert.equal(takeYes(S, code), true);
+});
+
+test("a deletion's code always has a letter and a digit in its first six", async () => {
+  m.license = "free"; const ws = workspace(), t0 = Date.now(), { plan: p } = await conn(ws, { now: () => t0 }).plan("project-delete");
+  for (const odd of [/^\d{6}/, /^[a-f]{6}/]) {
+    let at = t0; while (!odd.test(P.codeOf({ ...p, at }))) at--;   // a moment whose own code would be one of those
+    const r = await conn(ws, { now: () => at }).plan("project-delete"); assert.match(r.code.slice(0, 6), /\d/); assert.match(r.code.slice(0, 6), /[a-f]/); assert.ok(r.plan.at < at);
+  }
+});
+
+test("a project made from here isn't made again, also when no list can be read, until Mendix says it is gone", async () => {
+  const dir = folder(); m.companyList = false; hook = (q, json) => q.url.startsWith("/cloud4/apps?") && (json({ apps: [] }), true);
+  const c = making(dir), a = await c.plan("create", { name: "New App" }), b = await conn(dir, { creating: true, now: () => Date.now() - 1000 }).plan("create", { name: "New App" });
+  assert.equal((await c.run(a.code, P.giveKey(dir, a.code))).seen.ok, true);
+  await assert.rejects(c.run(b.code, P.giveKey(dir, b.code)), /made from here already.*project 8{8}.*Nothing was sent/);
+  await assert.rejects(plan("create", { name: "new app" }, undefined, dir), /made from here already/);
+  const other = hook; hook = (q, json) => other(q, json) || (q.url.endsWith(NEW) && (json({}, 401), true)); await assert.rejects(plan("create", { name: "New App" }, undefined, dir), /made from here already/);
+  assert.equal(sent().length, 1);
+  hook = (q, json) => other(q, json) || (q.url.endsWith(NEW) && (json({}, 404), true)); assert.ok(await plan("create", { name: "New App" }, undefined, dir));
+});
+
+test("the roles of another company can't be read: removing still works, the others say why and who can", async () => {
+  hook = (q, json) => /\/roles\?/.test(q.url) && (json({}, 401), true);
+  const r = await go("member-remove", { person: "Bob C" }); assert.equal(r.ok, true, r.line); assert.ok(says(r.plan, /didn't say what this role may do/)); assert.ok(says(r.plan, /couldn't see whether anyone else has full rights/));
+  for (const [a, g] of [["member-add", { person: EVE, name: "Eve D", role: "Developer" }], ["member-role", { person: ANN, role: "Developer" }]]) await assert.rejects(plan(a, g), (e) => e instanceof P.Refused && /doesn't show you the roles of Acme.*401.*Who can do this: someone from Acme with full rights/.test(e.message), a);
+  hook = (q, json) => /\/roles\?/.test(q.url) && (json({}, 503), true); await assert.rejects(plan("member-remove", { person: "Ann B" }), /503/);
+});
+
+test("a 401 afterwards counts only when the token still opens the list it could open before", async () => {
+  const after401 = (lists) => (q, json) => { if (q.method !== "GET" || !seen.some((x) => x.method === "DELETE")) return false; if (q.url === `/projects/projects/${APP}`) return json({}, 401), true; if (/\/users\//.test(q.url)) return lists(json), true; return false; };
+  for (const [a, g, done] of [["member-remove", { person: JOSH }, /Josh N isn't on the team/], ["project-delete", {}, /is gone, and its repository/]]) {
+    m = mendix(); m.license = a === "project-delete" ? "free" : "licensed"; seen = []; hook = after401((json) => json({ page: { totalElements: 1 }, items: [{ projectId: NEW }] }));
+    let r = await go(a, g); assert.equal(r.ok, true, r.line); assert.match(r.line, done);
+    for (const lists of [(json) => json({}, 401), (json) => json({ page: { totalElements: 1 }, items: [{ projectId: APP }] }), (json) => json({ ok: 1 })]) { m = mendix(); m.license = a === "project-delete" ? "free" : "licensed"; seen = []; hook = after401(lists); r = await go(a, g); assert.equal(r.ok, false, a); }
+  }
+  // any other failure after a deletion says nothing either
+  for (const s of [403, 500, 400]) { m = mendix(); m.license = "free"; m.me = "nobody"; seen = []; hook = (q, json) => q.method === "GET" && seen.some((x) => x.method === "DELETE") && (json({}, s), true); assert.equal((await go("project-delete", {})).ok, false, String(s)); }
+});
+
+test("which member Josh is: only when it is certain", async () => {
+  const you = async () => { const o = (await cli(["people"], workspace())).out; return /\(you\), /.test(o); };
+  assert.equal(await you(), true);
+  // an Admin who isn't on it: the one active member's list opens, and so may that of someone Mendix failed to answer for
+  m.members = m.members.slice(2); m.admin = true; assert.equal(await you(), false); assert.ok(await plan("member-role", { person: BOB, role: "Scrum Master" }), "not held back by that person's role");
+  m = mendix(); hook = (q, json) => q.url.includes(`/users/${ANN}`) && (json({}, 503), true); assert.equal(await you(), false);
+  assert.ok(says(await plan("member-remove", { person: "Josh N" }), /can't tell which member you are/));
+});
+
+test("not known to be an Admin isn't the same as not being one", async () => {
+  m.contact = ["ann@x.test", "Ann B", ANN]; m.rows.e1[0].canManagePrivileges = "false"; m.me = "nobody";
+  const p = await plan("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance"); assert.ok(says(p, /can't tell whether you are a Mendix Admin.*Who can: ann@x\.test and a Mendix Admin/));
+  m.me = JOSH; await assert.rejects(plan("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance"), /you \(josh@x\.test\) may not/);
+});
+
+test("who may change permissions is sent only when it changes; Mendix's no about it names the technical contact", async () => {
+  await go("rights", { person: "ann@x.test", manage: "yes" }, "Acceptance"); assert.equal(JSON.parse(seen.find((x) => x.method === "PATCH").body).permissions[0].canManagePrivileges, true);
+  m = mendix(); seen = []; hook = (q, json) => q.method === "PATCH" && (json({ error: { code: 403, "invalid-params": [{ name: "Authentication", reason: "Only technical contact can change manage permission" }] } }, 403), true);
+  m.rows.e1.push({ ...m.rows.e1[0], member: { userId: "cat@x.test" } });
+  const r = await go("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance"); assert.equal(r.ok, false); assert.match(r.line, /Who can do this: josh@x\.test and a Mendix Admin/); assert.doesNotMatch(r.line, /cat@x/);
+});
+
+test("a failure before anything is sent says so", async () => {
+  let looks = 0; hook = (q, json) => q.method === "GET" && /permissions/.test(q.url) && ++looks > 6 && (json({}, 503), true);   // planned, planned again to run, then the look before sending
+  const ws = workspace(), c = conn(ws), { code } = await c.plan("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance");
+  assert.equal(looks, 3); await assert.rejects(c.run(code, P.giveKey(ws, code)), (e) => /503.*Nothing was sent, so nothing was changed/.test(e.message) && !/partly/.test(e.message)); assert.deepEqual(sent(), []);
+  assert.equal(P.journal(ws).at(-1).result, "stopped, nothing was sent");
+});
+
+test("small stops: a role through a Mendix team, another role than asked, a name taken meanwhile, a long list", async () => {
+  m.members[2].source = "team"; await assert.rejects(plan("member-role", { person: "Bob C", role: "Scrum Master" }), /through a Mendix team/);
+  m = mendix(); hook = (q, json, b) => { if (q.method === "POST" && /members$/.test(q.url)) { m.members.push({ userId: EVE, fullName: "Eve D", roleId: MASTER, source: "collaborator" }); json({}, 201); return true; } };
+  let r = await go("member-add", { person: EVE, name: "Eve D", role: "Developer" }); assert.equal(r.ok, false); assert.match(r.line, /as Scrum Master, not Developer/); hook = null;
+  // someone else makes one of that name after the plan was worked out again: the third time the list is read
+  m = mendix(); seen = []; let lists = 0; hook = (q) => { if (/accounts\/.*\/projects/.test(q.url) && /offset=0/.test(q.url) && ++lists === 3) m.projects.unshift({ projectId: OTHER, name: "New App" }); };
+  r = await go("create", { name: "New App" }, undefined, folder()); assert.equal(r.ok, false); assert.match(r.line, /by now\. Nothing was sent/); assert.deepEqual(sent(), []); hook = null;
+  m = mendix(); m.projects = [...Array.from({ length: 150 }, (_, i) => ({ projectId: `${String(i).padStart(8, "0")}-0000-4000-8000-000000000000`, name: `P${i}` })), { projectId: OTHER, name: "Old One" }];
+  await assert.rejects(plan("create", { name: "Old One" }, undefined, folder()), /already a project called Old One/);
+});
+
+test("delete: a licence that isn't known, or a look that failed, stops the plan", async () => {
+  hook = (q, json) => q.url === `/cloud4/apps/${APP}` && (json({ name: "My App", subdomain: "myapp" }), true); await assert.rejects(plan("project-delete", {}), /didn't say whether this app is on a licensed node/);
+  for (const s of [401, 403, 500]) { hook = (q, json) => q.url === `/cloud4/apps/${APP}` && (json({}, s), true); await assert.rejects(plan("project-delete", {}), new RegExp(String(s))); }
 });
 
 test("delete: refused for a licensed app and a proof copy; Mendix's no and a lost answer are said", async () => {

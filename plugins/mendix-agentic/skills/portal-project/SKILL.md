@@ -31,6 +31,7 @@ obvious, and say so. Give Josh what he asked, not the whole list. An invitation 
 - **Someone from another company** gets an invitation by e-mail and is on the team once they accept it. Say that before he answers.
 - **`THE NAMES DIFFER`** means that number is somebody else, who now has access. Tell him first thing and offer to remove them.
 - **Josh himself, or the last person with full rights:** the plan says so. Repeat that sentence to him; don't let it sit in a list.
+- **A project another company owns:** its roles may not be shown to Josh. Removing someone still works; adding and changing a role are then done by someone there, and the refusal says so.
 - Someone who is there through a Mendix team is changed only by a Mendix Admin, in Control Center.
 
 ## Change what someone may do on an environment
@@ -64,7 +65,7 @@ When it is Josh's own to give away, only the new one can give it back.
 
 1. Say it plainly: the repository goes too, with every commit, and it can't be undone. An app on a licensed node can't be deleted this way.
 2. Check that nothing on it is still wanted: name the people on the team, and any branch on the server that isn't in the checkout (`git branch -r`).
-3. Run it once. He is shown the words: `delete <the exact name> <six characters>`. A plain yes doesn't count. Never write those words anywhere but in your message to him.
+3. Run it once. He is shown the words: `delete <the exact name> <six characters>`. A plain yes doesn't count. Never write those words anywhere but in your message to him: a command, message or timer that holds them is refused from the moment the deletion is planned.
 4. Afterwards the copy on this machine is still there. Leave it.
 
 ## When it doesn't work

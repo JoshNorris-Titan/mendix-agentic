@@ -10,6 +10,7 @@
 //   * Deleting one needs its exact name typed (lib/portal-yes.mjs), and is refused for an app on a licensed node.
 import { UUID, errorCode, day, final, is, no, unsure, until } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
+import { flat } from "./portal-yes.mjs";
 export const PERSON = /^[^\r\n]{1,200}$/;
 export const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}$/;
 export const ROLE = /^[^\r\n]{1,200}$/;
@@ -38,23 +39,34 @@ async function rolesOf(t, account) {
   }
   return [...all.values()];
 }
-// { id, admin }: which member Josh is and whether he is a Mendix Admin; null for what can't be told
+// Whether Mendix lists this project among someone's: true, false once the whole list was seen, null when it couldn't all be seen.
+async function listed(t, user, project) {
+  for (let offset = 0; offset < 1000;) {
+    const j = await t.read("person-projects", { user, offset: String(offset) }), items = j?.items, total = j?.page?.totalElements;
+    if (!Array.isArray(items)) return null;
+    if (items.some((x) => is(x.projectId, project))) return true;
+    offset += items.length;
+    if (!items.length || (total !== undefined && offset >= total)) return false;
+  }
+  return null;
+}
+// { id, admin }: which member Josh is and whether he is a Mendix Admin; null for what can't be told. An Admin sees everyone's list, so
+// the one member whose list opens is Josh only when another member's was refused. `opens`: a member whose list the token may see.
 async function whoAmI(t, team) {
-  const seen = [], people = team.members.filter((m) => m.active).slice(0, 60);
-  let failed = people.length < team.members.filter((m) => m.active).length;
-  const ask = async (m) => {
-    try {
-      for (let offset = 0; offset < 1000;) {
-        const j = await t.read("person-projects", { user: m.id, offset: String(offset) }), items = j.items ?? [];
-        if (items.some((x) => is(x.projectId, team.id))) { seen.push(m.id); return; }
-        offset += items.length;
-        if (!items.length || offset >= (j.page?.totalElements ?? 0)) return;
-      }
-    } catch (e) { if (e.code === "NO-TOKEN") throw e; if (unsure(e)) failed = true; }   // a plain no: it isn't him
-  };
+  const seen = [], active = team.members.filter((m) => m.active), people = active.slice(0, 60);
+  let failed = people.length < active.length;
+  const ask = async (m) => { try { const x = await listed(t, m.id, team.id); if (x) seen.push(m.id); else if (x === null) failed = true; } catch (e) { if (e.code === "NO-TOKEN") throw e; if (unsure(e)) failed = true; } };   // a plain no: it isn't him
   for (let i = 0; i < people.length; i += 5) await Promise.all(people.slice(i, i + 5).map(ask));
-  if (seen.length > 1) return { id: null, admin: true };
-  return seen.length === 1 && !failed ? { id: seen[0], admin: people.length > 1 ? false : null } : { id: null, admin: null };
+  const opens = people.find((m) => seen.includes(m.id))?.id ?? null;
+  if (seen.length > 1) return { id: null, admin: true, opens };
+  return seen.length === 1 && !failed && people.length > 1 ? { id: seen[0], admin: false, opens } : { id: null, admin: null, opens };
+}
+// The project can't be read any more. 404 says it is gone (or out of his sight). A 401 or 403 may as well be the token: then the list
+// of a member the token could see before has to open still, without this project in it.
+async function outOfSight(t, e, opens, project) {
+  if (e.status === 404) return true;
+  if (![401, 403].includes(e.status) || !opens) throw e;
+  return (await listed(t, opens, project)) === false ? true : undefined;
 }
 const named = (m) => `${m.name} (number ${m.id})`;
 function pick(team, who) {
@@ -100,9 +112,16 @@ const warnings = (f, what) => [
   ...(f.last ? [`${f.person.name} is the LAST person with full rights over this project; after this nobody on the team has them`] : f.last === null ? ["Claude couldn't see whether anyone else has full rights over this project"] : []),
 ];
 const isMe = (me, m) => (me.id ? is(me.id, m.id) : null);
-async function look(t, person) {
-  const team = await teamOf(t), roles = await rolesOf(t, team.account), me = await whoAmI(t, team);
-  const mine = team.members.find((m) => m.id === me.id);
+async function look(t, person, needRoles = true) {
+  const team = await teamOf(t);
+  let roles = null;
+  try { roles = await rolesOf(t, team.account); } catch (e) {
+    // a company shows its roles to its own people only
+    if (e.code === "NO-TOKEN" || (!e.refuse && unsure(e))) throw e;
+    if (needRoles) no(`Mendix doesn't show you the roles of ${team.company}, the company this project is of (${e.message}), so Claude can't say what a role would let someone do. Who can do this: someone from ${team.company} with full rights over the project, or a Mendix Admin there, in the Portal under Access Management.`);
+  }
+  const me = await whoAmI(t, team);
+  const mine = me.id && team.members.find((m) => m.id === me.id);
   return { team, roles, me, m: person && pick(team, person), my: mine && roleOf(roles, mine) };
 }
 const byTeam = (m) => m.viaTeam && no(`${m.name} is on this project through a Mendix team, not by themselves. Only a Mendix Admin changes that, in Control Center.`);
@@ -111,7 +130,7 @@ const byTeam = (m) => m.viaTeam && no(`${m.name} is on this project through a Me
 async function once(t, doing, send, seen, { done, can, minutes = 2 }) {
   let answer = null, lost = null;
   try { answer = await t.step(doing, send); } catch (e) {
-    if (!unsure(e)) return { ok: false, line: `${e.message}. Nothing was changed.${[401, 403].includes(e.status) && can ? ` Who can do this: ${can}.` : ""}` };
+    if (!unsure(e)) return { ok: false, line: `${e.message}. Nothing was changed.${[401, 403].includes(e.status) && can ? ` Who can do this: ${typeof can === "function" ? can(e) : can}.` : ""}` };
     lost = e.message;
   }
   try {
@@ -154,9 +173,9 @@ export async function runAdd(t, v, env, f) {
 
 // ---- remove ----
 export async function prepareRemove(t, v) {
-  const { team, roles, me, m } = await look(t, v.person); byTeam(m);
+  const { team, roles, me, m } = await look(t, v.person, false); byTeam(m);
   if (team.members.length === 1) no(`${m.name} is the only person on this project. Mendix keeps the last one; a project nobody needs is deleted instead.`);
-  return { args: { person: m.id }, name: team.name, person: { id: m.id, name: m.name, company: m.company }, role: m.role ?? "no role", rights: rightsOf(roleOf(roles, m)), self: isMe(me, m), last: lastFull(team, roles, m),
+  return { args: { person: m.id }, id: team.id, name: team.name, person: { id: m.id, name: m.name, company: m.company }, role: m.role ?? "no role", rights: rightsOf(roleOf(roles, m)), self: isMe(me, m), last: lastFull(team, roles, m),
     contact: is(team.contact?.userId, m.id), can: whoCan(names(team, roles)) };
 }
 export const removeSays = (v, f) => [
@@ -169,7 +188,7 @@ export const removeSays = (v, f) => [
 ];
 export const runRemove = (t, v, env, f) => once(t, "Remove from the team", () => t.part("member-gone", { person: v.person }), async () => {
   let team;
-  try { team = await teamOf(t); } catch (e) { if (f.self && [403, 404].includes(e.status)) return true; throw e; }   // he isn't on it, so he can't see it
+  try { team = await teamOf(t); } catch (e) { if (f.self) return outOfSight(t, e, v.person, f.id); throw e; }   // he isn't on it, so he can't see it
   return team.members.some((m) => is(m.id, v.person)) ? undefined : true;
 }, { can: f.can, done: () => ({ line: `${f.person.name} isn't on the team any more.` }) });
 
@@ -216,31 +235,37 @@ export async function prepareRights(t, v, env) {
   const { rows, contact } = await rightsOn(t, env.name), row = rows.get(v.person.toLowerCase());
   if (!row) no(`${env.name} has no permissions for ${v.person}. It has them for: ${[...rows.values()].map((r) => r.email).join(", ") || "nobody"}. Someone is listed once their role may open the environments.`);
   const next = { ...row.can, ...Object.fromEntries(asked.map((k) => [k, is(v[k], "yes")])) };
-  // all six are sent, so none is left to a guess
-  const open = Object.keys(next).filter((k) => next[k] === null);
+  // these are sent together, so none is left to a guess; who may change permissions goes along only when it changes (a 403 otherwise)
+  const manage = next.manage !== row.can.manage, open = Object.keys(next).filter((k) => next[k] === null && k !== "manage");
   if (open.length) no(`Mendix didn't say whether ${v.person} has: ${open.join(", ")}. Say what those should be too.`);
   if (Object.keys(next).every((k) => next[k] === row.can[k])) no(`${row.email} has exactly those permissions on ${env.name} already.`);
-  const manage = next.manage !== row.can.manage, me = t.email(), mine = me && rows.get(me.toLowerCase()), boss = me && contact ? is(me, contact) : null;
+  const me = t.email(), mine = me && rows.get(me.toLowerCase()), boss = me && contact ? is(me, contact) : null;
   const can = whoCan(manage ? [contact ?? "the technical contact"] : [...new Set([contact ?? "the technical contact", ...[...rows.values()].filter((r) => r.can.manage).map((r) => r.email)])]);
-  if (mine && boss === false && (manage || mine.can.manage === false) && !(await whoAmI(t, await teamOf(t))).admin) no(`you (${mine.email}) may not change ${manage ? "who may change permissions" : "permissions"} on ${env.name}. Who can: ${can}.`);
-  return { args: { person: row.email, ...Object.fromEntries(asked.map((k) => [k, v[k].toLowerCase()])) }, name: (await t.app())?.name ?? null, email: row.email, now: row.can, next, self: me && (mine || boss) ? is(me, row.email) : null, contact: is(contact, row.email), can };
+  const barred = !!mine && boss === false && (manage || mine.can.manage === false), admin = barred ? (await whoAmI(t, await teamOf(t))).admin : null;
+  if (barred && admin === false) no(`you (${mine.email}) may not change ${manage ? "who may change permissions" : "permissions"} on ${env.name}. Who can: ${can}.`);
+  return { args: { person: row.email, ...Object.fromEntries(asked.map((k) => [k, v[k].toLowerCase()])) }, name: (await t.app())?.name ?? null, email: row.email, now: row.can, next, self: me && (mine || boss) ? is(me, row.email) : null, contact: is(contact, row.email), manage, unclear: barred && admin === null, only: whoCan([contact ?? "the technical contact"]), can };
 }
 export const rightsSays = (v, f) => [
   `Change what ${f.email} may do on ${v.env}`,
   `They may do now: ${canSay(f.now)}`,
   `They may do then: ${canSay(f.next)}`,
   ...(f.self ? ["THIS IS YOU, Josh: what Claude may do there with your token changes with it"] : f.self === null ? ["Claude can't tell whether this is your own account"] : []),
+  ...(f.unclear ? [`Your own permissions there don't let you change this, and Claude can't tell whether you are a Mendix Admin, who may. Who can: ${f.can}`] : []),
   ...(f.contact ? ["They are the technical contact, who may do everything on the environments whatever is set here"] : []),
   ...(f.next.manage && !f.now.manage ? ["They can then change everyone's permissions there, except who else may"] : []),
 ];
 const same = (a, b) => Object.keys(RIGHTS).every((k) => a?.[k] === b?.[k]);
 export async function runRights(t, v, env, f) {
-  const before = (await rightsOn(t, env.name)).rows, key = f.email.toLowerCase();
-  const r = await once(t, "Change the permissions", () => t.part("rights-change", { person: f.email, ...Object.fromEntries(Object.keys(RIGHTS).map((k) => [k, String(f.next[k])])) }), async () => {
+  const before = (await rightsOn(t, env.name)).rows, key = f.email.toLowerCase(), send = Object.keys(RIGHTS).filter((k) => k !== "manage" || f.manage);
+  const r = await once(t, "Change the permissions", () => t.part("rights-change", { person: f.email, ...Object.fromEntries(send.map((k) => [k, String(f.next[k])])) }), async () => {
     const { rows } = await rightsOn(t, env.name);
     return same(rows.get(key)?.can, f.next) ? rows : undefined;
-  }, { can: f.can, done: (a, rows) => ({ rows }) });
-  if (!r.ok) return r;
+  }, { can: (e) => (/only technical contact/i.test(e.body ?? "") ? f.only : f.can), done: (a, rows) => ({ rows }) });
+  if (!r.ok) {
+    let now = null;
+    try { now = (await rightsOn(t, env.name)).rows.get(key); } catch { /* said above: look first */ }
+    return { ...r, line: `${r.line}${now ? ` ${f.email} may do this there now: ${canSay(now.can)}.` : ""}` };
+  }
   // only this person was sent; Mendix's documentation doesn't say that the others stay as they were
   const moved = [...before].filter(([k, x]) => k !== key && !same(r.rows.get(k)?.can, x.can));
   if (moved.length) return { ok: false, line: `${f.email} on ${env.name}: ${canSay(f.next)}. BUT OTHERS CHANGED TOO. They had: ${moved.map(([, x]) => `${x.email}: ${canSay(x.can)}`).join("; ")}. Put those back.` };
@@ -296,8 +321,16 @@ export async function prepareCreate(t, v) {
   if (bad.length) no(`the name or description has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`);
   const list = await projects(t), there = called(list, v.name);
   if (there.length) no(`there is already a project called ${v.name} (${there.map((x) => `${x.id}${x.by ? `, made by ${x.by}` : ""}`).join("; ")}). Use that one, or another name.`);
+  const last = t.journal().findLast((l) => l.create && is(l.create.name, v.name))?.create ?? null;
+  // Made from this folder already. The list may not be readable, so the journal counts, until Mendix says that project isn't there
+  // (soon after making it, that may only mean "not yet").
+  if (last?.state === "made") {
+    let gone = false;
+    try { await t.part("new-project", { project: last.id }); } catch (e) { if (e.code === "NO-TOKEN") throw e; gone = e.status === 404 && (last.seen || Date.now() - Date.parse(last.at) > 3600000); }
+    if (!gone) no(`${v.name} was made from here already, on ${day(last.at)}: it is project ${last.id}. Use that one, or another name.`);
+  }
   // an earlier try from this folder that never said how it ended: is it there after all?
-  const last = t.journal().findLast((l) => l.create && is(l.create.name, v.name))?.create ?? null, open = last?.state === "sent" ? last : null;
+  const open = last?.state === "sent" ? last : null;
   if (open?.job) {
     let j = null;
     try { j = jobState(await t.part("create-job", { job: open.job })); } catch (e) { if (unsure(e)) throw e; }
@@ -348,7 +381,7 @@ export async function runCreate(t, v) {
   }
   mark("made", "made", { id });
   const out = [`${v.name} is project ${id}. Its repository: https://git.api.mendix.com/${id}.git`];
-  try { const p = await t.step("Check", () => until(t, 3, "Seeing the project", () => t.part("new-project", { project: id }))); if (!is(p.name, v.name)) out.push(`Mendix calls it "${p.name}".`); }
+  try { const p = await t.step("Check", () => until(t, 3, "Seeing the project", () => t.part("new-project", { project: id }))); mark("seen", "made", { id, seen: true }); if (!is(p.name, v.name)) out.push(`Mendix calls it "${p.name}".`); }
   catch (e) { return stop(`${out[0]}. Mendix says it was made, but it couldn't be looked at: ${e.message}.`); }
   if (is(v.free, "yes")) {
     let said = null, gone = null;
@@ -363,12 +396,12 @@ export async function runCreate(t, v) {
 // ---- delete the project ----
 export async function prepareGone(t) {
   const team = await teamOf(t);
-  if (!team.name || team.name !== team.name.trim() || /[\\\p{Cc}]/u.test(team.name)) no("this project's name can't be typed exactly, so it is deleted in the Portal.");
+  if (!team.name || team.name !== flat(team.name) || team.name.includes("\\")) no("this project's name can't be typed exactly, so it is deleted in the Portal.");
   let app = null;
   try { app = await t.app(); } catch (e) { if (![400, 404].includes(e.status)) throw e; }   // not hosted
   if (app && !is(app.licenseType, "free")) no(is(app.licenseType, "licensed") ? "this app is on a licensed node, and Mendix doesn't let such a project be deleted this way. Its licence has to come off it first." : "Mendix didn't say whether this app is on a licensed node, so it isn't deleted from here.");
   const envs = app ? await t.environments() : [];
-  return { name: team.name, id: team.id, people: team.members.length, envs: envs.map((e) => e.name) };
+  return { name: team.name, id: team.id, opens: (await whoAmI(t, team)).opens, people: team.members.length, envs: envs.map((e) => e.name) };
 }
 export const goneSays = (v, f) => [
   `DELETE the whole project ${f.name} (${f.id})`,
@@ -386,7 +419,7 @@ export async function runGone(t, v, env, f) {
     lost = e.message;
   }
   try {
-    await t.step("Check", () => until(t, 10, "Deleting", async () => { try { await t.read("project"); return undefined; } catch (e) { if (e.status === 404) return true; throw e; } }));
+    await t.step("Check", () => until(t, 10, "Deleting", async () => { try { await t.read("project"); return undefined; } catch (e) { return outOfSight(t, e, f.opens, f.id); } }));
     return { ok: true, line: `${f.name} is gone, and its repository with it. The copy on this machine is still there.` };
   } catch (e) { return { ok: false, line: `${e.message}. ${lost ? `An answer from Mendix was lost on the way: ${lost}. It isn't known whether it was deleted` : "Mendix took the delete, but it wasn't seen to be gone"}, and it wasn't sent twice. Look in the Portal.` }; }
 }

@@ -8,7 +8,7 @@
 //   plan <action> [--env <Name>] [--<arg> <value>]   works out one listed change and shows it; changes nothing
 //   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs waits for Josh's typed yes
 //                                        when it must, and adds the one-time key)
-//                                        `create` (a new project) may also be planned and run in a folder with no app yet
+//                                        `create` (a new project) may also be planned and run in the new app's own empty folder
 //   last                                 how far the newest change got, step by step
 //   token status                         where the token is kept on this machine, never the token
 //   token store <text file> | token store --from-setting      keeps it encrypted for this Windows user

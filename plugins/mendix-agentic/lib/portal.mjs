@@ -28,6 +28,7 @@ import { ACTIONS, SERVICES } from "./portal-actions.mjs";
 import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 import { bare } from "./portal-hide.mjs";
+import { planned } from "./portal-yes.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
@@ -54,15 +55,12 @@ export function lockedApp(workspace, project) {
   return refuse("this project doesn't say which Mendix app it is: its checkout has no Mendix repository address and its settings have no cloud.appId.", "NO-APP");
 }
 
-/** Where a new project may be made from: a suite workspace, or a folder with no Mendix app in it, under it or above it. */
+/** Where a new project may be made from: a suite workspace, or the new app's own empty folder (what planning puts in it aside). */
 export function newPlace(folder) {
   if (fs.existsSync(path.join(folder, ".claude", "mendix-project.json"))) return folder;
-  const at = path.resolve(folder), list = (d) => { try { return fs.readdirSync(d, { withFileTypes: true }); } catch { return []; } };
-  if (path.dirname(at) === at || samePlace(at) === samePlace(os.homedir())) refuse("a new project is made from its own folder, not from the user folder or a whole drive. Make a folder for it first.", "NO-PLACE");
-  const has = (d) => list(d).some((f) => /\.mpr$/i.test(f.name));
-  for (let d = at; path.dirname(d) !== d; d = path.dirname(d)) if (has(d)) refuse(`there is already a Mendix app in ${d}. A new project is made from a folder with no app yet.`, "NO-PLACE");
-  const under = list(at).find((f) => f.isDirectory() && has(path.join(at, f.name)));
-  if (under) refuse(`there is already a Mendix app in ${path.join(at, under.name)}. A new project is made from a folder with no app yet.`, "NO-PLACE");
+  const list = (d) => { try { return fs.readdirSync(d); } catch { return [null]; } }, only = (d, name) => list(d).every((f) => f === name);
+  const empty = only(folder, ".claude") && (!list(folder).length || (only(path.join(folder, ".claude"), "state") && only(path.join(folder, ".claude", "state"), "portal")));
+  if (!empty) refuse("a new project is made from a suite workspace, or from the new app's own empty folder. This folder has other things in it.", "NO-PLACE");
   return folder;
 }
 
@@ -196,7 +194,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   /** The e-mail address this checkout commits with, normally Josh's Mendix account; null when there is none. */
   const email = () => { try { return execFileSync("git", ["-C", project.checkoutDir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
   // what a change of several requests works with; it may send its own parts only, and while it is planned only look
-  function tools(a, env, { looking, note = () => {} }) {
+  function tools(a, env, { looking, note = () => {}, sending = () => {} }) {
     return {
       read, app: cloudApp, environments, email,
       look: async () => { cache.delete("envs"); return environments(); },
@@ -207,7 +205,9 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
         if (p.risk !== "part" || !a.parts?.includes(id)) refuse(`"${id}" isn't a part of this change.`);
         if (looking && p.method !== "GET") refuse(`"${id}" changes something, and this is only being planned.`);
         const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
-        return send(request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v), p.title, p.minutes, p.whole);
+        const q = request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v);
+        if (p.method !== "GET") sending();
+        return send(q, p.title, p.minutes, p.whole);
       },
       step: async (label, f, more = {}) => {
         note({ step: label, result: "started", ...more }); tell(`${label} ...`);
@@ -269,7 +269,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   async function plan(id, given = {}, envName) {
     mayChange();
     const { p } = await work(id, given, envName, now());
-    // the words he types end in the code's first six: with a letter and a digit in them, no ordinary text has them by chance
+    // the words he types end in the code's first six: with a letter and a digit in them, no ordinary word or number is one
     if (p.typed) while (!/^(?=[a-f]*\d)(?=\d*[a-f])/.test(codeOf(p).slice(0, 6))) p.at--;
     const code = codeOf(p);
     fs.mkdirSync(portalDir(workspace), { recursive: true });
@@ -277,6 +277,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
       const full = path.join(portalDir(workspace), f);
       try { if (/^(plan|key)-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
     }
+    if (p.typed) planned(code, p.typed);   // before anyone can know the words
     fs.writeFileSync(planFile(workspace, code), JSON.stringify(p));
     return { code, plan: p };
   }
@@ -291,8 +292,11 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
     if (a.steps) {
       note({ result: "started" });
       cache.clear();
-      let seen;
-      try { seen = await a.steps(tools(a, env, { note }), v, env, facts); } catch (e) { note({ result: "stopped" }); e.message = redact(`${e.message}. It may have been partly done: look before trying again.`); throw e; }
+      let seen, sent = false;
+      try { seen = await a.steps(tools(a, env, { note, sending: () => { sent = true; } }), v, env, facts); } catch (e) {
+        note({ result: sent ? "stopped" : "stopped, nothing was sent" });
+        e.message = redact(`${e.message}. ${sent ? "It may have been partly done: look before trying again." : "Nothing was sent, so nothing was changed; this go-ahead is used up, so plan it again."}`); throw e;
+      }
       seen.line = redact(seen.line);
       // the log lines are shown, not kept
       note({ result: seen.ok ? "done" : "not done, or not confirmed", line: redact(seen.record ?? seen.line).slice(0, 2000), ...(seen.tried ? { tried: seen.tried } : {}) });

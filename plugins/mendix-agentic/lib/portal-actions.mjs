@@ -60,8 +60,8 @@ const PROJECT = {
   "member-new": part("Add to the team", "app", "POST", "projects:/projects/{app}/members", { args: given("person", "role"), body: (v) => ({ memberId: v.person, roleId: v.role }), whole: true }),
   "member-gone": part("Remove from the team", "app", "DELETE", "projects:/projects/{app}/members/{person}", { args: given("person") }),
   "member-change": part("Change the role", "app", "PATCH", "projects:/projects/{app}/members/{person}", { args: given("person", "role"), body: (v) => ({ attributes: [{ key: "roleId", value: v.role }] }) }),
-  "rights-change": part("Change the permissions", "env", "PATCH", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: given("person", ...RIGHTS),
-    body: (v) => ({ permissions: [{ member: { userId: v.person }, ...Object.fromEntries(RIGHTS.map((k) => [project.RIGHTS[k][0], v[k] === "true"])) }] }) }),
+  "rights-change": part("Change the permissions", "env", "PATCH", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { ...given("person"), ...Object.fromEntries(RIGHTS.map((k) => [k, {}])) },
+    body: (v) => ({ permissions: [{ member: { userId: v.person }, ...Object.fromEntries(RIGHTS.filter((k) => v[k] !== undefined).map((k) => [project.RIGHTS[k][0], v[k] === "true"])) }] }) }),
   "contact-change": part("Change the technical contact", "app", "PATCH", "cloud4:/apps/{app}", { args: given("person"), body: (v) => ({ technicalContact: { userId: v.person } }) }),
   "project-gone": part("Delete the project", "app", "DELETE", "projects:/projects/{app}", { minutes: 5 }),
   // making a project: none of these has the app's number in it, and {project} is only ever the one just made

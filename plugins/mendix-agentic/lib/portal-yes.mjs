@@ -6,6 +6,7 @@
 // that order, in the same session, and the guard uses the yes up as it lets the change through (takeYes). The next
 // message the session gets takes it back, and it runs out after ten minutes: one sent while Claude works may not reach the hook. The notes are files outside every project, named <session>.<code>.<shown|yes>.
 // Deleting a project (SPB-269) needs more than a yes: `delete <the project's exact name> <first six of the code>`. Its notes hold that name; others are empty.
+// planned.<code>.name is there from the moment a deletion is planned: Claude may not send those words anywhere.
 // Like the keys in lib/portal.mjs they stop mistakes, not a program written to get round them.
 import fs from "node:fs";
 import path from "node:path";
@@ -22,17 +23,26 @@ const notes = () => { try { return fs.readdirSync(dir()).map((f) => { const [ses
 const note = (session, code, what, name) => { fs.mkdirSync(dir(), { recursive: true }); fs.writeFileSync(file(session, code, what), name ?? ""); };
 const nameIn = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return null; } };   // null: can't be read, so nothing fits it
 
+/** Text with every run of spaces, line ends, control and invisible characters as one space, and none around it. What Josh sends and
+ *  what Claude may send are both read this way, so nothing counts as a yes that wasn't watched for. */
+export const flat = (s) => String(s ?? "").replace(/[\s\p{Z}\p{Cc}\p{Cf}]+/gu, " ").trim();
+const strings = (x) => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => [k, ...strings(v)]) : []);
+
 /** The words Josh types for a change; `name` only when they must hold one (a plan's `typed`). */
 export const words = (code, name) => `${name ? `delete ${name}` : "yes"} ${code.slice(0, 6)}`;
 /** Whether Josh can be the one typing in this session: not one a program started (claude -p), not a hands-off run. */
 export const typedIn = (env = process.env) => /^(?!sdk)./i.test(env.CLAUDE_CODE_ENTRYPOINT || "") && !env.MENDIX_AUTONOMOUS_RUN;
 /** Whether something Claude is about to send or run holds the words of a yes. */
 export const holdsYes = (x) => {
-  const t = JSON.stringify(x ?? {});
-  // a deletion's code has a letter and a digit in its first six (lib/portal.mjs plan), so "delete ... 120000" and "delete the facade" aren't one
-  return /\byes\s+(?:[0-9a-f]{6}|[0-9a-f]{12})\b/i.test(t.replace(/\\[nrt]/g, " "))
-    || t.replace(/\\t/g, " ").split(/\\[nr]/).some((l) => /(?<![\w-])delete\s.{0,250}?\s(?=[a-f]{0,5}\d)(?=\d{0,5}[a-f])(?:[0-9a-f]{6}|[0-9a-f]{12})(?!\w)/i.test(l));
+  const all = strings(x), deletions = notes().filter((n) => n.session === "planned");
+  if (all.some((s) => /\byes\s+(?:[0-9a-f]{6}|[0-9a-f]{12})\b/i.test(flat(s)))) return true;
+  if (!deletions.length) return false;
+  // a deletion's words are known from the moment it is planned, so only those count; quotes and escapes a shell takes away don't hide them
+  const bare = (s) => flat(s.replace(/["'`^\\]/g, "")).toLowerCase(), texts = all.flatMap((s) => [bare(s), bare(s.replace(/[\\`][nrtfv]/g, " "))]);
+  return deletions.some((n) => { const name = nameIn(n.full); return name && texts.some((s) => s.includes(bare(words(n.code, name)))); });
 };
+/** A deletion was planned: its words are watched for from now on, as long as the plan lasts. */
+export const planned = (code, name) => note("planned", code, "name", name);
 
 /** The guard showed Josh this change. Only the first time counts: showing it again doesn't undo a yes. False: it can't be noted. */
 export function shown(session, code, name) {
@@ -44,10 +54,10 @@ export function shown(session, code, name) {
  *  are only part of the message; `needs` the words that change does take, when these were others. Whatever it is, a yes from before is taken back. */
 export function said(session, prompt) {
   if (!safe(session)) return null;
-  const m = String(prompt ?? "").trim().match(/^["'`]?(?:yes|delete[ \t]+(?<name>\S.*?))[ \t]+(?<word>[0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
+  const text = flat(prompt), m = text.match(/^["'`]?(?:yes|delete (?<name>\S.*?)) (?<word>[0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
   const mine = notes().filter((n) => n.session === session);
   mine.filter((n) => n.what === "yes").forEach((n) => drop(n.full));
-  if (!m) return mine.some((n) => n.what === "shown" && String(prompt ?? "").toLowerCase().includes(words(n.code, nameIn(n.full)).toLowerCase())) ? { word: null, code: null } : null;
+  if (!m) return mine.some((n) => n.what === "shown" && text.toLowerCase().includes(words(n.code, nameIn(n.full)).toLowerCase())) ? { word: null, code: null } : null;
   const word = m.groups.word.toLowerCase(), hits = mine.filter((n) => n.what === "shown" && n.code.startsWith(word));
   if (hits.length !== 1) return m.groups.name && !/\d/.test(word) ? null : { word, code: null };   // "delete the facade" is no yes to anything
   const name = nameIn(hits[0].full);
