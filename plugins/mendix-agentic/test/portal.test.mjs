@@ -1,5 +1,5 @@
 // SPB-265: the one Mendix Portal connection (lib/portal.mjs), its guard (hooks/guard-portal.mjs) and portal-access.
-// Everything talks to a stand-in on this machine. The list has no change on it yet, so the changes here are the test's own.
+// Everything talks to a stand-in on this machine. The changes here are the test's own; building and deploying are in portal-deploy.test.mjs.
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
@@ -35,7 +35,7 @@ before(async () => {
       const json = (x, s = 200) => { r.writeHead(s, { "content-type": "application/json" }); r.end(JSON.stringify(x)); };
       if (reply && reply(q, r, json)) return;
       if (q.url === `/cloud4/apps/${APP}`) return json({ name: "My App", subdomain: "myapp" });
-      if (q.url === `/cloud4/apps/${APP}/environments`) return json({ scale, Environments: [{ id: "e1", name: renamed ?? "Acceptance", isProduction: false, state: "Running" }, { id: "e2", name: "Production", isProduction: true, state: "Running" }] });
+      if (q.url === `/cloud4/apps/${APP}/environments?expand=package`) return json({ scale, Environments: [{ id: "e1", name: renamed ?? "Acceptance", isProduction: false, state: "Running" }, { id: "e2", name: "Production", isProduction: true, state: "Running" }] });
       if (/\/scale$/.test(q.url)) { scale = JSON.parse(b).Instances; return json({}); }
       if (/\/settings$/.test(q.url)) return json({ Constants: [{ Name: "Mail.Key", Value: "hunter2", DeployedValue: "hunter2-live", Hook: "https://u:hunter2@h.test/x?code=hunter2" }] });
       if (/\/permissions$/.test(q.url)) return json({ permissions: [{ canAccessAPI: "true", canDeployApp: "true", canManageBackups: "false", canViewLogs: "true", canManagePrivileges: "false", canViewAlerts: "false", member: { userId: "Me@x.test" } }] });
@@ -84,13 +84,14 @@ async function cli(args, ws, actions = ACTS) {
 
 test("the list: reads are GET only, every service is Mendix's own over https, and every change can be read back", () => {
   for (const [id, a] of Object.entries(ACTIONS)) {
-    assert.ok(["read", "change"].includes(a.risk) && ["app", "env", "company"].includes(a.scope) && a.title, id);
+    assert.ok(["read", "change", "part"].includes(a.risk) && ["app", "env", "company"].includes(a.scope) && a.title, id);
+    if (a.steps) { assert.ok(a.risk === "change" && a.prepare && a.says && a.parts.every((x) => ACTIONS[x].risk === "part"), id); continue; }
     assert.ok(SERVICES[a.url.split(":")[0]], id);
-    if (a.risk === "read") assert.equal(a.method, "GET", id); else assert.ok(a.method !== "GET" && a.check && a.says, id);
+    if (a.risk === "read") assert.equal(a.method, "GET", id); else if (a.risk === "change") assert.ok(a.method !== "GET" && a.check && a.says, id);
     if (a.scope !== "company") assert.match(a.url + (a.query ? a.query({ app: "{app}" }).projectId ?? "" : ""), /\{(app|sub)\}/, id);
   }
   for (const u of Object.values(SERVICES)) assert.match(u, /^https:\/\/[a-z0-9.-]+\.mendix\.com\//);
-  assert.equal(Object.values(ACTIONS).some((a) => a.risk === "change"), false, "3.1.0 only looks");
+  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy"]);
 });
 
 test("the app is the one the checkout belongs to; settings that disagree, or no app at all, stop everything", async () => {
@@ -177,7 +178,7 @@ test("a changed, old, edited or swapped plan is refused and nothing is sent", as
   // how things are has moved since it was shown
   const a = await c.plan("scale", { to: "2" }, "Acceptance");
   const ka = P.giveKey(ws, a.code);
-  reply = (q, r, json) => q.url.endsWith("/environments") && (json({ Environments: [{ id: "e9", name: "Acceptance", isProduction: true }] }), true);
+  reply = (q, r, json) => q.url.endsWith("/environments?expand=package") && (json({ Environments: [{ id: "e9", name: "Acceptance", isProduction: true }] }), true);
   await assert.rejects(conn(ws).run(a.code, ka), (e) => e.code === "CHANGED");
   reply = null;
   // edited on disk
@@ -237,7 +238,7 @@ test("access: what works, what is refused, what isn't there, what can't be told,
   assert.ok(seen.every((x) => x.method === "GET"));
   const { code, out } = await cli(["access"], ws, ACTIONS);
   assert.equal(code, 0);
-  for (const w of [/Mendix refuses:\n.*Deployment packages: Mendix doesn't allow it for a free app/, /Whether the token may make changes/, /none yet\. It only looks/, /not: manage backups/]) assert.match(out, w);
+  for (const w of [/Mendix refuses:\n.*Deployment packages: Mendix doesn't allow it for a free app/, /Whether the token may make changes/, /Changes this suite can make: Build a package; Deploy a build/, /not: manage backups/]) assert.match(out, w);
   assert.ok(!out.includes(TOKEN));
 });
 

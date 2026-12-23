@@ -8,7 +8,7 @@ scopes can't be changed afterwards: a missing one means a new token (`token stor
 | Looking (portal-access, check-logs, release-runbook, deployment-summary, cloud-dev-proof) | `mx:deployment:read` `mx:app:metadata:read` `mx:app:roles:read` `mx:modelrepository:repo:read` `mx:webhook:read` `mx:epics:read` `mx:feedback:read` `mx:audit-logging:read` `mx:datahub:services:read` |
 | marketplace-update | `mx:marketplace-content:read` |
 | Git, for the app's repository | `mx:modelrepository:repo:read` `mx:modelrepository:repo:write` |
-| Deploying (planned) | `mx:deployment:write` `mx:build:read` `mx:build:write` `mx:modelrepository:write` `mx:pipelines:read` `mx:pipelines:write` |
+| Deploying (cloud-deploy) | `mx:deployment:write` `mx:build:read` `mx:build:write` `mx:modelrepository:write` |
 | Settings, backups (planned) | `mx:deployment:write` `mx:webhook:write` |
 | Team and project (planned) | `mx:app:write` `mx:app:team:write` `mx:app:create` `mx:app:delete` |
 | Feedback and stories (planned) | `mx:feedback:write` `mx:epics:write` |

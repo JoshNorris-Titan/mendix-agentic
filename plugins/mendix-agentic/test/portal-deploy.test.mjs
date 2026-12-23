@@ -1,0 +1,222 @@
+// SPB-266: building and deploying (lib/portal-deploy.mjs) against a stand-in for Mendix on this machine.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import * as P from "../lib/portal.mjs";
+import { older } from "../lib/portal-deploy.mjs";
+import { readSettings } from "../lib/settings.mjs";
+import { main } from "../skills/portal-access/scripts/portal.mjs";
+
+const APP = "11111111-2222-3333-4444-555555555555", TOKEN = "stand-in-token-123";
+const id = (n) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
+const OLD = id(1), NOW = id(2), NEXT = id(3), BUILT = id(4), DONE = id(6), BAD = id(5);
+const C1 = "a".repeat(40), C2 = "b".repeat(40), C3 = "abc".padEnd(40, "0");
+let server, root, m, seen = [], hook = null;
+
+// Mendix, as far as these changes see it
+function mendix() {
+  const pk = (PackageId, Version, day, MendixVersion = "11.12.6", Status = "Succeeded") => ({ PackageId, Version, MendixVersion, Status, Creator: "Jo", CreationDate: Date.parse(day) });
+  const env = (n, name, prod, p) => ({ id: `e${n}`, name, isProduction: prod, state: "running", pkg: p, set: p, url: `https://${name}.test` });
+  return { license: "licensed", packages: [pk(OLD, "1.2.9.aaaa", "2026-12-01", "11.12.0"), pk(NOW, "1.2.10.bbbb", "2026-12-10"), pk(NEXT, "1.2.11.cccc", "2026-12-20"), pk(BAD, "1.2.8.dddd", "2026-12-19", "11.12.6", "Failed")],
+    envs: [env(1, "Acceptance", false, NEXT), env(2, "Production", true, NOW), env(3, "Development", false, NOW)], builds: {}, snaps: {}, log: "", waiting: false };
+}
+function answer(q, body, json, r) {
+  const u = new URL(q.url, "http://x"), p = u.pathname, M = q.method;
+  let g;
+  if (p === `/cloud4/apps/${APP}`) return json({ name: "My App", subdomain: "myapp", licenseType: m.license });
+  if (p === `/cloud4/apps/${APP}/environments`) return json({ Environments: m.envs.map((e) => { const k = m.packages.find((x) => x.PackageId === e.pkg); return { id: e.id, name: e.name, isProduction: e.isProduction, state: e.state, url: e.url, package: k && { id: k.PackageId, modelVersion: k.Version, runtimeVersion: k.MendixVersion, createdOn: new Date(k.CreationDate).toISOString() } }; }) });
+  if (p === `/repository/repositories/${APP}/branches/main`) return json({ name: "main", latestCommit: { id: C1, message: "Newest\n\nmore", author: { name: "Jo" }, date: "2026-12-22T10:00:00Z" } });
+  if (p === `/repository/repositories/${APP}/branches/main/commits`) return u.searchParams.get("cursor") ? json({ items: [{ id: C3, message: "third", author: { name: "Jo" }, date: "2026-12-20T10:00:00Z" }], cursors: {} })
+    : json({ items: [C1, C2].map((c) => ({ id: c, message: c === C1 ? "Newest\n\nmore" : "m", author: { name: "Jo" }, date: "2026-12-22T10:00:00Z" })), cursors: { next: "n1" } });
+  if (/^\/repository\//.test(p)) return json({ errorCode: "RS400" }, 400);
+  if (p === "/deploy1/apps/myapp/packages" && M === "GET") return m.license === "free" ? json({ errorCode: "SANDBOX_NOT_ALLOWED" }, 403) : json(m.packages);
+  if (p === "/deploy1/apps/myapp/packages") { m.builds[BUILT] = { looks: 0, ...body }; return json({ PackageId: BUILT }); }
+  if ((g = p.match(/^\/deploy1\/apps\/myapp\/packages\/(.+)$/))) { const b = m.builds[g[1]]; return json({ PackageId: b.looks >= 2 ? DONE : "", Version: `${b.Version}.${b.Revision.slice(0, 8)}`, Status: ["Queued", "Building", m.buildEnds ?? "Succeeded"][Math.min(b.looks++, 2)] }); }
+  if ((g = p.match(/^\/deploy2\/apps\/[^/]+\/environments\/(e\d)\/snapshots(?:\/(.+))?$/))) {
+    if (M === "POST") { m.snaps.s1 = 0; return json({ snapshot_id: "s1", state: "queued" }); }
+    return json({ snapshot_id: g[2], state: ["queued", "running", m.backupEnds ?? "completed"][Math.min(m.snaps[g[2]]++, 2)], status_message: m.backupEnds ? "disk full" : null });
+  }
+  if ((g = p.match(/^\/deploy1\/apps\/myapp\/environments\/([^/]+)(?:\/(.+))?$/))) {
+    const e = m.envs.find((x) => x.name === g[1]), v = m.packages.find((x) => x.PackageId === e.pkg);
+    if (!g[2]) return json({ Status: e.state === "running" ? "Running" : "Stopped", ModelVersion: v?.Version });
+    if (g[2] === "settings") return json({ Constants: [{ Name: "Mod.Url", Value: "secret-a", DeployedValue: m.waiting ? "secret-b" : "secret-a" }], ScheduledEvents: [] });
+    if (g[2] === "transport") { e.set = body.PackageId; return json({}); }
+    if (g[2] === "stop") { e.state = "stopped"; return json({}); }
+    if (g[2] === "start") { e.pkg = e.set; e.job = 0; if (!m.startFails) e.state = "running"; return json({ JobId: "j1" }); }
+    if (g[2] === "start/j1") return m.startFails && e.job++ > 0 ? json({ errorCode: m.startFails, errorMessage: "Cannot start app. Startup action failed." }, 500) : json({ Status: m.startFails ? "Starting" : "Started" });
+    if (/^logs\//.test(g[2])) return json({ DownloadUrl: `${process.env.MENDIX_PORTAL_TEST}/s3/log?sig=1` });
+  }
+  if (p === "/s3/log") { r.writeHead(206); return r.end(m.log); }
+  json({}, 404);
+}
+before(async () => {
+  server = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => {
+    seen.push({ method: q.method, url: q.url, auth: q.headers.authorization, body: b });
+    const json = (x, s = 200) => { r.writeHead(s, { "content-type": "application/json" }); r.end(JSON.stringify(x)); };
+    if (hook?.(q, json, r)) return;
+    answer(q, b ? JSON.parse(b) : null, json, r);
+  }); });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
+  delete process.env.MENDIX_AUTONOMOUS_RUN;
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "portal-deploy-"));
+});
+after(() => { server.close(); server.closeAllConnections(); fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
+beforeEach(() => { m = mendix(); seen = []; hook = null; });
+
+let n = 0;
+function workspace() {
+  const ws = path.join(root, `w${n++}`), co = path.join(ws, "main");
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true }); fs.mkdirSync(co);
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{}");
+  execFileSync("git", ["init", "-q", co]); execFileSync("git", ["-C", co, "remote", "add", "origin", `https://git.api.mendix.com/${APP}.git`]);
+  return ws;
+}
+const conn = (ws) => P.open({ workspace: ws, project: readSettings(ws), token: TOKEN, pauseMs: 2 });
+const sent = () => seen.filter((x) => x.method !== "GET").map((x) => x.url.split("/").at(-1));
+async function go(action, args, env, before = () => {}) {
+  const ws = workspace(), c = conn(ws), { code, plan } = await c.plan(action, args, env);
+  assert.deepEqual(sent(), [], "planning only looks");
+  await before();
+  const r = await c.run(code, P.giveKey(ws, code));
+  return { ws, plan, ...r.seen, log: fs.readFileSync(path.join(P.portalDir(ws), "changes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) };
+}
+const env = (name) => m.envs.find((e) => e.name === name);
+
+test("Production: asked for, a finished backup first, then copy, stop, start and a look", async () => {
+  const r = await go("deploy", { package: "1.2.11.cccc" }, "Production");
+  assert.match(r.plan.why, /changes Production/);
+  for (const w of [/Deploy 1\.2\.11\.cccc/, /Running now: 1\.2\.10\.bbbb/, /Also runs this build: Acceptance/, /A backup is made first/, /offline while it stops and starts/]) assert.ok(r.plan.says.some((s) => w.test(s)), w);
+  assert.equal(r.ok, true, r.line);
+  assert.deepEqual(sent(), ["snapshots", "transport", "stop", "start"]);
+  assert.equal(JSON.parse(seen.find((x) => /transport$/.test(x.url)).body).PackageId, NEXT);
+  assert.equal(JSON.parse(seen.find((x) => /start$/.test(x.url)).body).AutoSyncDb, true);
+  assert.ok(seen.findIndex((x) => x.url.endsWith("/transport")) > seen.findLastIndex((x) => /snapshots\/s1$/.test(x.url)));
+  assert.match(r.line, /Production is running 1\.2\.11\.cccc.*before it was 1\.2\.10\.bbbb/);
+  assert.deepEqual(r.log.filter((l) => l.step && l.result === "done").map((l) => l.step), ["Back up", "Copy the build", "Stop the app", "Start the app", "Check"]);
+});
+
+test("no finished backup, no deploy", async () => {
+  m.backupEnds = "failed";
+  const r = await go("deploy", { package: NEXT }, "Production");
+  assert.equal(r.ok, false); assert.match(r.line, /backup failed: disk full[\s\S]*Nothing was deployed/);
+  assert.deepEqual(sent(), ["snapshots"]);
+  m = mendix(); seen = []; hook = (q, json) => q.method === "POST" && /snapshots$/.test(q.url) && (json({ errorCode: "NO_ACCESS" }, 403), true);
+  assert.match((await go("deploy", { package: NEXT }, "Production")).line, /403[\s\S]*Nothing was deployed/);
+  assert.deepEqual(sent(), ["snapshots"]);
+  // somebody else deployed while it ran
+  m = mendix(); seen = []; hook = (q) => { if (/snapshots\/s1$/.test(q.url)) env("Production").pkg = OLD; };
+  assert.match((await go("deploy", { package: NEXT }, "Production")).line, /changed while the backup ran[\s\S]*Nothing was deployed/);
+  assert.deepEqual(sent(), ["snapshots"]);
+});
+
+test("another environment: no box and no backup; a stopped one is only started", async () => {
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.equal(r.plan.why, null); assert.equal(r.ok, true, r.line); assert.deepEqual(sent(), ["transport", "stop", "start"]);
+  m = mendix(); seen = []; env("Development").state = "stopped"; m.waiting = true;
+  const s = await go("deploy", { package: NOW }, "Development");
+  assert.equal(s.ok, true, s.line); assert.deepEqual(sent(), ["transport", "start"]);
+  assert.ok(s.plan.says.some((x) => /the same build; the app is stopped, and this starts it/.test(x)));
+  assert.ok(s.plan.says.some((x) => /waiting settings take effect: Mod\.Url/.test(x)));
+  assert.ok(!JSON.stringify(s.plan).includes("secret-"));
+});
+
+test("a failed start: why, the log lines, how to go back, and that data stays changed", async () => {
+  m.startFails = "STARTUP_ACTION_FAILED";
+  const at = (d) => new Date(Date.now() + d).toISOString().replace("Z", "000");
+  m.log = `${at(-3600000)} [APP/PROC/WEB/0]   ERROR - Core: from before\n${at(500)} [APP/PROC/WEB/0]   INFO - Core: fine\n${at(1000)} [APP/PROC/WEB/0]   ERROR - Core: After startup failed Password=hunter2\njava.lang.Boom: no\n`;
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.equal(r.ok, false);
+  for (const w of [/STARTUP_ACTION_FAILED/, /Development is stopped now/, /After startup failed Password=\(hidden\)/, /java\.lang\.Boom: no/, new RegExp(`plan deploy --env "Development" --package ${NOW}`), /doesn't undo changes to the data/]) assert.match(r.line, w);
+  assert.doesNotMatch(r.line, /from before|hunter2/);
+  assert.equal(seen.find((x) => x.url.startsWith("/s3/")).auth, undefined);
+  // and back
+  m.startFails = null; seen = [];
+  const b = await go("deploy", { package: NOW }, "Development");
+  assert.equal(b.ok, true, b.line); assert.deepEqual(sent(), ["transport", "start"]);
+});
+
+test("an older build says what going back doesn't do, also about an older Mendix version", async () => {
+  const { plan } = await conn(workspace()).plan("deploy", { package: OLD }, "Production");
+  assert.ok(plan.says.some((s) => /older build back\. It doesn't undo changes to the data/.test(s)));
+  assert.ok(plan.says.some((s) => /older Mendix version \(11\.12\.0\)/.test(s)));
+  assert.deepEqual([older("11.9.0", "11.12.0"), older("11.12.0", "11.12.0"), older("12.0.0", "11.12.0")], [true, false, false]);
+});
+
+test("cut off or refused halfway: what finished, how the environment is now, and nothing sent twice", async () => {
+  const cut = (re) => (q) => q.method === "POST" && re.test(q.url) && (q.socket.destroy(), true);
+  for (const [re, word, last] of [[/transport$/, /may or may not have been copied/, "transport"], [/stop$/, /may not have stopped/, "stop"], [/start$/, /was copied and the app was stopped[\s\S]*Development is stopped now/, "start"]]) {
+    m = mendix(); seen = []; hook = cut(re);
+    const r = await go("deploy", { package: NEXT }, "Development");
+    assert.equal(r.ok, false); assert.match(r.line, word); assert.match(r.line, /To put the previous build back/);
+    assert.equal(sent().at(-1), last); assert.equal(sent().filter((x) => x === last).length, 1);
+  }
+  m = mendix(); seen = []; hook = (q, json) => /transport$/.test(q.url) && (json({ errorCode: "TRANSPORT_NOT_ALLOWED" }, 403), true);
+  assert.match((await go("deploy", { package: NEXT }, "Development")).line, /TRANSPORT_NOT_ALLOWED[\s\S]*wasn't copied and the app wasn't stopped/);
+  assert.deepEqual(sent(), ["transport"]);
+});
+
+test("a look that fails is tried again; a build Mendix still unpacks is copied a moment later", async () => {
+  let looks = 0, copies = 0;
+  hook = (q, json) => (/start\/j1$/.test(q.url) && looks++ < 2 ? (json({}, 502), true) : /transport$/.test(q.url) && copies++ < 2 ? (json({}, 503), true) : false);
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.equal(r.ok, true, r.line); assert.equal(copies, 3); assert.equal(sent().filter((x) => x === "start").length, 1);
+});
+
+test("what can't be deployed is refused while planning, before anything is sent", async () => {
+  const c = conn(workspace()), no = (a, e, w) => assert.rejects(c.plan("deploy", a, e), (x) => x instanceof P.Refused && w.test(x.message));
+  await no({ package: id(9) }, "Development", /has no package/);
+  await no({ package: BAD }, "Development", /isn't ready: Mendix calls it "Failed"/);
+  await no({}, "Development", /needs package/);
+  await no({ package: "../x" }, "Development", /not a value/);
+  await no({ package: NEXT }, undefined, /needs --env/);
+  env("Development").state = "starting";
+  await assert.rejects(conn(workspace()).plan("deploy", { package: NEXT }, "Development"), /is "starting" now/);
+  for (const x of ["stop", "start", "transport", "backup-start"]) { await assert.rejects(c.plan(x, {}, "Development"), P.Refused); await assert.rejects(c.read(x, {}, "Development"), P.Refused); }
+  assert.deepEqual(sent(), []);
+});
+
+test("a build: from a commit that is on Mendix's server, under the next version", async () => {
+  const r = await go("build", {});
+  assert.equal(r.plan.why, null); assert.match(r.plan.says[0], /version 1\.2\.12 from commit aaaaaaaa on main: "Newest"/); assert.ok(r.plan.says.includes("Nothing is deployed by this"));
+  assert.equal(r.ok, true, r.line); assert.match(r.line, new RegExp(`Built 1\\.2\\.12\\.aaaaaaaa \\(package ${DONE}\\).*isn't on any environment`));
+  assert.deepEqual(JSON.parse(seen.find((x) => x.method === "POST").body), { Branch: "main", Revision: C1, Version: "1.2.12", Description: "Built by Claude" });
+  seen = [];
+  assert.equal((await go("build", { commit: "abc0000", version: "2.0.0" })).plan.args.commit, C3);   // on the second page
+  const c = conn(workspace());
+  await assert.rejects(c.plan("build", { commit: "fffffff" }), (e) => e instanceof P.Refused && /isn't on branch "main" on Mendix's server.*push it first/.test(e.message));
+  await assert.rejects(c.plan("build", { branch: "nope" }), /no branch "nope"/);
+  await assert.rejects(c.plan("build", { version: "1.2" }), P.Refused);
+});
+
+test("a failed, refused or cut-off build is said as it is", async () => {
+  m.buildEnds = "Failed";
+  assert.match((await go("build", {})).line, /couldn't build it/);
+  for (const [f, w] of [[(q, json) => json({ errorCode: "INVALID_VERSION" }, 400), /INVALID_VERSION[\s\S]*Nothing was built/], [(q) => q.socket.destroy(), /may or may not have started/]]) {
+    m = mendix(); seen = []; hook = (q, json) => q.method === "POST" && (f(q, json), true);
+    const r = await go("build", {}); assert.equal(r.ok, false); assert.match(r.line, w); assert.equal(sent().length, 1);
+  }
+});
+
+test("a free app: building is deploying, and deploy says so", async () => {
+  m.license = "free"; m.envs = [{ ...m.envs[2], name: "Sandbox" }];
+  await assert.rejects(conn(workspace()).plan("deploy", { package: NEXT }, "Sandbox"), /free app.*Use build/);
+  const r = await go("build", { commit: C2 });
+  assert.equal(r.plan.where, "My App, Sandbox"); assert.ok(r.plan.says.some((s) => /replaces what is running.*doesn't undo changes to the data/.test(s)));
+  assert.equal(r.ok, true, r.line); assert.match(r.line, /Built 1\.0\.0\.bbbbbbbb.*deployed it as part of the build/);
+  m.envs[0].isProduction = true;
+  assert.match((await conn(workspace()).plan("build", {})).plan.why, /changes Production/);
+});
+
+test("last: how far the newest change got, also when it was cut off", async () => {
+  const cli = async (ws) => { const out = [], l = console.log, d = process.env.CLAUDE_PROJECT_DIR; console.log = (s = "") => out.push(s); process.env.CLAUDE_PROJECT_DIR = ws; try { return [await main(["last"]), out.join("\n")]; } finally { console.log = l; d === undefined ? delete process.env.CLAUDE_PROJECT_DIR : (process.env.CLAUDE_PROJECT_DIR = d); } };
+  const r = await go("deploy", { package: NEXT }, "Development"), f = path.join(P.portalDir(r.ws), "changes.jsonl");
+  assert.match((await cli(r.ws))[1], /Deploy 1\.2\.11[\s\S]*Stop the app: done[\s\S]*Development is running/);
+  fs.writeFileSync(f, fs.readFileSync(f, "utf8").split("\n").slice(0, 5).join("\n") + "\n");
+  assert.match((await cli(r.ws))[1], /cut off\. Look at the environment/);
+  assert.deepEqual(await cli(workspace()), [0, "No change has been made from this project yet."]);
+});

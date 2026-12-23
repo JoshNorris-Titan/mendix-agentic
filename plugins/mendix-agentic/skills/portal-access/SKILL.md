@@ -9,7 +9,7 @@ One token, one connection. Josh's personal access token is kept encrypted for hi
 the machine uses it. Everything goes through `lib/portal.mjs` (this skill) or the read-only `lib/mendix-cloud.mjs`
 (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`).
 
-**This version only looks.** The rules for changes below are in force, but no change is on the list yet.
+**What it can change so far:** building and deploying, by the `cloud-deploy` skill. Anything else in the Portal is still Josh's to do there.
 
 `<portal>` below is `node "${CLAUDE_PLUGIN_ROOT}/skills/portal-access/scripts/portal.mjs"`, run from the workspace.
 
@@ -51,7 +51,8 @@ Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/g
    Other changes run without a box, but only when he asked for them.
 5. **A hands-off run and a subagent only look.**
 6. **Look afterwards.** `run` reads the result back. `NOT CONFIRMED` or "may or may not have happened" is reported as that, and
-   you look before anything is tried again. Changes are noted in `.claude/state/portal/changes.jsonl`.
+   you look before anything is tried again. Changes are noted in `.claude/state/portal/changes.jsonl`;
+   `<portal> last` shows how far the newest one got.
 
 ## Checks
 
