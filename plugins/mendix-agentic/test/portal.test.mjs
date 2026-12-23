@@ -37,7 +37,7 @@ before(async () => {
       if (q.url === `/cloud4/apps/${APP}`) return json({ name: "My App", subdomain: "myapp" });
       if (q.url === `/cloud4/apps/${APP}/environments`) return json({ scale, Environments: [{ id: "e1", name: renamed ?? "Acceptance", isProduction: false, state: "Running" }, { id: "e2", name: "Production", isProduction: true, state: "Running" }] });
       if (/\/scale$/.test(q.url)) { scale = JSON.parse(b).Instances; return json({}); }
-      if (/\/settings$/.test(q.url)) return json({ Constants: [{ Name: "Mail.Key", Value: "hunter2" }] });
+      if (/\/settings$/.test(q.url)) return json({ Constants: [{ Name: "Mail.Key", Value: "hunter2", DeployedValue: "hunter2-live", Hook: "https://u:hunter2@h.test/x?code=hunter2" }] });
       if (/\/permissions$/.test(q.url)) return json({ permissions: [{ canAccessAPI: "true", canDeployApp: "true", canManageBackups: "false", canViewLogs: "true", canManagePrivileges: "false", canViewAlerts: "false", member: { userId: "Me@x.test" } }] });
       if (/\/certificates/.test(q.url)) return json({ e: "no" }, 403);
       if (/\/packages$/.test(q.url)) return json({ errorCode: "SANDBOX_NOT_ALLOWED" }, 403);
@@ -162,6 +162,7 @@ test("a change: planned, shown in the box, made once, read back and noted", asyn
   const { seen: s } = await c.run(code, h.key);
   assert.deepEqual(s, { ok: true, line: "It now has 3." });
   assert.deepEqual(changes().map((x) => [x.method, x.url, x.body]), [["PUT", "/deploy1/apps/myapp/environments/Production/scale", '{"Instances":3}']]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(P.portalDir(ws), "changes.jsonl"), "utf8").split("\n")[0]).needsYes, plan.why);
   // used: neither the guard nor the connection takes it again
   assert.equal((await hook(runCmd(code), ws)).decision, "deny");
   await assert.rejects(c.run(code, h.key), (e) => e.code === "NO-PLAN");
@@ -210,8 +211,8 @@ test("the guard refuses a hands-off run, a subagent, another project, and anythi
   assert.match(await denied(runCmd(code), { env: { MENDIX_AUTONOMOUS_RUN: "T-1" } }), /hands-off/);
   assert.match(await denied(runCmd(code), { event: { agent_id: "a1", agent_type: "claude" } }), /subagent/);
   assert.match(await denied(`cd "${ws}" && ${runCmd(code)}`, {}, workspace()), /another project/);
-  for (const cmd of [`${runCmd(code)} && echo x`, `echo x; ${runCmd(code)}`, `${runCmd(code)} | tee x`, `node "${CLI}" run $(cat x)`, `node "${CLI}" run`, `node "${CLI}" run ${code} --to 9`, `X=1 ${runCmd(code)}`, `${runCmd(code)} ${"0".repeat(32)}`]) await denied(cmd);
-  for (const cmd of [`grep -n run "${CLI}"`, `node "${CLI}" access`, `node "${CLI}" plan scale --to 2`, `P=x; node "$P" run ${code}`, "node tools/portal.mjs run dev", "node --test test/portal.mjs run"]) { const h = await hook(cmd, ws); assert.deepEqual([h.decision, h.key], [null, null], cmd); }
+  for (const cmd of [`${runCmd(code)} && echo x`, `${runCmd(code)} | tee x`, `node "${CLI}" run $(cat x)`, `node "${CLI}" run`, `node "${CLI}" run ${code} --to 9`, `${runCmd(code)} ${"0".repeat(32)}`]) await denied(cmd);
+  for (const cmd of [`grep -n run "${CLI}"`, `node "${CLI}" access`, `node "${CLI}" plan scale --to 2`, `P=x; node "$P" run ${code}`, `echo x; ${runCmd(code)}`, `X=1 ${runCmd(code)}`, `git commit -m 'say ${runCmd(code)}'`, `grep -rn "node .*portal-access/scripts/portal.mjs run" docs`, "node ".repeat(20000), `node${" ".repeat(60000)}`, "node tools/portal.mjs run dev", "node --test test/portal.mjs run"]) { const h = await hook(cmd, ws); assert.deepEqual([h.decision, h.key], [null, null], cmd); }
   await assert.rejects(conn(ws, { env: { MENDIX_AUTONOMOUS_RUN: "T-1" } }).plan("scale", { to: "2" }, "Acceptance"), (e) => e.code === "HANDS-OFF");
   await assert.rejects(conn(ws, { env: { MENDIX_AUTONOMOUS_RUN: "T-1" } }).run(code), (e) => e.code === "HANDS-OFF");
   assert.equal(changes().length, 0);
@@ -240,6 +241,14 @@ test("access: what works, what is refused, what isn't there, what can't be told,
   assert.ok(!out.includes(TOKEN));
 });
 
+test("a lookup that fails before sending says nothing was changed; a yes to either of two boxes counts", async () => {
+  const ws = workspace(), { code } = await conn(ws).plan("scale", { to: "2" }, "Production"), k = P.giveKey(ws, code);
+  P.giveKey(ws, code);
+  reply = (q) => (q.socket.destroy(), true);
+  await assert.rejects(conn(ws).run(code, k), /no answer from Mendix.*Nothing was sent, so nothing was changed/);
+  assert.equal(changes().length, 0);
+});
+
 test("a page instead of data, or a right Mendix left out, is unknown", async () => {
   const ws = workspace();
   reply = (q, r, json) => (/\/members$/.test(q.url) ? (r.writeHead(200, { "content-type": "text/html" }), r.end("<html>Sign in</html>"), true) : /\/permissions$/.test(q.url) ? (json({ permissions: [{ canDeployApp: "true", member: { userId: "me@x.test" } }] }), true) : false);
@@ -254,6 +263,7 @@ test("a page instead of data, or a right Mendix left out, is unknown", async () 
 test("read hides values that may be secret", async () => {
   const { out } = await cli(["read", "settings", "--env", "Acceptance"], workspace());
   assert.match(out, /Mail\.Key/); assert.match(out, /\(hidden\)/); assert.doesNotMatch(out, /hunter2/);
+  assert.deepEqual(hide({ privateKey: "k", ConnectionString: "c", Url: "https://h.test/a?b=1" }), { privateKey: "(hidden)", ConnectionString: "(hidden)", Url: "https://h.test/a?(hidden)" });
   assert.deepEqual(hide({ a: [{ ApiKey: "x", Password: "", Name: "n" }] }), { a: [{ ApiKey: "(hidden)", Password: "", Name: "n" }] });
 });
 

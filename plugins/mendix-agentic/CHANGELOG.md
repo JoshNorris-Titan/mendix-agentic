@@ -16,7 +16,7 @@ that is there now. Keep the Windows setting `MENDIX_PAT` until every project on 
   then made exactly as shown, once. Production, the whole company, lost data and people's access wait for Josh's yes in a permission box Claude can't answer.
   A hands-off run and a subagent only look.
 - **The rule "never ask Josh for a token that can deploy" is gone** (`release-runbook`, `check-logs`); those skills still only look,
-  and now refuse `--app` or `--subdomain` for another app than the checkout's. A project with no `cloud.appId` is read by its checkout's own app.
+  and now refuse `--app` or `--subdomain` for another app than the project's own, and settings that name another app than the checkout's. A project with no `cloud.appId` is read by its checkout's own app.
 
 ## 3.0.1 (2026-12-22)
 

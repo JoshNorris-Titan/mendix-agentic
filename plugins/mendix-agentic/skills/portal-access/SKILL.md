@@ -47,7 +47,7 @@ Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/g
 3. **Show, then do.** `<portal> plan <action> ...` prints the exact change and a code. Tell Josh what it says. `<portal> run <code>`,
    as a command on its own, makes exactly that. A plan works once and lasts two hours.
 4. **Josh's yes, in the permission box,** for every change to Production or the whole company, anything that destroys data and any change to
-   people's access. The box shows the change; only he answers it. If he declines, stop and ask what he wants instead; never plan it again to try once more.
+   people's access. The box shows the change; only he answers it. Never make a key or a request yourself to get round it. If he declines, stop and ask what he wants instead; never plan it again to try once more.
    Other changes run without a box, but only when he asked for them.
 5. **A hands-off run and a subagent only look.**
 6. **Look afterwards.** `run` reads the result back. `NOT CONFIRMED` or "may or may not have happened" is reported as that, and

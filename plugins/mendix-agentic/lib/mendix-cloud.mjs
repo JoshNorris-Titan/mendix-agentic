@@ -84,31 +84,39 @@ export function settingsAppId(workspace, project) {
   }
   return null;
 }
-const otherApp = (asked, mine) => { const e = new Error(`REFUSED: ${asked} is not this project's app (${mine}), so nothing was sent. Read another project's app from that project.`); e.code = "NO-APP"; return e; };
-/** The project's app ID: explicit override, else the settings', else the checkout's; null if none. An override for another
- *  app than the checkout's is refused (code "NO-APP"). */
+const refused = (m) => { const e = new Error(`REFUSED: ${m}`); e.code = "NO-APP"; return e; };
+const otherApp = (asked, mine) => refused(`${asked} is not this project's app (${mine}). Read another project's app from that project.`);
+/** The project's app ID: the checkout's, else the settings'; null if neither says. An `override` for another app, and
+ *  settings that disagree with the checkout, are refused (code "NO-APP"); it is used only where the project says nothing. */
 export function findProjectId(workspace, project, override) {
-  const mine = checkoutApp(project);
-  const asked = typeof override === "string" ? override : settingsAppId(workspace, project);
-  if (asked && mine && asked.toLowerCase() !== mine) throw otherApp(asked, mine);
-  return asked ?? mine;
+  const checkout = checkoutApp(project), set = settingsAppId(workspace, project);
+  if (checkout && set && set.toLowerCase() !== checkout) throw refused(`the project's settings name the app ${set}, but its checkout belongs to ${checkout}. Put the settings right first.`);
+  const mine = checkout ?? set, asked = typeof override === "string" ? override : null;
+  if (asked && mine && asked.toLowerCase() !== mine.toLowerCase()) throw otherApp(asked, mine);
+  return mine ?? asked;
 }
 
 /**
- * The v1 app id (subdomain): explicit override, else cloud.subdomain, else looked up from the project ID.
- * Throws an Error with code "NO-APP" when there is nothing to go on.
+ * The v1 app id (subdomain) of the project's app. With an app ID it is looked up, and a `subdomain` given or in the settings
+ * must be that one; without, it is the settings', else the one given. Error code "NO-APP": nothing to go on, or another app.
  */
 export async function resolveSubdomain(client, workspace, project, { subdomain, app } = {}) {
-  if (typeof subdomain === "string") {
-    const mine = project?.cloud?.subdomain ?? (checkoutApp(project) ? (await client.get(`${client.v4}/apps/${checkoutApp(project)}`))?.subdomain : null);
-    if (mine && mine.toLowerCase() !== subdomain.toLowerCase()) throw otherApp(subdomain, mine);
-    return subdomain;
-  }
-  if (project && project.cloud && project.cloud.subdomain) return project.cloud.subdomain;
-  const noApp = (msg) => { const e = new Error(msg); e.code = "NO-APP"; return e; };
+  const asked = typeof subdomain === "string" ? subdomain : null, set = project?.cloud?.subdomain ?? null;
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
   const id = findProjectId(workspace, project, app);
-  if (!id) throw noApp("NO-APP: pass --subdomain <app subdomain> or --app <project ID>, or fill cloud.appId in .claude/mendix-project.json.");
-  const a = await client.get(`${client.v4}/apps/${encodeURIComponent(id)}`);
-  if (!a || !a.subdomain) throw noApp("NO-APP: the Deploy API returned no subdomain for that project ID.");
-  return a.subdomain;
+  let mine = null;
+  if (id) {
+    try { mine = (await client.get(`${client.v4}/apps/${encodeURIComponent(id)}`))?.subdomain ?? null; }
+    catch (e) { if (!set || e.code === "NO-TOKEN" || e.status === 401) throw e; }   // the settings' own still does, as before
+    if (mine && set && !same(set, mine)) throw refused(`the project's settings name ${set}, but its app is ${mine}. Put cloud.subdomain right first.`);
+  }
+  mine ??= set;
+  if (mine && asked && !same(asked, mine)) throw otherApp(asked, mine);
+  if (mine ?? asked) return mine ?? asked;
+  throw noApp(id);
+}
+function noApp(id) {
+  const e = new Error(id ? "NO-APP: the Deploy API returned no subdomain for that project ID." : "NO-APP: pass --subdomain <app subdomain> or --app <project ID>, or fill cloud.appId in .claude/mendix-project.json.");
+  e.code = "NO-APP";
+  return e;
 }

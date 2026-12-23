@@ -12,6 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { decodeText } from "./settings.mjs";
 
 export const localDir = () => path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), ".local"), "mendix-agentic");
 export const tokenFile = () => path.join(localDir(), "mendix.token");
@@ -25,14 +26,17 @@ const powershell = (script, { input, env } = {}) => {
   if (r.error || r.status !== 0) throw new Error(`Windows could not encrypt or decrypt the token: ${(r.error?.message || r.stderr || "").split("\n")[0].trim()}`);
   return r.stdout.trim();
 };
-/** Encrypts `token` for this Windows user into `file`. The token goes in on stdin. */
+/** Encrypts `token` for this Windows user into `file`, once the new copy has been read back. The token goes in on stdin. */
 export function encryptTo(file, token) {
   if (process.platform !== "win32") throw new Error("the encrypted token store needs Windows");
   const enc = powershell("$t=[Console]::In.ReadToEnd().Trim();ConvertTo-SecureString $t -AsPlainText -Force|ConvertFrom-SecureString", { input: token });
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, enc);
-  fs.renameSync(tmp, file);
+  try {
+    fs.writeFileSync(tmp, enc);
+    if (decryptFrom(tmp) !== token) throw new Error("the encrypted copy doesn't read back, so nothing was stored; an earlier copy is untouched");
+    fs.renameSync(tmp, file);
+  } finally { fs.rmSync(tmp, { force: true }); }
 }
 /** The token in an encrypted file, or null when there is no such file. Throws when it can't be decrypted. */
 export function decryptFrom(file) {
@@ -43,8 +47,8 @@ export function decryptFrom(file) {
 /** The token in a text file: the file must hold the token and nothing else. */
 export function tokenInTextFile(file) {
   if (!file || !fs.existsSync(file)) throw new Error(`no such file: ${file}`);
-  const t = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "").trim();
-  if (!t || /\s/.test(t)) throw new Error("that file should hold the token and nothing else");
+  const t = decodeText(fs.readFileSync(file)).replace(/^\uFEFF/, "").trim();   // Notepad's UTF-16 too
+  if (!/^[\x21-\x7e]+$/.test(t)) throw new Error("that file should hold the token and nothing else");
   return t;
 }
 /** MENDIX_PAT in the Windows user environment, or null. */
@@ -59,13 +63,13 @@ const standIn = (env) => !!(env.MENDIX_CLOUD_V4 || env.MENDIX_CLOUD_V1 || env.ME
 
 const passedOver = (broken, t) => { if (broken) console.error("NOTE: the encrypted Mendix token can't be read, so MENDIX_PAT is used. Store it again: portal-access, token store."); return t; };
 /** The token to use, or null. An encrypted copy that can't be read is passed over only when another copy exists. */
-export function readToken(env = process.env) {
+export function readToken(env = process.env, { setting = windowsSetting } = {}) {
   const own = env === process.env && !standIn(env);
   let broken = null;
   if (own) { try { const t = decryptFrom(tokenFile()); if (t) return t; } catch (e) { broken = e; } }
   if (env.MENDIX_PAT && env.MENDIX_PAT.trim()) return passedOver(broken, env.MENDIX_PAT.trim());
-  const w = own ? windowsSetting() : null;
+  const w = own ? setting() : null;
   if (w) return passedOver(broken, w);
-  if (broken) throw broken;
+  if (broken) { const e = new Error(NO_TOKEN_MESSAGE.replace("no Mendix token is stored on this machine.", "the encrypted Mendix token on this machine can't be decrypted, so it has to be stored again.")); e.code = "NO-TOKEN"; throw e; }
   return null;
 }

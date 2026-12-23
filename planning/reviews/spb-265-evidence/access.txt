@@ -1,0 +1,178 @@
+=== Ameristar Orion X
+What your token can do in the Mendix Portal for Ameristar Orion X
+Environments: Sandbox (running)
+
+Works (tried just now):
+  - Project details and roles
+  - Team members
+  - The app's hosting
+  - Environments and what each runs
+  - Code repository
+  - Branches
+  - Webhooks
+  - App feedback
+  - Backup list
+  - Company audit log [whole company]
+  - Company Catalog [whole company]
+  - Marketplace [whole company]
+
+Mendix refuses:
+  - Deployment packages: Mendix doesn't allow it for a free app
+  - Constants, scheduled events and runtime settings: Mendix doesn't allow it for a free app
+  - Environment tags: Mendix doesn't allow it for a free app
+  - Logs: Mendix doesn't allow it for a free app
+  - Company certificates [whole company]: your account or the token isn't allowed
+
+Not there for this app:
+  - Mendix stories: Mendix has nothing here for this app
+  - Who may do what: Mendix has nothing here for this app
+
+Couldn't be checked by looking:
+  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.
+  - Mendix pipelines: they can only be asked about a run that exists.
+
+Changes this suite can make: none yet. It only looks.
+exit 0
+=== Purchasing
+What your token can do in the Mendix Portal for Purchasing
+Environments: Sandbox (running)
+
+Works (tried just now):
+  - Project details and roles
+  - Team members
+  - The app's hosting
+  - Environments and what each runs
+  - Code repository
+  - Branches
+  - Webhooks
+  - Mendix stories
+  - App feedback
+  - Backup list
+  - Company audit log [whole company]
+  - Company Catalog [whole company]
+  - Marketplace [whole company]
+
+Mendix refuses:
+  - Deployment packages: Mendix doesn't allow it for a free app
+  - Constants, scheduled events and runtime settings: Mendix doesn't allow it for a free app
+  - Environment tags: Mendix doesn't allow it for a free app
+  - Logs: Mendix doesn't allow it for a free app
+  - Company certificates [whole company]: your account or the token isn't allowed
+
+Not there for this app:
+  - Who may do what: Mendix has nothing here for this app
+
+Couldn't be checked by looking:
+  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.
+  - Mendix pipelines: they can only be asked about a run that exists.
+
+Changes this suite can make: none yet. It only looks.
+exit 0
+=== Talon Scheduler
+What your token can do in the Mendix Portal for Talon Scheduler
+Environments: Sandbox (running)
+
+Works (tried just now):
+  - Project details and roles
+  - Team members
+  - The app's hosting
+  - Environments and what each runs
+  - Code repository
+  - Branches
+  - Webhooks
+  - App feedback
+  - Backup list
+  - Company audit log [whole company]
+  - Company Catalog [whole company]
+  - Marketplace [whole company]
+
+Mendix refuses:
+  - Deployment packages: Mendix doesn't allow it for a free app
+  - Constants, scheduled events and runtime settings: Mendix doesn't allow it for a free app
+  - Environment tags: Mendix doesn't allow it for a free app
+  - Logs: Mendix doesn't allow it for a free app
+  - Company certificates [whole company]: your account or the token isn't allowed
+
+Not there for this app:
+  - Mendix stories: Mendix has nothing here for this app
+  - Who may do what: Mendix has nothing here for this app
+
+Couldn't be checked by looking:
+  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.
+  - Mendix pipelines: they can only be asked about a run that exists.
+
+Changes this suite can make: none yet. It only looks.
+exit 0
+=== Titan Time
+What your token can do in the Mendix Portal for Titan Time
+Environments: Acceptance (running), Development (running), Production (running, Production)
+
+Works (tried just now):
+  - Project details and roles
+  - Team members
+  - The app's hosting
+  - Environments and what each runs
+  - Code repository
+  - Branches
+  - Deployment packages
+  - Webhooks
+  - Mendix stories
+  - App feedback
+  - Constants, scheduled events and runtime settings
+  - Environment tags
+  - Logs
+  - Backup list
+  - Who may do what
+  - Company audit log [whole company]
+  - Company Catalog [whole company]
+  - Marketplace [whole company]
+
+Mendix refuses:
+  - Company certificates [whole company]: your account or the token isn't allowed
+
+Your rights per environment:
+  - Acceptance: use the token here, deploy, manage backups, read logs, change permissions (not: see alerts)
+  - Development: use the token here, deploy, manage backups, read logs, change permissions (not: see alerts)
+  - Production: use the token here, deploy, manage backups, read logs, change permissions, see alerts
+
+Couldn't be checked by looking:
+  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.
+  - Mendix pipelines: they can only be asked about a run that exists.
+
+Changes this suite can make: none yet. It only looks.
+exit 0
+=== WebCoQuote
+What your token can do in the Mendix Portal for Sales
+Environments: Sandbox (running)
+
+Works (tried just now):
+  - Project details and roles
+  - Team members
+  - The app's hosting
+  - Environments and what each runs
+  - Code repository
+  - Branches
+  - Webhooks
+  - Mendix stories
+  - App feedback
+  - Backup list
+  - Company audit log [whole company]
+  - Company Catalog [whole company]
+  - Marketplace [whole company]
+
+Mendix refuses:
+  - Deployment packages: Mendix doesn't allow it for a free app
+  - Constants, scheduled events and runtime settings: Mendix doesn't allow it for a free app
+  - Environment tags: Mendix doesn't allow it for a free app
+  - Logs: Mendix doesn't allow it for a free app
+  - Company certificates [whole company]: your account or the token isn't allowed
+
+Not there for this app:
+  - Who may do what: Mendix has nothing here for this app
+
+Couldn't be checked by looking:
+  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.
+  - Mendix pipelines: they can only be asked about a run that exists.
+
+Changes this suite can make: none yet. It only looks.
+exit 0

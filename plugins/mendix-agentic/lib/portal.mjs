@@ -11,7 +11,8 @@
 //     Code's own permission box (which shows the change and which Claude can't answer). Only a fingerprint of the key is
 //     on disk. A declined command never starts, so nobody ever holds its key; a command the guard never saw has none.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) only looks.
-// These stop mistakes. They are not a wall: the token itself works on every app Josh can open.
+// These stop mistakes. They are not a wall: the token itself works on every app Josh can open, and a program written to get
+// round them (one that makes its own key, or sends its own request) can.
 //
 // The token goes only to the services listed there, never along a redirect, and never into a message. Every change is
 // noted in .claude/state/portal/changes.jsonl.
@@ -186,10 +187,11 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   async function run(code, key) {
     mayChange();
     const p = takePlan(workspace, code, key, now());
-    const again = await work(p.action, p.args, p.env ?? undefined, p.at);
+    let again;
+    try { again = await work(p.action, p.args, p.env ?? undefined, p.at); } catch (e) { e.message += ". Nothing was sent, so nothing was changed; this go-ahead is used up, so plan it again."; throw e; }
     if (codeOf(again.p) !== code) refuse("the change is no longer the one that was shown, so it wasn't made. Plan it again and show the new one.", "CHANGED");
     const { a, v } = again;
-    const note = (o) => fs.appendFileSync(path.join(portalDir(workspace), "changes.jsonl"), `${JSON.stringify({ at: new Date(now()).toISOString(), code, action: p.action, where: p.where, says: p.says, asked: !!p.why, ...o })}\n`);
+    const note = (o) => fs.appendFileSync(path.join(portalDir(workspace), "changes.jsonl"), `${JSON.stringify({ at: new Date(now()).toISOString(), code, action: p.action, where: p.where, says: p.says, needsYes: p.why ?? false, ...o })}\n`);
     note({ result: "sending" });
     let answer;
     try { answer = await send(p.request, a.title); } catch (e) {
@@ -227,19 +229,19 @@ export function readPlan(workspace, code, now = Date.now()) {
   if (!(now - p.at >= 0 && now - p.at <= PLAN_TTL_MS)) refuse("that change was planned more than two hours ago. Plan it again, so it shows how things are now.", "TOO-OLD");
   return p;
 }
+const keysOf = (workspace, code) => { try { const k = JSON.parse(fs.readFileSync(keyFile(workspace, code), "utf8")); return Array.isArray(k) ? k : []; } catch { return []; } };
 /** A new one-time key for a planned change, for the guard to write into the command. Disk keeps its fingerprint only. */
 export function giveKey(workspace, code) {
   const key = crypto.randomBytes(16).toString("hex");
-  fs.writeFileSync(keyFile(workspace, code), JSON.stringify({ key: print(key) }));
+  // more than one: the same command may have gone to the box twice, and a yes to either counts
+  fs.writeFileSync(keyFile(workspace, code), JSON.stringify([...keysOf(workspace, code), print(key)].slice(-10)));
   return key;
 }
 // The plan, used up once its key fits, whatever happens next; a wrong or missing key uses up nothing, so it can't spoil a
 // box Josh still has open. The rename lets only one of two runs have it.
 function takePlan(workspace, code, key, now) {
   const p = readPlan(workspace, code, now);
-  let want = null;
-  try { want = JSON.parse(fs.readFileSync(keyFile(workspace, code), "utf8")).key; } catch { /* none */ }
-  if (!key || !want || print(key) !== want) refuse("this change has no go-ahead from the suite's guard. Run it as its own command, with the path written out and nothing else in it: node \"<portal.mjs>\" run <code>.", "NO-KEY");
+  if (!key || !keysOf(workspace, code).includes(print(key))) refuse("this change has no go-ahead from the suite's guard. Run it as its own command, with the path written out and nothing else in it: node \"<portal.mjs>\" run <code>.", "NO-KEY");
   const used = `${planFile(workspace, code)}.used`;
   try { fs.renameSync(planFile(workspace, code), used); fs.unlinkSync(used); fs.unlinkSync(keyFile(workspace, code)); } catch { refuse("that change has already been run.", "NO-PLAN"); }
   return p;

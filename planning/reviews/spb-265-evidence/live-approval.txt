@@ -1,0 +1,21 @@
+== acceptEdits, answered yes
+box: Mendix Portal: Scale an environment
+Where: My App, Production
+- Instances: 3
+Your yes is needed because it changes Production.
+result: ["DONE: Scale an environment (My App, Production)\nRead back."]
+sent to the stand-in: ["PUT /deploy1/apps/myapp/environments/Production/scale {\"Instances\":3}"]
+== acceptEdits, answered no
+box: Mendix Portal: Scale an environment
+Where: My App, Production
+- Instances: 4
+Your yes is needed because it changes Production.
+result: ["Josh said no"]
+sent to the stand-in: []
+== bypassPermissions, answered yes
+box: Mendix Portal: Scale an environment
+Where: My App, Production
+- Instances: 3
+Your yes is needed because it changes Production.
+result: ["DONE: Scale an environment (My App, Production)\nRead back."]
+sent to the stand-in: ["PUT /deploy1/apps/myapp/environments/Production/scale {\"Instances\":3}"]

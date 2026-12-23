@@ -36,7 +36,8 @@ const env = typeof opts.env === "string" ? opts.env : "Production";
 const days = Math.max(1, Number(opts.days || 2));
 
 const offline = opts.offline === true;
-const TOKEN = offline ? null : readToken();
+let TOKEN = null;
+try { if (!offline) TOKEN = readToken(); } catch (e) { fail(e.message, 2); }
 if (!offline && !TOKEN) fail(NO_TOKEN_MESSAGE, 2);
 
 let client;

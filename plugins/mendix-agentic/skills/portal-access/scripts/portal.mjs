@@ -33,7 +33,6 @@ function token(what, arg, opts) {
     const t = opts["from-setting"] ? windowsSetting() || process.env.MENDIX_PAT?.trim() : tokenInTextFile(arg);
     if (!t) throw new Refused("there is no MENDIX_PAT setting to take it from.");
     encryptTo(tokenFile(), t);
-    if (decryptFrom(tokenFile()) !== t) throw new Error("the encrypted copy doesn't read back; nothing else was changed.");
     say("Stored, encrypted for this Windows user. Every project on this machine uses it from suite 3.1.0 on.");
     return 0;
   }
@@ -124,8 +123,10 @@ function printAccess(name, r) {
 }
 
 // ---- reading: values that may be a secret are hidden ----
-const HIDE = /secret|password|passphrase|token|api_?key|credential|authorization|^value$|^defaultvalue$|downloadurl|^download_url$/i;
-export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, HIDE.test(k) && v !== null && v !== "" ? "(hidden)" : hide(v)])) : x);
+// Any ...Value (Value, DefaultValue, DeployedValue: a constant's), any key or connection string, and what follows ? in an address.
+const HIDE = /secret|password|passphrase|passwd|token|(api|private|access|secret|shared|signing|encryption)[_-]?key|connection[_-]?string|credential|authorization|value$|download[_-]?url/i;
+const bare = (v) => (typeof v === "string" ? v.replace(/(https?:\/\/)[^\s/@]*@/gi, "$1(hidden)@").replace(/(https?:\/\/[^\s?#]*)[?#]\S+/gi, "$1?(hidden)") : v);
+export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, HIDE.test(k) && v !== null && v !== "" ? "(hidden)" : hide(v)])) : bare(x));
 
 const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
 
@@ -169,7 +170,7 @@ export async function main(argv, { actions = ACTIONS } = {}) {
   } catch (e) {
     const refused = e instanceof Refused;
     console.error(e.code === "NO-TOKEN" ? e.message : `${refused ? "REFUSED" : "FAILED"}: ${e.message}`);
-    return refused ? 2 : 1;
+    return refused || e.code === "NO-TOKEN" ? 2 : 1;
   }
 }
 if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) process.exitCode = await main(process.argv.slice(2));

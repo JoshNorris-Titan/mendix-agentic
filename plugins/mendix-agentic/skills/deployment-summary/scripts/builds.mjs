@@ -21,7 +21,8 @@ const fail = (msg, code = 1) => { console.log(msg); process.exit(code); };
 const workspace = path.resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
 const project = projectSettings(workspace);
 
-const TOKEN = readToken();
+let TOKEN = null;
+try { TOKEN = readToken(); } catch (e) { fail(e.message, 2); }
 if (!TOKEN) fail(NO_TOKEN_MESSAGE, 2);
 
 try {

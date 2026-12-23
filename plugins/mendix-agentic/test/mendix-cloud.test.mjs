@@ -132,6 +132,16 @@ test("another project's app is refused before anything is sent; the checkout's o
     assert.equal(s.seen.length, 0);
     const sub = await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws, "--subdomain", "theirs"], env);
     assert.match(sub.out, /REFUSED: theirs is not/); assert.ok(s.seen.every((x) => !x.url.includes("theirs")));
+    // the settings alone name the app (a proof copy), or name another subdomain than the checkout's app has
+    const settings = (x) => fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(x));
+    settings({ cloud: { subdomain: "theirs" } });
+    assert.match((await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws], env)).out, /REFUSED: the project's settings name theirs, but its app is myapp/);
+    settings({ cloud: { subdomain: "myapp" } });
+    assert.match((await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws, "--app", other], env)).out, /REFUSED: 99999999/);
+    execFileSync("git", ["-C", path.join(ws, "main"), "remote", "set-url", "origin", path.join(ws, "copy-remote.git")]);
+    settings({ cloud: { appId: mine } });
+    for (const a of [["--app", other], ["--subdomain", "theirs"]]) assert.match((await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws, ...a], env)).out, /REFUSED: .* is not this project's app/);
+    assert.ok(s.seen.every((x) => !/theirs|99999999/.test(x.url)));
     const own = await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws], env);
     assert.equal(own.status, 0, own.out); assert.match(own.out, /=== myapp ===/);
   } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }

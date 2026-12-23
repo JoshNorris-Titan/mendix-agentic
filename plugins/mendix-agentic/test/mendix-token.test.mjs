@@ -45,8 +45,19 @@ test("tidy deletes only text files that hold the stored token, and nothing befor
     assert.equal(m.cli("token", "store", a).code, 0);
     assert.equal(m.cli("token", "tidy").code, 0);
     assert.equal(fs.existsSync(a), false); assert.equal(fs.existsSync(b), true);
-    fs.writeFileSync(a, "two words");
-    assert.equal(m.cli("token", "store", a).code, 1);
+    for (const bad of ["two words", Buffer.from("n\0e\0w\0")]) { fs.writeFileSync(a, bad); assert.equal(m.cli("token", "store", a).code, 1); }
+    assert.equal(m.which(), "same-1");
+    fs.writeFileSync(a, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from("notepad-3", "utf16le")]));
+    assert.equal(m.cli("token", "store", a).code, 0); assert.equal(m.which(), "notepad-3");
+  } finally { fs.rmSync(m.home, { recursive: true, force: true }); }
+});
+
+test("a stored token that can't be decrypted, with no other, says to store it again", win, () => {
+  const m = machine();
+  try {
+    fs.mkdirSync(path.dirname(m.store), { recursive: true }); fs.writeFileSync(m.store, "garbage");
+    const r = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(LIB)}).then(m=>{try{m.readToken(process.env,{setting:()=>null})}catch(e){console.log(e.code,e.message)}})`], { env: { ...m.env, MENDIX_PAT: "" }, encoding: "utf8" });
+    assert.match(r.stdout, /^NO-TOKEN NO-TOKEN: the encrypted Mendix token on this machine can't be decrypted/);
   } finally { fs.rmSync(m.home, { recursive: true, force: true }); }
 });
 
