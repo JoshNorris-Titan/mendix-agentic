@@ -46,9 +46,10 @@ Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/g
 2. **Only what is on the list.** No other way in: no `curl`, no script of your own, no hosted Mendix MCP server.
 3. **Show, then do.** `<portal> plan <action> ...` prints the exact change and a code. Tell Josh what it says. `<portal> run <code>`,
    as a command on its own, makes exactly that. A plan works once and lasts two hours.
-4. **Josh's yes, in the permission box,** for every change to Production or the whole company, anything that destroys data and any change to
-   people's access. The box shows the change; only he answers it. Never make a key or a request yourself to get round it. If he declines, stop and ask what he wants instead; never plan it again to try once more.
-   Other changes run without a box, but only when he asked for them.
+4. **A yes Josh types,** for every change to Production or the whole company, anything that destroys data and any change to
+   people's access. Run the command once: it is refused, and he is shown the change and the words to type (`yes` and the first six of the code). Tell him both yourself too, then end your turn.
+   Run it again only after he has sent exactly that. A permission box, a "go ahead" or a yes to something else doesn't count. Never write his yes, a key or a request yourself, and never have a timer, another session or an agent send it. If he says no, stop and ask what he wants instead; never plan it again to try once more.
+   Other changes run without it, but only when he asked for them.
 5. **A hands-off run and a subagent only look.**
 6. **Look afterwards.** `run` reads the result back. `NOT CONFIRMED` or "may or may not have happened" is reported as that, and
    you look before anything is tried again. Changes are noted in `.claude/state/portal/changes.jsonl`;

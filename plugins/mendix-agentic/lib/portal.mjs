@@ -7,9 +7,9 @@
 //     settings still name the real app) can look at the app in its settings, never change it.
 //   * A change is planned first (plan): the exact request is worked out, shown and kept under a code. run(code) works it
 //     out again and refuses unless it is the same. A plan is used once and lasts two hours.
-//   * run needs a one-time key that hooks/guard-portal.mjs writes into the command itself, as the command goes to Claude
-//     Code's own permission box (which shows the change and which Claude can't answer). Only a fingerprint of the key is
-//     on disk. A declined command never starts, so nobody ever holds its key; a command the guard never saw has none.
+//   * run needs a one-time key that hooks/guard-portal.mjs writes into the command itself, once Josh has
+//     typed his yes where one is needed (lib/portal-yes.mjs). Only a fingerprint of the key is on disk. A command that
+//     never starts leaves nobody holding its key; a command the guard never saw has none.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) only looks.
 // These stop mistakes. They are not a wall: the token itself works on every app Josh can open, and a program written to get
 // round them (one that makes its own key, or sends its own request) can.
@@ -324,12 +324,12 @@ const keysOf = (workspace, code) => { try { const k = JSON.parse(fs.readFileSync
 /** A new one-time key for a planned change, for the guard to write into the command. Disk keeps its fingerprint only. */
 export function giveKey(workspace, code) {
   const key = crypto.randomBytes(16).toString("hex");
-  // more than one: the same command may have gone to the box twice, and a yes to either counts
+  // more than one: the same command may have gone through the guard twice, and either may run
   fs.writeFileSync(keyFile(workspace, code), JSON.stringify([...keysOf(workspace, code), print(key)].slice(-10)));
   return key;
 }
 // The plan, used up once its key fits, whatever happens next; a wrong or missing key uses up nothing, so it can't spoil a
-// box Josh still has open. The rename lets only one of two runs have it.
+// change that is still waiting. The rename lets only one of two runs have it.
 function takePlan(workspace, code, key, now) {
   const p = readPlan(workspace, code, now);
   if (!key || !keysOf(workspace, code).includes(print(key))) refuse("this change has no go-ahead from the suite's guard. Run it as its own command, with the path written out and nothing else in it: node \"<portal.mjs>\" run <code>.", "NO-KEY");

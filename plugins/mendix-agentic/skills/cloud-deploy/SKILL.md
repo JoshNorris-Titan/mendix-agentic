@@ -1,6 +1,6 @@
 ---
 name: cloud-deploy
-description: Build a mendix-agentic app on Mendix Cloud and deploy a build to one of its environments, with Josh's saved token - build a commit that is on Mendix's server, deploy a finished build (on Production a finished backup first and Josh's yes in a permission box), check that the environment really runs it, say why when it doesn't start with the log lines, and put the previous build back when he says so. Use when Josh says "deploy", "deploy the latest to Acceptance", "build this commit", "make a package", "release to Production", "put the previous build back", "roll back", or "did the deploy finish". Not for reading logs (check-logs), the runbook before a release (release-runbook) or restoring data.
+description: Build a mendix-agentic app on Mendix Cloud and deploy a build to one of its environments, with Josh's saved token - build a commit that is on Mendix's server, deploy a finished build (on Production a finished backup first and a yes Josh types), check that the environment really runs it, say why when it doesn't start with the log lines, and put the previous build back when he says so. Use when Josh says "deploy", "deploy the latest to Acceptance", "build this commit", "make a package", "release to Production", "put the previous build back", "roll back", or "did the deploy finish". Not for reading logs (check-logs), the runbook before a release (release-runbook) or restoring data.
 ---
 
 # Build and deploy
@@ -42,9 +42,9 @@ It ends with the package to deploy.
 Tell Josh what it prints: what goes out, what runs now, that the app is offline while it restarts and people are signed out, and any waiting settings that
 take effect. Then the `run` command, on its own and in the background.
 
-- **Production:** the permission box shows the same, and his one yes covers the whole deploy: backup, copy, stop, start, check. If the backup doesn't
+- **Production:** it waits for the yes he types (`portal-access`, rule 4), and that one yes covers the whole deploy: backup, copy, stop, start, check. If the backup doesn't
   finish, nothing is deployed and the app keeps running. Never offer to skip it.
-- **Any other environment** runs without a box, and without a backup.
+- **Any other environment** runs without that, and without a backup.
 
 `DONE` means the environment is running that build; say that and nothing more. Whether the change works is
 `cloud-dev-proof`'s or Josh's to see.
@@ -56,7 +56,7 @@ It stops at the step that failed and prints why, how the environment is now, the
 1. Tell Josh first whether the app is up or down, then why, in plain words with the log lines that show it.
 2. **Never put the previous build back by yourself.** Ask. Say both sides: the new build may already have changed the database, going back
    **doesn't undo changes to the data**, and the old build may not run on it. Only restoring a backup undoes data, in the Portal.
-3. On his yes: plan and run the `deploy` it names. Production asks in the box again and makes a backup first again.
+3. On his yes: plan and run the `deploy` it names. Production waits for a typed yes again and makes a backup first again.
 4. If only the copy was made ("goes live at the next restart"), tell him that: anyone who restarts the environment puts it live.
 
 **Cut off** (the session closed, the connection dropped): `<portal> last` shows how far it got, and `<portal> read environments`
