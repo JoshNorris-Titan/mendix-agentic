@@ -2,7 +2,7 @@
 id: SPB-248
 title: Split Gate 1 into the Project Manager and the UI/UX Designer
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-247
 estimate: L
@@ -79,3 +79,5 @@ The builder today refuses an approval while a question is open: change it to rec
 - Design level in chat, one-reply approval, skipping the Designer, design-options: skill texts, checked by `project-manager-core` and `design-options` tests. Not tried on a real ticket.
 - Hands-off run: its approval hook, `gate.mjs`, commit and merge checks are tested; no full run was made.
 - **Decided by Josh, 2026-12-22: don't block ordinary app changes that aren't approved when he drives.** "This will be an unnecessary block." No ticket; don't propose it again. The suite's model scripts, `gate.mjs` and hands-off runs refuse, as before.
+
+- **Released in mendix-agentic 3.0.0 (2026-12-22, fc267ab5), approved by Josh.** Final run on that commit: 1367 tests, 0 failed, 7 browser tests skipped there and passed separately (30 of 30). A third fresh review (5 findings, no way past the approvals): two fixed with tests, one text fixed, one is SPB-274 with a changelog note, one is wording left as is.

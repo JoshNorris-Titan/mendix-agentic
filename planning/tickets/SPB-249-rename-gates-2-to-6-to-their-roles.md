@@ -2,7 +2,7 @@
 id: SPB-249
 title: Rename Gates 2 to 6 to their roles
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-247
 estimate: L
@@ -59,3 +59,5 @@ Renames plan, build, review, prove and summary to `solution-architect`, `develop
 - Names, criteria copied into the plan, QA's result per criterion, demo in QA, no auto-approve, plan skip: `roles`, `solution-architect`, `settings`, `core`, `project-manager-core` tests.
 - Leftover names: `roles.test.mjs` "no numbered gate is left" scans the suite with an allow-list; `starter-workspace.test.mjs` scans the starter.
 - A small change's plan now stops too (it could skip the stop before). When Josh drives, only the plan's existence is checked by code, as before.
+
+- **Released in mendix-agentic 3.0.0 (2026-12-22, fc267ab5), approved by Josh.** Final run on that commit: 1367 tests, 0 failed, 7 browser tests skipped there and passed separately (30 of 30). A third fresh review (5 findings, no way past the approvals): two fixed with tests, one text fixed, one is SPB-274 with a changelog note, one is wording left as is.

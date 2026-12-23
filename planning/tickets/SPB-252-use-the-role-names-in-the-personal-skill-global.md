@@ -21,7 +21,7 @@ get the Project Manager for now. See SPB-247.
 
 ## Acceptance criteria
 
-- [ ] The personal `gate-1` skill is `project-manager`, its shared core matches the suite's word for word (the suite's test passes), and "gate 1" still starts it.
+- [x] The personal `gate-1` skill is `project-manager`, its shared core matches the suite's word for word (the suite's test passes), and "gate 1" still starts it.
 - [ ] In a Mendix workspace the suite's Project Manager is used, not the personal one.
 - [ ] The global instructions and the personal skills that mention gates (`address-comments`, `autonomous-session`, `github-updates`) use the role names.
 - [ ] This repo's `CLAUDE.md`, `planning/PLAN.md` and its own skills use the role names.
@@ -41,3 +41,8 @@ non-Mendix repos haven't been looked at yet. Rename this machine's copy just bef
 - **Trap:** `gate-1-core.test.mjs` looks for the personal copy only at `skills/gate-1`. After the rename it would find nothing and skip without a word. Point it at `skills/project-manager`, and make a leftover `skills/gate-1` fail.
 - **The personal skill has no design step**, so it becomes the Project Manager alone. Acceptance criteria inside the shared core means those repos get them too.
 - **Mentions to change:** global `CLAUDE.md` (the code review section, 4 lines), `address-comments` 1, `autonomous-session` 2, `github-updates` 1, this repo's `CLAUDE.md` and `planning/PLAN.md`.
+
+## Progress (2026-12-22)
+
+- studio-box-2's personal skill is now `~/.claude/skills/project-manager`; the suite's core test compares it and passes. Its description still names "gate 1"; not tried in a fresh session.
+- This repo's `CLAUDE.md` and `PLAN.md` name the Project Manager. The rest of this ticket is not started, including the global instructions, which still point at the `gate-1` skill by its old name.

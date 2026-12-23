@@ -2,7 +2,7 @@
 id: SPB-250
 title: Old gate records and the words gate 1 to gate 6 keep working
 type: task
-status: in-review
+status: done
 priority: P2
 epic: SPB-247
 estimate: M
@@ -46,3 +46,5 @@ the old headings. Without this, updating mid-ticket would lose an approval and b
   proof page), and `screenChanges` or other fields hand-edited after approval aren't detected (left: the same trust as any hand edit before).
 - Old records, precedence and old results: `roles.test.mjs`. Old words: `planning/reviews/spb-248-evidence/words.txt`, 9 of 9 fresh sessions started the right role.
 - Old plan headings: by reading (developer, reviewer, QA and architect texts name them; the text reviewer confirmed). No old plan was run through.
+
+- **Released in mendix-agentic 3.0.0 (2026-12-22, fc267ab5), approved by Josh.** Final run on that commit: 1367 tests, 0 failed, 7 browser tests skipped there and passed separately (30 of 30). A third fresh review (5 findings, no way past the approvals): two fixed with tests, one text fixed, one is SPB-274 with a changelog note, one is wording left as is.
