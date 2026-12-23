@@ -117,6 +117,7 @@ const START_FAILED = /^(NO_PACKAGE|ALREADY_LOCKED|DB_SYNC_FAILED|INVALID_DB_STRU
 export const unsure = (e) => !(e.status >= 400 && e.status < 500 && e.status !== 408);
 const pkg = (p) => (p ? { id: p.id, version: p.modelVersion, mendix: p.runtimeVersion, created: p.createdOn } : null);
 export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
+export const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
 export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
 
 // Backup, stop and start, shared with lib/portal-backups.mjs. Each is sent once. When the answer to a stop or start is lost it may have

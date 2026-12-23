@@ -11,7 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { UUID, appSwitch, backUp, day, errorCode, final, givenReal, howNow, inRepository, is, no, notFree, older, ownState, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
+import { UUID, appSwitch, backUp, day, errorCode, final, givenReal, howNow, inRepository, is, no, notFree, older, ownState, plain, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
 export const SNAPSHOT = UUID;
 export const WHICH = /^(?:latest|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
@@ -60,7 +60,6 @@ export async function runMake(t, v, env) {
 }
 
 // ---- download ----
-const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
 export async function prepareDownload(t, v, env, production) {
   const { s } = await pick(t, env.name, v.backup); finished(s);

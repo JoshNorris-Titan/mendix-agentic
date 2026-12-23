@@ -13,6 +13,6 @@ scopes can't be changed afterwards: a missing one means a new token (`token stor
 | Backups (cloud-backups) | `mx:deployment:read` `mx:deployment:write` |
 | Settings, start and stop, scaling, tags, webhooks (cloud-environment) | `mx:deployment:read` `mx:deployment:write` `mx:webhook:read` `mx:webhook:write` |
 | Team and project (portal-project) | `mx:app:metadata:read` `mx:app:roles:read` `mx:app:team:write` `mx:app:create` `mx:app:delete` `mx:deployment:write` |
-| Feedback and stories (planned) | `mx:feedback:write` `mx:epics:write` |
+| Feedback and the Mendix board (feedback-and-stories) | `mx:feedback:read` `mx:feedback:write` `mx:epics:read` `mx:epics:write` |
 
 An environment also needs Josh's own rights there: API access, deploying (Transport Rights) and backups. `access` shows them.

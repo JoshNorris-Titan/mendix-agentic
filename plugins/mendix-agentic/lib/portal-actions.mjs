@@ -31,6 +31,7 @@ import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, dow
 import * as project from "./portal-project.mjs";
 import { COMPANY_READS } from "./portal-company.mjs";
 import * as E from "./portal-environment.mjs";
+import { FROM, NUMBER, OFFSET, STORY, epicSays, prepareEpic, prepareStatus, prepareStories, prepareStoryChange, prepareTasks, runEpic, runStatus, runStories, runStoryChange, runTasks, statusSays, storiesBody, storiesSay, storyBody, storyChangeSays, tasksBody, tasksSay, unpack } from "./portal-feedback.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -142,6 +143,32 @@ export const ACTIONS = {
   "webhook-new": part("Make the webhook", "app", "POST", "webhooks:/apps/{app}/webhooks", { args: given("body"), body: (v) => JSON.parse(v.body) }),
   "webhook-write": part("Change the webhook", "app", "PUT", "webhooks:/apps/{app}/webhooks/{webhook}", { args: given("webhook", "body"), body: (v) => JSON.parse(v.body) }),
   "webhook-remove": part("Delete the webhook", "app", "DELETE", "webhooks:/apps/{app}/webhooks/{webhook}", { args: given("webhook") }),
+
+  // Feedback and Mendix's own board (SPB-270, lib/portal-feedback.mjs). `locked`: the address has no app in it, so its ID comes only
+  // from this app's own list. `file`: the answer is a file (portal.file), not data.
+  "feedback-list": read("App feedback, a page", "app", "feedback:/feedback-items", { args: { offset: { pattern: OFFSET, required: true } }, query: (v) => ({ projectId: v.app, limit: 100, offset: v.offset }) }),
+  "epics": read("Mendix epics", "app", "epics:/projects/{app}/epics", { args: { offset: { pattern: OFFSET, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
+  "story-list": read("Mendix stories, a page", "app", "epics:/projects/{app}/stories", { args: { offset: { pattern: OFFSET, required: true } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
+  "story": read("One Mendix story", "app", "epics:/projects/{app}/stories/{story}", { args: { story: { pattern: STORY, required: true } } }),
+  "tasks": read("The tasks of a Mendix story", "app", "epics:/projects/{app}/stories/{story}/tasks", { args: { story: { pattern: STORY, required: true } } }),
+  "story-statuses": read("Statuses on the Mendix board", "app", "epics:/projects/{app}/statuses"),
+  "labels": read("Labels on the Mendix board", "app", "epics:/projects/{app}/labels", { args: { offset: { pattern: OFFSET, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
+  "feedback-status": { title: "Change the status of app feedback", risk: "change", scope: "app", prepare: prepareStatus, says: statusSays, steps: runStatus,
+    args: { number: { pattern: NUMBER, required: true }, status: { required: true } }, parts: ["feedback-set-status"] },
+  "story-create": { title: "Add stories to the Mendix board", risk: "change", scope: "app", prepare: prepareStories, says: storiesSay, steps: runStories,
+    args: { title: {}, description: {}, type: {}, points: {}, level: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["story-new"] },
+  "story-change": { title: "Change a story on the Mendix board", risk: "change", scope: "app", prepare: prepareStoryChange, says: storyChangeSays, steps: runStoryChange,
+    args: { story: { pattern: STORY, required: true }, title: {}, description: {}, type: {}, points: {}, level: {}, status: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["story-set"] },
+  "task-create": { title: "Add tasks to a story on the Mendix board", risk: "change", scope: "app", prepare: prepareTasks, says: tasksSay, steps: runTasks,
+    args: { story: { pattern: STORY, required: true }, title: {}, done: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["task-new"] },
+  "epic-create": { title: "Add an epic to the Mendix board", risk: "change", scope: "app", prepare: prepareEpic, says: epicSays, steps: runEpic,
+    args: { name: {}, objective: {}, labels: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["epic-new"] },
+  "feedback-screenshot": part("A feedback screenshot", "app", "GET", "feedback:/feedback-items/{feedback}/screenshot", { args: given("feedback"), locked: true, file: true }),
+  "feedback-set-status": part("Change the status", "app", "PATCH", "feedback:/feedback-items/{feedback}", { args: given("feedback", "status"), locked: true, body: (v) => ({ status: v.status }) }),
+  "story-new": part("Add the stories", "app", "POST", "epics:/projects/{app}/stories", { args: given("content"), body: storiesBody }),
+  "story-set": part("Change the story", "app", "PATCH", "epics:/projects/{app}/stories/{story}", { args: given("story", "content"), body: storyBody }),
+  "task-new": part("Add the tasks", "app", "POST", "epics:/projects/{app}/stories/{story}/tasks", { args: given("story", "content"), body: tasksBody }),
+  "epic-new": part("Add the epic", "app", "POST", "epics:/projects/{app}/epics", { args: given("content"), body: unpack }),
 
   "branch": part("Branch", "app", "GET", "repository:/repositories/{app}/branches/{branch}", { args: given("branch") }),
   "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),
