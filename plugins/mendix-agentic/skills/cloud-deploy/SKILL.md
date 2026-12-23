@@ -64,7 +64,7 @@ how things are. Look at both before anything is planned again; never repeat a st
 
 ## Not here
 
-Mendix's own pipelines (they can't be listed with a token), scaling, and Kubernetes or on-premises apps.
+Mendix's own pipelines (they can't be listed with a token), settings, start, stop and scaling by themselves (`cloud-environment`), and Kubernetes or on-premises apps.
 
 ## Checks
 

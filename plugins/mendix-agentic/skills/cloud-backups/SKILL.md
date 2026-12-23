@@ -46,7 +46,7 @@ unless he asks. Production asks each time, because it is real people's data.
    data there, say so and stop; they win. Otherwise say plainly that real people's data goes there. The app then stays stopped: its scheduled jobs could email real people. A backup of an environment that got
    Production's data earlier holds it too; Claude can't see that from the list, so ask when it may be so.
 3. It always waits for the yes he types (`portal-access`, rule 4). That one yes covers the fresh backup, the stop, the restore and the start.
-4. **Left stopped:** ask him whether to start it, and say what would run. On his yes, `cloud-deploy` with the build that is there now starts it.
+4. **Left stopped:** ask him whether to start it, and say what would run. When he wants it, `app-start` (`cloud-environment`) starts it; that waits for the yes he types.
 
 A backup goes only into the same app. Uploading a file, or another app's backup, is Josh's to do in the Portal. A free app can't be restored from here.
 

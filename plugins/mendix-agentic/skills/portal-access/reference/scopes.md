@@ -10,7 +10,7 @@ scopes can't be changed afterwards: a missing one means a new token (`token stor
 | Git, for the app's repository | `mx:modelrepository:repo:read` `mx:modelrepository:repo:write` |
 | Deploying (cloud-deploy) | `mx:deployment:write` `mx:build:read` `mx:build:write` `mx:modelrepository:write` |
 | Backups (cloud-backups) | `mx:deployment:read` `mx:deployment:write` |
-| Settings (planned) | `mx:deployment:write` `mx:webhook:write` |
+| Settings, start and stop, scaling, tags, webhooks (cloud-environment) | `mx:deployment:read` `mx:deployment:write` `mx:webhook:read` `mx:webhook:write` |
 | Team and project (planned) | `mx:app:write` `mx:app:team:write` `mx:app:create` `mx:app:delete` |
 | Feedback and stories (planned) | `mx:feedback:write` `mx:epics:write` |
 

@@ -24,9 +24,10 @@
 //
 //   onProduction  why a yes is needed on Production, when it isn't "it changes Production"
 //
-// Still to come: settings (SPB-268) and the team (SPB-269).
+// Still to come: the team (SPB-269).
 import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
+import * as E from "./portal-environment.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -42,10 +43,11 @@ export const ACTIONS = {
   "repository": read("Code repository", "app", "repository:/repositories/{app}/info"),
   "branches": read("Branches", "app", "repository:/repositories/{app}/branches", { query: () => ({ limit: 50 }) }),
   "packages": read("Deployment packages", "app", "deploy1:/apps/{sub}/packages"),
-  "webhooks": read("Webhooks", "app", "webhooks:/apps/{app}/webhooks"),
+  "webhooks": read("Webhooks", "app", "webhooks:/apps/{app}/webhooks", { args: { cursor: { pattern: /^[\w.~+/=-]{1,300}$/ } }, query: (v) => ({ cursor: v.cursor }) }),
   "stories": read("Mendix stories", "app", "epics:/projects/{app}/stories"),
   "feedback": read("App feedback", "app", "feedback:/feedback-items", { query: (v) => ({ projectId: v.app, limit: 50 }) }),
   "settings": read("Constants, scheduled events and runtime settings", "env", "deploy1:/apps/{sub}/environments/{env}/settings"),
+  "environment": read("Environment status", "env", "deploy1:/apps/{sub}/environments/{env}"),
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
@@ -74,6 +76,31 @@ export const ACTIONS = {
     args: { backup: { pattern: SNAPSHOT, required: true } }, parts: ["backup-remove"] },
   "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
     parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
+
+  // an environment and the webhooks (lib/portal-environment.mjs, SPB-268)
+  "settings-change": { title: "Change settings", risk: "change", scope: "env", prepare: E.prepareSettings, says: E.settingsSays, steps: E.runSettings, parts: ["settings-write"],
+    args: { constant: { pattern: E.NAME }, event: { pattern: E.NAME }, setting: { pattern: E.NAME }, value: { pattern: E.VALUE }, "value-from": { pattern: E.FILE }, remove: { pattern: E.YES }, changes: { pattern: E.FILE } } },
+  "app-start": { title: "Start the app", risk: "change", scope: "env", prepare: E.prepareStart, says: E.startSays, steps: E.runStart, parts: ["start", "start-status", "status"] },
+  "app-stop": { title: "Stop the app", risk: "change", scope: "env", prepare: E.prepareStop, says: E.stopSays, steps: E.runStop, parts: ["stop", "status"] },
+  "app-restart": { title: "Restart the app", risk: "change", scope: "env", prepare: E.prepareRestart, says: E.restartSays, steps: E.runRestart, parts: ["stop", "start", "start-status", "status"] },
+  "scale": { title: "Scale an environment", risk: "change", scope: "env", prepare: E.prepareScale, says: E.scaleSays, steps: E.runScale, parts: ["scale-write", "status"],
+    args: { instances: { pattern: E.INSTANCES }, memory: { pattern: E.MEMORY } } },
+  "tag-set": { title: "Set a tag", risk: "change", scope: "env", prepare: E.prepareTagSet, says: E.tagSetSays, steps: E.runTagSet, parts: ["tag-write"], args: { tag: { pattern: E.TAG, required: true } } },
+  "tag-remove": { title: "Remove a tag", risk: "change", scope: "env", prepare: E.prepareTagRemove, says: E.tagRemoveSays, steps: E.runTagRemove, parts: ["tag-remove-one"], args: { tag: { pattern: E.TAG, required: true } } },
+  "webhook-make": { title: "Make a webhook", risk: "change", scope: "app", prepare: E.prepareHookNew, says: E.hookNewSays, steps: E.runHookNew, parts: ["webhook-new", "webhook"],
+    args: { ...E.HOOK_ARGS, name: { pattern: E.HOOK_NAME, required: true }, events: { pattern: E.EVENTS, required: true } } },
+  "webhook-change": { title: "Change a webhook", risk: "change", scope: "app", prepare: E.prepareHookChange, says: E.hookChangeSays, steps: E.runHookChange, parts: ["webhook", "webhook-write"],
+    args: { webhook: { pattern: E.HOOK, required: true }, ...E.HOOK_ARGS } },
+  "webhook-delete": { title: "Delete a webhook", risk: "change", scope: "app", prepare: E.prepareHookDelete, says: E.hookDeleteSays, steps: E.runHookDelete, parts: ["webhook-remove"],
+    args: { webhook: { pattern: E.HOOK, required: true } } },
+  "settings-write": part("Change the settings", "env", "POST", `${ENV}/settings`, { args: given("body"), body: (v) => JSON.parse(v.body), minutes: 3 }),
+  "scale-write": part("Scale", "env", "POST", `${ENV}/scale`, { args: given("instances", "memory"), body: (v) => ({ Instances: Number(v.instances), MemoryPerInstance: Number(v.memory) }), minutes: 5 }),
+  "tag-write": part("Set the tag", "env", "POST", `${ENV}/tags`, { args: given("tag"), body: (v) => ({ Tag: v.tag }) }),
+  "tag-remove-one": part("Remove the tag", "env", "DELETE", `${ENV}/tags`, { args: given("tag"), body: (v) => ({ Tag: v.tag }) }),
+  "webhook": part("Webhook", "app", "GET", "webhooks:/apps/{app}/webhooks/{webhook}", { args: given("webhook") }),
+  "webhook-new": part("Make the webhook", "app", "POST", "webhooks:/apps/{app}/webhooks", { args: given("body"), body: (v) => JSON.parse(v.body) }),
+  "webhook-write": part("Change the webhook", "app", "PUT", "webhooks:/apps/{app}/webhooks/{webhook}", { args: given("webhook", "body"), body: (v) => JSON.parse(v.body) }),
+  "webhook-remove": part("Delete the webhook", "app", "DELETE", "webhooks:/apps/{app}/webhooks/{webhook}", { args: given("webhook") }),
 
   "branch": part("Branch", "app", "GET", "repository:/repositories/{app}/branches/{branch}", { args: given("branch") }),
   "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),

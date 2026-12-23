@@ -37,13 +37,13 @@ async function pick(t, envName, which) {
   return { all, s: { id: s.snapshot_id, build: s.model_version ?? null, comment: s.comment ?? "", created: s.created_at, expires: s.expires_at ?? null, state: s.state } };
 }
 // When this environment was given Production's data before that moment, as far as changes.jsonl knows (a restore made in the Portal isn't in it)
-const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
+export const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
 const finished = (s) => is(s.state, "completed") || no(`that backup isn't finished: Mendix calls it "${s.state}".`);
 const called = (s) => `${day(s.created)} (build ${s.build ?? "unknown"}, "${bare(s.comment).slice(0, 100)}")`;
-const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
+export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
 const upOrDown = (env) => { const s = String(env.state).toLowerCase(); if (!["running", "stopped"].includes(s)) no(`${env.name} is "${env.state}" now. It has to be running or stopped, with a build on it.`); return s; };
 const wayBack = (name, id) => `The way back is the backup made just before: plan backup-restore --env "${name}" --backup ${id}.`;
-const howNow = async (t, name) => { try { return `${name} is ${(await t.env()).state} now.`; } catch { return `${name} couldn't be looked at: look before doing anything else.`; } };
+export const howNow = async (t, name) => { try { return `${name} is ${(await t.env()).state} now.`; } catch { return `${name} couldn't be looked at: look before doing anything else.`; } };
 
 // ---- make ----
 export async function prepareMake(t, v, env, production) {
@@ -65,7 +65,7 @@ export async function runMake(t, v, env) {
 
 // ---- download ----
 const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
-const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
+export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
 export async function prepareDownload(t, v, env, production) {
   const { s } = await pick(t, env.name, v.backup); finished(s);

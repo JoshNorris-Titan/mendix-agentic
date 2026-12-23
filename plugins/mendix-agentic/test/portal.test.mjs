@@ -98,7 +98,8 @@ test("the list: reads are GET only, every service is Mendix's own over https, an
     if (a.scope !== "company") assert.match(a.url + (a.query ? a.query({ app: "{app}" }).projectId ?? "" : ""), /\{(app|sub)\}/, id);
   }
   for (const u of Object.values(SERVICES)) assert.match(u, /^https:\/\/[a-z0-9.-]+\.mendix\.com\//);
-  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy", "backup-make", "backup-download", "backup-restore", "backup-delete", "empty"]);
+  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy", "backup-make", "backup-download", "backup-restore", "backup-delete", "empty",
+    "settings-change", "app-start", "app-stop", "app-restart", "scale", "tag-set", "tag-remove", "webhook-make", "webhook-change", "webhook-delete"]);
 });
 
 test("the app is the one the checkout belongs to; settings that disagree, or no app at all, stop everything", async () => {

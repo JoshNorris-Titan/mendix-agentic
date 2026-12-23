@@ -196,7 +196,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
         note({ step: label, result: "started", ...more }); tell(`${label} ...`);
         try { const r = await f(); const line = r?.snapshot_id ? `Backup ${r.snapshot_id}` : null; note({ step: label, result: "done", ...(line ? { line } : {}) }); tell(`${label}: done`); return r; } catch (e) { note({ step: label, result: "failed", status: e.status ?? null }); tell(`${label}: FAILED`); throw e; }
       },
-      note, minuteMs, downloads, forbidden: (s) => findForbidden(s, outwardRules(project)),
+      note, minuteMs, downloads, workspace, forbidden: (s) => findForbidden(s, outwardRules(project)),
       pause: () => new Promise((r) => setTimeout(r, pauseMs)),
       log: (since) => logSince(env, since),
     };
