@@ -53,3 +53,8 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - First real check on Titan Time Development: does Mendix give null for blank constants? Then every settings change there would be refused.
 - check-register may list differences it used to skip (put in the changelog; new lines in the agent's report).
 - To file: cloud-deploy restarts the app without asking on an environment that holds Production's data.
+
+**SPB-271 (agent aeed816faa7b2944a), built, commit 8089d09b, branch worktree-agent-aeed816faa7b2944a, not pushed.** New skill company-lookup, six reads, no writes. Its tests: 144/144 and 134/134. No-context review started.
+- After the review: try the five unproven reads on the real token (reads only; the commands are in the agent's report), then correct the skill's table.
+- Merge: it also changes the `read` command in portal.mjs (show/refused/unproven fields). Conflicts possible with 268, 269, 270.
+- Changelog text and a research-notes line are in the agent's report. Category reads need `mx:app:categories:read`.
