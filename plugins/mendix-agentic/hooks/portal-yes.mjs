@@ -7,7 +7,7 @@ import { readEvent, reply } from "./lib.mjs";
 const event = readEvent();
 if (!event) process.exit(0);
 if (event.hook_event_name === "PreToolUse") {
-  if (/\byes(?:\s|\\[nrt])+[0-9a-f]{6}/i.test(JSON.stringify(event.tool_input ?? {}))) reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
+  if (/\byes\s+[0-9a-f]{6}/i.test(JSON.stringify(event.tool_input ?? {}).replace(/\\[nrt]/g, " "))) reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
     permissionDecisionReason: "BLOCKED: this holds the words of a yes to a Mendix Portal change. Only Josh types those, himself. Leave them out." } });
   process.exit(0);
 }
