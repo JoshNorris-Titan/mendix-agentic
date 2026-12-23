@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.3.0 (2026-12-23)
+
+**What a project must do:** nothing beyond the update. Deploying needs a token that may make changes and Josh's rights on the environment
+(`portal-access` shows the rights).
+
+**New: `cloud-deploy`, build and deploy when Josh asks (SPB-266)**
+- "Deploy the latest to Acceptance": it builds a commit that is on Mendix's server, copies the build, stops and starts the app, and says done only once the
+  environment runs that build.
+- **Production** waits for Josh's yes in the permission box, and his one yes covers a finished backup and the deploy. No finished backup, no deploy.
+- The plan shows what runs now, which other environments run the build, that the app goes offline, and which waiting settings the restart makes take effect.
+- **A start that fails** is reported with the reason, the log's error lines and how to put the previous build back; Claude asks before it does. Going back doesn't undo changes to the data, and it says so.
+- Cut off halfway: `portal.mjs last` shows how far it got. A build, a backup, a stop and a start are each sent once.
+- On a free app, building is deploying. A hands-off run and a subagent still can't build or deploy. Mendix's own pipelines are left out: a token can't list them.
+
 ## 3.2.0 (2026-12-22)
 
 **What a project must do:** nothing beyond the update. On Studio Pro 11.12.2, 11.12.6, 11.15.0 and 11.17.0 everything works as in 3.1.0. A

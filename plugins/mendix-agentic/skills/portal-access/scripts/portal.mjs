@@ -7,6 +7,7 @@
 //   plan <action> [--env <Name>] [--<arg> <value>]   works out one listed change and shows it; changes nothing
 //   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs asks Josh when it must, and
 //                                        adds the one-time key)
+//   last                                 how far the newest change got, step by step
 //   token status                         where the token is kept on this machine, never the token
 //   token store <text file> | token store --from-setting      keeps it encrypted for this Windows user
 //   token tidy [--setting]               deletes the readable copies that hold the same token: the text files, and with
@@ -20,7 +21,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authoring/scripts/lib/workspace.mjs";
 import { ACTIONS } from "../../../lib/portal-actions.mjs";
-import { Refused, isProduction, open } from "../../../lib/portal.mjs";
+import { Refused, isProduction, journal, open } from "../../../lib/portal.mjs";
+import { hide } from "../../../lib/portal-hide.mjs";
 import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
 
 const say = (s = "") => console.log(s);
@@ -123,21 +125,13 @@ function printAccess(name, r) {
   part("Couldn't be checked by looking:", [...lines("unknown"),
     "  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.",
     "  - Mendix pipelines: they can only be asked about a run that exists."]);
-  say(); say(r.changes.length ? `Changes this suite can make: ${r.changes.map((c) => c.title).join("; ")}.` : "Changes this suite can make: none yet. It only looks.");
+  say(); say(r.changes.length ? `Changes this suite can make: ${r.changes.map((c) => c.title).join("; ")}.` : "Changes this suite can make: none.");
 }
 
-// ---- reading: values that may be a secret are hidden ----
-// Any ...Value (Value, DefaultValue, DeployedValue: a constant's), any key or connection string, a login in an address, and all
-// but the host of an address that isn't Mendix's (a webhook's address can be its secret).
-const HIDE = /secret|password|passphrase|passwd|token|pwd|key$|auth$|connection[_-]?string|credential|authorization|value$|download[_-]?url/i;
-const bare = (v) => (typeof v === "string" ? v.replace(/(\w:\/\/)[^\s/@]*@/g, "$1(hidden)@")
-  .replace(/(https?:\/\/[^\s/?#"']+)([^\s?#"']*)([?#][^\s"']*)?/gi, (_, host, rest, q) => (/\.(mendix|mendixcloud)\.com$/i.test(host) ? host + rest + (q ? "?(hidden)" : "") : rest.length > 1 || q ? `${host}/(hidden)` : host + rest))
-  .replace(/\b(\w*(?:password|pwd|secret|token|key))\s*=\s*[^\s;&]+/gi, "$1=(hidden)") : v);
-export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, HIDE.test(k) && v !== null && v !== "" ? "(hidden)" : hide(v)])) : bare(x));
-
+export { hide };
 const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
 
-export async function main(argv, { actions = ACTIONS } = {}) {
+export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
   const { opts, rest } = parseArgs(argv, ["json", "from-setting", "setting"]);
   const [cmd, first] = rest;
   try {
@@ -146,12 +140,21 @@ export async function main(argv, { actions = ACTIONS } = {}) {
       for (const risk of ["read", "change"]) { say(risk === "read" ? "Can be read:" : "Can be changed:"); const l = Object.entries(actions).filter(([, a]) => a.risk === risk); l.forEach(([id, a]) => say(`  ${id.padEnd(14)} ${a.title}${a.scope === "env" ? " (--env)" : a.scope === "company" ? " [whole company]" : ""}`)); if (!l.length) say("  nothing yet"); }
       return 0;
     }
-    if (!["access", "read", "plan", "run"].includes(cmd)) { say("usage: portal.mjs access [--json] | actions | read <action> | plan <action> | run <code> | token status|store|tidy"); return 2; }
+    if (!["access", "read", "plan", "run", "last"].includes(cmd)) { say("usage: portal.mjs access [--json] | actions | read <action> | plan <action> | run <code> | last | token status|store|tidy"); return 2; }
     const workspace = findWorkspace();
     if (!workspace) throw new Refused("this isn't a suite project: no .claude/mendix-project.json here or above.");
     const project = readProject(workspace);
     if (project.problems?.some((p) => /JSON|parse/i.test(p))) throw new Refused(project.problems[0]);
-    const portal = open({ workspace, project, actions });
+    if (cmd === "last") {
+      const log = journal(workspace);
+      const mine = log.filter((l) => l.code === log.at(-1)?.code);
+      if (!mine.length) { say("No change has been made from this project yet."); return 0; }
+      say(`${mine[0].says[0]} (${mine[0].where})`);
+      for (const l of mine) say(`${l.at.slice(0, 19).replace("T", " ")} UTC  ${l.step ? `${l.step}: ` : ""}${l.result}${l.line ? `\n${l.line}` : ""}`);
+      if (mine.at(-1).step || /^(started|sending)$/.test(mine.at(-1).result)) say("It didn't report an end: it is still running, or it was cut off. Look at the environment before doing anything else.");
+      return 0;
+    }
+    const portal = open({ workspace, project, actions, tell: (m) => say(`${new Date().toISOString().slice(11, 19)} ${m}`), ...(opts2.pauseMs ? { pauseMs: opts2.pauseMs } : {}) });
     const { app, env, json, ...given } = opts;
     if (app !== undefined && String(app).toLowerCase() !== portal.app.id) throw new Refused(`this project's app is ${portal.app.id}; nothing is sent about another one.`);
     if (env === true) throw new Refused("--env needs an environment's name.");

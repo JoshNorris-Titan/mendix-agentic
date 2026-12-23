@@ -22,6 +22,7 @@ import path from "node:path";
 import { ACTIONS, SERVICES } from "./portal-actions.mjs";
 import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
+import { bare } from "./portal-hide.mjs";
 
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
 export class Refused extends Error { constructor(m, code = "REFUSED") { super(m); this.code = code; } }
@@ -97,19 +98,19 @@ export function needsYes(a, env) {
  * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
  * `actions` is for tests; the skills use the list.
  */
-export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now }) {
+export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, tell = () => {} }) {
   const app = lockedApp(workspace, project);
   let tok = token;
   const redact = (s) => (tok ? String(s).split(tok).join("<token>") : String(s));
   const cache = new Map();
 
   // A `name` for messages: never the address with its values. Not `redirect: "follow"`: the token stays with the service it is for.
-  async function send({ method, url, body }, name) {
+  async function send({ method, url, body }, name, minutes = 1) {
     tok ??= readToken();
     if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
     let r, text;
     try {
-      r = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(60000), body: body === undefined ? undefined : JSON.stringify(body),
+      r = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(minutes * 60000), body: body === undefined ? undefined : JSON.stringify(body),
         headers: { Authorization: `MxToken ${tok}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) } });
       text = await r.text();
     } catch (e) {
@@ -117,17 +118,17 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
+    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
     // a sign-in or error page answered as a success isn't an answer (a change's may be empty or plain text)
     if (method === "GET" && json === null) { const x = new Error(`${name}: Mendix answered ${r.status}, but not with data`); x.status = r.status; x.odd = true; throw x; }
     return json;
   }
-  const once = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
+  const once = (k, f) => { if (!cache.has(k)) { const x = f(); cache.set(k, x); x.catch(() => cache.get(k) === x && cache.delete(k)); } return cache.get(k); };   // a failed look isn't kept
   // what the connection itself needs to know: the app's subdomain and its environments
   const cloudApp = () => once("app", () => send(request(ACTIONS["cloud-app"], { app: app.id }), "The app's hosting"));
   const environments = () => once("envs", async () => {
     const j = await send(request(ACTIONS.environments, { app: app.id }), "Environments");
-    return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, state: e.state }));
+    return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, state: e.state, url: e.url, package: e.package }));
   });
 
   // everything an action's address can be filled with
@@ -143,7 +144,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
       env = found[0];
       v.env = env.name; v.envId = env.id;
     }
-    if (a.url.includes("{sub}")) {
+    if (a.url?.includes("{sub}")) {
       v.sub = (await cloudApp())?.subdomain;
       if (!v.sub) refuse("Mendix gave no address for this app, so it isn't hosted yet.");
     }
@@ -153,6 +154,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   /** Reads one listed action and returns Mendix's answer. */
   async function read(id, given, envName) {
     const a = action(actions, id);
+    if (a.risk === "part") refuse(`"${id}" is a part of a change, not something to read by itself.`);
     if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
     const { v } = await context(a, given, envName);
     return send(request(a, v), a.title);
@@ -163,10 +165,70 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     if (vars.MENDIX_AUTONOMOUS_RUN) refuse("a hands-off run only looks at the Portal; it never changes it.", "HANDS-OFF");
     if (!app.mayChange) refuse("this checkout isn't linked to the app's own repository (a proof copy?), so the app can be looked at but not changed.", "NOT-LINKED");
   };
+  // what a change of several requests works with; it may send its own parts only, and while it is planned only look
+  function tools(a, env, { looking, note = () => {} }) {
+    return {
+      read, app: cloudApp, environments,
+      look: async () => { cache.delete("envs"); return environments(); },
+      journal: () => journal(workspace),
+      env: async () => { cache.delete("envs"); return (await environments()).find((e) => e.id === env.id) ?? refuse(`${env.name} is gone.`); },
+      part: async (id, given = {}) => {
+        const p = action(actions, id);
+        if (p.risk !== "part" || !a.parts?.includes(id)) refuse(`"${id}" isn't a part of this change.`);
+        if (looking && p.method !== "GET") refuse(`"${id}" changes something, and this is only being planned.`);
+        const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
+        return send(request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v), p.title, p.minutes);
+      },
+      step: async (label, f, more = {}) => {
+        note({ step: label, result: "started", ...more }); tell(`${label} ...`);
+        try { const r = await f(); note({ step: label, result: "done" }); tell(`${label}: done`); return r; } catch (e) { note({ step: label, result: "failed", status: e.status ?? null }); tell(`${label}: FAILED`); throw e; }
+      },
+      minuteMs,
+      pause: () => new Promise((r) => setTimeout(r, pauseMs)),
+      log: (since) => logSince(env, since),
+    };
+  }
+  /** The error lines an environment's log has since then, newest last, without what may be secret. */
+  async function logSince(env, since, tries = 4) {
+    // lines arrive late, so after the first ones it looks once more; a start may run past midnight UTC, into the next day's file
+    // A look that fails is tried again, and takes nothing away from what another look or the other day's file gave.
+    const byDay = new Map();
+    let found = false, failed = null;
+    const end = performance.now() + 180000;   // a log service that hangs doesn't hold up the news for long
+    for (let i = 0; i < tries; i++) {
+      if (i) await new Promise((r) => setTimeout(r, pauseMs));
+      const days = [...new Set([since, Date.now()].map((d) => new Date(d).toISOString().slice(0, 10)))];
+      failed = null;
+      for (const day of days) try { byDay.set(day, [...new Set([...(byDay.get(day) ?? []), ...await logOf(env, day, since)])]); } catch (e) { failed = e; }
+      if (found || failed instanceof Refused || [401, 403].includes(failed?.status) || performance.now() > end) break;   // no use asking again
+      found = [...byDay.values()].some((x) => x.length);
+    }
+    if (failed && ![...byDay.values()].some((x) => x.length)) throw failed;   // not the same as a log without errors
+    return [...byDay.keys()].sort().flatMap((d) => byDay.get(d)).slice(-15);
+  }
+  async function logOf(env, day, since) {
+    const { DownloadUrl } = await read("logs", { day }, env.name);
+    const u = new URL(DownloadUrl);
+    if (u.protocol !== "https:" && !process.env.MENDIX_PORTAL_TEST) refuse("the log's address isn't https.");
+    // a signed address on another host: it gets no token. The end of the file is enough.
+    const r = await fetch(u, { headers: { Range: "bytes=-500000" }, signal: AbortSignal.timeout(60000) });
+    if (!r.ok) throw new Error(`its download answered ${r.status}`);
+    return errorLines(await r.text(), since - 5000);   // a little slack between the two clocks
+  }
+
   async function work(id, given, envName, at) {
     const a = action(actions, id);
-    if (a.risk !== "change") refuse(`"${id}" only looks; read it instead.`);
+    if (a.risk !== "change") refuse(`"${id}" ${a.risk === "part" ? "is a part of a change, not a change by itself" : "only looks; read it instead"}.`);
     const { v, env } = await context(a, given, envName);
+    if (a.prepare) {
+      let facts;
+      try { facts = await a.prepare(tools(a, env, { looking: true }), v, env, env ? isProduction(env) : false); } catch (e) { if (e.refuse) refuse(e.message); throw e; }
+      const args = facts.args ?? {}, about = env ?? facts.env ?? null;
+      Object.assign(v, args);
+      const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: a.title,
+        where: `${(await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about), facts };
+      return { a, v, env, p, facts };
+    }
     const name = (await cloudApp())?.name ?? app.id;
     const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: given ?? {}, env: envName ?? null, title: a.title,
       where: `${name}${env ? `, ${env.name}` : ""}`, says: a.says(v), why: needsYes(a, env), request: request(a, v) };
@@ -190,8 +252,18 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     let again;
     try { again = await work(p.action, p.args, p.env ?? undefined, p.at); } catch (e) { e.message += ". Nothing was sent, so nothing was changed; this go-ahead is used up, so plan it again."; throw e; }
     if (codeOf(again.p) !== code) refuse("the change is no longer the one that was shown, so it wasn't made. Plan it again and show the new one.", "CHANGED");
-    const { a, v } = again;
+    const { a, v, env, facts } = again;
     const note = (o) => fs.appendFileSync(path.join(portalDir(workspace), "changes.jsonl"), `${JSON.stringify({ at: new Date(now()).toISOString(), code, action: p.action, where: p.where, says: p.says, needsYes: p.why ?? false, ...o })}\n`);
+    if (a.steps) {
+      note({ result: "started" });
+      cache.clear();
+      let seen;
+      try { seen = await a.steps(tools(a, env, { note }), v, env, facts); } catch (e) { note({ result: "stopped" }); e.message = redact(`${e.message}. It may have been partly done: look before trying again.`); throw e; }
+      seen.line = redact(seen.line);
+      // the log lines are shown, not kept
+      note({ result: seen.ok ? "done" : "not done, or not confirmed", line: redact(seen.record ?? seen.line).slice(0, 2000), ...(seen.tried ? { tried: seen.tried } : {}) });
+      return { plan: p, answer: null, seen };
+    }
     note({ result: "sending" });
     let answer;
     try { answer = await send(p.request, a.title); } catch (e) {
@@ -208,6 +280,25 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     return { plan: p, answer, seen };
   }
   return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
+}
+
+/** Every line of changes.jsonl that can be read. */
+export function journal(workspace) {
+  let text = "";
+  try { text = fs.readFileSync(path.join(portalDir(workspace), "changes.jsonl"), "utf8"); } catch { /* none yet */ }
+  return text.split("\n").flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } });
+}
+/** The errors in a Mendix log from a moment on, each with the message under it; at most the last 15. */
+export function errorLines(text, since = 0) {
+  const out = [], lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(\d{4}-\d\d-\d\dT[\d:.]+)Z? \[[^\]]+\]\s+(?:ERROR|CRITICAL) - /);
+    if (!m || /RuntimeWatchdog: terminating container, goodbye/.test(lines[i]) || Date.parse(`${m[1].slice(0, 23)}Z`) < since) continue;
+    out.push(bare(lines[i]).slice(0, 400));
+    const next = lines[i + 1];
+    if (next && !/^\d{4}-\d\d-\d\dT/.test(next) && !/^\s+at /.test(next)) out.push(`  ${bare(next.trim()).slice(0, 400)}`);
+  }
+  return out.slice(-15);
 }
 
 // ---- plans and keys: .claude/state/portal/ in the workspace ----

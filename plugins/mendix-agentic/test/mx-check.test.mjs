@@ -85,6 +85,8 @@ function setup(version, out, code) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-check-ws-"));
   fs.mkdirSync(path.join(ws, "main"));
   fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
+  const before = new Date(Date.now() - 5000);   // saved before the test writes: Windows can date a new file a fraction of a millisecond after Date.now()
+  fs.utimesSync(path.join(ws, "main", "App.mpr"), before, before);
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "T", checkout: "main", mcpPort: 7799, studioProVersion: version }));
   const fake = path.join(ws, "fake-mx");

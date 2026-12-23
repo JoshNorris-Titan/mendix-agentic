@@ -16,16 +16,26 @@
 // Josh is asked for every change to Production or the whole company, and every one that destroys data or changes
 // people's access (SPB-263; lib/portal.mjs needsYes).
 //
-// No change is on the list yet: deploying (SPB-266), backups (SPB-267), settings (SPB-268) and the team (SPB-269) add theirs.
+// A change of more than one request has, instead of method, url, body and check (lib/portal-deploy.mjs):
+//   prepare   (t, values, env, production) => the facts it is shown and run by; `args` in them replace the caller's, and
+//             `env` in them is the environment a yes is worked out for
+//   steps     (t, values, env, facts) => { ok, line }; parts: the ids of the "part" entries it may send
+// A "part" is one request of such a change. It can't be read, planned or run by itself.
+//
+// Still to come: backups (SPB-267), settings (SPB-268) and the team (SPB-269).
+import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
+const part = (title, scope, method, url, more = {}) => ({ title, risk: "part", scope, method, url, ...more });
+const given = (...names) => Object.fromEntries(names.map((n) => [n, { required: true }]));
+const ENV = "deploy1:/apps/{sub}/environments/{env}", SNAPSHOTS = "deploy2:/apps/{app}/environments/{envId}/snapshots";
 
 export const ACTIONS = {
   "project": read("Project details and roles", "app", "projects:/projects/{app}"),
   "team": read("Team members", "app", "projects:/projects/{app}/members"),
   "cloud-app": read("The app's hosting", "app", "cloud4:/apps/{app}"),
-  "environments": read("Environments and what each runs", "app", "cloud4:/apps/{app}/environments"),
+  "environments": read("Environments and what each runs", "app", "cloud4:/apps/{app}/environments", { query: () => ({ expand: "package" }) }),
   "repository": read("Code repository", "app", "repository:/repositories/{app}/info"),
   "branches": read("Branches", "app", "repository:/repositories/{app}/branches", { query: () => ({ limit: 50 }) }),
   "packages": read("Deployment packages", "app", "deploy1:/apps/{sub}/packages"),
@@ -41,6 +51,26 @@ export const ACTIONS = {
   "catalog": read("Company Catalog", "company", "catalog:/registration/v5/applications"),
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
   "certificates": read("Company certificates", "company", "certificates:/certificates", { query: () => ({ limit: 1 }) }),
+
+  "build": { title: "Build a package", risk: "change", scope: "app", prepare: prepareBuild, says: buildSays, steps: runBuild,
+    args: { branch: { pattern: BRANCH, default: "main" }, commit: { pattern: COMMIT, default: "latest" }, version: { pattern: VERSION } },
+    parts: ["branch", "commits", "build-start", "package"] },
+  "deploy": { title: "Deploy a build", risk: "change", scope: "env", prepare: prepareDeploy, says: deploySays, steps: runDeploy,
+    args: { package: { pattern: PACKAGE, required: true } },
+    parts: ["backup-start", "backup", "transport", "stop", "start", "start-status", "status"] },
+
+  "branch": part("Branch", "app", "GET", "repository:/repositories/{app}/branches/{branch}", { args: given("branch") }),
+  "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),
+  "package": part("Package", "app", "GET", "deploy1:/apps/{sub}/packages/{package}", { args: given("package") }),
+  "build-start": part("Start the build", "app", "POST", "deploy1:/apps/{sub}/packages", { args: given("branch", "commit", "version"),
+    body: (v) => ({ Branch: v.branch === "main" ? "main" : `branches/${v.branch}`, Revision: v.commit, Version: v.version, Description: describeBuild(v) }) }),
+  "backup-start": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BACKUP_NOTE }) }),
+  "backup": part("Backup", "env", "GET", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot") }),
+  "transport": part("Copy the build", "env", "POST", `${ENV}/transport`, { args: given("package"), body: (v) => ({ PackageId: v.package }) }),
+  "stop": part("Stop the app", "env", "POST", `${ENV}/stop`, { body: () => ({}), minutes: 5 }),
+  "start": part("Start the app", "env", "POST", `${ENV}/start`, { body: () => ({ AutoSyncDb: true }), minutes: 5 }),
+  "start-status": part("Start", "env", "GET", `${ENV}/start/{job}`, { args: given("job") }),
+  "status": part("Environment", "env", "GET", ENV),
 };
 
 export const SERVICES = {
