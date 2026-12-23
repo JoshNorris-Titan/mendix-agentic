@@ -72,3 +72,5 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - To file: `portal.mjs read feedback` still prints names and e-mail addresses.
 
 **SPB-271 first review (of 8089d09b): 0 high, 5 medium, 8 low.** No way found to write. All sent back, fix round 1 of 2. Main ones: the audit log's free text still shows names, IP addresses and values it says are hidden; a reversed date range and unknown answers look like "nothing found"; a 401 points to an Admin instead of the token. Asked: leave the free text out by default. Don't run its audit-log read on the real token before that fix. Probes: scratch `review271`.
+
+**SPB-270 first review (of 2007eea8): 0 high, 5 medium, 14 low, plus test gaps.** All sent back, fix round 1 of 2. Main ones: an unclear answer says no story was added; a description holding only a picture is overwritten without the typed yes; sender names hidden only in the exact spelling; a wrong link could delete another epic of the same app; the yes for feedback-based items depended on Claude passing a flag. Probes: scratch `review270`.
