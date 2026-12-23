@@ -118,3 +118,7 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 
 **14:22: the restore code 62ec3605ccac expired unused; Josh hasn't typed a yes.** He was told; no more asking until he brings it up. 3.4.0 (backups) stays unreleased: he approved it only if the trial works. Open: how the other four parts could go out without the restore.
 **SPB-269 final review (c1e2c68d..6359c6cd): 0 high, 2 medium, 8 low.** One small targeted fix went back, all ten points (a PowerShell line end gets the words past the command guard; a name freed when Josh is only off the team). Then only that diff is reviewed.
+
+**Release plan without the restore trial:** the four parts go out without SPB-267: its skill and all backup actions are left out of the release (they stay on this branch) until Josh's trial has worked. Texts in the other parts that point to cloud-backups must be adjusted for that release.
+**SPB-270 fix round 2 (the last) done: efe71813.** Builder: all ten fixed, epic-change and epic-delete taken out, 195/195. Final changelog text and the list of real tries are in its report. A last no-context review of af9c5f5d..efe71813 started, same rule as the others.
+- Tries that write go on SPB Portal Test only; two of them (writing over a description, a story from feedback) need Josh's typed yes, so they go on the end list.
