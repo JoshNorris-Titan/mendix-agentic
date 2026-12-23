@@ -58,8 +58,8 @@ for (const v of versions) {
         }
       }
     }
-    // with the pane read, "No API registered" (App Settings and App Security on 11.12 to 11.14) is the pane's to answer
-    rec.clean = Object.values(rec.checks).every((t) => /No (errors|problems) found/i.test(t) || (pane && /No API registered/.test(t)));
+    // with the pane read, "No API registered" or "not found" (App Settings and App Security on 11.12 to 11.14) is the pane's to answer
+    rec.clean = Object.values(rec.checks).every((t) => /No (errors|problems) found/i.test(t) || (pane && /No API registered|qualified name "(Settings|Security)\$Project\w+" not found/.test(t)));
     if (pane || own) {
       const r = spawnSync("powershell", ["-NoProfile", "-File", path.join(here, "read-errors-pane.ps1"), "-Mpr", path.resolve(all[app].mpr), "-Shot", path.join(path.resolve(out), `${v}-errors-pane.png`)], { encoding: "utf8", windowsHide: true, timeout: 600000 });
       try { rec.pane = JSON.parse(r.stdout.trim().split(/\r?\n/).at(-1)); } catch { throw new Error(`read-errors-pane: ${(r.stderr || r.stdout || String(r.error)).trim().slice(-600)}`); }

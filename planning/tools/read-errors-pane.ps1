@@ -11,12 +11,15 @@ try {
   $p = Get-MprStudioPro $Mpr
   $w = $AE::FromHandle($p.MainWindowHandle)
   $until = (Get-Date).AddSeconds($WaitSeconds)
-  $tab = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::TabItem) (Cond $AE::NameProperty 'Errors')) 'the Errors tab' -First
-  if (-not $tab) { throw 'no Errors tab in the window' }
+  # a bigger app answers on its connection before its panes are drawn
+  do { $tab = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::TabItem) (Cond $AE::NameProperty 'Errors')) 'the Errors tab' -First; if (-not $tab) { Start-Sleep -Seconds 2 } } until ($tab -or (Get-Date) -gt $until)
+  if (-not $tab) { throw "no Errors tab in the window after $WaitSeconds s" }
   Click-At $p $tab
-  $last = $null; $same = 0
+  $last = $null; $same = 0; $clicks = 1
   do {
     Start-Sleep -Seconds 3
+    # Best Practice Recommender can open itself over the pane once its first look finishes: go back to Errors
+    if (-not $out.counts.Count -and $last -ne $null -and $clicks -lt 5) { Click-At $p $tab; $clicks++; Start-Sleep -Seconds 1 }
     $out.counts = @(Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'the count buttons' { (Read-Uia $_ Name) -match '^\s*\d+ (Error|Deprecation|Warning)s?\s*$' } | ForEach-Object { (Read-Uia $_ Name).Trim() })
     $out.busy = @(Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the status texts' { (Read-Uia $_ Name) -match '^(Checking|Synchroni[sz]ing|Resolving|Downloading|Updating)\b' } | ForEach-Object { Read-Uia $_ Name })
     $now = $out.counts -join ','
