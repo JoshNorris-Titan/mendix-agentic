@@ -112,11 +112,11 @@ const pkg = (p) => (p ? { id: p.id, version: p.modelVersion, mendix: p.runtimeVe
 export const backUp = (t, start = "backup-start", given = {}) => t.step("Back up", async () => {
   const id = (await t.part(start, given))?.snapshot_id;
   if (!id) throw new Error("Mendix gave no backup number");
-  return until(t, 120, "The backup", async () => {
+  try { return await until(t, 120, "The backup", async () => {
     const s = await t.part("backup", { snapshot: id });
     if (is(s.state, "failed")) throw final(`the backup failed${s.status_message ? `: ${bare(s.status_message)}` : ""}`);
     return is(s.state, "completed") ? { ...s, snapshot_id: id } : undefined;
-  });
+  }); } catch (e) { throw Object.assign(e, { snapshot: id }); }   // it was started, whatever the looks say
 });
 export function appSwitch(t) {
   const sw = { lost: null };
@@ -139,6 +139,22 @@ export function appSwitch(t) {
   });
   return sw;
 }
+/** The settings that take effect at the next restart: { waiting: names, or null when it couldn't be seen; custom } */
+export async function waitingSettings(t, env) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const s = await t.read("settings", {}, env.name);
+      return { waiting: [...(s.Constants ?? []), ...(s.ScheduledEvents ?? [])].filter((c) => c.Value !== c.DeployedValue).map((c) => c.Name).sort(),
+        custom: (s.CustomSettings ?? []).map((c) => c.Name).sort() };   // these have no "deployed" value to compare with
+    } catch (e) { if (e.code === "NO-TOKEN") throw e; if (e.status >= 400 && e.status < 500) break; await t.pause(); }
+  }
+  return { waiting: null, custom: [] };
+}
+export const settingsSay = (f) => [
+  ...(f.waiting === null ? ["Couldn't see whether changed settings are waiting for a restart; if there are any, they take effect too"]
+    : f.waiting.length ? [`The restart also makes these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
+  ...(f.custom.length ? [`Custom runtime settings take effect too if they were changed since the last restart; Mendix doesn't show whether they were (${f.custom.join(", ")})`] : []),
+];
 export async function prepareDeploy(t, v, env, production) {
   if (is((await t.app())?.licenseType, "free")) no("this is a free app: Mendix deploys it when it is built. Use build.");
   const all = await t.read("packages");
@@ -148,14 +164,7 @@ export async function prepareDeploy(t, v, env, production) {
   if (!is(p.Status, "Succeeded")) no(`package ${p.Version} isn't ready: Mendix calls it "${p.Status}".`);
   const state = String(env.state).toLowerCase();
   if (!["running", "stopped", "notdeployed"].includes(state)) no(`${env.name} is "${env.state}" now. Wait until it is running or stopped.`);
-  let waiting = null, custom = [];
-  for (let i = 0; i < 3 && !waiting; i++) {
-    try {
-      const s = await t.read("settings", {}, env.name);
-      waiting = [...(s.Constants ?? []), ...(s.ScheduledEvents ?? [])].filter((c) => c.Value !== c.DeployedValue).map((c) => c.Name).sort();
-      custom = (s.CustomSettings ?? []).map((c) => c.Name).sort();   // these have no "deployed" value to compare with
-    } catch (e) { if (e.code === "NO-TOKEN") throw e; if (e.status >= 400 && e.status < 500) break; await t.pause(); }
-  }
+  const { waiting, custom } = await waitingSettings(t, env);
   // the dates of both builds from the one list: Mendix's two services give different ones for the same build
   const now = pkg(env.package), listed = now && all.find((x) => is(x.PackageId, now.id));
   if (listed) now.created = new Date(listed.CreationDate).toISOString();
@@ -197,9 +206,7 @@ export function deploySays(v, f) {
     f.production ? `A backup is made first (its comment: "${BACKUP_NOTE}"). If it doesn't finish, nothing is deployed` : "No backup is made first",
     "The app is offline while it stops and starts, and people working in it are signed out",
     "Starting changes the database to fit the build",
-    ...(f.waiting === null ? ["Couldn't see whether changed settings are waiting for a restart; if there are any, they take effect too"]
-      : f.waiting.length ? [`The restart also makes these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
-    ...(f.custom.length ? [`Custom runtime settings take effect too if they were changed since the last restart; Mendix doesn't show whether they were (${f.custom.join(", ")})`] : []),
+    ...settingsSay(f),
   ];
 }
 export async function runDeploy(t, v, env, f) {

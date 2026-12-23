@@ -26,6 +26,7 @@ function answer(q, body, json, r) {
   let g;
   if (p === `/cloud4/apps/${APP}`) return json({ name: "My: App", subdomain: "myapp", licenseType: m.license });
   if (p === `/cloud4/apps/${APP}/environments`) return json({ Environments: m.envs.map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, state: e.state, package: { id: e.version === "1.0.1.aaaa" ? PKG : PKG2, modelVersion: e.version, runtimeVersion: e.version === "1.0.1.aaaa" ? "11.12.2" : "11.12.6" } })) });
+  if (/\/settings$/.test(p)) return json({ Constants: [], ScheduledEvents: [], CustomSettings: [] });
   if (p === "/deploy1/apps/myapp/packages") return json([{ PackageId: PKG, Version: "1.0.1.aaaa", MendixVersion: "11.12.2" }, { PackageId: PKG2, Version: "1.0.2.bbbb", MendixVersion: "11.12.6" }]);
   if ((g = p.match(/^\/deploy2\/apps\/[^/]+\/environments\/(e\d)\/(.+)$/))) {
     const e = m.envs.find((x) => x.id === g[1]), rest = g[2].split("/");
@@ -136,7 +137,7 @@ test("a restore that fails, is refused, or whose answer is lost", async () => {
   // a plain no: nothing was touched, so the app is started again
   m = mendix(); seen = []; hook = (q, json) => q.method === "POST" && /restores/.test(q.url) && (json({ errorCode: "NO_ACCESS" }, 403), true);
   r = await go("backup-restore", { backup: NIGHT }, "Development");
-  assert.match(r.line, /wasn't touched[\s\S]*started again[\s\S]*is running now/); assert.deepEqual(sent(), ["snapshots", "stop", "restores", "start"]);
+  assert.match(r.line, /wasn't touched[\s\S]*The app is running/); assert.deepEqual(sent(), ["snapshots", "stop", "restores", "start"]);
   // busy for a moment after the stop: asked again
   m = mendix(); seen = []; let busy = 0; hook = (q, json) => q.method === "POST" && /restores/.test(q.url) && busy++ < 2 && (json({ errorCode: "ENVIRONMENT_BUSY" }, 400), true);
   assert.equal((await go("backup-restore", { backup: NIGHT }, "Development")).ok, true); assert.equal(busy, 3);
@@ -196,6 +197,56 @@ test("download: whole, outside every repository, without the token or its addres
   hook = null; seen = []; const old = path.join(path.dirname(file), "Development old.tar.gz"); fs.writeFileSync(old, "x"); fs.utimesSync(old, 1, 1);
   assert.match((await go("backup-download", {}, "Development")).line, /Older than 30 days in that folder: Development old\.tar\.gz/);
   const ws = workspace(); await assert.rejects(conn(ws, { downloads: path.join(ws, "main", "x") }).plan("backup-download", {}, "Development"), /inside a repository/);
+});
+
+test("after the data is replaced: failed or late looks don't leave the app down, or up", async () => {
+  // one failed look, before the start
+  let bad = 0; hook = (q, json) => m.looks > 1 && /environments\?/.test(q.url) && bad++ < 1 && (json({}, 502), true);
+  let r = await go("backup-restore", { backup: NIGHT }, "Development");
+  assert.equal(r.ok, true, r.line); assert.deepEqual(sent(), ["snapshots", "stop", "restores", "start"]);
+  // the list still says "running" after the stop
+  m = mendix(); seen = []; hook = (q, json) => { if (!/environments\?/.test(q.url)) return false; const s = env("Development").state; env("Development").state = "running"; answer(q, null, json); env("Development").state = s; return true; };
+  r = await go("empty", {}, "Development");
+  assert.equal(r.ok, true, r.line); assert.deepEqual(sent(), ["snapshots", "stop", "clean", "start"]); assert.equal(env("Development").state, "running");
+  // Production's data, and Mendix is just starting the app by itself
+  m = mendix(); seen = []; let late = 0;
+  hook = (q, json) => { if (!(m.looks > 1) || !/environments\?/.test(q.url)) return false; if (late++ === 1) env("Development").state = "running"; if (late === 1) { json({ Environments: [{ id: "e1", name: "Development", isProduction: false, state: "starting", package: { id: PKG } }] }); return true; } return false; };
+  r = await go("backup-restore", { backup: PROD, from: "Production" }, "Development");
+  assert.equal(r.ok, true, r.line); assert.equal(env("Development").state, "stopped"); assert.deepEqual(sent(), ["snapshots", "stop", "restores", "stop"]);
+});
+
+test("a stop that isn't confirmed, and a start after a refusal whose answer is lost: the app comes back, or it says so", async () => {
+  let no = 0; hook = (q, json) => q.method === "GET" && /environments\/Development$/.test(q.url) && seen.some((x) => /stop$/.test(x.url)) && no++ < 1 && (json({}, 403), true);
+  let r = await go("backup-restore", { backup: NIGHT }, "Development");
+  assert.equal(r.ok, false); assert.match(r.line, /wasn't touched[\s\S]*The app is running/); assert.deepEqual(sent(), ["snapshots", "stop", "start"]);
+  m = mendix(); seen = []; hook = (q, json) => q.method === "POST" && (/restores/.test(q.url) ? (json({}, 403), true) : /start$/.test(q.url) && (json({}, 502), true));
+  r = await go("backup-restore", { backup: NIGHT }, "Development");
+  assert.match(r.line, /couldn't be started again/); assert.doesNotMatch(r.line, /The app is running\./);
+});
+
+test("the plan says what else the restart brings: a copied build and waiting settings", async () => {
+  hook = (q, json) => (/environments\/Development$/.test(q.url) ? (json({ Status: "Running", ModelVersion: "1.0.0.cccc" }), true) : /settings$/.test(q.url) && (json({ Constants: [{ Name: "Mod.Url", Value: "a", DeployedValue: "b" }], CustomSettings: [{ Name: "x.y" }] }), true));
+  for (const [a, g] of [["backup-restore", { backup: NIGHT }], ["empty", {}]]) { const p = await plan(a, g, "Development"); for (const w of [/1\.0\.1\.aaaa was copied there but isn't running yet \(1\.0\.0\.cccc is\)/, /take effect: Mod\.Url/, /x\.y/]) assert.ok(says(p, w), w); }
+});
+
+test("a backup of a test environment that was given Production's data is real people's data too, until it is emptied", async () => {
+  const ws = workspace(); await go("backup-restore", { backup: PROD, from: "Production" }, "Development", ws);
+  seen = []; assert.equal((await go("backup-make", {}, "Development", ws)).ok, true);
+  const mine = env("Development").snaps.at(-1).snapshot_id;
+  env("Development").state = "running"; let p = await plan("backup-restore", { backup: mine }, "Development", ws);
+  assert.ok(says(p, /REAL PEOPLE'S DATA goes into Development: Development was given Production's data on/)); assert.ok(says(p, /STAYS STOPPED/));
+  assert.ok(!says(await plan("backup-restore", { backup: NIGHT }, "Development", ws), /REAL PEOPLE/), "one from before it");
+  seen = []; await go("empty", {}, "Development", ws); seen = []; await go("backup-make", {}, "Development", ws);
+  assert.ok(!says(await plan("backup-restore", { backup: env("Development").snaps.at(-1).snapshot_id }, "Development", ws), /REAL PEOPLE/));
+});
+
+test("a look that is refused afterwards isn't a refusal of the change", async () => {
+  hook = (q, json) => q.method === "GET" && /snapshots\?/.test(q.url) && seen.some((x) => x.method === "DELETE") && (json({}, 403), true);
+  assert.match((await go("backup-delete", { backup: NIGHT }, "Development")).line, /Mendix took the delete/);
+  m = mendix(); seen = []; hook = (q, json) => q.method === "GET" && /snapshots\/a/.test(q.url) && (json({}, 403), true);
+  assert.match((await go("backup-make", {}, "Development")).line, /Mendix did start it \(aaaaaaa1/);
+  hook = null; m = mendix(); env("Development").snaps = env("Development").snaps.filter((s) => s.state !== "completed");
+  const p = await plan("backup-delete", { backup: HALF }, "Development"); assert.ok(says(p, /isn't a finished one: Mendix calls it "running"/)); assert.ok(says(p, /has no finished backup/));
 });
 
 test("refused while planning", async () => {

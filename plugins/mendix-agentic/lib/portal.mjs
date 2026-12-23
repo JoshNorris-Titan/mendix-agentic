@@ -18,6 +18,8 @@
 // noted in .claude/state/portal/changes.jsonl.
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
+import https from "node:https";
 import os from "node:os";
 import path from "node:path";
 import { ACTIONS, SERVICES } from "./portal-actions.mjs";
@@ -95,6 +97,15 @@ export function needsYes(a, env) {
   return why.length ? why.join(", and ") : null;
 }
 
+// fetch gives up after five minutes without an answer, whatever limit it is given; this doesn't. It follows no redirect either.
+const patient = (url, { method, headers, body, signal }) => new Promise((ok, bad) => {
+  const q = (url.startsWith("https:") ? https : http).request(url, { method, signal, headers: { ...headers, ...(body === undefined ? {} : { "Content-Length": Buffer.byteLength(body) }) } }, (r) => {
+    const parts = []; r.on("data", (c) => parts.push(c)); r.on("error", bad);
+    r.on("end", () => ok({ status: r.statusCode, ok: r.statusCode >= 200 && r.statusCode < 300, text: async () => Buffer.concat(parts).toString("utf8") }));
+  });
+  q.on("error", bad); q.end(body);
+});
+
 // ---- the connection ----
 /**
  * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
@@ -112,11 +123,11 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
     let r, text;
     try {
-      r = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(minutes * 60000), body: body === undefined ? undefined : JSON.stringify(body),
+      r = await (minutes > 4 ? patient : fetch)(url, { method, redirect: "manual", signal: AbortSignal.timeout(minutes * 60000), body: body === undefined ? undefined : JSON.stringify(body),
         headers: { Authorization: `MxToken ${tok}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) } });
       text = await r.text();
     } catch (e) {
-      const x = new Error(redact(`${name}: no answer from Mendix (${e.cause?.code || e.name})`)); x.status = 0; throw x;
+      const x = new Error(redact(`${name}: no answer from Mendix (${e.cause?.code || (typeof e.code === "string" ? e.code : e.name)})`)); x.status = 0; throw x;
     }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
