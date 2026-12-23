@@ -1,0 +1,36 @@
+# Portal work without Josh: running notes (2026-12-23)
+
+Approved 2026-12-23: "approved, go with all your recommended answers" to `spb-263-autonomous-plan.html`. In short:
+restore trial now with his typed yeses; release risky actions tried only against a stand-in, marked so; Titan Time Development: one harmless
+setting changed and put back, with a stop and start; one throwaway Mendix project "SPB Portal Test"; the token's permissions are found out by trying;
+SPB-271 lookups only; SPB-272 cancelled; SPB-277 waits; each part is released once its tests and review are clean.
+Nothing on Production, nobody's access to a real project.
+
+| Step | Ticket | Where | State |
+|---|---|---|---|
+| 1 | SPB-267 | this branch, 3.4.0 | trial: backup "Trial 2" 2b0d2f72 made; restore planned |
+| 2 | SPB-268 | agent worktree | building |
+| 2 | SPB-269 | agent worktree | building |
+| 2 | SPB-280 | agent, read only | investigating |
+| 3 | SPB-270, 271 | - | after step 2 is merged |
+| - | SPB-272 | - | cancel |
+| - | SPB-264 | - | close with what the real tries show about the token |
+
+Backups to delete after the trial (typed yes each): "Trial" 233a9335, "Trial 2" 2b0d2f72. Downloaded file: `Mendix backups\Titan Time\Development 2026-12-23 1724 233a9335.tar.gz`.
+End list for Josh: delete "SPB Portal Test"; a change to someone's access; anything else not tried for real.
+
+## Reports received (after the plan was approved)
+
+**SPB-280 (investigation, agent aac796354133a905d), done; its report, not checked by the main session.**
+- The box did appear. Claude Code's record: accept, `user_temporary`, once. Workflow's time record has input for session 91 at 17:27:01.833 UTC, 5 ms before the command started. Key or click, and whether it was meant: not recorded. Not reproduced.
+- Ruled out by it: Workflow's hook answer, the auto mode classifier, the `Bash(cd *)` rule, the compound or background command.
+- To file: (1) P1 git commands that discard work need a typed yes; (2) P1 pre-write and builder-scope checks that time out or crash deny instead of ask, incl. "not proven current"; (3) P3 run/stop app deny instead of ask; (4) Workflow app's own repo: a click that enters a pane must not answer a box, log the kind of input; (5) P2 test whether an accepted prompt suggestion counts as a typed yes.
+- "Cause not known" in SPB-279, SPB-280 and the 3.3.1 changelog needs updating.
+
+**SPB-268 (agent ab1d98cd0e431088f), built, commit 813c384e, branch worktree-agent-ab1d98cd0e431088f, not pushed.**
+- Its tests: portal 72/72 on the final code. Whole suite not run. No-context review started.
+- Real tries still to do (allowed: one harmless setting changed and put back, stop and start; scaling only against the pretend Mendix; webhooks need his typed yes, so they stay untried). Read first whether a masked constant comes back as stars.
+- Changelog: "What a project must do" mentions `mx:webhook:write`. Fragment is in the agent's report (transcript).
+- To file: starter `environments.md` still says Portal changes are always Josh's; one shared register table reader; relax needless warnings after the real tries.
+
+**SPB-267:** restore code 62ec3605ccac still waits for his typed yes; nothing sent.
