@@ -127,3 +127,7 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 
 **SPB-271 confirmed on the real account (14:38, dba43da3):** the kind of thing shows; lines whose `resources` is empty say it is missing (13 of 39 on page 3). No e-mail or IPv4 address in three lists, one with --text yes.
 **SPB-269 small fix done: 226f2881.** Builder: all ten, 196/196, changelog unchanged. That one commit is being reviewed. `people` on Titan Time is being tried (GET only).
+
+**SPB-271 is ready: dba43da3.** Check of the last commit: 0 high, 1 medium (a test gap only), 9 low. At integration the main session adds the missing test (an e-mail address in resourceType must not print) and merges repeated kinds; the rest are small limits on wording and odd answers.
+**SPB-269 `people` on Titan Time (real, GET only):** 8 members, roles and rights per environment; Josh marked "(you)" once in the team.
+**SPB-270 final review (af9c5f5d..efe71813): 0 high, 3 medium, 9 low.** One small targeted fix went back, all twelve points. Then only that diff is reviewed.
