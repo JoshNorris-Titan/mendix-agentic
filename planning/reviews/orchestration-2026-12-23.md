@@ -42,3 +42,5 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - Merge with SPB-268: both touch portal-actions.mjs, portal.mjs, portal-access/SKILL.md, scopes.md, README.md.
 - Release: starter needs its own version and the dependency on the new suite version. Fragments are in the agent's report (transcript).
 - To file: add someone by picking from Josh's other projects (needs a decision); `access` reads only the first page of permissions.
+
+**SPB-268 first review (of 813c384e): 1 high, 3 medium, 7 low.** All sent back to the builder, fix round 1 of 2. High: `--setting <name>` never works from the command line. Medium: jobs can start on real people's data without a typed yes (event on, restart, scale); a secret in a Mendix-hosted address is shown; the register line prints a hidden value. Probes: scratch `review268`. After the fixes: fresh review, then merge.
