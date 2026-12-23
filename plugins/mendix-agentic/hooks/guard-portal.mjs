@@ -51,8 +51,8 @@ if (plan.why && !takeYes(event.session_id, code)) {
   if (!shown(event.session_id, code)) deny("Claude Code didn't say which session this is, so Josh's yes can't be tied to it.");
   const change = [`Mendix Portal: ${plan.title}`, `Where: ${plan.where}`, ...plan.says.map((s) => `- ${s}`), `Your yes is needed because ${plan.why}.`].join("\n");
   // not lib.mjs's reply(): waiting for a yes isn't a refusal to log
-  process.stdout.write(JSON.stringify({ systemMessage: `${change}\nTo go ahead, type: ${words(code)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
-    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes.\n${change}` } }));
+  process.stdout.write(JSON.stringify({ systemMessage: `${change}\nTo go ahead, type this once Claude has stopped: ${words(code)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
+    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes. If he sent it while you were still working, it didn't count: ask him to send it once more.\n${change}` } }));
   process.exit(0);
 }
 answer({ updatedInput: { ...event.tool_input, command: `${cmd.trimEnd()} ${giveKey(ws, code)}` } });
