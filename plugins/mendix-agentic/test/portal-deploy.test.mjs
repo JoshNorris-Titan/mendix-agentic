@@ -24,6 +24,8 @@ function mendix() {
   return { license: "licensed", packages: [pk(OLD, "1.2.9.aaaa", "2026-12-01", "11.12.0"), pk(NOW, "1.2.10.bbbb", "2026-12-10"), pk(NEXT, "1.2.11.cccc", "2026-12-20"), pk(BAD, "1.2.8.dddd", "2026-12-19", "11.12.6", "Failed")],
     envs: [env(1, "Acceptance", false, NEXT), env(2, "Production", true, NOW), env(3, "Development", false, NOW)], builds: {}, snaps: {}, log: "", waiting: false };
 }
+// a free app runs the new build only a while after Mendix calls it finished
+function free(b) { if (m.license === "free" && b.looks === 2 && !m.neverDeploys) { m.packages.push({ PackageId: DONE, Version: `${b.Version}.${b.Revision.slice(0, 8)}`, MendixVersion: "11.12.6", CreationDate: Date.now() }); setTimeout(() => { m.envs[0].pkg = DONE; }, 20); } }
 function answer(q, body, json, r) {
   const u = new URL(q.url, "http://x"), p = u.pathname, M = q.method;
   let g;
@@ -35,7 +37,7 @@ function answer(q, body, json, r) {
   if (/^\/repository\//.test(p)) return json({ errorCode: "RS400" }, 400);
   if (p === "/deploy1/apps/myapp/packages" && M === "GET") return m.license === "free" ? json({ errorCode: "SANDBOX_NOT_ALLOWED" }, 403) : json(m.packages);
   if (p === "/deploy1/apps/myapp/packages") { m.builds[BUILT] = { looks: 0, ...body }; return json({ PackageId: BUILT }); }
-  if ((g = p.match(/^\/deploy1\/apps\/myapp\/packages\/(.+)$/))) { const b = m.builds[g[1]]; return json({ PackageId: b.looks >= 2 ? DONE : "", Version: `${b.Version}.${b.Revision.slice(0, 8)}`, Status: ["Queued", "Building", m.buildEnds ?? "Succeeded"][Math.min(b.looks++, 2)] }); }
+  if ((g = p.match(/^\/deploy1\/apps\/myapp\/packages\/(.+)$/))) { const b = m.builds[g[1]]; return json({ PackageId: b.looks >= 2 ? DONE : "", Version: `${b.Version}.${b.Revision.slice(0, 8)}`, Status: free(b) ?? ["Queued", "Building", m.buildEnds ?? "Succeeded"][Math.min(b.looks++, 2)] }); }
   if ((g = p.match(/^\/deploy2\/apps\/[^/]+\/environments\/(e\d)\/snapshots(?:\/(.+))?$/))) {
     if (M === "POST") { m.snaps.s1 = 0; return json({ snapshot_id: "s1", state: "queued" }); }
     return json({ snapshot_id: g[2], state: ["queued", "running", m.backupEnds ?? "completed"][Math.min(m.snaps[g[2]]++, 2)], status_message: m.backupEnds ? "disk full" : null });
@@ -79,8 +81,8 @@ function workspace() {
 const conn = (ws) => P.open({ workspace: ws, project: readSettings(ws), token: TOKEN, pauseMs: 2 });
 const sent = () => seen.filter((x) => x.method !== "GET").map((x) => x.url.split("/").at(-1));
 async function go(action, args, env, before = () => {}) {
-  const ws = workspace(), c = conn(ws), { code, plan } = await c.plan(action, args, env);
-  assert.deepEqual(sent(), [], "planning only looks");
+  const already = sent(), ws = workspace(), c = conn(ws), { code, plan } = await c.plan(action, args, env);
+  assert.deepEqual(sent(), already, "planning only looks");
   await before();
   const r = await c.run(code, P.giveKey(ws, code));
   return { ws, plan, ...r.seen, log: fs.readFileSync(path.join(P.portalDir(ws), "changes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) };
@@ -120,7 +122,7 @@ test("another environment: no box and no backup; a stopped one is only started",
   m = mendix(); seen = []; env("Development").state = "stopped"; m.waiting = true;
   const s = await go("deploy", { package: NOW }, "Development");
   assert.equal(s.ok, true, s.line); assert.deepEqual(sent(), ["transport", "start"]);
-  assert.ok(s.plan.says.some((x) => /the same build; the app is stopped, and this starts it/.test(x)));
+  assert.ok(s.plan.says.some((x) => /the same build; the app isn't running, and this starts it/.test(x)));
   assert.ok(s.plan.says.some((x) => /waiting settings take effect: Mod\.Url/.test(x)));
   assert.ok(!JSON.stringify(s.plan).includes("secret-"));
 });
@@ -149,7 +151,7 @@ test("an older build says what going back doesn't do, also about an older Mendix
 
 test("cut off or refused halfway: what finished, how the environment is now, and nothing sent twice", async () => {
   const cut = (re) => (q) => q.method === "POST" && re.test(q.url) && (q.socket.destroy(), true);
-  for (const [re, word, last] of [[/transport$/, /may or may not have been copied/, "transport"], [/stop$/, /may not have stopped/, "stop"], [/start$/, /was copied and the app was stopped[\s\S]*Development is stopped now/, "start"]]) {
+  for (const [re, word, last] of [[/transport$/, /may or may not have been copied/, "transport"], [/stop$/, /may not have stopped/, "stop"], [/start$/, /was copied and the app was stopped, and starting it was tried[\s\S]*Development is stopped now/, "start"]]) {
     m = mendix(); seen = []; hook = cut(re);
     const r = await go("deploy", { package: NEXT }, "Development");
     assert.equal(r.ok, false); assert.match(r.line, word); assert.match(r.line, /To put the previous build back/);
@@ -184,7 +186,7 @@ test("a build: from a commit that is on Mendix's server, under the next version"
   const r = await go("build", {});
   assert.equal(r.plan.why, null); assert.match(r.plan.says[0], /version 1\.2\.12 from commit aaaaaaaa on main: "Newest"/); assert.ok(r.plan.says.includes("Nothing is deployed by this"));
   assert.equal(r.ok, true, r.line); assert.match(r.line, new RegExp(`Built 1\\.2\\.12\\.aaaaaaaa \\(package ${DONE}\\).*isn't on any environment`));
-  assert.deepEqual(JSON.parse(seen.find((x) => x.method === "POST").body), { Branch: "main", Revision: C1, Version: "1.2.12", Description: "Built by Claude" });
+  assert.deepEqual(JSON.parse(seen.find((x) => x.method === "POST").body), { Branch: "main", Revision: C1, Version: "1.2.12", Description: "Built from commit aaaaaaaa" });
   seen = [];
   assert.equal((await go("build", { commit: "abc0000", version: "2.0.0" })).plan.args.commit, C3);   // on the second page
   const c = conn(workspace());
@@ -207,7 +209,7 @@ test("a free app: building is deploying, and deploy says so", async () => {
   await assert.rejects(conn(workspace()).plan("deploy", { package: NEXT }, "Sandbox"), /free app.*Use build/);
   const r = await go("build", { commit: C2 });
   assert.equal(r.plan.where, "My App, Sandbox"); assert.ok(r.plan.says.some((s) => /replaces what is running.*doesn't undo changes to the data/.test(s)));
-  assert.equal(r.ok, true, r.line); assert.match(r.line, /Built 1\.0\.0\.bbbbbbbb.*deployed it as part of the build/);
+  assert.equal(r.ok, true, r.line); assert.match(r.line, /Built 1\.0\.0\.bbbbbbbb.*Sandbox runs it now/);
   m.envs[0].isProduction = true;
   assert.match((await conn(workspace()).plan("build", {})).plan.why, /changes Production/);
 });
@@ -219,4 +221,52 @@ test("last: how far the newest change got, also when it was cut off", async () =
   fs.writeFileSync(f, fs.readFileSync(f, "utf8").split("\n").slice(0, 5).join("\n") + "\n");
   assert.match((await cli(r.ws))[1], /cut off\. Look at the environment/);
   assert.deepEqual(await cli(workspace()), [0, "No change has been made from this project yet."]);
+});
+
+test("a free app's failed build says how the app is now", async () => {
+  m.license = "free"; m.envs = [{ ...m.envs[2], name: "Sandbox" }]; m.buildEnds = "Failed";
+  assert.match((await go("build", {})).line, /couldn't build it[\s\S]*Sandbox is running on 1\.2\.10\.bbbb now/);
+  // a free app going to sleep between the plan and the run changes nothing about it
+  m = mendix(); seen = []; m.license = "free"; m.envs = [{ ...m.envs[2], name: "Sandbox" }];
+  assert.equal((await go("build", {}, undefined, () => { m.envs[0].state = "stopped"; setTimeout(() => { m.envs[0].state = "running"; }, 40); })).ok, true);
+});
+
+test("nothing sent to the Portal names the tooling, and the plan shows the words that are", async () => {
+  const b = await go("build", {}), d = await go("deploy", { package: NEXT }, "Production");
+  assert.doesNotMatch(seen.map((x) => x.body).join(), /claude|agent|\bAI\b/i);
+  assert.ok(b.plan.says.some((s) => s.includes('"Built from commit aaaaaaaa"'))); assert.ok(d.plan.says.some((s) => s.includes('"Before a deploy"')));
+});
+
+test("a log that can't be read isn't a log without errors, and what it shows isn't kept", async () => {
+  for (const f of [(q, json) => /\/logs\//.test(q.url) && (json({}, 403), true), (q, json) => q.url.startsWith("/s3/") && (json({}, 500), true)]) {
+    m = mendix(); seen = []; m.startFails = "START_FAILED"; hook = f;
+    const r = await go("deploy", { package: NEXT }, "Development");
+    assert.match(r.line, /log couldn't be read/); assert.doesNotMatch(r.line, /shows no error lines/);
+  }
+  hook = null; m = mendix(); m.startFails = "START_FAILED"; m.log = `${new Date(Date.now() + 500).toISOString().replace("Z", "000")} [APP]   ERROR - Core: boom\n`;
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.match(r.line, /boom/); assert.doesNotMatch(JSON.stringify(r.log), /boom/); assert.match(r.log.at(-1).line, /To put the previous build back/);
+  const at = "2026-12-22T10:00:00.000000";
+  const lines = P.errorLines(["password: hunter2", '{"password":"hunter2","a":1}', "Authorization: Bearer hunter2", "sent Bearer hunter2", 'apikey = "hunter2 x"'].map((x) => `${at} [APP]   ERROR - Core: ${x}`).join("\n"));
+  assert.equal(lines.length, 5); assert.doesNotMatch(lines.join(), /hunter2/);
+});
+
+test("a passing error during the start isn't a failed start", async () => {
+  let looks = 0;
+  hook = (q, json) => /start\/j1$/.test(q.url) && looks++ < 1 && (json({ errorCode: "SERVICE_UNAVAILABLE" }, 503), true);
+  assert.equal((await go("deploy", { package: NEXT }, "Development")).ok, true);
+});
+
+test("an environment with no build yet; two failed deploys in a row go back to the build that ran", async () => {
+  env("Development").state = "notdeployed"; env("Development").pkg = null;
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.equal(r.ok, true, r.line); assert.deepEqual(sent(), ["transport", "start"]); assert.ok(r.plan.says.some((s) => /There now: no build/.test(s)));
+  m = mendix(); m.startFails = "START_FAILED";
+  const ws = workspace(), dep = async (p) => { const c = conn(ws), { code, plan } = await c.plan("deploy", { package: p }, "Development"); return { plan, ...(await c.run(code, P.giveKey(ws, code))).seen }; };
+  assert.match((await dep(NEXT)).line, new RegExp(`--package ${NOW}`));
+  const two = await dep(OLD);
+  assert.ok(two.plan.says.some((s) => /1\.2\.11\.cccc didn't start here; the last build that ran was 1\.2\.10\.bbbb/.test(s)));
+  assert.match(two.line, new RegExp(`--package ${NOW}`)); assert.doesNotMatch(two.line, /app was stopped/);
+  m.startFails = null;
+  const back = await dep(NOW); assert.equal(back.ok, true, back.line);
 });

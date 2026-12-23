@@ -23,7 +23,7 @@
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //
 // Still to come: backups (SPB-267), settings (SPB-268) and the team (SPB-269).
-import { BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
+import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -63,8 +63,8 @@ export const ACTIONS = {
   "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),
   "package": part("Package", "app", "GET", "deploy1:/apps/{sub}/packages/{package}", { args: given("package") }),
   "build-start": part("Start the build", "app", "POST", "deploy1:/apps/{sub}/packages", { args: given("branch", "commit", "version"),
-    body: (v) => ({ Branch: v.branch === "main" ? "main" : `branches/${v.branch}`, Revision: v.commit, Version: v.version, Description: "Built by Claude" }) }),
-  "backup-start": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: "Before a deploy by Claude" }) }),
+    body: (v) => ({ Branch: v.branch === "main" ? "main" : `branches/${v.branch}`, Revision: v.commit, Version: v.version, Description: describeBuild(v) }) }),
+  "backup-start": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BACKUP_NOTE }) }),
   "backup": part("Backup", "env", "GET", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot") }),
   "transport": part("Copy the build", "env", "POST", `${ENV}/transport`, { args: given("package"), body: (v) => ({ PackageId: v.package }) }),
   "stop": part("Stop the app", "env", "POST", `${ENV}/stop`, { body: () => ({}), minutes: 5 }),

@@ -169,6 +169,8 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   function tools(a, env, { looking, note = () => {} }) {
     return {
       read, app: cloudApp, environments,
+      look: async () => { cache.delete("envs"); return environments(); },
+      journal: () => journal(workspace),
       env: async () => { cache.delete("envs"); return (await environments()).find((e) => e.id === env.id) ?? refuse(`${env.name} is gone.`); },
       part: async (id, given = {}) => {
         const p = action(actions, id);
@@ -187,6 +189,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   }
   /** The error lines an environment's log has since then, newest last, without what may be secret. */
   async function logSince(env, since, tries = 4) {
+    let bad = null;
     for (let i = 0; i < tries; i++) {
       if (i) await new Promise((r) => setTimeout(r, pauseMs));
       const { DownloadUrl } = await read("logs", { day: new Date(since).toISOString().slice(0, 10) }, env.name);
@@ -194,10 +197,12 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
       if (u.protocol !== "https:" && !process.env.MENDIX_PORTAL_TEST) refuse("the log's address isn't https.");
       // a signed address on another host: it gets no token. The end of the file is enough.
       const r = await fetch(u, { headers: { Range: "bytes=-500000" }, signal: AbortSignal.timeout(60000) });
-      if (!r.ok) continue;
+      bad = r.ok ? null : `its download answered ${r.status}`;
+      if (bad) continue;
       const out = errorLines(await r.text(), since - 60000);
       if (out.length) return out;
     }
+    if (bad) throw new Error(bad);
     return [];
   }
 
@@ -245,7 +250,8 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
       let seen;
       try { seen = await a.steps(tools(a, env, { note }), v, env, facts); } catch (e) { note({ result: "stopped" }); e.message = redact(`${e.message}. It may have been partly done: look before trying again.`); throw e; }
       seen.line = redact(seen.line);
-      note({ result: seen.ok ? "done" : "not done, or not confirmed", line: seen.line.slice(0, 2000) });
+      // the log lines are shown, not kept
+      note({ result: seen.ok ? "done" : "not done, or not confirmed", line: redact(seen.record ?? seen.line).slice(0, 2000), ...(seen.tried ? { tried: seen.tried } : {}) });
       return { plan: p, answer: null, seen };
     }
     note({ result: "sending" });
@@ -266,6 +272,12 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
 }
 
+/** Every line of changes.jsonl that can be read. */
+export function journal(workspace) {
+  let text = "";
+  try { text = fs.readFileSync(path.join(portalDir(workspace), "changes.jsonl"), "utf8"); } catch { /* none yet */ }
+  return text.split("\n").flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } });
+}
 /** The errors in a Mendix log from a moment on, each with the message under it; at most the last 15. */
 export function errorLines(text, since = 0) {
   const out = [], lines = text.split(/\r?\n/);

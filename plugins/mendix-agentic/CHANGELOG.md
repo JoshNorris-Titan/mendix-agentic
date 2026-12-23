@@ -11,7 +11,7 @@
 - **Production** waits for Josh's yes in the permission box, and his one yes covers a finished backup and the deploy. No finished backup, no deploy.
 - The plan shows what runs now, which other environments run the build, that the app goes offline, and which waiting settings the restart makes take effect.
 - **A start that fails** is reported with the reason, the log's error lines and how to put the previous build back; Claude asks before it does. Going back doesn't undo changes to the data, and it says so.
-- Cut off halfway: `portal.mjs last` shows how far it got. Nothing is sent twice.
+- Cut off halfway: `portal.mjs last` shows how far it got. A build, a backup, a stop and a start are each sent once.
 - On a free app, building is deploying. A hands-off run and a subagent still can't build or deploy. Mendix's own pipelines are left out: a token can't list them.
 
 ## 3.1.0 (2026-12-22)

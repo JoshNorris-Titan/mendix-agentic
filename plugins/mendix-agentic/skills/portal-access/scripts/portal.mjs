@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authoring/scripts/lib/workspace.mjs";
 import { ACTIONS } from "../../../lib/portal-actions.mjs";
-import { Refused, isProduction, open, portalDir } from "../../../lib/portal.mjs";
+import { Refused, isProduction, journal, open } from "../../../lib/portal.mjs";
 import { hide } from "../../../lib/portal-hide.mjs";
 import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
 
@@ -146,8 +146,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
     const project = readProject(workspace);
     if (project.problems?.some((p) => /JSON|parse/i.test(p))) throw new Refused(project.problems[0]);
     if (cmd === "last") {
-      let log = [];
-      try { log = fs.readFileSync(path.join(portalDir(workspace), "changes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)); } catch { /* none yet */ }
+      const log = journal(workspace);
       const mine = log.filter((l) => l.code === log.at(-1)?.code);
       if (!mine.length) { say("No change has been made from this project yet."); return 0; }
       say(`${mine[0].says[0]} (${mine[0].where})`);

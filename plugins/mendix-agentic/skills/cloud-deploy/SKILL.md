@@ -51,7 +51,7 @@ take effect. Then the `run` command, on its own and in the background.
 
 ## 4. When it doesn't work
 
-It stops at the step that failed and prints why, how the environment is now, the error lines from the log, and how to put the previous build back.
+It stops at the step that failed and prints why, how the environment is now, the error lines from the log (or that the log couldn't be read, which isn't the same as no errors), and how to put the previous build back.
 
 1. Tell Josh first whether the app is up or down, then why, in plain words with the log lines that show it.
 2. **Never put the previous build back by yourself.** Ask. Say both sides: the new build may already have changed the database, going back
