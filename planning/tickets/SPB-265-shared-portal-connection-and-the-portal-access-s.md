@@ -8,7 +8,7 @@ epic: SPB-263
 estimate: L
 assignee: josh
 labels: []
-depends_on: [SPB-264]
+depends_on: []
 requested_by: 
 ---
 
@@ -42,3 +42,4 @@ Approved by Josh on the Project Manager's page, 2026-12-22 (`planning/reviews/sp
 - **Token stored on studio-box-2, 2026-12-22**, from the Windows setting. With it, on Titan Time: `check-logs`, `cloud-read envs` and `settings`, `builds` and `marketplace list` all answered. Suite 2.43.0's `cloud-read` and `builds` still run from `MENDIX_PAT`.
 - **Two older bugs found by that check and fixed here:** `check-logs` crashed in every version up to now ("V1 is not defined", 2.43.0 too), and `cloud-read` listed no environments, because Mendix names the list `Environments`.
 - **Tests:** suite 633 + 686, starter and planning tools 88. Three time-limited tests failed while another session was driving Studio Pro and passed on their own. The two late bug fixes and the third review's fixes had their own tests, not another review.
+- The dependency on SPB-264 moved to SPB-266: only the check of the token's page is left there, and only deploying needs it.

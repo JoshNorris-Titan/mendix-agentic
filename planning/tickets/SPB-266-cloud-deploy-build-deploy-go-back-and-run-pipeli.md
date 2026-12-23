@@ -8,7 +8,7 @@ epic: SPB-263
 estimate: L
 assignee: josh
 labels: []
-depends_on: [SPB-265]
+depends_on: [SPB-264, SPB-265]
 requested_by: 
 ---
 
