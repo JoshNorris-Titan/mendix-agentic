@@ -23,7 +23,7 @@ export const NO_TOKEN_MESSAGE =
 
 const powershell = (script, { input, env } = {}) => {
   const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8", input, env: { ...process.env, ...env }, windowsHide: true });
-  if (r.error || r.status !== 0) throw new Error(`Windows could not encrypt or decrypt the token: ${(r.error?.message || r.stderr || "").split("\n")[0].trim()}`);
+  if (r.error || r.status !== 0) throw new Error("Windows could not encrypt or decrypt the token");   // never PowerShell's own words: they can quote what it was given
   return r.stdout.trim();
 };
 /** Encrypts `token` for this Windows user into `file`, once the new copy has been read back. The token goes in on stdin. */

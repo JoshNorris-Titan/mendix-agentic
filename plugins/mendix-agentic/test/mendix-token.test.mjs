@@ -31,6 +31,7 @@ test("stored encrypted, used before MENDIX_PAT, never printed, and never for a s
     assert.equal(m.which(), "secret-token-789");
     assert.equal(m.which({ MENDIX_PORTAL_TEST: "http://127.0.0.1:1" }), "from-setting-456");
     assert.ok(!m.cli("token", "status").out.includes("secret-token-789"));
+    assert.equal(m.cli("token", "store", "--from-setting").code, 2); assert.equal(m.which(), "secret-token-789");
     fs.writeFileSync(m.store, "not an encrypted token");
     assert.equal(m.which(), "from-setting-456");
     const st = m.cli("token", "status"); assert.equal(st.code, 0); assert.match(st.out, /can't decrypt it/);
@@ -57,6 +58,8 @@ test("a stored token that can't be decrypted, with no other, says to store it ag
   try {
     fs.mkdirSync(path.dirname(m.store), { recursive: true }); fs.writeFileSync(m.store, "garbage");
     const r = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(LIB)}).then(m=>{try{m.readToken(process.env,{setting:()=>null})}catch(e){console.log(e.code,e.message)}})`], { env: { ...m.env, MENDIX_PAT: "" }, encoding: "utf8" });
+    const mk = spawnSync(process.execPath, [path.join(PLUGIN, "skills", "marketplace-update", "scripts", "marketplace.mjs"), "list"], { env: m.env, encoding: "utf8" });
+    assert.ok(!/garbage|at .*\.mjs:\d/.test(mk.stdout + mk.stderr), mk.stderr);
     assert.match(r.stdout, /^NO-TOKEN NO-TOKEN: the encrypted Mendix token on this machine can't be decrypted/);
   } finally { fs.rmSync(m.home, { recursive: true, force: true }); }
 });

@@ -263,7 +263,8 @@ test("a page instead of data, or a right Mendix left out, is unknown", async () 
 test("read hides values that may be secret", async () => {
   const { out } = await cli(["read", "settings", "--env", "Acceptance"], workspace());
   assert.match(out, /Mail\.Key/); assert.match(out, /\(hidden\)/); assert.doesNotMatch(out, /hunter2/);
-  assert.deepEqual(hide({ privateKey: "k", ConnectionString: "c", Url: "https://h.test/a?b=1" }), { privateKey: "(hidden)", ConnectionString: "(hidden)", Url: "https://h.test/a?(hidden)" });
+  assert.deepEqual(hide({ privateKey: "k", ConnectionString: "c", Url: "https://h.test/services/SECRET", Mx: "https://x.mendixcloud.com/p?b=1", Db: "jdbc:postgresql://u:pw@h/db", Note: "Password=abc; ok", MasterKey: "m", "X-Auth": "a", author: "Jo" }),
+    { privateKey: "(hidden)", ConnectionString: "(hidden)", Url: "https://h.test/(hidden)", Mx: "https://x.mendixcloud.com/p?(hidden)", Db: "jdbc:postgresql://(hidden)@h/db", Note: "Password=(hidden); ok", MasterKey: "(hidden)", "X-Auth": "(hidden)", author: "Jo" });
   assert.deepEqual(hide({ a: [{ ApiKey: "x", Password: "", Name: "n" }] }), { a: [{ ApiKey: "(hidden)", Password: "", Name: "n" }] });
 });
 

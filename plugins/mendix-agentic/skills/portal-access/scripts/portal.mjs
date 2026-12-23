@@ -32,7 +32,11 @@ function token(what, arg, opts) {
   if (what === "store") {
     const t = opts["from-setting"] ? windowsSetting() || process.env.MENDIX_PAT?.trim() : tokenInTextFile(arg);
     if (!t) throw new Refused("there is no MENDIX_PAT setting to take it from.");
+    let had = null;
+    try { had = decryptFrom(tokenFile()); } catch { /* unreadable: replaced */ }
+    if (opts["from-setting"] && had && had !== t) throw new Refused("a different token is already stored here, and it may be the newer one, so it was kept. To replace it, store the new one from a text file.");
     encryptTo(tokenFile(), t);
+    if (had && had !== t) say("This replaces a different token that was stored here.");
     say("Stored, encrypted for this Windows user. Every project on this machine uses it from suite 3.1.0 on.");
     return 0;
   }
@@ -123,9 +127,12 @@ function printAccess(name, r) {
 }
 
 // ---- reading: values that may be a secret are hidden ----
-// Any ...Value (Value, DefaultValue, DeployedValue: a constant's), any key or connection string, and what follows ? in an address.
-const HIDE = /secret|password|passphrase|passwd|token|(api|private|access|secret|shared|signing|encryption)[_-]?key|connection[_-]?string|credential|authorization|value$|download[_-]?url/i;
-const bare = (v) => (typeof v === "string" ? v.replace(/(https?:\/\/)[^\s/@]*@/gi, "$1(hidden)@").replace(/(https?:\/\/[^\s?#]*)[?#]\S+/gi, "$1?(hidden)") : v);
+// Any ...Value (Value, DefaultValue, DeployedValue: a constant's), any key or connection string, a login in an address, and all
+// but the host of an address that isn't Mendix's (a webhook's address can be its secret).
+const HIDE = /secret|password|passphrase|passwd|token|pwd|key$|auth$|connection[_-]?string|credential|authorization|value$|download[_-]?url/i;
+const bare = (v) => (typeof v === "string" ? v.replace(/(\w:\/\/)[^\s/@]*@/g, "$1(hidden)@")
+  .replace(/(https?:\/\/[^\s/?#"']+)([^\s?#"']*)([?#][^\s"']*)?/gi, (_, host, rest, q) => (/\.(mendix|mendixcloud)\.com$/i.test(host) ? host + rest + (q ? "?(hidden)" : "") : rest.length > 1 || q ? `${host}/(hidden)` : host + rest))
+  .replace(/\b(\w*(?:password|pwd|secret|token|key))\s*=\s*[^\s;&]+/gi, "$1=(hidden)") : v);
 export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, HIDE.test(k) && v !== null && v !== "" ? "(hidden)" : hide(v)])) : bare(x));
 
 const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };

@@ -46,9 +46,10 @@ const say = (s = "") => console.log(s);
 // The machine's one general token (portal-access), unless the Marketplace refuses it and takes the one kept for it alone.
 const quiet = (f) => { try { return f(); } catch (e) { throw new Stop(e.message); } };
 async function readToken() {
-  const t = await C.pickToken(() => decryptFrom(tokenFile()), () => decryptFrom(TOKEN), async (x) => {
+  let t;
+  try { t = await C.pickToken(() => decryptFrom(tokenFile()), () => decryptFrom(TOKEN), async (x) => {
     try { return ![401, 403].includes((await fetch(`${API}?limit=1`, { headers: { Authorization: `MxToken ${x}` }, signal: AbortSignal.timeout(30000) })).status); } catch { return true; }
-  });
+  }); } catch (e) { throw new Stop(`${e.message}: the saved Mendix token has to be stored again (portal-access, token store).`); }
   if (!t) throw new Stop(`No Mendix token on this machine. ${NO_TOKEN_MESSAGE.replace(/^NO-TOKEN: [^.]*\. /, "")} For the Marketplace it needs the scope mx:marketplace-content:read.`);
   return t;
 }
