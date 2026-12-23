@@ -2,7 +2,7 @@
 id: SPB-272
 title: Publish a new release of a Marketplace component
 type: story
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-263
 estimate: S
@@ -28,3 +28,5 @@ A token can publish a new release of a component that is already on the Marketpl
 
 - The first release of a new component can't be made by token.
 - Check first whether Josh has a component to publish. If not, cancel.
+
+**Cancelled 2026-12-23.** No project publishes a Marketplace component, so there is nothing to use it on. Josh's answer: cancel, and reopen if it is ever needed.

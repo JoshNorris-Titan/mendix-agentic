@@ -2,7 +2,7 @@
 id: SPB-286
 title: Reading feedback through portal.mjs hides names and e-mail addresses
 type: bug
-status: backlog
+status: in-review
 priority: P2
 epic: SPB-263
 estimate: 
@@ -20,6 +20,9 @@ Found while building SPB-270 (2026-12-23), not checked by the main session. The 
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] `portal.mjs read feedback` and `read feedback-list` leave out who sent it, and hide the sender's name and e-mail addresses in the text
+- [ ] Ships as a plugin release with a test and a changelog entry
 
 ## Notes
+
+**Evidence (2026-12-23):** `feedbackShown` in `lib/portal-feedback.mjs`; test "the plain read of feedback leaves out who sent it".
