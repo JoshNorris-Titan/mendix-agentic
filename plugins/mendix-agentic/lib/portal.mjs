@@ -356,7 +356,7 @@ const LOCK_MS = 60000;
 export async function alone(workspace, f, waitMs = 5000) {
   const lock = path.join(portalDir(workspace), "create.lock"), mine = `${process.pid} ${crypto.randomUUID()}`, end = Date.now() + waitMs;
   const held = (x = lock) => { try { return fs.readFileSync(x, "utf8"); } catch { return null; } };
-  const dead = (who) => { try { if (Math.abs(Date.now() - fs.statSync(lock).mtimeMs) > LOCK_MS) return true; process.kill(Number(who.split(" ")[0]), 0); return false; } catch (e) { return e.code === "ESRCH"; } };
+  const dead = (who) => { try { if (Math.abs(Date.now() - fs.statSync(lock).mtimeMs) > LOCK_MS) return true; const pid = Number(who.split(" ")[0]); process.kill(pid, 0); return false; } catch (e) { return e.code === "ESRCH"; } };
   const cant = (e) => { throw new Error(`the file that keeps two runs apart couldn't be made in ${portalDir(workspace)} (${e.code ?? e.message}), and no other run is in the way`); };
   for (;;) {
     let failed;
