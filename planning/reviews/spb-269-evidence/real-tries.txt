@@ -1,0 +1,6 @@
+SPB-269, tried for real, 2026-12-23, code 226f2881.
+people on Titan Time (read only): 8 members with roles, rights per environment, Josh marked "(you)" once in the team.
+20:58:00 create "SPB Portal Test" --free yes: DONE in 5 s, project 3953068e-4a01-41c8-b3dc-64c1565da6a2, free app https://spbportaltest-sandbox.mxapps.io.
+The same create again from that folder: refused, naming the project.
+plan project-delete on it: planned with what is lost; nothing sent. Waits for Josh's typed words.
+Not tried for real: adding or removing someone, roles, rights, technical contact, the delete itself.

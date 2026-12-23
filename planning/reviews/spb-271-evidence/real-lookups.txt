@@ -1,0 +1,4 @@
+SPB-271, tried for real from Titan Time as a non-Admin, 2026-12-23, last with code dba43da3. All GET.
+Audit log: the company's (972 lines in the plain list); by days, --on, --find (part of a description is enough), --page 2 and 3; kinds of thing shown, missing only where Mendix gives none; no e-mail or IPv4 address in three lists.
+Catalog: 69 applications, paging; search finds services only ("Time": 4, of which OData 0 and REST 4); one entry opened.
+Categories: 0 in this company, so category values are not tried. Paging in a search isn't either.

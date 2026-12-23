@@ -1,0 +1,9 @@
+SPB-268, tried for real on Titan Time Development, 2026-12-23, 21:07 to 21:13 UTC, code d09f594e.
+Reads first: 47 constants (3 empty, 1 with no value at all), 10 scheduled events, 1 custom setting; no tags, no webhooks; 1 instance, 1138 MB.
+21:07:01 settings-change CommunityCommons.MergeMultiplePdfs_MaxAtOnce 10 -> 11: DONE, every other setting as it was.
+21:07:38 app-stop: DONE, 13 s.
+21:08:11 app-start: DONE, 1 min 48 s, site 200, the new value taken along.
+21:10:20 settings-change 11 -> 10: DONE, every other setting as it was.
+21:10:55 app-restart: DONE, 1 min 46 s, site 200.
+After: setting 10 and in effect as 10, nothing waiting for a restart, 47/10/1 settings, build 2.6.77.d32e3567 as before.
+Not tried for real: scaling, tags, webhooks, scheduled events, custom settings, removing or blanking a value, Production.
