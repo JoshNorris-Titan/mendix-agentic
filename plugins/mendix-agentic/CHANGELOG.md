@@ -11,7 +11,7 @@
   take every entity on 11.12.6 for a stored one; it now reads that from the entity itself.
 - **A temporary check is its own flow, and its own page only when it needs a screen (SPB-276).** Never a button on an existing page:
   that page stayed in the change list after the button was gone. The Solution Architect plans it, the QA Tester runs it from the
-  signed-in browser and deletes it before anything is committed (`studio-pro-authoring`, `reference/unit-tests.md`).
+  signed-in browser and deletes it before anything is committed; a hands-off run makes none (`studio-pro-authoring`, `reference/unit-tests.md`).
 
 ## 3.0.0 (2026-12-22)
 

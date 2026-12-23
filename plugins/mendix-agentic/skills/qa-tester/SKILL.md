@@ -130,8 +130,8 @@ drives reports **NOT RUN: <why>** as before, and the report says whether the cha
 
 **A temporary check** (something only the running app can show, with no screen or unit test for it) goes in
 documents of its own, never on an existing page, flow or menu, and is deleted as soon as it has run. Follow
-*A temporary check in the running app* in `studio-pro-authoring`, `reference/unit-tests.md`. In a
-hands-off run it was run and deleted during the build, before the review: quote its result, don't run it again here.
+*A temporary check in the running app* in `studio-pro-authoring`, `reference/unit-tests.md`. A
+hands-off run makes none: a unit test covers it, or the summary lists it as not checked.
 The report says what it showed, that it is deleted, and that the change list is as before it (the `.mpr` aside).
 
 ## 3. The changed screens, as each affected role, beside the approved design

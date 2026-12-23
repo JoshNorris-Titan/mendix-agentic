@@ -83,9 +83,8 @@ by an event handler, say). It is a document of its own, **never a button, menu i
 existing page, flow or menu**: Studio Pro gives a page new internal ids on every page-tool write, so a page that
 had something added and taken out again stays in the change list (SPB-276).
 
-**In a hands-off run, make it, run it and delete it during the build, before the review**, and QA quotes the result:
-Studio Pro writes the `.mpr` on every save, so after the review it makes the recorded review stale and the commit
-is refused. In a session Josh drives it runs at QA.
+**Only in a session Josh drives, at QA. A hands-off run makes none**: it has no signed-in browser, and a save after the
+review makes the recorded review stale. There, cover it with a unit test, or list it in the summary as not checked.
 
 1. **Before making it, check it can be deleted**: `restructure.mjs` (`scripts.md`, *Delete, rename and move*; the
    model service must be on), or `delete-document` on Studio Pro 11.17. If neither works here, don't make one: use a

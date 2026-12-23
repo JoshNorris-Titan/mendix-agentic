@@ -63,8 +63,7 @@ and notes for the ticket.
 - **The Code Reviewer must see the final files.** A review or QA result is pinned to the checkout's files, so
   any change after `gate-result.mjs code-reviewer green` (a test written at QA, a fix) makes it stale and
   the commit refuses. Write the new unit tests (none where the project sets `tests.unit: false`) during the build, so the Code Reviewer sees them and QA
-  only runs them. A temporary check (`unit-tests.md`, *A temporary check in the running app*) is likewise made, run and
-  deleted during the build. Show each unit test red there too (`qa-tester` step 5: break the flow, restart
+  only runs them. Show each one red there too (`qa-tester` step 5: break the flow, restart
   the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; QA
   then quotes those `SHOWN RED` lines. If QA still has to change something, have a fresh reviewer check that
   change, then record the review again, then QA.

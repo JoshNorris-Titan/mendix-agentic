@@ -72,7 +72,7 @@ message, since Josh hasn't seen them.
    **A temporary check** (something only the running app can show, with no screen or unit test for it) is
    planned as documents of its own, never as an addition to an existing page, flow or menu, and the plan says it
    is deleted before anything is committed (`studio-pro-authoring`, `reference/unit-tests.md`, *A temporary check in
-   the running app*).
+   the running app*). For a hands-off run plan none: plan a unit test, or list it under what needs Josh.
 5. **Set the review tier and a first review level** from the documents list. The level is
    picked again when the build ends, from what was actually built (`developer`); this one is
    the forecast. Take the highest tier any document hits:

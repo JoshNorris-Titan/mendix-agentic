@@ -238,27 +238,29 @@ export function buildPlan(ctx) {
   const neverStored = ctx.persistable === false;
   const NO_ROW_CONSTRAINT = `NEVER STORED: ${entityQ} isn't stored, so its rules take no row constraint (Mendix refuses one, CE0006)`;
 
-  if (ctx.persistable == null && ctx.generalization && (change.type === "new-rule" || (change.type === "xpath" && squash(change.xpath)) || (change.type === "member-rights" && change.rights === "None")))
-    notes.push(`NOTE: ${entityQ} inherits from ${ctx.generalization}, and this doesn't read whether that is stored. If it is never stored, Mendix refuses a row constraint (CE0006) and a member with None (CE0073) here, reported only once project security is on: check the parent first, and write such a rule by hand (security.md)`);
+  const inherits = ctx.persistable == null && ctx.generalization
+    ? `${entityQ} inherits from ${ctx.generalization}, and this doesn't read whether that is stored. If it is never stored, Mendix refuses a row constraint (CE0006) and a member with None (CE0073) here, reported only once project security is on: check the parent first, and write such a rule by hand (security.md)` : "";
+  if (inherits && (change.type === "new-rule" || (change.type === "xpath" && squash(change.xpath)) || (change.type === "member-rights" && change.rights === "None")))
+    notes.push(`NOTE: ${inherits}`);
 
   if (change.type === "new-rule") {
     if (!roles.length) return out({ error: "--new-rule needs --role A[,B]" });
     const noXPath = change.xpath == null || !squash(change.xpath);
     if (neverStored && !noXPath) return out({ error: `${NO_ROW_CONSTRAINT}; leave --xpath out` });
-    if (!neverStored && (change.xpath === true || noXPath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule on stored data has a row constraint)" + (ctx.persistable === true ? "" : `; ${entityQ} isn't known to be stored or never stored (a specialization, or the read didn't say), so it is treated as stored`) });
+    if (!neverStored && (change.xpath === true || noXPath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule on stored data has a row constraint)" + (ctx.persistable === true ? "" : `; ${entityQ} isn't known to be stored or never stored (a specialization, or the read didn't say), so it is treated as stored`) + (inherits ? `. ${inherits}` : "") });
     let template = rules[0];
     if (!template) {
       if (ctx.generalizationUnknown) return out({ error: `UNKNOWN GENERALIZATION: ${entityQ} has no rule yet and its generalization field can't be read (${ctx.generalizationUnknown}); write the first rule by hand (security.md, rule 4)` });
-      if (ctx.generalization) return out({ error: `SPECIALIZATION: ${entityQ} has no rule yet and inherits from ${ctx.generalization}; its inherited members can't be listed from this entity. Write the first rule by hand (security.md, rule 4)` });
+      if (ctx.generalization) return out({ error: `SPECIALIZATION: ${entityQ} has no rule yet and inherits from ${ctx.generalization}; its inherited members can't be listed from this entity. Write the first rule by hand (security.md, rule 4)` + (inherits ? `. ${inherits}` : "") });
       if (!ctx.entityMembers?.length) return out({ error: `NO MEMBERS: ${entityQ} has no rule and no attributes or associations were read` });
-      template = { members: ctx.entityMembers };
+      template = { index: "(none yet)", moduleRoles: roles, xPathConstraint: "", members: ctx.entityMembers };
       notes.push(`FIRST RULE: member list built from ${entityQ}'s own attributes and owned associations (${ctx.entityMembers.length})`);
     }
     // never stored: every member has to be named, so the entity's own list counts too, not only what rule 0 happens to list
     if (neverStored && rules.length) {
       const own = ctx.entityMembers ?? [];
       if (!own.length) return out({ error: `NO MEMBERS: ${entityQ} isn't stored, so its rule must name every member, and its own attributes or associations weren't read` });
-      template = { members: [...template.members, ...own.filter((o) => !template.members.some((m) => m.member === o.member))] };
+      template = { ...template, members: [...template.members, ...own].filter((m, i, all) => all.findIndex((x) => x.member === m.member) === i) };
     }
     const set = new Set(change.members ?? []);
     const named = findMembers(template, [...set], entityQ);

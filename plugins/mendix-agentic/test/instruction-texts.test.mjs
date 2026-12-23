@@ -159,8 +159,8 @@ test("SPB-276: a temporary check is documents of its own, never on an existing p
     assert.match(t, /\*\*A temporary check\*\*[^#]*deleted (before anything is committed|as soon as it has run)/, f);
     assert.match(t, /\*A temporary check in the running app\*/, f);
   }
-  for (const f of ["skills/qa-tester/SKILL.md", "skills/studio-pro-authoring/reference/unit-tests.md", "skills/autonomous/reference/run.md"])
-    assert.match(read(f).replace(/\s+/g, " "), /temporary check[\s\S]{0,900}deleted?( it)? during the build/i, `${f}: hands-off, before the review`);
+  for (const f of ["skills/qa-tester/SKILL.md", "skills/studio-pro-authoring/reference/unit-tests.md"]) assert.match(read(f).replace(/\s+/g, " "), /A hands-off run makes none/, f);
+  assert.match(read("skills/solution-architect/SKILL.md"), /For a hands-off run plan none/);
   assert.match(read("skills/solution-architect/templates/plan.md"), /\*\*Temporary check:\*\*[\s\S]*nothing added to an existing page, flow or menu; deleted before/);
   assert.match(read("skills/studio-pro-authoring/reference/unit-tests.md"), /## A temporary check in the running app[\s\S]*check it can be deleted[\s\S]*mx\.data\.action[\s\S]*before anything is\s+committed[\s\S]*DELETED ALONG WITH IT/);
 });

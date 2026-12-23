@@ -650,6 +650,10 @@ test("SPB-275: a never-stored entity's new rule names every member the entity ha
   assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false, { rules: rule0([ro[0]]), entityMembers: undefined }).error, /NO MEMBERS/);
   const p = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { rules: rule0([ro[0]]) });
   assert.deepEqual(p.calls[0].args.operations[0].operation.value.memberAccesses.map((m) => m.attribute), ["Main.Greeting.Text", "Main.Greeting.Today"]);
+  // a mistyped name is refused with the list, with a first rule and without one; a duplicate in rule 0 doesn't block
+  for (const rs of [rule0([ro[0]]), []]) { const e = greeting({ members: ["Text", "Todya"], rights: "ReadOnly" }, false, { rules: rs }); assert.match(e.error, /UNKNOWN MEMBER: Todya/); assert.ok(e.candidates.length); }
+  const d = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { rules: rule0([ro[0], ro[0], ro[1]]) });
+  assert.equal(d.error, undefined, d.error); assert.equal(d.calls[0].args.operations[0].operation.value.memberAccesses.length, 2);
   assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false, { caps: OLD }).error, /Studio Pro step for Josh/);
   assert.doesNotMatch(greeting({ members: ["Text"], rights: "ReadOnly" }, false).error, /Studio Pro step for Josh/);
 });
@@ -658,6 +662,8 @@ test("SPB-275: a specialization's plan says its parent may be never stored", () 
   const rs = [{ index: 0, moduleRoles: ["Main.User"], xPathConstraint: "", allowCreate: false, allowDelete: false, defaultMemberAccessRights: "None", documentation: "", members: HG.map((m) => ({ ...m, accessRights: "ReadOnly" })) }];
   const note = (change, extra = {}) => { const p = greeting(change, null, { rules: rs, generalization: "Main.Parent", ...extra }); assert.equal(p.error, undefined, p.error); return p.notes.join("\n"); };
   assert.match(note({ xpath: "[Text = 'a']" }), /inherits from Main\.Parent[\s\S]*CE0006/);
+  assert.match(greeting({}, null, { rules: rs, generalization: "Main.Parent" }).error, /needs --xpath[\s\S]*inherits from Main\.Parent/);
+  assert.match(greeting({}, null, { generalization: "Main.Parent" }).error, /inherits from Main\.Parent/);
   assert.match(note({ type: "member-rights", members: ["Text"], rights: "None" }), /inherits from Main\.Parent/);
   assert.doesNotMatch(note({ type: "member-rights", members: ["Text"], rights: "ReadWrite" }), /inherits from/);
   assert.doesNotMatch(note({ xpath: "[Text = 'a']" }, { generalization: null }), /inherits from/);
