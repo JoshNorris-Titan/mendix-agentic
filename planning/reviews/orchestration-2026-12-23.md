@@ -108,3 +108,5 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 - To see on SPB Portal Test: whether a new project's details list its members, and what the hosting look answers for a project without an environment.
 
 **SPB-270 second review (597556b1..af9c5f5d): 0 high, 3 medium, 6 low.** All sent back with the real results, fix round 2 of 2 (the last). Decision: epic-change and epic-delete are taken out, since the real list has no long ID; so nothing of SPB-270 needs a typed yes to delete an epic any more.
+
+**SPB-271 fix round 2 (the last) done: ad1dbf95.** Builder: all 12 fixed plus the real results; 158/158. Final changelog text is in its report. A last no-context review of 1d143675..ad1dbf95 started, same rule as for SPB-268. The four unsettled lookups are being tried on the real account (scratch `reads271`, r1 to r6).
