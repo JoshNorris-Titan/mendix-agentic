@@ -89,3 +89,6 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 **Real reads on Titan Time Development, 13:28 (GET only):** of 47 constants 3 are empty and one has no value field at all, so 54fc8213 would refuse every settings change there. No tags (`[]`), no webhooks; the scale is visible (1 instance, 1138 MB).
 
 **SPB-269 second review (597556b1..c1e2c68d): 0 high, 2 medium, 8 low.** All sent back, fix round 2 of 2 (the last), except the starter's dependency version, which the main session sets at release. Main ones: two creates at the same moment make two projects; a settings file in the new folder blocks creating. No way found past the typed words, short of deliberate evasion.
+
+**SPB-271 second review (597556b1..1d143675): 0 high, 2 medium, 10 low, plus the real results.** All sent back, fix round 2 of 2 (the last). Further real reads (13:33 and 13:41): `--on Environment` works; the catalog search covers services, not applications ("Time" found 4); a catalog entry opens for a non-Admin; the company has no categories.
+Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not by this session. Development is unchanged since the Trial 2 backup, as far as the audit log shows at 19:41 UTC.
