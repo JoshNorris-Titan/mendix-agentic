@@ -2,6 +2,7 @@
 // and push through Studio Pro's connection), and what that run tripped on. config.mjs and page.mjs load a workspace
 // as they are imported, so their text is checked here.
 import { test } from "node:test";
+import { fact, versionsWith } from "../lib/studio-pro-versions.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -38,10 +39,9 @@ test("live: Clear-AppUrl removes the file, and is quiet when there is none", { s
 });
 
 test("11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2", () => {
-  const m = read("config.mjs").match(/export const PROVEN_VERSIONS = (\[[^\]]*\]);/);
-  assert.ok(m);
-  assert.deepEqual(JSON.parse(m[1]), ["11.12.6", "11.12.2", "11.17.0"]);
-  assert.ok(!JSON.parse(m[1]).includes("11.15.0"), "11.15 stays unproven");
+  assert.deepEqual(versionsWith("handsOff"), ["11.12.2", "11.12.6", "11.17.0"]);
+  assert.equal(fact("11.15.0", "handsOff"), false, "11.15 stays unproven");
+  assert.match(read("config.mjs"), /proven: fact\(version, "handsOff"\) === true/);
 });
 
 test("a run's unattended sessions may run the Code Reviewer's model-review workflow, and no other workflow", () => {

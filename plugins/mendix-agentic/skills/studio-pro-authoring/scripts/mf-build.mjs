@@ -13,13 +13,15 @@
 //            re-reading before the first). Without --out both are printed.
 // --version  the Studio Pro version the payloads are for (else the workspace's studioProVersion). It picks the
 //            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055); and positions: relativeMiddlePoint
-//            on 11.12.2 and 11.12.6, x and y elsewhere (SPB-056, SPB-134). On 11.12.2 a retrieve with a range
+//            on 11.12.2 and 11.12.6, x and y on 11.15.0 (SPB-056, SPB-134). A version with no row in
+//            lib/studio-pro-versions.mjs is asked whether it takes scripts; if not, it is refused, exit 2, and
+//            --version with a proven one builds that one's shape. On 11.12.2 a retrieve with a range
 //            is refused, exit 2 (SPB-134: the connection can't set one there).
 // --compare  reads the existing document over the connection (read-only) and reports every
 //            place it differs from what the spec would build. Use it to prove a spec, or to
 //            check a finished flow against its spec. 11.12 and 11.15 only.
 //
-// On Studio Pro 11.17 (--version 11.17.x, or the workspace's) the connection takes Lisp scripts (lisp_run_script),
+// On Studio Pro 11.17 (--version 11.17.0, or the workspace's) the connection takes Lisp scripts (lisp_run_script),
 // and a new flow is two scripts, both sent by you (lib/mf-lisp.mjs says why):
 //   node mf-build.mjs --spec flow.json [--out dir]            create.lisp: the outline (parameters, objects, flows);
 //                                                             Studio Pro lays it out
@@ -75,6 +77,7 @@ import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument, readDocumentFull, readProperties } from "./lib/mcp.mjs";
 import { createScript, finishScript, idsFromRead, updateScript } from "./lib/mf-lisp.mjs";
+import { fact, factsFor, listed, release as releaseOf, versionsWith } from "../../../lib/studio-pro-versions.mjs";
 import { queuedCalls, queuedCallProblems } from "./lib/mf-queue-check.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["compare", "update"]);
@@ -252,23 +255,31 @@ if (typeof version !== "string") {
   // outline stays clean JSON), with any reason the settings file gave
   if (!version) console.error(`NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json${project.problems?.length ? `; ${project.problems.join("; ")}` : ""}), so the return type is 11.15's string. On 11.12.x pass --version.`);
 }
-const objectReturnType = /^11\.12\./.test(String(version ?? ""));
+// How this version takes a microflow, from lib/studio-pro-versions.mjs. On a version with no row the connection's own tool
+// list says whether it takes scripts (one form). Otherwise the return type and positions can't be known, so nothing is
+// built on a guess: --version <a proven one> builds that version's form on purpose. --compare only reads.
+const known = !version || !!factsFor(version);
+let viaScript = fact(version, "connection") === "script";
+if (!known) {
+  const port = Number(opts["mcp-port"] || readProject(findWorkspace()).mcpPort);
+  let kind = null, why = port ? "" : "no --mcp-port and no mcpPort in .claude/mendix-project.json";
+  if (port) try { kind = await (await connect(port, { timeoutMs: 30000 })).kind(); } catch (e) { why = `no connection on port ${port} (${e.message})`; }
+  viaScript = kind === "script";
+  if (!viaScript && !opts.compare) stop(2, `NOT PROVEN on Studio Pro ${version}${kind ? "" : `, and its connection couldn't be asked what it takes: ${why}`}. ${kind ? "It takes documents, and the form of a return type and a position differs by version" : "Open the app in Studio Pro and run this again"}.${kind ? ` Pass --version ${versionsWith("returnType", "object").at(-1)} or --version ${versionsWith("returnType", "string").at(-1)} to build that version's form: Studio Pro refuses a wrong return type and writes nothing. Then run --compare to see where the objects landed.` : ""} Nothing written.`);
+  if (viaScript) console.error(`NOTE: Studio Pro ${version} has no row in lib/studio-pro-versions.mjs; its connection takes scripts, so this is the script form proven on ${listed(versionsWith("connection", "script"))}.`);
+}
+const objectReturnType = fact(version, "returnType") === "object";
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
 // 11.12.2's and 11.12.6's constructors take a position as relativeMiddlePoint {x, y} and ignore x and y, which leaves
-// every object at 0,0 (SPB-056 on 11.12.6, SPB-134 on 11.12.2); 11.15 takes x and y. Only the versions proven get
-// relativeMiddlePoint: another 11.12.x keeps x and y, and --compare shows where they landed.
-const RELATIVE_MIDDLE_POINT = new Set(["11.12.2", "11.12.6"]);
-const release = String(version ?? "").split(".").slice(0, 3).join("."); // 11.12.6.12345 is 11.12.6
-if (/^11\.12\./.test(release) && !RELATIVE_MIDDLE_POINT.has(release)) console.error(`NOTE: Studio Pro ${version} gets positions as x and y (unproven there; 11.12.2 and 11.12.6 ignore them and stack every object at 0,0). Run --compare after the create to see where they landed.`);
+// every object at 0,0 (SPB-056 on 11.12.6, SPB-134 on 11.12.2); 11.15 takes x and y.
+const release = releaseOf(version); // 11.12.6.12345 is 11.12.6
 // 11.12.2's connection can't set a retrieve's range (SPB-134): refuse it before anything is written, rather than build a
 // flow whose range call fails part way. --compare only reads, so it still compares.
 const ranged = (steps) => (steps || []).flatMap((s) => (s.kind === "split" ? [...ranged(s.then), ...ranged(s.else)] : s.kind === "retrieve" && s.range ? [s] : []));
-if (release === "11.12.2" && !opts.compare && ranged(spec.steps).length) {
-  stop(2, `CAN'T BUILD on 11.12.2: ${ranged(spec.steps).map((s) => `the retrieve into $${s.out}`).join(", ")} has a range, and 11.12.2's connection can't set one (its retrieve comes with an "all objects" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written.`);
+if (fact(version, "retrieveRange") === false && !opts.compare && ranged(spec.steps).length) {
+  stop(2, `CAN'T BUILD on ${release}: ${ranged(spec.steps).map((s) => `the retrieve into $${s.out}`).join(", ")} has a range, and ${release}'s connection can't set one (its retrieve comes with an "all objects" range it won't replace; SPB-134). Leave the range out (or take the first object with first: true) and set the range in Studio Pro. Nothing written.`);
 }
-// another 11.12.x is built as 11.12.6 is, but its range is as unproven as its positions
-if (/^11\.12\./.test(release) && release !== "11.12.2" && release !== "11.12.6" && !opts.compare && ranged(spec.steps).length) console.error(`NOTE: Studio Pro ${version}: a retrieve's range is unproven there (11.12.2's connection can't set one; 11.12.6's can). Check the range call's reply and run --compare after the updates.`);
-const placed = RELATIVE_MIDDLE_POINT.has(release) ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
+const placed = fact(version, "position") === "relativeMiddlePoint" ? objects.map(({ x, y, ...o }) => ({ ...o, relativeMiddlePoint: { x, y } })) : objects;
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects: placed, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
 
@@ -286,9 +297,8 @@ if (!opts.compare && queuedCalls(spec.steps).length) {
   if (problems.length) stop(2, problems.map((p) => `REFUSED   ${p}`).join("\n") + "\nNothing written.");
 }
 
-// ---- Studio Pro 11.17 and later: Lisp scripts ------------------------------------------------
-const vm = /^(\d+)\.(\d+)/.exec(String(version ?? ""));
-if (vm && (Number(vm[1]) > 11 || (Number(vm[1]) === 11 && Number(vm[2]) >= 17))) {
+// ---- A connection that takes scripts (11.17) ------------------------------------------------
+if (viaScript) {
   if (opts.compare) stop(2, "--compare reads the 11.15 shapes; on 11.17 check the flow with check-errors and read it with (read (Microflows$Microflow Module.Name :depth 8)).");
   const write = (file, text, what) => {
     if (opts.out) { mkdirSync(String(opts.out), { recursive: true }); writeFileSync(join(String(opts.out), file), text); console.log(`${what.padEnd(9)} ${join(String(opts.out), file)}`); }

@@ -11,11 +11,11 @@ import * as C from "../skills/marketplace-update/scripts/core.mjs";
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "marketplace-update");
 const v = (versionNumber, minSupportedMendixVersion = "10.0.0") => ({ versionNumber, minSupportedMendixVersion });
 
-test("versions compare by number, and only 11.17 and newer can update", () => {
+test("versions compare by number, and only a proven version can update", () => {
   assert.ok(C.compareVersions("4.10.0", "4.9.9") > 0);
   assert.equal(C.compareVersions("4.5", "4.5.0"), 0);
   assert.ok(C.compareVersions("1.2.0-beta", "1.2.1") < 0);
-  for (const [ver, ok] of [["11.12.6", false], ["11.15.0", false], ["11.16.1", false], ["11.17.0", true], ["11.18.0", true], ["12.0.0", true], [null, false]]) assert.equal(C.canUpdate(ver), ok, String(ver));
+  for (const [ver, ok] of [["11.12.6", false], ["11.15.0", false], ["11.16.1", false], ["11.17.0", true], ["11.17.1", false], ["11.18.0", false], [null, false]]) assert.equal(C.canUpdate(ver), ok, String(ver));
 });
 
 test("behind, current, and every way a module can't be matched", () => {

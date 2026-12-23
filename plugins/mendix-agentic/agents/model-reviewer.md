@@ -54,8 +54,8 @@ in its checkout (`keepInCheckout`); skip the note then.
 ## What this ticket changed: work it out from history
 
 The parent's documents list and `changes.json` are claims. So is the parent's change list
-(element, module, new/modified/deleted), handed over on a version where writes aren't saved by
-themselves (older than 11.12.6, tested-limits "Does a write save itself?"; `studioProVersion`): there nothing on disk shows the unsaved work, so
+(element, module, new/modified/deleted), handed over on a version where writes aren't known to save
+themselves (any but 11.12.6, 11.15.0 and 11.17.0, tested-limits "Does a write save itself?"; `studioProVersion`): there nothing on disk shows the unsaved work, so
 you need the list, but read each listed element live before trusting its one line.
 `changes.json` lists every uncommitted document, Josh's own in-flight work included, and says
 nothing about committed work. So work out which changes belong to **this** ticket from the checkout's history:
@@ -146,9 +146,9 @@ path that answers the question.
   and quote its result. Tooling has silently deleted anonymous grants before. Each `LOST` line is
   a **BLOCKER** unless a requirement says to remove that access. Each `ADDED` line is new anonymous
   access: review it under the next rule. It reads the files on disk; on a version where writes
-  aren't saved by themselves (older than 11.12.6), say that it describes the last save.
-- **Access can be added over the connection but reducing it is proven only on 11.15** (`studioProVersion`;
-  `security.md`, Removing access: it fails on 11.12.2, and versions in between are untested).
+  aren't known to save themselves (any but 11.12.6, 11.15.0 and 11.17.0), say that it describes the last save.
+- **Reducing access over the connection is proven on 11.12.6 and 11.15.0, on 11.17.0 for all but taking a role off a
+  rule, and on 11.12.2 only by retiring the rule** (`studioProVersion`; `security.md`, Removing access).
   Elsewhere a reduction (a narrowed or removed rule, a module role taken
   off) is a manual Studio Pro step: one reported as done over the connection is a finding until
   the live read shows it, and it goes under DEPLOY with Josh as its owner.

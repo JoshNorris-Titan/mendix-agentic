@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { readSettings } from "../lib/settings.mjs";
 import { readScript, checkCommands } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
+import { fact } from "../lib/studio-pro-versions.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
 
@@ -32,18 +33,10 @@ export function isModelWrite(toolName, input) {
   if (tool === "lisp_run_script") return readScript(input && input.script).writes;
   return MODEL_WRITE_TOOLS.has(tool);
 }
-// Which kind of connection this Studio Pro serves: "documents" (11.12.x and 11.15.x: ped_create_document,
-// ped_update_document, ped_check_errors, ...) or "script" (11.17.x: one lisp_run_script tool, tested-limits.md's 11.17
-// section). null for a version neither was tested on (11.13, 11.14, 11.16, 12.x, 10.x) or no version: read the
-// connection's own tool list then.
-export function connectionKind(version) {
-  const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
-  if (!m) return null;
-  const [maj, min] = m.slice(1).map(Number);
-  if (maj === 11 && min === 17) return "script";
-  if (maj === 11 && (min === 12 || min === 15)) return "documents";
-  return null;
-}
+// Which kind of connection this Studio Pro serves: "documents" (ped_create_document, ped_update_document,
+// ped_check_errors, ...) or "script" (one lisp_run_script tool), from lib/studio-pro-versions.mjs. null for a version
+// it wasn't proven on, or none: read the connection's own tool list then.
+export const connectionKind = (version) => fact(version, "connection");
 
 let lastEvent = null; // the call this hook was started for, so reply() can log a refusal of it
 export function readEvent() {
@@ -278,34 +271,15 @@ export function lastSaveTime(project) {
 }
 
 // Does a connection write save itself on this Studio Pro version (studio-pro-authoring/reference/tested-limits.md,
-// "Does a write save itself?")? Only the tested versions answer true: 11.12.6 and 11.15.x (disk matches the model after
-// every write). false for 11.12 before 11.12.6 (on 11.12.2 a create reaches disk but the updates after it wait for a save,
-// SPB-055; that explains the earlier mixed notes). null for every other version (untested: 11.12.7+, 11.13,
-// 11.14, 11.16+, 12.x, 10.x) and when the version isn't set or can't be read. Anything but true keeps the save note.
-export function writesSaveThemselves(version) {
-  const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
-  if (!m) return null;
-  const [maj, min, patch] = m.slice(1).map(Number);
-  if (maj === 11 && (min === 15 || min === 17)) return true; // 11.17: create and update both on disk (SPB-066 probe)
-  if (maj === 11 && min === 12) return patch === 6 ? true : patch < 6 ? false : null;
-  return null;
-}
+// "Does a write save itself?")? true and false are proven (lib/studio-pro-versions.mjs); null is a version it wasn't
+// proven on, or none set. Anything but true keeps the save note.
+export const writesSaveThemselves = (version) => fact(version, "savesWrites");
 
-// The argument shape ped_check_errors takes on this Studio Pro (11.17: "script", where the check is the script command
-// check-errors through lisp_run_script): "filters" on 11.15.x
-// (`filters.documentNamePrefix`, `{}` checks the whole app), "documents" on 11.12.x (`documents: [{documentType,
-// documentName}]` required; no whole-module or whole-app check). null when the version isn't set or is one neither
-// shape was tested on (11.13, 11.14, 11.16 and later, 12.x, 10.x): read the tool's own input schema then. Like
-// writesSaveThemselves, only tested versions get an answer.
-export function errorCheckShape(version) {
-  const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
-  if (!m) return null;
-  const [maj, min] = m.slice(1).map(Number);
-  if (maj === 11 && min === 17) return "script";
-  if (maj === 11 && min === 15) return "filters";
-  if (maj === 11 && min === 12) return "documents";
-  return null;
-}
+// The argument shape the error check takes on this Studio Pro: "script" (the command check-errors through
+// lisp_run_script), "filters" (`filters.documentNamePrefix`, `{}` checks the whole app) or "documents" (`documents:
+// [{documentType, documentName}]` required; no whole-module or whole-app check). null on a version it wasn't proven on,
+// or none set: read the tool's own input schema then.
+export const errorCheckShape = (version) => fact(version, "errorCheck");
 
 // The ped_check_errors call(s) that check these written documents, in each shape. A module (ped_create_module) is
 // checked through its domain model, whose name is the module's: the check clears both.

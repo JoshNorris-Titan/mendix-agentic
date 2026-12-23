@@ -35,7 +35,9 @@ starter's error-handling convention.
 ## `ped_check_errors`
 
 **The argument depends on the Studio Pro version** (`studioProVersion` in
-`.claude/mendix-project.json`). Only 11.12.x and 11.15.x are tested: on any other version, or with
+`.claude/mendix-project.json`). Only 11.12.2, 11.12.6 and 11.15.0 are proven with it; 11.17.0 has no
+`ped_check_errors` and takes the script command `(check-errors :type <Type> :document <Module.Name>)`
+(`studio-pro-11.17.md`). On any other version, or with
 none set, read the tool's own input schema and use the shape it asks for):
 
 | | 11.15.x: it takes `filters` | 11.12.x: it takes `documents` |

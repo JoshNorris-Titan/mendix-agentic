@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { makePlan, applyPlan, applyChecked, cliChecks, dropEmptyHold, paced, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
+import { errorCheckShape } from "../../plugins/mendix-agentic/hooks/lib.mjs";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { loadApps, planToken } from "./apps.mjs";
 import { removeProbeThemesource, themesourceBefore } from "./probe-themesource.mjs";
@@ -59,17 +60,19 @@ const themesourceAtStart = themesourceBefore(mprDir, PROBES);
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
 // ---- error check over MCP, shape by version, a stale/odd answer retried ----
+const shape = errorCheckShape(version);
+if (!["filters", "documents"].includes(shape)) throw new Error(`Studio Pro ${version}: this proof checks errors with ped_check_errors, whose arguments aren't known there (lib/studio-pro-versions.mjs)`);
 const { rpc } = await connect(A.port);
 async function errorCheck(entries) {
   const out = {};
   for (const e of entries) {
     const [type, name] = e.split(/:(?=[^:]+$)/);
     // 11.12.6: "No API registered for unit type 'Pages$Snippet'" (SPB-040); mx check covers it
-    if (type === "Pages$Snippet" && !version.startsWith("11.15")) { out[e] = "MX CHECK ONLY"; continue; }
+    if (type === "Pages$Snippet" && shape !== "filters") { out[e] = "MX CHECK ONLY"; continue; }
     let text = "";
     for (let i = 0; i < 4; i++) {
       await wait(i ? 6 : 4);
-      const args = version.startsWith("11.15") ? { filters: { documentType: type, documentNamePrefix: name } } : { documents: [{ documentType: type, documentName: name }] };
+      const args = shape === "filters" ? { filters: { documentType: type, documentNamePrefix: name } } : { documents: [{ documentType: type, documentName: name }] };
       { const r = await rpc("tools/call", { name: "ped_check_errors", arguments: args }); text = (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\n"); }
       if (/No errors found\./.test(text)) break;
     }

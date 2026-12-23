@@ -11,6 +11,7 @@ import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
 import { sessionCheckout, plainAppCheckout } from "../lib/session-checkout.mjs";
 import { recurringLines } from "../lib/failures.mjs";
+import { unprovenNote } from "../lib/studio-pro-versions.mjs";
 import { promptAtStart } from "../lib/windows-prompt.mjs";
 
 export const LIMIT = 9500;
@@ -83,6 +84,9 @@ async function projectLines(dir, settings, project) {
   const question = promptAtStart();
   if (question) lines.push(`${question} Tell Josh about it in your first reply unless you may answer it yourself, as it says.`);
   if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${project.checkout}).`);
+  // a version the suite has no facts for, said once a session (SPB-254)
+  const unproven = unprovenNote(project.studioProVersion);
+  if (unproven) lines.push(unproven);
   // The project's own workflow, house style and any safety-floor exception, once per session (lib/settings.mjs).
   lines.push(...sessionNotes(project));
   const git = gitRulesNote(dir);

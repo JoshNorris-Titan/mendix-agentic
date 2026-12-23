@@ -278,6 +278,7 @@ test("checkout check: the branch it should be on comes from the workspace, and u
     assert.equal(checkoutCurrent(w.app, { branch: "feature" }).wrongBranch, false);
   } finally { w.done(); }
   assert.match(unsavedEditsNote("11.12.2"), /live there but unsaved/);
+  assert.match(unsavedEditsNote("11.12.7"), /isn't proven to save edits/);
   assert.equal(unsavedEditsNote("11.12.6"), null);
   assert.equal(unsavedEditsNote("11.15.0"), null);
   assert.equal(unsavedEditsNote(null), null);

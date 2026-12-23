@@ -6,6 +6,7 @@
 //   defaultMemberAccessRights, documentation, members: [{ member, kind: "attribute"|"association", accessRights }] }
 // Absent accessRights / defaultMemberAccessRights read as "None" (the element default; a None can read back absent).
 
+import { fact } from "../../../../lib/studio-pro-versions.mjs";
 export const RIGHTS = ["None", "ReadOnly", "ReadWrite"];
 const rights = (v) => (v == null || v === "" ? "None" : String(v));
 // XPath normalised for comparison: outside string literals, whitespace collapsed and dropped around operators
@@ -41,31 +42,30 @@ export const CHANGES = ["new-rule", "remove-rule", "xpath", "create", "delete", 
 const PARTIAL_11122 = new Set(["new-rule", "xpath", "create", "delete", "add-role", "remove-role"]);
 export function versionCaps(version) {
   const v = String(version ?? "").trim();
-  const m = v.match(/^(\d+)\.(\d+)\.(\d+)/);
-  const tested = !!(m && +m[1] === 11 && ((+m[2] === 12 && +m[3] === 6) || (+m[2] === 15 && +m[3] === 0)));
-  const is11122 = !!(m && +m[1] === 11 && +m[2] === 12 && +m[3] === 2);
-  // 11.17.0 (SPB-071): every change over the connection as a script (scriptFor), except taking a role off a rule: a
-  // role list holds names, which a script can't remove one of (remove needs an element id; a list can't be set)
-  const is1117 = !!(m && +m[1] === 11 && +m[2] === 17 && +m[3] === 0);
-  if (is1117) {
+  // which changes this version takes over the connection: "accessRules" in lib/studio-pro-versions.mjs
+  const how = fact(v, "accessRules");
+  const tested = how === "full", retires = how === "retire";
+  // "script" (11.17.0, SPB-071): every change as a script (scriptFor), except taking a role off a rule: a role list
+  // holds names, which a script can't remove one of (remove needs an element id; a list can't be set)
+  if (how === "script") {
     const call = Object.fromEntries(CHANGES.map((c) => [c, c !== "remove-role"]));
     return {
-      version: v, tested: true, level: "11.17", script: true, call,
+      version: v, tested: true, level: "script", script: true, call,
       removeRule: true, setDefaultRights: true, setMemberRights: true, retire: false,
       note: "Studio Pro 11.17 can't take a module role off a rule over the connection (a role list has no handle to remove by), so that change is a Studio Pro step for Josh (SPB-071)",
     };
   }
-  const call = Object.fromEntries(CHANGES.map((c) => [c, tested || (is11122 && PARTIAL_11122.has(c))]));
+  const call = Object.fromEntries(CHANGES.map((c) => [c, tested || (retires && PARTIAL_11122.has(c))]));
   return {
     version: v || "unknown",
     tested,
-    level: tested ? "full" : is11122 ? "11.12.2" : "untested",
+    level: tested ? "full" : retires ? "retire" : "untested",
     call,
     removeRule: call["remove-rule"],
     setDefaultRights: call["default-rights"],
     setMemberRights: call["member-rights"],
-    retire: is11122,
-    note: tested ? null : is11122
+    retire: retires,
+    note: tested ? null : retires
       ? `Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to ${RETIRED_XPATH} (no rows), a corrected copy added (SPB-032)`
       : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015)`,
   };

@@ -3,7 +3,7 @@
 // 11.15 exposes extra handlers behind execute_handler, among them vc_commit and vc_push
 // (commit and push the Mendix app through Studio Pro) and mendix_app (run, stop, status).
 // No shell hook sees these, so this hook applies the suite's rules to them:
-//   * vc_commit / vc_push on Studio Pro 11.17 and later: Claude calls them itself (SPB-153), in the main session of a
+//   * vc_commit / vc_push on a Studio Pro proven for it (lib/studio-pro-versions.mjs, 11.17.0): Claude calls them itself (SPB-153), in the main session of a
 //     session Josh drives, after lib/direct-vc.mjs's checks (vc.mjs's checks for a commit and a push); a refusal is a
 //     deny with the reason. It notes HEAD for hooks/after-vc.mjs, which says afterwards what really happened.
 //     Denied everywhere else: on 11.12 and 11.15 (version-control's vc.mjs is the route), in a hands-off run (its
@@ -18,6 +18,7 @@ import fs from "node:fs";
 import { readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";
 import { checkBefore, directRoute, noteFile, stepOf } from "../lib/direct-vc.mjs";
 import { latestWords } from "../lib/vc-words.mjs";
+import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
 
 const out = (decision, reason, context) =>
   reply({ hookSpecificOutput: { hookEventName: "PreToolUse", ...(decision ? { permissionDecision: decision, permissionDecisionReason: reason } : {}), ...(context ? { additionalContext: context } : {}) } });
@@ -41,7 +42,7 @@ if (!name) {
   if (process.env.MENDIX_AUTONOMOUS_RUN) out("deny", `BLOCKED: a hands-off run commits and pushes through its commit.mjs, not '${name}'.`);
   else if (event.agent_id || event.agent_type) out("deny", "BLOCKED: a subagent doesn't commit or push; the main session does.");
   else if (!project) out("deny", `BLOCKED: '${name}' changes the Mendix app's version control, and this isn't a suite workspace (no readable .claude/mendix-project.json). ${VIA_VC}.`);
-  else if (!directRoute(project)) out("deny", `BLOCKED: '${name}' is called directly only on Studio Pro 11.17 and later; this project is on ${project.studioProVersion || "an unknown version"}. ${VIA_VC}; don't call the handler directly.`);
+  else if (!directRoute(project)) out("deny", `BLOCKED: '${name}' is called directly only on a Studio Pro it is proven on (${listed(versionsWith("directCommit"))}); this project is on ${project.studioProVersion || "an unknown version"}. ${VIA_VC}; don't call the handler directly.`);
   else {
     const said = event.transcript_path ? (latestWords(event.transcript_path)?.text ?? null) : null;
     let r;

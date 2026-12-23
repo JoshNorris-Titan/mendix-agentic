@@ -2,8 +2,8 @@
 // The change set read from the checkout on disk: every model document changed since a commit, by
 // name, with its module, folder, kind and whether it was added, modified or deleted, plus the other files.
 // Read-only. It is the change list on a Studio Pro older than 11.15, where /version-control/changes.json
-// doesn't exist, and a cross-check on 11.15. It reads the LAST SAVE: on 11.12 a change made over the
-// connection reaches disk only when Studio Pro saves (the suite saves it: autonomous/scripts/save-app.ps1).
+// doesn't exist, and a cross-check on 11.15. It reads the LAST SAVE: where writes don't save themselves
+// (11.12.2; unknown on a version not in lib/studio-pro-versions.mjs) a change made over the connection reaches disk only when Studio Pro saves (the suite saves it: autonomous/scripts/save-app.ps1).
 //
 //   node change-set.mjs [--checkout <dir>] [--base <commit>] [--json]
 //
@@ -182,7 +182,7 @@ export function touches(touched, element) {
 export function report(cs) {
   const out = [];
   const line = (tag, msg) => out.push(`${(tag + " ").padEnd(10)}${msg}`);
-  line("SAVED", cs.saved ? `${cs.saved} (the model on disk; on Studio Pro before 11.15, an unsaved change is not in it)` : "unknown");
+  line("SAVED", cs.saved ? `${cs.saved} (the model on disk; a change Studio Pro has not saved is not in it)` : "unknown");
   line("BASE", `${cs.base} (${cs.sha.slice(0, 8)})`);
   for (const u of cs.units) {
     const where = [u.module || "?", u.folder, u.name || "(no name)"].filter(Boolean).join(" / ");

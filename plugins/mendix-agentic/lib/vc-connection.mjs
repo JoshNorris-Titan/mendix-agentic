@@ -3,10 +3,10 @@
 // mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09). Everywhere else
 // this is null and the callers keep Studio Pro's window (sp-merge.ps1 / sp-commit.ps1): 11.12's connection has no
 // handlers, and on 11.15 vc_commit outlasts the connection's 30 s limit on a call and makes no commit (SPB-069, tried
-// twice on an Ameristar copy; the spike for 11.15 is its own ticket). MIN_VERSION is the first version proven.
+// twice on an Ameristar copy; the spike for 11.15 is its own ticket). Which versions: studio-pro-versions.mjs.
 //
 // Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude's own direct
-// vc_commit / vc_push (11.17 on, SPB-153) are checked by hooks/guard-handlers.mjs with lib/direct-vc.mjs instead.
+// vc_commit / vc_push (SPB-153) are checked by hooks/guard-handlers.mjs with lib/direct-vc.mjs instead.
 //
 // open(port, { mpr }) → null when the connection doesn't answer or has no vc_commit and vc_push; else
 //   { changes(), commits(), commit(message), push() }.
@@ -18,16 +18,11 @@
 //   carries signIn: true and the box named in its text when the box is what held it.
 import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
+import { fact } from "./studio-pro-versions.mjs";
 
 const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
-export const MIN_VERSION = [11, 17];
-// "11.17.0" → true when it is MIN_VERSION or later
-export function provenVersion(version) {
-  const m = String(version ?? "").match(/^(\d+)\.(\d+)/);
-  if (!m) return false;
-  const [maj, min] = [Number(m[1]), Number(m[2])];
-  return maj > MIN_VERSION[0] || (maj === MIN_VERSION[0] && min >= MIN_VERSION[1]);
-}
+// a Studio Pro this was proven on (studio-pro-versions.mjs); any other keeps Studio Pro's window
+export const provenVersion = (version) => fact(version, "directCommit") === true;
 
 export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;

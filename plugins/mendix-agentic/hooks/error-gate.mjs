@@ -52,17 +52,17 @@ if (event.stop_hook_active && ledger.lastBlock === signature) {
 
 ledger.lastBlock = signature;
 saveLedger(dir, ledger);
-// The call's argument shape depends on the Studio Pro version: 11.12.x refuses `filters`.
+// The call's argument shape depends on the Studio Pro version (lib/studio-pro-versions.mjs).
 const shape = errorCheckShape(loadProject(dir)?.studioProVersion);
 const calls = errorCheckCalls([...pending].sort((a, b) => a.name.localeCompare(b.name)));
 const how =
   shape === "script"
-    ? `On this project's Studio Pro (11.17.x) the check is a script command: lisp_run_script with ${calls.script.join(" ")} (one script may hold them all). `
+    ? `On this project's Studio Pro the check is a script command: lisp_run_script with ${calls.script.join(" ")} (one script may hold them all). `
     : shape === "documents"
-    ? `On this project's Studio Pro (11.12.x) it takes a documents list and has no filters: ped_check_errors ${calls.documents}. `
+    ? `On this project's Studio Pro it takes a documents list and has no filters: ped_check_errors ${calls.documents}. `
     : shape === "filters"
-      ? `On this project's Studio Pro (11.15.x) it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
-      : "The call depends on the Studio Pro version: on 11.17, whose connection has lisp_run_script, the script " + calls.script.join(" ") + "; otherwise read ped_check_errors's input schema: " +
+      ? `On this project's Studio Pro it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
+      : "The call depends on the Studio Pro version: where the connection has lisp_run_script (11.17), the script " + calls.script.join(" ") + "; otherwise read ped_check_errors's input schema: " +
         `if it takes documents (11.12.x), ped_check_errors ${calls.documents}; ` +
         `if it takes filters (11.15.x), ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
 reply({

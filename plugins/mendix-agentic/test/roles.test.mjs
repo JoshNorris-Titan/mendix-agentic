@@ -246,16 +246,18 @@ test("style-reach on the command line: the changed file against git HEAD, then t
   } finally { fs.rmSync(co, { recursive: true, force: true }); }
 });
 
-test("style-reach: on a Studio Pro older than 11.15 it says the model on disk is the last save", () => {
+test("style-reach: where writes aren't known to save themselves it says the model on disk is the last save, and not on 11.12.6", () => {
   const { co } = fixture();
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-reach-ws-"));
   try {
     fs.mkdirSync(path.join(ws, ".claude"));
-    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Old", studioProVersion: "11.12.6" }));
-    const r = spawnSync("node", [REACH, "--checkout", co, "--class", "other"], { encoding: "utf8", cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /NOTE {8}Studio Pro 11\.12\.6: the model on disk is the last save[\s\S]*pg_read_page/);
-    assert.match(r.stdout, /^PAGE {8}Reports {2}via \.other$/m);
+    for (const [v, notes] of [["11.12.2", true], ["11.17.1", true], ["11.12.6", false], ["11.15.0", false]]) {
+      fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Old", studioProVersion: v }));
+      const r = spawnSync("node", [REACH, "--checkout", co, "--class", "other"], { encoding: "utf8", cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(/NOTE {8}Studio Pro [\d.]+: the model on disk is the last save[\s\S]*pg_read_page/.test(r.stdout), notes, v);
+      assert.match(r.stdout, /^PAGE {8}Reports {2}via \.other$/m);
+    }
   } finally {
     fs.rmSync(co, { recursive: true, force: true });
     fs.rmSync(ws, { recursive: true, force: true });
