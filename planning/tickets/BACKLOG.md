@@ -3,7 +3,7 @@
 
 # Backlog
 
-_276 tickets, 23 open._
+_276 tickets, 22 open._
 
 ## Status
 
@@ -11,8 +11,7 @@ _276 tickets, 23 open._
 | --- | --- |
 | backlog | 19 |
 | in-progress | 3 |
-| in-review | 1 |
-| done | 215 |
+| done | 216 |
 | cancelled | 38 |
 
 ## Now
@@ -20,7 +19,6 @@ _276 tickets, 23 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
-| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | in-review | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 
@@ -124,11 +122,11 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 0/9 done_
+_backlog · 1/9 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | in-review | P2 | L |
+| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | backlog | P2 | L |
 | [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | backlog | P2 | L |
@@ -612,6 +610,7 @@ _backlog · 1/10 done_
 | [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | done | P2 | L |
 | [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | done | P2 | M |
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | done | P2 | M |
+| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | done | P1 | M |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |

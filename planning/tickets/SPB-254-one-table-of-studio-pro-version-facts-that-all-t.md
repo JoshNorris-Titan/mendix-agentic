@@ -2,7 +2,7 @@
 id: SPB-254
 title: "One table of Studio Pro version facts that all the suite's code reads"
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-253
 estimate: L
@@ -26,7 +26,7 @@ has tested. Adding 12 versions to each list by hand would leave mistakes. One ta
 - [x] On 11.12.2, 11.12.6, 11.15.0 and 11.17.0 every answer is the same as in 2.42.0 (a test holds the old answers).
 - [x] A version with no row is handled one way everywhere: the connection's own tool list picks the kind of connection, every other fact is "unknown", and unknown takes the careful route. No "this version and later" rule remains.
 - [x] Session start says once, in one line, when a project's version has no row.
-- [ ] Both plugins' tests pass, a fresh no-context review is settled, and it ships as a release.
+- [x] Both plugins' tests pass, a fresh no-context review is settled, and it ships as a release.
 
 ## Notes
 
@@ -46,3 +46,4 @@ has tested. Adding 12 versions to each list by hand would leave mistakes. One ta
 - No row: tried live on 11.16.0 and 11.17.1 (`planning/reviews/spb-254-evidence/`): direct commit refused, access rule changes given as Josh's steps, `access-rules check` clean, `mf-build` refuses on 11.16.0 with nothing written and builds the script on 11.17.1 (not sent). 11.16.0's first error check answered "taking longer than usual"; the next was clean.
 - Session start: one line, seen in both live runs and in the test.
 - Reviews: two fresh, no-context. The first found `access-rules check` always failing on a version with no row, three out-of-date tests and stale "and later" texts; the second found no bugs and four wrong sentences. All fixed.
+- Tests on the released code: 1,381 passed, 0 failed, 7 skipped (suite without the recordings, starter, `planning/tools`), and `screen-demo-live` 27 passed (run on the branch before the last wording fixes; no screen-demo file changed). **Released as 3.2.0**, `release` = tag = `8db00d01`.
