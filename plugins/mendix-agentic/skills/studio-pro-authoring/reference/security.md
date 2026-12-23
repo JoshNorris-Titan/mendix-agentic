@@ -134,9 +134,10 @@ no rule matches or several do (the helper exits 1 and lists them), ask Josh whic
 **Call shapes** (`DomainModels$DomainModel`, path `/entities/N/accessRules`, R = the matched rule's
 index at the time of the call, M = the member's index):
 
+- **New rule on an entity that is never stored:** `--new-rule` without `--xpath`, and `--member` naming every member.
+  The helper refuses a row constraint or a member without access there. An entity it can't tell counts as stored; for a
+  specialization it says to check the parent, and when that is never stored the rule is written by hand.
 - **New rule:** its own `add` on `/entities/N/accessRules` with the house-style value above
-  (on an entity that is never stored: `--new-rule` without `--xpath`, and `--member` naming every member; the helper
-  refuses a row constraint or a member without access there, and treats an entity it can't tell as stored)
   (`--new-rule` prints it, copying the member list from the entity's first rule; for an entity
   with no rules yet it builds the list from the entity's own attributes and the associations it
   owns, and refuses a specialization, whose inherited members you write by hand). **Known limits

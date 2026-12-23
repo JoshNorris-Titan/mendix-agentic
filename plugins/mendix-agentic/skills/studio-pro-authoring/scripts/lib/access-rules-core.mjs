@@ -238,6 +238,9 @@ export function buildPlan(ctx) {
   const neverStored = ctx.persistable === false;
   const NO_ROW_CONSTRAINT = `NEVER STORED: ${entityQ} isn't stored, so its rules take no row constraint (Mendix refuses one, CE0006)`;
 
+  if (ctx.persistable == null && ctx.generalization && (change.type === "new-rule" || (change.type === "xpath" && squash(change.xpath)) || (change.type === "member-rights" && change.rights === "None")))
+    notes.push(`NOTE: ${entityQ} inherits from ${ctx.generalization}, and this doesn't read whether that is stored. If it is never stored, Mendix refuses a row constraint (CE0006) and a member with None (CE0073) here, reported only once project security is on: check the parent first, and write such a rule by hand (security.md)`);
+
   if (change.type === "new-rule") {
     if (!roles.length) return out({ error: "--new-rule needs --role A[,B]" });
     const noXPath = change.xpath == null || !squash(change.xpath);
@@ -251,6 +254,12 @@ export function buildPlan(ctx) {
       template = { members: ctx.entityMembers };
       notes.push(`FIRST RULE: member list built from ${entityQ}'s own attributes and owned associations (${ctx.entityMembers.length})`);
     }
+    // never stored: every member has to be named, so the entity's own list counts too, not only what rule 0 happens to list
+    if (neverStored && rules.length) {
+      const own = ctx.entityMembers ?? [];
+      if (!own.length) return out({ error: `NO MEMBERS: ${entityQ} isn't stored, so its rule must name every member, and its own attributes or associations weren't read` });
+      template = { members: [...template.members, ...own.filter((o) => !template.members.some((m) => m.member === o.member))] };
+    }
     const set = new Set(change.members ?? []);
     const named = findMembers(template, [...set], entityQ);
     if (named.error) return out(named);
@@ -258,7 +267,7 @@ export function buildPlan(ctx) {
     if (names.size && !RIGHTS.includes(change.rights)) return out({ error: "--member needs --rights None|ReadOnly|ReadWrite" });
     if (neverStored) {
       const left = change.rights === "None" ? template.members.map((m) => m.member) : template.members.map((m) => m.member).filter((n) => !names.has(n));
-      if (left.length) return out({ error: `NEVER STORED: ${entityQ} isn't stored, and Mendix refuses a member with no access there (CE0073), so every member needs --rights ReadOnly or ReadWrite: missing ${left.join(", ")}. Name them all; when they differ, add the rule with ReadOnly, then widen one with --member <name> --rights ReadWrite. A member the role mustn't see belongs on another entity`, candidates: template.members.map((m) => m.member) });
+      if (left.length) return out({ error: `NEVER STORED: ${entityQ} isn't stored, and Mendix refuses a member with no access there (CE0073), so every member needs --rights ReadOnly or ReadWrite: missing ${left.join(", ")}. Name them all; when they differ, add the rule with ReadOnly, then widen one with --member <name> --rights ReadWrite${caps.call["member-rights"] ? "" : " (on this Studio Pro version that second step is a Studio Pro step for Josh: put it in the plan)"}. A member the role mustn't see belongs on another entity`, candidates: template.members.map((m) => m.member) });
     }
     const rest = names.size < template.members.length;
     const rule = {

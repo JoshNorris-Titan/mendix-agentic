@@ -144,7 +144,7 @@ if (cmd === "plan") {
 
   // first rule on an entity: its own attributes and associations give the member list
   let members = null;
-  if (kind === "new-rule" && !live.rules.length && !live.generalization && !live.generalizationUnknown) {
+  if (kind === "new-rule" && (!live.rules.length || live.persistable === false) && !live.generalization && !live.generalizationUnknown) {
     try { members = await ownMembers(mcp, module, entity, live); } catch (e) { stop(2, `READ FAILED: ${e.message}`); }
   }
   const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change, entityMembers: members, generalization: live.generalization, generalizationUnknown: live.generalizationUnknown, persistable: live.persistable });

@@ -592,15 +592,16 @@ test("SPB-275: changing a rule on an entity that is never stored: no row constra
 
 test("SPB-275: plan reads whether an entity is stored from its own generalization; the entity list doesn't say", async () => {
   // the answers of Studio Pro 11.12.6: in the list a never-stored entity's generalization looks like a stored one's
-  const stored = { "/entities/0/generalization": false, "/entities/1/generalization": true, "/entities/2/generalization": null };
+  const stored = { "/entities/0/generalization": false, "/entities/1/generalization": true, "/entities/2/generalization": null, "/entities/3/generalization": undefined };
   const attr = (e) => [{ $QualifiedName: `Main.${e}.Text`, $Type: "DomainModels$Attribute", name: "Text" }];
-  const at = (p) => p === "/entities" ? ["Greeting", "Kept", "Silent"].map((name) => ({ $Type: "DomainModels$Entity", $QualifiedName: `Main.${name}`, name, generalization: { $Type: "DomainModels$NoGeneralization" } }))
+  const at = (p) => p === "/entities" ? ["Greeting", "Kept", "Silent", "Unread"].map((name) => ({ $Type: "DomainModels$Entity", $QualifiedName: `Main.${name}`, name, generalization: { $Type: "DomainModels$NoGeneralization" } }))
     : p in stored ? { $Type: "DomainModels$NoGeneralization", ...(stored[p] === null ? {} : { hasOwner: false, persistable: stored[p] }) }
-    : /attributes$/.test(p) ? attr(["Greeting", "Kept", "Silent"][+p.split("/")[2]]) : [];
+    : /attributes$/.test(p) ? attr(["Greeting", "Kept", "Silent", "Unread"][+p.split("/")[2]]) : [];
   const server = http.createServer((req, res) => {
     let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
       const m = JSON.parse(body); res.setHeader("content-type", "application/json");
       if (m.id === undefined) return res.end("");
+      if (m.params?.arguments?.paths?.[0] === "/entities/3/generalization") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, error: { code: -1, message: "no" } }));
       const result = m.method === "tools/list" ? { tools: [{ name: "ped_read_document" }] }
         : m.method === "tools/call" ? { content: [{ type: "text", text: JSON.stringify({ folderPath: "", results: m.params.arguments.paths.map((p) => ({ path: p, result: at(p) })) }) }] } : {};
       res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
@@ -619,6 +620,8 @@ test("SPB-275: plan reads whether an entity is stored from its own generalizatio
     assert.equal(r.code, 1); assert.match(r.out, /NEVER STORED/);
     r = await plan("Kept");
     assert.equal(r.code, 1); assert.match(r.out, /needs --xpath/); assert.doesNotMatch(r.out, /treated as stored/);
+    r = await plan("Unread");
+    assert.equal(r.code, 1); assert.match(r.out, /needs --xpath[\s\S]*treated as stored/, "a generalization that can't be read");
     r = await plan("Silent");
     assert.equal(r.code, 1); assert.match(r.out, /needs --xpath[\s\S]*treated as stored/);
   } finally { server.close(); rmSync(dir, { recursive: true, force: true }); }
@@ -637,4 +640,33 @@ test("SPB-275: a never-stored entity's new rule as an 11.17 script", async () =>
   const p = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { caps: versionCaps("11.17.0") });
   assert.equal(p.error, undefined, p.error);
   assert.match(scriptFor(p.calls, { module: "Main", ids: { entity: "e1", rules: [], members: [] } }), /\(AccessRule \("Main\.User"\) false false "None" \(\(:attribute "Main\.Greeting\.Text" :accessRights "ReadOnly"\) \(:attribute "Main\.Greeting\.Today" :accessRights "ReadOnly"\)\) "" ""\)/);
+});
+
+test("SPB-275: a never-stored entity's new rule names every member the entity has, not only what its first rule lists", () => {
+  const rule0 = (members) => [{ index: 0, moduleRoles: ["Main.Admin"], xPathConstraint: "", allowCreate: false, allowDelete: false, defaultMemberAccessRights: "None", documentation: "", members }];
+  const ro = HG.map((m) => ({ ...m, accessRights: "ReadOnly" }));
+  assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false, { rules: rule0([ro[0]]) }).error, /missing Main\.Greeting\.Today\./);
+  assert.match(greeting({}, false, { rules: rule0([]) }).error, /missing Main\.Greeting\.Text, Main\.Greeting\.Today\./);
+  assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false, { rules: rule0([ro[0]]), entityMembers: undefined }).error, /NO MEMBERS/);
+  const p = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { rules: rule0([ro[0]]) });
+  assert.deepEqual(p.calls[0].args.operations[0].operation.value.memberAccesses.map((m) => m.attribute), ["Main.Greeting.Text", "Main.Greeting.Today"]);
+  assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false, { caps: OLD }).error, /Studio Pro step for Josh/);
+  assert.doesNotMatch(greeting({ members: ["Text"], rights: "ReadOnly" }, false).error, /Studio Pro step for Josh/);
+});
+
+test("SPB-275: a specialization's plan says its parent may be never stored", () => {
+  const rs = [{ index: 0, moduleRoles: ["Main.User"], xPathConstraint: "", allowCreate: false, allowDelete: false, defaultMemberAccessRights: "None", documentation: "", members: HG.map((m) => ({ ...m, accessRights: "ReadOnly" })) }];
+  const note = (change, extra = {}) => { const p = greeting(change, null, { rules: rs, generalization: "Main.Parent", ...extra }); assert.equal(p.error, undefined, p.error); return p.notes.join("\n"); };
+  assert.match(note({ xpath: "[Text = 'a']" }), /inherits from Main\.Parent[\s\S]*CE0006/);
+  assert.match(note({ type: "member-rights", members: ["Text"], rights: "None" }), /inherits from Main\.Parent/);
+  assert.doesNotMatch(note({ type: "member-rights", members: ["Text"], rights: "ReadWrite" }), /inherits from/);
+  assert.doesNotMatch(note({ xpath: "[Text = 'a']" }, { generalization: null }), /inherits from/);
+});
+
+test("SPB-275: an 11.17 read tells a never-stored entity from a stored one", async () => {
+  const { readDocument } = await import("../skills/studio-pro-authoring/scripts/lib/mcp.mjs");
+  const g = (p) => `(NoGeneralization (id "g${p}") false false false false ${p})`;
+  const answer = `(read-result (DomainModels$DomainModel M) (DomainModel (id "a") ((Entity (id "b") "Npe" ${g("false")}) (Entity (id "c") "Kept" ${g("true")}))))\n(element-shapes ((signature DomainModels$DomainModel (entities)) (signature DomainModels$Entity (name generalization)) (signature DomainModels$NoGeneralization (hasChangedDate hasCreatedDate hasOwner hasChangedBy persistable))))`;
+  const dm = await readDocument({ kind: async () => "script", script: async () => [answer] }, "DomainModels$DomainModel", "M", { depth: 5 });
+  assert.deepEqual(dm.entities.map((e) => persistableOf(e)), [false, true], JSON.stringify(dm));
 });
