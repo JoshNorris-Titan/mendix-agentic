@@ -115,3 +115,6 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 **SPB-271 real tries (14:12, ad1dbf95):** `--find` works, on part of a description (6 lines for "backup") and on a whole one (3); `--page 2` works; the type filter works ("Time": OData 0, REST 4, together the 4 without a type). The kind of thing sits in `event.resources[].resourceType` (a list, not `resource`), and names and descriptions are there too: a small fix to send with its final review.
 
 **SPB-271 final review (1d143675..ad1dbf95): 0 high, 2 medium, 7 low.** One small targeted fix went back with the real results (kind of thing in `event.resources[]`; an IPv6 address with a dot stuck to it is printed with --text; a full page without a total). Then only that diff is reviewed.
+
+**14:22: the restore code 62ec3605ccac expired unused; Josh hasn't typed a yes.** He was told; no more asking until he brings it up. 3.4.0 (backups) stays unreleased: he approved it only if the trial works. Open: how the other four parts could go out without the restore.
+**SPB-269 final review (c1e2c68d..6359c6cd): 0 high, 2 medium, 8 low.** One small targeted fix went back, all ten points (a PowerShell line end gets the words past the command guard; a name freed when Josh is only off the team). Then only that diff is reviewed.
