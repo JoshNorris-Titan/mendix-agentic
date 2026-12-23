@@ -34,3 +34,11 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - To file: starter `environments.md` still says Portal changes are always Josh's; one shared register table reader; relax needless warnings after the real tries.
 
 **SPB-267:** restore code 62ec3605ccac still waits for his typed yes; nothing sent.
+
+**SPB-269 (agent a61e1139ff841d73e), built, commit c346106d, branch worktree-agent-a61e1139ff841d73e, not pushed.**
+- Its tests: portal, core and hooks 132/132 after the commit. Whole suite not run. No-context review started (SPB-268's review runs too).
+- Delete words: `delete <exact name> <first six>`. Creating a project needs no typed yes; every access change and the delete do.
+- Allowed real tries: `people` on Titan Time (read), create "SPB Portal Test" with a free app. Left for Josh: the delete, a change to someone's access. Never change the technical contact.
+- Merge with SPB-268: both touch portal-actions.mjs, portal.mjs, portal-access/SKILL.md, scopes.md, README.md.
+- Release: starter needs its own version and the dependency on the new suite version. Fragments are in the agent's report (transcript).
+- To file: add someone by picking from Josh's other projects (needs a decision); `access` reads only the first page of permissions.
