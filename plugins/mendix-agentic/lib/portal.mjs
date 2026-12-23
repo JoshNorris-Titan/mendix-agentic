@@ -118,13 +118,14 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   const cache = new Map();
 
   // A `name` for messages: never the address with its values. Not `redirect: "follow"`: the token stays with the service it is for.
-  async function send({ method, url, body }, name, minutes = 1) {
+  async function send({ method, url, body }, name, minutes = 1, file = false) {
     tok ??= readToken();
     if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
     let r, text;
     try {
       r = await (minutes > 4 ? patient : fetch)(url, { method, redirect: "manual", signal: AbortSignal.timeout(minutes * 60000), body: body === undefined ? undefined : JSON.stringify(body),
-        headers: { Authorization: `MxToken ${tok}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) } });
+        headers: { Authorization: `MxToken ${tok}`, Accept: file ? "*/*" : "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) } });
+      if (file && r.ok) return Buffer.from(await r.arrayBuffer());   // text would spoil it
       text = await r.text();
     } catch (e) {
       const x = new Error(redact(`${name}: no answer from Mendix (${e.cause?.code || (typeof e.code === "string" ? e.code : e.name)})`)); x.status = 0; throw x;
@@ -171,6 +172,13 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
     const { v } = await context(a, given, envName);
     return send(request(a, v), a.title);
+  }
+
+  /** A listed file (`file: true`), as bytes. The caller has taken its ID from this app's own list (lib/portal-feedback.mjs). */
+  async function file(id, given) {
+    const a = action(actions, id);
+    if (!a.file || a.method !== "GET") refuse(`"${id}" isn't a file.`);
+    return send(request(a, (await context(a, given)).v), a.title, 1, true);
   }
 
   // ---- a change: planned and shown, then exactly that ----
@@ -292,7 +300,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     note({ result: seen.ok ? "done" : "accepted, not confirmed" });
     return { plan: p, answer, seen };
   }
-  return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
+  return { app, read, file, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
 }
 
 /** Every line of changes.jsonl that can be read. */

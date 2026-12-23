@@ -141,5 +141,6 @@ in each heading. **Done** goes last; over 10, show the 10 most recently updated 
 - Move, reorder or remove an item when taking it, unless the project's fill rules say to. The list
   is the project's.
 - Edit an outside board: no status change, assignment, comment or edit on a Jira ticket or any
-  other tracker. The Release Manager is the only place the suite posts to a ticket.
+  other tracker. The Release Manager is the only place the suite posts to a ticket, and
+  `feedback-and-stories` the only one that files new ones, each after Josh's yes.
 - Start building. Taking a task starts it with the Project Manager, like any other request.

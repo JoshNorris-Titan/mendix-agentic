@@ -12,6 +12,6 @@ scopes can't be changed afterwards: a missing one means a new token (`token stor
 | Backups (cloud-backups) | `mx:deployment:read` `mx:deployment:write` |
 | Settings (planned) | `mx:deployment:write` `mx:webhook:write` |
 | Team and project (planned) | `mx:app:write` `mx:app:team:write` `mx:app:create` `mx:app:delete` |
-| Feedback and stories (planned) | `mx:feedback:write` `mx:epics:write` |
+| Feedback and the Mendix board (feedback-and-stories) | `mx:feedback:read` `mx:feedback:write` `mx:epics:read` `mx:epics:write` |
 
 An environment also needs Josh's own rights there: API access, deploying (Transport Rights) and backups. `access` shows them.
