@@ -11,6 +11,7 @@
 #   -LockWaitMinutes is how long to wait, from the launch, for the app's .mpr.lock (default 10, at most 15; SPB-226: 11.17.0 on
 #   studio-box-2 took about 6 minutes to open spb-072-proof, past the old fixed 5).
 #   -WhatIf runs the read-only checks and prints where each setting came from and what it would do; it writes and starts nothing.
+#   -ProveSideBySide opens a throwaway-<version> test app beside another of its version though that isn't proven yet (SPB-256).
 #   -Config reads another apps.json (open-app.test.mjs uses one); the default is the one next to this script.
 #   An entry's "hosts" lists the machines that keep its copy (laptop, studio-box-1, studio-box-2; SPB-217); a missing
 #   .mpr is reported with them and this machine's label from "machines" (computer name -> label), so a copy kept on
@@ -24,7 +25,7 @@
 # written as 8895.0 is taken differently from the suite's launch.mjs; and the
 # model-port clash check compares with apps.json's MCP port, not the project's mcpPort.
 [CmdletBinding(SupportsShouldProcess = $true)]
-param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [string]$LockWaitMinutes = '')
+param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [switch]$ProveSideBySide, [string]$LockWaitMinutes = '')
 $ErrorActionPreference = 'Stop'
 # a dry run stops before the first write itself; past here -WhatIf would only make the read-only cmdlets chatter
 $dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
@@ -126,6 +127,8 @@ $launchMjs = ([Uri](Join-Path $core 'launch.mjs')).AbsoluteUri
 $sbs = node --no-warnings --input-type=module -e "const m = await import(process.argv[1]); console.log(m.sideBySide(process.argv[2]) ? 'yes' : 'no')" $launchMjs $version
 if ($LASTEXITCODE -ne 0 -or @('yes', 'no') -notcontains "$sbs") { throw "Couldn't ask launch.mjs whether Studio Pro $version runs side by side: $sbs" }
 $sideBySide = "$sbs" -eq 'yes'
+# prove-version.mjs's own question is whether an unproven version runs side by side, so its test apps may try it
+if ($ProveSideBySide) { if ($App -notlike 'throwaway-*') { Stop-OpenApp "-ProveSideBySide is for a throwaway-<version> test app, not $App" }; $sideBySide = $true }
 # the token file is named after $tokenApp: the same name rule as its reader (launch-core.ps1 Get-ModelAppNameProblem)
 if ($modelPort) { $bad = Get-ModelAppNameProblem $tokenApp; if ($bad) { Stop-OpenApp $bad } }
 $modelApp = if ($modelPort) { $tokenApp } else { '' }

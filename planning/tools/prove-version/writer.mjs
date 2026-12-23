@@ -65,15 +65,18 @@ export class Writer {
     const dir = fs.mkdtempSync(path.join(this.s.ws, "mf-")), f = path.join(dir, "spec.json"), out = path.join(dir, "out");
     fs.writeFileSync(f, JSON.stringify(spec));
     const r = this.s.node(path.join(AUTHOR, "mf-build.mjs"), ["--spec", f, "--version", form, "--mcp-port", String(this.s.port), ...extra, ...(extra.includes("--compare") ? [] : ["--out", out])]);
-    return { ...r, read: (n) => fs.readFileSync(path.join(out, n), "utf8"), wrote: fs.existsSync(out) };
+    return { ...r, has: (n) => fs.existsSync(path.join(out, n)), read: (n) => fs.readFileSync(path.join(out, n), "utf8"), wrote: fs.existsSync(out) };
   }
   async microflow(spec, form) {
     const name = `${spec.module}.${spec.name}`, b = this.build(spec, form);
     if (b.status !== 0) throw new Error(`mf-build: ${b.out.slice(0, 700)}`);
     if (this.script) {
       await this.lisp(b.read("create.lisp"));
-      const u = this.build(spec, form, ["--update"]); if (u.status !== 0) throw new Error(`mf-build --update: ${u.out.slice(0, 700)}`);
-      await this.lisp(u.read("update.lisp"));
+      // the builder says which pass comes next, and asks for one more when a retrieve has a range or a sort
+      for (let more = true; more;) {
+        const u = this.build(spec, form, ["--update"]); if (u.status !== 0) throw new Error(`mf-build --update: ${u.out.slice(0, 700)}`);
+        await this.lisp(u.read(u.has("finish.lisp") ? "finish.lisp" : "update.lisp")); more = /run --update once more/.test(u.out);
+      }
     } else {
       await this.s.call("ped_create_document", JSON.parse(b.read("outline.json")));
       for (const o of JSON.parse(b.read("ops.json"))) await this.s.call("ped_update_document", o);

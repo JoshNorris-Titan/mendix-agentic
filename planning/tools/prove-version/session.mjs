@@ -10,7 +10,7 @@ import { connect, resultText } from "../../../plugins/mendix-agentic/lib/mcp-rpc
 import { homeDir, loadApps } from "../apps.mjs";
 import { copyClient } from "../copy-client.mjs";
 
-const TOOLS = path.join(import.meta.dirname, "..");
+export const TOOLS = path.join(import.meta.dirname, "..");
 export const SUITE = path.resolve(TOOLS, "../../plugins/mendix-agentic");
 export const AUTO = path.join(SUITE, "skills/autonomous/scripts"), AUTHOR = path.join(SUITE, "skills/studio-pro-authoring/scripts");
 export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));

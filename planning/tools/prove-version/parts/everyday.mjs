@@ -178,10 +178,14 @@ export const microflows = {
     let form = ret && ret === pos ? ret : null;
     await check("range", async () => {
       if (!form) throw new NotRun(`no one form gives both the return type and the places: ${said}`);
+      let u;
       try {
-        const u = await w.microflow({ name: "ZZ_Range", module: M, steps: [{ kind: "retrieve", entity: I, out: "L", range: { offset: 0, limit: 10 } }] }, form), r = JSON.stringify(u.objectCollection.objects.find((o) => o.action)?.action.retrieveSource?.range ?? null);
-        if (!/CustomRange/.test(r) || !/"10"/.test(r)) throw new Error(`accepted, but the range reads ${r}`); return { said: r, facts: { retrieveRange: true } };
+        u = await w.microflow({ name: "ZZ_Range", module: M, steps: [{ kind: "retrieve", entity: I, out: "L", range: { offset: 0, limit: 10 } }] }, form);
       } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!/range/i.test(e.message)) throw e; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
+      const r = JSON.stringify(u.objectCollection.objects.find((o) => o.action)?.action.retrieveSource?.range ?? null);
+      // taken without a word and not there is a fail, never "it can't": it may be this test's own mistake
+      if (!/CustomRange/.test(r) || !/"10"/.test(r)) throw new Error(`accepted, but the range reads ${r}`);
+      return { said: r, facts: { retrieveRange: true } };
     });
     const flows = [
       { name: "ZZ_Void", module: M, documentation: "queued target", steps: [{ kind: "log", node: "'ZZ'", text: "queued" }] },
