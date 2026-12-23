@@ -87,7 +87,7 @@ export async function access(portal, { actions = ACTIONS, email = null } = {}) {
   const rows = [], rights = [];
   const attempt = async (id, a, env) => {
     try {
-      const j = await portal.read(id, {}, env?.name);
+      const j = await portal.read(id, a.tried ?? {}, env?.name);
       rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, kind: "works" });
       if (id === "permissions" && env) {
         const mine = email ? (j?.permissions ?? []).find((p) => String(p.member?.userId).toLowerCase() === email.toLowerCase()) : null;
@@ -176,7 +176,21 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
       return r.rows.some((x) => x.kind === "works") ? 0 : 1;
     }
     if (cmd === "people") { const r = await people(portal); if (json) say(JSON.stringify(r, null, 2)); else peopleSay(r).forEach((l) => say(l)); return 0; }
-    if (cmd === "read") { say(JSON.stringify(hide(await portal.read(first, given, env)), null, 2)); return 0; }
+    if (cmd === "read") {
+      let answer;
+      try { answer = await portal.read(first, given, env); } catch (e) {
+        if (e.refuse) throw new Refused(e.message);   // values that don't go together; nothing was sent
+        if (!(e.status >= 400)) throw e;
+        const a = actions[first];   // who can do it, and what was never tried (lib/portal-company.mjs)
+        e.message = [e.message, e.status === 401 && `The token is probably wrong, deleted or expired${a.needs ? `; it may also have been made without ${a.needs}` : ""}`, e.status === 403 && a.refused, a.untried?.(e.status, given)].filter(Boolean).join(". ");
+        throw e;
+      }
+      const a = actions[first];
+      let shown = answer;
+      if (a.show) try { shown = a.show(answer, given); } catch (e) { e.message = `${a.title}: ${e.message}`; throw e; }
+      say(JSON.stringify(hide(shown), null, 2));
+      return 0;
+    }
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
       say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));

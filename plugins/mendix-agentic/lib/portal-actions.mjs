@@ -30,6 +30,7 @@
 import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
 import * as project from "./portal-project.mjs";
+import { COMPANY_READS } from "./portal-company.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -92,8 +93,7 @@ export const ACTIONS = {
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
   "restore": read("How a restore is going", "env", "deploy2:/apps/{app}/environments/{envId}/restores/{restore}", { args: { restore: { pattern: SNAPSHOT, required: true } } }),
   "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => (v.offset === undefined ? {} : { limit: 100, offset: v.offset }) }),
-  "audit-log": read("Company audit log", "company", "audit:/logs", { query: () => ({ limit: 50 }) }),
-  "catalog": read("Company Catalog", "company", "catalog:/registration/v5/applications"),
+  ...COMPANY_READS,   // the Catalog, project categories and the audit log
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
   "certificates": read("Company certificates", "company", "certificates:/certificates", { query: () => ({ limit: 1 }) }),
 
@@ -151,6 +151,7 @@ export const SERVICES = {
   feedback: "https://feedback-api.mendix.com/v2",
   audit: "https://audit-api-prod.datalab.mendix.com/v1",
   catalog: "https://catalog.mendix.com/rest",
+  categories: "https://categories-api.home.mendix.com/v1",
   marketplace: "https://marketplace-api.mendix.com/v1",
   certificates: "https://api.home.mendix.com/v1",
 };

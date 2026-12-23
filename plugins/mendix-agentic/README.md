@@ -59,7 +59,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   `design-options` (the helper workflow behind the Designer's levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `cloud-deploy`
   (builds a commit and deploys a build when Josh asks: backup first on Production, a look at whether it runs, and the way back), `cloud-backups`
   (makes, downloads, restores and deletes backups, and empties an environment: a fresh backup first, and Josh's yes for anything that loses data), `portal-project`
-  (the project's team, permissions and technical contact, making a Mendix project and deleting one; people's access waits for Josh's yes, a deletion for its name), `deployment-summary`
+  (the project's team, permissions and technical contact, making a Mendix project and deleting one; people's access waits for Josh's yes, a deletion for its name), `company-lookup`
+  (looks things up in the company's Catalog, project categories and audit log; it changes nothing), `deployment-summary`
   (the tickets a build carries, written up for management with their videos). The cloud skills
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
