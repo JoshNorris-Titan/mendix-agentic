@@ -84,3 +84,6 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - 14 to 19 September gave no lines and no total: whether older lines can be reached isn't settled (the plain list's first line is 25 September).
 - catalog-search "Customer" found 0, though CustomerSalesApp is registered; with --type OData 0 too. Catalog entry, categories and category values not tried yet.
 - Titan Time Development was deployed today at 16:22, 16:53 and 17:57 UTC under Josh's account; the last is build 2.6.76, before the Trial 2 backup (18:18 UTC). Someone or another session is working there.
+
+**SPB-268 second review (597556b1..54fc8213): 0 high, 5 medium, 8 low.** All sent back, fix round 2 of 2 (the last). With it goes the deploy gap (SPB-285).
+**Real reads on Titan Time Development, 13:28 (GET only):** of 47 constants 3 are empty and one has no value field at all, so 54fc8213 would refuse every settings change there. No tags (`[]`), no webhooks; the scale is visible (1 instance, 1138 MB).
