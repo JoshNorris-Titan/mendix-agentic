@@ -46,10 +46,10 @@ current record is `reference/tested-limits.md`.
   access rules*: `access-rules.mjs plan` before the write, `access-rules.mjs check` (exit 0) after,
   and Josh's Studio Pro steps where the version refuses.
 - **After the last write to a document, check it:** `ped_check_errors` on that document. The
-  argument depends on the version: on **11.15.x**, `filters.documentNamePrefix` set to the
-  document's qualified name (the module name for a domain model); on **11.12.x**, which refuses
+  argument depends on the version: on **11.15.0**, `filters.documentNamePrefix` set to the
+  document's qualified name (the module name for a domain model); on **11.12.2 and 11.12.6**, which refuse
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
-  name answers `Could not find`, which is not a pass); on **11.17.x**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
+  name answers `Could not find`, which is not a pass); on **11.17.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
   tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
   `mx check` through `scripts/mx-check.mjs`), are in
   `reference/expressions-and-errors.md` (QA's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
@@ -72,7 +72,7 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.12.6, 11.15 and 11.17.** Every connection write is on disk at once; there
+- **Writes save themselves on 11.12.6, 11.15.0 and 11.17.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
   each write. `/version-control/changes.json` lists what is changed but uncommitted. 
 - **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in
@@ -87,11 +87,11 @@ current record is `reference/tested-limits.md`.
   the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
   Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
   `NOT SAVED: BLOCKED-BY-PROMPT` is the same, with a Windows question on the screen: do what the line says, then save again.
-- **Commit and push: on 11.17 and later, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
-  On 11.17+ the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
+- **Commit and push: on 11.17.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+  On 11.17.0 the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
   then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
   reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the
-  commit was made and the push reached the server. Tell Josh that. On 11.12 and 11.15 a direct call is
+  commit was made and the push reached the server. Tell Josh that. On any other version a direct call is
   blocked: commits and pushes go through the `version-control` skill (`vc.mjs`). Pull and branch changes
   always do. Neither needs an ask: commit and push a finished change once its review and checks are done.
   Never commit, push or pull the checkout with plain git. Helper agents don't commit; a hands-off run

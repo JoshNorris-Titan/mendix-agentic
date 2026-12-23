@@ -62,7 +62,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
   Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
-  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, and since 3.2.0 building and deploying), the project's own app only, shown first,
+  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, and since 3.3.0 building and deploying), the project's own app only, shown first,
   and Josh's yes in a permission box (`hooks/guard-portal.mjs`) for Production, the whole company, lost data and people's access.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
@@ -93,7 +93,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   Pro combines the two by rebase (merge if Josh's message says so), and a clash is backed out; a commit pushes the
   result, a pull never pushes. A pull over uncommitted changes commits them locally first. Switch and
   new branch run with Studio Pro closed and nothing uncommitted.
-- **Marketplace modules:** `marketplace-update` lists which are behind (any Studio Pro) and, on 11.17 and newer,
+- **Marketplace modules:** `marketplace-update` lists which are behind (any Studio Pro) and, on 11.17.0,
   updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
 - **A newer Studio Pro:** `upgrade-studio-pro` says what moving the app would break (tried on a throwaway copy), then, after
   Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
@@ -117,7 +117,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x, 11.17.x). On 11.17.x the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0, `documents` on 11.12.2 and 11.12.6, both when unset or not proven) and whether a write saves itself (11.12.6, 11.15.0, 11.17.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |

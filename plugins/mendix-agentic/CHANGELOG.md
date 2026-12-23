@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.2.0 (2026-12-22)
+## 3.3.0 (2026-12-22)
 
 **What a project must do:** nothing beyond the update. Deploying needs a token that may make changes and Josh's rights on the environment
 (`portal-access` shows the rights).
@@ -13,6 +13,25 @@
 - **A start that fails** is reported with the reason, the log's error lines and how to put the previous build back; Claude asks before it does. Going back doesn't undo changes to the data, and it says so.
 - Cut off halfway: `portal.mjs last` shows how far it got. A build, a backup, a stop and a start are each sent once.
 - On a free app, building is deploying. A hands-off run and a subagent still can't build or deploy. Mendix's own pipelines are left out: a token can't list them.
+
+## 3.2.0 (2026-12-22)
+
+**What a project must do:** nothing beyond the update. On Studio Pro 11.12.2, 11.12.6, 11.15.0 and 11.17.0 everything works as in 3.1.0. A
+project on any other version, 11.17.1 and 11.18.0 included, gets the careful route below until that exact version is proven.
+
+**One table says what the suite knows about each Studio Pro version (SPB-254)**
+- **`lib/studio-pro-versions.mjs` has a row per proven version**, and every script and hook that behaves differently by version reads
+  it. Before, eleven places each had their own rule ("exactly these", "this and later", "any 11.12"), so a new version was half on. A
+  test fails if live code decides by a version number anywhere else.
+- **A version with no row is treated one way everywhere: careful.** The connection's own tool list says which kind it is. Everything
+  else is unknown: save after each change, commit and push through `vc.mjs`, no second Studio Pro of the version open, access rule
+  changes are Josh's Studio Pro steps, no hands-off run. Session start says so, in one line.
+- **Off until proven: committing by calling Studio Pro directly, and updating a Marketplace module, on 11.17.1, 11.18.0 and newer.** They
+  were on there only because the rule said "11.17 and later". Commits go through `vc.mjs`; listing modules still works.
+- **`mf-build` no longer guesses on such a version.** It writes the script form where the connection takes scripts, else refuses before
+  writing anything and says which proven version's form to ask for with `--version`.
+- **`access-rules.mjs check` asks the connection which error check it takes** on such a version.
+- **`style-reach` no longer warns on 11.12.6** that the model on disk may be behind; writes are on disk there at once.
 
 ## 3.1.0 (2026-12-22)
 

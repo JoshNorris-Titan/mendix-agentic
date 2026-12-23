@@ -24,8 +24,8 @@ word for that session. The first four have no such setting.
 - **A session can't finish while something it wrote hasn't passed the error check.**
 - **Review agents can't write.**
 - **mxcli never writes the model.** No setting loosens it. Mendix's `mx` may (app shut)
-- **Claude calls `vc_commit` / `vc_push` directly only on 11.17+, after the suite's checks.** Elsewhere
-  (11.12, 11.15, a hands-off run, a subagent) commits go through `vc.mjs` or the run's `commit.mjs`.
+- **Claude calls `vc_commit` / `vc_push` directly only on 11.17.0, after the suite's checks.** Elsewhere
+  (a hands-off run and a subagent too) commits go through `vc.mjs` or the run's `commit.mjs`.
   Named exception: `autonomous.commitVia: "studio-pro"`, which has a hands-off run's `commit.mjs` commit
   and push through Studio Pro's own Version Control instead of git.
 - **The Mendix Portal changes only through `portal-access`**, by its rules.

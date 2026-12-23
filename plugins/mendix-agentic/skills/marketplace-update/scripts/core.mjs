@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { fact, listed, versionsWith } from "../../../lib/studio-pro-versions.mjs";
 import { decode, clean, guid } from "../../studio-pro-authoring/scripts/lib/bson.mjs";
 
 // ---- versions ------------------------------------------------------------------------------
@@ -13,10 +14,10 @@ export function compareVersions(a, b) {
   for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
   return 0;
 }
-// The update that keeps a project's changes, proven here on 11.17.0. Older versions: 11.12.6 has no such menu item, and
-// Mendix lists lost stored data for 11.12.3 to 11.12.6; 11.14 and 11.15 have no such update either.
-export const UPDATE_FROM = "11.17.0";
-export const canUpdate = (studioPro) => !!studioPro && compareVersions(studioPro, UPDATE_FROM) >= 0;
+// The update that keeps a project's changes, only on a Studio Pro it was proven on (lib/studio-pro-versions.mjs). 11.12.6
+// has no such menu item, and Mendix lists lost stored data for 11.12.3 to 11.12.6; 11.14 and 11.15 have no such update either.
+export const UPDATE_ON = listed(versionsWith("moduleUpdate"));
+export const canUpdate = (studioPro) => fact(studioPro, "moduleUpdate") === true;
 
 // One module against its Marketplace versions -> { state, installed, newest, target, original }.
 //   behind   a newer version that works on this Studio Pro is out (target is that version's entry)

@@ -59,9 +59,9 @@ function run(ws, port, ...args) {
   });
 }
 
-test("errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version", () => {
+test("errorCheckShape: filters on 11.15.0, documents on 11.12.2 and 11.12.6, unknown (null) for every untested version", () => {
   assert.equal(errorCheckShape("11.15.0"), "filters");
-  assert.equal(errorCheckShape("11.15.3"), "filters");
+  assert.equal(errorCheckShape("11.15.3"), null);
   assert.equal(errorCheckShape("11.16.1"), null);
   assert.equal(errorCheckShape("12.0.0"), null);
   assert.equal(errorCheckShape("11.12.2"), "documents");

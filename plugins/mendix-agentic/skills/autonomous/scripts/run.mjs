@@ -36,7 +36,7 @@ if (!validTicket(ticket) || ticket.startsWith("-") || (from && !["C"].includes(f
   console.error("Usage: node run.mjs <ticket> [--branch] [--from C] [--poll <seconds>] [--unproven]"); process.exit(1);
 }
 if (!cfg.proven && !args.includes("--unproven")) {
-  console.error(`REFUSED: Studio Pro ${cfg.version} isn't one the routes are proven on (config.mjs PROVEN_VERSIONS); --unproven for an onboarding's proof runs`); process.exit(1);
+  console.error(`REFUSED: Studio Pro ${cfg.version} isn't one the routes are proven on (lib/studio-pro-versions.mjs, handsOff); --unproven for an onboarding's proof runs`); process.exit(1);
 }
 if (!fs.existsSync(path.join(cfg.workspace, "work", "tickets", `${ticket}.md`))) {
   console.error(`REFUSED: no ticket text at ${path.join(cfg.workspace, "work", "tickets", `${ticket}.md`)}`); process.exit(1);

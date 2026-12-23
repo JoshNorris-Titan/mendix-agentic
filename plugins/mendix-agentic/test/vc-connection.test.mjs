@@ -38,9 +38,9 @@ function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", 
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ port: server.address().port, calls, close: () => server.close() })));
 }
 
-test("provenVersion: 11.17 and later only", () => {
-  assert.deepEqual(["11.17.0", "11.18.2", "12.0.0", "11.15.0", "11.12.6", "", null, "x"].map(provenVersion),
-    [true, true, true, false, false, false, false, false]);
+test("provenVersion: only the version it was proven on, a build number allowed", () => {
+  assert.deepEqual(["11.17.0", "11.17.0.98765", "11.17.1", "11.18.0", "11.15.0", "11.12.6", "", null, "x"].map(provenVersion),
+    [true, true, false, false, false, false, false, false, false]);
 });
 
 test("nothingToCommit: both of Studio Pro's lists empty", () => {

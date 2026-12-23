@@ -114,10 +114,12 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
 ```
 
 - **The Studio Pro version picks the shapes** (SPB-055, SPB-056): `--version x.y.z`, else the workspace's
-  `studioProVersion`. On 11.12.x the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
-  11.12.2 and 11.12.6 refuse a plain string). On **11.12.2 and 11.12.6** each object's position is
+  `studioProVersion`. On 11.12.2 and 11.12.6 the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
+  both refuse a plain string). On **11.12.2 and 11.12.6** each object's position is
   `relativeMiddlePoint: {x, y}` (both ignore `x` and `y` and put every object at 0,0; 11.12.2 proven by SPB-134 on
-  `tt-proof`). Every other version gets `x` and `y`. On 11.15, and when no version is known, the return type stays the
+  `tt-proof`). 11.15.0 gets `x` and `y`. A version the suite isn't proven on is
+  asked over the connection: one that takes scripts gets the 11.17 scripts, any other is refused (exit 2) until you
+  pass `--version` with the proven version whose shape to build. On 11.15.0, and when no version is known, the return type stays the
   string `"Void"` with the entity in `returnTypeEntity`.
 - **No retrieve range on 11.12.2** (SPB-134): its retrieve constructor gives the source an "all objects"
   `ConstantRange` that the connection won't replace or clear, drops a `range` put inside the constructor, and turns a

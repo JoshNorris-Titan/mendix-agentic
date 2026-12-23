@@ -3,6 +3,7 @@
 // would write objects and refs into the checkout's .git). Read-only throughout.
 import { execFileSync } from "node:child_process";
 import { findWorkspace, readSettings } from "../../../../lib/settings.mjs";
+import { fact } from "../../../../lib/studio-pro-versions.mjs";
 
 // No credential prompt may hold a hook: a sign-in that would ask counts as unreachable.
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
@@ -103,13 +104,14 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-// The oldest Studio Pro version tested-limits records saving an edit made over its connection to disk as it's
-// made ("Does a write save itself?": 11.12.2 no; 11.12.6 and 11.15 yes). Older, an edit is live in the open
-// Studio Pro but on disk only once Studio Pro saves, so git can't see it yet.
-export const SAVES_ON_EDIT = "11.12.6";
+// Where a write isn't known to save itself (lib/studio-pro-versions.mjs), an edit is live in the open Studio Pro but may
+// be on disk only once Studio Pro saves, so git can't see it yet. Nothing to say with no version set.
 export function unsavedEditsNote(version) {
-  if (!version || compareVersions(version, SAVES_ON_EDIT) >= 0) return null;
-  return `Studio Pro ${version} keeps edits in memory until it saves: work made in it (by hand or over its connection) is live there but unsaved, and doesn't show in this list until Studio Pro saves.`;
+  const saves = fact(version, "savesWrites");
+  if (!version || saves === true) return null;
+  return saves === false
+    ? `Studio Pro ${version} keeps edits in memory until it saves: work made in it (by hand or over its connection) is live there but unsaved, and doesn't show in this list until Studio Pro saves.`
+    : `Studio Pro ${version} isn't proven to save edits as they're made: work made in it (by hand or over its connection) may be live there but unsaved, and wouldn't show in this list until Studio Pro saves.`;
 }
 
 export function describe(r) {

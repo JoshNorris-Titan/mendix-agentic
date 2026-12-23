@@ -44,6 +44,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decode, containers } from "../../studio-pro-authoring/scripts/lib/bson.mjs";
 import { findWorkspace, projectSettings } from "../../../lib/settings.mjs";
+import { fact } from "../../../lib/studio-pro-versions.mjs";
 
 // ---- SCSS: rules per line ----------------------------------------------------------------------------------------
 
@@ -510,7 +511,7 @@ export async function main(argv) {
   const version = project.studioProVersion;
   const notes = [];
   if (!files.length && !selectors.length) notes.push("nothing to look at: no theme SCSS file has changed in the checkout, and no --selector or --class was given");
-  if (version && !/^11\.(1[5-9]|[2-9]\d)\./.test(version) && !/^1[2-9]\./.test(version)) {
+  if (version && fact(version, "savesWrites") !== true) {
     notes.push(`Studio Pro ${version}: the model on disk is the last save, so a page written over the connection since then is read as it was. Read such a page with pg_read_page (read-only) and check its classes yourself`);
   }
   notes.push("design properties are not read: a changed rule for a design property's class can reach more pages than these");
