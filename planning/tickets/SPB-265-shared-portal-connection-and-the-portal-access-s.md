@@ -2,7 +2,7 @@
 id: SPB-265
 title: Shared Portal connection and the portal-access skill
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-263
 estimate: L
