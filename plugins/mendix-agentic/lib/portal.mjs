@@ -56,9 +56,10 @@ export function lockedApp(workspace, project) {
 }
 
 // A repository nothing was ever put in: no branch, tag or object, and not one of Mendix's.
+// In the newer reftable form refs/heads is a file that only says so. A branch points at an object, so with no object there is none.
 function emptyRepository(git) {
   const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(path.join(d, f.name)) : [f.name]));
-  try { return !fs.existsSync(path.join(git, "packed-refs")) && !files(path.join(git, "refs")).length && !files(path.join(git, "objects")).length && !/mendix\.com/i.test(fs.readFileSync(path.join(git, "config"), "utf8")); } catch { return false; }
+  try { return !fs.existsSync(path.join(git, "packed-refs")) && files(path.join(git, "refs")).every((f) => f === "heads" && fs.existsSync(path.join(git, "reftable", "tables.list"))) && !files(path.join(git, "objects")).length && !/mendix\.com/i.test(fs.readFileSync(path.join(git, "config"), "utf8")); } catch { return false; }
 }
 /** Where a new project may be made from: a suite workspace, or the new app's own empty folder. Claude Code's settings, what is kept in
  *  .claude/state and an empty repository may be in it: those appear by themselves, also between a plan and its run. */
@@ -262,7 +263,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
       try { facts = await a.prepare(tools(a, env, { looking: true }), v, env, env ? isProduction(env) : false); } catch (e) { if (e.refuse) refuse(e.message); throw e; }
       const args = facts.args ?? {}, about = env ?? facts.env ?? null;
       Object.assign(v, args);
-      const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: a.title,
+      const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: facts.title ?? a.title,
         ...(creating ? { creating } : {}), ...(a.typed ? { typed: facts.name } : {}),
         where: `${facts.name ?? (await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
@@ -334,13 +335,16 @@ export function journal(workspace) {
 }
 const LOCK_MS = 60000;
 /** Runs `f` while no other run in this folder is in its own `f`, and gives what it gives. Nothing in `f` may wait, so it takes no time: a
- *  lock whose program is gone, or over a minute old, was left by a run that died. undefined: another run kept it, and `f` didn't run. */
+ *  lock whose program is gone, or over a minute old, was left by a run that died. undefined: another run kept it, and `f` didn't run.
+ *  A lock that can't be made at all (no rights, a full disk) is an error that says so. */
 export async function alone(workspace, f, waitMs = 5000) {
   const lock = path.join(portalDir(workspace), "create.lock"), mine = `${process.pid} ${crypto.randomUUID()}`, end = Date.now() + waitMs;
   const held = (x = lock) => { try { return fs.readFileSync(x, "utf8"); } catch { return null; } };
   const dead = (who) => { try { if (Math.abs(Date.now() - fs.statSync(lock).mtimeMs) > LOCK_MS) return true; process.kill(Number(who.split(" ")[0]), 0); return false; } catch (e) { return e.code === "ESRCH"; } };
+  const cant = (e) => { throw new Error(`the file that keeps two runs apart couldn't be made in ${portalDir(workspace)} (${e.code ?? e.message}), and no other run is in the way`); };
   for (;;) {
-    try { fs.writeFileSync(lock, mine, { flag: "wx" }); break; } catch (e) { if (!["EEXIST", "EPERM", "EACCES", "EBUSY"].includes(e.code)) throw e; }
+    let failed;
+    try { fs.writeFileSync(lock, mine, { flag: "wx" }); break; } catch (e) { failed = e; if (!["EEXIST", "EPERM", "EACCES", "EBUSY"].includes(e.code)) cant(e); }   // Windows says EPERM too while one is being deleted
     const who = held();
     if (who !== null && dead(who)) {
       // moved aside, then looked at: another run may have cleared it first, and this would be that one's
@@ -349,7 +353,7 @@ export async function alone(workspace, f, waitMs = 5000) {
       const took = held(aside);
       if (took !== null) { fs.rmSync(aside, { force: true }); if (took !== who) return undefined; continue; }
     }
-    if (Date.now() >= end) return undefined;
+    if (Date.now() >= end) { if (who === null && failed.code !== "EEXIST") cant(failed); return undefined; }
     await new Promise((r) => setTimeout(r, 50));
   }
   try { return held() === mine ? f() : undefined; } finally { if (held() === mine) try { fs.unlinkSync(lock); } catch { /* it ages out */ } }

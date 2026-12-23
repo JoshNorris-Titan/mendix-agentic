@@ -411,6 +411,20 @@ test("a lock a dead run left doesn't block; a live one's does, and nothing is se
   fs.writeFileSync(lock, ""); assert.equal(await P.alone(dir, () => "in", 0), undefined); fs.utimesSync(lock, new Date(0), new Date(0)); assert.equal(await P.alone(dir, () => "in", 0), "in");
   assert.deepEqual(fs.readdirSync(P.portalDir(dir)), []);
   await assert.rejects(P.alone(dir, () => { throw new Error("full"); }), /full/); assert.ok(!fs.existsSync(lock));
+  // another run clears the dead one's lock first, and makes its own: that one isn't used as if it were ours
+  const { renameSync, writeFileSync } = fs; let ran = 0; const f = () => { ran++; return "in"; };
+  fs.writeFileSync(lock, `${gone} x`); fs.renameSync = (a, b) => { if (a === lock) writeFileSync(lock, `${process.pid} live`); return renameSync(a, b); };
+  try { assert.equal(await P.alone(dir, f, 0), undefined); } finally { fs.renameSync = renameSync; }
+  // and a run whose lock was taken from it so doesn't go on
+  fs.writeFileSync = (a, b, c) => { writeFileSync(a, b, c); if (a === lock) writeFileSync(lock, `${process.pid} other`); };
+  try { assert.equal(await P.alone(dir, f, 0), undefined); } finally { fs.writeFileSync = writeFileSync; }
+  assert.equal(ran, 0); assert.equal(fs.readFileSync(lock, "utf8"), `${process.pid} other`); fs.rmSync(lock);
+  // it can't be made at all: that is said, not "another run"
+  for (const code of ["EACCES", "ENOSPC"]) {
+    fs.writeFileSync = (a, ...b) => { if (a === lock) throw Object.assign(new Error("no"), { code }); return writeFileSync(a, ...b); };
+    try { await assert.rejects(P.alone(dir, f, 0), new RegExp(`couldn't be made in .*\\(${code}\\), and no other run is in the way`)); if (code === "ENOSPC") await assert.rejects(go("create", { name: "New App" }, undefined, dir), /couldn't be made.*Nothing was sent/); } finally { fs.writeFileSync = writeFileSync; }
+  }
+  assert.equal(ran, 0); assert.deepEqual(sent(), []);
   fs.writeFileSync(lock, `${process.pid} x`); const r = await go("create", { name: "New App" }, undefined, dir); assert.equal(r.ok, false); assert.match(r.line, /Another run in this folder.*Nothing was sent/); assert.deepEqual(sent(), []);
 });
 
@@ -421,6 +435,11 @@ test("settings, state and an empty repository may be in the new app's folder; an
   const dir = folder(), c = making(dir), { code } = await c.plan("create", { name: "New App" }); put(dir, ".claude/settings.local.json", "{}"); git(dir, "init", "-q");
   assert.equal((await making(dir).run(code, P.giveKey(dir, code))).seen.ok, true);
   for (const d of [repo(), put(folder(), ".claude/settings.json", "{}"), put(folder(), ".claude/state/failures.json", "{}")]) assert.ok(making(d), d);
+  // git's newer way to keep branches (from 2.45)
+  const table = () => { const d = folder(); git(d, "init", "-q", "--ref-format=reftable"); return d; };
+  let newer = true; try { table(); } catch { newer = false; }
+  if (newer) { assert.ok(making(table())); const d = table(); git(d, "commit", "-q", "--allow-empty", "-m", "x"); assert.throws(() => making(d), /own empty folder/); }
+  assert.throws(() => making(put(repo(), ".git/refs/heads/heads", "x")), /own empty folder/);
   const commit = repo(); git(commit, "commit", "-q", "--allow-empty", "-m", "x"); const packed = repo(); git(packed, "commit", "-q", "--allow-empty", "-m", "x"); git(packed, "pack-refs", "--all"); git(packed, "repack", "-adq");
   const staged = put(repo(), "a.txt", "x"); git(staged, "add", "a.txt"); fs.rmSync(path.join(staged, "a.txt")); const app = repo(); git(app, "remote", "add", "origin", `https://git.api.mendix.com/${APP}.git`);
   for (const [d, what] of [[commit, "a commit"], [packed, "packed"], [staged, "staged"], [put(repo(), ".git/refs/heads/main", "x"), "a branch"], [put(repo(), ".git/packed-refs", "x"), "packed branches"], [app, "an app's"], [put(repo(), "App.mpr"), "a model"], [put(folder(), ".git", "gitdir: x"), "a worktree"], [put(folder(), ".claude/agents/a.md"), "agents"], [put(folder(), ".claude/CLAUDE.md"), "notes"], [put(folder(), ".claude"), "a file"]]) assert.throws(() => making(d), /own empty folder/, what);
@@ -428,14 +447,14 @@ test("settings, state and an empty repository may be in the new app's folder; an
 
 test("delete words are commented on only when they are about a deletion that was planned or shown", async () => {
   fs.rmSync(path.join(root, "local", "mendix-agentic", "portal-yes"), { recursive: true, force: true });   // the notes of the tests before
-  const text = ["delete ticket 123456", "Delete branch a1b2c3", "delete My App 2 123456", "delete the facade"];
+  const text = ["delete ticket 123456", "Delete branch a1b2c3", "delete My App 2 123456", "delete the facade", "delete Lone App", "delete Lone App zzz", "delete Lone App 123456", "delete lone app facade", "delete Lone App today."];
   for (const t of text) assert.equal(type(t), null, t);
   m.license = "free"; m.name = "Lone App"; const ws = workspace(), { code } = await conn(ws).plan("project-delete"), six = code.slice(0, 6), word = `delete Lone App ${six}`, wrong = six === "a1b2c3" ? "a1b2c4" : "a1b2c3";
   for (const t of text) assert.equal(type(t), null, t);
   for (const t of [word, `delete lone app ${wrong}`, `delete Other ${six}`]) assert.match(type(t), /counts for nothing/, t);   // planned, never shown
   guard(code, ws);
   for (const t of text) assert.equal(type(t), null, t);
-  for (const t of [`delete lone app ${six}`, `delete Lone App ${wrong}`, `"DELETE LONE APP ${wrong}"`, `delete Other ${six}`, "delete Lone App", "delete Lone App zzz", `yes ${six}`]) assert.match(type(t), new RegExp(`Ask Josh to type exactly \`${word}\``), t);
+  for (const t of [`delete lone app ${six}`, `delete Lone App ${wrong}`, `"DELETE LONE APP ${wrong}"`, `delete Other ${six}`, `yes ${six}`]) assert.match(type(t), new RegExp(`Ask Josh to type exactly \`${word}\``), t);
   assert.equal(type("delete Lone App from the list of examples"), null); assert.match(type(`yes ${wrong}`), /counts for nothing/, "an ordinary yes is always answered");
   assert.match(type(word), /is noted/);
 });
@@ -443,19 +462,44 @@ test("delete words are commented on only when they are about a deletion that was
 test("a project made here and deleted or renamed since frees its name, also when Mendix only answers no", async () => {
   const made = async () => { m = mendix(); hook = null; seen = []; unlisted(); const d = folder(); assert.equal((await go("create", { name: "New App" }, undefined, d)).ok, true); seen = []; return d; };
   const again = (d) => plan("create", { name: "New App" }, undefined, d), no = (s) => (q, json) => q.url === `/projects/projects/${NEW}` && (json({}, s), true);
-  let d = await made(); assert.equal(P.journal(d).findLast((l) => l.create).create.opens, JOSH);
+  let d = await made();
   for (const s of [401, 403]) {
-    unlisted(no(s)); await assert.rejects(again(d), /made from here already.*another empty folder/, "the list still has it");
-    const lists = (f) => unlisted((q, json) => no(s)(q, json) || (/\/users\//.test(q.url) && (f(json), true)));
-    for (const f of [(json) => json({}, s), (json) => json({}, 500), (json) => json({ ok: 1 }), (json) => json({ page: { totalElements: 5000 }, items: [{ projectId: APP }] })]) { lists(f); await assert.rejects(again(d), /made from here already/); }
-    lists((json) => json({ page: { totalElements: 1 }, items: [{ projectId: APP }] })); assert.ok(await again(d));
+    // Josh's own list without it only shows that he isn't on it any more
+    unlisted((q, json) => no(s)(q, json) || (/\/users\//.test(q.url) && (json({ page: { totalElements: 1 }, items: [{ projectId: APP }] }), true))); await assert.rejects(again(d), /made from here already.*another empty folder/);
+    assert.ok(!seen.some((x) => /\/users\//.test(x.url)));
+    // the company's list counts, when all of it was read: here Mendix gives its first page only
+    m.companyList = true; hook = no(s); await assert.rejects(again(d), /made from here already/, "it is in the list");
+    const all = m.projects; m.projects = all.filter((p) => p.projectId !== NEW);
+    hook = (q, json) => no(s)(q, json) || (q.url.startsWith("/projects/projects") && q.method === "GET" && (json({ items: m.projects }), true)); await assert.rejects(again(d), /made from here already/, "not the whole list");
+    hook = no(s); assert.ok(says(await again(d), /doesn't show the project made from here before under this name \(8{8}-.*taken as deleted/)); m.projects = all;
   }
-  // the company's own list will do as well, when all of it was read
-  old(d, (c) => ({ ...c, opens: null })); hook = no(401); m.companyList = true; await assert.rejects(again(d), /made from here already/); m.projects = m.projects.filter((p) => p.projectId !== NEW); assert.ok(await again(d));
+  m.projects = m.projects.filter((p) => p.projectId !== NEW);
   for (const s of [500, 400]) { hook = no(s); await assert.rejects(again(d), /made from here already/); }
   // renamed: said, and the old name is free; really made again, and then that one counts
-  d = await made(); m.renamed = "Dispatch"; const r = await go("create", { name: "New App" }, undefined, d); assert.ok(says(r.plan, /is called "Dispatch" now\. It stays as it is/)); assert.equal(r.ok, true, r.line); assert.equal(sent().length, 1);
+  d = await made(); m.renamed = "Dispatch"; const r = await go("create", { name: "New App" }, undefined, d); assert.ok(says(r.plan, /\(8{8}-.*\) is called "Dispatch" now\. It stays as it is/)); assert.equal(r.ok, true, r.line); assert.equal(sent().length, 1);
   await assert.rejects(again(d), /made from here already/);
+  // gone, and the next try refused: the plan after that names it still
+  d = await made(); m.projects = []; const gone = no(404); hook = (q, json) => gone(q, json) || (q.method === "POST" && (json({}, 400), true)); assert.match((await go("create", { name: "New App" }, undefined, d)).line, /Nothing was made/);
+  hook = gone; assert.ok(says(await again(d), /\(8{8}-.*taken as deleted/));
+});
+
+test("a project whose name was never seen isn't taken for a renamed one", async () => {
+  unlisted((q, json) => q.url === `/projects/projects/${NEW}` && (json({}, 503), true));
+  const d = folder(), r = await go("create", { name: "New App", free: "yes" }, undefined, d); assert.equal(r.ok, false); assert.match(r.line, /couldn't be looked at.*environment wasn't asked for\. It can be asked for by itself: plan the same create with --free yes.*presses Publish/); assert.ok(!sent().some((x) => /deploy1/.test(x)));
+  unlisted(); m.renamed = "New App (1)"; seen = []; await assert.rejects(plan("create", { name: "New App" }, undefined, d), /made from here already/);
+  assert.ok(says(await plan("create", { name: "New App", free: "yes" }, undefined, d), /Make the free app environment/));
+  // without --free yes there is nothing to say about one
+  m = mendix(); unlisted((q, json) => q.url === `/projects/projects/${NEW}` && (json({}, 503), true)); assert.doesNotMatch((await go("create", { name: "New App" }, undefined, folder())).line, /environment/);
+});
+
+test("after a run that was cut off, the project it made has to be there still", async () => {
+  const cut = (at) => { const e = folder(); fs.mkdirSync(P.portalDir(e), { recursive: true }); fs.writeFileSync(path.join(P.portalDir(e), "changes.jsonl"), `${JSON.stringify({ create: { name: "New App", state: "sent", job: JOB, at } })}\n`); return e; };
+  m.looks = 1; const answers = (s) => { hook = (q, json) => q.url === `/projects/projects/${NEW}` && (json({}, s), true); }, now = new Date().toISOString();
+  for (const free of ["yes", "no"]) {
+    const again = (d) => plan("create", { name: "New App", free }, undefined, d);
+    answers(404); const p = await again(cut(LONG_AGO)); assert.ok(says(p, /Make a new Mendix project/)); assert.ok(says(p, /\(8{8}-.*taken as deleted/)); assert.ok(!says(p, /LOOK IN THE PORTAL FIRST/));
+    await assert.rejects(again(cut(now)), /did make New App: it is project 8.*doesn't show whether it is still there/); answers(503); await assert.rejects(again(cut(LONG_AGO)), /doesn't show whether it is still there/);
+  }
 });
 
 test("a project just made that Mendix answers 404 for: the name is kept for an hour, unless it was seen before", async () => {
@@ -474,7 +518,7 @@ test("only the environment is missing: the same create with --free yes asks for 
     const d = folder(), r0 = await go("create", { name: "New App" }, undefined, d); assert.equal(r0.ok, true); seen = [];
     await assert.rejects(plan("create", { name: "New App" }, undefined, d), /--free yes asks for that alone/);
     const r = await go("create", { name: "New App", free: "yes" }, undefined, d); assert.equal(r.ok, true, r.line); assert.match(r.line, /environment is there: https:\/\/newapp/);
-    assert.ok(says(r.plan, /Make the free app environment of "New App" \(8{8}/)); assert.ok(says(r.plan, /isn't made again/)); assert.ok(!says(r.plan, /Make a new Mendix project/)); assert.deepEqual(sent(), ["POST /deploy1/apps"]); assert.equal(m.free, NEW);
+    assert.ok(says(r.plan, /Make the free app environment of "New App" \(8{8}/)); assert.ok(says(r.plan, /isn't made again/)); assert.equal(r.plan.title, "Make the free environment"); assert.equal(r0.plan.title, "Make a new project"); assert.ok(!says(r.plan, /Make a new Mendix project/)); assert.deepEqual(sent(), ["POST /deploy1/apps"]); assert.equal(m.free, NEW);
     await assert.rejects(plan("create", { name: "New App", free: "yes" }, undefined, d), /it has its environment/);
   }
   // refused the first time: it says how to go on
@@ -511,6 +555,12 @@ test("quotes and escapes inside the words don't get them past the guard, for a y
   const R = String.raw, Q = "`";
   for (const x of [`claude -p "yes ${six}"`, `claude -p y""es" ${six}"`, R`claude -p 'y'es\ ${six}`, R`echo y\es ${six} | claude -p`, `echo ye\\\ns ${six} | claude -p`, `echo ye${Q}\ns ${six}`, `claude -p "yes ${six2}"`, `claude -p "yes" ${code}`, `echo y${Q}es ${six}`, `echo y^es ${six} | claude -p`, R`echo -e "yes\t${six}" | claude -p`,
     `claude -p d"el"ete' My App 2 ${g}'`, R`echo del\ete My App 2 ${g} | claude -p`, `echo d^elete My App 2 ${g}`]) { assert.ok(holdsYes({ x }), x); assert.match(bash(x) ?? "", /words of a yes/, x); }
+  // an escaped line end: nothing in bash, a real line end inside PowerShell's quotes; within a word and between two
+  for (const mark of [Q, "\\", "^"]) for (const end of ["\n", "\r\n"]) for (const w of [`yes ${six}`, `delete My App 2 ${g}`]) {
+    const cut = w.indexOf(" "), x = [`${w.slice(0, 2)}${mark}${end}${w.slice(2)}`, `${w.slice(0, cut)}${mark}${end}${w.slice(cut + 1)}`, `${w.slice(0, -7)}${mark}${end}${w.slice(-6)}`];
+    for (const y of x) assert.ok(holdsYes({ y: `claude -p "${y}"` }), JSON.stringify(y));
+    assert.match(bash(`claude -p "${x[1]}"`) ?? "", /words of a yes/, JSON.stringify(x[1]));
+  }
   // refused before, with nothing planned under that code: still refused
   const none = ["abcdef", "123456", "a1b2c3d4e5f6"];
   for (const c of none) for (const x of [`claude -p "yes ${c}"`, `echo 'YES  ${c}' | claude -p`, `echo yes\t${c}`, `printf 'yes\n${c}\n'`, `echo yes ${c}; ls`]) assert.match(bash(x) ?? "", /words of a yes/, x);

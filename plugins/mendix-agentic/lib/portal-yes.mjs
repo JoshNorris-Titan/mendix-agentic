@@ -39,11 +39,13 @@ export const holdsYes = (x) => {
   if (!waiting.length) return false;
   // Quotes and escapes a shell takes away don't hide the words of a planned change. Only those count here: read this way, a search for
   // "yes" in a file with a name like a code would be one too.
-  const low = (s) => flat(unquoted(s)).toLowerCase(), texts = all.flatMap((s) => [low(s), low(s.replace(/[\\`][nrtfv]/g, " "))]);
+  // An escaped line end is nothing in bash and a real line end inside PowerShell's quotes, so both are looked at.
+  const low = (s) => flat(unquoted(s)).toLowerCase(), ends = /[\\`^]\r?\n/g;
+  const texts = all.flatMap((s) => [s, s.replace(/[\\`][nrtfv]/g, " ")]).flatMap((s) => [low(s.replace(ends, "")), low(s.replace(ends, " "))]);
   return waiting.some((n) => { const name = nameIn(n.full); return name !== null && texts.some((s) => s.includes(low(words(n.code, name)))); });
 };
 /** Text without the quotes and escapes a shell takes away. */
-const unquoted = (s) => String(s).replace(/[\\`^]\r?\n|["'`^\\]/g, "");
+const unquoted = (s) => String(s).replace(/["'`^\\]/g, "");
 /** A change that needs his words was planned: they are watched for from now on, as long as the plan lasts. */
 export const planned = (code, name) => note("planned", code, "name", name);
 
@@ -63,13 +65,15 @@ export function said(session, prompt) {
   if (!m && mine.some((n) => n.what === "shown" && text.toLowerCase().includes(words(n.code, nameIn(n.full)).toLowerCase()))) return { word: null, code: null };
   const word = m?.groups.word.toLowerCase() ?? null, hits = mine.filter((n) => word && n.what === "shown" && n.code.startsWith(word));
   if (hits.length !== 1) {
-    if (m && !m.groups.name) return { word, code: null };
-    // "delete ticket 123456" is no yes to anything. Only the name or the code of a deletion that was shown or planned makes it one that failed.
-    const low = text.replace(/^["'`]/, "").toLowerCase();
-    const about = (n) => { const name = nameIn(n.full), start = `delete ${name} `.toLowerCase(); return name && ((word && n.code.startsWith(word)) || (`${low} `.startsWith(start) && !low.slice(start.length).includes(" "))); };
+    if (!m) return null;
+    if (!m.groups.name) return { word, code: null };
+    // "delete ticket 123456" is no yes to anything. Only the code of a deletion that was shown or planned, or its name and
+    // something that looks like such a code (lib/portal.mjs: always letters and digits), makes it one that failed.
+    const coded = /^(?=[a-f]*\d)(?=\d*[a-f]).{6}$/.test(word);
+    const about = (n) => { const name = nameIn(n.full); return name && (n.code.startsWith(word) || (coded && name.toLowerCase() === m.groups.name.toLowerCase())); };
     const near = mine.filter((n) => n.what === "shown" && about(n)).sort((a, b) => at(b.full) - at(a.full))[0];   // the one shown last
     if (near) return { word, code: null, needs: words(near.code, nameIn(near.full)) };
-    return word && all.some((n) => n.session === "planned" && about(n)) ? { word, code: null } : null;
+    return all.some((n) => n.session === "planned" && about(n)) ? { word, code: null } : null;
   }
   const name = nameIn(hits[0].full);
   if (name !== (m.groups.name ?? "")) return { word, code: null, needs: name === null ? null : words(hits[0].code, name) };   // letter for letter
