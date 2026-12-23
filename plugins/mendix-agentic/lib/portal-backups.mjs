@@ -11,7 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { UUID, appSwitch, backUp, day, errorCode, final, is, no, older, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
+import { UUID, appSwitch, backUp, day, errorCode, final, givenReal, howNow, is, no, older, ownState, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
 export const SNAPSHOT = UUID;
 export const WHICH = /^(?:latest|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
@@ -36,14 +36,11 @@ async function pick(t, envName, which) {
   if (!s) no(is(which, "latest") ? `${envName} has no finished backup.` : `${envName} has no backup ${which} (Mendix deletes them when their time is up). To use another environment's, name it with --from.`);
   return { all, s: { id: s.snapshot_id, build: s.model_version ?? null, comment: s.comment ?? "", created: s.created_at, expires: s.expires_at ?? null, state: s.state } };
 }
-// When this environment was given Production's data before that moment, as far as changes.jsonl knows (a restore made in the Portal isn't in it)
-const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
 const finished = (s) => is(s.state, "completed") || no(`that backup isn't finished: Mendix calls it "${s.state}".`);
 const called = (s) => `${day(s.created)} (build ${s.build ?? "unknown"}, "${bare(s.comment).slice(0, 100)}")`;
-const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
-const upOrDown = (env) => { const s = String(env.state).toLowerCase(); if (!["running", "stopped"].includes(s)) no(`${env.name} is "${env.state}" now. It has to be running or stopped, with a build on it.`); return s; };
+export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
+const upOrDown = async (t, env) => { const { state, said } = await ownState(t, env); if (is(env.state, "notdeployed") || !["running", "stopped"].includes(state)) no(`${env.name} is "${is(env.state, "notdeployed") ? env.state : said}" now. It has to be running or stopped, with a build on it.`); return state; };
 const wayBack = (name, id) => `The way back is the backup made just before: plan backup-restore --env "${name}" --backup ${id}.`;
-const howNow = async (t, name) => { try { return `${name} is ${(await t.env()).state} now.`; } catch { return `${name} couldn't be looked at: look before doing anything else.`; } };
 
 // ---- make ----
 export async function prepareMake(t, v, env, production) {
@@ -65,7 +62,7 @@ export async function runMake(t, v, env) {
 
 // ---- download ----
 const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
-const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
+export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
 export async function prepareDownload(t, v, env, production) {
   const { s } = await pick(t, env.name, v.backup); finished(s);
@@ -129,7 +126,7 @@ export async function runDownload(t, v, env, f) {
 // ---- restore ----
 export async function prepareRestore(t, v, env, production) {
   await notFree(t, "Claude doesn't restore those, since no backup can be made first. It can be done in the Portal.");
-  const state = upOrDown(env);
+  const state = await upOrDown(t, env);
   const from = v.from ? (await t.environments()).find((e) => is(e.name, v.from)) ?? no(`this app has no environment called "${v.from}".`) : env;
   const { all, s } = await pick(t, from.name, v.backup); finished(s);
   // Production's own data, or a backup of an environment that had been given it before that backup was made
@@ -192,8 +189,8 @@ async function replaceData(t, env, f, { backup, doing, act, done, data }) {
   const end = (ok, ...l) => ({ ok, line: l.filter(Boolean).join("\n") });
   try {
     safe = await backUp(t, backup);
-    const e = await t.env();
-    if (!is(e.package?.id, f.pkg) || !is(e.state, f.state)) throw new Error(`${name} changed while the backup was made (it is ${e.state} on ${e.package?.modelVersion ?? "no build"}), so its data was left alone`);
+    const e = await t.env(), { state } = await ownState(t, e);
+    if (!is(e.package?.id, f.pkg) || state !== f.state) throw new Error(`${name} changed while the backup was made (it is ${state} on ${e.package?.modelVersion ?? "no build"}), so its data was left alone`);
     if (f.state === "running") { at = "stopping"; await sw.stop(); }
     at = "acting";
     await t.step(doing, async () => {
@@ -253,7 +250,7 @@ export const runRestore = (t, v, env, f) => replaceData(t, env, f, { backup: "ba
 // ---- empty ----
 export async function prepareEmpty(t, v, env, production) {
   await notFree(t, "Mendix doesn't let a token empty it.");
-  const state = upOrDown(env);
+  const state = await upOrDown(t, env);
   return { production, state, restart: state === "running", ...(await onRestart(t, env, state)), build: env.package?.modelVersion ?? null, pkg: env.package?.id ?? null };
 }
 export const emptySays = (v, f, name = v.env) => [

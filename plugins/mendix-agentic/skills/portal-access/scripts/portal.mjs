@@ -26,6 +26,7 @@ import { ACTIONS } from "../../../lib/portal-actions.mjs";
 import { people, peopleSay } from "../../../lib/portal-project.mjs";
 import { Refused, isProduction, journal, open, planFile, portalDir } from "../../../lib/portal.mjs";
 import { hide } from "../../../lib/portal-hide.mjs";
+import { hideAddresses, noContent } from "../../../lib/portal-environment.mjs";
 import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
 
 const say = (s = "") => console.log(s);
@@ -83,11 +84,13 @@ export function reasonFor(e) {
   if (e.status === 404 || e.status === 400) return { kind: "missing", why: "Mendix has nothing here for this app" };
   return { kind: "unknown", why: e.status ? `Mendix answered ${e.status}` : "no answer from Mendix" };
 }
+// a listed read; Mendix's "no content" for tags means there are none
+const readOne = async (portal, id, given, env) => { try { return await portal.read(id, given, env); } catch (e) { if (id === "tags" && noContent(e)) return []; throw e; } };
 export async function access(portal, { actions = ACTIONS, email = null } = {}) {
   const rows = [], rights = [];
   const attempt = async (id, a, env) => {
     try {
-      const j = await portal.read(id, a.tried ?? {}, env?.name);
+      const j = await readOne(portal, id, a.tried ?? {}, env?.name);
       rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, kind: "works" });
       if (id === "permissions" && env) {
         const mine = email ? (j?.permissions ?? []).find((p) => String(p.member?.userId).toLowerCase() === email.toLowerCase()) : null;
@@ -137,7 +140,7 @@ const planOf = (dir, code) => { try { return JSON.parse(fs.readFileSync(planFile
 const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
 
 export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
-  const { opts, rest } = parseArgs(argv, ["json", "from-setting", "setting"]);
+  const { opts, rest } = parseArgs(argv, ["json", ...(argv[0] === "token" ? ["from-setting", "setting"] : [])]);
   const [cmd, first] = rest;
   try {
     if (cmd === "token") return token(rest[1], rest[2], opts);
@@ -178,7 +181,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
     if (cmd === "people") { const r = await people(portal); if (json) say(JSON.stringify(r, null, 2)); else peopleSay(r).forEach((l) => say(l)); return 0; }
     if (cmd === "read") {
       let answer;
-      try { answer = await portal.read(first, given, env); } catch (e) {
+      try { answer = await readOne(portal, first, given, env); } catch (e) {
         if (e.refuse) throw new Refused(e.message);   // values that don't go together; nothing was sent
         if (!(e.status >= 400)) throw e;
         const a = actions[first];   // who can do it, and what was never tried (lib/portal-company.mjs)
@@ -186,7 +189,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
         throw e;
       }
       const a = actions[first];
-      let shown = answer;
+      let shown = first === "webhooks" ? hideAddresses(answer) : answer;
       if (a.show) try { shown = a.show(answer, given); } catch (e) { e.message = `${a.title}: ${e.message}`; throw e; }
       say(JSON.stringify(hide(shown), null, 2));
       return 0;

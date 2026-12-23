@@ -129,6 +129,56 @@ test("another environment: no box and no backup; a stopped one is only started",
   assert.ok(!JSON.stringify(s.plan).includes("secret-"));
 });
 
+test("a deploy goes by the environment itself when the list is behind: a stopped app gets no stop, a running one does", async () => {
+  for (const name of ["Development", "Production"]) for (const real of ["stopped", "running"]) {
+    m = mendix(); seen = []; const e = env(name); let started = false; e.state = real;
+    // the list says the other one until the app was started
+    hook = (q, json, r) => { if (/\/start$/.test(q.url)) started = true; if (started || !/environments\?|environments$/.test(q.url) || q.method !== "GET") return false; e.state = real === "stopped" ? "running" : "stopped"; answer(q, null, json, r); e.state = real; return true; };
+    const r = await go("deploy", { package: "1.2.11.cccc" }, name); assert.equal(r.ok, true, r.line);
+    assert.deepEqual(sent().filter((x) => x !== "snapshots"), real === "stopped" ? ["transport", "start"] : ["transport", "stop", "start"], `${name} ${real}`);
+    assert.ok(r.plan.says.some((s) => (real === "stopped" ? /^There now: 1\.2\.10.*this starts it/ : /^Running now: 1\.2\.10/).test(s)));
+  }
+});
+
+const lagging = (e, state, pkg, until = () => false) => { hook = (q, json, r) => { if (until() || q.method !== "GET" || !/environments\?|environments$/.test(q.url)) return false; const was = [e.state, e.pkg]; e.state = state; if (pkg !== undefined) e.pkg = pkg; answer(q, null, json, r); [e.state, e.pkg] = was; return true; }; };
+test("a deploy that fails says how the environment itself is, and the list when that says something else", async () => {
+  lagging(env("Development"), "running"); m.startFails = "START_FAILED";
+  let r = await go("deploy", { package: NEXT }, "Development"); assert.match(r.line, /Development is stopped now\. The list of environments says "running"/);
+  m = mendix(); seen = []; hook = null; m.startFails = "START_FAILED";
+  r = await go("deploy", { package: NEXT }, "Development"); assert.match(r.line, /Development is stopped now\./); assert.doesNotMatch(r.line, /The list of environments/);
+  m = mendix(); seen = []; m.backupEnds = "failed"; env("Production").state = "stopped"; lagging(env("Production"), "running");
+  r = await go("deploy", { package: NEXT }, "Production"); assert.match(r.line, /Nothing was deployed.*Production is stopped now\. The list of environments says "running"/);
+  m = mendix(); seen = []; m.startFails = "START_FAILED"; hook = (q, json) => sent().includes("start") && /environments\/Development$/.test(q.url) && (json({}, 502), true);
+  r = await go("deploy", { package: NEXT }, "Development"); assert.match(r.line, /The list of environments says Development is stopped now; the environment itself gave no answer/);
+});
+
+test("what the environment itself says decides; only an empty one, or one without a build that gives no answer, goes by the list", async () => {
+  const plan = async () => (await conn(workspace()).plan("deploy", { package: NEXT }, "Development")).plan, answers = (x, s = 200) => { hook = (q, json) => /environments\/Development$/.test(q.url) && !sent().includes("start") && (json(x, s), true); };
+  for (const Status of ["Starting", "Stopping"]) for (const state of ["running", "stopped", "notdeployed"]) { env("Development").state = state; answers({ Status }); await assert.rejects(plan(), new RegExp(`Development is "${Status}" now`), `${Status} ${state}`); }
+  for (const state of ["running", "stopped"]) { env("Development").state = state; answers({ Status: "Empty" }); assert.equal((await plan()).facts.state, state); answers({}, 403); await assert.rejects(plan(), undefined, "a refused look isn't an answer"); }
+  Object.assign(env("Development"), { state: "notdeployed", pkg: null }); answers({ errorCode: "ENVIRONMENT_NOT_FOUND" }, 404);
+  const r = await go("deploy", { package: NEXT }, "Development"); assert.equal(r.ok, true, r.line); assert.deepEqual(sent(), ["transport", "start"]);
+});
+
+test("a list without a build: the version the environment gives is the one that is there", async () => {
+  for (const state of ["running", "stopped"]) {
+    m = mendix(); seen = []; const e = env("Development"); e.state = state; lagging(e, "notdeployed", null, () => sent().includes("start"));
+    const r = await go("deploy", { package: NEXT }, "Development"); assert.equal(r.ok, true, r.line);
+    assert.ok(r.plan.says.some((s) => s.startsWith(`${state === "running" ? "Running now" : "There now"}: 1.2.10.bbbb (Mendix 11.12.6)`)), r.plan.says.join("|"));
+    assert.deepEqual(sent(), state === "running" ? ["transport", "stop", "start"] : ["transport", "start"]); assert.match(r.line, new RegExp(`build before it was 1\\.2\\.10\\.bbbb \\(package ${NOW}`));
+  }
+});
+
+test("an environment that was given Production's data: a deploy asks and says why, running or stopped", async () => {
+  const ws = workspace(), note = (real) => { fs.mkdirSync(P.portalDir(ws), { recursive: true }); fs.appendFileSync(path.join(P.portalDir(ws), "changes.jsonl"), `${JSON.stringify({ at: `2026-12-2${real ? 2 : 3}T10:00:00Z`, data: { env: "e3", real } })}\n`); };
+  const plan = async (name) => (await conn(ws).plan("deploy", { package: "1.2.11.cccc" }, name)).plan;
+  note(true);
+  for (const state of ["running", "stopped"]) { env("Development").state = state; const p = await plan("Development"); assert.match(p.why ?? "", /scheduled jobs on real people's data/, state); assert.ok(p.says.some((s) => /REAL PEOPLE'S DATA from Production on 2026-12-22.*This starts them/.test(s)), state); }
+  assert.equal((await plan("Acceptance")).why, null, "another environment doesn't ask"); assert.match((await plan("Production")).why, /changes Production/);
+  fs.appendFileSync(path.join(P.portalDir(ws), "changes.jsonl"), `${JSON.stringify({ at: "2026-12-22T10:00:00Z", data: { env: "e2", real: true } })}\n`); assert.ok(!(await plan("Production")).says.some((s) => /REAL PEOPLE/.test(s)), "Production always has them");
+  note(false); assert.equal((await plan("Development")).why, null, "nor once other data replaced it");
+});
+
 test("a failed start: why, the log lines, how to go back, and that data stays changed", async () => {
   m.startFails = "STARTUP_ACTION_FAILED";
   const at = (d) => new Date(Date.now() + d).toISOString().replace("Z", "000");
