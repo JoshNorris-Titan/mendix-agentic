@@ -17,7 +17,7 @@ if (!versions.length) { console.error("usage: node smoke-version-app.mjs <versio
 fs.mkdirSync(out, { recursive: true });
 const ps = (script, app) => spawnSync("powershell", ["-NoProfile", "-File", path.join(here, script), "-App", app], { encoding: "utf8", windowsHide: true, timeout: 1000000 });
 const M = "MyFirstModule";
-const DOCS = [["Settings$ProjectSettings"], ["Security$ProjectSecurity"], ["DomainModels$DomainModel", M], ["Pages$Page", `${M}.Order_Page`], ["Microflows$Microflow", `${M}.ACT_Order_Caller`]];
+const DOCS = [["Settings$ProjectSettings"], ["Security$ProjectSecurity"], ["DomainModels$DomainModel", M], ["Pages$Page", `${M}.Order_Page`], ["Microflows$Microflow", `${M}.ACT_Order_Caller`], ["Microflows$Microflow", `${M}.UT_SUB_Number_Double_Doubles`]];
 
 for (const v of versions) {
   const app = `throwaway-${v}`, rec = { version: v }, t0 = Date.now();
