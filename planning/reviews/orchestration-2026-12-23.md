@@ -48,3 +48,8 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 **SPB-269 first review (of c346106d): 0 high, 2 medium, 8 low.** All sent back to the builder, fix round 1 of 2. No way found to run an access change or a delete without the typed words, except a contrived form-feed message (3.3.1 has that hole for `yes` too, reproduced only halfway). Medium: a project can be made twice from one folder; the team can't be changed on a project another company owns. Open for the real service: does Mendix refuse `canManagePrivileges` from anyone but the technical contact? Probes: scratch `review269`. After the fixes: fresh review, then merge.
 
 **SPB-270 and SPB-271 started early, in parallel (Josh, 12:5x: "feel free to use multiple agents simultanously in worktrees when you can").** Both build on 597556b1; expect small conflicts in portal-actions.mjs, README.md, scopes.md and portal-access/SKILL.md. Merge order: 268, 269, 271, 270. SPB-280's follow-ups are filed (the four after SPB-280, less the one for the Workflow app's own repo).
+
+**SPB-268 fix round 1 done: 54fc8213.** Builder: all 11 fixed; portal 83/83, core 16, hooks 43, runbook 18, settings and texts 19. Second no-context review started (597556b1..54fc8213).
+- First real check on Titan Time Development: does Mendix give null for blank constants? Then every settings change there would be refused.
+- check-register may list differences it used to skip (put in the changelog; new lines in the agent's report).
+- To file: cloud-deploy restarts the app without asking on an environment that holds Production's data.

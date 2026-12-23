@@ -3,13 +3,13 @@
 
 # Backlog
 
-_283 tickets, 26 open._
+_284 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
+| backlog | 19 |
 | in-progress | 8 |
 | done | 219 |
 | cancelled | 38 |
@@ -144,7 +144,7 @@ _backlog · 2/10 done_
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 3/12 done_
+_backlog · 3/13 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -160,6 +160,7 @@ _backlog · 3/12 done_
 | [SPB-277](SPB-277-delete-the-readable-mendix-pat-setting-once-ever.md) | Delete the readable MENDIX_PAT setting once every project is on 3.1.0 | chore | backlog | P2 | S |
 | [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
 | [SPB-280](SPB-280-find-out-why-a-command-ran-without-josh-s-yes-in.md) | Find out why a command ran without Josh's yes in the permission box | spike | backlog | P1 | S |
+| [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | backlog | P2 |  |
 
 ### No epic
 
