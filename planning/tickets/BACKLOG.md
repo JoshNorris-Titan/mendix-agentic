@@ -3,14 +3,14 @@
 
 # Backlog
 
-_279 tickets, 22 open._
+_283 tickets, 26 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 18 |
-| in-progress | 4 |
+| in-progress | 8 |
 | done | 219 |
 | cancelled | 38 |
 
@@ -22,6 +22,10 @@ _279 tickets, 22 open._
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | in-progress | P2 | L |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 | [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | in-progress | P2 | M |
+| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | in-progress | P2 | M |
+| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | in-progress | P2 | M |
+| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | in-progress | P3 | M |
+| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | in-progress | P3 | S |
 
 ## Ready to pick up
 
@@ -148,10 +152,10 @@ _backlog · 3/12 done_
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |
 | [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | in-progress | P2 | M |
-| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | backlog | P2 | M |
-| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | backlog | P2 | M |
-| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | backlog | P3 | M |
-| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | backlog | P3 | S |
+| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | in-progress | P2 | M |
+| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | in-progress | P2 | M |
+| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | in-progress | P3 | M |
+| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | in-progress | P3 | S |
 | [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | backlog | P3 | S |
 | [SPB-277](SPB-277-delete-the-readable-mendix-pat-setting-once-ever.md) | Delete the readable MENDIX_PAT setting once every project is on 3.1.0 | chore | backlog | P2 | S |
 | [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
@@ -360,6 +364,10 @@ _backlog · 3/12 done_
 | [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
+| [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | backlog | P1 |  |
+| [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | backlog | P1 |  |
+| [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | backlog | P2 |  |
+| [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | backlog | P3 |  |
 
 ## Closed
 

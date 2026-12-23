@@ -2,7 +2,7 @@
 id: SPB-271
 title: Company reads and the Catalog without a Mendix Admin
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-263
 estimate: S

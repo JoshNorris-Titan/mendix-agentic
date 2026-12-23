@@ -2,7 +2,7 @@
 id: SPB-269
 title: portal-project — team, permissions, and creating or deleting a project
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-263
 estimate: M

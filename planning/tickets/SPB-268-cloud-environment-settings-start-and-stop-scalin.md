@@ -2,7 +2,7 @@
 id: SPB-268
 title: cloud-environment — settings, start and stop, scaling and webhooks
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-263
 estimate: M

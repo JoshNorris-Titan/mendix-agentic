@@ -2,7 +2,7 @@
 id: SPB-270
 title: App feedback and Mendix epics and stories
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-263
 estimate: M
