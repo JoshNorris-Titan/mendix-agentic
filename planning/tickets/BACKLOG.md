@@ -3,13 +3,13 @@
 
 # Backlog
 
-_273 tickets, 25 open._
+_274 tickets, 26 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 21 |
+| backlog | 22 |
 | in-progress | 3 |
 | in-review | 1 |
 | done | 210 |
@@ -355,6 +355,7 @@ _backlog · 0/9 done_
 | [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
 | [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
+| [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | backlog | P3 | S |
 
 ## Closed
 
