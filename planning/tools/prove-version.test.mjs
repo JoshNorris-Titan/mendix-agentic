@@ -37,20 +37,30 @@ test("a fact that differs from the table is named, and one not learnt is null", 
   assert.equal(suggestRow(run(p, "11.99.0")).inTable, false); assert.match(report(run(p)), /Not finished/);
 });
 test("refused: no test app, a project's checkout, another folder, a missing app, a remote that isn't its own", () => {
-  const home = "C:/Users/x", dir = `${home}/Mendix/throwaway-11.12.6`, own = { home, remote: `${dir}-remote.git`, exists: () => true }, e = { mpr: `${dir}/Throwaway.mpr` };
+  const home = "C:/Users/x", dir = `${home}/Mendix/throwaway-11.12.6`, own = { home, remote: `${dir}-remote.git`, exists: () => true }, e = { mpr: `${dir}/Throwaway.mpr`, version: "11.12.6", studioPro: "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe" };
   assert.equal(refusal("11.12.6", e, own), null);
   assert.match(refusal("11.12.6", undefined, own), /no test app/);
   assert.match(refusal("11.12.6", { ...e, workspace: "C:/w" }, own), /project's checkout/);
   assert.match(refusal("11.12.6", { mpr: "C:/Users/Josh/Mendix/Titan Time/app/App.mpr" }, own), /only the version's own test app/);
   assert.match(refusal("11.12.6", e, { ...own, exists: () => false }), /isn't there/);
   assert.match(refusal("11.12.6", e, { ...own, remote: "https://git.api.mendix.com/x.git" }), /team server/);
+  assert.match(refusal("11.12.6", e, { ...own, push: "https://git.api.mendix.com/x.git" }), /team server/);
+  assert.match(refusal("11.12.6", { ...e, version: "11.12.7" }, own), /wouldn't be 11\.12\.6's/); assert.match(refusal("11.12.6", { ...e, studioPro: "C:/Program Files/Mendix/11.12.7/modeler/studiopro.exe" }, own), /wouldn't be/);
 });
 test("the parts that take the mouse come last, and no id is used twice", () => {
   const screen = PARTS.map((p) => !!p.screen); assert.deepEqual(screen, [...screen].sort((a, b) => a - b));
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
 });
 test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async () => {
-  const nano = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("no rows"); }) }, {});
+  const nano = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("no App Explorer rows"); }) }, {});
   const known = run(nano, "11.17.0"); assert.match(explain(known)[0].why, /App Explorer/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
   assert.deepEqual(explain(run(nano, "11.12.6")), [{ what: "nanoflows/there", why: null }]); assert.match(report(run(nano, "11.12.6")), /not explained yet/);
+});
+test("a fail for another reason than the explained one isn't explained", async () => {
+  const p = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
+  assert.equal(explain(run(p, "11.17.0"))[0].why, null);
+});
+test("Studio Pro gone in the middle: that check and the rest are not run, and the part isn't settled", async () => {
+  const p = await runPart(part(["a", "b", "c"], async (_, check) => { await check("a", async () => {}); await check("b", async () => { throw new Error("fetch failed"); }); await check("c", async () => {}); }), { gone: () => true });
+  assert.deepEqual(Object.values(p.checks).map((c) => c.result), ["pass", "not run", "not run"]); assert.equal(settled(p), false);
 });

@@ -6,9 +6,9 @@ import { execFileSync } from "node:child_process";
 import { runJobs } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/jobs.mjs";
 import { createMappings, createStructure } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/json.mjs";
 import { applyChecked, makePlan } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
-import { connect, resultText } from "../../../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
+import { connect as reader, readDocument } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { AUTO, SUITE, TOOLS, wait } from "../session.mjs";
-import { NotPossible, NotRun } from "../core.mjs";
+import { NotPossible, NotRun, Refused } from "../core.mjs";
 import { copyClient } from "../../copy-client.mjs";
 import { checksOf, client, fresh } from "./everyday.mjs";
 import { colleague, file as put, onServer, vc } from "./screen.mjs";
@@ -17,13 +17,13 @@ const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}
 const MF = "Microflows$Microflow", TARGET = "MyFirstModule.SUB_Order_Target";
 // Studio Pro's own ways of saying a document type is out of the connection's reach; anything else it says is a fail
 const CANT = /cannot be created|is not supported|read-only|No API registered|Unknown document type|not (?:currently )?supported/i;
-const orCant = async (fn) => { try { return await fn(); } catch (e) { if (CANT.test(e.message)) throw new NotPossible(e.message); throw e; } };
+const orCant = async (fn) => { try { return await fn(); } catch (e) { if (e instanceof Refused && CANT.test(e.message)) throw new NotPossible(e.message); throw e; } };
 
 export const background = {
   id: "background", title: "Background work: queues and timed jobs",
   checks: { queue: "Makes and changes a queue", use: "Puts a call on it with a retry, and takes it off", event: "Makes and changes a timed job", remove: "Deletes both; the flow that used the queue stays", clean: "No errors afterwards" },
   async run({ s, w }, check) {
-    const t0 = Date.now(), m = client(s), Q = "MyFirstModule.ZZ_PV_Q", E = "MyFirstModule.ZZ_PV_E", CALLER = "MyFirstModule.ACT_Order_Caller";
+    const m = client(s), Q = "MyFirstModule.ZZ_PV_Q", E = "MyFirstModule.ZZ_PV_E", CALLER = "MyFirstModule.ACT_Order_Caller";
     const restructure = async (action, target, { to, replaceWith } = {}) => { const P = await makePlan(m, s.dir, { action, target, to, replaceWith }); assert.deepEqual(P.report.stops, []); await applyChecked(m, P, s.dir, () => {}, checksOf(s, w)); assert.equal(P.outcome, "clean", P.why); return 0; };
     const job = async (...args) => { const log = []; const r = await runJobs(m, args, { restructure, log: (l) => log.push(l) }); assert.equal(r, 0, log.join(" ")); return log.join(" "); };
     const setting = async () => (await m.byName(MF, CALLER)).objectCollection.objects.find((o) => o.action?.$Type === "Microflows$MicroflowCallAction").action.microflowCall.queueSettings;
@@ -38,7 +38,7 @@ export const background = {
       need(q, "a queue"); need(e, "a timed job"); await job("delete", "event", E); await job("delete", "queue", Q);
       assert.equal(await w.unit("Queues$Queue", Q), null); assert.equal(await w.unit("ScheduledEvents$ScheduledEvent", E), null); assert.equal(await setting(), null); return { said: "both gone" };
     });
-    await check("clean", async () => { const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.toDisk(t0); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 
@@ -46,7 +46,7 @@ export const json = {
   id: "json", title: "JSON structures and mappings",
   checks: { structure: "Makes a JSON structure from a sample", mappings: "Makes the import and export mappings, with their entities", clean: "Studio Pro's own check finds no errors" },
   async run({ s, w }, check) {
-    const t0 = Date.now(), M = "ZZ_PV3", m = client(s), S = `${M}.JSON_Order`; await w.module(M);
+    const M = "ZZ_PV3", m = client(s), S = `${M}.JSON_Order`; await w.module(M);
     const made = await check("structure", async () => ({ said: `${(await createStructure(m, S, JSON.stringify({ orderNumber: "A-100", id: 7, placed: "2026-01-01T10:00:00Z", total: 12.5, paid: true, customer: { name: "Ann" }, lines: [{ sku: "X1", quantity: 2 }] }))).fields.length} fields` }));
     const maps = await check("mappings", async () => {
       need(made, "the structure"); const x = await createMappings(m, S, { importName: `${M}.IMM_Order`, exportName: `${M}.EMM_Order` });
@@ -54,7 +54,7 @@ export const json = {
       return { said: x.entities.map((e) => e.name).join(", ") };
     });
     await check("clean", async () => {
-      need(maps, "the mappings"); await s.toDisk(t0); const f = await w.unit("ImportMappings$ImportMapping", `${M}.IMM_Order`), at = path.join(s.dir, "mprcontents", f.$ID.slice(0, 2), f.$ID.slice(2, 4), `${f.$ID}.mxunit`);
+      need(maps, "the mappings"); await s.settle(w); const f = await w.unit("ImportMappings$ImportMapping", `${M}.IMM_Order`), at = path.join(s.dir, "mprcontents", f.$ID.slice(0, 2), f.$ID.slice(2, 4), `${f.$ID}.mxunit`);
       assert.ok(fs.existsSync(at), "the mapping isn't on disk, so the command line didn't check it");
       const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary };
     });
@@ -120,7 +120,9 @@ export const session = {
       finally { fs.writeFileSync(f, was); }
     });
     await check("commit", async () => {
-      const r = hook("guard-handlers", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name: "vc_commit", payload: { message: "proof" } } }), { fact } = await import("../../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs");
+      const ask = (more) => { const r = hook("guard-handlers", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name: "vc_commit", payload: { message: "proof" } }, ...more }); assert.equal(r.status, 0, r.out); return r; };
+      assert.match(ask({ agent_id: "a", agent_type: "helper" }).out, /"deny"/, "it let a helper agent commit, which it never may");
+      const r = ask({}), { fact } = await import("../../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs");
       assert.equal(!/"deny"/.test(r.out), fact(s.version, "directCommit") === true, r.out); return { said: r.out.slice(0, 400) || "let through" };
     });
   },
@@ -163,25 +165,25 @@ export const together = {
   id: "together", title: "Two apps open at once", screen: true,
   checks: { beside: "A second app opens beside the first", own: "Each keeps its own port and its own app", after: "The first still answers when the second is closed" },
   async run({ s, w }, check) {
-    const app = `${s.app}-b`, dir = `${s.dir}-b`, remote = `${dir}-remote.git`, port = s.port + 300, cfgFile = path.join(s.ws, "apps-b.json"), git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { stdio: "pipe", windowsHide: true });
-    for (const d of [dir, remote]) if (fs.existsSync(d)) throw new Error(`${d} is already there, and this run didn't make it; look at it first`);
-    const gone = () => { for (const d of [dir, remote]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 }); };
-    let open = false; const ps = (f, ...x) => s.ps(path.join(TOOLS, f), ["-App", app, "-Config", cfgFile, ...x]);
     try {
-      git("clone", "-q", "--mirror", s.remote, remote); git("clone", "-q", "-c", "core.longpaths=true", remote, dir); git("-C", dir, "fetch", "-q", "origin", "refs/notes/mx_metadata:refs/notes/mx_metadata");
-      fs.writeFileSync(cfgFile, JSON.stringify({ apps: { [app]: { ...s.entry, mpr: path.join(dir, "Throwaway.mpr"), port, modelPort: s.entry.modelPort + 300 } } }));
+      const b = s.makeSecond();
       const beside = await check("beside", async () => {
-        const r = ps("open-app.ps1", "-ProveSideBySide"); open = r.status === 0;
-        if (!open && /memory/i.test(r.out)) throw new NotRun(r.out.slice(-600)); assert.ok(open, r.out.slice(-1200)); return { said: r.out.split("\n").filter(Boolean).at(-1) };
+        const r = s.ps(path.join(TOOLS, "open-app.ps1"), ["-App", b.app, "-Config", b.config, "-ProveSideBySide"]), said = r.out.slice(-1200);
+        if (r.status === 0) return { said: r.out.split("\n").filter(Boolean).at(-1) };
+        if (/memory/i.test(r.out)) throw new NotRun(said);
+        // it opened, and the version doesn't give it a port of its own: that is the answer, not a failure of the test
+        if (/isn't served by the Studio Pro that opened|MCP server on \d+ didn't answer with the app open/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
+        throw new Error(said);
       });
       await check("own", async () => {
-        need(beside, "the second app"); const other = copyClient(app), docOf = async (c) => (await c.get((await c.list(MF)).find((x) => x.$QualifiedName === TARGET).$ID)).documentation, text = `only in the first ${Date.now()}`;
-        const rpc = (await connect(port, { timeoutMs: 60000, client: "prove-version" })).rpc; await w.documentation(MF, TARGET, text); await wait(3);
-        const [a, b, bTools] = [await docOf(s.model), await docOf(other), resultText(await rpc("tools/call", { name: "list_modules", arguments: {} }))];
-        const right = a === text && b !== text && /MyFirstModule/.test(bTools);
-        if (!right) throw Object.assign(new Error(`the first app reads "${a}" and the second "${b}"`), { facts: { sideBySide: false } }); return { said: `ports ${s.port} and ${port}, each with its own app`, facts: { sideBySide: true } };
+        need(beside, "the second app"); const text = `only in the first ${Date.now()}`, other = copyClient(b.app), docOf = async (c) => (await c.get((await c.list(MF)).find((x) => x.$QualifiedName === TARGET).$ID)).documentation ?? "";
+        await w.documentation(MF, TARGET, text); await wait(3);
+        const over = async (port) => (await readDocument(await reader(port), MF, TARGET, { depth: 2 })).documentation ?? "";
+        const got = { "first, model": await docOf(s.model), "first, connection": await over(s.port), "second, model": await docOf(other), "second, connection": await over(b.port) };
+        const right = Object.entries(got).every(([k, v]) => (v === text) === k.startsWith("first"));
+        if (!right) throw Object.assign(new Error(`a change made only in the first app reads as ${JSON.stringify(got)}`), { facts: { sideBySide: false } }); return { said: `ports ${s.port} and ${b.port}, each with its own app`, facts: { sideBySide: true } };
       });
-      await check("after", async () => { need(beside, "the second app"); const r = ps("close-app.ps1"); assert.equal(r.status, 0, r.out); open = false; await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: r.out.split("\n").at(-1) }; });
-    } finally { if (open) { const r = ps("close-app.ps1"); if (r.status !== 0) throw new Error(`${app} is still open and ${dir} is still there: ${r.out}`); } gone(); }
+      await check("after", async () => { need(beside, "the second app"); const said = s.close(b.app, ["-Config", b.config]); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: said.split("\n").at(-1) }; });
+    } finally { s.dropSecond(); }
   },
 };

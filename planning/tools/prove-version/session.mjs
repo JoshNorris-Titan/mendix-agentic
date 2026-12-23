@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { connect, resultText } from "../../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
+import { Refused } from "./core.mjs";
 import { homeDir, loadApps } from "../apps.mjs";
 import { copyClient } from "../copy-client.mjs";
 
@@ -17,22 +18,24 @@ export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
 // Why this app may not be tested, or null. home and the git answers are passed in by the test.
-export function refusal(version, entry, { home = homeDir(), remote, exists = fs.existsSync } = {}) {
+export function refusal(version, entry, { home = homeDir(), remote, push, exists = fs.existsSync } = {}) {
   if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) return `'${version}' isn't a Studio Pro version such as 11.12.6`;
   if (!entry) return `there is no test app for ${version}: node planning/tools/make-version-app.mjs ${version}`;
   if (entry.workspace) return `apps.json says throwaway-${version} is a project's checkout (it names a workspace); only a test app is proven on`;
   const dir = path.join(home, "Mendix", `throwaway-${version}`);
   if (!same(path.dirname(entry.mpr), dir)) return `throwaway-${version} points at ${path.dirname(entry.mpr)}, not ${dir}; only the version's own test app is proven on`;
   if (!exists(entry.mpr)) return `${entry.mpr} isn't there: node planning/tools/make-version-app.mjs ${version}`;
-  const r = remote ?? gitOut(dir, ["remote", "get-url", "--all", "origin"]);
-  if (!same(r, `${dir}-remote.git`)) return `${dir} pushes to ${r || "nothing"}, not to its own ${dir}-remote.git; nothing here may reach a team server`;
+  if (entry.version !== version || !path.normalize(entry.studioPro ?? "").includes(`${path.sep}${version}${path.sep}`)) return `apps.json opens throwaway-${version} in Studio Pro ${entry.version ?? "(no version)"} (${entry.studioPro ?? "no studioPro"}), so its results wouldn't be ${version}'s`;
+  // where it sends can be set apart from where it fetches
+  for (const r of [remote ?? gitOut(dir, ["remote", "get-url", "--all", "origin"]), push ?? remote ?? gitOut(dir, ["remote", "get-url", "--push", "--all", "origin"])])
+    if (!same(r, `${dir}-remote.git`)) return `${dir} pushes to ${r || "nothing"}, not to its own ${dir}-remote.git; nothing here may reach a team server`;
   return null;
 }
 const gitOut = (dir, args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true, timeout: 120000, stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 export class Session {
   constructor(version, { log = console.log, broken = null } = {}) {
-    this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log;
+    this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log; this.faked = 0;
     const cfg = loadApps(); this.entry = cfg.apps[this.app];
     const no = refusal(version, this.entry); if (no) throw new Error(`REFUSED: ${no}`);
     this.dir = path.dirname(this.entry.mpr); this.remote = `${this.dir}-remote.git`; this.mpr = path.resolve(this.entry.mpr); this.port = this.entry.port;
@@ -51,14 +54,20 @@ export class Session {
     const dirty = this.git("status", "--porcelain");
     if (dirty) throw new Error(`REFUSED: ${this.dir} has changes that aren't this run's:\n${dirty.split("\n").slice(0, 10).join("\n")}\nLook at them first`);
     if (this.isOpen()) throw new Error(`REFUSED: ${this.app} is already open in Studio Pro; close it first`);
-    return { branch: this.git("symbolic-ref", "--short", "HEAD"), head: this.git("rev-parse", "HEAD"), refs: this.refs(), remote: this.refs(this.remote), ignored: this.ignored() };
+    // the app's own database: running the app and its tests writes in it
+    const kept = path.join(this.ws, "data-kept"); fs.rmSync(kept, { recursive: true, force: true });
+    const data = fs.existsSync(this.data); if (data) fs.cpSync(this.data, kept, { recursive: true });
+    return { data, branch: this.git("symbolic-ref", "--short", "HEAD"), head: this.git("rev-parse", "HEAD"), refs: this.refs(), remote: this.refs(this.remote), ignored: this.ignored() };
   }
+  get data() { return path.join(this.dir, "deployment", "data"); }
   // what git ignores (built files, caches): a module made here leaves its generated Java there, which git clean passes by.
   // New ones are taken away; ones that were there are Studio Pro's to rewrite, and their contents aren't compared.
   ignored() { return this.git("ls-files", "-o", "-i", "--exclude-standard", "--directory", "-z").split("\0").filter((p) => p && !p.endsWith(".lock")); }
   // the checkout, its branches and notes, and its remote, back to the baseline; says what it did, throws if it isn't so
   restore(base) {
     if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
+    this.dropSecond();
+    if (base.data !== undefined) { fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); if (base.data) fs.cpSync(path.join(this.ws, "data-kept"), this.data, { recursive: true }); }
     for (const op of ["merge", "rebase", "cherry-pick"]) spawnSync("git", ["-C", this.dir, op, "--abort"], { windowsHide: true });
     this.git("reset", "--hard", "-q"); this.git("clean", "-fdq"); this.git("checkout", "-q", "-B", base.branch, base.head); this.git("reset", "--hard", "-q", base.head); this.git("clean", "-fdq");
     for (const [dir, want] of [[this.dir, base.refs], [this.remote, base.remote]]) {
@@ -72,12 +81,13 @@ export class Session {
     const left = [extra().length && `new built files are left: ${extra().join(", ")}`, this.git("status", "--porcelain") && "the checkout has changes", this.git("rev-parse", "HEAD") !== base.head && "HEAD moved",
       JSON.stringify(this.refs()) !== JSON.stringify(base.refs) && "its branches differ", JSON.stringify(this.refs(this.remote)) !== JSON.stringify(base.remote) && "its remote differs"].filter(Boolean);
     if (left.length) throw new Error(`the test app isn't as it was found: ${left.join(", ")}`);
-    return `checkout, branches and remote are at ${base.head.slice(0, 8)}, nothing changed or added`;
+    const now = this.ignored(), rebuilt = (base.ignored ?? []).filter((p) => !now.some((n) => n === p || (n.endsWith("/") && p.startsWith(n))));
+    return `checkout, branches, remote and the app's own database are as found (${base.head.slice(0, 8)}); Studio Pro's built files are its own to rewrite${rebuilt.length ? `, and these are gone until it does: ${rebuilt.join(", ")}` : ""}`;
   }
 
   // ---- open and close ----
   // --break <name>: that tool or script says it worked and does nothing, so the checks that rest on it have to fail
-  fake(name) { return !!this.broken && this.broken === name; }
+  fake(name) { const yes = !!this.broken && this.broken === name; if (yes) this.faked++; return yes; }
   ps(file, args, timeout = 900) {
     if (this.fake(path.basename(file))) return { status: 0, out: "done (broken on purpose: nothing was run)" };
     const r = spawnSync("powershell", ["-NoProfile", "-File", file, ...args], { cwd: this.ws, env: this.env, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
@@ -125,24 +135,42 @@ function Get-DialogsShipped($p) {`));
     }
     this.names = this.tools.map((t) => t.name); this.kind = this.names.includes("lisp_run_script") ? "script" : "documents";
   }
-  close() {
-    const go = () => this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", this.app], 300);
-    let r = go(); this.rpc = this.model = null;
+  close(app = this.app, extra = []) { // also asked when no lock is there: one still opening has none yet
+    const go = () => this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", app, ...extra], 300);
+    let r = go(); if (app === this.app) this.rpc = this.model = null;
     // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered
-    for (let i = 0; i < 12 && r.status !== 0 && /another window \((Rebase|Merge|Pull|Push|Commit)\)/i.test(r.out); i++) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); r = go(); }
+    for (let i = 0; i < 12 && r.status !== 0 && /another window \((Rebase|Merge|Pull|Push|Commit)\)|doesn't hold its lock/i.test(r.out); i++) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); r = go(); }
     // a version that doesn't save by itself asks about the changes; they are test changes, put back from git next
     if (r.status !== 0 && /is asking: Question|another window \(Question\)/.test(r.out)) {
-      const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", this.mpr], 300);
+      const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", app === this.app ? this.mpr : this.second.mpr], 300);
       if (d.status === 0) return `${r.out}\n${d.out}`; r.out += `\n${d.out}`;
     }
     if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
     return r.out;
   }
 
+  // ---- the second app (parts/rare.mjs together) ----
+  // its config file is written before anything of it is made and goes last, so a run that is killed leaves it to be found
+  get second() { const dir = `${this.dir}-b`; return { app: `${this.app}-b`, dir, remote: `${dir}-remote.git`, mpr: path.join(dir, "Throwaway.mpr"), port: this.port + 300, config: path.join(this.ws, "apps-b.json") }; }
+  makeSecond() {
+    const b = this.second, git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { stdio: "pipe", windowsHide: true });
+    for (const d of [b.dir, b.remote]) if (fs.existsSync(d)) throw new Error(`${d} is already there, and no run of this made it; look at it first`);
+    fs.writeFileSync(b.config, JSON.stringify({ apps: { [b.app]: { ...this.entry, mpr: b.mpr, port: b.port, modelPort: this.entry.modelPort + 300 } } }));
+    git("clone", "-q", "--mirror", this.remote, b.remote); git("clone", "-q", "-c", "core.longpaths=true", b.remote, b.dir); git("-C", b.dir, "fetch", "-q", "origin", "refs/notes/mx_metadata:refs/notes/mx_metadata");
+    return b;
+  }
+  dropSecond() { // closes it if it's open, however far it got, and only then deletes what makeSecond made
+    const b = this.second; if (!fs.existsSync(b.config)) return;
+    if (fs.existsSync(b.mpr)) this.close(b.app, ["-Config", b.config]);
+    for (const d of [b.dir, b.remote]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
+    fs.rmSync(b.config);
+  }
+
   // ---- the connection ----
   // The answer's text, whatever it says. A first check after opening can still be running (11.15 up: "taking longer than
   // usual"; 11.12: no answer in time): neither is a result, so it is asked again.
-  async raw(name, args, tries = name.includes("check") || name === "lisp_run_script" ? 12 : 1) {
+  // Only a check or a read is asked again: a change that timed out may have landed.
+  async raw(name, args, tries = name.includes("check") || (name === "lisp_run_script" && /^\s*\((check-errors|read|find)/.test(args.script)) ? 12 : 1) {
     if (this.fake(name)) return { text: '("success")', error: false };
     for (;;) {
       let text, error = false;
@@ -156,7 +184,7 @@ function Get-DialogsShipped($p) {`));
   // 11.12 answers a refused write with isError false and the refusal in the text (SPB-055)
   async call(name, args) {
     const { text, error } = await this.raw(name, args);
-    if (error || /^ERROR:|failed \(\d+ of \d+\)|Validation errors|^\s*\(?["'(\\]*error:/im.test(text)) throw new Error(`${name}: ${text.slice(0, 900)}`);
+    if (error || /^ERROR:|failed \(\d+ of \d+\)|Validation errors|^\s*\(?["'(\\]*error:/im.test(text)) throw new Refused(`${name}: ${text.slice(0, 900)}`);
     return text;
   }
   disk() { // newest unit file, for "did it save itself?"
@@ -170,6 +198,8 @@ function Get-DialogsShipped($p) {`));
     const r = this.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", this.mpr, "-StateDir", path.join(this.ws, ".claude/state")]);
     if (this.disk().newest <= t0) throw new Error(`the change isn't on disk, and saving didn't put it there: ${r.out}`);
   }
+  // everything changed so far is on disk: a last small change of this run's own, then that
+  async settle(w) { const t0 = Date.now(); await wait(1); await w.documentation("Microflows$Microflow", "MyFirstModule.SUB_Order_Target", `settled ${t0}`); await this.toDisk(t0); }
   // Studio Pro's own checker, from outside: independent of what the connection says. Needs what's written to be on disk.
   mxCheck() {
     const r = spawnSync(this.mx, ["check", this.mpr], { encoding: "utf8", windowsHide: true, timeout: 300000 }), t = `${r.stdout ?? ""}${r.stderr ?? ""}`;

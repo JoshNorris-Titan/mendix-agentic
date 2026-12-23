@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { connect as reader, findDocuments, readDocument } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { applyChecked, cliChecks, makePlan } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { AUTHOR, wait } from "../session.mjs";
-import { NotPossible, NotRun } from "../core.mjs";
+import { NotPossible, NotRun, Refused } from "../core.mjs";
 
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
 const line = (t) => t.split("\n").filter(Boolean).slice(-1)[0] ?? "";
@@ -24,7 +24,8 @@ export const reads = {
       const kind = s.names.includes("lisp_run_script") ? "script" : ["ped_read_document", "ped_update_document", "ped_create_document"].every((n) => s.names.includes(n)) ? "documents" : null;
       assert.ok(kind, `neither kind: ${s.names.join(", ")}`); return { said: `${kind}: ${s.names.join(", ")}`, facts: { connection: kind } };
     });
-    const c = await reader(s.port), names = (t) => s.model.list(t).then((l) => l.filter((u) => u.$ModuleName === "MyFirstModule").map((u) => u.$QualifiedName).sort());
+    const c = await reader(s.port), call = c.call; c.call = (n, ...a) => (s.fake(n) ? '("success")' : call(n, ...a));   // the suite's own reading client
+    const names = (t) => s.model.list(t).then((l) => l.filter((u) => u.$ModuleName === "MyFirstModule").map((u) => u.$QualifiedName).sort());
     await check("modules", async () => { const t = await c.call("list_modules"); for (const u of await s.model.list("Projects$Module")) assert.ok(t.includes(u.name), `${u.name} is missing`); return { said: t }; });
     await check("find", async () => {
       const got = (await findDocuments(c, "MyFirstModule", "Microflows$Microflow")).map((d) => d.qualifiedName ?? d.name ?? d).map((n) => (String(n).includes(".") ? n : `MyFirstModule.${n}`)).sort();
@@ -61,7 +62,7 @@ export const writes = {
     const M = "ZZ_PV1";
     const mod = await check("module", async () => ({ said: await w.module(M) }));
     const ent = await check("entity", async () => { need(mod, "a module"); await w.entity(M, "Tag", [["Label", "String"]]); return { said: await w.entity(M, "Item", [["Name", "String"], ["Qty", "Integer"], ["Price", "Decimal"], ["Done", "Boolean"], ["At", "DateTime"]]) }; });
-    await check("role", async () => { need(mod, "a module"); try { return { said: await w.role(M, "Tester") }; } catch (e) { if (/not (supported|registered|allowed)|No API registered|not found|unknown/i.test(e.message)) throw new NotPossible(e.message); throw e; } });
+    await check("role", async () => { need(mod, "a module"); try { return { said: await w.role(M, "Tester") }; } catch (e) { if (e instanceof Refused && /is not supported|No API registered|Unknown document type/i.test(e.message)) throw new NotPossible(e.message); throw e; } });
     await check("association", async () => { need(ent, "two entities"); return { said: await w.association(M, "Tag_Item", "Tag", "Item") }; });
     await check("update", async () => ({ said: await w.documentation("Microflows$Microflow", "MyFirstModule.SUB_Order_Target", "changed by prove-version") }));
     await check("saves", async () => {
@@ -82,7 +83,10 @@ export const writes = {
       await applyChecked(m, P, s.dir, () => {}, checksOf(s, w));
       assert.equal(await w.unit("Microflows$Microflow", "MyFirstModule.ZZ_PV_Gone"), null, "still there"); assert.equal(P.outcome, "clean", P.why); return { said: P.outcome };
     });
-    await check("clean", async () => { const r = w.check(["MyFirstModule", ...(mod ? [M] : [])]); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
+    await check("clean", async () => {
+      need(mod, "a change to check"); await s.settle(w); const r = w.check(["MyFirstModule", M]); assert.ok(r.clean, r.out);
+      const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: `${line(r.out)} ${x.summary}` };
+    });
   },
 };
 // what restructure.mjs wants of a model client, on the copy's own (model.mjs asks for a plan's approval, which a test app has none of)
@@ -114,7 +118,7 @@ export const errors = {
         // the first answers after opening can be "none" before Studio Pro's checker has run (tested-limits.md): asked again
         // for a minute, and how long it was wrong is in the result
         let r, wrong = 0; for (;;) { r = w.check([`Microflow:${N}`]); if (r.errors || secs() > 60) break; wrong++; await wait(3); }
-        assert.ok(r.errors, `the error wasn't reported in ${secs()} s: ${r.out}`);
+        assert.ok(r.errors, `the error wasn't reported in ${secs()} s: ${r.out}`); assert.match(r.out, /NoSuchVariable/, "it reports another error, not this one");
         return { said: `${wrong ? `said there was no error ${wrong} time(s) first, until ${secs()} s after the change. ` : ""}${r.out.split("\n").slice(0, 3).join(" ")}` };
       });
       await check("outside", async () => { need(broke, "the reported error"); await s.toDisk(t0); const m = s.mxCheck(); assert.match(m.errors.join("\n"), /NoSuchVariable/); return { said: m.errors[0] }; });
@@ -139,22 +143,25 @@ export const access = {
   id: "access", title: "Who can see what",
   checks: { ...Object.fromEntries(Object.entries(CHANGES).map(([k, v]) => [k, v[3]])), level: "How much of this the connection takes matches a level the suite knows" },
   async run({ s, w }, check) {
-    const tool = path.join(AUTHOR, "access-rules.mjs"), form = w.script ? "11.17.0" : "11.15.0", did = {};
+    const tool = path.join(AUTHOR, "access-rules.mjs"), form = w.script ? "11.17.0" : "11.15.0", did = {}, cant = {};
     for (const [k, [entity, role, args]] of Object.entries(CHANGES)) did[k] = await check(k, async () => {
       const snap = path.join(s.ws, `access-${k}.json`), p = s.node(tool, ["plan", "--entity", entity, "--role", role, ...args, "--version", form, "--port", String(s.port), "--out", snap]);
       if (p.status !== 0 && k === "remove-rule" && !did["new-rule"]) throw new NotRun("there is no added rule to remove");
       if (p.status !== 0 && k === "remove-role" && !did["add-role"]) throw new NotRun("no rule holds the second role");
       if (p.status !== 0) throw new Error(`plan: ${p.out}`);
       const lisp = p.stdout.match(/\nSCRIPT[^\n]*\n([\s\S]*?)\n\s*\nThen:/)?.[1], calls = [...p.stdout.matchAll(/^--- call \d+ of \d+: (\S+)\n(.+)$/gm)];
+      if (!lisp && !calls.length) cant[k] = true;
       if (!lisp && !calls.length) throw new NotPossible(`the suite has no call for it on ${form}'s kind of connection: ${p.stdout.slice(-700)}`);
       let said = "";
       try { if (lisp) said = (await w.lisp(lisp)).join(" "); else for (const c of calls) said = await s.call(c[1], JSON.parse(c[2])); }
-      catch (e) { throw new NotPossible(e.message); }
+      // 11.12.2's two ways of saying it can't; any other no, a timeout or a lost connection is a fail
+      catch (e) { if (e instanceof Refused && /can only be set when they are currently null|cannot be removed/i.test(e.message)) { cant[k] = true; throw new NotPossible(e.message); } throw e; }
       const c = s.node(tool, ["check", "--snapshot", snap, "--port", String(s.port)]);
       assert.equal(c.status, 0, `accepted, but: ${c.out}`); return { said: `${said.slice(0, 200)} ${line(c.out)}` };
     });
     await check("level", async () => {
-      const yes = Object.keys(CHANGES).filter((k) => did[k]), no = Object.keys(CHANGES).filter((k) => !did[k]), all = !no.length;
+      const yes = Object.keys(CHANGES).filter((k) => did[k]), no = Object.keys(CHANGES).filter((k) => !did[k]), all = !no.length, unsure = no.filter((k) => !cant[k]);
+      if (unsure.length) throw new NotRun(`can't tell: ${unsure.join(", ")} failed or wasn't tried, which isn't Studio Pro saying it can't`);
       if (!yes.length) throw new Error("no change to an access rule works");
       const level = w.script ? (all || (no.length === 1 && no[0] === "remove-role") ? "script" : null) : all ? "full" : JSON.stringify([...yes].sort()) === JSON.stringify([...RETIRE].sort()) ? "retire" : null;
       assert.ok(level, `works: ${yes.join(", ")}. Doesn't: ${no.join(", ")}. None of the suite's levels says that`); return { said: `${level}; doesn't take: ${no.join(", ") || "nothing refused"}`, facts: { accessRules: level } };
@@ -164,7 +171,7 @@ export const access = {
 
 export const microflows = {
   id: "microflows", title: "Building microflows",
-  checks: { returns: "A new flow keeps its return type", places: "A new flow's steps are where they were put", range: "Whether a retrieve can take a range is known", steps: "Every kind of step builds, and reads back as asked", clean: "No errors in what was built", queued: "A queued call to a flow that returns a value is refused before anything is written" },
+  checks: { returns: "A new flow keeps its return type", places: "A new flow's steps stand in order, left to right", range: "Whether a retrieve can take a range is known", steps: "Every kind of step builds, and reads back as asked", clean: "No errors in what was built", queued: "A queued call to a flow that returns a value is refused before anything is written" },
   async run({ s, w }, check) {
     const M = "ZZ_PV2", I = `${M}.Item`, T = `${M}.Tag`;
     await w.module(M); await w.entity(M, "Item", [["Name", "String"], ["Qty", "Integer"]]); await w.entity(M, "Tag", [["Label", "String"]]); await w.association(M, "Tag_Item", "Tag", "Item");
@@ -174,8 +181,8 @@ export const microflows = {
       const name = `ZZ_Small_${f.replace(/\D/g, "_")}`, tried = small[f] = { ret: false, pos: false, said: "" };
       try {
         const u = await w.microflow({ name, module: M, returnType: "Boolean", returnValue: "$N > 1", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }, { kind: "log", node: "'ZZ'", text: "hello" }] }, f);
-        const at = u.objectCollection.objects.filter((o) => /ActionActivity|EndEvent/.test(o.$Type)).map((o) => o.relativeMiddlePoint?.x ?? o.relativeMiddlePoint?.[0]);
-        tried.ret = u.microflowReturnType?.$Type === "DataTypes$BooleanType"; tried.pos = new Set(at).size === at.length; tried.said = `${u.microflowReturnType?.$Type}; steps at x ${at.join(", ")}`;
+        const at = [/CreateVariable/, /LogMessage/, /EndEvent/].map((t) => u.objectCollection.objects.find((o) => t.test(o.action?.$Type ?? o.$Type))).map((o) => o?.relativeMiddlePoint?.x ?? o?.relativeMiddlePoint?.[0]);
+        tried.ret = u.microflowReturnType?.$Type === "DataTypes$BooleanType"; tried.pos = at[0] < at[1] && at[1] < at[2];   // in the order asked, left to right tried.said = `${u.microflowReturnType?.$Type}; steps at x ${at.join(", ")}`;
       } catch (e) { tried.said = e.message; }
       if (!tried.ret) await w.remove("Microflows$Microflow", `${M}.${name}`).catch(() => {});
     }
@@ -220,7 +227,11 @@ export const microflows = {
       for (const o of last.objectCollection.objects) { const k = (o.action?.$Type ?? o.$Type).replace("Microflows$", ""); kinds[k] = (kinds[k] ?? 0) + 1; }
       const want = { StartEvent: 1, EndEvent: 2, ExclusiveSplit: 2, CreateVariableAction: 2, CreateObjectAction: 2, ChangeObjectAction: 1, CommitAction: 2, RetrieveAction: 3, AggregateListAction: 1, LogMessageAction: 1, MicroflowCallAction: 4, ChangeVariableAction: 2, DeleteAction: 1 };
       for (const [k, n] of Object.entries(want)) assert.equal(kinds[k], n, `${k}: ${kinds[k] ?? 0} landed, ${n} asked for (${JSON.stringify(kinds)})`);
-      return { said: JSON.stringify(kinds) };
+      // what was asked for, looked up in what is there now, whichever connection took it
+      const has = new Set(); (function walk(v) { if (v && typeof v === "object") Object.values(v).forEach(walk); else has.add(String(v)); })(last);
+      const asked = ["$Start", "'zz'", "$Label", "$Counter", "$Counter + 2", "'t'", "[Qty > 0]", "Descending", "Warning", "toString($ItemCount)", "toString($Counter)", "$ItemCount", "$Plus", "MyFirstModule.Order_Queue", "$Counter > 0", "'Counter was not positive'", "$Counter > 100", "false", "$Counter > 1", "Too big?", `${M}.ZZ_Helper`, `${M}.ZZ_Void`, `${M}.Tag_Item`, ...(form !== "11.12.2" ? ["10"] : [])];
+      const lost = asked.filter((x) => !has.has(x)); assert.deepEqual(lost, [], `asked for and not there: ${lost.join(" | ")}`);
+      return { said: `${JSON.stringify(kinds)}; all ${asked.length} expressions, names and settings looked for are there` };
     });
     await check("clean", async () => { need(built, "the flows"); const r = w.check(flows.map((f) => `Microflow:${M}.${f.name}`)); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
     await check("queued", async () => {

@@ -4,13 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { results } from "../../../plugins/mendix-agentic/lib/lisp.mjs";
 import { AUTHOR, wait } from "./session.mjs";
-import { NotPossible } from "./core.mjs";
+import { NotPossible, Refused } from "./core.mjs";
 
 const q = (s) => `'${String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 export class Writer {
   constructor(s) { this.s = s; }
   get script() { return this.s.kind === "script"; }
-  async lisp(script) { const t = await this.s.call("lisp_run_script", { script }); const r = results(t); if (!r.length || r.some((x) => /^\s*\(?['"]?error:|\(skipped\)/i.test(x))) throw new Error(`lisp_run_script: ${t.slice(0, 900)}`); return r; }
+  async lisp(script) { const t = await this.s.call("lisp_run_script", { script }); const r = results(t); if (!r.length || r.some((x) => /^\s*\(?['"]?error:|\(skipped\)/i.test(x))) throw new Refused(`lisp_run_script: ${t.slice(0, 900)}`); return r; }
   update(documentType, documentName, operations) { return this.s.call("ped_update_document", { documentType, documentName, operations }); }
   add(type, name, p, value) { return this.update(type, name, [{ path: p, operation: { type: "add", value } }]); }
 
@@ -87,6 +87,7 @@ export class Writer {
 
   // the suite's own error check. docs: "Module" or "Type:Module.Doc"
   check(docs) {
+    if (this.s.fake("ped_check_errors")) return { clean: true, errors: false, out: "CLEAN (broken on purpose: nothing was checked)" };
     const r = this.s.node(path.join(AUTHOR, "check-all.mjs"), ["--docs", docs.join(","), "--mcp-port", String(this.s.port), "--shape", this.shape(), "--retries", "3"]);
     return { clean: r.status === 0, errors: r.status === 1, out: r.out };
   }

@@ -49,6 +49,7 @@ export const running = {
         const r = tests("--expect-red", UT); assert.equal(r.status, 0, r.out); assert.match(r.out, /SHOWN RED/); return { said: r.out.match(/SHOWN RED.*/)[0] };
       });
     } finally {
+      if (!on) await stop();   // it may be half up; nothing is claimed about it
       await check("stop", async () => { need(on, "the running app"); const r = await stop(); assert.equal(r.status, 0, r.out); for (let i = 0; i < 60 && (await up()) !== "ECONNREFUSED"; i++) await wait(1); assert.equal(await up(), "ECONNREFUSED", `it still answers: ${r.out}`); return { said: tail(r.out) }; });
     }
     // last: before the app was ever built the generated files its Java needs aren't there, and while it runs it holds the
@@ -57,7 +58,7 @@ export const running = {
       if (!s.names.includes("compile_java")) throw new NotPossible(`no compile_java: ${s.names.join(", ")}`);
       need(on, "an app that has been built"); const go = async () => { try { return (await s.raw("compile_java", {})).text; } catch (e) { return e.message; } };
       let t = await go(); if (!/compil/i.test(t)) t = await go(); // the first can outlast the call
-      assert.match(t, /success|compiled/i, t); assert.doesNotMatch(t, /failed/i, t); return { said: t.slice(0, 300) };
+      assert.match(t, /Compilation succe/i, t); assert.doesNotMatch(t, /failed/i, t); return { said: t.slice(0, 300) };
     });
   },
 };
@@ -95,7 +96,7 @@ export const sharing = {
     await check("save", async () => {
       const before = s.disk(); await w.documentation(T, N, "to be saved");
       const r = s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]);
-      assert.ok(s.disk().newest > before.newest, `not on disk: ${r.out}`); assert.ok(r.status === 0 || r.status === 2, r.out);
+      assert.ok(s.disk().newest > before.newest, `not on disk: ${r.out}`); assert.ok(r.status === 0 || r.status === 2, r.out); assert.match(r.out, /^(saved|not confirmed)\b/m, "the save script didn't say what it did");
       return { said: r.status === 0 ? r.out : `on disk; Studio Pro had already saved it: ${r.out}` };
     });
     const done = await check("commit", async () => {
@@ -117,14 +118,16 @@ export const sharing = {
       const no = (said) => ({ said, facts: { directCommit: false } });
       if (!s.names.includes("execute_handler")) return no(`no execute_handler in the connection's tools: ${s.names.join(", ")}`);
       await w.documentation(T, N, `direct ${Date.now()}`); await wait(8); const before = s.git("rev-parse", "HEAD");
-      const done = s.watch(); try {
-      let c; try { c = await s.raw("execute_handler", { name: "vc_commit", payload: { message: "Proof commit with no window" } }); } catch (e) { c = { error: true, text: e.message }; }
+      // a call that ran out of time says nothing about whether it can, so it isn't a "no"
+      const send = async (name, payload) => { try { return await s.raw("execute_handler", { name, payload }); } catch (e) { return { error: true, text: e.message }; } }, late = (x) => { if (x.error && /timed out|timeout|aborted/i.test(x.text)) throw new NotRun(`no answer in time: ${x.text}`); };
+      const watching = s.watch(); let n = 0; const boxed = () => (n ? ` (with ${n} Sign In box(es) declined by this test; a session would have been held up by it until someone answered)` : ""); try {
+      const c = await send("vc_commit", { message: "Proof commit with no window" }); n = watching(); late(c);
       const now = s.git("rev-parse", "HEAD");
       if (c.error || !/Committed successfully/i.test(c.text)) return no(`vc_commit: ${c.text} (${now === before ? "no commit was made" : "yet a commit was made"})`);
       assert.notEqual(now, before, `it said "${c.text}", but there is no commit`);
-      const p = await s.raw("execute_handler", { name: "vc_push", payload: {} }); if (p.error || !/Push succeeded/i.test(p.text)) return no(`committed, but vc_push: ${p.text}`);
-      assert.equal(onServer(s), now, `it said "${p.text}", but the server doesn't have it`); assert.ok(note(s, now), "Studio Pro's note is missing"); return { said: `${c.text} ${p.text}`, facts: { directCommit: true } };
-      } finally { done(); }
+      const again = s.watch(), p = await send("vc_push", {}); n += again(); late(p); if (p.error || !/Push succeeded/i.test(p.text)) return no(`committed, but vc_push: ${p.text}`);
+      assert.equal(onServer(s), now, `it said "${p.text}", but the server doesn't have it`); assert.ok(note(s, now), "Studio Pro's note is missing"); return { said: `${c.text} ${p.text}${boxed()}`, facts: { directCommit: true } };
+      } finally { watching(); }
     });
   },
 };

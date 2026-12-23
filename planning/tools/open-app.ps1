@@ -132,7 +132,8 @@ if ($ProveSideBySide) { if ($App -notlike 'throwaway-*') { Stop-OpenApp "-ProveS
 # the token file is named after $tokenApp: the same name rule as its reader (launch-core.ps1 Get-ModelAppNameProblem)
 if ($modelPort) { $bad = Get-ModelAppNameProblem $tokenApp; if ($bad) { Stop-OpenApp $bad } }
 $modelApp = if ($modelPort) { $tokenApp } else { '' }
-if ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
+if ($ProveSideBySide) { "side by side: trying it on Studio Pro $version, whether or not it is proven (-ProveSideBySide); the launch holds the version's launch lock and the port guard" }
+elseif ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
 else { "not side by side: Studio Pro $version refuses while another Studio Pro $version is open (they share one MCP port setting)" }
 
 # The machine checks the suite's launchers make (launch.mjs machineProblems): the app's MCP port already listening (a

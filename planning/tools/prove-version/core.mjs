@@ -10,6 +10,7 @@ import { VERSIONS } from "../../../plugins/mendix-agentic/lib/studio-pro-version
 
 export const RESULTS = ["pass", "fail", "not possible", "not run"];
 export class NotPossible extends Error {}   // throw with Studio Pro's own words
+export class Refused extends Error {}       // Studio Pro answered a call, and the answer was no (never a timeout or a lost connection)
 export class NotRun extends Error {}        // throw with why it couldn't be tried
 const short = (s, n = 1500) => { const t = String(s ?? "").trim(); return t.length > n ? `${t.slice(0, n)}...` : t; };
 
@@ -30,6 +31,8 @@ export async function runPart(part, ctx, now = () => new Date().toISOString()) {
       Object.assign(rec.facts, r.facts);
       return r.value ?? true;
     } catch (e) {
+      // Studio Pro gone in the middle: nothing was learnt about this check or the ones after it
+      if (ctx?.gone?.()) { put(id, "not run", `Studio Pro stopped during this: ${e.message}`, ms()); throw new Error("Studio Pro isn't running any more"); }
       put(id, e instanceof NotPossible ? "not possible" : e instanceof NotRun ? "not run" : "fail", e.message, ms());
       Object.assign(rec.facts, e.facts);
       return undefined;
@@ -53,16 +56,17 @@ export const settled = (p) => !!p?.finished && !p.error && Object.values(p.check
 // The row this run supports for studio-pro-versions.mjs: null for each fact it didn't learn, and what differs from the
 // row that's there. Suggestion only; a person puts it in.
 export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-update's own proof (it needs the Marketplace)" };
+// (an entry holds only for what it was written about: a fail whose words, or a fact whose value, match)
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
 export const EXPLAINED = {
-  "11.15.0": { directCommit: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" },
-  "11.17.0": { "nanoflows/there": "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). Its ticket is SPB-280" },
+  "11.15.0": { directCommit: { value: true, why: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" } },
+  "11.17.0": { "nanoflows/there": { match: /no App Explorer rows/, why: "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). Its ticket is SPB-280" } },
 };
 export const explain = (run) => {
-  const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => x.fact);
-  const failed = Object.values(run.parts).flatMap((p) => Object.entries(p.checks).filter(([, c]) => c.result === "fail").map(([k]) => `${p.id}/${k}`));
-  return [...d, ...failed].map((what) => ({ what, why: e[what] ?? null }));
+  const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));
+  const failed = Object.values(run.parts).flatMap((p) => Object.entries(p.checks).filter(([, c]) => c.result === "fail").map(([k, c]) => ({ what: `${p.id}/${k}`, why: e[`${p.id}/${k}`]?.match?.test(c.said) ? e[`${p.id}/${k}`].why : null })));
+  return [...d, ...failed];
 };
 export function suggestRow(run) {
   const facts = Object.assign({}, ...Object.values(run.parts).map((p) => p.facts));
@@ -76,8 +80,8 @@ export function suggestRow(run) {
 
 export function report(run) {
   const n = count(run), s = suggestRow(run), l = [];
-  l.push(`# Studio Pro ${run.version}: what works`, "", `Run ${run.started} on ${run.app}, suite commit ${run.commit}${run.finished ? "" : ". **Not finished**: run it again with --resume"}.`, "",
-    `${n.pass} pass, ${n.fail} fail, ${n["not possible"]} not possible, ${n["not run"]} not run.${run.broke ? ` **Broken on purpose: ${run.broke}.**` : ""}`, "");
+  l.push(`# Studio Pro ${run.version}: what works`, "", `Run ${run.started} on ${run.app}, suite commit ${run.commit}${run.finished ? "" : ". **Not finished**: the parts marked not run are still to do (--resume, or --parts)"}.`, "",
+    `${n.pass} pass, ${n.fail} fail, ${n["not possible"]} not possible, ${n["not run"]} not run.${run.broke ? ` **Broken on purpose: ${run.broke}. ${run.noticed ? "The run noticed." : "THE RUN DIDN'T NOTICE."}**` : ""}`, "");
   for (const p of Object.values(run.parts)) {
     l.push(`## ${p.title}`, "", "| Check | Result | What Studio Pro said |", "|---|---|---|");
     for (const c of Object.values(p.checks)) l.push(`| ${c.what} | ${c.result === "pass" ? "pass" : `**${c.result}**`} | ${c.said.replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400)} |`);
