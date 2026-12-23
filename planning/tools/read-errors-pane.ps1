@@ -6,18 +6,25 @@
 param([Parameter(Mandatory)][string]$Mpr, [string]$Shot, [int]$WaitSeconds = 180)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\..\plugins\mendix-agentic\skills\autonomous\scripts\ui.ps1')
-$out = [ordered]@{ settled = $false; errors = $null; counts = @(); rows = @(); busy = @(); shot = $null }
+if ($Shot -and (Test-Path -LiteralPath $Shot)) { Remove-Item -LiteralPath $Shot }   # an older run's picture must not pass for this one's
+$out = [ordered]@{ settled = $false; checked = $false; errors = $null; counts = @(); rows = @(); busy = @(); shot = $null }
 try {
   $p = Get-MprStudioPro $Mpr
   $w = $AE::FromHandle($p.MainWindowHandle)
   $until = (Get-Date).AddSeconds($WaitSeconds)
-  $tab = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::TabItem) (Cond $AE::NameProperty 'Errors')) 'the Errors tab' -First
-  if (-not $tab) { throw 'no Errors tab in the window' }
+  # a bigger app answers on its connection before its panes are drawn
+  do { $tab = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::TabItem) (Cond $AE::NameProperty 'Errors')) 'the Errors tab' -First; if (-not $tab) { Start-Sleep -Seconds 2 } } until ($tab -or (Get-Date) -gt $until)
+  if (-not $tab) { throw "no Errors tab in the window after $WaitSeconds s" }
   Click-At $p $tab
-  $last = $null; $same = 0
+  # ask for a check, so a count read before the first one has run can't pass for a result
+  $go = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::Button) (Cond $AE::NameProperty 'Check now')) 'Check now' -First
+  if ($go) { Click-At $p $go; $out.checked = $true }
+  $last = $null; $same = 0; $clicks = 1
   do {
     Start-Sleep -Seconds 3
-    $out.counts = @(Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'the count buttons' { (Read-Uia $_ Name) -match '^\s*\d+ (Error|Deprecation|Warning)s?\s*$' } | ForEach-Object { (Read-Uia $_ Name).Trim() })
+    # Best Practice Recommender can open itself over the pane once its first look finishes: go back to Errors
+    if (-not $out.counts.Count -and $last -ne $null -and $clicks -lt 5) { Click-At $p $tab; $clicks++; Start-Sleep -Seconds 1 }
+    $out.counts = @(Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'the count buttons' { (Read-Uia $_ Name) -match '^\s*\d[\d.,]* (Error|Deprecation|Warning)s?\s*$' } | ForEach-Object { "$(Read-Uia $_ Name)".Trim() } | Where-Object { $_ })
     $out.busy = @(Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the status texts' { (Read-Uia $_ Name) -match '^(Checking|Synchroni[sz]ing|Resolving|Downloading|Updating)\b' } | ForEach-Object { Read-Uia $_ Name })
     $now = $out.counts -join ','
     if ($now -and $now -eq $last -and -not $out.busy.Count) { $same++ } else { $same = 0 }
@@ -27,11 +34,11 @@ try {
   $e = @($out.counts | Where-Object { $_ -match 'Error' })[0]; if ($e) { $out.errors = [int]($e -replace '\D') }
   $out.rows = @(Find-Uia $w $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the rows' { (Read-Uia $_ Name) -like '*ProblemViewModel*' } | ForEach-Object {
     (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) "a row's cells" | ForEach-Object { (Read-Uia $_ Name) -replace '\s+', ' ' }) -join ' | ') })
-  if ($Shot -and (Get-ForegroundPid) -eq $p.Id) {
+  if ($Shot -and (Get-ForegroundPid) -eq $p.Id) { try {
     Add-Type -AssemblyName System.Drawing
     $r = Read-Uia $w BoundingRectangle
     $bmp = New-Object System.Drawing.Bitmap ([int]$r.Width), ([int]$r.Height); $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.CopyFromScreen([int]$r.X, [int]$r.Y, 0, 0, $bmp.Size); $bmp.Save($Shot, [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose(); $out.shot = Split-Path -Leaf $Shot
-  }
-} finally { if ($global:AgenticUiInputLock) { Exit-InputLock $global:AgenticUiInputLock } }
+  } catch { $out.shot = "not taken: $($_.Exception.Message)" } }
+} finally { Exit-UiInputLock }
 $out | ConvertTo-Json -Compress -Depth 4

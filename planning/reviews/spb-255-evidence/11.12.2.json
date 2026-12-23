@@ -1,6 +1,6 @@
 {
  "version": "11.12.2",
- "openSeconds": 85,
+ "openSeconds": 146,
  "tools": [
   "glob",
   "install_marketplace_module",
@@ -34,6 +34,21 @@
   "Pages$Page": "MyFirstModule.Order_Page",
   "Microflows$Microflow": "MyFirstModule.UT_SUB_Number_Double_Doubles"
  },
- "clean": false,
+ "clean": true,
+ "pane": {
+  "settled": true,
+  "errors": 0,
+  "counts": [
+   "0 Errors",
+   "1 Deprecation",
+   "26 Warnings"
+  ],
+  "rows": [
+   "13 | CW0700 | CW0700 | The old string behavior is deprecated and will be removed in Mendix 12. Enable 'Use new string behavior' in the runtime settings to use the recommended null handling. | Runtime settings | Settings | -"
+  ],
+  "busy": [],
+  "shot": "11.12.2-errors-pane.png"
+ },
+ "javaErrors": [],
  "closed": true
 }

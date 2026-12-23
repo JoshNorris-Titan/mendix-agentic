@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-256 Project Manager: one test for a Studio Pro version</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>One command says what works on a Studio Pro version</h1><div class="tag">SPB-256 · Feature, behind the scenes · Project Manager · third step of SPB-253</div>
+
+<section><h2>What it's like today</h2>
+<p>Claude is fully trusted on four Studio Pro versions. On the other twelve installed here it stays careful, with some jobs switched off, because nobody has tried them. Finding out means running many small tests, one topic at a time, with someone reading each result. Mendix brings out a new version about once a month, so that never ends.</p></section>
+
+<section><h2>What will be different</h2>
+<p>You or Claude name a version, and one command tries the jobs Claude does in a real project on that version's own test app. At the end there is a plain list: this works, this doesn't, this can't be done here, with what Studio Pro said. It also suggests what Claude should be allowed to do on that version.</p>
+<p>Your projects don't change with this step. It gives the answers; the steps after it use them to switch things on, version by version.</p>
+<p><b>What changed since the plan:</b></p>
+<ul>
+<li><b>Two rounds.</b> The plan builds every test before trying any new version. I would build the everyday jobs first and check them on the four trusted versions. Then I'd add the rarer ones, such as merge conflicts and running two apps at once. Mistakes in the test itself show up sooner that way.</li>
+<li><b>Hands-off tickets become their own ticket.</b> See question 1.</li>
+</ul></section>
+
+<section><h2>Done means</h2>
+<ol class="plan">
+<li>One command tests a version from start to finish and leaves a list of what works, what doesn't and what can't be done.</li>
+<li>The list covers looking at and changing an app, who can see what, finding errors, running the app and its tests, saving, sharing work with the team and handling a clash between two people's changes, and opening two apps at once.</li>
+<li>A test that couldn't run is never counted as working.</li>
+<li>On the four trusted versions, it agrees with what we already know. Any difference is explained before a new version is tried.</li>
+<li>When something is broken on purpose, the test says so.</li>
+<li>A run that stops part way can pick up where it left off, and one part can be run alone.</li>
+<li>It refuses to touch a real project, and leaves the test app as it found it.</li>
+</ol></section>
+
+<section><h2>1. Where should the hands-off ticket test go?</h2>
+<p>This is Claude taking a whole ticket from plan to finish with nobody watching. It is the longest test by far, and it uses up Claude usage each time. Hands-off work stays off on a version until it passes.</p>
+<label><input type="radio" name="q1" value="Its own ticket, right after this one" checked> Its own ticket, right after this one <i>(recommended: the everyday answers for the other twelve versions come sooner, and nothing is switched on without it)</i></label>
+<label><input type="radio" name="q1" value="Include it in this ticket"> Include it in this ticket</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. When may the tests use this box's mouse and keyboard?</h2>
+<p>A few jobs, such as sharing work and settling a clash, only work by clicking in Studio Pro's windows. While those run, nobody else can use the screen, and other Claude sessions here that need it have to wait.</p>
+<label><input type="radio" name="q2" value="Any time, with the clicking parts grouped together" checked> Any time, with the clicking parts grouped together <i>(recommended: the box is only tied up for one stretch per version, and the rest runs in the background)</i></label>
+<label><input type="radio" name="q2" value="Only when I say so; run everything else in the meantime"> Only when I say so; run everything else in the meantime</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" aria-label="Anything else" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok" role="status"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector('input[name='+n+']:checked').value;
+const t='SPB-256 Project Manager: approved with these answers\n1. Hands-off ticket test: '+g('q1')+'\n2. Using the mouse and keyboard: '+g('q2')+'\nNotes: '+(document.getElementById('notes').value||'-');
+const ok=document.getElementById('ok');
+try{await navigator.clipboard.writeText(t);ok.textContent='Copied'}catch(e){
+const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+const done=document.execCommand('copy');a.remove();ok.textContent=done?'Copied':t}};
+</script></body></html>

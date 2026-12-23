@@ -1,0 +1,44 @@
+{
+ "version": "11.15.0",
+ "app": "ameristar-1115-proof",
+ "openSeconds": 132,
+ "tools": [
+  "execute_handler",
+  "glob",
+  "list_modules",
+  "ped_check_errors",
+  "ped_create_document",
+  "ped_create_module",
+  "ped_find_document",
+  "ped_get_schema",
+  "ped_list_folder",
+  "ped_read_document",
+  "ped_update_document",
+  "pg_patch_page",
+  "pg_read_page",
+  "query_handlers",
+  "read_file",
+  "write_file"
+ ],
+ "checks": {},
+ "clean": true,
+ "pane": {
+  "settled": true,
+  "errors": 0,
+  "counts": [
+   "0 Errors",
+   "0 Deprecations",
+   "144 Warnings"
+  ],
+  "rows": [
+   "1 | CW0055 | CW0055 | No 'On click' action specified. | Action button 'btnSendBack' | Page 'Order_InitialExam_Details' | Main",
+   "2 | CE0635 | CE0635 | Widgets used in a building block should not contain references to other documents | Nanoflow of feedback 'feedback1' | Building block 'FeedbackWidget' | FeedbackModule",
+   "3 | CW0263 | CW0263 | Empty caption template. [English, United States] | Property 'Caption template' of text 'hdrAction' | Page 'Order_MyOrders_Overview' | Main",
+   "4 | CW0263 | CW0263 | Empty caption template. [English, United States] | Property 'Caption template' of text 'hdrAction' | Page 'InitialExam_Overview' | Main"
+  ],
+  "busy": [],
+  "shot": "ameristar-1115-proof-errors-pane.png"
+ },
+ "javaErrors": [],
+ "closed": true
+}

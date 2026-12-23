@@ -2,7 +2,7 @@
 id: SPB-255
 title: Install the 12 missing Studio Pro versions and make a test app for each
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: SPB-253
 estimate: M
@@ -21,10 +21,10 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
 
 ## Acceptance criteria
 
-- [ ] 11.12.3, .4, .5, .7, .8, .9, 11.13.0, 11.14.0, 11.16.0, 11.16.1, 11.17.1 and 11.18.0 are installed on studio-box-2, and the four versions already there still open their apps.
+- [x] 11.12.3, .4, .5, .7, .8, .9, 11.13.0, 11.14.0, 11.16.0, 11.16.1, 11.17.1 and 11.18.0 are installed on studio-box-2, and the four versions already there still open their apps.
 - [x] A base test app saved in 11.12.2 holds what the proofs need: a module to write in, entities with access rules, a page, a layout, a queue, unit tests, a private constant, and two user roles.
 - [x] One command makes the test app for a version: copy the base, convert it with that version's `mx convert`, give it its own local bare remote with `refs/notes/mx_metadata`, its own ports and an `apps.json` entry.
-- [ ] Each version opens its test app with no Java errors (CE6208, CE9803) and answers on its connection.
+- [x] Each version opens its test app with no Java errors (CE6208, CE9803) and answers on its connection.
 
 ## Notes
 
@@ -48,3 +48,11 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
 - **Remade with unit tests, 2026-12-22.** Josh approved downloading Unit Testing (Marketplace 390, 10.0.8, needs 10.21) with this machine's Marketplace token. The base got it with `mx module-import`, `mx update-widgets` (26 CE0463) and `mx rename-design-properties` (CE6087), then `UT_SUB_Number_Double_Doubles`. All 16 apps were made again from it: 0 errors by `mx check`, and each opened, answered, checked clean and closed. The unit test hasn't been run yet; that needs the app running (SPB-256).
   - **11.12.2 wouldn't open the base while the import was uncommitted** ("Saving the original project file failed", in WriteBaseFile); committed, it opened. Seen twice; the cause isn't traced.
   - The first error check after opening can answer "checking is taking longer than usual", or not answer in 60 s on 11.12.2. The script waits and asks again (SPB-256 needs the same).
+- **Java check and older apps, 2026-12-23 (studio-box-2).** `smoke-version-app.mjs --pane` with the new `read-errors-pane.ps1` reads Studio Pro's own Errors pane, which covers App Settings. Results and pictures in `planning/reviews/spb-255-evidence/`.
+  - AC4: 11.12.2 to 11.12.9, 11.13.0 and 11.14.0 each opened, answered and showed 0 errors, so no CE6208 or CE9803. 11.15.0 and up were clean through the connection on 2026-12-22. Every version's saved Java 21 path is installed; 11.14.0 has no Java 25 path set (noted on SPB-260).
+  - Control: with 11.12.3's Java path pointed at a folder that doesn't exist, the reader reported CE6208 (`control-wrong-java-11.12.3.json`); put back, 0 errors.
+  - AC1: all 12 are in `C:\Program Files\Mendix` and opened. The older four opened apps they had: 11.12.2 a copy of WebCoQuote (0 errors; copy deleted), 11.12.6 `throwaway` (0), 11.15.0 `ameristar-1115-proof` (0), 11.17.0 `ameristar-1117` (1: CE7159, a private value with no value in that copy, seen since SPB-216; not Java).
+  - 11.12.2 showed a "Crash Report" box on the WebCoQuote copy though nothing in its log says it crashed. Closed without sending; cause not traced. `close-app.ps1` refuses while it shows. Best Practice Recommender can also open itself over the Errors pane; the reader goes back.
+  - Reviewed by a fresh subagent: 3 important, 6 minor, all fixed (chiefly: clean without the error rows read, a count read before a check ran, closing an app this run didn't open). The nine other versions and the 11.12.2, 11.12.6 and 11.15.0 apps were read before those fixes; each already showed its warnings, so a check had run.
+  - The review's fixes were run live on 11.12.3 and `ameristar-1117`; the refusal to close an app this run didn't open was not tried.
+  - Close-out 2026-12-23: no new tickets, none cancelled; SPB-256 to `ready`; notes added to SPB-256 and SPB-260.

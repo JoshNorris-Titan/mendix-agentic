@@ -3,13 +3,13 @@
 //     that went through here can make the change: when Josh declines, that command never starts and its key is never used.
 //     A command this guard doesn't recognise (a variable for the path, part of a longer one, another tool) has no key. That
 //     stops mistakes, not a program written to get round it (lib/portal.mjs, top).
-//   * Josh is asked in Claude Code's own permission box, which shows the change as it was planned, when it changes
-//     Production or the whole company, destroys data or changes people's access. The box comes up in every permission
-//     mode, also where the project allows all shell commands, and Claude can't answer it (tried on Claude Code 2.1.356:
-//     default, acceptEdits, auto and bypassPermissions). Where nobody can answer (claude -p), it is refused.
-//   * Any other planned change runs without the box in a session Josh is in; in one started by a program it asks too.
-//     (A hook's rewritten command is used with no decision too: tried the same way.)
-//   * Refused: in a hands-off run (MENDIX_AUTONOMOUS_RUN), from a subagent, for another workspace than the session's,
+//   * A change to Production or the whole company, one that destroys data and one to people's access waits for a yes Josh
+//     types (lib/portal-yes.mjs, SPB-279). Until then it is refused, and the change as it was planned is shown to him with
+//     the words to type. Claude Code's permission box is not relied on: on 2.1.357 a restore this guard had answered "ask"
+//     for ran without him.
+//   * Any command that holds the words of a yes is refused: it could send them into this session (claude -p --resume).
+//   * Any other planned change runs in a session Josh is in. (A hook's rewritten command is used with no decision: tried.)
+//   * Refused: in a hands-off run (MENDIX_AUTONOMOUS_RUN), in a session a program started (claude -p), from a subagent, for another workspace than the session's,
 //     with anything after the code, and for a plan that is unknown, used, edited or over two hours old.
 import path from "node:path";
 import os from "node:os";
@@ -22,13 +22,18 @@ const cmd = String(event.tool_input?.command ?? "");
 const Q = "`";
 const SCRIPT = String.raw`portal-access[\\/]+scripts[\\/]+portal\.mjs`;
 const HEAD = String.raw`^\s*(?:(?:cd|Set-Location)\s+("[^"$${Q}]+"|'[^']+'|[^\s;&|"'$${Q}]+)\s*(?:&&|;)\s*)?(?:&\s*)?node(?:\.exe)?\s+(?:"[^"$${Q}]*${SCRIPT}"|'[^']*${SCRIPT}'|[^\s"'$${Q};&|]*${SCRIPT})\s+run\b`;
-if (!new RegExp(HEAD, "i").test(cmd)) process.exit(0);
+const mine = new RegExp(HEAD, "i").test(cmd);
+if (!mine && !/yes/i.test(cmd)) process.exit(0);
+const { holdsYes, shown, takeYes, typedIn, words } = await import("../lib/portal-yes.mjs");
+if (!mine && !holdsYes(cmd)) process.exit(0);
 
 const { findWorkspace } = await import("../lib/settings.mjs");
 const { giveKey, readPlan, samePlace } = await import("../lib/portal.mjs");
 const answer = (o) => { reply({ hookSpecificOutput: { hookEventName: "PreToolUse", ...o } }); process.exit(0); };
 const deny = (m) => answer({ permissionDecision: "deny", permissionDecisionReason: `BLOCKED: ${m}` });
+if (holdsYes(cmd)) deny("this command holds the words of a yes to a Mendix Portal change. Only Josh types those, himself. Leave them out.");
 if (process.env.MENDIX_AUTONOMOUS_RUN) deny("a hands-off run only looks at the Mendix Portal; it never changes it.");
+if (!typedIn()) deny("this session was started by a program, so Josh can't say yes in it. He changes the Portal from a session he types in.");
 if (event.agent_id) deny("a subagent doesn't change anything in the Mendix Portal; the main session does.");
 const m = cmd.match(new RegExp(HEAD + String.raw`\s+([0-9a-f]{12})\s*$`, "i"));
 if (!m) deny("a Portal change runs as its own command, with nothing else in it: node \"<portal.mjs>\" run <code>.");
@@ -42,8 +47,12 @@ if (session && samePlace(session) !== samePlace(ws)) deny(`this session is in ${
 const code = m[2].toLowerCase();
 let plan;
 try { plan = readPlan(ws, code); } catch (e) { deny(e.message); }
-const updatedInput = { ...event.tool_input, command: `${cmd.trimEnd()} ${giveKey(ws, code)}` };
-const attended = /^(?!sdk)./i.test(process.env.CLAUDE_CODE_ENTRYPOINT || "") && event.permission_mode !== "dontAsk";
-if (!plan.why && attended) answer({ updatedInput });
-answer({ permissionDecision: "ask", updatedInput, permissionDecisionReason: [`Mendix Portal: ${plan.title}`, `Where: ${plan.where}`, ...plan.says.map((s) => `- ${s}`),
-  plan.why ? `Your yes is needed because ${plan.why}.` : "Asked because this session wasn't started by you at the keyboard."].join("\n") });
+if (plan.why && !takeYes(event.session_id, code)) {
+  if (!shown(event.session_id, code)) deny("Claude Code didn't say which session this is, so Josh's yes can't be tied to it.");
+  const change = [`Mendix Portal: ${plan.title}`, `Where: ${plan.where}`, ...plan.says.map((s) => `- ${s}`), `Your yes is needed because ${plan.why}.`].join("\n");
+  // not lib.mjs's reply(): waiting for a yes isn't a refusal to log
+  process.stdout.write(JSON.stringify({ systemMessage: `${change}\nTo go ahead, type this once Claude has stopped: ${words(code)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
+    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes. If he sent it while you were still working, it didn't count: ask him to send it once more.\n${change}` } }));
+  process.exit(0);
+}
+answer({ updatedInput: { ...event.tool_input, command: `${cmd.trimEnd()} ${giveKey(ws, code)}` } });

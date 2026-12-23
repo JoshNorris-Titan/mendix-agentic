@@ -1,6 +1,6 @@
 ---
 name: cloud-backups
-description: Handle the backups of a mendix-agentic app on Mendix Cloud with Josh's saved token - list them, make one, download one to a folder outside every repository, restore one (also from another environment of the same app), delete one, or empty an environment. A restore, an emptying and a delete always wait for Josh's yes in a permission box, and a restore or emptying first makes a fresh backup as the way back. Use when Josh says "back up Acceptance", "make a backup", "what backups are there", "download last night's backup", "restore yesterday's backup", "put Production's data in Development", "undo the restore", "delete that backup", or "empty Development". Not for putting a previous build back (cloud-deploy), and not for a local database.
+description: Handle the backups of a mendix-agentic app on Mendix Cloud with Josh's saved token - list them, make one, download one to a folder outside every repository, restore one (also from another environment of the same app), delete one, or empty an environment. A restore, an emptying and a delete always wait for a yes Josh types, and a restore or emptying first makes a fresh backup as the way back. Use when Josh says "back up Acceptance", "make a backup", "what backups are there", "download last night's backup", "restore yesterday's backup", "put Production's data in Development", "undo the restore", "delete that backup", or "empty Development". Not for putting a previous build back (cloud-deploy), and not for a local database.
 ---
 
 # Backups
@@ -23,7 +23,7 @@ Take the number (`snapshot_id`) from here; never guess which one he means when t
 <portal> plan backup-make --env <Environment> [--comment "<why>"]
 ```
 
-The app keeps running. The comment is seen by everyone in the Portal: say what it is for, neutrally, and don't name the tooling. Production asks in the box.
+The app keeps running. The comment is seen by everyone in the Portal: say what it is for, neutrally, and don't name the tooling. Production waits for the yes he types (`portal-access`, rule 4).
 
 ## Download one
 
@@ -45,7 +45,7 @@ unless he asks. Production asks each time, because it is real people's data.
 2. **Production's data into another environment:** first read the project's own rules (`docs/environments.md`, its `CLAUDE.md`). If they forbid real
    data there, say so and stop; they win. Otherwise say plainly that real people's data goes there. The app then stays stopped: its scheduled jobs could email real people. A backup of an environment that got
    Production's data earlier holds it too; Claude can't see that from the list, so ask when it may be so.
-3. The box always comes up. His yes covers the fresh backup, the stop, the restore and the start.
+3. It always waits for the yes he types (`portal-access`, rule 4). That one yes covers the fresh backup, the stop, the restore and the start.
 4. **Left stopped:** ask him whether to start it, and say what would run. On his yes, `cloud-deploy` with the build that is there now starts it.
 
 A backup goes only into the same app. Uploading a file, or another app's backup, is Josh's to do in the Portal. A free app can't be restored from here.
@@ -64,7 +64,7 @@ It says whether the data was touched, whether the app is up, and the way back. T
 
 - **"wasn't touched":** nothing is lost. Say whether the app is running.
 - **"half replaced", "isn't known":** the app is stopped. Don't start it, and don't send anything again. Look first: `<portal> read restore --env <Environment> --restore <number>` with the number it printed (also in `<portal> last`).
-- **The way back** is the fresh backup it names. Going back is a restore like any other: ask, plan, box.
+- **The way back** is the fresh backup it names. Going back is a restore like any other: ask, plan, his typed yes.
 - **Cut off:** `<portal> last` shows how far it got and the fresh backup's number, `<portal> read environments` how things are. Never repeat a step from memory.
 
 ## Checks
