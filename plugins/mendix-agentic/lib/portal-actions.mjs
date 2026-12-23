@@ -94,6 +94,7 @@ export const ACTIONS = {
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
+  "restore": read("How a restore is going", "env", "deploy2:/apps/{app}/environments/{envId}/restores/{restore}", { args: { restore: { pattern: SNAPSHOT, required: true } } }),
   "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => (v.offset === undefined ? {} : { limit: 100, offset: v.offset }) }),
   ...COMPANY_READS,   // the Catalog, project categories and the audit log
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
