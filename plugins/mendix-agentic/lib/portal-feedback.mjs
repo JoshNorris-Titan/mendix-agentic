@@ -27,16 +27,19 @@ export const STORY = /^[A-Za-z0-9][\w-]{0,40}$/;
 export const LEVELS = ["Active", "NextSprint", "InRefinement", "Backlog"], TYPES = ["Bug", "Feature"];
 
 // ---- text somebody else wrote ----
-// the last part is a word, and not the end of a file's name: 5@12.50, mermaid@10.2.1 and icon@2x.png aren't addresses
-const FILE_END = "(?:png|jpe?g|gif|svg|webp|bmp|ico|pdf|docx?|xlsx?|pptx?|csv|txt|json|xml|html?|s?css|m?jsx?|tsx?|mpr|mpk)(?![\\p{L}\\p{N}])", LOCAL = "[^\\s<>()[\\]\"',;:@＠|/?&=#]{1,64}";
-const MAIL = new RegExp(`${LOCAL}(?:'${LOCAL}){0,3}(?:[@＠]|%(?:25)*40)[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.(?!${FILE_END})(?:xn--[\\p{L}\\p{N}-]+|\\p{L}{2,})(?![\\p{L}\\p{N}])`, "giu");
+// the last part starts as a word (digits stuck to it go along), and isn't the end of a file's name: 5@12.50, mermaid@10.2.1 and icon@2x.png aren't addresses
+const FILE_END = "(?:png|jpe?g|gif|svg|webp|bmp|ico|pdf|docx?|xlsx?|pptx?|csv|txt|json|xml|html?|s?css|mp[34]|woff2?|m?jsx?|tsx?|mpr|mpk)(?![\\p{L}\\p{N}])", LOCAL = "[^\\s<>()[\\]\"',;:@＠|/?&=#]{1,64}";
+const MAIL = new RegExp(`${LOCAL}(?:'${LOCAL}){0,3}(?:[@＠]|%(?:25)*40)[\\p{L}\\p{M}\\p{N}-]+(?:\\.[\\p{L}\\p{M}\\p{N}-]+)*\\.(?!${FILE_END})(?:xn--[\\p{L}\\p{N}-]+|\\p{L}[\\p{L}\\p{M}]+[\\p{L}\\p{M}\\p{N}]*)`, "giu");
 /** Without what can't be seen on a screen: control characters, and the ones that hide or turn text around. */
 export const clean = (s) => String(s ?? "").replace(/\r\n?|[\u2028\u2029]/g, "\n").replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === "\n" || c === "\t" ? c : "")).trim();
 export const oneLine = (s, max = 200) => { const x = clean(s).replace(/\s+/g, " "); return x.length > max ? `${x.slice(0, max)}...` : x; };
 const MARK = "(e-mail)";
 export const noMail = (s) => clean(s).replace(MAIL, MARK);
-// "the key is missing" says nothing secret; "the key is hunter2" does. Only these words stay, and only as a whole word.
-const NOT_SECRET = /(\b[\w-]*(?:password|passwd|pwd|secret|token|authorization|key)["']?\s+i)(s\s+(?:not|never|missing|required|needed|wrong|incorrect|correct|invalid|expired|empty|blank|unknown|always|still|too)[.,!?)]*(?=\s|$))/gi;
+// "the key is missing" says nothing secret; "the key is hunter2" does. Only these words stay, and only where the sentence ends there
+// or goes on with an ordinary word: "correct horse battery" may be the secret itself.
+const SAFE = "not|never|missing|required|needed|wrong|incorrect|correct|invalid|expired|empty|blank|unknown|always|still|too", CLOSE = "[)\\]\"'\\u201d\\u2019\\u00bb]*";
+const ORDINARY = `${SAFE}|an?|the|and|or|but|when|if|after|before|because|for|in|on|at|by|from|to|with|of|is|as|so|then|that|this|it|i|we|you|they|my|our|your|there|here|again|now|yet|anymore|while|since|until|even|although|though|please|working|accepted|allowed|shown|sent|saved|valid|set|found|recogni[sz]ed|stored|reset|changed|updated|used|being|able|available|visible|long|short|old|weak`;
+const NOT_SECRET = new RegExp(`(\\b[\\w-]*(?:password|passwd|pwd|secret|token|authorization|key)["']?\\s+i)(s\\s+(?:${SAFE}))(?=${CLOSE}(?:[.!?;\\u2026][.!?;\\u2026)\\]"'\\u201d\\u2019\\u00bb]*(?:\\s|$)|[:,]?${CLOSE}(?:\\s*$|[^\\S\\n]*\\n|\\s+(?:${ORDINARY})(?![\\p{L}\\p{N}_-]))))`, "giu");
 /** `bare` for prose. */
 export const noSecrets = (s) => bare(String(s ?? "").replace(/\uE000/g, "").replace(NOT_SECRET, "$1\uE000$2")).replace(/\uE000/g, "");
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
@@ -44,16 +47,18 @@ const flat = (c) => c.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 /**
  * What an app user wrote, without e-mail addresses and the name they are known by: the whole name, also written as joe.sudlow or
  * JoeSudlow, and each part of three letters or more, whatever the capitals, accents, apostrophes and hyphens. For a name that is an
- * e-mail address, the parts before the @. Without a name, or with one of a single word (a login), the parts of `mail` too. In a web address the host stays as it is: the app's own name may be a part of someone's.
+ * e-mail address, the parts before the @. Without a name, or with one of a single word (a login), the parts of `mail` too, but not the words of a shared mailbox. In a web address the host stays as it is: the app's own name may be a part of someone's.
  * Nicknames, initials, shorter parts, other people's names and an e-mail address in words ("joe at x dot test") stay.
  */
 export function noPeople(s, name, mail) {
-  const one = !/\S\s+\S/.test(clean(name)), find = namePattern(name, ...(one ? [clean(mail).replace(/[+@＠].*$/s, "").replace(/\d+/g, " ")] : [])), plainPart = (x) => noMail(x.normalize("NFC")).split(MARK).map((y) => hideNames(y, find)).join(MARK);
+  const one = !/\S\s+\S/.test(clean(name)), find = one ? namePattern(...[name, clean(mail).replace(/[+@＠].*$/s, "").replace(/\d+/g, " ")].map((x) => clean(x).replace(/[@＠].*$/s, "").replace(SHARED, " "))) : namePattern(name), plainPart = (x) => noMail(x.normalize("NFC")).split(MARK).map((y) => hideNames(y, find)).join(MARK);
   const keep = (x) => x.match(/^\s*/)[0] + plainPart(x) + (x.trim() ? x.match(/\s*$/)[0] : "");
   const inAddress = (x) => { let d = x; try { d = decodeURIComponent(x); } catch { /* not encoded */ } d = d.normalize("NFC"); const h = plainPart(d); return h === d ? x : h.replace(/\s/g, "%20"); };
   const address = (x) => { const [, scheme, host, rest] = x.match(/^(\w+:\/\/)([^/?#]*)(.*)$/s); return scheme + host.replace(/^.*@/, "(hidden)@") + rest.split(/([/?&=#;]+)/).map((y, i) => (i % 2 || !y ? y : inAddress(y))).join(""); };
   return String(s ?? "").split(/(https?:\/\/[^\s<>"]+)/i).map((x, i) => (i % 2 ? address(x) : keep(x))).join("");
 }
+// a login or mailbox that is a job and not a person: its words are ordinary ones in a text
+const SHARED = /(?<!\p{L})(?:support|admin|administrator|info|test|tester|user|orders?|desk|help|help[-_.]?desk|service[-_.]?desk|(?:customer[-_.]?)?services?|sales|office|team|contact|e?mail|billing|accounting|finance|invoices?|marketing|hello|webmaster|postmaster|shop|reception|feedback|(?:do[-_.]?)?not?[-_.]?reply)(?!\p{L})/giu;
 function namePattern(...names) {
   const found = names.flatMap(nameForms);
   return found.length ? new RegExp(found.map((w) => (NO_SPACES.test(w) ? w : `(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`)).join("|"), "gu") : null;
@@ -209,7 +214,14 @@ const hash = (s) => crypto.createHash("sha256").update(String(s ?? "")).digest("
 const solid = (s) => clean(s).replace(/\s+/g, "");
 // how a text reads beside another: "same", "breaks" (only line breaks and runs of spaces differ) or "other"
 const lines = (s) => clean(String(s ?? "").normalize("NFC")).split("\n").map((l) => l.trimEnd()).join("\n");
-const reads = (a, b) => (lines(a) === lines(b) ? "same" : tidy(a) === tidy(b) ? "breaks" : "other");
+// `b` is `a`, though a line break right after . ! ? or : may have come back as nothing: only there does that join no words
+const joined = (a, b) => {
+  const now = tidy(b); let at = 0;
+  for (const [i, p] of clean(a).split(/(?<=[.!?:])[^\S\n]*\n\s*/).map(tidy).entries()) { if (i && now[at] === " ") at++; if (!now.startsWith(p, at)) return false; at += p.length; }
+  return at === now.length;
+};
+/** How the text that is wanted (a) reads beside the one that is there (b). */
+const reads = (a, b) => (lines(a) === lines(b) ? "same" : tidy(a) === tidy(b) || joined(a, b) ? "breaks" : "other");
 /** What a text on the board has that its plain form doesn't show. */
 export function extras(html) {
   const h = String(html ?? ""), out = [], count = (re, one, many) => { const n = (h.match(re) ?? []).length; if (n) out.push(n === 1 ? `1 ${one}` : `${n} ${many}`); };
@@ -238,27 +250,34 @@ const same = (a, b) => is(tidy(a), tidy(b));
 // ---- one request, then a look ----
 // A plain no from Mendix: nothing changed. A lost answer: `check` is told, and what it sees decides where it can. `before` looks at
 // how it is just before sending, so what is new can be told from what was there.
-async function sendAndLook(t, doing, send, check, before = async () => null) {
+// `adding` is what is added: { app, kind, on, titles }. It goes in the change log as `unclear` before sending, and again afterwards with
+// only the titles that may still arrive (`check` gives those), so a run that broke off leaves them all.
+async function sendAndLook(t, doing, send, check, before = async () => null, adding = null) {
+  const mark = (titles, result) => { if (adding) t.note({ step: "What is added", result, unclear: { ...adding, titles } }); };
   const say = (ok, line) => ({ ok, line: noMail(line) });
   let lost = null, answer = null, was = null;
-  try { was = await before(); await t.step(doing, async () => { try { answer = await send(); } catch (e) { if (!unsure(e)) throw e; lost = e.message; } }); }
-  catch (e) { return say(false, `${e.message}. Nothing was changed.`); }
-  try { const r = await t.step("Check", () => check(answer, was, lost)); return say(r.ok, r.line); }
-  catch (e) { return say(false, `${lost ? `${lost}. It isn't known whether it happened, and it may still arrive: ` : "Mendix took it, but it couldn't be seen: "}${e.message}. Look before trying again.`); }
+  try { was = await before(); mark(adding?.titles, "started"); await t.step(doing, async () => { try { answer = await send(); } catch (e) { if (!unsure(e)) throw e; lost = e.message; } }); }
+  catch (e) { mark([], "done"); return say(false, `${e.message}. Nothing was changed.`); }
+  try { const r = await t.step("Check", () => check(answer, was, lost)); mark(r.unclear ?? [], "done"); return say(r.ok, r.line); }
+  catch (e) { mark(adding?.titles, "done"); return say(false, `${lost ? `${lost}. It isn't known whether it happened, and it may still arrive: ` : "Mendix took it, but it couldn't be seen: "}${e.message}. Look before trying again.`); }
 }
 // What Mendix said about each thing that was added. `clear`: it said yes with an ID, or no, about every one of them.
 function answered(answer, key, count) {
   const all = Array.isArray(answer?.items) ? answer.items : [], bad = all.filter((x) => x?.code >= 400), good = all.filter((x) => !(x?.code >= 400) && (x?.[key]?.storyId || x?.[key]?.uuid));
-  return { good, bad: bad.map((x) => oneLine(x.reason) || `code ${x.code}`), clear: all.length === count && good.length + bad.length === count };
+  const no = (i) => all.length === count && all[i]?.code >= 400;   // the answers come in the order that was sent
+  return { no, good, bad: bad.map((x) => oneLine(x.reason) || `code ${x.code}`), clear: all.length === count && good.length + bad.length === count };
 }
 const maybe = (lost, what, where) => `${lost ? `${lost}. ` : "Mendix didn't say what it did with it. "}${what} may or may not have been added: look at the ${where} before trying again.`;
 
-// Adds of the last day that may still arrive: what they were called, from the change log. `named` finds a name in a line of the plan.
-function unclear(t, action, names, named, about = () => true) {
-  const last = new Map(t.journal().filter((x) => x.action === action && Date.now() - Date.parse(x.at) < 864e5).map((x) => [x.code, x]));
-  return [...last.values()].filter((x) => (x.result === "not done, or not confirmed" ? /may or may not|isn't known whether|couldn't be seen|wasn't seen/.test(x.line ?? "") : x.result !== "done") && about(x.says ?? []))
-    .flatMap((x) => (x.says ?? []).flatMap((l) => { const n = l.match(named)?.[1]; return n !== undefined && names.some((y) => same(y, n)) ? [`An earlier try to add "${n}" (${day(x.at)}) wasn't clear, so it may be there or still arrive. Look first`] : []; }));
+// Adds of the last day that may still arrive, from the `unclear` of the change log; the last one of each run counts.
+function unclear(t, { app, kind, on = null, titles }) {
+  const last = new Map(t.journal().filter((x) => Array.isArray(x.unclear?.titles) && Date.now() - Date.parse(x.at) < 864e5).map((x) => [x.code, x]));
+  return [...last.values()].filter(({ unclear: u }) => u.app === app && u.kind === kind && u.on === on)
+    .flatMap((x) => x.unclear.titles.filter((n) => titles.some((y) => same(y, n))).map((n) => `An earlier try to add "${n}" (${day(x.at)}) wasn't clear, so it may be there or still arrive. Look first`));
 }
+const storiesOf = (v, list) => ({ app: v.app, kind: "story", on: null, titles: list.map((s) => s.title) });
+const newTasksOf = (v, story, list) => ({ app: v.app, kind: "task", on: story, titles: list.map((x) => x.title) });
+const epicOf = (v, e) => ({ app: v.app, kind: "epic", on: null, titles: [e.name] });
 
 // ---- feedback: its status ----
 export const prepareStatus = quiet(async (t, v) => {
@@ -290,7 +309,7 @@ export const prepareStories = quiet(async (t, v) => {
   const list = fields(t, v, STORY_FIELDS, { must: ["title"], many: 20 }).map((s) => ({ type: "Feature", level: "Backlog", ...s }));
   const { from, arg, yes } = await origin(t, v, list.flatMap((s) => [s.title, s.description])), there = await storyList(t.read);
   return { args: { content: packed(list), feedback: arg, file: undefined, ...Object.fromEntries(STORY_FIELDS.map((n) => [n, undefined])) },
-    list, from, yes, tried: unclear(t, "story-create", list.map((s) => s.title), /^(?:Bug|Feature), [^":]*: "(.*)"$/), short: there.short, twice: list.flatMap((s) => there.filter((x) => same(x.title, s.title)).map((x) => `${oneLine(x.storyId, 40)} "${shownText(x.title)}"`)) };
+    list, from, yes, tried: unclear(t, storiesOf(v, list)), short: there.short, twice: list.flatMap((s) => there.filter((x) => same(x.title, s.title)).map((x) => `${oneLine(x.storyId, 40)} "${shownText(x.title)}"`)) };
 });
 const NOT_ALL = "The board's list was cut off, so one with the same name may not have been seen";
 export const storiesSay = (v, f) => [
@@ -326,11 +345,11 @@ function compare(list, ids, before, stories) {
     made.push(`${name} "${shownText(now(id).title)}"${d && !d.length && breaksNote(x, now(id)) ? " (its line breaks read differently there)" : ""}`);
     if (!x) say(" has another title than was sent"); else if (d.length) say(`: ${d.join(", ")}`);
   }
-  return { made, off };
+  return { made, off, left };
 }
 export const runStories = (t, v, env, f) => sendAndLook(t, "Add to the board", () => t.part("story-new", { content: v.content }), async (answer, before, lost) => {
   const end = Date.now() + 2 * t.minuteMs, left = () => Math.max(0, end - Date.now()) / t.minuteMs;   // for all of them together
-  const { good, bad, clear } = answered(answer, "story", f.list.length), need = f.list.length - bad.length;
+  const { good, bad, clear, no } = answered(answer, "story", f.list.length), need = f.list.length - bad.length;
   const ids = new Set(good.map((g) => g.story.storyId).filter(Boolean).map(String)), sure = !lost && clear && ids.size === need;
   if (!sure) {   // the board decides: what is new there with one of these titles
     try { await until(t, 1, "The new stories", async () => {
@@ -339,18 +358,18 @@ export const runStories = (t, v, env, f) => sendAndLook(t, "Add to the board", (
     }); } catch { /* said below */ }
   }
   const stories = new Map(), refused = new Set();
-  let made, off;
+  let made, off, open;
   for (let looked = false; ; looked = true) {
-    ({ made, off } = compare(f.list, [...ids], before, stories));
+    ({ made, off, left: open } = compare(f.list, [...ids], before, stories));
     const again = off.filter((o) => STORY.test(o.id) && !before.has(o.id) && !refused.has(o.id));
     if (!again.length || left() <= 0) break;   // everything reads as it was sent, or the time is up
     if (looked) await t.pause();
     for (const { id } of again) if (left() > 0) try { stories.set(id, await storyOf(t.read, id)); } catch (e) { if (e.final || e.status === 401 || e.status === 403) refused.add(id); }
   }
-  const whole = ids.size === need;
-  return { ok: whole && !bad.length && !off.length, line: [made.length ? `On the board: ${made.join(", ")}.` : sure ? "No story was added." : "", ...(bad.length ? [`Mendix refused ${bad.length}: ${bad.join("; ")}.`] : []), ...off.map((x) => `Look at it: ${x.why}.`),
+  const whole = ids.size === need, unseen = ids.size < need || [...ids].some((id) => before.has(id) || !stories.has(id));
+  return { ok: whole && !bad.length && !off.length, unclear: unseen ? f.list.filter((x, i) => open.has(x) && !no(i)).map((x) => x.title) : [], line: [made.length ? `On the board: ${made.join(", ")}.` : sure ? "No story was added." : "", ...(bad.length ? [`Mendix refused ${bad.length}: ${bad.join("; ")}.`] : []), ...off.map((x) => `Look at it: ${x.why}.`),
     ...(!whole ? [ids.size > need ? "More new stories have these titles than were sent: look at the board." : maybe(lost, made.length ? "The others" : "The stories", "board")] : [])].filter(Boolean).join(" ") };
-}, async () => new Set((await storyList(t.read)).map((x) => String(x.storyId))));
+}, async () => new Set((await storyList(t.read)).map((x) => String(x.storyId))), storiesOf(v, f.list));
 
 const CHANGE_FIELDS = [...STORY_FIELDS, "status"];
 const differs = (k, a, b) => (k === "description" ? reads(a, b) !== "same" : k === "title" ? tidy(a) !== tidy(b) : !is(a, b));
@@ -389,7 +408,7 @@ export const runStoryChange = (t, v, env, f) => sendAndLook(t, "Change the story
 export const prepareTasks = quiet(async (t, v) => {
   const list = fields(t, v, ["title", "done"], { must: ["title"], many: 20 }).map((x) => ({ title: x.title, done: x.done ?? false }));
   const { from, arg, yes } = await origin(t, v, list.map((x) => x.title)), s = await oneStory(t, v.story), there = await tasksOf(t.read, v.story);
-  const story = String(s.storyId ?? v.story), tried = unclear(t, "task-create", list.map((x) => x.title), /^"(.*)"/, (l) => l[0]?.includes(` to story ${story}, `));
+  const story = String(s.storyId ?? v.story), tried = unclear(t, newTasksOf(v, story, list));
   return { args: { story, content: packed(list), feedback: arg, file: undefined, title: undefined, done: undefined }, list, from, yes, tried, story: shownText(s.title), before: list.map((x) => alike(there, x)) };
 });
 // how many tasks have this title, and how many of those are ticked off like this one
@@ -401,22 +420,22 @@ export const tasksSay = (v, f) => [
   "A task can't be changed or deleted from here, only on the board",
 ];
 export const runTasks = (t, v, env, f) => sendAndLook(t, "Add to the story", () => t.part("task-new", { story: v.story, content: v.content }), async (answer, before, lost) => {
-  const { bad, clear } = answered(answer, "task", f.list.length);
-  if (bad.length) return { ok: false, line: `Mendix refused ${bad.length} of ${f.list.length}: ${bad.join("; ")}. Look at the story for the others.` };
+  const { bad, clear, no } = answered(answer, "task", f.list.length);
+  if (bad.length) return { ok: false, unclear: f.list.filter((x, i) => !no(i)).map((x) => x.title), line: `Mendix refused ${bad.length} of ${f.list.length}: ${bad.join("; ")}. Look at the story for the others.` };
   const risen = (now, k) => f.list.filter((x, i) => alike(now, x)[k] >= f.before[i][k] + alike(f.list, x)[k]);   // up by as many as were added
   let now = null;
   try { await until(t, 1, "The new tasks", async () => { now = await tasksOf(t.read, v.story); return ["title", "done"].every((k) => risen(now, k).length === f.list.length) ? true : undefined; }); }
-  catch (e) { if (!now || risen(now, "title").length < f.list.length) { if (!lost && clear) throw e; return { ok: false, line: maybe(lost, "The tasks", "story") }; } }
+  catch (e) { if (!now || risen(now, "title").length < f.list.length) { if (!lost && clear) throw e; return { ok: false, unclear: f.list.filter((x) => !now || !risen(now, "title").includes(x)).map((x) => x.title), line: maybe(lost, "The tasks", "story") }; } }
   const right = risen(now, "done"), off = f.list.filter((x) => !right.includes(x));
   return off.length ? { ok: false, line: `The tasks are on story ${v.story}, but not ticked off as they were sent: ${off.map((x) => `"${x.title}"`).join(", ")}. Look at them.` } : { ok: true, line: `Story ${v.story} has ${f.list.length === 1 ? "the new task" : `the ${f.list.length} new tasks`}.` };
-});
+}, undefined, newTasksOf(v, v.story, f.list));
 
 // ---- epics ----
 export const prepareEpic = quiet(async (t, v) => {
   const [e] = fields(t, v, ["name", "objective", "labels"], { must: ["name"] }), there = await epicList(t.read);
   const { from, arg, yes } = await origin(t, v, [e.name, e.objective, e.labels]), known = e.labels?.length ? await pages(t.read, "labels", "labels", "The labels") : [], labels = known.map((l) => String(l.name));
   if (e.labels) e.labels = e.labels.map((l) => labels.find((x) => same(x, l)) ?? l).filter((l, i, all) => all.findIndex((x) => same(x, l)) === i);
-  return { args: { content: packed(e), feedback: arg, file: undefined, name: undefined, objective: undefined, labels: undefined }, epic: e, from, yes, tried: unclear(t, "epic-create", [e.name], /^Add an epic .*? sees it: "(.*)"$/), short: there.short,
+  return { args: { content: packed(e), feedback: arg, file: undefined, name: undefined, objective: undefined, labels: undefined }, epic: e, from, yes, tried: unclear(t, epicOf(v, e)), short: there.short,
     unknown: (e.labels ?? []).filter((l) => !labels.includes(l)), cut: !!known.short, twice: there.filter((x) => same(x.name, e.name)).length };
 });
 export const epicSays = (v, f) => [
@@ -435,13 +454,13 @@ export const runEpic = (t, v, env, f) => sendAndLook(t, "Add the epic", () => t.
     const y = fresh.find((e) => epicIds(e).some((i) => mine.includes(i))) ?? (named.length === 1 ? named[0] : undefined);
     if (!y) return undefined;
     x = y; off = offs({ objective: "", ...rest }, x); return off.length ? undefined : true;
-  }); } catch (e) { if (!x) return { ok: false, line: mine.length ? `Mendix says it added epic ${oneLine(answer.readableEpicId || answer.epicId, 60)}, but it wasn't seen on the board (${e.message}). Look before trying again.` : maybe(lost, "The epic", "board") }; }
+  }); } catch (e) { if (!x) return { ok: false, unclear: [f.epic.name], line: mine.length ? `Mendix says it added epic ${oneLine(answer.readableEpicId || answer.epicId, 60)}, but it wasn't seen on the board (${e.message}). Look before trying again.` : maybe(lost, "The epic", "board") }; }
   const id = oneLine(answer?.readableEpicId || x.readableEpicId || x.epicId, 60), seen = Array.isArray(answer?.labels) ? answer.labels.map((l) => String(l?.name ?? l)) : null;
   const missing = seen ? (labels ?? []).filter((l) => !seen.some((y) => same(y, l))) : [];
   if (missing.length) off = [...off, `labels without ${missing.join(", ")}`];
   return off.length ? { ok: false, line: `Epic ${id} is on the board, but not as it was sent: ${off.join(", ")}. Look at it.` }
     : { ok: true, line: `Epic ${id} is on the board.${breaksNote(rest, x)}${labels?.length && !seen ? " Mendix doesn't show an epic's labels, so those couldn't be checked." : ""}` };
-}, async () => new Set((await epicList(t.read)).flatMap(epicIds)));
+}, async () => new Set((await epicList(t.read)).flatMap(epicIds)), epicOf(v, f.epic));
 
 // the bodies Mendix wants
 const inWords = (o, names) => Object.fromEntries(Object.entries(names).filter(([k]) => o[k] !== undefined).map(([k, n]) => [n, o[k]]));

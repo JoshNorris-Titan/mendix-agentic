@@ -631,3 +631,65 @@ test("reading back stops at a 401 or 403, and an epic's name that exists is said
   }
   hook = null; says(await plan("epic-create", { feedback: "none", name: "PORTAL" }), /already has an epic with that name/); assert.ok(!(await plan("epic-create", { feedback: "none", name: "Portal 2" })).says.some((x) => /already has/.test(x)));
 });
+
+// ---- the check of the last review ----
+test("an e-mail address with digits stuck to it, or in another script (g1)", async () => {
+  for (const [t, want] of [["joe@x.test0612345678 now", "(e-mail) now"], ["joe@x.com1", "(e-mail)"], ["joe@x.\u092d\u093e\u0930\u0924.", "(e-mail)."], ["joe@\u092d\u093e.test", "(e-mail)"]]) { assert.equal(noPeople(t, null), want); await assert.rejects(plan("story-create", { feedback: "none", title: `Call ${t}` }), /e-mail address/, t); }
+  const text = "5@12.50, 10@4.50, mermaid@10.2.1, icon@2x.png, film@2x.mp4 and font@2x.woff2"; assert.equal(noPeople(text, null), text); assert.equal((await plan("story-create", { feedback: "none", title: text })).why, null);
+});
+
+const warned = (p, title) => p.says.filter((x) => x.startsWith(`An earlier try to add "${title}" (`)).length;
+test("unclear adds are logged as facts: a long batch, only what is missing (g2)", async () => {
+  const ws = workspace(), list = Array.from({ length: 20 }, (_, i) => ({ title: `Story ${i} ${"word ".repeat(28)}end` })), again = (i) => plan("story-create", { feedback: "none", title: list[i].title }, ws);
+  hook = (q, json) => q.method === "POST" && (list.slice(0, 19).forEach((s, i) => m.stories.push({ storyId: `TEST-${i + 2}`, title: s.title, descriptionPlain: "", storyType: "Feature", storyLevel: "Backlog" })), json({}, 504), true);
+  minuteMs = 1000; const r = await go("story-create", { feedback: "none", file: jsonFile(list) }, ws); hook = null; assert.equal(r.ok, false); assert.ok(r.line.length > 2000);
+  assert.equal(warned(await again(19), list[19].title), 1); assert.equal(warned(await again(3), list[3].title), 0);
+  assert.deepEqual(P.journal(ws).filter((x) => x.unclear).at(-1).unclear, { app: APP, kind: "story", on: null, titles: [list[19].title] });
+});
+
+test("unclear adds: one that couldn't be read back, one refused beside it, another app, a title with such words (g2)", async () => {
+  let ws = workspace(); hook = (q, json) => q.method === "GET" && /TEST-2$/.test(q.url) && (json({}, 403), true);
+  const r = await go("story-create", { feedback: "none", file: jsonFile([{ title: "Late" }, { title: "Bad" }]) }, ws); assert.match(r.line, /added but couldn't be read back/); hook = null;
+  const p = await plan("story-create", { feedback: "none", file: jsonFile([{ title: "Late" }, { title: "Bad" }]) }, ws); assert.equal(warned(p, "Late"), 1); assert.equal(warned(p, "Bad"), 0);
+  // clear, though it didn't read as sent and its title has the words of an unclear one
+  ws = workspace(); m = mendix(); const t = "The bell may or may not ring, it wasn't seen"; hook = (q) => { if (q.method === "GET" && m.stories[1]) m.stories[1].descriptionPlain = "changed"; return false; };
+  assert.equal((await go("story-create", { feedback: "none", title: t, description: "d" }, ws)).ok, false); hook = null; assert.equal(warned(await plan("story-create", { feedback: "none", title: t }, ws), t), 0);
+  // the same folder, now another app's
+  ws = workspace(); hook = (q, json) => q.method === "POST" && (json({}, 504), true); await go("epic-create", { feedback: "none", name: "Shared" }, ws); hook = null; assert.equal(warned(await plan("epic-create", { feedback: "none", name: "Shared" }, ws), "Shared"), 1);
+  const other = "99999999-2222-3333-4444-555555555555"; execFileSync("git", ["-C", path.join(ws, "main"), "remote", "set-url", "origin", `https://git.api.mendix.com/${other}.git`]);
+  hook = (q, json) => q.url.includes(other) && (json(/epics/.test(q.url) ? { epics: [] } : { name: "My: App", subdomain: "o" }), true); assert.equal(warned(await plan("epic-create", { feedback: "none", name: "Shared" }, ws), "Shared"), 0);
+});
+
+test("unclear adds: Mendix said yes, but it wasn't seen; and tasks that were refused in part (g2, g7)", async () => {
+  const yes = { story: { items: [{ code: 200, story: { storyId: "TEST-2" } }] }, task: { items: [{ code: 200, task: { uuid: id(6) } }] }, epic: { epicId: id(9), readableEpicId: "TES-EP-2" } };
+  for (const [a, g, answer, line] of [["story-create", { title: "Late" }, yes.story, /couldn't be read back/], ["task-create", { story: "TEST-1", title: "Late" }, yes.task, /took it, but it couldn't be seen/], ["epic-create", { name: "Late" }, yes.epic, /but it wasn't seen on the board/]]) {
+    const ws = workspace(); hook = (q, json) => q.method === "POST" && (json(answer), true);
+    const r = await go(a, { feedback: "none", ...g }, ws); hook = null; assert.equal(r.ok, false); assert.match(r.line, line); assert.equal(warned(await plan(a, { feedback: "none", ...g }, ws), "Late"), 1, a);
+  }
+  const ws = workspace(), file = jsonFile([{ title: "No" }, { title: "Yes" }]); hook = (q, json) => q.method === "POST" && (json({ items: [{ code: 400, reason: "no" }, yes.task.items[0]] }, 207), true);
+  await go("task-create", { feedback: "none", story: "TEST-1", file }, ws); hook = null; const p = await plan("task-create", { feedback: "none", story: "TEST-1", file }, ws); assert.equal(warned(p, "Yes"), 1); assert.equal(warned(p, "No"), 0);
+});
+
+test("a safe word after \"password is\" only where the sentence ends or an ordinary word follows (g3, g4)", async () => {
+  for (const t of ["password is correct horse battery staple", "The password is still hunter2", "password is not hunter2", "the key is required: abc", "password is wrong, hunter2", "token is not-valid", "password is not set4", "password is wrong - x"]) assert.match(noSecrets(t), /is \(hidden\)/, t);
+  for (const t of ['"The password is wrong"', "\u201cThe key is missing\u201d, it says", "password is wrong; try again", "password is missing\u2026", "The key is missing\u2026 what now", "password is wrong: the page stays empty", "The password is required:", "(the token is expired)", "The key is not working", "Password is too long", "The key is missing\nSteps", "password is wrong.\" Then"]) assert.equal(noSecrets(t), t);
+  m.stories[0].title = "The password is correct horse battery"; assert.match((await plan("story-change", { feedback: "none", story: "TEST-1", title: "New" })).why, /isn't shown whole/);
+});
+
+test("the words of a shared mailbox aren't a name (g5)", () => {
+  for (const [t, name, mail] of [["the test user of support can't open the info page", "", "test.user@x.test"], ["the support page is down", undefined, "support@x.test"], ["the order desk and admin page", "admin", "order.desk@x.test"], ["no reply from sales", "no-reply@x.test", "noreply@x.test"], ["the customer service team", "service", "team2@x.test"]]) assert.equal(noPeople(t, name, mail), t);
+  assert.equal(noPeople("Joe of support", null, "joe.support@x.test"), "(name) of support"); assert.equal(noPeople("Ask Supporta", null, "supporta@x.test"), "Ask (name)");
+});
+
+test("a line break that comes back as nothing after the end of a sentence is a line break; words that are joined aren't (g6)", async () => {
+  let there; hook = (q) => { if (q.method === "GET" && m.stories.length > 1) m.stories.at(-1).descriptionPlain = there; return false; };
+  for (const [sentText, text, ok] of [["First.\nSecond!\n\nThird?\nSo:\nend", "First.Second!Third? So:end", true], ["First line\nSecond", "First lineSecond", false], ["First. Second", "First.Second", false], ["a.\nb", "a.b c", false], ["a.\nb", "a.c", false]]) {
+    m = mendix(); there = text; const r = await go("story-create", { feedback: "none", file: jsonFile({ title: "x", description: sentText }) }); assert.equal(r.ok, ok, `${sentText}: ${r.line}`); if (ok) assert.match(r.line, /line breaks read differently/);
+  }
+});
+
+test("labels are compared in one spelling of their accents (g7)", async () => {
+  m.labels = ["Caf\u00e9"]; m.answerLabels = [{ name: "Caf\u00e9" }]; let r = await go("epic-create", { feedback: "none", name: "x", labels: "cafe\u0301, CAF\u00c9" });
+  assert.equal(r.ok, true, r.line); assert.deepEqual(JSON.parse(sent()[0].body).labels, ["Caf\u00e9"]); assert.ok(!r.plan.says.some((x) => /doesn't show these labels yet/.test(x)));
+  m.labels = []; r = await go("epic-create", { feedback: "none", name: "y", labels: "Cafe\u0301" }); assert.equal(r.ok, true, r.line);
+});
