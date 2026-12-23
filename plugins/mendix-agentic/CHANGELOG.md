@@ -8,11 +8,11 @@
 - On 2026-12-23 a real restore, in the trial of the next release, started without his yes. The suite had told Claude Code to ask, but Claude Code 2.1.357
   ran it without him; why isn't known. It was stopped before any data was touched. 3.3.0 relies on the same box for a deploy to Production.
 - **Now the change is refused first.** He is shown exactly what was planned and the words to type, for example `yes b0273d`. It runs only after he has sent
-  those words as his whole message, in the same session, and only that one change, once. Anything else he sends first takes the yes back, and
-  one typed while Claude is still working doesn't count.
+  those words as his whole message, in the same session, and only that one change, once. The next message takes the yes back, and it runs
+  out after ten minutes. A yes typed while Claude is still working doesn't count, and a "no" typed then may not take one back: press Esc to stop Claude.
 - This holds in every permission mode. A yes in a permission box no longer counts for anything.
-- A session started by a program (`claude -p`) can't change the Portal at all. A timer, a message to a session or a command that holds the words is refused, and so is a yes a
-  program sends. Like the rest of the guard, this stops mistakes, not a program written to get round it.
+- A session started by a program (`claude -p`) can't change the Portal at all. A timer, a message to another session or a command with the words in it is refused, and a yes
+  sent by a program (`claude -p`) is ignored. Like the rest of the guard, this stops mistakes, not a program written to get round it.
 
 ## 3.3.0 (2026-12-23)
 

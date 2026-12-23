@@ -1,5 +1,5 @@
 // Josh's typed yes to a planned Mendix Portal change (lib/portal-yes.mjs, SPB-279).
-//   UserPromptSubmit: notes the yes, or takes back one he gave when he sends anything else. Never blocks a message. One in a
+//   UserPromptSubmit: notes the yes, or takes back one he gave when anything else comes in. Never blocks a message. One in a
 //     session a program started is not his (claude -p --resume can send into this very session).
 //   PreToolUse on the tools that can send a message to a session (a timer, another session): Claude Code gives those to the
 //     hook above like one Josh typed, so one that holds the words of a yes is refused. guard-portal.mjs does it for commands.
@@ -17,4 +17,5 @@ if (event.agent_id || !typedIn()) process.exit(0);
 const s = said(event.session_id, event.prompt);
 if (s) reply({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: s.code
   ? `Josh's yes to the Mendix Portal change ${s.code} is noted. It covers that change only: run it again now, exactly as before.`
+  : !s.word ? "The words of a yes to a Mendix Portal change are in this message, but not as the whole message, so nothing is noted. If Josh meant yes, ask him to send only the words."
   : `No Mendix Portal change shown in this session starts with ${s.word}, so this yes counts for nothing. Tell Josh, and show him the change again.` } });

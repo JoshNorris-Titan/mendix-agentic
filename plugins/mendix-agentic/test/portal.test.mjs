@@ -221,6 +221,11 @@ test("only Josh's own whole message, after the change was shown, in the same ses
   assert.match(says(` \`${word.toUpperCase()}\`. `), /noted/);
   await waits("the yes was given elsewhere", { event: { session_id: "ffffffff-1111-2222-3333-444444444444" } });
   says("no, stop"); await waits("taken back");
+  says(word); assert.match(says("yes 000000"), /counts for nothing/); await waits("a later yes to nothing takes it back");
+  says(word); says(`yes ${other.slice(0, 6)}`); await waits("a later yes to another change takes it back");
+  assert.match(says(`<ide_opened_file>x</ide_opened_file> ${word}`), /not as the whole message/); await waits("only part of the message");
+  says(word); const yes = path.join(root, "local", "mendix-agentic", "portal-yes", `${SESSION}.${code}.yes`), old = new Date(Date.now() - 11 * 60 * 1000);
+  fs.utimesSync(yes, old, old); fs.utimesSync(yes.replace(/yes$/, "shown"), old, old); await waits("a yes over ten minutes old");
   says(word); assert.match((await hook(runCmd(code), ws)).key, /^[0-9a-f]{32}$/);
   await waits("one yes, one pass");   // and it is shown again
   says(word); assert.match((await hook(runCmd(code), ws)).key, /^[0-9a-f]{32}$/);
