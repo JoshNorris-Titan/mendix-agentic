@@ -1,0 +1,24 @@
+{
+ "version": "11.17.0",
+ "openSeconds": 64,
+ "tools": [
+  "compile_java",
+  "execute_handler",
+  "glob",
+  "lisp_run_script",
+  "list_modules",
+  "pg_patch_page",
+  "pg_read_page",
+  "query_handlers",
+  "read_file",
+  "write_file"
+ ],
+ "checks": {
+  "whole app": "(\"No problems found\\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>\")"
+ },
+ "scriptArgs": [
+  "script"
+ ],
+ "clean": true,
+ "closed": true
+}

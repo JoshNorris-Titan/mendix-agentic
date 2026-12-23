@@ -1,0 +1,38 @@
+{
+ "version": "11.14.0",
+ "openSeconds": 92,
+ "tools": [
+  "glob",
+  "install_marketplace_module",
+  "list_modules",
+  "ped_check_errors",
+  "ped_create_document",
+  "ped_create_module",
+  "ped_find_document",
+  "ped_get_schema",
+  "ped_list_folder",
+  "ped_read_document",
+  "ped_update_document",
+  "pg_patch_page",
+  "pg_read_page",
+  "read_file",
+  "read_skill",
+  "search_mendix_knowledge_base",
+  "write_file"
+ ],
+ "checks": {
+  "Settings$ProjectSettings": "'Settings$ProjectSettings': Element with qualified name \"Settings$ProjectSettings\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+  "Security$ProjectSecurity": "'Security$ProjectSecurity': Element with qualified name \"Security$ProjectSecurity\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+  "MyFirstModule": "No errors found.",
+  "MyFirstModule.Order_Page": "No errors found.",
+  "MyFirstModule.ACT_Order_Caller": "No errors found."
+ },
+ "checkForm": "documents",
+ "names": {
+  "DomainModels$DomainModel": "MyFirstModule",
+  "Pages$Page": "MyFirstModule.Order_Page",
+  "Microflows$Microflow": "MyFirstModule.ACT_Order_Caller"
+ },
+ "clean": false,
+ "closed": true
+}

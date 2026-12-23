@@ -1,0 +1,6 @@
+{
+ "version": "11.16.0",
+ "openSeconds": 334,
+ "error": "open-app: open but its MCP server on $($a.port ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (Studio Pro is o...d launch again.:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : Studio Pro is open but its MCP server on 7831 didn't answer with the app open. Look at S \r\n   tudio Pro's log, C:\\Users\\josh52\\AppData\\Local\\Mendix\\log\\11.16.0\\log.txt, for the last 'MCP server started' line   \r\n  and an 'error accepting connection ... disposed object' after it:   Get-Content \"C:\\Users\\josh52\\AppData\\Local\\Men   \r\n dix\\log\\11.16.0\\log.txt\" -Tail 80 | Select-String 'MCP|McpDedicated' If the server was disposed, or never started:    \r\n in that Studio Pro, Preferences > AI > MCP Server, switch it off and on again (port 7831), and watch for a fresh     \r\n'MCP server started' line; or close Studio Pro and launch again.",
+ "closed": "closing: throwaway-11.16.0, Studio Pro pid 14792 [Mendix Studio Pro]\r\nNOT closed: Studio Pro pid 14792 already shows another window (Warning, Open App); answer it in Studio Pro first"
+}

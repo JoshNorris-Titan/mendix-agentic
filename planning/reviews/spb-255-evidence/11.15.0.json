@@ -1,0 +1,32 @@
+{
+ "version": "11.15.0",
+ "openSeconds": 107,
+ "tools": [
+  "execute_handler",
+  "glob",
+  "list_modules",
+  "ped_check_errors",
+  "ped_create_document",
+  "ped_create_module",
+  "ped_find_document",
+  "ped_get_schema",
+  "ped_list_folder",
+  "ped_read_document",
+  "ped_update_document",
+  "pg_patch_page",
+  "pg_read_page",
+  "query_handlers",
+  "read_file",
+  "write_file"
+ ],
+ "checks": {
+  "Settings$ProjectSettings": "No errors found.",
+  "Security$ProjectSecurity": "No errors found.",
+  "MyFirstModule": "No errors found.",
+  "MyFirstModule.Order_Page": "No errors found.",
+  "MyFirstModule.ACT_Order_Caller": "No errors found."
+ },
+ "checkForm": "filters,pagination",
+ "clean": true,
+ "closed": true
+}
