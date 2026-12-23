@@ -54,7 +54,7 @@ const PROJECT = {
     args: { person: { pattern: project.EMAIL, required: true } }, parts: ["contact-change"] },
   "create": { title: "Make a new project", risk: "change", scope: "new", prepare: project.prepareCreate, says: project.createSays, steps: project.runCreate,
     args: { name: { pattern: project.NAME, required: true }, description: { pattern: project.ABOUT }, free: { pattern: project.YES_NO, default: "no" } },
-    parts: ["company", "company-projects", "my-apps", "create-start", "create-job", "new-project", "new-hosting", "free-app"] },
+    parts: ["company", "company-projects", "my-apps", "create-start", "create-job", "new-project", "new-hosting", "their-projects", "free-app"] },
   "project-delete": { title: "Delete the project", risk: "change", scope: "app", destroys: true, typed: true, prepare: project.prepareGone, says: project.goneSays, steps: project.runGone, parts: ["project-gone"] },
 
   "member-new": part("Add to the team", "app", "POST", "projects:/projects/{app}/members", { args: given("person", "role"), body: (v) => ({ memberId: v.person, roleId: v.role }), whole: true }),
@@ -72,6 +72,7 @@ const PROJECT = {
   "create-job": part("How making it is going", "company", "GET", "projects:/projects/jobs/{job}", { args: given("job") }),
   "new-project": part("The new project", "company", "GET", "projects:/projects/{project}", { args: given("project") }),
   "new-hosting": part("The new project's hosting", "company", "GET", "cloud4:/apps/{project}", { args: given("project") }),
+  "their-projects": part("The projects someone is on", "company", "GET", "projects:/users/{user}/projects", { args: given("user", "offset"), query: paged }),
   "free-app": part("Make the free environment", "company", "POST", "deploy1:/apps", { args: given("project"), body: (v) => ({ ProjectId: v.project }), minutes: 4 }),
 };
 

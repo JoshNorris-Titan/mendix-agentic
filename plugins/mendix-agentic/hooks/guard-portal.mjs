@@ -8,7 +8,7 @@
 //     the words to type. Claude Code's permission box is not relied on: on 2.1.357 a restore this guard had answered "ask"
 //     for ran without him.
 //     Deleting a project takes other words than a yes: its exact name is in them (SPB-269).
-//   * Any command that holds the words of a yes is refused: it could send them into this session (claude -p --resume).
+//   * Any command that holds the words of a yes is refused, also with quotes or escapes inside a word: it could send them into this session (claude -p --resume).
 //   * Any other planned change runs in a session Josh is in. (A hook's rewritten command is used with no decision: tried.)
 //   * Refused: in a hands-off run (MENDIX_AUTONOMOUS_RUN), in a session a program started (claude -p), from a subagent, for another workspace than the session's,
 //     (making a new project touches no app, so that may be planned in a folder that isn't a project yet), with anything after the code, and for a plan that is unknown, used, edited or over two hours old.
@@ -24,7 +24,7 @@ const Q = "`";
 const SCRIPT = String.raw`portal-access[\\/]+scripts[\\/]+portal\.mjs`;
 const HEAD = String.raw`^\s*(?:(?:cd|Set-Location)\s+("[^"$${Q}]+"|'[^']+'|[^\s;&|"'$${Q}]+)\s*(?:&&|;)\s*)?(?:&\s*)?node(?:\.exe)?\s+(?:"[^"$${Q}]*${SCRIPT}"|'[^']*${SCRIPT}'|[^\s"'$${Q};&|]*${SCRIPT})\s+run\b`;
 const mine = new RegExp(HEAD, "i").test(cmd);
-if (!mine && !/yes|delete/i.test(cmd)) process.exit(0);
+if (!mine && !/yes|delete/i.test(cmd.replace(/[\\`^]\r?\n|["'`^\\]/g, ""))) process.exit(0);   // most commands end here: nothing is loaded for them
 const { holdsYes, shown, takeYes, typedIn, words } = await import("../lib/portal-yes.mjs");
 if (!mine && !holdsYes(cmd)) process.exit(0);
 
@@ -44,7 +44,7 @@ if (m[1]) at = path.resolve(base, m[1].replace(/^["']|["']$/g, "").replace(/^\/(
 const code = m[2].toLowerCase(), found = findWorkspace(at), ws = found ?? at, session = findWorkspace(process.env.CLAUDE_PROJECT_DIR || base);
 let plan, unread;
 try { plan = readPlan(ws, code); } catch (e) { unread = e.message; }
-if (!found && !plan?.creating) deny("this isn't run in a suite project.");
+if (!found && !plan?.creating) deny(unread ? `${unread} (And this folder isn't a suite project: only a new project is planned and made in one like it.)` : "this isn't run in a suite project.");
 if (!plan?.creating && session && samePlace(session) !== samePlace(ws)) deny(`this session is in ${session}; it doesn't change another project's app.`);
 if (unread) deny(unread);
 if (plan.why && !takeYes(event.session_id, code, plan.typed)) {

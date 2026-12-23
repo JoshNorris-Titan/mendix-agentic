@@ -55,11 +55,17 @@ export function lockedApp(workspace, project) {
   return refuse("this project doesn't say which Mendix app it is: its checkout has no Mendix repository address and its settings have no cloud.appId.", "NO-APP");
 }
 
-/** Where a new project may be made from: a suite workspace, or the new app's own empty folder (what planning puts in it aside). */
+// A repository nothing was ever put in: no branch, tag or object, and not one of Mendix's.
+function emptyRepository(git) {
+  const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(path.join(d, f.name)) : [f.name]));
+  try { return !fs.existsSync(path.join(git, "packed-refs")) && !files(path.join(git, "refs")).length && !files(path.join(git, "objects")).length && !/mendix\.com/i.test(fs.readFileSync(path.join(git, "config"), "utf8")); } catch { return false; }
+}
+/** Where a new project may be made from: a suite workspace, or the new app's own empty folder. Claude Code's settings, what is kept in
+ *  .claude/state and an empty repository may be in it: those appear by themselves, also between a plan and its run. */
 export function newPlace(folder) {
   if (fs.existsSync(path.join(folder, ".claude", "mendix-project.json"))) return folder;
-  const list = (d) => { try { return fs.readdirSync(d); } catch { return [null]; } }, only = (d, name) => list(d).every((f) => f === name);
-  const empty = only(folder, ".claude") && (!list(folder).length || (only(path.join(folder, ".claude"), "state") && only(path.join(folder, ".claude", "state"), "portal")));
+  const only = (d, ok) => { try { return fs.readdirSync(d).every(ok); } catch { return false; } };
+  const empty = only(folder, (f) => (f === ".claude" ? only(path.join(folder, f), (x) => x === "state" || /^settings(\.local)?\.json$/.test(x)) : f === ".git" && emptyRepository(path.join(folder, f))));
   if (!empty) refuse("a new project is made from a suite workspace, or from the new app's own empty folder. This folder has other things in it.", "NO-PLACE");
   return folder;
 }
@@ -198,7 +204,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
     return {
       read, app: cloudApp, environments, email,
       look: async () => { cache.delete("envs"); return environments(); },
-      journal: () => journal(workspace),
+      journal: () => journal(workspace), alone: (f) => alone(workspace, f),
       env: async () => { cache.delete("envs"); return (await environments()).find((e) => e.id === env.id) ?? refuse(`${env.name} is gone.`); },
       part: async (id, given = {}) => {
         const p = action(actions, id);
@@ -277,7 +283,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
       const full = path.join(portalDir(workspace), f);
       try { if (/^(plan|key)-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
     }
-    if (p.typed) planned(code, p.typed);   // before anyone can know the words
+    if (p.why) planned(code, p.typed);   // before anyone can know the words
     fs.writeFileSync(planFile(workspace, code), JSON.stringify(p));
     return { code, plan: p };
   }
@@ -325,6 +331,28 @@ export function journal(workspace) {
   let text = "";
   try { text = fs.readFileSync(path.join(portalDir(workspace), "changes.jsonl"), "utf8"); } catch { /* none yet */ }
   return text.split("\n").flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } });
+}
+const LOCK_MS = 60000;
+/** Runs `f` while no other run in this folder is in its own `f`, and gives what it gives. Nothing in `f` may wait, so it takes no time: a
+ *  lock whose program is gone, or over a minute old, was left by a run that died. undefined: another run kept it, and `f` didn't run. */
+export async function alone(workspace, f, waitMs = 5000) {
+  const lock = path.join(portalDir(workspace), "create.lock"), mine = `${process.pid} ${crypto.randomUUID()}`, end = Date.now() + waitMs;
+  const held = (x = lock) => { try { return fs.readFileSync(x, "utf8"); } catch { return null; } };
+  const dead = (who) => { try { if (Math.abs(Date.now() - fs.statSync(lock).mtimeMs) > LOCK_MS) return true; process.kill(Number(who.split(" ")[0]), 0); return false; } catch (e) { return e.code === "ESRCH"; } };
+  for (;;) {
+    try { fs.writeFileSync(lock, mine, { flag: "wx" }); break; } catch (e) { if (!["EEXIST", "EPERM", "EACCES", "EBUSY"].includes(e.code)) throw e; }
+    const who = held();
+    if (who !== null && dead(who)) {
+      // moved aside, then looked at: another run may have cleared it first, and this would be that one's
+      const aside = `${lock}.${crypto.randomUUID()}`;
+      try { fs.renameSync(lock, aside); } catch { /* cleared by another run */ }
+      const took = held(aside);
+      if (took !== null) { fs.rmSync(aside, { force: true }); if (took !== who) return undefined; continue; }
+    }
+    if (Date.now() >= end) return undefined;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  try { return held() === mine ? f() : undefined; } finally { if (held() === mine) try { fs.unlinkSync(lock); } catch { /* it ages out */ } }
 }
 /** The errors in a Mendix log from a moment on, each with the message under it; at most the last 15. */
 export function errorLines(text, since = 0) {

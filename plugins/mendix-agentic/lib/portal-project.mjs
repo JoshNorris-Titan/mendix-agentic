@@ -40,9 +40,9 @@ async function rolesOf(t, account) {
   return [...all.values()];
 }
 // Whether Mendix lists this project among someone's: true, false once the whole list was seen, null when it couldn't all be seen.
-async function listed(t, user, project) {
+async function listed(t, user, project, get = (v) => t.read("person-projects", v)) {
   for (let offset = 0; offset < 1000;) {
-    const j = await t.read("person-projects", { user, offset: String(offset) }), items = j?.items, total = j?.page?.totalElements;
+    const j = await get({ user, offset: String(offset) }), items = j?.items, total = j?.page?.totalElements;
     if (!Array.isArray(items)) return null;
     if (items.some((x) => is(x.projectId, project))) return true;
     offset += items.length;
@@ -316,46 +316,97 @@ async function projects(t, pages = 30) {
 }
 const called = (l, name) => l.all.filter((x) => is(one(x.name), one(name)));
 const jobState = (j) => { const s = String(j?.status ?? j?.state ?? "").toLowerCase(), id = j?.projectId ?? j?.project_id ?? null; return { done: (s === "completed" || !s) && UUID.test(id ?? "") ? id : null, failed: s === "failed", why: bare(one(j?.errorMessage ?? j?.error_message)).slice(0, 300) }; };
+const HOUR = 3600000;
+const lastOf = (log, name) => log.findLast((l) => l.create && is(one(l.create.name), one(name)))?.create ?? null;
+const theirs = (t) => (v) => t.part("their-projects", v);
+const hosting = async (t, id) => { try { const x = await t.part("new-hosting", { project: id }); return x?.subdomain ? x : null; } catch (e) { if ([400, 404].includes(e.status)) return null; throw e; } };
+// The project made from this folder: { here } with its name now, { gone: true }, or neither when that can't be told. The list of projects may
+// not be readable, so the journal counts until Mendix shows it is gone: a 404, or, when the answer is only a no, a list the token reads in
+// full without it. Soon after making it either may only mean "not yet".
+async function madeHere(t, last, list) {
+  try { return { here: one((await t.part("new-project", { project: last.id }))?.name) || last.as || last.name }; } catch (e) {
+    if (e.code === "NO-TOKEN") throw e;
+    if (!last.seen && Date.now() - Date.parse(last.at) <= HOUR) return {};
+    if (e.status === 404) return { gone: true };
+    if (![401, 403].includes(e.status)) return {};
+    if (list.sure && list.whole) return { gone: !list.all.some((x) => is(x.id, last.id)) };
+    try { return { gone: !!last.opens && (await listed(t, last.opens, last.id, theirs(t))) === false }; } catch { return {}; }
+  }
+}
+// Made already, and only its free environment is missing: that alone is planned. Mendix gives a project one at most.
+async function finish(t, v, id, at) {
+  if (await hosting(t, id)) no(`${v.name} was made from here already, on ${day(at)}: it is project ${id}, and it has its environment. Use that one, or another name.`);
+  return { name: v.name, finish: id, at };
+}
 export async function prepareCreate(t, v) {
   const bad = [...new Set([v.name, v.description ?? ""].flatMap((s) => t.forbidden(s)))];
   if (bad.length) no(`the name or description has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`);
-  const list = await projects(t), there = called(list, v.name);
-  if (there.length) no(`there is already a project called ${v.name} (${there.map((x) => `${x.id}${x.by ? `, made by ${x.by}` : ""}`).join("; ")}). Use that one, or another name.`);
-  const last = t.journal().findLast((l) => l.create && is(l.create.name, v.name))?.create ?? null;
-  // Made from this folder already. The list may not be readable, so the journal counts, until Mendix says that project isn't there
-  // (soon after making it, that may only mean "not yet").
+  const list = await projects(t), free = is(v.free, "yes"), last = lastOf(t.journal(), v.name), more = {};
   if (last?.state === "made") {
-    let gone = false;
-    try { await t.part("new-project", { project: last.id }); } catch (e) { if (e.code === "NO-TOKEN") throw e; gone = e.status === 404 && (last.seen || Date.now() - Date.parse(last.at) > 3600000); }
-    if (!gone) no(`${v.name} was made from here already, on ${day(last.at)}: it is project ${last.id}. Use that one, or another name.`);
+    const m = await madeHere(t, last, list), was = `${v.name} was made from here already, on ${day(last.at)}: it is project ${last.id}`;
+    if (m.here && is(m.here, one(last.as ?? last.name))) { if (free) return finish(t, v, last.id, last.at); no(`${was}. Use that one, or another name. If only its free environment is missing: the same with --free yes asks for that alone.`); }
+    if (!m.here && !m.gone) no(`${was}, and Mendix doesn't show whether it is still there. Use that one, or another name. If it was deleted: make this one from another empty folder.`);
+    Object.assign(more, { over: last.at }, m.here ? { renamed: m.here, was: last.id } : {});   // renamed or gone: the name is free again
   }
-  // an earlier try from this folder that never said how it ended: is it there after all?
+  // an earlier try from this folder that never said how it ended: did Mendix make it after all?
   const open = last?.state === "sent" ? last : null;
+  let failed = false;
   if (open?.job) {
     let j = null;
     try { j = jobState(await t.part("create-job", { job: open.job })); } catch (e) { if (unsure(e)) throw e; }
-    if (j?.done) no(`an earlier try did make ${v.name}: it is project ${j.done}. Use that one.`);
+    if (j?.done && free) return finish(t, v, j.done, open.at);
+    if (j?.done) no(`an earlier try did make ${v.name}: it is project ${j.done}. Use that one. If its free environment is missing: the same with --free yes asks for that alone.`);
     if (j && !j.failed) no(`Mendix is still making ${v.name} from an earlier try. Wait, then look at the projects in the Portal.`);
-    if (j?.failed) return { name: "a new project", sure: list.sure, whole: list.whole, earlier: null };
+    failed = !!j?.failed;
   }
-  if (open && Date.now() - Date.parse(open.at) < 3600000) no(`an earlier try to make ${v.name}, at ${day(open.at)}, was never seen to end, and it isn't in the list yet. Look in the Portal; it isn't tried again within an hour.`);
-  return { name: "a new project", sure: list.sure, whole: list.whole, earlier: open?.at ?? null };
+  if (open) more.over = open.at;
+  const there = called(list, v.name);
+  if (there.length) no(`there is already a project called ${v.name} (${there.map((x) => `${x.id}${x.by ? `, made by ${x.by}` : ""}`).join("; ")}). Use that one, or another name.`);
+  if (open && !failed && Date.now() - Date.parse(open.at) < HOUR) no(`an earlier try to make ${v.name}, at ${day(open.at)}, was never seen to end, and it isn't in the list yet. Look in the Portal; it isn't tried again within an hour.`);
+  return { name: "a new project", sure: list.sure, whole: list.whole, earlier: failed ? null : open?.at ?? null, ...more };
 }
-export const createSays = (v, f) => [
+export const createSays = (v, f) => (f.finish ? [
+  `Make the free app environment of "${v.name}" (${f.finish}), the project made from this folder on ${day(f.at)}`,
+  "The project itself isn't made again and doesn't change",
+  "The environment stays empty until the first build",
+] : [
   `Make a new Mendix project called "${v.name}"${v.description ? `, described as "${v.description}"` : ""}`,
   "It starts as Mendix's blank web app, on the newest version Mendix makes it with, in your company, with you as its only member with full rights",
   is(v.free, "yes") ? "It also gets a free app environment. That one stays empty until the first build" : "It gets no environment",
   "No existing project is touched",
   ...(f.earlier ? [`An earlier try at ${day(f.earlier)} never said how it ended, and no project of that name was found. LOOK IN THE PORTAL FIRST: this could make a second one`] : []),
+  ...(f.renamed ? [`The project made from here before under this name (${f.was}) is called "${f.renamed}" now. It stays as it is`] : []),
   ...(f.sure && f.whole ? [] : ["Claude couldn't see the whole list of projects, so one with this name may exist already"]),
-];
-export async function runCreate(t, v) {
+]);
+// Asked for once. `out` is what is said about the project first.
+async function freeEnvironment(t, v, id, out) {
+  const again = "It can be asked for by itself: plan the same create with --free yes from this folder. Or Josh presses Publish for this project in Studio Pro, which makes it too";
+  let said = null, gone = null;
+  try { said = await t.step("Make the free environment", () => t.part("free-app", { project: id })); }
+  catch (e) { if (!unsure(e) && errorCode(e) !== "APPLICATION_ALREADY_EXISTS") return { ok: false, line: `${out.join(" ")} It has NO environment: ${e.message}. ${again}.` }; gone = e.message; }
+  try { const a = await t.step("Check the environment", () => until(t, 5, "Seeing the environment", async () => (await hosting(t, id)) ?? undefined)); out.push(`Its free app environment is there${said?.Url ? `: ${said.Url}` : ` (${a.subdomain})`}, empty until the first build.`); }
+  catch (e) { return { ok: false, line: `${out.join(" ")} Whether it has its free environment isn't known${gone ? ` (${gone})` : ""}: ${e.message}. It wasn't asked for twice. ${again}; planning it looks first.` }; }
+  return { ok: true, line: out.join("\n") };
+}
+// a member of the new project whose list the token may read, with the project in it: later that list can show that it is gone
+async function opensFor(t, p, id) {
+  for (const m of (p.members ?? []).slice(0, 5)) try { if (await until(t, 1, "Finding it in a list", async () => (await listed(t, m.userId, id, theirs(t))) || undefined)) return m.userId; } catch { /* not this one */ }
+  return null;
+}
+export async function runCreate(t, v, env, f) {
+  if (f.finish) return freeEnvironment(t, v, f.finish, [`${v.name} is project ${f.finish}.`]);
   const mark = (result, state, more = {}) => t.note({ step: "Make the project", result, create: { name: v.name, state, at: new Date().toISOString(), ...more } });
   const stop = (line) => ({ ok: false, line });
   let before, id = null, job = null, lost = null;
   try { before = await projects(t); } catch (e) { return stop(`${e.message}. Nothing was sent, so nothing was made.`); }
   if (called(before, v.name).length) return stop(`There is a project called ${v.name} by now. Nothing was sent, so nothing was made.`);
-  mark("about to be sent", "sent");
+  // Two runs at the same moment: one at a time gets past here, and the second finds the first one's note.
+  const clash = await t.alone(() => {
+    const l = lastOf(t.journal(), v.name);
+    if (l && ["sent", "made"].includes(l.state) && l.at !== f.over) return `${v.name} is being made, or was made, by another run from this folder`;
+    mark("about to be sent", "sent"); return null;
+  });
+  if (clash !== null) return stop(`${clash ?? "Another run in this folder is about to make a project"}. Nothing was sent, so this one made nothing.`);
   try { job = (await t.step("Ask for the project", () => t.part("create-start", { name: v.name, ...(v.description ? { description: v.description } : {}) })))?.jobId ?? null; } catch (e) {
     if (!unsure(e)) { mark("refused by Mendix", "refused"); return stop(`${e.message}. Nothing was made.`); }
     lost = e.message;
@@ -381,16 +432,13 @@ export async function runCreate(t, v) {
   }
   mark("made", "made", { id });
   const out = [`${v.name} is project ${id}. Its repository: https://git.api.mendix.com/${id}.git`];
-  try { const p = await t.step("Check", () => until(t, 3, "Seeing the project", () => t.part("new-project", { project: id }))); mark("seen", "made", { id, seen: true }); if (!is(p.name, v.name)) out.push(`Mendix calls it "${p.name}".`); }
-  catch (e) { return stop(`${out[0]}. Mendix says it was made, but it couldn't be looked at: ${e.message}.`); }
-  if (is(v.free, "yes")) {
-    let said = null, gone = null;
-    try { said = await t.step("Make the free environment", () => t.part("free-app", { project: id })); }
-    catch (e) { if (!unsure(e) && errorCode(e) !== "APPLICATION_ALREADY_EXISTS") return stop(`${out.join(" ")} It has NO environment: ${e.message}.`); gone = e.message; }
-    try { const a = await t.step("Check the environment", () => until(t, 5, "Seeing the environment", async () => { const x = await t.part("new-hosting", { project: id }); return x?.subdomain ? x : undefined; })); out.push(`Its free app environment is there${said?.Url ? `: ${said.Url}` : ` (${a.subdomain})`}, empty until the first build.`); }
-    catch (e) { return stop(`${out.join(" ")} Whether it has its free environment isn't known${gone ? ` (${gone})` : ""}: ${e.message}. It wasn't asked for twice.`); }
+  try {
+    const p = await t.step("Check", () => until(t, 3, "Seeing the project", () => t.part("new-project", { project: id }))), now = { id, seen: true, ...(p.name ? { as: p.name } : {}) };
+    mark("seen", "made", now); if (!is(p.name, v.name)) out.push(`Mendix calls it "${p.name}".`);
+    const opens = await opensFor(t, p, id); if (opens) mark("seen in a list", "made", { ...now, opens });
   }
-  return { ok: true, line: out.join("\n") };
+  catch (e) { return stop(`${out[0]}. Mendix says it was made, but it couldn't be looked at: ${e.message}.`); }
+  return is(v.free, "yes") ? freeEnvironment(t, v, id, out) : { ok: true, line: out.join("\n") };
 }
 
 // ---- delete the project ----

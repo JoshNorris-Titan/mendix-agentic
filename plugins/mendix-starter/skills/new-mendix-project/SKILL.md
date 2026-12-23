@@ -30,7 +30,7 @@ and accept the trust prompt (step 1 says exactly what).
 **Claude can make the Mendix project (`make the project`, or when Josh asks for it).** It is off by default: only Studio Pro
 makes a project on the exact version named, while Mendix makes one on its own newest. Offer it in the kickoff message, in one line;
 don't wait for an answer. When he wants it, use the suite's `mendix-agentic:portal-project` ("Make a new project"): make the
-workspace folder, then run these, each as a command on its own,
+workspace folder, then run these, each as a command on its own and the second one in the background (it can take many minutes),
 
 ```
 cd "<Workspace>" && node "<suite>/skills/portal-access/scripts/portal.mjs" plan create --name "<App>" [--free yes]

@@ -52,6 +52,7 @@ before(async () => {
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;
   root = fs.mkdtempSync(path.join(os.tmpdir(), "portal-"));
+  process.env.LOCALAPPDATA = path.join(root, "local");   // planning a change notes its words there: never this user's own
 });
 after(() => { server.close(); fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
 beforeEach(() => { seen = []; scale = 1; reply = null; renamed = null; });

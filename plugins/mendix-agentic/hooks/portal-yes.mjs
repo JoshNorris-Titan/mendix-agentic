@@ -17,6 +17,6 @@ if (event.agent_id || !typedIn()) process.exit(0);
 const s = said(event.session_id, event.prompt);
 if (s) reply({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: s.code
   ? `Josh's yes to the Mendix Portal change ${s.code} is noted. It covers that change only: run it again now, exactly as before.`
-  : !s.word ? "The words of a yes to a Mendix Portal change are in this message, but not as the whole message, so nothing is noted. If Josh meant yes, ask him to send only the words."
-  : s.needs ? `These aren't the words the Mendix Portal change ${s.word} takes, so nothing is noted. Ask Josh to type exactly \`${s.needs}\` as his whole message, capitals included.`
+  : !s.word && !s.needs ? "The words of a yes to a Mendix Portal change are in this message, but not as the whole message, so nothing is noted. If Josh meant yes, ask him to send only the words."
+  : s.needs ? `These aren't the words the Mendix Portal change that was shown takes, so nothing is noted. Ask Josh to type exactly \`${s.needs}\` as his whole message, capitals included.`
   : `No Mendix Portal change shown in this session starts with ${s.word}, so this yes counts for nothing. Tell Josh, and show him the change again.` } });

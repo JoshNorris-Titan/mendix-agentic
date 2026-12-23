@@ -9,7 +9,7 @@ Everything goes through `portal-access`: read its *Rules for every change* first
 `node "${CLAUDE_PLUGIN_ROOT}/skills/portal-access/scripts/portal.mjs"`, run from the workspace.
 
 Only when Josh asked for it in this session. A hands-off run or a subagent can only look. Each change is planned (`plan`), told to
-Josh in his words, then run with its `run` command, on its own.
+Josh in his words, then run with its `run` command, on its own. `create` and `project-delete` can take many minutes: run those two **in the background** as well.
 
 ## Who is there
 
@@ -54,9 +54,10 @@ When it is Josh's own to give away, only the new one can give it back.
 <portal> plan create --name "<Name>" [--description "<one line>"] [--free yes]
 ```
 
-- Run it from a suite workspace, or from the new app's own empty folder (`cd "<folder>" && <portal> ...`, for `run` too). It touches no existing app. Letters, digits, spaces, `-` and `_` in the name, no quotes, brackets or commas in the description; it is seen by the whole company, so nothing about the tooling.
+- Run it from a suite workspace, or from the new app's own empty folder (`cd "<folder>" && <portal> ...`, for `run` too); Claude Code's settings and an empty git repository may be in it. It touches no existing app. Letters, digits, spaces, `-` and `_` in the name, no quotes, brackets or commas in the description; it is seen by the whole company, so nothing about the tooling.
 - It doesn't wait for a typed yes, but only make one he asked for, with the name he gave. `--free yes` only when he wants an environment.
 - It is asked for once. `isn't known whether` means look in the Portal; never plan it again to be sure.
+- **Only the environment is missing** (it failed, or wasn't asked for): plan the same `create` with `--free yes` from the same folder. The plan then says it asks for the environment alone; if it says anything else, stop. When Mendix keeps refusing, Josh opens the project in Studio Pro and presses Publish, which makes it.
 - It starts as Mendix's blank web app on Mendix's newest version. Opening it in Studio Pro is Josh's: Open App, from Mendix's server.
 
 ## Delete this project

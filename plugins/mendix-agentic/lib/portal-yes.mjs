@@ -6,7 +6,7 @@
 // that order, in the same session, and the guard uses the yes up as it lets the change through (takeYes). The next
 // message the session gets takes it back, and it runs out after ten minutes: one sent while Claude works may not reach the hook. The notes are files outside every project, named <session>.<code>.<shown|yes>.
 // Deleting a project (SPB-269) needs more than a yes: `delete <the project's exact name> <first six of the code>`. Its notes hold that name; others are empty.
-// planned.<code>.name is there from the moment a deletion is planned: Claude may not send those words anywhere.
+// planned.<code>.name is there from the moment a change that needs his words is planned: Claude may not send those words anywhere.
 // Like the keys in lib/portal.mjs they stop mistakes, not a program written to get round them.
 import fs from "node:fs";
 import path from "node:path";
@@ -34,14 +34,17 @@ export const words = (code, name) => `${name ? `delete ${name}` : "yes"} ${code.
 export const typedIn = (env = process.env) => /^(?!sdk)./i.test(env.CLAUDE_CODE_ENTRYPOINT || "") && !env.MENDIX_AUTONOMOUS_RUN;
 /** Whether something Claude is about to send or run holds the words of a yes. */
 export const holdsYes = (x) => {
-  const all = strings(x), deletions = notes().filter((n) => n.session === "planned");
+  const all = strings(x), waiting = notes().filter((n) => n.session === "planned");
   if (all.some((s) => /\byes\s+(?:[0-9a-f]{6}|[0-9a-f]{12})\b/i.test(flat(s)))) return true;
-  if (!deletions.length) return false;
-  // a deletion's words are known from the moment it is planned, so only those count; quotes and escapes a shell takes away don't hide them
-  const bare = (s) => flat(s.replace(/["'`^\\]/g, "")).toLowerCase(), texts = all.flatMap((s) => [bare(s), bare(s.replace(/[\\`][nrtfv]/g, " "))]);
-  return deletions.some((n) => { const name = nameIn(n.full); return name && texts.some((s) => s.includes(bare(words(n.code, name)))); });
+  if (!waiting.length) return false;
+  // Quotes and escapes a shell takes away don't hide the words of a planned change. Only those count here: read this way, a search for
+  // "yes" in a file with a name like a code would be one too.
+  const low = (s) => flat(unquoted(s)).toLowerCase(), texts = all.flatMap((s) => [low(s), low(s.replace(/[\\`][nrtfv]/g, " "))]);
+  return waiting.some((n) => { const name = nameIn(n.full); return name !== null && texts.some((s) => s.includes(low(words(n.code, name)))); });
 };
-/** A deletion was planned: its words are watched for from now on, as long as the plan lasts. */
+/** Text without the quotes and escapes a shell takes away. */
+const unquoted = (s) => String(s).replace(/[\\`^]\r?\n|["'`^\\]/g, "");
+/** A change that needs his words was planned: they are watched for from now on, as long as the plan lasts. */
 export const planned = (code, name) => note("planned", code, "name", name);
 
 /** The guard showed Josh this change. Only the first time counts: showing it again doesn't undo a yes. False: it can't be noted. */
@@ -55,11 +58,19 @@ export function shown(session, code, name) {
 export function said(session, prompt) {
   if (!safe(session)) return null;
   const text = flat(prompt), m = text.match(/^["'`]?(?:yes|delete (?<name>\S.*?)) (?<word>[0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
-  const mine = notes().filter((n) => n.session === session);
+  const all = notes(), mine = all.filter((n) => n.session === session);
   mine.filter((n) => n.what === "yes").forEach((n) => drop(n.full));
-  if (!m) return mine.some((n) => n.what === "shown" && text.toLowerCase().includes(words(n.code, nameIn(n.full)).toLowerCase())) ? { word: null, code: null } : null;
-  const word = m.groups.word.toLowerCase(), hits = mine.filter((n) => n.what === "shown" && n.code.startsWith(word));
-  if (hits.length !== 1) return m.groups.name && !/\d/.test(word) ? null : { word, code: null };   // "delete the facade" is no yes to anything
+  if (!m && mine.some((n) => n.what === "shown" && text.toLowerCase().includes(words(n.code, nameIn(n.full)).toLowerCase()))) return { word: null, code: null };
+  const word = m?.groups.word.toLowerCase() ?? null, hits = mine.filter((n) => word && n.what === "shown" && n.code.startsWith(word));
+  if (hits.length !== 1) {
+    if (m && !m.groups.name) return { word, code: null };
+    // "delete ticket 123456" is no yes to anything. Only the name or the code of a deletion that was shown or planned makes it one that failed.
+    const low = text.replace(/^["'`]/, "").toLowerCase();
+    const about = (n) => { const name = nameIn(n.full), start = `delete ${name} `.toLowerCase(); return name && ((word && n.code.startsWith(word)) || (`${low} `.startsWith(start) && !low.slice(start.length).includes(" "))); };
+    const near = mine.filter((n) => n.what === "shown" && about(n)).sort((a, b) => at(b.full) - at(a.full))[0];   // the one shown last
+    if (near) return { word, code: null, needs: words(near.code, nameIn(near.full)) };
+    return word && all.some((n) => n.session === "planned" && about(n)) ? { word, code: null } : null;
+  }
   const name = nameIn(hits[0].full);
   if (name !== (m.groups.name ?? "")) return { word, code: null, needs: name === null ? null : words(hits[0].code, name) };   // letter for letter
   note(session, hits[0].code, "yes", name);
