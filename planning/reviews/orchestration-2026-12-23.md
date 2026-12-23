@@ -87,3 +87,5 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 
 **SPB-268 second review (597556b1..54fc8213): 0 high, 5 medium, 8 low.** All sent back, fix round 2 of 2 (the last). With it goes the deploy gap (SPB-285).
 **Real reads on Titan Time Development, 13:28 (GET only):** of 47 constants 3 are empty and one has no value field at all, so 54fc8213 would refuse every settings change there. No tags (`[]`), no webhooks; the scale is visible (1 instance, 1138 MB).
+
+**SPB-269 second review (597556b1..c1e2c68d): 0 high, 2 medium, 8 low.** All sent back, fix round 2 of 2 (the last), except the starter's dependency version, which the main session sets at release. Main ones: two creates at the same moment make two projects; a settings file in the new folder blocks creating. No way found past the typed words, short of deliberate evasion.
