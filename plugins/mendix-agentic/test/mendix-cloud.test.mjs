@@ -146,3 +146,24 @@ test("another project's app is refused before anything is sent; the checkout's o
     assert.equal(own.status, 0, own.out); assert.match(own.out, /=== myapp ===/);
   } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });
+
+test("check-logs reads a day's log, and cloud-read lists the environments as Mendix names them (SPB-265)", async () => {
+  const id = "11111111-2222-3333-4444-555555555555", ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-cloud-")), seen = [];
+  const server = http.createServer((q, r) => {
+    seen.push([q.url, q.headers.authorization]);
+    if (q.url === `/v4/apps/${id}`) return json(r, { subdomain: "myapp" });
+    if (q.url.startsWith(`/v4/apps/${id}/environments`)) return json(r, { Environments: [{ id: "e1", name: "Production", isProduction: true, state: "Running" }] });
+    if (/\/logs\//.test(q.url)) return json(r, { DownloadUrl: `http://127.0.0.1:${server.address().port}/file` });
+    if (q.url === "/file") return r.end("2026-12-22T10:00:00.000000 [APP/PROC/WEB/0]   ERROR - Mail: it broke\n");
+    json(r, { Status: "Running", Name: "p.mda" });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const b = `http://127.0.0.1:${server.address().port}`, env = { MENDIX_CLOUD_V4: `${b}/v4`, MENDIX_CLOUD_V1: `${b}/v1`, MENDIX_PAT: "good-token" };
+  try {
+    const logs = await runScript(SCRIPTS["check-logs"], ["--workspace", ws, "--app", id, "--env", "Production", "--days", "1", "--out", path.join(ws, "logs")], env);
+    assert.equal(logs.status, 0, logs.out); assert.match(logs.out, /it broke/); assert.doesNotMatch(logs.out, /LOG-ERR|STATUS-ERR/);
+    assert.equal(seen.find(([u]) => u === "/file")[1], undefined);
+    const envs = await runScript(SCRIPTS["release-runbook"], ["envs", "--workspace", ws, "--app", id], env);
+    assert.equal(envs.status, 0, envs.out); assert.match(envs.out, /"name": "Production"/);
+  } finally { server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});

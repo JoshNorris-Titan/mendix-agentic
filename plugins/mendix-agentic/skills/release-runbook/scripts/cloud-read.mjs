@@ -86,7 +86,8 @@ async function app() {
 }
 async function environments() {
   const out = await apiGet(`${V4}/apps/${projectId()}/environments?expand=package`);
-  return (out.environments || []).map((e) => ({
+  return (out.Environments || out.environments || [])   // Mendix answers with a capital; its docs say otherwise
+    .map((e) => ({
     name: e.name, id: e.id, state: e.state, isProduction: !!e.isProduction, url: e.url, plan: e.planName,
     package: e.package ? {
       modelVersion: e.package.modelVersion, runtimeVersion: e.package.runtimeVersion,

@@ -22,12 +22,12 @@ Every other skill in the epic needs one connection that knows the allowed action
 
 Approved by Josh on the Project Manager's page, 2026-12-22 (`planning/reviews/spb-265-project-manager.html`), with every recommended answer.
 
-- [ ] His token is stored encrypted once per machine, works for every project there, and is never shown in a chat, a log or a saved file
+- [x] His token is stored encrypted once per machine, works for every project there, and is never shown in a chat, a log or a saved file
 - [x] Asking what Claude can do in the Portal gives a plain list for that project; what can't be checked by looking is marked unknown
 - [x] A request about another project's app, or for anything not on the agreed list, is refused before it leaves the machine
 - [x] Every Production change, anything that destroys data and any change to people's access waits for his yes to exactly what was shown; changed details or a used yes ask again
 - [x] Work that runs without him can only look
-- [ ] Logs, release notes, deployment summaries and the cloud check still work as they do now, also in projects that haven't updated
+- [x] Logs, release notes, deployment summaries and the cloud check still work as they do now, also in projects that haven't updated
 - [ ] Ships as suite 3.1.0 with tests, a changelog entry and updated docs
 
 ## Notes
@@ -39,3 +39,6 @@ Approved by Josh on the Project Manager's page, 2026-12-22 (`planning/reviews/sp
 - **Tried on all five projects, looking only:** `planning/reviews/spb-265-evidence/access.txt`.
 - **Three fresh reviews.** The first found that a declined change could still run by another route (the go-ahead was on disk before the answer), which led to the key. The second found that reading settings would have shown the running values of constants. The third found no approval problem. All settled, except that the core text says "by its rules" instead of repeating them (5,000-character limit).
 - **Stricter than before:** the cloud skills now refuse `--app` / `--subdomain` for another app than the project's own.
+- **Token stored on studio-box-2, 2026-12-22**, from the Windows setting. With it, on Titan Time: `check-logs`, `cloud-read envs` and `settings`, `builds` and `marketplace list` all answered. Suite 2.43.0's `cloud-read` and `builds` still run from `MENDIX_PAT`.
+- **Two older bugs found by that check and fixed here:** `check-logs` crashed in every version up to now ("V1 is not defined", 2.43.0 too), and `cloud-read` listed no environments, because Mendix names the list `Environments`.
+- **Tests:** suite 633 + 686, starter and planning tools 88. Three time-limited tests failed while another session was driving Studio Pro and passed on their own. The two late bug fixes and the third review's fixes had their own tests, not another review.

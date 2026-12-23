@@ -15,6 +15,8 @@ that is there now. Keep the Windows setting `MENDIX_PAT` until every project on 
   list, is for the project's own app only (the one its checkout's repository belongs to; a proof copy can only look), is shown first and
   then made exactly as shown, once. Production, the whole company, lost data and people's access wait for Josh's yes in a permission box Claude can't answer.
   A hands-off run and a subagent only look.
+- **Two broken cloud reads work again.** `check-logs` stopped with "V1 is not defined" before reading anything, and `release-runbook` and
+  `cloud-dev-proof` saw no environments, because Mendix names that list `Environments`.
 - **The rule "never ask Josh for a token that can deploy" is gone** (`release-runbook`, `check-logs`); those skills still only look,
   and now refuse `--app` or `--subdomain` for another app than the project's own, and settings that name another app than the checkout's. A project with no `cloud.appId` is read by its checkout's own app.
 

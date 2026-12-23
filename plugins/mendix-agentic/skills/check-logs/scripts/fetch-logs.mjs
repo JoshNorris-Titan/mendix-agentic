@@ -57,7 +57,7 @@ async function subdomain() {
 async function download() {
   client = createClient({ token: TOKEN });
   const sub = await subdomain();
-  const base = `${V1}/apps/${encodeURIComponent(sub)}/environments/${encodeURIComponent(env)}`;
+  const base = `${client.v1}/apps/${encodeURIComponent(sub)}/environments/${encodeURIComponent(env)}`;
   fs.mkdirSync(opts.out, { recursive: true });
 
   console.log(`=== ${sub} / ${env} ===`);
