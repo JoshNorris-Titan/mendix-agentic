@@ -28,7 +28,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { projectSettings } from "../../../lib/settings.mjs";
 import { createClient, findProjectId } from "../../../lib/mendix-cloud.mjs";
-import { cellMeans, mayBeSecret } from "../../../lib/portal-hide.mjs";
+import { cellMeans, mayBeSecret, sameCell } from "../../../lib/portal-hide.mjs";
 
 // MENDIX_CLOUD_V4 / MENDIX_CLOUD_V1 point the client at a local stand-in for tests; anything not on
 // this machine is refused.
@@ -140,12 +140,14 @@ function readRegister() {
     headers: shape(tableAfter(md, "HTTP headers"), ["header", "value", "notes"]),
   };
 }
-const norm = (v) => String(v ?? "").trim().replace(/^`|`$/g, "").toLowerCase();
+const exact = (v) => String(v ?? "").trim().replace(/^`|`$/g, ""), norm = (v) => exact(v).toLowerCase();
 const isYes = (v) => /^(yes|y|true|x)$/i.test(String(v).trim());
 
+// the constants the register calls a secret in that environment
+const secretsIn = (reg, envName) => new Set(reg.constants.rows.filter((r) => isYes(r.Secret) || norm(r[reg.constants.envs.find((h) => norm(h) === norm(envName))]) === "set").map((r) => r.Constant));
 async function checkEnvironment(env, reg) {
   const findings = [];
-  const secretNames = new Set(reg.constants.rows.filter((r) => isYes(r.Secret) || norm(r[env.name]) === "set").map((r) => r.Constant));
+  const secretNames = secretsIn(reg, env.name);
   let s;
   try { s = await settings(env.name, secretNames); } catch (e) { return { environment: env.name, error: e.message, findings }; }
   // the register's cell as it may be shown: a word it uses, or a value that can't be a secret
@@ -162,9 +164,9 @@ async function checkEnvironment(env, reg) {
       if (want === "set" && c.value !== "(set)") findings.push({ kind: "secret-blank", name: c.name });
       continue;
     }
-    const expected = norm(cellMeans(want === "default" ? row["Model default"] : row[env.name]));
+    const expected = cellMeans(want === "default" ? row["Model default"] : row[env.name]);
     // one that only looks like a secret is still compared, without showing either side
-    if (norm(c.secret ? c.raw : c.value) !== expected) findings.push({ kind: "constant-differs", name: c.name, register: cell(row, c.secret, c.type), portal: c.value });
+    if (!sameCell(exact(c.secret ? c.raw : c.value), expected)) findings.push({ kind: "constant-differs", name: c.name, register: cell(row, c.secret, c.type), portal: c.value });
   }
   for (const c of byName.values()) findings.push({ kind: "constant-no-row", name: c.name, portal: c.secret ? c.value : c.value });
   const evByName = new Map(s.scheduledEvents.map((e) => [e.name, e]));
@@ -220,7 +222,7 @@ async function main() {
   if (cmd === "envs") return print(await environments());
   if (cmd === "settings") {
     const env = opts._[0] || fail("settings needs an environment name, as the Portal shows it.");
-    return print(await settings(env));
+    return print(await settings(env, fs.existsSync(path.join(workspace, "docs", "environment-register.md")) ? secretsIn(readRegister(), env) : undefined));
   }
   if (cmd === "check-register") {
     const reg = readRegister();

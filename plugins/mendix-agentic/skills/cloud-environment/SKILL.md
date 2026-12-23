@@ -26,7 +26,9 @@ its `run` command, on its own; a restart, a start, a stop and a scaling **in the
 - **Save such a file as UTF-8** (Notepad: Save as, Encoding, UTF-8); another kind is refused.
 - **A secret never goes in the chat, a command or that file.** Josh saves it in a text file with nothing else in it, outside every repository; give its path with `--value-from`
   (or `valueFrom`). Don't open the file. Anything Josh calls a secret goes this way, also when the name doesn't show it.
-  An address with more than a host in it (a path or a query) counts as one; a number, a date or true/false in a constant of that type doesn't, whatever its name. Afterwards tell him the file is still there and that he can delete it.
+  An address with more than a host in it (a path or a query) counts as one; true/false never does, nor a date or a
+  number in a constant of that type, unless the name says it is one (`Core.DoorPin`; `Core.TokenMinutes` doesn't).
+  What the register calls a secret always is one. Afterwards tell him the file is still there and that he can delete it.
 - **Restart:** a change takes effect at the next restart. Say so, and ask whether to restart; never do it by yourself.
 - Removing a setting or making one blank waits for the yes he types, on every environment.
 - **Can't be read back:** Mendix shows some secrets only as stars. Then the script says so for that one; the only proof is that the app works with it. It isn't a failed change.
@@ -76,8 +78,8 @@ Mendix's docs say a changed tag takes effect only after a restart: say so, and a
 - A webhook belongs to the whole app, so each of these waits for the yes he types. It sends commit messages, names and email addresses to that address: say where they go.
 - An address with more than a host in it can be a secret, so it comes from a file; so do the validation secret and the headers (`{"Header-Name": "value"}`).
 - Its name takes letters, digits, spaces and `_`; everyone in the Portal sees it, so keep it neutral.
-- `--events` replaces the whole list, `--headers-from` all headers. Mendix doesn't show an `Authorization` header, so after a change it may say
-  that one can't be read back; the rest was. To pause one, `--active no`; a deleted one can't be brought back.
+- `--events` replaces the whole list, `--headers-from` all headers. When its `Authorization` header isn't shown
+  afterwards, it is `NOT CONFIRMED`: the header may be missing. The Portal's page hides it, so Josh checks where the messages arrive, and sets it again in the Portal if they are refused. To pause one, `--active no`; a deleted one can't be brought back.
 
 ## When it doesn't work
 

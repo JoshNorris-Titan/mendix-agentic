@@ -16,16 +16,25 @@ export const SECRET_NAME = /secret|pass|pwd|token|key|credential|auth|connection
 export const RANDOM = /(?=[^\s.]*\d)(?=[^\s.]*[A-Za-z])[\w+/=~-]{20,}|[\w+/=~-]{40,}/;
 // An address with more than a host in it, Mendix's own included: what follows the host can be the secret.
 const PATH = /\w:\/\/[^\s/?#"']+(?:\/[^\s"']|[?#][^\s"'])/;
-// A value that is plainly what its type says is no secret, whatever its name ("Core.TokenMinutes" = 5). `type` is a constant's DataType, or
-// "custom" for a custom runtime setting, which has none: there a number stays hidden when the name says password, secret or PIN.
+// Whether a name says its number is a secret: one of these as a whole word (DoorPin, Smtp.Pass; not Shipping), unless the name goes on to
+// say a duration, count, size or limit (TokenLifetimeMinutes). The long words also count inside another one (doorpassword).
+const SAYS = /^(pass|pwd|pin|key|token|credentials?)$|password|passwd|passphrase|secret/i;
+const MEASURE = /^(lifetime|duration|expiry|expiration|timeout|ttl|age|interval|period|delay|validity|ms|millis|milliseconds?|secs?|seconds?|mins?|minutes?|hours?|days?|weeks?|months?|years?|count|attempts|retries|tries|size|length|len|bits|bytes|kb|mb|limit|max|maximum|minimum|threshold|quota)$/i;
+function saysSecret(name) {
+  const words = String(name).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").split(/[^A-Za-z]+/);
+  const at = words.findLastIndex((w) => SAYS.test(w));
+  return at >= 0 && !words.slice(at + 1).some((w) => MEASURE.test(w));
+}
+// A value that is plainly what its type says is no secret. `type` is a constant's DataType, or "custom" for a custom runtime setting, which has none.
 function plain(name, s, type) {
   const t = String(type ?? ""), bool = /^(true|false)$/i.test(s), number = /^-?\d{1,19}(\.\d{1,19})?$/.test(s);
-  if (t === "custom") return bool || (number && !/pass(word|wd|phrase)|pwd|secret|\bpin\b/i.test(name));
-  return /bool/i.test(t) ? bool : /int|long|decimal|float/i.test(t) ? number : /date/i.test(t) ? /^\d[\dTZ:. /+-]{5,39}$/.test(s) : false;
+  return bool || (/^custom$|int|long|decimal|float/i.test(t) ? number && !saysSecret(name) : /date/i.test(t) ? /^\d[\dTZ:. /+-]{5,39}$/.test(s) : false);
 }
 export const mayBeSecret = (name, value, more = false, type = null) => {
   const s = value === null || value === undefined ? "" : String(value);
-  return s !== "" && (!!more || (!plain(name, s, type) && (SECRET_NAME.test(name) || RANDOM.test(s) || PATH.test(s) || bare(s) !== s)));
+  return s !== "" && (!!more || (!plain(name, s, type) && (SECRET_NAME.test(name) || saysSecret(name) || RANDOM.test(s) || PATH.test(s) || bare(s) !== s)));
 };
+/** Whether two values of the register are the same: upper and lower case count, except in the words it uses itself. */
+export const sameCell = (a, b) => a === b || (/^(true|false|on|off|blank|default|set)$/i.test(a) && a.toLowerCase() === b.toLowerCase());
 /** What a cell of the environment register means: `blank`, "" and an empty cell are one and the same. */
 export const cellMeans = (cell) => { const s = String(cell ?? "").trim().replace(/^`|`$/g, ""); return /^(blank|""|'')$/i.test(s) ? "" : s; };

@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { REAL, appSwitch, errorCode, final, is, no, realData, realSays, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { inRepository, notFree } from "./portal-backups.mjs";
-import { RANDOM, SECRET_NAME, bare, cellMeans, mayBeSecret } from "./portal-hide.mjs";
+import { RANDOM, SECRET_NAME, bare, cellMeans, mayBeSecret, sameCell } from "./portal-hide.mjs";
 export const VALUE = /^[^\0]{0,20000}$/, FILE = /^[^\r\n"<>|?*]{1,400}$/, NAME = /^[\w.\-*:]{1,200}$/, YES = /^yes$/, YES_NO = /^(yes|no)$/;
 export const TAG = /^\S(?:[^\r\n]{0,98}\S)?$/, HOOK = /^[\w -]{1,100}$/, HOOK_NAME = /^\w[\w ]{0,99}$/, EVENTS = /^[a-z][\w.-]*(?:,[a-z][\w.-]*)*$/i;
 export const HOOK_ARGS = { name: { pattern: HOOK_NAME }, url: { pattern: /^\S{1,2000}$/ }, "url-from": { pattern: FILE }, events: { pattern: EVENTS }, active: { pattern: YES_NO }, "secret-from": { pattern: FILE }, "headers-from": { pattern: FILE } };
@@ -29,7 +29,7 @@ const said = (e) => {   // what may be passed on when a request held a secret
 };
 const lostNote = (lost) => (lost ? ` An answer from Mendix was lost on the way: ${lost}.` : "");
 const end = (ok, ...l) => ({ ok, line: l.filter(Boolean).join("\n") });
-const wording = (t, what, text, quiet = false) => { const bad = t.forbidden(text); if (bad.length) no(quiet ? `${what} has a word in it that this project doesn't allow in the Portal. Word it differently.` : `${what} has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`); };
+const wording = (t, what, text, quiet = false) => { const bad = t.forbidden(text); if (bad.length) no(quiet ? `${what} has a word in it that this project doesn't allow in the Portal. Give another one, or Josh can set it in the Portal himself.` : `${what} has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`); };
 
 // ---- values that may be a secret ----
 const text = (v) => (v === null || v === undefined ? "" : String(v));
@@ -95,9 +95,10 @@ function fits(kind, item, value, name) {
   const bad = /bool/i.test(type) ? !/^(true|false)$/.test(value) && "true or false" : /int|long/i.test(type) ? !/^-?\d+$/.test(value) && "a whole number" : /decimal|float/i.test(type) ? !/^-?\d+(\.\d+)?$/.test(value) && "a number" : false;
   if (bad) no(`${name} has to be ${bad}.`);
 }
-// A constant can come without a value, or with null (one on a real environment has no such field). It goes back exactly so.
-const NONE = Symbol("no value"), NULL = Symbol("null");
-const valueOf = (x) => (x.Value === undefined ? NONE : x.Value === null ? NULL : text(x.Value));
+// A constant can come without a value, or with null (one on a real environment has no such field). It goes back exactly so;
+// afterwards both mean the same, and "" is something else.
+const NONE = Symbol("no value");
+const valueOf = (x) => (x.Value === undefined || x.Value === null ? NONE : text(x.Value));
 const every = (s) => new Map(Object.entries(KINDS).flatMap(([kind, [list]]) => (s?.[list] ?? []).map((x) => [`${kind} ${x.Name}`, valueOf(x)])));
 const count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export async function prepareSettings(t, v, env, production) {
@@ -167,10 +168,11 @@ export async function runSettings(t, v, env, f) {
     const off = keys.filter((k) => !equal(k, got.get(k), want.get(k))), stars = off.filter((k) => mine.has(k) && typeof got.get(k) === "string" && masked(got.get(k)));
     return { stars, missing: off.filter((k) => mine.has(k) && !stars.includes(k)), others: off.filter((k) => !mine.has(k)), same: keys.every((k) => equal(k, got.get(k), before.get(k))) };
   };
+  const blind = (c) => (c.stars.length ? ` Mendix shows only stars for ${names(c.stars)}, so that can't be read back.` : "");
   let lost = null, last = null;
   try { await t.step("Change the settings", async () => { try { await t.part("settings-write", { body: JSON.stringify(next) }); } catch (e) { if (!unsure(e)) throw e; lost = said(e); } }); } catch (e) {
     let seen = "The settings couldn't be read again: look before trying again.";
-    try { const c = await compare(); seen = c.same ? "Nothing was changed." : `But the settings aren't what they were${c.others.length ? `; look at ${names(c.others)}` : ""}.`; } catch { /* said */ }
+    try { const c = await compare(); seen = `${!c.same ? `But the settings aren't what they were${c.others.length ? `; look at ${names(c.others)}` : ""}.` : c.stars.length ? "Nothing that can be read was changed." : "Nothing was changed."}${blind(c)}`; } catch { /* said */ }
     const why = { CUSTOM_SETTING_NOT_SUPPORTED: " Mendix doesn't let that custom runtime setting be set.", CONSTANT_NOT_FOUND: " It says a constant isn't there." }[errorCode(e)] ?? "";
     return end(false, `Mendix refused it: ${said(e)}.${why}`, seen);
   }
@@ -178,10 +180,12 @@ export async function runSettings(t, v, env, f) {
     await t.step("Read everything back", () => until(t, 2, "Reading it back", async () => { last = await compare(); return last.missing.length || last.others.length ? undefined : true; }));
   } catch (e) {
     if (!last) return end(false, `${lost ? "It isn't known whether the settings were changed." : "Mendix took it, but the settings couldn't be read again."}${lostNote(lost)} Look before trying again.`);
-    return end(false, last.same ? `${lost ? "The settings are as they were." : "Mendix took it, but the settings are as they were."}${lostNote(lost)} It wasn't sent twice.` : null,
-      !last.same && (last.missing.length ? `Not changed as asked: ${names(last.missing)}.` : `Changed as asked: ${names([...mine])}.`),
-      !last.same && last.others.length && `OTHER SETTINGS ARE DIFFERENT NOW: ${names(last.others)}. Someone may have changed them at the same moment, or Mendix did. Tell Josh before anything else, and before a restart.`,
-      ...(last.missing.length ? [] : registerLines(readRegister(t.workspace), env.name, raw)));
+    const same = last.same && !last.stars.length, fine = [...mine].filter((k) => !last.missing.includes(k) && !last.stars.includes(k));
+    return end(false, same ? `${lost ? "The settings are as they were." : "Mendix took it, but the settings are as they were."}${lostNote(lost)} It wasn't sent twice.` : null,
+      !same && (last.missing.length ? `Not changed as asked: ${names(last.missing)}.` : fine.length && `Changed as asked: ${names(fine)}.`),
+      blind(last).trim(),
+      !same && last.others.length && `OTHER SETTINGS ARE DIFFERENT NOW: ${names(last.others)}. Someone may have changed them at the same moment, or Mendix did. Tell Josh before anything else, and before a restart.`,
+      ...(last.missing.length || (lost && last.stars.length) ? [] : registerLines(readRegister(t.workspace), env.name, raw)));
   }
   if (last.stars.length) return end(false, `${lost ? "It isn't known whether Mendix took it" : "Mendix took it"}, but it shows only stars for ${names(last.stars)}, so that can't be read back. ${mine.size > last.stars.length ? "The other changes are as asked, and every" : "Every"} other setting is as it was.${lostNote(lost)} It wasn't sent twice.`,
     ...(lost ? [] : registerLines(readRegister(t.workspace), env.name, raw)));
@@ -215,11 +219,11 @@ function registerLines(reg, env, raw) {
   if (!reg) return [`This project has no environment register (${REGISTER}), so there is none to update.`];
   for (const c of here) {
     const table = reg[c.kind], row = table.row(c.name), model = row?.of("Model default") ?? null, event = c.kind === "event", secret = !event && reg.secret(c.name, env);
-    const cell = event ? (c.value === "Enabled" ? "on" : "off") : c.value === "" ? "blank" : c.secret || secret ? "set" : is(c.value.trim(), cellMeans(model)) ? "default" : /[|\r\n]/.test(c.value) ? null : c.value;
+    const cell = event ? (c.value === "Enabled" ? "on" : "off") : c.value === "" ? "blank" : c.secret || secret ? "set" : sameCell(c.value.trim(), cellMeans(model)) ? "default" : /[|\r\n]/.test(c.value) ? null : c.value;
     if (!table.header.some((h) => is(h, env))) { out.push(`it has no column ${env} for ${c.name}`); continue; }
     if (!row) { out.push(`${c.name} has no line; add one with ${cell === null ? "its value" : `\`${cell}\``} under ${env}`); continue; }
     const old = row.of(env) ?? "", word = cellMeans(old) === "" || /^(set|default)$/i.test(old), means = cellMeans(is(old, "default") ? model : old);
-    if (event ? is(old, "on") === (cell === "on") : is(old, "set") ? c.value !== "" : is(means, c.value.trim()) && (!secret || c.value === "")) continue;
+    if (event ? is(old, "on") === (cell === "on") : is(old, "set") ? c.value !== "" : sameCell(means, c.value.trim()) && (!secret || c.value === "")) continue;
     out.push(`line ${row.line}, ${c.name} under ${env}: ${!event && !word && mayBeSecret(c.name, old, secret || c.hidden, c.type) ? "it holds a value that may be a secret" : `it says \`${old}\``}; make it ${cell === null ? "the new value (it has a | or a line break in it, which the table can't hold as it is)" : `\`${cell}\``}`);
   }
   return out.length ? [`The environment register (${REGISTER}) no longer matches:`, ...out.map((l) => `- ${l}`)] : [`The environment register (${REGISTER}) already says this.`];
@@ -379,12 +383,12 @@ const keys = (l) => (l.length ? l.map((h) => h.key).join(", ") : "none");
 // what counts as the same webhook; validationSecret and header values are compared here, in memory, and never shown
 const shape = (w) => ({ name: w.name, url: w.url, events: [...(w.eventTypes ?? [])].sort().join(","), active: w.isActive !== false, secret: text(w.validationSecret), headers: JSON.stringify(headersOf(w.headers).map((h) => ({ ...h, key: h.key.toLowerCase() }))) });
 const PARTS = { name: "its name", url: "its address", events: "its events", active: "whether it is on", secret: "its validation secret", headers: "its headers" };
-// Mendix's docs say the Portal hides an Authorization header, so one that isn't shown afterwards needn't be missing
+// Whether only the Authorization header is off, and isn't shown. Mendix's API is documented to show it (only the Portal's page hides it), so it may be gone
 const authUnseen = (want, got) => {
   const rest = (w) => ({ ...w, headers: headersOf(w.headers).filter((h) => !is(h.key, "authorization")) }), seen = headersOf(got.headers).find((h) => is(h.key, "authorization"));
-  return hasAuth(want.headers) && (!seen || masked(seen.value)) && !differs(rest(want), rest(got)).length;
+  return hasAuth(want.headers) && (!seen || !seen.value || masked(seen.value)) && !differs(rest(want), rest(got)).length;
 };
-const AUTH = "Its Authorization header can't be read back, because Mendix doesn't show it.";
+const AUTH = "Its Authorization header isn't shown afterwards and may be missing; the rest is as asked. The Portal's page hides that header, so Josh checks it where the messages arrive: the next one should be accepted. If it isn't, he sets the header again in the Portal.";
 const differs = (want, got) => { const [a, b] = [shape(want), shape(got)]; return Object.keys(PARTS).filter((k) => a[k] !== b[k]); };
 function given(t, v) {
   const out = {};
@@ -447,11 +451,11 @@ export async function runHookNew(t, v, env, f) {
       id ??= (await webhooksOf(t)).find((x) => is(x.name, w.name))?.id ?? null;
       if (!id) return undefined;
       const got = await t.part("webhook", { webhook: id });
-      off = differs(w, got); unseen = off.length > 0 && authUnseen(w, got); if (unseen) off = [];
+      off = differs(w, got); unseen = off.length > 0 && authUnseen(w, got);
       return off.length ? undefined : true;
     }));
-    return end(true, `The webhook "${w.name}" is there (${id}) and is ${onOff(w)}.${unseen ? ` ${AUTH} The rest is as asked.` : ""}${lostNote(lost)}`);
-  } catch { return end(false, `${id ? `The webhook "${w.name}" is there (${id})` : "It isn't known whether the webhook was made"}${off ? `, but this isn't as asked: ${off.map((k) => PARTS[k]).join(", ")}` : id ? ", but it couldn't be read again" : ""}.${lostNote(lost)} Look at the list before making another.`); }
+    return end(true, `The webhook "${w.name}" is there (${id}) and is ${onOff(w)}.${lostNote(lost)}`);
+  } catch { return end(false, unseen ? `The webhook "${w.name}" is there (${id}). ${AUTH}${lostNote(lost)} Don't make another.` : `${id ? `The webhook "${w.name}" is there (${id})` : "It isn't known whether the webhook was made"}${off ? `, but this isn't as asked: ${off.map((k) => PARTS[k]).join(", ")}` : id ? ", but it couldn't be read again" : ""}.${lostNote(lost)} Look at the list before making another.`); }
 }
 export async function prepareHookChange(t, v0) {
   await notFree(t, "only a licensed one has webhooks.");
@@ -469,7 +473,7 @@ export async function prepareHookChange(t, v0) {
     headers: `Its own headers: ${keys(headersOf(now.headers))} -> ${keys(headersOf(next.headers))} (values hidden)` };
   const facts = { args: v, yes: FOR_ALL, name: now.name, lines: off.map((k) => lines[k]), stays: Object.keys(PARTS).filter((k) => !off.includes(k)).map((k) => PARTS[k]),
     auth: hasAuth(next.headers) ? "kept" : hasAuth(now.headers) ? "goes" : "unseen", prints: [hidden(now), hidden(next)] };
-  kept.set(facts, { next, shown: headersOf(now.headers).some((h) => is(h.key, "authorization") && h.value && !masked(h.value)) });
+  kept.set(facts, next);
   return facts;
 }
 export const hookChangeSays = (v, f) => [
@@ -478,16 +482,16 @@ export const hookChangeSays = (v, f) => [
   ...(f.auth === "kept" ? [] : f.auth === "goes" ? ["It loses its Authorization header, since the new headers have none. What receives the messages may then refuse them"] : ["Mendix shows no Authorization header for it, and says the Portal hides one. If it has one, this may lose it, and looking afterwards can't show that: check first, and give it with --headers-from"]),
 ];
 export async function runHookChange(t, v, env, f) {
-  const { next, shown } = kept.get(f), id = v.webhook; let lost = null, off = null, unseen = false;
+  const next = kept.get(f), id = v.webhook; let lost = null, off = null, unseen = false;
   try { await t.step("Change the webhook", async () => { try { await t.part("webhook-write", { webhook: id, body: JSON.stringify(next) }); } catch (e) { if (!unsure(e)) throw e; lost = said(e); } }); }
   catch (e) { return end(false, `Mendix refused it: ${said(e)}. The webhook wasn't changed.`); }
   try {
     await t.step("Check", () => until(t, 2, "The check", async () => {
       const got = await t.part("webhook", { webhook: id });
-      off = differs(next, got); unseen = off.length > 0 && !shown && authUnseen(next, got); if (unseen) off = [];   // one it did show before and doesn't now is lost
+      off = differs(next, got); unseen = off.length > 0 && authUnseen(next, got);
       return off.length ? undefined : true; }));
-    return end(true, `The webhook "${next.name}" is changed, and the rest of it is as it was.${unseen ? ` ${AUTH}` : ""}${lostNote(lost)}`);
-  } catch { return end(false, `${off ? `This isn't as it should be: ${off.map((k) => PARTS[k]).join(", ")}` : "The webhook couldn't be read again"}.${lostNote(lost)} It wasn't sent twice.`); }
+    return end(true, `The webhook "${next.name}" is changed, and the rest of it is as it was.${lostNote(lost)}`);
+  } catch { return end(false, `${unseen ? AUTH.slice(0, -1) : off ? `This isn't as it should be: ${off.map((k) => PARTS[k]).join(", ")}` : "The webhook couldn't be read again"}.${lostNote(lost)} It wasn't sent twice.`); }
 }
 export async function prepareHookDelete(t, v) {
   const id = await findHook(t, v.webhook), w = (await webhooksOf(t)).find((x) => x.id === id);

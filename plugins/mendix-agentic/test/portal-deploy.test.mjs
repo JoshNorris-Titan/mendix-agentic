@@ -128,12 +128,24 @@ test("another environment: no box and no backup; a stopped one is only started",
   assert.ok(!JSON.stringify(s.plan).includes("secret-"));
 });
 
+test("a deploy goes by the environment itself when the list is behind: a stopped app gets no stop, a running one does", async () => {
+  for (const name of ["Development", "Production"]) for (const real of ["stopped", "running"]) {
+    m = mendix(); seen = []; const e = env(name); let started = false; e.state = real;
+    // the list says the other one until the app was started
+    hook = (q, json, r) => { if (/\/start$/.test(q.url)) started = true; if (started || !/environments\?|environments$/.test(q.url) || q.method !== "GET") return false; e.state = real === "stopped" ? "running" : "stopped"; answer(q, null, json, r); e.state = real; return true; };
+    const r = await go("deploy", { package: "1.2.11.cccc" }, name); assert.equal(r.ok, true, r.line);
+    assert.deepEqual(sent().filter((x) => x !== "snapshots"), real === "stopped" ? ["transport", "start"] : ["transport", "stop", "start"], `${name} ${real}`);
+    assert.ok(r.plan.says.some((s) => (real === "stopped" ? /^There now: 1\.2\.10.*this starts it/ : /^Running now: 1\.2\.10/).test(s)));
+  }
+});
+
 test("an environment that was given Production's data: a deploy asks and says why, running or stopped", async () => {
   const ws = workspace(), note = (real) => { fs.mkdirSync(P.portalDir(ws), { recursive: true }); fs.appendFileSync(path.join(P.portalDir(ws), "changes.jsonl"), `${JSON.stringify({ at: `2026-12-2${real ? 2 : 3}T10:00:00Z`, data: { env: "e3", real } })}\n`); };
   const plan = async (name) => (await conn(ws).plan("deploy", { package: "1.2.11.cccc" }, name)).plan;
   note(true);
   for (const state of ["running", "stopped"]) { env("Development").state = state; const p = await plan("Development"); assert.match(p.why ?? "", /scheduled jobs on real people's data/, state); assert.ok(p.says.some((s) => /REAL PEOPLE'S DATA from Production on 2026-12-22.*This starts them/.test(s)), state); }
   assert.equal((await plan("Acceptance")).why, null, "another environment doesn't ask"); assert.match((await plan("Production")).why, /changes Production/);
+  fs.appendFileSync(path.join(P.portalDir(ws), "changes.jsonl"), `${JSON.stringify({ at: "2026-12-22T10:00:00Z", data: { env: "e2", real: true } })}\n`); assert.ok(!(await plan("Production")).says.some((s) => /REAL PEOPLE/.test(s)), "Production always has them");
   note(false); assert.equal((await plan("Development")).why, null, "nor once other data replaced it");
 });
 

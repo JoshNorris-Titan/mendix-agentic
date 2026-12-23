@@ -162,6 +162,13 @@ export const settingsSay = (f, next = false) => [
     : f.waiting.length ? [`${next ? "The next start" : "The restart also"} makes these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
   ...(f.custom.length ? [`Custom runtime settings take effect ${next ? "at the next start" : "too"} if they were changed since the last restart; Mendix doesn't show whether they were (${f.custom.join(", ")})`] : []),
 ];
+// The list of environments can be behind: between running and stopped, the environment itself decides (an empty one may have no answer)
+async function ownState(t, env) {
+  const listed = String(env.state).toLowerCase(); let s = null;
+  if (!["running", "stopped", "notdeployed"].includes(listed)) return { state: listed };
+  try { s = await t.part("status", {}); } catch (e) { if (listed !== "notdeployed" || !(e.status >= 400 && e.status < 500)) throw e; }
+  return { state: /^(running|stopped)$/i.test(s?.Status) ? s.Status.toLowerCase() : listed, version: s?.ModelVersion };
+}
 export async function prepareDeploy(t, v, env, production) {
   if (is((await t.app())?.licenseType, "free")) no("this is a free app: Mendix deploys it when it is built. Use build.");
   const all = await t.read("packages");
@@ -169,7 +176,7 @@ export async function prepareDeploy(t, v, env, production) {
   if (found.length !== 1) no(found.length ? `more than one package is called ${v.package}; name it by its ID.` : `this app has no package ${v.package} (Mendix deletes old ones). Build it first.`);
   const p = found[0];
   if (!is(p.Status, "Succeeded")) no(`package ${p.Version} isn't ready: Mendix calls it "${p.Status}".`);
-  const state = String(env.state).toLowerCase();
+  const { state, version } = await ownState(t, env);
   if (!["running", "stopped", "notdeployed"].includes(state)) no(`${env.name} is "${env.state}" now. Wait until it is running or stopped.`);
   const { waiting, custom } = await waitingSettings(t, env);
   // the dates of both builds from the one list: Mendix's two services give different ones for the same build
@@ -179,7 +186,7 @@ export async function prepareDeploy(t, v, env, production) {
   // didn't see it start; then the one that ran before that.
   let good = now && { id: now.id, version: now.version }, runs = state === "running" ? now : null;
   if (state === "running") {
-    const version = (await t.part("status", {})).ModelVersion, kept = all.filter((x) => is(x.Version, version) && is(x.Status, "Succeeded"));   // a copied build only runs after a restart
+    const kept = all.filter((x) => is(x.Version, version) && is(x.Status, "Succeeded"));   // a copied build only runs after a restart
     if (now && version && !is(version, now.version)) {
       const one = kept.length === 1 ? kept[0] : null;
       runs = { id: one?.PackageId ?? null, version, mendix: one?.MendixVersion ?? "unknown", created: one ? new Date(one.CreationDate).toISOString() : null };
@@ -227,7 +234,8 @@ export async function runDeploy(t, v, env, f) {
     if (f.production) {
       await backUp(t);
       const e = await t.env();
-      if (!is(e.package?.id, f.now?.id) || !is(e.state, f.state)) throw new Error(`${name} changed while the backup ran (it is ${e.state} on ${e.package?.modelVersion ?? "no build"}), so it wasn't deployed over`);
+      const { state } = await ownState(t, e);
+      if (!is(e.package?.id, f.now?.id) || state !== f.state) throw new Error(`${name} changed while the backup ran (it is ${state} on ${e.package?.modelVersion ?? "no build"}), so it wasn't deployed over`);
     }
     await t.step("Copy the build", async () => {
       at = "copying";

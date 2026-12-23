@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as P from "../lib/portal.mjs";
 import { main } from "../skills/portal-access/scripts/portal.mjs";
+import { mayBeSecret } from "../lib/portal-hide.mjs";
 import { readSettings } from "../lib/settings.mjs";
 
 const APP = "11111111-2222-3333-4444-555555555555", TOKEN = "stand-in-token-123", HOOK_SECRET = "OLDSECRET".padEnd(40, "a"), SECRETS = ["hunter2", "s3cr3t-new", HOOK_SECRET, "HEADERSECRET", "PATHSECRET", "NEWPATH"];
@@ -353,9 +354,9 @@ test("a path on Mendix's own host is hidden too, in a constant, a custom setting
 });
 
 test("a value that is plainly what its type says is shown, whatever its name", async () => {
-  constants(con("Core.TokenMinutes", "5", "Integer"), con("Core.UsePassword", "false", "_Boolean"), con("Core.KeyRate", "1.5", "Decimal"), con("Core.CertDate", "2026-01-01T00:00:00", "DateTime"), con("Core.Pin", "1234"));
+  constants(con("Core.TokenMinutes", "5", "Integer"), con("Core.UsePassword", "false", "_Boolean"), con("Core.SignRate", "1.5", "Decimal"), con("Core.CertDate", "2026-01-01T00:00:00", "DateTime"), con("Core.Pin", "1234"));
   const ws = workspace({}, REG("| Core.TokenMinutes | Integer | no | | 5 | |", "| Core.Pin | String | no | | set | |")), one = async (o, re) => assert.ok(says(await plan("settings-change", o, "Development", ws), re), JSON.stringify(o));
-  await one({ constant: "Core.UsePassword", value: "true" }, /"false" -> "true"/); await one({ constant: "Core.KeyRate", value: "2" }, /"1\.5" -> "2"/); await one({ constant: "Core.CertDate", value: "2027-01-01T00:00:00" }, /-> "2027/);
+  await one({ constant: "Core.UsePassword", value: "true" }, /"false" -> "true"/); await one({ constant: "Core.SignRate", value: "2" }, /"1\.5" -> "2"/); await one({ constant: "Core.CertDate", value: "2027-01-01T00:00:00" }, /-> "2027/);
   await one({ setting: "SessionKeySize", value: "256" }, /-> "256"/); await one({ setting: "UseToken", value: "true" }, /-> "true"/);
   await refused("settings-change", { constant: "Core.Pin", value: "9999" }, /may be a secret/); await refused("settings-change", { setting: "Some.Password", value: "1234" }, /may be a secret/);
   const r = await go("settings-change", { constant: "Core.TokenMinutes", value: "7" }, "Development", ws); assert.match(r.line, /it says `5`; make it `7`/);
@@ -374,15 +375,19 @@ test("start, stop, restart and scale are refused in a state that isn't known", a
   for (const a of ["app-start", "app-stop", "app-restart"]) await refused(a, {}, /is "Empty" now/);
 });
 
-test("a webhook's Authorization header Mendix doesn't show can't be read back; one it did show and is gone is said", async () => {
+test("a webhook's Authorization header that isn't shown afterwards may be missing: not confirmed, and how to check it", async () => {
   const hides = () => { hook = (q, json) => { const g = q.method === "GET" && q.url.match(/webhooks\/(mxep_.+)$/); if (!g) return false; const w = m.hooks.find((x) => x.id === g[1]); json({ ...w, headers: w.headers.filter((h) => h.key !== "Authorization") }); return true; }; };
   const headers = () => file('{"Authorization":"HEADERSECRET","X-A":"1"}'); hides();
-  let r = await go("webhook-make", { name: "Chat", url: "https://chat.test", events: "x", "headers-from": headers() }); assert.equal(r.ok, true, r.line); assert.match(r.line, /can't be read back.*The rest is as asked/);
-  seen = []; r = await go("webhook-change", { webhook: "Chat", "headers-from": headers(), active: "no" }); assert.equal(r.ok, true, r.line); assert.match(r.line, /can't be read back/);
+  let r = await go("webhook-make", { name: "Chat", url: "https://chat.test", events: "x", "headers-from": headers() }); const maybe = (re) => { assert.equal(r.ok, false, r.line); assert.match(r.line, /Authorization header isn't shown afterwards and may be missing; the rest is as asked.*where the messages arrive/); assert.match(r.line, re); }; maybe(/is there \(mxep_2\).*Don't make another/);
+  seen = []; r = await go("webhook-change", { webhook: "Chat", "headers-from": headers(), active: "no" }); maybe(/wasn't sent twice/);
+  // shown blank or as stars is not shown
+  for (const value of ["", "****"]) { m = mendix(); seen = []; hook = (q, json) => q.method === "GET" && /webhooks\/mxep_2$/.test(q.url) && (json({ ...m.hooks[1], headers: m.hooks[1].headers.map((h) => (h.key === "Authorization" ? { ...h, value } : h)) }), true);
+    r = await go("webhook-make", { name: "Chat", url: "https://chat.test", events: "x", "headers-from": headers() }); maybe(/is there/); }
+  m = mendix(); seen = []; hides(); await go("webhook-make", { name: "Chat", url: "https://chat.test", events: "x", "headers-from": headers() });
   // anything else that is off is still off
   seen = []; const h = hook; hook = (q, json, b, res) => { if (q.method === "PUT") b.headers = b.headers.filter((x) => x.key !== "X-A"); return h(q, json); };
   r = await go("webhook-change", { webhook: "Chat", "headers-from": file('{"Authorization":"HEADERSECRET","X-A":"2"}') }); assert.equal(r.ok, false, r.line); assert.match(r.line, /its headers/);
-  m = mendix(); seen = []; hook = (q) => { if (q.method === "PUT") hides(); }; r = await go("webhook-change", { webhook: "Build", active: "no" }); assert.equal(r.ok, false, r.line); assert.match(r.line, /its headers/);
+  m = mendix(); seen = []; hook = (q) => { if (q.method === "PUT") hides(); }; r = await go("webhook-change", { webhook: "Build", active: "no" }); maybe(/wasn't sent twice/);
 });
 
 test("a value Mendix shows as stars before and after can't be read back, and isn't called unchanged", async () => {
@@ -391,14 +396,47 @@ test("a value Mendix shows as stars before and after can't be read back, and isn
   assert.equal(r.ok, false); assert.match(r.line, /took it, but it shows only stars for Core\.Key, so that can't be read back\. The other changes are as asked/); assert.doesNotMatch(r.line, /as they were/);
 });
 
+test("a value shown as stars isn't called changed or unchanged when something else went wrong either", async () => {
+  const stars = (more = () => {}) => { m = mendix(); seen = []; hook = null; env("Development").settings.Constants[1].Value = "********"; m.write = (e, b) => { b.Constants[1].Value = "********"; more(b); e.settings = b; }; };
+  const run = async (ws) => { const r = await go("settings-change", { changes: file(JSON.stringify([{ constant: "Core.Key", valueFrom: file("s3cr3t-new") }, { constant: "Core.Limit", value: "7" }])) }, "Development", ws); assert.equal(r.ok, false); assert.match(r.line, /stars for Core\.Key, so that can't be read back/); assert.doesNotMatch(r.line, /as they were|as asked: .*Core\.Key|Nothing was changed/); return r.line; };
+  stars((b) => { b.Constants[0].Value = "5"; }); assert.match(await run(), /Not changed as asked: Core\.Limit\./);
+  stars((b) => { b.Constants[2].Value = "bye"; }); assert.match(await run(), /Changed as asked: Core\.Limit\.[\s\S]*DIFFERENT NOW: Core\.Text\./);
+  stars(); hook = (q, json) => q.method === "POST" && (json({ errorCode: "X" }, 400), true); assert.match(await run(), /refused it[\s\S]*Nothing that can be read was changed/);
+  // only stars: the register is still to be brought in line
+  stars(); assert.match(await run(workspace({}, REG("| Core.Key | String | yes | | blank | |", "| Core.Limit | Integer | no | | 7 | |"))), /Core\.Key under Development: it says `blank`; make it `set`/);
+});
+
+test("a number is hidden when its name says it is a secret, in a constant and a custom setting; one that says a time, count or size isn't", async () => {
+  for (const name of ["Core.DoorPassword", "Core.Pin", "Core.DoorPin", "Smtp.Pass", "Core.APIKey", "Core.PIN_2", "Core.AccessToken", "Core.doorpassword", "Core.Credentials"]) for (const type of ["Integer", "Long", "Decimal", "custom", "String"]) assert.equal(mayBeSecret(name, "1234", false, type), true, `${name} ${type}`);
+  for (const name of ["Core.Keyboard", "Core.Shipping", "Core.TokenLifetimeMinutes", "Core.PasswordMinLength", "Core.KeySize", "Core.TokenCount", "Core.PinAttempts"]) for (const type of ["Integer", "Long", "Decimal", "custom"]) assert.equal(mayBeSecret(name, "1234", false, type), false, `${name} ${type}`);
+  for (const type of ["Boolean", "custom", "String", null]) assert.equal(mayBeSecret("Core.UsePassword", "true", false, type), false); assert.equal(mayBeSecret("Core.UsePassword", "true", true, "Boolean"), true);
+  constants(con("Core.DoorPin", "4711", "Integer"), con("Core.Code", "4712", "Integer"), con("Core.Code2", "4713", "Integer")); env("Development").settings.CustomSettings = [{ Name: "SessionKeySize", Value: "256" }, { Name: "Door.Pin", Value: "4714" }];
+  await refused("settings-change", { constant: "Core.DoorPin", value: "4715" }, /may be a secret/);
+  hook = (q, json) => /development\/settings$/.test(q.url) && (json(env("Development").settings), true);   // the environment's name in lower case
+  const c = await cloudRead(workspace({}, REG("| Core.Code | Integer | yes | | | |", "| Core.Code2 | Integer | no | | set | |")), ["settings", "development"]), out = c.out; assert.equal(c.code, 0, out); assert.doesNotMatch(out, /471/);
+  const j = JSON.parse((await cloudRead(workspace({}, REG("| Core.Code | Integer | yes | | | |", "| Core.Code2 | Integer | no | | set | |")), ["settings", "Development"])).out);
+  assert.deepEqual(j.constants.map((x) => x.value), ["(set)", "(set)", "(set)"]); assert.deepEqual(j.customSettings.map((x) => x.value), ["256", "(masked)"]);
+});
+
+test("upper and lower case count in the register, except in its own words", async () => {
+  constants(con("Core.A", "Hello"), con("Core.B", "TRUE"), con("Core.C", "Hello")); const reg = REG("| Core.A | String | no | | hello | |", "| Core.B | String | no | | true | |", "| Core.C | String | no | hello | default | |"), ws = workspace({}, reg);
+  assert.deepEqual(JSON.parse((await cloudRead(ws, ["check-register", "Development"])).out)[0].findings.filter((x) => /constant/.test(x.kind)).map((x) => x.name), ["Core.A", "Core.C"]);
+  for (const x of env("Development").settings.Constants) x.Value = "y";
+  const r = await go("settings-change", { changes: file(JSON.stringify([{ constant: "Core.A", value: "Hello" }, { constant: "Core.B", value: "TRUE" }, { constant: "Core.C", value: "Hello" }])) }, "Development", ws);
+  assert.match(r.line, /Core\.A under Development: it says `hello`; make it `Hello`/); assert.match(r.line, /Core\.C under Development: it says `default`; make it `Hello`/); assert.doesNotMatch(r.line, /Core\.B/);
+});
+
 test("a constant without a value goes back exactly as it came, is named, and is looked at afterwards", async () => {
   const s = env("Development").settings; s.Constants.push({ Name: "Core.None", DataType: "String" }, { Name: "Core.Null", DataType: "String", Value: null, DeployedValue: null });
   let r = await go("settings-change", { constant: "Core.Limit", value: "7" }, "Development"); assert.equal(r.ok, true, r.line); assert.ok(says(r.plan, /Without a value in Mendix, and sent back exactly as it came: Core\.None, Core\.Null/));
   assert.deepEqual(seen.find((x) => x.method === "POST").body.Constants.slice(-2), [{ Name: "Core.None", DataType: "String" }, { Name: "Core.Null", DataType: "String", Value: null, DeployedValue: null }]);
   for (const i of [5, 6]) { seen = []; m.write = (e, b) => { b.Constants[i].Value = ""; e.settings = b; }; const e = env("Development").settings.Constants; delete e[5].Value; e[6].Value = null; e[0].Value = "5";
     r = await go("settings-change", { constant: "Core.Limit", value: "8" }, "Development"); assert.equal(r.ok, false); assert.match(r.line, new RegExp(`DIFFERENT NOW: Core\\.${i === 5 ? "None" : "Null"}\\.`)); }
+  // null and no value at all are the same afterwards, and so is no value for one that was made blank
+  seen = []; m.write = (e, b) => { b.Constants[5].Value = null; delete b.Constants[6].Value; delete b.Constants[2].Value; e.settings = b; }; { const e = env("Development").settings.Constants; delete e[5].Value; e[6].Value = null; }
+  r = await go("settings-change", { constant: "Core.Text", value: "" }, "Development"); assert.equal(r.ok, true, r.line);
   m.write = null; seen = []; delete env("Development").settings.Constants[5].Value; r = await go("settings-change", { constant: "Core.None", value: "x" }, "Development"); assert.equal(r.ok, true, r.line); assert.ok(says(r.plan, /Core\.None: \(no value\) -> "x"/));
-  env("Development").settings.Constants[6].Value = null; assert.match((await cli(workspace(), ["read", "settings", "--env", "Development"])).out, /"Name": "Core\.Null",\s+"DataType": "String",\s+"Value": null/, "the read shows a null as null");
+  env("Development").settings.Constants[6] = con("Core.Null", null); assert.match((await cli(workspace(), ["read", "settings", "--env", "Development"])).out, /"Name": "Core\.Null",\s+"DataType": "String",\s+"Value": null/, "the read shows a null as null");
 });
 
 test("read tags and access take Mendix's \"no content\" as no tags", async () => {
@@ -416,7 +454,7 @@ test("blank, \"\" and an empty cell are the same in the register, for both that 
 });
 
 test("words a project doesn't allow are looked for in values from a file too, and the value isn't repeated", async () => {
-  const ws = workspace({ outward: { forbid: ["Claude"] } }), quiet = async (a, args, e) => assert.rejects(plan(a, args, e, ws), (x) => /has a word in it that this project doesn't allow/.test(x.message) && !/Claude|HEADERSECRET|NEWPATH/.test(x.message));
+  const ws = workspace({ outward: { forbid: ["Claude"] } }), quiet = async (a, args, e) => assert.rejects(plan(a, args, e, ws), (x) => /has a word in it that this project doesn't allow.*Josh can set it in the Portal himself/.test(x.message) && !/Claude|HEADERSECRET|NEWPATH/.test(x.message));
   await quiet("settings-change", { constant: "Core.Key", "value-from": file("made by Claude") }, "Development");
   await quiet("webhook-make", { name: "N", events: "x", "url-from": file("https://x.test/Claude/NEWPATH") }); await quiet("webhook-make", { name: "N", events: "x", url: "https://x.test", "headers-from": file('{"X-A":"HEADERSECRET Claude"}') });
 });
