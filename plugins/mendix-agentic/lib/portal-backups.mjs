@@ -73,13 +73,13 @@ export async function prepareDownload(t, v, env, production) {
   if (repo) no(`${dir} is inside a repository (${repo}), where a backup could be committed. Nothing is downloaded there.`);
   const stamp = new Date(s.created).toISOString().slice(0, 16).replace("T", " ").replace(":", "");
   const given = givenReal(t, env.id, s.created);
-  return { args: { ...v, backup: s.id }, production, given, yes: given ? "it puts real people's data in a file on this machine" : null, s, file: path.join(dir, `${plain(env.name)} ${stamp} ${s.id.slice(0, 8)}${v.content === "database" ? ".backup" : ".tar.gz"}`) };
+  return { args: { ...v, backup: s.id }, production, given, real: env.isProduction !== false || !!given, yes: given ? "it puts real people's data in a file on this machine" : null, s, file: path.join(dir, `${plain(env.name)} ${stamp} ${s.id.slice(0, 8)}${v.content === "database" ? ".backup" : ".tar.gz"}`) };
 }
 export const downloadSays = (v, f) => [
   `Download the backup of ${called(f.s)}: ${v.content === "database" ? "the database only" : "the database and the files"}`,
   `To ${f.file}`,
   ...(fs.existsSync(f.file) ? ["That file is already there; it is replaced"] : []),
-  ...(f.production || f.given ? [`It holds real people's data${f.given ? ` (${v.env} was given Production's data on ${day(f.given)})` : ""}. Anyone who can open that file can read it`] : []),
+  ...(f.real ? [`It holds real people's data${f.given ? ` (${v.env} was given Production's data on ${day(f.given)})` : ""}. Anyone who can open that file can read it`] : []),
   "It stays there until you delete it. Nothing changes in the app",
 ];
 async function fetchTo(url, file) {
@@ -133,8 +133,8 @@ export async function prepareRestore(t, v, env, production) {
   const from = v.from ? (await t.environments()).find((e) => is(e.name, v.from)) ?? no(`this app has no environment called "${v.from}".`) : env;
   const { all, s } = await pick(t, from.name, v.backup); finished(s);
   // Production's own data, or a backup of an environment that had been given it before that backup was made
-  // Mendix's own flag for the target: `production` is also true for a name like "Preprod", which is right for asking and wrong here.
-  const same = from.id === env.id, had = givenReal(t, from.id, s.created), real = env.isProduction !== true && ((!same && from.production) || !!had);
+  // Mendix's own flag: `production` is also true for a name like "Preprod", which is right for asking and wrong here.
+  const same = from.id === env.id, had = givenReal(t, from.id, s.created), real = env.isProduction !== true && ((!same && from.isProduction !== false) || !!had);
   const builds = await t.read("packages"), mx = (b) => builds.find((p) => is(p.Version, b))?.MendixVersion ?? null;
   return { args: { ...v, backup: s.id, from: from.name }, production, state, same, real, given: real && had ? had : null, s, from: from.name, ...(await onRestart(t, env, state)),
     build: env.package?.modelVersion ?? null, pkg: env.package?.id ?? null, mendix: env.package?.runtimeVersion ?? null, madeWith: mx(s.build),
@@ -148,7 +148,7 @@ async function onRestart(t, env, state) {
 }
 const alsoLive = (f) => [
   ...(f.runs && !is(f.runs, f.build) ? [`Build ${f.build} was copied there but isn't running yet (${f.runs} is). The next start makes it live`] : []),
-  ...settingsSay(f, f.restart ? undefined : "The next start makes"),
+  ...settingsSay(f, !f.restart),
 ];
 const firstBackup = (name, comment) => [
   `A backup of ${name} is made first (its comment: "${comment}"). If it doesn't finish, nothing is touched. It is the way back`,

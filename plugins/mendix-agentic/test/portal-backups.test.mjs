@@ -245,6 +245,10 @@ test("real people's data: a target called Preprod, a restore over it that fails 
   let r = await go("backup-restore", { backup: PROD, from: "Production" }, "Preprod");
   assert.ok(says(r.plan, /REAL PEOPLE'S DATA goes from Production into Preprod/)); assert.equal(env("Preprod").state, "stopped"); assert.match(r.plan.why, /destroys data/);
   assert.ok(!says(await plan("backup-restore", { backup: NIGHT }, "Preprod"), /REAL PEOPLE/), "its own backup");
+  // named like Production, but Mendix says it isn't: as a source it is no Production either
+  m = mendix(); m.envs.push({ ...env("Production"), id: "e3", name: "Preprod", isProduction: false });
+  let t = await plan("backup-restore", { backup: PROD, from: "Preprod" }, "Development"); assert.ok(!says(t, /REAL PEOPLE/)); assert.ok(says(t, /starts again afterwards/));
+  t = await plan("backup-download", {}, "Preprod"); assert.ok(t.why); assert.ok(!says(t, /It holds real/));
   m = mendix(); seen = []; const ws = workspace(), again = (a, g) => { seen = []; return go(a, g, "Development", ws); };
   const mine = async () => { await again("backup-make", {}); return env("Development").snaps.at(-1).snapshot_id; };
   await again("backup-restore", { backup: PROD, from: "Production" });
@@ -256,8 +260,8 @@ test("real people's data: a target called Preprod, a restore over it that fails 
   await again("backup-restore", { backup: NIGHT });
   assert.equal((await plan("backup-download", { backup: await mine() }, "Development", ws)).why, null, "a whole restore of other data");
   // stays stopped: no restart, so it doesn't say there is one
-  m = mendix(); hook = (q, json) => /settings$/.test(q.url) && (json({ Constants: [{ Name: "M.U", Value: "a", DeployedValue: "b" }] }), true);
-  const p = await plan("backup-restore", { backup: PROD, from: "Production" }, "Development"); assert.ok(says(p, /The next start makes these waiting settings take effect: M\.U/)); assert.ok(!says(p, /The restart also/));
+  m = mendix(); hook = (q, json) => /settings$/.test(q.url) && (json({ Constants: [{ Name: "M.U", Value: "a", DeployedValue: "b" }], CustomSettings: [{ Name: "x.y" }] }), true);
+  const p = await plan("backup-restore", { backup: PROD, from: "Production" }, "Development"); assert.ok(says(p, /Custom runtime settings take effect at the next start/)); assert.ok(says(p, /The next start makes these waiting settings take effect: M\.U/)); assert.ok(!says(p, /The restart also/));
 });
 
 test("a look that is refused afterwards isn't a refusal of the change", async () => {
