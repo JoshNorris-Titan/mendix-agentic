@@ -2,7 +2,7 @@
 id: SPB-266
 title: cloud-deploy — build, deploy, go back, and run pipelines
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-263
 estimate: L
