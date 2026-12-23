@@ -1,0 +1,58 @@
+{
+ "version": "11.12.3",
+ "openSeconds": 64,
+ "tools": [
+  "glob",
+  "install_marketplace_module",
+  "list_modules",
+  "ped_check_errors",
+  "ped_create_document",
+  "ped_create_module",
+  "ped_find_document",
+  "ped_get_schema",
+  "ped_list_folder",
+  "ped_read_document",
+  "ped_update_document",
+  "pg_patch_page",
+  "pg_read_page",
+  "read_file",
+  "read_skill",
+  "search_mendix_knowledge_base",
+  "write_file"
+ ],
+ "checks": {
+  "Settings$ProjectSettings": "'Settings$ProjectSettings': No API registered for unit type 'Settings$ProjectSettings'.\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+  "Security$ProjectSecurity": "'Security$ProjectSecurity': No API registered for unit type 'Security$ProjectSecurity'.\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+  "MyFirstModule": "No errors found.",
+  "MyFirstModule.Order_Page": "No errors found.",
+  "MyFirstModule.ACT_Order_Caller": "No errors found.",
+  "MyFirstModule.UT_SUB_Number_Double_Doubles": "No errors found."
+ },
+ "checkForm": "documents",
+ "names": {
+  "DomainModels$DomainModel": "MyFirstModule",
+  "Pages$Page": "MyFirstModule.Order_Page",
+  "Microflows$Microflow": "MyFirstModule.UT_SUB_Number_Double_Doubles"
+ },
+ "clean": false,
+ "pane": {
+  "settled": true,
+  "checked": true,
+  "errors": 2,
+  "counts": [
+   "2 Errors",
+   "1 Deprecation",
+   "26 Warnings"
+  ],
+  "rows": [
+   "13 | CW0700 | CW0700 | The old string behavior is deprecated and will be removed in Mendix 12. Enable 'Use new string behavior' in the runtime settings to use the recommended null handling. | Runtime settings | Settings | -",
+   "27 | CE6208 | CE6208 | The Java Development Kit (JDK) configured in preferences does not match the Java version of the project (which is Java 21). | Runtime settings | Settings | -"
+  ],
+  "busy": [],
+  "shot": "11.12.3-errors-pane.png"
+ },
+ "javaErrors": [
+  "27 | CE6208 | CE6208 | The Java Development Kit (JDK) configured in preferences does not match the Java version of the project (which is Java 21). | Runtime settings | Settings | -"
+ ],
+ "closed": true
+}

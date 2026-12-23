@@ -1,6 +1,6 @@
 {
  "version": "11.12.9",
- "openSeconds": 192,
+ "openSeconds": 76,
  "tools": [
   "glob",
   "install_marketplace_module",
@@ -34,6 +34,19 @@
   "Pages$Page": "MyFirstModule.Order_Page",
   "Microflows$Microflow": "MyFirstModule.UT_SUB_Number_Double_Doubles"
  },
- "clean": false,
+ "clean": true,
+ "pane": {
+  "settled": true,
+  "errors": 0,
+  "counts": [
+   "0 Errors",
+   "1 Deprecation",
+   "26 Warnings"
+  ],
+  "rows": [],
+  "busy": [],
+  "shot": "11.12.9-errors-pane.png"
+ },
+ "javaErrors": [],
  "closed": true
 }

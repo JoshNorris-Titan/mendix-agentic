@@ -1,0 +1,36 @@
+{
+ "version": "11.12.2",
+ "app": "wq-proof",
+ "openSeconds": 89,
+ "tools": [
+  "glob",
+  "install_marketplace_module",
+  "list_modules",
+  "ped_check_errors",
+  "ped_create_document",
+  "ped_create_module",
+  "ped_find_document",
+  "ped_get_schema",
+  "ped_list_folder",
+  "ped_read_document",
+  "ped_update_document",
+  "pg_patch_page",
+  "pg_read_page",
+  "read_file",
+  "read_skill",
+  "search_mendix_knowledge_base",
+  "write_file"
+ ],
+ "checks": {},
+ "clean": false,
+ "pane": {
+  "settled": false,
+  "errors": null,
+  "counts": [],
+  "rows": [],
+  "busy": [],
+  "shot": "wq-proof-errors-pane.png"
+ },
+ "javaErrors": [],
+ "closed": "closing: wq-proof, Studio Pro pid 16012 [Sales (Main line ('main'), private server, Git)]\r\nNOT closed: Studio Pro pid 16012 already shows another window (Crash Report); answer it in Studio Pro first"
+}

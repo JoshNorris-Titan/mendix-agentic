@@ -1,0 +1,41 @@
+{
+ "version": "11.17.0",
+ "app": "ameristar-1117",
+ "openSeconds": 56,
+ "tools": [
+  "compile_java",
+  "execute_handler",
+  "glob",
+  "lisp_run_script",
+  "list_modules",
+  "pg_patch_page",
+  "pg_read_page",
+  "query_handlers",
+  "read_file",
+  "write_file"
+ ],
+ "checks": {
+  "whole app": "(\"(problems (nil Settings$ProjectSettings (error \\\"The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword'\\\" (\\\"Configuration 'Default'\\\"))) :check 1 :page (1 1 1))\")"
+ },
+ "scriptArgs": [
+  "script"
+ ],
+ "clean": true,
+ "pane": {
+  "settled": true,
+  "checked": true,
+  "errors": 1,
+  "counts": [
+   "1 Error",
+   "1 Deprecation",
+   "148 Warnings"
+  ],
+  "rows": [
+   "145 | CE7159 | CE7159 | The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword' | Configuration 'Default' | Settings | -"
+  ],
+  "busy": [],
+  "shot": "ameristar-1117-errors-pane.png"
+ },
+ "javaErrors": [],
+ "closed": true
+}
