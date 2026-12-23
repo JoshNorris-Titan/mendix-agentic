@@ -52,6 +52,7 @@ before(async () => {
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;
   root = fs.mkdtempSync(path.join(os.tmpdir(), "portal-"));
+  process.env.LOCALAPPDATA = path.join(root, "local");   // planning a change notes its words there: never this user's own
 });
 after(() => { server.close(); fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
 beforeEach(() => { seen = []; scale = 1; reply = null; renamed = null; });
@@ -91,14 +92,15 @@ async function cli(args, ws, actions = ACTS) {
 
 test("the list: reads are GET only, every service is Mendix's own over https, and every change can be read back", () => {
   for (const [id, a] of Object.entries(ACTIONS)) {
-    assert.ok(["read", "change", "part"].includes(a.risk) && ["app", "env", "company"].includes(a.scope) && a.title, id);
+    assert.ok(["read", "change", "part"].includes(a.risk) && ["app", "env", "company", "new"].includes(a.scope) && a.title, id);
     if (a.steps) { assert.ok(a.risk === "change" && a.prepare && a.says && a.parts.every((x) => ACTIONS[x].risk === "part"), id); continue; }
     assert.ok(SERVICES[a.url.split(":")[0]], id);
     if (a.risk === "read") assert.equal(a.method, "GET", id); else if (a.risk === "change") assert.ok(a.method !== "GET" && a.check && a.says, id);
     if (a.scope !== "company") assert.match(a.url + (a.query ? a.query({ app: "{app}" }).projectId ?? "" : ""), /\{(app|sub)\}/, id);
   }
   for (const u of Object.values(SERVICES)) assert.match(u, /^https:\/\/[a-z0-9.-]+\.mendix\.com\//);
-  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy", "backup-make", "backup-download", "backup-restore", "backup-delete", "empty"]);
+  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy", "backup-make", "backup-download", "backup-restore", "backup-delete", "empty",
+    "member-add", "member-remove", "member-role", "rights", "technical-contact", "create", "project-delete"]);
 });
 
 test("the app is the one the checkout belongs to; settings that disagree, or no app at all, stop everything", async () => {

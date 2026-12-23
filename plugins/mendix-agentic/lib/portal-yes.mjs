@@ -4,7 +4,9 @@
 // hooks/guard-portal.mjs refuses the change, shows it to him and notes that it did (shown). hooks/portal-yes.mjs, on what he
 // sends, notes a yes when his whole message is `yes <first six of the code>` (said). The change goes only after both, in
 // that order, in the same session, and the guard uses the yes up as it lets the change through (takeYes). The next
-// message the session gets takes it back, and it runs out after ten minutes: one sent while Claude works may not reach the hook. The notes are empty files outside every project, named <session>.<code>.<shown|yes>.
+// message the session gets takes it back, and it runs out after ten minutes: one sent while Claude works may not reach the hook. The notes are files outside every project, named <session>.<code>.<shown|yes>.
+// Deleting a project (SPB-269) needs more than a yes: `delete <the project's exact name> <first six of the code>`. Its notes hold that name; others are empty.
+// planned.<code>.name is there from the moment a change that needs his words is planned: Claude may not send those words anywhere.
 // Like the keys in lib/portal.mjs they stop mistakes, not a program written to get round them.
 import fs from "node:fs";
 import path from "node:path";
@@ -18,38 +20,72 @@ const file = (session, code, what) => path.join(dir(), `${session}.${code}.${wha
 const at = (f) => { try { const t = fs.statSync(f).mtimeMs; return Date.now() - t > KEEP_MS ? null : t; } catch { return null; } };
 const drop = (f) => { try { fs.rmSync(f, { force: true }); } catch { /* in use: it ages out */ } };
 const notes = () => { try { return fs.readdirSync(dir()).map((f) => { const [session, code, what] = f.split("."); return { session, code, what, full: path.join(dir(), f) }; }).filter((n) => { const fresh = at(n.full) !== null; if (!fresh) drop(n.full); return fresh; }); } catch { return []; } };
-const note = (session, code, what) => { fs.mkdirSync(dir(), { recursive: true }); fs.writeFileSync(file(session, code, what), ""); };
+const note = (session, code, what, name) => { fs.mkdirSync(dir(), { recursive: true }); fs.writeFileSync(file(session, code, what), name ?? ""); };
+const nameIn = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return null; } };   // null: can't be read, so nothing fits it
 
-export const words = (code) => `yes ${code.slice(0, 6)}`;
+/** Text with every run of spaces, line ends, control and invisible characters as one space, and none around it. What Josh sends and
+ *  what Claude may send are both read this way, so nothing counts as a yes that wasn't watched for. */
+export const flat = (s) => String(s ?? "").replace(/[\s\p{Z}\p{Cc}\p{Cf}]+/gu, " ").trim();
+const strings = (x) => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => [k, ...strings(v)]) : []);
+
+/** The words Josh types for a change; `name` only when they must hold one (a plan's `typed`). */
+export const words = (code, name) => `${name ? `delete ${name}` : "yes"} ${code.slice(0, 6)}`;
 /** Whether Josh can be the one typing in this session: not one a program started (claude -p), not a hands-off run. */
 export const typedIn = (env = process.env) => /^(?!sdk)./i.test(env.CLAUDE_CODE_ENTRYPOINT || "") && !env.MENDIX_AUTONOMOUS_RUN;
 /** Whether something Claude is about to send or run holds the words of a yes. */
-export const holdsYes = (x) => /\byes\s+(?:[0-9a-f]{6}|[0-9a-f]{12})\b/i.test(JSON.stringify(x ?? {}).replace(/\\[nrt]/g, " "));
+export const holdsYes = (x) => {
+  const all = strings(x), waiting = notes().filter((n) => n.session === "planned");
+  if (all.some((s) => /\byes\s+(?:[0-9a-f]{6}|[0-9a-f]{12})\b/i.test(flat(s)))) return true;
+  if (!waiting.length) return false;
+  // Quotes and escapes a shell takes away don't hide the words of a planned change. Only those count here: read this way, a search for
+  // "yes" in a file with a name like a code would be one too.
+  // An escaped line end is nothing in bash and a real line end inside PowerShell's quotes, so both are looked at.
+  const low = (s) => flat(unquoted(s)).toLowerCase(), ends = /[\\`^]\r?\n/g;
+  const texts = all.flatMap((s) => [s, s.replace(/[\\`][nrtfv]/g, " ")]).flatMap((s) => [low(s.replace(ends, "")), low(s.replace(ends, " "))]);
+  return waiting.some((n) => { const name = nameIn(n.full); return name !== null && texts.some((s) => s.includes(low(words(n.code, name)))); });
+};
+/** Text without the quotes and escapes a shell takes away. */
+const unquoted = (s) => String(s).replace(/["'`^\\]/g, "");
+/** A change that needs his words was planned: they are watched for from now on, as long as the plan lasts. */
+export const planned = (code, name) => note("planned", code, "name", name);
 
 /** The guard showed Josh this change. Only the first time counts: showing it again doesn't undo a yes. False: it can't be noted. */
-export function shown(session, code) {
+export function shown(session, code, name) {
   if (!safe(session)) return false;
-  if (at(file(session, code, "shown")) === null) note(session, code, "shown");
+  if (at(file(session, code, "shown")) === null) note(session, code, "shown", name);
   return true;
 }
 /** What Josh sent: null (nothing about a yes), or { word, code }: code null when no shown change has that word, both null when the words
- *  are only part of the message. Whatever it is, a yes from before is taken back. */
+ *  are only part of the message; `needs` the words that change does take, when these were others. Whatever it is, a yes from before is taken back. */
 export function said(session, prompt) {
   if (!safe(session)) return null;
-  const m = String(prompt ?? "").trim().match(/^["'`]?yes[ \t]+([0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
-  const mine = notes().filter((n) => n.session === session);
+  const text = flat(prompt), m = text.match(/^["'`]?(?:yes|delete (?<name>\S.*?)) (?<word>[0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
+  const all = notes(), mine = all.filter((n) => n.session === session);
   mine.filter((n) => n.what === "yes").forEach((n) => drop(n.full));
-  if (!m) return mine.some((n) => n.what === "shown" && String(prompt ?? "").toLowerCase().includes(words(n.code))) ? { word: null, code: null } : null;
-  const word = m[1].toLowerCase(), hits = mine.filter((n) => n.what === "shown" && n.code.startsWith(word));
-  if (hits.length !== 1) return { word, code: null };
-  note(session, hits[0].code, "yes");
+  if (!m && mine.some((n) => n.what === "shown" && text.toLowerCase().includes(words(n.code, nameIn(n.full)).toLowerCase()))) return { word: null, code: null };
+  const word = m?.groups.word.toLowerCase() ?? null, hits = mine.filter((n) => word && n.what === "shown" && n.code.startsWith(word));
+  if (hits.length !== 1) {
+    if (!m) return null;
+    if (!m.groups.name) return { word, code: null };
+    // "delete ticket 123456" is no yes to anything. Only the code of a deletion that was shown or planned, or its name and
+    // something that looks like such a code (lib/portal.mjs: always letters and digits), makes it one that failed.
+    const coded = /^(?=[a-f]*\d)(?=\d*[a-f]).{6}$/.test(word);
+    const about = (n) => { const name = nameIn(n.full); return name && (n.code.startsWith(word) || (coded && name.toLowerCase() === m.groups.name.toLowerCase())); };
+    const near = mine.filter((n) => n.what === "shown" && about(n)).sort((a, b) => at(b.full) - at(a.full))[0];   // the one shown last
+    if (near) return { word, code: null, needs: words(near.code, nameIn(near.full)) };
+    return all.some((n) => n.session === "planned" && about(n)) ? { word, code: null } : null;
+  }
+  const name = nameIn(hits[0].full);
+  if (name !== (m.groups.name ?? "")) return { word, code: null, needs: name === null ? null : words(hits[0].code, name) };   // letter for letter
+  note(session, hits[0].code, "yes", name);
   return { word, code: hits[0].code };
 }
 /** Josh said yes to this change, in this session, after it was shown: true once, and the yes is used up. */
-export function takeYes(session, code) {
+export function takeYes(session, code, name) {
   if (!safe(session)) return false;
   const s = at(file(session, code, "shown")), y = at(file(session, code, "yes"));
   if (s === null || y === null || y < s || Date.now() - y > YES_MS) return false;
+  if (nameIn(file(session, code, "yes")) !== (name ?? "")) return false;
   drop(file(session, code, "yes")); drop(file(session, code, "shown"));
   return at(file(session, code, "yes")) === null;
 }

@@ -16,6 +16,7 @@ spaces (`Ameristar Orion X` → `OrionX`); `<short>` the same in lower case.
 | Checkout folder | `main` (Studio Pro's own default) | `checkout <name>` |
 | Studio Pro | newest installed release, checked against the release notes | `studio pro <version>` |
 | MCP port | first free port from 7790 | `port <n>` |
+| Mendix project | Josh makes it in Studio Pro | `make the project`, with `free environment` for a free app environment too |
 | Claude account | titan | `account <name>` |
 
 ## Model structure (step 3)

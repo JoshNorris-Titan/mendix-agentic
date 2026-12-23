@@ -5,6 +5,7 @@
 //   * Only the project's own app: the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
 //     A cloud.appId in the settings that says otherwise is refused. A checkout with no such address (a proof copy, whose
 //     settings still name the real app) can look at the app in its settings, never change it.
+//   * Creating a project is the one change without an app (SPB-269). A connection opened for it has none, so it can't reach one.
 //   * A change is planned first (plan): the exact request is worked out, shown and kept under a code. run(code) works it
 //     out again and refuses unless it is the same. A plan is used once and lasts two hours.
 //   * run needs a one-time key that hooks/guard-portal.mjs writes into the command itself, once Josh has
@@ -22,10 +23,12 @@ import http from "node:http";
 import https from "node:https";
 import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { ACTIONS, SERVICES } from "./portal-actions.mjs";
 import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 import { bare } from "./portal-hide.mjs";
+import { planned } from "./portal-yes.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
@@ -50,6 +53,22 @@ export function lockedApp(workspace, project) {
   if (remote) return { id: remote, mayChange: true, from: "the checkout's repository address" };
   if (set && UUID.test(set)) return { id: set, mayChange: false, from: "the project's settings" };
   return refuse("this project doesn't say which Mendix app it is: its checkout has no Mendix repository address and its settings have no cloud.appId.", "NO-APP");
+}
+
+// A repository nothing was ever put in: no branch, tag or object, and not one of Mendix's.
+// In the newer reftable form refs/heads is a file that only says so. A branch points at an object, so with no object there is none.
+function emptyRepository(git) {
+  const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(path.join(d, f.name)) : [f.name]));
+  try { return !fs.existsSync(path.join(git, "packed-refs")) && files(path.join(git, "refs")).every((f) => f === "heads" && fs.existsSync(path.join(git, "reftable", "tables.list"))) && !files(path.join(git, "objects")).length && !/mendix\.com/i.test(fs.readFileSync(path.join(git, "config"), "utf8")); } catch { return false; }
+}
+/** Where a new project may be made from: a suite workspace, or the new app's own empty folder. Claude Code's settings, what is kept in
+ *  .claude/state and an empty repository may be in it: those appear by themselves, also between a plan and its run. */
+export function newPlace(folder) {
+  if (fs.existsSync(path.join(folder, ".claude", "mendix-project.json"))) return folder;
+  const only = (d, ok) => { try { return fs.readdirSync(d).every(ok); } catch { return false; } };
+  const empty = only(folder, (f) => (f === ".claude" ? only(path.join(folder, f), (x) => x === "state" || /^settings(\.local)?\.json$/.test(x)) : f === ".git" && emptyRepository(path.join(folder, f))));
+  if (!empty) refuse("a new project is made from a suite workspace, or from the new app's own empty folder. This folder has other things in it.", "NO-PLACE");
+  return folder;
 }
 
 // ---- one request, worked out from the list ----
@@ -109,16 +128,16 @@ const patient = (url, { method, headers, body, signal }) => new Promise((ok, bad
 // ---- the connection ----
 /**
  * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
- * `actions` is for tests; the skills use the list.
+ * `actions` is for tests; the skills use the list. `creating`: for a new project only, so there is no app.
  */
-export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, downloads = path.join(os.homedir(), "Mendix backups"), tell = () => {} }) {
-  const app = lockedApp(workspace, project);
+export function open({ workspace, project, creating = false, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, downloads = path.join(os.homedir(), "Mendix backups"), tell = () => {} }) {
+  const app = creating ? { id: null, mayChange: !!newPlace(workspace), from: "nothing: this is for a new project" } : lockedApp(workspace, project);
   let tok = token;
   const redact = (s) => (tok ? String(s).split(tok).join("<token>") : String(s));
   const cache = new Map();
 
   // A `name` for messages: never the address with its values. Not `redirect: "follow"`: the token stays with the service it is for.
-  async function send({ method, url, body }, name, minutes = 1) {
+  async function send({ method, url, body }, name, minutes = 1, whole = false) {
     tok ??= readToken();
     if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
     let r, text;
@@ -131,10 +150,10 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
+    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; x.location = r.headers?.get?.("location") ?? null; throw x; }
     // a sign-in or error page answered as a success isn't an answer (a change's may be empty or plain text)
     if (method === "GET" && json === null) { const x = new Error(`${name}: Mendix answered ${r.status}, but not with data`); x.status = r.status; x.odd = true; throw x; }
-    return json;
+    return whole ? { status: r.status, json } : json;
   }
   const once = (k, f) => { if (!cache.has(k)) { const x = f(); cache.set(k, x); x.catch(() => cache.get(k) === x && cache.delete(k)); } return cache.get(k); };   // a failed look isn't kept
   // what the connection itself needs to know: the app's subdomain and its environments
@@ -149,7 +168,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     const v = values(a, given);
     if (a.scope === "env" && !envName) refuse("this action needs --env <Environment>.");
     if (a.scope !== "env" && envName) refuse("this action isn't about one environment.");
-    v.app = app.id;
+    if (app.id) v.app = app.id;
     let env = null;
     if (a.scope === "env") {
       const found = (await environments()).filter((e) => String(e.name).toLowerCase() === String(envName).toLowerCase());
@@ -169,6 +188,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     const a = action(actions, id);
     if (a.risk === "part") refuse(`"${id}" is a part of a change, not something to read by itself.`);
     if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
+    if (creating) refuse("this connection is for a new project only.");
     const { v } = await context(a, given, envName);
     return send(request(a, v), a.title);
   }
@@ -178,19 +198,23 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     if (vars.MENDIX_AUTONOMOUS_RUN) refuse("a hands-off run only looks at the Portal; it never changes it.", "HANDS-OFF");
     if (!app.mayChange) refuse("this checkout isn't linked to the app's own repository (a proof copy?), so the app can be looked at but not changed.", "NOT-LINKED");
   };
+  /** The e-mail address this checkout commits with, normally Josh's Mendix account; null when there is none. */
+  const email = () => { try { return execFileSync("git", ["-C", project.checkoutDir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
   // what a change of several requests works with; it may send its own parts only, and while it is planned only look
-  function tools(a, env, { looking, note = () => {} }) {
+  function tools(a, env, { looking, note = () => {}, sending = () => {} }) {
     return {
-      read, app: cloudApp, environments,
+      read, app: cloudApp, environments, email,
       look: async () => { cache.delete("envs"); return environments(); },
-      journal: () => journal(workspace),
+      journal: () => journal(workspace), alone: (f) => alone(workspace, f),
       env: async () => { cache.delete("envs"); return (await environments()).find((e) => e.id === env.id) ?? refuse(`${env.name} is gone.`); },
       part: async (id, given = {}) => {
         const p = action(actions, id);
         if (p.risk !== "part" || !a.parts?.includes(id)) refuse(`"${id}" isn't a part of this change.`);
         if (looking && p.method !== "GET") refuse(`"${id}" changes something, and this is only being planned.`);
         const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
-        return send(request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v), p.title, p.minutes);
+        const q = request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v);
+        if (p.method !== "GET") sending();
+        return send(q, p.title, p.minutes, p.whole);
       },
       step: async (label, f, more = {}) => {
         note({ step: label, result: "started", ...more }); tell(`${label} ...`);
@@ -232,14 +256,16 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   async function work(id, given, envName, at) {
     const a = action(actions, id);
     if (a.risk !== "change") refuse(`"${id}" ${a.risk === "part" ? "is a part of a change, not a change by itself" : "only looks; read it instead"}.`);
+    if ((a.scope === "new") !== creating) refuse(creating ? "this connection is for a new project only." : `"${id}" makes a new project, so it doesn't go through this project's app.`);
     const { v, env } = await context(a, given, envName);
     if (a.prepare) {
       let facts;
       try { facts = await a.prepare(tools(a, env, { looking: true }), v, env, env ? isProduction(env) : false); } catch (e) { if (e.refuse) refuse(e.message); throw e; }
       const args = facts.args ?? {}, about = env ?? facts.env ?? null;
       Object.assign(v, args);
-      const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: a.title,
-        where: `${(await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
+      const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: facts.title ?? a.title,
+        ...(creating ? { creating } : {}), ...(a.typed ? { typed: facts.name } : {}),
+        where: `${facts.name ?? (await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
     }
     const name = (await cloudApp())?.name ?? app.id;
@@ -250,12 +276,15 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   async function plan(id, given = {}, envName) {
     mayChange();
     const { p } = await work(id, given, envName, now());
+    // the words he types end in the code's first six: with a letter and a digit in them, no ordinary word or number is one
+    if (p.typed) while (!/^(?=[a-f]*\d)(?=\d*[a-f])/.test(codeOf(p).slice(0, 6))) p.at--;
     const code = codeOf(p);
     fs.mkdirSync(portalDir(workspace), { recursive: true });
     for (const f of fs.readdirSync(portalDir(workspace))) {   // plans nobody ran, and their keys
       const full = path.join(portalDir(workspace), f);
       try { if (/^(plan|key)-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
     }
+    if (p.why) planned(code, p.typed);   // before anyone can know the words
     fs.writeFileSync(planFile(workspace, code), JSON.stringify(p));
     return { code, plan: p };
   }
@@ -270,8 +299,11 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     if (a.steps) {
       note({ result: "started" });
       cache.clear();
-      let seen;
-      try { seen = await a.steps(tools(a, env, { note }), v, env, facts); } catch (e) { note({ result: "stopped" }); e.message = redact(`${e.message}. It may have been partly done: look before trying again.`); throw e; }
+      let seen, sent = false;
+      try { seen = await a.steps(tools(a, env, { note, sending: () => { sent = true; } }), v, env, facts); } catch (e) {
+        note({ result: sent ? "stopped" : "stopped, nothing was sent" });
+        e.message = redact(`${e.message}. ${sent ? "It may have been partly done: look before trying again." : "Nothing was sent, so nothing was changed; this go-ahead is used up, so plan it again."}`); throw e;
+      }
       seen.line = redact(seen.line);
       // the log lines are shown, not kept
       note({ result: seen.ok ? "done" : "not done, or not confirmed", line: redact(seen.record ?? seen.line).slice(0, 2000), ...(seen.tried ? { tried: seen.tried } : {}) });
@@ -292,7 +324,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     note({ result: seen.ok ? "done" : "accepted, not confirmed" });
     return { plan: p, answer, seen };
   }
-  return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
+  return { app, read, plan, run, context, environments, cloudApp, email, redact, request: (id, v) => request(action(actions, id), v) };
 }
 
 /** Every line of changes.jsonl that can be read. */
@@ -300,6 +332,31 @@ export function journal(workspace) {
   let text = "";
   try { text = fs.readFileSync(path.join(portalDir(workspace), "changes.jsonl"), "utf8"); } catch { /* none yet */ }
   return text.split("\n").flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } });
+}
+const LOCK_MS = 60000;
+/** Runs `f` while no other run in this folder is in its own `f`, and gives what it gives. Nothing in `f` may wait, so it takes no time: a
+ *  lock whose program is gone, or over a minute old, was left by a run that died. undefined: another run kept it, and `f` didn't run.
+ *  A lock that can't be made at all (no rights, a full disk) is an error that says so. */
+export async function alone(workspace, f, waitMs = 5000) {
+  const lock = path.join(portalDir(workspace), "create.lock"), mine = `${process.pid} ${crypto.randomUUID()}`, end = Date.now() + waitMs;
+  const held = (x = lock) => { try { return fs.readFileSync(x, "utf8"); } catch { return null; } };
+  const dead = (who) => { try { if (Math.abs(Date.now() - fs.statSync(lock).mtimeMs) > LOCK_MS) return true; process.kill(Number(who.split(" ")[0]), 0); return false; } catch (e) { return e.code === "ESRCH"; } };
+  const cant = (e) => { throw new Error(`the file that keeps two runs apart couldn't be made in ${portalDir(workspace)} (${e.code ?? e.message}), and no other run is in the way`); };
+  for (;;) {
+    let failed;
+    try { fs.writeFileSync(lock, mine, { flag: "wx" }); break; } catch (e) { failed = e; if (!["EEXIST", "EPERM", "EACCES", "EBUSY"].includes(e.code)) cant(e); }   // Windows says EPERM too while one is being deleted
+    const who = held();
+    if (who !== null && dead(who)) {
+      // moved aside, then looked at: another run may have cleared it first, and this would be that one's
+      const aside = `${lock}.${crypto.randomUUID()}`;
+      try { fs.renameSync(lock, aside); } catch { /* cleared by another run */ }
+      const took = held(aside);
+      if (took !== null) { fs.rmSync(aside, { force: true }); if (took !== who) return undefined; continue; }
+    }
+    if (Date.now() >= end) { if (who === null && failed.code !== "EEXIST") cant(failed); return undefined; }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  try { return held() === mine ? f() : undefined; } finally { if (held() === mine) try { fs.unlinkSync(lock); } catch { /* it ages out */ } }
 }
 /** The errors in a Mendix log from a moment on, each with the message under it; at most the last 15. */
 export function errorLines(text, since = 0) {

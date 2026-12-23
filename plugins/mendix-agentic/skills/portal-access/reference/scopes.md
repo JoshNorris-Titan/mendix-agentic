@@ -11,7 +11,7 @@ scopes can't be changed afterwards: a missing one means a new token (`token stor
 | Deploying (cloud-deploy) | `mx:deployment:write` `mx:build:read` `mx:build:write` `mx:modelrepository:write` |
 | Backups (cloud-backups) | `mx:deployment:read` `mx:deployment:write` |
 | Settings (planned) | `mx:deployment:write` `mx:webhook:write` |
-| Team and project (planned) | `mx:app:write` `mx:app:team:write` `mx:app:create` `mx:app:delete` |
+| Team and project (portal-project) | `mx:app:metadata:read` `mx:app:roles:read` `mx:app:team:write` `mx:app:create` `mx:app:delete` `mx:deployment:write` |
 | Feedback and stories (planned) | `mx:feedback:write` `mx:epics:write` |
 
 An environment also needs Josh's own rights there: API access, deploying (Transport Rights) and backups. `access` shows them.

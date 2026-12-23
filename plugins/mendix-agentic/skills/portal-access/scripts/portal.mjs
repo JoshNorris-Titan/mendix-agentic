@@ -2,11 +2,13 @@
 // The Mendix Portal from a session (SPB-265). See ../SKILL.md. Run from the workspace.
 //
 //   access [--json]                      what Josh's token can do for this project's app: every listed read is tried
+//   people [--json]                      the team with its roles, and what each may do per environment
 //   actions                              the fixed list: what can be read, what can be changed
 //   read <action> [--env <Name>] [--<arg> <value>]   one listed read, as JSON, values that may be secret hidden
 //   plan <action> [--env <Name>] [--<arg> <value>]   works out one listed change and shows it; changes nothing
 //   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs waits for Josh's typed yes
 //                                        when it must, and adds the one-time key)
+//                                        `create` (a new project) may also be planned and run in the new app's own empty folder
 //   last                                 how far the newest change got, step by step
 //   token status                         where the token is kept on this machine, never the token
 //   token store <text file> | token store --from-setting      keeps it encrypted for this Windows user
@@ -21,7 +23,8 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authoring/scripts/lib/workspace.mjs";
 import { ACTIONS } from "../../../lib/portal-actions.mjs";
-import { Refused, isProduction, journal, open } from "../../../lib/portal.mjs";
+import { people, peopleSay } from "../../../lib/portal-project.mjs";
+import { Refused, isProduction, journal, open, planFile, portalDir } from "../../../lib/portal.mjs";
 import { hide } from "../../../lib/portal-hide.mjs";
 import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
 
@@ -130,6 +133,7 @@ function printAccess(name, r) {
 }
 
 export { hide };
+const planOf = (dir, code) => { try { return JSON.parse(fs.readFileSync(planFile(dir, code), "utf8")); } catch { return null; } };   // only to see which kind it is; run checks it
 const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
 
 export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
@@ -138,11 +142,14 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
   try {
     if (cmd === "token") return token(rest[1], rest[2], opts);
     if (cmd === "actions") {
-      for (const risk of ["read", "change"]) { say(risk === "read" ? "Can be read:" : "Can be changed:"); const l = Object.entries(actions).filter(([, a]) => a.risk === risk); l.forEach(([id, a]) => say(`  ${id.padEnd(15)} ${a.title}${a.scope === "env" ? " (--env)" : a.scope === "company" ? " [whole company]" : ""}`)); if (!l.length) say("  nothing yet"); }
+      for (const risk of ["read", "change"]) { say(risk === "read" ? "Can be read:" : "Can be changed:"); const l = Object.entries(actions).filter(([, a]) => a.risk === risk); l.forEach(([id, a]) => say(`  ${id.padEnd(15)} ${a.title}${a.scope === "env" ? " (--env)" : a.scope === "new" ? " [a new project]" : a.scope === "company" ? " [whole company]" : ""}`)); if (!l.length) say("  nothing yet"); }
       return 0;
     }
-    if (!["access", "read", "plan", "run", "last"].includes(cmd)) { say("usage: portal.mjs access [--json] | actions | read <action> | plan <action> | run <code> | last | token status|store|tidy"); return 2; }
-    const workspace = findWorkspace();
+    if (!["access", "people", "read", "plan", "run", "last"].includes(cmd)) { say("usage: portal.mjs access [--json] | people [--json] | actions | read <action> | plan <action> | run <code> | last | token status|store|tidy"); return 2; }
+    let workspace = findWorkspace();
+    const here = workspace ?? process.cwd();
+    const creating = cmd === "plan" ? Object.hasOwn(actions, first ?? "") && actions[first].scope === "new" : cmd === "run" && planOf(here, first)?.creating === true;
+    if (!workspace && (creating || (cmd === "last" && fs.existsSync(portalDir(here))))) workspace = here;
     if (!workspace) throw new Refused("this isn't a suite project: no .claude/mendix-project.json here or above.");
     const project = readProject(workspace);
     if (project.problems?.some((p) => /JSON|parse/i.test(p))) throw new Refused(project.problems[0]);
@@ -155,8 +162,9 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
       if (mine.at(-1).step || /^(started|sending)$/.test(mine.at(-1).result)) say("It didn't report an end: it is still running, or it was cut off. Look at the environment before doing anything else.");
       return 0;
     }
-    const portal = open({ workspace, project, actions, tell: (m) => say(`${new Date().toISOString().slice(11, 19)} ${m}`), ...(opts2.pauseMs ? { pauseMs: opts2.pauseMs } : {}) });
+    const portal = open({ workspace, project, creating, actions, tell: (m) => say(`${new Date().toISOString().slice(11, 19)} ${m}`), ...(opts2.pauseMs ? { pauseMs: opts2.pauseMs } : {}) });
     const { app, env, json, ...given } = opts;
+    if (creating && app !== undefined) throw new Refused("a new project has no app yet; nothing is sent about an existing one.");
     if (app !== undefined && String(app).toLowerCase() !== portal.app.id) throw new Refused(`this project's app is ${portal.app.id}; nothing is sent about another one.`);
     if (env === true) throw new Refused("--env needs an environment's name.");
     if (cmd === "access") {
@@ -167,6 +175,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
       else { printAccess(name, r); if (!portal.app.mayChange) say("This checkout isn't linked to the app's own repository, so the app can be looked at but not changed."); }
       return r.rows.some((x) => x.kind === "works") ? 0 : 1;
     }
+    if (cmd === "people") { const r = await people(portal); if (json) say(JSON.stringify(r, null, 2)); else peopleSay(r).forEach((l) => say(l)); return 0; }
     if (cmd === "read") { say(JSON.stringify(hide(await portal.read(first, given, env)), null, 2)); return 0; }
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
