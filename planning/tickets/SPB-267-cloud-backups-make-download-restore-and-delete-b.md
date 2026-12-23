@@ -31,3 +31,11 @@ cloud-deploy's backup step and any recovery need this. Restoring and emptying an
 
 - Needs Backups Access as well as API Access on the environment.
 - A backup file can't be uploaded by token.
+
+### Decisions (Josh, 2026-12-23: every recommended answer on `planning/reviews/spb-267-project-manager.html`)
+
+- Trial on Titan Time Development once he says it's a good moment: make, download, restore, delete. Emptying only against a stand-in.
+- After a restore the app starts again if it was running; after Production data goes into another environment it stays stopped and Claude asks.
+- Downloading a Production backup asks each time.
+- Downloads go to "Mendix backups" in the Windows user folder, one folder per project, kept until he deletes them; any older than 30 days are mentioned at the next download.
+- Show proof before the release.

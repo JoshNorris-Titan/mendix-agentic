@@ -97,7 +97,8 @@ export async function access(portal, { actions = ACTIONS, email = null } = {}) {
   };
   let envs = [];
   try { envs = await portal.environments(); } catch (e) { if (e.code === "NO-TOKEN") throw e; }
-  const reads = Object.entries(actions).filter(([, a]) => a.risk === "read");
+  // one that asks about a particular thing can't be tried without it
+  const reads = Object.entries(actions).filter(([, a]) => a.risk === "read" && !Object.values(a.args ?? {}).some((x) => x.required));
   await Promise.all(reads.flatMap(([id, a]) => (a.scope === "env" ? envs.map((e) => attempt(id, a, e)) : [attempt(id, a)])));
   if (!envs.length) for (const [id, a] of reads.filter(([, x]) => x.scope === "env")) rows.push({ id, title: a.title, scope: a.scope, env: null, kind: "unknown", why: "the environments couldn't be listed" });
   const order = new Map(reads.map(([id], i) => [id, i]));
@@ -137,7 +138,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
   try {
     if (cmd === "token") return token(rest[1], rest[2], opts);
     if (cmd === "actions") {
-      for (const risk of ["read", "change"]) { say(risk === "read" ? "Can be read:" : "Can be changed:"); const l = Object.entries(actions).filter(([, a]) => a.risk === risk); l.forEach(([id, a]) => say(`  ${id.padEnd(14)} ${a.title}${a.scope === "env" ? " (--env)" : a.scope === "company" ? " [whole company]" : ""}`)); if (!l.length) say("  nothing yet"); }
+      for (const risk of ["read", "change"]) { say(risk === "read" ? "Can be read:" : "Can be changed:"); const l = Object.entries(actions).filter(([, a]) => a.risk === risk); l.forEach(([id, a]) => say(`  ${id.padEnd(15)} ${a.title}${a.scope === "env" ? " (--env)" : a.scope === "company" ? " [whole company]" : ""}`)); if (!l.length) say("  nothing yet"); }
       return 0;
     }
     if (!["access", "read", "plan", "run", "last"].includes(cmd)) { say("usage: portal.mjs access [--json] | actions | read <action> | plan <action> | run <code> | last | token status|store|tidy"); return 2; }

@@ -22,8 +22,11 @@
 //   steps     (t, values, env, facts) => { ok, line }; parts: the ids of the "part" entries it may send
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //
-// Still to come: backups (SPB-267), settings (SPB-268) and the team (SPB-269).
+//   onProduction  why a yes is needed on Production, when it isn't "it changes Production"
+//
+// Still to come: settings (SPB-268) and the team (SPB-269).
 import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
+import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -45,7 +48,8 @@ export const ACTIONS = {
   "settings": read("Constants, scheduled events and runtime settings", "env", "deploy1:/apps/{sub}/environments/{env}/settings"),
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
-  "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { query: () => ({ limit: 50 }) }),
+  "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
+  "restore": read("How a restore is going", "env", "deploy2:/apps/{app}/environments/{envId}/restores/{restore}", { args: { restore: { pattern: SNAPSHOT, required: true } } }),
   "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions"),
   "audit-log": read("Company audit log", "company", "audit:/logs", { query: () => ({ limit: 50 }) }),
   "catalog": read("Company Catalog", "company", "catalog:/registration/v5/applications"),
@@ -58,6 +62,18 @@ export const ACTIONS = {
   "deploy": { title: "Deploy a build", risk: "change", scope: "env", prepare: prepareDeploy, says: deploySays, steps: runDeploy,
     args: { package: { pattern: PACKAGE, required: true } },
     parts: ["backup-start", "backup", "transport", "stop", "start", "start-status", "status"] },
+  "backup-make": { title: "Make a backup", risk: "change", scope: "env", prepare: prepareMake, says: makeSays, steps: runMake,
+    args: { comment: { pattern: COMMENT, default: "Made on request" } }, parts: ["backup-new", "backup"] },
+  "backup-download": { title: "Download a backup", risk: "change", scope: "env", prepare: prepareDownload, says: downloadSays, steps: runDownload,
+    onProduction: "it puts real people's data in a file on this machine",
+    args: { backup: { pattern: WHICH, default: "latest" }, content: { pattern: /^(all|database)$/, default: "all" } }, parts: ["archive-start", "archive"] },
+  "backup-restore": { title: "Restore a backup", risk: "change", scope: "env", destroys: true, prepare: prepareRestore, says: restoreSays, steps: runRestore,
+    args: { backup: { pattern: WHICH, required: true }, from: { pattern: /^[^\r\n]{1,100}$/ }, content: { pattern: /^(all|database)$/, default: "all" } },
+    parts: ["backup-before-restore", "backup", "stop", "restore-start", "start", "start-status", "status"] },
+  "backup-delete": { title: "Delete a backup", risk: "change", scope: "env", destroys: true, prepare: prepareDelete, says: deleteSays, steps: runDelete,
+    args: { backup: { pattern: SNAPSHOT, required: true } }, parts: ["backup-remove"] },
+  "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
+    parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
 
   "branch": part("Branch", "app", "GET", "repository:/repositories/{app}/branches/{branch}", { args: given("branch") }),
   "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),
@@ -65,6 +81,15 @@ export const ACTIONS = {
   "build-start": part("Start the build", "app", "POST", "deploy1:/apps/{sub}/packages", { args: given("branch", "commit", "version"),
     body: (v) => ({ Branch: v.branch === "main" ? "main" : `branches/${v.branch}`, Revision: v.commit, Version: v.version, Description: describeBuild(v) }) }),
   "backup-start": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BACKUP_NOTE }) }),
+  "backup-new": part("Start the backup", "env", "POST", SNAPSHOTS, { args: given("comment"), body: (v) => ({ comment: v.comment }) }),
+  "backup-before-restore": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BEFORE_RESTORE }) }),
+  "backup-before-empty": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BEFORE_EMPTY }) }),
+  "backup-remove": part("Delete the backup", "env", "DELETE", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot"), minutes: 5 }),
+  "archive-start": part("Prepare the download", "env", "POST", `${SNAPSHOTS}/{snapshot}/archives`, { args: given("snapshot", "type"), query: (v) => ({ data_type: v.type }), body: () => ({}) }),
+  "archive": part("The download", "env", "GET", `${SNAPSHOTS}/{snapshot}/archives/{archive}`, { args: given("snapshot", "archive") }),
+  "restore-start": part("Start the restore", "env", "POST", "deploy2:/apps/{app}/environments/{envId}/restores", { args: { ...given("snapshot"), dbOnly: {} },
+    query: (v) => ({ source_snapshot_id: v.snapshot, db_only: v.dbOnly }), body: () => ({}), minutes: 5 }),
+  "clean": part("Empty the environment", "env", "POST", `${ENV}/clean`, { body: () => ({}), minutes: 30 }),
   "backup": part("Backup", "env", "GET", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot") }),
   "transport": part("Copy the build", "env", "POST", `${ENV}/transport`, { args: given("package"), body: (v) => ({ PackageId: v.package }) }),
   "stop": part("Stop the app", "env", "POST", `${ENV}/stop`, { body: () => ({}), minutes: 5 }),

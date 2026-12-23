@@ -18,11 +18,13 @@
 // noted in .claude/state/portal/changes.jsonl.
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { ACTIONS, SERVICES } from "./portal-actions.mjs";
 import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 import { bare } from "./portal-hide.mjs";
+import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
 export class Refused extends Error { constructor(m, code = "REFUSED") { super(m); this.code = code; } }
@@ -86,7 +88,7 @@ export const isProduction = (env) => env.isProduction !== false || /prod/i.test(
 export function needsYes(a, env) {
   if (a.risk === "read") return null;
   const why = [];
-  if (env && isProduction(env)) why.push("it changes Production");
+  if (env && isProduction(env)) why.push(a.onProduction ?? "it changes Production");
   if (a.scope === "company") why.push("it changes something for the whole company");
   if (a.destroys) why.push("it destroys data");
   if (a.access) why.push("it changes what people may do");
@@ -98,7 +100,7 @@ export function needsYes(a, env) {
  * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
  * `actions` is for tests; the skills use the list.
  */
-export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, tell = () => {} }) {
+export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, downloads = path.join(os.homedir(), "Mendix backups"), tell = () => {} }) {
   const app = lockedApp(workspace, project);
   let tok = token;
   const redact = (s) => (tok ? String(s).split(tok).join("<token>") : String(s));
@@ -128,7 +130,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   const cloudApp = () => once("app", () => send(request(ACTIONS["cloud-app"], { app: app.id }), "The app's hosting"));
   const environments = () => once("envs", async () => {
     const j = await send(request(ACTIONS.environments, { app: app.id }), "Environments");
-    return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, state: e.state, url: e.url, package: e.package }));
+    return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, production: isProduction(e), state: e.state, url: e.url, package: e.package }));
   });
 
   // everything an action's address can be filled with
@@ -181,9 +183,9 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
       },
       step: async (label, f, more = {}) => {
         note({ step: label, result: "started", ...more }); tell(`${label} ...`);
-        try { const r = await f(); note({ step: label, result: "done" }); tell(`${label}: done`); return r; } catch (e) { note({ step: label, result: "failed", status: e.status ?? null }); tell(`${label}: FAILED`); throw e; }
+        try { const r = await f(); const line = r?.snapshot_id ? `Backup ${r.snapshot_id}` : null; note({ step: label, result: "done", ...(line ? { line } : {}) }); tell(`${label}: done`); return r; } catch (e) { note({ step: label, result: "failed", status: e.status ?? null }); tell(`${label}: FAILED`); throw e; }
       },
-      minuteMs,
+      note, minuteMs, downloads, forbidden: (s) => findForbidden(s, outwardRules(project)),
       pause: () => new Promise((r) => setTimeout(r, pauseMs)),
       log: (since) => logSince(env, since),
     };

@@ -12,23 +12,23 @@
 // step(label, f) (noted in changes.jsonl and printed), pause() between looks, log(since) (the environment's error lines; throws when the log
 // can't be read) and journal() (what changes.jsonl holds).
 import { bare } from "./portal-hide.mjs";
-const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const PACKAGE = /^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d+(?:\.\w+){2,5})$/i;
 export const COMMIT = /^(?:latest|[0-9a-f]{7,40})$/i;
 export const BRANCH = /^\w[\w./-]{0,120}$/;
 export const VERSION = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 export const BACKUP_NOTE = "Before a deploy";
 export const describeBuild = (v) => `Built from commit ${v.commit.slice(0, 8)}`;
-const no = (m) => { const e = new Error(m); e.refuse = true; throw e; };
+export const no = (m) => { const e = new Error(m); e.refuse = true; throw e; };
 const firstLine = (s) => String(s ?? "").split(/\r?\n/)[0].trim().slice(0, 100);
-const day = (d) => { const x = new Date(d); return Number.isNaN(+x) ? "unknown date" : x.toISOString().slice(0, 16).replace("T", " ") + " UTC"; };
+export const day = (d) => { const x = new Date(d); return Number.isNaN(+x) ? "unknown date" : x.toISOString().slice(0, 16).replace("T", " ") + " UTC"; };
 const nums = (v) => String(v ?? "").split(".").slice(0, 3).map((x) => Number.parseInt(x, 10) || 0);
 export const older = (a, b) => { const [x, y] = [nums(a), nums(b)]; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
 export const errorCode = (e) => { try { return JSON.parse(e.body).errorCode ?? null; } catch { return null; } };
-const is = (a, b) => String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
+export const is = (a, b) => String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
 
 // Looks until `look` gives something. A look that fails is tried again, except when Mendix says no.
-async function until(t, minutes, what, look) {
+export async function until(t, minutes, what, look) {
   const end = Date.now() + minutes * t.minuteMs;
   let last = null;
   for (;;) {
@@ -37,7 +37,7 @@ async function until(t, minutes, what, look) {
     await t.pause();
   }
 }
-const final = (m) => Object.assign(new Error(m), { final: true });
+export const final = (m) => Object.assign(new Error(m), { final: true });
 
 // ---- build ----
 async function findCommit(t, branch, commit) {
@@ -105,8 +105,40 @@ export async function runBuild(t, v, env, f) {
 // ---- deploy ----
 // the start failures Mendix documents (deploy-api, Get Start Environment Status)
 const START_FAILED = /^(NO_PACKAGE|ALREADY_LOCKED|DB_SYNC_FAILED|INVALID_DB_STRUCTURE|MISSING_CONSTANT|INSECURE_ADMIN_PASSWORD|STARTUP_ACTION_FAILED|START_FAILED)$/;
-const unsure = (e) => !(e.status >= 400 && e.status < 500 && e.status !== 408);
+export const unsure = (e) => !(e.status >= 400 && e.status < 500 && e.status !== 408);
 const pkg = (p) => (p ? { id: p.id, version: p.modelVersion, mendix: p.runtimeVersion, created: p.createdOn } : null);
+// Backup, stop and start, shared with lib/portal-backups.mjs. Each is sent once. When the answer to a stop or start is lost it may have
+// worked, so the looks that follow decide, not the lost answer (`lost`).
+export const backUp = (t, start = "backup-start", given = {}) => t.step("Back up", async () => {
+  const id = (await t.part(start, given))?.snapshot_id;
+  if (!id) throw new Error("Mendix gave no backup number");
+  return until(t, 120, "The backup", async () => {
+    const s = await t.part("backup", { snapshot: id });
+    if (is(s.state, "failed")) throw final(`the backup failed${s.status_message ? `: ${bare(s.status_message)}` : ""}`);
+    return is(s.state, "completed") ? { ...s, snapshot_id: id } : undefined;
+  });
+});
+export function appSwitch(t) {
+  const sw = { lost: null };
+  const sendOnce = async (id) => { try { return await t.part(id, {}); } catch (e) { if (!unsure(e) || (e.status === 500 && errorCode(e))) throw e; sw.lost = e.message; return null; } };
+  sw.stop = () => t.step("Stop the app", async () => {
+    await sendOnce("stop");
+    return until(t, 10, "Stopping", async () => (is((await t.part("status", {})).Status, "Stopped") ? true : undefined));
+  });
+  sw.start = () => t.step("Start the app", async () => {
+    const job = (await sendOnce("start"))?.JobId;
+    if (!job) return true;   // the look that follows decides
+    return until(t, 20, "Starting", async () => {
+      try { return is((await t.part("start-status", { job })).Status, "Started") ? true : undefined; } catch (e) {
+        const c = errorCode(e);
+        if (START_FAILED.test(c)) throw final(e.message);
+        if (/^(ALREADY_STARTED|NO_SUCH_STARTJOB)$/.test(c)) return true;
+        throw e;   // anything else says nothing about the start: look again
+      }
+    });
+  });
+  return sw;
+}
 export async function prepareDeploy(t, v, env, production) {
   if (is((await t.app())?.licenseType, "free")) no("this is a free app: Mendix deploys it when it is built. Use build.");
   const all = await t.read("packages");
@@ -171,22 +203,13 @@ export function deploySays(v, f) {
   ];
 }
 export async function runDeploy(t, v, env, f) {
-  let at = "nothing", began = null, lost = null;   // how far it got: nothing, copying, copied, stopping, starting
+  let at = "nothing", began = null;   // how far it got: nothing, copying, copied, stopping, starting
   const name = env.name, version = f.next.version, end = (ok, line, log = "") => ({ ok, line: line + log, record: line, ...(at === "nothing" ? {} : tried(ok)) });
   const tried = (ok) => ({ tried: { env: env.id, id: f.next.id, ok, good: f.good } });
-  // Sent once. When the answer is lost it may have worked, so the looks that follow decide, not the lost answer.
-  const sendOnce = async (id) => { try { return await t.part(id, {}); } catch (e) { if (!unsure(e) || (e.status === 500 && errorCode(e))) throw e; lost = e.message; return null; } };
+  const sw = appSwitch(t);
   try {
     if (f.production) {
-      await t.step("Back up", async () => {
-        const id = (await t.part("backup-start", {}))?.snapshot_id;
-        if (!id) throw new Error("Mendix gave no backup number");
-        return until(t, 120, "The backup", async () => {
-          const s = await t.part("backup", { snapshot: id });
-          if (is(s.state, "failed")) throw final(`the backup failed${s.status_message ? `: ${bare(s.status_message)}` : ""}`);
-          return is(s.state, "completed") ? s : undefined;
-        });
-      });
+      await backUp(t);
       const e = await t.env();
       if (!is(e.package?.id, f.now?.id) || !is(e.state, f.state)) throw new Error(`${name} changed while the backup ran (it is ${e.state} on ${e.package?.modelVersion ?? "no build"}), so it wasn't deployed over`);
     }
@@ -197,33 +220,16 @@ export async function runDeploy(t, v, env, f) {
       }
     }, tried(false));   // noted before it starts: a session that is cut off leaves this
     at = "copied";
-    if (f.state === "running") {
-      await t.step("Stop the app", async () => {
-        at = "stopping";
-        await sendOnce("stop");
-        return until(t, 10, "Stopping", async () => (is((await t.part("status", {})).Status, "Stopped") ? true : undefined));
-      });
-    }
-    await t.step("Start the app", async () => {
-      at = "starting"; began = Date.now();
-      const job = (await sendOnce("start"))?.JobId;
-      if (!job) return true;   // the look below decides
-      return until(t, 20, "Starting", async () => {
-        try { return is((await t.part("start-status", { job })).Status, "Started") ? true : undefined; } catch (e) {
-          const c = errorCode(e);
-          if (START_FAILED.test(c)) throw final(e.message);
-          if (/^(ALREADY_STARTED|NO_SUCH_STARTJOB)$/.test(c)) return true;
-          throw e;   // anything else says nothing about the start: look again
-        }
-      });
-    });
-    const e = await t.step("Check", () => until(t, lost ? 20 : 5, "The check", async () => {
+    if (f.state === "running") { at = "stopping"; await sw.stop(); }
+    at = "starting"; began = Date.now();
+    await sw.start();
+    const e = await t.step("Check", () => until(t, sw.lost ? 20 : 5, "The check", async () => {
       const [x, s] = [await t.env(), await t.part("status", {})];
       return is(x.state, "running") && is(x.package?.id, f.next.id) && is(s.Status, "Running") && is(s.ModelVersion, version) ? x : undefined;
     }));
     return end(true, `${name} is running ${version}${e.url ? `: ${e.url}` : ""}.${f.good && !is(f.good.id, f.next.id) ? ` The build before it was ${f.good.version}${f.good.id ? ` (package ${f.good.id})` : ""}.` : ""}`);
   } catch (e) {
-    const out = [`${e.message}.${lost ? ` An answer from Mendix was lost on the way: ${lost}.` : ""}`];
+    const out = [`${e.message}.${sw.lost ? ` An answer from Mendix was lost on the way: ${sw.lost}.` : ""}`];
     let now = null, log = "";
     try { now = await t.env(); } catch { /* said below */ }
     const seen = now ? `${name} is ${now.state} now.` : `${name} couldn't be looked at: look before doing anything else.`;

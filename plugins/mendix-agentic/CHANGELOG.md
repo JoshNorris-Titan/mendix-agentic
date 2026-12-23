@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.4.0 (not released)
+
+**What a project must do:** nothing beyond the update. It needs a token that may make changes and the "manage backups" right on the environment
+(`portal-access` shows the rights).
+
+**New: `cloud-backups` (SPB-267)**
+- List, make, download, restore and delete backups, and empty an environment, when Josh asks.
+- **A restore, an emptying and a delete always wait for Josh's yes,** on every environment. A restore or emptying first makes a fresh backup of that environment; if it doesn't finish, nothing is touched.
+- **Production's data in another environment** is said plainly, and the app there stays stopped until Josh says otherwise, since its scheduled jobs could reach real people.
+  The release runbook's "never restore a production backup elsewhere" is now "only when Josh asks for it himself"; a project's own ban still wins.
+- Downloads go to `Mendix backups\<app>` in the Windows user folder, never into a repository. A Production download asks each time.
+- A restore, a wipe and a delete are each sent once. When it isn't known how one ended, the app stays stopped and nothing more is done.
+
 ## 3.3.0 (2026-12-23)
 
 **What a project must do:** nothing beyond the update. Deploying needs a token that may make changes and Josh's rights on the environment
