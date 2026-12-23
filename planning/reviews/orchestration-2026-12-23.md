@@ -102,3 +102,7 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 **SPB-268 fix round 2 (the last) done: 79833f44.** Builder: all 13 fixed, SPB-285 (deploy asks on real data) included; portal 97/97, core 16, hooks 43, settings and texts 19, cloud 18. Final changelog text is in its report. A last no-context review of 54fc8213..79833f44 started: only a high or medium finding sends it back; the rest is stated as limits or filed.
 - Merging: givenReal, realData, realSays and REAL moved to lib/portal-deploy.mjs; portal-backups.mjs no longer exports givenReal (check with SPB-269).
 - The real settings try (one harmless setting changed and put back, stop and start) waits until the restore has run or its code has expired (20:21 UTC), so the two don't mix.
+
+**SPB-269 fix round 2 (the last) done: 6359c6cd.** Builder: nine of ten fixed; the tenth is the starter's dependency version, set at release. Its tests 194/194. Final changelog texts for both plugins are in its report. A last no-context review of c1e2c68d..6359c6cd started, same rule as for SPB-268.
+- Merging: planning now writes a note in `%LOCALAPPDATA%\mendix-agentic\portal-yes`, so SPB-268's and SPB-270's tests need LOCALAPPDATA pointed at a temp folder.
+- To see on SPB Portal Test: whether a new project's details list its members, and what the hosting look answers for a project without an environment.
