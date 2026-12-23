@@ -100,7 +100,7 @@ export const sharing = {
     const done = await check("commit", async () => {
       const before = s.git("rev-parse", "HEAD"), r = vc(s, "commit", "Proof commit from the window"), now = s.git("rev-parse", "HEAD");
       assert.equal(r.status, 0, r.out); assert.notEqual(now, before, `no commit: ${r.out}`); assert.equal(s.git("log", "-1", "--format=%s"), "Proof commit from the window"); assert.equal(onServer(s), now, `not on the server: ${r.out}`);
-      assert.match(s.git("show", "--stat", "--format=", "HEAD"), /mprcontents/, "the commit has no model change in it"); assert.equal(note(s, now)?.ModelerVersion?.replace(/^(\d+\.\d+\.\d+).*/, "$1"), s.version, "Studio Pro's note is missing or names another version");
+      assert.match(s.git("show", "--name-only", "--format=", "HEAD"), /\.mxunit/, "the commit has no model change in it"); assert.equal(note(s, now)?.ModelerVersion?.replace(/^(\d+\.\d+\.\d+).*/, "$1"), s.version, "Studio Pro's note is missing or names another version");
       return { said: tail(r.out) };
     });
     await check("pull", async () => {
