@@ -2,6 +2,7 @@
 // suite's own manuals give, and the seven roles' texts. Each test names the ticket that fixed the text.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
+import { versionsWith } from "../lib/studio-pro-versions.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -60,9 +61,9 @@ test("error-check instructions give both argument shapes, each right for its ver
   }
   assert.equal(cell("The whole app", 2), "`{}` (no filter)");
   assert.doesNotMatch(cell("The whole app", 3), /`\{\}`/);
-  assert.match(t, /Only 11\.12\.x and 11\.15\.x are tested: on any other version, or with\s+none set, read the tool's own input schema/);
+  assert.match(t, /Only 11\.12\.2, 11\.12\.6 and 11\.15\.0 are proven with it; 11\.17\.0 has no\s+`ped_check_errors`[\s\S]{0,140}On any other version, or with\s+none set, read the tool's own input schema/);
   // the gate's message comes from errorCheckCalls in hooks/lib.mjs, which only names a shape for a tested version
-  assert.match(read("hooks/lib.mjs"), /if \(maj === 11 && min === 15\) return "filters";/);
+  assert.deepEqual([versionsWith("errorCheck", "filters"), versionsWith("errorCheck", "documents"), versionsWith("errorCheck", "script")], [["11.15.0"], ["11.12.2", "11.12.6"], ["11.17.0"]]);
   assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /The whole-app check on 11\.12\.x/);
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
 });

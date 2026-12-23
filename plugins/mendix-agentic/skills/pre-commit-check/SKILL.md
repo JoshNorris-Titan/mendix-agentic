@@ -47,12 +47,13 @@ fixes are in; a test written for logic the review is about to change is wasted.
 
 ## Rules
 
-- **This check never commits.** On 11.15 and 11.17 the change is already saved. Once the check is clean,
+- **This check never commits.** On 11.12.6, 11.15.0 and 11.17.0 the change is already saved. Once the check is clean,
   the commit and push go through the `version-control` skill (`vc.mjs`, no ask needed; a hands-off run:
   `commit.mjs`), never plain `git add`, `commit` or `push` on the checkout by hand.
 - **Where writes aren't known to save themselves (11.12.2, and any version the suite isn't proven on), the checks
-  that read disk need Josh's save.** A change made over the connection may stay in Studio Pro until he saves. Ask for the save before step 0's
-  disk read and step L; until he has, report each of them as **NOT RUN: waiting for a save**, never
+  that read disk need a save first.** A change made over the connection may stay in Studio Pro until then. Save it
+  yourself before step 0's disk read and step L (`save-app.ps1`, `reference/change-set-and-tests.md`), never asking
+  Josh; if the save can't be confirmed, report each of them as **NOT RUN: waiting for a save**, never
   as clean.
 - **Checks A, B and S never write.** They name the test, document or setting, and the edit it
   needs. A **blocker** is said plainly: the commit should not go out until it is resolved.

@@ -47,7 +47,7 @@ and export mappings, consumed OData; read-only: document templates, icons, image
 
 | What | Result |
 |---|---|
-| **Does a write save itself?** | **Yes**, create and update alike. A create moved the `.mpr` time and added unit files; an update rewrote the constant's unit file with the new value. No Ctrl+S. `writesSaveThemselves("11.17.x")` is true. |
+| **Does a write save itself?** | **Yes**, create and update alike. A create moved the `.mpr` time and added unit files; an update rewrote the constant's unit file with the new value. No Ctrl+S. `writesSaveThemselves("11.17.0")` is true. |
 | `check-errors :document` | **A prefix, and case-sensitive.** `:document MyFirstModule.ZZ_B` and `:document MyFirstModule` both reported `ZZ_Bad`'s error; `:document myfirstmodule.zz_bad` answered `No problems found`. A name that matches nothing answers `No problems found` too: `check-all.mjs` confirms a clean document by reading it (`there is no <Type> named <Name>` is NOT FOUND). |
 | Check number (`:check N`) | Stays the same while the model doesn't change (four checks in a row were all `:check 3`). Only a repeat after a write can be stale; the hooks and `check-all.mjs` test that. |
 | Error answer | `(problems (Module.Doc Type (error "Invalid Integer/Long value: 'abc'." ("-"))) :check 3 :page (1 1 1))` |

@@ -16,6 +16,7 @@ project on any other version, 11.17.1 and 11.18.0 included, gets the careful rou
   were on there only because the rule said "11.17 and later". Commits go through `vc.mjs`; listing modules still works.
 - **`mf-build` no longer guesses on such a version.** It writes the script form where the connection takes scripts, else refuses before
   writing anything and says which proven version's form to ask for with `--version`.
+- **`access-rules.mjs check` asks the connection which error check it takes** on such a version.
 - **`style-reach` no longer warns on 11.12.6** that the model on disk may be behind; writes are on disk there at once.
 
 ## 3.1.0 (2026-12-22)

@@ -147,8 +147,8 @@ path that answers the question.
   a **BLOCKER** unless a requirement says to remove that access. Each `ADDED` line is new anonymous
   access: review it under the next rule. It reads the files on disk; on a version where writes
   aren't known to save themselves (any but 11.12.6, 11.15.0 and 11.17.0), say that it describes the last save.
-- **Access can be added over the connection but reducing it is proven only on 11.15** (`studioProVersion`;
-  `security.md`, Removing access: it fails on 11.12.2, and versions in between are untested).
+- **Reducing access over the connection is proven on 11.12.6 and 11.15.0, on 11.17.0 for all but taking a role off a
+  rule, and on 11.12.2 only by retiring the rule** (`studioProVersion`; `security.md`, Removing access).
   Elsewhere a reduction (a narrowed or removed rule, a module role taken
   off) is a manual Studio Pro step: one reported as done over the connection is a finding until
   the live read shows it, and it goes under DEPLOY with Josh as its owner.
