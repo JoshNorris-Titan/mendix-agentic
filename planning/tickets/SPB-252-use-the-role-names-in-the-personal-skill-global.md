@@ -2,7 +2,7 @@
 id: SPB-252
 title: Use the role names in the personal skill, global instructions and this repo
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-247
 estimate: M
@@ -22,10 +22,10 @@ get the Project Manager for now. See SPB-247.
 ## Acceptance criteria
 
 - [x] The personal `gate-1` skill is `project-manager`, its shared core matches the suite's word for word (the suite's test passes), and "gate 1" still starts it.
-- [ ] In a Mendix workspace the suite's Project Manager is used, not the personal one.
-- [ ] The global instructions and the personal skills that mention gates (`address-comments`, `autonomous-session`, `github-updates`) use the role names.
-- [ ] This repo's `CLAUDE.md`, `planning/PLAN.md` and its own skills use the role names.
-- [ ] This repo's `CLAUDE.md` and the other instructions no longer mention auto-approve.
+- [x] In a Mendix workspace the suite's Project Manager is used, not the personal one.
+- [x] The global instructions and the personal skills that mention gates (`address-comments`, `autonomous-session`, `github-updates`) use the role names.
+- [x] This repo's `CLAUDE.md`, `planning/PLAN.md` and its own skills use the role names.
+- [x] This repo's `CLAUDE.md` and the other instructions no longer mention auto-approve.
 - [ ] The change is on every machine and account that has the personal skill; list each in Notes.
 - [ ] Non-Mendix repos whose instructions mention gates are listed and updated.
 
@@ -44,5 +44,8 @@ non-Mendix repos haven't been looked at yet. Rename this machine's copy just bef
 
 ## Progress (2026-12-22)
 
-- studio-box-2's personal skill is now `~/.claude/skills/project-manager`; the suite's core test compares it and passes. Its description still names "gate 1"; not tried in a fresh session.
-- This repo's `CLAUDE.md` and `PLAN.md` name the Project Manager. The rest of this ticket is not started, including the global instructions, which still point at the `gate-1` skill by its old name.
+- studio-box-2's personal skill is now `~/.claude/skills/project-manager`; the suite's core test compares it and passes. Tried in three fresh sessions in a plain repo: "gate 1: …", "project manager: …" and "Start on T-4: …" all started it.
+- This repo's `CLAUDE.md` and `PLAN.md` name the Project Manager.
+- studio-box-2, titan account: the global `CLAUDE.md` and the `address-comments`, `autonomous-session` and `github-updates` skills use the role names, keeping "(Gate 1)" beside them where another repo still says it.
+- In the throwaway, with both skills there, "Start on ROLE-1" started the suite's `mendix-agentic:project-manager`, not the personal one.
+- **Left:** studio-box-1, the laptop and merger-box, the personal and merger accounts, and the non-Mendix repos on them. None can be reached from studio-box-2.
