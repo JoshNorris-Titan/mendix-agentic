@@ -27,32 +27,41 @@ export const STORY = /^[A-Za-z0-9][\w-]{0,40}$/;
 export const LEVELS = ["Active", "NextSprint", "InRefinement", "Backlog"], TYPES = ["Bug", "Feature"];
 
 // ---- text somebody else wrote ----
-const MAIL = /[^\s<>()[\]"',;:@＠|/?&=#]{1,64}(?:[@＠]|%(?:25)*40)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
+// the last part is a word, and not the end of a file's name: 5@12.50, mermaid@10.2.1 and icon@2x.png aren't addresses
+const FILE_END = "(?:png|jpe?g|gif|svg|webp|bmp|ico|pdf|docx?|xlsx?|pptx?|csv|txt|json|xml|html?|s?css|m?jsx?|tsx?|mpr|mpk)(?![\\p{L}\\p{N}])", LOCAL = "[^\\s<>()[\\]\"',;:@＠|/?&=#]{1,64}";
+const MAIL = new RegExp(`${LOCAL}(?:'${LOCAL}){0,3}(?:[@＠]|%(?:25)*40)[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.(?!${FILE_END})(?:xn--[\\p{L}\\p{N}-]+|\\p{L}{2,})(?![\\p{L}\\p{N}])`, "giu");
 /** Without what can't be seen on a screen: control characters, and the ones that hide or turn text around. */
 export const clean = (s) => String(s ?? "").replace(/\r\n?|[\u2028\u2029]/g, "\n").replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === "\n" || c === "\t" ? c : "")).trim();
 export const oneLine = (s, max = 200) => { const x = clean(s).replace(/\s+/g, " "); return x.length > max ? `${x.slice(0, max)}...` : x; };
 const MARK = "(e-mail)";
 export const noMail = (s) => clean(s).replace(MAIL, MARK);
+// "the key is missing" says nothing secret; "the key is hunter2" does. Only these words stay, and only as a whole word.
+const NOT_SECRET = /(\b[\w-]*(?:password|passwd|pwd|secret|token|authorization|key)["']?\s+i)(s\s+(?:not|never|missing|required|needed|wrong|incorrect|correct|invalid|expired|empty|blank|unknown|always|still|too)[.,!?)]*(?=\s|$))/gi;
+/** `bare` for prose. */
+export const noSecrets = (s) => bare(String(s ?? "").replace(/\uE000/g, "").replace(NOT_SECRET, "$1\uE000$2")).replace(/\uE000/g, "");
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
 const flat = (c) => c.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 /**
  * What an app user wrote, without e-mail addresses and the name they are known by: the whole name, also written as joe.sudlow or
  * JoeSudlow, and each part of three letters or more, whatever the capitals, accents, apostrophes and hyphens. For a name that is an
- * e-mail address, the parts before the @. In a web address the host stays as it is: the app's own name may be a part of someone's.
+ * e-mail address, the parts before the @. Without a name, or with one of a single word (a login), the parts of `mail` too. In a web address the host stays as it is: the app's own name may be a part of someone's.
  * Nicknames, initials, shorter parts, other people's names and an e-mail address in words ("joe at x dot test") stay.
  */
-export function noPeople(s, name) {
-  const find = namePattern(name), plainPart = (x) => noMail(x.normalize("NFC")).split(MARK).map((y) => hideNames(y, find)).join(MARK);
+export function noPeople(s, name, mail) {
+  const one = !/\S\s+\S/.test(clean(name)), find = namePattern(name, ...(one ? [clean(mail).replace(/[+@＠].*$/s, "").replace(/\d+/g, " ")] : [])), plainPart = (x) => noMail(x.normalize("NFC")).split(MARK).map((y) => hideNames(y, find)).join(MARK);
   const keep = (x) => x.match(/^\s*/)[0] + plainPart(x) + (x.trim() ? x.match(/\s*$/)[0] : "");
   const inAddress = (x) => { let d = x; try { d = decodeURIComponent(x); } catch { /* not encoded */ } d = d.normalize("NFC"); const h = plainPart(d); return h === d ? x : h.replace(/\s/g, "%20"); };
   const address = (x) => { const [, scheme, host, rest] = x.match(/^(\w+:\/\/)([^/?#]*)(.*)$/s); return scheme + host.replace(/^.*@/, "(hidden)@") + rest.split(/([/?&=#;]+)/).map((y, i) => (i % 2 || !y ? y : inAddress(y))).join(""); };
   return String(s ?? "").split(/(https?:\/\/[^\s<>"]+)/i).map((x, i) => (i % 2 ? address(x) : keep(x))).join("");
 }
-function namePattern(name) {
+function namePattern(...names) {
+  const found = names.flatMap(nameForms);
+  return found.length ? new RegExp(found.map((w) => (NO_SPACES.test(w) ? w : `(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`)).join("|"), "gu") : null;
+}
+function nameForms(name) {
   const each = flat(clean(name).replace(/[@＠].*$/s, "")).split(/\s+/).map((w) => w.split(/[^\p{L}\p{N}]+/u).filter((y) => /\p{L}/u.test(y))).filter((w) => w.length);
   const between = "[\\s._+'\u2018\u2019\u02bc`\\-\u2010\u2011\u2013]*", parts = each.flat(), long = (w) => w.length > 2 || (w.length > 1 && NO_SPACES.test(w));
-  const found = [...(parts.length > 1 ? [parts.join(between)] : []), ...each.filter((w) => w.length > 1 && long(w.join(""))).map((w) => w.join(between)), ...parts.filter(long)];
-  return found.length ? new RegExp(found.map((w) => (NO_SPACES.test(w) ? w : `(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`)).join("|"), "gu") : null;
+  return [...(parts.length > 1 ? [parts.join(between)] : []), ...each.filter((w) => w.length > 1 && long(w.join(""))).map((w) => w.join(between)), ...parts.filter(long)];
 }
 // looked for in a flattened copy; `at` says which character of the text each one there came from
 function hideNames(text, find) {
@@ -68,8 +77,8 @@ function hideNames(text, find) {
   return out + chars.slice(from).join("");
 }
 /** A title or name from the board, for a plan or a list: whole, but without e-mail addresses and secrets. */
-export const shownText = (s) => tidy(bare(noMail(s)));
-const tidy = (s) => clean(s).replace(/\s+/g, " "), hidesSome = (s) => shownText(s) !== tidy(s);
+export const shownText = (s) => tidy(noSecrets(noMail(s)));
+const tidy = (s) => clean(s).normalize("NFC").replace(/\s+/g, " "), hidesSome = (s) => shownText(s) !== tidy(s);
 const block = (s, mark = "    ") => clean(s).split("\n").map((l) => `${mark}${l}`).join("\n");
 
 // ---- what is there ----
@@ -113,7 +122,7 @@ export function pickFeedback(items, number) {
 const known = (x) => `${numberOf(x) === x.uuid.toLowerCase() ? "without a number" : numberOf(x)} (sent ${day(x.submissionDate)}, ID ${x.uuid.slice(0, 8).toLowerCase()})`;
 /** One item for Claude to read: our own line first, then what the user sent, every line of it marked. */
 export function feedbackLines(x, { people = false, max = 600 } = {}) {
-  const who = (s) => bare(people ? clean(s) : noPeople(clean(s), x.submitterDisplayName));
+  const who = (s) => noSecrets(people ? clean(s) : noPeople(clean(s), x.submitterDisplayName, x.submitterEmail));
   const text = who(x.description), sent = [
     `Subject: ${oneLine(who(x.subject))}`, ...(text.length > max ? `${text.slice(0, max)}\n(cut off here: the whole text is ${text.length} characters)` : text || "(no description)").split("\n"),
     ...[["Kind", x.issueType], ["Page", x.pageName], ["Address", x.environmentURL], ["Role", x.activeUserRoles], ["Browser", x.browser], ["Screen", x.screenSize]].filter(([, y]) => clean(y)).map(([k, y]) => `${k}: ${oneLine(who(y))}`),
@@ -163,7 +172,7 @@ const words = (max, lines) => (x, what, t) => {
   const s = clean(x);
   if (!lines && (!s || s.includes("\n"))) no(`${what} has to be one line, and not empty.`);
   if (s.length > max) no(`${what} is ${s.length} characters; at most ${max} fit.`);
-  if (new RegExp(MAIL.source, "u").test(s)) no(`${what} has an e-mail address in it. Leave people out of it.`);
+  if (new RegExp(MAIL.source, "iu").test(s)) no(`${what} has an e-mail address in it. Leave people out of it.`);
   const bad = t.forbidden(s);
   if (bad.length) no(`${what} has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`);
   return s;
@@ -198,9 +207,9 @@ const packed = (x) => JSON.stringify(x);
 export const unpack = (v) => JSON.parse(v.content);
 const hash = (s) => crypto.createHash("sha256").update(String(s ?? "")).digest("hex").slice(0, 16);
 const solid = (s) => clean(s).replace(/\s+/g, "");
-// how a text reads beside another: "same", "breaks" (only line breaks and spaces differ) or "other"
+// how a text reads beside another: "same", "breaks" (only line breaks and runs of spaces differ) or "other"
 const lines = (s) => clean(String(s ?? "").normalize("NFC")).split("\n").map((l) => l.trimEnd()).join("\n");
-const reads = (a, b) => (lines(a) === lines(b) ? "same" : solid(String(a ?? "").normalize("NFC")) === solid(String(b ?? "").normalize("NFC")) ? "breaks" : "other");
+const reads = (a, b) => (lines(a) === lines(b) ? "same" : tidy(a) === tidy(b) ? "breaks" : "other");
 /** What a text on the board has that its plain form doesn't show. */
 export function extras(html) {
   const h = String(html ?? ""), out = [], count = (re, one, many) => { const n = (h.match(re) ?? []).length; if (n) out.push(n === 1 ? `1 ${one}` : `${n} ${many}`); };
@@ -244,6 +253,13 @@ function answered(answer, key, count) {
 }
 const maybe = (lost, what, where) => `${lost ? `${lost}. ` : "Mendix didn't say what it did with it. "}${what} may or may not have been added: look at the ${where} before trying again.`;
 
+// Adds of the last day that may still arrive: what they were called, from the change log. `named` finds a name in a line of the plan.
+function unclear(t, action, names, named, about = () => true) {
+  const last = new Map(t.journal().filter((x) => x.action === action && Date.now() - Date.parse(x.at) < 864e5).map((x) => [x.code, x]));
+  return [...last.values()].filter((x) => (x.result === "not done, or not confirmed" ? /may or may not|isn't known whether|couldn't be seen|wasn't seen/.test(x.line ?? "") : x.result !== "done") && about(x.says ?? []))
+    .flatMap((x) => (x.says ?? []).flatMap((l) => { const n = l.match(named)?.[1]; return n !== undefined && names.some((y) => same(y, n)) ? [`An earlier try to add "${n}" (${day(x.at)}) wasn't clear, so it may be there or still arrive. Look first`] : []; }));
+}
+
 // ---- feedback: its status ----
 export const prepareStatus = quiet(async (t, v) => {
   const items = await feedbackItems(t.read), x = pickFeedback(items, v.number), want = CHECK.status(v.status, "status", t);
@@ -257,12 +273,15 @@ export const statusSays = (v, f) => [
   ...(is(v.status, "Closed") ? ["Mendix moves closed feedback to the archive. Whether it can come back from there isn't in its docs"] : []),
   ...(f.known ? [] : [`No feedback of this app has the status "${v.status}" now. If the project has no such status, Mendix refuses it`]),
 ];
-export const runStatus = (t, v, env, f) => sendAndLook(t, "Change the status", () => t.part("feedback-set-status", { feedback: f.id, status: v.status }), async () => {
+export const runStatus = (t, v, env, f) => sendAndLook(t, "Change the status", () => t.part("feedback-set-status", { feedback: f.id, status: v.status }), async (answer, was, lost) => {
+  let gone = false;
   const x = await until(t, 1, "The new status", async () => {
+    gone = false;
     const y = (await feedbackItems(t.read)).find((z) => is(z.uuid, f.id));
-    return !y || is(statusOf(y), v.status) ? y ?? null : undefined;
-  });
-  return x ? { ok: true, line: `Feedback ${f.name} has the status "${statusOf(x)}" now.` } : { ok: false, line: `Feedback ${f.name} is no longer in the list. Look at it in the Portal.` };
+    gone = !y;
+    return y && is(statusOf(y), v.status) ? y : undefined;
+  }).catch((e) => { if (!gone) throw e; return null; });
+  return x ? { ok: true, line: `Feedback ${f.name} has the status "${statusOf(x)}" now.` } : { ok: false, line: `${lost ? `${lost}. ` : ""}Feedback ${f.name} is no longer in the list. Look at it in the Portal.` };
 });
 
 // ---- stories ----
@@ -271,7 +290,7 @@ export const prepareStories = quiet(async (t, v) => {
   const list = fields(t, v, STORY_FIELDS, { must: ["title"], many: 20 }).map((s) => ({ type: "Feature", level: "Backlog", ...s }));
   const { from, arg, yes } = await origin(t, v, list.flatMap((s) => [s.title, s.description])), there = await storyList(t.read);
   return { args: { content: packed(list), feedback: arg, file: undefined, ...Object.fromEntries(STORY_FIELDS.map((n) => [n, undefined])) },
-    list, from, yes, short: there.short, twice: list.flatMap((s) => there.filter((x) => same(x.title, s.title)).map((x) => `${oneLine(x.storyId, 40)} "${shownText(x.title)}"`)) };
+    list, from, yes, tried: unclear(t, "story-create", list.map((s) => s.title), /^(?:Bug|Feature), [^":]*: "(.*)"$/), short: there.short, twice: list.flatMap((s) => there.filter((x) => same(x.title, s.title)).map((x) => `${oneLine(x.storyId, 40)} "${shownText(x.title)}"`)) };
 });
 const NOT_ALL = "The board's list was cut off, so one with the same name may not have been seen";
 export const storiesSay = (v, f) => [
@@ -279,7 +298,7 @@ export const storiesSay = (v, f) => [
   ...fromSays(f),
   ...f.list.flatMap((s) => [`${s.type}, ${s.level}${s.points === undefined ? "" : `, ${s.points} points`}: "${s.title}"`, ...describe(s.description)]),
   ...f.twice.map((x) => `The board already has a story with that title: ${x}`),
-  ...(f.short ? [NOT_ALL] : []),
+  ...f.tried, ...(f.short ? [NOT_ALL] : []),
   "A story can't be deleted from here, only on the board",
 ];
 const nowOf = (s) => ({ title: s.title ?? "", description: s.descriptionPlain ?? "", type: s.storyType ?? null, points: s.storyPoints ?? null, level: s.storyLevel ?? null, status: s.status ?? null });
@@ -344,12 +363,12 @@ export const prepareStoryChange = quiet(async (t, v) => {
   }
   if (is(want.level, "Active") && !is(now.level, "Active") && want.status === undefined) no("a story that becomes Active needs a status too: give --status.");
   const changes = (k, y) => differs(k, y, now[k]) || (k === "description" && !y && there);   // emptied: what the plain text doesn't show goes too
-  // what already is so isn't sent. A status goes along with Active, because Mendix asks for it.
-  const send = Object.fromEntries(Object.entries(want).filter(([k, y]) => changes(k, y) || (k === "status" && is(want.level, "Active"))));
+  // what already is so isn't sent. A status goes along with a story that becomes Active, because Mendix asks for it.
+  const send = Object.fromEntries(Object.entries(want).filter(([k, y]) => changes(k, y) || (k === "status" && is(want.level, "Active") && !is(now.level, "Active"))));
   if (!Object.keys(send).some((k) => changes(k, send[k]))) no(`story ${v.story} already is like that.`);
-  const texts = [send.title, send.description].filter((y) => y !== undefined), o = texts.length || v.feedback ? await origin(t, v, texts) : { from: [], yes: null };
+  const texts = [send.title, send.description].filter((y) => y !== undefined), o = texts.length ? await origin(t, v, texts) : { from: [], yes: null };
   return { args: { story: String(x.storyId ?? v.story), content: packed(send), feedback: o.arg, file: undefined, ...Object.fromEntries(CHANGE_FIELDS.map((n) => [n, undefined])) },
-    send, from: o.from, was: { ...now, title: shownText(now.title), description: hash(`${now.description}\n${x.descriptionHTML ?? ""}`) }, there, length: clean(now.description).length, extras: extras(x.descriptionHTML),
+    send, from: o.from, was: { ...now, title: shownText(now.title), wholeTitle: hash(now.title), description: hash(`${now.description}\n${x.descriptionHTML ?? ""}`) }, there, length: clean(now.description).length, extras: extras(x.descriptionHTML),
     strict: send.description !== undefined && reads(send.description, now.description) === "breaks",
     yes: because(send.description !== undefined && there && OVER, send.title !== undefined && hidesSome(now.title) && PART, o.yes) };
 });
@@ -370,13 +389,15 @@ export const runStoryChange = (t, v, env, f) => sendAndLook(t, "Change the story
 export const prepareTasks = quiet(async (t, v) => {
   const list = fields(t, v, ["title", "done"], { must: ["title"], many: 20 }).map((x) => ({ title: x.title, done: x.done ?? false }));
   const { from, arg, yes } = await origin(t, v, list.map((x) => x.title)), s = await oneStory(t, v.story), there = await tasksOf(t.read, v.story);
-  return { args: { story: String(s.storyId ?? v.story), content: packed(list), feedback: arg, file: undefined, title: undefined, done: undefined }, list, from, yes, story: shownText(s.title), before: list.map((x) => alike(there, x)) };
+  const story = String(s.storyId ?? v.story), tried = unclear(t, "task-create", list.map((x) => x.title), /^"(.*)"/, (l) => l[0]?.includes(` to story ${story}, `));
+  return { args: { story, content: packed(list), feedback: arg, file: undefined, title: undefined, done: undefined }, list, from, yes, tried, story: shownText(s.title), before: list.map((x) => alike(there, x)) };
 });
 // how many tasks have this title, and how many of those are ticked off like this one
 const alike = (all, x) => { const l = all.filter((y) => same(y.title, x.title)); return { title: l.length, done: l.filter((y) => !!(y.isDone ?? y.done) === x.done).length }; };
 export const tasksSay = (v, f) => [
   `Add ${f.list.length === 1 ? "one task" : `${f.list.length} tasks`} to story ${v.story}, "${f.story}", on the app's board in Mendix`, ...fromSays(f),
   ...f.list.map((x, i) => `"${x.title}"${x.done ? " (already done)" : ""}${f.before[i].title ? ". The story already has a task with that title" : ""}`),
+  ...f.tried,
   "A task can't be changed or deleted from here, only on the board",
 ];
 export const runTasks = (t, v, env, f) => sendAndLook(t, "Add to the story", () => t.part("task-new", { story: v.story, content: v.content }), async (answer, before, lost) => {
@@ -394,8 +415,8 @@ export const runTasks = (t, v, env, f) => sendAndLook(t, "Add to the story", () 
 export const prepareEpic = quiet(async (t, v) => {
   const [e] = fields(t, v, ["name", "objective", "labels"], { must: ["name"] }), there = await epicList(t.read);
   const { from, arg, yes } = await origin(t, v, [e.name, e.objective, e.labels]), known = e.labels?.length ? await pages(t.read, "labels", "labels", "The labels") : [], labels = known.map((l) => String(l.name));
-  if (e.labels) e.labels = e.labels.map((l) => labels.find((x) => is(x, l)) ?? l);
-  return { args: { content: packed(e), feedback: arg, file: undefined, name: undefined, objective: undefined, labels: undefined }, epic: e, from, yes, short: there.short,
+  if (e.labels) e.labels = e.labels.map((l) => labels.find((x) => same(x, l)) ?? l).filter((l, i, all) => all.findIndex((x) => same(x, l)) === i);
+  return { args: { content: packed(e), feedback: arg, file: undefined, name: undefined, objective: undefined, labels: undefined }, epic: e, from, yes, tried: unclear(t, "epic-create", [e.name], /^Add an epic .*? sees it: "(.*)"$/), short: there.short,
     unknown: (e.labels ?? []).filter((l) => !labels.includes(l)), cut: !!known.short, twice: there.filter((x) => same(x.name, e.name)).length };
 });
 export const epicSays = (v, f) => [
@@ -404,7 +425,7 @@ export const epicSays = (v, f) => [
   ...(f.unknown.length ? [`${f.cut ? "These labels aren't in the part of the board's list that could be read" : "The board doesn't show these labels yet"}: ${f.unknown.join(", ")}. Mendix may add them or refuse`] : []),
   ...(f.epic.labels?.length ? ["Mendix's list doesn't show an epic's labels, so they may not be checked afterwards"] : []),
   ...(f.twice ? ["The board already has an epic with that name"] : []),
-  ...(f.short ? [NOT_ALL] : []),
+  ...f.tried, ...(f.short ? [NOT_ALL] : []),
 ];
 const epicIds = (e) => [e?.epicId, e?.readableEpicId, e?.uuid, e?.epicUUID].filter(Boolean).map((i) => String(i).toLowerCase());
 export const runEpic = (t, v, env, f) => sendAndLook(t, "Add the epic", () => t.part("epic-new", { content: v.content }), async (answer, before, lost) => {
@@ -416,7 +437,7 @@ export const runEpic = (t, v, env, f) => sendAndLook(t, "Add the epic", () => t.
     x = y; off = offs({ objective: "", ...rest }, x); return off.length ? undefined : true;
   }); } catch (e) { if (!x) return { ok: false, line: mine.length ? `Mendix says it added epic ${oneLine(answer.readableEpicId || answer.epicId, 60)}, but it wasn't seen on the board (${e.message}). Look before trying again.` : maybe(lost, "The epic", "board") }; }
   const id = oneLine(answer?.readableEpicId || x.readableEpicId || x.epicId, 60), seen = Array.isArray(answer?.labels) ? answer.labels.map((l) => String(l?.name ?? l)) : null;
-  const missing = seen ? (labels ?? []).filter((l) => !seen.some((y) => is(y, l))) : [];
+  const missing = seen ? (labels ?? []).filter((l) => !seen.some((y) => same(y, l))) : [];
   if (missing.length) off = [...off, `labels without ${missing.join(", ")}`];
   return off.length ? { ok: false, line: `Epic ${id} is on the board, but not as it was sent: ${off.join(", ")}. Look at it.` }
     : { ok: true, line: `Epic ${id} is on the board.${breaksNote(rest, x)}${labels?.length && !seen ? " Mendix doesn't show an epic's labels, so those couldn't be checked." : ""}` };
