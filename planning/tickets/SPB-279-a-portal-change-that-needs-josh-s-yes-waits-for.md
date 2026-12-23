@@ -20,6 +20,15 @@ On 2026-12-23 a real restore on Titan Time Development started without Josh's ye
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] A change to Production or the whole company, one that destroys data and one to people's access goes only after Josh has typed the words he was shown, in every permission mode
+- [ ] He is shown exactly what was planned before he types anything
+- [ ] A press on a box, a "go ahead", a yes to another change or in another session, and words sent by a timer, an agent or another session don't count
+- [ ] The yes works for that one change, once
+- [ ] A session started by a program can't change the Portal
+- [ ] Out as 3.3.1, without the unfinished backups work
 
 ## Notes
+
+- Josh, 2026-12-23: "I didn't answer anything, build the typed yes" (to: build it into the guard and release it as 3.3.1 once it's tested?).
+- Live evidence: `planning/reviews/spb-279-evidence/live.txt`.
+- Not found: what let the restore through. A harmless repeat in that same session never loaded its hook, so it says nothing.
