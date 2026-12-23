@@ -21,8 +21,8 @@ piece of work that starts with the Project Manager.
   and what may run against it. `docs/environment-register.md` holds each constant's, scheduled
   event's and header's intended Portal value per environment: change it in the same change as the
   model, then the Portal.
-- Never plan a restore of a production backup into a non-production environment. Only when Josh asks for that himself does
-  `mendix-agentic:cloud-backups` do it, with his yes in the box, and never where the project's own rules forbid it. No secrets in the model or
+- Never restore a production backup into a non-production environment, and never suggest it. The one exception: Josh asks for it himself and the
+  project's own rules don't forbid it; then `mendix-agentic:cloud-backups` does it, with his yes in the box. No secrets in the model or
   in run configurations.
 - Claude reads the Portal through `scripts/cloud-read.mjs` and `mendix-agentic:portal-access`, never
   Mendix's hosted deploy MCP server. A change in the Portal goes only through portal-access: its fixed

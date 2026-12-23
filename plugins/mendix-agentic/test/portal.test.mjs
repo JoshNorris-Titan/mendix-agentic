@@ -46,6 +46,7 @@ before(async () => {
       json({ ok: 1 });
     });
   });
+  server.keepAliveTimeout = 120000;   // a slow machine: the server doesn't hang up between two requests
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;

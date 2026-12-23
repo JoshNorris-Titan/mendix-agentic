@@ -25,7 +25,7 @@ function mendix() {
     envs: [env(1, "Acceptance", false, NEXT), env(2, "Production", true, NOW), env(3, "Development", false, NOW)], builds: {}, snaps: {}, log: "", waiting: false };
 }
 // a free app runs the new build only a while after Mendix calls it finished
-function free(b) { if (m.license === "free" && b.looks === 2 && !m.neverDeploys) { m.packages.push({ PackageId: DONE, Version: `${b.Version}.${b.Revision.slice(0, 8)}`, MendixVersion: "11.12.6", CreationDate: Date.now() }); setTimeout(() => { m.envs[0].pkg = DONE; }, 20); } }
+function free(b) { if (m.license === "free" && b.looks === 2 && !m.neverDeploys && !m.buildEnds) { m.packages.push({ PackageId: DONE, Version: `${b.Version}.${b.Revision.slice(0, 8)}`, MendixVersion: "11.12.6", CreationDate: Date.now() }); setTimeout(() => { m.envs[0].pkg = DONE; }, 20); } }
 function answer(q, body, json, r) {
   const u = new URL(q.url, "http://x"), p = u.pathname, M = q.method;
   let g;
@@ -62,6 +62,7 @@ before(async () => {
     if (hook?.(q, json, r)) return;
     answer(q, b ? JSON.parse(b) : null, json, r);
   }); });
+  server.keepAliveTimeout = 120000;   // a slow machine: the server doesn't hang up between two requests
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;
