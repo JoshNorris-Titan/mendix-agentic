@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.0 (2026-12-22)
+
+**What a project must do:** nothing beyond the update. Once per machine: `portal-access`'s `token store --from-setting` encrypts the token
+that is there now. Keep the Windows setting `MENDIX_PAT` until every project on the machine is on 3.1.0, since older suites read it.
+
+**New: `portal-access`, what Claude can do in the Mendix Portal (SPB-265)**
+- Ask "what can you do in the Portal for this project?": it tries every listed read and says what works, what Mendix refuses, Josh's
+  rights per environment, and what looking can't show (whether the token may make changes).
+- **One token per machine, encrypted for Josh's Windows user**, for every project. The cloud skills and `marketplace-update` use it;
+  `MENDIX_PAT` and an earlier Marketplace token still work where it isn't stored. `token status` and `token tidy` deal with readable copies.
+- **The way changes will be made is in, but nothing can be changed yet.** Deploying, backups and settings follow. A change comes from a fixed
+  list, is for the project's own app only (the one its checkout's repository belongs to; a proof copy can only look), is shown first and
+  then made exactly as shown, once. Production, the whole company, lost data and people's access wait for Josh's yes in a permission box Claude can't answer.
+  A hands-off run and a subagent only look.
+- **The rule "never ask Josh for a token that can deploy" is gone** (`release-runbook`, `check-logs`); those skills still only look.
+
 ## 3.0.1 (2026-12-22)
 
 **What a project must do:** nothing beyond the update.

@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+// The Mendix Portal from a session (SPB-265). See ../SKILL.md. Run from the workspace.
+//
+//   access [--json]                      what Josh's token can do for this project's app: every listed read is tried
+//   actions                              the fixed list: what can be read, what can be changed
+//   read <action> [--env <Name>] [--<arg> <value>]   one listed read, as JSON, values that may be secret hidden
+//   plan <action> [--env <Name>] [--<arg> <value>]   works out one listed change and shows it; changes nothing
+//   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs asks Josh when it must)
+//   token status                         where the token is kept on this machine, never the token
+//   token store <text file> | token store --from-setting      keeps it encrypted for this Windows user
+//   token tidy [--setting]               deletes the readable copies that hold the same token: the text files, and with
+//                                        --setting also the Windows setting MENDIX_PAT
+//
+// Exit: 0 done, 1 Mendix refused or couldn't be reached, or a change wasn't confirmed, 2 refused here, before anything was sent.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authoring/scripts/lib/workspace.mjs";
+import { ACTIONS } from "../../../lib/portal-actions.mjs";
+import { Refused, isProduction, open } from "../../../lib/portal.mjs";
+import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
+
+const say = (s = "") => console.log(s);
+
+// ---- the token ----
+const TEXT_FILES = () => ["deployment-pat.txt", "marketplace-pat.txt"].map((f) => path.join(os.homedir(), ".mendix", f)).filter((f) => fs.existsSync(f));
+const sameAs = (t, f) => { try { return tokenInTextFile(f) === t; } catch { return false; } };
+function token(what, arg, opts) {
+  if (what === "store") {
+    const t = opts["from-setting"] ? windowsSetting() || process.env.MENDIX_PAT?.trim() : tokenInTextFile(arg);
+    if (!t) throw new Refused("there is no MENDIX_PAT setting to take it from.");
+    encryptTo(tokenFile(), t);
+    if (decryptFrom(tokenFile()) !== t) throw new Error("the encrypted copy doesn't read back; nothing else was changed.");
+    say("Stored, encrypted for this Windows user. Every project on this machine uses it from suite 3.1.0 on.");
+    return 0;
+  }
+  const t = decryptFrom(tokenFile());
+  if (what === "tidy") {
+    if (!t) throw new Refused("there is no encrypted copy yet, so the readable ones stay. Store it first.");
+    for (const f of TEXT_FILES()) {
+      if (sameAs(t, f)) { fs.unlinkSync(f); say(`Deleted ${f}`); } else say(`Kept ${f}: it doesn't hold the same token.`);
+    }
+    if (opts.setting) {
+      const w = windowsSetting();
+      if (!w) say("There is no Windows setting MENDIX_PAT.");
+      else if (w !== t) say("Kept the Windows setting MENDIX_PAT: it isn't the same token.");
+      else { execFileSync("reg", ["delete", "HKCU\\Environment", "/v", "MENDIX_PAT", "/f"], { stdio: "ignore" }); say("Deleted the Windows setting MENDIX_PAT. Programs already open keep it until they are closed."); }
+    }
+    return 0;
+  }
+  if (what !== "status") throw new Refused("usage: portal.mjs token status | store <text file> | store --from-setting | tidy [--setting]");
+  say(t ? "Encrypted copy: yes. This is the one used." : "Encrypted copy: none.");
+  const w = windowsSetting();
+  say(`Windows setting MENDIX_PAT (readable): ${!w ? "none" : !t ? "yes. This is the one used." : w === t ? "yes, the same token. Projects on a suite before 3.1.0 still read it." : "yes, but a DIFFERENT token. Only suites before 3.1.0 use it."}`);
+  const files = TEXT_FILES();
+  say(files.length ? "Readable text files:" : "Readable text files: none");
+  for (const f of files) say(`  ${f}${t ? (sameAs(t, f) ? " (the same token)" : " (a different token)") : ""}`);
+  return 0;
+}
+
+// ---- what can be done here ----
+const RIGHTS = { canAccessAPI: "use the token here", canDeployApp: "deploy", canManageBackups: "manage backups", canViewLogs: "read logs", canManagePrivileges: "change permissions", canViewAlerts: "see alerts" };
+const yes = (x) => x === true || x === "true";
+// How an answer from Mendix reads: "refused" (it said no), "missing" (not there for this app) or "unknown" (couldn't tell)
+export function reasonFor(e) {
+  if (e instanceof Refused) return { kind: "unknown", why: e.message };
+  if (/SANDBOX_NOT_ALLOWED/.test(e.body || "")) return { kind: "refused", why: "Mendix doesn't allow it for a free app" };
+  if (e.status === 401) return { kind: "refused", why: "the token wasn't accepted: wrong, deleted or expired" };
+  if (e.status === 403) return { kind: "refused", why: "your account or the token isn't allowed" };
+  if (e.status === 404 || e.status === 400) return { kind: "missing", why: "Mendix has nothing here for this app" };
+  return { kind: "unknown", why: e.status ? `Mendix answered ${e.status}` : "no answer from Mendix" };
+}
+export async function access(portal, { actions = ACTIONS, email = null } = {}) {
+  const rows = [], rights = [];
+  const attempt = async (id, a, env) => {
+    try {
+      const j = await portal.read(id, {}, env?.name);
+      rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, kind: "works" });
+      if (id === "permissions" && env) {
+        const mine = email ? (j?.permissions ?? []).find((p) => String(p.member?.userId).toLowerCase() === email.toLowerCase()) : null;
+        rights.push({ env: env.name, production: isProduction(env), mine: mine ? Object.fromEntries(Object.entries(RIGHTS).map(([k, w]) => [w, yes(mine[k])])) : null });
+      }
+    } catch (e) {
+      if (e.code === "NO-TOKEN") throw e;
+      rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, ...reasonFor(e) });
+    }
+  };
+  let envs = [];
+  try { envs = await portal.environments(); } catch (e) { if (e.code === "NO-TOKEN") throw e; }
+  const reads = Object.entries(actions).filter(([, a]) => a.risk === "read");
+  await Promise.all(reads.flatMap(([id, a]) => (a.scope === "env" ? envs.map((e) => attempt(id, a, e)) : [attempt(id, a)])));
+  if (!envs.length) for (const [id, a] of reads.filter(([, x]) => x.scope === "env")) rows.push({ id, title: a.title, scope: a.scope, env: null, kind: "unknown", why: "the environments couldn't be listed" });
+  const order = new Map(reads.map(([id], i) => [id, i]));
+  rows.sort((x, y) => order.get(x.id) - order.get(y.id) || String(x.env).localeCompare(String(y.env)));
+  rights.sort((x, y) => x.env.localeCompare(y.env));
+  return { rows, rights, environments: envs.map((e) => ({ name: e.name, production: isProduction(e), state: e.state })), changes: Object.entries(actions).filter(([, a]) => a.risk === "change").map(([id, a]) => ({ id, title: a.title })) };
+}
+function printAccess(name, r) {
+  say(`What your token can do in the Mendix Portal for ${name}`);
+  say(`Environments: ${r.environments.map((e) => `${e.name} (${[e.state, e.production ? "Production" : ""].filter(Boolean).join(", ")})`).join(", ") || "none found"}`);
+  // one line per action: its environments together when they agree
+  const lines = (kind) => {
+    const by = new Map();
+    for (const x of r.rows.filter((x) => x.kind === kind)) { const k = `${x.title}|${x.why ?? ""}`; by.set(k, [...(by.get(k) ?? []), x]); }
+    return [...by.values()].map((xs) => `  - ${xs[0].title}${xs[0].env && xs.length < r.environments.length ? ` (${xs.map((x) => x.env).join(", ")})` : ""}${xs[0].scope === "company" ? " [whole company]" : ""}${xs[0].why ? `: ${xs[0].why}` : ""}`);
+  };
+  const part = (title, ls) => { if (ls.length) { say(); say(title); ls.forEach((l) => say(l)); } };
+  part("Works (tried just now):", lines("works"));
+  part("Mendix refuses:", lines("refused"));
+  part("Not there for this app:", lines("missing"));
+  part("Your rights per environment:", r.rights.map((x) => (x.mine
+    ? `  - ${x.env}: ${Object.entries(x.mine).filter(([, v]) => v).map(([k]) => k).join(", ") || "none"}${Object.values(x.mine).every(Boolean) ? "" : ` (not: ${Object.entries(x.mine).filter(([, v]) => !v).map(([k]) => k).join(", ")})`}`
+    : `  - ${x.env}: unknown; the list doesn't have the email this checkout commits with`)));
+  part("Couldn't be checked by looking:", [...lines("unknown"),
+    "  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.",
+    "  - Mendix pipelines: they can only be asked about a run that exists."]);
+  say(); say(r.changes.length ? `Changes this suite can make: ${r.changes.map((c) => c.title).join("; ")}.` : "Changes this suite can make: none yet. It only looks.");
+}
+
+// ---- reading: values that may be a secret are hidden ----
+const HIDE = /secret|password|passphrase|token|api_?key|credential|authorization|^value$|^defaultvalue$|downloadurl|^download_url$/i;
+export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, HIDE.test(k) && v !== null && v !== "" ? "(hidden)" : hide(v)])) : x);
+
+const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
+
+export async function main(argv, { actions = ACTIONS } = {}) {
+  const { opts, rest } = parseArgs(argv, ["json", "from-setting", "setting"]);
+  const [cmd, first] = rest;
+  try {
+    if (cmd === "token") return token(rest[1], rest[2], opts);
+    if (cmd === "actions") {
+      for (const risk of ["read", "change"]) { say(risk === "read" ? "Can be read:" : "Can be changed:"); const l = Object.entries(actions).filter(([, a]) => a.risk === risk); l.forEach(([id, a]) => say(`  ${id.padEnd(14)} ${a.title}${a.scope === "env" ? " (--env)" : a.scope === "company" ? " [whole company]" : ""}`)); if (!l.length) say("  nothing yet"); }
+      return 0;
+    }
+    if (!["access", "read", "plan", "run"].includes(cmd)) { say("usage: portal.mjs access [--json] | actions | read <action> | plan <action> | run <code> | token status|store|tidy"); return 2; }
+    const workspace = findWorkspace();
+    if (!workspace) throw new Refused("this isn't a suite project: no .claude/mendix-project.json here or above.");
+    const project = readProject(workspace);
+    if (project.problems?.some((p) => /JSON|parse/i.test(p))) throw new Refused(project.problems[0]);
+    const portal = open({ workspace, project, actions });
+    const { app, env, json, ...given } = opts;
+    if (app !== undefined && String(app).toLowerCase() !== portal.app.id) throw new Refused(`this project's app is ${portal.app.id}; nothing is sent about another one.`);
+    if (env === true) throw new Refused("--env needs an environment's name.");
+    if (cmd === "access") {
+      const r = await access(portal, { actions, email: gitEmail(project.checkoutDir) });
+      let name = project.name || "this app";
+      try { name = (await portal.cloudApp())?.name || name; } catch { /* the rows say why */ }
+      if (json) say(JSON.stringify({ app: { ...portal.app, name }, ...r }, null, 2));
+      else { printAccess(name, r); if (!portal.app.mayChange) say("This checkout isn't linked to the app's own repository, so the app can be looked at but not changed."); }
+      return r.rows.some((x) => x.kind === "works") ? 0 : 1;
+    }
+    if (cmd === "read") { say(JSON.stringify(hide(await portal.read(first, given, env)), null, 2)); return 0; }
+    if (cmd === "plan") {
+      const { code, plan } = await portal.plan(first, given, env);
+      say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));
+      say(plan.why ? `Josh is asked in a permission box, because ${plan.why}.` : "It runs without a question once Josh has asked for it.");
+      say(`Run it on its own: node "${path.resolve(process.argv[1])}" run ${code}`);
+      return 0;
+    }
+    const { plan, seen } = await portal.run(first);
+    say(`${seen.ok ? "DONE" : "NOT CONFIRMED"}: ${plan.title} (${plan.where})`); say(seen.line);
+    return seen.ok ? 0 : 1;
+  } catch (e) {
+    const refused = e instanceof Refused;
+    console.error(e.code === "NO-TOKEN" ? e.message : `${refused ? "REFUSED" : "FAILED"}: ${e.message}`);
+    return refused ? 2 : 1;
+  }
+}
+if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) process.exitCode = await main(process.argv.slice(2));

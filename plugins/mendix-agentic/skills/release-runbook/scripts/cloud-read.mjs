@@ -3,11 +3,11 @@
 //
 // Uses the Deploy API v4 (environments and the package each one runs) and the GET endpoints of
 // the Deploy API v1 (an environment's constants and scheduled events), authenticated with a
-// personal access token that should carry ONLY the mx:deployment:read scope. It never deploys,
+// personal access token (mx:deployment:read; it may allow more, this file doesn't). It never deploys,
 // never changes an environment and never calls Mendix's hosted deploy MCP server: the only HTTP
 // verb this file can send is GET.
 //
-// Token and HTTP: the suite's shared Mendix Cloud client (lib/mendix-cloud.mjs): MENDIX_PAT, GET only,
+// Token and HTTP: the suite's shared Mendix Cloud client (lib/mendix-cloud.mjs): Josh's saved token, GET only,
 // Deploy API hosts only, token never printed.
 //
 // Usage (run from the workspace root, or pass --workspace):

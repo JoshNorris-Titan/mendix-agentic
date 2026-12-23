@@ -15,7 +15,7 @@ Every command ends in plain lines; `STOPPED` says why it didn't go on.
 11.12.6 has no such update, and Mendix lists lost data for it on 11.12.3 to 11.12.6. Moving the app to a newer Studio Pro
 comes first.
 
-The first time on a machine it needs a Marketplace token; the message says how Josh makes one. Never ask him to paste it
+It uses Josh's one saved Mendix token (`portal-access`), else the Marketplace token stored before 3.1.0; with neither, the message says what he does. Never ask him to paste it
 in the chat, and never print it.
 
 ## Updating one module

@@ -108,14 +108,12 @@ test("deployment-summary's builds.mjs reads through the shared client", async ()
 
 test("no token: each script stops with exit 2 and the same NO-TOKEN line", async () => {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-cloud-"));
-  // An empty MENDIX_PAT, and on Windows the registry fallback, could still find Josh's real token;
-  // only assert where the process environment is the only source.
-  if (process.platform === "win32") return;
+  // With a stand-in named, only the process environment counts: never the stored token or the Windows setting.
   try {
     for (const [skill, args] of [["deployment-summary", ["--workspace", ws, "--subdomain", "x"]], ["check-logs", ["--workspace", ws, "--subdomain", "x", "--out", path.join(ws, "logs")]], ["release-runbook", ["envs", "--workspace", ws, "--app", "x"]]]) {
-      const r = await runScript(SCRIPTS[skill], args, { MENDIX_PAT: "" });
+      const r = await runScript(SCRIPTS[skill], args, { MENDIX_PAT: "", MENDIX_CLOUD_V4: "http://127.0.0.1:9", MENDIX_CLOUD_V1: "http://127.0.0.1:9" });
       assert.equal(r.status, 2, `${skill}: ${r.out}`);
-      assert.match(r.out, /NO-TOKEN: MENDIX_PAT is not set/, skill);
+      assert.match(r.out, /NO-TOKEN: no Mendix token is stored/, skill);
     }
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });

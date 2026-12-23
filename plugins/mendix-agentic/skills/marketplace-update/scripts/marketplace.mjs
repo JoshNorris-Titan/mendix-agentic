@@ -31,33 +31,28 @@ import { mxPath, runMx } from "../../../lib/mx-path.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { connect, resultText } from "../../../lib/mcp-rpc.mjs";
 import { checkBefore } from "../../../lib/direct-vc.mjs";
+import { NO_TOKEN_MESSAGE, decryptFrom, encryptTo, localDir, tokenFile, tokenInTextFile } from "../../../lib/mendix-token.mjs";
 import * as C from "./core.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const LOCAL = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), ".local"), "mendix-agentic");
+const LOCAL = localDir();
 const TOKEN = path.join(LOCAL, "marketplace.token");
 const CACHE = path.join(LOCAL, "marketplace");
 const API = "https://marketplace-api.mendix.com/v1/content";
 class Stop extends Error { constructor(m, code = 2) { super(m); this.code = code; } }
 const say = (s = "") => console.log(s);
 
-// ---- the token: never printed, never on a command line ----
-const powershell = (script, { input, env } = {}) => {
-  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8", input, env: { ...process.env, ...env }, windowsHide: true });
-  if (r.status !== 0) throw new Stop(`PowerShell failed: ${(r.stderr || "").split("\n")[0]}`);
-  return r.stdout.trim();
-};
+// ---- the token: never printed, never on a command line (lib/mendix-token.mjs) ----
+// The machine's one general token when Josh has stored it (portal-access), else the Marketplace's own from before 3.1.0.
+const quiet = (f) => { try { return f(); } catch (e) { throw new Stop(e.message); } };
 function readToken() {
-  if (!fs.existsSync(TOKEN)) throw new Stop(`No Marketplace token on this machine. Josh makes one once: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens, with only the scope mx:marketplace-content:read; he saves it in a text file, then: node "${fileURLToPath(import.meta.url)}" token "<that file>"`);
-  return powershell("$s=(Get-Content -LiteralPath $env:MX_TOKEN_FILE -Raw).Trim()|ConvertTo-SecureString;$b=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($s);try{[Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)}finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b)}", { env: { MX_TOKEN_FILE: TOKEN } });
+  const t = quiet(() => decryptFrom(tokenFile()) ?? decryptFrom(TOKEN));
+  if (!t) throw new Stop(`No Mendix token on this machine. ${NO_TOKEN_MESSAGE.replace(/^NO-TOKEN: [^.]*\. /, "")} For the Marketplace it needs the scope mx:marketplace-content:read.`);
+  return t;
 }
 function storeToken(file) {
-  if (!file || !fs.existsSync(file)) throw new Stop(`no such file: ${file}`);
-  const t = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "").trim();
-  if (!t || /\s/.test(t)) throw new Stop("that file should hold the token and nothing else");
-  fs.mkdirSync(LOCAL, { recursive: true });
-  const enc = powershell("$t=[Console]::In.ReadToEnd().Trim();ConvertTo-SecureString $t -AsPlainText -Force|ConvertFrom-SecureString", { input: t });
-  fs.writeFileSync(TOKEN, enc);
+  if (fs.existsSync(tokenFile())) throw new Stop("this machine has the one general Mendix token, and the Marketplace uses it. Replace it with portal-access's token store.");
+  quiet(() => encryptTo(TOKEN, tokenInTextFile(file)));
   say(`stored, encrypted for this Windows user. The text file is no longer needed; Josh can delete it.`);
 }
 

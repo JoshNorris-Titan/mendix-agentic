@@ -14,14 +14,14 @@ Two workspace docs, both in `docs/`:
   value each environment should have.
 
 Nothing here writes to the app or to the Portal. Portal changes are always Josh's; Claude reads the
-Portal only through the suite's `release-runbook/scripts/cloud-read.mjs` (GET only, `mx:deployment:read`).
+Portal only through the suite's `release-runbook/scripts/cloud-read.mjs` (GET only).
 Never use Mendix's hosted deploy MCP server: it needs write scope and can deploy, stop and
 restore.
 
 ## When it runs
 
 Step 9 of new-mendix-project is **skipped by default** (`new-mendix-project/defaults.md`). The
-setup run records it in `work/setup.md` as "skipped: needs a `mx:deployment:read` token and
+setup run records it in `work/setup.md` as "skipped: needs Josh's Mendix token and
 alert recipients" and lists it under "Before the first deploy" in the final report. It runs
 only when the kickoff says `with environments`, or later when Josh asks for it.
 
@@ -80,12 +80,11 @@ Ask Josh for the intended per-environment value of each row whose default is not
 The test switch (`Core.CONST_IsTestEnv`) is `false` (`default`) everywhere except environments
 where the doc says test tools may run.
 
-## 4. The read-only token (Josh)
+## 4. The token (Josh, once per machine)
 
-Tell Josh, once per machine: create a personal access token in Mendix Profile → Personal Access
-Tokens with **only** `mx:deployment:read` (Deployment Mendix Cloud), then run
-`setx MENDIX_PAT <token>` in a terminal. Claude never sees, stores or echoes it. API keys are not
-used (support ends 2027-02-01).
+Every project on the machine uses Josh's one saved token. `mendix-agentic:portal-access` says whether it is there
+(`token status`), what to tick when he makes one, and how it is stored: he saves it in a text file and the skill
+encrypts it. Claude never prints it or asks for it in the chat. API keys are not used (support ends 2027-02-01).
 
 ## 5. Check against the Portal
 
@@ -119,7 +118,7 @@ Report each as passed, failed or not run, with what it showed:
 2. **Register complete**: every constant found over the connection has a row; every secret is
    blank in the model and `set` in each environment.
 3. **No secrets in run configurations**: the configuration read found none.
-4. **Token works**: `cloud-read.mjs envs` lists the environments (not run before Josh sets
-   `MENDIX_PAT`).
+4. **Token works**: `cloud-read.mjs envs` lists the environments (not run before Josh's
+   token is stored).
 5. **Register matches the Portal**: `check-register` exits 0, or every finding is handed to Josh.
 6. **Hardening**: every row ticked for every deployed environment, or the open rows listed for Josh.

@@ -12,7 +12,7 @@ in `environment-register.md` next to this file. Change the Portal only after cha
 | App subdomain | {{CLOUD_SUBDOMAIN}} |
 | Cloud type | {{CLOUD_TYPE}} |
 | Business time zone | {{TIME_ZONE}} |
-| Read-only Portal access | Personal access token with only `mx:deployment:read`, in Josh's user environment variable `MENDIX_PAT`. Never in a file. |
+| Portal access | Josh's one saved token, kept encrypted for his Windows user (`mendix-agentic:portal-access`). Never in a file of this project. |
 
 ## Environments
 

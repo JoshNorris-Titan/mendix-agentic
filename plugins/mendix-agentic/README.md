@@ -59,7 +59,10 @@ mendix-starter; its history is in `CHANGELOG.md`.
   `design-options` (the helper workflow behind the Designer's levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos). The cloud skills
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
-  Cloud connection, `lib/mendix-cloud.mjs`: the `MENDIX_PAT` token (`mx:deployment:read` only), GET only.
+  Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
+  Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
+  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`, only reads so far), the project's own app only, shown first,
+  and Josh's yes in a permission box (`hooks/guard-portal.mjs`) for Production, lost data and people's access.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
   history what the ticket changed, reviews the changed code, theme, docs and deployment files as

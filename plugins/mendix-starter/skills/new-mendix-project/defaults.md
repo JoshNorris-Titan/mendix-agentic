@@ -73,7 +73,7 @@ Placeholder roles and objects are listed under "Rename later" in `work/setup.md`
 
 | Key | Default | Override words |
 |---|---|---|
-| Step 9 | skipped; listed under "Before the first deploy" in the final report (it needs a `mx:deployment:read` token and alert recipients) | `with environments` |
+| Step 9 | skipped; listed under "Before the first deploy" in the final report (it needs Josh's Mendix token (`mendix-agentic:portal-access`) and alert recipients) | `with environments` |
 
 ## The run itself
 

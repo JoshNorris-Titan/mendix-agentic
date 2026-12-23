@@ -1,18 +1,17 @@
 // The one Mendix Cloud connection the cloud skills share (release-runbook, deployment-summary,
 // check-logs, and cloud-dev-proof through release-runbook's reader). Read-only by construction.
 //
-// - Token: MENDIX_PAT from the environment, else Josh's Windows user environment (HKCU\Environment),
-//   so a shell started before it was set still finds it. It should carry ONLY mx:deployment:read.
-//   Never printed: every error message goes through redact().
+// - Token: Josh's one token for the machine (lib/mendix-token.mjs): the encrypted copy, else MENDIX_PAT.
+//   Never printed: every error message goes through redact(). It may be allowed to change things; this client isn't.
+//   Changes go only through lib/portal.mjs.
 // - The only HTTP verb this client sends is GET, and only to the Deploy API hosts (or, for tests, a
 //   stand-in on this machine named by MENDIX_CLOUD_V4 / MENDIX_CLOUD_V1). It sends the token as
 //   "Authorization: MxToken <token>". It never deploys and never calls Mendix's hosted deploy MCP server.
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 
-export const NO_TOKEN_MESSAGE =
-  "NO-TOKEN: MENDIX_PAT is not set. Josh creates a personal access token with only the mx:deployment:read scope (Mendix Portal → profile → Personal Access Tokens) and stores it with: setx MENDIX_PAT <token>";
+export { NO_TOKEN_MESSAGE, readToken };
 
 const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/;
 function base(envName, real) {
@@ -28,19 +27,6 @@ export function apiBases() {
     v4: base("MENDIX_CLOUD_V4", "https://cloud.home.mendix.com/api/v4"),
     v1: base("MENDIX_CLOUD_V1", "https://deploy.mendix.com/api/1"),
   };
-}
-
-/** MENDIX_PAT, from the process or (Windows) the user environment; null when not set. */
-export function readToken(env = process.env) {
-  if (env.MENDIX_PAT && env.MENDIX_PAT.trim()) return env.MENDIX_PAT.trim();
-  if (process.platform === "win32" && env === process.env) {
-    try {
-      const out = execFileSync("reg", ["query", "HKCU\\Environment", "/v", "MENDIX_PAT"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-      const m = out.match(/MENDIX_PAT\s+REG_\w+\s+(\S+)/);
-      if (m) return m[1].trim();
-    } catch { /* not set */ }
-  }
-  return null;
 }
 
 /**

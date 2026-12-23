@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Pull recent Mendix Cloud runtime logs for one environment and print a digest. Read-only.
 // Ported from Titan Time's check-logs/fetch-logs.ps1, moved from the Deploy API key (support ends
-// 2027-02-01) to a personal access token with only the mx:deployment:read scope.
+// 2027-02-01) to a personal access token (mx:deployment:read).
 //
 //   node fetch-logs.mjs --out <dir> [--env Production] [--days 2]
 //                       [--app <Mendix Cloud project ID>] [--subdomain <v1 app id>] [--workspace <dir>]
 //   node fetch-logs.mjs --out <dir> --offline     re-digest the .log files already in <dir>; no network
 //
-// Token and Deploy API calls: the suite's shared Mendix Cloud client (lib/mendix-cloud.mjs): MENDIX_PAT,
+// Token and Deploy API calls: the suite's shared Mendix Cloud client (lib/mendix-cloud.mjs): Josh's saved token,
 // sent only to Mendix's Deploy API hosts; never printed; never
 // sent to the log download URL.
 // The only HTTP verb this file sends is GET. It never deploys, restarts or changes anything, and

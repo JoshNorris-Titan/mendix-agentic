@@ -6,9 +6,8 @@ description: After a mendix-agentic change is committed, pushed and deployed, pr
 # Proof on cloud dev
 
 **Off unless the project turns it on**: `"cloud": { "proofOnDev": true }` in
-`.claude/mendix-project.json`. With it off, say so in one line and stop. It needs the read-only
-token every cloud skill uses (`MENDIX_PAT`, only the `mx:deployment:read` scope; see
-`check-logs`) and the app's `cloud.appId`.
+`.claude/mendix-project.json`. With it off, say so in one line and stop. It needs Josh's saved
+token (`portal-access`; this skill only looks) and the app's `cloud.appId`.
 
 The local checks (the review and QA) prove the change on this machine. This proves it where people
 will use it, after the build that carries it is deployed, with evidence a reviewer can check

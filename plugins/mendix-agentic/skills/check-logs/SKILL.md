@@ -1,6 +1,6 @@
 ---
 name: check-logs
-description: Pull a mendix-agentic app's recent Mendix Cloud runtime logs through the Deploy API with a read-only personal access token, and report its health — status, deployed build, restarts, and every critical, error and warning grouped and explained in plain terms, with recurring problems called out. Read-only. Use when Josh says "/check-logs", "check the logs", "how is the deployment doing", "is prod healthy", "anything in the cloud logs", after a deploy to see whether it came up clean, or to prove a scheduled job's real fire time on Cloud.
+description: Pull a mendix-agentic app's recent Mendix Cloud runtime logs through the Deploy API, looking only, and report its health — status, deployed build, restarts, and every critical, error and warning grouped and explained in plain terms, with recurring problems called out. Read-only. Use when Josh says "/check-logs", "check the logs", "how is the deployment doing", "is prod healthy", "anything in the cloud logs", after a deploy to see whether it came up clean, or to prove a scheduled job's real fire time on Cloud.
 ---
 
 # Check logs — cloud deployment health
@@ -12,14 +12,13 @@ don't start it.
 
 ## 1. The token
 
-A personal access token with **only** the `mx:deployment:read` scope, in Josh's Windows user
-environment as `MENDIX_PAT` (the same token the starter's environments step and `release-runbook` use), read by the suite's shared Mendix Cloud client (`lib/mendix-cloud.mjs`).
+Josh's one saved token, kept encrypted (`mendix-agentic:portal-access`; `MENDIX_PAT` where it isn't stored yet), read by the suite's
+shared Mendix Cloud client (`lib/mendix-cloud.mjs`), which only looks whatever the token allows. It needs `mx:deployment:read`.
 Sent as `Authorization: MxToken <token>`. Never in a repo, never echoed, never pasted into a
-reply; the script reads it from the user environment itself, so a shell started earlier still
-finds it. If the script prints `NO-TOKEN`, stop and give Josh its line; do not look for a token
+reply. If the script prints `NO-TOKEN`, stop and give Josh its line; do not look for a token
 on disk. The old `Mendix-Username` / `Mendix-ApiKey` headers are not used: API key support ends
-2027-02-01. Do not use Mendix's hosted deploy MCP server for this: it needs write scope and can
-deploy, stop and restore.
+2027-02-01. Do not use Mendix's hosted deploy MCP server for this: it can deploy, stop and restore
+with none of the suite's stops.
 
 ## 2. Pull
 

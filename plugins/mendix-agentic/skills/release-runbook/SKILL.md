@@ -1,15 +1,15 @@
 ---
 name: release-runbook
-description: Before a release of a mendix-agentic app to Mendix Cloud, read what is running in production (Deploy API, read-only token), diff the commits since, and write a local runbook page in Titan Time's runbook format — fix before commit, Portal changes from the environment register, backup before destructive startup work, deploy, expected first-startup log lines, scheduled events, smoke test, who to tell. Read-only; it never deploys. Use when Josh says "release runbook", "what do I need to do to ship this", "prepare the release", "what's changed since prod", or at the first release of a new app. Also read its standing rules before any work on Cloud environments, the Portal, constants or the environment register.
+description: Before a release of a mendix-agentic app to Mendix Cloud, read what is running in production (Deploy API, looking only), diff the commits since, and write a local runbook page in Titan Time's runbook format — fix before commit, Portal changes from the environment register, backup before destructive startup work, deploy, expected first-startup log lines, scheduled events, smoke test, who to tell. Read-only; it never deploys. Use when Josh says "release runbook", "what do I need to do to ship this", "prepare the release", "what's changed since prod", or at the first release of a new app. Also read its standing rules before any work on Cloud environments, the Portal, constants or the environment register.
 ---
 
 # Release runbook
 
 Read-only from start to finish. It never deploys, never changes a Portal setting, never restores a
 backup and never commits. The only Cloud access is `scripts/cloud-read.mjs`, which can send GET
-requests only, with a personal access token that carries only `mx:deployment:read`. Never use
-Mendix's hosted deploy MCP server for any of this: it needs write scope and can deploy, stop and
-restore. Never ask Josh for a token with `mx:deployment:write`.
+requests only. Josh's token may be allowed to do more; this skill isn't. A change in the Portal goes
+only through `mendix-agentic:portal-access` and its rules. Never use Mendix's hosted deploy MCP server:
+it can deploy, stop and restore with none of the suite's stops.
 
 The runbook is not a gated change: it touches nothing in the model. If it finds something that
 needs a model fix, that fix is a step in phase 1 and, when Josh wants Claude to make it, a new
@@ -23,9 +23,10 @@ piece of work that starts with the Project Manager.
   model, then the Portal.
 - Never restore a production backup into a non-production environment. No secrets in the model or
   in run configurations.
-- Claude reads the Portal only through `scripts/cloud-read.mjs` (GET only, a `mx:deployment:read`
-  token in `MENDIX_PAT`), never Mendix's hosted deploy MCP server, and never deploys. Cloud health is
-  `mendix-agentic:check-logs`.
+- Claude reads the Portal through `scripts/cloud-read.mjs` and `mendix-agentic:portal-access`, never
+  Mendix's hosted deploy MCP server. A change in the Portal goes only through portal-access: its fixed
+  list, shown first, with Josh's yes in the permission box where its rules ask for it. Deploying isn't on the list yet. Cloud
+  health is `mendix-agentic:check-logs`.
 
 ## Needs
 
@@ -34,8 +35,8 @@ piece of work that starts with the Project Manager.
   stop: run that step if the starter is installed, otherwise tell Josh the two files are missing
   and what they must hold (`docs/environments.md`: each Mendix Cloud environment and its app id;
   the register: each environment's constants and scheduled events).
-- `MENDIX_PAT` in Josh's user environment. If the script prints `NO-TOKEN`, give Josh the line it
-  prints and stop. Never look for a token on disk, never echo one.
+- Josh's saved token (`mendix-agentic:portal-access`). If the script prints `NO-TOKEN`, give Josh the
+  line it prints and stop. Never look for a token on disk, never echo one.
 - Studio Pro open on the app, for the live reads in step 3.
 
 ## 1. Gather the facts

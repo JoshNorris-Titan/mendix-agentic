@@ -21,8 +21,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/deployment-summary/scripts/builds.mjs"
 ```
 
 It prints each environment's status, `ModelVersion` and the commit it was built from (the last part
-of `ModelVersion`). The token and app come from the same places as `check-logs`: `MENDIX_PAT` (only
-the `mx:deployment:read` scope) and `cloud.appId` / `cloud.subdomain` in
+of `ModelVersion`). The token and app come from the same places as `check-logs`: Josh's saved
+token (`portal-access`) and `cloud.appId` / `cloud.subdomain` in
 `.claude/mendix-project.json`. `NO-TOKEN` or `NO-APP`: stop and give Josh the line it printed.
 
 The range is `<target commit>..<new commit>` in the app checkout.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1 (2026-12-22)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.1.0** (the dependency is now `^3.1.0`).
+
+**The environments step uses Josh's one saved Mendix token (SPB-265)**, through the suite's `portal-access`, instead of asking for a
+separate read-only one in a Windows setting.
+
 ## 3.0.0 (2026-12-22)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.0.0** (the dependency is now `^3.0.0`).

@@ -1,0 +1,247 @@
+// The one connection every Mendix Portal skill goes through (SPB-265).
+//
+// What it holds to, before anything leaves the machine:
+//   * Only actions on the fixed list (lib/portal-actions.mjs), with only the arguments each one takes.
+//   * Only the project's own app: the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
+//     A cloud.appId in the settings that says otherwise is refused. A checkout with no such address (a proof copy, whose
+//     settings still name the real app) can look at the app in its settings, never change it.
+//   * A change is planned first (plan): the exact request is worked out, shown and kept under a code. run(code) works it
+//     out again and refuses unless it is the same. A plan is used once and lasts two hours.
+//   * run needs the pass hooks/guard-portal.mjs gives a command it recognised. For a change that needs Josh's yes the
+//     guard gives it together with Claude Code's own permission box, which shows the change and which Claude can't answer;
+//     so a command the guard never saw has no pass, and the next shell command after a declined box clears it.
+//   * A hands-off run (MENDIX_AUTONOMOUS_RUN) only looks.
+// These stop mistakes. They are not a wall: the token itself works on every app Josh can open.
+//
+// The token goes only to the services listed there, never along a redirect, and never into a message. Every change is
+// noted in .claude/state/portal/changes.jsonl.
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { ACTIONS, SERVICES } from "./portal-actions.mjs";
+import { findProjectId } from "./mendix-cloud.mjs";
+import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
+
+export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
+export class Refused extends Error { constructor(m, code = "REFUSED") { super(m); this.code = code; } }
+const refuse = (m, code) => { throw new Refused(m, code); };
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+// ---- where requests may go ----
+export function services() {
+  const t = process.env.MENDIX_PORTAL_TEST;
+  if (!t) return SERVICES;
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(t)) refuse("MENDIX_PORTAL_TEST may only name this machine (tests).");
+  return Object.fromEntries(Object.keys(SERVICES).map((k) => [k, `${t}/${k}`]));
+}
+
+// ---- which app ----
+const git = (dir, ...a) => {
+  try { return execFileSync("git", ["-C", dir, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 15000, windowsHide: true }).trim(); } catch { return null; }
+};
+export const appInRemote = (url) => String(url ?? "").match(/^https:\/\/(?:[^@/]*@)?git\.api\.mendix\.com\/([0-9a-f-]{36})(?:\.git)?\/?$/i)?.[1]?.toLowerCase() ?? null;
+
+/** The one app this workspace may touch: { id, mayChange, from }. Throws Refused when there is none or two disagree. */
+export function lockedApp(workspace, project) {
+  const checkout = project?.checkoutDir;
+  // the checkout itself, not a repository further up (a workspace's own) that happens to hold the folder
+  const own = checkout && fs.existsSync(path.join(checkout, ".git"));
+  const remote = own ? appInRemote(git(checkout, "remote", "get-url", "origin")) : null;
+  const set = findProjectId(workspace, project)?.toLowerCase() ?? null;
+  if (remote && set && remote !== set) refuse(`this project's settings name the Mendix app ${set}, but its checkout belongs to ${remote}. Nothing is sent until cloud.appId in .claude/mendix-project.json (or docs/environments.md) is right.`, "APP-MISMATCH");
+  if (remote) return { id: remote, mayChange: true, from: "the checkout's repository address" };
+  if (set && UUID.test(set)) return { id: set, mayChange: false, from: "the project's settings" };
+  return refuse("this project doesn't say which Mendix app it is: its checkout has no Mendix repository address and its settings have no cloud.appId.", "NO-APP");
+}
+
+// ---- one request, worked out from the list ----
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+export function action(actions, id) {
+  if (!own(actions, id)) refuse(`"${id}" is not on the list of Portal actions.`, "NOT-LISTED");
+  return actions[id];
+}
+/** Checks what the caller gave against the action, and fills the defaults. `env` is for scope "env". */
+export function values(a, given = {}) {
+  const allowed = a.args ?? {};
+  for (const k of Object.keys(given)) if (!own(allowed, k)) refuse(`"${k}" is not something this action takes.`);
+  const out = {};
+  for (const [k, spec] of Object.entries(allowed)) {
+    const v = given[k] ?? (typeof spec.default === "function" ? spec.default() : spec.default);
+    if (v === undefined) { if (spec.required) refuse(`this action needs ${k}.`); continue; }
+    if (typeof v !== "string" || (spec.pattern && !spec.pattern.test(v))) refuse(`${k} is not a value this action takes.`);
+    out[k] = v;
+  }
+  return out;
+}
+/** { method, url, body } for an action and its checked values. */
+export function request(a, v) {
+  const [, service, rest] = a.url.match(/^(\w+):(\/.*)$/) ?? refuse("a listed action has no usable address.");
+  const base = services()[service] ?? refuse(`a listed action names an unknown service, ${service}.`);
+  const filled = rest.replace(/\{(\w+)\}/g, (_, k) => {
+    const x = v[k];
+    if (typeof x !== "string" || !x || x === "." || x === "..") refuse(`this action needs ${k}.`);
+    return encodeURIComponent(x);
+  });
+  const u = new URL(base + filled);
+  for (const [k, x] of Object.entries(a.query?.(v) ?? {})) if (x !== undefined) u.searchParams.set(k, String(x));
+  return { method: a.method, url: u.href, body: a.body ? a.body(v) : undefined };
+}
+
+export const isProduction = (env) => env.isProduction !== false || /prod/i.test(env.name);
+/** Whether Josh must say yes, and why, in his words (decided 2026-12-22, SPB-263). */
+export function needsYes(a, env) {
+  if (a.risk === "read") return null;
+  const why = [];
+  if (env && isProduction(env)) why.push("it changes Production");
+  if (a.scope === "company") why.push("it changes something for the whole company");
+  if (a.destroys) why.push("it destroys data");
+  if (a.access) why.push("it changes what people may do");
+  return why.length ? why.join(", and ") : null;
+}
+
+// ---- the connection ----
+/**
+ * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
+ * `actions` is for tests; the skills use the list.
+ */
+export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now }) {
+  const app = lockedApp(workspace, project);
+  let tok = token;
+  const redact = (s) => (tok ? String(s).split(tok).join("<token>") : String(s));
+  const cache = new Map();
+
+  // A `name` for messages: never the address with its values. Not `redirect: "follow"`: the token stays with the service it is for.
+  async function send({ method, url, body }, name) {
+    tok ??= readToken();
+    if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
+    let r, text;
+    try {
+      r = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(60000), body: body === undefined ? undefined : JSON.stringify(body),
+        headers: { Authorization: `MxToken ${tok}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) } });
+      text = await r.text();
+    } catch (e) {
+      const x = new Error(redact(`${name}: no answer from Mendix (${e.cause?.code || e.name})`)); x.status = 0; throw x;
+    }
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
+    return json;
+  }
+  const once = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
+  // what the connection itself needs to know: the app's subdomain and its environments
+  const cloudApp = () => once("app", () => send(request(ACTIONS["cloud-app"], { app: app.id }), "The app's hosting"));
+  const environments = () => once("envs", async () => {
+    const j = await send(request(ACTIONS.environments, { app: app.id }), "Environments");
+    return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, state: e.state }));
+  });
+
+  // everything an action's address can be filled with
+  async function context(a, given = {}, envName) {
+    const v = values(a, given);
+    if (a.scope === "env" && !envName) refuse("this action needs --env <Environment>.");
+    if (a.scope !== "env" && envName) refuse("this action isn't about one environment.");
+    v.app = app.id;
+    let env = null;
+    if (a.scope === "env") {
+      const found = (await environments()).filter((e) => String(e.name).toLowerCase() === String(envName).toLowerCase());
+      if (found.length !== 1) refuse(`this app has no environment called "${envName}". It has: ${(await environments()).map((e) => e.name).join(", ") || "none"}.`);
+      env = found[0];
+      v.env = env.name; v.envId = env.id;
+    }
+    if (a.url.includes("{sub}")) {
+      v.sub = (await cloudApp())?.subdomain;
+      if (!v.sub) refuse("Mendix gave no address for this app, so it isn't hosted yet.");
+    }
+    return { v, env };
+  }
+
+  /** Reads one listed action and returns Mendix's answer. */
+  async function read(id, given, envName) {
+    const a = action(actions, id);
+    if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
+    const { v } = await context(a, given, envName);
+    return send(request(a, v), a.title);
+  }
+
+  // ---- a change: planned and shown, then exactly that ----
+  const mayChange = () => {
+    if (vars.MENDIX_AUTONOMOUS_RUN) refuse("a hands-off run only looks at the Portal; it never changes it.", "HANDS-OFF");
+    if (!app.mayChange) refuse("this checkout isn't linked to the app's own repository (a proof copy?), so the app can be looked at but not changed.", "NOT-LINKED");
+  };
+  async function work(id, given, envName, at) {
+    const a = action(actions, id);
+    if (a.risk !== "change") refuse(`"${id}" only looks; read it instead.`);
+    const { v, env } = await context(a, given, envName);
+    const name = (await cloudApp())?.name ?? app.id;
+    const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: given ?? {}, env: envName ?? null, title: a.title,
+      where: `${name}${env ? `, ${env.name}` : ""}`, says: a.says(v), why: needsYes(a, env), request: request(a, v) };
+    return { a, v, env, p };
+  }
+  async function plan(id, given = {}, envName) {
+    mayChange();
+    const { p } = await work(id, given, envName, now());
+    const code = codeOf(p);
+    fs.mkdirSync(portalDir(workspace), { recursive: true });
+    for (const f of fs.readdirSync(portalDir(workspace))) {   // plans nobody ran
+      const full = path.join(portalDir(workspace), f);
+      try { if (/^plan-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
+    }
+    fs.writeFileSync(planFile(workspace, code), JSON.stringify(p));
+    return { code, plan: p };
+  }
+  async function run(code) {
+    mayChange();
+    const p = takePlan(workspace, code, now());
+    const again = await work(p.action, p.args, p.env ?? undefined, p.at);
+    if (codeOf(again.p) !== code) refuse("the change is no longer the one that was shown, so it wasn't made. Plan it again and show the new one.", "CHANGED");
+    const { a, v } = again;
+    const note = (o) => fs.appendFileSync(path.join(portalDir(workspace), "changes.jsonl"), `${JSON.stringify({ at: new Date(now()).toISOString(), code, action: p.action, where: p.where, says: p.says, asked: !!p.why, ...o })}\n`);
+    note({ result: "sending" });
+    let answer;
+    try { answer = await send(p.request, a.title); } catch (e) {
+      const unknown = !e.status || e.status >= 500;
+      note({ result: unknown ? "unknown" : "refused by Mendix", status: e.status ?? null });
+      e.message += unknown ? ". It may or may not have happened: look before trying again." : ". Nothing was changed.";
+      throw e;
+    }
+    let seen;
+    cache.clear();
+    try { seen = await a.check((rid, g, e) => read(rid, g, e), v, answer); } catch (e) { seen = { ok: false, line: `it was sent and accepted, but reading it back failed: ${e.message}` }; }
+    note({ result: seen.ok ? "done" : "accepted, not confirmed" });
+    return { plan: p, answer, seen };
+  }
+  return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
+}
+
+// ---- plans and passes: .claude/state/portal/ in the workspace ----
+export const samePlace = (p) => (p ? path.resolve(p).replace(/[\\/]+$/, "").toLowerCase() : null);
+export const portalDir = (workspace) => path.join(workspace, ".claude", "state", "portal");
+export const planFile = (workspace, code) => path.join(portalDir(workspace), `plan-${code}.json`);
+const passFile = (workspace) => path.join(portalDir(workspace), "pass.json");
+const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
+/** The code of a plan: a fingerprint of everything in it, so a plan file that was edited no longer matches its name. */
+export const codeOf = (p) => crypto.createHash("sha256").update(JSON.stringify(sorted(JSON.parse(JSON.stringify(p))))).digest("hex").slice(0, 12);
+
+/** A plan as it was shown, or Refused: unknown, used, edited, too old, or another project's. */
+export function readPlan(workspace, code, now = Date.now()) {
+  if (!/^[0-9a-f]{12}$/.test(code ?? "")) refuse("that isn't the code of a planned change.");
+  let p;
+  try { p = JSON.parse(fs.readFileSync(planFile(workspace, code), "utf8")); } catch { refuse("there is no planned change with that code: it was used, it is too old, or it was never planned. Plan it again.", "NO-PLAN"); }
+  if (codeOf(p) !== code || p.workspace !== samePlace(workspace)) refuse("the planned change isn't the one that was shown. Plan it again.", "CHANGED");
+  if (!(now - p.at >= 0 && now - p.at <= PLAN_TTL_MS)) refuse("that change was planned more than two hours ago. Plan it again, so it shows how things are now.", "TOO-OLD");
+  return p;
+}
+export function givePass(workspace, code) { fs.writeFileSync(passFile(workspace), JSON.stringify({ code })); }
+export function clearPass(workspace) { try { fs.unlinkSync(passFile(workspace)); } catch { /* none */ } }
+// The plan and its pass, both used up whatever happens next. The rename lets only one of two runs have it.
+function takePlan(workspace, code, now) {
+  let pass = null;
+  try { pass = JSON.parse(fs.readFileSync(passFile(workspace), "utf8")); } catch { /* none */ }
+  clearPass(workspace);
+  const p = readPlan(workspace, code, now);
+  if (pass?.code !== code) refuse("this change has no go-ahead from the suite's guard. Run it as its own command: node \"<portal.mjs>\" run <code>, with nothing else in it.", "NO-PASS");
+  const used = `${planFile(workspace, code)}.used`;
+  try { fs.renameSync(planFile(workspace, code), used); fs.unlinkSync(used); } catch { refuse("that change has already been run.", "NO-PLAN"); }
+  return p;
+}

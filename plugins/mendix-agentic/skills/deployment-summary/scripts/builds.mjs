@@ -5,7 +5,7 @@
 //
 // Prints one line per environment: Mode, Status, ModelVersion and the commit it was built from
 // (the last part of ModelVersion). The token, the app and the HTTP calls come from the suite's shared
-// Mendix Cloud client (lib/mendix-cloud.mjs): MENDIX_PAT (only the mx:deployment:read scope), and
+// Mendix Cloud client (lib/mendix-cloud.mjs): Josh's saved token (mx:deployment:read), GET only, and
 // .claude/mendix-project.json cloud.subdomain / cloud.appId. Exit codes: 0 ok, 1 error, 2 no token or no app.
 
 import path from "node:path";
