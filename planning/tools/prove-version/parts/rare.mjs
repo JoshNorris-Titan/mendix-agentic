@@ -23,7 +23,7 @@ export const background = {
   id: "background", title: "Background work: queues and timed jobs",
   checks: { queue: "Makes and changes a queue", use: "Puts a call on it with a retry, and takes it off", event: "Makes and changes a timed job", remove: "Deletes both; the flow that used the queue stays", clean: "No errors afterwards" },
   async run({ s, w }, check) {
-    const m = client(s), Q = "MyFirstModule.ZZ_PV_Q", E = "MyFirstModule.ZZ_PV_E", CALLER = "MyFirstModule.ACT_Order_Caller";
+    const t0 = Date.now(), m = client(s), Q = "MyFirstModule.ZZ_PV_Q", E = "MyFirstModule.ZZ_PV_E", CALLER = "MyFirstModule.ACT_Order_Caller";
     const restructure = async (action, target, { to, replaceWith } = {}) => { const P = await makePlan(m, s.dir, { action, target, to, replaceWith }); assert.deepEqual(P.report.stops, []); await applyChecked(m, P, s.dir, () => {}, checksOf(s, w)); assert.equal(P.outcome, "clean", P.why); return 0; };
     const job = async (...args) => { const log = []; const r = await runJobs(m, args, { restructure, log: (l) => log.push(l) }); assert.equal(r, 0, log.join(" ")); return log.join(" "); };
     const setting = async () => (await m.byName(MF, CALLER)).objectCollection.objects.find((o) => o.action?.$Type === "Microflows$MicroflowCallAction").action.microflowCall.queueSettings;
@@ -38,7 +38,7 @@ export const background = {
       need(q, "a queue"); need(e, "a timed job"); await job("delete", "event", E); await job("delete", "queue", Q);
       assert.equal(await w.unit("Queues$Queue", Q), null); assert.equal(await w.unit("ScheduledEvents$ScheduledEvent", E), null); assert.equal(await setting(), null); return { said: "both gone" };
     });
-    await check("clean", async () => { const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.toDisk(t0); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 
@@ -46,7 +46,7 @@ export const json = {
   id: "json", title: "JSON structures and mappings",
   checks: { structure: "Makes a JSON structure from a sample", mappings: "Makes the import and export mappings, with their entities", clean: "Studio Pro's own check finds no errors" },
   async run({ s, w }, check) {
-    const M = "ZZ_PV3", m = client(s), S = `${M}.JSON_Order`; await w.module(M);
+    const t0 = Date.now(), M = "ZZ_PV3", m = client(s), S = `${M}.JSON_Order`; await w.module(M);
     const made = await check("structure", async () => ({ said: `${(await createStructure(m, S, JSON.stringify({ orderNumber: "A-100", id: 7, placed: "2026-01-01T10:00:00Z", total: 12.5, paid: true, customer: { name: "Ann" }, lines: [{ sku: "X1", quantity: 2 }] }))).fields.length} fields` }));
     const maps = await check("mappings", async () => {
       need(made, "the structure"); const x = await createMappings(m, S, { importName: `${M}.IMM_Order`, exportName: `${M}.EMM_Order` });
@@ -54,8 +54,8 @@ export const json = {
       return { said: x.entities.map((e) => e.name).join(", ") };
     });
     await check("clean", async () => {
-      need(maps, "the mappings"); await wait(6); const f = await w.unit("ImportMappings$ImportMapping", `${M}.IMM_Order`), at = path.join(s.dir, "mprcontents", f.$ID.slice(0, 2), f.$ID.slice(2, 4), `${f.$ID}.mxunit`);
-      if (!fs.existsSync(at)) throw new NotRun("the mapping isn't on disk yet on this version, so the command line can't see it");
+      need(maps, "the mappings"); await s.toDisk(t0); const f = await w.unit("ImportMappings$ImportMapping", `${M}.IMM_Order`), at = path.join(s.dir, "mprcontents", f.$ID.slice(0, 2), f.$ID.slice(2, 4), `${f.$ID}.mxunit`);
+      assert.ok(fs.existsSync(at), "the mapping isn't on disk, so the command line didn't check it");
       const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary };
     });
   },
@@ -63,7 +63,7 @@ export const json = {
 
 export const design = {
   id: "design", title: "Pages, layouts, snippets and Java actions",
-  checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", compile: "Compiles its Java", clean: "No errors afterwards" },
+  checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", clean: "No errors afterwards" },
   async run({ s, w }, check) {
     const M = "MyFirstModule", P = { moduleName: M, pageName: "Order_Page" }, done = [];
     await check("page", async () => {
@@ -81,20 +81,14 @@ export const design = {
     };
     await check("snippet", () => create("Pages$Snippet", "ZZ_PV_Snippet", `(create Pages$Snippet ${M} "" (Snippet "ZZ_PV_Snippet" "proof" () "Web" () ()))`));
     await check("layout", () => create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`));
-    const java = await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
-    await check("compile", async () => {
-      if (!s.names.includes("compile_java")) throw new NotPossible(`no compile_java: ${s.names.join(", ")}`);
-      need(java, "a Java action"); const text = async () => { try { return (await s.raw("compile_java", {})).text; } catch (e) { return e.message; } };
-      let t = await text(); if (/time|abort/i.test(t) && !/Compilation/i.test(t)) t = await text(); // the first compile can outlast the call
-      assert.match(t, /success|succeeded|compiled/i, t); assert.doesNotMatch(t, /failed/i, t); return { said: t.slice(0, 300) };
-    });
+    await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
     await check("clean", async () => { const r = w.check([M, ...done]); assert.ok(r.clean, r.out); return { said: r.out.split("\n").filter(Boolean).at(-1) }; });
   },
 };
 // ped_create_document's arguments, in whichever of its two shapes this version's schema has
 function createArgs(s, documentType, moduleName, name) {
   const t = s.tools.find((x) => x.name === "ped_create_document"), props = t?.inputSchema?.properties ?? {}; if (!t) throw new NotPossible(`no ped_create_document: ${s.names.join(", ")}`);
-  const doc = { documentType, moduleName, documentName: name, name, contents: { $Type: documentType, name } }, pick = (p) => Object.fromEntries(Object.keys(p).filter((k) => k in doc).map((k) => [k, doc[k]]));
+  const doc = { documentType, moduleName, documentName: name, name, documentContent: { $Type: documentType, name } }, pick = (p) => Object.fromEntries(Object.keys(p).filter((k) => k in doc).map((k) => [k, doc[k]]));
   return props.documents ? { documents: [pick(props.documents.items?.properties ?? doc)] } : pick(props);
 }
 

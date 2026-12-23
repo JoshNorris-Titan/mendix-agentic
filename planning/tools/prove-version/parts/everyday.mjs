@@ -107,10 +107,10 @@ export const errors = {
   async run({ s, w }, check) {
     const N = "MyFirstModule.SUB_Number_Double", u = await w.unit("Microflows$Microflow", N), end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent");
     const set = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]);
-    let broke;
+    let broke; const t0 = Date.now();
     try {
       broke = await check("found", async () => { await set("$NoSuchVariable * 2"); await wait(5); const r = w.check([`Microflow:${N}`]); assert.ok(r.errors, `the error wasn't reported: ${r.out}`); return { said: r.out.split("\n").slice(0, 3).join(" ") }; });
-      await check("outside", async () => { need(broke, "the reported error"); const m = s.mxCheck(); if (!m.errors.length) throw new NotRun("the change isn't on disk yet on this version, so the command line can't see it"); assert.match(m.errors.join("\n"), /NoSuchVariable/); return { said: m.errors[0] }; });
+      await check("outside", async () => { need(broke, "the reported error"); await s.toDisk(t0); const m = s.mxCheck(); assert.match(m.errors.join("\n"), /NoSuchVariable/); return { said: m.errors[0] }; });
     } finally { await set(end.returnValue); }
     await check("fixed", async () => { await wait(5); const r = w.check([`Microflow:${N}`]); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
   },

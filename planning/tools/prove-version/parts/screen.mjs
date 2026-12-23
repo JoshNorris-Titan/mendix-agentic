@@ -5,7 +5,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { AUTHOR, AUTO, SUITE, wait } from "../session.mjs";
-import { NotRun } from "../core.mjs";
+import { NotPossible, NotRun } from "../core.mjs";
 
 const id = () => crypto.randomUUID(), UT = "UT_SUB_Number_Double_Doubles";
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
@@ -13,7 +13,7 @@ const tail = (t, n = 3) => t.split("\n").filter(Boolean).slice(-n).join(" | ");
 
 export const running = {
   id: "running", title: "Running the app and its tests", screen: true,
-  checks: { start: "Starts the app, and it answers", tests: "Runs the unit tests, and they pass", red: "With the tested flow broken, the same test fails", stop: "Stops the app" },
+  checks: { start: "Starts the app, and it answers", compile: "Compiles the app's Java over the connection", tests: "Runs the unit tests, and they pass", red: "With the tested flow broken, the same test fails", stop: "Stops the app" },
   async run({ s, w }, check) {
     // its own ports, so an app already running on this machine is never the one that answers; the tests' remote control on
     const port = s.port + 400, one = async () => { const u = (await s.model.list("Settings$ProjectSettings"))[0], st = await s.model.get(u.$ID); return [st, st.settingsParts.find((x) => x.$Type === "Settings$ConfigurationSettings").configurations.find((c) => c.name === "Default")]; };
@@ -38,6 +38,13 @@ export const running = {
     assert.equal(await up(), "ECONNREFUSED", `something already answers on ${url}`);
     const on = await check("start", async () => { const r = start(false); assert.equal(r.status, 0, r.out); assert.equal(await up(), 200, r.out); return { said: `${handler ? "through the connection" : "through the Run menu"}: ${tail(r.out)}` }; });
     try {
+      // only once the app has been built: before that the generated files its Java needs aren't there (11.17.0)
+      await check("compile", async () => {
+        if (!s.names.includes("compile_java")) throw new NotPossible(`no compile_java: ${s.names.join(", ")}`);
+        need(on, "the running app"); const go = async () => { try { return (await s.raw("compile_java", {})).text; } catch (e) { return e.message; } };
+        let t = await go(); if (!/compil/i.test(t)) t = await go(); // the first can outlast the call
+        assert.match(t, /success|compiled/i, t); assert.doesNotMatch(t, /failed/i, t); return { said: t.slice(0, 300) };
+      });
       // the module's own count only: which test ran is what the broken run settles
       const ran = await check("tests", async () => { need(on, "the running app"); const r = tests(); assert.equal(r.status, 3, r.out); const n = r.out.match(/tests=(\d+) failures=(\d+)/); assert.ok(n && +n[1] > 0 && n[2] === "0", r.out); return { said: n[0] }; });
       await check("red", async () => {

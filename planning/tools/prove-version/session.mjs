@@ -51,8 +51,11 @@ export class Session {
     const dirty = this.git("status", "--porcelain");
     if (dirty) throw new Error(`REFUSED: ${this.dir} has changes that aren't this run's:\n${dirty.split("\n").slice(0, 10).join("\n")}\nLook at them first`);
     if (this.isOpen()) throw new Error(`REFUSED: ${this.app} is already open in Studio Pro; close it first`);
-    return { branch: this.git("symbolic-ref", "--short", "HEAD"), head: this.git("rev-parse", "HEAD"), refs: this.refs(), remote: this.refs(this.remote) };
+    return { branch: this.git("symbolic-ref", "--short", "HEAD"), head: this.git("rev-parse", "HEAD"), refs: this.refs(), remote: this.refs(this.remote), ignored: this.ignored() };
   }
+  // what git ignores (built files, caches): a module made here leaves its generated Java there, which git clean passes by.
+  // New ones are taken away; ones that were there are Studio Pro's to rewrite, and their contents aren't compared.
+  ignored() { return this.git("ls-files", "-o", "-i", "--exclude-standard", "--directory", "-z").split("\0").filter((p) => p && !p.endsWith(".lock")); }
   // the checkout, its branches and notes, and its remote, back to the baseline; says what it did, throws if it isn't so
   restore(base) {
     if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
@@ -64,7 +67,9 @@ export class Session {
       for (const [r, h] of Object.entries(want)) if (now[r] !== h) gitOut(dir, ["update-ref", r, h]);
     }
     this.git("fetch", "-q", "--prune", "origin");
-    const left = [this.git("status", "--porcelain") && "the checkout has changes", this.git("rev-parse", "HEAD") !== base.head && "HEAD moved",
+    const extra = () => this.ignored().filter((p) => !(base.ignored ?? this.ignored()).some((b) => p === b || (b.endsWith("/") && p.startsWith(b))));
+    for (const p of extra().sort((a, b) => b.length - a.length)) fs.rmSync(path.join(this.dir, p), { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+    const left = [extra().length && `new built files are left: ${extra().join(", ")}`, this.git("status", "--porcelain") && "the checkout has changes", this.git("rev-parse", "HEAD") !== base.head && "HEAD moved",
       JSON.stringify(this.refs()) !== JSON.stringify(base.refs) && "its branches differ", JSON.stringify(this.refs(this.remote)) !== JSON.stringify(base.remote) && "its remote differs"].filter(Boolean);
     if (left.length) throw new Error(`the test app isn't as it was found: ${left.join(", ")}`);
     return `checkout, branches and remote are at ${base.head.slice(0, 8)}, nothing changed or added`;
@@ -99,6 +104,11 @@ export class Session {
   close() {
     const r = this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", this.app], 300);
     this.rpc = this.model = null;
+    // a version that doesn't save by itself asks about the changes; they are test changes, put back from git next
+    if (r.status !== 0 && /is asking: Question|another window \(Question\)/.test(r.out)) {
+      const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", this.mpr], 300);
+      if (d.status === 0) return `${r.out}\n${d.out}`; r.out += `\n${d.out}`;
+    }
     if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
     return r.out;
   }
@@ -127,6 +137,12 @@ export class Session {
     let newest = 0, files = 0;
     const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { files++; newest = Math.max(newest, fs.statSync(p).mtimeMs); } } };
     walk(path.join(this.dir, "mprcontents")); return { newest, files };
+  }
+  // what was changed since t0 is on disk: by itself, or through the suite's save where the version doesn't save itself
+  async toDisk(t0) {
+    for (let i = 0; i < 8; i++, await wait(1)) if (this.disk().newest > t0) { await wait(5); return; }
+    const r = this.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", this.mpr, "-StateDir", path.join(this.ws, ".claude/state")]);
+    if (this.disk().newest <= t0) throw new Error(`the change isn't on disk, and saving didn't put it there: ${r.out}`);
   }
   // Studio Pro's own checker, from outside: independent of what the connection says. Needs what's written to be on disk.
   mxCheck() {
