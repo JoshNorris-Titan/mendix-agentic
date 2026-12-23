@@ -22,8 +22,8 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
 ## Acceptance criteria
 
 - [ ] 11.12.3, .4, .5, .7, .8, .9, 11.13.0, 11.14.0, 11.16.0, 11.16.1, 11.17.1 and 11.18.0 are installed on studio-box-2, and the four versions already there still open their apps.
-- [ ] A base test app saved in 11.12.2 holds what the proofs need: a module to write in, entities with access rules, a page, a layout, a queue, unit tests, a private constant, and two user roles.
-- [ ] One command makes the test app for a version: copy the base, convert it with that version's `mx convert`, give it its own local bare remote with `refs/notes/mx_metadata`, its own ports and an `apps.json` entry.
+- [x] A base test app saved in 11.12.2 holds what the proofs need: a module to write in, entities with access rules, a page, a layout, a queue, unit tests, a private constant, and two user roles.
+- [x] One command makes the test app for a version: copy the base, convert it with that version's `mx convert`, give it its own local bare remote with `refs/notes/mx_metadata`, its own ports and an `apps.json` entry.
 - [ ] Each version opens its test app with no Java errors (CE6208, CE9803) and answers on its connection.
 
 ## Notes
@@ -44,4 +44,7 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
   - **11.16.0 and 11.16.1 ask to convert an app their own `mx convert` just made** ("needs to be converted", same version named). Convert in-place adds one document and changes one; after committing that, both open with no box. A command that upgrades an app to 11.16 has to expect it (upgrade-studio-pro, SPB-259).
   - The connection can't check App Settings or App Security on 11.12 to 11.14, so a wrong Java path (CE6208, CE9803) isn't ruled out there from inside Studio Pro. Clean on 11.15 and up. All 16 settings rows name the installed Java 21.
   - Folders made by an elevated session belong to Administrators, and Studio Pro then stops with "repository path is not owned by current user"; the tool sets the owner.
-  - **Not done:** unit tests in the base (needs the Unit Testing module from the Marketplace), and the four older versions' own apps weren't re-opened, only their test apps.
+  - **Not done:** the four older versions' own apps weren't re-opened, only their test apps.
+- **Remade with unit tests, 2026-12-22.** Josh approved downloading Unit Testing (Marketplace 390, 10.0.8, needs 10.21) with this machine's Marketplace token. The base got it with `mx module-import`, `mx update-widgets` (26 CE0463) and `mx rename-design-properties` (CE6087), then `UT_SUB_Number_Double_Doubles`. All 16 apps were made again from it: 0 errors by `mx check`, and each opened, answered, checked clean and closed. The unit test hasn't been run yet; that needs the app running (SPB-256).
+  - **11.12.2 wouldn't open the base while the import was uncommitted** ("Saving the original project file failed", in WriteBaseFile); committed, it opened. Seen twice; the cause isn't traced.
+  - The first error check after opening can answer "checking is taking longer than usual", or not answer in 60 s on 11.12.2. The script waits and asks again (SPB-256 needs the same).

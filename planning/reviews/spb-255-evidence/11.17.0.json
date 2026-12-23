@@ -1,6 +1,6 @@
 {
  "version": "11.17.0",
- "openSeconds": 64,
+ "openSeconds": 83,
  "tools": [
   "compile_java",
   "execute_handler",
