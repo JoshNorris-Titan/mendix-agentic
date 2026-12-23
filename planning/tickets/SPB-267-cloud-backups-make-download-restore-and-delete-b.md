@@ -2,7 +2,7 @@
 id: SPB-267
 title: cloud-backups — make, download, restore and delete backups
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-263
 estimate: M
