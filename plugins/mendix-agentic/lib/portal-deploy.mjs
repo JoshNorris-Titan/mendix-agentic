@@ -131,14 +131,14 @@ export async function prepareDeploy(t, v, env, production) {
   // didn't see it start; then the one that ran before that.
   let good = now && { id: now.id, version: now.version }, runs = state === "running" ? now : null;
   if (state === "running") {
-    const version = (await t.part("status", {})).ModelVersion, kept = all.filter((x) => is(x.Version, version));   // a copied build only runs after a restart
+    const version = (await t.part("status", {})).ModelVersion, kept = all.filter((x) => is(x.Version, version) && is(x.Status, "Succeeded"));   // a copied build only runs after a restart
     if (now && version && !is(version, now.version)) {
       const one = kept.length === 1 ? kept[0] : null;
       runs = { id: one?.PackageId ?? null, version, mendix: one?.MendixVersion ?? "unknown", created: one ? new Date(one.CreationDate).toISOString() : null };
       good = { id: runs.id, version, ...(kept.length > 1 ? { several: true } : {}) };
     }
   } else if (now) {
-    const last = t.journal().findLast((l) => l.tried && is(l.tried.env, env.id) && is(l.tried.id, now.id));   // a later try of another build that never got there says nothing
+    const last = t.journal().findLast((l) => l.tried && is(l.tried.env, env.id) && (l.tried.ok || is(l.tried.id, now.id)));   // a later try of another build that never got there says nothing
     if (last && !last.tried.ok) good = last.tried.good;
   }
   if (good) good = { ...good, there: all.some((x) => is(x.PackageId, good.id)) };
@@ -151,7 +151,8 @@ export async function prepareDeploy(t, v, env, production) {
 const cantGoBack = (g) => (g.several ? `more than one build is called ${g.version}, so which of them ran isn't known` : `Mendix no longer keeps ${g.version}`);
 export function deploySays(v, f) {
   const cur = f.runs ?? f.now;   // what runs, which isn't always what was copied there last
-  const back = cur?.created && !is(cur.id, f.next.id) && +new Date(f.next.created) < +new Date(cur.created);
+  const than = cur?.created ? cur : f.now;   // the one that runs can't be found: the one copied there is the closest known
+  const back = than && !is(than.id, f.next.id) && +new Date(f.next.created) < +new Date(than.created);
   return [
     `Deploy ${f.next.version} (built ${day(f.next.created)} by ${f.next.by}, Mendix ${f.next.mendix})`,
     `${f.state === "running" ? "Running now" : "There now"}: ${cur ? `${cur.version} (Mendix ${cur.mendix})${is(cur.id, f.next.id) ? ", the same build" : ""}` : "no build"}${f.state === "running" ? "" : "; the app isn't running, and this starts it"}`,
@@ -160,7 +161,7 @@ export function deploySays(v, f) {
     ...(f.down.length ? [`Has this build but ISN'T running: ${f.down.join(", ")}`] : []),
     ...(f.good && !f.good.there && !is(f.good.id, f.next.id) ? [`If this goes wrong, the build before it can't be put back: ${cantGoBack(f.good)}`] : []),
     ...(back ? ["This puts an older build back. It doesn't undo changes to the data; only restoring a backup does"] : []),
-    ...(back && /^\d/.test(f.next.mendix) && /^\d/.test(cur.mendix ?? "") && older(f.next.mendix, cur.mendix) ? [`It was built with an older Mendix version (${f.next.mendix}) than runs now, so it may refuse to start on this database`] : []),
+    ...(back && /^\d/.test(f.next.mendix) && /^\d/.test(than.mendix ?? "") && older(f.next.mendix, than.mendix) ? [`It was built with an older Mendix version (${f.next.mendix}) than runs now, so it may refuse to start on this database`] : []),
     f.production ? `A backup is made first (its comment: "${BACKUP_NOTE}"). If it doesn't finish, nothing is deployed` : "No backup is made first",
     "The app is offline while it stops and starts, and people working in it are signed out",
     "Starting changes the database to fit the build",

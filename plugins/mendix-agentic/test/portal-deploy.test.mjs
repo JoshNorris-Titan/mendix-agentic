@@ -340,6 +340,14 @@ test("a log look that fails takes nothing away from what was read", async () => 
     const r = await go("deploy", { package: NEXT }, "Development");
     assert.match(r.line, /real reason/); assert.doesNotMatch(r.line, /couldn't be read/);
   }
+  // the end of the file has moved past the lines by the second look
+  m = mendix(); m.startFails = "START_FAILED"; let looks = 0;
+  hook = (q) => { if (q.url.startsWith("/s3/")) m.log = looks++ ? "" : `${at()} [APP]   ERROR - Core: real reason\n`; };
+  assert.match((await go("deploy", { package: NEXT }, "Development")).line, /real reason/);
+  // Mendix says no: asked once
+  m = mendix(); m.startFails = "START_FAILED"; let asked = 0;
+  hook = (q, json) => /\/logs\//.test(q.url) && (asked++, json({}, 403), true);
+  assert.match((await go("deploy", { package: NEXT }, "Development")).line, /couldn't be read/); assert.equal(asked, 1);
   // over midnight, with no file for the new day yet
   m = mendix(); m.startFails = "START_FAILED";
   const real = Date.now, off = Date.parse("2026-12-22T23:59:50.000Z") - real(); let jump = 0;
@@ -357,6 +365,10 @@ test("a refused copy of another build doesn't hide that the build there never st
   assert.match((await run(OLD)).line, /wasn't copied/);
   const { plan } = await conn(ws).plan("deploy", { package: OLD }, "Development");
   assert.equal(plan.facts.good.id, NOW); assert.ok(plan.says.some((s) => /1\.2\.11\.cccc wasn't seen to start here/.test(s)));
+  // a later deploy that worked makes the old failure history: the build there now was put there by someone else
+  hook = null; m.startFails = null; assert.equal((await run(NOW)).ok, true);
+  Object.assign(env("Development"), { pkg: NEXT, state: "stopped" });
+  assert.equal((await conn(ws).plan("deploy", { package: OLD }, "Development")).plan.facts.good.id, NEXT);
 });
 
 test("copied but not restarted: the plan and the way back are about the build that runs", async () => {
@@ -369,10 +381,12 @@ test("copied but not restarted: the plan and the way back are about the build th
   // the one that runs isn't kept any more, or its name fits two builds
   const kept = m.packages; m.packages = kept.filter((x) => x.PackageId !== NOW); p = await says(NEXT);
   assert.ok(p.says.some((s) => /^Running now: 1\.2\.10\.bbbb \(Mendix unknown\)$/.test(s))); assert.ok(p.says.some((s) => /can't be put back: Mendix no longer keeps 1\.2\.10\.bbbb/.test(s)));
+  p = await says(OLD); assert.ok(p.says.some((s) => /puts an older build back/.test(s))); assert.ok(p.says.some((s) => /older Mendix version \(11\.12\.0\)/.test(s)));
+  m.packages = [...kept, { ...kept[1], PackageId: id(7), Status: "Failed" }]; assert.equal((await says(NEXT)).facts.good.id, NOW);
   m.packages = [...kept, { ...kept[1], PackageId: id(7) }]; p = await says(NEXT);
   assert.ok(p.says.some((s) => /more than one build is called 1\.2\.10\.bbbb/.test(s)));
 });
 
 test("a password with a comma or a brace in it is hidden whole", () => {
-  for (const x of ["jdbc password=hun,ter2 x", "password=hun}ter2", "password: hun,ter2"]) assert.doesNotMatch(P.errorLines(`2026-12-22T10:00:00.000000 [APP]   ERROR - Core: ${x}`).join(), /ter2/, x);
+  for (const x of ["jdbc password=hun,ter2 x", "password=hun}ter2", "password: hun,ter2", "password=hun;ter2", "password=hun&ter2"]) assert.doesNotMatch(P.errorLines(`2026-12-22T10:00:00.000000 [APP]   ERROR - Core: ${x}`).join(), /ter2/, x);
 });
