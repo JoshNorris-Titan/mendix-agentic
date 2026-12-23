@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.3.0 (2026-12-22)
+## 3.3.0 (2026-12-23)
 
 **What a project must do:** nothing beyond the update. Deploying needs a token that may make changes and Josh's rights on the environment
 (`portal-access` shows the rights).

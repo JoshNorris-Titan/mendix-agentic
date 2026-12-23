@@ -16,7 +16,7 @@ a{color:var(--accent)}.wrap{overflow-x:auto}table{border-collapse:collapse;width
 input.c{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
 </style></head><body><main>
 <h1>Ask Claude to deploy: the proof</h1><div class="tag">SPB-266 · Nothing is released · One real test is left</div>
-<section><h2>Where it stands</h2><p>Building works on real Mendix. <b>Deploying to a paid app hasn't been tried on real Mendix yet:</b> that is the Titan Time Development test, and it needs your yes (question 1). Nothing on Titan Time has changed.</p></section>
+<section><h2>Where it stands</h2><p><b>Deploying works on a real paid app.</b> With your yes, build 2.6.74 was deployed again to Titan Time Development on 23 December. It was offline for about 1 minute 40 seconds, and it runs that build again. Two more fresh reviews then found 11 faults, 4 of them medium; all are fixed and tested against the pretend Mendix. The questions below are answered.</p></section>
 <section><h2>What you approved, checked</h2><ul>
 <li><b>Build a specific commit; say so if it isn't on Mendix yet.</b> Building: real, three times on the free test app. A missing commit: tested against a pretend Mendix.</li>
 <li><b>"Done" only once the environment runs the build.</b> Real on the free app. On a paid app: pretend Mendix only.</li>
