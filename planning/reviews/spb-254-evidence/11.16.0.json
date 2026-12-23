@@ -1,0 +1,42 @@
+[
+ {
+  "label": "open-app.ps1 throwaway-11.16.0",
+  "exit": 0,
+  "out": "settings: model port 8831 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway-11.16.0 from the apps.json key\r\nnot side by side: Studio Pro 11.16.0 refuses while another Studio Pro 11.16.0 is open (they share one MCP port setting)\r\nport: {\"version\":\"11.16.0\",\"before\":7831,\"after\":7831,\"backup\":\"C:\\\\Users\\\\josh52\\\\AppData\\\\Local\\\\Mendix\\\\settings-backups\\\\Settings.sqlite.2026-12-23T04-47-08-708Z.bak\"}\r\nmodel service: 127.0.0.1:8831, token in C:\\Users\\josh52\\AppData\\Local\\mendix-agentic\\throwaway-11.16.0.model-token\r\nstarted at normal level (this session is elevated; SPB-206)\nlock: throwaway-11.16.0 is held by studiopro pid 15144 (53 s after the launch)\r\nmcp: {\"port\":7831,\"server\":\"mendix-studio-pro 11.16.0\",\"tools\":18,\"sample\":[\"compile_java\",\"execute_handler\",\"glob\"],\"appOpen\":true}"
+ },
+ {
+  "label": "session start",
+  "exit": 0,
+  "out": "Studio Pro 11.16.0 isn't one the suite has been proven on (11.12.2, 11.12.6, 11.15.0 and 11.17.0 are), so it takes the careful route there: save after each change, commit through Studio Pro's window (vc.mjs), access rule changes and Marketplace module updates are Josh's own steps in Studio Pro, no hands-off run. Tell Josh once, in one line."
+ },
+ {
+  "label": "direct commit",
+  "exit": 0,
+  "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"BLOCKED: 'vc_commit' is called directly only on a Studio Pro it is proven on (11.17.0); this project is on 11.16.0. Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push; don't call the handler directly.\"}}"
+ },
+ {
+  "label": "mf-build",
+  "exit": 2,
+  "out": "NOT PROVEN on Studio Pro 11.16.0. It takes documents, and the form of a return type and a position differs by version. Pass --version 11.12.6 or --version 11.15.0 to build that version's form: Studio Pro refuses a wrong return type and writes nothing. Then run --compare to see where the objects landed. Nothing written."
+ },
+ {
+  "label": "check-all",
+  "exit": 3,
+  "out": "UNKNOWN    MyFirstModule  Error checking is taking longer than usual. Continue with your changes and check errors again later.\nCLEAN      Microflow:MyFirstModule.ACT_Order_Caller\n{\"checked\":2,\"clean\":1,\"errors\":0,\"stale\":0,\"unknown\":1,\"lastCheckId\":null,\"results\":[{\"doc\":\"MyFirstModule\",\"status\":\"UNKNOWN\",\"errors\":0,\"checkId\":null},{\"doc\":\"Microflow:MyFirstModule.ACT_Order_Caller\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null}]}"
+ },
+ {
+  "label": "access-rules plan",
+  "exit": 0,
+  "out": "== MyFirstModule.Order (entity 1), 2 rules, Studio Pro 11.16.0, port 7831\nMATCHED rule 1: roles MyFirstModule.Manager; XPath (none)\nSNAPSHOT C:\\Users\\josh52\\AppData\\Local\\Temp\\live254-0Yk9dN\\s.json (every rule, every member)\n\nSTUDIO PRO STEPS for Josh (Studio Pro 11.16.0 is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015); no MCP call is offered):\n  1. In Studio Pro, open the MyFirstModule domain model, double-click Order, Access rules tab, select the rule with roles MyFirstModule.Manager and XPath (none), Edit\n  2. Allow deleting existing objects: off\n  3. OK, then save (Ctrl+S)\n\nNOTE: Studio Pro 11.16.0 is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015)\n\nThen: node access-rules.mjs check --snapshot \"C:\\Users\\josh52\\AppData\\Local\\Temp\\live254-0Yk9dN\\s.json\""
+ },
+ {
+  "label": "access-rules check, nothing changed",
+  "exit": 0,
+  "out": "== MyFirstModule.Order: snapshot 2026-12-23T04:49:05.422Z (2 rules) vs live (2 rules), intent none\nno differences\nERROR CHECK clean\nOK: every intended change landed, nothing else moved, and the error check is clean"
+ },
+ {
+  "label": "close-app.ps1 throwaway-11.16.0",
+  "exit": 0,
+  "out": "closing: throwaway-11.16.0, Studio Pro pid 15144 [Throwaway (Main line ('main'), private server, Git)]\r\nclosed: throwaway-11.16.0 (Studio Pro pid 15144); lock present: False"
+ }
+]

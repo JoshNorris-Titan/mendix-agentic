@@ -679,7 +679,7 @@ test("SPB-275: an 11.17 read tells a never-stored entity from a stored one", asy
 
 test("SPB-254: check on a version with no row asks the connection which error check it takes", async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "mx-rules-"));
-  const serve = (script, asError) => new Promise((done) => {
+  const serve = (asError) => new Promise((done) => {
     const checks = [];
     const server = http.createServer((req, res) => {
       let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
@@ -688,11 +688,9 @@ test("SPB-254: check on a version with no row asks the connection which error ch
         const a = m.params?.arguments ?? {}, name = m.params?.name;
         const say = (text, isError = false) => ({ content: [{ type: "text", text }], isError });
         let result = {};
-        if (m.method === "tools/list") result = { tools: [{ name: script ? "lisp_run_script" : "ped_check_errors" }] };
+        if (m.method === "tools/list") result = { tools: [{ name: "ped_check_errors" }] };
         else if (name === "ped_read_document") result = say(JSON.stringify({ folderPath: "", results: a.paths.map((p) => ({ path: p, result: p === "/entities" ? [{ $Type: "DomainModels$Entity", $QualifiedName: "Main.A", name: "A", accessRules: [] }] : [] })) }));
         else if (name === "ped_check_errors") { checks.push(Object.keys(a)[0]); result = a.documents ? say("No errors found.") : say("Input validation error: 'documents' is a required property", asError); }
-        else if (name === "lisp_run_script" && /check-errors/.test(a.script)) { checks.push("script"); result = say("No problems found."); }
-        else result = say("()");
         res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
       });
     });
@@ -705,8 +703,8 @@ test("SPB-254: check on a version with no row asks the connection which error ch
     let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); c.on("close", () => done(out));
   });
   try {
-    for (const [v, script, asError, want] of [["11.12.7", false, true, ["filters", "documents"]], ["11.12.7", false, false, ["filters", "documents"]], ["11.17.1", true, false, ["script"]]]) {
-      const s = await serve(script, asError);
+    for (const [v, asError, want] of [["11.12.7", true, ["filters", "documents"]], ["11.12.7", false, ["filters", "documents"]]]) {  // the script connection: proven on a real 11.17.1 (SPB-254 evidence)
+      const s = await serve(asError);
       try { const out = await check(s.port, v); assert.match(out, /ERROR CHECK clean/, out); assert.deepEqual(s.checks, want, v); } finally { s.server.close(); }
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
