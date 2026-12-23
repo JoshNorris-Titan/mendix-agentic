@@ -46,4 +46,5 @@ cloud-deploy's backup step and any recovery need this. Restoring and emptying an
 - Every change planned against the real Titan Time Development, and a Production download: right each time.
 - Three fresh reviews: 10, 4 and 2 findings, all fixed; the last two fixes had no review of their own.
 - Added: a test environment's own backup counts as real people's data after Production's was restored there by the suite (from changes.jsonl), for restores and downloads.
+- Full tests: 1,446 passed, 7 skipped, 5 failed: two fixed (runbook wording, stand-in timing), three only on the busy machine and passed when repeated.
 - The trial needs Josh: the permission box can only be answered by him, in a Titan Time session started with `--plugin-dir` on this worktree (checked: it then loads 3.4.0 only). Steps: `planning/reviews/spb-267-proof.html`.
