@@ -2,7 +2,7 @@
 id: SPB-256
 title: One command that proves the suite on a Studio Pro version
 type: story
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: L
