@@ -53,6 +53,17 @@ export const settled = (p) => !!p?.finished && !p.error && Object.values(p.check
 // The row this run supports for studio-pro-versions.mjs: null for each fact it didn't learn, and what differs from the
 // row that's there. Suggestion only; a person puts it in.
 export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-update's own proof (it needs the Marketplace)" };
+// Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
+// in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
+export const EXPLAINED = {
+  "11.15.0": { directCommit: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" },
+  "11.17.0": { "nanoflows/there": "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). NANO_TICKET" },
+};
+export const explain = (run) => {
+  const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => x.fact);
+  const failed = Object.values(run.parts).flatMap((p) => Object.entries(p.checks).filter(([, c]) => c.result === "fail").map(([k]) => `${p.id}/${k}`));
+  return [...d, ...failed].map((what) => ({ what, why: e[what] ?? null }));
+};
 export function suggestRow(run) {
   const facts = Object.assign({}, ...Object.values(run.parts).map((p) => p.facts));
   const names = Object.keys(VERSIONS["11.17.0"]).filter((n) => n !== "evidence");
@@ -75,6 +86,8 @@ export function report(run) {
   l.push("## Suggested row", "", "```js", `"${run.version}": ${JSON.stringify(s.row, null, 2)},`, "```", "");
   if (s.differs.length) l.push("**Differs from the table:**", "", ...s.differs.map((d) => `- ${d.fact}: the table says ${JSON.stringify(d.table)}, this run says ${JSON.stringify(d.run)}`), "");
   else if (s.inTable) l.push("Nothing this run learnt differs from the table.", "");
+  const ex = explain(run);
+  if (ex.length && !run.broke) l.push("## What differs or fails, and why", "", ...ex.map((x) => `- ${x.what}: ${x.why ?? "**not explained yet**"}`), "");
   if (s.unknown.length) l.push(`Not learnt here, so null: ${s.unknown.join(", ")}.`, "");
   if (run.restored) l.push(`Test app put back: ${run.restored}`, "");
   return l.join("\n");

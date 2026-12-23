@@ -1,7 +1,7 @@
 // prove-version.mjs without a Studio Pro: what counts as working, what a resume goes back to, and what it refuses.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
+import { explain, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
 import { refusal } from "./prove-version/session.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
@@ -48,4 +48,9 @@ test("refused: no test app, a project's checkout, another folder, a missing app,
 test("the parts that take the mouse come last, and no id is used twice", () => {
   const screen = PARTS.map((p) => !!p.screen); assert.deepEqual(screen, [...screen].sort((a, b) => a - b));
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
+});
+test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async () => {
+  const nano = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("no rows"); }) }, {});
+  const known = run(nano, "11.17.0"); assert.match(explain(known)[0].why, /App Explorer/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
+  assert.deepEqual(explain(run(nano, "11.12.6")), [{ what: "nanoflows/there", why: null }]); assert.match(report(run(nano, "11.12.6")), /not explained yet/);
 });

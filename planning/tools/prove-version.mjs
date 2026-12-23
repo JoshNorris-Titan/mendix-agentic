@@ -38,6 +38,10 @@ const stored = () => { try { return JSON.parse(fs.readFileSync(stateFile, "utf8"
 // The baseline is kept from before the first open until the app is back: a run that is killed leaves it, and the next one
 // starts by putting the app back, so a half-done part is never taken for the app's own content.
 const left = stored();
+// a run still going on this version owns the app: this one would close it under it
+if (left?.pid) { let who = ""; try { who = execFileSync("tasklist", ["/FI", `PID eq ${left.pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true }); } catch {} if (/"node\.exe"/i.test(who)) stop(`REFUSED: another run on ${version} is still going (process ${left.pid})`); }
+// what an earlier run left in the run's own folder
+for (const n of fs.readdirSync(s.ws)) if (/^(mf-|stop-|other-|access-|apps-b|suite$)/.test(n)) fs.rmSync(path.join(s.ws, n), { recursive: true, force: true });
 if (left) { try { if (s.isOpen()) s.close(); console.log(`put back after an earlier run: ${s.restore(left)}`); fs.rmSync(stateFile); } catch (e) { stop(e.message); } }
 if (restoreOnly) { console.log(left ? "done" : "nothing to put back"); process.exit(0); }
 let base; try { base = s.baseline(); } catch (e) { stop(e.message); }
@@ -51,7 +55,7 @@ for (const p of PARTS) run.parts[p.id] ??= { id: p.id, title: p.title, facts: {}
 delete run.finished; save(run, file);
 
 const ctx = { s, w: new Writer(s), log: console.log };
-fs.writeFileSync(stateFile, JSON.stringify(base));
+fs.writeFileSync(stateFile, JSON.stringify({ ...base, pid: process.pid }));
 let failed = null;
 try {
   for (const p of plan) {

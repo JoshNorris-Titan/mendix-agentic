@@ -118,13 +118,18 @@ function Get-DialogsShipped($p) {`));
     return this.opened;
   }
   async connect() {
-    const { rpc } = await connect(this.port, { timeoutMs: 120000, client: "prove-version" });
-    this.rpc = rpc; this.tools = (await rpc("tools/list", {})).tools;
+    // just after opening, the first answer can time out on its own side (11.15.0); that is no result either
+    for (let left = 4; ; await wait(15)) {
+      try { this.rpc = (await connect(this.port, { timeoutMs: 120000, client: "prove-version" })).rpc; this.tools = (await this.rpc("tools/list", {})).tools; break; }
+      catch (e) { if (--left <= 0 || !/timed out|timeout/i.test(e.message)) throw e; }
+    }
     this.names = this.tools.map((t) => t.name); this.kind = this.names.includes("lisp_run_script") ? "script" : "documents";
   }
   close() {
-    const r = this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", this.app], 300);
-    this.rpc = this.model = null;
+    const go = () => this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", this.app], 300);
+    let r = go(); this.rpc = this.model = null;
+    // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered
+    for (let i = 0; i < 12 && r.status !== 0 && /another window \((Rebase|Merge|Pull|Push|Commit)\)/i.test(r.out); i++) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); r = go(); }
     // a version that doesn't save by itself asks about the changes; they are test changes, put back from git next
     if (r.status !== 0 && /is asking: Question|another window \(Question\)/.test(r.out)) {
       const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", this.mpr], 300);
