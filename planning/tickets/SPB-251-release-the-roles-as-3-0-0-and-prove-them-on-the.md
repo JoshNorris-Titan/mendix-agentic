@@ -2,7 +2,7 @@
 id: SPB-251
 title: Release the roles as 3.0.0 and prove them on the throwaway
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: SPB-247
 estimate: M
@@ -20,8 +20,8 @@ The roles ship together, as a major version because skill names change. See SPB-
 
 ## Acceptance criteria
 
-- [ ] On the throwaway, a visible change runs through all seven roles, and a background-only change skips the Designer.
-- [ ] On the throwaway, a ticket with an old approved Gate 1 record is finished under the new version.
+- [x] On the throwaway, a visible change runs through all seven roles, and a background-only change skips the Designer.
+- [x] On the throwaway, a ticket with an old approved Gate 1 record is finished under the new version.
 - [x] A fresh no-context review of the diff is done and every finding settled.
 - [x] Josh has seen the proof and approved the release.
 - [x] The changelog says that auto-approve is gone.
@@ -51,4 +51,14 @@ gate numbers in their own `CLAUDE.md` files; those are reworded as each one upda
 - Update: the throwaway on studio-box-2 was offered 3.0.0 and went from 2.34.1 to it with its own old updater. In a sandbox, 2.45.0 to 3.0.0 with the suite alone, and with the
   starter too (see SPB-274).
 - Reviews: three fresh ones in all; every finding settled in SPB-248's evidence.
-- **Still open:** the two walks through a whole ticket on the throwaway (new, and with an old Gate 1 record).
+
+**The test tickets (2026-12-22, throwaway on studio-box-2, suite 3.0.0 as released, 11.12.6).** Each ran in a fresh `claude -p` session, resumed for each reply. Claude gave the
+approvals in Josh's place, on Josh's word to run the tests. Evidence in `planning/reviews/spb-251-evidence/`; `turns.txt` lists which role ran in each turn.
+- **ROLE-1, a visible change, all seven roles.** Stops: design level (chat), the Project Manager's page, the Designer's page, the plan, the review level, the summary. Review and QA ran on
+  without stopping. The page came back once, because an answer changed the work. No model write before the plan was approved. QA: 5 of 6 criteria met, 1 not checked (needs sign-in on), and said so.
+  Demo recorded by QA. Pushed as 514e86b.
+- **ROLE-2, an old Gate 1 record (made with 2.43.0's own page builder, approved with auto-approve).** Accepted, no Designer, criteria written in the plan and marked as not seen before, the plan still
+  stopped. 5 of 5 criteria met in the running app. Pushed as bf675d5.
+- **ROLE-3, a new background-only change.** The Designer was skipped with one line; Project Manager to Solution Architect. Stopped at the plan on purpose; not built.
+- Found: SPB-275 (access-rule helper and memory-only entities). ROLE-2's temporary test button left the home page's internal ids changed; the session offered a skill line for it (SPB-276).
+- Not tried: a full hands-off run, and the pages' Copy answers buttons in these sessions (tested by `role-pages`).

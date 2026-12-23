@@ -50,7 +50,7 @@ Decided by Josh at Gate 1 (2026-12-22, `planning/reviews/spb-248-gate-1.html`), 
 ## Acceptance criteria
 
 - [ ] SPB-248 to SPB-252 are done, or cancelled with a reason.
-- [ ] A visible change on the throwaway runs through all seven roles, stopping only where the table says.
+- [x] A visible change on the throwaway runs through all seven roles, stopping only where the table says.
 
 ## Prep (2026-12-22, read-only; at suite 2.42.0)
 
@@ -59,3 +59,4 @@ Decided by Josh at Gate 1 (2026-12-22, `planning/reviews/spb-248-gate-1.html`), 
 - **SPB-192 (Studio Pro upgrades) goes first** (Josh, 2026-12-22): this starts once SPB-191 and SPB-192 are both closed. It changes the suite too.
 - **Saved approvals on studio-box-2:** Titan Time 41, Talon Scheduler 22, Ameristar Orion X 2, WebCoQuote 1. All approved, none open. studio-box-1 not checked.
 - Re-check line references at the start: SPB-191 will have moved some.
+- Visible change through all seven roles: SPB-251's ROLE-1 (2026-12-22).

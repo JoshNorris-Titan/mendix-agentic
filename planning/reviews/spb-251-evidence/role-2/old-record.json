@@ -1,0 +1,14 @@
+{
+  "ticket": "ROLE-2",
+  "title": "A first rule's name is saved without stray spaces",
+  "kind": "Bug",
+  "round": 1,
+  "summary": [
+    "Today, when someone types a first rule's name with a space before or after it, the space is saved too. Two names that look the same can then count as different, and searching misses one of them.",
+    "After this change, spaces at the start and end of the name are removed whenever a first rule is saved. Spaces inside the name stay. Nothing looks different on any screen."
+  ],
+  "settled": [{ "topic": "Names saved before this change", "answer": "Left as they are until someone saves them again" }],
+  "designs": [],
+  "questions": [],
+  "approval": { "answer": "approved-auto-approve", "round": 1, "at": "2026-12-20T15:00:00Z" }
+}

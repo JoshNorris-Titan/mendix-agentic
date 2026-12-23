@@ -1,0 +1,20 @@
+{
+  "ticket": "ROLE-3",
+  "title": "A first rule's amount is never saved as a negative number",
+  "kind": "Feature",
+  "round": 1,
+  "summary": [
+    "Today a first rule can be saved with an amount below zero, and nothing corrects it. After this change, a negative amount becomes zero at the moment the rule is saved, however the save came about. The goal is that anyone relying on a first rule's amount can trust it is never less than nothing.",
+    "The correction is silent: the save still goes through, no message appears, and no screen changes. An amount left blank stays blank. A first rule already stored with a negative amount is not touched until the next time it is saved."
+  ],
+  "criteria": [
+    "Saving a first rule with a negative amount stores zero instead, and the save goes through.",
+    "An amount of zero or more is saved exactly as entered.",
+    "An amount left blank is still blank after saving.",
+    "A first rule's name is still saved without stray spaces, as it is today.",
+    "No screen looks or behaves differently, and no new message appears."
+  ],
+  "screenChanges": false,
+  "questions": [],
+  "approval": { "answer": "approved", "round": 1, "at": "2026-12-23T01:06:56Z" }
+}

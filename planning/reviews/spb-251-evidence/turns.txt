@@ -1,0 +1,29 @@
+Each turn of the three test sessions (2026-12-22, throwaway, suite 3.0.0): the roles that started, then the reply's first line. Prompts are in the ticket.
+role1-00  roles: project-manager  model writes: 0
+    I've read how the home page works today, and nothing has been changed. I need one pick from you before I write up the summary page.
+role1-01  roles: (same role)  model writes: 0
+    The ROLE-1 page is ready for your approval, with design level 2 recorded:
+role1-02  roles: (same role)  model writes: 0
+    Your three answers are in, but I haven't recorded your approval yet. Leaving sign-in off changes what you'd be approving, so I need a yes on the updated page:
+role1-03  roles: ui-ux-designer  model writes: 0
+    Your approval is recorded, and four designs are ready for you to pick from:
+role1-04  roles: solution-architect  model writes: 0
+    The ROLE-1 plan is ready for your approval, and nothing in the app has been changed yet. It's at `C:\Users\josh52\Mendix\spb-throwaway\work\plans\ROLE-1.md`.
+role1-05  roles: developer  model writes: 5
+    The ROLE-1 build is done and saved, but not committed. All three changed parts pass the error check. I haven't run the app yet; that happens in QA.
+role1-06  roles: code-reviewer, qa-tester, release-manager  model writes: 0
+    ROLE-1 is reviewed and tested, and its summary is ready for your approval. Five of the six criteria are met; the greeting by name can't be checked until sign-in is on. Nothing is committed yet.
+role1-07  roles: version-control  model writes: 0
+    ROLE-1 is done. It's committed and pushed to `main` as `514e86b`, and I confirmed the server has it. The commit holds only the four app files.
+role2-00  roles: solution-architect  model writes: 0
+    The ROLE-2 plan is ready for your approval. I haven't changed anything in the app.
+role2-01  roles: developer  model writes: 3
+    ROLE-2 is built and saved but not committed, and the error check is clean. I haven't run it in the app yet; that happens in QA.
+role2-02  roles: code-reviewer, qa-tester, pre-commit-check, release-manager  model writes: 4
+    ROLE-2 works in the running app, and all five criteria are met. Nothing is committed yet: I need your approval of the summary and a decision on the home page.
+role2-03  roles: version-control  model writes: 0
+    ROLE-2 is finished: it's committed to `main` as `bf675d5` and pushed, and your checkout matches the server.
+role3-00  roles: project-manager  model writes: 0
+    The ROLE-3 summary is ready for your approval. There are no open questions, and nothing in the app has been changed.
+role3-01  roles: solution-architect  model writes: 0
+    The ROLE-3 plan is written and waiting for your approval. Nothing in the app has been changed.
