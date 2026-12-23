@@ -109,7 +109,14 @@ export const errors = {
     const set = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]);
     let broke; const t0 = Date.now();
     try {
-      broke = await check("found", async () => { await set("$NoSuchVariable * 2"); await wait(5); const r = w.check([`Microflow:${N}`]); assert.ok(r.errors, `the error wasn't reported: ${r.out}`); return { said: r.out.split("\n").slice(0, 3).join(" ") }; });
+      broke = await check("found", async () => { 
+        await set("$NoSuchVariable * 2"); const from = Date.now(), secs = () => Math.round((Date.now() - from) / 1000); await wait(5);
+        // the first answers after opening can be "none" before Studio Pro's checker has run (tested-limits.md): asked again
+        // for a minute, and how long it was wrong is in the result
+        let r, wrong = 0; for (;;) { r = w.check([`Microflow:${N}`]); if (r.errors || secs() > 60) break; wrong++; await wait(3); }
+        assert.ok(r.errors, `the error wasn't reported in ${secs()} s: ${r.out}`);
+        return { said: `${wrong ? `said there was no error ${wrong} time(s) first, until ${secs()} s after the change. ` : ""}${r.out.split("\n").slice(0, 3).join(" ")}` };
+      });
       await check("outside", async () => { need(broke, "the reported error"); await s.toDisk(t0); const m = s.mxCheck(); assert.match(m.errors.join("\n"), /NoSuchVariable/); return { said: m.errors[0] }; });
     } finally { await set(end.returnValue); }
     await check("fixed", async () => { await wait(5); const r = w.check([`Microflow:${N}`]); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
