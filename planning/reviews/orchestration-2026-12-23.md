@@ -92,3 +92,9 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 
 **SPB-271 second review (597556b1..1d143675): 0 high, 2 medium, 10 low, plus the real results.** All sent back, fix round 2 of 2 (the last). Further real reads (13:33 and 13:41): `--on Environment` works; the catalog search covers services, not applications ("Time" found 4); a catalog entry opens for a non-Admin; the company has no categories.
 Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not by this session. Development is unchanged since the Trial 2 backup, as far as the audit log shows at 19:41 UTC.
+
+**SPB-270 fix round 1 done: af9c5f5d.** Builder: all 19 fixed, 183/183. Second no-context review started (597556b1..af9c5f5d).
+**Real reads, 13:43 (GET only):**
+- Purchasing: 11 epics, each with only a short `epicId` of 8 characters, no long ID and no labels. So changing or deleting an epic can never work as built: ask the builder to take both out, with the reason in the skill. 82 stories read. Labels: none; `--offset 100` is accepted.
+- Titan Time: 120 feedback items (New 34, Closed 21, Fixed 65), so the first status is "New" and items have numbers. Screenshots arrive as real pictures. The pictures saved for this try were deleted.
+- Also seen: the sender-name hiding takes parts out of the app's own web address.
