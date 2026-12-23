@@ -2,7 +2,7 @@
 id: SPB-255
 title: Install the 12 missing Studio Pro versions and make a test app for each
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: M
@@ -39,3 +39,4 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
   - **11.14.0 hangs on a hidden box** when Java 25 is already installed: "Eclipse Adoptium 25 (x64) failed; code 1603", in spite of the silent switches. "Ignore" lets it finish (exit code 0). Mendix's notes list this as fixed in 11.15.
   - Java didn't change: 21.0.13.1 and 25.0.5.1 are still the only two. Each new version's own Java setting isn't checked yet.
   - 11.18.0's installer also added Mendix CLI 0.9.0-beta (`%LOCALAPPDATA%\mendix-cli\cli`, on the user's PATH). It hasn't been connected to Claude Code.
+- **Started 2026-12-22.** Josh approved making the test apps once the suite release was out (3.0.1 is on `release`), so there is no separate Project Manager page. The base is `~/Mendix/throwaway-base` on studio-box-2, made with 11.12.2's `mx create-project` (Blank template).

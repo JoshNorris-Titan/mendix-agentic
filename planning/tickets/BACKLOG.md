@@ -9,8 +9,8 @@ _275 tickets, 24 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 21 |
-| in-progress | 2 |
+| backlog | 20 |
+| in-progress | 3 |
 | in-review | 1 |
 | done | 213 |
 | cancelled | 38 |
@@ -20,6 +20,7 @@ _275 tickets, 24 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
+| [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
 
@@ -128,7 +129,7 @@ _backlog · 0/9 done_
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | backlog | P2 | L |
-| [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | backlog | P2 | M |
+| [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | backlog | P2 | L |
 | [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | backlog | P2 | L |
 | [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | backlog | P2 | L |
