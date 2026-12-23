@@ -37,7 +37,7 @@ async function feedback(portal, number, opts) {
     if (!wanted.length && items.length && !opts.status) say("New means the status New or Inbox. If the project gave its first status another name, use --status <name>.");
   }
   if (!show.length) return 0;
-  const dir = opts["no-screenshots"] ? null : screenshotDir(opts.to ?? path.join(os.tmpdir(), "mendix-feedback"), (await portal.cloudApp())?.name ?? "app");
+  const dir = opts["no-screenshots"] ? null : screenshotDir(opts.to ?? path.join(os.tmpdir(), "mendix-feedback"), (await portal.appName().catch(() => null)) ?? "app");
   say(DATA);
   for (const x of show) {
     say(); feedbackLines(x, { people: !!opts.people, max: number ? 20000 : 600 }).forEach((l) => say(l));

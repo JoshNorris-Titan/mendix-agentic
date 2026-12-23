@@ -498,3 +498,8 @@ test("from the command line: an empty value blanks, and a value that starts like
     out.length = 0; assert.equal(await main(["read", "environment", "--env", "Development"]), 0); assert.match(out.join("\n"), /MemoryPerInstance/);
   } finally { console.log = l; console.error = e; for (const [k, v] of [["CLAUDE_PROJECT_DIR", dir], ["MENDIX_PAT", pat]]) v === undefined ? delete process.env[k] : (process.env[k] = v); }
 });
+
+test("a webhook's plan names the app, not the webhook", async () => {
+  const app = (await plan("app-stop", {}, "Development")).where.replace(/, Development$/, "");
+  for (const [action, args] of [["webhook-delete", { webhook: "Build" }], ["webhook-change", { webhook: "Build", name: "Other" }]]) { const p = await plan(action, args); assert.equal(p.where, app); assert.match(p.says.join(), /Build/); }
+});

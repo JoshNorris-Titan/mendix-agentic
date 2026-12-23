@@ -52,7 +52,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/release-runbook/scripts/cloud-read.mjs" check
 
 `<portal> plan app-start --env <Environment>`, `app-stop`, `app-restart`. Tell Josh what else a start brings: waiting settings, and a build that was copied but isn't running yet.
 
-An environment that was given Production's data (`cloud-backups`) asks for a typed yes before anything that can start its scheduled jobs: a start, a restart, a scaling, turning an event on, and a deploy (`cloud-deploy`). They could reach real people. Suggest turning those events off first.
+The suite can't see whether an environment was given Production's data. If Josh, a ticket or the environment register says so, ask him before anything that can start its scheduled jobs: a start, a restart, a scaling, turning an event on, and a deploy (`cloud-deploy`). They could reach real people. Suggest turning those events off first.
 
 When it doesn't start, tell him it is down, then why, with the log lines it printed. Don't try again by yourself.
 

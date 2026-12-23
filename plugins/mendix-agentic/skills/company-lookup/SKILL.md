@@ -1,6 +1,6 @@
 ---
 name: company-lookup
-description: Look something up across Josh's company in the Mendix Portal with his saved token, without being a Mendix Admin - search the Mendix Catalog and show one entry, list the project categories and their values, and read the audit log. Lookups only; it never changes anything, not even a Catalog entry Josh owns. Use when Josh says "search the Catalog", "is there a service for customers", "who owns that OData service", "what project categories do we have", "what does the audit log say", or "what happened in the Portal yesterday". Not for the app's own logs (check-logs), the team (portal-access), Marketplace modules (marketplace-update), or mxcli's catalog of a model.
+description: Look something up across Josh's company in the Mendix Portal with his saved token, without being a Mendix Admin - search the Mendix Catalog and show one entry, list the project categories and their values, and read the audit log. Lookups only; it never changes anything, not even a Catalog entry Josh owns. Use when Josh says "search the Catalog", "is there a service for customers", "who owns that OData service", "what project categories do we have", "what does the audit log say", or "what happened in the Portal yesterday". Not for the app's own logs (check-logs), the team (portal-project), Marketplace modules (marketplace-update), or mxcli's catalog of a model.
 ---
 
 # Company lookup
@@ -101,7 +101,7 @@ It prints `FAILED` and the reason. Tell Josh that in one sentence. Don't try ano
 | Making, changing or deleting categories | Mendix lets only a Mendix Admin do it. |
 | Company certificates | Mendix refuses (403): only a Mendix Admin. |
 | Looking up or deactivating users, Maia limits | They need a Mendix Admin. |
-| A list of all the company's projects, and its project roles | They can be read, but nothing needs them yet. |
+| A list of all the company's projects | It can be read, but nothing needs it yet. A project's own team and roles are `portal-project`. |
 | Saving the whole audit log | It names people. A Mendix Admin can export it from the Control Center. |
 
 ## Checks

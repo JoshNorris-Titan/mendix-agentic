@@ -23,15 +23,15 @@
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //
 //   typed     true when Josh types the project's exact name with the code, not just yes (lib/portal-yes.mjs)
+//   named     true when the `name` in its facts is the project's own, for the plan's "Where" (all of PROJECT)
 //   whole     on a part: its answer comes as { status, json }
 //   onProduction  why a yes is needed on Production, when it isn't "it changes Production"
 //
-import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
-import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
+import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, UUID as SNAPSHOT, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import * as project from "./portal-project.mjs";
 import { COMPANY_READS } from "./portal-company.mjs";
 import * as E from "./portal-environment.mjs";
-import { FROM, NUMBER, OFFSET, STORY, epicSays, prepareEpic, prepareStatus, prepareStories, prepareStoryChange, prepareTasks, runEpic, runStatus, runStories, runStoryChange, runTasks, statusSays, storiesBody, storiesSay, storyBody, storyChangeSays, tasksBody, tasksSay, unpack } from "./portal-feedback.mjs";
+import { FROM, NUMBER, OFFSET, STORY, epicSays, feedbackShown, prepareEpic, prepareStatus, prepareStories, prepareStoryChange, prepareTasks, runEpic, runStatus, runStories, runStoryChange, runTasks, statusSays, storiesBody, storiesSay, storyBody, storyChangeSays, tasksBody, tasksSay, unpack } from "./portal-feedback.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -76,6 +76,7 @@ const PROJECT = {
   "new-hosting": part("The new project's hosting", "company", "GET", "cloud4:/apps/{project}", { args: given("project") }),
   "free-app": part("Make the free environment", "company", "POST", "deploy1:/apps", { args: given("project"), body: (v) => ({ ProjectId: v.project }), minutes: 4 }),
 };
+for (const a of Object.values(PROJECT)) if (a.risk === "change") a.named = true;
 
 export const ACTIONS = {
   "project": read("Project details and roles", "app", "projects:/projects/{app}"),
@@ -87,13 +88,12 @@ export const ACTIONS = {
   "packages": read("Deployment packages", "app", "deploy1:/apps/{sub}/packages"),
   "webhooks": read("Webhooks", "app", "webhooks:/apps/{app}/webhooks", { args: { cursor: { pattern: /^[\w.~+/=-]{1,300}$/ } }, query: (v) => ({ cursor: v.cursor }) }),
   "stories": read("Mendix stories", "app", "epics:/projects/{app}/stories"),
-  "feedback": read("App feedback", "app", "feedback:/feedback-items", { query: (v) => ({ projectId: v.app, limit: 50 }) }),
+  "feedback": read("App feedback", "app", "feedback:/feedback-items", { show: feedbackShown, query: (v) => ({ projectId: v.app, limit: 50 }) }),
   "settings": read("Constants, scheduled events and runtime settings", "env", "deploy1:/apps/{sub}/environments/{env}/settings"),
   "environment": read("Environment status", "env", "deploy1:/apps/{sub}/environments/{env}"),
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
-  "restore": read("How a restore is going", "env", "deploy2:/apps/{app}/environments/{envId}/restores/{restore}", { args: { restore: { pattern: SNAPSHOT, required: true } } }),
   "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => (v.offset === undefined ? {} : { limit: 100, offset: v.offset }) }),
   ...COMPANY_READS,   // the Catalog, project categories and the audit log
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
@@ -105,18 +105,6 @@ export const ACTIONS = {
   "deploy": { title: "Deploy a build", risk: "change", scope: "env", prepare: prepareDeploy, says: deploySays, steps: runDeploy,
     args: { package: { pattern: PACKAGE, required: true } },
     parts: ["backup-start", "backup", "transport", "stop", "start", "start-status", "status"] },
-  "backup-make": { title: "Make a backup", risk: "change", scope: "env", prepare: prepareMake, says: makeSays, steps: runMake,
-    args: { comment: { pattern: COMMENT, default: "Made on request" } }, parts: ["backup-new", "backup"] },
-  "backup-download": { title: "Download a backup", risk: "change", scope: "env", prepare: prepareDownload, says: downloadSays, steps: runDownload,
-    onProduction: "it may put real people's data in a file on this machine",
-    args: { backup: { pattern: WHICH, default: "latest" }, content: { pattern: /^(all|database)$/, default: "all" } }, parts: ["archive-start", "archive"] },
-  "backup-restore": { title: "Restore a backup", risk: "change", scope: "env", destroys: true, prepare: prepareRestore, says: restoreSays, steps: runRestore,
-    args: { backup: { pattern: WHICH, required: true }, from: { pattern: /^[^\r\n]{1,100}$/ }, content: { pattern: /^(all|database)$/, default: "all" } },
-    parts: ["backup-before-restore", "backup", "stop", "restore-start", "start", "start-status", "status"] },
-  "backup-delete": { title: "Delete a backup", risk: "change", scope: "env", destroys: true, prepare: prepareDelete, says: deleteSays, steps: runDelete,
-    args: { backup: { pattern: SNAPSHOT, required: true } }, parts: ["backup-remove"] },
-  "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
-    parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
   ...PROJECT,
 
   // an environment and the webhooks (lib/portal-environment.mjs, SPB-268)
@@ -146,7 +134,7 @@ export const ACTIONS = {
 
   // Feedback and Mendix's own board (SPB-270, lib/portal-feedback.mjs). `locked`: the address has no app in it, so its ID comes only
   // from this app's own list. `file`: the answer is a file (portal.file), not data.
-  "feedback-list": read("App feedback, a page", "app", "feedback:/feedback-items", { args: { offset: { pattern: OFFSET, required: true } }, query: (v) => ({ projectId: v.app, limit: 100, offset: v.offset }) }),
+  "feedback-list": read("App feedback, a page", "app", "feedback:/feedback-items", { show: feedbackShown, args: { offset: { pattern: OFFSET, required: true } }, query: (v) => ({ projectId: v.app, limit: 100, offset: v.offset }) }),
   "epics": read("Mendix epics", "app", "epics:/projects/{app}/epics", { args: { offset: { pattern: OFFSET, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
   "story-list": read("Mendix stories, a page", "app", "epics:/projects/{app}/stories", { args: { offset: { pattern: OFFSET, required: true } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
   "story": read("One Mendix story", "app", "epics:/projects/{app}/stories/{story}", { args: { story: { pattern: STORY, required: true } } }),
@@ -176,15 +164,6 @@ export const ACTIONS = {
   "build-start": part("Start the build", "app", "POST", "deploy1:/apps/{sub}/packages", { args: given("branch", "commit", "version"),
     body: (v) => ({ Branch: v.branch === "main" ? "main" : `branches/${v.branch}`, Revision: v.commit, Version: v.version, Description: describeBuild(v) }) }),
   "backup-start": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BACKUP_NOTE }) }),
-  "backup-new": part("Start the backup", "env", "POST", SNAPSHOTS, { args: given("comment"), body: (v) => ({ comment: v.comment }) }),
-  "backup-before-restore": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BEFORE_RESTORE }) }),
-  "backup-before-empty": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BEFORE_EMPTY }) }),
-  "backup-remove": part("Delete the backup", "env", "DELETE", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot"), minutes: 5 }),
-  "archive-start": part("Prepare the download", "env", "POST", `${SNAPSHOTS}/{snapshot}/archives`, { args: given("snapshot", "type"), query: (v) => ({ data_type: v.type }), body: () => ({}) }),
-  "archive": part("The download", "env", "GET", `${SNAPSHOTS}/{snapshot}/archives/{archive}`, { args: given("snapshot", "archive") }),
-  "restore-start": part("Start the restore", "env", "POST", "deploy2:/apps/{app}/environments/{envId}/restores", { args: { ...given("snapshot"), dbOnly: {} },
-    query: (v) => ({ source_snapshot_id: v.snapshot, db_only: v.dbOnly }), body: () => ({}), minutes: 5 }),
-  "clean": part("Empty the environment", "env", "POST", `${ENV}/clean`, { body: () => ({}), minutes: 30 }),
   "backup": part("Backup", "env", "GET", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot") }),
   "transport": part("Copy the build", "env", "POST", `${ENV}/transport`, { args: given("package"), body: (v) => ({ PackageId: v.package }) }),
   "stop": part("Stop the app", "env", "POST", `${ENV}/stop`, { body: () => ({}), minutes: 5 }),

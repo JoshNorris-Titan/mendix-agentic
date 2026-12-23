@@ -10,7 +10,6 @@ scopes can't be changed afterwards: a missing one means a new token (`token stor
 | marketplace-update | `mx:marketplace-content:read` |
 | Git, for the app's repository | `mx:modelrepository:repo:read` `mx:modelrepository:repo:write` |
 | Deploying (cloud-deploy) | `mx:deployment:write` `mx:build:read` `mx:build:write` `mx:modelrepository:write` |
-| Backups (cloud-backups) | `mx:deployment:read` `mx:deployment:write` |
 | Settings, start and stop, scaling, tags, webhooks (cloud-environment) | `mx:deployment:read` `mx:deployment:write` `mx:webhook:read` `mx:webhook:write` |
 | Team and project (portal-project) | `mx:app:metadata:read` `mx:app:roles:read` `mx:app:team:write` `mx:app:create` `mx:app:delete` `mx:deployment:write` |
 | Feedback and the Mendix board (feedback-and-stories) | `mx:feedback:read` `mx:feedback:write` `mx:epics:read` `mx:epics:write` |

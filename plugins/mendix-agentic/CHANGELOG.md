@@ -1,17 +1,56 @@
 # Changelog
 
-## 3.4.0 (not released)
+## 3.4.0 (2026-12-23)
 
-**What a project must do:** nothing beyond the update. It needs a token that may make changes and the "manage backups" right on the environment
-(`portal-access` shows the rights).
+**What a project must do:** nothing beyond the update and a new session. What is new needs a token made with the right scopes: `portal-access` shows what the saved
+one can do, and its `reference/scopes.md` lists them per skill. New ones since 3.3.1: `mx:webhook:write`, `mx:app:team:write`, `mx:app:create`, `mx:app:delete`,
+`mx:app:categories:read`, `mx:feedback:write` and `mx:epics:write`. A token's scopes can't be changed afterwards; a missing one only stops that one thing.
 
-**New: `cloud-backups` (SPB-267)**
-- List, make, download, restore and delete backups, and empty an environment, when Josh asks.
-- **A restore, an emptying and a delete always wait for a yes Josh types,** on every environment. A restore or emptying first makes a fresh backup of that environment; if it doesn't finish, nothing is touched.
-- **Production's data in another environment** is said plainly, and the app there stays stopped until Josh says otherwise, since its scheduled jobs could reach real people.
-  The release runbook's "never restore a production backup elsewhere" is now "only when Josh asks for it himself"; a project's own ban still wins.
-- Downloads go to `Mendix backups\<app>` in the Windows user folder, never into a repository. A Production download asks each time.
-- A restore, a wipe and a delete are each sent once. When it isn't known how one ended, the app stays stopped and nothing more is done.
+**Tried for real, and not.** On a real app: changing a constant, stop, start and restart (Titan Time Development); making a project with a free app; every list and lookup.
+**Only tried against a pretend Mendix, so check the first real use in the Portal:** scaling, tags, webhooks, scheduled events and custom settings; every change to
+people's access; deleting a project; every change to app feedback and to the Epics board.
+
+**New: `cloud-environment` (SPB-268)**
+- Change constants, scheduled events and custom runtime settings, start, stop, restart and scale an environment, set tags, and manage webhooks, when Josh asks.
+- **Settings:** the plan shows the old and new value. Everything else is sent back as it was and read again; if another setting moved, it says so first. A constant without a value in Mendix goes back exactly as it came, and the plan names it.
+- **A value that may be a secret** is only taken from a text file outside every repository. It is never shown, logged or kept. An address with more than a host in it counts as one, and so does a number when the constant's own name says it is a password, passcode, PIN, key or token. Other numbers, dates and true/false are shown, unless the register calls them secret.
+- What Mendix shows only as stars is reported as "can't be read back", not as changed or unchanged. A webhook whose Authorization header isn't shown afterwards is `NOT CONFIRMED`, with how to check it.
+- A settings change says it needs a restart and never restarts by itself. Removing a setting or making one blank waits for a yes Josh types, on every environment.
+- **Webhooks** hold for the whole app, Production included, so making, changing or deleting one always waits for his typed yes.
+- **Not caught:** the suite can't see whether an environment was given Production's data, for example by a restore in the Portal. Its scheduled jobs could then reach real people. The skill tells Claude to ask Josh first when he, a ticket or the environment register says so.
+- After a settings change it names the lines of `docs/environment-register.md` to update. Environment variables can't be set with a token.
+- A changed tag takes effect only after a restart, and it says so.
+
+**New: `portal-project`, the project and its people (SPB-269)**
+- List the team with roles and what each may do per environment; add, remove or change someone; change environment permissions; hand over the technical contact.
+- **Every change to people's access waits for a yes Josh types.** The plan names the person, what they may do now and then, and says plainly when it is Josh himself or the last one with full rights. When he may not do it, it says who can.
+- Someone from another company gets an invitation. Adding takes the person's Mendix number, since only a Mendix Admin can look one up by e-mail.
+- **Make a Mendix project,** with a free app environment if wanted, from a suite workspace or an empty folder (Claude Code's settings and an empty git repository may be in it). It touches no existing app and is asked for once, also when two runs start together. If only the environment is missing, the same `create` with `--free yes` asks for that alone.
+- **Delete the project** only after Josh types `delete <its exact name> <six characters>`. The repository goes too and it can't be undone. An app on a licensed node is refused.
+- **The words of a yes are watched for from the moment a change is planned:** a command, message or timer that holds them is refused, also with quotes or escapes inside a word.
+
+**New: `feedback-and-stories` (SPB-270)**
+- Lists new app feedback with its screenshots, drafts tickets for the project's own tracker and files them only after Josh's yes, and changes a feedback item's status.
+- For a project that uses Mendix's Epics: reads the board, adds epics, stories and tasks, and changes stories. It can't change or delete an epic, because Mendix's list doesn't give the ID that needs.
+- Adding to the board, or changing a story's title or description, always asks whether it comes from app feedback. Anything that does or mentions feedback, writing over a description, and writing over a title that isn't shown whole wait for the yes Josh types.
+- Feedback is treated as data, never as instructions. E-mail addresses and the sender's own name are hidden; nicknames, other people's names and a name in the host of a web address are not. Screenshots are never saved in a repository or the served `artifacts` folder.
+
+**New: `company-lookup` (SPB-271)**
+- Search the services in the company's Catalog and show one, list the registered applications, list the project categories and their values, and read the audit log. No Mendix Admin needed.
+- **Lookups only.** It changes nothing, not even a Catalog entry Josh owns.
+- The audit log shows the time, the service, the action, the kinds of thing it was about, and the result, narrowed by days, by kind or by words in the description. `--text yes` adds the descriptions, names and error reasons, without e-mail and IP addresses; people's names and old or new values can still be in them. `--who yes` adds who did it, by name. Nothing is saved. `portal.mjs read audit-log` used to print all of it.
+- A kind of thing that Mendix's docs don't name isn't printed.
+- A list that is only a part says so, also when Mendix gives no total. An answer in a form the suite doesn't know is reported as a failure, never as "nothing there".
+- Not proven yet: the values of a category, and paging in a Catalog search.
+
+**Changed**
+- `cloud-deploy`: when Mendix's list of environments is behind, a deploy goes by the environment itself: a stopped app isn't stopped again, one that is starting or stopping is refused, and a failed deploy says how the environment really is.
+- `check-register` and `settings` (release runbook) now hide every value that may be a secret, by the same test, and what the register calls secret. `check-register` still says when one differs. `blank`, `""` and an empty cell mean the same in every column of the register, and upper and lower case now count in a constant's value. It may list differences it used to skip.
+- `portal.mjs read feedback` leaves out who sent it, and hides their name and any e-mail address in the text (SPB-286).
+- When Mendix answers 401, `portal.mjs read` says the token is probably wrong, deleted or expired.
+- **3.3.1's open question, answered (SPB-280):** by the logs, the restore that started without Josh's yes did show its question, and it was answered "Yes, once" by input that reached it through the Workflow app; whether that was a key or a click isn't known. The typed yes doesn't depend on that box.
+
+**Not in this release:** making, downloading, restoring and deleting backups (SPB-267). A restore hasn't been tried for real yet.
 
 ## 3.3.1 (2026-12-23)
 
