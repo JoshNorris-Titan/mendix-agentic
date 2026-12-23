@@ -26,8 +26,7 @@
 //   whole     on a part: its answer comes as { status, json }
 //   onProduction  why a yes is needed on Production, when it isn't "it changes Production"
 //
-import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
-import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
+import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, UUID as SNAPSHOT, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import * as project from "./portal-project.mjs";
 import { COMPANY_READS } from "./portal-company.mjs";
 import * as E from "./portal-environment.mjs";
@@ -105,18 +104,6 @@ export const ACTIONS = {
   "deploy": { title: "Deploy a build", risk: "change", scope: "env", prepare: prepareDeploy, says: deploySays, steps: runDeploy,
     args: { package: { pattern: PACKAGE, required: true } },
     parts: ["backup-start", "backup", "transport", "stop", "start", "start-status", "status"] },
-  "backup-make": { title: "Make a backup", risk: "change", scope: "env", prepare: prepareMake, says: makeSays, steps: runMake,
-    args: { comment: { pattern: COMMENT, default: "Made on request" } }, parts: ["backup-new", "backup"] },
-  "backup-download": { title: "Download a backup", risk: "change", scope: "env", prepare: prepareDownload, says: downloadSays, steps: runDownload,
-    onProduction: "it may put real people's data in a file on this machine",
-    args: { backup: { pattern: WHICH, default: "latest" }, content: { pattern: /^(all|database)$/, default: "all" } }, parts: ["archive-start", "archive"] },
-  "backup-restore": { title: "Restore a backup", risk: "change", scope: "env", destroys: true, prepare: prepareRestore, says: restoreSays, steps: runRestore,
-    args: { backup: { pattern: WHICH, required: true }, from: { pattern: /^[^\r\n]{1,100}$/ }, content: { pattern: /^(all|database)$/, default: "all" } },
-    parts: ["backup-before-restore", "backup", "stop", "restore-start", "start", "start-status", "status"] },
-  "backup-delete": { title: "Delete a backup", risk: "change", scope: "env", destroys: true, prepare: prepareDelete, says: deleteSays, steps: runDelete,
-    args: { backup: { pattern: SNAPSHOT, required: true } }, parts: ["backup-remove"] },
-  "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
-    parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
   ...PROJECT,
 
   // an environment and the webhooks (lib/portal-environment.mjs, SPB-268)
@@ -176,15 +163,6 @@ export const ACTIONS = {
   "build-start": part("Start the build", "app", "POST", "deploy1:/apps/{sub}/packages", { args: given("branch", "commit", "version"),
     body: (v) => ({ Branch: v.branch === "main" ? "main" : `branches/${v.branch}`, Revision: v.commit, Version: v.version, Description: describeBuild(v) }) }),
   "backup-start": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BACKUP_NOTE }) }),
-  "backup-new": part("Start the backup", "env", "POST", SNAPSHOTS, { args: given("comment"), body: (v) => ({ comment: v.comment }) }),
-  "backup-before-restore": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BEFORE_RESTORE }) }),
-  "backup-before-empty": part("Start the backup", "env", "POST", SNAPSHOTS, { body: () => ({ comment: BEFORE_EMPTY }) }),
-  "backup-remove": part("Delete the backup", "env", "DELETE", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot"), minutes: 5 }),
-  "archive-start": part("Prepare the download", "env", "POST", `${SNAPSHOTS}/{snapshot}/archives`, { args: given("snapshot", "type"), query: (v) => ({ data_type: v.type }), body: () => ({}) }),
-  "archive": part("The download", "env", "GET", `${SNAPSHOTS}/{snapshot}/archives/{archive}`, { args: given("snapshot", "archive") }),
-  "restore-start": part("Start the restore", "env", "POST", "deploy2:/apps/{app}/environments/{envId}/restores", { args: { ...given("snapshot"), dbOnly: {} },
-    query: (v) => ({ source_snapshot_id: v.snapshot, db_only: v.dbOnly }), body: () => ({}), minutes: 5 }),
-  "clean": part("Empty the environment", "env", "POST", `${ENV}/clean`, { body: () => ({}), minutes: 30 }),
   "backup": part("Backup", "env", "GET", `${SNAPSHOTS}/{snapshot}`, { args: given("snapshot") }),
   "transport": part("Copy the build", "env", "POST", `${ENV}/transport`, { args: given("package"), body: (v) => ({ PackageId: v.package }) }),
   "stop": part("Stop the app", "env", "POST", `${ENV}/stop`, { body: () => ({}), minutes: 5 }),
