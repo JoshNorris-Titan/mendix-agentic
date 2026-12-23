@@ -124,3 +124,6 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 - Tries that write go on SPB Portal Test only; two of them (writing over a description, a story from feedback) need Josh's typed yes, so they go on the end list.
 
 **SPB-271 small fix done: dba43da3.** Builder: all nine and the real-account points, 160/160. Final changelog text is in its report. That one commit is being reviewed; the kind of thing is being confirmed on the real account (scratch `reads271`, f1 to f3).
+
+**SPB-271 confirmed on the real account (14:38, dba43da3):** the kind of thing shows; lines whose `resources` is empty say it is missing (13 of 39 on page 3). No e-mail or IPv4 address in three lists, one with --text yes.
+**SPB-269 small fix done: 226f2881.** Builder: all ten, 196/196, changelog unchanged. That one commit is being reviewed. `people` on Titan Time is being tried (GET only).
