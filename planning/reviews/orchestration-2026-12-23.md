@@ -140,3 +140,5 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 - A comma in the description is refused, as documented.
 - Delete: needs a linked checkout; then his typed words.
 **SPB-268 small fix done: d09f594e.** Builder: all nine, portal 101/101, others pass; changed changelog lines in its report. That one commit is being reviewed.
+- The test project's checkout is cloned to spb-portal-test-proof\main and linked. `plan project-delete` works there (nothing sent; its code runs out in 2 h, so plan it again when Josh is back).
+**Real settings try:** CommunityCommons.MergeMultiplePdfs_MaxAtOnce on Titan Time Development, to 11 and back; planned with d09f594e, run only after its check is clean. Mendix's real type name for true/false is `_Boolean`; the code handles it.
