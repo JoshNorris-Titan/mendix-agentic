@@ -32,3 +32,5 @@ On 2026-12-23 a real restore on Titan Time Development started without Josh's ye
 - Josh, 2026-12-23: "I didn't answer anything, build the typed yes" (to: build it into the guard and release it as 3.3.1 once it's tested?).
 - Live evidence: `planning/reviews/spb-279-evidence/live.txt`.
 - Not found: what let the restore through. A harmless repeat in that same session never loaded its hook, so it says nothing.
+- Two fresh reviews: 5 and 6 findings, none high. Fixed with tests: a yes sent by a program, commands and MCP tools carrying the words, taking a yes back, one try per yes, ten-minute limit, the messages. Left as they are, and said in the changelog: a program written to get round it can; a "no" typed while Claude works may not take a yes back (press Esc). In VS Code a yes may arrive with the open file's name in front and then doesn't count (safe; Claude is told). The last fixes had no review of their own.
+- Tests: 1,345 passed, 7 skipped, 2 failed on speed limits while the machine was busy; both passed alone. On the final code: 120/120 in the Portal, hook, settings and core tests.
