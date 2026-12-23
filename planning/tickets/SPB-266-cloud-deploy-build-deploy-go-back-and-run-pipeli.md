@@ -46,3 +46,5 @@ Deploying is by hand in the Portal today. This lets Josh ask for a build of a co
 - Suite tests before merging 3.2.0: 1,423 passed, 7 skipped, 0 failed.
 - Seen live: a finished package has another ID than the build it came from; Mendix's two services give different dates for one build; a free app runs a build
   about a minute after Mendix calls it finished, and v1 always calls a free environment "Stopped".
+- With 3.2.0 merged in: 1,429 passed, 7 skipped, 1 failed. The failure is a clock tie in `mx-check.test.mjs`'s own setup, on main before this ticket
+  (7 of 50 runs alone; 0 of 25 with the app file dated earlier); fixed here.
