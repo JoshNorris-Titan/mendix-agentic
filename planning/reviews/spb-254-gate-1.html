@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPB-254 Gate 1: one answer per Studio Pro version</title>
+<title>SPB-254 Project Manager: one answer per Studio Pro version</title>
 <style>
 :root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
@@ -14,7 +14,7 @@ button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;paddi
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
 </style></head><body><main>
-<h1>Claude gives one consistent answer about what each Studio Pro version can do</h1><div class="tag">SPB-254 · Feature, mostly behind the scenes · Gate 1 · first step of SPB-253</div>
+<h1>Claude gives one consistent answer about what each Studio Pro version can do</h1><div class="tag">SPB-254 · Feature, mostly behind the scenes · Project Manager · first step of SPB-253</div>
 
 <section><h2>What goes wrong today</h2>
 <p>What Claude does in an app depends on its Studio Pro version. That knowledge is spread over eleven separate decisions, and they don't agree about versions nobody has tried.</p>
@@ -46,9 +46,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
 
 <section><h2>3. When should this be built?</h2>
-<p>Two other pieces of work are changing the suite now: the Windows question fix (SPB-273) and the new role names (SPB-248).</p>
-<label><input type="radio" name="q3" value="After SPB-273 is out, and before the role names ship" checked> After the Windows question fix is out, and before the role names ship <i>(recommended: this is the smaller change and mostly touches different parts)</i></label>
-<label><input type="radio" name="q3" value="After the role names ship"> After the role names ship</label>
+<p>The Windows question fix and the new role names, which this was waiting on, are both out (3.0.1). The eleven decisions gave the same answers in 3.0.1 as when I first compared them.</p>
+<label><input type="radio" name="q3" value="Now, as the next suite release" checked> Now, as the next suite release <i>(recommended: nothing is in its way any more)</i></label>
+<label><input type="radio" name="q3" value="Later; I'll say when"> Later; I'll say when</label>
 <label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
 
 <section><h2>Anything else</h2><textarea id="notes" aria-label="Anything else" placeholder="Optional"></textarea></section>
@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </main><script>
 document.getElementById('copy').onclick=async()=>{
 const g=n=>document.querySelector('input[name='+n+']:checked').value;
-const t='SPB-254 Gate 1: approved with these answers\n1. On an unproven version: '+g('q1')+'\n2. Already on for 11.17.1 and 11.18: '+g('q2')+'\n3. When: '+g('q3')+'\nNotes: '+(document.getElementById('notes').value||'-');
+const t='SPB-254 Project Manager: approved with these answers\n1. On an unproven version: '+g('q1')+'\n2. Already on for 11.17.1 and 11.18: '+g('q2')+'\n3. When: '+g('q3')+'\nNotes: '+(document.getElementById('notes').value||'-');
 const ok=document.getElementById('ok');
 try{await navigator.clipboard.writeText(t);ok.textContent='Copied'}catch(e){
 const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();

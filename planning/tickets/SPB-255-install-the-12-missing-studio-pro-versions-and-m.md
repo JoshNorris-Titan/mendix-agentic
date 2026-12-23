@@ -2,7 +2,7 @@
 id: SPB-255
 title: Install the 12 missing Studio Pro versions and make a test app for each
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: M
@@ -39,3 +39,9 @@ throwaway is no use for 11.12.3 to 11.12.5: the base app has to be made in 11.12
   - **11.14.0 hangs on a hidden box** when Java 25 is already installed: "Eclipse Adoptium 25 (x64) failed; code 1603", in spite of the silent switches. "Ignore" lets it finish (exit code 0). Mendix's notes list this as fixed in 11.15.
   - Java didn't change: 21.0.13.1 and 25.0.5.1 are still the only two. Each new version's own Java setting isn't checked yet.
   - 11.18.0's installer also added Mendix CLI 0.9.0-beta (`%LOCALAPPDATA%\mendix-cli\cli`, on the user's PATH). It hasn't been connected to Claude Code.
+- **Started 2026-12-22.** Josh approved making the test apps once the suite release was out (3.0.1 is on `release`), so there is no separate Project Manager page. The base is `~/Mendix/throwaway-base` on studio-box-2, made with 11.12.2's `mx create-project` (Blank template).
+- **All 16 test apps made and opened, 2026-12-22 (studio-box-2).** `planning/tools/make-version-app.mjs` makes them (`~/Mendix/throwaway-<version>`, MCP 7820 up, model 8820 up), `fill-version-base.mjs` holds the base's content, `smoke-version-app.mjs` opens, checks and closes them; results in `planning/reviews/spb-255-evidence/`. Each converted with its own `mx convert` and passed `mx check` with 0 errors, then opened, answered and closed.
+  - **11.16.0 and 11.16.1 ask to convert an app their own `mx convert` just made** ("needs to be converted", same version named). Convert in-place adds one document and changes one; after committing that, both open with no box. A command that upgrades an app to 11.16 has to expect it (upgrade-studio-pro, SPB-259).
+  - The connection can't check App Settings or App Security on 11.12 to 11.14, so a wrong Java path (CE6208, CE9803) isn't ruled out there from inside Studio Pro. Clean on 11.15 and up. All 16 settings rows name the installed Java 21.
+  - Folders made by an elevated session belong to Administrators, and Studio Pro then stops with "repository path is not owned by current user"; the tool sets the owner.
+  - **Not done:** unit tests in the base (needs the Unit Testing module from the Marketplace), and the four older versions' own apps weren't re-opened, only their test apps.
