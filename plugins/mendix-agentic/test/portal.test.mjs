@@ -99,7 +99,7 @@ test("the list: reads are GET only, every service is Mendix's own over https, an
     if (a.scope !== "company" && !(a.locked && a.risk === "part")) assert.match(a.url + (a.query ? a.query({ app: "{app}" }).projectId ?? "" : ""), /\{(app|sub)\}/, id);
   }
   for (const u of Object.values(SERVICES)) assert.match(u, /^https:\/\/[a-z0-9.-]+\.mendix\.com\//);
-  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy",
+  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].risk === "change"), ["build", "deploy", "backup-make", "backup-download", "backup-restore", "backup-delete", "empty",
     "member-add", "member-remove", "member-role", "rights", "technical-contact", "create", "project-delete",
     "settings-change", "app-start", "app-stop", "app-restart", "scale", "tag-set", "tag-remove", "webhook-make", "webhook-change", "webhook-delete",
     "feedback-status", "story-create", "story-change", "task-create", "epic-create"]);

@@ -57,7 +57,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   by `screenDemo.target`; feature demos and how-to tutorials to share; release videos and
   before-and-after videos), `handoff`,
   `design-options` (the helper workflow behind the Designer's levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `cloud-deploy`
-  (builds a commit and deploys a build when Josh asks: backup first on Production, a look at whether it runs, and the way back), `cloud-environment`
+  (builds a commit and deploys a build when Josh asks: backup first on Production, a look at whether it runs, and the way back), `cloud-backups`
+  (makes, downloads, restores and deletes backups, and empties an environment: a fresh backup first, and Josh's yes for anything that loses data), `cloud-environment`
   (settings, start, stop, scaling, tags and webhooks; it says which lines of the environment register to update), `portal-project`
   (the project's team, permissions and technical contact, making a Mendix project and deleting one; people's access waits for Josh's yes, a deletion for its name), `company-lookup`
   (looks things up in the company's Catalog, project categories and audit log; it changes nothing), `feedback-and-stories`
@@ -66,7 +67,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
   Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
-  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board), the project's own app only, shown first,
+  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board, since 3.5.0 backups), the project's own app only, shown first,
   and a yes Josh types (`hooks/guard-portal.mjs`, `hooks/portal-yes.mjs`) for Production, the whole company, lost data and people's access.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from

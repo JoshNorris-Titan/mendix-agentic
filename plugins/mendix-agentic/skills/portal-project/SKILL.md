@@ -62,7 +62,7 @@ When it is Josh's own to give away, only the new one can give it back.
 
 ## Delete this project
 
-`<portal> plan project-delete`: the checkout's own project only, and only when he asked for exactly that. Not to tidy up, and not to get rid of an app's data.
+`<portal> plan project-delete`: the checkout's own project only, and only when he asked for exactly that. Not to tidy up, and not to get rid of an app's data (`cloud-backups`).
 
 1. Say it plainly: the repository goes too, with every commit, and it can't be undone. An app on a licensed node can't be deleted this way.
 2. Check that nothing on it is still wanted: name the people on the team, and any branch on the server that isn't in the checkout (`git branch -r`).

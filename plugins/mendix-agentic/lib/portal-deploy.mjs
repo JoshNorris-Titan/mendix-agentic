@@ -120,7 +120,7 @@ export const notFree = async (t, what) => { if (is((await t.app())?.licenseType,
 export const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
 export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
 
-// Backup, stop and start, shared with lib/portal-environment.mjs. Each is sent once. When the answer to a stop or start is lost it may have
+// Backup, stop and start, shared with lib/portal-backups.mjs. Each is sent once. When the answer to a stop or start is lost it may have
 // worked, so the looks that follow decide, not the lost answer (`lost`).
 export const backUp = (t, start = "backup-start", given = {}) => t.step("Back up", async () => {
   const id = (await t.part(start, given))?.snapshot_id;

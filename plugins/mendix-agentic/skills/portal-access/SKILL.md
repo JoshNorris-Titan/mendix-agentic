@@ -9,7 +9,7 @@ One token, one connection. Josh's personal access token is kept encrypted for hi
 the machine uses it. Everything goes through `lib/portal.mjs` (this skill) or the read-only `lib/mendix-cloud.mjs`
 (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`).
 
-**What it can change so far:** building and deploying (`cloud-deploy`), settings, start and stop, scaling, tags and webhooks (`cloud-environment`),
+**What it can change so far:** building and deploying (`cloud-deploy`), backups: make, download, restore, delete, and emptying an environment (`cloud-backups`), settings, start and stop, scaling, tags and webhooks (`cloud-environment`),
 the project itself: its team, permissions, technical contact, making a project and deleting one (`portal-project`), and app feedback and the Mendix board (`feedback-and-stories`). Anything else in the Portal is still Josh's to do there.
 
 `<portal>` below is `node "${CLAUDE_PLUGIN_ROOT}/skills/portal-access/scripts/portal.mjs"`, run from the workspace.

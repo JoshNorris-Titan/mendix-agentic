@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.5.0 (not released)
+
+**What a project must do:** nothing beyond the update. It needs a token that may make changes and the "manage backups" right on the environment
+(`portal-access` shows the rights).
+
+**New: `cloud-backups` (SPB-267)**
+- List, make, download, restore and delete backups, and empty an environment, when Josh asks.
+- **A restore, an emptying and a delete always wait for a yes Josh types,** on every environment. A restore or emptying first makes a fresh backup of that environment; if it doesn't finish, nothing is touched.
+- **Production's data in another environment** is said plainly, and the app there stays stopped until Josh says otherwise, since its scheduled jobs could reach real people.
+  The release runbook's "never restore a production backup elsewhere" is now "only when Josh asks for it himself"; a project's own ban still wins.
+- Downloads go to `Mendix backups\<app>` in the Windows user folder, never into a repository. A Production download asks each time.
+- A restore, a wipe and a delete are each sent once. When it isn't known how one ended, the app stays stopped and nothing more is done.
+
+**Changed**
+- An environment that was given Production's data by a restore the suite made now waits for a yes Josh types before anything that can start its scheduled jobs: a deploy, a start, a restart, a scaling and turning an event on (SPB-285). A restore made in the Portal isn't seen.
+- `cloud-backups`: a restore and emptying go by the environment itself too, so a running app is always stopped first and a stopped one isn't started afterwards.
+
 ## 3.4.0 (2026-12-23)
 
 **What a project must do:** nothing beyond the update and a new session. What is new needs a token made with the right scopes: `portal-access` shows what the saved
@@ -17,7 +34,7 @@ people's access; deleting a project; every change to app feedback and to the Epi
 - What Mendix shows only as stars is reported as "can't be read back", not as changed or unchanged. A webhook whose Authorization header isn't shown afterwards is `NOT CONFIRMED`, with how to check it.
 - A settings change says it needs a restart and never restarts by itself. Removing a setting or making one blank waits for a yes Josh types, on every environment.
 - **Webhooks** hold for the whole app, Production included, so making, changing or deleting one always waits for his typed yes.
-- On an environment that was given Production's data, a start, a restart, a scaling and turning a scheduled event on wait for his typed yes, since its jobs could reach real people.
+- **Not caught:** the suite can't see whether an environment was given Production's data, for example by a restore in the Portal. Its scheduled jobs could then reach real people. The skill tells Claude to ask Josh first when he, a ticket or the environment register says so.
 - After a settings change it names the lines of `docs/environment-register.md` to update. Environment variables can't be set with a token.
 - A changed tag takes effect only after a restart, and it says so.
 
@@ -44,8 +61,9 @@ people's access; deleting a project; every change to app feedback and to the Epi
 - Not proven yet: the values of a category, and paging in a Catalog search.
 
 **Changed**
-- `cloud-deploy`: a deploy to an environment that was given Production's data now waits for a yes Josh types too, and says why (SPB-285). When Mendix's list of environments is behind, a deploy goes by the environment itself: a stopped app isn't stopped again, one that is starting or stopping is refused, and a failed deploy says how the environment really is.
+- `cloud-deploy`: when Mendix's list of environments is behind, a deploy goes by the environment itself: a stopped app isn't stopped again, one that is starting or stopping is refused, and a failed deploy says how the environment really is.
 - `check-register` and `settings` (release runbook) now hide every value that may be a secret, by the same test, and what the register calls secret. `check-register` still says when one differs. `blank`, `""` and an empty cell mean the same in every column of the register, and upper and lower case now count in a constant's value. It may list differences it used to skip.
+- `portal.mjs read feedback` leaves out who sent it, and hides their name and any e-mail address in the text (SPB-286).
 - When Mendix answers 401, `portal.mjs read` says the token is probably wrong, deleted or expired.
 - **3.3.1's open question, answered (SPB-280):** by the logs, the restore that started without Josh's yes did show its question, and it was answered "Yes, once" by input that reached it through the Workflow app; whether that was a key or a click isn't known. The typed yes doesn't depend on that box.
 
