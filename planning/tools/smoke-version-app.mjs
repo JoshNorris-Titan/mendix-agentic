@@ -35,8 +35,14 @@ for (const v of versions) {
     if (script) { const p = Object.keys(script.inputSchema.properties); rec.scriptArgs = p; rec.checks["whole app"] = await call("lisp_run_script", { [p.includes("script") ? "script" : p[0]]: "(check-errors)" }); }
     else {
       rec.checkForm = Object.keys(check.inputSchema.properties).join(",");
-      for (const [documentType, name] of DOCS) rec.checks[name ?? documentType] = await call("ped_check_errors", check.inputSchema.properties.filters
-        ? { filters: { documentType, ...(name && { documentNamePrefix: name }) } } : { documents: [{ documentType, ...(name && { documentName: name }) }] });
+      for (const [documentType, name] of DOCS) {
+        if (check.inputSchema.properties.filters) { rec.checks[name ?? documentType] = await call("ped_check_errors", { filters: { documentType, ...(name && { documentNamePrefix: name }) } }); continue; }
+        // the documents form (11.12 to 11.14) wants a name for App Settings and App Security too: try what it may take
+        for (const documentName of name ? [name] : ["", documentType.split("$")[1], documentType]) {
+          const t = rec.checks[name ?? documentType] = await call("ped_check_errors", { documents: [{ documentType, documentName }] });
+          if (/No errors found/i.test(t)) { rec.names = { ...rec.names, [documentType]: documentName }; break; }
+        }
+      }
     }
     rec.clean = Object.values(rec.checks).every((t) => /No (errors|problems) found/i.test(t));
   } catch (e) { rec.error = e.message; }
