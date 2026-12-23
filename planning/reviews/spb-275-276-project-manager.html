@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPB-275 and SPB-276: Project Manager</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+
+a{color:var(--accent)}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+input.c{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+</style></head><body><main>
+<h1>Two fixes from the test tickets</h1><div class="tag">SPB-275 (bug) and SPB-276 (improvement) · Project Manager · Nothing is changed yet</div>
+<section><h2>SPB-275: permissions on data that is never stored</h2>
+<p>Some data in an app only exists while a page is open, like the greeting in the first test ticket. When Claude gives people permission to see that kind of data, its safety tool demands a rule about which rows they may see. Mendix doesn't allow such a rule there, so the tool always refuses, and Claude has to do the step without its checks.</p>
+<p>After this, the tool handles that kind of data properly and checks it like everything else. Stored data keeps today's strict rule.</p>
+<h3>What done means</h3><ul><li>Claude can give permission on data that is never stored, with the usual checks before and after.</li><li>Asking for a row rule on that kind of data is refused, with the reason.</li><li>Stored data still can't get a new permission without a row rule. If the tool can't tell which kind it is, it stays strict.</li></ul></section>
+<section><h2>SPB-276: test buttons stay off your real pages</h2>
+<p>When a change has no screen of its own, Claude sometimes adds a temporary button to try it, then removes it. In the second test ticket that button went on the home page. The page ended up looking the same, but was still marked as changed, and you were asked about it.</p>
+<p>After this, a temporary check gets its own temporary page, opened by its own web address and deleted afterwards. Your real pages and menu aren't touched.</p>
+<h3>What done means</h3><ul><li>The planning and testing instructions say a temporary check goes on its own page, and that it's deleted before anything is committed.</li><li>I try it on the throwaway app: the check runs, and afterwards no existing page or menu is marked as changed and nothing temporary is left.</li></ul></section>
+<section class="q" data-q="1. Release it when it's done?"><h2>1. Release it when it's done?</h2><p>Both would go out together as 3.0.1, after the tests and a fresh review pass. Projects get it at their next update.</p><label><input type="radio" name="q1" value="Yes, release it without stopping again" checked> Yes, release it without stopping again (recommended)</label><label><input type="radio" name="q1" value="No, show me proof first"> No, show me proof first</label><label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label><input class="c" aria-label="Comment on question 1" placeholder="Comment (optional)"></section>
+<section class="q" data-q="2. Approve?"><h2>2. Approve?</h2><label><input type="radio" name="q2" value="Approved" checked> Approved</label><label><input type="radio" name="q2" value="Not yet, see my comment"> Not yet, see my comment</label><input class="c" aria-label="Comment on question 2" placeholder="Comment (optional)"></section>
+<section><h2>Anything else</h2><textarea id="n" aria-label="Notes" placeholder="Notes (optional)"></textarea><p><button id="b">Copy answers</button><span id="ok" role="status"></span></p><textarea id="o" hidden readonly aria-label="Answers to copy"></textarea></section>
+</main><script>document.getElementById("b").onclick=async()=>{const t=["SPB-275 and SPB-276 Project Manager answers"];document.querySelectorAll(".q").forEach(s=>{t.push(s.dataset.q+" "+s.querySelector("input:checked").value);const c=s.querySelector(".c").value.trim();if(c)t.push("  Comment: "+c)});t.push("Notes: "+(document.getElementById("n").value.trim()||"-"));const x=t.join("\n"),k=document.getElementById("ok");try{await navigator.clipboard.writeText(x);k.textContent="Copied. Paste it into the chat."}catch{const o=document.getElementById("o");o.hidden=false;o.value=x;o.select();k.textContent="Press Ctrl+C to copy."}};</script></body></html>

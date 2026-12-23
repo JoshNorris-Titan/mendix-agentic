@@ -2,7 +2,7 @@
 id: SPB-275
 title: "The access-rule helper can't add a rule to a memory-only entity"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

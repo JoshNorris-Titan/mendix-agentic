@@ -2,7 +2,7 @@
 id: SPB-276
 title: A temporary QA check goes on its own page, not an existing one
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
