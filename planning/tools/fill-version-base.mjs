@@ -8,6 +8,9 @@
 //   queue Order_Queue; microflows SUB_Order_Target and ACT_Order_Caller (calls the target)
 //   constant ApiSecret, private in a second run configuration "Private" that isn't the active one: the value is per
 //   machine and per folder, so in the active configuration every fresh copy would refuse to commit (CE7159)
+//   with the Unit Testing module in the app (Marketplace 390, 10.0.8: mx module-import, then mx update-widgets, mx
+//   rename-design-properties, and a commit before Studio Pro opens it): SUB_Number_Double and a unit test that calls
+//   it, the TestRunner role on Administrator, the module's Startup as the after-startup flow. Skipped without it.
 // Usage: node planning/tools/fill-version-base.mjs [app]
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -87,3 +90,30 @@ let pc = cs.configurations.find((x) => x.name === "Private");
 if (!pc.constantValues.length) await c.ops(st.$ID, insert(st, "constantValues", 0, { $ID: id(), $Type: "Settings$ConstantValue", constant: `${MOD}.ApiSecret`, sharedOrPrivateValue: { $ID: id(), $Type: "Settings$PrivateValue" } }, pc.$ID));
 [st, cs] = await conf(); pc = cs.configurations.find((x) => x.name === "Private");
 must("private constant ApiSecret in configuration Private", pc.constantValues[0]?.sharedOrPrivateValue?.$Type === "Settings$PrivateValue");
+
+// unit test
+if (await one("Projects$Module", (u) => u.name === "UnitTesting")) {
+  const at = (type, x, more) => ({ $ID: id(), $Type: `Microflows$${type}`, relativeMiddlePoint: { x, y: 200 }, size: { width: 20, height: 20 }, ...more });
+  const call = (x, microflow, args, result = "") => at("ActionActivity", x, { size: { width: 120, height: 60 }, disabled: false, caption: "Activity", autoGenerateCaption: true, backgroundColor: "Default", documentation: "",
+    action: { $ID: id(), $Type: "Microflows$MicroflowCallAction", errorHandlingType: "Rollback", useReturnVariable: !!result, outputVariableName: result,
+      microflowCall: { $ID: id(), $Type: "Microflows$MicroflowCall", queueSettings: null, microflow, parameterMappings: Object.entries(args).map(([n, argument]) => ({ $ID: id(), $Type: "Microflows$MicroflowCallParameterMapping", parameter: `${microflow}.${n}`, argument })) } } });
+  // the shell (texts, settings) is the fixture's; its objects and flows are replaced, start to end in a line
+  const flow = (steps, extra = [], type = "DataTypes$VoidType", returnValue = "") => {
+    const line = [at("StartEvent", 0), ...steps, at("EndEvent", 200 + steps.length * 200, { returnValue, documentation: "" })], t = fx.MF_SPB021_Target;
+    return { ...t, documentation: "", microflowReturnType: { $ID: id(), $Type: type }, objectCollection: { ...t.objectCollection, objects: [...line, ...extra] },
+      flows: line.slice(1).map((to, i) => ({ ...ids(t.flows[0]), origin: line[i].$ID, destination: to.$ID })) };
+  };
+  await make("Microflows$Microflow", "SUB_Number_Double", flow([], [at("MicroflowParameterObject", 0, { size: { width: 30, height: 30 }, variableType: { $ID: id(), $Type: "DataTypes$IntegerType" }, name: "Number", documentation: "", hasVariableNameBeenChanged: false, isRequired: true, defaultValue: "" })], "DataTypes$IntegerType", "$Number * 2"));
+  await make("Microflows$Microflow", "UT_SUB_Number_Double_Doubles", flow([
+    call(200, `${MOD}.SUB_Number_Double`, { Number: "21" }, "Result"),
+    call(400, "UnitTesting.ReportStep", { Message: "'Doubling 21 gave ' + toString($Result)" }),
+    call(600, "UnitTesting.AssertUsingExpression", { Name: "'21 doubled is 42'", Expression: "$Result = 42", FailureMessage: "'Expected 42, got ' + toString($Result)", StopOnFailure: "true" })]));
+  const RUNNER = "UnitTesting.TestRunner", admin = async () => { ps = await one("Security$ProjectSecurity"); return ps.userRoles.find((r) => r.name === "Administrator"); };
+  const a = await admin();
+  if (!a.moduleRoles.includes(RUNNER)) await c.ops(ps.$ID, [set(ps, "moduleRoles", [...a.moduleRoles, RUNNER], a.$ID)]);
+  must("TestRunner on Administrator", (await admin()).moduleRoles.includes(RUNNER));
+  const runtime = async () => { st = await one("Settings$ProjectSettings"); return st.settingsParts.find((x) => x.$Type === "Settings$RuntimeSettings"); };
+  const rt = await runtime();
+  await c.ops(st.$ID, [set(st, "afterStartupMicroflow", "UnitTesting.Startup", rt.$ID)]);
+  must("after startup UnitTesting.Startup", (await runtime()).afterStartupMicroflow === "UnitTesting.Startup");
+}
