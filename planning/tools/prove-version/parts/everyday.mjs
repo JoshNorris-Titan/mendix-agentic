@@ -73,7 +73,7 @@ export const writes = {
     });
     await check("refused", async () => {
       const before = JSON.stringify(await w.dm("MyFirstModule")); let said;
-      try { said = await w.entity("MyFirstModule", "Bad Name!", [["X", "NoSuchType"]]); } catch (e) { said = e.message; }
+      try { said = await w.entity("MyFirstModule", "Bad Name!", [["X", "NoSuchType"]]); } catch (e) { if (!(e instanceof Refused)) throw e; said = e.message; }
       assert.equal(JSON.stringify(await w.dm("MyFirstModule")), before, `the model changed: ${said}`); assert.match(said, /error|fail|invalid|must|expected|refus/i, `it didn't say no: ${said}`); return { said };
     });
     await check("remove", async () => {
@@ -123,7 +123,7 @@ export const errors = {
       });
       await check("outside", async () => { need(broke, "the reported error"); await s.toDisk(t0); const m = s.mxCheck(); assert.match(m.errors.join("\n"), /NoSuchVariable/); return { said: m.errors[0] }; });
     } finally { await set(end.returnValue); }
-    await check("fixed", async () => { await wait(5); const r = w.check([`Microflow:${N}`]); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
+    await check("fixed", async () => { need(broke, "the reported error"); await wait(5); const r = w.check([`Microflow:${N}`]); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
   },
 };
 
@@ -182,7 +182,7 @@ export const microflows = {
       try {
         const u = await w.microflow({ name, module: M, returnType: "Boolean", returnValue: "$N > 1", params: [{ name: "V", type: "Integer" }], steps: [{ kind: "var", name: "N", type: "Integer", value: "$V" }, { kind: "log", node: "'ZZ'", text: "hello" }] }, f);
         const at = [/CreateVariable/, /LogMessage/, /EndEvent/].map((t) => u.objectCollection.objects.find((o) => t.test(o.action?.$Type ?? o.$Type))).map((o) => o?.relativeMiddlePoint?.x ?? o?.relativeMiddlePoint?.[0]);
-        tried.ret = u.microflowReturnType?.$Type === "DataTypes$BooleanType"; tried.pos = at[0] < at[1] && at[1] < at[2];   // in the order asked, left to right tried.said = `${u.microflowReturnType?.$Type}; steps at x ${at.join(", ")}`;
+        tried.ret = u.microflowReturnType?.$Type === "DataTypes$BooleanType"; tried.pos = at[0] < at[1] && at[1] < at[2]; /* in the order asked, left to right */ tried.said = `${u.microflowReturnType?.$Type}; steps at x ${at.join(", ")}`;
       } catch (e) { tried.said = e.message; }
       if (!tried.ret) await w.remove("Microflows$Microflow", `${M}.${name}`).catch(() => {});
     }
@@ -192,10 +192,10 @@ export const microflows = {
     let form = ret && ret === pos ? ret : null;
     await check("range", async () => {
       if (!form) throw new NotRun(`no one form gives both the return type and the places: ${said}`);
-      let u;
+      let u; // "it can't" is Studio Pro refusing the range itself, by its place in the flow; anything else is a fail
       try {
         u = await w.microflow({ name: "ZZ_Range", module: M, steps: [{ kind: "retrieve", entity: I, out: "L", range: { offset: 0, limit: 10 } }] }, form);
-      } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!/range/i.test(e.message)) throw e; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
+      } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!(e instanceof Refused) || !/retrieveSource\/range'/i.test(e.message)) throw e; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
       const r = JSON.stringify(u.objectCollection.objects.find((o) => o.action)?.action.retrieveSource?.range ?? null);
       // taken without a word and not there is a fail, never "it can't": it may be this test's own mistake
       if (!/CustomRange/.test(r) || !/"10"/.test(r)) throw new Error(`accepted, but the range reads ${r}`);

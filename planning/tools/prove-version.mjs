@@ -18,7 +18,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { count, explain, runPart, save, settled, suggestRow } from "./prove-version/core.mjs";
+import { count, explain, noticed, reset, runPart, save, settled, suggestRow } from "./prove-version/core.mjs";
 import { Session } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
@@ -32,6 +32,8 @@ const only = opt("--parts")?.split(","), outDir = path.resolve(opt("--out") ?? p
 const resume = has("--resume"), restoreOnly = has("--restore"), noScreen = has("--no-screen"), screenOnly = has("--screen-only"), [version] = argv;
 if (!version || argv.length > 1 || broke === "") stop("usage: node planning/tools/prove-version.mjs <version> [--parts a,b] [--no-screen | --screen-only] [--resume | --restore] [--break <name>] [--out <dir>]   (or --list)");
 const bad = only?.filter((id) => !PARTS.some((p) => p.id === id)); if (bad?.length) stop(`no part ${bad.join(", ")}; there are ${PARTS.map((p) => p.id).join(", ")}`);
+const chosen = PARTS.filter((p) => (!only || only.includes(p.id)) && !(noScreen && p.screen) && !(screenOnly && !p.screen));
+if (!chosen.length && !restoreOnly) stop("those options leave no part to run");
 let s; try { s = new Session(version, { broken: broke }); } catch (e) { stop(e.message); }
 fs.mkdirSync(outDir, { recursive: true });
 const commit = execFileSync("git", ["-C", import.meta.dirname, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), some = !!only || noScreen || screenOnly;
@@ -41,27 +43,34 @@ if (some && !broke && read(file) && read(file).commit !== commit) file += "-part
 const stateFile = path.join(s.ws, "baseline.json");
 const stored = () => { try { return JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch { return null; } };
 
+// one run a version: taken before anything is looked at, and only a file of a process that is gone is taken over
+const mine = path.join(s.ws, "running"), alive = (pid) => { try { return /"node\.exe"/i.test(execFileSync("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true })); } catch { return true; } };
+for (;;) {
+  try { fs.writeFileSync(mine, String(process.pid), { flag: "wx" }); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
+  const pid = fs.readFileSync(mine, "utf8"); if (!pid || alive(pid)) stop(`REFUSED: another run on ${version} is still going (process ${pid || "just starting"}; ${mine})`); fs.rmSync(mine, { force: true });
+}
+process.on("exit", () => fs.rmSync(mine, { force: true }));
+
 // The baseline is kept from before the first open until the app is back: a run that is killed leaves it, and the next one
 // starts by putting the app back, so a half-done part is never taken for the app's own content.
 const left = stored();
-// a run still going on this version owns the app: this one would close it under it
-if (left?.pid) { let who = ""; try { who = execFileSync("tasklist", ["/FI", `PID eq ${left.pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true }); } catch {} if (/"node\.exe"/i.test(who)) stop(`REFUSED: another run on ${version} is still going (process ${left.pid})`); }
 // what an earlier run left in the run's own folder
 for (const n of fs.readdirSync(s.ws)) if (/^(mf-|stop-|other-|access-|suite$)/.test(n)) fs.rmSync(path.join(s.ws, n), { recursive: true, force: true });
-if (left) { try { s.close(); console.log(`put back after an earlier run: ${s.restore(left)}`); fs.rmSync(stateFile); } catch (e) { stop(e.message); } }
+if (left) { try { s.close(); console.log(`put back after an earlier run: ${s.restore(left)}`); s.portBack(); fs.rmSync(stateFile); } catch (e) { stop(e.message); } }
 if (restoreOnly) { console.log(left ? "done" : "nothing to put back"); process.exit(0); }
 let base; try { base = s.baseline(); } catch (e) { stop(e.message); }
 
 let run = { version, app: s.app, commit, started: new Date().toISOString(), broke: broke ?? undefined, parts: {} };
 if (some && !resume && !broke && read(file)?.commit === commit) run = { ...read(file), again: new Date().toISOString() };
 if (resume) { try { run = { ...JSON.parse(fs.readFileSync(`${file}.json`, "utf8")), resumed: new Date().toISOString() }; } catch { stop(`no run of ${version} to go on with in ${outDir}`); } if (run.commit !== commit) stop(`that run was on suite commit ${run.commit} and this is ${commit}, so its results don't count here; start again without --resume`); }
-const plan = PARTS.filter((p) => (!only || only.includes(p.id)) && !(noScreen && p.screen) && !(screenOnly && !p.screen) && !(resume && settled(run.parts[p.id])));
+const plan = chosen.filter((p) => !(resume && settled(run.parts[p.id])));
 // every part is in the result from the start, as "not run": one left out can't be mistaken for one that passed
-for (const p of PARTS) run.parts[p.id] ??= { id: p.id, title: p.title, facts: {}, checks: Object.fromEntries(Object.entries(p.checks).map(([k, what]) => [k, { what, result: "not run", said: "not reached in this run" }])) };
+// (and one about to be run again doesn't keep its old answers)
+for (const p of PARTS) if (!run.parts[p.id] || plan.includes(p)) run.parts[p.id] = reset(p);
 delete run.finished; delete run.restored; delete run.stopped; save(run, file);
 
 const ctx = { s, w: new Writer(s), log: console.log, gone: () => !s.isOpen() };
-fs.writeFileSync(stateFile, JSON.stringify({ ...base, pid: process.pid }));
+fs.writeFileSync(stateFile, JSON.stringify(base));
 let failed = null;
 try {
   for (const p of plan) {
@@ -74,13 +83,15 @@ try {
     save(run, file);
   }
 } catch (e) { failed = e; console.error(`the run stopped: ${e.message}`); }
-try { s.close(); run.restored = s.restore(base); fs.rmSync(stateFile); } catch (e) { failed ??= e; run.restored = `NOT PUT BACK: ${e.message}`; console.error(run.restored); }
-if (failed) run.stopped = failed.message; else if (Object.values(run.parts).every((p) => p.finished)) run.finished = new Date().toISOString();
-// what this run was asked for decides the exit code; a run broken on purpose has to have used the thing, and to have failed over it
-const asked = { ...run, parts: Object.fromEntries(plan.map((p) => [p.id, run.parts[p.id]])) }, n = count(asked), d = suggestRow(asked);
-if (broke) { run.noticed = s.faked > 0 && n.fail > 0; if (!run.noticed) failed ??= new Error("not noticed"); }
+try { s.close(); run.restored = s.restore(base); s.portBack(); fs.rmSync(stateFile); } catch (e) { failed ??= e; run.restored = `NOT PUT BACK: ${e.message}`; console.error(run.restored); }
+if (failed) run.stopped = failed.message; else if (Object.values(run.parts).every((p) => p.finished && !p.error)) run.finished = new Date().toISOString();
+if (s.warnings.length) run.warnings = [...(run.warnings ?? []), ...s.warnings];
+// what was asked for decides the totals and the exit code, parts a resumed run had already settled included; a run broken on
+// purpose has to have used the thing, and to have failed over it
+const asked = { ...run, parts: Object.fromEntries(chosen.map((p) => [p.id, run.parts[p.id]])) }, n = count(asked), d = suggestRow(asked);
+const seen = noticed(asked); if (broke) { run.noticed = seen.failed.length > 0; if (!run.noticed) failed ??= new Error("not noticed"); }
 save(run, file);
 console.log(`\n${version}: ${n.pass} pass, ${n.fail} fail, ${n["not possible"]} not possible, ${n["not run"]} not run\n${d.differs.map((x) => `DIFFERS ${x.fact}: table ${JSON.stringify(x.table)}, run ${JSON.stringify(x.run)}`).join("\n")}\n${file}.md`);
-if (broke) console.log(s.faked ? (n.fail ? `the break was noticed: ${broke} was used ${s.faked} time(s)` : `THE BREAK WASN'T NOTICED: ${broke} was used ${s.faked} time(s) and nothing failed`) : `NOTHING WAS BROKEN: these parts never used anything called ${broke}`);
+if (broke) console.log(s.faked ? `${run.noticed ? "the break was noticed" : "THE BREAK WASN'T NOTICED"}: ${broke} was used ${s.faked} time(s); failed over it: ${seen.failed.join(", ") || "nothing"}${seen.passed.length ? `; used it and passed: ${seen.passed.join(", ")}` : ""}` : `NOTHING WAS BROKEN: these parts never used anything called ${broke}`);
 else for (const x of explain(asked)) console.log(`${x.what}: ${x.why ?? "NOT EXPLAINED"}`);
-process.exit(failed || n.fail || n["not run"] || d.differs.length ? 1 : 0);
+process.exit(failed || n.fail || n["not run"] || d.differs.length || s.warnings.length ? 1 : 0);

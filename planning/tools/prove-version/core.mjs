@@ -24,7 +24,7 @@ export async function runPart(part, ctx, now = () => new Date().toISOString()) {
   const check = async (id, fn) => {
     if (!Object.hasOwn(part.checks, id)) throw new Error(`part ${part.id} has no check '${id}'`);
     if (rec.checks[id]) throw new Error(`part ${part.id} ran '${id}' twice`);
-    const t0 = Date.now(), ms = () => ({ seconds: Math.round((Date.now() - t0) / 100) / 10 });
+    const t0 = Date.now(), used = ctx?.s?.faked ?? 0, ms = () => ({ seconds: Math.round((Date.now() - t0) / 100) / 10, ...((ctx?.s?.faked ?? 0) > used && { usedBroken: true }) });
     try {
       const r = (await fn()) ?? {};
       put(id, "pass", r.said, ms());
@@ -38,8 +38,9 @@ export async function runPart(part, ctx, now = () => new Date().toISOString()) {
       return undefined;
     } finally { ctx?.log?.(`  ${rec.checks[id].result.padEnd(12)} ${part.id}/${id}${rec.checks[id].result === "pass" ? "" : `: ${rec.checks[id].said.split("\n")[0].slice(0, 300)}`}`); }
   };
+  const before = ctx?.s?.faked ?? 0;
   try { await part.run(ctx, check); }
-  catch (e) { rec.error = short(e.stack ?? e.message); ctx?.log?.(`  part ${part.id} broke off: ${e.message}`); }
+  catch (e) { if ((ctx?.s?.faked ?? 0) > before) rec.usedBroken = true; rec.error = short(e.stack ?? e.message); ctx?.log?.(`  part ${part.id} broke off: ${e.message}`); }
   for (const id of Object.keys(part.checks)) if (!rec.checks[id]) put(id, "not run", rec.error ? `the part broke off: ${rec.error.split("\n")[0]}` : "never reached");
   rec.finished = now();
   return rec;
@@ -50,6 +51,13 @@ export const count = (run) => {
   for (const p of Object.values(run.parts)) for (const c of Object.values(p.checks)) n[c.result]++;
   return n;
 };
+// a run broken on purpose: which checks used the broken thing and failed over it, and which used it and passed all the same.
+// A fail that had nothing to do with it doesn't count as noticing.
+export function noticed(run) {
+  const at = Object.values(run.parts).flatMap((p) => [...Object.entries(p.checks).filter(([, c]) => c.usedBroken).map(([k, c]) => ({ what: `${p.id}/${k}`, result: c.result })), ...(p.usedBroken && p.error ? [{ what: p.id, result: "fail" }] : [])]);
+  return { failed: at.filter((x) => x.result === "fail").map((x) => x.what), passed: at.filter((x) => x.result === "pass").map((x) => x.what) };
+}
+export const reset = (p) => ({ id: p.id, title: p.title, facts: {}, checks: Object.fromEntries(Object.entries(p.checks).map(([k, what]) => [k, { what, result: "not run", said: "not reached in this run" }])) });
 // a part is settled when every check in it was tried; the others are what --resume runs again
 export const settled = (p) => !!p?.finished && !p.error && Object.values(p.checks).every((c) => c.result !== "not run");
 
@@ -82,6 +90,8 @@ export function report(run) {
   const n = count(run), s = suggestRow(run), l = [];
   l.push(`# Studio Pro ${run.version}: what works`, "", `Run ${run.started} on ${run.app}, suite commit ${run.commit}${run.finished ? "" : ". **Not finished**: the parts marked not run are still to do (--resume, or --parts)"}.`, "",
     `${n.pass} pass, ${n.fail} fail, ${n["not possible"]} not possible, ${n["not run"]} not run.${run.broke ? ` **Broken on purpose: ${run.broke}. ${run.noticed ? "The run noticed." : "THE RUN DIDN'T NOTICE."}**` : ""}`, "");
+  if (run.stopped) l.push(`**The run stopped:** ${run.stopped.replace(/\s+/g, " ")}`, "");
+  for (const w of run.warnings ?? []) l.push(`**Warning:** ${w}`, "");
   for (const p of Object.values(run.parts)) {
     l.push(`## ${p.title}`, "", "| Check | Result | What Studio Pro said |", "|---|---|---|");
     for (const c of Object.values(p.checks)) l.push(`| ${c.what} | ${c.result === "pass" ? "pass" : `**${c.result}**`} | ${c.said.replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400)} |`);

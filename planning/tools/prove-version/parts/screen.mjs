@@ -94,10 +94,10 @@ export const sharing = {
   async run({ s, w }, check) {
     const N = "MyFirstModule.SUB_Order_Target", T = "Microflows$Microflow";
     await check("save", async () => {
-      const before = s.disk(); await w.documentation(T, N, "to be saved");
+      const before = s.disk(); await w.documentation(T, N, "to be saved"); await wait(10); const already = s.disk().newest > before.newest;
       const r = s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]);
-      assert.ok(s.disk().newest > before.newest, `not on disk: ${r.out}`); assert.ok(r.status === 0 || r.status === 2, r.out); assert.match(r.out, /^(saved|not confirmed)\b/m, "the save script didn't say what it did");
-      return { said: r.status === 0 ? r.out : `on disk; Studio Pro had already saved it: ${r.out}` };
+      assert.ok(s.disk().newest > before.newest, `not on disk: ${r.out}`); assert.ok(r.status === 0 || (already && r.status === 2), r.out); assert.match(r.out, /^(saved|not confirmed)\b/m, "the save script didn't say what it did");
+      return { said: already ? `on disk 10 s after the change, before the save was pressed; the save then said: ${r.out}` : r.out };
     });
     const done = await check("commit", async () => {
       const before = s.git("rev-parse", "HEAD"), r = vc(s, "commit", "Proof commit from the window"), now = s.git("rev-parse", "HEAD");
@@ -123,9 +123,11 @@ export const sharing = {
       const watching = s.watch(); let n = 0; const boxed = () => (n ? ` (with ${n} Sign In box(es) declined by this test; a session would have been held up by it until someone answered)` : ""); try {
       const c = await send("vc_commit", { message: "Proof commit with no window" }); n = watching(); late(c);
       const now = s.git("rev-parse", "HEAD");
-      if (c.error || !/Committed successfully/i.test(c.text)) return no(`vc_commit: ${c.text} (${now === before ? "no commit was made" : "yet a commit was made"})`);
+      // only Studio Pro not knowing the job is a "no"; any other answer is a fail
+      if (now === before && /(unknown|no such|unsupported) handler|handler[^.]*(not found|doesn't exist|does not exist)/i.test(c.text)) return no(`vc_commit: ${c.text}`);
+      assert.ok(!c.error && /Committed successfully/i.test(c.text), `vc_commit: ${c.text} (${now === before ? "no commit was made" : "yet a commit was made"})`);
       assert.notEqual(now, before, `it said "${c.text}", but there is no commit`);
-      const again = s.watch(), p = await send("vc_push", {}); n += again(); late(p); if (p.error || !/Push succeeded/i.test(p.text)) return no(`committed, but vc_push: ${p.text}`);
+      const again = s.watch(), p = await send("vc_push", {}); n += again(); late(p); assert.ok(!p.error && /Push succeeded/i.test(p.text), `committed, but vc_push: ${p.text}`);
       assert.equal(onServer(s), now, `it said "${p.text}", but the server doesn't have it`); assert.ok(note(s, now), "Studio Pro's note is missing"); return { said: `${c.text} ${p.text}${boxed()}`, facts: { directCommit: true } };
       } finally { watching(); }
     });

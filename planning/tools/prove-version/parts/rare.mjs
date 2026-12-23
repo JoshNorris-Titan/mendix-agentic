@@ -38,7 +38,7 @@ export const background = {
       need(q, "a queue"); need(e, "a timed job"); await job("delete", "event", E); await job("delete", "queue", Q);
       assert.equal(await w.unit("Queues$Queue", Q), null); assert.equal(await w.unit("ScheduledEvents$ScheduledEvent", E), null); assert.equal(await setting(), null); return { said: "both gone" };
     });
-    await check("clean", async () => { const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { need(q, "a queue"); need(e, "a timed job"); const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 
@@ -66,7 +66,7 @@ export const design = {
   checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", clean: "No errors afterwards" },
   async run({ s, w }, check) {
     const M = "MyFirstModule", P = { moduleName: M, pageName: "Order_Page" }, done = [];
-    await check("page", async () => {
+    const page = await check("page", async () => {
       const read = async () => { const t = await s.call("pg_read_page", { ...P, depth: 30 }); return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); };
       const before = await read(), title = before.title; assert.ok(title, `no title in the read: ${JSON.stringify(before).slice(0, 300)}`);
       const next = typeof title === "string" ? "Orders, changed" : JSON.parse(JSON.stringify(title).replace(/("text":)"[^"]*"/, '$1"Orders, changed"'));
@@ -82,7 +82,8 @@ export const design = {
     await check("snippet", () => create("Pages$Snippet", "ZZ_PV_Snippet", `(create Pages$Snippet ${M} "" (Snippet "ZZ_PV_Snippet" "proof" () "Web" () ()))`));
     await check("layout", () => create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`));
     await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
-    await check("clean", async () => { const r = w.check([M, ...done]); assert.ok(r.clean, r.out); return { said: r.out.split("\n").filter(Boolean).at(-1) }; });
+    // the command-line check covers the whole app, whatever of these was made
+    await check("clean", async () => { need(page, "a changed page"); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 // ped_create_document's arguments, in whichever of its two shapes this version's schema has
@@ -168,22 +169,24 @@ export const together = {
     try {
       const b = s.makeSecond();
       const beside = await check("beside", async () => {
-        const r = s.ps(path.join(TOOLS, "open-app.ps1"), ["-App", b.app, "-Config", b.config, "-ProveSideBySide"]), said = r.out.slice(-1200);
+        const r = await s.launch(["-App", b.app, "-Config", b.config, "-ProveSideBySide"]), said = r.out.slice(-1200);
         if (r.status === 0) return { said: r.out.split("\n").filter(Boolean).at(-1) };
         if (/memory/i.test(r.out)) throw new NotRun(said);
-        // it opened, and the version doesn't give it a port of its own: that is the answer, not a failure of the test
-        if (/isn't served by the Studio Pro that opened|MCP server on \d+ didn't answer with the app open/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
+        // no answer in time may only be slow
+        if (/MCP server on \d+ didn't answer with the app open/.test(r.out)) throw new NotRun(said);
+        // it opened, and its port turned out to be another's: that is the answer, not a failure of the test
+        if (/isn't served by the Studio Pro that opened/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
         throw new Error(said);
       });
-      await check("own", async () => {
+      const own = await check("own", async () => {
         need(beside, "the second app"); const text = `only in the first ${Date.now()}`, other = copyClient(b.app), docOf = async (c) => (await c.get((await c.list(MF)).find((x) => x.$QualifiedName === TARGET).$ID)).documentation ?? "";
         await w.documentation(MF, TARGET, text); await wait(3);
         const over = async (port) => (await readDocument(await reader(port), MF, TARGET, { depth: 2 })).documentation ?? "";
         const got = { "first, model": await docOf(s.model), "first, connection": await over(s.port), "second, model": await docOf(other), "second, connection": await over(b.port) };
         const right = Object.entries(got).every(([k, v]) => (v === text) === k.startsWith("first"));
-        if (!right) throw Object.assign(new Error(`a change made only in the first app reads as ${JSON.stringify(got)}`), { facts: { sideBySide: false } }); return { said: `ports ${s.port} and ${b.port}, each with its own app`, facts: { sideBySide: true } };
+        if (!right) throw Object.assign(new Error(`a change made only in the first app reads as ${JSON.stringify(got)}`), { facts: { sideBySide: false } }); return { said: `ports ${s.port} and ${b.port}, each with its own app` };
       });
-      await check("after", async () => { need(beside, "the second app"); const said = s.close(b.app, ["-Config", b.config]); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: said.split("\n").at(-1) }; });
+      await check("after", async () => { need(own, "two apps, each its own"); const said = s.close(b.app, ["-Config", b.config]); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: said.split("\n").at(-1), facts: { sideBySide: true } }; });
     } finally { s.dropSecond(); }
   },
 };

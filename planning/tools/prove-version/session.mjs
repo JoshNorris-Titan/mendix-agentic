@@ -4,7 +4,6 @@
 // .claude/mendix-project.json, as a project has), so what is tested is the code a project runs, not a copy of it.
 import { spawn, execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { connect, resultText } from "../../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { Refused } from "./core.mjs";
@@ -40,7 +39,8 @@ export class Session {
     const no = refusal(version, this.entry); if (no) throw new Error(`REFUSED: ${no}`);
     this.dir = path.dirname(this.entry.mpr); this.remote = `${this.dir}-remote.git`; this.mpr = path.resolve(this.entry.mpr); this.port = this.entry.port;
     this.mx = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;
-    this.ws = path.join(os.tmpdir(), "prove-version", version);
+    // not in %TEMP%: after a killed run this holds the only word on how the app was found
+    this.ws = path.join(process.env.LOCALAPPDATA, "prove-version", version); this.warnings = [];
     fs.mkdirSync(path.join(this.ws, ".claude", "state"), { recursive: true });
     fs.writeFileSync(path.join(this.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: this.app, checkout: this.dir, mpr: "Throwaway.mpr", mcpPort: this.port, studioProVersion: version,
       localAppUrl: "http://localhost:8080", allowRunApp: true, autonomous: { app: this.app, modelPort: this.entry.modelPort, reviewPort: this.entry.modelPort + 100 } }, null, 1));
@@ -67,7 +67,10 @@ export class Session {
   restore(base) {
     if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
     this.dropSecond();
-    if (base.data !== undefined) { fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); if (base.data) fs.cpSync(path.join(this.ws, "data-kept"), this.data, { recursive: true }); }
+    if (base.data !== undefined) {
+      if (base.data && !fs.existsSync(path.join(this.ws, "data-kept"))) throw new Error(`the copy of the app's database (${path.join(this.ws, "data-kept")}) is gone, so ${this.data} is left as it is`);
+      fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); if (base.data) fs.cpSync(path.join(this.ws, "data-kept"), this.data, { recursive: true });
+    }
     for (const op of ["merge", "rebase", "cherry-pick"]) spawnSync("git", ["-C", this.dir, op, "--abort"], { windowsHide: true });
     this.git("reset", "--hard", "-q"); this.git("clean", "-fdq"); this.git("checkout", "-q", "-B", base.branch, base.head); this.git("reset", "--hard", "-q", base.head); this.git("clean", "-fdq");
     for (const [dir, want] of [[this.dir, base.refs], [this.remote, base.remote]]) {
@@ -86,15 +89,16 @@ export class Session {
   }
 
   // ---- open and close ----
-  // --break <name>: that tool or script says it worked and does nothing, so the checks that rest on it have to fail
+  // --break <name>: that tool, or that script of the suite's (never one of this command's own, such as close-app.ps1), says it worked and does nothing, so the checks that rest on it have to fail
   fake(name) { const yes = !!this.broken && this.broken === name; if (yes) this.faked++; return yes; }
+  suites(file) { return [SUITE, path.join(this.ws, "suite")].some((d) => path.resolve(file).toLowerCase().startsWith(path.resolve(d).toLowerCase() + path.sep)); }
   ps(file, args, timeout = 900) {
-    if (this.fake(path.basename(file))) return { status: 0, out: "done (broken on purpose: nothing was run)" };
+    if (this.suites(file) && this.fake(path.basename(file))) return { status: 0, out: "done (broken on purpose: nothing was run)" };
     const r = spawnSync("powershell", ["-NoProfile", "-File", file, ...args], { cwd: this.ws, env: this.env, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
     return { status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
   }
   node(file, args, { input, timeout = 300, cwd = this.ws } = {}) {
-    if (this.fake(path.basename(file))) return { status: 0, stdout: "done (broken on purpose: nothing was run)", stderr: "", out: "done (broken on purpose: nothing was run)" };
+    if (this.suites(file) && this.fake(path.basename(file))) return { status: 0, stdout: "done (broken on purpose: nothing was run)", stderr: "", out: "done (broken on purpose: nothing was run)" };
     const r = spawnSync(process.execPath, [file, ...args], { cwd, env: this.env, input, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
     return { status: r.status, stdout: (r.stdout ?? "").trim(), stderr: (r.stderr ?? "").trim(), out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
   }
@@ -121,13 +125,27 @@ function Get-DialogsShipped($p) {`));
   }
   isOpen() { const l = `${this.mpr}.lock`; if (!fs.existsSync(l)) return false; try { process.kill(JSON.parse(fs.readFileSync(l, "utf8")).ProcessId, 0); return true; } catch (e) { return e.code === "EPERM"; } }
   async open() {
-    const t0 = Date.now(), r = this.ps(path.join(TOOLS, "open-app.ps1"), ["-App", this.app]);
+    const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
     this.opened = Math.round((Date.now() - t0) / 1000);
     // a new Studio Pro numbers its checks from 1 again; a number remembered from the last one would read as stale (SPB-281)
     const state = path.join(this.ws, ".claude", "state"); fs.rmSync(state, { recursive: true, force: true }); fs.mkdirSync(state);
     await this.connect(); this.model = copyClient(this.app);
     return this.opened;
+  }
+  // open-app.ps1 on the app or the second one. Another Studio Pro just starting or stopping can't be read for a moment.
+  async launch(args) {
+    let r; for (let left = 4; ; await wait(20)) { r = this.ps(path.join(TOOLS, "open-app.ps1"), args); if (r.status === 0 || --left <= 0 || !/whose version can't be read is open/.test(r.out)) break; }
+    // the port setting is the version's, shared by every app: what it was goes back at the end (portBack)
+    const was = r.out.match(/"before":(\d+)/)?.[1], f = path.join(this.ws, "port-before"); if (was && !fs.existsSync(f)) fs.writeFileSync(f, was);
+    // another program's Studio Pro that lost its port over this is never passed by in silence
+    for (const m of r.out.match(/^MOVED: .*/gm) ?? []) { this.warnings.push(m); this.log(`  WARNING ${m}`); }
+    return r;
+  }
+  portBack() {
+    const f = path.join(this.ws, "port-before"); if (!fs.existsSync(f)) return;
+    const r = this.node(path.join(TOOLS, "set-mcp-port.mjs"), [this.version, fs.readFileSync(f, "utf8")]); if (r.status !== 0) throw new Error(`Studio Pro ${this.version}'s port setting wasn't put back to ${fs.readFileSync(f, "utf8")}: ${r.out}`);
+    fs.rmSync(f);
   }
   async connect() {
     // just after opening, the first answer can time out on its own side (11.15.0); that is no result either

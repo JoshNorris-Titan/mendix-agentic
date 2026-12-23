@@ -1,7 +1,7 @@
 // prove-version.mjs without a Studio Pro: what counts as working, what a resume goes back to, and what it refuses.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { explain, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
+import { explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
 import { refusal } from "./prove-version/session.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
@@ -63,4 +63,10 @@ test("a fail for another reason than the explained one isn't explained", async (
 test("Studio Pro gone in the middle: that check and the rest are not run, and the part isn't settled", async () => {
   const p = await runPart(part(["a", "b", "c"], async (_, check) => { await check("a", async () => {}); await check("b", async () => { throw new Error("fetch failed"); }); await check("c", async () => {}); }), { gone: () => true });
   assert.deepEqual(Object.values(p.checks).map((c) => c.result), ["pass", "not run", "not run"]); assert.equal(settled(p), false);
+});
+test("a break is noticed only by a check that used it and failed, and one that used it and passed is named", async () => {
+  const s = { faked: 0 }, p = await runPart(part(["a", "b", "c"], async (_, check) => { await check("a", async () => { throw new Error("other"); }); await check("b", async () => { s.faked++; }); }), { s });
+  assert.deepEqual(noticed(run(p)), { failed: [], passed: ["p/b"] });
+  const q = await runPart(part(["a"], async (_, check) => { await check("a", async () => { s.faked++; throw new Error("nothing landed"); }); }), { s });
+  assert.deepEqual(noticed(run(q)).failed, ["p/a"]);
 });
