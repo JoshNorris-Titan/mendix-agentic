@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0 (2026-12-23)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.4.0** (the dependency is now `^3.4.0`).
+
+**Claude can make the Mendix project (SPB-269):** say `make the project` in the kickoff, with `free environment` for one. Off by default. It runs in the background. Josh still opens it in Studio Pro.
+
 ## 3.0.1 (2026-12-22)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.1.0** (the dependency is now `^3.1.0`).
