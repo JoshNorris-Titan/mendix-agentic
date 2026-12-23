@@ -3,7 +3,7 @@
 
 # Backlog
 
-_277 tickets, 21 open._
+_278 tickets, 21 open._
 
 ## Status
 
@@ -11,7 +11,7 @@ _277 tickets, 21 open._
 | --- | --- |
 | backlog | 18 |
 | in-progress | 3 |
-| done | 218 |
+| done | 219 |
 | cancelled | 38 |
 
 ## Now
@@ -139,7 +139,7 @@ _backlog · 2/10 done_
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 2/10 done_
+_backlog · 3/11 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -153,6 +153,7 @@ _backlog · 2/10 done_
 | [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | backlog | P3 | S |
 | [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | backlog | P3 | S |
 | [SPB-277](SPB-277-delete-the-readable-mendix-pat-setting-once-ever.md) | Delete the readable MENDIX_PAT setting once every project is on 3.1.0 | chore | backlog | P2 | S |
+| [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
 
 ### No epic
 
@@ -618,3 +619,4 @@ _backlog · 2/10 done_
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | done | P1 | M |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
+| [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |

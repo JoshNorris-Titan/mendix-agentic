@@ -25,7 +25,7 @@ piece of work that starts with the Project Manager.
   in run configurations.
 - Claude reads the Portal through `scripts/cloud-read.mjs` and `mendix-agentic:portal-access`, never
   Mendix's hosted deploy MCP server. A change in the Portal goes only through portal-access: its fixed
-  list, shown first, with Josh's yes in the permission box where its rules ask for it. Deploying is `mendix-agentic:cloud-deploy`. Cloud
+  list, shown first, with a yes Josh types where its rules ask for it. Deploying is `mendix-agentic:cloud-deploy`. Cloud
   health is `mendix-agentic:check-logs`.
 
 ## Needs

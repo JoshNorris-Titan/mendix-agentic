@@ -5,8 +5,8 @@
 //   actions                              the fixed list: what can be read, what can be changed
 //   read <action> [--env <Name>] [--<arg> <value>]   one listed read, as JSON, values that may be secret hidden
 //   plan <action> [--env <Name>] [--<arg> <value>]   works out one listed change and shows it; changes nothing
-//   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs asks Josh when it must, and
-//                                        adds the one-time key)
+//   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs waits for Josh's typed yes
+//                                        when it must, and adds the one-time key)
 //   last                                 how far the newest change got, step by step
 //   token status                         where the token is kept on this machine, never the token
 //   token store <text file> | token store --from-setting      keeps it encrypted for this Windows user
@@ -170,7 +170,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
       say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));
-      say(plan.why ? `Josh is asked in a permission box, because ${plan.why}.` : "It runs without a question once Josh has asked for it.");
+      say(plan.why ? `It waits for a yes Josh types, because ${plan.why}. Run it once: the guard shows him the change and the words to type.` : "It runs without a question once Josh has asked for it.");
       say(`Run it on its own: node "${path.resolve(process.argv[1])}" run ${code}`);
       return 0;
     }

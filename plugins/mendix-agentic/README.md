@@ -63,7 +63,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
   Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
   for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, and since 3.3.0 building and deploying), the project's own app only, shown first,
-  and Josh's yes in a permission box (`hooks/guard-portal.mjs`) for Production, the whole company, lost data and people's access.
+  and a yes Josh types (`hooks/guard-portal.mjs`, `hooks/portal-yes.mjs`) for Production, the whole company, lost data and people's access.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
   history what the ticket changed, reviews the changed code, theme, docs and deployment files as
