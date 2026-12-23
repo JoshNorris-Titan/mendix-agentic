@@ -69,6 +69,10 @@ message, since Josh hasn't seen them.
    screen that can start it**, found from the live model (the flows that call it, up to a page;
    the buttons and events on pages and snippets that run it; menu items; the home page), and the
    demo runs the flow once from each. The reviewer checks the list is complete.
+   **A temporary check** (something only the running app can show, with no screen or unit test for it) is
+   planned as documents of its own, never as an addition to an existing page, flow or menu, and the plan says it
+   is deleted before anything is committed (`studio-pro-authoring`, `reference/unit-tests.md`, *A temporary check in
+   the running app*).
 5. **Set the review tier and a first review level** from the documents list. The level is
    picked again when the build ends, from what was actually built (`developer`); this one is
    the forecast. Take the highest tier any document hits:

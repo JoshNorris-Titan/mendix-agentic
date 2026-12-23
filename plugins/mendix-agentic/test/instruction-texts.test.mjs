@@ -151,3 +151,14 @@ test("builder and build-step texts name events, editability and {1} among the pa
     for (const m of t.matchAll(/`([A-Z][A-Z-]{3,})`/g)) assert.ok(tags.has(m[1]), `${rel}: ${m[1]} is not a finding in pages.md`);
   }
 });
+
+test("SPB-276: a temporary check is documents of its own, never on an existing page, and deleted before a commit", () => {
+  for (const f of ["skills/solution-architect/SKILL.md", "skills/qa-tester/SKILL.md"]) {
+    const t = read(f).replace(/\s+/g, " ");
+    assert.match(t, /\*\*A temporary check\*\*[^#]*documents of its own, never[^#]*existing page, flow or menu/, f);
+    assert.match(t, /\*\*A temporary check\*\*[^#]*deleted (before anything is committed|as soon as it has run)/, f);
+    assert.match(t, /\*A temporary check in the running app\*/, f);
+  }
+  assert.match(read("skills/solution-architect/templates/plan.md"), /\*\*Temporary check:\*\*[\s\S]*nothing added to an existing page, flow or menu; deleted before/);
+  assert.match(read("skills/studio-pro-authoring/reference/unit-tests.md"), /## A temporary check in the running app[\s\S]*check it can be deleted[\s\S]*mx\.data\.action[\s\S]*before anything is\s+committed/);
+});

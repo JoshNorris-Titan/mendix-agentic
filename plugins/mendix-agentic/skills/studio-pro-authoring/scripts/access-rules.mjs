@@ -17,6 +17,7 @@
 //       --remove-rule                                   remove the matched rule
 //       --default-rights above None, --create true, --delete true or an empty --xpath also needs --exception "<reason>"
 //       --new-rule  (with --role A[,B] --xpath "[...]" [--member A,B --rights X] [--doc text])
+//                   on an entity that is never stored: no --xpath, and every member named with ReadOnly or ReadWrite (SPB-275)
 //                   house style: a row constraint, no create/delete, default rights None sent explicitly,
 //                   an entry for every member (copied from rule 0's list; with no rule yet, built from the entity's own
 //                   attributes and the associations it owns), the named members at --rights, the rest None
@@ -95,7 +96,10 @@ async function readRules(mcp, module, entity) {
   for (let r = 0; r < raw.length; r++) rules.push(normalizeRule(raw[r], await readArray(mcp, module, `${base}/${r}/memberAccesses`), r));
   const e = ents[ei];
   const g = generalizationOf(e);
-  return { entityIndex: ei, rules, entity: e, generalization: g.parent ?? null, generalizationUnknown: g.unknown ?? null, persistable: persistableOf(e) };
+  // the /entities list doesn't say whether an entity is stored; its generalization, read on its own, does (SPB-275)
+  let own = null;
+  if (!g.parent && !g.unknown) { const p = `/entities/${ei}/generalization`; try { own = pick(parse(await mcp.call("ped_read_document", { documentType: "DomainModels$DomainModel", documentName: module, paths: [p] })), p); } catch { /* not known: treated as stored */ } }
+  return { entityIndex: ei, rules, entity: e, generalization: g.parent ?? null, generalizationUnknown: g.unknown ?? null, persistable: persistableOf({ generalization: own }) };
 }
 // the entity's own attributes and the associations it owns (this module's /associations and /crossAssociations;
 // an owner-Both association in another module where this entity is the child is not found: a known limit)

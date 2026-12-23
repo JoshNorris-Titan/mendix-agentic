@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.0.1 (2026-12-22)
+
+**What a project must do:** nothing beyond the update.
+
+- **The access rule helper can add a rule to an entity that is never stored (SPB-275).** `access-rules.mjs plan … --new-rule` takes
+  no `--xpath` there and wants every member named with `ReadOnly` or `ReadWrite`, because Mendix refuses a row constraint (CE0006)
+  and a member without access (CE0073) on such an entity. It refuses both itself, since Studio Pro 11.12.6 reports them only once
+  project security is on. A stored entity still needs a row constraint, and so does one the helper can't tell. The helper used to
+  take every entity on 11.12.6 for a stored one; it now reads that from the entity itself.
+- **A temporary check is its own flow, and its own page only when it needs a screen (SPB-276).** Never a button on an existing page:
+  that page stayed in the change list after the button was gone. The Solution Architect plans it, the QA Tester runs it from the
+  signed-in browser and deletes it before anything is committed (`studio-pro-authoring`, `reference/unit-tests.md`).
+
 ## 3.0.0 (2026-12-22)
 
 **What a project must do:** update its own rules files where they name a gate, from the list below. Until then the old names are still

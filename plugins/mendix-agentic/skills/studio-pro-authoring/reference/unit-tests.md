@@ -75,3 +75,33 @@ is fine: the expected value is a literal, but the value under test comes from ca
 - Report every test as one of: run and passed (with the call and its output), shown red against
   the old behaviour, or **written but unproven**. Never leave that blank, and never call a test
   that has not run "coverage".
+
+## A temporary check in the running app
+
+For something only the running app can show and no unit test or real screen covers (a value stored
+by an event handler, say). It is a document of its own, **never a button, menu item or other addition on an
+existing page, flow or menu**: Studio Pro gives a page new internal ids on every page-tool write, so a page that
+had something added and taken out again stays in the change list (SPB-276).
+
+1. **Before making it, check it can be deleted**: `restructure.mjs` (`scripts.md`, *Delete, rename and move*; the
+   model service must be on), or `delete-document` on Studio Pro 11.17. If neither works here, don't make one: use a
+   unit test, or list the clicks for Josh. It also needs `allowRunApp`.
+2. Note `git status --short` of the checkout.
+3. **Make a flow named `ZZ_<TICKET>_Check`** in the module being checked, allowed for the module role of the user you
+   will sign in as (without it: "failed for security reasons"), that does the check and shows the result in a message.
+4. **Only if the check needs something on a screen**, make a page `ZZ_<TICKET>_Page` for the same role, and a flow
+   `ZZ_<TICKET>_Open` that shows it. Don't count on the page's own `url`: on 11.12.6 a page made over the
+   connection answered "not found" at its address, signed in or not.
+5. Restart the app, sign in, and run the flow from the browser's page script (`javascript_tool`); no page needs to call it:
+
+   ```js
+   new Promise((r) => mx.data.action({ params: { actionname: "Module.ZZ_<TICKET>_Check" },
+     callback: () => r("ran"), error: (e) => r("refused: " + e.message) }))
+   ```
+
+   Read the message on the screen: that is the result. Anything it stored is test data: delete it too.
+6. **Delete every `ZZ_<TICKET>_` document as soon as the check has run**, pass or fail, and before anything is
+   committed. Then `git status --short` must show what it did in step 2 (the `.mpr` may be added: Studio Pro
+   writes it on every save), and `ped_find_document` must find nothing named `ZZ_<TICKET>_`.
+
+Tried on 11.12.6 on the throwaway app, sign-in on. A nanoflow can't be run this way; open a temporary page that calls it.

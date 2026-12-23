@@ -128,6 +128,11 @@ reviewers' own TIER lines are the check on those. The result notes "unit tests n
 report's `UNIT TESTS` line says the same. A session Josh
 drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
 
+**A temporary check** (something only the running app can show, with no screen or unit test for it) goes in
+documents of its own, never on an existing page, flow or menu, and is deleted as soon as it has run. Follow
+*A temporary check in the running app* in `studio-pro-authoring`, `reference/unit-tests.md`. The report says what it
+showed, that it is deleted, and that the change list is the same as before it.
+
 ## 3. The changed screens, as each affected role, beside the approved design
 
 For every page in the plan's documents list, and every page that shows data the change affects:

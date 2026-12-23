@@ -60,6 +60,8 @@ One entry per call that was genuinely open. A decision with no alternative is no
 - **Claude runs:** unit tests …; the changed screens as …, beside the approved design;
   for a theme change, the screens the style can reach (before and after pictures where the
   project allows running the app)
+- **Temporary check:** none | what only the running app can show, and its own flow (and page), `ZZ_<TICKET>_…`:
+  nothing added to an existing page, flow or menu; deleted before anything is committed
 - **Needs Josh:** …
 - **Demo** (recorded in the local app during QA, or in the deployed environment once
   deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge

@@ -3,8 +3,10 @@
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import http from "node:http";
+import os from "node:os";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 const require_ = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -184,7 +186,7 @@ test("review (SPB-032): retire switches create/delete off, needs a known-persist
   assert.equal(checkRules(rs, p.intent, after).ok, true);
   // non-persistent or unknown: Josh's steps, no calls
   for (const persistable of [false, null]) {
-    const q = buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: ["Name"], rights: "None" }, OLD, rules(), { persistable }));
+    const q = buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: ["Name"], rights: persistable === false ? "ReadWrite" : "None" }, OLD, rules(), { persistable }));
     assert.equal(q.calls.length, 0); assert.ok(q.studioProSteps.length > 0); assert.match(q.notes.join(" "), /NO RETIRE/);
   }
   // a retired rule with the same roles already exists: Josh's steps
@@ -197,7 +199,9 @@ test("review (SPB-032): retire switches create/delete off, needs a known-persist
   assert.equal(findRule(alone, { roles: ["Main.Consultant"] }).rule.index, 1);
   assert.equal(findRule(alone, { roles: ["Main.Consultant"], xpathHas: "false" }).rule.index, 1);
   // persistableOf: the read shapes seen on tt-proof
-  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization" } }), true);
+  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization" } }), null, "a read without its fields says nothing (SPB-275)");
+  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization", hasOwner: false } }), true);
+  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization", hasOwner: false, persistable: true } }), true);
   assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization", persistable: false } }), false);
   assert.equal(persistableOf({ generalization: { $Type: "DomainModels$Generalization", generalization: "System.FileDocument" } }), null);
 });
@@ -540,4 +544,81 @@ test("11.17: every change but remove-role is a script; the script addresses rule
   assert.equal(rr.error, undefined, rr.error);
   assert.equal(rr.calls.length, 0);
   assert.ok(rr.studioProSteps.length > 0);
+});
+
+// ---- an entity that is never stored (SPB-275) ----
+const HG = [{ member: "Main.Greeting.Text", kind: "attribute" }, { member: "Main.Greeting.Today", kind: "attribute" }];
+const greeting = (change, persistable, extra = {}) => buildPlan({ module: "Main", entity: "Greeting", entityIndex: 6, rules: [], caps: NEW, entityMembers: HG, persistable, change: { type: "new-rule", roles: ["User"], ...change }, ...extra });
+
+test("SPB-275: a new rule on an entity that is never stored takes no row constraint and leaves no member without access", () => {
+  const p = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false);
+  assert.equal(p.error, undefined, p.error);
+  const v = p.calls[0].args.operations[0].operation.value;
+  assert.equal(v.xPathConstraint, "");
+  assert.deepEqual(v.memberAccesses.map((m) => m.accessRights), ["ReadOnly", "ReadOnly"]);
+  assert.equal(v.defaultMemberAccessRights, "None"); assert.equal(v.allowCreate, false); assert.equal(v.allowDelete, false);
+  assert.equal(checkRules([], p.intent, [{ ...p.intent.rule, index: 0 }]).ok, true, "check confirms it");
+  assert.equal(greeting({ xpath: "", members: ["Text", "Today"], rights: "ReadOnly" }, false).error, undefined);
+  assert.match(greeting({ xpath: "[Text = 'a']", members: ["Text", "Today"], rights: "ReadOnly" }, false).error, /NEVER STORED[\s\S]*no row constraint[\s\S]*CE0006/);
+  assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false).error, /CE0073[\s\S]*missing Main\.Greeting\.Today\./);
+  assert.match(greeting({ members: ["Text", "Today"], rights: "None" }, false).error, /CE0073/);
+  assert.match(greeting({}, false).error, /missing Main\.Greeting\.Text, Main\.Greeting\.Today/);
+  const steps = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { caps: versionCaps("11.13.0") });
+  assert.ok(steps.studioProSteps.some((s) => /XPath: none/.test(s)), steps.studioProSteps.join("\n"));
+});
+
+test("SPB-275: a stored entity, or one the read doesn't tell, still needs a row constraint", () => {
+  for (const persistable of [true, null, undefined]) {
+    for (const xpath of [undefined, "", "  ", true]) assert.match(greeting({ xpath, members: ["Text", "Today"], rights: "ReadOnly" }, persistable).error, /needs --xpath/, String(persistable));
+    assert.equal(greeting({ xpath: "[Text = 'a']", members: ["Text"], rights: "ReadOnly" }, persistable).error, undefined);
+  }
+  assert.match(greeting({}, null).error, /treated as stored/);
+  assert.doesNotMatch(greeting({}, true).error, /treated as stored/);
+});
+
+test("SPB-275: changing a rule on an entity that is never stored: no row constraint, no member set to None", () => {
+  const rs = [{ index: 0, moduleRoles: ["Main.User"], xPathConstraint: "", allowCreate: false, allowDelete: false, defaultMemberAccessRights: "None", documentation: "", members: HG.map((m) => ({ ...m, accessRights: "ReadOnly" })) }];
+  const change = (c, persistable) => greeting(c, persistable, { rules: rs });
+  assert.match(change({ type: "xpath", xpath: "[Text = 'a']" }, false).error, /CE0006/);
+  assert.equal(change({ type: "xpath", xpath: "[Text = 'a']" }, true).error, undefined);
+  assert.match(change({ type: "member-rights", members: ["Text"], rights: "None" }, false).error, /CE0073/);
+  assert.equal(change({ type: "member-rights", members: ["Text"], rights: "ReadWrite" }, false).error, undefined);
+  // a constraint that got onto one can be cleared without an exception; on stored data that still needs one
+  const bad = [{ ...rs[0], xPathConstraint: "[Text = 'a']" }];
+  assert.equal(greeting({ type: "xpath", xpath: "" }, false, { rules: bad }).error, undefined);
+  assert.match(greeting({ type: "xpath", xpath: "" }, true, { rules: bad }).error, /HOUSE RULE/);
+});
+
+test("SPB-275: plan reads whether an entity is stored from its own generalization; the entity list doesn't say", async () => {
+  // the answers of Studio Pro 11.12.6: in the list a never-stored entity's generalization looks like a stored one's
+  const stored = { "/entities/0/generalization": false, "/entities/1/generalization": true, "/entities/2/generalization": null };
+  const attr = (e) => [{ $QualifiedName: `Main.${e}.Text`, $Type: "DomainModels$Attribute", name: "Text" }];
+  const at = (p) => p === "/entities" ? ["Greeting", "Kept", "Silent"].map((name) => ({ $Type: "DomainModels$Entity", $QualifiedName: `Main.${name}`, name, generalization: { $Type: "DomainModels$NoGeneralization" } }))
+    : p in stored ? { $Type: "DomainModels$NoGeneralization", ...(stored[p] === null ? {} : { hasOwner: false, persistable: stored[p] }) }
+    : /attributes$/.test(p) ? attr(["Greeting", "Kept", "Silent"][+p.split("/")[2]]) : [];
+  const server = http.createServer((req, res) => {
+    let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
+      const m = JSON.parse(body); res.setHeader("content-type", "application/json");
+      if (m.id === undefined) return res.end("");
+      const result = m.method === "tools/list" ? { tools: [{ name: "ped_read_document" }] }
+        : m.method === "tools/call" ? { content: [{ type: "text", text: JSON.stringify({ folderPath: "", results: m.params.arguments.paths.map((p) => ({ path: p, result: at(p) })) }) }] } : {};
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "localhost", r));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "mx-rules-"));
+  const plan = (entity, ...more) => new Promise((done) => {
+    const c = spawn(process.execPath, [SCRIPT, "plan", "--entity", `Main.${entity}`, "--role", "User", "--new-rule", "--member", "Text", "--rights", "ReadOnly", "--port", String(server.address().port), "--version", "11.12.6", "--out", path.join(dir, "s.json"), ...more], { cwd: dir });
+    let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); c.on("close", (code) => done({ code, out }));
+  });
+  try {
+    let r = await plan("Greeting");
+    assert.equal(r.code, 0, r.out); assert.match(r.out, /"xPathConstraint":""/);
+    r = await plan("Greeting", "--xpath", "[Text = 'a']");
+    assert.equal(r.code, 1); assert.match(r.out, /NEVER STORED/);
+    r = await plan("Kept");
+    assert.equal(r.code, 1); assert.match(r.out, /needs --xpath/); assert.doesNotMatch(r.out, /treated as stored/);
+    r = await plan("Silent");
+    assert.equal(r.code, 1); assert.match(r.out, /needs --xpath[\s\S]*treated as stored/);
+  } finally { server.close(); rmSync(dir, { recursive: true, force: true }); }
 });

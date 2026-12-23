@@ -84,7 +84,8 @@ defaults to `None`, but the constructor used when adding defaults it to `ReadWri
 - **Never `None` on a non-persistent entity's member.** Studio Pro rejects it as invalid (seen on
   11.15.0: `Core.PasswordChange`). Every listed member of a non-persistent entity is `ReadOnly`
   or `ReadWrite`; a member the role must not touch belongs on a different entity, or the role
-  gets no rule at all. Non-persistent rules carry no `xPathConstraint`.
+  gets no rule at all. Non-persistent rules carry no `xPathConstraint`. Studio Pro reports both (CE0073, CE0006)
+  only once project security is on, so a clean error check in an app with security off proves nothing here (11.12.6).
 - Values only flows set (paging, counts, status) are `ReadOnly` for the role, and a `DS_` flow
   that writes them runs with entity access off (`grid-tables.md`).
 - A cross association to a `System` entity keeps owner `Default` (`domain-model.md`).
@@ -134,6 +135,8 @@ no rule matches or several do (the helper exits 1 and lists them), ask Josh whic
 index at the time of the call, M = the member's index):
 
 - **New rule:** its own `add` on `/entities/N/accessRules` with the house-style value above
+  (on an entity that is never stored: `--new-rule` without `--xpath`, and `--member` naming every member; the helper
+  refuses a row constraint or a member without access there, and treats an entity it can't tell as stored)
   (`--new-rule` prints it, copying the member list from the entity's first rule; for an entity
   with no rules yet it builds the list from the entity's own attributes and the associations it
   owns, and refuses a specialization, whose inherited members you write by hand). **Known limits

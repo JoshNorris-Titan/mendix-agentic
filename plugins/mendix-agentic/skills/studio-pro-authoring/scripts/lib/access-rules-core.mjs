@@ -26,11 +26,13 @@ export function squash(s) {
 // Every other version is untested, so every change there is Josh's Studio Pro step (no call that may half-land).
 // security.md's per-version table says the same; test/access-rules.test.mjs compares the two.
 export const RETIRED_XPATH = "[false()]";
-// Persistent? From the entity read: NoGeneralization holds `persistable` (absent = the default, true). A
-// specialization inherits it from its parent, which this read doesn't show: null (unknown).
+// Persistent? From a read of the entity's own generalization: NoGeneralization holds `persistable`. A read that shows
+// none of its fields says nothing: null (the /entities list on 11.12.6 gives only its $Type, for stored and never-stored
+// entities alike, SPB-275), so access-rules.mjs reads /entities/N/generalization. Other fields there without
+// `persistable`: the default, true. A specialization inherits it from its parent, which this read doesn't show: null.
 export function persistableOf(entity) {
   const g = entity?.generalization;
-  if (g && typeof g === "object" && /NoGeneralization$/.test(String(g.$Type ?? ""))) return g.persistable !== false;
+  if (g && typeof g === "object" && /NoGeneralization$/.test(String(g.$Type ?? ""))) return typeof g.persistable === "boolean" ? g.persistable : Object.keys(g).some((k) => !k.startsWith("$")) ? true : null;
   if (!g || g === "") return entity?.persistable === false ? false : entity?.persistable === true ? true : null;
   return null;
 }
@@ -231,9 +233,16 @@ export function buildPlan(ctx) {
   const out = (o) => ({ notes, calls, fallback, studioProSteps, ...o });
   if (foreign.length) return out({ error: `FOREIGN ROLE: ${foreign.join(", ")} is not a ${module} role; an entity's rules only accept its own module's roles (SPB-015)` });
 
+  // an entity that is never stored (non-persistable): Mendix takes no row constraint (CE0006) and no member without
+  // access (CE0073) in its rules. Checked only once project security is on (seen on 11.12.6), so refused here (SPB-275)
+  const neverStored = ctx.persistable === false;
+  const NO_ROW_CONSTRAINT = `NEVER STORED: ${entityQ} isn't stored, so its rules take no row constraint (Mendix refuses one, CE0006); leave --xpath out`;
+
   if (change.type === "new-rule") {
     if (!roles.length) return out({ error: "--new-rule needs --role A[,B]" });
-    if (change.xpath == null || change.xpath === true || !squash(change.xpath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule has a row constraint)" });
+    const noXPath = change.xpath == null || !squash(change.xpath);
+    if (neverStored && !noXPath) return out({ error: NO_ROW_CONSTRAINT });
+    if (!neverStored && (change.xpath === true || noXPath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule on stored data has a row constraint)" + (ctx.persistable === true ? "" : `; ${entityQ} isn't known to be stored or never stored (a specialization, or the read didn't say), so it is treated as stored`) });
     let template = rules[0];
     if (!template) {
       if (ctx.generalizationUnknown) return out({ error: `UNKNOWN GENERALIZATION: ${entityQ} has no rule yet and its generalization field can't be read (${ctx.generalizationUnknown}); write the first rule by hand (security.md, rule 4)` });
@@ -247,8 +256,12 @@ export function buildPlan(ctx) {
     if (named.error) return out(named);
     const names = new Set(named.found.map((f) => f.name));
     if (names.size && !RIGHTS.includes(change.rights)) return out({ error: "--member needs --rights None|ReadOnly|ReadWrite" });
+    if (neverStored) {
+      const left = change.rights === "None" ? template.members.map((m) => m.member) : template.members.map((m) => m.member).filter((n) => !names.has(n));
+      if (left.length) return out({ error: `NEVER STORED: ${entityQ} isn't stored, and Mendix refuses a member with no access there (CE0073), so every member needs --rights ReadOnly or ReadWrite: missing ${left.join(", ")}. Name them all; when they differ, add the rule with ReadOnly, then widen one with --member <name> --rights ReadWrite. A member the role mustn't see belongs on another entity`, candidates: template.members.map((m) => m.member) });
+    }
     const rule = {
-      moduleRoles: roles, xPathConstraint: change.xpath, allowCreate: false, allowDelete: false,
+      moduleRoles: roles, xPathConstraint: neverStored ? "" : change.xpath, allowCreate: false, allowDelete: false,
       defaultMemberAccessRights: "None", documentation: change.documentation ?? "",
       members: template.members.map((m) => ({ member: m.member, kind: m.kind, accessRights: names.has(m.member) ? change.rights : "None" })),
     };
@@ -256,7 +269,7 @@ export function buildPlan(ctx) {
     if (template.members.some((m, i) => template.members.findIndex((x) => x.member === m.member) !== i)) notes.push(`NOTE: rule 0's member list has a duplicate entry; check the new rule's members after the write`);
     notes.push(`New rule: no create, no delete, default rights for new members None, ${rule.members.length} members (${names.size ? [...names].map((n) => `${n} ${change.rights}`).join(", ") + ", the rest None" : "all None"}).`);
     if (caps.call["new-rule"]) calls.push(call(base, { type: "add", value: ruleValue(rule) }));
-    else studioProSteps.push(`${STEPS_OPEN(module, entity)}, New`, `Module roles: ${roles.join(", ")}; XPath: ${change.xpath}; Allow creating new objects and Allow deleting existing objects off; Default rights for new members: None`,
+    else studioProSteps.push(`${STEPS_OPEN(module, entity)}, New`, `Module roles: ${roles.join(", ")}; XPath: ${neverStored ? "none (the entity isn't stored)" : change.xpath}; Allow creating new objects and Allow deleting existing objects off; Default rights for new members: None`,
       `Member grid: ${names.size ? [...names].map((n) => `${n.split(".").pop()} ${rightsWord(change.rights)}`).join(", ") + ", every other member None" : "every member None"}`, "OK, then save (Ctrl+S)");
     return out({ intent: { type: "new-rule", rule } });
   }
@@ -309,6 +322,7 @@ export function buildPlan(ctx) {
   switch (change.type) {
     case "member-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--rights must be None, ReadOnly or ReadWrite" });
+      if (neverStored && change.rights === "None") return out({ error: `NEVER STORED: ${entityQ} isn't stored, and Mendix refuses a member with no access there (CE0073); use ReadOnly or ReadWrite, or move the member to another entity` });
       const f = findMembers(r, change.members ?? [], entityQ);
       if (f.error) return out(f);
       const intent = { type: "member-rights", ruleKey: key, members: f.found.map((x) => x.name), rights: change.rights };
@@ -334,7 +348,8 @@ export function buildPlan(ctx) {
     }
     case "xpath": {
       if (change.xpath == null || change.xpath === true) return out({ error: "--xpath needs a value" });
-      if (!squash(change.xpath)) { const e = needException("an empty XPath (no row constraint)"); if (e) return e; }
+      if (neverStored && squash(change.xpath)) return out({ error: NO_ROW_CONSTRAINT });
+      if (!squash(change.xpath) && !neverStored) { const e = needException("an empty XPath (no row constraint)"); if (e) return e; }
       if (squash(change.xpath) === squash(RETIRED_XPATH)) return out({ error: `RESERVED XPATH: ${RETIRED_XPATH} marks a retired rule (SPB-032); to switch a rule off use --remove-rule` });
       const intent = { type: "xpath", ruleKey: key, xpath: change.xpath };
       const dup = keyClash(intent); if (dup) return dup;

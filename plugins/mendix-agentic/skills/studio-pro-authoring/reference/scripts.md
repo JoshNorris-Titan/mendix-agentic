@@ -441,7 +441,8 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
 - `access-rules.mjs plan --entity Mod.Entity --role Mod.Role [--xpath-is <exact> | --xpath-has <text> | --no-xpath] <change> [--out f.json]`
   and `access-rules.mjs check --snapshot f.json [--expect none]`: read-only helper for one access-rule change
   (SPB-016). Change is one of `--member A,B --rights X`, `--default-rights X`, `--xpath "<new>"`,
-  `--create true|false`, `--delete true|false`, `--add-role R`, `--remove-role R`, `--remove-rule`, or `--new-rule` (house style;
+  `--create true|false`, `--delete true|false`, `--add-role R`, `--remove-role R`, `--remove-rule`, or `--new-rule` (house style; on an entity that is never
+  stored, no `--xpath` and every member named, SPB-275;
   on an entity with no rule yet the member list comes from its own attributes and owned associations; a specialization is refused).
   `--default-rights` above None, `--create true`, `--delete true` and an empty `--xpath` are refused without `--exception "<reason>"`, which is echoed.
   On a first rule, `check` also reports members Studio Pro added that the plan did not send (UNEXPECTED); a generalization it cannot read is refused.
