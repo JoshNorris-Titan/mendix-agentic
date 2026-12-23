@@ -135,9 +135,10 @@ export function feedbackLines(x, { people = false, max = 600 } = {}) {
   return [`Feedback ${numberOf(x)}: sent ${day(x.submissionDate)}, status "${statusOf(x)}", priority ${oneLine(x.priority?.label, 20) || "none"}${clean(x.storyId) ? `, already on story ${oneLine(x.storyId, 40)}` : ""}`, ...sent.map((l) => `  | ${l}`)];
 }
 /** What the plain read prints: without who sent it. The skill's own list (feedbackLines) reads better. */
+const FIELDS = /^(?:uuid|storyId|status|priority|label|issueType|submissionDate)$/;   // Mendix's or the project's own words, not the sender's
 export function feedbackShown(answer) {
   const deep = (v, who, mail) => (typeof v === "string" ? noPeople(v, who, mail) : Array.isArray(v) ? v.map((x) => deep(x, who, mail))
-    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^submitter/i.test(k)).map(([k, x]) => [k, deep(x, who, mail)])) : v);
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^submitter/i.test(k)).map(([k, x]) => [k, FIELDS.test(k) ? deep(x, "no one's name") : deep(x, who, mail)])) : v);
   const one = (x) => deep(x, x?.submitterDisplayName, x?.submitterEmail);
   return Array.isArray(answer?.items) ? { ...deep({ ...answer, items: null }), items: answer.items.map(one) } : deep(answer);
 }

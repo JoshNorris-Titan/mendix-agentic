@@ -165,8 +165,8 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   const once = (k, f) => { if (!cache.has(k)) { const x = f(); cache.set(k, x); x.catch(() => cache.get(k) === x && cache.delete(k)); } return cache.get(k); };   // a failed look isn't kept
   // what the connection itself needs to know: the app's subdomain and its environments
   const cloudApp = () => once("app", () => send(request(ACTIONS["cloud-app"], { app: app.id }), "The app's hosting"));
-  /** The app's name in Mendix's cloud; null for a project without an app there. */
-  const appName = async () => { try { return (await cloudApp())?.name ?? null; } catch (e) { if (e.status === 400 || e.status === 404) return null; throw e; } };
+  /** The app's name in Mendix's cloud; null for a project without an app there, or when Josh may not see it. */
+  const appName = async () => { try { return (await cloudApp())?.name || null; } catch (e) { if ([400, 403, 404].includes(e.status)) return null; throw e; } };
   const environments = () => once("envs", async () => {
     const j = await send(request(ACTIONS.environments, { app: app.id }), "Environments");
     return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, production: isProduction(e), state: e.state, url: e.url, package: e.package }));

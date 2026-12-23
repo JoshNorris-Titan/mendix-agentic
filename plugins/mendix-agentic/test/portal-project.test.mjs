@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as P from "../lib/portal.mjs";
+import { ACTIONS } from "../lib/portal-actions.mjs";
 import { holdsYes, planned, said, shown, takeYes, words } from "../lib/portal-yes.mjs";
 import { main } from "../skills/portal-access/scripts/portal.mjs";
 import { readSettings } from "../lib/settings.mjs";
@@ -607,4 +608,9 @@ test("what is said when it is the technical contact, or someone who may then cha
 test("both skills say to run the long ones in the background", () => {
   assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "portal-project", "SKILL.md"), "utf8"), /`create` and `project-delete`.*in the background/);
   assert.match(fs.readFileSync(path.join(PLUGIN, "..", "mendix-starter", "skills", "new-mendix-project", "SKILL.md"), "utf8"), /in the background \(it can take many minutes\)/);
+});
+
+test("every change to the project itself gives its own name for the plan", () => {
+  const own = ["member-add", "member-remove", "member-role", "rights", "technical-contact", "create", "project-delete"];
+  assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].named), own);
 });

@@ -11,6 +11,7 @@ import * as P from "../lib/portal.mjs";
 import { ACTIONS } from "../lib/portal-actions.mjs";
 import { clean, extras, feedbackLines, noPeople, noSecrets, screenshotDir } from "../lib/portal-feedback.mjs";
 import { readSettings } from "../lib/settings.mjs";
+import { main as portalMain } from "../skills/portal-access/scripts/portal.mjs";
 import { main as look } from "../skills/feedback-and-stories/scripts/look.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -695,12 +696,15 @@ test("labels are compared in one spelling of their accents (g7)", async () => {
 });
 
 test("a project without an app in Mendix's cloud can use its board and feedback, and a plan names the project", async () => {
-  hook = (q, json) => /\/cloud4\/apps\/[^/]+$/.test(q.url) && (json({}, 404), true);
+  for (const code of [400, 403, 404]) { hook = (q, json) => /\/cloud4\/apps\/[^/]+$/.test(q.url) && (json({}, code), true);
   for (const [action, args] of [["story-create", { feedback: "none", title: "New" }], ["story-change", { story: "TEST-1", points: "5" }], ["task-create", { feedback: "none", story: "TEST-1", title: "New" }], ["epic-create", { feedback: "none", name: "New" }], ["feedback-status", { number: "102", status: "Closed" }]])
-    assert.equal((await plan(action, args)).where, APP, action);
+    assert.equal((await plan(action, args)).where, APP, `${action} ${code}`); }
   const r = await see(["feedback", "--to", path.join(root, "unhosted")]); assert.equal(r.code, 0, r.out); assert.match(r.out, /Feedback 102/);
   hook = (q, json) => /\/cloud4\/apps\/[^/]+$/.test(q.url) && (json({}, 500), true);
   await assert.rejects(plan("epic-create", { feedback: "none", name: "New" }), /answered 500/);   // not the same as having none
+  const s = await see(["feedback", "--to", path.join(root, "unknown")]); assert.equal(s.code, 0, s.out); assert.match(s.out, /Feedback 102/);   // a folder's name isn't worth the list
+  hook = (q, json) => /\/cloud4\/apps\/[^/]+$/.test(q.url) && (json({ name: "", subdomain: "myapp" }), true);
+  assert.equal((await plan("epic-create", { feedback: "none", name: "New" })).where, APP);
   hook = null;
   assert.equal((await plan("feedback-status", { number: "102", status: "Closed" })).where, "My: App");
 });
@@ -711,5 +715,11 @@ test("the plain read of feedback leaves out who sent it", async () => {
     assert.match(JSON.stringify(raw), /Sudlow/); assert.doesNotMatch(out, /sudlow|submitter|joe/i, name); assert.match(out, /Export fails for \(name\)/);
     assert.equal(ACTIONS[name].show(raw).items.length, raw.items.length); assert.equal(ACTIONS[name].show(raw).items[0].uuid, raw.items[0].uuid);
   }
+  const x = ACTIONS.feedback.show({ items: [{ uuid: "abed0000-dada-4000-8000-000000000000", storyId: "TEST-9", status: "New", priority: { label: "High" }, issueType: "Bug", subject: "Bug by Test High", submitterDisplayName: "New Test High Bug Dada" }] }).items[0];
+  assert.deepEqual([x.uuid, x.storyId, x.status, x.priority.label, x.issueType], ["abed0000-dada-4000-8000-000000000000", "TEST-9", "New", "High", "Bug"]); assert.doesNotMatch(x.subject, /High/);
+  const out = [], old = [console.log, process.env.CLAUDE_PROJECT_DIR, process.env.MENDIX_PAT];   // and through the command itself
+  console.log = (s = "") => out.push(s); process.env.CLAUDE_PROJECT_DIR = workspace(); process.env.MENDIX_PAT = TOKEN;
+  try { assert.equal(await portalMain(["read", "feedback"]), 0); } finally { console.log = old[0]; for (const [k, v] of [["CLAUDE_PROJECT_DIR", old[1]], ["MENDIX_PAT", old[2]]]) v === undefined ? delete process.env[k] : (process.env[k] = v); }
+  assert.match(out.join("\n"), /Export fails for \(name\)/); assert.doesNotMatch(out.join("\n"), /sudlow|submitter/i);
   assert.equal(ACTIONS.feedback.show(null), null); assert.deepEqual(ACTIONS.feedback.show({ note: "ask a@x.test" }), { note: "ask (e-mail)" });
 });
