@@ -1,4 +1,4 @@
-# The clicks of a Marketplace module update in Studio Pro 11.17+, for marketplace.mjs (SPB-191), which does the checks
+# The clicks of a Marketplace module update in Studio Pro 11.17.0, for marketplace.mjs (SPB-191), which does the checks
 # around them; not meant to be run on its own. There is no other route: 11.17.0's own command-line update fails, and the
 # connection treats Marketplace modules as read-only.
 #   -Do start    App > Tools > Module Overview > the module > Update > From file, both packages, and its two questions

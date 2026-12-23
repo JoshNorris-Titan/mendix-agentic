@@ -217,13 +217,16 @@ for (const d of res.moved) console.log(`MOVED       ${d.text} (information only)
 if (!res.changed.length && !res.unexpected.length && !res.missing.length) console.log("no differences");
 // the error check: a write can be accepted and still break the entity (another module's roles, "Entity access is
 // out of date"), so check fails unless it is clean
-const shape = errorCheckShape(snap.studioProVersion) ?? "filters";
+// a version with no row: the connection's own tool list says script or not, then filters is tried before documents
+let shape = errorCheckShape(snap.studioProVersion);
+if (!shape) { try { shape = (await mcp.kind()) === "script" ? "script" : "filters"; } catch { shape = "filters"; } }
 let checkText;
 if (shape === "script") {
   // 11.17: the module's domain model, by type and exact name (a prefix: Mod also covers Mod2, which only adds checks)
   try { checkText = (await mcp.script(`(check-errors :type DomainModels$DomainModel :document ${snap.module})`))[0]; } catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
 } else try {
-  checkText = await mcp.call("ped_check_errors", errorCheckArgs(shape, snap.module));
+  // a refused argument comes back as an answer or as an error, by version
+  try { checkText = await mcp.call("ped_check_errors", errorCheckArgs(shape, snap.module)); } catch (e) { if (shape !== "filters") throw e; checkText = e.message; }
   if (shape === "filters" && !errorCheckClean(checkText) && /filters|documents|invalid|required/i.test(checkText) && !/Check ID/i.test(checkText)) checkText = await mcp.call("ped_check_errors", errorCheckArgs("documents", snap.module));
 } catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
 const clean = shape === "script" ? /^\s*No problems found/.test(String(checkText ?? "")) : errorCheckClean(checkText);

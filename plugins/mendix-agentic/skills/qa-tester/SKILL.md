@@ -185,8 +185,8 @@ With no arguments it reads every theme SCSS file git says has changed in the che
 the file at the last commit; `--scss <file>` names files, `--json` gives the result as data. It
 follows changed variables, custom properties and mixins to the rules that use them, and finds the
 pages that carry the classes those rules need, from the model on disk (a page carries its own
-classes and its snippets' and layout's). On a Studio Pro older than 11.15 the model on disk is
-the last save: for a page written over the connection since then, read it with `pg_read_page`
+classes and its snippets' and layout's). Where writes aren't known to save themselves
+(11.12.2, and any version the suite isn't proven on) the model on disk is the last save: for a page written over the connection since then, read it with `pg_read_page`
 (read-only) and check its classes yourself, as the script's NOTE says. Quote its lines:
 
 - `PAGE` lines are the screens to look at.

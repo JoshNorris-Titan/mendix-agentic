@@ -1,5 +1,5 @@
-// Claude's own commit and push over Studio Pro's connection (its vc_commit and vc_push handlers), on Studio Pro 11.17
-// and later (SPB-153). The handler hook (hooks/guard-handlers.mjs) runs checkBefore() before each call and denies it on
+// Claude's own commit and push over Studio Pro's connection (its vc_commit and vc_push handlers), on a Studio Pro
+// it is proven on (SPB-153). The handler hook (hooks/guard-handlers.mjs) runs checkBefore() before each call and denies it on
 // a refusal; hooks/after-vc.mjs runs checkAfter() once Studio Pro has answered and tells Claude what really happened.
 // These are vc.mjs's checks for a commit and a push, minus what only its Studio Pro window needed:
 //   * the message: there, not starting with a dash, no word the project's outward.forbid bans

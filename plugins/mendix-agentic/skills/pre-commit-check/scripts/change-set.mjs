@@ -2,8 +2,8 @@
 // The change set read from the checkout on disk: every model document changed since a commit, by
 // name, with its module, folder, kind and whether it was added, modified or deleted, plus the other files.
 // Read-only. It is the change list on a Studio Pro older than 11.15, where /version-control/changes.json
-// doesn't exist, and a cross-check on 11.15. It reads the LAST SAVE: on 11.12 a change made over the
-// connection reaches disk only when Studio Pro saves (the suite saves it: autonomous/scripts/save-app.ps1).
+// doesn't exist, and a cross-check on 11.15. It reads the LAST SAVE: where writes don't save themselves
+// (11.12.2; unknown on a version not in lib/studio-pro-versions.mjs) a change made over the connection reaches disk only when Studio Pro saves (the suite saves it: autonomous/scripts/save-app.ps1).
 //
 //   node change-set.mjs [--checkout <dir>] [--base <commit>] [--json]
 //

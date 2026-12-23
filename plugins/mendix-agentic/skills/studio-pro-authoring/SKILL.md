@@ -46,10 +46,10 @@ current record is `reference/tested-limits.md`.
   access rules*: `access-rules.mjs plan` before the write, `access-rules.mjs check` (exit 0) after,
   and Josh's Studio Pro steps where the version refuses.
 - **After the last write to a document, check it:** `ped_check_errors` on that document. The
-  argument depends on the version: on **11.15.x**, `filters.documentNamePrefix` set to the
-  document's qualified name (the module name for a domain model); on **11.12.x**, which refuses
+  argument depends on the version: on **11.15.0**, `filters.documentNamePrefix` set to the
+  document's qualified name (the module name for a domain model); on **11.12.2 and 11.12.6**, which refuse
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
-  name answers `Could not find`, which is not a pass); on **11.17.x**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
+  name answers `Could not find`, which is not a pass); on **11.17.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
   tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
   `mx check` through `scripts/mx-check.mjs`), are in
   `reference/expressions-and-errors.md` (QA's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
@@ -72,7 +72,7 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.12.6, 11.15 and 11.17.** Every connection write is on disk at once; there
+- **Writes save themselves on 11.12.6, 11.15.0 and 11.17.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
   each write. `/version-control/changes.json` lists what is changed but uncommitted. 
 - **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in

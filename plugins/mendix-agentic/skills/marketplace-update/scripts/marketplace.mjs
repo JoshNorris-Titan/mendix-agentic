@@ -5,7 +5,7 @@
 //   list [--json] [--for <version>]    (--for: judged for that Studio Pro, not the app's own) every Marketplace module: installed, newest that works here, behind or not. Reads only.
 //   plan <Module> [--to <version>]     what an update would change, and what the project changed inside it. Reads only
 //                                      (downloads the two packages to a cache); update needs it.
-//   update <Module> [--keep a,b]       Studio Pro 11.17+, open on the app, nothing uncommitted. Updates, resolves the
+//   update <Module> [--keep a,b]       a Studio Pro it is proven on (11.17.0), open on the app, nothing uncommitted. Updates, resolves the
 //                                      conflicts, repairs doubled roles, gives user roles back what they lost, checks.
 //                                      --keep: documents both sides changed that stay as the project has them; every
 //                                      such document must be in --keep or --take.
@@ -243,6 +243,7 @@ async function update(name, opts) {
     return carryOn(ws, s);
   }
   if (!s || s.step !== "planned" || s.module.toLowerCase() !== String(name || "").toLowerCase()) throw new Stop(`run plan ${name || "<Module>"} first, and update once Josh has approved it`);
+  if (!C.canUpdate(ws.version)) throw new Stop(`updating a module with its changes kept is proven only on Studio Pro ${C.UPDATE_ON}; this app is on ${ws.version}`); // a plan from an older suite
   if (!s.ourUnits) throw new Stop("the plan was made by an older version of this command; run plan again");
   if (git(ws, "rev-parse", "HEAD") !== s.head) throw new Stop("the app has new commits since the plan; run plan again");
   if (git(ws, "status", "--porcelain")) throw new Stop("the checkout has uncommitted changes; commit them first");

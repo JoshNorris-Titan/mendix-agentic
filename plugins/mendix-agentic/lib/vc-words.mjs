@@ -1,6 +1,6 @@
 // Reading Josh's words for version control: his latest typed message in a session's transcript, whether it asks for a
 // commit, push, pull, switch or new branch, how a combine should go, and a branch it names as where a step goes.
-// Shared by hooks/guard-vc.mjs (vc.mjs) and hooks/guard-handlers.mjs (Studio Pro's own commit and push, 11.17 on).
+// Shared by hooks/guard-vc.mjs (vc.mjs) and hooks/guard-handlers.mjs (Studio Pro's own commit and push).
 import fs from "node:fs";
 import crypto from "node:crypto";
 

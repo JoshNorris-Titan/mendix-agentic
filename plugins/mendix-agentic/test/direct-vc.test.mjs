@@ -1,4 +1,4 @@
-// SPB-153: on Studio Pro 11.17 and later Claude calls vc_commit and vc_push itself, after lib/direct-vc.mjs's checks
+// SPB-153: where it is proven (11.17.0) Claude calls vc_commit and vc_push itself, after lib/direct-vc.mjs's checks
 // (hooks/guard-handlers.mjs), and hooks/after-vc.mjs says afterwards what git shows. Each test builds a workspace with
 // a Mendix checkout and a bare "server" under the OS temp folder.
 import { test } from "node:test";
@@ -197,7 +197,7 @@ test("guard-handlers: 11.15, 11.12 and no version stay on vc.mjs", () => {
     try {
       const r = run("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" }), w.env);
       assert.equal(r.permissionDecision, "deny", String(v));
-      assert.match(r.permissionDecisionReason, /only on Studio Pro 11\.17 and later.*vc\.mjs/);
+      assert.match(r.permissionDecisionReason, /only on a Studio Pro it is proven on \(11\.17\.0\).*vc\.mjs/);
     } finally { w.done(); }
   }
 });

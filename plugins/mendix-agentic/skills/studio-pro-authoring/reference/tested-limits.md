@@ -18,7 +18,7 @@ local bare remote (bring `refs/notes/mx_metadata` across too, or Studio Pro's fe
 written with scripts sent to `lisp_run_script`; the language is the connection's resource
 `mendix://studio-pro/system-prompt` (read it before the first script of a session). `lib/lisp.mjs` is the suite's
 reader of those scripts and their answers; the suite picks the kind of connection from `studioProVersion`
-(`connectionKind` in `hooks/lib.mjs`: 11.17 is `script`, 11.12/11.15 `documents`).
+(`lib/studio-pro-versions.mjs`: 11.17.0 is `script`; 11.12.2, 11.12.6 and 11.15.0 `documents`; else its tool list).
 
 | Command | Does |
 |---|---|

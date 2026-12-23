@@ -28,9 +28,9 @@ Sources, in order:
    written. It sees Josh's own edits too. On 11.15 it is a cross-check of 2; on 11.12 it is the
    change list.
 
-On 11.15 and 11.17 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
-model. Say so once. **On a Studio Pro older than 11.15 (11.12), a write stays in Studio Pro until
-it is saved.** Save it yourself before reading 3, with `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>` (never ask
+On 11.12.6, 11.15.0 and 11.17.0 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
+model. Say so once. **On 11.12.2, and on any version the suite isn't proven on, a write may stay in Studio Pro
+until it is saved.** Save it yourself before reading 3, with `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>` (never ask
 Josh). If the save can't be confirmed, report the change list (and every check that reads disk) as
 **NOT RUN: save not confirmed**, never as empty. A `SAVED` time earlier than this session's last
 write means the save hasn't happened.

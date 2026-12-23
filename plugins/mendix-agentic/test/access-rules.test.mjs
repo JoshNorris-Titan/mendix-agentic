@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import http from "node:http";
 import os from "node:os";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 const require_ = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -675,4 +675,39 @@ test("SPB-275: an 11.17 read tells a never-stored entity from a stored one", asy
   const answer = `(read-result (DomainModels$DomainModel M) (DomainModel (id "a") ((Entity (id "b") "Npe" ${g("false")}) (Entity (id "c") "Kept" ${g("true")}))))\n(element-shapes ((signature DomainModels$DomainModel (entities)) (signature DomainModels$Entity (name generalization)) (signature DomainModels$NoGeneralization (hasChangedDate hasCreatedDate hasOwner hasChangedBy persistable))))`;
   const dm = await readDocument({ kind: async () => "script", script: async () => [answer] }, "DomainModels$DomainModel", "M", { depth: 5 });
   assert.deepEqual(dm.entities.map((e) => persistableOf(e)), [false, true], JSON.stringify(dm));
+});
+
+test("SPB-254: check on a version with no row asks the connection which error check it takes", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "mx-rules-"));
+  const serve = (script, asError) => new Promise((done) => {
+    const checks = [];
+    const server = http.createServer((req, res) => {
+      let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
+        const m = JSON.parse(body); res.setHeader("content-type", "application/json");
+        if (m.id === undefined) return res.end("");
+        const a = m.params?.arguments ?? {}, name = m.params?.name;
+        const say = (text, isError = false) => ({ content: [{ type: "text", text }], isError });
+        let result = {};
+        if (m.method === "tools/list") result = { tools: [{ name: script ? "lisp_run_script" : "ped_check_errors" }] };
+        else if (name === "ped_read_document") result = say(JSON.stringify({ folderPath: "", results: a.paths.map((p) => ({ path: p, result: p === "/entities" ? [{ $Type: "DomainModels$Entity", $QualifiedName: "Main.A", name: "A", accessRules: [] }] : [] })) }));
+        else if (name === "ped_check_errors") { checks.push(Object.keys(a)[0]); result = a.documents ? say("No errors found.") : say("Input validation error: 'documents' is a required property", asError); }
+        else if (name === "lisp_run_script" && /check-errors/.test(a.script)) { checks.push("script"); result = say("No problems found."); }
+        else result = say("()");
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+      });
+    });
+    server.listen(0, "localhost", () => done({ server, checks, port: server.address().port }));
+  });
+  const check = (port, v) => new Promise((done) => {
+    const f = path.join(dir, "s.json");
+    writeFileSync(f, JSON.stringify({ module: "Main", entity: "A", studioProVersion: v, port, rules: [], intent: { type: "none" } }));
+    const c = spawn(process.execPath, [SCRIPT, "check", "--snapshot", f, "--port", String(port)], { cwd: dir });
+    let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); c.on("close", () => done(out));
+  });
+  try {
+    for (const [v, script, asError, want] of [["11.12.7", false, true, ["filters", "documents"]], ["11.12.7", false, false, ["filters", "documents"]], ["11.17.1", true, false, ["script"]]]) {
+      const s = await serve(script, asError);
+      try { const out = await check(s.port, v); assert.match(out, /ERROR CHECK clean/, out); assert.deepEqual(s.checks, want, v); } finally { s.server.close(); }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

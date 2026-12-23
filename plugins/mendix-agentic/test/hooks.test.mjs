@@ -169,7 +169,7 @@ test("error gate: the block gives the error-check call in the project's version'
     };
     const docs = '{"documents":[{"documentType":"DomainModels$DomainModel","documentName":"Main"},{"documentType":"Microflows$Microflow","documentName":"Main.ACT_Save"}]}';
     let r = block("11.12.6");
-    assert.ok(r.includes(`11.12.x) it takes a documents list and has no filters: ped_check_errors ${docs}`), r);
+    assert.ok(r.includes(`Studio Pro it takes a documents list and has no filters: ped_check_errors ${docs}`), r);
     assert.doesNotMatch(r, /documentNamePrefix/);
     r = block("11.15.0");
     assert.ok(r.includes('ped_check_errors {"filters":{"documentNamePrefix":"Main"}}, then {"filters":{"documentNamePrefix":"Main.ACT_Save"}}'), r);

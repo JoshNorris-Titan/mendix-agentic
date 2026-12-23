@@ -76,6 +76,10 @@ const DECIDES = [
   [/\b(?:maj|major|min|minor|patch)\w*\s*(?:[=!<>]==?|[<>])\s*1[0-9]\b/i, "a version's parts compared"],
   [/\[\d\]\)?\s*(?:===?|[<>]=?)\s*1[1-9]\b/, "a version's parts compared"],
   [/\[\s*1[1-3]\s*,\s*\d+\s*(?:,\s*\d+\s*)?\]/, "a version as numbers"],
+  [/^\s*["'`](?:11\.\d+|1[23]\.\d+\.\d+)(?:\.\d+)*["'`]\s*(?:,|:|\{|\]|$)/, "a version kept outside the table"],
+  [/`1[1-3]\.\d+(?:\.\d+)*`/, "a version in a comparison"],
+  [/\bswitch\b.*["']1[1-3]\.\d+/, "a version in a comparison"],
+  [/\b(?:maj|major|min|minor|patch)\s*===?\s*\d+\b|\.(?:major|minor|build)\s+-(?:eq|ne|lt|gt|le|ge)\s+\d+/i, "a version's parts compared"],
   [/\[version\]\s*["']1[1-3]\./i, "a version in a comparison"],
 ];
 export const decisions = (text, ps = false) => text.split(/\r?\n/).flatMap((line, i) => {
@@ -96,8 +100,9 @@ function* live(dir) {
 test("the check sees the ways the suite used to decide by version", () => {
   for (const bad of [
     'if (maj === 11 && min === 17) return "script";', 'if (/^11\\.12\\./.test(v)) {', 'const X = ["11.12.6", "11.15.0"];', 'export const FROM = "11.17.0";',
-    'const MIN = [11, 17];', 'if (release === "11.12.2" && x)', 'compareVersions(v, "11.12.6") >= 0', 'new Set(["11.12.2"])', 'Number(vm[2]) >= 17',
+    'const MIN = [11, 17];', 'if (release === "11.12.2" && x)', 'compareVersions(v, "11.12.6") >= 0', 'new Set(["11.12.2"])', 'Number(vm[2]) >= 17', '  "11.17.0",', '  "11.17.0": {', 'if (`11.17.0` === v)', 'minor === 6',
   ]) assert.equal(decisions(bad).length, 1, bad);
+  for (const bad of ["switch ($v) { '11.17.0' { 1 } }", "if ($v.Minor -ge 17) {"]) assert.equal(decisions(bad, true).length, 1, bad);
   assert.equal(decisions("if ($v -eq '11.15.0') {", true).length, 1);
   for (const fine of ['// on 11.12.6 it does', 'say("needs Studio Pro 11.16 or newer");', '`on 11.12.x it refuses`', "a.length > 11"]) assert.deepEqual(decisions(fine), [], fine);
 });

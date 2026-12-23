@@ -20,6 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
+import { fact } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { writesSaveThemselves } from "../../plugins/mendix-agentic/hooks/lib.mjs";
 import { themesourceDir } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { loadApps, planToken } from "./apps.mjs";
@@ -197,14 +198,15 @@ const all = {
 };
 // 11.12.2's connection can't set a retrieve's range, so mf-build refuses one there (SPB-134): prove the refusal, then
 // send the flow without the range
-if (version === "11.12.2") {
+const noRange = fact(version, "retrieveRange") === false;
+if (noRange) {
   const r = mfBuild(all);
-  const ok = r.status === 2 && /CAN'T BUILD on 11\.12\.2: the retrieve into \$Items has a range/.test(r.stdout) && !fs.existsSync(r.dir);
+  const ok = r.status === 2 && /CAN'T BUILD on [\d.]+: the retrieve into \$Items has a range/.test(r.stdout) && !fs.existsSync(r.dir);
   rec.rangeRefused = { status: r.status, stdout: r.stdout };
   log("SPB-134: on 11.12.2 mf-build refuses ZZ056_All's ranged retrieve, nothing written", { ok, note: r.stdout.split("\n")[0] });
   delete all.steps.find((s) => s.range).range;
 }
-flows.push({ spec: all, kinds: `every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, ${version === "11.12.2" ? "no range on 11.12.2" : "range"}, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return` });
+flows.push({ spec: all, kinds: `every step kind: var, create, change (refresh), commit (with and without events), retrieve (xpath, ${noRange ? "no range there" : "range"}, two sorts; first; by association), count, log (level, two arguments), call with out, set, queued call (fixed retry), report, assert, split ending in an end, split merging, delete; Integer and Object parameters; Boolean return` });
 
 const sent = {};
 for (const f of flows) sent[f.spec.name] = await send(f.spec, f.kinds);
