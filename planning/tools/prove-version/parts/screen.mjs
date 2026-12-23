@@ -64,7 +64,13 @@ export const running = {
 };
 
 // vc.mjs runs only on a pass from the guard hook, as in a session: ask the hook first, with the command as Claude would send it
+// Where it says nothing was done and to run it again (a menu that didn't open, seen once on 11.17.0), it is run once more, as
+// a session would, and the answer says so.
 export function vc(s, step, message) {
+  const r = vcOnce(s, step, message); if (r.status === 0 || !/Nothing was committed: .*run the commit again/.test(r.out)) return r;
+  const again = vcOnce(s, step, message); return { ...again, out: `${again.out}\n(the first try did nothing: ${r.out.match(/REFUSED: [^\n]*/)?.[0]})` };
+}
+function vcOnce(s, step, message) {
   const suite = s.vcSuite(), VC = path.join(suite, "skills/version-control/scripts/vc.mjs");
   const command = `cd "${s.ws}" && node "${VC}" ${step}${message ? ` -m "${message}"` : ""}`;
   const g = s.node(path.join(suite, "hooks/guard-vc.mjs"), [], { input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "prove-version", tool_name: "Bash", tool_input: { command }, cwd: s.ws }) });
