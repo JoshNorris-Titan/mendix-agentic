@@ -12,8 +12,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { appSwitch, day, errorCode, final, is, no, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
-import { givenReal, howNow, inRepository, notFree } from "./portal-backups.mjs";
-import { bare } from "./portal-hide.mjs";
+import { givenReal, inRepository, notFree } from "./portal-backups.mjs";
+import { RANDOM, SECRET_NAME, bare, mayBeSecret } from "./portal-hide.mjs";
 export const VALUE = /^[^\0]{0,20000}$/, FILE = /^[^\r\n"<>|?*]{1,400}$/, NAME = /^[\w.\-*:]{1,200}$/, YES = /^yes$/, YES_NO = /^(yes|no)$/;
 export const TAG = /^\S(?:[^\r\n]{0,98}\S)?$/, HOOK = /^[\w -]{1,100}$/, HOOK_NAME = /^\w[\w ]{0,99}$/, EVENTS = /^[a-z][\w.-]*(?:,[a-z][\w.-]*)*$/i;
 export const HOOK_ARGS = { name: { pattern: HOOK_NAME }, url: { pattern: /^\S{1,2000}$/ }, "url-from": { pattern: FILE }, events: { pattern: EVENTS }, active: { pattern: YES_NO }, "secret-from": { pattern: FILE }, "headers-from": { pattern: FILE } };
@@ -32,29 +32,45 @@ const end = (ok, ...l) => ({ ok, line: l.filter(Boolean).join("\n") });
 const wording = (t, what, text) => { const bad = t.forbidden(text); if (bad.length) no(`${what} has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project doesn't allow in the Portal. Word it differently.`); };
 
 // ---- values that may be a secret ----
-const SECRET_NAME = /secret|pass|pwd|token|key|credential|auth|connection|cert|private|salt|sign|login|\bpin\b/i;
-const RANDOM = /(?=[^\s.]*\d)(?=[^\s.]*[A-Za-z])[\w+/=~-]{20,}|[\w+/=~-]{40,}/;
 const text = (v) => (v === null || v === undefined ? "" : String(v));
-const mayBeSecret = (name, v, more) => text(v) !== "" && (more || SECRET_NAME.test(name) || RANDOM.test(text(v)) || bare(text(v)) !== text(v));
+// at most the host of an address, Mendix's own included; nothing of anything else
+function hostOf(s) {
+  let u; try { u = new URL(s); } catch { return "(hidden)"; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || /\s/.test(s) || RANDOM.test(u.host)) return "(hidden)";
+  return u.pathname === "/" && !u.search && !u.hash ? u.origin : `${u.origin}/(hidden)`;
+}
 function show(name, v, more = false) {
   const s = text(v);
   if (s === "") return "(blank)";
   if (!mayBeSecret(name, s, more)) return s.length > 300 ? `${JSON.stringify(s.slice(0, 300))}... (${s.length} characters)` : JSON.stringify(s);
-  return !more && !SECRET_NAME.test(name) && /^https?:\/\/[^\s@]+$/i.test(s) ? bare(s) : "(hidden)";   // an address keeps its host
+  return more || SECRET_NAME.test(name) ? "(hidden)" : hostOf(s);
 }
 // slow on purpose: a plan is on disk, and a short password's plain fingerprint can be guessed
 const mark = (name, v) => crypto.scryptSync(text(v), `portal:${name}`, 12).toString("hex");
 // Mendix can mask a constant in the Portal; whether a token then reads stars isn't documented. Sending those back would replace the real value.
-const masked = (v) => /^[*•●]{3,}$/.test(text(v));
+// Some services mask only a part ("****1234"), and one that shows nothing at all may be hiding a value.
+const masked = (v) => /^[*•●]{3}|[*•●]{3}$/.test(text(v).trim());
+const UTF8 = new TextDecoder("utf-8", { fatal: true });   // and it leaves a byte order mark out
+function readText(what, file) {
+  const b = fs.readFileSync(file); let s = null;
+  try { s = UTF8.decode(b); } catch { /* said below */ }
+  if (s === null || s.includes("\0")) no(`${what} isn't saved as UTF-8, so its letters could come out wrong. In Notepad: File, Save as, and pick "UTF-8" under Encoding.`);
+  return s;
+}
 function readFrom(what, file) {
   const full = path.resolve(file), repo = inRepository(path.dirname(full));
   if (repo) no(`the file for ${what} is inside a repository (${repo}), where it could be committed. Keep it outside, for example in the Windows user folder.`);
   let s;
-  try { if (fs.statSync(full).size > 100000) no(`the file for ${what} is too big for a value.`); s = fs.readFileSync(full, "utf8"); } catch (e) { if (e.refuse) throw e; no(`the file for ${what} couldn't be read (${e.code}).`); }
-  s = s.replace(/^\uFEFF/, "").replace(/\r?\n$/, "");
+  try { if (fs.statSync(full).size > 100000) no(`the file for ${what} is too big for a value.`); s = readText(`the file for ${what}`, full); } catch (e) { if (e.refuse) throw e; no(`the file for ${what} couldn't be read (${e.code}).`); }
+  s = s.replace(/\r?\n$/, "");
   if (!s.trim()) no(`the file for ${what} is empty.`);
   return s;
 }
+
+// ---- real people's data in an environment that isn't Production, as far as changes.jsonl knows ----
+const REAL = "it can start scheduled jobs on real people's data";
+const realData = (t, env) => (env.isProduction !== true ? givenReal(t, env.id, new Date().toISOString()) : null);
+const realSays = (name, f) => `${name} was given REAL PEOPLE'S DATA from Production on ${day(f.given)}, and its scheduled jobs could reach real people`;
 
 // ---- settings ----
 const KINDS = { constant: ["Constants", "Constant"], event: ["ScheduledEvents", "Scheduled event"], setting: ["CustomSettings", "Custom runtime setting"] };
@@ -64,7 +80,7 @@ function asked(v) {
   if (v.changes !== undefined) {
     if (one.length || v.value !== undefined || v["value-from"] || v.remove) no("give either --changes with a file, or one setting; not both.");
     let j;
-    try { j = JSON.parse(fs.readFileSync(v.changes, "utf8").replace(/^\uFEFF/, "")); } catch (e) { no(`the file with the changes ${e.code ? `couldn't be read (${e.code})` : "isn't JSON"}.`); }   // never the parser's words: they quote the file
+    try { j = JSON.parse(readText("the file with the changes", v.changes)); } catch (e) { if (e.refuse) throw e; no(`the file with the changes ${e.code ? `couldn't be read (${e.code})` : "isn't JSON"}.`); }   // never the parser's words: they quote the file
     if (!Array.isArray(j) || !j.length || j.length > 100) no("the file with the changes has to hold a list of 1 to 100 changes.");
     return j.map((x) => {
       if (x && typeof x === "object" && ("variable" in x || "environmentVariable" in x)) no(ASIDE);
@@ -119,16 +135,17 @@ export async function prepareSettings(t, v, env, production) {
     const waits = item?.DeployedValue !== undefined && text(item.DeployedValue) !== text(item.Value);
     changes.push({ kind: a.kind, name: a.name, word, hidden, was: item ? s(item.Value) : null, will: a.remove ? null : s(value), runs: waits ? s(item.DeployedValue) : null,
       deletes: a.remove || (value === "" && text(item?.Value) !== ""), prints: hidden || Math.max(text(item?.Value).length, text(value).length) > 300 ? [mark(a.name, item?.Value), mark(a.name, value)] : null });
-    raw.push({ kind: a.kind, name: a.name, value: a.remove ? null : value, secret: hidden && mayBeSecret(a.name, value, secret) });
+    raw.push({ kind: a.kind, name: a.name, value: a.remove ? null : value, secret: hidden && mayBeSecret(a.name, value, secret), hidden });
     if (a.remove) next[list] = next[list].filter((x) => x !== item); else if (item) item.Value = value; else next[list].push({ Name: a.name, Value: value });
   }
   if (!changes.length) no(`${already.join(", ")} already ${already.length === 1 ? "has that value" : "have those values"} in ${env.name}, so there is nothing to change.`);
   const mine = new Set(raw.map((c) => `${c.kind} ${c.name}`)), others = [...every(now).keys()].filter((k) => !mine.has(k));
-  const stars = Object.values(KINDS).flatMap(([list]) => (next[list] ?? []).filter((x) => masked(x.Value)).map((x) => x.Name));
-  if (stars.length) no(`Mendix shows only stars for ${stars.join(", ")}. All settings are sent back together, so that would replace the real value. Change this in the Portal.`);
+  const unseen = Object.entries(KINDS).flatMap(([kind, [list]]) => (next[list] ?? []).filter((x) => !mine.has(`${kind} ${x.Name}`) && (x.Value === null || x.Value === undefined || masked(x.Value))).map((x) => x.Name));
+  if (unseen.length) no(`Mendix doesn't show the whole value of ${unseen.join(", ")} (nothing at all, or stars). All settings are sent back together, so that could replace the real value. Change this in the Portal.`);
+  const given = changes.some((c) => c.kind === "event" && c.will === "on") ? realData(t, env) : null;
   const of = (k) => others.filter((x) => x.startsWith(`${k} `)).length;
-  const facts = { args, production, state: String(env.state).toLowerCase(), changes, already, others: { constants: of("constant"), events: of("event"), settings: of("setting") },
-    yes: changes.some((c) => c.deletes) ? "it deletes a setting's value" : null };
+  const facts = { args, production, state: String(env.state).toLowerCase(), changes, already, given, others: { constants: of("constant"), events: of("event"), settings: of("setting") },
+    yes: [changes.some((c) => c.deletes) && "it deletes a setting's value", given && REAL].filter(Boolean).join(", and ") || null };
   kept.set(facts, { now, next, raw });
   return facts;
 }
@@ -136,6 +153,7 @@ export const settingsSays = (v, f) => [
   ...f.changes.map((c) => `${c.word} ${c.name}: ${c.will === null ? `REMOVED (it was ${c.was})` : `${c.was ?? "not there yet"} -> ${c.will}`}${c.runs ? ` (the app still runs with ${c.runs})` : ""}`),
   ...(f.changes.some((c) => c.kind === "setting" && c.was === null) ? ["Mendix's docs don't say whether a new custom runtime setting can be added this way; it is looked at afterwards"] : []),
   ...(f.changes.some((c) => c.hidden) ? ["A hidden value isn't shown or kept anywhere here. Going back means giving the old one again"] : []),
+  ...(f.given ? [`${realSays(v.env, f)}. A scheduled event that is on works on it from the next start`] : []),
   ...(f.already.length ? [`Already so, and left alone: ${f.already.join(", ")}`] : []),
   `Everything else stays as it is (${count(f.others.constants, "constant")}, ${count(f.others.events, "scheduled event")}, ${count(f.others.settings, "custom runtime setting")}). Mendix gets the whole list back with only this changed, and all of it is read again afterwards`,
   f.state === "running" ? "It needs a restart to take effect. This doesn't restart the app" : "It takes effect at the next start. This doesn't start the app",
@@ -199,32 +217,35 @@ function registerLines(reg, env, raw) {
     if (!row) { out.push(`${c.name} has no line; add one with ${cell === null ? "its value" : `\`${cell}\``} under ${env}`); continue; }
     const old = row.of(env) ?? "", word = /^(set|blank|default)$/i.test(old), means = is(old, "default") ? model ?? "" : is(old, "blank") ? "" : old;
     if (event ? is(old, "on") === (cell === "on") : is(old, "set") ? c.value !== "" : is(means, c.value.trim()) && (!secret || c.value === "")) continue;
-    out.push(`line ${row.line}, ${c.name} under ${env}: ${!event && !word && mayBeSecret(c.name, old, secret) ? "it holds a value that may be a secret" : `it says \`${old}\``}; make it ${cell === null ? "the new value (it has a | or a line break in it, which the table can't hold as it is)" : `\`${cell}\``}`);
+    out.push(`line ${row.line}, ${c.name} under ${env}: ${!event && !word && mayBeSecret(c.name, old, secret || c.hidden) ? "it holds a value that may be a secret" : `it says \`${old}\``}; make it ${cell === null ? "the new value (it has a | or a line break in it, which the table can't hold as it is)" : `\`${cell}\``}`);
   }
   return out.length ? [`The environment register (${REGISTER}) no longer matches:`, ...out.map((l) => `- ${l}`)] : [`The environment register (${REGISTER}) already says this.`];
 }
 
 // ---- start, stop, restart ----
-const START_FOR = { start: ["stopped"], stop: ["running"], restart: ["running"] };
+// Two of Mendix's services say how an app is, and the list of environments can be behind. The environment itself decides; both are told.
 const prepareSwitch = (what) => async (t, v, env, production) => {
   await notFree(t, "it goes to sleep and wakes up by itself.");
-  const state = String(env.state).toLowerCase();
-  if (!START_FOR[what].includes(state)) no(`${env.name} is "${env.state}" now, so it can't be ${what === "stop" ? "stopped" : `${what}ed`}.`);
-  const runs = state === "running" ? (await t.part("status", {})).ModelVersion ?? null : null, given = what === "start" && env.isProduction !== true ? givenReal(t, env.id, new Date().toISOString()) : null;
+  const s = await t.part("status", {}), state = String(s.Status).toLowerCase(), listed = String(env.state).toLowerCase();
+  if (state !== (what === "start" ? "stopped" : "running") || !["running", "stopped"].includes(listed)) no(`${env.name} is "${["running", "stopped"].includes(listed) ? s.Status : env.state}" now, so it can't be ${what === "stop" ? "stopped" : `${what}ed`}.`);
+  const runs = state === "running" ? s.ModelVersion ?? null : null, given = what === "stop" ? null : realData(t, env);
   return { production, state, runs, build: env.package?.modelVersion ?? null, given, ...(what === "stop" ? { waiting: [], custom: [] } : await waitingSettings(t, env)),
-    yes: given ? "it starts scheduled jobs on real people's data" : null };
+    yes: given ? REAL : null };
 };
 export const prepareStart = prepareSwitch("start"), prepareStop = prepareSwitch("stop"), prepareRestart = prepareSwitch("restart");
 const copied = (f) => (f.runs && f.build && !is(f.runs, f.build) ? [`Build ${f.build} was copied there but isn't running yet (${f.runs} is). This makes it live`] : []);
 export const startSays = (v, f, name = v.env) => [
   `Start the app in ${name}, on the build that is there (${f.build ?? "unknown"})`,
-  ...(f.given ? [`${name} was given REAL PEOPLE'S DATA from Production on ${day(f.given)}. Starting it also starts its scheduled jobs, and those could reach real people`] : ["Its scheduled jobs start too"]),
+  ...(f.given ? [`${realSays(name, f)}. Starting it starts them too`] : ["Its scheduled jobs start too"]),
   "Starting changes the database to fit the build",
   ...settingsSay(f),
 ];
 export const stopSays = (v, f, name = v.env) => [`Stop the app in ${name} (it runs ${f.runs ?? f.build ?? "an unknown build"})`, "It is offline until it is started again: people working in it are signed out, and its scheduled jobs don't run", "Nothing in its data changes"];
-export const restartSays = (v, f, name = v.env) => [`Stop and start the app in ${name}`, "It is offline for a few minutes, and people working in it are signed out", ...copied(f), "Starting changes the database to fit the build", ...settingsSay(f)];
+export const restartSays = (v, f, name = v.env) => [`Stop and start the app in ${name}`, "It is offline for a few minutes, and people working in it are signed out", ...(f.given ? [`${realSays(name, f)}. The restart starts them again`] : []), ...copied(f), "Starting changes the database to fit the build", ...settingsSay(f)];
 const look = async (t) => { const [e, s] = [await t.env(), await t.part("status", {})]; return { v4: e.state, up: is(s.Status, "Running"), down: is(s.Status, "Stopped"), build: s.ModelVersion, url: e.url, status: s }; };
+const seenNow = async (t, name) => {
+  try { const x = await look(t); return `${name} itself says "${x.status.Status}", and the list of environments says "${x.v4}".${x.down ? ` To start it: plan app-start --env "${name}".` : ""}`; } catch { return `${name} couldn't be looked at: look before doing anything else.`; }
+};
 async function fromLog(t, began) {
   try { const l = await t.log(began); return l.length ? `From the log:\n${l.map((x) => `  ${x}`).join("\n")}` : "The log shows no error lines for this start (yet)."; } catch (x) { return `The log couldn't be read, so whether it shows errors isn't known: ${x.message}.`; }
 }
@@ -232,8 +253,9 @@ const runSwitch = (what) => async (t, v, env, f) => {
   const name = env.name, sw = appSwitch(t); let at = "stopping", began = null;
   try {
     if (what !== "start") {
-      await sw.stop();
-      await t.step("See that it is stopped", () => until(t, 5, "Seeing that it is stopped", async () => { const x = await look(t); return x.down && is(x.v4, "stopped") ? true : undefined; }));
+      await sw.stop();   // the environment itself said it stopped
+      at = "stopped";
+      if (what === "stop") await t.step("See that it is stopped", () => until(t, 5, "Seeing that it is stopped", async () => { const x = await look(t); return x.down && is(x.v4, "stopped") ? true : undefined; }));
       if (what === "stop") return end(true, `${name} is stopped.${lostNote(sw.lost)} To start it: plan app-start --env "${name}".`);
     }
     at = "starting"; began = Date.now();
@@ -242,8 +264,8 @@ const runSwitch = (what) => async (t, v, env, f) => {
     return end(true, `${name} is running ${x.build ?? "again"}${x.url ? `: ${x.url}` : ""}.`);
   } catch (e) {
     const log = began ? await fromLog(t, began) : null;
-    const out = [`${e.message}.${lostNote(sw.lost)}`, at === "stopping" ? `The app wasn't seen to stop${what === "restart" ? ", so starting it wasn't tried" : ""}. Nothing was sent twice.` : what === "restart" ? "It was stopped, and starting it was tried once." : "Starting it was tried once.",
-      ...(log && !log.startsWith("From the log") ? [log] : []), await howNow(t, name)];
+    const out = [`${e.message}.${lostNote(sw.lost)}`, at === "stopped" ? "The app did stop, but Mendix's list doesn't show it yet. Nothing was sent twice." : at === "stopping" ? `The app wasn't seen to stop${what === "restart" ? ", so starting it wasn't tried" : ""}. Nothing was sent twice.` : what === "restart" ? "It was stopped, and starting it was tried once." : "Starting it was tried once.",
+      ...(log && !log.startsWith("From the log") ? [log] : []), await seenNow(t, name)];
     return { ...end(false, ...out, log?.startsWith("From the log") && log), record: end(false, ...out).line };   // the log lines are shown, not kept
   }
 };
@@ -262,19 +284,21 @@ export async function prepareScale(t, v, env, production) {
   if (next.memory < 1024 || next.memory > 32768) no("the memory per instance is 1024 to 32768 MB.");
   if (now?.total && next.instances * next.memory > now.total) no(`that is ${next.instances * next.memory} MB in all, and the plan has ${now.total}.`);
   if (now && now.instances === next.instances && now.memory === next.memory) no(`${env.name} already has ${sized(now)}.`);
-  return { args: { instances: String(next.instances), memory: String(next.memory) }, production, now, next, runs: s.ModelVersion ?? null, build: env.package?.modelVersion ?? null, ...(await waitingSettings(t, env)) };
+  const given = realData(t, env);
+  return { given, yes: given ? REAL : null, args: { instances: String(next.instances), memory: String(next.memory) }, production, now, next, runs: s.ModelVersion ?? null, build: env.package?.modelVersion ?? null, ...(await waitingSettings(t, env)) };
 }
 export const scaleSays = (v, f, name = v.env) => [
   `Scale ${name} to ${sized(f.next)} (${f.next.instances * f.next.memory} MB in all)`,
   f.now ? `Now: ${sized(f.now)}` : "How it is scaled now isn't shown to a token: look in the Portal first (Environments, Details, General), so it can be put back",
   "Mendix restarts the app for this: it is offline for a moment, and people working in it may be signed out",
+  ...(f.given ? [`${realSays(name, f)}. The restart starts them again`] : []),
   ...(f.next.instances > 1 && !(f.now?.instances > 1) ? ["With more than one instance, anything the app keeps in memory isn't shared between them"] : []),
   ...copied(f), ...settingsSay(f),
 ];
 export async function runScale(t, v, env, f) {
   const name = env.name; let lost = null, answer = null, last = null; const began = Date.now();
   try { await t.step("Scale", async () => { try { answer = sizeOf(await t.part("scale-write", v)); } catch (e) { if (!unsure(e)) throw e; lost = e.message; } }); }
-  catch (e) { return end(false, `${e.message}.`, `Mendix refused it, so nothing was changed. ${await howNow(t, name)}`); }
+  catch (e) { return end(false, `${e.message}.`, `Mendix refused it, so nothing was changed. ${await seenNow(t, name)}`); }
   const right = (s) => s && s.instances === f.next.instances && s.memory === f.next.memory;
   try {
     let quiet = 0;   // the restart may come a moment after the answer
@@ -284,7 +308,7 @@ export async function runScale(t, v, env, f) {
       return quiet >= 3 ? true : undefined;
     }));
   } catch (e) {
-    const log = await fromLog(t, began), out = [`${e.message}.${lostNote(lost)}`, last ? `Mendix shows ${sized(last)}.` : "How it is scaled now isn't known.", "Nothing was sent twice.", await howNow(t, name)];
+    const log = await fromLog(t, began), out = [`${e.message}.${lostNote(lost)}`, last ? `Mendix shows ${sized(last)}.` : "How it is scaled now isn't known.", "Nothing was sent twice.", await seenNow(t, name)];
     return { ...end(false, ...out, log), record: end(false, ...out).line };
   }
   const back = f.now ? ` Before it was ${sized(f.now)}.` : "";
@@ -296,8 +320,12 @@ export async function runScale(t, v, env, f) {
 // ---- tags ----
 // a list of texts, or of { Tag }, or one { Tag }: Mendix's docs show the last, a real environment gives a list
 async function tagsOf(t, env) {
-  const j = await t.read("tags", {}, env.name), l = (Array.isArray(j) ? j : Array.isArray(j?.Tags) ? j.Tags : j && "Tag" in j ? [j] : Object.keys(j ?? { x: 1 }).length ? [null] : []).map((x) => (typeof x === "string" ? x : x?.Tag));
-  if (l.some((x) => typeof x !== "string")) throw final("Mendix's list of tags has a shape this doesn't know");
+  let j;
+  // 204 is "no content", which a sign-in or error page never is; any other empty answer can't be told from one, so it stays an error
+  try { j = await t.read("tags", {}, env.name); } catch (e) { if (e.odd && e.status === 204) return []; throw e; }
+  if (j && !Array.isArray(j) && Object.keys(j).join() === "Tag" && j.Tag === null) return [];   // the documented answer, with no tag in it
+  const l = (Array.isArray(j) ? j : Array.isArray(j?.Tags) ? j.Tags : j && "Tag" in j ? [j] : Object.keys(j ?? { x: 1 }).length ? [null] : []).map((x) => (typeof x === "string" ? x : x?.Tag));
+  if (l.some((x) => typeof x !== "string")) throw final("Mendix's list of tags has a shape this doesn't know, so it can't be told which tags are there");
   return [...new Set(l.filter(Boolean))].sort();
 }
 const tagList = (l) => (l.length ? l.map((x) => `"${bare(x)}"`).join(", ") : "none");
@@ -309,7 +337,8 @@ const prepareTag = (add) => async (t, v, env, production) => {
   return { production, tags };
 };
 export const prepareTagSet = prepareTag(true), prepareTagRemove = prepareTag(false);
-const tagSays = (first, last) => (v, f) => [first(v), `The other tags stay: ${tagList(f.tags.filter((x) => x !== v.tag))}. Mendix's docs don't say whether ${last}, so they are looked at afterwards`, "The app keeps running"];
+const TAG_RESTART = "Mendix's docs say a changed tag takes effect only after a restart";
+const tagSays = (first, last) => (v, f) => [first(v), `The other tags stay: ${tagList(f.tags.filter((x) => x !== v.tag))}. Mendix's docs don't say whether ${last}, so they are looked at afterwards`, `The app keeps running. ${TAG_RESTART}, and this doesn't restart it`];
 export const tagSetSays = tagSays((v) => `Put the tag "${v.tag}" on ${v.env}`, "a new tag replaces the old ones");
 export const tagRemoveSays = tagSays((v) => `Take the tag "${bare(v.tag)}" off ${v.env}`, "this takes only the one");
 const runTag = (add) => async (t, v, env, f) => {
@@ -320,7 +349,7 @@ const runTag = (add) => async (t, v, env, f) => {
     await t.step("Check", () => until(t, 2, "The check", async () => { now = await tagsOf(t, env); return now.includes(v.tag) === add ? true : undefined; }));
   } catch (e) { return end(false, `${e.message}.${lostNote(lost)} ${now ? `The tags of ${env.name} are: ${tagList(now)}.` : "The tags couldn't be read again."} It wasn't sent twice.`); }
   const gone = want.filter((x) => !now.includes(x));
-  return end(!gone.length, `The tags of ${env.name} are now: ${tagList(now)}.${lostNote(lost)}`, gone.length && `OTHER TAGS ARE GONE: ${tagList(gone)}. Mendix took them away with this. Tell Josh; each can be set again.`);
+  return end(!gone.length, `The tags of ${env.name} are now: ${tagList(now)}.${lostNote(lost)}`, gone.length && `OTHER TAGS ARE GONE: ${tagList(gone)}. Mendix took them away with this. Tell Josh; each can be set again.`, `${TAG_RESTART}; the app wasn't restarted (plan app-restart --env "${env.name}").`);
 };
 export const runTagSet = runTag(true), runTagRemove = runTag(false);
 
@@ -341,6 +370,7 @@ async function webhooksOf(t) {
 const onOff = (w) => (w.isActive === false ? "off" : "on");
 const eventsOf = (s) => [...new Set(s.split(","))].sort();
 const headersOf = (l) => (l ?? []).map((h) => ({ key: String(h.key), value: text(h.value) })).sort((a, b) => a.key.localeCompare(b.key));
+const hasAuth = (l) => headersOf(l).some((h) => is(h.key, "authorization"));
 const keys = (l) => (l.length ? l.map((h) => h.key).join(", ") : "none");
 // what counts as the same webhook; validationSecret and header values are compared here, in memory, and never shown
 const shape = (w) => ({ name: w.name, url: w.url, events: [...(w.eventTypes ?? [])].sort().join(","), active: w.isActive !== false, secret: text(w.validationSecret), headers: JSON.stringify(headersOf(w.headers).map((h) => ({ ...h, key: h.key.toLowerCase() }))) });
@@ -354,7 +384,7 @@ function given(t, v) {
     const url = v["url-from"] ? readFrom("the webhook's address", v["url-from"]).trim() : v.url;
     let u; try { u = new URL(url); } catch { no("the webhook's address isn't a web address."); }
     if (u.protocol !== "https:") no("the webhook's address has to start with https://, since commit messages and names go to it.");
-    if (!v["url-from"] && mayBeSecret("address", url)) no("a webhook's address can be its secret, so one with more than a host in it is only taken from a text file (--url-from \"<file>\").");
+    if (!v["url-from"] && hostOf(url).includes("(hidden)")) no("a webhook's address can be its secret, so one with more than a host in it is only taken from a text file (--url-from \"<file>\").");
     wording(t, "the webhook's address", url); out.url = url;
   }
   if (v.events) out.eventTypes = eventsOf(v.events);
@@ -371,7 +401,9 @@ function given(t, v) {
   }
   return out;
 }
-const address = (url) => show("address", url);
+// a webhook's address can be its secret, on Mendix's own hosts too, so only its host is ever shown
+const address = (url) => (url ? hostOf(url) : "(blank)");
+export const hideAddresses = (j) => (Array.isArray(j?.webhooks) ? { ...j, webhooks: j.webhooks.map((w) => ({ ...w, url: address(w.url) })) } : j);
 const paths = (v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /-from$/.test(k) ? path.resolve(x) : x]));
 const hidden = (w) => mark("webhook", JSON.stringify([w.url, text(w.validationSecret), headersOf(w.headers)]));
 async function findHook(t, which) {
@@ -425,14 +457,14 @@ export async function prepareHookChange(t, v0) {
     events: `Sent at: ${[...now.eventTypes ?? []].sort().join(", ") || "nothing"} -> ${next.eventTypes.join(", ")}`, active: `It is ${onOff(now)} -> ${onOff(next)}`, secret: "Validation secret: (hidden) -> (hidden), another one. What receives the messages needs the new one too",
     headers: `Its own headers: ${keys(headersOf(now.headers))} -> ${keys(headersOf(next.headers))} (values hidden)` };
   const facts = { args: v, yes: FOR_ALL, name: now.name, lines: off.map((k) => lines[k]), stays: Object.keys(PARTS).filter((k) => !off.includes(k)).map((k) => PARTS[k]),
-    auth: !!set.headers || headersOf(now.headers).some((h) => is(h.key, "authorization")), prints: [hidden(now), hidden(next)] };
+    auth: hasAuth(next.headers) ? "kept" : hasAuth(now.headers) ? "goes" : "unseen", prints: [hidden(now), hidden(next)] };
   kept.set(facts, next);
   return facts;
 }
 export const hookChangeSays = (v, f) => [
   `Change the webhook "${f.name}" (${v.webhook})`, ...f.lines,
   ...(f.stays.length ? [`The rest stays: ${f.stays.join(", ")}. It is read again afterwards`] : []),
-  ...(f.auth ? [] : ["Mendix shows no Authorization header for it, and says the Portal hides one. If it has one, this may lose it, and looking afterwards can't show that: check first, and give it with --headers-from"]),
+  ...(f.auth === "kept" ? [] : f.auth === "goes" ? ["It loses its Authorization header, since the new headers have none. What receives the messages may then refuse them"] : ["Mendix shows no Authorization header for it, and says the Portal hides one. If it has one, this may lose it, and looking afterwards can't show that: check first, and give it with --headers-from"]),
 ];
 export async function runHookChange(t, v, env, f) {
   const next = kept.get(f), id = v.webhook; let lost = null, off = null;

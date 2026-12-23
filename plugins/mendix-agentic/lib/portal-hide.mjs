@@ -10,3 +10,8 @@ export const bare = (v) => (typeof v === "string" ? v.replace(/(\w:\/\/)[^\s/@]*
   .replace(/\b(Bearer|Basic|MxToken)\s+[\w.~+/=-]{4,}/gi, "$1 (hidden)")
   .replace(NAMED, "$1(hidden)") : v);
 export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, HIDE.test(k) && v !== null && v !== "" ? "(hidden)" : hide(v)])) : bare(x));
+// Whether a setting's value may be a secret: by its name, by how it looks, or because someone said so (`more`). The one test for
+// changing settings (lib/portal-environment.mjs) and for reading them (release-runbook's cloud-read.mjs).
+export const SECRET_NAME = /secret|pass|pwd|token|key|credential|auth|connection|cert|private|salt|sign|login|\bpin\b/i;
+export const RANDOM = /(?=[^\s.]*\d)(?=[^\s.]*[A-Za-z])[\w+/=~-]{20,}|[\w+/=~-]{40,}/;
+export const mayBeSecret = (name, value, more = false) => { const s = value === null || value === undefined ? "" : String(value); return s !== "" && (!!more || SECRET_NAME.test(name) || RANDOM.test(s) || bare(s) !== s); };

@@ -23,6 +23,7 @@ import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authorin
 import { ACTIONS } from "../../../lib/portal-actions.mjs";
 import { Refused, isProduction, journal, open } from "../../../lib/portal.mjs";
 import { hide } from "../../../lib/portal-hide.mjs";
+import { hideAddresses } from "../../../lib/portal-environment.mjs";
 import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
 
 const say = (s = "") => console.log(s);
@@ -133,7 +134,7 @@ export { hide };
 const gitEmail = (dir) => { try { return execFileSync("git", ["-C", dir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
 
 export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
-  const { opts, rest } = parseArgs(argv, ["json", "from-setting", "setting"]);
+  const { opts, rest } = parseArgs(argv, ["json", ...(argv[0] === "token" ? ["from-setting", "setting"] : [])]);
   const [cmd, first] = rest;
   try {
     if (cmd === "token") return token(rest[1], rest[2], opts);
@@ -167,7 +168,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
       else { printAccess(name, r); if (!portal.app.mayChange) say("This checkout isn't linked to the app's own repository, so the app can be looked at but not changed."); }
       return r.rows.some((x) => x.kind === "works") ? 0 : 1;
     }
-    if (cmd === "read") { say(JSON.stringify(hide(await portal.read(first, given, env)), null, 2)); return 0; }
+    if (cmd === "read") { const j = await portal.read(first, given, env); say(JSON.stringify(hide(first === "webhooks" ? hideAddresses(j) : j), null, 2)); return 0; }
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
       say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));

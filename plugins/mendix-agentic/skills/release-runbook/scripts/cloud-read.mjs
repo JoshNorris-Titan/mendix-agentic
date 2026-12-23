@@ -28,13 +28,13 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { projectSettings } from "../../../lib/settings.mjs";
 import { createClient, findProjectId } from "../../../lib/mendix-cloud.mjs";
+import { mayBeSecret } from "../../../lib/portal-hide.mjs";
 
 // MENDIX_CLOUD_V4 / MENDIX_CLOUD_V1 point the client at a local stand-in for tests; anything not on
 // this machine is refused.
 let client;
 try { client = createClient(); } catch (e) { process.stderr.write(e.message + "\n"); process.exit(1); }
 const V4 = client.v4, V1 = client.v1;
-const SECRET_NAME = /key|secret|password|passwd|pwd|token|credential|clientsecret/i;
 const DOC_PATHS = ["/rest-doc/", "/odata-doc/", "/ws-doc/", "/api-doc/"];
 
 // ---------- arguments ----------
@@ -99,13 +99,14 @@ async function settings(envName, secretNames = new Set()) {
   const sub = (await app()).subdomain;
   if (!sub) throw new Error("The app has no subdomain in the Deploy API; v1 settings cannot be read.");
   const raw = await apiGet(`${V1}/apps/${encodeURIComponent(sub)}/environments/${encodeURIComponent(envName)}/settings`);
-  const mask = (c) => secretNames.has(c.Name) || SECRET_NAME.test(c.Name);
+  const mask = (c) => secretNames.has(c.Name) || mayBeSecret(c.Name, c.Value) || mayBeSecret(c.Name, c.DeployedValue);
+  const withRaw = (o, raw) => Object.defineProperty(o, "raw", { value: raw });   // to compare with; never printed
   return {
     constants: (raw.Constants || []).map((c) => mask(c)
-      ? { name: c.Name, type: c.DataType, secret: true, value: c.Value ? "(set)" : "(blank)", deployed: c.DeployedValue ? "(set)" : "(blank)", pendingRestart: c.Value !== c.DeployedValue }
+      ? withRaw({ name: c.Name, type: c.DataType, secret: true, value: c.Value ? "(set)" : "(blank)", deployed: c.DeployedValue ? "(set)" : "(blank)", pendingRestart: c.Value !== c.DeployedValue }, c.Value)
       : { name: c.Name, type: c.DataType, value: c.Value, deployed: c.DeployedValue, pendingRestart: c.Value !== c.DeployedValue }),
     scheduledEvents: (raw.ScheduledEvents || []).map((s) => ({ name: s.Name, value: s.Value, deployed: s.DeployedValue, pendingRestart: s.Value !== s.DeployedValue })),
-    customSettings: (raw.CustomSettings || []).map((s) => ({ name: s.Name, value: SECRET_NAME.test(s.Name) ? "(masked)" : s.Value })),
+    customSettings: (raw.CustomSettings || []).map((s) => ({ name: s.Name, value: mayBeSecret(s.Name, s.Value) ? "(masked)" : s.Value })),
   };
 }
 
@@ -155,12 +156,14 @@ async function checkEnvironment(env, reg) {
     if (!c) { findings.push({ kind: "constant-not-in-portal", name: row.Constant, want: row[env.name], note: "Not deployed to this environment yet; set it in the Portal after the deploy that introduces it." }); continue; }
     byName.delete(row.Constant);
     if (c.pendingRestart) findings.push({ kind: "constant-pending-restart", name: c.name, note: "Portal value differs from the running value; it applies at the next restart." });
-    if (c.secret || want === "set") {
+    if (secretNames.has(row.Constant)) {
       if (want === "set" && c.value !== "(set)") findings.push({ kind: "secret-blank", name: c.name });
       continue;
     }
     const expected = want === "default" ? norm(row["Model default"]) : want === "blank" ? "" : want;
-    if (norm(c.value) !== expected) findings.push({ kind: "constant-differs", name: c.name, register: row[env.name], portal: c.value });
+    // one that only looks like a secret is still compared, without showing either side
+    const cell = !/^(default|blank)$/.test(want) && (c.secret || mayBeSecret(c.name, row[env.name])) && want ? "(hidden)" : row[env.name];
+    if (norm(c.secret ? c.raw : c.value) !== expected) findings.push({ kind: "constant-differs", name: c.name, register: cell, portal: c.value });
   }
   for (const c of byName.values()) findings.push({ kind: "constant-no-row", name: c.name, portal: c.secret ? c.value : c.value });
   const evByName = new Map(s.scheduledEvents.map((e) => [e.name, e]));

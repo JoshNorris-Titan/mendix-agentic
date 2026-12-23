@@ -23,6 +23,7 @@ its `run` command, on its own; a restart, a start, a stop and a scaling **in the
 - **What is there:** `<portal> read settings --env <Environment>` gives the names, with every value hidden; the plan shows the old and new value of what changes.
 - **Several at once** go in one file, so they are one change:
   `[{"constant": "Core.Limit", "value": "7"}, {"constant": "Core.Key", "valueFrom": "C:/Users/.../key.txt"}, {"event": "Core.SE_Mail", "value": "on"}, {"setting": "X", "remove": true}]`
+- **Save such a file as UTF-8** (Notepad: Save as, Encoding, UTF-8); another kind is refused.
 - **A secret never goes in the chat, a command or that file.** Josh saves it in a text file with nothing else in it, outside every repository; give its path with `--value-from`
   (or `valueFrom`). Don't open the file. Anything Josh calls a secret goes this way, also when the name doesn't show it. Afterwards tell him the file is still there and that he can delete it.
 - **Restart:** a change takes effect at the next restart. Say so, and ask whether to restart; never do it by yourself.
@@ -46,7 +47,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/release-runbook/scripts/cloud-read.mjs" check
 
 `<portal> plan app-start --env <Environment>`, `app-stop`, `app-restart`. Tell Josh what else a start brings: waiting settings, and a build that was copied but isn't running yet.
 
-An environment that was given Production's data and left stopped (`cloud-backups`) asks for a typed yes before it starts, because its scheduled jobs could reach real people. Suggest turning those events off first.
+An environment that was given Production's data (`cloud-backups`) asks for a typed yes before anything that can start its scheduled jobs: a start, a restart, a scaling, and turning an event on. They could reach real people. Suggest turning those events off first.
 
 When it doesn't start, tell him it is down, then why, with the log lines it printed. Don't try again by yourself.
 
@@ -58,6 +59,7 @@ look it up in the Portal first. `NOT CONFIRMED` can mean only that a token can't
 ## Tags
 
 `<portal> read tags --env <Environment>`, then `<portal> plan tag-set --env <Environment> --tag "<tag>"` or `tag-remove`. Everyone in the Portal sees a tag: keep it neutral and don't name the tooling.
+Mendix's docs say a changed tag takes effect only after a restart: say so, and ask before restarting.
 
 ## Webhooks
 
