@@ -3,16 +3,16 @@
 
 # Backlog
 
-_275 tickets, 24 open._
+_276 tickets, 24 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 19 |
+| backlog | 20 |
 | in-progress | 3 |
-| in-review | 2 |
-| done | 213 |
+| in-review | 1 |
+| done | 214 |
 | cancelled | 38 |
 
 ## Now
@@ -22,7 +22,6 @@ _275 tickets, 24 open._
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
-| [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | in-review | P2 | L |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | in-review | P1 | M |
 
 ## Ready to pick up
@@ -141,12 +140,12 @@ _backlog · 0/9 done_
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 0/9 done_
+_backlog · 1/10 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
-| [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | in-review | P2 | L |
+| [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | backlog | P2 | L |
 | [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | backlog | P2 | M |
 | [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | backlog | P2 | M |
@@ -154,6 +153,7 @@ _backlog · 0/9 done_
 | [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | backlog | P3 | M |
 | [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | backlog | P3 | S |
 | [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | backlog | P3 | S |
+| [SPB-277](SPB-277-delete-the-readable-mendix-pat-setting-once-ever.md) | Delete the readable MENDIX_PAT setting once every project is on 3.1.0 | chore | backlog | P2 | S |
 
 ### No epic
 
@@ -612,5 +612,6 @@ _backlog · 0/9 done_
 | [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | done | P2 | L |
 | [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | done | P2 | M |
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | done | P2 | M |
+| [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |

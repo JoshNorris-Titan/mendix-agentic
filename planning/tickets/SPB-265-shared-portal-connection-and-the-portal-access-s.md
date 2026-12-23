@@ -2,7 +2,7 @@
 id: SPB-265
 title: Shared Portal connection and the portal-access skill
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-263
 estimate: L
@@ -28,7 +28,7 @@ Approved by Josh on the Project Manager's page, 2026-12-22 (`planning/reviews/sp
 - [x] Every Production change, anything that destroys data and any change to people's access waits for his yes to exactly what was shown; changed details or a used yes ask again
 - [x] Work that runs without him can only look
 - [x] Logs, release notes, deployment summaries and the cloud check still work as they do now, also in projects that haven't updated
-- [ ] Ships as suite 3.1.0 with tests, a changelog entry and updated docs
+- [x] Ships as suite 3.1.0 with tests, a changelog entry and updated docs
 
 ## Notes
 
