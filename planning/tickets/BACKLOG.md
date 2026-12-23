@@ -10,7 +10,8 @@ _276 tickets, 23 open._
 | Status | Count |
 | --- | --- |
 | backlog | 19 |
-| in-progress | 4 |
+| in-progress | 3 |
+| in-review | 1 |
 | done | 215 |
 | cancelled | 38 |
 
@@ -19,7 +20,7 @@ _276 tickets, 23 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
-| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | in-progress | P2 | L |
+| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | in-review | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
 
@@ -127,7 +128,7 @@ _backlog · 0/9 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | in-progress | P2 | L |
+| [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | in-review | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | in-progress | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | backlog | P2 | L |
 | [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | backlog | P2 | L |
