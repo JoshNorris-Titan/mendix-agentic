@@ -9,8 +9,8 @@ _275 tickets, 24 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 20 |
-| in-progress | 3 |
+| backlog | 19 |
+| in-progress | 4 |
 | in-review | 1 |
 | done | 213 |
 | cancelled | 38 |
