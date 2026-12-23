@@ -27,3 +27,13 @@ the same, but its internal ids had all changed, so it showed as changed in the c
 ## Notes
 
 - How such a page is opened without touching navigation (a page URL, for one) has to be settled first.
+- **How it is opened (settled 2026-12-22, throwaway, 11.12.6): not by its own address.** A page made over the connection with its `url` set
+  was built into the app with the right roles, but `/p/<url>` answered "The page you requested was not found", with sign-in off and,
+  signed in as the demo user, with it on. Why wasn't found out. What works: a temporary flow, run from the signed-in browser with
+  `mx.data.action`. It needs no page; when the check needs a screen, a second temporary flow opens the temporary page.
+- **Evidence, sign-in on, as the demo user:** the flow alone ran and "Check result: 2" was on screen; a flow without the user's role was refused
+  ("failed for security reasons"); the opening flow showed the temporary page and its button gave the same message
+  (`planning/reviews/spb-276-evidence/temporary-page.png`).
+- **Afterwards:** the temporary documents were deleted; `git status` listed only `SPB Throwaway.mpr`, the index Studio Pro writes on every
+  save: no page, flow or menu. They were deleted through the model service from a proof script, not with `restructure.mjs`,
+  which needs an approved build; ROLE-2 used that one for its flow.
