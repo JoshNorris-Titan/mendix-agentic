@@ -16,7 +16,7 @@ finished ticket, and a hands-off run or a subagent can't do either. Restoring da
 - **"Deploy the latest to <environment>"**: build the newest commit on Mendix's server, then deploy that build. First compare
   it with the checkout (`git status -sb`, `git log origin/<branch>..`): work that isn't committed and pushed isn't in it. Say so if there is any.
 - **Production:** the build that was tried on Acceptance (or whichever environment comes before it), not a new one. The plan
-  says which other environments run it; if none does, say that to Josh before you run it. For a real release, offer `release-runbook` first.
+  says which other environments are running it, and which have it but are down; if none runs it, say that to Josh before you run it. For a real release, offer `release-runbook` first.
 - **What is there:** `<portal> read packages` (each build's `Version`, `Status`, `PackageId`) and
   `<portal> read environments` (what each environment runs).
 
@@ -26,7 +26,7 @@ finished ticket, and a hands-off run or a subagent can't do either. Restoring da
 <portal> plan build [--branch <name>] [--commit <sha>] [--version <x.y.z>]
 ```
 
-Without options: the newest commit of `main`, as the version after the newest build. The commit must be on Mendix's server; if not, it
+Without options: the newest commit of `main`, as the version after the newest build (on a free app: after the build it runs). The commit must be on Mendix's server; if not, it
 says so: it has to be pushed first (`version-control`). Mendix labels the commit with the version.
 Tell Josh the lines it prints, then run its `run` command, on its own and **in the background** (a build takes minutes).
 It ends with the package to deploy.

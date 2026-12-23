@@ -98,7 +98,7 @@ export function needsYes(a, env) {
  * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
  * `actions` is for tests; the skills use the list.
  */
-export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, tell = () => {} }) {
+export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, tell = () => {} }) {
   const app = lockedApp(workspace, project);
   let tok = token;
   const redact = (s) => (tok ? String(s).split(tok).join("<token>") : String(s));
@@ -118,7 +118,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
+    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
     // a sign-in or error page answered as a success isn't an answer (a change's may be empty or plain text)
     if (method === "GET" && json === null) { const x = new Error(`${name}: Mendix answered ${r.status}, but not with data`); x.status = r.status; x.odd = true; throw x; }
     return json;
@@ -179,31 +179,36 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
         const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
         return send(request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v), p.title, p.minutes);
       },
-      step: async (label, f) => {
-        note({ step: label, result: "started" }); tell(`${label} ...`);
+      step: async (label, f, more = {}) => {
+        note({ step: label, result: "started", ...more }); tell(`${label} ...`);
         try { const r = await f(); note({ step: label, result: "done" }); tell(`${label}: done`); return r; } catch (e) { note({ step: label, result: "failed", status: e.status ?? null }); tell(`${label}: FAILED`); throw e; }
       },
+      minuteMs,
       pause: () => new Promise((r) => setTimeout(r, pauseMs)),
       log: (since) => logSince(env, since),
     };
   }
   /** The error lines an environment's log has since then, newest last, without what may be secret. */
   async function logSince(env, since, tries = 4) {
-    let bad = null;
+    // lines arrive late, so after the first ones it looks once more; a start may run past midnight UTC, into the next day's file
+    let found = null;
     for (let i = 0; i < tries; i++) {
       if (i) await new Promise((r) => setTimeout(r, pauseMs));
-      const { DownloadUrl } = await read("logs", { day: new Date(since).toISOString().slice(0, 10) }, env.name);
-      const u = new URL(DownloadUrl);
-      if (u.protocol !== "https:" && !process.env.MENDIX_PORTAL_TEST) refuse("the log's address isn't https.");
-      // a signed address on another host: it gets no token. The end of the file is enough.
-      const r = await fetch(u, { headers: { Range: "bytes=-500000" }, signal: AbortSignal.timeout(60000) });
-      bad = r.ok ? null : `its download answered ${r.status}`;
-      if (bad) continue;
-      const out = errorLines(await r.text(), since - 60000);
-      if (out.length) return out;
+      const days = [...new Set([since, Date.now()].map((d) => new Date(d).toISOString().slice(0, 10)))], out = [];
+      for (const day of days) out.push(...await logOf(env, day, since));
+      if (found) return out.slice(-15);
+      if (out.length) found = out;
     }
-    if (bad) throw new Error(bad);
-    return [];
+    return found ?? [];
+  }
+  async function logOf(env, day, since) {
+    const { DownloadUrl } = await read("logs", { day }, env.name);
+    const u = new URL(DownloadUrl);
+    if (u.protocol !== "https:" && !process.env.MENDIX_PORTAL_TEST) refuse("the log's address isn't https.");
+    // a signed address on another host: it gets no token. The end of the file is enough.
+    const r = await fetch(u, { headers: { Range: "bytes=-500000" }, signal: AbortSignal.timeout(60000) });
+    if (!r.ok) throw new Error(`its download answered ${r.status}`);
+    return errorLines(await r.text(), since - 5000);   // a little slack between the two clocks
   }
 
   async function work(id, given, envName, at) {
@@ -283,7 +288,7 @@ export function errorLines(text, since = 0) {
   const out = [], lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^(\d{4}-\d\d-\d\dT[\d:.]+)Z? \[[^\]]+\]\s+(?:ERROR|CRITICAL) - /);
-    if (!m || Date.parse(`${m[1].slice(0, 23)}Z`) < since) continue;
+    if (!m || /RuntimeWatchdog: terminating container, goodbye/.test(lines[i]) || Date.parse(`${m[1].slice(0, 23)}Z`) < since) continue;
     out.push(bare(lines[i]).slice(0, 400));
     const next = lines[i + 1];
     if (next && !/^\d{4}-\d\d-\d\dT/.test(next) && !/^\s+at /.test(next)) out.push(`  ${bare(next.trim()).slice(0, 400)}`);

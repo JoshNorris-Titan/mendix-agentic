@@ -1,0 +1,10 @@
+04:36:01 Start the build ...
+04:36:04 Start the build: done
+04:36:04 Build ...
+04:39:22 Build: done
+04:39:22 Check ...
+04:40:30 Check: done
+DONE: Build a package (SPB Deploy Test, Sandbox)
+Built 1.0.2.ec227537 (package 993d3d4c-b059-4d9a-8952-321870005f3d). Sandbox runs it now: https://spbdeploytest-sandbox.mxapps.io (a free app takes a moment to wake up).
+
+[exited with code 0]

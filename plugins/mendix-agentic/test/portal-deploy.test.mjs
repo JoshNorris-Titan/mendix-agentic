@@ -78,7 +78,7 @@ function workspace() {
   execFileSync("git", ["init", "-q", co]); execFileSync("git", ["-C", co, "remote", "add", "origin", `https://git.api.mendix.com/${APP}.git`]);
   return ws;
 }
-const conn = (ws) => P.open({ workspace: ws, project: readSettings(ws), token: TOKEN, pauseMs: 2 });
+const conn = (ws) => P.open({ workspace: ws, project: readSettings(ws), token: TOKEN, pauseMs: 2, minuteMs: 30 });
 const sent = () => seen.filter((x) => x.method !== "GET").map((x) => x.url.split("/").at(-1));
 async function go(action, args, env, before = () => {}) {
   const already = sent(), ws = workspace(), c = conn(ws), { code, plan } = await c.plan(action, args, env);
@@ -92,7 +92,7 @@ const env = (name) => m.envs.find((e) => e.name === name);
 test("Production: asked for, a finished backup first, then copy, stop, start and a look", async () => {
   const r = await go("deploy", { package: "1.2.11.cccc" }, "Production");
   assert.match(r.plan.why, /changes Production/);
-  for (const w of [/Deploy 1\.2\.11\.cccc/, /Running now: 1\.2\.10\.bbbb/, /Also runs this build: Acceptance/, /A backup is made first/, /offline while it stops and starts/]) assert.ok(r.plan.says.some((s) => w.test(s)), w);
+  for (const w of [/Deploy 1\.2\.11\.cccc/, /Running now: 1\.2\.10\.bbbb/, /Also running this build: Acceptance/, /A backup is made first/, /offline while it stops and starts/]) assert.ok(r.plan.says.some((s) => w.test(s)), w);
   assert.equal(r.ok, true, r.line);
   assert.deepEqual(sent(), ["snapshots", "transport", "stop", "start"]);
   assert.equal(JSON.parse(seen.find((x) => /transport$/.test(x.url)).body).PackageId, NEXT);
@@ -151,7 +151,7 @@ test("an older build says what going back doesn't do, also about an older Mendix
 
 test("cut off or refused halfway: what finished, how the environment is now, and nothing sent twice", async () => {
   const cut = (re) => (q) => q.method === "POST" && re.test(q.url) && (q.socket.destroy(), true);
-  for (const [re, word, last] of [[/transport$/, /may or may not have been copied/, "transport"], [/stop$/, /may not have stopped/, "stop"], [/start$/, /was copied and the app was stopped, and starting it was tried[\s\S]*Development is stopped now/, "start"]]) {
+  for (const [re, word, last] of [[/transport$/, /may or may not have been copied/, "transport"], [/stop$/, /may not have stopped/, "stop"], [/start$/, /answer from Mendix was lost[\s\S]*was copied and the app was stopped, and starting it was tried[\s\S]*Development is stopped now/, "start"]]) {
     m = mendix(); seen = []; hook = cut(re);
     const r = await go("deploy", { package: NEXT }, "Development");
     assert.equal(r.ok, false); assert.match(r.line, word); assert.match(r.line, /To put the previous build back/);
@@ -209,7 +209,7 @@ test("a free app: building is deploying, and deploy says so", async () => {
   await assert.rejects(conn(workspace()).plan("deploy", { package: NEXT }, "Sandbox"), /free app.*Use build/);
   const r = await go("build", { commit: C2 });
   assert.equal(r.plan.where, "My App, Sandbox"); assert.ok(r.plan.says.some((s) => /replaces what is running.*doesn't undo changes to the data/.test(s)));
-  assert.equal(r.ok, true, r.line); assert.match(r.line, /Built 1\.0\.0\.bbbbbbbb.*Sandbox runs it now/);
+  assert.equal(r.ok, true, r.line); assert.match(r.line, /Built 1\.2\.11\.bbbbbbbb.*Sandbox runs it now/);
   m.envs[0].isProduction = true;
   assert.match((await conn(workspace()).plan("build", {})).plan.why, /changes Production/);
 });
@@ -265,8 +265,69 @@ test("an environment with no build yet; two failed deploys in a row go back to t
   const ws = workspace(), dep = async (p) => { const c = conn(ws), { code, plan } = await c.plan("deploy", { package: p }, "Development"); return { plan, ...(await c.run(code, P.giveKey(ws, code))).seen }; };
   assert.match((await dep(NEXT)).line, new RegExp(`--package ${NOW}`));
   const two = await dep(OLD);
-  assert.ok(two.plan.says.some((s) => /1\.2\.11\.cccc didn't start here; the last build that ran was 1\.2\.10\.bbbb/.test(s)));
+  assert.ok(two.plan.says.some((s) => /1\.2\.11\.cccc wasn't seen to start here; the last build that ran was 1\.2\.10\.bbbb/.test(s)));
   assert.match(two.line, new RegExp(`--package ${NOW}`)); assert.doesNotMatch(two.line, /app was stopped/);
   m.startFails = null;
   const back = await dep(NOW); assert.equal(back.ok, true, back.line);
+});
+
+test("a stop or start whose answer is lost, but that worked: it looks, goes on, and sends nothing twice", async () => {
+  hook = (q, json) => { const g = q.method === "POST" && q.url.match(/\/(stop|start)$/); if (!g) return false; const e = env("Development"); setTimeout(() => { if (g[1] === "stop") e.state = "stopped"; else { e.pkg = e.set; e.state = "running"; } }, 15); json({}, 502); return true; };
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.equal(r.ok, true, r.line); assert.deepEqual(sent(), ["transport", "stop", "start"]);
+  m = mendix(); seen = []; hook = (q, json) => q.method === "POST" && /stop$/.test(q.url) && (json({ errorCode: "STOP_FAILED" }, 500), true);
+  assert.match((await go("deploy", { package: NEXT }, "Development")).line, /STOP_FAILED[\s\S]*Development is running now/); assert.deepEqual(sent(), ["transport", "stop"]);
+});
+
+test("the plan is true about where else the build runs", async () => {
+  env("Acceptance").state = "stopped";
+  const { plan } = await conn(workspace()).plan("deploy", { package: NEXT }, "Production");
+  assert.ok(plan.says.includes("No other environment is running this build")); assert.ok(plan.says.includes("Has this build but ISN'T running: Acceptance"));
+});
+
+test("the build to go back to is the one that ran", async () => {
+  const ws = workspace(), plan = async (p, w = ws) => (await conn(w).plan("deploy", { package: p }, "Development")).plan;
+  const run = async (p) => { const c = conn(ws), { code } = await c.plan("deploy", { package: p }, "Development"); return (await c.run(code, P.giveKey(ws, code))).seen; };
+  m.startFails = "START_FAILED"; assert.equal((await run(NEXT)).ok, false);
+  // it came up after all: it is the one that runs now
+  env("Development").state = "running";
+  assert.equal((await plan(OLD)).facts.good.id, NEXT);
+  // cut off during the start: the note made before it tells
+  env("Development").state = "stopped";
+  const f = path.join(P.portalDir(ws), "changes.jsonl"), all = fs.readFileSync(f, "utf8").split("\n");
+  fs.writeFileSync(f, all.slice(0, all.findIndex((l) => /"Start the app"/.test(l)) + 1).join("\n") + "\n");
+  assert.equal((await plan(OLD)).facts.good.id, NOW);
+  // copied, not restarted: the old one still runs
+  m = mendix(); hook = (q, json) => /environments\/Development$/.test(q.url) && (json({ Status: "Running", ModelVersion: "1.2.10.bbbb" }), true); env("Development").pkg = NEXT;
+  const p = await plan(OLD, workspace()); assert.equal(p.facts.good.id, NOW); assert.ok(p.says.some((s) => /was copied there but isn't running yet; what runs is 1\.2\.10/.test(s)));
+  // no longer kept by Mendix
+  hook = null; m = mendix(); m.packages = m.packages.filter((x) => x.PackageId !== NOW); hook = (q, json, r) => /environments\?expand/.test(q.url) && (json({ Environments: [{ id: "e3", name: "Development", isProduction: false, state: env("Development").state, package: { id: NOW, modelVersion: "1.2.10.bbbb", runtimeVersion: "11.12.6", createdOn: "2026-12-10" } }] }), true);
+  m.startFails = "START_FAILED";
+  assert.ok((await plan(NEXT)).says.some((s) => /no longer keeps 1\.2\.10\.bbbb/.test(s)));
+  const r = await run(NEXT); assert.match(r.line, /can't be put back/); assert.doesNotMatch(r.line, /plan deploy --env/);
+});
+
+test("the log: not the goodbye of a normal stop, the late lines too, and both days of a start over midnight", async () => {
+  const at = (d) => new Date(Date.now() + d).toISOString().replace("Z", "000"), bye = `${at(1000)} [APP]   CRITICAL - RuntimeWatchdog: terminating container, goodbye\n`;
+  let gets = 0; m.startFails = "START_FAILED"; m.log = bye;
+  hook = (q) => { if (q.url.startsWith("/s3/") && ++gets === 2) m.log = `${bye}${at(1000)} [APP]   ERROR - Core: first\n`; if (gets === 3) m.log += `${at(1000)} [APP]   ERROR - Core: real reason\n`; };
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.match(r.line, /first[\s\S]*real reason/); assert.doesNotMatch(r.line, /goodbye/);
+  hook = null; m = mendix(); seen = []; m.startFails = "START_FAILED";
+  const real = Date.now, off = Date.parse("2026-12-22T23:59:50.000Z") - real(); let jump = 0;
+  hook = (q) => { if (/start\/j1$/.test(q.url)) jump = 60000; };
+  const ws = workspace(), c = conn(ws);
+  try { Date.now = () => real() + off + jump; const { code } = await c.plan("deploy", { package: NEXT }, "Development"); await c.run(code, P.giveKey(ws, code)); } finally { Date.now = real; }
+  assert.deepEqual([...new Set(seen.filter((x) => /logs\//.test(x.url)).map((x) => x.url.slice(-10)))], ["2026-12-22", "2026-12-23"]);
+});
+
+test("Mendix's own words are cleaned of secrets too; custom settings, long versions", async () => {
+  m.startFails = "START_FAILED"; hook = (q, json) => /start\/j1$/.test(q.url) && (json({ errorCode: "START_FAILED", errorMessage: "jdbc password=hunter2" }, 500), true);
+  const r = await go("deploy", { package: NEXT }, "Development");
+  assert.match(r.line, /START_FAILED/); assert.doesNotMatch(r.line + JSON.stringify(r.log), /hunter2/);
+  const at = "2026-12-22T10:00:00.000000";
+  for (const x of ["accessKey: hunter2", "secretAccessKey: hunter2", "private key: hunter2", "password is hunter2", "X-Api-Key hunter2", String.raw`{"password":"a\"hunter2","b":1}`]) assert.doesNotMatch(P.errorLines(`${at} [APP]   ERROR - Core: ${x}`).join(), /hunter2/, x);
+  m = mendix(); hook = (q, json) => /settings$/.test(q.url) && (json({ Constants: [], ScheduledEvents: [], CustomSettings: [{ Name: "x.y", Value: "v" }] }), true);
+  assert.ok((await conn(workspace()).plan("deploy", { package: NEXT }, "Development")).plan.says.some((s) => /Custom runtime settings.*x\.y/.test(s)));
+  hook = null; m.packages[2].Version = "20261222.1.1.x"; assert.equal((await go("build", {})).plan.args.version, "20261222.1.2");
 });
