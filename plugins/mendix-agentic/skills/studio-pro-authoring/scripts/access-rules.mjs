@@ -15,7 +15,7 @@
 //       --create true|false   /   --delete true|false   allow create / delete
 //       --add-role R   /   --remove-role R              one module role (by array add / remove-by-index)
 //       --remove-rule                                   remove the matched rule
-//       --default-rights above None, --create true, --delete true or an empty --xpath also needs --exception "<reason>"
+//       --default-rights above None, --create true, --delete true or an empty --xpath (on stored data) also needs --exception "<reason>"
 //       --new-rule  (with --role A[,B] --xpath "[...]" [--member A,B --rights X] [--doc text])
 //                   on an entity that is never stored: no --xpath, and every member named with ReadOnly or ReadWrite (SPB-275)
 //                   house style: a row constraint, no create/delete, default rights None sent explicitly,

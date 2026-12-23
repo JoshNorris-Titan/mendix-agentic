@@ -85,7 +85,7 @@ had something added and taken out again stays in the change list (SPB-276).
 
 1. **Before making it, check it can be deleted**: `restructure.mjs` (`scripts.md`, *Delete, rename and move*; the
    model service must be on), or `delete-document` on Studio Pro 11.17. If neither works here, don't make one: use a
-   unit test, or list the clicks for Josh. It also needs `allowRunApp`.
+   unit test, or list the clicks for Josh. The app must be one this session may run (`qa-tester`, step 1).
 2. Note `git status --short` of the checkout.
 3. **Make a flow named `ZZ_<TICKET>_Check`** in the module being checked, allowed for the module role of the user you
    will sign in as (without it: "failed for security reasons"), that does the check and shows the result in a message.
@@ -101,7 +101,10 @@ had something added and taken out again stays in the change list (SPB-276).
 
    Read the message on the screen: that is the result. Anything it stored is test data: delete it too.
 6. **Delete every `ZZ_<TICKET>_` document as soon as the check has run**, pass or fail, and before anything is
-   committed. Then `git status --short` must show what it did in step 2 (the `.mpr` may be added: Studio Pro
-   writes it on every save), and `ped_find_document` must find nothing named `ZZ_<TICKET>_`.
+   committed. `restructure.mjs plan delete` also takes along any flow or page only the deleted one used: apply it
+   only when `DELETED ALONG WITH IT` names nothing but `ZZ_<TICKET>_` documents. If it names one of the ticket's own
+   (new, and called by nothing else yet), stop: first take that call out of the temporary flow, then plan the delete again.
+   Then `git status --short` must show what it did in step 2 (the `.mpr` may be added: Studio Pro
+   writes it on every save), and `ped_find_document` (11.17: `(find-document …)`) must find nothing named `ZZ_<TICKET>_`.
 
 Tried on 11.12.6 on the throwaway app, sign-in on. A nanoflow can't be run this way; open a temporary page that calls it.

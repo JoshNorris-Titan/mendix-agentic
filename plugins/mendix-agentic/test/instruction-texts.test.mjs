@@ -160,5 +160,5 @@ test("SPB-276: a temporary check is documents of its own, never on an existing p
     assert.match(t, /\*A temporary check in the running app\*/, f);
   }
   assert.match(read("skills/solution-architect/templates/plan.md"), /\*\*Temporary check:\*\*[\s\S]*nothing added to an existing page, flow or menu; deleted before/);
-  assert.match(read("skills/studio-pro-authoring/reference/unit-tests.md"), /## A temporary check in the running app[\s\S]*check it can be deleted[\s\S]*mx\.data\.action[\s\S]*before anything is\s+committed/);
+  assert.match(read("skills/studio-pro-authoring/reference/unit-tests.md"), /## A temporary check in the running app[\s\S]*check it can be deleted[\s\S]*mx\.data\.action[\s\S]*before anything is\s+committed[\s\S]*DELETED ALONG WITH IT/);
 });

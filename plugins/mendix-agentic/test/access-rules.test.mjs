@@ -559,12 +559,13 @@ test("SPB-275: a new rule on an entity that is never stored takes no row constra
   assert.equal(v.defaultMemberAccessRights, "None"); assert.equal(v.allowCreate, false); assert.equal(v.allowDelete, false);
   assert.equal(checkRules([], p.intent, [{ ...p.intent.rule, index: 0 }]).ok, true, "check confirms it");
   assert.equal(greeting({ xpath: "", members: ["Text", "Today"], rights: "ReadOnly" }, false).error, undefined);
-  assert.match(greeting({ xpath: "[Text = 'a']", members: ["Text", "Today"], rights: "ReadOnly" }, false).error, /NEVER STORED[\s\S]*no row constraint[\s\S]*CE0006/);
+  assert.match(greeting({ xpath: "[Text = 'a']", members: ["Text", "Today"], rights: "ReadOnly" }, false).error, /NEVER STORED[\s\S]*no row constraint[\s\S]*CE0006[\s\S]*leave --xpath out/);
   assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false).error, /CE0073[\s\S]*missing Main\.Greeting\.Today\./);
   assert.match(greeting({ members: ["Text", "Today"], rights: "None" }, false).error, /CE0073/);
   assert.match(greeting({}, false).error, /missing Main\.Greeting\.Text, Main\.Greeting\.Today/);
   const steps = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { caps: versionCaps("11.13.0") });
   assert.ok(steps.studioProSteps.some((s) => /XPath: none/.test(s)), steps.studioProSteps.join("\n"));
+  assert.doesNotMatch([...steps.studioProSteps, ...p.notes].join("\n"), /every other member None|the rest None/, "no member is left to be None");
 });
 
 test("SPB-275: a stored entity, or one the read doesn't tell, still needs a row constraint", () => {
@@ -579,7 +580,7 @@ test("SPB-275: a stored entity, or one the read doesn't tell, still needs a row 
 test("SPB-275: changing a rule on an entity that is never stored: no row constraint, no member set to None", () => {
   const rs = [{ index: 0, moduleRoles: ["Main.User"], xPathConstraint: "", allowCreate: false, allowDelete: false, defaultMemberAccessRights: "None", documentation: "", members: HG.map((m) => ({ ...m, accessRights: "ReadOnly" })) }];
   const change = (c, persistable) => greeting(c, persistable, { rules: rs });
-  assert.match(change({ type: "xpath", xpath: "[Text = 'a']" }, false).error, /CE0006/);
+  assert.match(change({ type: "xpath", xpath: "[Text = 'a']" }, false).error, /CE0006[\s\S]*nothing to set/);
   assert.equal(change({ type: "xpath", xpath: "[Text = 'a']" }, true).error, undefined);
   assert.match(change({ type: "member-rights", members: ["Text"], rights: "None" }, false).error, /CE0073/);
   assert.equal(change({ type: "member-rights", members: ["Text"], rights: "ReadWrite" }, false).error, undefined);
@@ -621,4 +622,19 @@ test("SPB-275: plan reads whether an entity is stored from its own generalizatio
     r = await plan("Silent");
     assert.equal(r.code, 1); assert.match(r.out, /needs --xpath[\s\S]*treated as stored/);
   } finally { server.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("SPB-275: 11.12.2 still retires a stored entity's rule, and not a never-stored one's, from what their generalization reads as", () => {
+  // both reads as 11.12.2 gave them (2026-12-22); the /entities list gave only the $Type for each
+  const gen = (persistable) => ({ generalization: { $Type: "DomainModels$NoGeneralization", hasChangedDate: false, hasCreatedDate: false, hasOwner: false, hasChangedBy: false, persistable } });
+  const plan = (p) => buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, OLD, rules(), { persistable: persistableOf(gen(p)) }));
+  assert.ok(plan(true).calls.length > 0, JSON.stringify(plan(true).notes));
+  assert.equal(plan(false).calls.length, 0);
+});
+
+test("SPB-275: a never-stored entity's new rule as an 11.17 script", async () => {
+  const { scriptFor } = await import("../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs");
+  const p = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { caps: versionCaps("11.17.0") });
+  assert.equal(p.error, undefined, p.error);
+  assert.match(scriptFor(p.calls, { module: "Main", ids: { entity: "e1", rules: [], members: [] } }), /\(AccessRule \("Main\.User"\) false false "None" \(\(:attribute "Main\.Greeting\.Text" :accessRights "ReadOnly"\) \(:attribute "Main\.Greeting\.Today" :accessRights "ReadOnly"\)\) "" ""\)/);
 });

@@ -236,12 +236,12 @@ export function buildPlan(ctx) {
   // an entity that is never stored (non-persistable): Mendix takes no row constraint (CE0006) and no member without
   // access (CE0073) in its rules. Checked only once project security is on (seen on 11.12.6), so refused here (SPB-275)
   const neverStored = ctx.persistable === false;
-  const NO_ROW_CONSTRAINT = `NEVER STORED: ${entityQ} isn't stored, so its rules take no row constraint (Mendix refuses one, CE0006); leave --xpath out`;
+  const NO_ROW_CONSTRAINT = `NEVER STORED: ${entityQ} isn't stored, so its rules take no row constraint (Mendix refuses one, CE0006)`;
 
   if (change.type === "new-rule") {
     if (!roles.length) return out({ error: "--new-rule needs --role A[,B]" });
     const noXPath = change.xpath == null || !squash(change.xpath);
-    if (neverStored && !noXPath) return out({ error: NO_ROW_CONSTRAINT });
+    if (neverStored && !noXPath) return out({ error: `${NO_ROW_CONSTRAINT}; leave --xpath out` });
     if (!neverStored && (change.xpath === true || noXPath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule on stored data has a row constraint)" + (ctx.persistable === true ? "" : `; ${entityQ} isn't known to be stored or never stored (a specialization, or the read didn't say), so it is treated as stored`) });
     let template = rules[0];
     if (!template) {
@@ -260,6 +260,7 @@ export function buildPlan(ctx) {
       const left = change.rights === "None" ? template.members.map((m) => m.member) : template.members.map((m) => m.member).filter((n) => !names.has(n));
       if (left.length) return out({ error: `NEVER STORED: ${entityQ} isn't stored, and Mendix refuses a member with no access there (CE0073), so every member needs --rights ReadOnly or ReadWrite: missing ${left.join(", ")}. Name them all; when they differ, add the rule with ReadOnly, then widen one with --member <name> --rights ReadWrite. A member the role mustn't see belongs on another entity`, candidates: template.members.map((m) => m.member) });
     }
+    const rest = names.size < template.members.length;
     const rule = {
       moduleRoles: roles, xPathConstraint: neverStored ? "" : change.xpath, allowCreate: false, allowDelete: false,
       defaultMemberAccessRights: "None", documentation: change.documentation ?? "",
@@ -267,10 +268,10 @@ export function buildPlan(ctx) {
     };
     if (rules.some((r) => ruleKey(r) === ruleKey(rule))) return out({ error: `DUPLICATE: a rule with roles + XPath ${ruleKey(rule)} already exists`, candidates: rules.filter((r) => ruleKey(r) === ruleKey(rule)) });
     if (template.members.some((m, i) => template.members.findIndex((x) => x.member === m.member) !== i)) notes.push(`NOTE: rule 0's member list has a duplicate entry; check the new rule's members after the write`);
-    notes.push(`New rule: no create, no delete, default rights for new members None, ${rule.members.length} members (${names.size ? [...names].map((n) => `${n} ${change.rights}`).join(", ") + ", the rest None" : "all None"}).`);
+    notes.push(`New rule: no create, no delete, default rights for new members None, ${rule.members.length} members (${names.size ? [...names].map((n) => `${n} ${change.rights}`).join(", ") + (rest ? ", the rest None" : "") : "all None"}).`);
     if (caps.call["new-rule"]) calls.push(call(base, { type: "add", value: ruleValue(rule) }));
     else studioProSteps.push(`${STEPS_OPEN(module, entity)}, New`, `Module roles: ${roles.join(", ")}; XPath: ${neverStored ? "none (the entity isn't stored)" : change.xpath}; Allow creating new objects and Allow deleting existing objects off; Default rights for new members: None`,
-      `Member grid: ${names.size ? [...names].map((n) => `${n.split(".").pop()} ${rightsWord(change.rights)}`).join(", ") + ", every other member None" : "every member None"}`, "OK, then save (Ctrl+S)");
+      `Member grid: ${names.size ? [...names].map((n) => `${n.split(".").pop()} ${rightsWord(change.rights)}`).join(", ") + (rest ? ", every other member None" : "") : "every member None"}`, "OK, then save (Ctrl+S)");
     return out({ intent: { type: "new-rule", rule } });
   }
 
@@ -348,7 +349,7 @@ export function buildPlan(ctx) {
     }
     case "xpath": {
       if (change.xpath == null || change.xpath === true) return out({ error: "--xpath needs a value" });
-      if (neverStored && squash(change.xpath)) return out({ error: NO_ROW_CONSTRAINT });
+      if (neverStored && squash(change.xpath)) return out({ error: `${NO_ROW_CONSTRAINT}; there is nothing to set (--xpath "" clears one that is there)` });
       if (!squash(change.xpath) && !neverStored) { const e = needException("an empty XPath (no row constraint)"); if (e) return e; }
       if (squash(change.xpath) === squash(RETIRED_XPATH)) return out({ error: `RESERVED XPATH: ${RETIRED_XPATH} marks a retired rule (SPB-032); to switch a rule off use --remove-rule` });
       const intent = { type: "xpath", ruleKey: key, xpath: change.xpath };

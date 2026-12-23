@@ -19,7 +19,7 @@ resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp f
 | Shape of a type | `ped_get_schema` | `(describe Microflows$Microflow Microflows$ActionActivity …)`: constructors, every time, before building |
 | Create | `ped_create_document` | `(create Constants$Constant MyModule "Folder" (Constant 'Name' 'String' 'value'))` |
 | Change | `ped_update_document` (JSON-pointer ops) | `(update Type Module.Name (set (id "a1b2") :prop value) (insert (into owner prop) value) (remove (id "c3d4")))`; ids come from the latest read |
-| Delete | (none; Josh in Studio Pro) | `(delete-document Type Module.Name)`: only when Josh asked for that document to go; the restore point is the whole app |
+| Delete | (none; Josh in Studio Pro) | `(delete-document Type Module.Name)`: only when Josh asked for that document to go, or it is this ticket's own temporary check (`ZZ_<TICKET>_…`, `unit-tests.md`); the restore point is the whole app |
 | Error check | `ped_check_errors` with `filters.documentNamePrefix` | `(check-errors :type Microflows$Microflow :document MyModule.ACT_X)`; neither filter = whole app |
 | Save | `save-app.ps1` / Studio Pro's save | not needed: every create, update and delete saves itself |
 | Commit, push | Studio Pro's Commit window (`vc.mjs`) | Claude calls `vc_commit` then `vc_push` itself (`execute_handler`), no window; the guard checks first and the suite reports from git after (SPB-153). The server ahead: `vc.mjs` |
