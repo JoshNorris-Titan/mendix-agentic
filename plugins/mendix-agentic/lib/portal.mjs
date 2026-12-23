@@ -194,13 +194,13 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     // A look that fails is tried again, and takes nothing away from what another look or the other day's file gave.
     const byDay = new Map();
     let found = false, failed = null;
-    const end = Date.now() + 3 * minuteMs;
+    const end = performance.now() + 180000;   // a log service that hangs doesn't hold up the news for long
     for (let i = 0; i < tries; i++) {
       if (i) await new Promise((r) => setTimeout(r, pauseMs));
       const days = [...new Set([since, Date.now()].map((d) => new Date(d).toISOString().slice(0, 10)))];
       failed = null;
       for (const day of days) try { byDay.set(day, [...new Set([...(byDay.get(day) ?? []), ...await logOf(env, day, since)])]); } catch (e) { failed = e; }
-      if (found || failed instanceof Refused || [401, 403].includes(failed?.status) || Date.now() > end) break;   // no use asking again
+      if (found || failed instanceof Refused || [401, 403].includes(failed?.status) || performance.now() > end) break;   // no use asking again
       found = [...byDay.values()].some((x) => x.length);
     }
     if (failed && ![...byDay.values()].some((x) => x.length)) throw failed;   // not the same as a log without errors
