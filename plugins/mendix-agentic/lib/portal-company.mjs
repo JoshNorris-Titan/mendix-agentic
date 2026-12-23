@@ -11,7 +11,6 @@
 //
 // Texts in the answers were written by other people, so each answer says so. The audit log names people, and its free texts can
 // hold names, addresses and values: they are left out unless --text yes asks for them. Nothing is saved.
-import { isIPv6 } from "node:net";
 import { no } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
 const ID = /^[\w-]{1,64}$/, OFFSET = { pattern: /^\d{1,5}$/ }, YES = { pattern: /^yes$/ };
@@ -25,16 +24,17 @@ const REAL_DAY = { test: (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= "2015-01-0
 // ---- what may be printed ----
 /** Someone else's text on one line, without characters that can't be seen. */
 const line = (s) => s.replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}\p{Cn}\p{Co}\p{Cs}\u2800]+/gu, "").replace(/[\p{Cc}\s]+/gu, " ").trim();
-const cut = (t, max) => (t.length > max ? `${t.slice(0, max)} (cut)` : t || undefined);
+const cut = (t, max) => (t.length > max ? `${t.slice(0, max).replace(/[\uD800-\uDBFF]$/, "")} (cut)` : t || undefined);
 /** All of a text with what may be secret hidden, so cutting it later can't leave half a secret. Too long to do that safely: not shown. */
 const safe = (s) => (s.length > 20000 || /\S{1001}/.test(s) ? "(not shown: too long to clean)" : bare(line(s)));
 const text = (s, max = 300) => (typeof s === "string" ? cut(safe(s), max) : undefined);
 const num = (x) => (Number.isFinite(x) ? x : undefined);
 const flag = (x) => (typeof x === "boolean" ? x : undefined);
 const names = (xs, max = 100) => { const all = (Array.isArray(xs) ? xs : []).map((x) => text(x?.name, 100)).filter(Boolean); return all.length ? (all.length > max ? [...all.slice(0, max), `and ${all.length - max} more`] : all) : undefined; };
-const page = (what, total, offset, given, shown, pages = true) => {
-  const from = num(offset) ?? Number(given.offset ?? 0), end = from + shown;
-  return { [what]: num(total) ?? "not told", shown: shown ? `${from + 1} to ${end}` : num(total) > 0 ? `none here; there are ${total} in all` : "none", ...(shown && end < total ? { more: pages ? `this is only a part: --offset ${end} gives the next` : "this is only a part" } : {}) };
+const page = (what, total, offset, given, shown, full = 20, pages = true) => {
+  const from = num(offset) ?? Number(given.offset ?? 0), end = from + shown, next = pages ? `: --offset ${end} gives the next` : "";
+  return { [what]: num(total) ?? "not told", shown: shown ? `${from + 1} to ${end}` : num(total) > 0 ? `none here; there are ${total} in all` : "none",
+    ...(shown && end < total ? { more: `this is only a part${next}` } : num(total) === undefined && shown >= full ? { more: `this may be only a part, because Mendix gave no total and the page is full${next}` } : {}) };
 };
 
 // ---- an answer in a form that isn't known must never look like "nothing there" ----
@@ -74,11 +74,11 @@ function showEntry(e) {
 // ---- categories: "value" would be hidden as a possible secret, so it is called name ----
 function showCategories(j, given = {}) {
   const p = j?.meta?.page, all = items(j, "items", p?.totalElements, has("categoryId", "name"));
-  return { note: TEXTS, ...page("categories", p?.totalElements, p?.offset, given, all.length, false), items: all.map((c) => ({ category: text(c.categoryId, 64), name: text(c.name, 200) })) };
+  return { note: TEXTS, ...page("categories", p?.totalElements, p?.offset, given, all.length, 11, false), items: all.map((c) => ({ category: text(c.categoryId, 64), name: text(c.name, 200) })) };
 }
 function showValues(j, given = {}) {
   const p = j?.meta?.page, all = items(j, "items", p?.totalElements, has("value"));
-  return { note: TEXTS, ...page("values", p?.totalElements, p?.offset, given, all.length), items: all.map((v) => ({ name: text(v.value, 200), code: text(v.code, 50) })) };
+  return { note: TEXTS, ...page("values", p?.totalElements, p?.offset, given, all.length, 100), items: all.map((v) => ({ name: text(v.value, 200), code: text(v.code, 50) })) };
 }
 
 // ---- the audit log ----
@@ -100,40 +100,61 @@ function logQuery(v) {
   return { from: `${r.from}T00:00:00Z`, to: r.to && `${r.to}T23:59:59Z`, resourceType: v.on, eventDescription: v.find, page: v.page ?? "1", limit: 50, sortBy: "timestamp", sortOrder: "desc" };
 }
 const count = (t, c) => t.split(c).length - 1;
-// A run of hex digits, colons and dots: an IPv6 address, or five parts or more like one (a MAC address). Not a time, not Sales::Order.
-function six(m, at, all) {
-  if (count(m, ":") < 2) return m;
-  const t = m.replace(/%\w+$/, "").replace(/^\.*:(?=::|[^:])|^\.+/, "").replace(/\.+$/, "").replace(/(?<!:):$/, "");
-  const inWord = /[\p{L}_]/u.test(all[at - 1] ?? "") || /[\p{L}_]/u.test(all[at + m.length] ?? "");
-  return (isIPv6(t) && /[0-9a-f]/i.test(t) && (/\d/.test(t) || !inWord)) || count(t, ":") >= 4 ? "(address hidden)" : m;
+// A run of hex digits, colons and dots that holds an IPv6 address, or five parts or more like one (a MAC address), is hidden from there on.
+// When in doubt it is: Feed::Add and Module1::2 have the form of an address too. A time and Sales::Order don't.
+function six(m) {
+  const parts = m.split("."), bad = parts.findIndex((p) => { const t = p.replace(/^:(?!:)/, "").replace(/(?<!:):$/, ""); return (t.includes("::") && /[0-9a-f]/i.test(t)) || count(t, ":") >= 4; });
+  return bad < 0 ? m : [...parts.slice(0, bad), "(address hidden)"].join(".");
 }
-// Four numbers with dots: an address, unless one is over 255, a v stands before it, or a commit's number is stuck to it (2.6.76.5a0dc966)
-const four = (m, at, all) => (m.split(".").some((n) => Number(n) > 255) || /(?:^|[^\p{L}\p{N}])v$/iu.test(all.slice(Math.max(0, at - 2), at)) || /^[0-9a-f]{4,}(?![\p{L}\p{N}])/iu.test(all.slice(at + m.length, at + m.length + 60)) ? m : "(address hidden)");
+// Four numbers with dots, or more: an address when four in a row are 255 or less, unless a commit's number is stuck to the last (2.6.76.5a0dc966)
+function four(m, at, all) {
+  const n = m.split("."), tail = all.slice(at + m.length, at + m.length + 60).match(/^[a-f][0-9a-f]{3,}(?![\p{L}\p{N}])/iu)?.[0] ?? "";
+  if (n.length === 4 && /\d/.test(tail) && n[3].length + tail.length >= 7) return m;
+  return n.some((_, i) => i + 4 <= n.length && n.slice(i, i + 4).every((x) => Number(x) <= 255)) ? "(address hidden)" : m;
+}
 /** Without secrets, e-mail and IP addresses, and only then cut: half of any of them must not be left at the end. */
 const scrubbed = (s, max = 300) => (typeof s === "string" ? cut(safe(s).replace(/[^\s<>"(),;:]+(?:@|%40)[^\s<>"'(),;:]+/gi, "(e-mail hidden)")
-  .replace(/[0-9a-f:.]+(?:%\w+)?/gi, six).replace(/(?<!\d|\d\.)\d{1,3}(?:\.\d{1,3}){3}(?!\d|\.\d)/g, four), max) : undefined);
+  .replace(/[0-9a-f:.]+(?:%\w+)?/gi, six).replace(/(?<!\d)\d{1,3}(?:\.\d{1,3}){3,}(?!\d)/g, four), max) : undefined);
+// The things a line is about. Mendix gives them in event.resources, a list; its docs say event.resource.
+const thingsOf = (l) => { const all = [l.event.resources].flat().filter(thing); return all.some((x) => text(x.resourceType)) ? all : [...all, ...[l.event.resource].flat().filter(thing)]; };
+const FIELDS = new Set("logId timestamp ownerId ownerIdType internalService externalService client event userUuid userAccountEmail userName ipAddress originType action description outcome errorMessage oldValue newValue resource resources context resourceId resourceType name".split(" "));
+/** Where a line has which fields, never what is in them. A name that isn't Mendix's own could be anybody's, so it is counted, not shown. */
+function fieldsOf(lines) {
+  const known = new Set(), other = new Set();
+  const walk = (x, shown, raw) => { for (const y of [x].flat(5)) if (thing(y)) for (const [k, v] of Object.entries(y)) {
+    const s = [...shown, FIELDS.has(k) ? k : "?"], w = [...raw, k];
+    FIELDS.has(k) ? known.add(s.join(".")) : other.add(JSON.stringify(w));
+    if (w.length < 8) walk(v, s, w);
+  } };
+  for (const l of lines) walk(l, [], []);
+  const all = [...known], more = all.length - 40;
+  return `${all.slice(0, 40).join(", ")}${more > 0 ? `, and ${more} more` : ""}${other.size ? `; and ${other.size} with a name that isn't in Mendix's docs` : ""}`;
+}
 function showLog(j, given = {}) {
   const total = j?.pagination?.total, all = items(j, "items", total, (l) => has("timestamp")(l) && thing(l.event)), who = given.who === "yes", texts = given.text === "yes", r = range(given);
   // a fixed field is a word or a few; anything else in one isn't what Mendix describes, so it isn't shown
   const word = (s) => { const t = text(s, 200); return t === undefined || /^[\p{L} _-]{1,60}$/u.test(t) ? t : "(not shown: not a plain word)"; };
   const at = (s) => (/^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?$/.test(s) ? s : "(not a time)");
-  const kinds = [...new Set(all.map((l) => l.ownerIdType))], nowhere = all.filter((l) => !text(l.event.resource?.resourceType));
-  // the names of the fields, never what is in them: that shows where Mendix put the kind instead
-  const keys = (x) => [x].flat().flatMap((y) => (thing(y) ? Object.keys(y) : [])).filter((k) => /^[A-Za-z]{1,30}$/.test(k));
-  const fields = [...new Set(nowhere.flatMap((l) => keys(l.event).flatMap((k) => (/^resources?$/.test(k) ? [k, ...keys(l.event[k]).map((x) => `${k}.${x}`)] : [k]))))].slice(0, 25);
-  const place = num(j.pagination?.page) ?? Number(given.page ?? 1);
+  const kinds = [...new Set(all.map((l) => l.ownerIdType))], nowhere = all.filter((l) => !thingsOf(l).some((x) => text(x.resourceType)));
+  const some = (xs) => (xs.length > 20 ? [...xs.slice(0, 20), `and ${xs.length - 20} more`] : xs);
+  const on = (l) => (nowhere.includes(l) ? undefined : some(thingsOf(l).map((x) => word(x.resourceType) ?? "(not told)")).join(", "));
+  const things = (l) => { const xs = thingsOf(l); return xs.length ? some(xs.map((x) => ({ kind: word(x.resourceType), name: scrubbed(x.name), description: scrubbed(x.description) }))) : undefined; };
+  const place = num(j.pagination?.page) ?? Number(given.page ?? 1), told = num(j.pagination?.pageSize), asked = r ? 50 : 100;
+  // the docs call pageSize the number of lines on this page, so on the last page it can be less than what a page holds
+  const size = told > 0 && !(told === all.length && (place - 1) * asked + told === total) ? told : asked, seen = r ? (place - 1) * size + all.length : all.length;
+  const next = r ? `: --page ${place + 1} gives the next` : ": ask for days instead of --plain yes";
   const left = [...(who ? [] : ["who did it (--who yes shows the name)"]),
     ...(texts ? ["the separate fields for old and new values, e-mail and IP addresses"] : ["the description, the thing's name, where it is and the reason of an error (--text yes shows them)", "old and new values", "e-mail and IP addresses"]),
-    "the longer descriptions of the thing and of where it is", "whether a person, a program or a schedule did it", "Mendix's own numbers and its internal service"];
+    ...(texts ? ["the longer description of where it is"] : ["the longer descriptions of the thing and of where it is"]), "whether a person, a program or a schedule did it", "Mendix's own numbers and its internal service"];
   return { note: TEXTS, days: r ? `${r.from} to ${r.to ?? "now"} (UTC)` : "not limited; Mendix chose the lines and their order",
     covers: !all.length ? (total > 0 ? "not known: this page has no lines" : "not known: there are no lines") : kinds.length === 1 && kinds[0] === "CompanyID" ? "the company" : kinds.length === 1 && kinds[0] === "PlatformAccountID" ? "Josh's own account only, not the company" : kinds.map((k) => word(k) ?? "not told").join(" and "),
     hidden: left.join("; "),
-    ...(texts ? { careful: "The texts (action, what, name, in, reason) come from Mendix and from other people. E-mail and IP addresses are taken out, but people's names, old or new values and an address in an unusual form can still be in them. A version number of four parts looks like an IP address, so it can be hidden too." } : {}),
-    ...(nowhere.length ? { "kind missing": `Mendix didn't say the kind of thing in ${nowhere.length} of these ${all.length} lines, so "on" is left out there; --on still asks for one kind. The fields it gave there: ${fields.join(", ")}` } : {}),
+    ...(texts ? { careful: "The texts (action, what, things, in, reason) come from Mendix and from other people. E-mail and IP addresses are taken out, but people's names, old or new values and an address in an unusual form can still be in them. A version number of four parts, also with a v before it, looks like an IP address, and so does a name such as Feed::Add, so they can be hidden too." } : {}),
+    ...(nowhere.length ? { "kind missing": `Mendix didn't say the kind of thing in ${nowhere.length} of these ${all.length} lines, so "on" is left out there; --on still asks for one kind. The fields it gave there: ${fieldsOf(nowhere)}` } : {}),
     lines: num(total) ?? "not told", page: place, shown: all.length,
-    ...(all.length && r && (place - 1) * 50 + all.length < total ? { more: `this is only a part: --page ${place + 1} gives the next` } : !r && all.length < total ? { more: "this is only a part: ask for days instead of --plain yes" } : {}),
-    items: all.map((l) => ({ at: at(l.timestamp), service: word(l.externalService), action: texts ? scrubbed(l.event.action) : word(l.event.action), on: word(l.event.resource?.resourceType), result: word(l.event.outcome),
-      ...(texts ? { what: scrubbed(l.event.description), name: scrubbed(l.event.resource?.name), in: scrubbed(l.event.context?.name), reason: scrubbed(l.event.errorMessage) } : text(l.event.errorMessage) ? { reason: "(given, not shown: --text yes shows it)" } : {}),
+    ...(all.length && seen < total ? { more: `this is only a part${next}` } : num(total) === undefined && all.length && (all.length >= asked || told === all.length) ? { more: `this may be only a part, because Mendix gave no total${next}` } : {}),
+    items: all.map((l) => ({ at: at(l.timestamp), service: word(l.externalService), action: texts ? scrubbed(l.event.action) : word(l.event.action), on: on(l), result: word(l.event.outcome),
+      ...(texts ? { what: scrubbed(l.event.description), things: things(l), in: scrubbed(l.event.context?.name), reason: scrubbed(l.event.errorMessage) } : text(l.event.errorMessage) ? { reason: "(given, not shown: --text yes shows it)" } : {}),
       ...(who ? { who: scrubbed(l.client?.userName, 100) ?? "not told" } : {}) })) };
 }
 
@@ -146,11 +167,11 @@ const CATALOG = { needs: "mx:datahub:services:read", refused: "Josh's account is
 const CATEGORIES = { needs: "mx:app:categories:read", refused: "Josh's account isn't allowed here, or the token was made without mx:app:categories:read. A Mendix Admin can look it up in the Control Center, under Categories" };
 export const COMPANY_READS = {
   "audit-log": look("Audit log", "audit:/logs", { needs: "mx:audit-logging:read", refused: "Josh's account isn't allowed here, or the token was made without mx:audit-logging:read. A Mendix Admin can look it up in the Control Center, under Audit Logs",
-    untried: options(["find", "page"], "asking for days and --on"), tried: { plain: "yes" },
+    tried: { plain: "yes" },
     args: { from: { pattern: REAL_DAY }, to: { pattern: REAL_DAY }, on: { pattern: /^[A-Za-z]{3,30}$/ }, find: { pattern: /^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,60}$/u }, page: { pattern: /^[1-9]\d{0,3}$/ }, plain: YES, text: YES, who: YES },
     query: logQuery, show: showLog }),
   "catalog": look("Applications in the company's Catalog", "catalog:/registration/v5/applications", { ...CATALOG, args: { offset: OFFSET }, query: (v) => ({ offset: v.offset }), show: showApps }),
-  "catalog-search": look("Search the company's Catalog", "catalog:/search/v5/data", { ...CATALOG, untried: options(["type", "offset"], "a search with --find alone"),
+  "catalog-search": look("Search the company's Catalog", "catalog:/search/v5/data", { ...CATALOG, untried: options(["offset"], "a search without it"),
     args: { find: { pattern: /^[A-Za-z0-9]{3,50}$/, required: true }, type: { pattern: /^(OData|REST|SOAP)$/ }, offset: OFFSET }, query: (v) => ({ query: v.find, serviceType: v.type, offset: v.offset }), show: showFound }),
   "catalog-entry": look("One entry in the Catalog", "catalog:/search/v5/endpoints/{entry}", { ...CATALOG, args: { entry: { pattern: UUID, required: true } }, show: showEntry }),
   "categories": look("Project categories", "categories:/companies/{company}/categories", { ...CATEGORIES, args: { company: { pattern: ID, required: true } }, show: showCategories }),
