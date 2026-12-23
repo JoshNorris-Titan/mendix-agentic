@@ -76,3 +76,11 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 **SPB-270 first review (of 2007eea8): 0 high, 5 medium, 14 low, plus test gaps.** All sent back, fix round 1 of 2. Main ones: an unclear answer says no story was added; a description holding only a picture is overwritten without the typed yes; sender names hidden only in the exact spelling; a wrong link could delete another epic of the same app; the yes for feedback-based items depended on Claude passing a flag. Probes: scratch `review270`.
 
 **SPB-271 fix round 1 done: 1d143675.** Builder: all 13 fixed (11 fell away with 1); its tests 152/152. Second no-context review started (597556b1..1d143675). The main session is trying the lookups on the real token from Titan Time (GET only; output in scratch `reads271`).
+
+**SPB-271 real reads, from Titan Time, 13:26 (GET only, code 1d143675).** To send to the builder with the second review's findings:
+- Works for a non-Admin: audit log, plain and with days (it is the company's log: 972 lines, last week 112); catalog list and paging (69 applications).
+- Fails: `--find` sends `q`; Mendix 400 says the parameters are ownerId, resourceId, resourceType, resourceName, externalService, userAccountEmail, eventDescription, from, to, limit, page, sortBy, sortOrder, eventOutcome. `--on` not settled (sent in the same request).
+- The kind of thing is missing from every line looked at. `--text yes`: version numbers are hidden as addresses, as the builder warned.
+- 14 to 19 September gave no lines and no total: whether older lines can be reached isn't settled (the plain list's first line is 25 September).
+- catalog-search "Customer" found 0, though CustomerSalesApp is registered; with --type OData 0 too. Catalog entry, categories and category values not tried yet.
+- Titan Time Development was deployed today at 16:22, 16:53 and 17:57 UTC under Josh's account; the last is build 2.6.76, before the Trial 2 backup (18:18 UTC). Someone or another session is working there.
