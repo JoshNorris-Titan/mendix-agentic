@@ -331,3 +331,48 @@ test("Mendix's own words are cleaned of secrets too; custom settings, long versi
   assert.ok((await conn(workspace()).plan("deploy", { package: NEXT }, "Development")).plan.says.some((s) => /Custom runtime settings.*x\.y/.test(s)));
   hook = null; m.packages[2].Version = "20261222.1.1.x"; assert.equal((await go("build", {})).plan.args.version, "20261222.1.2");
 });
+
+test("a log look that fails takes nothing away from what was read", async () => {
+  const at = () => new Date(Date.now() + 1000).toISOString().replace("Z", "000");
+  for (const bad of [1, 2]) {   // the first look fails, or the one after the lines were found
+    m = mendix(); m.startFails = "START_FAILED"; let gets = 0;
+    hook = (q, json) => { if (!q.url.startsWith("/s3/")) return false; m.log = `${at()} [APP]   ERROR - Core: real reason\n`; return ++gets === bad && (json({}, 503), true); };
+    const r = await go("deploy", { package: NEXT }, "Development");
+    assert.match(r.line, /real reason/); assert.doesNotMatch(r.line, /couldn't be read/);
+  }
+  // over midnight, with no file for the new day yet
+  m = mendix(); m.startFails = "START_FAILED";
+  const real = Date.now, off = Date.parse("2026-12-22T23:59:50.000Z") - real(); let jump = 0;
+  hook = (q, json) => { if (/start\/j1$/.test(q.url)) jump = 60000; return /logs\/2026-12-23$/.test(q.url) && (json({}, 404), true); };
+  m.log = "2026-12-22T23:59:58.000000 [APP]   ERROR - Core: real reason\n";
+  const ws = workspace(), c = conn(ws); let r;
+  try { Date.now = () => real() + off + jump; const { code } = await c.plan("deploy", { package: NEXT }, "Development"); r = (await c.run(code, P.giveKey(ws, code))).seen; } finally { Date.now = real; }
+  assert.match(r.line, /real reason/);
+});
+
+test("a refused copy of another build doesn't hide that the build there never started", async () => {
+  const ws = workspace(), run = async (p) => { const c = conn(ws), { code, plan } = await c.plan("deploy", { package: p }, "Development"); return { plan, ...(await c.run(code, P.giveKey(ws, code))).seen }; };
+  m.startFails = "START_FAILED"; assert.equal((await run(NEXT)).ok, false);
+  hook = (q, json) => /transport$/.test(q.url) && (json({ errorCode: "NO_ACCESS" }, 403), true);
+  assert.match((await run(OLD)).line, /wasn't copied/);
+  const { plan } = await conn(ws).plan("deploy", { package: OLD }, "Development");
+  assert.equal(plan.facts.good.id, NOW); assert.ok(plan.says.some((s) => /1\.2\.11\.cccc wasn't seen to start here/.test(s)));
+});
+
+test("copied but not restarted: the plan and the way back are about the build that runs", async () => {
+  const says = async (p) => (await conn(workspace()).plan("deploy", { package: p }, "Development")).plan;
+  hook = (q, json) => /environments\/Development$/.test(q.url) && (json({ Status: "Running", ModelVersion: "1.2.10.bbbb" }), true); env("Development").pkg = NEXT;
+  let p = await says(NEXT);
+  assert.ok(p.says.includes("Running now: 1.2.10.bbbb (Mendix 11.12.6)")); assert.ok(p.says.some((s) => /1\.2\.11\.cccc was copied there but isn't running yet; what runs is 1\.2\.10\.bbbb/.test(s)));
+  // older than the copied build, but not than the one that runs
+  assert.ok(!(await says(NOW)).says.some((s) => /puts an older build back/.test(s)));
+  // the one that runs isn't kept any more, or its name fits two builds
+  const kept = m.packages; m.packages = kept.filter((x) => x.PackageId !== NOW); p = await says(NEXT);
+  assert.ok(p.says.some((s) => /^Running now: 1\.2\.10\.bbbb \(Mendix unknown\)$/.test(s))); assert.ok(p.says.some((s) => /can't be put back: Mendix no longer keeps 1\.2\.10\.bbbb/.test(s)));
+  m.packages = [...kept, { ...kept[1], PackageId: id(7) }]; p = await says(NEXT);
+  assert.ok(p.says.some((s) => /more than one build is called 1\.2\.10\.bbbb/.test(s)));
+});
+
+test("a password with a comma or a brace in it is hidden whole", () => {
+  for (const x of ["jdbc password=hun,ter2 x", "password=hun}ter2", "password: hun,ter2"]) assert.doesNotMatch(P.errorLines(`2026-12-22T10:00:00.000000 [APP]   ERROR - Core: ${x}`).join(), /ter2/, x);
+});

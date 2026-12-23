@@ -191,15 +191,19 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   /** The error lines an environment's log has since then, newest last, without what may be secret. */
   async function logSince(env, since, tries = 4) {
     // lines arrive late, so after the first ones it looks once more; a start may run past midnight UTC, into the next day's file
-    let found = null;
+    // A look that fails is tried again, and takes nothing away from what another look or the other day's file gave.
+    const byDay = new Map();
+    let found = false, failed = null;
     for (let i = 0; i < tries; i++) {
       if (i) await new Promise((r) => setTimeout(r, pauseMs));
-      const days = [...new Set([since, Date.now()].map((d) => new Date(d).toISOString().slice(0, 10)))], out = [];
-      for (const day of days) out.push(...await logOf(env, day, since));
-      if (found) return out.slice(-15);
-      if (out.length) found = out;
+      const days = [...new Set([since, Date.now()].map((d) => new Date(d).toISOString().slice(0, 10)))];
+      failed = null;
+      for (const day of days) try { byDay.set(day, await logOf(env, day, since)); } catch (e) { failed = e; }
+      if (found) break;
+      found = [...byDay.values()].some((x) => x.length);
     }
-    return found ?? [];
+    if (!found && failed) throw failed;   // not the same as a log without errors
+    return [...byDay.keys()].sort().flatMap((d) => byDay.get(d)).slice(-15);
   }
   async function logOf(env, day, since) {
     const { DownloadUrl } = await read("logs", { day }, env.name);
