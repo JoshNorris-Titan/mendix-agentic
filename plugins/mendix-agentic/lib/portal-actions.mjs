@@ -27,7 +27,7 @@
 // Still to come: settings (SPB-268) and the team (SPB-269).
 import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
-import { EPIC, FROM, NUMBER, OFFSET, STORY, epicChangeSays, epicDeleteSays, epicSays, prepareEpic, prepareEpicChange, prepareEpicDelete, prepareStatus, prepareStories, prepareStoryChange, prepareTasks, runEpic, runEpicChange, runEpicDelete, runStatus, runStories, runStoryChange, runTasks, statusSays, storiesBody, storiesSay, storyBody, storyChangeSays, tasksBody, tasksSay, unpack } from "./portal-feedback.mjs";
+import { FROM, NUMBER, OFFSET, STORY, epicSays, prepareEpic, prepareStatus, prepareStories, prepareStoryChange, prepareTasks, runEpic, runStatus, runStories, runStoryChange, runTasks, statusSays, storiesBody, storiesSay, storyBody, storyChangeSays, tasksBody, tasksSay, unpack } from "./portal-feedback.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
@@ -90,23 +90,17 @@ export const ACTIONS = {
   "story-create": { title: "Add stories to the Mendix board", risk: "change", scope: "app", prepare: prepareStories, says: storiesSay, steps: runStories,
     args: { title: {}, description: {}, type: {}, points: {}, level: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["story-new"] },
   "story-change": { title: "Change a story on the Mendix board", risk: "change", scope: "app", prepare: prepareStoryChange, says: storyChangeSays, steps: runStoryChange,
-    args: { story: { pattern: STORY, required: true }, title: {}, description: {}, type: {}, points: {}, level: {}, status: {}, file: {}, content: {} }, parts: ["story-set"] },
+    args: { story: { pattern: STORY, required: true }, title: {}, description: {}, type: {}, points: {}, level: {}, status: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["story-set"] },
   "task-create": { title: "Add tasks to a story on the Mendix board", risk: "change", scope: "app", prepare: prepareTasks, says: tasksSay, steps: runTasks,
     args: { story: { pattern: STORY, required: true }, title: {}, done: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["task-new"] },
   "epic-create": { title: "Add an epic to the Mendix board", risk: "change", scope: "app", prepare: prepareEpic, says: epicSays, steps: runEpic,
     args: { name: {}, objective: {}, labels: {}, file: {}, content: {}, feedback: { pattern: FROM } }, parts: ["epic-new"] },
-  "epic-change": { title: "Change an epic on the Mendix board", risk: "change", scope: "app", prepare: prepareEpicChange, says: epicChangeSays, steps: runEpicChange,
-    args: { epic: { pattern: EPIC, required: true }, name: {}, objective: {}, file: {}, content: {} }, parts: ["epic-set"] },
-  "epic-delete": { title: "Delete an epic from the Mendix board", risk: "change", scope: "app", destroys: true, prepare: prepareEpicDelete, says: epicDeleteSays, steps: runEpicDelete,
-    args: { epic: { pattern: EPIC, required: true } }, parts: ["epic-remove"] },
   "feedback-screenshot": part("A feedback screenshot", "app", "GET", "feedback:/feedback-items/{feedback}/screenshot", { args: given("feedback"), locked: true, file: true }),
   "feedback-set-status": part("Change the status", "app", "PATCH", "feedback:/feedback-items/{feedback}", { args: given("feedback", "status"), locked: true, body: (v) => ({ status: v.status }) }),
   "story-new": part("Add the stories", "app", "POST", "epics:/projects/{app}/stories", { args: given("content"), body: storiesBody }),
   "story-set": part("Change the story", "app", "PATCH", "epics:/projects/{app}/stories/{story}", { args: given("story", "content"), body: storyBody }),
   "task-new": part("Add the tasks", "app", "POST", "epics:/projects/{app}/stories/{story}/tasks", { args: given("story", "content"), body: tasksBody }),
   "epic-new": part("Add the epic", "app", "POST", "epics:/projects/{app}/epics", { args: given("content"), body: unpack }),
-  "epic-set": part("Change the epic", "app", "PATCH", "epics:/projects/{app}/epics/{epicId}", { args: given("epicId", "content"), body: unpack }),
-  "epic-remove": part("Delete the epic", "app", "DELETE", "epics:/projects/{app}/epics/{epicId}", { args: given("epicId") }),
 
   "branch": part("Branch", "app", "GET", "repository:/repositories/{app}/branches/{branch}", { args: given("branch") }),
   "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),

@@ -8,7 +8,7 @@
 //   stories [--level <name>] [--status <name>]        story <id>        epics
 //
 // Lines that start with "  | " are other people's text. --people shows who sent feedback; without it
-// e-mail addresses and the sender's own name are hidden, but not nicknames, initials or other people's names. Values that look like secrets are hidden too.
+// e-mail addresses and the sender's own name are hidden, but not nicknames, initials, other people's names or a name in the host of a web address. Values that look like secrets are hidden too.
 // Exit: 0 done, 1 Mendix refused or couldn't be reached, 2 refused here.
 import os from "node:os";
 import path from "node:path";
