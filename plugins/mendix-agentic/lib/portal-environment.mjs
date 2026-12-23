@@ -11,8 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { REAL, appSwitch, errorCode, final, is, no, realData, realSays, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
-import { inRepository, notFree } from "./portal-backups.mjs";
+import { REAL, appSwitch, errorCode, final, inRepository, is, no, notFree, realData, realSays, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { RANDOM, SECRET_NAME, bare, cellMeans, mayBeSecret, sameCell } from "./portal-hide.mjs";
 export const VALUE = /^[^\0]{0,20000}$/, FILE = /^[^\r\n"<>|?*]{1,400}$/, NAME = /^[\w.\-*:]{1,200}$/, YES = /^yes$/, YES_NO = /^(yes|no)$/;
 export const TAG = /^\S(?:[^\r\n]{0,98}\S)?$/, HOOK = /^[\w -]{1,100}$/, HOOK_NAME = /^\w[\w ]{0,99}$/, EVENTS = /^[a-z][\w.-]*(?:,[a-z][\w.-]*)*$/i;

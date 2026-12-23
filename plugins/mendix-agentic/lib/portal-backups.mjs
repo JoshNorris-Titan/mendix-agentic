@@ -11,7 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { UUID, appSwitch, backUp, day, errorCode, final, givenReal, howNow, is, no, older, ownState, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
+import { UUID, appSwitch, backUp, day, errorCode, final, givenReal, howNow, inRepository, is, no, notFree, older, ownState, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
 export const SNAPSHOT = UUID;
 export const WHICH = /^(?:latest|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
@@ -38,7 +38,6 @@ async function pick(t, envName, which) {
 }
 const finished = (s) => is(s.state, "completed") || no(`that backup isn't finished: Mendix calls it "${s.state}".`);
 const called = (s) => `${day(s.created)} (build ${s.build ?? "unknown"}, "${bare(s.comment).slice(0, 100)}")`;
-export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
 const upOrDown = async (t, env) => { const { state, said } = await ownState(t, env); if (is(env.state, "notdeployed") || !["running", "stopped"].includes(state)) no(`${env.name} is "${is(env.state, "notdeployed") ? env.state : said}" now. It has to be running or stopped, with a build on it.`); return state; };
 const wayBack = (name, id) => `The way back is the backup made just before: plan backup-restore --env "${name}" --backup ${id}.`;
 
@@ -62,7 +61,6 @@ export async function runMake(t, v, env) {
 
 // ---- download ----
 const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
-export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
 export async function prepareDownload(t, v, env, production) {
   const { s } = await pick(t, env.name, v.backup); finished(s);

@@ -11,6 +11,8 @@
 // `t` is what lib/portal.mjs hands them: read(id, args, env), part(id, args), env() (the environment as it is now), app(),
 // step(label, f) (noted in changes.jsonl and printed), pause() between looks, log(since) (the environment's error lines; throws when the log
 // can't be read) and journal() (what changes.jsonl holds).
+import fs from "node:fs";
+import path from "node:path";
 import { bare } from "./portal-hide.mjs";
 export const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const PACKAGE = /^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d+(?:\.\w+){2,5})$/i;
@@ -114,6 +116,9 @@ export const realSays = (name, f) => `${name} was given REAL PEOPLE'S DATA from 
 const START_FAILED = /^(NO_PACKAGE|ALREADY_LOCKED|DB_SYNC_FAILED|INVALID_DB_STRUCTURE|MISSING_CONSTANT|INSECURE_ADMIN_PASSWORD|STARTUP_ACTION_FAILED|START_FAILED)$/;
 export const unsure = (e) => !(e.status >= 400 && e.status < 500 && e.status !== 408);
 const pkg = (p) => (p ? { id: p.id, version: p.modelVersion, mendix: p.runtimeVersion, created: p.createdOn } : null);
+export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
+export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
+
 // Backup, stop and start, shared with lib/portal-backups.mjs. Each is sent once. When the answer to a stop or start is lost it may have
 // worked, so the looks that follow decide, not the lost answer (`lost`).
 export const backUp = (t, start = "backup-start", given = {}) => t.step("Back up", async () => {
