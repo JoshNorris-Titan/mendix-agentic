@@ -11,7 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { UUID, appSwitch, backUp, day, errorCode, final, is, no, older, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
+import { UUID, appSwitch, backUp, day, errorCode, final, givenReal, is, no, older, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
 export const SNAPSHOT = UUID;
 export const WHICH = /^(?:latest|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
@@ -36,8 +36,6 @@ async function pick(t, envName, which) {
   if (!s) no(is(which, "latest") ? `${envName} has no finished backup.` : `${envName} has no backup ${which} (Mendix deletes them when their time is up). To use another environment's, name it with --from.`);
   return { all, s: { id: s.snapshot_id, build: s.model_version ?? null, comment: s.comment ?? "", created: s.created_at, expires: s.expires_at ?? null, state: s.state } };
 }
-// When this environment was given Production's data before that moment, as far as changes.jsonl knows (a restore made in the Portal isn't in it)
-export const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
 const finished = (s) => is(s.state, "completed") || no(`that backup isn't finished: Mendix calls it "${s.state}".`);
 const called = (s) => `${day(s.created)} (build ${s.build ?? "unknown"}, "${bare(s.comment).slice(0, 100)}")`;
 export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };

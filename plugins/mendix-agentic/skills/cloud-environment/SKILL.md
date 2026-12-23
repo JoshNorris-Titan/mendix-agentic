@@ -25,9 +25,12 @@ its `run` command, on its own; a restart, a start, a stop and a scaling **in the
   `[{"constant": "Core.Limit", "value": "7"}, {"constant": "Core.Key", "valueFrom": "C:/Users/.../key.txt"}, {"event": "Core.SE_Mail", "value": "on"}, {"setting": "X", "remove": true}]`
 - **Save such a file as UTF-8** (Notepad: Save as, Encoding, UTF-8); another kind is refused.
 - **A secret never goes in the chat, a command or that file.** Josh saves it in a text file with nothing else in it, outside every repository; give its path with `--value-from`
-  (or `valueFrom`). Don't open the file. Anything Josh calls a secret goes this way, also when the name doesn't show it. Afterwards tell him the file is still there and that he can delete it.
+  (or `valueFrom`). Don't open the file. Anything Josh calls a secret goes this way, also when the name doesn't show it.
+  An address with more than a host in it (a path or a query) counts as one; a number, a date or true/false in a constant of that type doesn't, whatever its name. Afterwards tell him the file is still there and that he can delete it.
 - **Restart:** a change takes effect at the next restart. Say so, and ask whether to restart; never do it by yourself.
 - Removing a setting or making one blank waits for the yes he types, on every environment.
+- **Can't be read back:** Mendix shows some secrets only as stars. Then the script says so for that one; the only proof is that the app works with it. It isn't a failed change.
+- **Without a value:** the plan names constants Mendix has no value for. They go back exactly as they came.
 - **Environment variables** can't be set with a token. Josh sets them in the Portal (Environments, Details, Runtime).
 
 `OTHER SETTINGS ARE DIFFERENT NOW` means exactly that: tell Josh which, first, and don't restart.
@@ -47,7 +50,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/release-runbook/scripts/cloud-read.mjs" check
 
 `<portal> plan app-start --env <Environment>`, `app-stop`, `app-restart`. Tell Josh what else a start brings: waiting settings, and a build that was copied but isn't running yet.
 
-An environment that was given Production's data (`cloud-backups`) asks for a typed yes before anything that can start its scheduled jobs: a start, a restart, a scaling, and turning an event on. They could reach real people. Suggest turning those events off first.
+An environment that was given Production's data (`cloud-backups`) asks for a typed yes before anything that can start its scheduled jobs: a start, a restart, a scaling, turning an event on, and a deploy (`cloud-deploy`). They could reach real people. Suggest turning those events off first.
 
 When it doesn't start, tell him it is down, then why, with the log lines it printed. Don't try again by yourself.
 
@@ -73,7 +76,8 @@ Mendix's docs say a changed tag takes effect only after a restart: say so, and a
 - A webhook belongs to the whole app, so each of these waits for the yes he types. It sends commit messages, names and email addresses to that address: say where they go.
 - An address with more than a host in it can be a secret, so it comes from a file; so do the validation secret and the headers (`{"Header-Name": "value"}`).
 - Its name takes letters, digits, spaces and `_`; everyone in the Portal sees it, so keep it neutral.
-- `--events` replaces the whole list, `--headers-from` all headers. To pause one, `--active no`; a deleted one can't be brought back.
+- `--events` replaces the whole list, `--headers-from` all headers. Mendix doesn't show an `Authorization` header, so after a change it may say
+  that one can't be read back; the rest was. To pause one, `--active no`; a deleted one can't be brought back.
 
 ## When it doesn't work
 

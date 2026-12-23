@@ -78,7 +78,7 @@ export const ACTIONS = {
     parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
 
   // an environment and the webhooks (lib/portal-environment.mjs, SPB-268)
-  "settings-change": { title: "Change settings", risk: "change", scope: "env", prepare: E.prepareSettings, says: E.settingsSays, steps: E.runSettings, parts: ["settings-write"],
+  "settings-change": { title: "Change settings", risk: "change", scope: "env", prepare: E.prepareSettings, says: E.settingsSays, steps: E.runSettings, parts: ["settings-write", "status"],
     args: { constant: { pattern: E.NAME }, event: { pattern: E.NAME }, setting: { pattern: E.NAME }, value: { pattern: E.VALUE }, "value-from": { pattern: E.FILE }, remove: { pattern: E.YES }, changes: { pattern: E.FILE } } },
   "app-start": { title: "Start the app", risk: "change", scope: "env", prepare: E.prepareStart, says: E.startSays, steps: E.runStart, parts: ["start", "start-status", "status"] },
   "app-stop": { title: "Stop the app", risk: "change", scope: "env", prepare: E.prepareStop, says: E.stopSays, steps: E.runStop, parts: ["stop", "status"] },

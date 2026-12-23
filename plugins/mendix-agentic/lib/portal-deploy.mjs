@@ -102,6 +102,13 @@ export async function runBuild(t, v, env, f) {
   }
 }
 
+// ---- real people's data in an environment that isn't Production, as far as changes.jsonl knows ----
+/** When it was given Production's data before that moment, or null (a restore made in the Portal isn't in changes.jsonl). */
+export const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
+export const REAL = "it can start scheduled jobs on real people's data";   // why anything that starts the app there asks
+export const realData = (t, env) => (env.isProduction !== true ? givenReal(t, env.id, new Date().toISOString()) : null);
+export const realSays = (name, f) => `${name} was given REAL PEOPLE'S DATA from Production on ${day(f.given)}, and its scheduled jobs could reach real people`;
+
 // ---- deploy ----
 // the start failures Mendix documents (deploy-api, Get Start Environment Status)
 const START_FAILED = /^(NO_PACKAGE|ALREADY_LOCKED|DB_SYNC_FAILED|INVALID_DB_STRUCTURE|MISSING_CONSTANT|INSECURE_ADMIN_PASSWORD|STARTUP_ACTION_FAILED|START_FAILED)$/;
@@ -185,7 +192,8 @@ export async function prepareDeploy(t, v, env, production) {
   if (good) good = { ...good, there: all.some((x) => is(x.PackageId, good.id)) };
   const others = (await t.environments()).filter((e) => e.id !== env.id && is(e.package?.id, p.PackageId));
   const names = (run) => others.filter((e) => is(e.state, "running") === run).map((e) => e.name).sort();
-  return { args: { package: p.PackageId }, production, state, now, runs, good,
+  const given = realData(t, env);
+  return { args: { package: p.PackageId }, given, yes: given ? REAL : null, production, state, now, runs, good,
     next: { id: p.PackageId, version: p.Version, mendix: p.MendixVersion ?? "unknown", created: new Date(p.CreationDate).toISOString(), by: p.Creator },
     others: names(true), down: names(false), waiting, custom };
 }
@@ -199,6 +207,7 @@ export function deploySays(v, f) {
     `${f.state === "running" ? "Running now" : "There now"}: ${cur ? `${cur.version} (Mendix ${cur.mendix})${is(cur.id, f.next.id) ? ", the same build" : ""}` : "no build"}${f.state === "running" ? "" : "; the app isn't running, and this starts it"}`,
     ...(f.good && !is(f.good.id, f.now?.id) ? [f.state === "running" ? `${f.now.version} was copied there but isn't running yet; what runs is ${f.good.version}` : `${f.now.version} wasn't seen to start here; the last build that ran was ${f.good.version}`] : []),
     f.others.length ? `Also running this build: ${f.others.join(", ")}` : "No other environment is running this build",
+    ...(f.given ? [`${realSays(v.env, f)}. This starts them`] : []),
     ...(f.down.length ? [`Has this build but ISN'T running: ${f.down.join(", ")}`] : []),
     ...(f.good && !f.good.there && !is(f.good.id, f.next.id) ? [`If this goes wrong, the build before it can't be put back: ${cantGoBack(f.good)}`] : []),
     ...(back ? ["This puts an older build back. It doesn't undo changes to the data; only restoring a backup does"] : []),

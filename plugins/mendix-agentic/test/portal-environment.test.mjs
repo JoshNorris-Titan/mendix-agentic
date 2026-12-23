@@ -63,6 +63,7 @@ before(async () => {
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;
   root = fs.mkdtempSync(path.join(os.tmpdir(), "portal-environment-"));
+  process.env.LOCALAPPDATA = path.join(root, "local");
 });
 after(() => { server.close(); server.closeAllConnections(); fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
 beforeEach(() => { m = mendix(); seen = []; hook = null; });
@@ -302,9 +303,8 @@ test("a file that isn't UTF-8 is refused, with how to save it; one with a byte o
   await go("settings-change", { constant: "Core.Key", "value-from": save("\ufeffs3cr3t-new") }, "Development"); assert.equal(val("Core.Key"), "s3cr3t-new");
 });
 
-test("a value Mendix shows only partly, or not at all, isn't sent back, unless it is the one being replaced", async () => {
-  for (const v of ["****1234", "abcd●●●●", "••••", null]) { env("Development").settings.Constants[1].Value = v; await refused("settings-change", { constant: "Core.Limit", value: "7" }, /whole value of Core\.Key/); }
-  delete env("Development").settings.Constants[1].Value; await refused("settings-change", { constant: "Core.Limit", value: "7" }, /whole value of Core\.Key/);
+test("a value Mendix shows only partly isn't sent back, unless it is the one being replaced", async () => {
+  for (const v of ["****1234", "abcd●●●●", "••••"]) { env("Development").settings.Constants[1].Value = v; await refused("settings-change", { constant: "Core.Limit", value: "7" }, /whole value of Core\.Key/); }
   assert.equal((await go("settings-change", { constant: "Core.Key", "value-from": file("s3cr3t-new") }, "Development")).ok, true);
   env("Development").settings.Constants[1].Value = "0 0 * * *"; await plan("settings-change", { constant: "Core.Limit", value: "7" }, "Development");
 });
@@ -333,6 +333,111 @@ test("check-register hides what a settings change hides, and still sees that it 
   const c = await run(["check-register", "Development"]); assert.equal(c.code, 3, c.out); clean(c.out); assert.ok(!c.out.includes("a1b2c3"));
   const differs = JSON.parse(c.out)[0].findings.filter((x) => x.kind === "constant-differs"); assert.deepEqual(differs, [{ kind: "constant-differs", name: "Core.Text", register: "(hidden)", portal: "(set)" }, { kind: "constant-differs", name: "Core.Limit", register: "6", portal: "5" }]);
   const s = await run(["settings", "Development"]); assert.equal(s.code, 0, s.out); clean(s.out); assert.ok(!s.out.includes("a1b2c3"));
+});
+
+// the second review's findings
+const REG = (...rows) => ["## Constants", "", "| Constant | Type | Secret | Model default | Development | Notes |", "|---|---|---|---|---|---|", ...rows].join("\n");
+const cloudRead = (ws, args) => new Promise((ok) => { const b = process.env.MENDIX_PORTAL_TEST, p = spawn(process.execPath, [fileURLToPath(new URL("../skills/release-runbook/scripts/cloud-read.mjs", import.meta.url)), ...args, "--workspace", ws], { env: { ...process.env, MENDIX_PAT: TOKEN, MENDIX_CLOUD_V4: `${b}/cloud4`, MENDIX_CLOUD_V1: `${b}/deploy1` } }); let out = ""; p.stdout.on("data", (c) => (out += c)); p.stderr.on("data", (c) => (out += c)); p.on("close", (code) => ok({ code, out })); });
+const constants = (...c) => { env("Development").settings.Constants = c; env("Development").state = "stopped"; };
+
+test("a path on Mendix's own host is hidden too, in a constant, a custom setting and check-register", async () => {
+  const url = "https://ops.mendixcloud.com/hook/PATHSECRET"; constants(con("Core.Text", url)); env("Development").settings.CustomSettings.push({ Name: "Odd", Value: url });
+  const reg = REG(`| Core.Text | String | no | | ${url}9 | |`, `| Core.Gone | String | no | | ${url} | |`, "| Core.Gone2 | String | no | | blank | |", "| Core.Gone3 | Integer | no | | 5 | |"), ws = workspace({}, reg);
+  await refused("settings-change", { constant: "Core.Text", value: `${url}8` }, /may be a secret/);
+  const c = await cloudRead(ws, ["check-register", "Development"]); assert.equal(c.code, 3, c.out); clean(c.out);
+  assert.deepEqual(JSON.parse(c.out)[0].findings.filter((x) => x.kind === "constant-not-in-portal").map((x) => x.want), ["(hidden)", "blank", "5"]);
+  clean((await cloudRead(ws, ["settings", "Development"])).out);
+  const f = file(JSON.stringify([{ constant: "Core.Text", value: "plain" }, { setting: "Odd", value: "x" }])), r = await go("settings-change", { changes: f }, "Development", ws);
+  assert.equal(r.ok, true, r.line); for (const n of ["Core\\.Text", "Odd"]) assert.ok(says(r.plan, new RegExp(`${n}: https://ops\\.mendixcloud\\.com/\\(hidden\\) -> `)), n);
+  constants(con("Core.Text", "https://a1b2c3d4e5f6a7b8c9d0e1f2.test/x")); assert.ok(says(await plan("settings-change", { constant: "Core.Text", value: "y" }, "Development"), /Core\.Text: \(hidden\) -> "y"/), "a random-looking host is hidden as well");
+});
+
+test("a value that is plainly what its type says is shown, whatever its name", async () => {
+  constants(con("Core.TokenMinutes", "5", "Integer"), con("Core.UsePassword", "false", "_Boolean"), con("Core.KeyRate", "1.5", "Decimal"), con("Core.CertDate", "2026-01-01T00:00:00", "DateTime"), con("Core.Pin", "1234"));
+  const ws = workspace({}, REG("| Core.TokenMinutes | Integer | no | | 5 | |", "| Core.Pin | String | no | | set | |")), one = async (o, re) => assert.ok(says(await plan("settings-change", o, "Development", ws), re), JSON.stringify(o));
+  await one({ constant: "Core.UsePassword", value: "true" }, /"false" -> "true"/); await one({ constant: "Core.KeyRate", value: "2" }, /"1\.5" -> "2"/); await one({ constant: "Core.CertDate", value: "2027-01-01T00:00:00" }, /-> "2027/);
+  await one({ setting: "SessionKeySize", value: "256" }, /-> "256"/); await one({ setting: "UseToken", value: "true" }, /-> "true"/);
+  await refused("settings-change", { constant: "Core.Pin", value: "9999" }, /may be a secret/); await refused("settings-change", { setting: "Some.Password", value: "1234" }, /may be a secret/);
+  const r = await go("settings-change", { constant: "Core.TokenMinutes", value: "7" }, "Development", ws); assert.match(r.line, /it says `5`; make it `7`/);
+  assert.match((await cloudRead(ws, ["settings", "Development"])).out, /"name": "Core\.TokenMinutes",\s+"type": "Integer",\s+"value": "7"/);
+});
+
+test("scaling, and what a settings change waits for, go by the environment itself when the list is behind", async () => {
+  env("Development").state = "stopped"; m.listed = "running";
+  await refused("scale", { instances: "2" }, /is "Stopped" now/);
+  const r = await go("settings-change", { constant: "Core.Limit", value: "7" }, "Development"); assert.ok(says(r.plan, /at the next start/)); assert.match(r.line, /at the next start/); assert.doesNotMatch(r.line, /app-restart/);
+});
+
+test("start, stop, restart and scale are refused in a state that isn't known", async () => {
+  for (const listed of ["starting", "notdeployed"]) for (const [a, state] of [["app-start", "stopped"], ["app-stop", "running"], ["app-restart", "running"], ["scale", "running"]]) { m.listed = listed; env("Development").state = state; await refused(a, a === "scale" ? { instances: "2" } : {}, new RegExp(`is "${listed}" now`)); }
+  m.listed = null; hook = (q, json) => /environments\/Development$/.test(q.url) && (json({ Status: "Empty" }), true);
+  for (const a of ["app-start", "app-stop", "app-restart"]) await refused(a, {}, /is "Empty" now/);
+});
+
+test("a webhook's Authorization header Mendix doesn't show can't be read back; one it did show and is gone is said", async () => {
+  const hides = () => { hook = (q, json) => { const g = q.method === "GET" && q.url.match(/webhooks\/(mxep_.+)$/); if (!g) return false; const w = m.hooks.find((x) => x.id === g[1]); json({ ...w, headers: w.headers.filter((h) => h.key !== "Authorization") }); return true; }; };
+  const headers = () => file('{"Authorization":"HEADERSECRET","X-A":"1"}'); hides();
+  let r = await go("webhook-make", { name: "Chat", url: "https://chat.test", events: "x", "headers-from": headers() }); assert.equal(r.ok, true, r.line); assert.match(r.line, /can't be read back.*The rest is as asked/);
+  seen = []; r = await go("webhook-change", { webhook: "Chat", "headers-from": headers(), active: "no" }); assert.equal(r.ok, true, r.line); assert.match(r.line, /can't be read back/);
+  // anything else that is off is still off
+  seen = []; const h = hook; hook = (q, json, b, res) => { if (q.method === "PUT") b.headers = b.headers.filter((x) => x.key !== "X-A"); return h(q, json); };
+  r = await go("webhook-change", { webhook: "Chat", "headers-from": file('{"Authorization":"HEADERSECRET","X-A":"2"}') }); assert.equal(r.ok, false, r.line); assert.match(r.line, /its headers/);
+  m = mendix(); seen = []; hook = (q) => { if (q.method === "PUT") hides(); }; r = await go("webhook-change", { webhook: "Build", active: "no" }); assert.equal(r.ok, false, r.line); assert.match(r.line, /its headers/);
+});
+
+test("a value Mendix shows as stars before and after can't be read back, and isn't called unchanged", async () => {
+  env("Development").settings.Constants[1].Value = "********"; m.write = (e, b) => { b.Constants[1].Value = "********"; e.settings = b; };
+  const r = await go("settings-change", { changes: file(JSON.stringify([{ constant: "Core.Key", valueFrom: file("s3cr3t-new") }, { constant: "Core.Limit", value: "7" }])) }, "Development");
+  assert.equal(r.ok, false); assert.match(r.line, /took it, but it shows only stars for Core\.Key, so that can't be read back\. The other changes are as asked/); assert.doesNotMatch(r.line, /as they were/);
+});
+
+test("a constant without a value goes back exactly as it came, is named, and is looked at afterwards", async () => {
+  const s = env("Development").settings; s.Constants.push({ Name: "Core.None", DataType: "String" }, { Name: "Core.Null", DataType: "String", Value: null, DeployedValue: null });
+  let r = await go("settings-change", { constant: "Core.Limit", value: "7" }, "Development"); assert.equal(r.ok, true, r.line); assert.ok(says(r.plan, /Without a value in Mendix, and sent back exactly as it came: Core\.None, Core\.Null/));
+  assert.deepEqual(seen.find((x) => x.method === "POST").body.Constants.slice(-2), [{ Name: "Core.None", DataType: "String" }, { Name: "Core.Null", DataType: "String", Value: null, DeployedValue: null }]);
+  for (const i of [5, 6]) { seen = []; m.write = (e, b) => { b.Constants[i].Value = ""; e.settings = b; }; const e = env("Development").settings.Constants; delete e[5].Value; e[6].Value = null; e[0].Value = "5";
+    r = await go("settings-change", { constant: "Core.Limit", value: "8" }, "Development"); assert.equal(r.ok, false); assert.match(r.line, new RegExp(`DIFFERENT NOW: Core\\.${i === 5 ? "None" : "Null"}\\.`)); }
+  m.write = null; seen = []; delete env("Development").settings.Constants[5].Value; r = await go("settings-change", { constant: "Core.None", value: "x" }, "Development"); assert.equal(r.ok, true, r.line); assert.ok(says(r.plan, /Core\.None: \(no value\) -> "x"/));
+  env("Development").settings.Constants[6].Value = null; assert.match((await cli(workspace(), ["read", "settings", "--env", "Development"])).out, /"Name": "Core\.Null",\s+"DataType": "String",\s+"Value": null/, "the read shows a null as null");
+});
+
+test("read tags and access take Mendix's \"no content\" as no tags", async () => {
+  hook = (q, json, b, res) => /tags$/.test(q.url) && (res.writeHead(204), res.end(), true);
+  const ws = workspace(), r = await cli(ws, ["read", "tags", "--env", "Development"]); assert.equal(r.code, 0, r.out); assert.equal(r.out, "[]");
+  assert.match((await cli(ws, ["access"])).out, /Works[^:]*:[\s\S]*Environment tags\n[\s\S]*Mendix refuses|Works[\s\S]*Environment tags\n/);
+});
+
+test("blank, \"\" and an empty cell are the same in the register, for both that read it", async () => {
+  constants(con("Core.A", ""), con("Core.B", ""), con("Core.C", ""), con("Core.D", ""), con("Core.E", ""), con("Core.F", "x"));
+  const rows = ['| Core.A | String | no | | "" | |', "| Core.B | String | no | | | |", '| Core.C | String | no | `""` | default | |', "| Core.D | String | no | blank | default | |", "| Core.E | String | no | | blank | |", '| Core.F | String | no | | "" | |'], ws = workspace({}, REG(...rows));
+  const c = await cloudRead(ws, ["check-register", "Development"]); assert.deepEqual(JSON.parse(c.out)[0].findings.filter((x) => /constant|secret/.test(x.kind)).map((x) => [x.kind, x.name]), [["constant-differs", "Core.F"]]);
+  for (const x of env("Development").settings.Constants) x.Value = "y"; seen = [];
+  const r = await go("settings-change", { changes: file(JSON.stringify("ABCDEF".split("").map((x) => ({ constant: `Core.${x}`, value: "" })))) }, "Development", ws); assert.equal(r.ok, true, r.line); assert.match(r.line, /already says this/);
+});
+
+test("words a project doesn't allow are looked for in values from a file too, and the value isn't repeated", async () => {
+  const ws = workspace({ outward: { forbid: ["Claude"] } }), quiet = async (a, args, e) => assert.rejects(plan(a, args, e, ws), (x) => /has a word in it that this project doesn't allow/.test(x.message) && !/Claude|HEADERSECRET|NEWPATH/.test(x.message));
+  await quiet("settings-change", { constant: "Core.Key", "value-from": file("made by Claude") }, "Development");
+  await quiet("webhook-make", { name: "N", events: "x", "url-from": file("https://x.test/Claude/NEWPATH") }); await quiet("webhook-make", { name: "N", events: "x", url: "https://x.test", "headers-from": file('{"X-A":"HEADERSECRET Claude"}') });
+});
+
+test("what the plan holds is what runs: a webhook, its files, and the end of a long value", async () => {
+  const changed = async (a, args, e, f) => { seen = []; const ws = workspace(), c = conn(ws), { code } = await c.plan(a, args, e); f(); await assert.rejects(c.run(code, P.giveKey(ws, code)), (x) => x.code === "CHANGED", a); assert.deepEqual(writes(), []); };
+  const u = file("https://chat.test/NEWPATH"), k = file("b".repeat(40));
+  await changed("webhook-make", { name: "Chat", "url-from": u, events: "x" }, undefined, () => fs.writeFileSync(u, "https://chat.test/other"));
+  await changed("webhook-make", { name: "Chat", url: "https://chat.test", "secret-from": k, events: "x" }, undefined, () => fs.writeFileSync(k, "c".repeat(40)));
+  await changed("webhook-change", { webhook: "Build", active: "no" }, undefined, () => { m.hooks[0].validationSecret = "d".repeat(40); });
+  await changed("webhook-delete", { webhook: "Build" }, undefined, () => { m.hooks[0].url = "https://ci.test/other"; });
+  const long = "word ".repeat(80), f = file(JSON.stringify([{ constant: "Core.Text", value: `${long}a` }])); await changed("settings-change", { changes: f }, "Development", () => fs.writeFileSync(f, JSON.stringify([{ constant: "Core.Text", value: `${long}b` }])));
+});
+
+test("one name twice is refused, and the custom settings go back with the rest", async () => {
+  await refused("settings-change", { changes: file('[{"constant":"Core.Limit","value":"6"},{"constant":"Core.Limit","value":"7"}]') }, /Core\.Limit is named twice/);
+  await go("settings-change", { constant: "Core.Limit", value: "7" }, "Development"); assert.deepEqual(seen.find((x) => x.method === "POST").body.CustomSettings, [{ Name: "SessionTimeout", Value: "600000" }]);
+});
+
+test("cloud-read hides a constant by what the app still runs with, too", async () => {
+  constants(con("Core.Text", "plain", "String", "a1b2c3d4e5f6a7b8c9d0e1f2")); const r = await cloudRead(workspace(), ["settings", "Development"]); assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /a1b2c3|"plain"/);
 });
 
 test("from the command line: an empty value blanks, and a value that starts like an option is refused", async () => {

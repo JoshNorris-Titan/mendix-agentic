@@ -44,7 +44,8 @@ take effect. Then the `run` command, on its own and in the background.
 
 - **Production:** it waits for the yes he types (`portal-access`, rule 4), and that one yes covers the whole deploy: backup, copy, stop, start, check. If the backup doesn't
   finish, nothing is deployed and the app keeps running. Never offer to skip it.
-- **Any other environment** runs without that, and without a backup.
+- **Any other environment** runs without that, and without a backup. One that was given Production's data (`cloud-backups`) does wait for his typed yes: the deploy starts its
+  scheduled jobs, and they could reach real people.
 
 `DONE` means the environment is running that build; say that and nothing more. Whether the change works is
 `cloud-dev-proof`'s or Josh's to see.

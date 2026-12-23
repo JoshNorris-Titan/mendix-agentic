@@ -128,6 +128,15 @@ test("another environment: no box and no backup; a stopped one is only started",
   assert.ok(!JSON.stringify(s.plan).includes("secret-"));
 });
 
+test("an environment that was given Production's data: a deploy asks and says why, running or stopped", async () => {
+  const ws = workspace(), note = (real) => { fs.mkdirSync(P.portalDir(ws), { recursive: true }); fs.appendFileSync(path.join(P.portalDir(ws), "changes.jsonl"), `${JSON.stringify({ at: `2026-12-2${real ? 2 : 3}T10:00:00Z`, data: { env: "e3", real } })}\n`); };
+  const plan = async (name) => (await conn(ws).plan("deploy", { package: "1.2.11.cccc" }, name)).plan;
+  note(true);
+  for (const state of ["running", "stopped"]) { env("Development").state = state; const p = await plan("Development"); assert.match(p.why ?? "", /scheduled jobs on real people's data/, state); assert.ok(p.says.some((s) => /REAL PEOPLE'S DATA from Production on 2026-12-22.*This starts them/.test(s)), state); }
+  assert.equal((await plan("Acceptance")).why, null, "another environment doesn't ask"); assert.match((await plan("Production")).why, /changes Production/);
+  note(false); assert.equal((await plan("Development")).why, null, "nor once other data replaced it");
+});
+
 test("a failed start: why, the log lines, how to go back, and that data stays changed", async () => {
   m.startFails = "STARTUP_ACTION_FAILED";
   const at = (d) => new Date(Date.now() + d).toISOString().replace("Z", "000");

@@ -14,4 +14,18 @@ export const hide = (x) => (Array.isArray(x) ? x.map(hide) : x && typeof x === "
 // changing settings (lib/portal-environment.mjs) and for reading them (release-runbook's cloud-read.mjs).
 export const SECRET_NAME = /secret|pass|pwd|token|key|credential|auth|connection|cert|private|salt|sign|login|\bpin\b/i;
 export const RANDOM = /(?=[^\s.]*\d)(?=[^\s.]*[A-Za-z])[\w+/=~-]{20,}|[\w+/=~-]{40,}/;
-export const mayBeSecret = (name, value, more = false) => { const s = value === null || value === undefined ? "" : String(value); return s !== "" && (!!more || SECRET_NAME.test(name) || RANDOM.test(s) || bare(s) !== s); };
+// An address with more than a host in it, Mendix's own included: what follows the host can be the secret.
+const PATH = /\w:\/\/[^\s/?#"']+(?:\/[^\s"']|[?#][^\s"'])/;
+// A value that is plainly what its type says is no secret, whatever its name ("Core.TokenMinutes" = 5). `type` is a constant's DataType, or
+// "custom" for a custom runtime setting, which has none: there a number stays hidden when the name says password, secret or PIN.
+function plain(name, s, type) {
+  const t = String(type ?? ""), bool = /^(true|false)$/i.test(s), number = /^-?\d{1,19}(\.\d{1,19})?$/.test(s);
+  if (t === "custom") return bool || (number && !/pass(word|wd|phrase)|pwd|secret|\bpin\b/i.test(name));
+  return /bool/i.test(t) ? bool : /int|long|decimal|float/i.test(t) ? number : /date/i.test(t) ? /^\d[\dTZ:. /+-]{5,39}$/.test(s) : false;
+}
+export const mayBeSecret = (name, value, more = false, type = null) => {
+  const s = value === null || value === undefined ? "" : String(value);
+  return s !== "" && (!!more || (!plain(name, s, type) && (SECRET_NAME.test(name) || RANDOM.test(s) || PATH.test(s) || bare(s) !== s)));
+};
+/** What a cell of the environment register means: `blank`, "" and an empty cell are one and the same. */
+export const cellMeans = (cell) => { const s = String(cell ?? "").trim().replace(/^`|`$/g, ""); return /^(blank|""|'')$/i.test(s) ? "" : s; };

@@ -23,7 +23,7 @@ import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authorin
 import { ACTIONS } from "../../../lib/portal-actions.mjs";
 import { Refused, isProduction, journal, open } from "../../../lib/portal.mjs";
 import { hide } from "../../../lib/portal-hide.mjs";
-import { hideAddresses } from "../../../lib/portal-environment.mjs";
+import { hideAddresses, noContent } from "../../../lib/portal-environment.mjs";
 import { decryptFrom, encryptTo, tokenFile, tokenInTextFile, windowsSetting } from "../../../lib/mendix-token.mjs";
 
 const say = (s = "") => console.log(s);
@@ -81,11 +81,13 @@ export function reasonFor(e) {
   if (e.status === 404 || e.status === 400) return { kind: "missing", why: "Mendix has nothing here for this app" };
   return { kind: "unknown", why: e.status ? `Mendix answered ${e.status}` : "no answer from Mendix" };
 }
+// a listed read; Mendix's "no content" for tags means there are none
+const readOne = async (portal, id, given, env) => { try { return await portal.read(id, given, env); } catch (e) { if (id === "tags" && noContent(e)) return []; throw e; } };
 export async function access(portal, { actions = ACTIONS, email = null } = {}) {
   const rows = [], rights = [];
   const attempt = async (id, a, env) => {
     try {
-      const j = await portal.read(id, {}, env?.name);
+      const j = await readOne(portal, id, {}, env?.name);
       rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, kind: "works" });
       if (id === "permissions" && env) {
         const mine = email ? (j?.permissions ?? []).find((p) => String(p.member?.userId).toLowerCase() === email.toLowerCase()) : null;
@@ -168,7 +170,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
       else { printAccess(name, r); if (!portal.app.mayChange) say("This checkout isn't linked to the app's own repository, so the app can be looked at but not changed."); }
       return r.rows.some((x) => x.kind === "works") ? 0 : 1;
     }
-    if (cmd === "read") { const j = await portal.read(first, given, env); say(JSON.stringify(hide(first === "webhooks" ? hideAddresses(j) : j), null, 2)); return 0; }
+    if (cmd === "read") { const j = await readOne(portal, first, given, env); say(JSON.stringify(hide(first === "webhooks" ? hideAddresses(j) : j), null, 2)); return 0; }
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
       say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));
