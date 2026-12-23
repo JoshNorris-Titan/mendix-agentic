@@ -3,13 +3,13 @@
 
 # Backlog
 
-_284 tickets, 27 open._
+_285 tickets, 28 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 19 |
+| backlog | 20 |
 | in-progress | 8 |
 | done | 219 |
 | cancelled | 38 |
@@ -144,7 +144,7 @@ _backlog · 2/10 done_
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 3/13 done_
+_backlog · 3/14 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -161,6 +161,7 @@ _backlog · 3/13 done_
 | [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
 | [SPB-280](SPB-280-find-out-why-a-command-ran-without-josh-s-yes-in.md) | Find out why a command ran without Josh's yes in the permission box | spike | backlog | P1 | S |
 | [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | backlog | P2 |  |
+| [SPB-286](SPB-286-reading-feedback-through-portal-mjs-hides-names.md) | Reading feedback through portal.mjs hides names and e-mail addresses | bug | backlog | P2 |  |
 
 ### No epic
 

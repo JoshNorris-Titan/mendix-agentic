@@ -63,3 +63,10 @@ End list for Josh: delete "SPB Portal Test"; a change to someone's access; anyth
 - Its slip: one test run wrote four `planned.*.name` notes in the real `%LOCALAPPDATA%\mendix-agentic\portal-yes`; it says it deleted only those.
 - Real tries: "(you)" won't show on SPB Portal Test (only one member); it should on Titan Time. Leaving out `canManagePrivileges` must not turn it off (an access change, so Josh's).
 - Changelog: one more line on the deletion bullet (agent's report).
+
+**SPB-270 (agent adb8d586e835dd382), built, commit 2007eea8, branch worktree-agent-adb8d586e835dd382, not pushed.** New skill feedback-and-stories. Its tests: 177/177 and 104/104. No-context review started.
+- Real tries after the review: `look.mjs feedback --all` on Titan Time and `read epics` on Purchasing (reads). Writes only on SPB Portal Test: a feedback status, a story, an epic. Deleting an epic needs his typed yes, so it goes on the end list.
+- Biggest unknown: the address for changing a feedback status is inferred from an error name in the docs.
+- Merge: lib/portal.mjs (`file()`), and the list of changes in test/portal.test.mjs, will conflict with 268 and 269.
+- Limits to state: Mendix's API can't delete stories, change tasks, or put a story in an epic. For Jira, only the skill text makes filing wait for his yes.
+- To file: `portal.mjs read feedback` still prints names and e-mail addresses.
