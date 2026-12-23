@@ -106,3 +106,5 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 **SPB-269 fix round 2 (the last) done: 6359c6cd.** Builder: nine of ten fixed; the tenth is the starter's dependency version, set at release. Its tests 194/194. Final changelog texts for both plugins are in its report. A last no-context review of c1e2c68d..6359c6cd started, same rule as for SPB-268.
 - Merging: planning now writes a note in `%LOCALAPPDATA%\mendix-agentic\portal-yes`, so SPB-268's and SPB-270's tests need LOCALAPPDATA pointed at a temp folder.
 - To see on SPB Portal Test: whether a new project's details list its members, and what the hosting look answers for a project without an environment.
+
+**SPB-270 second review (597556b1..af9c5f5d): 0 high, 3 medium, 6 low.** All sent back with the real results, fix round 2 of 2 (the last). Decision: epic-change and epic-delete are taken out, since the real list has no long ID; so nothing of SPB-270 needs a typed yes to delete an epic any more.
