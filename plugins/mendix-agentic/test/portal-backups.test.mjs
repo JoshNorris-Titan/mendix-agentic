@@ -216,6 +216,21 @@ test("after the data is replaced: failed or late looks don't leave the app down,
   assert.equal(r.ok, true, r.line); assert.equal(env("Development").state, "stopped"); assert.deepEqual(sent(), ["snapshots", "stop", "restores", "stop"]);
 });
 
+test("a restore and emptying go by the environment itself when the list is behind", async () => {
+  // the list says the other one until the data was replaced
+  for (const [action, args, last] of [["backup-restore", { backup: NIGHT }, "restores"], ["empty", {}, "clean"]]) for (const real of ["running", "stopped"]) {
+    m = mendix(); seen = []; const e = env("Development"); e.state = real;
+    hook = (q, json) => { if (sent().includes(last) || !/environments\?/.test(q.url)) return false; const s = e.state; e.state = real === "running" ? "stopped" : "running"; answer(q, null, json); e.state = s; return true; };
+    const r = await go(action, args, "Development"); assert.equal(r.ok, true, r.line); assert.equal(e.state, real, `${action} ${real}`);
+    assert.deepEqual(sent(), real === "running" ? ["snapshots", "stop", last, "start"] : ["snapshots", last], `${action} ${real}`);
+    assert.ok(says(r.plan, real === "running" ? /starts again afterwards/ : /stopped now and stays stopped/));
+  }
+  // stopped by someone while the backup ran, which the list doesn't show
+  m = mendix(); seen = []; hook = (q, json) => { if (sent().includes("snapshots")) env("Development").state = "stopped"; if (!/environments\?/.test(q.url)) return false; const s = env("Development").state; env("Development").state = "running"; answer(q, null, json); env("Development").state = s; return true; };
+  const r = await go("empty", {}, "Development"); assert.equal(r.ok, false); assert.match(r.line, /changed while the backup was made \(it is stopped on[\s\S]*Development is stopped now\. The list of environments says "running"/); assert.deepEqual(sent(), ["snapshots"]);
+  for (const [a, g] of [["backup-restore", { backup: NIGHT }], ["empty", {}]]) { m = mendix(); hook = (q, json) => /environments\/Development$/.test(q.url) && (json({ Status: "Starting" }), true); await assert.rejects(plan(a, g, "Development"), /is "Starting" now/); }
+});
+
 test("a stop that isn't confirmed, and a start after a refusal whose answer is lost: the app comes back, or it says so", async () => {
   let no = 0; hook = (q, json) => q.method === "GET" && /environments\/Development$/.test(q.url) && seen.some((x) => /stop$/.test(x.url)) && no++ < 1 && (json({}, 403), true);
   let r = await go("backup-restore", { backup: NIGHT }, "Development");

@@ -144,7 +144,7 @@ const exact = (v) => String(v ?? "").trim().replace(/^`|`$/g, ""), norm = (v) =>
 const isYes = (v) => /^(yes|y|true|x)$/i.test(String(v).trim());
 
 // the constants the register calls a secret in that environment
-const secretsIn = (reg, envName) => new Set(reg.constants.rows.filter((r) => isYes(r.Secret) || norm(r[reg.constants.envs.find((h) => norm(h) === norm(envName))]) === "set").map((r) => r.Constant));
+const secretsIn = (reg, envName) => new Set(reg.constants.rows.filter((r) => isYes(r[Object.keys(r).find((h) => norm(h) === "secret")]) || norm(r[reg.constants.envs.find((h) => norm(h) === norm(envName))]) === "set").map((r) => r.Constant));
 async function checkEnvironment(env, reg) {
   const findings = [];
   const secretNames = secretsIn(reg, env.name);

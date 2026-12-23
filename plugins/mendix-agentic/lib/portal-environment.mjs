@@ -181,7 +181,7 @@ export async function runSettings(t, v, env, f) {
   } catch (e) {
     if (!last) return end(false, `${lost ? "It isn't known whether the settings were changed." : "Mendix took it, but the settings couldn't be read again."}${lostNote(lost)} Look before trying again.`);
     const same = last.same && !last.stars.length, fine = [...mine].filter((k) => !last.missing.includes(k) && !last.stars.includes(k));
-    return end(false, same ? `${lost ? "The settings are as they were." : "Mendix took it, but the settings are as they were."}${lostNote(lost)} It wasn't sent twice.` : null,
+    return end(false, same ? `${lost ? "The settings are as they were." : "Mendix took it, but the settings are as they were."}${lostNote(lost)} It wasn't sent twice.` : lost && `${lostNote(lost).trim()} It wasn't sent twice.`,
       !same && (last.missing.length ? `Not changed as asked: ${names(last.missing)}.` : fine.length && `Changed as asked: ${names(fine)}.`),
       blind(last).trim(),
       !same && last.others.length && `OTHER SETTINGS ARE DIFFERENT NOW: ${names(last.others)}. Someone may have changed them at the same moment, or Mendix did. Tell Josh before anything else, and before a restart.`,
@@ -491,7 +491,7 @@ export async function runHookChange(t, v, env, f) {
       off = differs(next, got); unseen = off.length > 0 && authUnseen(next, got);
       return off.length ? undefined : true; }));
     return end(true, `The webhook "${next.name}" is changed, and the rest of it is as it was.${lostNote(lost)}`);
-  } catch { return end(false, `${unseen ? AUTH.slice(0, -1) : off ? `This isn't as it should be: ${off.map((k) => PARTS[k]).join(", ")}` : "The webhook couldn't be read again"}.${lostNote(lost)} It wasn't sent twice.`); }
+  } catch { return end(false, `${unseen ? AUTH.slice(0, -1) : off ? `This isn't as it should be: ${off.map((k) => PARTS[k]).join(", ")}` : "The webhook couldn't be read again"}.${lostNote(lost)}${unseen && lost ? " So the old Authorization header may still be in place." : ""} It wasn't sent twice.`); }
 }
 export async function prepareHookDelete(t, v) {
   const id = await findHook(t, v.webhook), w = (await webhooksOf(t)).find((x) => x.id === id);

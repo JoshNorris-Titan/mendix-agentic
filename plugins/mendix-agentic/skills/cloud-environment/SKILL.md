@@ -26,8 +26,8 @@ its `run` command, on its own; a restart, a start, a stop and a scaling **in the
 - **Save such a file as UTF-8** (Notepad: Save as, Encoding, UTF-8); another kind is refused.
 - **A secret never goes in the chat, a command or that file.** Josh saves it in a text file with nothing else in it, outside every repository; give its path with `--value-from`
   (or `valueFrom`). Don't open the file. Anything Josh calls a secret goes this way, also when the name doesn't show it.
-  An address with more than a host in it (a path or a query) counts as one; true/false never does, nor a date or a
-  number in a constant of that type, unless the name says it is one (`Core.DoorPin`; `Core.TokenMinutes` doesn't).
+  An address with more than a host in it (a path or a query) counts as one; true/false never does, nor a date in a DateTime
+  constant. A number does only when its name says so (`Core.DoorPin`, `Core.adminpwd`; not `Core.TokenMinutes`). A lower-case name that ends in `pin` is known only in clear cases such as `doorpin`: treat any other one as a secret yourself.
   What the register calls a secret always is one. Afterwards tell him the file is still there and that he can delete it.
 - **Restart:** a change takes effect at the next restart. Say so, and ask whether to restart; never do it by yourself.
 - Removing a setting or making one blank waits for the yes he types, on every environment.

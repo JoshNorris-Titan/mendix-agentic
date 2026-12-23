@@ -387,7 +387,11 @@ test("a webhook's Authorization header that isn't shown afterwards may be missin
   // anything else that is off is still off
   seen = []; const h = hook; hook = (q, json, b, res) => { if (q.method === "PUT") b.headers = b.headers.filter((x) => x.key !== "X-A"); return h(q, json); };
   r = await go("webhook-change", { webhook: "Chat", "headers-from": file('{"Authorization":"HEADERSECRET","X-A":"2"}') }); assert.equal(r.ok, false, r.line); assert.match(r.line, /its headers/);
-  m = mendix(); seen = []; hook = (q) => { if (q.method === "PUT") hides(); }; r = await go("webhook-change", { webhook: "Build", active: "no" }); maybe(/wasn't sent twice/);
+  m = mendix(); seen = []; hook = (q) => { if (q.method === "PUT") hides(); }; r = await go("webhook-change", { webhook: "Build", active: "no" }); maybe(/wasn't sent twice/); assert.doesNotMatch(r.line, /old Authorization/);
+  // the answer was lost: the old one may still be there
+  m = mendix(); seen = []; hides(); const shows = hook; hook = (q, json) => (q.method === "PUT" ? (json({}, 502), true) : writes().length && shows(q, json));
+  r = await go("webhook-change", { webhook: "Build", "headers-from": file('{"Authorization":"HEADERSECRET"  , "X-A":"1"}') }); assert.equal(r.ok, false); assert.doesNotMatch(r.line, /old Authorization/, "more than that header is off");
+  seen = []; m.hooks[0].headers[0].value = "OLD"; r = await go("webhook-change", { webhook: "Build", "headers-from": file('{"Authorization":"HEADERSECRET"}') }); maybe(/answer from Mendix was lost.*the old Authorization header may still be in place/);
 });
 
 test("a value Mendix shows as stars before and after can't be read back, and isn't called unchanged", async () => {
@@ -402,13 +406,19 @@ test("a value shown as stars isn't called changed or unchanged when something el
   stars((b) => { b.Constants[0].Value = "5"; }); assert.match(await run(), /Not changed as asked: Core\.Limit\./);
   stars((b) => { b.Constants[2].Value = "bye"; }); assert.match(await run(), /Changed as asked: Core\.Limit\.[\s\S]*DIFFERENT NOW: Core\.Text\./);
   stars(); hook = (q, json) => q.method === "POST" && (json({ errorCode: "X" }, 400), true); assert.match(await run(), /refused it[\s\S]*Nothing that can be read was changed/);
+  // the answer was lost: said, and what the register should say isn't known then
+  const reg = REG("| Core.Key | String | yes | | blank | |", "| Core.Limit | Integer | no | | 5 | |"), lose = (b) => { hook = (q, json, body) => { if (q.method !== "POST") return false; if (b) m.write(env("Development"), body); json({}, 502); return true; }; };
+  stars(); lose(false); let l = await run(workspace({}, reg)); assert.match(l, /answer from Mendix was lost/); assert.match(l, /Not changed as asked: Core\.Limit/);
+  stars((b) => { b.Constants[2].Value = "bye"; }); lose(true); l = await run(workspace({}, reg)); assert.match(l, /answer from Mendix was lost[\s\S]*DIFFERENT NOW: Core\.Text/); assert.doesNotMatch(l, /environment register/);
   // only stars: the register is still to be brought in line
   stars(); assert.match(await run(workspace({}, REG("| Core.Key | String | yes | | blank | |", "| Core.Limit | Integer | no | | 7 | |"))), /Core\.Key under Development: it says `blank`; make it `set`/);
 });
 
 test("a number is hidden when its name says it is a secret, in a constant and a custom setting; one that says a time, count or size isn't", async () => {
-  for (const name of ["Core.DoorPassword", "Core.Pin", "Core.DoorPin", "Smtp.Pass", "Core.APIKey", "Core.PIN_2", "Core.AccessToken", "Core.doorpassword", "Core.Credentials"]) for (const type of ["Integer", "Long", "Decimal", "custom", "String"]) assert.equal(mayBeSecret(name, "1234", false, type), true, `${name} ${type}`);
-  for (const name of ["Core.Keyboard", "Core.Shipping", "Core.TokenLifetimeMinutes", "Core.PasswordMinLength", "Core.KeySize", "Core.TokenCount", "Core.PinAttempts"]) for (const type of ["Integer", "Long", "Decimal", "custom"]) assert.equal(mayBeSecret(name, "1234", false, type), false, `${name} ${type}`);
+  for (const name of ["Core.DoorPassword", "Core.Pin", "Core.DoorPin", "Smtp.Pass", "Core.APIKey", "Core.PIN_2", "Core.AccessToken", "Core.doorpassword", "Core.Credentials", "Core.adminpwd", "Smtp.dbpwd", "Core.Passcode", "Core.Pincode", "Core.PINcode", "Core.doorpin", "Core.PasswordMin", "Core.PasswordMS", "Core.PinMin"]) for (const type of ["Integer", "Long", "Decimal", "custom", "String"]) assert.equal(mayBeSecret(name, "1234", false, type), true, `${name} ${type}`);
+  for (const name of ["Core.Keyboard", "Core.Shipping", "Core.TokenLifetimeMinutes", "Core.PasswordMinLength", "Core.KeySize", "Core.TokenCount", "Core.PinAttempts", "Core.Spinner", "Core.Spin", "Core.TokenMs", "Core.KeyMin"]) for (const type of ["Integer", "Long", "Decimal", "custom"]) assert.equal(mayBeSecret(name, "1234", false, type), false, `${name} ${type}`);
+  for (const name of ["TokenService.Port", "KeyVault.Port", "ForgotPassword.Port"]) for (const type of ["Integer", "Long", "Decimal"]) assert.equal(mayBeSecret(name, "1234", false, type), false, `${name} ${type}`);
+  assert.equal(mayBeSecret("TokenService.Pin", "1234", false, "Integer"), true);
   for (const type of ["Boolean", "custom", "String", null]) assert.equal(mayBeSecret("Core.UsePassword", "true", false, type), false); assert.equal(mayBeSecret("Core.UsePassword", "true", true, "Boolean"), true);
   constants(con("Core.DoorPin", "4711", "Integer"), con("Core.Code", "4712", "Integer"), con("Core.Code2", "4713", "Integer")); env("Development").settings.CustomSettings = [{ Name: "SessionKeySize", Value: "256" }, { Name: "Door.Pin", Value: "4714" }];
   await refused("settings-change", { constant: "Core.DoorPin", value: "4715" }, /may be a secret/);
@@ -416,6 +426,7 @@ test("a number is hidden when its name says it is a secret, in a constant and a 
   const c = await cloudRead(workspace({}, REG("| Core.Code | Integer | yes | | | |", "| Core.Code2 | Integer | no | | set | |")), ["settings", "development"]), out = c.out; assert.equal(c.code, 0, out); assert.doesNotMatch(out, /471/);
   const j = JSON.parse((await cloudRead(workspace({}, REG("| Core.Code | Integer | yes | | | |", "| Core.Code2 | Integer | no | | set | |")), ["settings", "Development"])).out);
   assert.deepEqual(j.constants.map((x) => x.value), ["(set)", "(set)", "(set)"]); assert.deepEqual(j.customSettings.map((x) => x.value), ["256", "(masked)"]);
+  const lower = REG("| Core.Code | Integer | yes | | 4712 | |").replace("| Secret |", "| secret |"); assert.doesNotMatch((await cloudRead(workspace({}, lower), ["settings", "Development"])).out, /4712/);
 });
 
 test("upper and lower case count in the register, except in its own words", async () => {
