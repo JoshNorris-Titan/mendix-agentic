@@ -29,7 +29,17 @@ for (const v of versions) {
     const tools = (await rpc("tools/list", {})).tools;
     fs.writeFileSync(path.join(out, `${v}.tools.json`), JSON.stringify(tools, null, 1));
     rec.tools = tools.map((t) => t.name).sort();
-    const call = async (name, args) => { const r = await rpc("tools/call", { name, arguments: args }); return `${r.isError ? "TOOL ERROR " : ""}${resultText(r)}`; };
+    // the first check after opening can still be running: "checking is taking longer than usual" (11.15 up), or no
+    // answer within the time limit (11.12). Neither is a result, so ask again, up to 12 times.
+    const call = async (name, args, left = 12) => {
+      let text;
+      try { const r = await rpc("tools/call", { name, arguments: args }); text = `${r.isError ? "TOOL ERROR " : ""}${resultText(r)}`; }
+      catch (e) { if (e.name !== "TimeoutError" || !left) throw e; }
+      if (text !== undefined && (!left || !/checking is taking longer than usual/i.test(text))) return text;
+      rec.waits = (rec.waits ?? 0) + 1;
+      await new Promise((r) => setTimeout(r, 10000));
+      return call(name, args, left - 1);
+    };
     const script = tools.find((t) => t.name === "lisp_run_script"), check = tools.find((t) => t.name === "ped_check_errors");
     rec.checks = {};
     if (script) { const p = Object.keys(script.inputSchema.properties); rec.scriptArgs = p; rec.checks["whole app"] = await call("lisp_run_script", { [p.includes("script") ? "script" : p[0]]: "(check-errors)" }); }

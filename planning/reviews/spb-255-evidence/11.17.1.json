@@ -1,6 +1,6 @@
 {
  "version": "11.17.1",
- "openSeconds": 76,
+ "openSeconds": 201,
  "tools": [
   "compile_java",
   "execute_handler",
@@ -14,11 +14,11 @@
   "write_file"
  ],
  "checks": {
-  "whole app": "(\"No problems found\\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>\")"
+  "whole app": "('(error \"checking is taking longer than usual; continue and check again later\")')"
  },
  "scriptArgs": [
   "script"
  ],
- "clean": true,
+ "clean": false,
  "closed": true
 }

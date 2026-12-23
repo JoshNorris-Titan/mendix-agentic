@@ -1,6 +1,6 @@
 {
  "version": "11.16.1",
- "openSeconds": 67,
+ "openSeconds": 133,
  "tools": [
   "compile_java",
   "execute_handler",
@@ -22,13 +22,14 @@
   "write_file"
  ],
  "checks": {
-  "Settings$ProjectSettings": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>",
-  "Security$ProjectSecurity": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>",
-  "MyFirstModule": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>",
+  "Settings$ProjectSettings": "Error checking is taking longer than usual. Continue with your changes and check errors again later.",
+  "Security$ProjectSecurity": "Error checking is taking longer than usual. Continue with your changes and check errors again later.",
+  "MyFirstModule": "Error checking is taking longer than usual. Continue with your changes and check errors again later.",
   "MyFirstModule.Order_Page": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>",
-  "MyFirstModule.ACT_Order_Caller": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>"
+  "MyFirstModule.ACT_Order_Caller": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>",
+  "MyFirstModule.UT_SUB_Number_Double_Doubles": "No errors found.\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>"
  },
  "checkForm": "filters,pagination",
- "clean": true,
+ "clean": false,
  "closed": true
 }
