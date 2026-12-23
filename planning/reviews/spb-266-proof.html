@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPB-266: Proof</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+
+a{color:var(--accent)}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+input.c{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+</style></head><body><main>
+<h1>Ask Claude to deploy: the proof</h1><div class="tag">SPB-266 · Nothing is released · One real test is left</div>
+<section><h2>Where it stands</h2><p>Building works on real Mendix. <b>Deploying to a paid app hasn't been tried on real Mendix yet:</b> that is the Titan Time Development test, and it needs your yes (question 1). Nothing on Titan Time has changed.</p></section>
+<section><h2>What you approved, checked</h2><ul>
+<li><b>Build a specific commit; say so if it isn't on Mendix yet.</b> Building: real, three times on the free test app. A missing commit: tested against a pretend Mendix.</li>
+<li><b>"Done" only once the environment runs the build.</b> Real on the free app. On a paid app: pretend Mendix only.</li>
+<li><b>Production waits for your yes and gets a finished backup first.</b> Pretend Mendix only: with the backup failing, refused or overtaken by someone else's deploy, nothing was deployed.</li>
+<li><b>Development and Acceptance deploy without a box.</b> Pretend Mendix only.</li>
+<li><b>A failed start gives the reason, the log lines and the way back.</b> Pretend Mendix only, as agreed.</li>
+<li><b>Connection lost halfway.</b> Pretend Mendix only: it looks at the environment and never sends a stop or start twice.</li>
+<li><b>A free app says that building replaces what runs.</b> Real.</li>
+<li><b>Work that runs without you can't build or deploy.</b> Tested on this machine.</li></ul></section>
+<section><h2>The real build on the test app</h2><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em">04:36:01 Start the build ...
+04:36:04 Start the build: done
+04:36:04 Build ...
+04:39:22 Build: done
+04:39:22 Check ...
+04:40:30 Check: done
+DONE: Build a package (SPB Deploy Test, Sandbox)
+Built 1.0.2.ec227537 (package 993d3d4c-b059-4d9a-8952-321870005f3d). Sandbox runs it now: https://spbdeploytest-sandbox.mxapps.io (a free app takes a moment to wake up).
+
+[exited with code 0]</pre><p>This ran before the last round of fixes.</p></section>
+<section><h2>What Claude would show you for Titan Time Development</h2><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em">Deploy a build
+Where: Titan Time, Development
+- Deploy 2.6.74.e4c7c767 (built 2026-12-22 18:22 UTC by Joshua Norris, Mendix 11.12.6)
+- Running now: 2.6.74.e4c7c767 (Mendix 11.12.6), the same build
+- No other environment is running this build
+- No backup is made first
+- The app is offline while it stops and starts, and people working in it are signed out
+- Starting changes the database to fit the build
+- Custom runtime settings take effect too if they were changed since the last restart; Mendix doesn't show whether they were (ApplicationRootUrl)</pre></section>
+<section><h2>Reviews and tests</h2><ul><li>Two fresh reviews found 24 faults in all. Every one is fixed. The last twelve fixes have tests but no further review.</li><li>The whole test suite passed: 1,423 passed, 7 skipped, none failed. Another ticket was released since, so I'm running it again with both together.</li><li>This will be suite 3.3.0.</li></ul></section>
+<section class="q" data-q="1. Try it on Titan Time Development?"><h2>1. Try it on Titan Time Development?</h2><p>It gets the build it already runs. It is offline for a few minutes, anyone using it is signed out, and no backup is made first.</p><label><input type="radio" name="q1" value="Yes, now" checked> Yes, now <i>(recommended if nobody is using it)</i></label><label><input type="radio" name="q1" value="Yes, at the time in my comment"> Yes, at the time in my comment</label><label><input type="radio" name="q1" value="No, release without it"> No, release without it</label><label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label><input class="c" aria-label="Comment on question 1" placeholder="Comment (optional)"></section>
+<section class="q" data-q="2. Release it?"><h2>2. Release it?</h2><p>It would be the first version that can really change something in Mendix. If the Titan Time test fails, it isn't released.</p><label><input type="radio" name="q2" value="Yes, once the Titan Time test passes" checked> Yes, once the Titan Time test passes <i>(recommended)</i></label><label><input type="radio" name="q2" value="Show me the Titan Time result first"> Show me the Titan Time result first</label><label><input type="radio" name="q2" value="Not yet, see my comment"> Not yet, see my comment</label><input class="c" aria-label="Comment on question 2" placeholder="Comment (optional)"></section>
+<section class="q" data-q="3. Keep the free test app?"><h2>3. Keep the free test app?</h2><p>"SPB Deploy Test" is in your list of Mendix apps. The next Portal tickets need something safe to try on.</p><label><input type="radio" name="q3" value="Keep it for the next Portal tickets" checked> Keep it for the next Portal tickets <i>(recommended)</i></label><label><input type="radio" name="q3" value="I'll delete it"> I'll delete it</label><label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label><input class="c" aria-label="Comment on question 3" placeholder="Comment (optional)"></section>
+<section><h2>Anything else</h2><textarea id="n" aria-label="Notes" placeholder="Notes (optional)"></textarea><p><button id="b">Copy answers</button><span id="ok" role="status"></span></p><textarea id="o" hidden readonly aria-label="Answers to copy"></textarea></section>
+</main><script>document.getElementById("b").onclick=async()=>{const t=["SPB-266 proof answers"];document.querySelectorAll(".q").forEach(s=>{t.push(s.dataset.q+" "+s.querySelector("input:checked").value);const c=s.querySelector(".c").value.trim();if(c)t.push("  Comment: "+c)});t.push("Notes: "+(document.getElementById("n").value.trim()||"-"));const x=t.join("\n"),k=document.getElementById("ok");try{await navigator.clipboard.writeText(x);k.textContent="Copied. Paste it into the chat."}catch{const o=document.getElementById("o");o.hidden=false;o.value=x;o.select();k.textContent="Press Ctrl+C to copy."}};</script></body></html>
