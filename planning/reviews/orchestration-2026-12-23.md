@@ -142,3 +142,9 @@ Acceptance of Titan Time got build 2.6.76 at 19:30 UTC under Josh's account, not
 **SPB-268 small fix done: d09f594e.** Builder: all nine, portal 101/101, others pass; changed changelog lines in its report. That one commit is being reviewed.
 - The test project's checkout is cloned to spb-portal-test-proof\main and linked. `plan project-delete` works there (nothing sent; its code runs out in 2 h, so plan it again when Josh is back).
 **Real settings try:** CommunityCommons.MergeMultiplePdfs_MaxAtOnce on Titan Time Development, to 11 and back; planned with d09f594e, run only after its check is clean. Mendix's real type name for true/false is `_Boolean`; the code handles it.
+
+**SPB-268 tried for real on Titan Time Development (15:07 to 15:12, frozen copy of d09f594e in scratch `frozen268`).** Checked first that Mendix returns real secret values, not masks (yes/no only, none printed).
+- settings-change 10 -> 11: DONE, all other settings as they were. app-stop: DONE in 13 s. app-start: DONE in 1 min 48 s, site 200. settings-change 11 -> 10: DONE. app-restart: running when this was written; see below.
+- Development got build 2.6.77 at 20:11 UTC, after the Trial 2 backup, not by this session. So the Trial 2 backup is one build behind: a new restore trial needs a new backup.
+**SPB-268 last check (79833f44..d09f594e): 0 high, 2 medium, 8 low.** A few more small fixes went back, with one for backups (restore and emptying must go by the environment's own status, not the list).
+**SPB-270 small fix done: e6bb4f14.** Builder: all twelve, 207/207. That one commit is being reviewed.
