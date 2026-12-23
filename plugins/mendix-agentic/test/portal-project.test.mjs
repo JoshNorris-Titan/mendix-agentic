@@ -454,6 +454,7 @@ test("delete words are commented on only when they are about a deletion that was
   for (const t of [word, `delete lone app ${wrong}`, `delete Other ${six}`]) assert.match(type(t), /counts for nothing/, t);   // planned, never shown
   guard(code, ws);
   for (const t of text) assert.equal(type(t), null, t);
+  const twelve = `${wrong}${"0".repeat(6)}`; assert.match(type(`delete Lone App ${twelve}`), /Ask Josh to type exactly/); assert.equal(type(`delete ticket ${twelve}`), null);
   for (const t of [`delete lone app ${six}`, `delete Lone App ${wrong}`, `"DELETE LONE APP ${wrong}"`, `delete Other ${six}`, `yes ${six}`]) assert.match(type(t), new RegExp(`Ask Josh to type exactly \`${word}\``), t);
   assert.equal(type("delete Lone App from the list of examples"), null); assert.match(type(`yes ${wrong}`), /counts for nothing/, "an ordinary yes is always answered");
   assert.match(type(word), /is noted/);
@@ -485,11 +486,13 @@ test("a project made here and deleted or renamed since frees its name, also when
 
 test("a project whose name was never seen isn't taken for a renamed one", async () => {
   unlisted((q, json) => q.url === `/projects/projects/${NEW}` && (json({}, 503), true));
-  const d = folder(), r = await go("create", { name: "New App", free: "yes" }, undefined, d); assert.equal(r.ok, false); assert.match(r.line, /couldn't be looked at.*environment wasn't asked for\. It can be asked for by itself: plan the same create with --free yes.*presses Publish/); assert.ok(!sent().some((x) => /deploy1/.test(x)));
-  unlisted(); m.renamed = "New App (1)"; seen = []; await assert.rejects(plan("create", { name: "New App" }, undefined, d), /made from here already/);
-  assert.ok(says(await plan("create", { name: "New App", free: "yes" }, undefined, d), /Make the free app environment/));
+  const d = folder(), r = await go("create", { name: "New App", free: "yes" }, undefined, d); assert.equal(r.ok, false); assert.match(r.line, /couldn't be looked at.*environment wasn't asked for\. It can be asked for by itself: plan the same create with --free yes.*presses Publish.*That works once Mendix shows the project; until then it is refused/);
+  await assert.rejects(plan("create", { name: "New App", free: "yes" }, undefined, d), /Josh looks in the Portal.*use that one.*Only if he saw that it is gone: make this one from another empty folder/); assert.ok(!sent().some((x) => /deploy1/.test(x)));
+  unlisted(); m.renamed = "New App (1)"; seen = []; await assert.rejects(plan("create", { name: "New App" }, undefined, d), /made from here already.*8{8}-[^,]*, called "New App \(1\)" now\. Use that one/);
+  const only = await go("create", { name: "New App", free: "yes" }, undefined, d); assert.ok(says(only.plan, /Make the free app environment of "New App".*It is called "New App \(1\)" now/)); assert.equal(only.plan.where, "New App (1)"); assert.match(only.line, /^New App \(1\) is project 8{8}/);
+  await assert.rejects(plan("create", { name: "New App", free: "yes" }, undefined, d), /called "New App \(1\)" now, and it has its environment/);
   // without --free yes there is nothing to say about one
-  m = mendix(); unlisted((q, json) => q.url === `/projects/projects/${NEW}` && (json({}, 503), true)); assert.doesNotMatch((await go("create", { name: "New App" }, undefined, folder())).line, /environment/);
+  seen = []; m = mendix(); unlisted((q, json) => q.url === `/projects/projects/${NEW}` && (json({}, 503), true)); assert.doesNotMatch((await go("create", { name: "New App" }, undefined, folder())).line, /environment/);
 });
 
 test("after a run that was cut off, the project it made has to be there still", async () => {
@@ -500,6 +503,31 @@ test("after a run that was cut off, the project it made has to be there still", 
     answers(404); const p = await again(cut(LONG_AGO)); assert.ok(says(p, /Make a new Mendix project/)); assert.ok(says(p, /\(8{8}-.*taken as deleted/)); assert.ok(!says(p, /LOOK IN THE PORTAL FIRST/));
     await assert.rejects(again(cut(now)), /did make New App: it is project 8.*doesn't show whether it is still there/); answers(503); await assert.rejects(again(cut(LONG_AGO)), /doesn't show whether it is still there/);
   }
+});
+
+test("a run after a cut-off try: it makes the project, once", async () => {
+  for (const job of [JOB, undefined]) {
+    m = mendix(); m.looks = 1; seen = []; const d = folder(); fs.mkdirSync(P.portalDir(d), { recursive: true });
+    fs.writeFileSync(path.join(P.portalDir(d), "changes.jsonl"), `${JSON.stringify({ create: { name: "New App", state: "sent", job, at: LONG_AGO } })}\n`);
+    hook = (q, json) => !m.made && q.url === `/projects/projects/${NEW}` && (json({}, 404), true);   // what that try made is gone
+    const r = await go("create", { name: "New App" }, undefined, d); assert.equal(r.ok, true, r.line); assert.ok(says(r.plan, job ? /taken as deleted/ : /LOOK IN THE PORTAL FIRST/)); assert.deepEqual(sent(), ["POST /projects/projects"]);
+  }
+});
+
+test("every project made from here under the name is looked at, not only the newest", async () => {
+  const d = folder(), entry = (id, more) => JSON.stringify({ create: { name: "New App", state: "made", id, seen: true, as: "New App", at: LONG_AGO, ...more } }); fs.mkdirSync(P.portalDir(d), { recursive: true });
+  fs.writeFileSync(path.join(P.portalDir(d), "changes.jsonl"), `${entry(OTHER)}\n${entry(NEW)}\n`);
+  let first = { projectId: OTHER, name: "New App" }; hook = (q, json) => (q.url === `/projects/projects/${NEW}` && (json({}, 404), true)) || (q.url === `/projects/projects/${OTHER}` && (first ? json(first) : json({}, 404), true));
+  const again = () => plan("create", { name: "New App" }, undefined, d);
+  await assert.rejects(again(), /made from here already.*project aaaaaaaa/);
+  first = { projectId: OTHER, name: "Dispatch" }; let p = await again(); assert.ok(says(p, /\(aaaaaaaa-.*is called "Dispatch" now/)); assert.ok(says(p, /\(8{8}-.*taken as deleted/));
+  first = null; p = await again(); assert.ok(says(p, /\(aaaaaaaa-.*taken as deleted/)); assert.ok(says(p, /\(8{8}-.*taken as deleted/));
+});
+
+test("the list on a free app: no permissions per environment, said plainly; any other failure keeps its reason", async () => {
+  const people = async (license, status) => { m = mendix(); m.license = license; hook = (q, json) => /\/permissions/.test(q.url) && (json({ message: "Application not found" }, status), true); return (await cli(["people"], workspace())).out; };
+  let out = await people("free", 404); assert.match(out, /Acceptance:\n    a free app has no permissions per environment/); assert.doesNotMatch(out, /404|Application not found|couldn't be read/);
+  for (const [l, s] of [["licensed", 404], ["free", 403]]) assert.match(await people(l, s), new RegExp(`couldn't be read: .*${s}.*Application not found`));
 });
 
 test("a project just made that Mendix answers 404 for: the name is kept for an hour, unless it was seen before", async () => {
