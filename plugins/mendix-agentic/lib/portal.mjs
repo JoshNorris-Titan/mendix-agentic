@@ -7,9 +7,9 @@
 //     settings still name the real app) can look at the app in its settings, never change it.
 //   * A change is planned first (plan): the exact request is worked out, shown and kept under a code. run(code) works it
 //     out again and refuses unless it is the same. A plan is used once and lasts two hours.
-//   * run needs the pass hooks/guard-portal.mjs gives a command it recognised. For a change that needs Josh's yes the
-//     guard gives it together with Claude Code's own permission box, which shows the change and which Claude can't answer;
-//     so a command the guard never saw has no pass, and the next shell command after a declined box clears it.
+//   * run needs a one-time key that hooks/guard-portal.mjs writes into the command itself, as the command goes to Claude
+//     Code's own permission box (which shows the change and which Claude can't answer). Only a fingerprint of the key is
+//     on disk. A declined command never starts, so nobody ever holds its key; a command the guard never saw has none.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) only looks.
 // These stop mistakes. They are not a wall: the token itself works on every app Josh can open.
 //
@@ -18,9 +18,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { ACTIONS, SERVICES } from "./portal-actions.mjs";
-import { findProjectId } from "./mendix-cloud.mjs";
+import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
@@ -37,18 +36,10 @@ export function services() {
 }
 
 // ---- which app ----
-const git = (dir, ...a) => {
-  try { return execFileSync("git", ["-C", dir, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 15000, windowsHide: true }).trim(); } catch { return null; }
-};
-export const appInRemote = (url) => String(url ?? "").match(/^https:\/\/(?:[^@/]*@)?git\.api\.mendix\.com\/([0-9a-f-]{36})(?:\.git)?\/?$/i)?.[1]?.toLowerCase() ?? null;
-
 /** The one app this workspace may touch: { id, mayChange, from }. Throws Refused when there is none or two disagree. */
 export function lockedApp(workspace, project) {
-  const checkout = project?.checkoutDir;
-  // the checkout itself, not a repository further up (a workspace's own) that happens to hold the folder
-  const own = checkout && fs.existsSync(path.join(checkout, ".git"));
-  const remote = own ? appInRemote(git(checkout, "remote", "get-url", "origin")) : null;
-  const set = findProjectId(workspace, project)?.toLowerCase() ?? null;
+  const remote = checkoutApp(project);
+  const set = settingsAppId(workspace, project)?.toLowerCase() ?? null;
   if (remote && set && remote !== set) refuse(`this project's settings name the Mendix app ${set}, but its checkout belongs to ${remote}. Nothing is sent until cloud.appId in .claude/mendix-project.json (or docs/environments.md) is right.`, "APP-MISMATCH");
   if (remote) return { id: remote, mayChange: true, from: "the checkout's repository address" };
   if (set && UUID.test(set)) return { id: set, mayChange: false, from: "the project's settings" };
@@ -126,6 +117,8 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
     if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
+    // a sign-in or error page answered as a success isn't an answer (a change's may be empty or plain text)
+    if (method === "GET" && json === null) { const x = new Error(`${name}: Mendix answered ${r.status}, but not with data`); x.status = r.status; x.odd = true; throw x; }
     return json;
   }
   const once = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
@@ -183,16 +176,16 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     const { p } = await work(id, given, envName, now());
     const code = codeOf(p);
     fs.mkdirSync(portalDir(workspace), { recursive: true });
-    for (const f of fs.readdirSync(portalDir(workspace))) {   // plans nobody ran
+    for (const f of fs.readdirSync(portalDir(workspace))) {   // plans nobody ran, and their keys
       const full = path.join(portalDir(workspace), f);
-      try { if (/^plan-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
+      try { if (/^(plan|key)-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
     }
     fs.writeFileSync(planFile(workspace, code), JSON.stringify(p));
     return { code, plan: p };
   }
-  async function run(code) {
+  async function run(code, key) {
     mayChange();
-    const p = takePlan(workspace, code, now());
+    const p = takePlan(workspace, code, key, now());
     const again = await work(p.action, p.args, p.env ?? undefined, p.at);
     if (codeOf(again.p) !== code) refuse("the change is no longer the one that was shown, so it wasn't made. Plan it again and show the new one.", "CHANGED");
     const { a, v } = again;
@@ -200,7 +193,8 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     note({ result: "sending" });
     let answer;
     try { answer = await send(p.request, a.title); } catch (e) {
-      const unknown = !e.status || e.status >= 500;
+      // only a plain refusal proves nothing happened: not a redirect, a time-out or a fault on Mendix's side
+      const unknown = !(e.status >= 400 && e.status < 500 && e.status !== 408);
       note({ result: unknown ? "unknown" : "refused by Mendix", status: e.status ?? null });
       e.message += unknown ? ". It may or may not have happened: look before trying again." : ". Nothing was changed.";
       throw e;
@@ -214,11 +208,12 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
 }
 
-// ---- plans and passes: .claude/state/portal/ in the workspace ----
+// ---- plans and keys: .claude/state/portal/ in the workspace ----
 export const samePlace = (p) => (p ? path.resolve(p).replace(/[\\/]+$/, "").toLowerCase() : null);
 export const portalDir = (workspace) => path.join(workspace, ".claude", "state", "portal");
 export const planFile = (workspace, code) => path.join(portalDir(workspace), `plan-${code}.json`);
-const passFile = (workspace) => path.join(portalDir(workspace), "pass.json");
+const keyFile = (workspace, code) => path.join(portalDir(workspace), `key-${code}.json`);
+const print = (key) => crypto.createHash("sha256").update(String(key)).digest("hex");
 const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
 /** The code of a plan: a fingerprint of everything in it, so a plan file that was edited no longer matches its name. */
 export const codeOf = (p) => crypto.createHash("sha256").update(JSON.stringify(sorted(JSON.parse(JSON.stringify(p))))).digest("hex").slice(0, 12);
@@ -232,16 +227,20 @@ export function readPlan(workspace, code, now = Date.now()) {
   if (!(now - p.at >= 0 && now - p.at <= PLAN_TTL_MS)) refuse("that change was planned more than two hours ago. Plan it again, so it shows how things are now.", "TOO-OLD");
   return p;
 }
-export function givePass(workspace, code) { fs.writeFileSync(passFile(workspace), JSON.stringify({ code })); }
-export function clearPass(workspace) { try { fs.unlinkSync(passFile(workspace)); } catch { /* none */ } }
-// The plan and its pass, both used up whatever happens next. The rename lets only one of two runs have it.
-function takePlan(workspace, code, now) {
-  let pass = null;
-  try { pass = JSON.parse(fs.readFileSync(passFile(workspace), "utf8")); } catch { /* none */ }
-  clearPass(workspace);
+/** A new one-time key for a planned change, for the guard to write into the command. Disk keeps its fingerprint only. */
+export function giveKey(workspace, code) {
+  const key = crypto.randomBytes(16).toString("hex");
+  fs.writeFileSync(keyFile(workspace, code), JSON.stringify({ key: print(key) }));
+  return key;
+}
+// The plan, used up once its key fits, whatever happens next; a wrong or missing key uses up nothing, so it can't spoil a
+// box Josh still has open. The rename lets only one of two runs have it.
+function takePlan(workspace, code, key, now) {
   const p = readPlan(workspace, code, now);
-  if (pass?.code !== code) refuse("this change has no go-ahead from the suite's guard. Run it as its own command: node \"<portal.mjs>\" run <code>, with nothing else in it.", "NO-PASS");
+  let want = null;
+  try { want = JSON.parse(fs.readFileSync(keyFile(workspace, code), "utf8")).key; } catch { /* none */ }
+  if (!key || !want || print(key) !== want) refuse("this change has no go-ahead from the suite's guard. Run it as its own command, with the path written out and nothing else in it: node \"<portal.mjs>\" run <code>.", "NO-KEY");
   const used = `${planFile(workspace, code)}.used`;
-  try { fs.renameSync(planFile(workspace, code), used); fs.unlinkSync(used); } catch { refuse("that change has already been run.", "NO-PLAN"); }
+  try { fs.renameSync(planFile(workspace, code), used); fs.unlinkSync(used); fs.unlinkSync(keyFile(workspace, code)); } catch { refuse("that change has already been run.", "NO-PLAN"); }
   return p;
 }

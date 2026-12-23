@@ -328,3 +328,14 @@ export function newErrors(before, after) {
   const left = new Map(); for (const l of before) left.set(l, (left.get(l) || 0) + 1);
   return after.filter((l) => { const n = left.get(l) || 0; if (n) { left.set(l, n - 1); return false; } return true; });
 }
+
+// Which token the Marketplace gets: the machine's general one, or the one kept for the Marketplace alone when there is no
+// general one, it can't be decrypted, or the Marketplace refuses it (`accepts`, asked only when there are two different ones).
+export async function pickToken(general, own, accepts) {
+  const get = (f) => { try { return { t: f() }; } catch (e) { return { t: null, e }; } };
+  const g = get(general), o = get(own);
+  if (g.t && (!o.t || o.t === g.t || await accepts(g.t))) return g.t;
+  if (o.t) return o.t;
+  if (g.e || o.e) throw g.e ?? o.e;
+  return null;
+}

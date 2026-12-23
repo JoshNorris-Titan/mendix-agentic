@@ -28,8 +28,7 @@ word for that session. The first four have no such setting.
   (11.12, 11.15, a hands-off run, a subagent) commits go through `vc.mjs` or the run's `commit.mjs`.
   Named exception: `autonomous.commitVia: "studio-pro"`, which has a hands-off run's `commit.mjs` commit
   and push through Studio Pro's own Version Control instead of git.
-- **The Mendix Portal is changed only through `portal-access`**, for this app only, shown first; Production,
-  lost data and people's access wait for Josh's yes. A hands-off run only looks.
+- **The Mendix Portal changes only through `portal-access`**, by its rules.
 - **Before the first model write, the connection is proven to be this checkout's app, and the
   checkout is proven current.**
 

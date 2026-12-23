@@ -71,7 +71,8 @@ async function appGet(url) {
 // ---------- workspace facts ----------
 const project = projectSettings(workspace);
 function projectId() {
-  const id = findProjectId(workspace, project, opts.app);
+  let id;
+  try { id = findProjectId(workspace, project, opts.app); } catch (e) { fail(e.message, 1); }
   if (id) return id;
   fail("No Mendix Cloud project ID: pass --app <uuid>, or fill the 'Mendix Cloud project ID' row in docs/environments.md (Portal → app → General → App ID / Project ID).");
 }

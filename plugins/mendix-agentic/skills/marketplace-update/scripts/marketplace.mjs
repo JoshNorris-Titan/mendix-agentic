@@ -43,17 +43,18 @@ class Stop extends Error { constructor(m, code = 2) { super(m); this.code = code
 const say = (s = "") => console.log(s);
 
 // ---- the token: never printed, never on a command line (lib/mendix-token.mjs) ----
-// The machine's one general token when Josh has stored it (portal-access), else the Marketplace's own from before 3.1.0.
+// The machine's one general token (portal-access), unless the Marketplace refuses it and takes the one kept for it alone.
 const quiet = (f) => { try { return f(); } catch (e) { throw new Stop(e.message); } };
-function readToken() {
-  const t = quiet(() => decryptFrom(tokenFile()) ?? decryptFrom(TOKEN));
+async function readToken() {
+  const t = await C.pickToken(() => decryptFrom(tokenFile()), () => decryptFrom(TOKEN), async (x) => {
+    try { return ![401, 403].includes((await fetch(`${API}?limit=1`, { headers: { Authorization: `MxToken ${x}` }, signal: AbortSignal.timeout(30000) })).status); } catch { return true; }
+  });
   if (!t) throw new Stop(`No Mendix token on this machine. ${NO_TOKEN_MESSAGE.replace(/^NO-TOKEN: [^.]*\. /, "")} For the Marketplace it needs the scope mx:marketplace-content:read.`);
   return t;
 }
 function storeToken(file) {
-  if (fs.existsSync(tokenFile())) throw new Stop("this machine has the one general Mendix token, and the Marketplace uses it. Replace it with portal-access's token store.");
   quiet(() => encryptTo(TOKEN, tokenInTextFile(file)));
-  say(`stored, encrypted for this Windows user. The text file is no longer needed; Josh can delete it.`);
+  say(`stored, encrypted for this Windows user${fs.existsSync(tokenFile()) ? "; it is used when the Marketplace refuses the general token" : ""}. The text file is no longer needed; Josh can delete it.`);
 }
 
 // ---- the Marketplace ----
@@ -167,7 +168,7 @@ function refuseHandsOff() {
 
 // ---- commands ----
 async function list(opts) {
-  const ws = workspace(), token = readToken(), notes = readJson(notesFile(ws)) || {};
+  const ws = workspace(), token = await readToken(), notes = readJson(notesFile(ws)) || {};
   if (typeof opts.for === "string") ws.version = opts.for;
   const mods = C.marketplaceModules(await C.readModel(ws.dir, path.basename(ws.mpr)));
   const rows = await Promise.all(mods.map(async (m) => C.judgeModule(m, m.contentId ? await versionsOf(m.contentId, token) : null, ws.version, notes[m.name])));
@@ -185,7 +186,7 @@ async function plan(name, opts) {
   const ws = workspace(); needMx(ws);
   if (!C.canUpdate(ws.version)) throw new Stop(`updating a module with its changes kept needs Studio Pro ${C.UPDATE_FROM} or newer; this app is on ${ws.version}`);
   if (git(ws, "status", "--porcelain")) throw new Stop("the checkout has uncommitted changes; commit them first (Studio Pro refuses an update otherwise, and undoing one goes back to the last commit)");
-  const token = readToken(), model = await C.readModel(ws.dir, path.basename(ws.mpr));
+  const token = await readToken(), model = await C.readModel(ws.dir, path.basename(ws.mpr));
   const mod = C.marketplaceModules(model).find((m) => m.name.toLowerCase() === String(name || "").toLowerCase());
   if (!mod) throw new Stop(`${name} isn't a Marketplace module of this app (list shows them)`);
   const versions = mod.contentId ? await versionsOf(mod.contentId, token) : null;

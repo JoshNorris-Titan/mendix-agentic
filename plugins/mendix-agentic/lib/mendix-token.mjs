@@ -57,14 +57,15 @@ export function windowsSetting() {
 }
 const standIn = (env) => !!(env.MENDIX_CLOUD_V4 || env.MENDIX_CLOUD_V1 || env.MENDIX_PORTAL_TEST);
 
+const passedOver = (broken, t) => { if (broken) console.error("NOTE: the encrypted Mendix token can't be read, so MENDIX_PAT is used. Store it again: portal-access, token store."); return t; };
 /** The token to use, or null. An encrypted copy that can't be read is passed over only when another copy exists. */
 export function readToken(env = process.env) {
   const own = env === process.env && !standIn(env);
   let broken = null;
   if (own) { try { const t = decryptFrom(tokenFile()); if (t) return t; } catch (e) { broken = e; } }
-  if (env.MENDIX_PAT && env.MENDIX_PAT.trim()) return env.MENDIX_PAT.trim();
+  if (env.MENDIX_PAT && env.MENDIX_PAT.trim()) return passedOver(broken, env.MENDIX_PAT.trim());
   const w = own ? windowsSetting() : null;
-  if (w) return w;
+  if (w) return passedOver(broken, w);
   if (broken) throw broken;
   return null;
 }

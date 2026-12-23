@@ -33,6 +33,7 @@ test("stored encrypted, used before MENDIX_PAT, never printed, and never for a s
     assert.ok(!m.cli("token", "status").out.includes("secret-token-789"));
     fs.writeFileSync(m.store, "not an encrypted token");
     assert.equal(m.which(), "from-setting-456");
+    const st = m.cli("token", "status"); assert.equal(st.code, 0); assert.match(st.out, /can't decrypt it/);
   } finally { fs.rmSync(m.home, { recursive: true, force: true }); }
 });
 
@@ -47,4 +48,18 @@ test("tidy deletes only text files that hold the stored token, and nothing befor
     fs.writeFileSync(a, "two words");
     assert.equal(m.cli("token", "store", a).code, 1);
   } finally { fs.rmSync(m.home, { recursive: true, force: true }); }
+});
+
+test("the Marketplace gets the general token, or its own when that is the only one that works there", async () => {
+  const { pickToken } = await import("../skills/marketplace-update/scripts/core.mjs");
+  const no = async () => false, yes = async () => true, never = async () => assert.fail("asked for nothing");
+  const bad = () => { throw new Error("broken"); };
+  assert.equal(await pickToken(() => "g", () => "o", yes), "g");
+  assert.equal(await pickToken(() => "g", () => "o", no), "o");
+  assert.equal(await pickToken(() => "g", () => null, never), "g");
+  assert.equal(await pickToken(() => "g", () => "g", never), "g");
+  assert.equal(await pickToken(() => null, () => "o", never), "o");
+  assert.equal(await pickToken(bad, () => "o", never), "o");
+  assert.equal(await pickToken(() => null, () => null, never), null);
+  await assert.rejects(pickToken(bad, () => null, never), /broken/);
 });

@@ -70,8 +70,8 @@ function hook(cmd, ws, { env = {}, event = {} } = {}) {
   return new Promise((done) => {
     const e = { ...process.env, CLAUDE_PROJECT_DIR: ws, CLAUDE_CODE_ENTRYPOINT: "cli", ...env };
     const p = spawn(process.execPath, [HOOK], { env: e }); let out = "";
-    p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => { const h = out ? JSON.parse(out).hookSpecificOutput : null; done({ status, decision: h?.permissionDecision ?? null, reason: h?.permissionDecisionReason ?? "" }); });
-    p.stdin.end(JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd }, cwd: ws, permission_mode: "acceptEdits", ...event }));
+    p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => { const h = out ? JSON.parse(out).hookSpecificOutput : null; done({ status, decision: h?.permissionDecision ?? null, reason: h?.permissionDecisionReason ?? "", input: h?.updatedInput, key: h?.updatedInput?.command.slice(cmd.length + 1) ?? null }); });
+    p.stdin.end(JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd, timeout: 5 }, cwd: ws, permission_mode: "acceptEdits", ...event }));
   });
 }
 const runCmd = (code) => `node "${CLI}" run ${code}`;
@@ -148,17 +148,23 @@ test("a change: planned, shown in the box, made once, read back and noted", asyn
   const { code, plan } = await c.plan("scale", { to: "3" }, "production");
   assert.equal(changes().length, 0);
   assert.equal(plan.where, "My App, Production");
-  await assert.rejects(c.run(code), (e) => e.code === "NO-PASS");
+  await assert.rejects(c.run(code), (e) => e.code === "NO-KEY");
   const h = await hook(runCmd(code), ws);
   assert.equal(h.decision, "ask");
   for (const w of ["Scale an environment", "My App, Production", "Instances: 3", "changes Production"]) assert.ok(h.reason.includes(w), w);
-  const { seen: s } = await c.run(code);
+  assert.deepEqual(h.input, { command: `${runCmd(code)} ${h.key}`, timeout: 5 });
+  assert.match(h.key, /^[0-9a-f]{32}$/);
+  // the key is nowhere but in that command, so with the box unanswered or declined nothing else can make the change
+  for (const f of fs.readdirSync(P.portalDir(ws))) assert.ok(!fs.readFileSync(path.join(P.portalDir(ws), f), "utf8").includes(h.key), f);
+  for (const k of [undefined, "", "0".repeat(32)]) await assert.rejects(c.run(code, k), (e) => e.code === "NO-KEY");
+  assert.equal((await hook("git status", ws)).decision, null);   // other commands meanwhile, this session's or another's, don't spoil it
+  assert.equal(changes().length, 0);
+  const { seen: s } = await c.run(code, h.key);
   assert.deepEqual(s, { ok: true, line: "It now has 3." });
   assert.deepEqual(changes().map((x) => [x.method, x.url, x.body]), [["PUT", "/deploy1/apps/myapp/environments/Production/scale", '{"Instances":3}']]);
   // used: neither the guard nor the connection takes it again
   assert.equal((await hook(runCmd(code), ws)).decision, "deny");
-  P.givePass(ws, code);
-  await assert.rejects(c.run(code), (e) => e.code === "NO-PLAN");
+  await assert.rejects(c.run(code, h.key), (e) => e.code === "NO-PLAN");
   assert.equal(changes().length, 1);
   const log = fs.readFileSync(path.join(P.portalDir(ws), "changes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(log.map((l) => l.result), ["sending", "done"]);
@@ -169,39 +175,33 @@ test("a changed, old, edited or swapped plan is refused and nothing is sent", as
   const ws = workspace(), c = conn(ws);
   // how things are has moved since it was shown
   const a = await c.plan("scale", { to: "2" }, "Acceptance");
-  P.givePass(ws, a.code);
+  const ka = P.giveKey(ws, a.code);
   reply = (q, r, json) => q.url.endsWith("/environments") && (json({ Environments: [{ id: "e9", name: "Acceptance", isProduction: true }] }), true);
-  await assert.rejects(conn(ws).run(a.code), (e) => e.code === "CHANGED");
+  await assert.rejects(conn(ws).run(a.code, ka), (e) => e.code === "CHANGED");
   reply = null;
   // edited on disk
   const b = await c.plan("scale", { to: "2" }, "Acceptance");
   fs.writeFileSync(P.planFile(ws, b.code), JSON.stringify({ ...b.plan, args: { to: "9" } }));
   assert.equal((await hook(runCmd(b.code), ws)).decision, "deny");
-  P.givePass(ws, b.code);
-  await assert.rejects(c.run(b.code), (e) => e.code === "CHANGED");
+  await assert.rejects(c.run(b.code, P.giveKey(ws, b.code)), (e) => e.code === "CHANGED");
   // over two hours old
   const old = await conn(ws, { now: () => Date.now() - P.PLAN_TTL_MS - 1000 }).plan("scale", { to: "2" }, "Acceptance");
-  P.givePass(ws, old.code);
-  await assert.rejects(c.run(old.code), (e) => e.code === "TOO-OLD");
-  // the go-ahead was for another one, and is gone afterwards
+  await assert.rejects(c.run(old.code, P.giveKey(ws, old.code)), (e) => e.code === "TOO-OLD");
+  // another change's key
   const x = await c.plan("scale", { to: "2" }, "Acceptance"), y = await c.plan("wipe", {}, "Production");
-  P.givePass(ws, x.code);
-  await assert.rejects(c.run(y.code), (e) => e.code === "NO-PASS");
-  await assert.rejects(c.run(x.code), (e) => e.code === "NO-PASS");
+  await assert.rejects(c.run(y.code, P.giveKey(ws, x.code)), (e) => e.code === "NO-KEY");
   assert.equal(changes().length, 0);
 });
 
-test("the guard: no box for an ordinary change in Josh's session, one everywhere it can't tell; declined leaves nothing", async () => {
+test("the guard: no box for an ordinary change in Josh's session, one everywhere it can't tell", async () => {
   const ws = workspace(), c = conn(ws);
   const { code } = await c.plan("scale", { to: "2" }, "Acceptance");
-  assert.equal((await hook(runCmd(code), ws, { env: { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" } })).decision, "ask");
-  assert.equal((await hook(runCmd(code), ws, { env: { CLAUDE_CODE_ENTRYPOINT: "" } })).decision, "ask");
-  assert.equal((await hook(runCmd(code), ws, { event: { permission_mode: "dontAsk" } })).decision, "ask");
-  assert.equal((await hook("git status", ws)).decision, null);           // he said no; the next command clears it
-  await assert.rejects(c.run(code), (e) => e.code === "NO-PASS");
-  assert.equal((await hook(`cd "${ws}" && ${runCmd(code)}`, ws)).decision, null);
-  assert.equal((await hook("git status", ws, { event: { agent_id: "a1" } })).decision, null);  // a subagent's doesn't
-  assert.equal((await c.run(code)).seen.ok, true);
+  for (const o of [{ env: { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" } }, { env: { CLAUDE_CODE_ENTRYPOINT: "" } }, { event: { permission_mode: "dontAsk" } }]) assert.equal((await hook(runCmd(code), ws, o)).decision, "ask");
+  // a session started with --agent is still the main one; one outside any project may name the project
+  assert.equal((await hook(runCmd(code), ws, { event: { agent_type: "x" } })).decision, null);
+  const h = await hook(`cd "${ws}" && ${runCmd(code)}`, root);
+  assert.equal(h.decision, null);
+  assert.equal((await c.run(code, h.key)).seen.ok, true);
 });
 
 test("the guard refuses a hands-off run, a subagent, another project, and anything beside the one command", async () => {
@@ -210,9 +210,8 @@ test("the guard refuses a hands-off run, a subagent, another project, and anythi
   assert.match(await denied(runCmd(code), { env: { MENDIX_AUTONOMOUS_RUN: "T-1" } }), /hands-off/);
   assert.match(await denied(runCmd(code), { event: { agent_id: "a1", agent_type: "claude" } }), /subagent/);
   assert.match(await denied(`cd "${ws}" && ${runCmd(code)}`, {}, workspace()), /another project/);
-  for (const cmd of [`${runCmd(code)} && echo x`, `echo x; ${runCmd(code)}`, `${runCmd(code)} | tee x`, `node "${CLI}" run $(cat x)`, `node "$P/portal.mjs" run ${code}`, `node "${CLI}" run`, `node "${CLI}" run ${code} --to 9`, `X=1 ${runCmd(code)}`]) await denied(cmd);
-  await assert.rejects(c.run(code), (e) => e.code === "NO-PASS");
-  for (const cmd of [`grep -n run "${CLI}"`, `node "${CLI}" access`, `node "${CLI}" plan scale --to 2`]) assert.equal((await hook(cmd, ws)).decision, null, cmd);
+  for (const cmd of [`${runCmd(code)} && echo x`, `echo x; ${runCmd(code)}`, `${runCmd(code)} | tee x`, `node "${CLI}" run $(cat x)`, `node "${CLI}" run`, `node "${CLI}" run ${code} --to 9`, `X=1 ${runCmd(code)}`, `${runCmd(code)} ${"0".repeat(32)}`]) await denied(cmd);
+  for (const cmd of [`grep -n run "${CLI}"`, `node "${CLI}" access`, `node "${CLI}" plan scale --to 2`, `P=x; node "$P" run ${code}`, "node tools/portal.mjs run dev", "node --test test/portal.mjs run"]) { const h = await hook(cmd, ws); assert.deepEqual([h.decision, h.key], [null, null], cmd); }
   await assert.rejects(conn(ws, { env: { MENDIX_AUTONOMOUS_RUN: "T-1" } }).plan("scale", { to: "2" }, "Acceptance"), (e) => e.code === "HANDS-OFF");
   await assert.rejects(conn(ws, { env: { MENDIX_AUTONOMOUS_RUN: "T-1" } }).run(code), (e) => e.code === "HANDS-OFF");
   assert.equal(changes().length, 0);
@@ -220,10 +219,10 @@ test("the guard refuses a hands-off run, a subagent, another project, and anythi
 
 test("Mendix refusing, failing or not confirming is said as it is", async () => {
   const ws = workspace(), c = conn(ws);
-  const go = async (f) => { const { code } = await c.plan("scale", { to: "4" }, "Acceptance"); P.givePass(ws, code); reply = f; try { return await c.run(code); } finally { reply = null; } };
+  const go = async (f) => { const { code } = await c.plan("scale", { to: "4" }, "Acceptance"); const k = P.giveKey(ws, code); reply = f; try { return await c.run(code, k); } finally { reply = null; } };
   const put = (f) => (q, r, json) => q.method === "PUT" && (f(q, r, json), true);
   await assert.rejects(go(put((q, r, json) => json({ m: "no" }, 403))), /403.*Nothing was changed/);
-  await assert.rejects(go(put((q, r, json) => json({}, 500))), /may or may not have happened/);
+  for (const s of [500, 408, 302]) await assert.rejects(go(put((q, r, json) => json({}, s))), /may or may not have happened/, String(s));
   await assert.rejects(go(put((q) => q.socket.destroy())), /no answer from Mendix.*may or may not/);
   assert.equal((await go(put((q, r, json) => json({})))).seen.ok, false);   // accepted, but nothing moved
 });
@@ -241,6 +240,17 @@ test("access: what works, what is refused, what isn't there, what can't be told,
   assert.ok(!out.includes(TOKEN));
 });
 
+test("a page instead of data, or a right Mendix left out, is unknown", async () => {
+  const ws = workspace();
+  reply = (q, r, json) => (/\/members$/.test(q.url) ? (r.writeHead(200, { "content-type": "text/html" }), r.end("<html>Sign in</html>"), true) : /\/permissions$/.test(q.url) ? (json({ permissions: [{ canDeployApp: "true", member: { userId: "me@x.test" } }] }), true) : false);
+  const r = await access(conn(ws), { actions: ACTS, email: "me@x.test" });
+  assert.equal(r.rows.find((x) => x.id === "team").kind, "unknown");
+  assert.deepEqual([r.rights[0].mine.deploy, r.rights[0].mine["read logs"]], [true, null]);
+  const { out } = await cli(["access"], ws, ACTIONS);
+  assert.match(out, /Acceptance: deploy \(unknown: use the token here/); assert.match(out, /Team members: Mendix answered with a page/);
+  assert.equal((await cli(["read", "team"], ws)).code, 1);
+});
+
 test("read hides values that may be secret", async () => {
   const { out } = await cli(["read", "settings", "--env", "Acceptance"], workspace());
   assert.match(out, /Mail\.Key/); assert.match(out, /\(hidden\)/); assert.doesNotMatch(out, /hunter2/);
@@ -253,6 +263,7 @@ test("plan and run from the command line", async () => {
   const code = p.out.match(/run ([0-9a-f]{12})$/)[1];
   assert.equal((await cli(["run", code], ws)).code, 2);
   const q = await cli(["plan", "scale", "--env", "Acceptance", "--to", "2"], ws), code2 = q.out.match(/run ([0-9a-f]{12})$/)[1];
-  assert.equal((await hook(runCmd(code2), ws)).decision, null);
-  assert.match((await cli(["run", code2], ws)).out, /^DONE: Scale an environment/);
+  const { decision, key } = await hook(runCmd(code2), ws);
+  assert.equal(decision, null);
+  assert.match((await cli(["run", code2, key], ws)).out, /^DONE: Scale an environment/);
 });

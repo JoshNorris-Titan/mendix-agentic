@@ -32,7 +32,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/check-logs/scripts/fetch-logs.mjs" --env <Env
   retry it in another shape or fall back to another environment.
 - **Days**: default 2 (UTC; today's file is partial). "This week", "since Monday" set `--days`.
 - **The app**: from `.claude/mendix-project.json` (`cloud.subdomain`, or `cloud.appId` looked up
-  to its subdomain) or `docs/environments.md`; `--app` / `--subdomain` override.
+  to its subdomain) or `docs/environments.md`; `--app` / `--subdomain`
+  name it where neither does; another project's app is refused.
 - `--offline` re-digests the files already in `--out` without calling the API.
 
 It prints status, model version and package; each day's level counts; every runtime start and

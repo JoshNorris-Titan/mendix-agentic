@@ -4,7 +4,7 @@
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -116,4 +116,23 @@ test("no token: each script stops with exit 2 and the same NO-TOKEN line", async
       assert.match(r.out, /NO-TOKEN: no Mendix token is stored/, skill);
     }
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("another project's app is refused before anything is sent; the checkout's own needs no setting (SPB-265)", async () => {
+  const s = await standIn(), ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-cloud-")), mine = "11111111-2222-3333-4444-555555555555", other = "99999999-2222-3333-4444-555555555555";
+  try {
+    fs.mkdirSync(path.join(ws, ".claude")); fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{}");
+    execFileSync("git", ["init", "-q", path.join(ws, "main")]);
+    execFileSync("git", ["-C", path.join(ws, "main"), "remote", "add", "origin", `https://git.api.mendix.com/${mine}.git/`]);
+    const env = { ...s.env, MENDIX_PAT: "good-token" };
+    for (const [skill, args] of [["deployment-summary", []], ["check-logs", ["--out", path.join(ws, "logs")]], ["release-runbook", ["envs"]]]) {
+      const r = await runScript(SCRIPTS[skill], [...args, "--workspace", ws, "--app", other], env);
+      assert.notEqual(r.status, 0, skill); assert.match(r.out, /REFUSED: 99999999-.* is not this project's app/, skill);
+    }
+    assert.equal(s.seen.length, 0);
+    const sub = await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws, "--subdomain", "theirs"], env);
+    assert.match(sub.out, /REFUSED: theirs is not/); assert.ok(s.seen.every((x) => !x.url.includes("theirs")));
+    const own = await runScript(SCRIPTS["deployment-summary"], ["--workspace", ws], env);
+    assert.equal(own.status, 0, own.out); assert.match(own.out, /=== myapp ===/);
+  } finally { s.server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });

@@ -9,6 +9,7 @@
 //   "Authorization: MxToken <token>". It never deploys and never calls Mendix's hosted deploy MCP server.
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 
 export { NO_TOKEN_MESSAGE, readToken };
@@ -64,9 +65,17 @@ export function createClient({ token } = {}) {
   return { ...bases, get, redact, token: getToken };
 }
 
-/** The v4 project ID: explicit override, else cloud.appId, else docs/environments.md's "project ID" row; null if none. */
-export function findProjectId(workspace, project, override) {
-  if (typeof override === "string") return override;
+// ---- which app: never another project's (SPB-265) ----
+export const appInRemote = (url) => String(url ?? "").match(/^https:\/\/(?:[^@/]*@)?git\.api\.mendix\.com\/([0-9a-f-]{36})(?:\.git)?\/?$/i)?.[1]?.toLowerCase() ?? null;
+/** The app ID in the checkout's own repository address, or null (no checkout, or one kept elsewhere, as a proof copy's). */
+export function checkoutApp(project) {
+  const dir = project?.checkoutDir;
+  // the checkout itself, not a repository further up (a workspace's own) that happens to hold the folder
+  if (!dir || !fs.existsSync(path.join(dir, ".git"))) return null;
+  try { return appInRemote(execFileSync("git", ["-C", dir, "remote", "get-url", "origin"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 15000, windowsHide: true }).trim()); } catch { return null; }
+}
+/** The app ID the project's settings name: cloud.appId, else docs/environments.md's "project ID" row; null if none. */
+export function settingsAppId(workspace, project) {
   if (project && project.cloud && project.cloud.appId) return project.cloud.appId;
   const doc = path.join(workspace, "docs", "environments.md");
   if (fs.existsSync(doc)) {
@@ -75,13 +84,26 @@ export function findProjectId(workspace, project, override) {
   }
   return null;
 }
+const otherApp = (asked, mine) => { const e = new Error(`REFUSED: ${asked} is not this project's app (${mine}), so nothing was sent. Read another project's app from that project.`); e.code = "NO-APP"; return e; };
+/** The project's app ID: explicit override, else the settings', else the checkout's; null if none. An override for another
+ *  app than the checkout's is refused (code "NO-APP"). */
+export function findProjectId(workspace, project, override) {
+  const mine = checkoutApp(project);
+  const asked = typeof override === "string" ? override : settingsAppId(workspace, project);
+  if (asked && mine && asked.toLowerCase() !== mine) throw otherApp(asked, mine);
+  return asked ?? mine;
+}
 
 /**
  * The v1 app id (subdomain): explicit override, else cloud.subdomain, else looked up from the project ID.
  * Throws an Error with code "NO-APP" when there is nothing to go on.
  */
 export async function resolveSubdomain(client, workspace, project, { subdomain, app } = {}) {
-  if (typeof subdomain === "string") return subdomain;
+  if (typeof subdomain === "string") {
+    const mine = project?.cloud?.subdomain ?? (checkoutApp(project) ? (await client.get(`${client.v4}/apps/${checkoutApp(project)}`))?.subdomain : null);
+    if (mine && mine.toLowerCase() !== subdomain.toLowerCase()) throw otherApp(subdomain, mine);
+    return subdomain;
+  }
   if (project && project.cloud && project.cloud.subdomain) return project.cloud.subdomain;
   const noApp = (msg) => { const e = new Error(msg); e.code = "NO-APP"; return e; };
   const id = findProjectId(workspace, project, app);
