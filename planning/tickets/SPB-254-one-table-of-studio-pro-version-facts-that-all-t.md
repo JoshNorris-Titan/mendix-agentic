@@ -2,7 +2,7 @@
 id: SPB-254
 title: "One table of Studio Pro version facts that all the suite's code reads"
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: L
@@ -37,4 +37,4 @@ has tested. Adding 12 versions to each list by hand would leave mistakes. One ta
 - **Prep, 2026-12-22:** `planning/reviews/spb-253-prep/findings.md` has the full list and the suite's answer for each version at 2.44.0 (`answers.mjs` prints it again), which is the starting table and the "nothing changed" test.
 - Module update (`UPDATE_FROM`, new in 2.43.0) is one more "and later" rule, so 11.17.1 and 11.18.0 would lose it too until proven.
 - `style-reach.mjs` warns about unsaved work on 11.12.6, which saves itself. The table corrects that, so it's the one answer that changes on a proven version.
-- **Gate 1 page drafted, not approved:** `planning/reviews/spb-254-gate-1.html`.
+- **Project Manager's page approved by Josh, 2026-12-22** ("go with your recs"), `planning/reviews/spb-254-gate-1.html`: an unproven version stays careful until that exact version is proven; direct commit and module update are turned off on 11.17.1 and 11.18.0 until proven; built now, as the next release.
