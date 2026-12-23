@@ -2,7 +2,7 @@
 id: SPB-273
 title: An open Windows prompt stops the suite driving Studio Pro and the reason is lost
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: 
 estimate: M
@@ -34,7 +34,7 @@ every project on the machine.
 - [x] A hands-off run parks the ticket with that reason and doesn't keep retrying
 - [x] Only Java or Node under Program Files can be allowed by Claude; anything else is refused and left for Josh
 - [x] A program set up beforehand starts with no question
-- [ ] studio-box-2 is set up with the list Josh approves
+- [x] studio-box-2 is set up with the list Josh approves
 - [x] Released, with the changelog and docs updated
 
 ## Notes
@@ -68,4 +68,8 @@ every project on the machine.
   `screen-demo-live` 27 pass; starter and `planning/tools` 85 pass.
 - *Reviews:* two fresh ones, 8 and 3 findings, all fixed.
 - *Not tried:* the real start of a real app with a question open (it would have run Titan Time), a screen scaled above 100%, and a public network.
-- Waiting on: Josh's yes to the three Java programs on studio-box-2. studio-box-1 needs its own list from a session there.
+- *studio-box-2 set up:* Josh approved the three Java programs on 2026-12-22 (JDK 21 `java.exe`, JDK 25 `java.exe` and `javaw.exe`).
+  `windows-prompt.ps1 -Action set-up` printed `allowed:` for each, exit 0; the firewall reads back three enabled inbound Allow rules
+  (Domain, Private) named `mendix-agentic <path>`, and `-Action rules` says Windows has no question left to ask on private networks.
+  JDK 21 `javaw.exe` stays blocked.
+- studio-box-1 needs its own list, from a session there once it has 2.45.0 or later.
