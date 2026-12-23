@@ -165,6 +165,8 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   const once = (k, f) => { if (!cache.has(k)) { const x = f(); cache.set(k, x); x.catch(() => cache.get(k) === x && cache.delete(k)); } return cache.get(k); };   // a failed look isn't kept
   // what the connection itself needs to know: the app's subdomain and its environments
   const cloudApp = () => once("app", () => send(request(ACTIONS["cloud-app"], { app: app.id }), "The app's hosting"));
+  /** The app's name in Mendix's cloud; null for a project without an app there. */
+  const appName = async () => { try { return (await cloudApp())?.name ?? null; } catch (e) { if (e.status === 400 || e.status === 404) return null; throw e; } };
   const environments = () => once("envs", async () => {
     const j = await send(request(ACTIONS.environments, { app: app.id }), "Environments");
     return (j?.Environments ?? j?.environments ?? []).map((e) => ({ id: e.id, name: e.name, isProduction: e.isProduction, production: isProduction(e), state: e.state, url: e.url, package: e.package }));
@@ -279,10 +281,10 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
       Object.assign(v, args);
       const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: facts.title ?? a.title,
         ...(creating ? { creating } : {}), ...(a.typed ? { typed: facts.name } : {}),
-        where: `${facts.name ?? (await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
+        where: `${(a.named ? facts.name : null) ?? (await appName()) ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
     }
-    const name = (await cloudApp())?.name ?? app.id;
+    const name = (await appName()) ?? app.id;
     const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: given ?? {}, env: envName ?? null, title: a.title,
       where: `${name}${env ? `, ${env.name}` : ""}`, says: a.says(v), why: needsYes(a, env), request: request(a, v) };
     return { a, v, env, p };
@@ -338,7 +340,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
     note({ result: seen.ok ? "done" : "accepted, not confirmed" });
     return { plan: p, answer, seen };
   }
-  return { app, read, file, plan, run, context, environments, cloudApp, email, redact, request: (id, v) => request(action(actions, id), v) };
+  return { app, read, file, plan, run, context, environments, cloudApp, appName, email, redact, request: (id, v) => request(action(actions, id), v) };
 }
 
 /** Every line of changes.jsonl that can be read. */

@@ -693,3 +693,23 @@ test("labels are compared in one spelling of their accents (g7)", async () => {
   assert.equal(r.ok, true, r.line); assert.deepEqual(JSON.parse(sent()[0].body).labels, ["Caf\u00e9"]); assert.ok(!r.plan.says.some((x) => /doesn't show these labels yet/.test(x)));
   m.labels = []; r = await go("epic-create", { feedback: "none", name: "y", labels: "Cafe\u0301" }); assert.equal(r.ok, true, r.line);
 });
+
+test("a project without an app in Mendix's cloud can use its board and feedback, and a plan names the project", async () => {
+  hook = (q, json) => /\/cloud4\/apps\/[^/]+$/.test(q.url) && (json({}, 404), true);
+  for (const [action, args] of [["story-create", { feedback: "none", title: "New" }], ["story-change", { story: "TEST-1", points: "5" }], ["task-create", { feedback: "none", story: "TEST-1", title: "New" }], ["epic-create", { feedback: "none", name: "New" }], ["feedback-status", { number: "102", status: "Closed" }]])
+    assert.equal((await plan(action, args)).where, APP, action);
+  const r = await see(["feedback", "--to", path.join(root, "unhosted")]); assert.equal(r.code, 0, r.out); assert.match(r.out, /Feedback 102/);
+  hook = (q, json) => /\/cloud4\/apps\/[^/]+$/.test(q.url) && (json({}, 500), true);
+  await assert.rejects(plan("epic-create", { feedback: "none", name: "New" }), /answered 500/);   // not the same as having none
+  hook = null;
+  assert.equal((await plan("feedback-status", { number: "102", status: "Closed" })).where, "My: App");
+});
+
+test("the plain read of feedback leaves out who sent it", async () => {
+  for (const [name, args] of [["feedback", {}], ["feedback-list", { offset: "0" }]]) {
+    const raw = await conn(workspace()).read(name, args), out = JSON.stringify(ACTIONS[name].show(raw));
+    assert.match(JSON.stringify(raw), /Sudlow/); assert.doesNotMatch(out, /sudlow|submitter|joe/i, name); assert.match(out, /Export fails for \(name\)/);
+    assert.equal(ACTIONS[name].show(raw).items.length, raw.items.length); assert.equal(ACTIONS[name].show(raw).items[0].uuid, raw.items[0].uuid);
+  }
+  assert.equal(ACTIONS.feedback.show(null), null); assert.deepEqual(ACTIONS.feedback.show({ note: "ask a@x.test" }), { note: "ask (e-mail)" });
+});
