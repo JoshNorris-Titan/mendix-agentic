@@ -2,24 +2,28 @@
 // any other; `t` is described at the top of lib/portal-deploy.mjs. skills/feedback-and-stories/scripts/look.mjs shows what is there.
 //
 //   * Feedback is written by the app's users: untrusted text. It is shown as marked-off data, without what can't be seen on a
-//     screen, and with people's names and e-mail addresses hidden.
+//     screen, and with e-mail addresses and the sender's own name hidden (noPeople says how far that goes).
 //   * A plan and the change log name feedback by its number and date only. What goes to the board is in the plan word for word, so
-//     a text with an e-mail address in it is refused.
+//     a text with an e-mail address in it is refused. The board's own titles and names are in the plan too, the one that is
+//     written over in full, because it can only be put back from there; e-mail addresses and secrets in them are hidden.
 //   * Mendix finds one feedback item by its own long ID, with no app in the address. So the app lock is kept here: that ID is only
 //     ever taken from the list of this project's own app, never from the caller.
-//   * A story made from feedback, a deleted epic, and a text that is written over wait for the yes Josh types.
+//   * What is made from feedback or mentions it, a deleted epic, and a text that is written over wait for the yes Josh types.
+//   * An epic is changed or deleted only by the long ID Mendix's list gives it: no call reads an epic by that ID, so one from
+//     anywhere else can't be proven to be the epic Josh was shown.
 //
 // Not in Mendix's API, so not here: deleting or archiving a story, changing or deleting a task, putting a story in an epic,
 // linking a story to feedback, the list of feedback statuses.
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { UUID, day, is, no, unsure, until } from "./portal-deploy.mjs";
 import { inRepository, plain } from "./portal-backups.mjs";
 import { bare } from "./portal-hide.mjs";
-export const NUMBER = /^\d{1,9}$/, NUMBERS = /^\d{1,9}(?:\s*,\s*\d{1,9}){0,19}$/, OFFSET = /^\d{1,5}$/;
+const ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ONE = `(?:\\d{1,9}|${ID})`;
+export const NUMBER = new RegExp(`^${ONE}$`, "i"), FROM = new RegExp(`^(?:none|${ONE}(?:\\s*,\\s*${ONE}){0,19})$`, "i"), OFFSET = /^\d{1,5}$/;
 export const STORY = /^[A-Za-z0-9][\w-]{0,40}$/, EPIC = STORY;
-export const LINK = /^https:\/\/epics\.mendix\.com\/link\/epic\/([\w-]+)--([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
 export const LEVELS = ["Active", "NextSprint", "InRefinement", "Backlog"], TYPES = ["Bug", "Feature"];
 
 // ---- text somebody else wrote ----
@@ -28,39 +32,71 @@ const MAIL = /[^\s<>()[\]"',;:@|]{1,64}@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 export const clean = (s) => String(s ?? "").replace(/\r\n?|[\u2028\u2029]/g, "\n").replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === "\n" || c === "\t" ? c : "")).trim();
 export const oneLine = (s, max = 200) => { const x = clean(s).replace(/\s+/g, " "); return x.length > max ? `${x.slice(0, max)}...` : x; };
 export const noMail = (s) => String(s ?? "").replace(MAIL, "(e-mail)");
-/** What an app user wrote, without who they are. */
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
+const flat = (c) => c.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+/**
+ * What an app user wrote, without e-mail addresses and the name they are known by: the whole name, also written as joe.sudlow or
+ * JoeSudlow, and each part of three letters or more, whatever the capitals and accents. For a name that is an e-mail address, the
+ * parts before the @. Nicknames, initials, shorter parts and other people's names stay.
+ */
 export function noPeople(s, name) {
-  let x = noMail(s);
-  const full = clean(name);
-  for (const w of [full, ...full.split(/\s+/)].filter((w) => w.length > 2 && !w.includes("@"))) x = x.replace(new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "gu"), "(name)");
-  return x;
+  const text = noMail(String(s ?? "").normalize("NFC")), parts = flat(clean(name).replace(/@.*$/s, "")).split(/[^\p{L}\p{N}]+/u).filter((w) => /\p{L}/u.test(w));
+  const words = parts.filter((w) => w.length > 2 || (w.length > 1 && NO_SPACES.test(w)));
+  if (parts.length > 1) words.unshift(parts.join("[\\s._+\\-]*"));
+  if (!words.length) return text;
+  const edge = (w) => (NO_SPACES.test(w) ? w : `(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`);
+  // looked for in a flattened copy; `at` says which character of the text each one there came from
+  const chars = [...text], at = []; let copy = "";
+  chars.forEach((c, i) => { const f = flat(c); copy += f; for (let k = 0; k < f.length; k++) at.push(i); });
+  let out = "", from = 0;
+  for (const m of copy.matchAll(new RegExp(words.map(edge).join("|"), "gu"))) {
+    const a = at[m.index], b = at[m.index + m[0].length - 1] + 1;
+    if (a < from) continue;
+    out += `${chars.slice(from, a).join("")}(name)`; from = b;
+  }
+  return out + chars.slice(from).join("");
 }
-const shownText = (s) => oneLine(noMail(s));
+/** A title or name from the board, for a plan or a list: whole, but without e-mail addresses and secrets. */
+export const shownText = (s) => bare(noMail(clean(s))).replace(/\s+/g, " ");
+const hidesSome = (s) => shownText(s) !== clean(s).replace(/\s+/g, " ");
 const block = (s, mark = "    ") => clean(s).split("\n").map((l) => `${mark}${l}`).join("\n");
 
 // ---- what is there ----
-async function pages(read, id, key) {
-  const all = [];
-  for (let offset = 0; offset < 5000; offset += 100) {
-    const page = (await read(id, { offset: String(offset) }))?.[key] ?? [];
+const odd = (what) => Object.assign(new Error(`${what}: Mendix answered in a form this doesn't know, so what is there isn't known`), { odd: true });
+const listIn = (j, key, what) => (Array.isArray(j?.[key]) ? j[key] : (() => { throw odd(what); })());
+const TOTAL = { stories: "totalStories", epics: "totalEpics", labels: "totalLabels" };
+async function pages(read, id, key, what) {
+  const all = []; let short = false;
+  for (let i = 0; ; i++) {
+    let j;
+    // Mendix's docs allow no second page of labels, so a no there is a list that was cut off
+    try { j = await read(id, { offset: String(all.length) }); } catch (e) { if (i && e.status === 400) { short = true; break; } throw e; }
+    const page = listIn(j, key, what), total = Number.isInteger(j[TOTAL[key]]) ? j[TOTAL[key]] : null;
     all.push(...page);
-    if (page.length < 100) break;
+    const more = total === null ? page.length >= 100 : all.length < total;
+    if (!more) break;
+    if (!page.length || all.length >= 5000) { short = true; break; }
   }
-  return all;
+  return Object.assign(all, { short });
 }
+/** What to say about a list that isn't whole, or null. */
+export const cutOff = (list, what) => (list.short ? `The list of ${what} was cut off after ${list.length}; there are more` : null);
 /** This app's feedback, newest first. */
 export async function feedbackItems(read) {
-  const all = new Map((await pages(read, "feedback-list", "items")).filter((x) => UUID.test(x?.uuid ?? "")).map((x) => [x.uuid.toLowerCase(), x]));
-  return [...all.values()].sort((a, b) => (Date.parse(b.submissionDate) || 0) - (Date.parse(a.submissionDate) || 0));
+  const got = await pages(read, "feedback-list", "items", "App feedback");
+  if (got.some((x) => !UUID.test(x?.uuid ?? ""))) throw odd("App feedback");   // it can't be told from the others
+  const all = new Map(got.map((x) => [x.uuid.toLowerCase(), x]));
+  return Object.assign([...all.values()].sort((a, b) => (Date.parse(b.submissionDate) || 0) - (Date.parse(a.submissionDate) || 0)), { short: got.short });
 }
-export const numberOf = (x) => (Number.isInteger(x.displayId) ? x.displayId : x.legacyId);
+/** The number the Portal shows, or the long ID for one without. */
+export const numberOf = (x) => (Number.isInteger(x.displayId) && x.displayId > 0 ? String(x.displayId) : x.uuid.toLowerCase());
 export const statusOf = (x) => oneLine(x.status, 60);
 /** Feedback nobody has picked up: Mendix's first status. Its guide calls that New, its API's examples Inbox. A project can rename it. */
 export const isNew = (x) => /^(?:new|inbox)?$/i.test(statusOf(x));
 export function pickFeedback(items, number) {
-  const hits = items.filter((x) => String(numberOf(x)) === String(Number(number)));
-  if (hits.length !== 1) no(hits.length ? `more than one feedback item has number ${Number(number)}.` : `this app has no feedback ${Number(number)}.`);
-  return hits[0];
+  const want = /^\d+$/.test(number) ? String(Number(number)) : String(number).toLowerCase(), hits = items.filter((x) => numberOf(x) === want || is(x.uuid, want));
+  if (hits.length > 1) no(`more than one feedback item has number ${want}. Use the long ID of the one you mean: ${hits.map((x) => x.uuid).join(", ")}.`);
+  return hits[0] ?? no(`this app has no feedback ${want}.${items.short ? ` ${cutOff(items, "feedback")}.` : ""}`);
 }
 /** One item for Claude to read: our own line first, then what the user sent, every line of it marked. */
 export function feedbackLines(x, { people = false, max = 600 } = {}) {
@@ -72,10 +108,18 @@ export function feedbackLines(x, { people = false, max = 600 } = {}) {
   return [`Feedback ${numberOf(x)}: sent ${day(x.submissionDate)}, status "${statusOf(x)}", priority ${oneLine(x.priority?.label, 20) || "none"}${clean(x.storyId) ? `, already on story ${oneLine(x.storyId, 40)}` : ""}`, ...sent.map((l) => `  | ${l}`)];
 }
 const PICTURES = [["png", [0x89, 0x50, 0x4e, 0x47]], ["jpg", [0xff, 0xd8, 0xff]], ["gif", [0x47, 0x49, 0x46, 0x38]]];
-/** The folder for an app's screenshots, or a refusal: they can show people's data, so never where they could be committed. */
+// where a path really is: links and junctions followed as far as it exists
+function real(p) {
+  const rest = [];
+  for (let d = path.resolve(p); ; d = path.dirname(d)) { try { return path.join(fs.realpathSync.native(d), ...rest); } catch { if (path.dirname(d) === d) return path.resolve(p); rest.unshift(path.basename(d)); } }
+}
+const within = (p, dir) => { const r = path.relative(dir, p); return !r || (!/^\.\.(?:[\\/]|$)/.test(r) && !path.isAbsolute(r)); };
+/** The folder for an app's screenshots, or a refusal: they can show people's data, so never where they could be committed or are served. */
 export function screenshotDir(base, app) {
-  const dir = path.join(path.resolve(base), plain(app)), repo = inRepository(dir);
+  const named = path.join(path.resolve(base), plain(app)), dir = real(named), repo = inRepository(named) ?? inRepository(dir);
   if (repo) no(`${dir} is inside a repository (${repo}), where a screenshot could be committed. Nothing is saved there.`);
+  const served = [path.join(os.homedir(), "Desktop", "artifacts"), process.env.MENDIX_ARTIFACTS_DIR].filter(Boolean);
+  if ([named, dir].some((d) => /[\\/]desktop[\\/]artifacts(?:[\\/]|$)/i.test(d) || served.some((x) => within(d, path.resolve(x)) || within(d, real(x))))) no(`${dir} is in the artifacts folder, which is served on the network. Nothing is saved there.`);
   return dir;
 }
 /** Saves the screenshot of an item from feedbackItems. Returns { file } or { why }. */
@@ -85,15 +129,19 @@ export async function saveScreenshot(portal, x, dir) {
   if (!bytes.length) return { why: "none" };
   const kind = PICTURES.find(([, m]) => m.every((b, i) => bytes[i] === b))?.[0];   // by what is in it, never by its name
   if (!kind) return { why: "Mendix sent something that isn't a PNG, JPG or GIF, so it wasn't saved" };
-  const file = path.join(dir, `feedback ${numberOf(x)}.${kind}`);
-  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, bytes);
-  return { file };
+  const n = numberOf(x), file = path.join(dir, `feedback ${n === x.uuid.toLowerCase() ? n : `${n} ${x.uuid.slice(0, 8).toLowerCase()}`}.${kind}`), part = `${file}.part`;
+  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(part, bytes); fs.renameSync(part, file); return { file }; } catch (e) {   // renamed over it, so a link by that name isn't followed
+    try { fs.rmSync(part, { force: true }); } catch { /* the disk again */ }
+    return { why: `couldn't be saved (${e.code ?? "disk error"})` };
+  }
 }
 async function board(look) {
   try { return await look(); } catch (e) { if (e.status === 404) no("this app has no board in Mendix's Epics, or your account can't open it."); throw e; }
 }
-export const storyList = (read) => board(() => pages(read, "story-list", "stories"));
-export const epicList = (read) => board(() => pages(read, "epics", "epics"));
+export const storyList = (read) => board(() => pages(read, "story-list", "stories", "The stories"));
+export const epicList = (read) => board(() => pages(read, "epics", "epics", "The epics"));
+export const tasksOf = async (read, story) => listIn(await read("tasks", { story }), "tasks", "The tasks");
+export async function storyOf(read, story) { const s = await read("story", { story }); if (typeof s?.title !== "string") throw odd(`Story ${story}`); return s; }
 
 // ---- what Claude wrote: from the arguments, or from a JSON file with the same names ----
 const oneOf = (names) => (x, what) => names.find((n) => is(n, x)) ?? no(`${what} is one of ${names.join(", ")}.`);
@@ -137,27 +185,55 @@ const packed = (x) => JSON.stringify(x);
 export const unpack = (v) => JSON.parse(v.content);
 const hash = (s) => crypto.createHash("sha256").update(String(s ?? "")).digest("hex").slice(0, 16);
 const solid = (s) => clean(s).replace(/\s+/g, "");
+// how a text reads beside another: "same", "breaks" (only line breaks and spaces differ) or "other"
+const lines = (s) => clean(String(s ?? "").normalize("NFC")).split("\n").map((l) => l.trimEnd()).join("\n");
+const reads = (a, b) => (lines(a) === lines(b) ? "same" : solid(String(a ?? "").normalize("NFC")) === solid(String(b ?? "").normalize("NFC")) ? "breaks" : "other");
+/** What a text on the board has that its plain form doesn't show. */
+export function extras(html) {
+  const h = String(html ?? ""), out = [], count = (re, one, many) => { const n = (h.match(re) ?? []).length; if (n) out.push(n === 1 ? `1 ${one}` : `${n} ${many}`); };
+  count(/<(?:img|svg)\b/gi, "image", "images"); count(/<(?:video|audio|iframe|object|embed)\b/gi, "film or other insert", "films or other inserts"); count(/<a\b/gi, "link", "links");
+  if (/<(?!(?:p|br|div|span|img|svg|video|audio|iframe|object|embed|a)\b)[a-z]|<[a-z][^>]*\sstyle\s*=/i.test(h)) out.push("its layout");
+  return out;
+}
+const holds = (plainText, html) => !!(solid(plainText) || extras(html).length || solid(String(html ?? "").replace(/<[^>]*>|&nbsp;|&#160;/gi, "")));
+const OVER = "it writes over a text that can't be got back from here", PART = "it writes over a title that isn't shown whole here";
+const because = (...why) => why.filter(Boolean).join(", and ") || null;
+// Where new texts come from. It has to be said, and a text that mentions feedback asks for the yes whatever was said.
+const mentions = (...texts) => (texts.flat().some((x) => /feedback/i.test(x ?? "")) ? "its text mentions feedback, so it may hold what app users wrote" : null);
+async function origin(t, v, texts) {
+  if (!v.feedback) no("say where it comes from: --feedback <numbers> when it is made from app feedback, --feedback none when it isn't.");
+  if (is(v.feedback, "none")) return { from: [], arg: "none", yes: mentions(texts) };
+  const items = await feedbackItems(t.read), from = [...new Set(v.feedback.split(",").map((n) => numberOf(pickFeedback(items, n.trim()))))];
+  return { from, arg: from.join(","), yes: "it files what app users wrote in feedback" };
+}
+const fromSays = (f) => (f.from.length ? [`Made from app feedback ${f.from.join(", ")}`] : []);
 const describe = (s) => (s ? [`Text:\n${block(s)}`] : []);
 const same = (a, b) => is(oneLine(a), oneLine(b));
 
 // ---- one request, then a look ----
-// A plain no from Mendix: nothing changed. A lost answer: `check` is told, and what it sees decides where it can.
-async function sendAndLook(t, doing, send, check, lostLine) {
+// A plain no from Mendix: nothing changed. A lost answer: `check` is told, and what it sees decides where it can. `before` looks at
+// how it is just before sending, so what is new can be told from what was there.
+async function sendAndLook(t, doing, send, check, before = async () => null) {
   const say = (ok, line) => ({ ok, line: noMail(line) });
-  let lost = null, answer = null;
-  try { await t.step(doing, async () => { try { answer = await send(); } catch (e) { if (!unsure(e)) throw e; lost = e.message; } }); }
+  let lost = null, answer = null, was = null;
+  try { was = await before(); await t.step(doing, async () => { try { answer = await send(); } catch (e) { if (!unsure(e)) throw e; lost = e.message; } }); }
   catch (e) { return say(false, `${e.message}. Nothing was changed.`); }
-  if (lost && lostLine) return say(false, `${lost}. ${lostLine}`);
-  try { const r = await t.step("Check", () => check(answer)); return say(r.ok, r.line); }
+  try { const r = await t.step("Check", () => check(answer, was, lost)); return say(r.ok, r.line); }
   catch (e) { return say(false, `${lost ? `${lost}. It isn't known whether it happened: ` : "Mendix took it, but it couldn't be seen: "}${e.message}. Look before trying again.`); }
 }
+// What Mendix said about each thing that was added. `clear`: it said yes with an ID, or no, about every one of them.
+function answered(answer, key, count) {
+  const all = Array.isArray(answer?.items) ? answer.items : [], bad = all.filter((x) => x?.code >= 400), good = all.filter((x) => !(x?.code >= 400) && (x?.[key]?.storyId || x?.[key]?.uuid));
+  return { good, bad: bad.map((x) => oneLine(x.reason) || `code ${x.code}`), clear: all.length === count && good.length + bad.length === count };
+}
+const maybe = (lost, what, where) => `${lost ? `${lost}. ` : "Mendix didn't say what it did with it. "}${what} may or may not have been added: look at the ${where} before trying again.`;
 
 // ---- feedback: its status ----
 export async function prepareStatus(t, v) {
   const items = await feedbackItems(t.read), x = pickFeedback(items, v.number), want = CHECK.status(v.status, "status", t);
   const known = [...new Set([...items.map(statusOf), "New", "Closed"])].find((s) => is(s, want));
   if (is(statusOf(x), want)) no(`feedback ${numberOf(x)} already has the status "${statusOf(x)}".`);
-  return { args: { number: String(numberOf(x)), status: known ?? want }, id: x.uuid, sent: day(x.submissionDate), was: statusOf(x), known: !!known };
+  return { args: { number: numberOf(x), status: known ?? want }, id: x.uuid, sent: day(x.submissionDate), was: statusOf(x), known: !!known };
 }
 export const statusSays = (v, f) => [
   `Feedback ${v.number}, sent ${f.sent}: its status "${f.was}" becomes "${v.status}"`,
@@ -177,135 +253,174 @@ export const runStatus = (t, v, env, f) => sendAndLook(t, "Change the status", (
 const STORY_FIELDS = ["title", "description", "type", "points", "level"];
 export async function prepareStories(t, v) {
   const list = fields(t, v, STORY_FIELDS, { must: ["title"], many: 20 }).map((s) => ({ type: "Feature", level: "Backlog", ...s }));
-  const from = v.feedback ? [...new Set(v.feedback.split(",").map((n) => Number(n)))] : [];
-  if (from.length) { const items = await feedbackItems(t.read); from.forEach((n) => pickFeedback(items, n)); }
-  const there = await storyList(t.read);
-  return { args: { content: packed(list), ...(from.length ? { feedback: from.join(",") } : {}), file: undefined, ...Object.fromEntries(STORY_FIELDS.map((n) => [n, undefined])) },
-    list, from, twice: list.flatMap((s) => there.filter((x) => same(x.title, s.title)).map((x) => `${oneLine(x.storyId, 40)} "${shownText(x.title)}"`)),
-    yes: from.length ? "it files what app users wrote in feedback" : null };
+  const { from, arg, yes } = await origin(t, v, list.flatMap((s) => [s.title, s.description])), there = await storyList(t.read);
+  return { args: { content: packed(list), feedback: arg, file: undefined, ...Object.fromEntries(STORY_FIELDS.map((n) => [n, undefined])) },
+    list, from, yes, short: there.short, twice: list.flatMap((s) => there.filter((x) => same(x.title, s.title)).map((x) => `${oneLine(x.storyId, 40)} "${shownText(x.title)}"`)) };
 }
+const NOT_ALL = "The board's list was cut off, so one with the same name may not have been seen";
 export const storiesSay = (v, f) => [
   `Add ${f.list.length === 1 ? "one story" : `${f.list.length} stories`} to the app's board in Mendix, where its whole team sees ${f.list.length === 1 ? "it" : "them"}`,
-  ...(f.from.length ? [`Made from app feedback ${f.from.join(", ")}`] : []),
+  ...fromSays(f),
   ...f.list.flatMap((s) => [`${s.type}, ${s.level}${s.points === undefined ? "" : `, ${s.points} points`}: "${s.title}"`, ...describe(s.description)]),
   ...f.twice.map((x) => `The board already has a story with that title: ${x}`),
+  ...(f.short ? [NOT_ALL] : []),
   "A story can't be deleted from here, only on the board",
 ];
-const taken = (answer, key) => { const all = answer?.items ?? []; return { good: all.filter((x) => x[key]?.uuid || x[key]?.storyId), bad: all.filter((x) => !(x[key]?.uuid || x[key]?.storyId)).map((x) => oneLine(x.reason) || `code ${x.code}`) }; };
-export const runStories = (t, v, env, f) => sendAndLook(t, "Add to the board", () => t.part("story-new", { content: v.content }), async (answer) => {
-  const { good, bad } = taken(answer, "story"), made = [], odd = [];
-  for (const g of good) {
-    const id = oneLine(g.story.storyId, 40) || "a story without a number";
-    let s;
-    try { s = await until(t, 1, `Story ${id}`, async () => await t.read("story", { story: id }) ?? undefined); } catch { made.push(id); odd.push(`${id} was added but couldn't be read back`); continue; }
-    const want = f.list.find((x) => same(x.title, s.title));
-    made.push(`${id} "${shownText(s.title)}"`);
-    if (!want) odd.push(`${id} has another title than was sent`);
-    else if (solid(want.description) !== solid(s.descriptionPlain)) odd.push(`the text of ${id} reads differently on the board than it was sent`);
+const nowOf = (s) => ({ title: s.title ?? "", description: s.descriptionPlain ?? "", type: s.storyType ?? null, points: s.storyPoints ?? null, level: s.storyLevel ?? null, status: s.status ?? null });
+// what of `want` the board shows otherwise, in words; a text whose line breaks alone differ counts only when `strict`
+function offs(want, now, strict = false) {
+  return Object.keys(want).flatMap((k) => {
+    if (k !== "description" && k !== "objective") return (k === "title" || k === "name" ? clean(want[k]) === clean(now[k]) : is(want[k], now[k])) ? [] : [`${k} is ${now[k] === null || now[k] === undefined || now[k] === "" ? "empty" : `"${shownText(now[k])}"`}, not "${want[k]}"`];
+    const how = reads(want[k], now[k]);
+    return how === "other" ? [`the ${k} reads differently`] : how === "breaks" && strict ? [`the line breaks of the ${k} are different`] : [];
+  });
+}
+const breaksNote = (want, now) => (["description", "objective"].some((k) => want[k] !== undefined && reads(want[k], now[k]) === "breaks") ? " Its line breaks read differently there." : "");
+export const runStories = (t, v, env, f) => sendAndLook(t, "Add to the board", () => t.part("story-new", { content: v.content }), async (answer, before, lost) => {
+  const end = Date.now() + 2 * t.minuteMs, left = () => Math.max(0, end - Date.now()) / t.minuteMs;   // for all of them together
+  const { good, bad, clear } = answered(answer, "story", f.list.length), need = f.list.length - bad.length;
+  const ids = new Set(good.map((g) => g.story.storyId).filter(Boolean).map(String)), sure = !lost && clear && ids.size === need;
+  if (!sure) {   // the board decides: what is new there with one of these titles
+    try { await until(t, 1, "The new stories", async () => {
+      for (const x of await storyList(t.read)) if (x.storyId && !before.has(String(x.storyId)) && f.list.some((y) => same(y.title, x.title))) ids.add(String(x.storyId));
+      return ids.size >= need ? true : undefined;
+    }); } catch { /* said below */ }
   }
-  const lines = [made.length ? `On the board: ${made.join(", ")}.` : "No story was added.", ...(bad.length ? [`Mendix refused ${bad.length}: ${bad.join("; ")}.`] : []), ...odd.map((x) => `Look at it: ${x}.`)];
-  return { ok: made.length === f.list.length && !bad.length && !odd.length, line: lines.join(" ") };
-}, "The stories may or may not have been added: look at the board before trying again.");
+  const made = [], off = [], open_ = f.list.map((x, i) => ({ x, i }));
+  for (const [i, id] of [...ids].entries()) {
+    const name = oneLine(id, 40);
+    if (before.has(id)) { off.push(`${name} was on the board before this`); continue; }
+    let s = null;
+    if (STORY.test(id) && left() > 0) try { s = await until(t, left(), `Story ${name}`, () => storyOf(t.read, id)); } catch { /* said below */ }
+    if (!s) { made.push(name); off.push(`${name} was added but couldn't be read back`); continue; }
+    made.push(`${name} "${shownText(s.title)}"`);
+    // two may have the same title: each ID takes one of them, the one it fits best
+    const now = nowOf(s), fits = open_.filter((o) => same(o.x.title, s.title)), one = fits.find((o) => !offs(o.x, now).length) ?? fits.find((o) => o.i === i) ?? fits[0];
+    if (!one) { off.push(`${name} has another title than was sent`); continue; }
+    open_.splice(open_.indexOf(one), 1);
+    const d = offs(one.x, now);
+    if (d.length) off.push(`${name}: ${d.join(", ")}`); else if (breaksNote(one.x, now)) made[made.length - 1] += " (its line breaks read differently there)";
+  }
+  const whole = ids.size === need;
+  return { ok: whole && !bad.length && !off.length, line: [made.length ? `On the board: ${made.join(", ")}.` : sure ? "No story was added." : "", ...(bad.length ? [`Mendix refused ${bad.length}: ${bad.join("; ")}.`] : []), ...off.map((x) => `Look at it: ${x}.`),
+    ...(!whole ? [ids.size > need ? "More new stories have these titles than were sent: look at the board." : maybe(lost, made.length ? "The others" : "The stories", "board")] : [])].filter(Boolean).join(" ") };
+}, async () => new Set((await storyList(t.read)).map((x) => String(x.storyId))));
 
 const CHANGE_FIELDS = [...STORY_FIELDS, "status"];
-const nowOf = (s) => ({ title: s.title ?? "", description: s.descriptionPlain ?? "", type: s.storyType ?? null, points: s.storyPoints ?? null, level: s.storyLevel ?? null, status: s.status ?? null });
-const differs = (k, a, b) => (k === "description" ? solid(a) !== solid(b) : k === "title" ? clean(a) !== clean(b) : !is(a, b));
-const oneStory = async (t, id) => { try { return await t.read("story", { story: id }); } catch (e) { if (e.status === 404) no(`this app's board has no story ${id}.`); throw e; } };
+const differs = (k, a, b) => (k === "description" ? reads(a, b) !== "same" : k === "title" ? clean(a) !== clean(b) : !is(a, b));
+const oneStory = async (t, id) => { try { return await storyOf(t.read, id); } catch (e) { if (e.status === 404) no(`this app's board has no story ${id}.`); throw e; } };
 export async function prepareStoryChange(t, v) {
-  const [want] = fields(t, v, CHANGE_FIELDS), x = await oneStory(t, v.story), now = nowOf(x);
+  const [want] = fields(t, v, CHANGE_FIELDS), x = await oneStory(t, v.story), now = nowOf(x), there = holds(now.description, x.descriptionHTML);
   if (want.status !== undefined) {
-    const names = ((await t.read("story-statuses"))?.statuses ?? []).map((s) => String(s.name));
+    const names = listIn(await t.read("story-statuses"), "statuses", "The board's statuses").map((s) => String(s.name));
     want.status = names.find((n) => is(n, want.status)) ?? no(`the board has no status "${want.status}". It has: ${names.map((n) => oneLine(n, 60)).join(", ")}.`);
   }
   if (is(want.level, "Active") && !is(now.level, "Active") && want.status === undefined) no("a story that becomes Active needs a status too: give --status.");
+  const changes = (k, y) => differs(k, y, now[k]) || (k === "description" && !y && there);   // emptied: what the plain text doesn't show goes too
   // what already is so isn't sent. A status goes along with Active, because Mendix asks for it.
-  const send = Object.fromEntries(Object.entries(want).filter(([k, y]) => differs(k, y, now[k]) || (k === "status" && is(want.level, "Active"))));
-  if (!Object.keys(send).some((k) => differs(k, send[k], now[k]))) no(`story ${v.story} already is like that.`);
-  const over = send.description !== undefined && !!solid(now.description);
+  const send = Object.fromEntries(Object.entries(want).filter(([k, y]) => changes(k, y) || (k === "status" && is(want.level, "Active"))));
+  if (!Object.keys(send).some((k) => changes(k, send[k]))) no(`story ${v.story} already is like that.`);
   return { args: { story: String(x.storyId ?? v.story), content: packed(send), file: undefined, ...Object.fromEntries(CHANGE_FIELDS.map((n) => [n, undefined])) },
-    send, was: { ...now, title: shownText(now.title), description: hash(now.description) }, length: clean(now.description).length, yes: over ? "it writes over a text that can't be got back from here" : null };
+    send, was: { ...now, title: shownText(now.title), description: hash(`${now.description}\n${x.descriptionHTML ?? ""}`) }, there, length: clean(now.description).length, extras: extras(x.descriptionHTML),
+    strict: send.description !== undefined && reads(send.description, now.description) === "breaks",
+    yes: because(send.description !== undefined && there && OVER, send.title !== undefined && hidesSome(now.title) && PART, mentions(send.title, send.description)) };
 }
 const LABEL = { title: "Title", type: "Type", points: "Points", level: "Level", status: "Status", name: "Name" };
 const fromTo = (send, was) => Object.entries(send).filter(([k]) => LABEL[k]).map(([k, y]) => `${LABEL[k]}: ${was[k] === null || was[k] === "" ? "none" : `"${was[k]}"`} becomes "${y}"`);
-const newText = (what, text, length) => (text === undefined ? [] : [`${length ? `The ${what} that is there now (${length} characters) is replaced and can't be got back from here` : `A ${what} is added`}${text ? `. The new one:\n${block(text)}` : ". The new one is empty"}`]);
-export const storyChangeSays = (v, f) => [`Change story ${v.story}, "${f.was.title}", on the app's board in Mendix`, ...fromTo(f.send, f.was), ...newText("description", f.send.description, f.length)];
-export const runStoryChange = (t, v, env, f) => sendAndLook(t, "Change the story", () => t.part("story-set", { story: v.story, content: v.content }), async () => {
-  let off = [];
-  await until(t, 1, `The change of ${v.story}`, async () => { const now = nowOf(await t.read("story", { story: v.story })); off = Object.keys(f.send).filter((k) => differs(k, f.send[k], now[k])); return off.length ? undefined : true; }).catch((e) => { if (!off.length) throw e; });
-  return off.length ? { ok: false, line: `On the board, ${v.story} doesn't read as it was sent: ${off.join(", ")}. Look at it.` } : { ok: true, line: `Story ${v.story} is changed.` };
-});
+const and = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0]);
+const newText = (what, text, f) => (text === undefined ? [] : [`${f.there ? `The ${what} that is there now (${f.length} characters${f.extras.length ? `, with ${and(f.extras)}` : ""}) is replaced and can't be got back from here${f.extras.length ? `. ${f.extras.length > 1 || !/^1 /.test(f.extras[0]) ? "Those are" : "That is"} lost with it` : ""}` : `A ${what} is added`}${text ? `. The new one:\n${block(text)}` : ". The new one is empty"}`]);
+export const storyChangeSays = (v, f) => [`Change story ${v.story}, "${f.was.title}", on the app's board in Mendix`, ...fromTo(f.send, f.was), ...newText("description", f.send.description, f)];
+// looks until the board shows what was sent; after a minute it says what it shows instead
+async function changed(t, what, f, look) {
+  let off = [], now = null;
+  await until(t, 1, `The change of ${what}`, async () => { now = await look(); off = offs(f.send, now, f.strict); return off.length ? undefined : true; }).catch((e) => { if (!off.length) throw e; });
+  return off.length ? { ok: false, line: `${what} doesn't read on the board as it was sent: ${off.join(", ")}. Look at it.` } : { ok: true, line: `${what} is changed.${breaksNote(f.send, now)}` };
+}
+export const runStoryChange = (t, v, env, f) => sendAndLook(t, "Change the story", () => t.part("story-set", { story: v.story, content: v.content }), () => changed(t, `Story ${v.story}`, f, async () => nowOf(await storyOf(t.read, v.story))));
 
 // ---- tasks ----
 export async function prepareTasks(t, v) {
   const list = fields(t, v, ["title", "done"], { must: ["title"], many: 20 }).map((x) => ({ title: x.title, done: x.done ?? false }));
-  const s = await oneStory(t, v.story), there = (await t.read("tasks", { story: v.story }))?.tasks ?? [];
-  return { args: { story: String(s.storyId ?? v.story), content: packed(list), file: undefined, title: undefined, done: undefined }, list, story: shownText(s.title),
-    before: list.map((x) => there.filter((y) => same(y.title, x.title)).length) };
+  const { from, arg, yes } = await origin(t, v, list.map((x) => x.title)), s = await oneStory(t, v.story), there = await tasksOf(t.read, v.story);
+  return { args: { story: String(s.storyId ?? v.story), content: packed(list), feedback: arg, file: undefined, title: undefined, done: undefined }, list, from, yes, story: shownText(s.title), before: list.map((x) => alike(there, x)) };
 }
+// how many tasks have this title, and how many of those are ticked off like this one
+const alike = (all, x) => { const l = all.filter((y) => same(y.title, x.title)); return { title: l.length, done: l.filter((y) => !!(y.isDone ?? y.done) === x.done).length }; };
 export const tasksSay = (v, f) => [
-  `Add ${f.list.length === 1 ? "one task" : `${f.list.length} tasks`} to story ${v.story}, "${f.story}", on the app's board in Mendix`,
-  ...f.list.map((x, i) => `"${x.title}"${x.done ? " (already done)" : ""}${f.before[i] ? ". The story already has a task with that title" : ""}`),
+  `Add ${f.list.length === 1 ? "one task" : `${f.list.length} tasks`} to story ${v.story}, "${f.story}", on the app's board in Mendix`, ...fromSays(f),
+  ...f.list.map((x, i) => `"${x.title}"${x.done ? " (already done)" : ""}${f.before[i].title ? ". The story already has a task with that title" : ""}`),
   "A task can't be changed or deleted from here, only on the board",
 ];
-export const runTasks = (t, v, env, f) => sendAndLook(t, "Add to the story", () => t.part("task-new", { story: v.story, content: v.content }), async (answer) => {
-  const { bad } = taken(answer, "task");
+export const runTasks = (t, v, env, f) => sendAndLook(t, "Add to the story", () => t.part("task-new", { story: v.story, content: v.content }), async (answer, before, lost) => {
+  const { bad, clear } = answered(answer, "task", f.list.length);
   if (bad.length) return { ok: false, line: `Mendix refused ${bad.length} of ${f.list.length}: ${bad.join("; ")}. Look at the story for the others.` };
-  await until(t, 1, "The new tasks", async () => { const now = (await t.read("tasks", { story: v.story }))?.tasks ?? []; return f.list.every((x, i) => now.filter((y) => same(y.title, x.title)).length > f.before[i]) ? true : undefined; });
-  return { ok: true, line: `Story ${v.story} has ${f.list.length === 1 ? "the new task" : `the ${f.list.length} new tasks`}.` };
-}, "The tasks may or may not have been added: look at the story before trying again.");
+  const risen = (now, k) => f.list.filter((x, i) => alike(now, x)[k] >= f.before[i][k] + alike(f.list, x)[k]);   // up by as many as were added
+  let now = null;
+  try { await until(t, 1, "The new tasks", async () => { now = await tasksOf(t.read, v.story); return risen(now, "title").length === f.list.length ? true : undefined; }); }
+  catch (e) { if (!lost && clear) throw e; return { ok: false, line: maybe(lost, "The tasks", "story") }; }
+  const right = risen(now, "done"), off = f.list.filter((x) => !right.includes(x));
+  return off.length ? { ok: false, line: `The tasks are on story ${v.story}, but not ticked off as they were sent: ${off.map((x) => `"${x.title}"`).join(", ")}. Look at them.` } : { ok: true, line: `Story ${v.story} has ${f.list.length === 1 ? "the new task" : `the ${f.list.length} new tasks`}.` };
+});
 
 // ---- epics ----
 export async function prepareEpic(t, v) {
   const [e] = fields(t, v, ["name", "objective", "labels"], { must: ["name"] }), there = await epicList(t.read);
-  const labels = e.labels?.length ? ((await t.read("labels"))?.labels ?? []).map((l) => String(l.name)) : [];
+  const { from, arg, yes } = await origin(t, v, [e.name, e.objective, e.labels]), known = e.labels?.length ? await pages(t.read, "labels", "labels", "The labels") : [], labels = known.map((l) => String(l.name));
   if (e.labels) e.labels = e.labels.map((l) => labels.find((x) => is(x, l)) ?? l);
-  return { args: { content: packed(e), file: undefined, name: undefined, objective: undefined, labels: undefined }, epic: e,
-    unknown: (e.labels ?? []).filter((l) => !labels.includes(l)), twice: there.filter((x) => same(x.name, e.name)).length };
+  return { args: { content: packed(e), feedback: arg, file: undefined, name: undefined, objective: undefined, labels: undefined }, epic: e, from, yes, short: there.short,
+    unknown: (e.labels ?? []).filter((l) => !labels.includes(l)), cut: !!known.short, twice: there.filter((x) => same(x.name, e.name)).length };
 }
 export const epicSays = (v, f) => [
-  `Add an epic to the app's board in Mendix, where its whole team sees it: "${f.epic.name}"`, ...describe(f.epic.objective),
+  `Add an epic to the app's board in Mendix, where its whole team sees it: "${f.epic.name}"`, ...fromSays(f), ...describe(f.epic.objective),
   ...(f.epic.labels?.length ? [`Labels: ${f.epic.labels.join(", ")}`] : []),
-  ...(f.unknown.length ? [`The board doesn't show these labels yet: ${f.unknown.join(", ")}. Mendix may add them or refuse`] : []),
+  ...(f.unknown.length ? [`${f.cut ? "These labels aren't in the part of the board's list that could be read" : "The board doesn't show these labels yet"}: ${f.unknown.join(", ")}. Mendix may add them or refuse`] : []),
   ...(f.twice ? ["The board already has an epic with that name"] : []),
+  ...(f.short ? [NOT_ALL] : []),
 ];
-export const runEpic = (t, v, env, f) => sendAndLook(t, "Add the epic", () => t.part("epic-new", { content: v.content }), async (answer) => {
-  const x = await until(t, 1, "The new epic", async () => { const l = (await epicList(t.read)).filter((e) => same(e.name, f.epic.name)); return l.length > f.twice ? l.find((e) => [e.epicId, e.readableEpicId].some((i) => i && [answer?.epicId, answer?.readableEpicId].includes(i))) ?? l[0] : undefined; });
-  const id = oneLine(answer?.readableEpicId || x.epicId, 60);
-  return solid(x.objective) === solid(f.epic.objective) ? { ok: true, line: `Epic ${id} is on the board.` } : { ok: false, line: `Epic ${id} is on the board, but its objective reads differently than it was sent. Look at it.` };
-}, "The epic may or may not have been added: look at the board before trying again.");
+const epicIds = (e) => [e?.epicId, e?.readableEpicId, e?.uuid, e?.epicUUID].filter(Boolean).map((i) => String(i).toLowerCase());
+export const runEpic = (t, v, env, f) => sendAndLook(t, "Add the epic", () => t.part("epic-new", { content: v.content }), async (answer, before, lost) => {
+  const mine = epicIds(answer); let x = null;
+  try { x = await until(t, 1, "The new epic", async () => {   // only one that wasn't there before; an older epic of the same name is never it
+    const fresh = (await epicList(t.read)).filter((e) => epicIds(e).length && !epicIds(e).some((i) => before.has(i))), named = fresh.filter((e) => same(e.name, f.epic.name));
+    return fresh.find((e) => epicIds(e).some((i) => mine.includes(i))) ?? (named.length === 1 ? named[0] : undefined);
+  }); } catch (e) { if (!mine.length) return { ok: false, line: maybe(lost, "The epic", "board") }; return { ok: false, line: `Mendix says it added epic ${oneLine(answer.readableEpicId || answer.epicId, 60)}, but it wasn't seen on the board (${e.message}). Look before trying again.` }; }
+  const id = oneLine(answer?.readableEpicId || x.readableEpicId || x.epicId, 60), { labels, ...rest } = f.epic, off = offs({ objective: "", ...rest }, x);
+  const seen = Array.isArray(x.labels) ? x.labels.map((l) => String(l?.name ?? l)) : null, missing = (labels ?? []).filter((l) => !seen?.some((y) => is(y, l)));
+  if (seen && missing.length) off.push(`labels without ${missing.join(", ")}`);
+  return off.length ? { ok: false, line: `Epic ${id} is on the board, but not as it was sent: ${off.join(", ")}. Look at it.` }
+    : { ok: true, line: `Epic ${id} is on the board.${breaksNote(rest, x)}${labels?.length && !seen ? " Mendix's list doesn't show an epic's labels, so those weren't checked." : ""}` };
+}, async () => new Set((await epicList(t.read)).flatMap(epicIds)));
 
-// Mendix's list may give an epic only its short number, while a change needs the long ID; Josh's link to the epic has both.
-async function findEpic(t, v) {
-  const hits = (await epicList(t.read)).filter((e) => [e.epicId, e.readableEpicId].some((i) => is(i, v.epic)));
-  if (hits.length !== 1) no(`the app's board has ${hits.length ? "more than one" : "no"} epic ${v.epic}.`);
-  const e = hits[0], link = v.link?.match(LINK);
-  let id = [e.epicId, e.uuid, e.epicUUID].find((i) => UUID.test(i ?? ""));
-  if (!id && link) id = [e.epicId, e.readableEpicId].some((i) => is(i, link[1])) ? link[2] : no(`that link is for epic ${link[1]}, not for ${v.epic}.`);
-  if (!id) no(`Mendix's list doesn't give the long ID of ${v.epic}, and a change needs it. Ask Josh to open the epic on the board, press Copy Link, and give it with --link.`);
-  return { id: id.toLowerCase(), name: String(e.name ?? ""), objective: String(e.objective ?? ""), stories: e.numberOfStories ?? null };
+// Mendix's list may give an epic only its short number, while a change needs the long ID.
+async function findEpic(t, id) {
+  const all = await epicList(t.read), hits = all.filter((e) => epicIds(e).includes(id.toLowerCase()));
+  if (hits.length !== 1) no(`the app's board has ${hits.length ? "more than one" : "no"} epic ${id}.${all.short ? ` ${cutOff(all, "epics")}.` : ""}`);
+  const e = hits[0], long = epicIds(e).find((i) => UUID.test(i));
+  if (!long) no(`Mendix's list doesn't give the long ID of ${id}. A change needs it, and one from somewhere else can't be checked, so this can only be done on the board.`);
+  return { id: long, name: String(e.name ?? ""), objective: String(e.objective ?? ""), stories: e.numberOfStories ?? null };
 }
 export async function prepareEpicChange(t, v) {
-  const [want] = fields(t, v, ["name", "objective"]), x = await findEpic(t, v);
-  const send = { ...(want.name !== undefined && clean(want.name) !== clean(x.name) ? { name: want.name } : {}), ...(want.objective !== undefined && solid(want.objective) !== solid(x.objective) ? { objective: want.objective } : {}) };
+  const [want] = fields(t, v, ["name", "objective"]), x = await findEpic(t, v.epic);
+  const send = { ...(want.name !== undefined && clean(want.name) !== clean(x.name) ? { name: want.name } : {}), ...(want.objective !== undefined && reads(want.objective, x.objective) !== "same" ? { objective: want.objective } : {}) };
   if (!Object.keys(send).length) no(`epic ${v.epic} already is like that.`);
-  return { args: { epic: v.epic, link: v.link, content: packed(send), file: undefined, name: undefined, objective: undefined }, send, id: x.id, was: { name: shownText(x.name), objective: hash(x.objective) }, length: clean(x.objective).length,
-    yes: send.objective !== undefined && solid(x.objective) ? "it writes over a text that can't be got back from here" : null };
+  // the docs give an objective no HTML form; if it holds HTML, that is in the text itself
+  const there = holds(x.objective, "");
+  return { args: { epic: v.epic, content: packed(send), file: undefined, name: undefined, objective: undefined }, send, id: x.id, was: { name: shownText(x.name), objective: hash(x.objective) }, there, length: clean(x.objective).length, extras: extras(x.objective),
+    strict: send.objective !== undefined && reads(send.objective, x.objective) === "breaks",
+    yes: because(send.objective !== undefined && there && OVER, send.name !== undefined && hidesSome(x.name) && PART, mentions(send.name, send.objective)) };
 }
-export const epicChangeSays = (v, f) => [`Change epic ${v.epic}, "${f.was.name}", on the app's board in Mendix`, ...fromTo(f.send, f.was), ...newText("objective", f.send.objective, f.length)];
-export const runEpicChange = (t, v, env, f) => sendAndLook(t, "Change the epic", () => t.part("epic-set", { epicId: f.id, content: v.content }), async () => {
-  await until(t, 1, `The change of ${v.epic}`, async () => { const x = await findEpic(t, v); return (f.send.name === undefined || clean(x.name) === clean(f.send.name)) && (f.send.objective === undefined || solid(x.objective) === solid(f.send.objective)) ? true : undefined; });
-  return { ok: true, line: `Epic ${v.epic} is changed.` };
-});
+export const epicChangeSays = (v, f) => [`Change epic ${v.epic}, "${f.was.name}" (long ID ${f.id}), on the app's board in Mendix`, ...fromTo(f.send, f.was), ...newText("objective", f.send.objective, f)];
+export const runEpicChange = (t, v, env, f) => sendAndLook(t, "Change the epic", () => t.part("epic-set", { epicId: f.id, content: v.content }), () => changed(t, `Epic ${v.epic}`, f, () => findEpic(t, f.id)));
 export async function prepareEpicDelete(t, v) {
-  const x = await findEpic(t, v);
-  return { args: { epic: v.epic, link: v.link }, id: x.id, name: shownText(x.name), stories: x.stories, objective: hash(x.objective) };
+  const x = await findEpic(t, v.epic);
+  return { args: { epic: v.epic }, id: x.id, name: shownText(x.name), stories: x.stories, objective: hash(x.objective) };
 }
 export const epicDeleteSays = (v, f) => [
-  `Delete epic ${v.epic}, "${f.name}", from the app's board in Mendix`, "It can't be brought back",
+  `Delete epic ${v.epic}, "${f.name}" (long ID ${f.id}), from the app's board in Mendix`, "It can't be brought back",
   f.stories === 0 ? "It has no stories" : `It has ${f.stories ?? "an unknown number of"} ${f.stories === 1 ? "story" : "stories"}. What happens to them isn't in Mendix's docs`,
 ];
 export const runEpicDelete = (t, v, env, f) => sendAndLook(t, "Delete the epic", () => t.part("epic-remove", { epicId: f.id }), async () => {
-  await until(t, 1, "Deleting", async () => ((await epicList(t.read)).some((e) => [e.epicId, e.readableEpicId].some((i) => is(i, v.epic))) ? undefined : true));
+  await until(t, 1, "Deleting", async () => { const l = await epicList(t.read); return l.short || l.some((e) => epicIds(e).includes(f.id)) ? undefined : true; });
   return { ok: true, line: `Epic ${v.epic} is gone from the board.` };
 });
 // the bodies Mendix wants

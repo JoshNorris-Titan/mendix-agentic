@@ -28,6 +28,7 @@ import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 import { bare } from "./portal-hide.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
+const MAX_FILE = 20e6;
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
 export class Refused extends Error { constructor(m, code = "REFUSED") { super(m); this.code = code; } }
 const refuse = (m, code) => { throw new Refused(m, code); };
@@ -121,15 +122,20 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   async function send({ method, url, body }, name, minutes = 1, file = false) {
     tok ??= readToken();
     if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
-    let r, text;
+    let r, text, tooBig = false;
     try {
       r = await (minutes > 4 ? patient : fetch)(url, { method, redirect: "manual", signal: AbortSignal.timeout(minutes * 60000), body: body === undefined ? undefined : JSON.stringify(body),
         headers: { Authorization: `MxToken ${tok}`, Accept: file ? "*/*" : "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) } });
-      if (file && r.ok) return Buffer.from(await r.arrayBuffer());   // text would spoil it
-      text = await r.text();
+      if (file && r.ok) {   // as bytes: text would spoil it
+        const parts = []; let size = 0;
+        for await (const c of r.body ?? []) { size += c.length; if (size > MAX_FILE) break; parts.push(c); }   // leaving the loop ends the download
+        if (size <= MAX_FILE) return Buffer.concat(parts);
+        tooBig = true;
+      } else text = await r.text();
     } catch (e) {
       const x = new Error(redact(`${name}: no answer from Mendix (${e.cause?.code || (typeof e.code === "string" ? e.code : e.name)})`)); x.status = 0; throw x;
     }
+    if (tooBig) { const x = new Error(`${name}: it is bigger than ${MAX_FILE / 1e6} MB, so it wasn't taken`); x.status = r.status; throw x; }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
     if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
