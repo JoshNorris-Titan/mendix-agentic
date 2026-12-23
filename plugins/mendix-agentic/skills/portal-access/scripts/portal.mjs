@@ -167,7 +167,16 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
       else { printAccess(name, r); if (!portal.app.mayChange) say("This checkout isn't linked to the app's own repository, so the app can be looked at but not changed."); }
       return r.rows.some((x) => x.kind === "works") ? 0 : 1;
     }
-    if (cmd === "read") { say(JSON.stringify(hide(await portal.read(first, given, env)), null, 2)); return 0; }
+    if (cmd === "read") {
+      let answer;
+      try { answer = await portal.read(first, given, env); } catch (e) {
+        const a = e.status >= 400 ? actions[first] : {};   // who can do it, and what was never tried (lib/portal-company.mjs)
+        e.message = [e.message, [401, 403].includes(e.status) && a.refused, a.unproven].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
+        throw e;
+      }
+      say(JSON.stringify(hide(actions[first].show ? actions[first].show(answer, given) : answer), null, 2));
+      return 0;
+    }
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
       say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));
