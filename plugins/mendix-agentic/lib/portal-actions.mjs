@@ -3,7 +3,7 @@
 // An action:
 //   title     plain words, for Josh
 //   risk      "read" or "change"
-//   scope     "app" (the project's own app), "env" (one of its environments) or "company" (no app in it)
+//   scope     "app" (the project's own app), "env" (one of its environments) or "company" (no app in it); "new", for a change only: it makes a project, so there is no app yet
 //   method    GET for a read; a change names its own
 //   url       "<service>:<path>"; {app} the app's ID, {sub} its subdomain, {env} the environment's name, {envId} its ID and
 //             {day} are filled by the connection or from `args`; every value is checked, then URL-encoded
@@ -22,17 +22,58 @@
 //   steps     (t, values, env, facts) => { ok, line }; parts: the ids of the "part" entries it may send
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //
+//   typed     true when Josh types the project's exact name with the code, not just yes (lib/portal-yes.mjs)
+//   whole     on a part: its answer comes as { status, json }
 //   onProduction  why a yes is needed on Production, when it isn't "it changes Production"
 //
-// Still to come: settings (SPB-268) and the team (SPB-269).
+// Still to come: settings (SPB-268).
 import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import { BEFORE_EMPTY, BEFORE_RESTORE, COMMENT, SNAPSHOT, WHICH, deleteSays, downloadSays, emptySays, makeSays, prepareDelete, prepareDownload, prepareEmpty, prepareMake, prepareRestore, restoreSays, runDelete, runDownload, runEmpty, runMake, runRestore } from "./portal-backups.mjs";
+import * as project from "./portal-project.mjs";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const read = (title, scope, url, more = {}) => ({ title, risk: "read", scope, method: "GET", url, ...more });
 const part = (title, scope, method, url, more = {}) => ({ title, risk: "part", scope, method, url, ...more });
 const given = (...names) => Object.fromEntries(names.map((n) => [n, { required: true }]));
 const ENV = "deploy1:/apps/{sub}/environments/{env}", SNAPSHOTS = "deploy2:/apps/{app}/environments/{envId}/snapshots";
+
+// The project itself (SPB-269): lib/portal-project.mjs
+const PAGE = { offset: { pattern: /^\d{1,5}$/, default: "0" } }, paged = (v) => ({ limit: 100, offset: v.offset }), RIGHTS = Object.keys(project.RIGHTS);
+const PROJECT = {
+  "roles": read("The company's project roles", "company", "projects:/accounts/{account}/roles", { args: { account: { pattern: /^[\w-]{1,100}$/, required: true }, ...PAGE }, query: paged }),
+  "person-projects": read("The projects someone is on", "company", "projects:/users/{user}/projects", { args: { user: { pattern: project.PERSON, required: true }, ...PAGE }, query: paged }),
+  "member-add": { title: "Add someone to the team", risk: "change", scope: "app", access: true, prepare: project.prepareAdd, says: project.addSays, steps: project.runAdd,
+    args: { person: { pattern: SNAPSHOT, required: true }, name: { pattern: project.PERSON, required: true }, role: { pattern: project.ROLE, required: true } }, parts: ["member-new"] },
+  "member-remove": { title: "Remove someone from the team", risk: "change", scope: "app", access: true, prepare: project.prepareRemove, says: project.removeSays, steps: project.runRemove,
+    args: { person: { pattern: project.PERSON, required: true } }, parts: ["member-gone"] },
+  "member-role": { title: "Change someone's role", risk: "change", scope: "app", access: true, prepare: project.prepareRole, says: project.roleSays, steps: project.runRole,
+    args: { person: { pattern: project.PERSON, required: true }, role: { pattern: project.ROLE, required: true } }, parts: ["member-change"] },
+  "rights": { title: "Change what someone may do on an environment", risk: "change", scope: "env", access: true, prepare: project.prepareRights, says: project.rightsSays, steps: project.runRights,
+    args: { person: { pattern: project.EMAIL, required: true }, ...Object.fromEntries(RIGHTS.map((k) => [k, { pattern: project.YES_NO }])) }, parts: ["rights-change"] },
+  "technical-contact": { title: "Change the technical contact", risk: "change", scope: "app", access: true, prepare: project.prepareContact, says: project.contactSays, steps: project.runContact,
+    args: { person: { pattern: project.EMAIL, required: true } }, parts: ["contact-change"] },
+  "create": { title: "Make a new project", risk: "change", scope: "new", prepare: project.prepareCreate, says: project.createSays, steps: project.runCreate,
+    args: { name: { pattern: project.NAME, required: true }, description: { pattern: project.ABOUT }, free: { pattern: project.YES_NO, default: "no" } },
+    parts: ["company", "company-projects", "my-apps", "create-start", "create-job", "new-project", "new-hosting", "free-app"] },
+  "project-delete": { title: "Delete the project", risk: "change", scope: "app", destroys: true, typed: true, prepare: project.prepareGone, says: project.goneSays, steps: project.runGone, parts: ["project-gone"] },
+
+  "member-new": part("Add to the team", "app", "POST", "projects:/projects/{app}/members", { args: given("person", "role"), body: (v) => ({ memberId: v.person, roleId: v.role }), whole: true }),
+  "member-gone": part("Remove from the team", "app", "DELETE", "projects:/projects/{app}/members/{person}", { args: given("person") }),
+  "member-change": part("Change the role", "app", "PATCH", "projects:/projects/{app}/members/{person}", { args: given("person", "role"), body: (v) => ({ attributes: [{ key: "roleId", value: v.role }] }) }),
+  "rights-change": part("Change the permissions", "env", "PATCH", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: given("person", ...RIGHTS),
+    body: (v) => ({ permissions: [{ member: { userId: v.person }, ...Object.fromEntries(RIGHTS.map((k) => [project.RIGHTS[k][0], v[k] === "true"])) }] }) }),
+  "contact-change": part("Change the technical contact", "app", "PATCH", "cloud4:/apps/{app}", { args: given("person"), body: (v) => ({ technicalContact: { userId: v.person } }) }),
+  "project-gone": part("Delete the project", "app", "DELETE", "projects:/projects/{app}", { minutes: 5 }),
+  // making a project: none of these has the app's number in it, and {project} is only ever the one just made
+  "company": part("The company", "company", "GET", "projects:/projects"),
+  "company-projects": part("The company's projects", "company", "GET", "projects:/accounts/{account}/projects", { args: given("account", "offset"), query: paged }),
+  "my-apps": part("Apps in Mendix's cloud", "company", "GET", "cloud4:/apps", { args: given("offset"), query: paged }),
+  "create-start": part("Ask for the project", "company", "POST", "projects:/projects", { args: { ...given("name"), description: {} }, body: (v) => ({ name: v.name, summary: v.description }), minutes: 4 }),
+  "create-job": part("How making it is going", "company", "GET", "projects:/projects/jobs/{job}", { args: given("job") }),
+  "new-project": part("The new project", "company", "GET", "projects:/projects/{project}", { args: given("project") }),
+  "new-hosting": part("The new project's hosting", "company", "GET", "cloud4:/apps/{project}", { args: given("project") }),
+  "free-app": part("Make the free environment", "company", "POST", "deploy1:/apps", { args: given("project"), body: (v) => ({ ProjectId: v.project }), minutes: 4 }),
+};
 
 export const ACTIONS = {
   "project": read("Project details and roles", "app", "projects:/projects/{app}"),
@@ -50,7 +91,7 @@ export const ACTIONS = {
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
   "restore": read("How a restore is going", "env", "deploy2:/apps/{app}/environments/{envId}/restores/{restore}", { args: { restore: { pattern: SNAPSHOT, required: true } } }),
-  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions"),
+  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => (v.offset === undefined ? {} : { limit: 100, offset: v.offset }) }),
   "audit-log": read("Company audit log", "company", "audit:/logs", { query: () => ({ limit: 50 }) }),
   "catalog": read("Company Catalog", "company", "catalog:/registration/v5/applications"),
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
@@ -74,6 +115,7 @@ export const ACTIONS = {
     args: { backup: { pattern: SNAPSHOT, required: true } }, parts: ["backup-remove"] },
   "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
     parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
+  ...PROJECT,
 
   "branch": part("Branch", "app", "GET", "repository:/repositories/{app}/branches/{branch}", { args: given("branch") }),
   "commits": part("Commits", "app", "GET", "repository:/repositories/{app}/branches/{branch}/commits", { args: { ...given("branch"), cursor: {} }, query: (v) => ({ limit: 100, cursor: v.cursor }) }),

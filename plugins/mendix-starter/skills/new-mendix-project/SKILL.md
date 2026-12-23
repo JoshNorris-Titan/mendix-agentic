@@ -27,6 +27,22 @@ says otherwise; nothing is asked mid-run. His Studio Pro work comes in two sitti
 Josh's only part before the run: create or download the app in Studio Pro on the named version
 and accept the trust prompt (step 1 says exactly what).
 
+**Claude can make the Mendix project (`make the project`, or when Josh asks for it).** It is off by default: only Studio Pro
+makes a project on the exact version named, while Mendix makes one on its own newest. Offer it in the kickoff message, in one line;
+don't wait for an answer. When he wants it, use the suite's `mendix-agentic:portal-project` ("Make a new project"): make the
+workspace folder, then run these, each as a command on its own,
+
+```
+cd "<Workspace>" && node "<suite>/skills/portal-access/scripts/portal.mjs" plan create --name "<App>" [--free yes]
+cd "<Workspace>" && node "<suite>/skills/portal-access/scripts/portal.mjs" run <code>
+```
+
+with `<suite>` the folder that `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" --root` prints, written out: run through
+`suite.mjs` it has no go-ahead from the suite's guard. It needs Josh's saved token, and `mendix-agentic` turned on in this session. Record the project's ID
+in `work/setup.md` once there is one. Then his part is to open it in Studio Pro (Open App, from Mendix's server) into
+`<Workspace>\<checkout>`, say yes if it offers to convert it, and accept the trust prompt. When it isn't known whether it was made, don't
+run it again: tell him to look in the Portal. `NO-TOKEN`, a refusal or no suite: he makes the app himself, as above.
+
 ## The run
 
 The main session is the **only** writer to the model: one connection, adds that land reversed

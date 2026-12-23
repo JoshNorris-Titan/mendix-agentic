@@ -5,6 +5,7 @@
 //   * Only the project's own app: the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
 //     A cloud.appId in the settings that says otherwise is refused. A checkout with no such address (a proof copy, whose
 //     settings still name the real app) can look at the app in its settings, never change it.
+//   * Creating a project is the one change without an app (SPB-269). A connection opened for it has none, so it can't reach one.
 //   * A change is planned first (plan): the exact request is worked out, shown and kept under a code. run(code) works it
 //     out again and refuses unless it is the same. A plan is used once and lasts two hours.
 //   * run needs a one-time key that hooks/guard-portal.mjs writes into the command itself, once Josh has
@@ -22,6 +23,7 @@ import http from "node:http";
 import https from "node:https";
 import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { ACTIONS, SERVICES } from "./portal-actions.mjs";
 import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
@@ -50,6 +52,18 @@ export function lockedApp(workspace, project) {
   if (remote) return { id: remote, mayChange: true, from: "the checkout's repository address" };
   if (set && UUID.test(set)) return { id: set, mayChange: false, from: "the project's settings" };
   return refuse("this project doesn't say which Mendix app it is: its checkout has no Mendix repository address and its settings have no cloud.appId.", "NO-APP");
+}
+
+/** Where a new project may be made from: a suite workspace, or a folder with no Mendix app in it, under it or above it. */
+export function newPlace(folder) {
+  if (fs.existsSync(path.join(folder, ".claude", "mendix-project.json"))) return folder;
+  const at = path.resolve(folder), list = (d) => { try { return fs.readdirSync(d, { withFileTypes: true }); } catch { return []; } };
+  if (path.dirname(at) === at || samePlace(at) === samePlace(os.homedir())) refuse("a new project is made from its own folder, not from the user folder or a whole drive. Make a folder for it first.", "NO-PLACE");
+  const has = (d) => list(d).some((f) => /\.mpr$/i.test(f.name));
+  for (let d = at; path.dirname(d) !== d; d = path.dirname(d)) if (has(d)) refuse(`there is already a Mendix app in ${d}. A new project is made from a folder with no app yet.`, "NO-PLACE");
+  const under = list(at).find((f) => f.isDirectory() && has(path.join(at, f.name)));
+  if (under) refuse(`there is already a Mendix app in ${path.join(at, under.name)}. A new project is made from a folder with no app yet.`, "NO-PLACE");
+  return folder;
 }
 
 // ---- one request, worked out from the list ----
@@ -109,16 +123,16 @@ const patient = (url, { method, headers, body, signal }) => new Promise((ok, bad
 // ---- the connection ----
 /**
  * open({ workspace, project }) -> { app, read, plan, run, probe, context }.
- * `actions` is for tests; the skills use the list.
+ * `actions` is for tests; the skills use the list. `creating`: for a new project only, so there is no app.
  */
-export function open({ workspace, project, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, downloads = path.join(os.homedir(), "Mendix backups"), tell = () => {} }) {
-  const app = lockedApp(workspace, project);
+export function open({ workspace, project, creating = false, actions = ACTIONS, token = null, env: vars = process.env, now = Date.now, pauseMs = 10000, minuteMs = 60000, downloads = path.join(os.homedir(), "Mendix backups"), tell = () => {} }) {
+  const app = creating ? { id: null, mayChange: !!newPlace(workspace), from: "nothing: this is for a new project" } : lockedApp(workspace, project);
   let tok = token;
   const redact = (s) => (tok ? String(s).split(tok).join("<token>") : String(s));
   const cache = new Map();
 
   // A `name` for messages: never the address with its values. Not `redirect: "follow"`: the token stays with the service it is for.
-  async function send({ method, url, body }, name, minutes = 1) {
+  async function send({ method, url, body }, name, minutes = 1, whole = false) {
     tok ??= readToken();
     if (!tok) refuse(NO_TOKEN_MESSAGE, "NO-TOKEN");
     let r, text;
@@ -131,10 +145,10 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     }
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; throw x; }
+    if (!r.ok) { const x = new Error(redact(`${name}: Mendix answered ${r.status}: ${bare(text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 300)}`)); x.status = r.status; x.body = text; x.location = r.headers?.get?.("location") ?? null; throw x; }
     // a sign-in or error page answered as a success isn't an answer (a change's may be empty or plain text)
     if (method === "GET" && json === null) { const x = new Error(`${name}: Mendix answered ${r.status}, but not with data`); x.status = r.status; x.odd = true; throw x; }
-    return json;
+    return whole ? { status: r.status, json } : json;
   }
   const once = (k, f) => { if (!cache.has(k)) { const x = f(); cache.set(k, x); x.catch(() => cache.get(k) === x && cache.delete(k)); } return cache.get(k); };   // a failed look isn't kept
   // what the connection itself needs to know: the app's subdomain and its environments
@@ -149,7 +163,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     const v = values(a, given);
     if (a.scope === "env" && !envName) refuse("this action needs --env <Environment>.");
     if (a.scope !== "env" && envName) refuse("this action isn't about one environment.");
-    v.app = app.id;
+    if (app.id) v.app = app.id;
     let env = null;
     if (a.scope === "env") {
       const found = (await environments()).filter((e) => String(e.name).toLowerCase() === String(envName).toLowerCase());
@@ -169,6 +183,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     const a = action(actions, id);
     if (a.risk === "part") refuse(`"${id}" is a part of a change, not something to read by itself.`);
     if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
+    if (creating) refuse("this connection is for a new project only.");
     const { v } = await context(a, given, envName);
     return send(request(a, v), a.title);
   }
@@ -178,10 +193,12 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     if (vars.MENDIX_AUTONOMOUS_RUN) refuse("a hands-off run only looks at the Portal; it never changes it.", "HANDS-OFF");
     if (!app.mayChange) refuse("this checkout isn't linked to the app's own repository (a proof copy?), so the app can be looked at but not changed.", "NOT-LINKED");
   };
+  /** The e-mail address this checkout commits with, normally Josh's Mendix account; null when there is none. */
+  const email = () => { try { return execFileSync("git", ["-C", project.checkoutDir, "config", "user.email"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim() || null; } catch { return null; } };
   // what a change of several requests works with; it may send its own parts only, and while it is planned only look
   function tools(a, env, { looking, note = () => {} }) {
     return {
-      read, app: cloudApp, environments,
+      read, app: cloudApp, environments, email,
       look: async () => { cache.delete("envs"); return environments(); },
       journal: () => journal(workspace),
       env: async () => { cache.delete("envs"); return (await environments()).find((e) => e.id === env.id) ?? refuse(`${env.name} is gone.`); },
@@ -190,7 +207,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
         if (p.risk !== "part" || !a.parts?.includes(id)) refuse(`"${id}" isn't a part of this change.`);
         if (looking && p.method !== "GET") refuse(`"${id}" changes something, and this is only being planned.`);
         const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
-        return send(request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v), p.title, p.minutes);
+        return send(request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v), p.title, p.minutes, p.whole);
       },
       step: async (label, f, more = {}) => {
         note({ step: label, result: "started", ...more }); tell(`${label} ...`);
@@ -232,6 +249,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   async function work(id, given, envName, at) {
     const a = action(actions, id);
     if (a.risk !== "change") refuse(`"${id}" ${a.risk === "part" ? "is a part of a change, not a change by itself" : "only looks; read it instead"}.`);
+    if ((a.scope === "new") !== creating) refuse(creating ? "this connection is for a new project only." : `"${id}" makes a new project, so it doesn't go through this project's app.`);
     const { v, env } = await context(a, given, envName);
     if (a.prepare) {
       let facts;
@@ -239,7 +257,8 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
       const args = facts.args ?? {}, about = env ?? facts.env ?? null;
       Object.assign(v, args);
       const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: a.title,
-        where: `${(await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
+        ...(creating ? { creating } : {}), ...(a.typed ? { typed: facts.name } : {}),
+        where: `${facts.name ?? (await cloudApp())?.name ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
     }
     const name = (await cloudApp())?.name ?? app.id;
@@ -250,6 +269,8 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
   async function plan(id, given = {}, envName) {
     mayChange();
     const { p } = await work(id, given, envName, now());
+    // the words he types end in the code's first six: with a letter and a digit in them, no ordinary text has them by chance
+    if (p.typed) while (!/^(?=[a-f]*\d)(?=\d*[a-f])/.test(codeOf(p).slice(0, 6))) p.at--;
     const code = codeOf(p);
     fs.mkdirSync(portalDir(workspace), { recursive: true });
     for (const f of fs.readdirSync(portalDir(workspace))) {   // plans nobody ran, and their keys
@@ -292,7 +313,7 @@ export function open({ workspace, project, actions = ACTIONS, token = null, env:
     note({ result: seen.ok ? "done" : "accepted, not confirmed" });
     return { plan: p, answer, seen };
   }
-  return { app, read, plan, run, context, environments, cloudApp, redact, request: (id, v) => request(action(actions, id), v) };
+  return { app, read, plan, run, context, environments, cloudApp, email, redact, request: (id, v) => request(action(actions, id), v) };
 }
 
 /** Every line of changes.jsonl that can be read. */

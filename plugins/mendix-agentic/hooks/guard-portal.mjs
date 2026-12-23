@@ -7,10 +7,11 @@
 //     types (lib/portal-yes.mjs, SPB-279). Until then it is refused, and the change as it was planned is shown to him with
 //     the words to type. Claude Code's permission box is not relied on: on 2.1.357 a restore this guard had answered "ask"
 //     for ran without him.
+//     Deleting a project takes other words than a yes: its exact name is in them (SPB-269).
 //   * Any command that holds the words of a yes is refused: it could send them into this session (claude -p --resume).
 //   * Any other planned change runs in a session Josh is in. (A hook's rewritten command is used with no decision: tried.)
 //   * Refused: in a hands-off run (MENDIX_AUTONOMOUS_RUN), in a session a program started (claude -p), from a subagent, for another workspace than the session's,
-//     with anything after the code, and for a plan that is unknown, used, edited or over two hours old.
+//     (making a new project touches no app, so that may be planned in a folder that isn't a project yet), with anything after the code, and for a plan that is unknown, used, edited or over two hours old.
 import path from "node:path";
 import os from "node:os";
 import { projectDir, readEvent, reply } from "./lib.mjs";
@@ -23,7 +24,7 @@ const Q = "`";
 const SCRIPT = String.raw`portal-access[\\/]+scripts[\\/]+portal\.mjs`;
 const HEAD = String.raw`^\s*(?:(?:cd|Set-Location)\s+("[^"$${Q}]+"|'[^']+'|[^\s;&|"'$${Q}]+)\s*(?:&&|;)\s*)?(?:&\s*)?node(?:\.exe)?\s+(?:"[^"$${Q}]*${SCRIPT}"|'[^']*${SCRIPT}'|[^\s"'$${Q};&|]*${SCRIPT})\s+run\b`;
 const mine = new RegExp(HEAD, "i").test(cmd);
-if (!mine && !/yes/i.test(cmd)) process.exit(0);
+if (!mine && !/yes|delete/i.test(cmd)) process.exit(0);
 const { holdsYes, shown, takeYes, typedIn, words } = await import("../lib/portal-yes.mjs");
 if (!mine && !holdsYes(cmd)) process.exit(0);
 
@@ -40,19 +41,18 @@ if (!m) deny("a Portal change runs as its own command, with nothing else in it: 
 const base = event.cwd || projectDir(event);
 let at = base;
 if (m[1]) at = path.resolve(base, m[1].replace(/^["']|["']$/g, "").replace(/^\/([a-z])(?=\/|$)/i, "$1:").replace(/^~(?=[\\/]|$)/, os.homedir()));
-const ws = findWorkspace(at), session = findWorkspace(process.env.CLAUDE_PROJECT_DIR || base);
-if (!ws) deny("this isn't run in a suite project.");
-if (session && samePlace(session) !== samePlace(ws)) deny(`this session is in ${session}; it doesn't change another project's app.`);
-
-const code = m[2].toLowerCase();
-let plan;
-try { plan = readPlan(ws, code); } catch (e) { deny(e.message); }
-if (plan.why && !takeYes(event.session_id, code)) {
-  if (!shown(event.session_id, code)) deny("Claude Code didn't say which session this is, so Josh's yes can't be tied to it.");
+const code = m[2].toLowerCase(), found = findWorkspace(at), ws = found ?? at, session = findWorkspace(process.env.CLAUDE_PROJECT_DIR || base);
+let plan, unread;
+try { plan = readPlan(ws, code); } catch (e) { unread = e.message; }
+if (!found && !plan?.creating) deny("this isn't run in a suite project.");
+if (!plan?.creating && session && samePlace(session) !== samePlace(ws)) deny(`this session is in ${session}; it doesn't change another project's app.`);
+if (unread) deny(unread);
+if (plan.why && !takeYes(event.session_id, code, plan.typed)) {
+  if (!shown(event.session_id, code, plan.typed)) deny("Claude Code didn't say which session this is, so Josh's yes can't be tied to it.");
   const change = [`Mendix Portal: ${plan.title}`, `Where: ${plan.where}`, ...plan.says.map((s) => `- ${s}`), `Your yes is needed because ${plan.why}.`].join("\n");
   // not lib.mjs's reply(): waiting for a yes isn't a refusal to log
-  process.stdout.write(JSON.stringify({ systemMessage: `${change}\nTo go ahead, type this once Claude has stopped: ${words(code)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
-    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes. If he sent it while you were still working, it didn't count: ask him to send it once more.\n${change}` } }));
+  process.stdout.write(JSON.stringify({ systemMessage: `${change}\nTo go ahead, type this once Claude has stopped: ${words(code, plan.typed)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
+    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code, plan.typed)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes. If he sent it while you were still working, it didn't count: ask him to send it once more.\n${change}` } }));
   process.exit(0);
 }
 answer({ updatedInput: { ...event.tool_input, command: `${cmd.trimEnd()} ${giveKey(ws, code)}` } });

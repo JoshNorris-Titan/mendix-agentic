@@ -9,7 +9,8 @@ One token, one connection. Josh's personal access token is kept encrypted for hi
 the machine uses it. Everything goes through `lib/portal.mjs` (this skill) or the read-only `lib/mendix-cloud.mjs`
 (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`).
 
-**What it can change so far:** building and deploying (`cloud-deploy`), and backups: make, download, restore, delete, and emptying an environment (`cloud-backups`). Anything else in the Portal is still Josh's to do there.
+**What it can change so far:** building and deploying (`cloud-deploy`), and backups: make, download, restore, delete, and emptying an environment (`cloud-backups`),
+and the project itself: its team, permissions, technical contact, making a project and deleting one (`portal-project`). Anything else in the Portal is still Josh's to do there.
 
 `<portal>` below is `node "${CLAUDE_PLUGIN_ROOT}/skills/portal-access/scripts/portal.mjs"`, run from the workspace.
 
@@ -42,12 +43,12 @@ secret hidden. Something that isn't on the list isn't done another way: say it i
 
 Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/guard-portal.mjs` enforce the first five.
 
-1. **Only this project's app**, the one its checkout's repository belongs to. A proof copy can look, never change.
+1. **Only this project's app**, the one its checkout's repository belongs to. A proof copy can look, never change. Making a new project touches no app, so it also runs in a folder that has none yet.
 2. **Only what is on the list.** No other way in: no `curl`, no script of your own, no hosted Mendix MCP server.
 3. **Show, then do.** `<portal> plan <action> ...` prints the exact change and a code. Tell Josh what it says. `<portal> run <code>`,
    as a command on its own, makes exactly that. A plan works once and lasts two hours.
 4. **A yes Josh types,** for every change to Production or the whole company, anything that destroys data and any change to
-   people's access. Run the command once: it is refused, and he is shown the change and the words to type (`yes` and the first six of the code). Tell him both yourself too, then end your turn.
+   people's access. Deleting a project takes other words: `delete`, the project's exact name, and the six. Run the command once: it is refused, and he is shown the change and the words to type (`yes` and the first six of the code). Tell him both yourself too, then end your turn.
    Run it again only after he has sent exactly that, and then at once, as your next step: the next message of any kind takes the yes back, one try uses it up, and it runs out after ten minutes. One he sends while you are still working doesn't count: ask for it again. A permission box, a "go ahead" or a yes to something else doesn't count. Never write his yes, a key or a request yourself, and never have a timer, another session or an agent send it. If he says no, stop and ask what he wants instead; never plan it again to try once more.
    Other changes run without it, but only when he asked for them.
 5. **A hands-off run and a subagent only look.**
