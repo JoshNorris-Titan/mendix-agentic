@@ -10,8 +10,8 @@ _290 tickets, 25 open._
 | Status | Count |
 | --- | --- |
 | backlog | 20 |
-| in-progress | 3 |
-| blocked | 2 |
+| in-progress | 2 |
+| blocked | 3 |
 | done | 226 |
 | cancelled | 39 |
 
@@ -21,12 +21,12 @@ _290 tickets, 25 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | in-progress | P2 | L |
-| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | in-progress | P2 | M |
 
 ## Blocked
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | blocked | P2 | M |
 | [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | blocked | P2 |  |
 | [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | blocked | P2 | M |
 
@@ -154,7 +154,7 @@ _backlog · 10/19 done_
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | done | P2 | M |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |
-| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | in-progress | P2 | M |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | blocked | P2 | M |
 | [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | done | P2 | M |
 | [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | done | P2 | M |
 | [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | done | P3 | M |
