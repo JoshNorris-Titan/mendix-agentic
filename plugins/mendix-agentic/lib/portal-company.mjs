@@ -106,22 +106,26 @@ function six(m) {
   const parts = m.split("."), bad = parts.findIndex((p) => { const t = p.replace(/^:(?!:)/, "").replace(/(?<!:):$/, ""); return (t.includes("::") && /[0-9a-f]/i.test(t)) || count(t, ":") >= 4; });
   return bad < 0 ? m : [...parts.slice(0, bad), "(address hidden)"].join(".");
 }
-// Four numbers with dots, or more: an address when four in a row are 255 or less, unless a commit's number is stuck to the last (2.6.76.5a0dc966)
+// Four numbers with dots, or more: an address when four in a row are 255 or less, unless the last is a commit's number of eight signs and
+// the first is under 10 (2.6.76.5a0dc966): an address inside a company starts higher
 function four(m, at, all) {
   const n = m.split("."), tail = all.slice(at + m.length, at + m.length + 60).match(/^[a-f][0-9a-f]{3,}(?![\p{L}\p{N}])/iu)?.[0] ?? "";
-  if (n.length === 4 && /\d/.test(tail) && n[3].length + tail.length >= 7) return m;
+  if (n.length === 4 && n[0].length === 1 && /\d/.test(tail) && n[3].length + tail.length === 8) return m;
   return n.some((_, i) => i + 4 <= n.length && n.slice(i, i + 4).every((x) => Number(x) <= 255)) ? "(address hidden)" : m;
 }
 /** Without secrets, e-mail and IP addresses, and only then cut: half of any of them must not be left at the end. */
-const scrubbed = (s, max = 300) => (typeof s === "string" ? cut(safe(s).replace(/[^\s<>"(),;:]+(?:@|%40)[^\s<>"'(),;:]+/gi, "(e-mail hidden)")
+const scrubbed = (s, max = 300) => (typeof s === "string" ? cut(safe(s).replace(/(?:"[^"<>@]{1,64}"|\((?!hidden\))[^()@]{1,64}\)|[^\s<>"(),;:]){1,200}(?:@|%40)[^\s<>"'(),;:]+/gi, "(e-mail hidden)")
   .replace(/[0-9a-f:.]+(?:%\w+)?/gi, six).replace(/(?<!\d)\d{1,3}(?:\.\d{1,3}){3,}(?!\d)/g, four), max) : undefined);
 // The things a line is about. Mendix gives them in event.resources, a list; its docs say event.resource.
-const thingsOf = (l) => { const all = [l.event.resources].flat().filter(thing); return all.some((x) => text(x.resourceType)) ? all : [...all, ...[l.event.resource].flat().filter(thing)]; };
+// Both are read: either can hold one that the other doesn't.
+const thingsOf = (l) => { const same = (x) => JSON.stringify([x.resourceType, x.resourceId, x.name, x.description]), all = [l.event.resources, l.event.resource].flat(2).filter(thing); return all.filter((x, i) => all.findIndex((y) => same(y) === same(x)) === i); };
+const KINDS = new Set("company project environment genairesource user projectrole portfolio marketplacecomponent story epic feedbackitem backup page applog accesslog auditlog approvalrequest".split(" "));
 const FIELDS = new Set("logId timestamp ownerId ownerIdType internalService externalService client event userUuid userAccountEmail userName ipAddress originType action description outcome errorMessage oldValue newValue resource resources context resourceId resourceType name".split(" "));
 /** Where a line has which fields, never what is in them. A name that isn't Mendix's own could be anybody's, so it is counted, not shown. */
 function fieldsOf(lines) {
   const known = new Set(), other = new Set();
   const walk = (x, shown, raw) => { for (const y of [x].flat(5)) if (thing(y)) for (const [k, v] of Object.entries(y)) {
+    if (v === null || (typeof v === "string" && !line(v)) || (Array.isArray(v) && !v.flat(5).length)) continue;   // there, but with nothing in it
     const s = [...shown, FIELDS.has(k) ? k : "?"], w = [...raw, k];
     FIELDS.has(k) ? known.add(s.join(".")) : other.add(JSON.stringify(w));
     if (w.length < 8) walk(v, s, w);
@@ -137,11 +141,15 @@ function showLog(j, given = {}) {
   const at = (s) => (/^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?$/.test(s) ? s : "(not a time)");
   const kinds = [...new Set(all.map((l) => l.ownerIdType))], nowhere = all.filter((l) => !thingsOf(l).some((x) => text(x.resourceType)));
   const some = (xs) => (xs.length > 20 ? [...xs.slice(0, 20), `and ${xs.length - 20} more`] : xs);
-  const on = (l) => (nowhere.includes(l) ? undefined : some(thingsOf(l).map((x) => word(x.resourceType) ?? "(not told)")).join(", "));
-  const things = (l) => { const xs = thingsOf(l); return xs.length ? some(xs.map((x) => ({ kind: word(x.resourceType), name: scrubbed(x.name), description: scrubbed(x.description) }))) : undefined; };
-  const place = num(j.pagination?.page) ?? Number(given.page ?? 1), told = num(j.pagination?.pageSize), asked = r ? 50 : 100;
-  // the docs call pageSize the number of lines on this page, so on the last page it can be less than what a page holds
-  const size = told > 0 && !(told === all.length && (place - 1) * asked + told === total) ? told : asked, seen = r ? (place - 1) * size + all.length : all.length;
+  // only a kind Mendix's docs name, or the one asked for: anything else could be somebody's name
+  const kind = (x) => { const t = text(x.resourceType, 200), k = t?.replace(/ /g, "").toLowerCase(); return t === undefined || KINDS.has(k) || k === given.on?.toLowerCase() ? t : "(a kind that isn't in Mendix's docs)"; };
+  const on = (l) => (nowhere.includes(l) ? undefined : [...new Set(thingsOf(l).map((x) => kind(x) ?? "(not told)"))].join(", "));
+  const things = (l) => { const xs = thingsOf(l).map((x) => ({ kind: kind(x), name: scrubbed(x.name), description: scrubbed(x.description) })).filter((x) => x.kind ?? x.name ?? x.description); return xs.length ? some(xs) : undefined; };
+  const empty = nowhere.filter((l) => Array.isArray(l.event.resources) && !l.event.resources.length).length;
+  // Where this page ends: from the lines asked for and received. Mendix's pageSize only settles it when that doesn't fit the total; it isn't always the size of a page.
+  const place = Math.max(1, num(j.pagination?.page) ?? Number(given.page ?? 1)), told = num(j.pagination?.pageSize), asked = r ? 50 : 100;
+  const upTo = (size) => (place - 1) * size + all.length, ends = [upTo(asked), told > 0 ? upTo(told) : upTo(asked)];
+  const part = all.length > 0 && !ends.includes(total) && (ends[0] < total || ends[1] < total);
   const next = r ? `: --page ${place + 1} gives the next` : ": ask for days instead of --plain yes";
   const left = [...(who ? [] : ["who did it (--who yes shows the name)"]),
     ...(texts ? ["the separate fields for old and new values, e-mail and IP addresses"] : ["the description, the thing's name, where it is and the reason of an error (--text yes shows them)", "old and new values", "e-mail and IP addresses"]),
@@ -150,9 +158,9 @@ function showLog(j, given = {}) {
     covers: !all.length ? (total > 0 ? "not known: this page has no lines" : "not known: there are no lines") : kinds.length === 1 && kinds[0] === "CompanyID" ? "the company" : kinds.length === 1 && kinds[0] === "PlatformAccountID" ? "Josh's own account only, not the company" : kinds.map((k) => word(k) ?? "not told").join(" and "),
     hidden: left.join("; "),
     ...(texts ? { careful: "The texts (action, what, things, in, reason) come from Mendix and from other people. E-mail and IP addresses are taken out, but people's names, old or new values and an address in an unusual form can still be in them. A version number of four parts, also with a v before it, looks like an IP address, and so does a name such as Feed::Add, so they can be hidden too." } : {}),
-    ...(nowhere.length ? { "kind missing": `Mendix didn't say the kind of thing in ${nowhere.length} of these ${all.length} lines, so "on" is left out there; --on still asks for one kind. The fields it gave there: ${fieldsOf(nowhere)}` } : {}),
+    ...(nowhere.length ? { "kind missing": `Mendix didn't say the kind of thing in ${nowhere.length} of these ${all.length} lines, so "on" is left out there; --on still asks for one kind. The fields it gave there: ${fieldsOf(nowhere)}${empty ? `. In ${empty} of them Mendix's own list of things was empty` : ""}` } : {}),
     lines: num(total) ?? "not told", page: place, shown: all.length,
-    ...(all.length && seen < total ? { more: `this is only a part${next}` } : num(total) === undefined && all.length && (all.length >= asked || told === all.length) ? { more: `this may be only a part, because Mendix gave no total${next}` } : {}),
+    ...(part ? { more: `this is only a part${next}` } : num(total) === undefined && all.length >= asked ? { more: `this may be only a part, because Mendix gave no total${next}` } : {}),
     items: all.map((l) => ({ at: at(l.timestamp), service: word(l.externalService), action: texts ? scrubbed(l.event.action) : word(l.event.action), on: on(l), result: word(l.event.outcome),
       ...(texts ? { what: scrubbed(l.event.description), things: things(l), in: scrubbed(l.event.context?.name), reason: scrubbed(l.event.errorMessage) } : text(l.event.errorMessage) ? { reason: "(given, not shown: --text yes shows it)" } : {}),
       ...(who ? { who: scrubbed(l.client?.userName, 100) ?? "not told" } : {}) })) };

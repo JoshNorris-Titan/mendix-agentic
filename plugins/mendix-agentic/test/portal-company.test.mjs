@@ -259,13 +259,13 @@ test("secrets are hidden in the whole text before it is cut, and an address in a
 
 test("addresses, and what only looks like one", async () => {
   for (const [t, says] of [["from ...10.9.8.7 and -10.9.8.7", "from ...(address hidden) and -(address hidden)"], ["to ann%40x.test now", "to (e-mail hidden) now"], ["to o'brien@acme.test", "to (e-mail hidden)"], ["MAC 00:1A:2B:3C:4D:5E", "MAC (address hidden)"], ["10.9.8.7:443", "(address hidden):443"],
-    ["Sales::Order read", "Sales::Order read"], ["Feed::Add", "(address hidden)"], ["Module1::2", "Modul(address hidden)"], ["12:30:45:67 done", "12:30:45:67 done"], ["2.6.76.12a0dc96 x", "2.6.76.12a0dc96 x"], ["at 10:20:30: done", "at 10:20:30: done"], ["Deployed 2.6.76.5a0dc966", "Deployed 2.6.76.5a0dc966"], ["v10.21.1.5 of X", "v(address hidden) of X"], ["build 10.24.300.5", "build 10.24.300.5"], ["Mendix 11.12.6", "Mendix 11.12.6"],
+    ["Sales::Order read", "Sales::Order read"], ["Feed::Add", "(address hidden)"], ["Module1::2", "Modul(address hidden)"], ["12:30:45:67 done", "12:30:45:67 done"], ["2.6.76.12a0dc96 x", "2.6.76.12a0dc96 x"], ["at 10:20:30: done", "at 10:20:30: done"], ["2.6.77.d32e3567", "2.6.77.d32e3567"], ["2.6.76.123dead1.", "2.6.76.123dead1."], ['to "ann lee"@x.test now', "to (e-mail hidden) now"], ["to Ann(work)@x.test", "to (e-mail hidden)"], ["(ann)@x.test", "(e-mail hidden)"], ['"ann".lee(at work)@x.test', "(e-mail hidden)"], ['said "hello" to Bo (work) @ 5', 'said "hello" to Bo (work) @ 5'], ["Deployed 2.6.76.5a0dc966", "Deployed 2.6.76.5a0dc966"], ["v10.21.1.5 of X", "v(address hidden) of X"], ["build 10.24.300.5", "build 10.24.300.5"], ["Mendix 11.12.6", "Mendix 11.12.6"],
     ["version 1.0.0.12", "version (address hidden)"]]) assert.equal((await texts({ description: t })).what, says, t);
   withLog(event({})); assert.match((await read("audit-log", "--text", "yes")).j.careful, /version number of four parts, also with a v before it, looks like an IP address, and so does a name such as Feed::Add/);
 });
 
 test("an address with something stuck to it is hidden when in doubt", async () => {
-  for (const t of ["Login failed.2001:db8::1", "2001:db8::1.Failed", "2001:db8::1...done", "2001:db8::1.443", "added2001:db8::1", "client_ip_fd::ab", "2001:db8:0:0:0:0:0:1.Failed", "10.9.8.7dead", "10.9.8.7beef connected", "10.9.8.7.443", "10.9.8.7.443.5", "1.10.9.8.7", "300.10.9.8.7", "10.9.8.7.12345", "10.9.8.7.5a0dc966", "v10.9.8.7", "at 12:30:10.9.8.7", "10.9.8.7.2001::1", "::ffff:10.9.8.7", "10.9.8.7from"]) {
+  for (const t of ["Login failed.2001:db8::1", "2001:db8::1.Failed", "2001:db8::1...done", "2001:db8::1.443", "added2001:db8::1", "client_ip_fd::ab", "2001:db8:0:0:0:0:0:1.Failed", "10.9.8.7a1b2c3", "10.9.8.123dead1", "10.9.8.200e123", "10.9.8.7e10", "10.9.8.77abc123 x", "8.9.8.7a1b2c3", "8.9.8.7a1b2c3d4", "8.9.8.7abcdefa", "8.9.8.7a1b2c3dx", "8.9.8.7.5a0dc966", "10.9.8.7dead", "10.9.8.7beef connected", "10.9.8.7.443", "10.9.8.7.443.5", "1.10.9.8.7", "300.10.9.8.7", "10.9.8.7.12345", "10.9.8.7.5a0dc966", "v10.9.8.7", "at 12:30:10.9.8.7", "10.9.8.7.2001::1", "::ffff:10.9.8.7", "10.9.8.7from"]) {
     const { what } = await texts({ description: t }); assert.match(what, /\(address hidden\)/, t); assert.doesNotMatch(what, /9\.8|db8|2001|::|fd/, `${t} => ${what}`);
   }
 });
@@ -290,7 +290,24 @@ test("the kind of thing: every one in event.resources, else in the documented pl
   assert.deepEqual(r.j.items.map((i) => i.on), ["Environment, User, (not told)", "Project", "Backup"]); assert.equal(r.j["kind missing"], undefined); assert.doesNotMatch(r.out, /Production|Main one|Bo Ray|u-88/);
   const t = await read("audit-log", "--text", "yes"); assert.doesNotMatch(t.out, /u-88/);
   assert.deepEqual(t.j.items.map((i) => i.things), [[{ kind: "Environment", name: "Production", description: "Main one" }, { kind: "User", name: "Bo Ray" }, { name: "No kind" }], [{ kind: "Project", name: "P" }], [{ kind: "Backup" }]]);
-  withLog(event({ resources: Array(23).fill({ resourceType: "User" }) })); assert.match((await read("audit-log")).j.items[0].on, /^(User, ){20}and 3 more$/); assert.equal((await read("audit-log", "--text", "yes")).j.items[0].things.length, 21);
+  // each kind once, so a late one is seen too; the things themselves are counted after 20
+  withLog(event({ resources: [...Array.from({ length: 22 }, (_, i) => ({ resourceType: "User", name: `N${i}` })), { resourceType: "Environment" }] })); assert.equal((await read("audit-log")).j.items[0].on, "User, Environment");
+  const many = (await read("audit-log", "--text", "yes")).j.items[0].things; assert.deepEqual([many.length, many[19].name, many[20]], [21, "N19", "and 3 more"]);
+  // both places, the same thing once
+  withLog(event({ resources: [{ resourceType: "User", name: "U" }], resource: { resourceType: "Project", name: "P" } }), event({ resources: [{ resourceType: "User", name: "U" }], resource: { resourceType: "User", name: "U" } }));
+  const both = (await read("audit-log", "--text", "yes")).j.items; assert.deepEqual(both.map((i) => [i.on, i.things.length]), [["User, Project", 2], ["User", 1]]);
+  // nothing in it: not an empty thing
+  withLog(event({ resources: [{}, { resourceId: "u-88" }, { resourceType: "User" }, { name: " " }] }), event({ resources: [{}, { resourceId: "u-88" }] }));
+  const bare = (await read("audit-log", "--text", "yes")).j.items; assert.deepEqual(bare.map((i) => i.things), [[{ kind: "User" }], undefined]);
+});
+
+test("a kind that isn't one of Mendix's never prints: it could be an e-mail address or a name", async () => {
+  for (const place of [(x) => ({ resources: [x] }), (x) => ({ resource: x })]) for (const resourceType of ["ann@x.test", "Bo Ray", "Ann", "User ann@x.test", "10.9.8.7"]) for (const more of [[], ["--text", "yes"]]) {
+    withLog(event(place({ resourceType }))); const { out, j } = await read("audit-log", ...more);
+    assert.doesNotMatch(out, /ann@|x\.test|Bo Ray|"Ann|10\.9/, resourceType); assert.equal(j.items[0].on, "(a kind that isn't in Mendix's docs)");
+    if (more.length) assert.deepEqual(j.items[0].things, [{ kind: "(a kind that isn't in Mendix's docs)" }]);
+  }
+  withLog(event({ resources: [{ resourceType: "Module" }, { resourceType: "Audit Log" }] })); assert.equal((await read("audit-log", "--on", "Module")).j.items[0].on, "Module, Audit Log");
 });
 
 test("kind missing: looks in all of the line, names only Mendix's own fields, and counts the rest", async () => {
@@ -299,6 +316,9 @@ test("kind missing: looks in all of the line, names only Mendix's own fields, an
   assert.match(said, /in 1 of these 2 lines.*--on still asks/);
   for (const w of ["event.resources.resourceId", "event.resources.name", "event.?.resourceType", "client.userName"]) assert.ok(said.includes(` ${w},`) || said.includes(` ${w};`), w);
   assert.match(said, /[ ,]resourceType[,;]/); assert.match(said, /; and 4 with a name that isn't in Mendix's docs$/);
+  // a field with nothing in it wasn't given, and an empty list is said
+  const none = await missing({ resources: [], resource: { resourceType: null, name: " ", resourceId: "u-88" }, context: {} });
+  assert.match(none, /event\.resource\.resourceId/); assert.doesNotMatch(none, /resourceType|event\.resources|resource\.name/); assert.match(none, /\. In 1 of them Mendix's own list of things was empty$/); assert.doesNotMatch(said, /was empty/);
   // no more than 40 names
   let deep = {}; for (const k of ["name", "action", "client", "event", "context"]) deep = { [k]: deep, description: 1, outcome: 1, timestamp: 1, logId: 1, ownerId: 1, userName: 1, newValue: 1, oldValue: 1 };
   const long = await missing({ context: deep }); assert.match(long, /, and \d+ more$/); assert.equal(long.split("there: ")[1].split(", and ")[0].split(", ").length, 40);
@@ -312,11 +332,16 @@ test("a list that is only a part says so, a page past the end isn't an empty log
   // no total: a full page may not be all; and Mendix's own page size counts, though it can also mean the lines on this page
   const paged = async (p, n, ...a) => { answers = { ...ANSWERS, "/audit/logs": () => ({ pagination: p, items: Array(n).fill(line()) }) }; return (await read("audit-log", ...a)).j.more; };
   assert.match(await paged({ page: 1 }, 50), /may be only a part, because Mendix gave no total: --page 2/); assert.match(await paged(undefined, 100, "--plain", "yes"), /may be only a part.*ask for days/); assert.equal(await paged({ page: 1 }, 12), undefined);
-  assert.equal(await paged({ page: 2, pageSize: 100, total: 112 }, 12, "--page", "2"), undefined); assert.match(await paged({ page: 2, pageSize: 20, total: 131 }, 20, "--page", "2"), /--page 3/); assert.equal(await paged({ page: 3, pageSize: 31, total: 131 }, 31, "--page", "3"), undefined); assert.match(await paged({ page: 1, pageSize: 20 }, 20), /may be only a part/);
+  assert.equal(await paged({ page: 2, pageSize: 100, total: 112 }, 12, "--page", "2"), undefined); assert.match(await paged({ page: 2, pageSize: 20, total: 131 }, 20, "--page", "2"), /--page 3/); assert.equal(await paged({ page: 3, pageSize: 31, total: 131 }, 31, "--page", "3"), undefined); assert.equal(await paged({ page: 1, pageSize: 20 }, 20), undefined);
+  assert.match(await paged({ page: 2, pageSize: 131, total: 131 }, 50, "--page", "2"), /^this is only a part: --page 3/); assert.match(await paged({ page: 1, pageSize: 131, total: 131 }, 50), /^this is only a part/);
+  for (const pageSize of [undefined, 50, 100]) assert.equal(await paged({ page: 2, pageSize, total: 100 }, 50, "--page", "2"), undefined, String(pageSize));
+  assert.match(await paged({ page: 4, pageSize: 20, total: 131 }, 20, "--page", "4"), /--page 5/);   // pages of 20, though 50 were asked for
+  assert.equal(await paged({ page: 1 }, 49), undefined); assert.equal(await paged({}, 99, "--plain", "yes"), undefined);
   answers = { "/catalog/registration/v5/applications": () => ({ applications: Array(20).fill({ name: "A" }) }), "/catalog/search/v5/data": () => ({ data: Array(20).fill({ uuid: ENTRY, name: "A" }) }), "/categories/companies/c-1/categories": () => ({ items: Array(11).fill({ categoryId: "7", name: "A" }) }), "/categories/categories/7/values": () => ({ items: Array(100).fill({ value: "A" }) }) };
   for (const [id, n] of [["catalog", 20], ["catalog-search", 20], ["category-values", 100]]) { const { more } = (await read(id)).j; assert.match(more, new RegExp(`may be only a part.*no total and the page is full: --offset ${n} `), id); }
   assert.match((await read("categories")).j.more, /may be only a part.*full$/);
-  answers = { "/catalog/registration/v5/applications": () => ({ applications: Array(19).fill({ name: "A" }) }) }; assert.equal((await read("catalog")).j.more, undefined);
+  const full = answers; answers = Object.fromEntries(Object.entries(full).map(([k, f]) => [k, () => Object.fromEntries(Object.entries(f()).map(([n, xs]) => [n, xs.slice(1)]))]));   // one less than a full page
+  for (const id of ["catalog", "catalog-search", "categories", "category-values"]) assert.equal((await read(id)).j.more, undefined, id);
   answers = { "/catalog/search/v5/data": () => ({ totalResults: 3, data: ["One", "Two", "Three"].map((name) => ({ uuid: ENTRY, name })) }) }; ({ j } = await read("catalog-search")); assert.deepEqual([j.items.map((i) => i.name), j.shown, j.more], [["One", "Two", "Three"], "1 to 3", undefined]);
   log(9, 120, []); assert.match((await read("audit-log", "--page", "9")).j.covers, /this page has no lines/);
   log(1, 0, null); ({ j } = await read("audit-log")); assert.deepEqual([j.covers, j.items], ["not known: there are no lines", []]);
