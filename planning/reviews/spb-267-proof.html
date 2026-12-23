@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPB-267: proof</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+ol.plan li{margin:6px 0}.id{color:var(--muted);font-size:.85rem}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+
+a{color:var(--accent)}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+input.c{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+</style></head><body><main>
+<h1>Ask Claude to handle backups: the proof</h1><div class="tag">SPB-267 · Nothing is released · The real trial is left</div>
+<section><h2>Where it stands</h2><p><b>It's built, but it hasn't changed anything on real Mendix yet.</b> Listing backups and planning every change work on the real Titan Time. Making, downloading, restoring, deleting and emptying have only run against a pretend Mendix. The trial below is what's left.</p></section>
+<section><h2>What you approved, checked</h2><ul>
+<li><b>See an environment's backups.</b> Real, on all three Titan Time environments.</li>
+<li><b>"Done" only once Mendix has finished.</b> Pretend Mendix.</li>
+<li><b>A download lands outside every project, with its place and size.</b> Pretend Mendix. A folder inside a project is refused, and half a file is never kept.</li>
+<li><b>Restoring, emptying and deleting always wait for your yes.</b> The real plans for Titan Time say so. The box itself comes up in the trial.</li>
+<li><b>A fresh backup first, or nothing is touched.</b> Pretend Mendix: with the backup failing, or someone changing the environment meanwhile, the data was left alone.</li>
+<li><b>Production's data elsewhere is said plainly, and the app stays stopped.</b> Pretend Mendix, also when Mendix starts the app by itself.</li>
+<li><b>Another build than the environment has now is named.</b> Real plan, with Production's backup for Development.</li>
+<li><b>Connection lost halfway.</b> Pretend Mendix: nothing was restored, wiped or deleted twice, and the app stayed stopped.</li>
+<li><b>Work that runs without you only looks.</b> Tested on this machine.</li></ul></section>
+<section><h2>Two things you didn't ask for</h2><ul>
+<li><b>Development's own backups can hold real people's data,</b> once Production's has been put there. Claude remembers the restores it made itself, warns you, and asks before downloading such a backup. It can't know about restores made by hand in the Portal.</li>
+<li><b>An older rule in the suite said never to put Production's data in another environment.</b> It stays, with one exception: when you ask for it yourself. Apps made with the starter have the same ban in their own documents, and that ban still wins.</li></ul></section>
+<section><h2>What the box would show for Titan Time Development</h2><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em">Restore a backup
+Where: Titan Time, Development
+- Replace ALL data, files included, of Development with the backup of Development from 2026-12-23 05:00 UTC (build 2.6.74.e4c7c767, "Automatically created nightly snapshot")
+- Everything entered or changed in Development since then is lost
+- A backup of Development is made first (its comment: "Before a restore"). If it doesn't finish, nothing is touched. It is the way back
+- What people enter after that backup starts is lost for good
+- The app is offline while this happens, and people working in it are signed out. It starts again afterwards
+- The backup was made with the build that is there now
+- Custom runtime settings take effect too if they were changed since the last restart; Mendix doesn't show whether they were (ApplicationRootUrl)
+Your yes is needed because it destroys data.</pre><p>In the trial it would be the backup made a few minutes earlier, not last night's.</p></section>
+<section><h2>The trial, step by step</h2><p>Only you can answer the permission box, so this runs in a Titan Time session you start. In a terminal on this machine (studio-box-2):</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em">cd "C:\Users\Josh\Mendix\Titan Time"
+claude --plugin-dir "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\spb-267-cloud-backups\plugins"</pre><p>Then paste this:</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em">Try out cloud-backups on Development: make a backup with the comment "Trial", download it, restore that same backup, check that the app runs, then delete the downloaded file and the backup called "Trial". Stop at the first thing that goes wrong.</pre><p>You press yes twice: for the restore and for deleting the backup. Development is offline for some minutes, and anything entered between the backup and the restore is lost. The backup made just before the restore stays for three months, as the way back.</p></section>
+<section><h2>Reviews and tests</h2><ul><li>Three fresh reviews found 16 faults: 1 serious, 7 medium and 8 small. All are fixed. The last two fixes have tests but no further review.</li><li>The full tests are nearly done: two of the four parts are still running. Five tests have failed so far. One was my wording and one a fault in the pretend Mendix; both are fixed. The other three failed only while the machine was busy, passed when repeated, and have nothing to do with backups. It isn't released before the rest is in.</li><li>This will be suite 3.4.0.</li></ul></section>
+<section class="q" data-q="1. The trial on Titan Time Development"><h2>1. The trial on Titan Time Development</h2><label><input type="radio" name="q1" value="I'll run it with the steps above and tell you how it went" checked> I'll run it with the steps above and tell you how it went <i>(recommended, when nobody is using Development)</i></label><label><input type="radio" name="q1" value="No trial; release without it"> No trial; release without it</label><label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label><input class="c" aria-label="Comment on question 1" placeholder="Comment (optional)"></section>
+<section class="q" data-q="2. Release it?"><h2>2. Release it?</h2><p>It would be the first version that can wipe or replace data.</p><label><input type="radio" name="q2" value="Yes, once the trial has worked and you've checked its record" checked> Yes, once the trial has worked and Claude has checked its record <i>(recommended)</i></label><label><input type="radio" name="q2" value="Show me the result first"> Show me the result first</label><label><input type="radio" name="q2" value="Not yet, see my comment"> Not yet, see my comment</label><input class="c" aria-label="Comment on question 2" placeholder="Comment (optional)"></section>
+<section><h2>Anything else</h2><textarea id="n" aria-label="Notes" placeholder="Notes (optional)"></textarea><p><button id="b">Copy answers</button><span id="ok" role="status"></span></p><textarea id="o" hidden readonly aria-label="Answers to copy"></textarea></section>
+</main><script>document.getElementById("b").onclick=async()=>{const t=["SPB-267 proof answers"];document.querySelectorAll(".q").forEach(s=>{t.push(s.dataset.q+" "+s.querySelector("input:checked").value);const c=s.querySelector(".c").value.trim();if(c)t.push("  Comment: "+c)});t.push("Notes: "+(document.getElementById("n").value.trim()||"-"));const x=t.join("\n"),k=document.getElementById("ok");try{await navigator.clipboard.writeText(x);k.textContent="Copied. Paste it into the chat."}catch{const o=document.getElementById("o");o.hidden=false;o.value=x;o.select();k.textContent="Press Ctrl+C to copy."}};</script></body></html>

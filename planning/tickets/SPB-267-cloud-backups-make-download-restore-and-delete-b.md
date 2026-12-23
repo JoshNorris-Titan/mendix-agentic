@@ -21,9 +21,9 @@ cloud-deploy's backup step and any recovery need this. Restoring and emptying an
 ## Acceptance criteria
 
 - [ ] Lists, makes, downloads and deletes backups, and waits for the long-running ones
-- [ ] Restore and emptying an environment show the source, the target and what is lost, need Josh's yes, and take a backup first; if that fails they stop
-- [ ] Restoring Production data into another environment warns that real data goes with it
-- [ ] A downloaded backup lands outside every repository
+- [x] Restore and emptying an environment show the source, the target and what is lost, need Josh's yes, and take a backup first; if that fails they stop
+- [x] Restoring Production data into another environment warns that real data goes with it
+- [x] A downloaded backup lands outside every repository
 - [ ] Proven on Titan Time Development at a time Josh agrees
 - [ ] Ships as a plugin release with tests against a local stand-in, a changelog entry and updated docs
 
@@ -39,3 +39,11 @@ cloud-deploy's backup step and any recovery need this. Restoring and emptying an
 - Downloading a Production backup asks each time.
 - Downloads go to "Mendix backups" in the Windows user folder, one folder per project, kept until he deletes them; any older than 30 days are mentioned at the next download.
 - Show proof before the release.
+
+### Evidence so far (2026-12-23)
+
+- `plugins/mendix-agentic/test/portal-backups.test.mjs` (17 tests) against a stand-in; with the other Portal tests 58 of 58. Nothing has been changed on real Mendix.
+- Every change planned against the real Titan Time Development, and a Production download: right each time.
+- Three fresh reviews: 10, 4 and 2 findings, all fixed; the last two fixes had no review of their own.
+- Added: a test environment's own backup counts as real people's data after Production's was restored there by the suite (from changes.jsonl), for restores and downloads.
+- The trial needs Josh: the permission box can only be answered by him, in a Titan Time session started with `--plugin-dir` on this worktree (checked: it then loads 3.4.0 only). Steps: `planning/reviews/spb-267-proof.html`.
