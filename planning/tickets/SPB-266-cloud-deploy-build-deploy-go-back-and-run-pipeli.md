@@ -32,3 +32,4 @@ Deploying is by hand in the Portal today. This lets Josh ask for a build of a co
 
 - Transporting a package doesn't activate it; the environment must be stopped and started.
 - Pipelines can be run by token, not designed. Skip that part if Titan Time has none.
+- From SPB-265: add the actions to `lib/portal-actions.mjs`; the backup before a Production deploy has to be part of the same `run`, so a failed backup stops it.

@@ -32,3 +32,4 @@ Constants, scheduled events and runtime settings are changed by hand in the Port
 
 - Unknown: whether Mendix accepts only the changed settings or needs the whole set. Test it first.
 - Environment variables can't be set by token.
+- From SPB-265: a plan is kept on disk and its text is shown, so a secret value must be given by file, shown as hidden and compared by fingerprint, never stored in the plan.

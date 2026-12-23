@@ -32,3 +32,4 @@ Lets Josh manage a project's people and access, and lets the starter create the 
 - Only the current Technical Contact or an Admin can change the technical contact. Permissions also need Manage Permissions.
 - A project attached to a licensed node can't be deleted this way.
 - Adding someone from another company sends an invitation.
+- From SPB-265: the app lock needs a checkout, so creating a project needs its own rule. Deleting one needs Josh's typed confirmation on top of the permission box; the connection has none yet.
