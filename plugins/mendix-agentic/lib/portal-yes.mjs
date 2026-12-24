@@ -115,10 +115,10 @@ export function said(session, prompt, from = {}) {
     if (near) return { word, code: null, needs: words(near.code, nameIn(near.full)) };
     return all.some((n) => n.session === "planned" && about(n)) ? { word, code: null } : null;
   }
-  const name = nameIn(hits[0].full);
-  if (name !== (m.groups.name ?? "")) return { word, code: null, needs: name === null ? null : words(hits[0].code, name) };   // letter for letter
-  const about = aboutOf(session, hits[0].code);
-  if (about === DAMAGED) return { word, code: null, damaged: true };
+  const name = nameIn(hits[0].full), about = aboutOf(session, hits[0].code), plan = all.find((n) => n.session === "planned" && n.code === hits[0].code);
+  // only a Portal deletion has a name, the one its plan has
+  if (name === null || about === DAMAGED || (about && name !== "") || (plan && nameIn(plan.full) !== name)) return { word, code: null, damaged: true };
+  if (name !== (m.groups.name ?? "")) return { word, code: null, needs: words(hits[0].code, name) };   // letter for letter
   const message = JSON.stringify({ id: from.prompt_id ?? null, transcript: from.transcript_path ?? null });
   if (about?.stands) note(session, hits[0].code, "stands", message);
   else { note(session, hits[0].code, "sent", message); note(session, hits[0].code, "yes", name); }

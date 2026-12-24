@@ -248,17 +248,19 @@ terminal looks typed. The desktop app marks even his own messages as sent by a p
 session in a terminal.
 
 **A yes to writes on an unproven checkout covers the session**, so his next message doesn't take it back (a notice from a tool or an
-agent can't be told from one of his). A message of only `no` or `stop` ends it; so do a restart of Studio Pro and a day without a write.
+agent can't be told from one of his). A message of only `no` or `stop` ends it. While Claude is
+working, press Esc first: a message sent meanwhile may not reach the hook. So do a restart of Studio Pro and a day without a write.
 
 - It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
   `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.
 - Forms that can't lose anything need no typed yes, written exactly so: `git stash list` (also with `--format`),
-  `git stash show` (also with `-p`, `--stat` or a stash), `git clean -n` (also with `-d` or `-x`), `git switch -c <new>`, and any of
+  `git stash show` (also with `-p`, `--stat` or a stash), `git clean -n` (also with `-d`, `-x`, `-q` or a path), `git switch -c <new>`, and any of
   the six with only `--help`. Not `git checkout -b <new>`: it silently ends an unfinished merge, where git refuses
   `git switch -c <new>`. The ask rules below may still ask.
 - A command that only mentions one (a commit message, a search, `echo`) goes through. When the guard can't tell, it wants the yes.
 - Refused with no words to type: in a hands-off run, in a session a program started, and from a subagent.
-- Not seen: a script file's own commands (so also a script written and run in one command), `powershell -EncodedCommand`, an alias in git's config, and a command run by
+- Not seen: a script file's own commands (so also a script written and run in one command),
+  `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, an alias in git's config, and a command run by
   another tool than Bash or PowerShell (Monitor). It stops mistakes, not a program written to get round it.
 
 **2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.

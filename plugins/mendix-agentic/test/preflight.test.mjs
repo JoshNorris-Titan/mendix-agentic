@@ -5,6 +5,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -807,9 +808,9 @@ test("a typed yes covers the rest of that session, a builder's writes too, but n
     const pre = (session, id, extra, env) => hook("pre-write.mjs", { ...writeEv(session, id, extra), cwd: w.ws }, { ...w.env, ...env });
     const builder = { agent_id: "b1", agent_type: "mendix-agentic:model-builder" };
     const first = pre("session-1", "t1", builder);
-    assert.match(deniedFor(first), /You are a subagent: stop and report this reason to your parent.*sends one write of its own/); assert.equal(wordOf(first), undefined, "no words in what it passes on");
+    assert.match(deniedFor(first), /You are a subagent: stop and report this reason to your parent.*sends only the very write you were refused, unchanged/); assert.equal(wordOf(first), undefined, "no words in what it passes on");
     assert.doesNotMatch(deniedFor(first), /yes [0-9a-f]{6}/);
-    const main = pre("session-1", "t2"), word = wordOf(main); assert.ok(word && first.systemMessage.includes(word) && main.systemMessage.includes(word)); assert.match(main.systemMessage, /To end it later, send only: no/); assert.doesNotMatch(deniedFor(main), /subagent/);
+    const main = pre("session-1", "t2"), word = wordOf(main); assert.ok(word && first.systemMessage.includes(word) && main.systemMessage.includes(word)); assert.match(main.systemMessage, /To end it later, press Esc if Claude is working, then send only: no/); assert.doesNotMatch(deniedFor(main), /subagent/);
     w.says(word, "session-1", { promptSource: "suggestion_accepted", acceptedSuggestion: true });
     const accepted = pre("session-1", "t2b", builder); for (const t of [deniedFor(accepted), accepted.systemMessage]) assert.match(t, /was a suggestion that was accepted, not typed/);
     assert.match(w.says(word, "session-1"), /isn't proven current is noted.*a builder's too/);
@@ -843,6 +844,29 @@ test("a check that finished too late, or didn't read the port, is made again; an
     fs.writeFileSync(file, JSON.stringify({ session: "session-1", lockPid: null, proven: "unknown", current: "current" }));
     assert.notEqual((await preflight(ev("t5")))?.decision, "deny", "proven current stays so for the session");
   } finally { for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
+});
+
+test("a slow port read isn't made again on the retry: kept a few minutes, for the same Studio Pro and port only", async () => {
+  const w = workspace(), was = { ...process.env }, file = path.join(w.ws, ".claude", "state", "preflight.json"), server = net.createServer();
+  try {
+    Object.assign(process.env, w.env);
+    const { keptPort, preflight } = await import("../hooks/model-preflight.mjs"), now = Date.now(), kept = { port: 7, pid: 42, at: now - 60000 };
+    assert.equal(keptPort(kept, 7, 42, now), 42);
+    for (const [k, port, pid] of [[kept, 8, 42], [kept, 7, 43], [kept, 7, null], [{ ...kept, at: now - 6 * 60000 }, 7, 42], [{ ...kept, at: now + 60000 }, 7, 42], [{ ...kept, at: undefined }, 7, 42], [undefined, 7, 42]]) assert.equal(keptPort(k, port, pid, now), null);
+    await new Promise((r) => server.listen(0, "127.0.0.1", r));
+    const port = server.address().port, settings = path.join(w.ws, ".claude", "mendix-project.json");
+    fs.writeFileSync(settings, JSON.stringify({ ...JSON.parse(fs.readFileSync(settings, "utf8")), mcpPort: port }));
+    fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: process.pid }));
+    const ev = (id) => ({ ...writeEv("session-1", id), cwd: w.ws }), late = () => preflight(ev("t"), { startedAt: Date.now() - 55000 });
+    assert.match((await late()).context, /wasn't read/);
+    if (process.platform === "win32") {
+      await preflight(ev("t1")); const s = JSON.parse(fs.readFileSync(file, "utf8")); assert.deepEqual([s.port.port, s.port.pid], [port, process.pid]);
+      // with the read kept, a late start needs none; the checkout is still asked
+      fs.writeFileSync(file, JSON.stringify({ port: s.port })); assert.doesNotMatch((await late()).context ?? "", /wasn't read/);
+      fs.writeFileSync(file, JSON.stringify({ port: s.port })); w.advanceServer(); assert.match((await late()).reason, /BEHIND/);
+      fs.writeFileSync(file, JSON.stringify({ port: s.port })); assert.equal((await preflight(ev("t2"), { startedAt: Date.now() - 80000 })).decision, "deny", "a kept read lets nothing through by itself");
+    }
+  } finally { server.close(); for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
 });
 
 test("pre-write: an event that can't be read, and settings that can't be, refuse a model write", () => {
@@ -977,7 +1001,7 @@ test("pre-write hook: netsh and the checkout run against a hard deadline under t
   assert.ok(proof.lines.some((l) => /ran out of time .* isn't proven; the app on the connection isn't proven/.test(l)), proof.lines.join("\n"));
   assert.ok(!proof.lines.some((l) => /nothing is listening/.test(l)), proof.lines.join("\n"));
   const src = fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8");
-  assert.match(src, /proveApp\(project, \{ mcp: conn, owner: ownerWithin\(started\) \}\)/);
+  assert.match(src, /const readPort = ownerWithin\(started\);[^]*proveApp\(project, \{ mcp: conn, owner \}\)/);
   assert.match(src, /checkoutCurrent\(project\.checkoutDir, \{ timeout: 20000, branch: "main", deadline: started \+ HARD_MS \}\)/);
 });
 

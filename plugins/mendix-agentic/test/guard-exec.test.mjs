@@ -256,7 +256,9 @@ test("PowerShell: every kind of assignment target, and a param(...) on the same 
   try {
     for (const t of ["$x", "[string]$x", "[string[]]$x", "$r.out", "$r['a']", "$a, $b", "($x)", "$x +", "$script:x"]) { denied(w, "PowerShell", `${t}= mxcli exec x.mdl`); passes(w, "PowerShell", `${t}= mxcli lint`); }
     denied(w, "PowerShell", "$x | % { $_.r = mxcli exec x.mdl }"); denied(w, "PowerShell", "& { param($x) mxcli exec $x }"); denied(w, "PowerShell", "function F { param([string]$x = 'a)') mxcli rename a b }");
-    passes(w, "PowerShell", "$r.note = 'mxcli exec x.mdl'"); passes(w, "PowerShell", "& { param($x) mxcli search $x }");
+    for (const c of ["$x['a'] = 'mxcli exec x'; iex $x['a']", "$h.cmd = 'mxcli exec x'; Invoke-Expression $h.cmd", "$a, $b = 'mxcli exec x', 'y'; iex $a", "$a = 'mxcli exec x','y'; iex $a[0]", "&mxcli exec x", "$r = &mxcli exec x", "$s = @'\nmxcli exec x\n'@\niex $s", "& { param([string]$q='DROP MODULE X') mxcli -c $q }"]) denied(w, "PowerShell", c);
+    for (const c of ["param([string]$q='SHOW MODULES') mxcli -c $q", "& { param($p = 'a,b', [string]$q = \"SHOW MODULES\") mxcli -c $q }", "&mxcli lint", "$x -match 'a'"]) passes(w, "PowerShell", c);
+    passes(w, "PowerShell", "& { param($x) mxcli search $x }");
   } finally { w.done(); }
 });
 
