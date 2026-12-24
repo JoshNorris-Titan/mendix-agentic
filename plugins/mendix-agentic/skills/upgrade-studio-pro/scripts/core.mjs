@@ -1,6 +1,6 @@
 // The decisions of an upgrade to a newer Studio Pro, apart from the machine (SPB-192), so the tests can reach them.
 import { compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
-import { warningsFor } from "../../../lib/studio-pro-versions.mjs";
+import { factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
 export { compareVersions };
 
 export const branchFor = (to) => `upgrade/studio-pro-${to}`;
@@ -54,7 +54,8 @@ export function judge(f) {
   if (f.behind) stop.push(`the checkout is ${f.behind} commit(s) behind the server; pull first`);
   if (!f.savedBy) know.push(`couldn't read which Studio Pro last saved the app${f.savedByWhy ? ` (${f.savedByWhy})` : ""}; its settings say ${f.from}`);
   if (f.behind === null) know.push("couldn't compare the checkout with the server; pull before converting");
-  if (!f.proven) know.push(`the suite hasn't been proven on Studio Pro ${f.to}: expect some of its steps to refuse or need care`);
+  // supported means it has a row of its own; what isn't known on it (two apps at once, say) is the table's to say
+  if (!factsFor(f.to)) know.push(`the suite hasn't been proven on Studio Pro ${f.to}: expect some of its steps to refuse or need care`);
   for (const w of warningsFor(f.to)) know.push(`on ${f.to}, ${w}`);
   if (f.java && !f.jdk) know.push(`the app needs Java ${f.java} and no such JDK was found on this machine`);
   if (f.java && f.javaBefore && f.java !== f.javaBefore) know.push(`Java moves from ${f.javaBefore} to ${f.java}: the project's own Java code has to compile on it, and so do the servers`);

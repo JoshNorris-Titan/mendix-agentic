@@ -8,6 +8,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as C from "../skills/upgrade-studio-pro/scripts/core.mjs";
+import { VERSIONS } from "../lib/studio-pro-versions.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "upgrade-studio-pro", "scripts", "upgrade.mjs");
 const p = (code, module, document, element = "") => ({ code, message: `m ${code}`, module, document, element });
@@ -35,16 +36,22 @@ test("a group says what probably mends it", () => {
   assert.match(C.group([p("CE1", "WF", "a")], null)[0].mend, /couldn't tell/);
 });
 test("reasons to stop, and things to know", () => {
-  const ok = { from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, proven: true, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
+  const ok = { from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
   assert.deepEqual(C.judge(ok), { stop: [], know: [] });
   for (const [change, re] of [[{ to: "11.12.6" }, /isn't newer/], [{ to: "11.9.0" }, /isn't newer/], [{ to: null }, /isn't a Studio Pro version/], [{ installed: false }, /isn't installed/], [{ git: false }, /git/], [{ dirty: 2 }, /uncommitted/], [{ branchExists: "on the server" }, /already there \(on the server\)/], [{ sameFolder: true }, /folder of its own/], [{ ownMx: true }, /MENDIX_MX/], [{ behind: 3 }, /pull first/], [{ savedBy: "11.15.0" }, /last saved by/]])
     assert.match(C.judge({ ...ok, ...change }).stop.join("|"), re, JSON.stringify(change));
-  for (const [change, re] of [[{ proven: false }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
+  for (const [change, re] of [[{ to: "11.12.99" }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
     const r = C.judge({ ...ok, ...change }); assert.deepEqual(r.stop, []); assert.match(r.know.join("|"), re);
   }
   // SPB-258: what a version is known to break is said before the upgrade, not after
   for (const to of ["11.17.0", "11.17.1", "11.18.0"]) assert.match(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
   assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
+});
+test("every version with a row is supported to move to, whatever its row says; one without is announced as not proven", () => {
+  const know = (to) => C.judge({ from: "11.12.1", to, installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.1" }).know.join("|");
+  assert.ok(Object.values(VERSIONS).some((r) => r.sideBySide !== true), "a row without side by side is among them");
+  for (const v of Object.keys(VERSIONS)) assert.doesNotMatch(know(v), /hasn't been proven/, v);
+  for (const v of ["11.12.99", "11.99.0", "12.0.0"]) assert.match(know(v), /hasn't been proven/, v);
 });
 test("only the version in the settings' own text changes", () => {
   const t = '{\r\n  "_c": "on 11.12.6",\r\n  "studioProVersion": "11.12.6"\r\n}\r\n';
