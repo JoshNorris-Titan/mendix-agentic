@@ -7,7 +7,8 @@ description: Create or change a Mendix layout when authoring goes through the St
 
 **Studio Pro 11.17: don't use this protocol.** On 11.17 Claude creates and changes layouts and snippets itself
 over the connection (`studio-pro-authoring/reference/studio-pro-11.17.md`, *Layouts and snippets*). Everything
-below is for 11.12 and 11.15.
+below is for 11.12 to 11.16 (11.16 can create a layout over the connection, but only an empty one with its `Main`
+placeholder is proven: `studio-pro-authoring/reference/tested-limits.md`).
 
 ## Why this exists
 
