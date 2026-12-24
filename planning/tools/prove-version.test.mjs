@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
-import { refusal, Session } from "./prove-version/session.mjs";
+import { execFileSync, spawn } from "node:child_process";
+import { EXPLAINED, explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
+import { clearGitLocks, gitLocks, holders, refusal, Session } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 import { writes } from "./prove-version/parts/everyday.mjs";
 import { design, session } from "./prove-version/parts/rare.mjs";
@@ -53,17 +54,52 @@ test("refused: no test app, a project's checkout, another folder, a missing app,
   assert.match(refusal("11.12.6", e, { ...own, push: "https://git.api.mendix.com/x.git" }), /team server/);
   assert.match(refusal("11.12.6", { ...e, version: "11.12.7" }, own), /wouldn't be 11\.12\.6's/); assert.match(refusal("11.12.6", { ...e, studioPro: "C:/Program Files/Mendix/11.12.7/modeler/studiopro.exe" }, own), /wouldn't be/);
 });
+test("a link under the test app's name, or its remote's, that leads to a project is refused", (t) => {
+  const home = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "refusal-"))), m = path.join(home, "Mendix"), dir = path.join(m, "throwaway-11.12.6"), real = path.join(m, "Titan Time"); t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  for (const d of [real, `${dir}-remote.git`, dir]) fs.mkdirSync(d, { recursive: true }); for (const d of [real, dir]) fs.writeFileSync(path.join(d, "Throwaway.mpr"), "");
+  const e = { mpr: path.join(dir, "Throwaway.mpr"), version: "11.12.6", studioPro: "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe" }, ask = () => refusal("11.12.6", e, { home, remote: `${dir}-remote.git` });
+  assert.equal(ask(), null);
+  fs.rmdirSync(`${dir}-remote.git`); fs.symlinkSync(real, `${dir}-remote.git`, "junction"); assert.match(ask(), /remote\.git is a link to .*Titan Time/); fs.unlinkSync(`${dir}-remote.git`);
+  fs.rmSync(dir, { recursive: true }); fs.symlinkSync(real, dir, "junction"); assert.match(ask(), /is a link to .*Titan Time/);
+});
+// what a git that was ended half way leaves, in the test app and its remote
+const lockWorld = (t) => {
+  const home = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "locks-"))), dir = path.join(home, "Mendix", "throwaway-11.12.6"), to = path.join(home, "aside"); t.after(() => fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }));
+  const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8", stdio: "pipe" }).trim(); git("init", "-q", "--bare", "-b", "main", `${dir}-remote.git`); git("init", "-q", "-b", "main", dir); git("-C", dir, "commit", "-q", "--allow-empty", "-m", "a");
+  const put = (r, f) => { const p = path.join(r, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, ""); return p; }; return { home, dir, to, git, put };
+};
+test("lock files a dead git left are moved out of the way in the test app and its remote, and git works again; nothing else is touched", async (t) => {
+  const { home, dir, to, git, put } = lockWorld(t), all = ["index.lock", "HEAD.lock", "config.lock", "packed-refs.lock", "shallow.lock", "objects/maintenance.lock", "refs/heads/ticket/a.lock"]; for (const f of all) { put(path.join(dir, ".git"), f); put(`${dir}-remote.git`, f); }
+  const other = put(path.join(home, "Mendix", "Titan Time", ".git"), "index.lock"), mine = put(dir, "Throwaway.mpr.lock"), odd = put(path.join(dir, ".git"), "hooks/x.lock"); assert.throws(() => git("-C", dir, "reset", "--hard", "-q"), /index\.lock/);
+  assert.equal((await clearGitLocks("throwaway-11.12.6", to, { home, list: () => [] })).length, 14); assert.deepEqual([...gitLocks(path.join(dir, ".git")), ...gitLocks(`${dir}-remote.git`)], []); assert.equal(fs.readdirSync(to).length, 14); git("-C", dir, "reset", "--hard", "-q");
+  for (const f of [other, mine, odd]) assert.ok(fs.existsSync(f), f); assert.deepEqual(await clearGitLocks("throwaway-11.12.6", to, { home, list: () => assert.fail("nothing to ask about") }), []);
+});
+test("a lock file is left while a git that can hold it is going, and in any folder that isn't the test app's own", async (t) => {
+  const { home, dir, to, put } = lockWorld(t), f = put(path.join(dir, ".git"), "index.lock"), g = (x) => ({ pid: 5, name: "git.exe", cmd: "git commit", at: 1, ...x }), left = (list) => clearGitLocks("throwaway-11.12.6", to, { home, list: () => list, seconds: 0 });
+  await assert.rejects(left([g()]), /may be in use by git\.exe 5/); assert.ok(fs.existsSync(f));
+  assert.deepEqual(holders([g({ at: 9000 }), g({ cmd: `git -C "${home}" gc` }), g({ cmd: "git fsmonitor--daemon run" }), g({ name: "git-credential-manager.exe" })], dir, 1000), []); assert.equal(holders([g({ cmd: `git -C "${dir}" gc` }), g({ cmd: "git -C sub gc" })], dir, 1000).length, 2);
+  for (const app of ["Titan Time", "throwaway-11.12.6/../Titan Time"]) await assert.rejects(clearGitLocks(app, to, { home, list: () => [] }), /only moved in a version's own test app/);
+  const real = path.join(home, "Mendix", "Titan Time"), its = put(path.join(real, ".git"), "index.lock"); fs.rmSync(dir, { recursive: true }); fs.symlinkSync(real, dir, "junction"); await assert.rejects(left([]), /is really .*Titan Time/); assert.ok(fs.existsSync(its)); fs.unlinkSync(dir);
+});
+test("a live git that holds its lock is waited for, and one that was killed isn't", { skip: process.platform !== "win32" }, async (t) => {
+  const { home, dir, to, git } = lockWorld(t), c = spawn("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "--allow-empty", "-a"], { stdio: "ignore", windowsHide: true, env: { ...process.env, GIT_EDITOR: "sleep 20 #" } }), f = path.join(dir, ".git", "index.lock"); t.after(() => c.kill());
+  for (let i = 0; i < 50 && !fs.existsSync(f); i++) await new Promise((r) => setTimeout(r, 200)); await assert.rejects(clearGitLocks("throwaway-11.12.6", to, { home, seconds: 1 }), /may be in use by git\.exe/);
+  // git itself, not its editor: that ending would let it tidy up
+  execFileSync("powershell", ["-NoProfile", "-Command", `Get-CimInstance Win32_Process -Filter "Name='git.exe'" | Where-Object { $_.CommandLine -like '*${path.basename(home)}*' } | Sort-Object CreationDate -Descending | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; exit 0`], { stdio: "pipe" }); assert.ok(fs.existsSync(f)); assert.deepEqual(await clearGitLocks("throwaway-11.12.6", to, { home }), [f]); git("-C", dir, "reset", "--hard", "-q");
+});
 test("the parts that take the mouse come last, and no id is used twice", () => {
   const screen = PARTS.map((p) => !!p.screen); assert.deepEqual(screen, [...screen].sort((a, b) => a - b));
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
 });
-test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async () => {
+test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async (t) => {
+  EXPLAINED["11.12.6"] = { "clash/combine": { match: /rebase didn't finish/, why: "git store" } }; t.after(() => delete EXPLAINED["11.12.6"]);   // the test's own entry: the real ones come and go
   const said = "Studio Pro: the rebase didn't finish in time. Your changes ARE committed locally";
   const comb = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error(said); }) }, {});
   const known = run(comb, "11.12.6"); assert.match(explain(known)[0].why, /git store/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
   assert.deepEqual(explain(run(comb, "11.17.0")), [{ what: "clash/combine", why: null }]); assert.match(report(run(comb, "11.17.0")), /not explained yet/);
 });
-test("a fail for another reason than the explained one isn't explained", async () => {
+test("a fail for another reason than the explained one isn't explained", async (t) => {
+  EXPLAINED["11.12.6"] = { "clash/combine": { match: /rebase didn't finish/, why: "git store" } }; t.after(() => delete EXPLAINED["11.12.6"]);
   const p = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
   assert.equal(explain(run(p, "11.12.6"))[0].why, null);
 });
