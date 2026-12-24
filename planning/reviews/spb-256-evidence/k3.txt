@@ -1,0 +1,3 @@
+11.12.6 together: opened in 50 s
+killed; second app there: /c/Users/josh52/Mendix/throwaway-11.12.6-b
+/c/Users/josh52/Mendix/throwaway-11.12.6-b-remote.git

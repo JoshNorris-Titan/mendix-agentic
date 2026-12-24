@@ -1,0 +1,28 @@
+11.17.0 running: opened in 37 s
+  pass         running/start
+  pass         running/tests
+  pass         running/red
+  pass         running/stop
+  pass         running/compile
+11.17.0 sharing: opened in 40 s
+  pass         sharing/save
+  pass         sharing/commit
+  pass         sharing/pull
+  pass         sharing/push
+  pass         sharing/direct
+11.17.0 nanoflows: opened in 38 s
+  fail         nanoflows/there: saved: nothing was unsaved
+  not run      nanoflows/back: needs the nanoflow, which didn't work
+11.17.0 clash: opened in 39 s
+  pass         clash/combine
+  pass         clash/clash
+11.17.0 together: opened in 37 s
+  pass         together/beside
+  pass         together/own
+  pass         together/after
+
+11.17.0: 15 pass, 1 fail, 0 not possible, 1 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.17.0.md
+nanoflows/there: a real gap in the suite, not in the test: 11.17's App Explorer names its rows "Expand X X", and convert-ui.ps1 looks for "App 'X'"; it was never tried there (tested-limits.md). Its ticket is SPB-280
+exit 1

@@ -146,7 +146,7 @@ _backlog · 2/13 done_
 | [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | backlog | P2 | L |
 | [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | backlog | P2 | M |
 | [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | backlog | P2 | S |
-| [SPB-295](SPB-295-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | backlog | P2 | M |
+| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | backlog | P2 | M |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 

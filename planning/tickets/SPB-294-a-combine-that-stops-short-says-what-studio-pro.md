@@ -1,5 +1,5 @@
 ---
-id: SPB-295
+id: SPB-294
 title: A combine that stops short says what Studio Pro did, at once
 type: bug
 status: backlog
@@ -12,7 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
-# SPB-295 — A combine that stops short says what Studio Pro did, at once
+# SPB-294 — A combine that stops short says what Studio Pro did, at once
 
 ## Context
 
@@ -20,6 +20,9 @@ Found by SPB-256's repeated runs on 11.12.6 (2026-12-23), evidence in planning/r
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] When "Rebase complete" closes after "Push without testing" and the server doesn't have the work, vc.mjs finds out within seconds and pushes it, or says that it is combined here and not pushed.
+- [ ] Studio Pro's "updating the app has failed" warning is recognised: vc.mjs says that the commit is here, that nothing was combined or pushed, and what to run next, and leaves no box open.
+- [ ] The unsaved-changes question before a commit is recognised and named, and nothing is committed.
+- [ ] `prove-version.mjs 11.12.6 --parts clash` passes with `mendix.commits-since-gc` at 9 and at 2, three times each, and its entry in `EXPLAINED` (`prove-version/core.mjs`) is gone. Released.
 
 ## Notes
