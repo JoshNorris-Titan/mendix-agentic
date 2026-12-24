@@ -1,0 +1,23 @@
+14:04:38 opening the app
+14:04:42 opened in 2 s
+14:04:42 setting the app up for its tests
+14:04:50 checking and reading the app before the ticket
+14:04:54 the hands-off run
+run up
+tick
+tick
+tick
+tick
+14:05:03 closing the app after the run
+14:05:09 node.exe 13388 stopped
+14:05:09 conhost.exe 12516 refused
+14:05:09 node.exe 19780 stopped
+14:05:09 conhost.exe 17400 stopped
+14:05:09 bash.exe 16752 stopped
+14:05:13 judging the result
+  pass         hands-off/itself
+14:05:19 putting the app back
+put back after an earlier run: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite
+
+99.1.1 hands-off: FAIL, stopped by: it was judged a pass, but the command then ended with exit 4294967295
+0.7 minutes; C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\out\99.1.1-hands-off.md; the run's own files: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\la\prove-version\99.1.1\hands-off-last

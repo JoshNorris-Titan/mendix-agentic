@@ -1,0 +1,4 @@
+The shell function that queued the live runs, as it was run:
+go() { v=$1; log=$2; shift 2; for i in 1 2 3 4 5; do while [ -f "$P/$v/running" ]; do sleep 15; done; node $L/lane.mjs screen SPB-278 -- node "$@" > $log 2>&1; r=$?; grep -q "REFUSED: another run\|is already open" $log || break; done; echo "$v exit $r"; }
+What it matched in a normal run's log (run-5 log, line 30), printed by kickoff.ps1 when phase C finds Studio Pro open:
+app: throwaway-11.17.0 is already open (studiopro pid 7656)

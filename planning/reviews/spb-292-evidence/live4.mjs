@@ -1,7 +1,7 @@
 import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process"; import crypto from "node:crypto";
 import { Session, SUITE, wait } from "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae21cdff6aa05f0c0/planning/tools/prove-version/session.mjs"; import { Writer } from "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae21cdff6aa05f0c0/planning/tools/prove-version/writer.mjs"; import { fresh } from "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-ae21cdff6aa05f0c0/planning/tools/prove-version/parts/everyday.mjs";
 const v=process.argv[2], s=new Session(v), f=path.join(s.ws,"baseline.json"); if(fs.existsSync(f)) throw new Error("earlier run left a baseline");
-const out="C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/spb-292/live-scrolled-"+v+".txt"; fs.writeFileSync(out,""); const say=(m)=>{console.log(m);fs.appendFileSync(out,m+"\n");};
+const out="C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/spb-292/live-scrolled-final-"+v+".txt"; fs.writeFileSync(out,""); const say=(m)=>{console.log(m);fs.appendFileSync(out,m+"\n");};
 const base=s.baseline(); s.log=say; fs.writeFileSync(f,JSON.stringify(base));
 try{ say("Studio Pro "+v+", opened in "+await s.open()+" s"); const w=new Writer(s), T="MyFirstModule.SUB_Order_Target";
  const mk=async(name,mod)=>s.model.create({ ...(await fresh(s,w,T)), name },mod); for(let i=10;i<70;i++) await mk("MF_Fill_"+i,"MyFirstModule"); await mk("ZZ_Twin","MyFirstModule"); await wait(8);

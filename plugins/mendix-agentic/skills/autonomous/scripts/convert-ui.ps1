@@ -12,7 +12,7 @@
 # The document is brought into view with the App Explorer's own search box (SPB-034): a search shows every row that
 # matches with all its ancestors opened, so a flow in a Marketplace module (in the App's collapsed "Marketplace modules"
 # group on 11.12.6) or in a collapsed folder is reached like any other. The box gets its text back afterwards; the
-# groups and folders the search opened stay open (on 11.17 they close again). Without a search box, or when the search doesn't show the document,
+# groups and folders the search opened stay open (on 11.17 they close again, all but the ones around the selected flow). Without a search box, or when the search doesn't show the document,
 # this falls back to opening the module's row, as before SPB-034. Only the App Explorer grid's own rows are used, paged
 # from the top. Before Convert is pressed, the right-clicked row must still be the document found (Test-DocStill), or the
 # menu is closed and nothing is converted.
@@ -37,13 +37,13 @@ $allModules = $Modules -split ','
 # every search goes through Find-Uia, and the rows' names are read with Read-Uia (SPB-118). The rows are the App
 # Explorer grid's only (Get-ExplorerRows), never another pane's rows that happen to share a name.
 $rows = { Get-ExplorerRows $main $allModules }
-# The App Explorer's grid, found once and kept; $null while it isn't in the tree. On 11.16 and later it is the grid in the
-# App Explorer's own web page. Before that, the nearest element that scrolls above its App row (or, with the App's row
-# hidden, a module's row), never one inside a web page: another pane's cell can be named as a module (Find Results' are).
-# $script:axWeb, whether it is a web page, comes from Studio Pro's version or from the page itself, never from a row, and
-# once true stays so: a page that isn't there then means no App Explorer, not an older one.
+# The App Explorer's grid, found once and kept; $null while it isn't in the tree. Where the App Explorer is a web page
+# (seen on 11.16.0 and 11.17.0) it is the grid in that page. Else it is the nearest element that scrolls above its App row
+# (or, with the App's row hidden, a module's row), never one inside a web page: another pane's cell can be named as a
+# module (Find Results' are). $script:axWeb, whether it is a web page, comes from seeing the page itself, never from a row
+# or a version number, and once true stays so. Until the page is seen (its tab behind another, still loading) there is no
+# grid, and nothing is converted.
 $script:axGrid = $null; $script:axWeb = $false
-if ($p.ProcessName -eq 'studiopro') { try { $script:axWeb = [version]$p.MainModule.FileVersionInfo.FileVersion -ge [version]'11.16' } catch {} }
 # a pane that is a web page, by its address (".../component/app-explorer/?...", ".../component/find-results/?...")
 function Get-WebPage($main, [string]$component) {
   Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Document) "the $component page" { (Read-Uia $_ ([Windows.Automation.ValuePattern]::ValueProperty)) -like "*/component/$component/*" } -First
@@ -267,6 +267,8 @@ function Show-WebRow($doc) {
 # clicks select it), the only row selected, and the nearest module row above it on screen, if one is, $Module's (in the web
 # page, where a folder can pass for a module, it must still have the document's own id instead).
 function Test-DocStill($rows, $doc, [string]$Module, [string]$Name, [string[]]$allModules, [string]$docId = '') {
+  # a row found while the App Explorer's page wasn't there is another pane's
+  if (-not $script:axWeb -and (Get-WebPage $main 'app-explorer')) { return "the App Explorer is showing now, and the row '$Name' isn't from it" }
   $id = Get-UiaId $doc
   if (-not $id) { return "the row '$Name' is gone" }
   $n = Get-RowName $doc
@@ -387,7 +389,7 @@ foreach ($d in Get-Dialogs $p) {
 }
 'done'
 } finally {
-  # the search box's text back as it was (an empty box shows the whole tree again; the rows the search opened stay open, but on 11.17)
+  # the search box's text back as it was (an empty box shows the whole tree again; the rows the search opened stay open; on 11.17 only those around the selected flow)
   Restore-ExplorerSearch $st
 }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends
