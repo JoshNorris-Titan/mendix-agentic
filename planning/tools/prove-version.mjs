@@ -92,6 +92,6 @@ const asked = { ...run, parts: Object.fromEntries(chosen.map((p) => [p.id, run.p
 const seen = noticed(asked); if (broke) { run.noticed = seen.failed.length > 0; if (!run.noticed) failed ??= new Error("not noticed"); }
 save(run, file);
 console.log(`\n${version}: ${n.pass} pass, ${n.fail} fail, ${n["not possible"]} not possible, ${n["not run"]} not run\n${d.differs.map((x) => `DIFFERS ${x.fact}: table ${JSON.stringify(x.table)}, run ${JSON.stringify(x.run)}`).join("\n")}\n${file}.md`);
-if (broke) console.log(s.faked ? `${run.noticed ? "the break was noticed" : "THE BREAK WASN'T NOTICED"}: ${broke} was used ${s.faked} time(s); failed over it: ${seen.failed.join(", ") || "nothing"}${seen.passed.length ? `; used it and passed: ${seen.passed.join(", ")}` : ""}` : `NOTHING WAS BROKEN: these parts never used anything called ${broke}`);
+if (broke) console.log(s.faked || seen.failed.length || seen.passed.length ? `${run.noticed ? "the break was noticed" : "THE BREAK WASN'T NOTICED"}: ${broke} was used ${s.faked} time(s) in this run; failed over it: ${seen.failed.join(", ") || "nothing"}${seen.passed.length ? `; used it and passed: ${seen.passed.join(", ")}` : ""}` : `NOTHING WAS BROKEN: these parts never used anything called ${broke}`);
 else for (const x of explain(asked)) console.log(`${x.what}: ${x.why ?? "NOT EXPLAINED"}`);
-process.exit(failed || n.fail || n["not run"] || d.differs.length || s.warnings.length ? 1 : 0);
+process.exit(failed || n.fail || n["not run"] || d.differs.length || (resume ? run.warnings ?? [] : s.warnings).length ? 1 : 0);

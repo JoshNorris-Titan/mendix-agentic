@@ -172,8 +172,8 @@ export const together = {
         const r = await s.launch(["-App", b.app, "-Config", b.config, "-ProveSideBySide"]), said = r.out.slice(-1200);
         if (r.status === 0) return { said: r.out.split("\n").filter(Boolean).at(-1) };
         if (/memory/i.test(r.out)) throw new NotRun(said);
-        // no answer in time may only be slow
-        if (/MCP server on \d+ didn't answer with the app open/.test(r.out)) throw new NotRun(said);
+        // no answer in time may only be slow, and Windows not saying whose port it is says nothing either
+        if (/MCP server on \d+ didn't answer with the app open|listener table couldn't be read, so whether port/.test(r.out)) throw new NotRun(said);
         // it opened, and its port turned out to be another's: that is the answer, not a failure of the test
         if (/isn't served by the Studio Pro that opened/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
         throw new Error(said);

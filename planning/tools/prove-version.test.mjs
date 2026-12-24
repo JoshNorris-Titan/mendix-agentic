@@ -70,3 +70,11 @@ test("a break is noticed only by a check that used it and failed, and one that u
   const q = await runPart(part(["a"], async (_, check) => { await check("a", async () => { s.faked++; throw new Error("nothing landed"); }); }), { s });
   assert.deepEqual(noticed(run(q)).failed, ["p/a"]);
 });
+test("the broken thing used in a part's setup: a fail resting on it counts, a pass doesn't, and breaking off for another reason isn't noticing", async () => {
+  const s = { faked: 0 }, p = await runPart(part(["a", "b"], async (_, check) => { s.faked++; await check("a", async () => { throw new Error("it isn't there"); }); await check("b", async () => {}); }), { s });
+  assert.deepEqual(noticed(run(p)), { failed: ["p/a"], passed: [] });
+  const q = await runPart(part(["a", "b"], async (_, check) => { await check("a", async () => { s.faked++; }); throw new Error("something else"); }), { s });
+  assert.deepEqual(noticed(run(q)), { failed: [], passed: ["p/a"] });
+  const r = await runPart(part(["a"], async () => { s.faked++; throw new Error("nothing to work on"); }), { s });
+  assert.deepEqual(noticed(run(r)).failed, ["p"]);
+});

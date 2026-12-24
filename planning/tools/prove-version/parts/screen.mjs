@@ -130,7 +130,7 @@ export const sharing = {
       const c = await send("vc_commit", { message: "Proof commit with no window" }); n = watching(); late(c);
       const now = s.git("rev-parse", "HEAD");
       // only Studio Pro not knowing the job is a "no"; any other answer is a fail
-      if (now === before && /(unknown|no such|unsupported) handler|handler[^.]*(not found|doesn't exist|does not exist)/i.test(c.text)) return no(`vc_commit: ${c.text}`);
+      if (now === before && /(unknown|no such|unsupported) handler|handler\s+\W?vc_commit\W?\s+(is |was )?(unknown|not found|doesn't exist|does not exist)/i.test(c.text)) return no(`vc_commit: ${c.text}`);
       assert.ok(!c.error && /Committed successfully/i.test(c.text), `vc_commit: ${c.text} (${now === before ? "no commit was made" : "yet a commit was made"})`);
       assert.notEqual(now, before, `it said "${c.text}", but there is no commit`);
       const again = s.watch(), p = await send("vc_push", {}); n += again(); late(p); assert.ok(!p.error && /Push succeeded/i.test(p.text), `committed, but vc_push: ${p.text}`);

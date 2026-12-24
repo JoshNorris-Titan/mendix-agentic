@@ -5,6 +5,7 @@
 import { spawn, execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { connect, resultText } from "../../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { Refused } from "./core.mjs";
 import { homeDir, loadApps } from "../apps.mjs";
@@ -135,15 +136,21 @@ function Get-DialogsShipped($p) {`));
   }
   // open-app.ps1 on the app or the second one. Another Studio Pro just starting or stopping can't be read for a moment.
   async launch(args) {
+    // the port setting is the version's, shared by every app: kept before the first open can change it, put back at the end (portBack)
+    const f = path.join(this.ws, "port-before"), was = this.portNow(); if (was && !fs.existsSync(f)) fs.writeFileSync(f, String(was));
     let r; for (let left = 4; ; await wait(20)) { r = this.ps(path.join(TOOLS, "open-app.ps1"), args); if (r.status === 0 || --left <= 0 || !/whose version can't be read is open/.test(r.out)) break; }
-    // the port setting is the version's, shared by every app: what it was goes back at the end (portBack)
-    const was = r.out.match(/"before":(\d+)/)?.[1], f = path.join(this.ws, "port-before"); if (was && !fs.existsSync(f)) fs.writeFileSync(f, was);
     // another program's Studio Pro that lost its port over this is never passed by in silence
     for (const m of r.out.match(/^MOVED: .*/gm) ?? []) { this.warnings.push(m); this.log(`  WARNING ${m}`); }
     return r;
   }
+  portNow() {
+    const db = new DatabaseSync(path.join(process.env.LOCALAPPDATA, "Mendix", "Settings.sqlite"), { readOnly: true });
+    try { return Number(db.prepare("select Settings from ModelerSettings where Version = ?").get(this.version)?.Settings.match(/"McpServerPort":(\d+)/)?.[1]) || null; } finally { db.close(); }
+  }
   portBack() {
     const f = path.join(this.ws, "port-before"); if (!fs.existsSync(f)) return;
+    // set to something else since: another app's launch did that, and it isn't this run's to undo
+    if (![this.port, this.second.port].includes(this.portNow())) { fs.rmSync(f); return; }
     const r = this.node(path.join(TOOLS, "set-mcp-port.mjs"), [this.version, fs.readFileSync(f, "utf8")]); if (r.status !== 0) throw new Error(`Studio Pro ${this.version}'s port setting wasn't put back to ${fs.readFileSync(f, "utf8")}: ${r.out}`);
     fs.rmSync(f);
   }
