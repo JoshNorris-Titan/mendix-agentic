@@ -92,6 +92,9 @@ know counts as a write.**
 
 ## Outside the connection
 
+- **Commit and push** as on 11.17: `vc_commit`, then `vc_push`, yourself. The first commit from a new clone can outlast the
+  connection's 30 s, because Studio Pro resets the clone's line endings then (once per clone, any version). The commit is
+  there: look in git before anything else, then push. Never commit again.
 - **Start Claude from the workspace, never from Studio Pro's own terminal pane.** That pane writes its own `.mcp.json`,
   `CLAUDE.md` and `.claude` into the app's folder and names the connection `mendix-studio-pro`; the suite's checks watch the one
   named `mendix`, so nothing would be checked. If those files are there, `workspace-doctor.mjs` names them.

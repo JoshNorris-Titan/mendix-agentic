@@ -44,7 +44,7 @@ export const reads = {
     });
     await check("page", async () => {
       if (!s.names.includes("pg_read_page")) throw new NotPossible(`no pg_read_page: ${s.names.join(", ")}`);
-      const t = await c.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page" }); assert.match(t, /widget|layout/i, t.slice(0, 300));
+      const t = await c.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page", depth: 200 }); assert.match(t, /widget|layout/i, t.slice(0, 300));
       // what the suite's page guard gets out of it: it compares these, so a page shape it can't read would hide every loss
       const g = extractFacts(JSON.parse(t)).widgets, p = g["(page)"]; assert.ok(p.texts.title, `no title read: ${t.slice(0, 300)}`); assert.ok(p.binds.some((b) => /layout|atlas/i.test(b)), `no layout read: ${t.slice(0, 300)}`); assert.ok(Object.keys(g).length > 1, "no widgets read");
       return { said: `"${p.texts.title}" on ${p.binds.join(", ")}, ${Object.keys(g).length - 1} named widgets` };

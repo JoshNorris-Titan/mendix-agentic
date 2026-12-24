@@ -92,8 +92,8 @@ current record is `reference/tested-limits.md`.
   the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
   Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
   `NOT SAVED: BLOCKED-BY-PROMPT` is the same, with a Windows question on the screen: do what the line says, then save again.
-- **Commit and push: on 11.17.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
-  On 11.17.0 the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
+- **Commit and push: on 11.17.0 and 11.18.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+  There the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
   then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
   reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the
   commit was made and the push reached the server. Tell Josh that. On any other version a direct call is

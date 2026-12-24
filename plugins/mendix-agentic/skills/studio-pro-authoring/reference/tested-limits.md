@@ -29,6 +29,10 @@ the full run is `planning/reviews/version-runs/11.18.0.md`. Live answers are kep
 | Whole-app `(check-errors)` | Can answer `checking is taking longer than usual; continue and check again later` just after the app opens. |
 | Authentication, scheduled events | `is not a document type`. |
 | Taking a role off a rule | Refused as on 11.17 (`expected an element ID`; `moduleRoles is a list`). |
+| `vc_commit`, `vc_push` | Work with no window: "Committed successfully.", "Push succeeded.", with Studio Pro's note on the commit. With no sign-in saved for the Windows user, a Sign In box holds each step until it is answered, as on 11.17. |
+| **The first commit from a new clone** (11.18.0; 11.12.2 to 11.17.0 do it too) | Studio Pro resets the clone's line endings once, right after its first commit (`git rm --cached -r .`, `git reset --hard HEAD`, then `mendix.lineEndingResetDone` in the clone's git config): 20 s on the small test app, which took `vc_commit` past the connection's 30 s limit. The commit had landed; `vc.mjs` said so, and to push it. The next commits took their normal time. |
+| Two Studio Pros of 11.18.0 at once | Work side by side, each on its own port; closing one leaves the other answering (the proof run's two test apps). |
+| Convert to nanoflow, and back | `convert-flow.mjs` can't read 11.18's App Explorer rows, as on 11.17 (SPB-292). |
 | `mx check` | Same options and JSON as the suite uses. |
 | Studio Pro's terminal pane | Starting Claude there writes `.mcp.json`, `CLAUDE.md` and `.claude` into the app's folder, naming the connection `mendix-studio-pro` (read from its program files, not run). The suite's hooks watch `mendix`. |
 
