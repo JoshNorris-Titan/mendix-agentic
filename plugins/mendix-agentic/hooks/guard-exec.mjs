@@ -664,12 +664,13 @@ if (isMain) {
     reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `BLOCKED: ${msg}` } });
     process.exit(0);
   };
-  // Monitor takes a command or a WebSocket to watch (ws). With neither, its input isn't what these guards know how to read,
+  // Monitor takes a command or a WebSocket to watch (ws: { url }). With neither, its input isn't what these guards know how to read,
   // so none of them saw what would run. This refusal covers guard-vc, guard-discard and guard-portal too.
-  if (tool === "Monitor" && typeof event.tool_input?.command !== "string" && !(event.tool_input?.ws && event.tool_input.command === undefined))
+  if (tool === "Monitor" && typeof event.tool_input?.command !== "string" && !(event.tool_input?.command === undefined && event.tool_input?.ws?.url && typeof event.tool_input.ws.url === "string"))
     deny("the command-write guard couldn't find the command in this Monitor call; refusing rather than guessing. Run it with Bash (run_in_background) instead.");
   try {
     judgeCommand(command, { powershell: tool === "PowerShell", from: event.cwd || projectDir(event) });
+    if (mxWrites.length && tool === "Monitor") deny("Monitor stops its command at a time limit, which could cut an mx command that writes an app off half way. Nothing was run. Run it with Bash, in the background if it is long.");
     if (mxWrites.length) mxBasics(event, deny);
   } catch (e) {
     if (e instanceof Refusal) deny(e.message);

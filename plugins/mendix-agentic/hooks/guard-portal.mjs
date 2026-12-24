@@ -36,6 +36,7 @@ if (holdsYes(cmd)) deny("this command holds the words of a yes (to a Mendix Port
 if (process.env.MENDIX_AUTONOMOUS_RUN) deny("a hands-off run only looks at the Mendix Portal; it never changes it.");
 if (!typedIn()) deny("this session was started by a program, so Josh can't say yes in it. He changes the Portal from a session he types in.");
 if (event.agent_id) deny("a subagent doesn't change anything in the Mendix Portal; the main session does.");
+if (event.tool_name === "Monitor") deny("Monitor stops its command at a time limit, which could cut a Portal change off half way. Nothing was sent. Run it with Bash, in the background if it is long.");
 const m = cmd.match(new RegExp(HEAD + String.raw`\s+([0-9a-f]{12})\s*$`, "i"));
 if (!m) deny("a Portal change runs as its own command, with nothing else in it: node \"<portal.mjs>\" run <code>.");
 const base = event.cwd || projectDir(event);

@@ -263,9 +263,18 @@ working, press Esc first: a message sent meanwhile may not reach the hook. So do
   `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, and an alias in git's
   config. It stops mistakes, not a program written to get round it.
 - **Which tools (SPB-296).** Every shell check (this one, the command-write guard, version control, the Portal, the builder's scope and
-  the plan's approval) reads Bash, PowerShell and Monitor, the three Claude Code tools that take a shell command. A Monitor that only watches a WebSocket has no
-  command and passes; one with neither is refused. Code Mode's `REPL` makes its shell calls as Bash, which the checks see.
-  Not covered: a command run by another MCP server's tool, a plugin's own monitor (`monitors.json`), a hook, or one Josh types himself with `!`.
+  the plan's approval) reads Bash, PowerShell and Monitor, the three Claude Code tools that take a shell command. A Monitor that only
+  watches a WebSocket has no command and passes; one with neither is refused.
+- **Through Monitor the answer is the same as through Bash, or stricter.** Monitor ends its command at a time limit (30 minutes at
+  most), which could cut a write off half way. So `vc.mjs`'s steps, Studio Pro's commit scripts, a Portal change and an `mx` command that
+  writes an app are refused there, to be run with Bash. A suite script the checks don't know by name (a conversion, `commit.mjs`) isn't stopped.
+- **Watching a plan** passes when it only reads: `tail -f <plan> | grep --line-buffered <text>`, or a `while`/`until` loop of plain
+  reads and `sleep`. Limit: one with a variable, `$( )`, a redirect to a file or a program the check doesn't know is refused, from Bash
+  and Monitor alike.
+- **By Claude Code's docs, not tried here:** the Bash ask rules below also cover Monitor
+  ([tools reference](https://code.claude.com/docs/en/tools-reference)), so it has none of its own; and the shell calls Code Mode's
+  `REPL` makes reach hooks as Bash ([Code Mode](https://code.claude.com/docs/en/code-mode)).
+- **Not covered:** a command run by another MCP server's tool, a plugin's own monitor (`monitors.json`), a hook, or one Josh types himself with `!`.
 
 **2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.
 So **Claude Code's own box may still follow the typed yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny

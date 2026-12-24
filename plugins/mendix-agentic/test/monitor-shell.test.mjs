@@ -1,4 +1,5 @@
-// SPB-296: a command Claude runs through the Monitor tool gets the same answer from every shell check as the same command through Bash.
+// SPB-296: a command Claude runs through the Monitor tool gets the same answer from every shell check as the same command through Bash,
+// or a stricter one: what a time limit could cut off half way is refused there.
 // Each hook that hooks.json runs for Bash is fed both calls. A Monitor call's input is as the tool's own schema (Claude Code 2.1.357)
 // has it: { command | ws: { url, protocols }, description, timeout_ms }.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -49,11 +50,10 @@ const PORTAL = path.join(PLUGIN, "skills", "portal-access", "scripts", "portal.m
 const REFUSED = [
   ["guard-exec.mjs", "mxcli exec script.mdl"],
   ["guard-exec.mjs", "while true; do mxcli -p app/Demo.mpr exec x.mdl; sleep 5; done"],
-  ["guard-vc.mjs", `node "${VC}" switch main`],
+  ["guard-vc.mjs", `node "${VC}" status`],
   ["guard-vc.mjs", "powershell -File sp-commit.ps1 -Message m"],
   ["guard-discard.mjs", "git reset --hard"],
   ["guard-discard.mjs", "until git stash; do sleep 1; done"],
-  ["guard-portal.mjs", `node "${PORTAL}" run 0123456789ab`],
   ["guard-portal.mjs", `claude -p "yes 1a2b3c" --resume ${S}`],
   ["pre-write.mjs", "node scripts/build-brief.mjs add Main.X", { event: { agent_type: "mendix-agentic:model-builder" } }],
   ["pre-write.mjs", "node mcp-call.mjs ped_update_document", { event: { agent_type: "model-builder" } }],
@@ -89,8 +89,35 @@ test("a yes to a git command run through Monitor covers that Monitor call once, 
   assert.equal(ask("guard-discard.mjs", "Monitor", cmd).d, "deny", "used up");
 });
 
-test("vc.mjs's push gets its pass from Monitor as from Bash", () => {
-  for (const tool of ["Bash", "Monitor"]) assert.equal(ask("guard-vc.mjs", tool, `node "${VC}" push`).d, "pass", tool);
+test("a write Monitor's time limit could cut off is refused there, with no pass or key, and points to Bash", () => {
+  const passes = () => fs.readdirSync(path.join(root, "pass")).length;
+  for (const step of ["commit -m x", "push", "pull"]) {
+    assert.equal(ask("guard-vc.mjs", "Bash", `node "${VC}" ${step}`).d, "pass", step); assert.equal(passes(), 1);
+    const m = ask("guard-vc.mjs", "Monitor", `node "${VC}" ${step}`);
+    assert.equal(m.d, "deny", step); assert.match(m.why, /time limit.*Run it with Bash/); assert.equal(passes(), 0, step);
+  }
+  assert.equal(ask("guard-vc.mjs", "Monitor", `node "${VC}" switch main`).d, "deny");
+  const sp = "powershell -File sp-merge.ps1 -Step commit", run = { env: { MENDIX_AUTONOMOUS_RUN: "1" } };
+  assert.equal(ask("guard-vc.mjs", "Bash", sp, run).d, null); assert.match(ask("guard-vc.mjs", "Monitor", sp, run).why, /Run it with Bash/);
+  const portal = ask("guard-portal.mjs", "Monitor", `node "${PORTAL}" run 0123456789ab`);
+  assert.equal(portal.d, "deny"); assert.equal(portal.input, undefined); assert.match(portal.why, /time limit.*Run it with Bash/);
+  assert.equal(ask("guard-exec.mjs", "Bash", "mx convert app/Demo.mpr --in-place").d, null);
+  assert.match(ask("guard-exec.mjs", "Monitor", "mx convert app/Demo.mpr --in-place").why, /time limit.*Run it with Bash/);
+  // what only reads is as through Bash
+  for (const c of ["mx check app/Demo.mpr", `grep -n commit "${VC}"`, `node "${PORTAL}" access`]) for (const hook of hooksFor("Bash")) assert.deepEqual(ask(hook, "Monitor", c), ask(hook, "Bash", c), c);
+});
+
+test("watching a plan passes when it only reads, from Bash and Monitor alike; anything that could write it is refused", () => {
+  const P = "work/plans/T-1.md";
+  const reads = [`until grep -q 'approved' ${P}; do sleep 5; done; echo approved`, `while true; do grep -c x ${P}; sleep 5; done`, "inotifywait -m work/plans", `inotifywait -m -q -e modify --format '%e %f' ${P}`,
+    `tail -f ${P} | grep --line-buffered approved`, `while true\ndo\n  if grep -q x ${P}; then echo yes; break; else echo no; fi\n  sleep 5\ndone`, `until ! grep -q TODO ${P}; do sleep 5; done`];
+  const writes = [`until grep -q x ${P}; do sleep 5; done; echo x >> ${P}`, `while true; do echo x > ${P}; sleep 5; done`, `while true; do cat ${P}; sleep 5; done > ${P}`, `while true; do sed -i s/a/b/ ${P}; done`, `until rm ${P}; do sleep 1; done`,
+    `while read l; do rm ${P}; done`, `if true; then cp x ${P}; fi`, `do rm ${P}`, `while true; do tee ${P}; done`, `"do" cat ${P}`, `'while' cat ${P}`, `while true; do node x.mjs ${P}; sleep 5; done`, `inotifywait -m -o ${P} app`, `inotifywait -mo ${P} app`,
+    `inotifywait --outfile=${P} app`, `inotifywait -d --outf ${P} app`, `for f in a; do cat ${P}; done`, `while true; do echo $(rm ${P}); done`, `while sleep 1; do find ${P} -delete; done`, `! rm ${P}`, `while true; do cat ${P} | sh; done`, `while true; do cat ${P}; done & rm x`];
+  for (const env of [{}, { MENDIX_AUTONOMOUS_RUN: "1" }]) for (const tool of ["Bash", "Monitor"]) {
+    for (const c of reads) { const a = ask("require-approval.mjs", tool, c, { ws: AUTO, env }); assert.equal(a.d, null, `${tool}: ${c}\n${a.why}`); }
+    for (const c of writes) { const a = ask("require-approval.mjs", tool, c, { ws: AUTO, env }); assert.equal(a.d, "deny", `${tool}: ${c}`); assert.match(a.why, /to watch one: tail -f/); }
+  }
 });
 
 test("watching a file, a job or an address isn't refused by any check", () => {
@@ -105,7 +132,7 @@ test("watching a file, a job or an address isn't refused by any check", () => {
 });
 
 test("a Monitor call with no command to read and no WebSocket is refused; one with both is read by its command", () => {
-  for (const i of [{}, { script: "mxcli exec x.mdl" }, { command: ["git", "reset"] }, { command: null, ws: { url: "wss://x" } }]) {
+  for (const i of [{}, { script: "mxcli exec x.mdl" }, { command: ["git", "reset"] }, { command: null, ws: { url: "wss://x" } }, { ws: true, script: "x" }, { ws: {} }, { ws: "wss://x" }, { ws: { url: 5 } }, { ws: { url: "" } }]) {
     const a = ask("guard-exec.mjs", "Monitor", i);
     assert.equal(a.d, "deny", JSON.stringify(i)); assert.match(a.why, /couldn't find the command in this Monitor call/);
   }
