@@ -55,8 +55,9 @@ and `(check-errors :type Microflows$Nanoflow :document Shop.NACT_Greet)`. Studio
 - **A microflow a nanoflow calls needs an allowed role**, and the error lands on the microflow, not the nanoflow: check both.
 - **Changing one:** one `update` that removes the flow where the new step goes, inserts the step and its flows; then the
   `layout` method in an update of its own, exactly as for a microflow.
-- **A page button that calls one** can't be patched in with `pg_patch_page` (it fails on `nanoflow`). Add the button, then set
-  its action with a script, the button's id from `(read (Pages$Page Shop.Order_Page :depth 8))`:
+- **A page button that calls one:** with `pg_patch_page`, its action is
+  `{ "$Type": "Pages$CallNanoflowClientAction", "nanoflow": "Shop.NACT_Greet", "parameterMappings": [{ "$Type": "Pages$NanoflowParameterMapping", "parameter": "Shop.NACT_Greet.Name", "expression": "'there'" }] }`.
+  A script does it too, with the button's id from `(read (Pages$Page Shop.Order_Page :depth 8))`:
   `(update Pages$Page Shop.Order_Page (set (id "<buttonId>") :action (CallNanoflowClientAction :nanoflow "Shop.NACT_Greet" :parameterMappings ((NanoflowParameterMapping "Shop.NACT_Greet.Name" "'there'")))))`.
 - **A rule** is the same with `(Rule "Order_IsBig" :returnType "Boolean" …)` (Boolean or an enumeration only), every end event
   returning the answer. A decision uses it by `(set (id "<splitId>") :splitCondition (RuleSplitCondition (RuleCall "Shop.Order_IsBig" ((RuleCallParameterMapping "Shop.Order_IsBig.Qty" "$Qty")))))`.
@@ -74,13 +75,14 @@ microflow too, with `Microflow` for `Nanoflow`.
 - A text's languages are **pairs**: `"translations": [["en_US", "Orders"]]`. Change one with
   `{ "op": "replace", "path": "/title/translations/0", "value": ["en_US", "Orders"] }`. The older
   `{ "$Type": "Texts$Translation", … }` form is still accepted on a write.
+- **A caption or text is written whole**, as it reads: `{ "$Type": "Pages$ClientTemplate", "template": { "$Type": "Texts$Text", "translations": [["en_US", "Save"]] }, "parameters": [] }`.
+  A plain string, which 11.17 takes under `ct:caption`, is refused with "An element of type 'String' cannot be converted to a 'System.Guid'".
 - A path may start at a named widget: `#btnSave/appearance/class`. Prefer it to counting indexes.
 
 **The page guard covers scripts too** (11.17 and 11.18): each page a script updates or deletes is kept before it, compared
 after it, and can be put back with `page-guard.mjs revert`, as with `pg_patch_page`. It reads both shapes. So that it can tell the
 page, give each one a command of its own with the name spelled out, `(update Pages$Page Shop.Order_Page …)`, a `let` inside it; a
-script that changes a page it can't name is refused. An action that calls a nanoflow goes back in a script of its own: when
-`revert` says so, run it once more after the first call. **Snippets and layouts aren't covered** (`pg_read_page` takes pages
+script that changes a page it can't name is refused. **Snippets and layouts aren't covered** (`pg_read_page` takes pages
 only): read one before and after you change it, and undo it from git.
 
 ## Studio Pro's extra jobs (`execute_handler`)

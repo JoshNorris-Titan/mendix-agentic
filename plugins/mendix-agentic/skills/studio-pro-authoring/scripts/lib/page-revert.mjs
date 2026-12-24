@@ -108,109 +108,14 @@ export function applyPatches(page, ops) {
 
 export { stable };
 
-// ---- actions that call a nanoflow (a script connection, 11.17 and 11.18) ----
-// pg_patch_page can't write one there (it fails on `nanoflow`, tested-limits.md), wherever it sits in the value sent.
-// So a put-back goes in turns, each its own call: first the patches, with every nanoflow action in them sent as "no
-// action"; then, with the widgets there again, a script that sets those actions by the widgets' ids.
-const callsNanoflow = (v) => isObj(v) && /\$CallNanoflowClientAction$/.test(String(v.$Type || ""));
-const hasNanoflow = (v) => callsNanoflow(v) || (v && typeof v === "object" && Object.values(v).some(hasNanoflow));
-const NOTHING = { $Type: "Pages$NoClientAction" };
-const masked = (v) => (callsNanoflow(v) ? NOTHING : Array.isArray(v) ? v.map(masked) : isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, masked(x)])) : v);
-
-// every object with a name, by its name
-function named(page) {
-  const out = new Map();
-  const walk = (v) => {
-    if (Array.isArray(v)) return v.forEach(walk);
-    if (!isObj(v)) return;
-    if (typeof v.name === "string" && v.name && /\$/.test(String(v.$Type || "")) && !out.has(v.name)) out.set(v.name, v);
-    Object.values(v).forEach(walk);
-  };
-  walk(page);
-  return out;
-}
-
-// { patches: revertPatches' answer without the nanoflow actions, sets: [{ widget, key, action }] a script has to set,
-//   later: more to do by script once the patches are in, byHand: how many differ that neither can (inside a pluggable widget's settings, or on a widget with no name) }
-export function revertPlan(before, now) {
-  const have = named(now), target = structuredClone(before), sets = [];
-  for (const [widget, w] of named(target)) {
-    for (const [key, action] of Object.entries(w)) {
-      if (!callsNanoflow(action)) continue;
-      const live = have.get(widget);
-      if (stable(live?.[key]) === stable(action)) continue;
-      sets.push({ widget, key, action, there: !!live });
-      // the patches leave the slot as it is now; the script changes it
-      if (live && key in live) w[key] = live[key]; else if (live) delete w[key]; else w[key] = NOTHING;
-    }
-  }
-  const r = revertPatches(target, now);
-  const byHand = r.ops.filter((o) => callsNanoflow(o.value)).length;
-  const later = sets.length + r.ops.filter((o) => !callsNanoflow(o.value) && hasNanoflow(o.value)).length;
-  return { later, patches: { root: r.root, ops: r.ops.filter((o) => !callsNanoflow(o.value)).map((o) => (hasNanoflow(o.value) ? { ...o, value: masked(o.value) } : o)) }, sets, byHand };
-}
-
-const str = (v) => JSON.stringify(String(v));
-// A nanoflow action as a constructor call; throws on a part it can't write (a question first, a value given back).
-export function actionLisp(a) {
-  const known = new Set(["$Type", "nanoflow", "parameterMappings", "disabledDuringExecution", "progressBar"]);
-  for (const [k, v] of Object.entries(a)) if (!known.has(k) && v != null && !(Array.isArray(v) && !v.length)) throw new Error(`its ${k}`);
-  const maps = (a.parameterMappings ?? []).map((m) => {
-    const v = isObj(m.variable) ? Object.entries(m.variable).filter(([k, x]) => k !== "$Type" && x !== "" && x != null && x !== false) : [];
-    return `(NanoflowParameterMapping :parameter ${str(m.parameter)}${m.expression ? ` :expression ${str(m.expression)}` : ""}${v.length ? ` :variable (PageVariable ${v.map(([k, x]) => `:${k} ${x === true ? "true" : str(x)}`).join(" ")})` : ""})`;
-  });
-  return `(CallNanoflowClientAction :nanoflow ${str(a.nanoflow)} :parameterMappings (${maps.join(" ")})${typeof a.disabledDuringExecution === "boolean" ? ` :disabledDuringExecution ${a.disabledDuringExecution}` : ""}${a.progressBar ? ` :progressBar ${str(a.progressBar)}` : ""})`;
-}
-
-// The ids of named widgets on a page, read by script: { name: id }. A read goes 8 levels deep, so it goes on from the
-// stubs below that until every name is found, for at most `rounds` rounds.
-export async function widgetIds(client, page, names, readObjects, rounds = 12) {
-  const ids = {}, want = new Set(names);
-  let from = [null];
-  for (let i = 0; i < rounds && from.length && want.size; i++) {
-    const answer = (await client.script(`(read ${from.map((id) => `(Pages$Page ${page}${id ? ` (id "${id}")` : ""} :depth 8)`).join(" ")})`)).join("\n");
-    from = [];
-    const walk = (v) => {
-      if (Array.isArray(v)) return v.forEach(walk);
-      if (!isObj(v)) return;
-      if (v.$stub) { from.push(v.$id); return; }
-      if (v.$id && want.has(v.name)) { ids[v.name] = v.$id; want.delete(v.name); }
-      Object.values(v).forEach(walk);
-    };
-    for (const r of readObjects(answer)) walk(r.value);
-  }
-  return ids;
-}
-
 // What page-guard.mjs revert prints for a record and the page now (null: not read, so a root
 // replace): comment lines, then the pg_patch_page call as the last line. Grid styling that differs
 // is always listed for Josh, also when nothing else needs putting back.
-// `ids` (the widgets' ids by name) is given on a script connection only: there a nanoflow action is put back by a script.
-export function revertReport(rec, now, { why = "", file = "<record>", ids = null } = {}) {
+export function revertReport(rec, now, { why = "", file = "<record>" } = {}) {
   const [moduleName, pageName] = rec.page.split(".");
-  const plan = ids && now ? revertPlan(rec.before, now) : null;
-  const whole = { root: true, ops: [{ op: "replace", path: "", value: ids ? masked(rec.before) : rec.before }] };
-  const r = plan ? plan.patches : now ? revertPatches(rec.before, now) : whole;
-  // what is still to come after this call
-  const later = plan ? plan.later : ids && hasNanoflow(rec.before) ? 1 : 0;
+  const r = now ? revertPatches(rec.before, now) : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
   const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
   const lines = [];
-  if (plan?.byHand) lines.push(`${plan.byHand} action(s) calling a nanoflow differ inside a widget's own settings or on a widget with no name: the connection can't put those back. Set them by hand in Studio Pro; the record holds them.`);
-  if (plan && !r.ops.length && plan.sets.length) {
-    const ops = [];
-    for (const { widget, key, action } of plan.sets) {
-      try {
-        if (!ids[widget]) throw new Error("its id wasn't found");
-        ops.push(`(set (id "${ids[widget]}") :${key} ${actionLisp(action)})`);
-      } catch (e) { lines.push(`${widget}: its ${key} can't be put back by script (${e.message}). Set it by hand in Studio Pro; the record holds it: ${JSON.stringify(action)}`); }
-    }
-    if (!ops.length) return lines;
-    lines.push(`# Puts ${rec.page} back as it was at ${rec.at}: the ${ops.length} action(s) that call a nanoflow, which pg_patch_page can't write.`);
-    lines.push(`# Send it with lisp_run_script, then run: page-guard.mjs check ${rec.page} ${JSON.stringify(file)}`);
-    lines.push(JSON.stringify({ script: `(update Pages$Page ${rec.page} ${ops.join(" ")})` }));
-    return lines;
-  }
-  if (!r.ops.length && plan?.byHand) return lines;
   if (!r.ops.length) {
     lines.push(`${rec.page} already matches the record of ${rec.at}: nothing to put back over the connection.`);
     if (hand.length) lines.push("Design properties inside a Data grid 2 that differ, for Josh to set by hand in Studio Pro:");
@@ -224,9 +129,7 @@ export function revertReport(rec, now, { why = "", file = "<record>", ids = null
   lines.push("# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro" + (hand.length ? ":" : "."));
   for (const f of hand) lines.push(`#   ${f.text}`);
   lines.push("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");
-  lines.push(later
-    ? `# then run this revert once more: action(s) that call a nanoflow go back in a call of their own, by script, after this one.`
-    : "# then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(file));
+  lines.push("# then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(file));
   lines.push(JSON.stringify({ moduleName, pageName, patches: r.ops }));
   return lines;
 }

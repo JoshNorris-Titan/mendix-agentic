@@ -71,6 +71,6 @@ for (; at < todo.length; at++) {
     said.push("Stripped inside a data grid (the connection can't write these back; they go on Josh's list to set by hand in Studio Pro, reported in the build report):");
     for (const f of grid) said.push(`- ${f.text}`);
   }
-  said.push(`Before-value record: ${file}. To put the page back exactly: node "${GUARD}" revert "${file}" prints the call to send.`);
+  said.push(`Before-value record: ${file}. To put the page back exactly: node "${GUARD}" revert "${file}" prints the pg_patch_page call.`);
 }
 done();

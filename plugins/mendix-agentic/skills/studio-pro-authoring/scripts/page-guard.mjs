@@ -12,9 +12,7 @@
 //                                                   page back as the record has it (applies nothing):
 //                                                   only the parts that changed since, read from the
 //                                                   live page; --root (or no connection) gives the
-//                                                   whole-page replace. Actions that call a nanoflow go back by
-//                                                   a script of their own (11.17, 11.18): run revert again after
-//                                                   the patch and it prints that
+//                                                   whole-page replace
 //   node page-guard.mjs self-test                   proves the comparison can go red
 //
 // Exit 0 clean, 1 findings (or a failed self-test), 2 usage or connection trouble.
@@ -24,8 +22,7 @@ import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
-import { revertPatches, applyPatches, stable, revertReport, revertPlan, widgetIds } from "./lib/page-revert.mjs";
-import { readObjects } from "../../../lib/lisp.mjs";
+import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
 
 const [cmd, a1, a2] = process.argv.slice(2);
 const root = findWorkspace();
@@ -50,9 +47,9 @@ function sinceLastCommit() {
   try { return Number(execFileSync("git", ["-C", checkoutDir, "log", "-1", "--format=%ct"], { encoding: "utf8" }).trim()) * 1000; } catch { return 0; }
 }
 
-async function readLive(page, mcp) {
+async function readLive(page) {
   const [moduleName, pageName] = page.split(".");
-  mcp ??= await connect(project.mcpPort);
+  const mcp = await connect(project.mcpPort);
   return JSON.parse(await mcp.call("pg_read_page", { moduleName, pageName, depth: 200 }));
 }
 
@@ -170,20 +167,11 @@ try {
     if (!rec.before) { console.log("This record has no before-value: the page was new, or could not be read. Use git with Studio Pro closed."); process.exit(2); }
     // Undo only what changed: diff the record against the page now and put back each
     // changed part at its own path. --root, or a page that can't be read, gives the whole-page replace.
-    let now = null, why = "", ids = null;
-    try {
-      const mcp = await connect(project.mcpPort);
-      if ((await mcp.kind()) === "script") ids = {};
-      if (a2 === "--root") why = "asked for with --root";
-      else {
-        now = await readLive(rec.page, mcp);
-        // the ids are only needed for the script that comes after the patches
-        const plan = ids && revertPlan(rec.before, now);
-        if (plan && !plan.patches.ops.length && plan.sets.length) ids = await widgetIds(mcp, rec.page, plan.sets.map((s) => s.widget), readObjects);
-      }
-    } catch (e) { why ||= `the page could not be read now (${e.message.split("\n")[0]})`; }
-    if (!now && /not found|does not exist|could not find/i.test(why)) console.log(`# ${rec.page} isn't there: create an empty page of that name first, then send this.`);
-    for (const l of revertReport(rec, now, { why, file: path.resolve(a1), ids })) console.log(l);
+    let now = null, why = "";
+    if (a2 === "--root") why = "asked for with --root";
+    else { try { now = await readLive(rec.page); } catch (e) { why = `the page could not be read now (${e.message.split("\n")[0]})`; } }
+    if (/not found|does not exist|could not find/i.test(why)) console.log(`# ${rec.page} isn't there: create an empty page of that name first, then send this.`);
+    for (const l of revertReport(rec, now, { why, file: path.resolve(a1) })) console.log(l);
     process.exit(0);
   }
 } catch (e) {

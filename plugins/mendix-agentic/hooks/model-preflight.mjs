@@ -94,8 +94,6 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   // execute_handler counts only when the handler changes the app (lib/handlers.mjs).
   // (install_marketplace_module, the direct tool on older versions, always counts.)
   if (tool === "execute_handler" && !handlerWrites(input.name, project.studioProVersion)) return null;
-  const touched = pagesChanged(event.tool_name, input);
-  if (touched.unclear) return { decision: "deny", reason: `BLOCKED: this script changes a page, but which page can't be told from it: ${touched.unclear}. The suite keeps each page before a write and compares it after, so nothing was sent. Give each page a command of its own with its name spelled out, (update Pages$Page Module.Page ...) or (delete-document Pages$Page Module.Page); a let goes inside the update.` };
   const session = event.session_id || "none";
 
   let answered = false;
@@ -127,6 +125,8 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   };
 
   async function main() {
+    const touched = pagesChanged(event.tool_name, input);
+    if (touched.unclear) { decide("deny", `BLOCKED: this script changes a page, but which page can't be told from it: ${touched.unclear}. The suite keeps each page before a write and compares it after, so nothing was sent. Give each page a command of its own with its name spelled out, (update Pages$Page Module.Page ...) or (delete-document Pages$Page Module.Page); a let goes inside the update.`); return; }
     const notes = [];
     const lockPid = lockOwner(project.checkoutDir, project.mpr);
     // Josh's yes to writing while the server can't be asked belongs to this session and this Studio Pro, and he can end it: asked every time

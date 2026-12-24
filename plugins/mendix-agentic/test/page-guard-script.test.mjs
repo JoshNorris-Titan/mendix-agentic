@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pageWrites } from "../lib/lisp.mjs";
-import { actionLisp, applyPatches, revertPlan, stable, widgetIds } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
+import { applyPatches, stable } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
 import { compareFacts, extractFacts } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,41 +43,12 @@ test("pageWrites: every page a script updates or deletes, and nothing for a scri
   ]) assert.equal(p(script), want, script);
 });
 
-test("the put-back of an action that calls a nanoflow: patches without it, then a script by the widget's id", async () => {
-  const was = page();
-  // the action changed: nothing to patch, one action to set
-  const other = page(); btn(other).action = MF;
-  const one = revertPlan(was, other);
-  assert.deepEqual([one.patches.ops, one.sets.map((s) => [s.widget, s.key]), one.byHand], [[], [["btnNano", "action"]], 0]);
-  // the button gone and a title changed: the patches bring it back doing nothing, then its action is set
-  const gone = page(); widgets(gone).splice(widgets(gone).findIndex((w) => w.name === "btnNano"), 1); gone.title.translations[0][1] = "Other";
-  const first = revertPlan(was, gone);
-  assert.ok(first.later && first.patches.ops.length === 2 && !/CallNanoflow/.test(JSON.stringify(first.patches.ops)));
-  const between = applyPatches(gone, first.patches.ops), second = revertPlan(was, between);
-  assert.deepEqual([second.patches.ops.length, second.sets.length], [0, 1]);
-  btn(between).action = second.sets[0].action; assert.equal(stable(between), stable(was));
-  assert.deepEqual(revertPlan(was, was), { later: 0, patches: { root: false, ops: [] }, sets: [], byHand: 0 });
-  // a whole widget put back takes the action it has now along: that owes the script too
-  const kind = page(); btn(kind).extra = 1; assert.ok(revertPlan(was, kind).later);
-  // one inside a widget's own settings can't be reached: said, not looped on
-  const img = (p) => { let r; JSON.stringify(p, (k, v) => { if (v?.name === "image8") r = v; return v; }); return r; };
-  const a = page(), b = page(); img(a).object.onClick = btn(a).action; img(b).object.onClick = MF;
-  assert.deepEqual([revertPlan(a, b).byHand, revertPlan(a, b).patches.ops.length], [1, 0]);
-
-  assert.equal(actionLisp(btn(was).action), `(CallNanoflowClientAction :nanoflow "MyFirstModule.ZZ_NACT" :parameterMappings ((NanoflowParameterMapping :parameter "MyFirstModule.ZZ_NACT.Input" :expression "'there'")) :disabledDuringExecution true :progressBar "None")`);
-  assert.throws(() => actionLisp({ ...btn(was).action, confirmationInfo: { $Type: "Pages$ConfirmationInfo" } }), /confirmationInfo/);
-  // a widget deeper than one read goes: found from the stub
-  const asked = [], client = { script: async (s) => { asked.push(s); return [s.includes('(id "s1")') ? { v: { $id: "b1", name: "btnNano" } } : { v: { $id: "p", kids: [{ $id: "s1", $stub: true }] } }]; } };
-  assert.deepEqual(await widgetIds({ script: async (s) => [JSON.stringify(await client.script(s))] }, "M.P", ["btnNano"], (t) => JSON.parse(t).map((x) => ({ value: x.v }))), { btnNano: "b1" });
-  assert.equal(asked.length, 2);
-});
-
 test("who may open a page is compared", () => {
   const now = page(); now.allowedRoles = ["MyFirstModule.Other"];
   assert.match(compareFacts(extractFacts(page()), extractFacts(now)).map((f) => `${f.kind} ${f.text}`).join(), /VISIBILITY \(page\).*MyFirstModule\.Other/);
 });
 
-// A workspace whose Studio Pro is a stand-in here: pages held in memory, ids read by script.
+// A workspace whose Studio Pro is a stand-in here: pages held in memory.
 async function world() {
   const box = fs.mkdtempSync(path.join(os.tmpdir(), "mx-pgs-")), ws = path.join(box, "ws"), app = path.join(ws, "app"), git = (...a) => execFileSync("git", a, { stdio: "ignore" });
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
@@ -93,7 +64,7 @@ async function world() {
         calls.push(m.params.name);
         const p = pages[`${a.moduleName}.${a.pageName}`];
         result = { content: [{ type: "text", text: m.params.name === "pg_read_page" ? (p ? JSON.stringify(p) : `Page '${a.pageName}' not found`)
-          : `('(read-result (Pages$Page M.P) (Page (id "aa3d") "P" ((ActionButton (id "04e3") "btnNano")))) (stored-element-shapes ((signature Pages$Page (name widgets)) (signature Pages$ActionButton (name))))')` }] };
+          : "()" }] };
       }
       res.setHeader("content-type", "application/json"); res.end(m.id ? JSON.stringify({ jsonrpc: "2.0", id: m.id, result }) : "");
     });
@@ -127,11 +98,10 @@ test("a script that changes pages: each kept before, compared after, put back; a
       const said = (await w.hook("after-page-write.mjs", "lisp_run_script", { script }, "t1", ev)).additionalContext;
       assert.match(said, /Page check on M\.P[\s\S]*ACTION: btnNano[\s\S]*ZZ_NACT[\s\S]*ACT_Other[\s\S]*Page check on M\.Q[\s\S]*LOST/);
     }
-    const back = await w.node([guard, "revert", w.records("M.P")[0]]);
-    assert.match(back.out, /lisp_run_script/, back.err);
-    assert.equal(JSON.parse(back.out.trim().split("\n").at(-1)).script, `(update Pages$Page M.P (set (id "04e3") :action ${actionLisp(btn(page()).action)}))`);
-    const backQ = await w.node([guard, "revert", w.records("M.Q")[0]]);
-    assert.match(backQ.out, /run this revert once more/); assert.equal(JSON.parse(backQ.out.trim().split("\n").at(-1)).patches[0].op, "add");
+    for (const [n, op] of [["M.P", "replace"], ["M.Q", "add"]]) {
+      const back = await w.node([guard, "revert", w.records(n)[0]]), { patches } = JSON.parse(back.out.trim().split("\n").at(-1));
+      assert.deepEqual(patches.map((o) => o.op), [op], back.err); assert.equal(stable(applyPatches(w.pages[n], patches)), stable(page()));
+    }
     w.pages["M.P"] = page(); assert.match((await w.node([guard, "revert", w.records("M.P")[0]])).out, /already matches/);
 
     // a delete: the record stays, and says so
