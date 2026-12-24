@@ -1,0 +1,91 @@
+11.15.0 open 1 (96 s) lock {"SessionId":"cf1ad11c-944a-4212-8e87-e404a4e24b47","ProcessId":12632} mtime 2026-12-24T03:04:34.068Z
+  broken 1.4s after the open
+  broken +0.0s took 3.5s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +4.5s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +5.5s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +6.5s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +7.6s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +8.6s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +10.6s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +13.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +18.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +23.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +33.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +1.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +3.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +8.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +1.0s took 0.0s: No errors found.
+  put right +3.1s took 0.0s: No errors found.
+  put right +8.1s took 0.0s: No errors found.
+  lock {"SessionId":"cf1ad11c-944a-4212-8e87-e404a4e24b47","ProcessId":12632} mtime 2026-12-24T03:04:34.068Z
+11.15.0 open 2 (188 s) lock {"SessionId":"6440bdea-12b6-40f7-a14d-2fd30f5c7d02","ProcessId":1608} mtime 2026-12-24T03:08:24.364Z
+  before any change +0.2s took 0.1s: No errors found.
+  broken 1.2s after the open
+  broken +0.0s took 0.5s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +1.5s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +2.5s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +3.6s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +4.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +5.7s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +7.9s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +11.0s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +16.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +21.2s took 0.2s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +31.5s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +0.0s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +1.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +3.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +8.2s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +1.1s took 0.0s: No errors found.
+  put right +3.1s took 0.0s: No errors found.
+  put right +8.1s took 0.0s: No errors found.
+  lock {"SessionId":"6440bdea-12b6-40f7-a14d-2fd30f5c7d02","ProcessId":1608} mtime 2026-12-24T03:08:24.364Z
+11.15.0 open 3 (124 s) lock {"SessionId":"ba95203b-8aef-4b9b-8140-a90648f9da72","ProcessId":12320} mtime 2026-12-24T03:13:06.455Z
+  broken 3.1s after the open
+  broken +0.0s took 0.4s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +1.4s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +2.5s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +3.6s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +4.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +5.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +7.7s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +10.8s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +15.9s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +21.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +31.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 1 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +1.1s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +3.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +8.2s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +1.1s took 0.1s: No errors found.
+  put right +3.2s took 0.0s: No errors found.
+  put right +8.2s took 0.0s: No errors found.
+  lock {"SessionId":"ba95203b-8aef-4b9b-8140-a90648f9da72","ProcessId":12320} mtime 2026-12-24T03:13:06.455Z
+11.15.0 open 4 (118 s) lock {"SessionId":"a821cf8f-21a7-47fa-959c-3f0a0ff883c1","ProcessId":5832} mtime 2026-12-24T03:16:37.701Z
+  before any change +0.2s took 0.1s: No errors found.
+  broken 0.5s after the open
+  broken +0.0s took 0.1s: No errors found.
+  broken +1.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +2.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +3.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +4.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +5.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +7.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +10.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +15.2s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +20.3s took 0.1s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken +30.4s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +1.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +3.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  broken again +8.1s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +0.0s took 0.0s: Listing problems 1-1 (out of 1). Check ID: 3 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End e
+  put right +1.1s took 0.1s: No errors found.
+  put right +3.2s took 0.0s: No errors found.
+  put right +8.2s took 0.0s: No errors found.
+  lock {"SessionId":"a821cf8f-21a7-47fa-959c-3f0a0ff883c1","ProcessId":5832} mtime 2026-12-24T03:16:37.701Z
+checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite

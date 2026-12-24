@@ -100,6 +100,12 @@ export function parseVersion(v) {
 // Exactly "X.Y.Z": the only form a project records as its "suite".
 export const isStrictVersion = (v) => typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v);
 
+// The release an installed version is. A plugin another one depends on (the suite, once the starter is installed too) is picked by
+// its release tag, and Claude Code records it with that commit's first 12 characters: 3.5.0-c8a6225ef04e is 3.5.0 (its docs,
+// plugins/dependencies, "Confirm the resolved version"; SPB-274). Only that exact form is taken off: a pre-release (3.5.0-beta.1)
+// stays as it is, so it never passes for the release or gets recorded as one. Anything else comes back unchanged.
+export const plainVersion = (v) => (typeof v === "string" ? v.replace(/^(\d+\.\d+\.\d+)-[0-9a-f]{12}$/, "$1") : v);
+
 // < 0, 0 or > 0 as a is older, the same as, or newer than b; NaN when either isn't a version, so
 // every comparison with it (> 0, <= 0, === 0) is false.
 export function compareVersions(a, b) {
@@ -152,17 +158,18 @@ function git(args, timeout = 30000) {
   return r.stdout;
 }
 
-// The newest release: { version, tag }. Throws when the repository can't be reached.
-export function newestRelease({ url = repoUrl(), timeout } = {}) {
+// The newest release of the suite (or of another plugin in its repository): { version, tag }. Throws when the repository can't be reached.
+export function newestRelease({ url = repoUrl(), timeout, plugin = SUITE } = {}) {
+  const prefix = `${plugin}--v`;
   if (!url) throw new Error("the plugin names no repository");
-  const versions = git(["ls-remote", "--tags", "--refs", url, `refs/tags/${TAG_PREFIX}*`], timeout)
+  const versions = git(["ls-remote", "--tags", "--refs", url, `refs/tags/${prefix}*`], timeout)
     .split("\n")
-    .map((line) => (line.trim().match(new RegExp(`refs/tags/${TAG_PREFIX}(\\d+\\.\\d+\\.\\d+)$`)) || [])[1])
+    .map((line) => (line.trim().match(new RegExp(`refs/tags/${prefix}(\\d+\\.\\d+\\.\\d+)$`)) || [])[1])
     .filter(Boolean)
     .sort(compareVersions);
-  if (!versions.length) throw new Error(`no ${TAG_PREFIX}* tags in ${url}`);
+  if (!versions.length) throw new Error(`no ${prefix}* tags in ${url}`);
   const version = versions[versions.length - 1];
-  return { version, tag: `${TAG_PREFIX}${version}` };
+  return { version, tag: `${prefix}${version}` };
 }
 
 // How a project declares the suite's marketplace: its source object, or null when it doesn't.

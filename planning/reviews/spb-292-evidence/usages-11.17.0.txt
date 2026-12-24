@@ -1,0 +1,11 @@
+Studio Pro 11.17.0, opened in 49 s
+$ convert-flow MyFirstModule.SUB_Order_Target nanoflow, which ACT_Order_Caller calls (exit 3, 55 s)
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Order_Target'
+right-clicked the App Explorer row 'SUB_Order_Target' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.SUB_Order_Target
+usages warning 'Warning': There is one place where microflow SUB_Order_Target is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: (Studio Pro showed no list; open Find Results in Studio Pro)
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+every flow is as before: true
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
