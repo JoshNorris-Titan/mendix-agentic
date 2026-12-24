@@ -19,3 +19,28 @@ Only one thing drives windows at a time: `node C:/Users/josh52/AppData/Local/Tem
 Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 
 ## Log
+- 22:25: SPB-262 criteria 1 to 3 merged (one review, 0 high; fixes checked). 4 and 5 left; remove the 'to be checked' note on prove-hands-off once 278 is in.
+- 296 and 274 built, one review (0 high, 3 medium), fixes under way. Decision: commits, pushes and Portal changes are refused through Monitor (it stops a command at its limit).
+- First no-screen runs: 11.18.0 33 pass 11 fail (258's builder has it), 11.16.0 46 pass 4 fail (writes time out).
+- SPB-298 (another session) may touch guard-portal: look before merging 296.
+- 23:15: SPB-296 and SPB-274 merged. Two reviews (0 high both), then a last round checked by the main session, which found and closed one gap of its own (a printed
+  sp-commit launch piped into a shell). To close them: only the release. Still for Josh: `install.ps1` on the studio boxes gets the opener that reads a suffixed version.
+- First no-screen runs: 11.17.1 49 pass 2 fail (both timeouts on a loaded box: run again when quiet), 11.13.0 45 pass 1 fail (microflows/steps: real-looking).
+
+## Changelog fragments (one release at the end)
+
+**What a project gets**
+- **The shell checks also cover the Monitor tool (SPB-296).** A command Claude runs through Monitor gets the same answer as through Bash, or a stricter one. Version-control
+  steps, `git commit` and `git push`, the run's own commit, conversions, Portal changes and `mx` commands not known to only read are refused there, because Monitor's
+  time limit could cut them off half way; they run with Bash. Watching a file, a job or a WebSocket works as before.
+- **Watching a plan is allowed (SPB-296).** A `while` or `until` loop that only reads a plan passes, from Bash too. Reading Studio Pro's commit scripts is no longer refused.
+- **An app with the starter upgrades cleanly (SPB-274).** `3.5.0-c8a6225ef04e` is read as 3.5.0. A starter left behind is moved too, also when the suite is current. When it can't
+  be checked or didn't move, the upgrade says so and ends in `REFUSED`. A pre-release of the newest release is moved to the release, and session start says so. A plugin
+  newer than its newest release is left alone, never moved back.
+
+**What a project must do**
+- Nothing, unless the app has the starter: the upgrade to this release still runs the old script, so it answers `REFUSED: ... installed at <version>-<letters and digits>` one last
+  time, though the suite has moved. Run `/reload-plugins`, then the upgrade once more.
+
+## Follow-ups to file
+- screen-demo's "OLD LIBRARY" warning ignores suffixed version folders. Session start doesn't say when only the starter is behind.

@@ -9,8 +9,8 @@ _297 tickets, 23 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 8 |
-| in-progress | 12 |
+| backlog | 6 |
+| in-progress | 13 |
 | blocked | 3 |
 | done | 235 |
 | cancelled | 39 |
@@ -31,6 +31,7 @@ _297 tickets, 23 open._
 | [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | in-progress | P2 | S |
 | [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | in-progress | P2 | M |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
+| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 
 ## Blocked
 
@@ -183,7 +184,7 @@ _backlog · 14/20 done_
 | [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | done | P3 | S |
 | [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | done | P3 | S |
 | [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | done | P3 | S |
-| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | backlog | P1 | M |
+| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 
 ### No epic
 

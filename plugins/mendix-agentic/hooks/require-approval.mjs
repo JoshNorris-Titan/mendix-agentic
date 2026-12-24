@@ -60,7 +60,7 @@ const APPROVAL = /\*\*plan\*\* approved \S+ on the review page\s*·\s*sha256/;
 const WORDING = /\*\*plan\*\* approved \S+ on the review page/;
 const HEADING = "## Approvals";
 const FILE_EDITS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
-const SHELLS = new Set(["Bash", "PowerShell"]);
+const SHELLS = new Set(["Bash", "PowerShell", "Monitor"]); // Monitor runs its command in Git Bash (SPB-296)
 const plansDir = path.join(here, "work", "plans");
 // A path as Windows opens it: no \\?\ or \\.\ prefix, no NTFS stream (T-1.md::$DATA), no trailing dots or spaces on
 // a part (T-1.md. is T-1.md), Git Bash's /c/ as C:/, made absolute against the workspace.
@@ -123,13 +123,14 @@ function cdIntoPlans(cmd, shell) {
 // double quotes only for grep's pattern), an unquoted Bash glob (* ? [) except in a line of cat/grep/ls/head/tail/wc/
 // nl/cut, a comment (#), a subshell or block, a background &, a redirect to a file, a PowerShell splat (@args) or
 // typographic quote or dash. It reads text, so it is a guard against slips, not a sandbox.
-const READERS = /^(cat|ls|dir|head|tail|grep|rg|find|wc|stat|diff|type|less|echo|pwd|cd|sed|git|nl|cut|sort|test|\[|true|printf|gc|Get-Content|Get-ChildItem|Select-String|Select-Object|Measure-Object|Test-Path|Set-Location|Write-Output)$/i;
+const READERS = /^(cat|ls|dir|head|tail|grep|rg|find|wc|stat|diff|type|less|echo|pwd|cd|sed|git|nl|cut|sort|test|\[|true|false|:|exit|sleep|break|continue|inotifywait|printf|gc|Get-Content|Get-ChildItem|Select-String|Select-Object|Measure-Object|Test-Path|Set-Location|Write-Output)$/i;
 const WRITING_OPTS = {
   find: /^-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$/i,
   rg: /^--pr/i, // --pre and --pre-glob, abbreviated or not
   git: /^(--ou|-o)/i, // --output (and any abbreviation), -o
   less: /^-/, // -o/--log-file write a file; any option counts
   printf: /^-v$|%n/,
+  inotifywait: /^-[a-z]*[od]|^--[od]/i, // -o/--outfile, and -d/--daemon, which needs it
 };
 // redirects that write no file: 2>&1, >&2, 2>/dev/null, 2>$null, >NUL (each a whole word)
 const HARMLESS_REDIRECT = /(^|\s)(\d?>&\d|\d?>\s*(\/dev\/null|\$null|NUL))(?=$|[\s;&|])/gi;
@@ -141,7 +142,7 @@ function simpleCommands(cmd, shell) {
   // PowerShell takes typographic quotes as quotes and dashes as "-"; this split doesn't, so they make it unsure
   if (!bash && /[\u2013-\u2015\u2018-\u201E]/.test(cmd)) return null;
   const s = cmd.replace(HARMLESS_REDIRECT, "$1 ");
-  const fresh = () => Object.assign([], { glob: false, esc: false });
+  const fresh = () => Object.assign([], { glob: false, esc: false, quoted: new Set() });
   const out = [fresh()];
   let word = null, q = null;
   const cur = () => out[out.length - 1];
@@ -158,7 +159,7 @@ function simpleCommands(cmd, shell) {
     }
     if (c === "\\" && bash) return null;
     if (q) { if (c === q) q = null; else word += c; continue; }
-    if (c === "'" || c === '"') { q = c; word ??= ""; continue; }
+    if (c === "'" || c === '"') { q = c; word ??= ""; cur().quoted.add(cur().length); continue; }
     // a comment: what follows it on the line isn't read by the shell, and could hold a quote this split would follow
     if (c === "#" && word === null) return null;
     if (/[(){}<>]/.test(c)) return null;
@@ -181,6 +182,8 @@ function simpleCommands(cmd, shell) {
 // readers whose options can't write or run anything, so a Bash glob in their arguments (one that could expand to a
 // file named like an option) is safe: only when every command in the line is one of these
 const GLOB_OK = /^(cat|grep|ls|head|tail|wc|nl|cut)$/;
+// what a watch loop has beside them: these read no file and take no option
+const LOOP_ONLY = /^(sleep|true|false|:|break|continue|exit)$/;
 // a sed script that only prints: commands like 1,200p, $p, /re/p or /a/,/b/p, joined by ;
 const SED_ADDR = String.raw`(\d+|\$|/([^/\\\n]|\\[^\n])*/)`;
 const SED_PRINT = new RegExp(String.raw`^${SED_ADDR}(,${SED_ADDR})?p(;${SED_ADDR}(,${SED_ADDR})?p)*$`);
@@ -205,10 +208,20 @@ function reads(words) {
   if (n === "sort") return args.filter((a) => a.startsWith("-")).every((o) => /^(-[bdfghiMnrRsuVz]+|-k\S+|-t.)$/.test(o));
   return true;
 }
+// A watch that polls (while/until ... do ... done, if ... then ... fi; SPB-296) is its simple commands and nothing more, since nothing in
+// it is expanded: so the words that only shape it are taken off the front, and what is left must read. Bash only, and unquoted
+// (a quoted "do" is a program's name). No `for`: it is of use only with a variable.
+const SHAPE = /^(while|until|do|done|if|then|elif|else|fi|!)$/;
+function unshaped(words) {
+  let i = 0;
+  while (i < words.length && SHAPE.test(words[i]) && !words.quoted.has(i)) i++;
+  return i ? Object.assign(words.slice(i), { glob: words.glob, esc: words.esc }) : words;
+}
 const onlyReads = (cmd, shell) => {
-  const c = simpleCommands(cmd, shell);
+  let c = simpleCommands(cmd, shell);
+  if (c && shell !== "PowerShell") c = c.map(unshaped).filter((w) => w.length);
   if (!c || !c.length || !c.every(reads)) return false;
-  return !c.some((w) => w.glob) || c.every((w) => GLOB_OK.test(w[0]));
+  return !c.some((w) => w.glob) || c.every((w) => GLOB_OK.test(w[0]) || LOOP_ONLY.test(w[0]));
 };
 
 // Phase A's own setup of a new plan (solution-architect): mkdir of the plans folder, and a copy of the suite's plan template to
@@ -306,7 +319,7 @@ process.stdin.on("end", () => {
   const quoting = FILE_EDITS.has(tool) && !isPlanFile(args.file_path ?? args.notebook_path);
   if (said.some((t) => APPROVAL.test(t)) || (!quoting && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Josh presses Approve");
   if (touchesApprovals(tool, args, call.cwd)) {
-    block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text)");
+    block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text; to watch one: tail -f <plan> | grep --line-buffered <text>, or a while/until loop of plain reads and sleep, with no variables)");
   }
   if (!run) process.exit(0);
   const gate = gateFor(tool, args);

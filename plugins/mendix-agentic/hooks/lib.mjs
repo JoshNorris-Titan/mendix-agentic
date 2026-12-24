@@ -12,6 +12,10 @@ import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
+// The tools that run a shell command (SPB-296), its text in tool_input.command. Monitor runs it in Git Bash, in the background, and
+// takes a WebSocket (ws) in its place (its own schema, Claude Code 2.1.357). hooks.json's shell matchers name the same three, and so
+// does require-approval.mjs, which loads nothing from here.
+export const SHELL_TOOLS = new Set(["Bash", "PowerShell", "Monitor"]);
 
 // The suite's authoring scripts, for messages that tell Claude what to run.
 export const SCRIPTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "studio-pro-authoring", "scripts");

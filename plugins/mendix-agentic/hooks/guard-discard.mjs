@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell: git reset, checkout, restore, clean, stash and switch wait for Josh's yes
+// PreToolUse guard for Bash, PowerShell and Monitor: git reset, checkout, restore, clean, stash and switch wait for Josh's yes
 // (SPB-281). A ticket's model work stays uncommitted for days and one of these can throw it away. Claude Code's permission box
 // alone isn't enough: stray input once answered one (SPB-280).
 //   * The command is refused and shown to him, with the folder. The same command, unchanged, goes through once when all he sent
@@ -16,7 +16,7 @@ const cmd = String(event?.tool_input?.command ?? "");
 const bare = cmd.replace(/[\\`^]\r?\n|\$(?=["'])|["'`^\\]/g, "");
 if (!/git/i.test(bare) || !/reset|checkout|restore|clean|stash|switch/i.test(bare)) process.exit(0);
 const { discards } = await import("./git-discard.mjs");
-const powershell = event.tool_name === "PowerShell";
+const powershell = event.tool_name === "PowerShell", monitor = event.tool_name === "Monitor";   // Monitor runs its command in Git Bash, always in the background
 if (!discards(cmd, powershell)) process.exit(0);
 
 const { projectDir, readEvent, reply } = await import("./lib.mjs");
@@ -29,7 +29,7 @@ if (process.env.MENDIX_AUTONOMOUS_RUN) deny(`${WHAT}, and a hands-off run never 
 if (event.agent_id) deny(`${WHAT}, and a subagent never runs one. Nothing was run. Report it to the main session, where Josh can say yes.`);
 if (!typedIn()) deny(`${WHAT}, and this session was started by a program, so Josh can't say yes in it. Nothing was run.`);
 const folder = event.cwd || projectDir(event), session = event.session_id;
-const background = !!event.tool_input.run_in_background, open = !!event.tool_input.dangerouslyDisableSandbox;
+const background = monitor || !!event.tool_input.run_in_background, open = !!event.tool_input.dangerouslyDisableSandbox;
 const code = codeFor("git", event.tool_name, cmd, folder, background, open);
 let odd = "";   // why what he sent isn't a yes
 try {
@@ -44,7 +44,7 @@ const seen = cmd.replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, (c) => (c === "\n" || c
 const HEAD = 1400, TAIL = 600, left = seen.length - HEAD - TAIL;
 const short = left <= 200 ? seen : `${seen.slice(0, HEAD)}\n[... ${left} characters in the middle aren't shown here; the yes covers them too ...]\n${seen.slice(-TAIL)}`;
 const how = [background && "It runs in the background.", open && "It runs outside Claude Code's sandbox."].filter(Boolean).map((x) => `${x}\n`).join("");
-const what = `${powershell ? "PowerShell" : "Bash"} command:\n${short}\nFolder it starts in: ${folder}\n${how}It can throw away uncommitted work.`;
+const what = `${powershell ? "PowerShell" : monitor ? "Bash (Monitor)" : "Bash"} command:\n${short}\nFolder it starts in: ${folder}\n${how}It can throw away uncommitted work.`;
 // not lib.mjs's reply(): waiting for a yes isn't a refusal to log
 process.stdout.write(JSON.stringify({ systemMessage: `${odd}${what}\nSay yes to go ahead.`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
   permissionDecisionReason: `WAITING FOR JOSH: nothing was run. Tell him what this command would throw away, ask for a yes in plain words, then end your turn. When he has said yes, run the same command again, unchanged; Claude Code may still show its own box after it. If he asks or says something else, answer that first and run it again to ask anew. Don't look for another way to do the same. (A branch change in the Mendix checkout goes through mendix-agentic:version-control instead. To only make a new branch, \`git switch -c <new>\` needs no yes; \`git checkout -b\` does, because it ends an unfinished merge.)\n${odd}${what}` } }));

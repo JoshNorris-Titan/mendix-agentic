@@ -1,4 +1,4 @@
-// PreToolUse on Studio Pro write tools, and on Bash/PowerShell for the builder-scope part. One node process
+// PreToolUse on Studio Pro write tools, and on the shell tools (lib.mjs, SHELL_TOOLS) for the builder-scope part. One node process
 // runs the three pre-write parts in turn, each isolated:
 //
 // 1. builder-scope.mjs  inside a model-builder, a write outside its brief (or a shell call around it) is refused;
@@ -9,7 +9,7 @@
 // before-write failing is logged on stderr and the others go on. The other two are checks: when one fails or crashes the
 // call is refused, with nothing written, and never put to Josh as a question (SPB-282).
 import path from "node:path";
-import { readEvent, projectDir, answer, isModelWrite, unreadableSettings, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
+import { readEvent, projectDir, answer, isModelWrite, unreadableSettings, MCP_PREFIX, SCRIPTS, SHELL_TOOLS } from "./lib.mjs";
 
 const event = readEvent();
 const fail = (part, e) => process.stderr.write(`pre-write: ${part} failed (${String(e && e.message || e).split("\n")[0]})\n`);
@@ -37,7 +37,7 @@ try {
 }
 
 const tool = String(event.tool_name || "");
-if (tool === "Bash" || tool === "PowerShell") process.exit(0);
+if (SHELL_TOOLS.has(tool)) process.exit(0);
 // Studio Pro 11.17: a script whose commands only read (find, read, describe, check-errors) is no write
 if (tool === `${MCP_PREFIX}lisp_run_script` && !isModelWrite(tool, event.tool_input)) process.exit(0);
 

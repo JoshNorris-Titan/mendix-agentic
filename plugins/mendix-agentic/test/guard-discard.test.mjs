@@ -165,7 +165,7 @@ test("notes that can't be written: refused with a sentence, not a crash", () => 
 });
 
 test("hooks.json runs it for Bash and PowerShell and blocks when it fails; an ordinary command loads nothing", () => {
-  const h = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks.PreToolUse.find((g) => g.matcher === "^(Bash|PowerShell)$").hooks.find((x) => /guard-discard\.mjs/.test(x.command));
+  const h = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks.PreToolUse.find((g) => g.matcher === "^(Bash|PowerShell|Monitor)$").hooks.find((x) => /guard-discard\.mjs/.test(x.command));
   assert.equal(h.onFailure, "block");
   assert.deepEqual([...fs.readFileSync(path.join(HOOKS, "guard-discard.mjs"), "utf8").matchAll(/^import .*from "(.+)"/gm)].map((m) => m[1]), ["node:fs"]);
   assert.equal(guard("git status"), null); assert.equal(guard("npm run clean"), null);

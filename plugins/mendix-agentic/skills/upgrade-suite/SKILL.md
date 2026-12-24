@@ -26,7 +26,9 @@ says when a newer release is out; this is the one step that moves the project to
 
    It refreshes the `mendix-agentic` marketplace, updates this project's install of
    `mendix-agentic` (and `mendix-starter`, if the project has it), checks the install is now the
-   newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. Before
+   newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. (With the
+   starter installed, Claude Code lists the suite as `3.5.0-c8a6225ef04e`; that is 3.5.0, and 3.5.0 is what gets written. A starter
+   that is behind is moved also when the suite is already on the newest release.) Before
    that, whatever the install's source (a test copy loading the suite from a folder included), it moves
    `.claude/settings.json` onto the suite's git ask rules: `git reset`, `checkout`, `restore`, `clean`,
    `stash` and `switch`, each as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. (They are the second line behind Josh's yes for these commands.) It takes exactly those
@@ -50,9 +52,11 @@ says when a newer release is out; this is the one step that moves the project to
    set `"trustWorkspace": true` in its settings, or take the trust out of `~/.claude.json` by hand as the warning
    says; the upgrade does neither.
 
-A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
-changed, except the git ask rules when the line says they were changed (a test copy's refusal is then
-the expected outcome). The usual ones: the project loads the suite from a folder (a test copy, which follows the
+A `REFUSED:` line (exit 2, from `--check` too) says what did and didn't change. Before any update has run, it means nothing
+changed, except the git ask rules or the recorded version when the line says so (a test copy's refusal is then
+the expected outcome). When the suite has moved it says that first, then what is wrong with the starter: its newest release couldn't be
+read (the starter is then left as it is), or it didn't reach it; run the upgrade again. A plugin newer than its newest release is
+left alone, never moved back. The other usual ones: the project loads the suite from a folder (a test copy, which follows the
 repository and has nothing to upgrade), the suite isn't installed for this project, or GitHub
 couldn't be reached, or `.claude/mendix-project.json` isn't valid JSON (fix the file; nothing ran). Reading GitHub is slow from here: a run usually takes one to two minutes and
 can take several, so give it a long timeout and don't stop it early.
