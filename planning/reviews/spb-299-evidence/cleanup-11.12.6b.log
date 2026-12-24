@@ -1,0 +1,4 @@
+2026-12-24T21:35:39.736Z screen SPB-299 waiting for 11268 SPB-258c
+2026-12-24T22:13:52.137Z screen SPB-299 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s299/cleanup.mjs 11.12.6
+checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite
+2026-12-24T22:14:00.294Z screen SPB-299 end, exit 0
