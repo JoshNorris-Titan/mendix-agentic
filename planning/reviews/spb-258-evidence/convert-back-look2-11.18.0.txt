@@ -1,0 +1,85 @@
+20:24:41 Studio Pro 11.18.0 opened in 43 s
+20:24:45 ZZ_PV_Nano made over the connection
+20:26:11 
+##### convert-flow nanoflow: exit 0, 78 s
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_PV_Conv'
+right-clicked the App Explorer row 'ZZ_PV_Conv' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.ZZ_PV_Conv
+done
+read back: MyFirstModule.ZZ_PV_Conv is a new nanoflow (edbc72cc-1a73-48ce-b735-64c6090424a4); the microflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed
+20:26:25 
+##### MENU the nanoflow, straight after its convert: MyFirstModule.ZZ_PV_Conv (Microflows$Nanoflow, edbc72cc-1a73-48ce-b735-64c6090424a4)
+ROW 'ZZ_PV_Conv' id 'react-aria9082172261-:rr:-edbc72cc-1a73-48ce-b735-64c6090424a4' [0,126 270x30] by search +2.4s
+after the left click: row [0,126 270x30] selected=True +3.2s
+right-clicked +3.2s
+-- look 0 +3.3s; windows: '' Popup [135,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:18.031: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 1 +4.3s; windows: '' Popup [135,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:18.939: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 3 +6.3s; windows: '' Popup [135,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:20.956: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 6 +9.4s; windows: '' Popup [135,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:23.993: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+submenu '': Exception calling "Expand" with "0" argument(s): "Unrecognized error."
+end: row 'ZZ_PV_Conv' [0,126 270x30] selected=True; Test-DocStill:
+20:26:39 
+##### MENU a nanoflow that was always there: FeedbackModule.ACT_SubmitFeedback (Microflows$Nanoflow, 0eea6a51-e67c-48b4-9dc6-cfe694da300d)
+ROW 'ACT_SubmitFeedback' id 'react-aria9082172261-:rr:-0eea6a51-e67c-48b4-9dc6-cfe694da300d' [0,336 282x30] by search +2.4s
+after the left click: row [0,336 282x30] selected=True +3.2s
+right-clicked +3.2s
+-- look 0 +3.3s; windows: '' Popup [141,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 20:26:31.937: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 1 +4.3s; windows: '' Popup [141,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 20:26:32.847: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 3 +6.3s; windows: '' Popup [141,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 20:26:34.875: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 6 +9.3s; windows: '' Popup [141,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 20:26:37.864: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+end: row 'ACT_SubmitFeedback' [0,336 282x30] selected=True; Test-DocStill:
+20:26:52 
+##### MENU a nanoflow made over the connection: MyFirstModule.ZZ_PV_Nano (Microflows$Nanoflow, 3f28e0c9-de95-49b1-bb07-b26c1d79f186)
+ROW 'ZZ_PV_Nano' id 'react-aria9082172261-:rr:-3f28e0c9-de95-49b1-bb07-b26c1d79f186' [0,126 270x30] by search +2.3s
+after the left click: row [0,126 282x30] selected=True +3.1s
+right-clicked +3.1s
+-- look 0 +3.2s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:45.136: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 1 +4.2s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:46.037: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 3 +6.2s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:48.062: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 6 +9.3s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:51.116: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+end: row 'ZZ_PV_Nano' [0,126 282x30] selected=True; Test-DocStill:
+20:27:14 
+##### MENU with another program's window coming up while the menu is open: MyFirstModule.ZZ_PV_Nano (Microflows$Nanoflow, 3f28e0c9-de95-49b1-bb07-b26c1d79f186)
+ROW 'ZZ_PV_Nano' id 'react-aria9082172261-:rr:-3f28e0c9-de95-49b1-bb07-b26c1d79f186' [0,126 270x30] by search +2.4s
+after the left click: row [0,126 282x30] selected=True +3.1s
+right-clicked +3.2s
+-- look 0 +3.3s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:58.452: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 1 +4.2s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:26:59.335: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 3 +6.2s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:27:01.323: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+-- look 6 +9.3s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   19 items at 20:27:04.380: Ask agent in terminal | Open | Rename. | Duplicate | Move. | Delete | Copy | Add to Setup | Exclude from project | Export document to file. | Find usages | Show call hierarchy | Convert to microflow | Duplicate as microflow | Show history | Revert change (disabled) | Set to private | Maia Explain | Add file to Maia Chat
+another program's window is opened now 20:27:04.380
+-- steal 1 (front pid 13064, Studio Pro 16396) +11.5s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   0 items at 20:27:06.509: 
+-- steal 2 (front pid 13064, Studio Pro 16396) +13.5s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   0 items at 20:27:08.519: 
+-- steal 3 (front pid 13064, Studio Pro 16396) +15.6s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   0 items at 20:27:10.551: 
+-- steal 4 (front pid 13064, Studio Pro 16396) +17.6s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   0 items at 20:27:12.611: 
+end: row 'ZZ_PV_Nano' [0,126 282x30] selected=True; Test-DocStill:
+20:28:32 
+##### convert-flow microflow: exit 0, 78 s
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_PV_Conv'
+right-clicked the App Explorer row 'ZZ_PV_Conv' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to microflow' on MyFirstModule.ZZ_PV_Conv
+done
+read back: MyFirstModule.ZZ_PV_Conv is a new microflow (469ca57d-161e-4e45-80c9-0d109d6f5eeb); the nanoflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed
+20:28:39 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,24 @@
+20:23:55.938 front: 7216 'SPB-191, 192, 193 Gate 1: updates and a failure log - Google Chrome' Chrome_WidgetWin_1
+20:24:55.514 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:25:32.264 front: 16396 '' HwndWrapper[studiopro;;1fcfd523-e438-479f-be57-ba5daaa09045
+20:25:33.794 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:25:33.845 front: 16396 'Progress' HwndWrapper[studiopro;;dac14338-e3fb-4b16-8848-a959b0b64630
+20:25:33.892 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:25:33.940 front: 16396 'Progress' HwndWrapper[studiopro;;cbae88d9-82f2-4f9b-b67c-5a7223aec999
+20:25:33.987 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:26:17.302 front: 16396 '' HwndWrapper[studiopro;;70ae5a29-4ecc-4fc4-af9d-b5fbf32d0ef3
+20:26:24.645 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:26:31.266 front: 16396 '' HwndWrapper[studiopro;;05a7979d-a7fd-4416-ab71-ace74f4cf3f4
+20:26:38.101 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:26:44.405 front: 16396 '' HwndWrapper[studiopro;;1c12b39c-c5a0-43c0-96ff-73dc2e8eef59
+20:26:51.345 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:26:57.733 front: 16396 '' HwndWrapper[studiopro;;6b4ee956-1180-4c7a-b5bb-9973620fb140
+20:27:04.507 front: 13064 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe' ConsoleWindowClass
+20:27:04.618 front: 13064 'Windows PowerShell 5.1' ConsoleWindowClass
+20:27:04.719 front: 13064 'Administrator: Windows PowerShell 5.1' ConsoleWindowClass
+20:27:05.195 front: 13064 'Some other window' HwndWrapper[DefaultDomain;Pipeline Execution Thread;6258418
+20:27:12.706 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:27:53.252 front: 16396 '' HwndWrapper[studiopro;;ef19a5e4-b8e2-4636-b519-26d24da76dc4
+20:27:54.903 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
+20:27:54.950 front: 16396 'Progress' HwndWrapper[studiopro;;677b9fed-7cc3-445c-832b-97e523bb3bcd
+20:27:54.997 front: 16396 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;1f82b68f-08e6-449c-bf8d-95ffb0aca101
