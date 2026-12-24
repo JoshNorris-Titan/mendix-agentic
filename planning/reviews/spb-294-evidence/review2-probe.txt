@@ -1,0 +1,76 @@
+
+=== ffUntracked: exit 1 after 37 s
+OUT Here: HEAD went from 0f96a78971 to 466bec3333; this run's commit: none; its files still changed on disk: NewMicroflow.mxunit
+ERR REFUSED: Studio Pro said nothing. This run made no commit: HEAD went from 0f96a78971 to 466bec3333 with only commits that were here or on the server before. Still changed on disk, so not committed: NewMicroflow.mxunit. The server has 466bec3333. Studio Pro's windows couldn't be looked at, so one of the step's may be still open. Read git log and git status before anything else, and tell Josh
+GIT 466bec3 (HEAD -> main, origin/main, origin/HEAD) theirs | 0f96a78 one
+STATUS ## main...origin/main | ?? NewMicroflow.mxunit
+
+=== ffDetached: exit 1 after 35 s
+OUT Here: HEAD went from ed1c56aa78 to a84318b083, and isn't on main any more; this run's commit: none; its files still changed on disk: NewMicroflow.mxunit
+ERR REFUSED: Studio Pro said nothing. This run made no commit: HEAD went from ed1c56aa78 to a84318b083 with only commits that were here or on the server before. HEAD isn't on main any more (detached, or on another branch). Still changed on disk, so not committed: NewMicroflow.mxunit. The server has a84318b083. Studio Pro's windows couldn't be looked at, so one of the step's may be still open. Read git log and git status before anything else, and tell Josh
+GIT a84318b (HEAD, origin/main, origin/HEAD) theirs | ed1c56a (main) one
+STATUS ## HEAD (no branch) | ?? NewMicroflow.mxunit
+
+=== newFileLeft: exit 1 after 32 s
+OUT Here: HEAD went from d223f43faf to ca8b599aad; this run's commit: ca8b599aad; its files still changed on disk: NewMicroflow.mxunit
+ERR REFUSED: Studio Pro said nothing. A commit with this message IS committed locally (ca8b599aad). Still changed on disk, so not committed: NewMicroflow.mxunit. The server has ca8b599aad. Studio Pro's windows couldn't be looked at, so one of the step's may be still open. Read git log and git status before anything else, and tell Josh
+GIT ca8b599 (HEAD -> main, origin/main, origin/HEAD) T-1: mine | aea777a theirs | d223f43 one
+STATUS ## main...origin/main | ?? NewMicroflow.mxunit
+
+=== olderRebasedNotPushed: exit 1 after 31 s
+OUT Here: HEAD went from a8fa009dc4 to 45bd106417; this run's commit: none; its files still changed on disk: b.txt
+ERR REFUSED: Studio Pro said nothing. This run made no commit: HEAD went from a8fa009dc4 to 45bd106417 with only commits that were here or on the server before. Still changed on disk, so not committed: b.txt. The server doesn't have 45bd106417. Studio Pro's windows couldn't be looked at, so one of the step's may be still open. Read git log and git status before anything else, and tell Josh
+GIT 45bd106 (HEAD -> main) older | 0070bb0 (origin/main, origin/HEAD) theirs | 04c1062 one
+STATUS ## main...origin/main [ahead 1] |  M b.txt
+
+=== olderRebasedSaidPushed: exit 1 after 38 s
+OUT Here: HEAD went from f415e88d8a to 96cd09e4cc; this run's commit: none; its files still changed on disk: b.txt
+ERR REFUSED: Studio Pro's step ended with "combined by rebase and pushed (the server has it, though Studio Pro's own word for it was missed: Studio Pro: x)", but not all of it is so. This run made no commit: HEAD went from f415e88d8a to 96cd09e4cc with only commits that were here or on the server before. Still changed on disk, so not committed: b.txt. The server has 96cd09e4cc. Studio Pro's windows couldn't be looked at, so one of the step's may be still open. Read git log and git status before anything else, and tell Josh
+GIT 96cd09e (HEAD -> main, origin/main, origin/HEAD) older | b7e5a7e theirs | c50b4b8 one
+STATUS ## main...origin/main |  M b.txt
+
+=== notCombinedNoCommit: exit 1 after 12 s
+OUT Here: main is still at d986fde5d1; this run's commit: none; its files still changed on disk: b.txt
+ERR REFUSED: Studio Pro said it made the commit, but git shows none (main is still at d986fde5d1). It said: NOT-COMBINED: Studio Pro made the commit but couldn't update the app with the server's newer work, so nothing was combined or pushed. Nothing was committed: put right what stopped it, then run the commit again.
+GIT d986fde (HEAD -> main) one | eefac5f (origin/main, origin/HEAD) theirs
+STATUS ## main...origin/main [behind 1] |  M b.txt
+
+=== nothing: exit 1 after 12 s
+OUT Here: main is still at 7e829bb4c8; this run's commit: none; its files still changed on disk: b.txt
+ERR REFUSED: FAILED: Studio Pro said nothing. Nothing was committed: put right what stopped it, then run the commit again.
+GIT 63dda07 (origin/main, origin/HEAD) theirs | 7e829bb (HEAD -> main) one
+STATUS ## main...origin/main [behind 1] |  M b.txt
+
+=== pushedStuck: exit 1 after 25 s
+OUT Here: HEAD went from 5745d122d5 to 73ced2026c; this run's commit: 73ced2026c; its files still changed on disk: none
+ERR REFUSED: Studio Pro's step ended with "combined by rebase and pushed (the server has it, though Studio Pro's own word for it was missed: UNSAVED: Studio Pro has unsaved changes. Its Question window is still open in Studio Pro: press Cancel there)", but not all of it is so. Your changes ARE committed locally (73ced2026c): never commit them again. The server has 73ced2026c. Still open in Studio Pro: Question. Josh closes it before the next version-control step. Nothing is left to push
+GIT 73ced20 (HEAD -> main, origin/main, origin/HEAD) T-1: mine | e146401 theirs | 5745d12 one
+STATUS ## main...origin/main
+
+=== hang: exit 1 after 40 s
+OUT Here: HEAD went from 36135bd3a2 to f468da3a96; this run's commit: f468da3a96; its files still changed on disk: none
+ERR REFUSED: Studio Pro said nothing. Your changes ARE committed locally (f468da3a96): never commit them again. Whether it reached the server couldn't be told (it couldn't be asked). Studio Pro's windows couldn't be looked at, so one of the step's may be still open. When the server answers, run vc.mjs push, which says when there is nothing to push
+GIT f468da3 (HEAD -> main) T-1: mine | f938198 (origin/main, origin/HEAD) theirs | 36135bd one
+STATUS ## main...origin/main [ahead 1]
+
+=== pushLanded: exit 1 after 19 s
+OUT Here: HEAD is still 95ab3f0324 on main
+95ab3f0324 is level with the server, so it is pushed: never push it again. Studio Pro's step ended with: Studio Pro said nothing. Studio Pro's windows couldn't be looked at, so one may be still open: Josh closes it before the next version-control step.
+ERR GIT 95ab3f0 (HEAD -> main, origin/main) older | 84568d3 one
+STATUS ## main...origin/main
+
+=== pushFailed: exit 1 after 5 s
+OUT Here: HEAD is still b6128aa7f5 on main
+ERR REFUSED: FAILED: Studio Pro said nothing
+GIT b6128aa (HEAD -> main) older | 8d3920d (origin/main) one
+STATUS ## main...origin/main [ahead 1]
+
+=== pushStale: exit 0 after 1 s
+OUT nothing to push: the server already has 73ae39386a on main
+ERR GIT 73ae393 (HEAD -> main) older | 92e97df (origin/main) one
+STATUS ## main...origin/main [ahead 1]
+
+=== pullCommitFail: exit 1 after 15 s
+OUT ERR REFUSED: FAILED: UNSAVED: Studio Pro has unsaved changes. Nothing was committed and the pull didn't run. Save the app first: powershell -NoProfile -File "C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p2\t-pullCommitFail\plugin\skills\autonomous\scripts\save-app.ps1" -Mpr "C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p2\t-pullCommitFail\ws\main\App.mpr"
+GIT 35969cb (origin/main, origin/HEAD) theirs | f7ec3cf (HEAD -> main) one
+STATUS ## main...origin/main [behind 1] |  M b.txt
