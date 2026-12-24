@@ -118,3 +118,8 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 - **SPB-278 second fixes reported** (8a07b975, d63eb1f6): a Windows job object holds a run's programs; 11.12.6 passes (12.9 min); kill with a leftover Git Bash script, then `--restore`: script stopped, app and remote as found. Narrow third review of that commit running. After merging: `prove-version.mjs`'s `running` part once live.
 - **SPB-258 review 2:** 0 high, 4 medium (page settings the page read doesn't return aren't kept; a delete can go ahead with no copy kept; putting back undoes a later change silently, in the released suite too; restoring a deleted page not shown live), 5 low. Sent back for a last round; then I check and merge.
 - **SPB-278 review 3 (job code only):** 0 high, 2 medium (a git lock left by a killed run blocks putting the app back; from a non-elevated terminal Studio Pro is ended hard before its normal close), 4 low. Nothing ended that wasn't the run's and nothing left running in ten kill orders. Sent back for small fixes plus 11.17.0 hands-off and the `running` part live; then I check and merge.
+
+## 2026-12-24, about 09:10
+- **Whole suite on main with SPB-292 (0b507098): 1625 pass, 2 fail, 7 skipped** (127 minutes beside the agents' runs); planning tools 98 of 98. (1) Real: `convert-ui.ps1:46` compares a Studio Pro version, which `studio-pro-versions.test.mjs` forbids; fails alone too. Back with SPB-292's agent; its worktree stays until that is merged. (2) `nodeProcesses` timer test: load, passes alone.
+  Main with this failure is already on GitHub (the Stop hook pushes every turn); `release` hasn't moved, so no project gets it.
+  Lesson: have every agent run `studio-pro-versions.test.mjs` before reporting.
