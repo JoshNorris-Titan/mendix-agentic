@@ -189,13 +189,13 @@ export const microflows = {
     const said = Object.entries(small).map(([f, x]) => `${f}'s form: ${x.said}`).join(" | "), ret = forms.find((f) => small[f].ret), pos = forms.find((f) => small[f].pos);
     await check("returns", async () => { assert.ok(ret, said); return { said, facts: w.script ? {} : { returnType: ret === "11.15.0" ? "string" : "object" } }; });
     await check("places", async () => { assert.ok(pos, said); return { said, facts: w.script ? {} : { position: pos === "11.15.0" ? "xy" : "relativeMiddlePoint" } }; });
-    let form = ret && ret === pos ? ret : null;
+    let form = ret && ret === pos ? ret : null, canRange = true; // 11.13.0 takes 11.15.0's form and still can't set a range
     await check("range", async () => {
       if (!form) throw new NotRun(`no one form gives both the return type and the places: ${said}`);
       let u; // "it can't" is Studio Pro refusing the range itself, by its place in the flow; anything else is a fail
       try {
         u = await w.microflow({ name: "ZZ_Range", module: M, steps: [{ kind: "retrieve", entity: I, out: "L", range: { offset: 0, limit: 10 } }] }, form);
-      } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!(e instanceof Refused) || !/retrieveSource\/range'/i.test(e.message)) throw e; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
+      } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!(e instanceof Refused) || !/retrieveSource\/range'/i.test(e.message)) throw e; canRange = false; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
       const r = JSON.stringify(u.objectCollection.objects.find((o) => o.action)?.action.retrieveSource?.range ?? null);
       // taken without a word and not there is a fail, never "it can't": it may be this test's own mistake
       if (!/CustomRange/.test(r) || !/"10"/.test(r)) throw new Error(`accepted, but the range reads ${r}`);
@@ -208,7 +208,7 @@ export const microflows = {
         { kind: "var", name: "Counter", type: "Integer", value: "$Start" }, { kind: "var", name: "Label", type: "String", value: "'zz'" },
         { kind: "create", entity: I, out: "NewItem", commit: "No", items: { Name: "$Label", Qty: "$Counter" } }, { kind: "change", variable: "NewItem", entity: I, items: { Qty: "$Counter + 2" }, refresh: true },
         { kind: "commit", variable: "NewItem" }, { kind: "commit", variable: "Seed", events: false }, { kind: "create", entity: T, out: "NewTag", items: { Label: "'t'" } },
-        { kind: "retrieve", entity: I, xpath: "[Qty > 0]", out: "Items", ...(form !== "11.12.2" && { range: { offset: 0, limit: 10 } }), sort: [{ attribute: "Name" }, { attribute: "Qty", order: "Descending" }] },
+        { kind: "retrieve", entity: I, xpath: "[Qty > 0]", out: "Items", ...(canRange && { range: { offset: 0, limit: 10 } }), sort: [{ attribute: "Name" }, { attribute: "Qty", order: "Descending" }] },
         { kind: "retrieve", entity: I, out: "FirstItem", first: true }, { kind: "retrieve", from: "NewTag", association: `${M}.Tag_Item`, out: "TagItem" }, { kind: "count", list: "Items", out: "ItemCount" },
         { kind: "log", level: "Warning", node: "'ZZ'", text: "{1} items, counter {2}", args: ["toString($ItemCount)", "toString($Counter)"] },
         { kind: "call", microflow: `${M}.ZZ_Helper`, args: { Value: "$ItemCount" }, out: "Plus" }, { kind: "set", variable: "Counter", value: "$Plus" },
