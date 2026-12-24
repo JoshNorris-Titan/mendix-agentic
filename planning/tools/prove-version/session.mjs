@@ -76,7 +76,11 @@ export class Session {
     this.git("reset", "--hard", "-q"); this.git("clean", "-fdq"); this.git("checkout", "-q", "-B", base.branch, base.head); this.git("reset", "--hard", "-q", base.head); this.git("clean", "-fdq");
     for (const [dir, want] of [[this.dir, base.refs], [this.remote, base.remote]]) {
       const now = this.refs(dir);
-      for (const r of Object.keys(now)) if (!want[r]) gitOut(dir, ["update-ref", "-d", r]);
+      for (const r of Object.keys(now)) if (!want[r]) {
+        gitOut(dir, ["update-ref", "-d", r]);
+        // a branch that was pushed also left what it follows in the repository's settings
+        if (r.startsWith("refs/heads/")) spawnSync("git", ["-C", dir, "config", "--remove-section", `branch.${r.slice(11)}`], { windowsHide: true });
+      }
       for (const [r, h] of Object.entries(want)) if (now[r] !== h) gitOut(dir, ["update-ref", r, h]);
     }
     this.git("fetch", "-q", "--prune", "origin");

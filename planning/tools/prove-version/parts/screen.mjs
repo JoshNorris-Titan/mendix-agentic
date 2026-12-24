@@ -11,22 +11,28 @@ const id = () => crypto.randomUUID(), UT = "UT_SUB_Number_Double_Doubles";
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
 const tail = (t, n = 3) => t.split("\n").filter(Boolean).slice(-n).join(" | ");
 
+// The app on its own ports, so one already running on this machine is never the one that answers, with the unit tests' remote
+// control on under a password made for this run (prove-hands-off.mjs sets its app up with this too).
+export async function runSettings(s) {
+  const port = s.port + 400, one = async () => { const u = (await s.model.list("Settings$ProjectSettings"))[0], st = await s.model.get(u.$ID); return [st, st.settingsParts.find((x) => x.$Type === "Settings$ConfigurationSettings").configurations.find((c) => c.name === "Default")]; };
+  const [st, conf] = await one(), pw = crypto.randomBytes(9).toString("hex"), set = (propertyName, value) => ({ type: "setProperty", unitId: st.$ID, targetId: conf.$ID, propertyName, value });
+  await s.model.ops(st.$ID, [set("runtimePortNumber", port), set("adminPortNumber", port + 100), set("applicationRootUrl", `http://localhost:${port}/`)]);
+  const consts = (await s.model.list("Constants$Constant")).map((u) => u.$QualifiedName);
+  for (const [n, value] of [["UnitTesting.RemoteApiEnabled", "true"], ["UnitTesting.RemoteApiPassword", pw]]) {
+    if (!consts.includes(n)) throw new Error(`the app has no constant ${n}: ${consts.join(", ")}`);
+    const [, c] = await one(), had = c.constantValues.find((x) => x.constant === n);
+    const el = { $ID: id(), $Type: "Settings$ConstantValue", constant: n, sharedOrPrivateValue: { $ID: id(), $Type: "Settings$SharedValue", value } };
+    if (had) await s.model.ops(st.$ID, [{ type: "setProperty", unitId: st.$ID, targetId: had.sharedOrPrivateValue.$ID, propertyName: "value", value }]);
+    else await s.model.ops(st.$ID, [{ type: "createElement", element: el }, { type: "insertElement", unitId: st.$ID, targetId: c.$ID, propertyName: "constantValues", index: 0, elementId: el.$ID }]);
+  }
+  return { port, pw };
+}
+
 export const running = {
   id: "running", title: "Running the app and its tests", screen: true,
   checks: { start: "Starts the app, and it answers", tests: "Runs the unit tests, and they pass", red: "With the tested flow broken, the same test fails", stop: "Stops the app", compile: "Compiles the app's Java over the connection" },
   async run({ s, w }, check) {
-    // its own ports, so an app already running on this machine is never the one that answers; the tests' remote control on
-    const port = s.port + 400, one = async () => { const u = (await s.model.list("Settings$ProjectSettings"))[0], st = await s.model.get(u.$ID); return [st, st.settingsParts.find((x) => x.$Type === "Settings$ConfigurationSettings").configurations.find((c) => c.name === "Default")]; };
-    const [st, conf] = await one(), pw = crypto.randomBytes(9).toString("hex"), set = (propertyName, value) => ({ type: "setProperty", unitId: st.$ID, targetId: conf.$ID, propertyName, value });
-    await s.model.ops(st.$ID, [set("runtimePortNumber", port), set("adminPortNumber", port + 100), set("applicationRootUrl", `http://localhost:${port}/`)]);
-    const consts = (await s.model.list("Constants$Constant")).map((u) => u.$QualifiedName);
-    for (const [n, value] of [["UnitTesting.RemoteApiEnabled", "true"], ["UnitTesting.RemoteApiPassword", pw]]) {
-      if (!consts.includes(n)) throw new Error(`the app has no constant ${n}: ${consts.join(", ")}`);
-      const [, c] = await one(), had = c.constantValues.find((x) => x.constant === n);
-      const el = { $ID: id(), $Type: "Settings$ConstantValue", constant: n, sharedOrPrivateValue: { $ID: id(), $Type: "Settings$SharedValue", value } };
-      if (had) await s.model.ops(st.$ID, [{ type: "setProperty", unitId: st.$ID, targetId: had.sharedOrPrivateValue.$ID, propertyName: "value", value }]);
-      else await s.model.ops(st.$ID, [{ type: "createElement", element: el }, { type: "insertElement", unitId: st.$ID, targetId: c.$ID, propertyName: "constantValues", index: 0, elementId: el.$ID }]);
-    }
+    const { port, pw } = await runSettings(s);
     const url = `http://localhost:${port}`, up = async () => { try { return (await fetch(`${url}/login.html`, { signal: AbortSignal.timeout(5000) })).status; } catch (e) { return e.cause?.code ?? e.message; } };
     const handler = s.names.includes("execute_handler");
     const start = (again) => handler ? s.node(path.join(AUTHOR, "app-run.mjs"), ["--mcp-port", String(s.port), "--wait", "unittests", ...(again ? ["--restart"] : [])], { timeout: 700 }) : s.ps(path.join(AUTO, "run-app.ps1"), ["-Action", "start", "-Port", String(port), "-TimeoutSec", "400"]);

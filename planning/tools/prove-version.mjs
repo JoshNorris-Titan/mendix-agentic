@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { count, explain, noticed, reset, runPart, save, settled, suggestRow } from "./prove-version/core.mjs";
 import { Session } from "./prove-version/session.mjs";
+import { baselineFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
@@ -40,23 +41,12 @@ const commit = execFileSync("git", ["-C", import.meta.dirname, "rev-parse", "--s
 const read = (f) => { try { return JSON.parse(fs.readFileSync(`${f}.json`, "utf8")); } catch { return null; } };
 let file = path.join(outDir, broke ? `${version}-broken-${broke.replace(/[^\w.-]/g, "_")}` : version);
 if (some && !broke && read(file) && read(file).commit !== commit) file += "-partial";   // never over a full result of another commit
-const stateFile = path.join(s.ws, "baseline.json");
-const stored = () => { try { return JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch { return null; } };
+const stateFile = baselineFile(s);
+takeTurn(s, stop);
 
-// one run a version: taken before anything is looked at, and only a file of a process that is gone is taken over
-const mine = path.join(s.ws, "running"), alive = (pid) => { try { return /"node\.exe"/i.test(execFileSync("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true })); } catch { return true; } };
-for (;;) {
-  try { fs.writeFileSync(mine, String(process.pid), { flag: "wx" }); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
-  const pid = fs.readFileSync(mine, "utf8"); if (!pid || alive(pid)) stop(`REFUSED: another run on ${version} is still going (process ${pid || "just starting"}; ${mine})`); fs.rmSync(mine, { force: true });
-}
-process.on("exit", () => fs.rmSync(mine, { force: true }));
-
-// The baseline is kept from before the first open until the app is back: a run that is killed leaves it, and the next one
-// starts by putting the app back, so a half-done part is never taken for the app's own content.
-const left = stored();
 // what an earlier run left in the run's own folder
 for (const n of fs.readdirSync(s.ws)) if (/^(mf-|stop-|other-|access-|suite$)/.test(n)) fs.rmSync(path.join(s.ws, n), { recursive: true, force: true });
-if (left) { try { s.close(); console.log(`put back after an earlier run: ${s.restore(left)}`); s.portBack(); fs.rmSync(stateFile); } catch (e) { stop(e.message); } }
+let left; try { left = putBackLeft(s); } catch (e) { stop(e.message); }
 if (restoreOnly) { console.log(left ? "done" : "nothing to put back"); process.exit(0); }
 let base; try { base = s.baseline(); } catch (e) { stop(e.message); }
 
