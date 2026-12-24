@@ -9,3 +9,5 @@
 - `old-lock` (before the fix) and `lock1` (after): `.git/index.lock` held on purpose (`lock.mjs`) so Studio Pro's first abort fails.
   Before: the rebase stays open, clash/clash fails. After: Abort Rebase pressed again, backed out, pass.
 - "Updating the app has failed" didn't come up in these runs; it is tested on its recorded words (`test/combine-short.test.mjs`).
+- `c1-at9` (2e69d1f8, after the review's fixes; counter at 9): both pass. Rebase complete closed without pushing (02:54:52), Push pressed at 02:55:02, pushed by 02:55:07. A late push, a push with no box, a newer push on top, a silent server
+  and the question during the combine or a push are tested on stand-in windows and a real git repository only (`test/combine-short.test.mjs`).
