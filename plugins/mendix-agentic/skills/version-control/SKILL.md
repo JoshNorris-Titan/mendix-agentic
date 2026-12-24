@@ -90,9 +90,11 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   - "The work is combined here ..., not pushed": Studio Pro closed its window without pushing (it does that while it
     cleans its git store) and pushing with its own Push wasn't safe or didn't work. Run `push`; if the server is ahead,
     `pull` first. Never commit again. When the second push works, the step simply succeeds and says so.
+    "Not pushed" is the server's own answer. When it couldn't be asked, the step says it couldn't tell: run `push` when
+    the server answers. If a step failed but the server has the work, it says committed and pushed: nothing to run.
   - "NOT-COMBINED": the commit is here; nothing was combined or pushed. Run `pull`, then `push`.
-  - "UNSAVED": Studio Pro asked to save changes first and was answered Cancel; nothing was committed (or pulled, or
-    pushed). Run the save command it gives, then the step again.
+  - "UNSAVED": Studio Pro asked to save changes first and was answered Cancel; the step (commit, combine, push or
+    pull) didn't go ahead, and what was already done is said. Run the save command it gives, then the step again.
   - An abort after a clash that failed on git's lock is pressed again, three times at most, before it says STILL OPEN.
 - **Only through `vc.mjs`.** Running Studio Pro's scripts (`sp-merge.ps1`, `sp-commit.ps1`) yourself is
   refused outside a hands-off run.

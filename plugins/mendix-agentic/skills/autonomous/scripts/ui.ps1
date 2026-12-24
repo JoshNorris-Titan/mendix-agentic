@@ -241,8 +241,10 @@ function Get-CommitWarningRefusal($p, $w) {
 function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
   $raw = try { "$(Get-Message $q)" } catch { '' }; $m = ($raw -replace '\s+', ' ').Trim()
   if ($m -notlike '*contain unsaved changes*') { return "Studio Pro asks a Question this can't answer: '$m'. It is still open in Studio Pro: answer it there first" }
-  # the documents only ("Microflow 'M.F'"): the window's own "Do not ask me again" can come with them
-  $docs = @([regex]::Matches(($m -replace '^.*\?\s*', ''), "\w[\w -]*? '[^']+'") | ForEach-Object { $_.Value }) -join ', '
+  # the documents: one a line after the question ("Microflow 'M.F'", "Navigation"), without the tick box's own words,
+  # which can come before or after them
+  $docs = ''
+  if (($raw -replace '_?Do not ask me again', ' ') -match '(?s)continue\?(.*)$') { $docs = @($Matches[1] -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
   $pressed = $false
   try { Press (Find-Button $q 'Cancel') 'the Question''s Cancel'; $pressed = $true } catch {}
   # a look that times out counts as still open; a window of the step opening after the Cancel is named too
@@ -252,8 +254,8 @@ function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
     $open = try { @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -in 'Question', 'Prepare commit', 'Commit', 'Pull' }) -join ', ' } catch { 'Question' }
     if ($open) { $calm = 0 } else { $calm++ }
   } until ($calm -ge 4 -or (Get-Date) -gt $until)
-  $named = if ($docs) { " in $docs" } else { '' }
-  if ($pressed -and -not $open) { return "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. It was answered Cancel, so the $what didn't start" }
+  $named = if ($docs) { " in $docs" } else { " (it said: '$m')" }
+  if ($pressed -and -not $open) { return "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. It was answered Cancel, so the $what didn't go ahead" }
   if (-not $open) { $open = 'Question' }
   "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. Its $open window is still open in Studio Pro: press Cancel there"
 }

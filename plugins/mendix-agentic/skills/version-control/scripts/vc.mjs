@@ -141,14 +141,35 @@ function announce(what, msg = null) {
 const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
 const behindBy = () => Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
 const HOW = { rebase: "REBASE (your work goes on top of the server's)", merge: "MERGE (both lines kept, joined by a merge commit)" };
+// What the server's branch has of a commit here, asked of the server: "has" (its tip, or under newer work), "lacks", or
+// "unknown" (it didn't answer, or its tip couldn't be fetched to look). Never said to be missing without its word.
+function serverSays(sha, branch) {
+  const said = tryGit("ls-remote", "origin", `refs/heads/${branch}`), tip = (said ?? "").split(/\s/)[0];
+  if (said == null || !sha) return { is: "unknown", tip };
+  if (!tip) return { is: "lacks", tip }; // it answered: no such branch there
+  if (tip === sha) return { is: "has", tip };
+  if (tryGit("cat-file", "-e", `${tip}^{commit}`) == null) tryGit("fetch", "-q", "origin");
+  if (tryGit("cat-file", "-e", `${tip}^{commit}`) == null) return { is: "unknown", tip };
+  try { git("merge-base", "--is-ancestor", sha, tip); return { is: "has", tip }; } catch (e) { return { is: e.status === 1 ? "lacks" : "unknown", tip }; }
+}
+const levelText = ({ is, tip }, sha) => is === "has" ? (tip === sha ? "level with the server" : `on the server, with newer work on top (server has ${tip.slice(0, 10)})`)
+  : is === "lacks" ? `NOT level with the server (server has ${tip.slice(0, 10) || "nothing"})` : "couldn't tell whether the server has it (it couldn't be asked)";
+const ASK_SERVER = "Whether it reached the server couldn't be told (it couldn't be asked): never commit it again; when the server answers, run vc.mjs push, which says when there is nothing to push";
+// A step failed, but the server has its commit: said as done, never "not pushed". Exit 1 while a window may still be open.
+function landedAnyway(sha, branch, s, failed) {
+  const note = tryGit("notes", "--ref=mx_metadata", "show", sha) ?? "";
+  console.log(`${sha.slice(0, 10)} on ${branch} is ${levelText(s, sha)}, so it is committed and pushed: never commit or push it again. Studio Pro's step ended with: ${failed.replace(/^FAILED:\s*/, "").replace(/\. The work is combined here by .*$/s, "")}. Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  process.exit(/still open/i.test(failed) ? 1 : 0);
+}
 // after a combine: the server's branch should be this checkout's HEAD, with Studio Pro's note on it
 function checkPushed(what) {
   tryGit("fetch", "-q", "origin");
   const local = git("rev-parse", "HEAD");
-  const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const s = serverSays(local, branchNow());
   const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
-  console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${remote === local ? "level with the server" : `NOT level with the server (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
-  if (remote !== local) { console.log("the work is combined here, not pushed: never commit it again. Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push"); process.exit(1); }
+  console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${levelText(s, local)}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  if (s.is === "unknown") { console.log(ASK_SERVER); process.exit(1); }
+  if (s.is === "lacks") { console.log("the work is combined here, not pushed: never commit it again. Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push"); process.exit(1); }
 }
 // after a pull: everything the server had is here, the server's branch is where it was (a pull pushes nothing), and
 // HEAD carries Studio Pro's note
@@ -196,7 +217,7 @@ const clash = (failed, extra = "") => /CLASH:/.test(failed)
 function stillOpen(failed) {
   const p = (x) => tryGit("rev-parse", "--path-format=absolute", "--git-path", x);
   const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) ? "rebase" : tryGit("rev-parse", "-q", "--verify", "MERGE_HEAD") ? "merge" : null;
-  return open ? `${failed.replace(/^FAILED:\s*/, "")}. A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "Abort Rebase in the bar across its window, or the conflict window's Abort"}).` : null;
+  return open ? `${failed.replace(/^FAILED:\s*/, "")}.${saveFirst(failed) && `${saveFirst(failed)}.`} A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "Abort Rebase in the bar across its window, or the conflict window's Abort"}).` : null;
 }
 
 // every change on disk, which Studio Pro's Commit takes. -z: paths unquoted, NUL-separated; a rename's entry is
@@ -281,8 +302,16 @@ if (step === "commit") {
     const now = tryGit("rev-parse", "HEAD");
     // any move of HEAD means Studio Pro committed (a rebase may have rewritten what was here, so no ancestry test)
     const made = !!now && now !== before;
-    const kept = made ? ` Your changes ARE committed locally (${now.slice(0, 10)}) but not pushed: never commit them again.` : "";
-    const open = stillOpen(r.failed), clashed = clash(r.failed, kept);
+    const open = stillOpen(r.failed), says = made ? serverSays(now, branch0) : null;
+    // the server has it (a push that landed late, or without its word). Changes still on disk mean HEAD may have moved
+    // without this commit (an older commit rebased), so that isn't called done
+    const left = says?.is === "has" ? trackedChanges(checkout) : [];
+    if (says?.is === "has" && !open && !/CLASH:/.test(r.failed)) {
+      if (left && !left.length) landedAnyway(now, branch0, says, r.failed);
+      refuse(`${r.failed}. ${branch0} is now at ${now.slice(0, 10)} and the server has it, but ${left ? `${left.length} file(s) still show changes` : "git couldn't say what is still changed"}, so whether this commit was made is unsure: read git log before anything else`);
+    }
+    const kept = made ? ` Your changes ARE committed locally (${now.slice(0, 10)})${says.is === "lacks" ? " but not pushed" : ""}: never commit them again.` : "";
+    const clashed = clash(r.failed, kept);
     // nothing committed AND nothing (say, older unpushed commits) reached the server
     if (untouched({ before, after: now, open: !!open, clash: !!clashed, failed: r.failed }) && untouched({ before: serverBefore, after: serverNow() })) {
       acting = false;
@@ -290,7 +319,8 @@ if (step === "commit") {
     }
     // SPB-294: the commit is made and its combine never began, so the server is still ahead: a pull comes before the push
     if (made && !open && /\bNOT-COMBINED:/.test(r.failed)) refuse(`${r.failed}.${kept} Combine it with vc.mjs pull (which doesn't push), then send it with vc.mjs push`);
-    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push` : /didn't finish/.test(r.failed) ? `${r.failed}. No commit yet, but Studio Pro may still make it: a box in Studio Pro (a sign-in, say) holds it until someone answers. Never run the commit again; tell Josh, and check git log after he has dealt with Studio Pro` : `${r.failed}. Nothing was committed`));
+    if (made && !open && !clashed && says.is === "unknown") refuse(`${r.failed}.${kept} ${ASK_SERVER}.${saveFirst(r.failed)}`);
+    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept}${saveFirst(r.failed) && `${saveFirst(r.failed)}. Then:`} Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push` : /didn't finish/.test(r.failed) ? `${r.failed}. No commit yet, but Studio Pro may still make it: a box in Studio Pro (a sign-in, say) holds it until someone answers. Never run the commit again; tell Josh, and check git log after he has dealt with Studio Pro` : `${r.failed}. Nothing was committed.${saveFirst(r.failed)}`));
   }
   console.log(r);
   if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }
@@ -298,10 +328,10 @@ if (step === "commit") {
   // the window closing with no commit looks the same as Josh pressing Cancel in it, so his ask stays spent
   if (local === before) refuse("Studio Pro's Commit window closed but no commit was made (if Josh cancelled it, don't run it again unless he asks)");
   tryGit("fetch", "-q", "origin");
-  const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const says = serverSays(local, branchNow());
   const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
-  console.log(`committed ${local.slice(0, 10)} on ${branchNow()}; ${remote === local ? "pushed" : `NOT pushed (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
-  if (remote !== local) process.exit(1);
+  console.log(`committed ${local.slice(0, 10)} on ${branchNow()}; ${says.is === "has" ? "pushed" : says.is === "lacks" ? `NOT pushed (server has ${says.tip.slice(0, 10) || "nothing"})` : ASK_SERVER}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  if (says.is !== "has") process.exit(1);
 } else if (step === "push") {
   const n = ahead();
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
@@ -325,11 +355,13 @@ if (step === "commit") {
     giveBack(false, r.failed);
     refuse(`${SIGNED_OUT}: ${a.text}. ${a.note}`);
   }
+  // the push landed all the same: late, or without its word
+  const says = serverSays(git("rev-parse", "HEAD"), branch0);
+  if (r.failed && says.is === "has" && !stillOpen(r.failed)) landedAnyway(headBefore, branch0, says, r.failed);
   if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? `${r.failed}${saveFirst(r.failed) && `.${saveFirst(r.failed)}`}`); }
   console.log(r);
-  const remote = serverAt();
-  if (remote !== git("rev-parse", "HEAD")) giveBack();
-  if (remote !== git("rev-parse", "HEAD")) refuse(`Studio Pro said pushed, but the server's ${branchNow()} is ${remote.slice(0, 10) || "missing"}`);
+  if (says.is !== "has") giveBack();
+  if (says.is !== "has") refuse(`Studio Pro said pushed, but ${says.is === "lacks" ? `the server's ${branchNow()} is ${says.tip.slice(0, 10) || "missing"}` : "the server couldn't be asked whether it has it"}`);
   console.log(`pushed ${n} commit(s) on ${branchNow()}`);
 } else if (step === "pull") {
   // A pull never pushes (SPB-047). Uncommitted changes are committed here first, through Studio Pro's Commit locally,

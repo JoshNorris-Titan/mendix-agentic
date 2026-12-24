@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
 foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Get-CommitWarningRefusal', 'Get-QuestionRefusal', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
-foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Push-Combined', 'Push-Here', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Push-Combined', 'Push-Here', 'Server-State', 'End-Combined', 'Close-PushedBox', 'Main-Free', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
 
 $CT = @{ Button = 'Button' }
 $script:start = [datetime]'2026-12-23T12:00:00'; $script:now = $script:start
@@ -25,10 +25,12 @@ function Read-Uia($el, $prop, [string]$what = '') { $el.$prop }
 function Find-Button($d, [string]$name) { [pscustomobject]@{ Win = $d.Name; Btn = $name } }
 function Find-In($d, [string]$name, $type = $null) { Find-Button $d $name }
 function Get-Message($d) { if ($script:text.ContainsKey($d.Name)) { $script:text[$d.Name] } else { $words[$d.Name] } }
-function Get-Dialogs($p) {
+function Later {
   foreach ($l in @($script:later | Where-Object { $script:now -ge $_.At })) { & $l.Do }
   $script:later = @($script:later | Where-Object { $script:now -lt $_.At })
-  @($script:open | ForEach-Object { Win $_ })
+}
+function Get-Dialogs($p) {
+  Later; @($script:open | ForEach-Object { Win $_ })
 }
 function Wait-Dialog($p, [scriptblock]$match, [int]$seconds = 30) { $until = (Get-Date).AddSeconds($seconds); do { $d = Get-Dialogs $p | Where-Object $match | Select-Object -First 1; if ($d) { return $d }; Start-Sleep -Milliseconds 500 } until ((Get-Date) -gt $until); $null }
 function After([double]$s, [scriptblock]$do) { $script:later += [pscustomobject]@{ At = $script:now.AddSeconds($s); Do = $do } }
@@ -37,35 +39,45 @@ function Press($b, [string]$what = '') { $k = "$($b.Win):$($b.Btn)"; $script:pre
 function Test-NoDesktop($e) { $false }
 function Invoke-Menu($p, [string]$menu, [string]$item) {
   if ($script:now -lt $script:pushFrom) { throw "$menu > $item is disabled" }
-  $script:pushes++; $script:git.server = $script:git.head; $script:open += 'Information'
+  $script:pushes++; & $script:push
 }
 # the stand-in git: only the questions the code asks; server '' is a server that doesn't answer
 function G {
-  $global:LASTEXITCODE = 0
+  Later; $global:LASTEXITCODE = 0
   switch -Wildcard ("$args") {
     'rev-parse HEAD' { $script:git.head; break }
+    'rev-parse refs/heads/main' { $script:git.head; break }
+    'fetch -q origin' { $script:git.fetched = $true; break }
     'rev-parse --abbrev-ref HEAD' { $script:git.branch; break }
     'ls-remote origin refs/heads/*' { if ($script:git.server) { "$($script:git.server)`trefs/heads/main" }; break }
-    'merge-base --is-ancestor *' { if ($args[2] -ne $script:git.base) { $global:LASTEXITCODE = 1 }; break }
+    # theirs < mine < on-top-of-mine; someone-elses holds theirs only; those last two are known here once fetched;
+    # never-known can't be fetched
+    'merge-base --is-ancestor *' {
+      $global:LASTEXITCODE = if ("$args" -match 'never-known' -or ("$args" -match 'on-top-of-mine|someone-elses' -and -not $script:git.fetched)) { 128 }
+        elseif ("$($args[2])<$($args[3])" -in 'theirs<mine', 'mine<on-top-of-mine') { 0 } else { 1 }; break }
     'diff --name-only *' { 'mprcontents/1a/84/x.mxunit'; break }
     default { throw "the stand-in git wasn't told about: git $args" }
   }
 }
 function Combine-Open { [bool]$script:git.open }
-function Fail($m) { throw "FAILED: $m$script:FailNote" }
+# the real Fail, with only its exit made catchable: what it prints is what a case reports
+. ([scriptblock]::Create((((Fns 'sp-merge.ps1') | Where-Object Name -eq 'Fail').Extent.Text -replace 'exit 1', "throw 'EXIT 1'")))
+$script:FailThrows = $false
 # the bar across the main window while a combine is open: Abort-Again finds the rebase's button in it, Merge-Bar the merge's
-Add-Type 'public static class StandInAE { public static string ControlTypeProperty = "ControlType"; public static object FromHandle(object h) { return "main"; } }'
+Add-Type 'public static class StandInAE { public static string ControlTypeProperty = "ControlType"; public static object Main; public static object FromHandle(object h) { return Main; } }'
 $AE = [StandInAE]; $Desc = 'desc'
 function Cond($a, $b) { }
 function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First) { if ($script:git.open) { [pscustomobject]@{ Win = 'bar'; Btn = 'Abort Rebase'; Name = 'Abort Rebase' } | Where-Object $where } }
 function Merge-Bar { if ($script:git.open) { [pscustomobject]@{ Text = 'Merge'; Abort = [pscustomobject]@{ Win = 'bar'; Btn = 'Abort Merge' }; Commit = $null } } }
 $p = [pscustomobject]@{ MainWindowHandle = 1 }; $branch0 = 'main'; $out = @()
-# base: the server's commit the work was combined on; server: what it has when asked
-function Case([string]$name, [string[]]$open, [scriptblock]$run, [hashtable]$on = @{}, [hashtable]$git = @{}, [double]$pushAfter = 0, [hashtable]$text = @{}, [switch]$stuck) {
-  $script:open = $open; $script:pressed = @(); $script:later = @(); $script:on = $on; $script:text = $text; $script:stuck = [bool]$stuck; $script:FailNote = ''; $script:pushes = 0
-  $script:git = @{ head = 'mine'; base = 'theirs'; server = 'theirs'; branch = 'main'; open = $false }; foreach ($k in $git.Keys) { $script:git[$k] = $git[$k] }
+$landsWithBox = { $script:git.server = 'mine'; $script:open += 'Information' }
+# server: what it has when asked. push: what Studio Pro's own Push does. busy: its main window can't be used
+function Case([string]$name, [string[]]$open, [scriptblock]$run, [hashtable]$on = @{}, [hashtable]$git = @{}, [double]$pushAfter = 0, [hashtable]$text = @{}, [scriptblock]$push = $landsWithBox, [switch]$stuck, [switch]$busy) {
+  $script:open = $open; $script:pressed = @(); $script:later = @(); $script:on = $on; $script:text = $text; $script:stuck = [bool]$stuck; $script:pushes = 0; $script:push = $push; [StandInAE]::Main = [pscustomobject]@{ IsEnabled = -not $busy }
+  $script:git = @{ head = 'mine'; fetched = $false; server = 'theirs'; branch = 'main'; open = $false }; foreach ($k in $git.Keys) { $script:git[$k] = $git[$k] }
   $script:now = $script:start; $script:pushFrom = $script:start.AddSeconds($pushAfter)
-  $result = $null; $failed = try { $result = "$(& $run)"; $null } catch { "$_" }
+  $said = New-Object IO.StringWriter; $was = [Console]::Error; [Console]::SetError($said)
+  $result = $null; $failed = try { $result = "$(& $run)"; $null } catch { if ("$_" -eq 'EXIT 1') { $said.ToString().TrimEnd() } else { "THREW: $_" } } finally { [Console]::SetError($was) }
   $script:out += [pscustomobject]@{ name = $name; result = $result; failed = $failed; pressed = @($script:pressed); open = @($script:open); pushes = $script:pushes; seconds = ($script:now - $script:start).TotalSeconds }
 }
 $rebase = { Finish-Combine 'Rebase' }
@@ -81,6 +93,21 @@ Case 'closes-server-moved' @('Rebase complete') $rebase @{ $press = { $script:gi
 Case 'closes-other-branch' @('Rebase complete') $rebase @{ $press = { $script:git.branch = 'other' } }
 Case 'closes-server-silent' @('Rebase complete') $rebase @{ $press = { $script:git.server = '' } }
 Case 'closes-but-pushed' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'mine' } }
+# landed all the same: late, with Push greyed out and no window; with no box at all; under a colleague's newer push
+Case 'lands-late' @('Rebase complete') $rebase @{ $press = { After 10 { $script:git.server = 'mine' } } } -pushAfter 9999
+Case 'second-push-no-box' @('Rebase complete') $rebase -push { After 12 { $script:git.server = 'mine' } }
+Case 'second-push-error-but-landed' @('Rebase complete') $rebase -push { $script:git.server = 'mine'; $script:open += 'Error' } -text @{ Error = 'Something went wrong' }
+Case 'second-push-nothing' @('Rebase complete') $rebase -push { }
+Case 'second-push-then-silent' @('Rebase complete') $rebase -push { $script:git.server = '' }
+Case 'colleague-on-top' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'on-top-of-mine' } }
+Case 'tip-never-known' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'never-known' } }
+# the question on the second push; in place of the first; during the combine; an unlisted box after the press
+Case 'second-push-unsaved' @('Rebase complete') $rebase -push { $script:open += 'Question' }
+Case 'unsaved-after-press' @('Rebase complete') $rebase @{ $press = { $script:open += 'Question' } }
+Case 'unsaved-during-combine' @('Question') $rebase
+Case 'other-box-after-press' @('Rebase complete') $rebase @{ $press = { $script:open += 'Something new'; After 30 { $script:git.server = 'mine'; Shut 'Something new' } } }
+Case 'other-box-stays' @('Rebase complete') $rebase @{ $press = { $script:open += 'Something new' } }
+Case 'other-window-before' @('Find Results', 'Rebase complete') $rebase
 Case 'pull-never-pushes' @('Rebase complete') { Finish-Combine 'Rebase' -local }
 # case 2: committed, not updated
 Case 'update-failed' @('Warning') $rebase
@@ -88,6 +115,11 @@ Case 'update-failed-stuck' @('Warning') $rebase -stuck
 # case 3: the Question in place of the Commit window
 Case 'unsaved' @('Question') { Commit-Window 'm' 'Rebase' }
 Case 'unsaved-stuck' @('Question') { Commit-Window 'm' 'Rebase' } -stuck
+$ask = 'The following documents contain unsaved changes. Do you want to save these changes and continue?'
+Case 'unsaved-tick-first' @('Question') { Commit-Window 'm' } -text @{ Question = "Do not ask me again $ask`r`n`r`nMicroflow 'M.A'" }
+Case 'unsaved-tick-between' @('Question') { Commit-Window 'm' } -text @{ Question = "$ask Do not ask me again Microflow 'M.A' Domain model 'M'" }
+Case 'unsaved-unquoted' @('Question') { Commit-Window 'm' } -text @{ Question = "$ask`r`n`r`nNavigation`r`nSecurity Do not ask me again" }
+Case 'unsaved-unnamed' @('Question') { Commit-Window 'm' } -text @{ Question = "$ask Do not ask me again" }
 Case 'other-question' @('Question') { Commit-Window 'm' } -text @{ Question = 'Something else?' }
 # case 4: git's abort fails on a locked index. $fails aborts do nothing; then one works. Between them Studio Pro shows its
 # Rebase window for a few seconds and then nothing but the bar
@@ -97,6 +129,8 @@ $confirm = { $script:open += 'Rebase'; After 6 { Shut 'Rebase'; if ($script:fail
 $aborts = @{ 'Detected conflicts while rebase:Abort' = $abort; 'bar:Abort Rebase' = $abort; 'Abort rebase:Discard changes and abort rebase' = $confirm }
 Case 'clash' @('Detected conflicts while rebase') $rebase $aborts @{ open = $true }
 $script:fails = 1; Case 'clash-abort-fails-once' @('Detected conflicts while rebase') $rebase $aborts @{ open = $true }
+$script:fails = 1; Case 'clash-other-window' @('Detected conflicts while rebase', 'Find Results') $rebase $aborts @{ open = $true }
+$script:fails = 1; Case 'clash-main-held' @('Detected conflicts while rebase') $rebase $aborts @{ open = $true } -busy
 $script:fails = 99; Case 'clash-abort-never-works' @('Detected conflicts while rebase') $rebase $aborts @{ open = $true }
 # the same for a merge: the conflict window's Abort, then the bar's, each confirmed in a Warning
 $script:fails = 1; $ask = { $script:open += 'Warning' }

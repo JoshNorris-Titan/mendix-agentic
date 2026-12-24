@@ -26,8 +26,8 @@ param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', '
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '', [switch]$Local)
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
-$script:FailNote = ''   # what any failure from here on also has to say (Push-Combined)
-function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg$script:FailNote"); exit 1 }
+$script:FailThrows = $false   # Push-Combined: a failure of the push is caught, so the server can be asked first
+function Fail($msg) { if ($script:FailThrows) { throw "$msg" }; [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
 # -Mpr is vc.mjs's route, which runs only after the guard-vc hook's check; vc.mjs marks its calls with MENDIX_VC_RUN
 if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks' }
 if ($Combine -and -not $Mpr) { Fail '-Combine is only for vc.mjs (-Mpr)' }
@@ -188,33 +188,77 @@ function Level {
   $r = (G ls-remote origin "refs/heads/$b" 2>$null) -split '\s' | Select-Object -First 1
   [bool]($h -and $r -and $h -eq $r)
 }
+# What the server has of this branch's work, asked of the server: 'has' (our commit is its tip, or under newer work),
+# 'lacks' (what it has is all here, and ours isn't there), 'newer' (it has work that isn't here, without ours), or
+# 'unknown' (it didn't answer, or git couldn't say). A tip this checkout doesn't know is fetched first, as vc.mjs does.
+function Server-State {
+  $ref = "refs/heads/$branch0"
+  $h = G rev-parse $ref
+  $t = (G ls-remote origin $ref) -split '\s' | Select-Object -First 1
+  if (-not $h -or -not $t) { return 'unknown' }
+  if ($t -eq $h) { return 'has' }
+  # 0 yes, 1 no, anything else git couldn't say (set first: a git that never ran leaves the last one's)
+  $under = { param($a, $b) $global:LASTEXITCODE = 128; $null = G merge-base --is-ancestor $a $b; $LASTEXITCODE }
+  $ours = & $under $h $t
+  if ($ours -gt 1) { $null = G fetch -q origin; $ours = & $under $h $t }
+  if ($ours -eq 0) { return 'has' }
+  if ($ours -gt 1) { return 'unknown' }
+  switch (& $under $t $h) { 0 { 'lacks' } 1 { 'newer' } default { 'unknown' } }
+}
+# The end of a combine whose push didn't end the ordinary way ($why): the server says which it was, never the windows.
+function End-Combined([string]$how, [string]$why) {
+  $s = 'unknown'
+  for ($i = 0; $i -lt 3 -and $s -eq 'unknown'; $i++) { if ($i) { Start-Sleep -Seconds 3 }; $s = Server-State }
+  if ($s -eq 'has') { return "combined by $how and pushed (the server has it, though Studio Pro's own word for it was missed: $why)" }
+  Fail "$why. $(switch ($s) {
+    'lacks' { "The work is combined here by $how, not pushed" }
+    'newer' { "The work is combined here by $how, not pushed, and the server's $branch0 has newer work" }
+    default { "The work is combined here by $how; whether it was pushed couldn't be told, since the server couldn't be asked" } })"
+}
 # Version Control > Push (n commit(s)) and its result: 'pushed', or the step fails. Studio Pro counts the commits to push
-# a little after they're made, and Push is greyed out while it cleans its git store: tried for a minute, every $every s.
-function Push-Here([int]$every = 10) {
+# a little after they're made, and Push is greyed out while it cleans its git store or pushes: tried for a minute, every
+# $every s. $landed (a combine's): asked meanwhile, and its yes ends the wait, box or no box.
+function Push-Here([int]$every = 10, [scriptblock]$landed = $null) {
   $until = (Get-Date).AddSeconds(60)
-  while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds $every } }
+  while ($true) {
+    if ($landed -and (& $landed)) { Close-PushedBox; return 'landed' }
+    try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds $every }
+  }
+  if ($landed) {
+    $until = (Get-Date).AddSeconds(180); $box = $null
+    while (-not $box) {
+      $box = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Information', 'Question', 'Error', 'Sign In' } 5
+      if (-not $box -and (& $landed)) { Close-PushedBox; return 'landed' }
+      if (-not $box -and (Get-Date) -gt $until) { Fail "Studio Pro's Push was pressed and it said nothing within 180 s" }
+    }
+  }
   $d = Expect @('Information', 'Question') 180
   if ((Read-Uia $d Name) -eq 'Question') { Fail (Get-QuestionRefusal $p $d 'push') }
   $m = Get-Message $d; Close-Message $d
   if ($m -like '*pushed to the server successfully*') { 'pushed' } else { Fail "unexpected: $m" }
 }
+# the server has it before Studio Pro has said so: its "pushed" box can still come, and would hold the next step
+function Close-PushedBox {
+  $d = Wait-Dialog $p { (Read-Uia $_ Name) -eq 'Information' -and (Get-Message $_) -like '*pushed to the server*' } 5
+  if ($d) { try { Close-Message $d } catch {} }
+}
 # SPB-294: Studio Pro cleans its git store every 10th commit (mendix.commits-since-gc). When Rebase complete comes up
-# while that runs, Push without testing closes the window and pushes nothing (11.12.6, 3 times in 4). The combined
+# while that runs, Push without testing can close the window and push nothing (11.12.6, 4 times in 8). The combined
 # commits are here and the server has none of them. Pushed with Studio Pro's own Push, so with its own sign-in and never
 # forced, and only when that sends just this: the branch the combine ran on, on top of everything the server has now.
 function Push-Combined([string]$how) {
-  $script:FailNote = ". The work is combined here by $how, not pushed"
   $b = G rev-parse --abbrev-ref HEAD
-  if ($b -ne $branch0) { Fail "Rebase complete closed without pushing, and the checkout is on $b now, not $branch0, so nothing more was sent" }
-  $h = G rev-parse HEAD
-  $tip = (G ls-remote origin "refs/heads/$b") -split '\s' | Select-Object -First 1
-  if (-not $tip) { Fail "Rebase complete closed, and the server couldn't be asked what it has on $b, so nothing more was sent" }
-  if ($tip -eq $h) { $script:FailNote = ''; return "combined by $how and pushed" }
-  $null = G merge-base --is-ancestor $tip $h
-  if ($LASTEXITCODE -ne 0) { Fail "Rebase complete closed without pushing, and the server's $b has newer work again, so nothing more was sent" }
-  $null = Push-Here 3
-  $script:FailNote = ''
-  "combined by $how and pushed (with Studio Pro's Push: Rebase complete had closed without pushing)"
+  if ($b -ne $branch0) { return (End-Combined $how "Rebase complete closed without saying it pushed, and the checkout is on $b now, not $branch0, so nothing more was sent") }
+  $s = Server-State
+  if ($s -eq 'has') { return "combined by $how and pushed" }
+  if ($s -ne 'lacks') { return (End-Combined $how 'Rebase complete closed without saying it pushed, so nothing more was sent') }
+  $r = $null; $why = $null; $script:FailThrows = $true
+  try { $r = Push-Here 3 { (Server-State) -eq 'has' } } catch { $why = "$($_.Exception.Message)" } finally { $script:FailThrows = $false }
+  if ($r -eq 'landed') { return "combined by $how and pushed" }
+  if ($r) { return "combined by $how and pushed (with Studio Pro's Push: Rebase complete had closed without pushing)" }
+  # a Sign In box: Studio Pro may still push after it was cancelled, so vc.mjs waits and reads git (SPB-243)
+  if ($why -match 'ask(s|ed) to sign in') { Fail $why }
+  End-Combined $how $why
 }
 # SPB-294: Studio Pro's abort is git's own, and fails while another git process holds .git/index.lock ("Unable to create
 # index.lock: File exists"). Studio Pro says nothing then: its Rebase window goes away and the rebase stays open, with
@@ -234,15 +278,18 @@ function Abort-Again([string]$how) {
   Press (Find-Button $d $yes)
   $true
 }
+# a box that has to be answered first disables Studio Pro's main window
+function Main-Free { [bool](Read-Uia ($AE::FromHandle($p.MainWindowHandle)) IsEnabled 'whether the main window can be used') }
 # after the combine's Abort was confirmed: waits until git has nothing open. An abort that failed is one that is still
-# open with no Studio Pro window for 5 s (one that is going keeps its Rebase or Merge window); it is pressed again, 3
-# times at most.
+# open for 5 s with none of the combine's windows (one that is going keeps its Rebase or Merge window) and nothing holding
+# the main window, whose bar has the button; it is pressed again, 3 times at most. Any other window (Find Results, say)
+# doesn't matter.
 function Backed-Out([string]$files, [string]$how) {
   if (-not $files) { $files = 'the same files' }
   $until = (Get-Date).AddSeconds(90); $calm = 0; $tries = 0; $again = 0; $why = ''
   while ((Combine-Open) -and (Get-Date) -lt $until) {
     Start-Sleep -Seconds 1
-    $busy = try { [bool]@(Get-Dialogs $p).Count } catch { $true }
+    $busy = try { [bool](Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -match '^(Rebase|Merge|Abort|Update|Warning|Detected conflicts)' }) -or -not (Main-Free) } catch { $true }
     if ($busy) { $calm = 0; continue }
     if (++$calm -lt 5 -or $tries -ge 3 -or -not (Combine-Open)) { continue }
     $calm = 0; $tries++
@@ -257,7 +304,7 @@ function Backed-Out([string]$files, [string]$how) {
 # after the combine started: follow Studio Pro to a pushed result, or back a clash out. A Crash Report box (Studio Pro's
 # own, e.g. a portal look-up failing) is left alone.
 function Finish-Combine([string]$how, [switch]$local) {
-  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false; $shut = 0
+  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false; $shut = 0; $before = @()
   do {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
@@ -270,12 +317,18 @@ function Finish-Combine([string]$how, [switch]$local) {
     # (abort the merge?) only comes after this loop presses Abort, and is answered there.
     $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -match 'contains errors|updating the app has failed' } | Select-Object -First 1
     if ($ew) { Refuse-CommitWarning $ew }
+    # SPB-294: unsaved changes, answered Cancel (any other Question is left, and named)
+    $uq = $all | Where-Object { (Read-Uia $_ Name) -eq 'Question' } | Select-Object -First 1
+    if ($uq) {
+      if ($pushed) { return (End-Combined 'rebase' (Get-QuestionRefusal $p $uq 'push')) }
+      Fail (Get-QuestionRefusal $p $uq $(if ($local) { 'pull' } else { 'combine' }))
+    }
     $err = $all | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
     if ($err) {
       $m = Get-Message $err; try { Close-Message $err } catch {}
       # a clash Studio Pro can't parse (both sides added the same file) comes as an Error first, then the usual clash
       # bar or window: with the combine open, keep going so it's backed out like any clash (review re-proof)
-      if (-not (Combine-Open)) { Fail "Studio Pro: $m" }
+      if (-not (Combine-Open)) { if ($pushed) { return (End-Combined 'rebase' "Studio Pro: $m") }; Fail "Studio Pro: $m" }
       $soon = (Get-Date).AddSeconds(60); if ($soon -lt $until) { $until = $soon }
       $errSeen = $m
       continue
@@ -290,12 +343,15 @@ function Finish-Combine([string]$how, [switch]$local) {
         Backed-Out $files 'rebase'
       }
       $done = $all | Where-Object { (Read-Uia $_ Name) -eq 'Rebase complete' } | Select-Object -First 1
-      # pushed, but the window closed without its message: the server's branch is the result
-      if ($pushed -and -not $done -and -not (Combine-Open) -and (Level)) { return 'combined by rebase and pushed' }
-      # SPB-294: closed and not pushed. A push that is going keeps its window (Rebase complete, Push changes) until its
-      # message, so five looks with neither, about 4 s, means there is none
-      if ($pushed -and -not (Combine-Open) -and -not ($all | Where-Object { (Read-Uia $_ Name) -in 'Rebase complete', 'Push changes', 'Pushing', 'Rebase', 'Information' })) { $shut++ } else { $shut = 0 }
-      if ($shut -ge 5) { return (Push-Combined 'rebase') }
+      if ($pushed -and -not $done -and -not (Combine-Open)) {
+        # pushed, but the window closed without its message: the server's branch is the result
+        if ((Server-State) -eq 'has') { Close-PushedBox; return 'combined by rebase and pushed' }
+        # SPB-294: closed and not pushed. A push that is going keeps its window (Rebase complete, Push changes) until its
+        # message, so five looks, about 4 s, with nothing but the windows that were there before the press means there is
+        # none. A window with another name may be the push's own on some version, so it is waited for.
+        if ($all | Where-Object { (Read-Uia $_ Name) -notin $before }) { $shut = 0 } else { $shut++ }
+        if ($shut -ge 5) { return (Push-Combined 'rebase') }
+      } else { $shut = 0 }
       # a pull's combine stays here (SPB-047): Finish, not Push without testing
       if ($done -and $local) {
         $f = Find-Button $done 'Finish'
@@ -316,6 +372,7 @@ function Finish-Combine([string]$how, [switch]$local) {
         if (-not $pushed) {
           $b = Find-Button $done 'Push without testing'
           if (-not $b) { Fail 'the rebase finished but Rebase complete has no Push without testing button; the combined commits are here, not pushed' }
+          $before = @($all | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -notin 'Rebase complete', 'Information', 'Rebase' })
           Press $b; $pushed = $true
         }
       }
@@ -359,6 +416,7 @@ function Finish-Combine([string]$how, [switch]$local) {
   # the windows still showing, so nobody has to guess which one it waited on (SPB-294)
   $left = try { @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Select-Object -Unique) -join ', ' } catch { '' }
   $showing = if ($left) { " Open in Studio Pro: $left." } else { '' }
+  if ($pushed -and -not $open) { return (End-Combined 'rebase' "Studio Pro didn't say within 300 s that it pushed.$showing$said".TrimEnd('.')) }
   Fail "the $($how.ToLower()) didn't finish in time; look at Studio Pro.$open$showing$said"
 }
 
