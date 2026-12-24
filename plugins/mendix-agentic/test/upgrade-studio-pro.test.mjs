@@ -37,7 +37,7 @@ test("a group says what probably mends it", () => {
 });
 test("reasons to stop, and things to know", () => {
   const ok = { from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
-  assert.deepEqual(C.judge(ok), { stop: [], know: [] });
+  assert.deepEqual(C.judge({ ...ok, from: "11.12.5", savedBy: "11.12.5" }), { stop: [], know: [] });
   for (const [change, re] of [[{ to: "11.12.6" }, /isn't newer/], [{ to: "11.9.0" }, /isn't newer/], [{ to: null }, /isn't a Studio Pro version/], [{ installed: false }, /isn't installed/], [{ git: false }, /git/], [{ dirty: 2 }, /uncommitted/], [{ branchExists: "on the server" }, /already there \(on the server\)/], [{ sameFolder: true }, /folder of its own/], [{ ownMx: true }, /MENDIX_MX/], [{ behind: 3 }, /pull first/], [{ savedBy: "11.15.0" }, /last saved by/]])
     assert.match(C.judge({ ...ok, ...change }).stop.join("|"), re, JSON.stringify(change));
   for (const [change, re] of [[{ to: "11.12.99" }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
@@ -47,9 +47,21 @@ test("reasons to stop, and things to know", () => {
   for (const to of ["11.17.0", "11.17.1", "11.18.0"]) assert.match(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
   assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
 });
+test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
+  const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
+  assert.equal(know("11.12.6", "11.15.0").filter((x) => /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/.test(x)).length, 1); assert.equal(know("11.12.6", "11.15.0").length, 1);
+  // every pair, by the rows: said when it is lost, and only then
+  const words = { handsOff: /^hands-off runs/, directCommit: /without a window/, sideBySide: /side by side/ }, all = Object.keys(VERSIONS);
+  for (const [i, from] of all.entries()) for (const to of all.slice(i + 1)) for (const [fact, re] of Object.entries(words))
+    assert.equal(know(from, to).filter((x) => re.test(x)).length, VERSIONS[from][fact] === true && VERSIONS[to][fact] !== true ? 1 : 0, `${fact} ${from} to ${to}`);
+  // a row that says no to all three (made up: the real ones may all come to say yes)
+  const was = VERSIONS["11.18.0"]; VERSIONS["11.18.0"] = { ...was, handsOff: null, directCommit: false, sideBySide: null };
+  try { assert.deepEqual(C.lost("11.17.0", "11.18.0").map((x) => Object.keys(words).find((k) => words[k].test(x))), ["handsOff", "directCommit", "sideBySide"]); } finally { VERSIONS["11.18.0"] = was; }
+  assert.deepEqual(C.lost("11.12.6", "11.99.0"), []);   // no row at all is its own line
+});
 test("every version with a row is supported to move to, whatever its row says; one without is announced as not proven", () => {
   const know = (to) => C.judge({ from: "11.12.1", to, installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.1" }).know.join("|");
-  assert.ok(Object.values(VERSIONS).some((r) => r.sideBySide !== true), "a row without side by side is among them");
+  assert.ok(Object.values(VERSIONS).some((r) => Object.values(r).includes(null)), "a row with something not known is among them");
   for (const v of Object.keys(VERSIONS)) assert.doesNotMatch(know(v), /hasn't been proven/, v);
   for (const v of ["11.12.99", "11.99.0", "12.0.0"]) assert.match(know(v), /hasn't been proven/, v);
 });

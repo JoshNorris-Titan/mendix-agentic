@@ -40,6 +40,18 @@ export function group(problems, modules = null) {
 }
 
 // Reasons not to go on, and things to know. facts: see ready() in upgrade.mjs
+// What the suite does on the version the project is on and hasn't been shown on the one it goes to, a plain line each. By the
+// rows alone, so it says what works there now, not that this project has used it.
+const LOST = {
+  handsOff: (from, to) => `hands-off runs work on Studio Pro ${from} and aren't proven on ${to}: they stay off there until they are`,
+  directCommit: (from, to) => `on ${from} the suite commits and pushes without a window, and that isn't proven on ${to}: there it goes through Studio Pro's own Commit window`,
+  sideBySide: (from, to) => `two apps can be open side by side on ${from}, and that isn't proven on ${to}: there one has to be closed before another opens`,
+};
+export function lost(from, to) {
+  const a = factsFor(from), b = factsFor(to); if (!a || !b) return [];
+  return Object.keys(LOST).filter((k) => a[k] === true && b[k] !== true).map((k) => LOST[k](from, to));
+}
+
 export function judge(f) {
   const stop = [], know = [];
   if (!/^\d+\.\d+\.\d+$/.test(String(f.to ?? ""))) stop.push(`"${f.to}" isn't a Studio Pro version like 11.17.0`);
@@ -54,8 +66,9 @@ export function judge(f) {
   if (f.behind) stop.push(`the checkout is ${f.behind} commit(s) behind the server; pull first`);
   if (!f.savedBy) know.push(`couldn't read which Studio Pro last saved the app${f.savedByWhy ? ` (${f.savedByWhy})` : ""}; its settings say ${f.from}`);
   if (f.behind === null) know.push("couldn't compare the checkout with the server; pull before converting");
-  // supported means it has a row of its own; what isn't known on it (two apps at once, say) is the table's to say
+  // supported means it has a row of its own; what the project has now and would do without there is said by name
   if (!factsFor(f.to)) know.push(`the suite hasn't been proven on Studio Pro ${f.to}: expect some of its steps to refuse or need care`);
+  know.push(...lost(f.from, f.to));
   for (const w of warningsFor(f.to)) know.push(`on ${f.to}, ${w}`);
   if (f.java && !f.jdk) know.push(`the app needs Java ${f.java} and no such JDK was found on this machine`);
   if (f.java && f.javaBefore && f.java !== f.javaBefore) know.push(`Java moves from ${f.javaBefore} to ${f.java}: the project's own Java code has to compile on it, and so do the servers`);
