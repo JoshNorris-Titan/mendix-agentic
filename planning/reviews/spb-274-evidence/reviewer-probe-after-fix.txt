@@ -1,0 +1,168 @@
+[starter tags unreadable, starter doesn't move] --check exit 2
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-wIUJYv\proj | Installed: mendix-agentic 1.0.0, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move it to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold lead. Second sentence. | 
+   err: REFUSED: mendix-starter's newest release couldn't be read (no mendix-starter--v* tags in C:\Users\josh52\AppData\Local\Temp\mx-suite-wIUJYv\remote), so whether it is behind isn't known: it is installed at 1.0.0. Run the upgrade again.
+
+   now 1.0.0,1.0.0 recorded 1.0.0
+   calls 
+[starter tags unreadable, starter doesn't move]  exit 2
+   out: 
+   err: REFUSED: mendix-agentic moved to 1.1.0 and is recorded, but mendix-starter's newest release couldn't be read (no mendix-starter--v* tags in C:\Users\josh52\AppData\Local\Temp\mx-suite-wIUJYv\remote), so whether it is behind isn't known: it is installed at 1.0.0. Run the upgrade again. The git ask rules above were changed in .claude/settings.json.
+
+   now 1.1.0-01b9fe79e66d,1.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; 
+[starter tags unreadable, suite current] --check exit 2
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-MujA2f\proj | Installed: mendix-agentic 1.1.0, with mendix-starter 1.0.0. Recorded: 1.1.0. Newest release: 1.1.0. | mendix-agentic is already on the newest release. | 
+   err: REFUSED: mendix-starter's newest release couldn't be read (no mendix-starter--v* tags in C:\Users\josh52\AppData\Local\Temp\mx-suite-MujA2f\remote), so whether it is behind isn't known: it is installed at 1.0.0. Run the upgrade again.
+
+   now 1.1.0-01b9fe79e66d,1.0.0 recorded 1.1.0
+   calls 
+[starter tags unreadable, suite current]  exit 2
+   out: mendix-agentic is already on the newest release, 1.1.0. | 
+   err: REFUSED: mendix-starter's newest release couldn't be read (no mendix-starter--v* tags in C:\Users\josh52\AppData\Local\Temp\mx-suite-MujA2f\remote), so whether it is behind isn't known: it is installed at 1.0.0. Run the upgrade again.
+
+   now 1.1.0-01b9fe79e66d,1.0.0 recorded 1.1.0
+   calls 
+[starter prerelease of newest] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-8ic2km\proj | Installed: mendix-agentic 1.1.0, with mendix-starter 9.0.0-beta.1. Recorded: 1.1.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | mendix-agentic is already on the newest release. | 
+   err: 
+   now 1.1.0-01b9fe79e66d,9.0.0-beta.1 recorded 1.1.0
+   calls 
+[starter prerelease of newest]  exit 0
+   out: mendix-agentic is already on the newest release, 1.1.0. | Upgraded mendix-starter 9.0.0-beta.1 -> 9.0.0 for C:\Users\josh52\AppData\Local\Temp\mx-suite-8ic2km\proj. | Next: run /reload-plugins (or start a new session) to load it. | 
+   err: 
+   now 1.1.0-01b9fe79e66d,9.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-starter@mendix-agentic --scope project; 
+[starter version malformed] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-drfQWd\proj | Installed: mendix-agentic 1.1.0, with mendix-starter unknown. Recorded: 1.1.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | mendix-agentic is already on the newest release. | 
+   err: 
+   now 1.1.0-01b9fe79e66d,unknown recorded 1.1.0
+   calls 
+[starter version malformed]  exit 0
+   out: mendix-agentic is already on the newest release, 1.1.0. | Upgraded mendix-starter unknown -> 9.0.0 for C:\Users\josh52\AppData\Local\Temp\mx-suite-drfQWd\proj. | Next: run /reload-plugins (or start a new session) to load it. | 
+   err: 
+   now 1.1.0-01b9fe79e66d,9.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-starter@mendix-agentic --scope project; 
+[starter ahead] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-BBm8Xa\proj | Installed: mendix-agentic 1.0.0, with mendix-starter 9.1.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move it to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold lead. Second sentence. | 
+   err: 
+   now 1.0.0,9.1.0 recorded 1.0.0
+   calls 
+[starter ahead]  exit 0
+   out: Upgraded mendix-agentic 1.0.0 -> 1.1.0 (and mendix-starter) for C:\Users\josh52\AppData\Local\Temp\mx-suite-BBm8Xa\proj. | Recorded "suite": "1.1.0" in .claude/mendix-project.json. | Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if the git ask rules were changed). Then run the upgrade once more, so the new release's own steps run (on 
+   err: 
+   now 1.1.0-01b9fe79e66d,9.1.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; 
+[suite ahead, starter behind] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-cUPUOH\proj | Installed: mendix-agentic 1.2.0, with mendix-starter 1.0.0. Recorded: 1.2.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | mendix-agentic is newer than the newest release, 1.1.0. | 
+   err: 
+   now 1.2.0,1.0.0 recorded 1.2.0
+   calls 
+[suite ahead, starter behind]  exit 0
+   out: mendix-agentic is newer than the newest release, 1.1.0 (it is on 1.2.0). | Upgraded mendix-starter 1.0.0 -> 9.0.0 for C:\Users\josh52\AppData\Local\Temp\mx-suite-cUPUOH\proj. | Next: run /reload-plugins (or start a new session) to load it. | 
+   err: 
+   now 1.2.0,9.0.0 recorded 1.2.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-starter@mendix-agentic --scope project; 
+[suite prerelease of newest] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-I60lFD\proj | Installed: mendix-agentic 1.1.0-beta.1, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | An upgrade would move mendix-agentic to 1.1.0. | 
+   err: 
+   now 1.1.0-beta.1,1.0.0 recorded 1.0.0
+   calls 
+[suite prerelease of newest]  exit 0
+   out: Upgraded mendix-agentic 1.1.0-beta.1 -> 1.1.0 (and mendix-starter) for C:\Users\josh52\AppData\Local\Temp\mx-suite-I60lFD\proj. | Recorded "suite": "1.1.0" in .claude/mendix-project.json. | Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if the git ask rules were changed). Then run the upgrade once more, so the new release's own steps r
+   err: 
+   now 1.1.0,9.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; 
+[suite prerelease older] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-y4eTHk\proj | Installed: mendix-agentic 1.0.0-beta.1, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | An upgrade would move mendix-agentic to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a 
+   err: 
+   now 1.0.0-beta.1,1.0.0 recorded 1.0.0
+   calls 
+[suite prerelease older]  exit 0
+   out: Upgraded mendix-agentic 1.0.0-beta.1 -> 1.1.0 (and mendix-starter) for C:\Users\josh52\AppData\Local\Temp\mx-suite-y4eTHk\proj. | Recorded "suite": "1.1.0" in .claude/mendix-project.json. | Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if the git ask rules were changed). Then run the upgrade once more, so the new release's own steps r
+   err: 
+   now 1.1.0-01b9fe79e66d,9.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; 
+[marketplace fails] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-HxNshO\proj | Installed: mendix-agentic 1.0.0, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | An upgrade would move mendix-agentic to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold le
+   err: 
+   now 1.0.0,1.0.0 recorded 1.0.0
+   calls 
+[marketplace fails]  exit 2
+   out: 
+   err: REFUSED: `claude plugin marketplace update mendix-agentic` failed:
+stand-in failure
+mendix-agentic is installed at 1.0.0, unchanged, and mendix-starter at 1.0.0. The git ask rules above were changed in .claude/settings.json.
+
+   now 1.0.0,1.0.0 recorded 1.0.0
+   calls plugin marketplace update mendix-agentic; 
+[marketplace fails, starter only behind] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-fMqbfc\proj | Installed: mendix-agentic 1.1.0, with mendix-starter 1.0.0. Recorded: 1.1.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | mendix-agentic is already on the newest release. | 
+   err: 
+   now 1.1.0-01b9fe79e66d,1.0.0 recorded 1.1.0
+   calls 
+[marketplace fails, starter only behind]  exit 2
+   out: mendix-agentic is already on the newest release, 1.1.0. | 
+   err: REFUSED: `claude plugin marketplace update mendix-agentic` failed:
+stand-in failure
+mendix-agentic is installed at 1.1.0, unchanged, and mendix-starter at 1.0.0. The git ask rules above were changed in .claude/settings.json.
+
+   now 1.1.0-01b9fe79e66d,1.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; 
+[starter update moved to prerelease] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-LCi0pc\proj | Installed: mendix-agentic 1.0.0, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | An upgrade would move mendix-agentic to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold le
+   err: 
+   now 1.0.0,1.0.0 recorded 1.0.0
+   calls 
+[starter update moved to prerelease]  exit 2
+   out: 
+   err: REFUSED: mendix-agentic moved to 1.1.0 and is recorded, but mendix-starter is installed at 9.0.0-rc.1, not 9.0.0. Is the release branch on GitHub at mendix-starter--v9.0.0? The git ask rules above were changed in .claude/settings.json.
+
+   now 1.1.0-01b9fe79e66d,9.0.0-rc.1 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; 
+[half: starter doesn't move then rerun] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-KmowEn\proj | Installed: mendix-agentic 1.0.0, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | An upgrade would move mendix-agentic to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold le
+   err: 
+   now 1.0.0,1.0.0 recorded 1.0.0
+   calls 
+[half: starter doesn't move then rerun]  exit 2
+   out: 
+   err: REFUSED: mendix-agentic moved to 1.1.0 and is recorded, but mendix-starter is installed at 1.0.0, not 9.0.0. Is the release branch on GitHub at mendix-starter--v9.0.0? The git ask rules above were changed in .claude/settings.json.
+
+   now 1.1.0-01b9fe79e66d,1.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; 
+[half: starter doesn't move then rerun]  exit 0
+   out: mendix-agentic is already on the newest release, 1.1.0. | Upgraded mendix-starter 1.0.0 -> 9.0.0 for C:\Users\josh52\AppData\Local\Temp\mx-suite-KmowEn\proj. | Next: run /reload-plugins (or start a new session) to load it. | 
+   err: 
+   now 1.1.0-01b9fe79e66d,9.0.0 recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; plugin update mendix-starter@mendix-agentic --scope project; plugin marketplace update mendix-agentic; plugin update mendix-starter@mendix-agentic --scope project; 
+[suite moved to older suffixed] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-qP1vHB\proj | Installed: mendix-agentic 1.0.0, with mendix-starter 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move mendix-starter to 9.0.0. | An upgrade would move mendix-agentic to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold le
+   err: 
+   now 1.0.0,1.0.0 recorded 1.0.0
+   calls 
+[suite moved to older suffixed]  exit 2
+   out: 
+   err: REFUSED: after the update, mendix-agentic is installed at 1.0.5 (recorded), not 1.1.0. Is the release branch on GitHub at mendix-agentic--v1.1.0? The git ask rules above were changed in .claude/settings.json.
+
+   now 1.0.5-01b9fe79e66d,1.0.0 recorded 1.0.5
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; 
+[only a new commit, same version] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-6COj4D\proj | Installed: mendix-agentic 1.1.0, with mendix-starter 9.0.0. Recorded: 1.1.0-01b9fe79e66d. Newest release: 1.1.0. | Already on the newest release. | 
+   err: 
+   now 1.1.0-aaaaaaaaaaaa,9.0.0 recorded 1.1.0-01b9fe79e66d
+   calls 
+[only a new commit, same version]  exit 0
+   out: mendix-agentic is already on the newest release, 1.1.0. Recorded it in .claude/mendix-project.json (was 1.1.0-01b9fe79e66d); commit that file. | 
+   err: 
+   now 1.1.0-aaaaaaaaaaaa,9.0.0 recorded 1.1.0
+   calls 
+[no starter] --check exit 0
+   out: Project: C:\Users\josh52\AppData\Local\Temp\mx-suite-mceWgE\proj | Installed: mendix-agentic 1.0.0. Recorded: 1.0.0. Newest release: 1.1.0. | An upgrade would move it to 1.1.0. | ## 1.1.0 (2026-11-04) | - **Projects hear when they are behind.** A session start says so. | - The upgrade is one step: a long tail that is not a bold lead. Second sentence. | 
+   err: 
+   now 1.0.0 recorded 1.0.0
+   calls 
+[no starter]  exit 0
+   out: Upgraded mendix-agentic 1.0.0 -> 1.1.0 for C:\Users\josh52\AppData\Local\Temp\mx-suite-mceWgE\proj. | Recorded "suite": "1.1.0" in .claude/mendix-project.json. | Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if the git ask rules were changed). Then run the upgrade once more, so the new release's own steps run (on the newest release it
+   err: 
+   now 1.1.0-01b9fe79e66d recorded 1.1.0
+   calls plugin marketplace update mendix-agentic; plugin update mendix-agentic@mendix-agentic --scope project; 
