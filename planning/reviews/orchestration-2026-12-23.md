@@ -160,3 +160,12 @@ Tickets: 264 and 280 done, 272 cancelled, 285 waits for 267, 268 to 271 and 286 
 Tickets 268, 269, 270, 271 and 286 done. Open in the epic: 267 and 285 (restore trial), 287 (tries with Josh), 277, 281 to 284, 288 to 291.
 Backups go back on branch `worktree-spb-267-cloud-backups`: merge main, revert a3333071 and deaad5c4, version 3.5.0.
 The trial hooks in this worktree's settings.local.json stay until the restore trial.
+
+**Second autonomous part (evening, Josh: "go ahead and do all of this in an autonomous session").** Branch `spb-281-safer-yes` from main 0dad215b, becomes suite 3.5.0; backups then become 3.6.0.
+- Four merged builder worktrees removed (268 to 271).
+- SPB-288 to 291 (branch spb-288-portal-small, last 8c681080): two reviews, nothing high, fixes in; merged. Real reads on Titan Time: `access`, `people` (8 people, no false warning), `person-find` (17 projects) work. SPB-288's decision was taken as the cautious default, not answered by Josh: only a person he names, never other projects' names or teams.
+- SPB-283: an accepted suggestion very probably counted as typed. Tried: the hook's prompt_id equals the transcript's promptId, the entry is there at PreToolUse. Fix with SPB-281's builder.
+- SPB-281, 282, 284, 283: being built in one worktree (spb-281-hooks).
+- Workflow app: `C:\Users\josh52\code\workflow-stray-input`, branch stray-input-guard, local only. A review found a double click still got through; fixes under way. Never deploy it from here: it ends the sessions on the machine. Josh ships it by saying "commit" there.
+- A reviewer's probe ran `git fetch` against Mendix's real git server with a made-up app id; sign-in windows opened and it stopped them; nothing pushed.
+- Still only Josh: restore, the deletes, the access change.
