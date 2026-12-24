@@ -24,8 +24,8 @@ test("a lost column header, language, layout and button are each reported, and t
   for (const [a, b] of [[was, now], [btn, less]]) {
     const doc = structuredClone(b);
     for (const { op, path, value } of revertPatches(a, b).ops) {
-      assert.equal(op, "replace"); const keys = path.split("/").slice(1), last = keys.pop();
-      const at = keys.reduce((o, k) => o[k], doc); at[last] = value;
+      const keys = path.split("/").slice(1), last = keys.pop();
+      const at = keys.reduce((o, k) => o[k], doc); if (op === "add") at.splice(last === "-" ? at.length : Number(last), 0, value); else if (op === "remove") at.splice(Number(last), 1); else at[last] = value;
     }
     assert.deepEqual(doc, a);
   }
