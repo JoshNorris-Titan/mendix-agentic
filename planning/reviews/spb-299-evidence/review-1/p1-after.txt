@@ -1,0 +1,58 @@
+## cp1252 byte change in user code
+  changed [ 'javasource/tools/actions/Check.java' ] files []
+  after setAside [ 'javasource/tools/actions/Check.java' ]
+## edit only outside marks: helper const, default param
+  files [ 'javascriptsource/tools/actions/Near.js' ]
+## only a needed own import added
+  files []
+## autocrlf true
+  files 5 [ 'javascriptsource/tools/actions/Mine.js' ]
+## autocrlf true + safecrlf true
+  files 5 [ 'javascriptsource/tools/actions/Mine.js' ]
+## gitattributes eol=crlf / CRLF committed
+  files 2 []
+## odd names
+  files [
+  'javascriptsource/möd ule/actions/Grüße Ünï.js',
+  'javascriptsource/möd ule/actions/a b [c].js'
+] []
+## model change committed first, stub later
+  files []
+## locked file half way
+  THREW 1 of 6 generated file(s) Studio Pro rewrote couldn't be put back: javascriptsource/tools/actions/Near.js (error: unable to unlink old 'javascriptsource/tools/actions/Near.js': Invalid argument)
+  before 6 after M javascriptsource/tools/actions/Near.js
+  rerun names [
+  "SET ASIDE 6 generated file(s) Studio Pro rewrote by itself; the ticket's commit leaves them out. Their hand-written code is the same as in the last commit; the rewritten files are kept in C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\review-299\\mx-aside-YXB69j\\kept\n" +
+    '  javascriptsource/other/actions: Defined.js\n' +
+    '  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js\n' +
+    '  javasource/tools/actions: Check.java',
+  'LOST OUTSIDE THE MARKS in 5 of them: Studio Pro dropped this text, which only the committed file still has; the app was started without it\n' +
+    '  javascriptsource/other/actions/Defined.js: unit = "KILOMETER"\n' +
+    '  javascriptsource/tools/actions/Defined.js: unit = "KILOMETER"\n' +
+    '  javascriptsource/tools/actions/Far.js: unit = "KILOMETER"\n' +
+    '  javascriptsource/tools/actions/Mine.js: unit = "KILOMETER"\n' +
+    '  javascriptsource/tools/actions/Near.js: unit = "KILOMETER"'
+]
+[]
+## deleted, renamed, staged-delete
+   [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javasource/tools/actions/Check.java'
+] left: D javascriptsource/tools/actions/Far.js
+D  javascriptsource/tools/actions/Near.js
+?? javascriptsource/tools/actions/Near.js
+## renamed action by git mv + rewrite
+   [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+] left: RM javascriptsource/tools/actions/Far.js -> javascriptsource/tools/actions/Far2.js
+## module casing
+   [ 'javascriptsource/TOOLS2/actions/Q.js' ]
+## 400 files
+   400 1464 ms rewritten
+   400 3442 ms setAside 0

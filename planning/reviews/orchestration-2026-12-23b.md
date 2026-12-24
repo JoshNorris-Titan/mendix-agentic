@@ -165,3 +165,63 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 - To file: on 11.18.0 an imported Marketplace module's flow (FeedbackModule.ACT_SubmitFeedback) has no Convert in its menu (7 items); say so before clicking, and try with "Imported module" off. convert-ui-search tests open "Stand-in Studio Pro" windows that take the front and can disturb live runs: run them through the screen queue.
 - **SPB-258c review:** 0 high, 2 medium (a window that keeps the front ends the retries early and loses the reason; a menu without Convert isn't checked against the row), 8 low. Sent back with doc claims to narrow, and live runs on 11.18.0, 11.12.6 and 11.15.0. Reviewer's probe: scratchpad `review-258c/`.
 - convert-ui-search tests go through the screen queue from now on (they open windows that take the front).
+
+## SPB-299 reported (2026-12-24 22:14Z)
+Branch `worktree-agent-a3d62cac43ed38b69`, 0c562b05, merges cleanly into main. The queue log matches its live runs. In a fresh review now.
+`commit.mjs` puts back the action files Studio Pro rewrote by itself, as its last step before committing, keeps a copy and names them (`SET ASIDE <n>`). Four full hands-off runs passed (two each on 11.12.6 and 11.17.0). Its suite run: 1709 pass, 7 skipped, 1 fail (`auto-push-release.test.mjs`, dead-pid lock; passed alone twice). Putting the files back while that Studio Pro is open breaks its next start.
+
+Changelog fragment:
+> **A hands-off run's commit leaves out the action files Studio Pro rewrote by itself (SPB-299).** The first start of an app in a newly opened Studio Pro can rewrite its modules' generated Java and JavaScript action files, with the hand-written code in them unchanged. `commit.mjs` now puts those back just before it commits, keeps a copy of each and names them with their count (`SET ASIDE`). A file whose own code or action the ticket changed is committed whole. The review and QA results no longer go stale over them. Sessions you drive yourself commit as before. Nothing to do.
+
+For the 16 hands-off runs: `prove-hands-off.mjs` commits the rewritten files first, so change it so at least one run per version leaves them out of date and expects `SET ASIDE` and a small commit.
+
+Tickets to file:
+- `start.mjs`/`merge.mjs` refuse a dirty checkout, so files rewritten by an interactive start can block the next hands-off run (read, not tried).
+- `run.md` line 197 has a run set the status "plan, awaiting approval on the review page", which the approval hook refuses.
+- Optional: a way to bring an app's generated action files up to date on purpose.
+- `auto-push-release.test.mjs` dead-pid test: safe against reused process ids.
+
+**SPB-299 review 1:** 0 high, 3 medium (an edit outside the USER/EXTRA marks is left out of the commit, even one made after QA; a rerun after a failure names too few files; the refusal paths have no tests), 6 low. All sent back to its agent. Probes: scratchpad `review-299/`.
+
+**Rows for the new versions (SPB-257/260):** an agent is adding them in its own worktree from `spb-257-version-runs`. Fields only the queued screen runs can prove get filled in afterwards.
+
+## Version rows reported (SPB-257/259/260/262)
+Branch `worktree-agent-aa5108cd00ecf20fc` (f0aabd62, 503c90c5, 6bec6250, on a merge of `spb-257-version-runs`). All 16 versions have a row; in a fresh review now. Not merged.
+- To fill in from the screen runs: `sideBySide` and `directCommit` on 11.12.3, .4, .5, .7, .8. Then also: the row's `evidence`; the lists in `studio-pro-versions.test.mjs` (two places) and `side-by-side.test.mjs`; the table and "Screen steps" line in `tested-limits.md`; line 50 of `open-studio-pro/SKILL.md`; the entry in `research-notes.md` (rebuild the page).
+- `handsOff` and `moduleUpdate` are null on the 11 new rows and 11.18.0. 11.12.2 `sideBySide` stays false until SPB-261.
+- Step 6.4 of the recipe (rerun on this code) still to do; it should clear two old fails (11.16.0 `nanoflows/there`, 11.16.1 `design/clean`) and prove 11.17.1's own direct commit.
+- SPB-260's busy port: a test with two real local servers and stand-in process answers. The live half (two real apps on 11.13+) is still to do.
+
+Changelog fragment (add the five versions to the side-by-side sentence if their runs prove it, and hands-off as proven):
+> **What a project must do:** nothing. On 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until it is saved; the suite says so after each write and saves it.
+>
+> **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-259, SPB-260).** New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1, each by its own run. They no longer take the careful route for everything: the suite knows how each one saves, checks errors, takes access rules and takes a new microflow. Two apps can be open side by side on 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1; 11.17.1 also commits and pushes without a window. On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. Hands-off runs and Marketplace updates aren't proven on the new versions, so they stay off there. `tested-limits.md` has the table by version.
+
+Tickets to file: warn at session start or before the first read when the connection serves another app (only writes are guarded); the launch's port check reads IPv4 only (low).
+
+**Version rows review 1:** 0 high, 6 medium, 3 low; sent back. Every recorded result matches its row. To change: 11.17.1 `directCommit` to null until its rerun; `upgrade.mjs` calls six supported versions unproven; two launcher mutations no test notices; stale "11.12 and 11.15" wording. `together` is being extended to use the suite's launcher and try a taken port, for the live halves of SPB-260 and SPB-261.
+Mine after the merge: the repo's CLAUDE.md side-by-side list; full reruns with 0 not run on the final code (recipe step 6.4); 11.12.2's hands-off rerun decides whether its `handsOff` stays true. Unexplained fails to clear: 11.12.6 `clash/combine`, 11.17.0 `nanoflows/there`, 11.18.0 `nanoflows/back`.
+
+**Version rows round 2 reported** (af0c4b6c, 0454db76, 97eaba8e, f42e3475): all nine items fixed; second fresh review running on 6bec6250..f42e3475. 11.12.5, .7 and .8 screen runs filled in (`sideBySide` true, `directCommit` false); 11.12.3 and .4 still to come. The same agent is correcting the starter's old version wording in a separate commit (needs a starter patch release).
+- Not run live yet: the new `together` (second app through the suite's launcher, and the `taken` check). It may stop on Studio Pro's Sign In start window; that Studio Pro then has to be closed before `--restore`.
+- 11.17.1 `directCommit` stays null: a normal rerun commits through the window, so it can't prove it. Ticket: prove 11.17.1's direct commit with a suite copy that has the fact switched on.
+- Ticket: one 11.16.0 write took 12 s to reach the disk (timer started before the call), while `lib/mpr-settle.mjs` waits for 8 s of quiet.
+
+Changelog fragment, replacing the one above:
+> **What a project must do:** nothing. On 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until it is saved; the suite says so after each write and saves it.
+>
+> **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-259, SPB-260).** New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1, each by its own run. The suite knows how each one saves, checks errors, takes access rules and takes a new microflow. Two apps can now be open side by side on 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1. On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. Committing without a window stays on 11.17.0 and 11.18.0 only; hands-off runs and Marketplace updates aren't proven on the new versions, so they stay off there. `tested-limits.md` has the table by version.
+>
+> **Fixed:** the check before a Studio Pro upgrade called a supported version "not proven" when two apps side by side hadn't been shown on it.
+>
+> **Changed:** the skills' error-check instructions go by what the connection takes (`filters`, `documents` or a script), so they hold on every supported version.
+
+**Starter wording reported:** d1d280b7 on the version-rows branch, only `plugins/mendix-starter`; not reviewed yet (review it with the 11.12.3/.4 fill-in). Needs a starter patch release; its minimum suite version stays `^3.5.0`. `suite-version-starter` failed once under a 60 s limit, then passed twice: watch it in the whole-suite run. Possible ticket: on 11.16+ Claude could create the Java actions Josh creates now.
+
+Starter changelog fragment:
+> **What a project must do:** nothing. It needs no newer suite than before (`^3.5.0`).
+>
+> **Changed (SPB-262):** the setup steps go by what the Studio Pro connection takes, not by 11.12 or 11.15, so they hold on every version the suite supports. The whole-app error check now has the form for 11.17.0 and later too. Whether a migration's batch range can be set, and how an access rule is removed, come from the suite's own answer for the project's version.
+
+**All screen runs done** (11.12.3 to .5, .7, .8: 16 pass, 0 fail, 1 not possible each); saved on `spb-257-version-runs` (0312e933).
+**Version rows review 2:** 0 high, 5 medium, 8 low; sent back as the last fix round, with the 11.12.3/.4 fill-in. Its agent also runs live, through the queue: the new `together` on 11.12.2, 11.12.4, 11.14.0, 11.17.1 (SPB-261, and SPB-260's taken port) and the suite's own direct commit on 11.17.1 (so no ticket for that if it passes). After it reports: rerun the probes myself, a fresh review of the starter commit d1d280b7 and the last fixes, then merge.

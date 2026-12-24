@@ -1,0 +1,2 @@
+11.12.6 50 null {"javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js":["unit = \"KILOMETER\""]} 1427 ms
+11.17.0 50 null {"javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js":["unit = \"KILOMETER\""]} 1429 ms
