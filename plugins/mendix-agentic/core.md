@@ -19,7 +19,7 @@ When the suite and a project disagree, follow the project and say so once.
 A project's rules can make these stricter, never looser. Only a named setting below loosens one, or Josh's
 word for that session. The first four have no such setting.
 
-- **Destructive git needs Josh's OK** (reset, checkout, restore, clean, stash, switch).
+- **Destructive git needs a yes Josh types** (reset, checkout, restore, clean, stash, switch).
 - **A restore point is made before every model write.**
 - **A session can't finish while something it wrote hasn't passed the error check.**
 - **Review agents can't write.**

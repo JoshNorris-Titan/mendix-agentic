@@ -12,6 +12,7 @@ import { ACTIONS, SERVICES } from "../lib/portal-actions.mjs";
 import * as P from "../lib/portal.mjs";
 import { access, hide, main } from "../skills/portal-access/scripts/portal.mjs";
 import { readSettings } from "../lib/settings.mjs";
+import { sent } from "./typed-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(PLUGIN, "skills", "portal-access", "scripts", "portal.mjs");
@@ -79,7 +80,7 @@ function hook(cmd, ws, { env = {}, event = {} } = {}) {
 }
 // what Josh sends, through the hook that reads it; returns what Claude is told
 function says(prompt, event = {}, env = {}) {
-  const out = execFileSync(process.execPath, [YES], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "cli", LOCALAPPDATA: path.join(root, "local"), ...env }, input: JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: SESSION, prompt, ...event }), encoding: "utf8" });
+  const out = execFileSync(process.execPath, [YES], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "cli", LOCALAPPDATA: path.join(root, "local"), ...env }, input: JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: SESSION, prompt, ...sent(path.join(root, "session.jsonl")), ...event }), encoding: "utf8" });
   return out ? JSON.parse(out).hookSpecificOutput.additionalContext : null;
 }
 const runCmd = (code) => `node "${CLI}" run ${code}`;
@@ -233,6 +234,10 @@ test("only Josh's own whole message, after the change was shown, in the same ses
   assert.match(says(`<ide_opened_file>x</ide_opened_file> ${word}`), /not as the whole message/); await waits("only part of the message");
   says(word); const yes = path.join(root, "local", "mendix-agentic", "portal-yes", `${SESSION}.${code}.yes`), old = new Date(Date.now() - 11 * 60 * 1000);
   fs.utimesSync(yes, old, old); fs.utimesSync(yes.replace(/yes$/, "shown"), old, old); await waits("a yes over ten minutes old");
+  says(word, sent(path.join(root, "session.jsonl"), { promptSource: "suggestion_accepted", acceptedSuggestion: true }));
+  const accepted = await hook(runCmd(code), ws); assert.deepEqual([accepted.decision, accepted.key], ["deny", null]);
+  for (const t of [accepted.reason, accepted.shown]) assert.match(t, /was a suggestion that was accepted, not typed.*type the words himself/);
+  await waits("and that yes is gone");
   says(word); assert.match((await hook(runCmd(code), ws)).key, /^[0-9a-f]{32}$/);
   await waits("one yes, one pass");   // and it is shown again
   says(word); assert.match((await hook(runCmd(code), ws)).key, /^[0-9a-f]{32}$/);

@@ -23,8 +23,11 @@ current record is `reference/tested-limits.md`.
    proves from outside the app that the connection's port is served by the Studio Pro holding
    this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and
    that the checkout isn't behind the server, and that `.mcp.json` points at `mcpPort`. A wrong
-   app is refused; a checkout behind the server is refused; an unreachable server asks Josh on each write until one he
-   allowed has run. Run it yourself any time with `scripts/which-app.mjs` and
+   app is refused; a checkout behind the server is refused; with an unreachable server writes are
+   refused until Josh types the words he is shown, which then covers the session's writes, a builder's too, while this
+   Studio Pro stays open or until he sends only `no` or `stop` (in a hands-off run they stay refused). A builder refused for this
+   reports why; send one write yourself to get the words. A check that fails or runs out of time refuses the write as
+   well: try once more, then run the workspace doctor. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
    A Studio Pro left open on another app answers on the same port just as confidently.
 2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
@@ -97,7 +100,7 @@ current record is `reference/tested-limits.md`.
   Never commit, push or pull the checkout with plain git. Helper agents don't commit; a hands-off run
   commits through its own `commit.mjs`.
 - **Running and stopping the app is allowed** where the workspace allows it
-  (`allowRunApp` in `.claude/mendix-project.json`; otherwise it asks): `execute_handler` with
+  (`allowRunApp` in `.claude/mendix-project.json`; Josh's choice; otherwise it is refused): `execute_handler` with
   `mendix_app` and `{action: "run" | "stop" | "status"}`. Use `scripts/app-run.mjs`, which
   confirms a fresh build, retries a run that silently did not start and waits for the app to
   answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).

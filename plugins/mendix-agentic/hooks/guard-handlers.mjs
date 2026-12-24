@@ -10,7 +10,7 @@
 //     commit.mjs), and to a subagent (version control is the main session's).
 //   * Any other vc_* handler: denied; pull, combine and branch changes go through version-control (vc.mjs).
 //   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
-//     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise asks. status passes.
+//     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise refused, not asked (SPB-284). status passes.
 //   * Anything else (translation, knowledge base, Marketplace search/install) passes;
 //     before-write takes a restore point before a Marketplace install.
 // Fails closed: an execute_handler call this hook cannot read is denied.
@@ -59,7 +59,7 @@ if (!name) {
 } else if (name === "mendix_app" && action !== "status") {
   const project = loadProject(projectDir(event));
   if (!(project && project.allowRunApp === true)) {
-    out("ask", `Claude is about to ${action || "control"} the Mendix app runtime through Studio Pro. Allow? (Set allowRunApp: true in .claude/mendix-project.json to stop asking.)`);
+    out("deny", `BLOCKED: Claude doesn't ${/^(run|stop|restart)$/.test(action) ? action : "control"} the app in this project: allowRunApp isn't true in .claude/mendix-project.json. Nothing was run or stopped. Only Josh decides on that setting, so don't change it on your own: ask him to do this in Studio Pro, or to say that Claude may run the app here.`);
   }
 }
 process.exit(0);

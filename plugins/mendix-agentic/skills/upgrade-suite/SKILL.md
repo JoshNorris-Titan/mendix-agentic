@@ -29,7 +29,7 @@ says when a newer release is out; this is the one step that moves the project to
    newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. Before
    that, whatever the install's source (a test copy loading the suite from a folder included), it moves
    `.claude/settings.json` onto the suite's git ask rules: `git reset`, `checkout`, `restore`, `clean`,
-   `stash` and `switch`, each as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. It takes exactly those
+   `stash` and `switch`, each as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. (They are the second line behind the yes Josh types for these commands.) It takes exactly those
    twelve out of `permissions.deny` (where 2.1.0 put them; no other deny entry is touched) and adds any
    missing to `permissions.ask`; everything else stays, and a second run changes nothing. Running it again
    is how a project picks up rules a newly loaded release brought (2.1.0's script, which upgrades a project

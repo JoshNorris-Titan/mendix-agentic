@@ -251,6 +251,15 @@ test("mxcli forms the reviews found: prefixes, MDL, splatting, nested shells, bu
   } finally { w.done(); }
 });
 
+test("PowerShell: every kind of assignment target, and a param(...) on the same line, still show the command after it", () => {
+  const w = workspace();
+  try {
+    for (const t of ["$x", "[string]$x", "[string[]]$x", "$r.out", "$r['a']", "$a, $b", "($x)", "$x +", "$script:x"]) { denied(w, "PowerShell", `${t}= mxcli exec x.mdl`); passes(w, "PowerShell", `${t}= mxcli lint`); }
+    denied(w, "PowerShell", "$x | % { $_.r = mxcli exec x.mdl }"); denied(w, "PowerShell", "& { param($x) mxcli exec $x }"); denied(w, "PowerShell", "function F { param([string]$x = 'a)') mxcli rename a b }");
+    passes(w, "PowerShell", "$r.note = 'mxcli exec x.mdl'"); passes(w, "PowerShell", "& { param($x) mxcli search $x }");
+  } finally { w.done(); }
+});
+
 test("fails closed: an unreadable event, and an internal error on a command naming mxcli or mx, are refused", () => {
   const w = workspace();
   try {

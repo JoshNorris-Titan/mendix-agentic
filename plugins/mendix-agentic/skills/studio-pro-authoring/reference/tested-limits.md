@@ -555,7 +555,7 @@ Against 11.12.2 (17 tools): `execute_handler` and `query_handlers` are new;
 Handlers (`query_handlers` list): `batch_translate`, `check_translation_status`,
 `find_text_usages`, `install_marketplace_module`, `list_text_containers`, Marketplace component
 search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix_knowledge_base`,
-`vc_commit`, `vc_push`. The starter blocks `vc_*` and asks before `mendix_app` run/stop.
+`vc_commit`, `vc_push`. The suite blocks `vc_*` (but on 11.17.0) and refuses `mendix_app` run/stop unless `allowRunApp` is true.
 
 `ped_check_errors` takes `filters: {documentType, documentNamePrefix, severities}` and
 `pagination`; 11.12.2 took `documents: [{documentType, documentName}]`. Returns
