@@ -1,6 +1,6 @@
 ---
 name: mendix-layouts
-description: Create or change a Mendix layout when authoring goes through the Studio Pro MCP server, which cannot create, read or edit layouts at all. Claude builds a temporary scaffold page holding the layout's exact widget tree, with a marker text wherever a placeholder goes, and wires every button in it to a NAV_ microflow Claude can edit later; Josh creates the layout in Studio Pro, pastes the tree in, and swaps the markers for placeholders. Use whenever a change needs a new layout (OrionX_Theme.Layout_*, <Theme>.Layout_*), a change to an existing layout's structure, or a sidebar/menu inside a layout.
+description: Create or change a Mendix layout when authoring goes through the Studio Pro MCP server before 11.17, which cannot create, read or edit a real layout (11.16 makes only an empty one). Claude builds a temporary scaffold page holding the layout's exact widget tree, with a marker text wherever a placeholder goes, and wires every button in it to a NAV_ microflow Claude can edit later; Josh creates the layout in Studio Pro, pastes the tree in, and swaps the markers for placeholders. Use whenever a change needs a new layout (OrionX_Theme.Layout_*, <Theme>.Layout_*), a change to an existing layout's structure, or a sidebar/menu inside a layout.
 ---
 
 # Building Mendix layouts through the MCP server

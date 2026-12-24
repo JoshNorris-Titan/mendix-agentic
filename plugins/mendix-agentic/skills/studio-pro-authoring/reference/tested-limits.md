@@ -541,7 +541,8 @@ reads that as ERRORS (before 2.15.0 it said UNKNOWN).
 
 ## Studio Pro 11.16.0 and 11.16.1 — their test apps (SPB-259, 2026-12-24)
 
-Both answer like 11.15.0: document tools, the `filters` error check, `mf-build`'s 11.15.0 form, every access rule change.
+Both answer like 11.15.0: document tools, the `filters` error check, `mf-build`'s 11.15.0 form, every access rule change
+(evidence: `planning/reviews/spb-259-evidence/`, `11.16.0.md` and `11.16.1-no-screen.md`). 11.16.1's steps that take the screen are still to be tried.
 New beside 11.15.0's tools: `compile_java` and `ped_delete_document`.
 
 | What | Result |
@@ -549,8 +550,8 @@ New beside 11.15.0's tools: `compile_java` and `ped_delete_document`.
 | **Create a layout** | Works (11.15.0 refuses it). Left without a placeholder it is made all the same, with an error the module's check reports: `No placeholder with the name 'Main' found. There should be exactly one.` (CE0848; the check names the layout, `mx check` too). Send the placeholder with it: `documentContent: {"$Type": "Pages$Layout", "name": "<Name>", "content": {"$Type": "Pages$WebLayoutContent", "layoutType": "Responsive", "widgets": [{"$Type": "Pages$Placeholder", "name": "Main"}]}}`. One already made is put right with an `add` of the same placeholder on `/content/widgets`. Both read back, and `mx check` finds 0 errors. Only this much is proven: a full layout and a page using it are not, so the `mendix-layouts` route stays the one for a project's layout. |
 | Create a Java action | Works (11.15.0 refuses it); with a name only, no errors. |
 | Create a snippet | Refused: `Document type 'Pages$Snippet' cannot be created`. |
-| **"Request timed out" on a change** (11.16.0) | Seen twice in one run while the box was busy, on a small microflow update and on a microflow create. No window was holding them: Studio Pro's log has each answer coming in just after the connection's 30 s limit (`received mcpResponse with unknown messageId`), with nobody there to press anything. It didn't come back in some 90 further changes in five openings, most under 3 s and the slowest 17 s, with Studio Pro held to a sixth of the processor for part of them; the only window seen beside the main one was Studio Pro's own `Progress`, which goes by itself. As on every version: read it back, never send it again. |
-| 11.16's tool permissions | They are for Studio Pro's own chat (`requestPermissionIfNeeded`, in its files). The connection runs a tool without asking them, and no permission window was seen. |
+| **"Request timed out" on a change** (11.16.0) | Seen twice in one run while the box was busy, on a small microflow update and on a microflow create. **Probably slow, not held by a window; that is inferred, nobody looked at the windows at the time.** It rests on Studio Pro's log, where an answer too late to be used came in at about the time each call ran out (`received mcpResponse with unknown messageId`; the ids weren't matched to the calls) with nobody there to press anything, and on trying again: it didn't come back in some 90 further changes in five openings, most under 3 s and the slowest 17 s, with Studio Pro held to a sixth of the processor for part of them. The windows were watched in two of the five: only Studio Pro's own `Progress` came up, and went by itself. As on every version: read it back, never send it again. |
+| 11.16's tool permissions | They are for Studio Pro's own chat (`requestPermissionIfNeeded`, in its files). The connection runs a tool without asking them, and no permission window came up in the runs. |
 
 ## Studio Pro 11.15.0 — Ameristar Orion X POC, 2026-10-22
 

@@ -83,7 +83,7 @@ export const design = {
     // Studio Pro wants exactly one placeholder "Main" in a layout, and makes one without it all the same (CE0848)
     await check("layout", async () => { const r = await create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`,
       { content: { $Type: "Pages$WebLayoutContent", layoutType: "Responsive", widgets: [{ $Type: "Pages$Placeholder", name: "Main" }] } });
-      assert.deepEqual(r.value.content?.widgets?.map((x) => `${x.$Type} ${x.name}`), ["Pages$Placeholder Main"], "the layout is there without its Main placeholder"); return r; });
+      assert.deepEqual(r.value.content?.widgets?.map((x) => `${x.$Type} ${x.name}`), ["Pages$Placeholder Main"], "the layout doesn't have exactly one placeholder, Main"); return r; });
     await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
     // the command-line check covers the whole app, whatever of these was made
     await check("clean", async () => { need(page, "a changed page"); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });

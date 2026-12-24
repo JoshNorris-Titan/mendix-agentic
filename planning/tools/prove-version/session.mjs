@@ -33,12 +33,9 @@ export function refusal(version, entry, { home = homeDir(), remote, push, exists
 }
 const gitOut = (dir, args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true, timeout: 120000, stdio: ["ignore", "pipe", "pipe"] }).trim();
 
-// this side's own limit, or Studio Pro's server saying it ran out of its 30 s
-export const timedOut = (e) => e.name === "TimeoutError" || /"message":"Request timed out"/.test(e.message);
-
 export class Session {
   constructor(version, { log = console.log, broken = null } = {}) {
-    this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log; this.faked = 0; this.late = [];
+    this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log; this.faked = 0;
     const cfg = loadApps(); this.entry = cfg.apps[this.app];
     const no = refusal(version, this.entry); if (no) throw new Error(`REFUSED: ${no}`);
     this.dir = path.dirname(this.entry.mpr); this.remote = `${this.dir}-remote.git`; this.mpr = path.resolve(this.entry.mpr); this.port = this.entry.port;
@@ -203,12 +200,16 @@ function Get-DialogsShipped($p) {`));
   // The answer's text, whatever it says. A first check after opening can still be running (11.15 up: "taking longer than
   // usual"; 11.12: no answer in time): neither is a result, so it is asked again.
   // Only a check or a read is asked again: a change that timed out may have landed.
-  async raw(name, args, tries = /check|read|list|find|schema/.test(name) || (name === "lisp_run_script" && /^\s*\((check-errors|read|find)/.test(args.script)) ? 12 : 1) {
+  async raw(name, args, tries = name.includes("check") || (name === "lisp_run_script" && /^\s*\((check-errors|read|find)/.test(args.script)) ? 12 : 1) {
+    const looks = tries > 1 || /read|list|find|schema|glob|query/.test(name);
     if (this.fake(name)) return { text: '("success")', error: false };
     for (;;) {
       let text, error = false;
       try { const r = await this.rpc("tools/call", { name, arguments: args }); text = resultText(r); error = !!r.isError; }
-      catch (e) { if (!timedOut(e) || tries <= 1) throw e; }
+      catch (e) {
+        // no answer in time, this side's limit or Studio Pro's own 30 s ("Request timed out"): the check fails, and says what to do
+        if (e.name !== "TimeoutError" || tries <= 1) throw /timed out|timeout/i.test(e.message) ? new Error(`${name}: ${e.message}. ${looks ? "R" : "The change may still have landed; r"}un this part again (--parts ${this.part ?? "<name>"})`, { cause: e }) : e;
+      }
       if (text !== undefined && !/checking is taking longer than usual/i.test(text)) return { text, error };
       if (--tries <= 0) throw new Error(`${name}: no result after waiting two minutes: ${text ?? "timed out"}`);
       await wait(10);
@@ -216,15 +217,7 @@ function Get-DialogsShipped($p) {`));
   }
   // 11.12 answers a refused write with isError false and the refusal in the text (SPB-055)
   async call(name, args) {
-    let r; try { r = await this.raw(name, args); }
-    catch (e) {
-      // SPB-259: Studio Pro's server gives a call 30 s and answers "Request timed out", but goes on with it (11.16.0 on a
-      // busy box). It is never sent again. Once Studio Pro answers a read, the caller looks whether the change landed, and
-      // the result says it was late (core.mjs). A script's callers read its answer, so there it stays an error.
-      if (!timedOut(e) || name === "lisp_run_script") throw e;
-      this.late.push(name); await this.raw("list_modules", {}); return `no answer to ${name} within the connection's time`;
-    }
-    const { text, error } = r;
+    const { text, error } = await this.raw(name, args);
     if (error || /^ERROR:|failed \(\d+ of \d+\)|Validation errors|^\s*\(?["'(\\]*error:/im.test(text)) throw new Refused(`${name}: ${text.slice(0, 900)}`);
     return text;
   }

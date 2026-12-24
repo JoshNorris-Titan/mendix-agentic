@@ -19,12 +19,11 @@ const short = (s, n = 1500) => { const t = String(s ?? "").trim(); return t.leng
 // NotRun are those; anything else thrown is a fail too, with its message, since the check was being tried.
 // check() returns the value, or undefined when it didn't pass, so a later check can say it had nothing to work on.
 export async function runPart(part, ctx, now = () => new Date().toISOString()) {
+  if (ctx?.s) ctx.s.part = part.id;   // for a timeout's message (session.mjs raw)
   const rec = { id: part.id, title: part.title, started: now(), checks: {}, facts: {} };
   // the broken thing used outside a check is setup: every later check in the part rests on it
   const faked = () => ctx?.s?.faked ?? 0; let seen = faked(), setup = false; const outside = () => (setup ||= faked() > seen);
-  const put = (id, result, said, more = {}) => { rec.checks[id] = { what: part.checks[id], result, said: short(said) + lateNote(), ...more }; };
-  // calls that ran out of time and were read back instead: a pass that needed that says so
-  let told = ctx?.s?.late?.length ?? 0; const lateNote = () => { const l = (ctx?.s?.late ?? []).slice(told); told += l.length; return l.length ? ` (LATE: no answer in time to ${l.join(", ")}; looked up in the model instead)` : ""; };
+  const put = (id, result, said, more = {}) => { rec.checks[id] = { what: part.checks[id], result, said: short(said), ...more }; };
   const check = async (id, fn) => {
     if (!Object.hasOwn(part.checks, id)) throw new Error(`part ${part.id} has no check '${id}'`);
     if (rec.checks[id]) throw new Error(`part ${part.id} ran '${id}' twice`);
