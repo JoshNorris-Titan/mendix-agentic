@@ -72,7 +72,8 @@ Until suite 1.7.0 this text was copied into each new app's `CLAUDE.md`, in the s
   `app-page`). Tables follow `grid-tables.md` (in standard Mendix mode, Data grid 2 and Mendix's stock widgets instead: `pages.md`, *Standard Mendix mode*).
 - Every page uses a `<Theme>.Layout_*` layout, has a meaningful title, one H1, labelled inputs,
   validation on submit and a written empty state. The focus ring is never removed.
-- Layouts, nanoflows and the theme module order are Josh's Studio Pro steps.
+- Layouts, nanoflows and the theme module order are Josh's Studio Pro steps on 11.15 (from 11.17 Claude makes layouts, from
+  11.18 nanoflows).
 - After any SCSS change: `scripts/compile-theme.mjs`, then `scripts/check-theme.mjs` (both in this
   skill). After a Studio Pro, Atlas or Marketplace update, also `check-widget-dom.mjs <version>`
   (in the mendix-starter plugin's `scaffold-theme/scripts`; where the starter is turned off, tell

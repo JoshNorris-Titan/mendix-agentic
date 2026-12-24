@@ -182,11 +182,17 @@ try {
       $script:axGrid = $null; (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('MF_'); Start-Sleep -Milliseconds 800
       $doc = & $rows | Where-Object { (Get-RowName $_) -eq 'MF_Export' } | Select-Object -First 1; & $select $doc
       $script:axWeb = $false; $out.still = "$(Test-DocStill $rows $doc 'Reporting' 'MF_Export' $mods 'ffffffff-1111-4222-8333-444455556666')" }
-    # its page isn't there: refused, whether or not the version says it should be; Find Results is never taken for it
+    # its page isn't there at first: refused, and Find Results is never taken for it; once it shows, the flow is found by its
+    # id, and the list of usages is read as the web page's
     'web-gone' {
       $find = { param($web) $script:axGrid = $null; $script:axWeb = $web; $st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }; $script:mods = 'Reporting', 'Other'
         try { Find-DocRow $p $main $rows 'Reporting' 'MF_Export' $script:mods $st '00000028-1111-4222-8333-444455556666'; 'found' } catch { "$($_.Exception.Message)" } }
-      $out.known = & $find $true; $out.unknown = & $find $false }
+      $out.known = & $find $true; $out.unknown = & $find $false; $out.webBefore = $script:axWeb
+      (Get-WebPage $main 'find-results').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('show'); Start-Sleep -Milliseconds 1000
+      $mods = 'Aaa', 'Market', 'Reporting', 'Other'; $id = '00000028-1111-4222-8333-444455556666'; $script:mods = $mods
+      $cell = Find-Uia (Get-WebPage $main 'find-results') $Desc (Both (Cond $AE::ControlTypeProperty $CT::DataItem) (Cond $AE::NameProperty 'MF_Export')) 'a cell' -First
+      $out.cellStill = "$(Test-DocStill { @($cell) } $cell 'Reporting' 'MF_Export' $mods $id)"
+      $out.noId = Invoke-Find 'Other' 'MF_Export' $mods; $out.root = Invoke-Find 'Other' 'MF_Export' $mods $id; $out.webAfter = $script:axWeb; $out.usagesFor = (Read-Usages $p).For }
     # the filter lands while the rows are paged through: they all fit then, and the page asked for next is refused
     'web-late' {
       function Set-ExplorerSearch($box, [string]$text, $rows, [int]$seconds = 10) { $true }

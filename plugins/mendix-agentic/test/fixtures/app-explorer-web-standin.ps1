@@ -15,7 +15,7 @@
 # App Explorer's box is a new search for Reporting.MF_Export that finds two others: the text changes after 1 s, the rows
 # after -RowsAfter s (0: never).
 # -Slice: only some of Aaa's flows have rows until there is a search, as in a page scrolled down inside a big module.
-# -NoExplorer: the App Explorer's page isn't there (another tab in front of it).
+# -NoExplorer: the App Explorer's page isn't there (another tab in front of it) until the Find Results page is given a value.
 # -NoIds: rows whose automation ids don't end in a document's id. -Life/-Info as app-explorer-standin.ps1.
 # A row's HelpText is a short name for the test. Nothing is activated.
 param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds, [string]$Usages = '', [string]$For = 'Reporting.MF_Export', [int]$RowsAfter = 0, [switch]$Slice, [switch]$NoExplorer, [string[]]$Open = @())
@@ -24,13 +24,13 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, UIA
 Add-Type -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes, System.Xaml -TypeDefinition @'
 using System.Collections.Generic; using System.Windows; using System.Windows.Automation; using System.Windows.Automation.Peers; using System.Windows.Automation.Provider; using System.Windows.Controls;
 public class WebRow { public string Name, Cell, Id, Help, Parent; public bool Opens, IsOpen; public override string ToString() { return Name; } }
-public class WebPage : DockPanel { public string Component; protected override AutomationPeer OnCreateAutomationPeer() { return new PagePeer(this); } }
+public class WebPage : DockPanel { public string Component; public System.Action OnSet; protected override AutomationPeer OnCreateAutomationPeer() { return new PagePeer(this); } }
 public class PagePeer : FrameworkElementAutomationPeer, IScrollProvider, IValueProvider {
   public PagePeer(WebPage p) : base(p) { }
   protected override AutomationControlType GetAutomationControlTypeCore() { return AutomationControlType.Document; }
   protected override string GetNameCore() { return "Component Host"; }
   public override object GetPattern(PatternInterface i) { return i == PatternInterface.Scroll || i == PatternInterface.Value ? this : base.GetPattern(i); }
-  public string Value { get { return "http://127.0.0.1:8833/component/" + ((WebPage)Owner).Component + "/?theme=Light"; } } public bool IsReadOnly { get { return true; } } public void SetValue(string v) { }
+  public string Value { get { return "http://127.0.0.1:8833/component/" + ((WebPage)Owner).Component + "/?theme=Light"; } } public bool IsReadOnly { get { return false; } } public void SetValue(string v) { var a = ((WebPage)Owner).OnSet; if (a != null) a(); }
   public bool HorizontallyScrollable { get { return false; } } public bool VerticallyScrollable { get { return false; } }
   public double HorizontalScrollPercent { get { return -1; } } public double VerticalScrollPercent { get { return -1; } }
   public double HorizontalViewSize { get { return 100; } } public double VerticalViewSize { get { return 100; } }
@@ -125,6 +125,7 @@ if ($Usages) {
   $said = New-Node 'Text' "Found $Usages usage(s) of microflow '$For'"
   $table = New-Node 'DataGrid' 'Find results table' @((New-Node 'DataItem' 'Module 100 pixels Document 100 pixels' @(New-Node 'DataItem' 'Module 100 pixels')), (& $row 1 'ACT_One'), (& $row 2 'MF_Export'))
   $found = New-Object WebPage -Property @{ Component = 'find-results' }; [void]$found.Children.Add((New-Node 'Group' '' @($said, $table))); [void]$all.Children.Add($found)
+  if ($NoExplorer) { $found.OnSet = { $found.OnSet = $null; $all.Children.Insert(0, $page) } }
 }
 function Start-After([int]$s, [scriptblock]$do) { $t = New-Object Windows.Threading.DispatcherTimer; $t.Interval = [TimeSpan]::FromSeconds($s); $t.Tag = $do; $t.Add_Tick({ param($me, $e) $me.Stop(); & $me.Tag }); $t.Start() }
 function Start-NewUsages {

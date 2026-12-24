@@ -449,10 +449,10 @@ test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing
   const src = fs.readFileSync(VC, "utf8");
   const has = (t, why) => assert.ok(src.includes(t), why);
   // commit: HEAD and the server's branch unchanged, nothing open, no clash, failure settled
-  has("if (untouched({ before, after: now, open: !!open, clash: !!clashed, failed: r.failed }) && untouched({ before: serverBefore, after: serverNow() })) {\n      acting = false;", "commit gives back");
+  has("if (failed && untouched({ ...settled, open: !!open, clash: /CLASH:/.test(failed) }) && untouched({ before: c.server, after: f.server.tip })) {\n    acting = false;", "commit gives back");
   // a Commit window that closed with no commit looks like Josh's Cancel: the ask stays spent
-  has("if (local === before) refuse(", "cancel keeps it spent");
-  assert.ok(!src.includes("if (local === before) { acting = false"), "cancel keeps it spent");
+  has("if (!failed) refuse(\"Studio Pro's Commit window closed but no commit was made", "cancel keeps it spent");
+  assert.ok(!src.includes("if (!failed) { acting = false"), "cancel keeps it spent");
   // push: the server's branch where it was, nothing open, failure settled
   has("if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false;", "push gives back");
   has("if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed);", "push passes open and the failure");
@@ -480,7 +480,7 @@ test("a pull commits local changes locally first, with the same checks as a comm
   // a local commit means both sides have work: the combine runs
   has("const both = mine0 > 0 || changed.length > 0;", "the local commit makes a combine");
   // the pull never checks for (or claims) a push
-  assert.ok(!pull.includes("checkPushed("), "a pull never pushes");
+  assert.ok(!pull.includes("concludeCommit("), "a pull never pushes");
   has("checkPulled(", "a pull checks it pulled, not pushed");
   const ps = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1"), "utf8");
   assert.ok(ps.includes("Finish-Combine $Combine -local; return"), "sp-merge's pull combines without pushing");
@@ -526,14 +526,14 @@ test("every Studio Pro commit wait refuses the errors Warning through the one sh
   // sp-merge: before the Commit window, after its button (Wait-CommitClosed: commit, commit locally, the merge bar's
   // Commit), and during a commit-and-combine
   const cw = merge.slice(merge.indexOf("function Commit-Window"));
-  assert.match(cw, /\$d = Expect @\('Commit', 'Warning'\) 90\r?\n(?:\s+#[^\n]*\n)?\s+\$dName = try \{ Read-Uia \$d Name 'the commit dialog''s name' \} catch \{[^\n]*\}\r?\n\s+if \(\$dName -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
+  assert.match(cw, /\$d = Expect @\('Commit', 'Warning', 'Question'\) 90\r?\n(?:\s+#[^\n]*\n)?\s+\$dName = try \{ Read-Uia \$d Name 'the commit dialog''s name' \} catch \{[^\n]*\}\r?\n\s+if \(\$dName -eq 'Warning'\) \{ Refuse-CommitWarning \$d \}/);
   const wc = merge.slice(merge.indexOf("function Wait-CommitClosed"), merge.indexOf("function Find-CommitLocally"));
   assert.ok(wc.includes("if ($warn) { Refuse-CommitWarning $warn }"), "a Warning after the button");
   const fc = merge.slice(merge.indexOf("function Finish-Combine"));
-  assert.ok(fc.includes("-like '*contains errors*'") && fc.includes("if ($ew) { Refuse-CommitWarning $ew }"), "during a combine");
+  assert.ok(fc.includes("-match 'contains errors|updating the app has failed'") && fc.includes("if ($ew) { Refuse-CommitWarning $ew }"), "during a combine");
   assert.ok(merge.includes("function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }"));
   // sp-commit (the hands-off commit.mjs route): before the window and while it closes
-  assert.ok(commit.includes("{ (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning' } 90"));
+  assert.ok(commit.includes("{ (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning', 'Question' } 90"));
   assert.ok(commit.includes("if ($dlgName -eq 'Warning') { $as = Get-CommitWarningRefusal $p $dlg; throw $as }"));
   // SPB-095: the new code reads names with Read-Uia (a .Current getter that times out is $null in PowerShell 5.1)
   for (const s of [fn.slice(0, fn.indexOf("\n}")), ui.slice(ui.indexOf("function Find-Button"), ui.indexOf("function Get-CommitWarningRefusal"))]) {

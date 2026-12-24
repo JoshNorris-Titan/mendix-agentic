@@ -22,6 +22,8 @@ import { keptInCheckout } from "./settings.mjs";
 import { provenVersion } from "./vc-connection.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { asksFor, branchNamedFor } from "./vc-words.mjs";
+import { trackedChanges } from "./after-sign-in.mjs";
+import { askServer, fetchProblem } from "./net-git.mjs";
 import { STRAYS } from "../skills/studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 import { checkPrivateConstants } from "./private-constants.mjs";
@@ -51,10 +53,6 @@ function gitIn(checkout) {
   return { git, tryGit };
 }
 
-// every change on disk; a rename's old path is checked too (vc.mjs changedFiles)
-function changedFiles(git) {
-  return git("status", "--porcelain", "-z", "--untracked-files=all").split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l));
-}
 // an agent file among the changes would ship with the app (vc.mjs agentFiles)
 export function agentFiles(project, changed) {
   const AGENT = [...STRAYS, ".mxcli"];
@@ -70,7 +68,7 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
   const no = (reason) => ({ ok: false, reason });
   const checkout = project.checkoutDir;
   if (!checkout || !fs.existsSync(path.join(checkout, ".git"))) return no(`there is no git checkout at ${checkout}, so nothing can be checked before the ${step}`);
-  const { git, tryGit } = gitIn(checkout);
+  const { tryGit } = gitIn(checkout);
   const branch = tryGit("rev-parse", "--abbrev-ref", "HEAD");
   if (!branch || branch === "HEAD") return no(`the checkout isn't on a branch, so there is nothing to ${step} to`);
   const notes = [];
@@ -88,7 +86,9 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
   if (target && target.toLowerCase() !== branch.toLowerCase()) return no(`Josh's message names branch ${target}, but the checkout is on ${branch}, and a ${step} only acts on the branch checked out. Tell him; switching branches is its own step (version-control, vc.mjs switch), with Studio Pro closed`);
 
   if (step === "commit") {
-    const agent = agentFiles(project, changedFiles(git));
+    const changed = trackedChanges(checkout, { untracked: true, timeoutMs: 20_000 });
+    if (!changed) return no("git couldn't say what is changed in the checkout (git status failed), so the changes can't be checked; run it again");
+    const agent = agentFiles(project, changed);
     if (agent.length) return no(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
     const pc = privates({ mpr: project.mprPath, version: project.studioProVersion, noteOnly: true });
     if (!pc.checked) notes.push(`couldn't check the private constants (${pc.reason})`);
@@ -98,7 +98,9 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
 
   const up = upstreamOf(tryGit);
   if (!up) return no(`branch ${branch} has no branch on the server, so Studio Pro can't push it; create branches with version-control (vc.mjs branch)`);
-  if (tryGit("fetch", "-q", up.remote) == null) return no(`couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and ${step} again`);
+  // the hook that asks has 90 s in all, so git gives up sooner here than in vc.mjs
+  const noFetch = fetchProblem(checkout, { remote: up.remote, timeoutMs: 40_000, quietSec: 20 });
+  if (noFetch) return no(`${noFetch} can't tell whether the server has newer work; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} ${step} again`);
   const behind = Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
   if (behind > 0) return no(`the server has ${behind} commit(s) ${branch} doesn't, and Studio Pro's connection can't combine them. Use version-control instead (node <suite>/skills/version-control/scripts/vc.mjs ${step === "commit" ? 'commit -m "<message>"' : "pull, then vc.mjs push"}), which combines through Studio Pro`);
   if (step === "push") {
@@ -131,7 +133,8 @@ export function checkAfter({ handler, project, answer = "", failed = false, befo
   }
   // the branch the push goes to on the server (its upstream), not one of the same local name
   const up = upstreamOf(tryGit) ?? { remote: "origin", branch };
-  const remote = (tryGit("ls-remote", up.remote, `refs/heads/${up.branch}`) ?? "").split(/\s/)[0];
+  const asked = askServer(project.checkoutDir, up.branch, { remote: up.remote, tries: 1, timeoutMs: 40_000, quietSec: 20 }), remote = asked.tip;
+  if (!asked.known) return { ok: false, text: `the server couldn't be asked whether it has ${head ? head.slice(0, 10) : "the commit"}, so whether the push landed couldn't be told. Never commit it again; when the server answers, push again: that says when there is nothing to push. Studio Pro answered: ${said || "nothing"}` };
   if (remote && remote === head) return { ok: true, text: `pushed: the server's ${up.branch} is at ${head.slice(0, 10)}, level with the checkout; Studio Pro note: ${note ? "yes" : "MISSING"}.` };
   if (unsure) return { ok: false, text: `Studio Pro's push didn't answer in time (${said || "no answer"}), and the server's ${up.branch} is ${remote ? remote.slice(0, 10) : "missing"}, not ${head ? head.slice(0, 10) : "?"}. It may still land once Studio Pro is answered: tell Josh, and check the server's branch before pushing again.` };
   return { ok: false, text: `NOT pushed: the server's ${up.branch} is ${remote ? remote.slice(0, 10) : "missing"}, the checkout is at ${head ? head.slice(0, 10) : "?"}. The commit is here, only not on the server: never commit it again. Studio Pro answered: ${said || "nothing"}.` };

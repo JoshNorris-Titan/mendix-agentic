@@ -107,7 +107,7 @@ if (!shape) shape = (await client.kind()) === "script" ? "script" : "filters";
 // (`Pages$Page:Main.Order_Edit`) or a short one from TYPES (`Page:Main.Order_Edit`). It wins over --type.
 const TYPES = {
   Page: "Pages$Page", Snippet: "Pages$Snippet", Layout: "Pages$Layout", Microflow: "Microflows$Microflow",
-  Nanoflow: "Microflows$Nanoflow", DomainModel: "DomainModels$DomainModel", Enumeration: "Enumerations$Enumeration",
+  Nanoflow: "Microflows$Nanoflow", Rule: "Microflows$Rule", DomainModel: "DomainModels$DomainModel", Enumeration: "Enumerations$Enumeration",
   Constant: "Constants$Constant", JavaAction: "JavaActions$JavaAction",
 };
 function splitEntry(entry) {

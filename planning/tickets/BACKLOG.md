@@ -3,14 +3,14 @@
 
 # Backlog
 
-_296 tickets, 22 open._
+_297 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 6 |
-| in-progress | 13 |
+| in-progress | 14 |
 | blocked | 3 |
 | done | 235 |
 | cancelled | 39 |
@@ -32,6 +32,7 @@ _296 tickets, 22 open._
 | [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | in-progress | P2 | M |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
+| [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
 
 ## Blocked
 
@@ -395,6 +396,7 @@ _backlog · 14/20 done_
 | [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | done | P3 |  |
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | backlog | P2 |  |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
+| [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
 
 ## Closed
 

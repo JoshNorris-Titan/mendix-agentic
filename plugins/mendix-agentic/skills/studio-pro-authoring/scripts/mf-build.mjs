@@ -299,7 +299,7 @@ if (!opts.compare && queuedCalls(spec.steps).length) {
 
 // ---- A connection that takes scripts (11.17) ------------------------------------------------
 if (viaScript) {
-  if (opts.compare) stop(2, "--compare reads the 11.15 shapes; on 11.17 check the flow with check-errors and read it with (read (Microflows$Microflow Module.Name :depth 8)).");
+  if (opts.compare) stop(2, "--compare reads the 11.15 shapes; on a script connection check the flow with check-errors and read it with (read (Microflows$Microflow Module.Name :depth 8)).");
   const write = (file, text, what) => {
     if (opts.out) { mkdirSync(String(opts.out), { recursive: true }); writeFileSync(join(String(opts.out), file), text); console.log(`${what.padEnd(9)} ${join(String(opts.out), file)}`); }
     else console.log(text);
@@ -331,7 +331,7 @@ if (viaScript) {
         console.log("NEXT      send it with lisp_run_script; its last form is the error check");
       } else stop(2, `${set} of the flow's ${acts.length} activities have an action: the first update didn't finish. Read the flow and correct it by hand.`);
     }
-  } catch (e) { stop(2, `CAN'T BUILD for 11.17: ${e.message}`); }
+  } catch (e) { stop(2, `CAN'T BUILD the script: ${e.message}`); }
   process.exit(0);
 }
 const outline = { documents: [{ documentType: "Microflows$Microflow", moduleName: spec.module, documentName: spec.name, ...(spec.folder ? { folderPath: spec.folder } : {}), documentContent: content }] };

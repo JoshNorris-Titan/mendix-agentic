@@ -11,6 +11,9 @@ export class Writer {
   constructor(s) { this.s = s; }
   get script() { return this.s.kind === "script"; }
   async lisp(script) { const t = await this.s.call("lisp_run_script", { script }); const r = results(t); if (!r.length || r.some((x) => /^\s*\(?['"]?error:|\(skipped\)/i.test(x))) throw new Refused(`lisp_run_script: ${t.slice(0, 900)}`); return r; }
+  // a document's own element id: an insert has to name the list's owner, the document itself included (11.18 refuses
+  // (into <list>) without one; 11.17 takes both)
+  async root(type, name) { const t = (await this.lisp(`(read (${type} ${name} :depth 1))`))[0], id = t.match(/\(id "(\w+)"\)/)?.[1]; if (!id) throw new Error(`the read of ${name} shows no id: ${t.slice(0, 300)}`); return id; }
   update(documentType, documentName, operations) { return this.s.call("ped_update_document", { documentType, documentName, operations }); }
   add(type, name, p, value) { return this.update(type, name, [{ path: p, operation: { type: "add", value } }]); }
 
@@ -27,13 +30,13 @@ export class Writer {
     await this.until(`module ${name}`, () => this.unit("Projects$Module", name)); return said;
   }
   async role(mod, name) {
-    const said = this.script ? (await this.lisp(`(update Security$ModuleSecurity ${mod} (insert (into moduleRoles) (ModuleRole ${q(name)})))`))[0] : await this.add("Security$ModuleSecurity", mod, "/moduleRoles", { $Type: "Security$ModuleRole", name });
+    const said = this.script ? (await this.lisp(`(update Security$ModuleSecurity ${mod} (insert (into (id "${await this.root("Security$ModuleSecurity", mod)}") moduleRoles) (ModuleRole ${q(name)})))`))[0] : await this.add("Security$ModuleSecurity", mod, "/moduleRoles", { $Type: "Security$ModuleRole", name });
     await this.until(`module role ${mod}.${name}`, async () => (await this.unit("Security$ModuleSecurity", mod))?.moduleRoles.some((r) => r.name === name)); return said;
   }
   dm(mod) { return this.unit("DomainModels$DomainModel", mod); }
   async entity(mod, name, attrs) {
     if ((await this.dm(mod))?.entities.some((e) => e.name === name)) return "already there";
-    const said = this.script ? (await this.lisp(`(update DomainModels$DomainModel ${mod} (insert (into entities) (Entity ${q(name)} (${attrs.map(([n, t]) => `(${q(n)} ${q(t)})`).join(" ")}))))`))[0]
+    const said = this.script ? (await this.lisp(`(update DomainModels$DomainModel ${mod} (insert (into (id "${await this.root("DomainModels$DomainModel", mod)}") entities) (Entity ${q(name)} (${attrs.map(([n, t]) => `(${q(n)} ${q(t)})`).join(" ")}))))`))[0]
       : await this.add("DomainModels$DomainModel", mod, "/entities", { $Type: "DomainModels$Entity", name, attributes: attrs.map(([n, type]) => ({ name: n, type })) });
     const e = await this.until(`entity ${mod}.${name}`, async () => (await this.dm(mod)).entities.find((x) => x.name === name));
     const got = e.attributes.map((a) => `${a.name}:${a.type.$Type.replace(/^DomainModels\$|AttributeType$/g, "")}`).join(), want = attrs.map((a) => a.join(":")).join();
@@ -47,7 +50,7 @@ export class Writer {
     if (this.script) {
       const read = (await this.lisp(`(read (DomainModels$DomainModel ${mod} :depth 2))`))[0], id = (n) => read.match(new RegExp(`\\(Entity \\(id "(\\w+)"\\) "${n}"`))?.[1];
       if (!id(parent) || !id(child)) throw new Error(`the domain model's read shows no id for ${parent} or ${child}: ${read.slice(0, 400)}`);
-      said = (await this.lisp(`(update DomainModels$DomainModel ${mod} (insert (into associations) (Association (id "${id(parent)}") (id "${id(child)}") ${q(name)})))`))[0];
+      said = (await this.lisp(`(update DomainModels$DomainModel ${mod} (insert (into (id "${await this.root("DomainModels$DomainModel", mod)}") associations) (Association (id "${id(parent)}") (id "${id(child)}") ${q(name)})))`))[0];
     } else said = await this.add("DomainModels$DomainModel", mod, "/associations", { $Type: "DomainModels$Association", name, parentEntity: `$id(/entities/${at(parent)})`, childEntity: `$id(/entities/${at(child)})` });
     const a = await this.until(`association ${mod}.${name}`, async () => (await this.dm(mod)).associations.find((x) => x.name === name));
     const now = await ents(), nm = (i) => now.find((e) => e.$ID === i)?.name;
@@ -55,7 +58,7 @@ export class Writer {
     return said;
   }
   async documentation(type, name, text) { // an update of something that's there
-    const said = this.script ? (await this.lisp(`(read (${type} ${name} :depth 1))`), await (async () => { const id = (await this.lisp(`(read (${type} ${name} :depth 1))`))[0].match(/\(id "(\w+)"\)/)[1]; return (await this.lisp(`(update ${type} ${name} (set (id "${id}") :documentation ${q(text)}))`))[0]; })())
+    const said = this.script ? (await this.lisp(`(update ${type} ${name} (set (id "${await this.root(type, name)}") :documentation ${q(text)}))`))[0]
       : await this.update(type, name, [{ path: "/documentation", operation: { type: "set", value: text } }]);
     await this.until(`the new documentation of ${name}`, async () => (await this.unit(type, name))?.documentation === text); return said;
   }

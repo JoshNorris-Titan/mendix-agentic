@@ -336,6 +336,8 @@ const REGISTRY = {
     kind: "not-studio-pro", proof: "$tp = New-Object Diagnostics.ProcessStartInfo 'node'",
     allow: Array.of("try { $tproc.Kill() } catch {}"),
   },
+  // SPB-294: taskkill on the git child it started itself, at that command's time limit
+  "lib/net-git.mjs": { kind: "not-studio-pro", proof: 'const c = spawn("git", ["-C", cwd, ...args]', allow: Array.of('execFileSync("taskkill", ["/PID", String(c.pid), "/T", "/F"]') },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
   "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', 'else process.kill(-pid, "SIGKILL");') },
 };

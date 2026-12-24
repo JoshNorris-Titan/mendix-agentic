@@ -116,5 +116,5 @@ test("idsFromRead refuses a flow that isn't the one the spec builds", () => {
 test("strings: double quotes, with quotes and backslashes escaped", () => {
   assert.equal(str(`it's "x" \\ y`), `"it's \\"x\\" \\\\ y"`);
   assert.equal(actionLisp({ $Type: "Microflows$DeleteAction", deleteVariableName: "O" }), `(DeleteAction :deleteVariableName "O")`);
-  assert.throws(() => actionLisp({ $Type: "Microflows$ShowPageAction" }), /no 11\.17 form/);
+  assert.throws(() => actionLisp({ $Type: "Microflows$ShowPageAction" }), /no script form/);
 });

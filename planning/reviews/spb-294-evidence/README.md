@@ -16,3 +16,10 @@
   which push it was can't be told. In `d1-at9` the first try's menu didn't open and the prover's retry passed.
 - `review2-probe.txt`: the second reviewer's states on real repositories, after the fixes. Studio Pro is a stand-in there, so its windows "couldn't
   be looked at" and the cases that landed exit 1 for that alone; with a stand-in for the look too they are in `test/combine-short.test.mjs`.
+- `e1-at9`, `e2-at2`, `e4-at9`, `e5-at2`, `e3-sharing-11.17.0`: cb5be167, after the third review. `e3-sharing`: all 5 pass, first run. The clash runs:
+  - `e1-at9`: combine FAILED, clash passed. The first commit found Commit greyed out; at the prover's second try Studio Pro asked to save
+    the microflow the prover had just saved (cause not found). The suite cancelled, committed nothing and gave the save command.
+  - `e2-at2`: combine passed (Studio Pro's own Push was used after Rebase complete closed, counter at 2). Clash FAILED: Studio Pro said "The commit has
+    been made, but updating the app has failed". The suite said the commit is here, not combined, pull then push.
+  - `e4-at9`, `e5-at2`: the same two again, nothing changed: both checks pass in each. e1 and e2 ran while the whole plugin suite ran too.
+- `review3-probe.txt`: the third reviewer's cases on the fixed code (Studio Pro is a stand-in). All commits, pushes and pulls exit 0; `slow-branch` refuses.
