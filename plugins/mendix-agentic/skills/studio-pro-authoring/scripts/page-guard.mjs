@@ -192,6 +192,7 @@ try {
     try { now = await readLive(page); } catch (e) { gone = noSuchPage(e.message); why = `the page could not be read now (${e.message.split("\n")[0]})`; }
     if (gone && rec.script) {
       console.log(`# ${page} isn't there. Make it again, empty, with this script (lisp_run_script), then run this command again for what it held:`);
+      if (rec.folder === undefined) console.log("# Which folder it was in isn't known, so this makes it at the top of the module.");
       console.log(JSON.stringify({ script: emptyPage(rec) }));
       process.exit(0);
     }

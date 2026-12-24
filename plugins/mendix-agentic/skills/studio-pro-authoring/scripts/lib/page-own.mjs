@@ -52,15 +52,17 @@ export function changeLines(first, ownFirst, second, ownSecond, { root, ops }) {
 }
 
 // The script that puts the own settings back, or null, and the ones it can't (`hand`). `patched`: the page as
-// pg_read_page gives it now, whose keys pg_patch_page puts back. `page`: the name the page has now.
+// pg_read_page gives it now. The settings that hold others (class, the close action) are pg_patch_page's when it has
+// them; plain values are always the script's (`values`), since 11.18's read leaves an empty address or documentation
+// out, and a whole-page replace without them clears neither. `page`: the name the page has now.
 export function ownBack(page, was, now, patched) {
-  const hand = [], sets = [], isValue = (v) => ["string", "number", "boolean"].includes(typeof v);
+  const hand = [], sets = [], values = Object.keys(was).filter((k) => !k.startsWith("$") && ["string", "number", "boolean"].includes(typeof was[k])), isValue = (v) => ["string", "number", "boolean"].includes(typeof v);
   const lit = (v) => (typeof v === "string" ? str(v) : String(v));
   const set = (id, parts) => { if (parts.length) sets.push(`(set (id ${str(id)}) ${parts.join(" ")})`); };
   const own = [];
   for (const [k, b] of Object.entries(was)) {
     const a = now[k];
-    if (k.startsWith("$") || k in patched || noIds(a) === noIds(b)) continue;
+    if (k.startsWith("$") || (k in patched && !values.includes(k)) || noIds(a) === noIds(b)) continue;
     if (isValue(b)) { own.push(`:${k} ${lit(b)}`); continue; }
     const fields = isObj(b) ? Object.entries(b).filter(([f]) => !f.startsWith("$")) : [];
     if (isObj(b) && isObj(a) && a.$Type === b.$Type && a.$id) { // the same object: only the values that differ
@@ -71,7 +73,7 @@ export function ownBack(page, was, now, patched) {
     else hand.push(`${k} (was ${short(b)})`);
   }
   set(now.$id, own);
-  return { script: sets.length ? `(update Pages$Page ${page} ${sets.join(" ")})` : null, hand };
+  return { script: sets.length ? `(update Pages$Page ${page} ${sets.join(" ")})` : null, hand, values };
 }
 
 // The script that makes a deleted page again, empty, for the put-back to fill

@@ -88,8 +88,11 @@ script that changes a page it can't name is refused. (A `let` around a `create` 
 before and after, within a time limit.
 
 - **A deleted page:** refused unless the page could be kept first. `revert` prints a script that makes it again, empty, in its
-  folder; send that, run `revert` again and send what it prints.
-- **A renamed page** (`set … :name`) is followed to its new name, and `revert` gives the old one back. RENAME
+  folder; send that, run `revert` again and send what it prints. Buttons that open the page work again;
+  it has a new id.
+- **A renamed page** (`set … :name`) is followed to its new name, and `revert` gives the old one back. Studio Pro
+  changes the buttons that open it along with it. On 11.17 a rename can answer an error (`No unit specified in operations`) or run
+  out of time and still go through: look for the page before trying again.
 - **A page changed again since:** `revert` lists what changed later and prints nothing to send; `--over-later-changes` goes on.
 
 **Not covered:** snippets and layouts (`pg_read_page` takes pages only), and the pages `batch_translate` and `reset_translations` change.

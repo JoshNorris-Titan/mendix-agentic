@@ -66,8 +66,8 @@ async function world() {
   // a script's read of a page's own settings, and where a page is
   const q = JSON.stringify, lisp = (script) => {
     const [, what, n] = /^\((read \(Pages\$Page|find-document Pages\$Page) (\S+?)(?: :depth 4)?\)+$/.exec(script) ?? [], o = own[n];
+    if (what?.startsWith("find") && !n.includes(".")) return `(${q(`(documents ${Object.keys(own).filter((p) => p.startsWith(`${n}.`)).map((p) => `(${p} "Orders/Edit")`).join(" ")})`)})`;
     if (!o) return `(${q(`error: there is no Pages$Page named ${n}`)})`;
-    if (!what.startsWith("read")) return `(${q(`(documents (${n} "Orders/Edit"))`)})`;
     return `(${q(`(read-result (Pages$Page ${n} :depth 4) (Page (id ${q(o.id)}) ${q(n.split(".")[1])} ${q(o.url)} ${o.width} (Appearance (id "ap") ${q(o.class)} "{}") (${o.close ?? "CancelChangesClientAction"} (id "cl") true) ()))
 (stored-element-shapes ((signature Pages$Page (name url popupWidth appearance popupOnCloseAction variables)) (signature Pages$Appearance (class designProperties)) (signature Pages$CancelChangesClientAction (closePage))))`)})`;
   };
@@ -154,18 +154,19 @@ test("the page's own settings a script changes: kept, compared and put back, als
     w.pages["M.P"] = page(); w.own["M.P"] = OWN();
     const script = `(update Pages$Page M.P (set (id "aa3d") :url "a" :popupWidth 300))`;
     await w.hook("pre-write.mjs", "lisp_run_script", { script }, "o1");
-    Object.assign(w.pages["M.P"], { popupWidth: 300, excluded: true }); w.pages["M.P"].appearance.class = "zz"; Object.assign(w.own["M.P"], { url: "say \"a\"", width: 300, class: "zz" });
+    Object.assign(w.pages["M.P"], { popupWidth: 300, excluded: true, url: 'say "a"' }); // 11.18's read has an address only when there is one
+    w.pages["M.P"].appearance.class = "zz"; Object.assign(w.own["M.P"], { url: "say \"a\"", width: 300, class: "zz" });
     const said = (await w.hook("after-page-write.mjs", "lisp_run_script", { script }, "o1", "PostToolUse")).additionalContext;
     for (const k of ["url was \"\"", "popupWidth was 0, now 300", "excluded was false, now true", "appearance.class was \"\", now \"zz\""]) assert.ok(said.includes(`PAGE: the page's own ${k}`), `${k}: ${said}`);
     assert.ok(!/exactly/.test(said));
     // pg_patch_page puts back what pg_read_page gives, a script the rest
     const [own, patch] = jsons((await w.node([GUARD, "revert", w.records("M.P")[0]])).out);
-    assert.equal(own.script, '(update Pages$Page M.P (set (id "aa3d") :url ""))');
-    assert.equal(stable(applyPatches(w.pages["M.P"], patch.patches)), stable(page()));
+    assert.equal(own.script, '(update Pages$Page M.P (set (id "aa3d") :url "" :popupWidth 0))');
+    assert.deepEqual(patch.patches.map((o) => o.path), ["/appearance/class", "/excluded"]); // never the whole page, which wouldn't clear the address
     w.pages["M.P"] = page();
     const only = (await w.node([GUARD, "revert", w.records("M.P")[0]])).out;
     assert.match(only, /changed again after the write/); // half put back: said, not hidden
-    assert.deepEqual(jsons((await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out), [own]);
+    assert.deepEqual(jsons((await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out), [{ script: '(update Pages$Page M.P (set (id "aa3d") :url "" :popupWidth 0))' }]);
     w.own["M.P"] = OWN(); assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /already matches/);
     // not readable: said before the write, and the page itself is kept
     delete w.own["M.P"]; assert.match((await w.hook("pre-write.mjs", "lisp_run_script", { script }, "o2")).additionalContext, /M\.P is kept, but not its own settings.*won't cover them/);
@@ -178,7 +179,7 @@ test("ownBack: 11.17's page, whose read has none of its own settings", () => {
   const b = ownBack("M.Q", was, now, { title: "", widgets: [] });
   assert.equal(b.script, '(update Pages$Page M.Q (set (id "a2") :class "x") (set (id "r2") :name "P" :url "it\'s \\"a\\"" :excluded false :popupOnCloseAction (Pages$CancelChangesClientAction :closePage true)))');
   assert.deepEqual(b.hand.map((h) => h.split(" ")[0]), ["appearance.designProperties", "other"]);
-  assert.deepEqual(ownBack("M.P", was, { ...was, $id: "other" }, {}), { script: null, hand: [] });
+  assert.deepEqual(ownBack("M.P", was, { ...was, $id: "other" }, {}), { script: null, hand: [], values: ["name", "url", "autofocus", "excluded"] });
 });
 
 test("a page renamed by a script is followed, and its name put back", async () => {

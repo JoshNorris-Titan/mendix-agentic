@@ -210,7 +210,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
       // what pg_read_page leaves out of the page, a script can change too (page-own.mjs)
       if (record.before && tool === "lisp_run_script") {
         try { record.own = await readOwn(await client(), name); } catch (e) { record.ownError = e.message.split("\n")[0]; }
-        if (deletes) { try { record.folder = documentsListed(results(await mcp.call("lisp_run_script", { script: `(find-document Pages$Page ${name})` }))[0]).find((d) => d.qualifiedName === name)?.folder; } catch {} }
+        if (deletes) { try { record.folder = documentsListed(results(await mcp.call("lisp_run_script", { script: `(find-document Pages$Page ${moduleName})` }))[0]).find((d) => d.qualifiedName === name)?.folder; } catch {} }
       }
       const built = buildTime(project.checkoutDir);
       record.build = { at: built ? new Date(built).toISOString() : null, gates: built ? scanGates(project.checkoutDir, [name])[name] : null };

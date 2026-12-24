@@ -114,7 +114,10 @@ export { stable };
 // is always listed for Josh, also when nothing else needs putting back.
 export function revertReport(rec, now, { why = "", file = "<record>", own = null } = {}) {
   const [moduleName, pageName] = rec.page.split(".");
-  const r = now ? revertPatches(rec.before, now) : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
+  // the plain settings are the script's; a whole-page replace still carries the page as the record has it
+  const without = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => !own?.values.includes(k)));
+  const some = now ? revertPatches(without(rec.before), without(now)) : null;
+  const r = some && !some.root ? some : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
   const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
   const lines = [];
   const ownLines = () => {

@@ -68,7 +68,7 @@ for (; at < todo.length; at++) {
     try { own = await readOwn(mcp, renamed ?? name); } catch (e) { said.push(`${name}: its own settings that pg_read_page leaves out (name, address, documentation) could not be re-read (${e.message.split("\n")[0]}). Read them yourself: (read (Pages$Page ${renamed ?? name} :depth 1)).`); }
   }
   keep({ page: after, own, ...(renamed ? { renamed } : {}) });
-  if (renamed) said.push(`This write renamed ${name} to ${renamed}. Places that open the page by its old name aren't changed with it: check the whole app for errors.`);
+  if (renamed) said.push(`This write renamed ${name} to ${renamed}. Studio Pro changes a button that opens the page with it; tests and documents that name the page are yours to change.`);
 
   const findings = pageFindings(record.before, record.own, after, own);
   if (!findings.length) continue;
