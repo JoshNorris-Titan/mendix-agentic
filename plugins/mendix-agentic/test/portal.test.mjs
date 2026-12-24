@@ -27,6 +27,7 @@ const ACTS = {
   "scale": { title: "Scale an environment", risk: "change", scope: "env", method: "PUT", url: "deploy1:/apps/{sub}/environments/{env}/scale", args: { to: { pattern: /^\d$/, required: true } },
     body: (v) => ({ Instances: Number(v.to) }), says: (v) => [`Instances: ${v.to}`],
     check: async (read, v) => { const j = await read("environments"); return { ok: j.scale === Number(v.to), line: `It now has ${j.scale}.` }; } },
+  "deploy": { title: "Deploy", risk: "change", scope: "env", args: { to: { required: true } }, method: "PUT", url: "deploy1:/apps/{sub}/environments/{env}/scale", body: (v) => ({ Instances: Number(v.to) }), says: (v) => [`Build ${v.to}`], check: async () => ({ ok: true, line: "Out." }) },
   "wipe": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, final: true, method: "POST", url: "deploy1:/apps/{sub}/environments/{env}/clean", says: () => ["All data is deleted"], check: async () => ({ ok: true, line: "Empty." }) },
   "role": { title: "Change a role", risk: "change", scope: "app", access: true, method: "PUT", url: "projects:/projects/{app}/members", says: () => ["Role"], check: async () => ({ ok: true, line: "Done." }) },
 };
@@ -240,13 +241,15 @@ test("every way he can ask counts: the desktop app, while Claude works, a normal
   await goes("let's scale it", () => says("<ide_opened_file>a.txt</ide_opened_file>Let\u2019s scale it"));
 });
 
-test("one message starts a thing once: again, or another build on the same environment, takes a new one; a try that sent nothing doesn't count", async () => {
-  const ws = workspace(), c = conn(ws), W = "scale production up please", go = async (to, env = "Production") => { const { code } = await c.plan("scale", { to }, env); return { code, h: await hook(askCmd(code, W), ws) }; };
-  says(W); const a = await go("2"); assert.ok(a.h.key);
+test("one message starts a thing once: again, or another build on that environment, takes a new one; a try that sent nothing doesn't count", async () => {
+  const ws = workspace(), c = conn(ws), W = "put it on production please", go = async (action, to) => { const { code } = await c.plan(action, { to }, "Production"); return { code, h: await hook(askCmd(code, W), ws) }; };
+  says(W); const a = await go("deploy", "2"); assert.ok(a.h.key, a.h.reason); assert.match((await go("deploy", "2")).h.reason, /already started this once/, "still starting");
   reply = (q, r, json) => q.method === "PUT" && (json({}, 403), true); await assert.rejects(c.run(a.code, a.h.key), /Nothing was changed/); reply = null;
-  const b = await go("2"); assert.ok(b.h.key, b.h.reason); assert.equal((await c.run(b.code, b.h.key)).seen.ok, true);
-  assert.match((await go("3")).h.reason, /already started this once/);
-  says(W); assert.ok((await go("3")).h.key);
+  const b = await go("deploy", "2"); assert.ok(b.h.key, b.h.reason); assert.equal((await c.run(b.code, b.h.key)).seen.ok, true);
+  assert.match((await go("deploy", "3")).h.reason, /already started this once/, "going back by itself");
+  // one request for two different changes covers both
+  for (const to of ["2", "3"]) assert.ok((await go("scale", to)).h.key, to);
+  says(W); assert.ok((await go("deploy", "3")).h.key);
 });
 
 test("what can't be undone is shown first, even when he asked for it, and goes after a plain yes", async () => {

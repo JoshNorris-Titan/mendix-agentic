@@ -55,7 +55,7 @@ const UNKNOWN = "What Josh sent can't be read from Claude Code's record of this 
 const heard = (event, since) => fromJosh(event.transcript_path, since, event.prompt_id);
 
 /** Whether `words` are Josh's own, sent in this session: { ok: true, text } or { ok: false, why }. `once` names what the request is for: one
- *  message starts that once, unless `began(code)` says the earlier try never sent anything. `planned`: when the change was planned (ms). */
+ *  message starts that once, unless `began(code)` says the earlier try never sent anything (null: it has noted nothing). `planned`: when the change was planned (ms). */
 export function asked(event, { words, once, code, planned, began = () => true }) {
   const no = (why) => ({ ok: false, why });
   if (!safe(event.session_id)) return no("Claude Code didn't say which session this is, so what Josh asked in it can't be looked up.");
@@ -69,7 +69,7 @@ export function asked(event, { words, once, code, planned, began = () => true })
   const ended = got.messages.slice(got.messages.indexOf(m) + 1).find((x) => ENDS.test(plain(x.text)));
   if (ended) return no(`After that Josh sent "${flat(ended.text).slice(0, 80)}". Ask him whether it should still go.`);
   const used = file(event.session_id, codeFor(once, m.id), "used"), before = readNote(used);
-  if (before && before.code !== code && (began(before.code) || Date.now() - before.at < 60000)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");
+  if (before && before.code !== code && (began(before.code) ?? Date.now() - before.at < 60000)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");
   writeNote(used, { code, at: Date.now() });   // a run that has only just started has noted nothing yet
   return { ok: true, text: flat(m.text) };
 }
