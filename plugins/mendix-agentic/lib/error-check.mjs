@@ -51,7 +51,9 @@ export function learn(stateDir, studioPro, what) {
     const now = Date.now(), entries = Object.entries({ ...all(stateDir), [studioPro]: { ...known(stateDir, studioPro), ...what, seenAt: now } }).filter(([, r]) => r && typeof r === "object");
     entries.sort(([, a], [, b]) => (b.seenAt ?? 0) - (a.seenAt ?? 0));
     const f = fileOf(stateDir), tmp = `${f}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(entries.slice(0, KEEP)))); fs.renameSync(tmp, f);
+    fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(entries.slice(0, KEEP))));
+    // Windows refuses it while another hook has the file open
+    for (let n = 0; ; n++) try { fs.renameSync(tmp, f); break; } catch (e) { if (n === 20) { fs.rmSync(tmp, { force: true }); throw e; } Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25); }
   } catch {}
 }
 // A check number just seen: is it stale (the same one as before, though the model was written since it was first seen)?
@@ -111,7 +113,7 @@ async function mxCheck(root, stateDir, project) {
     try { said = await new Promise((ok, no) => { const p = spawn(mx.mx, ["check", "-j", out, project.mprPath], { windowsHide: true, timeout: MX_MS }); let t = ""; p.stdout.on("data", (d) => (t += d)); p.stderr.on("data", (d) => (t += d)); p.on("error", no); p.on("close", (code, signal) => (signal ? no(new Error(`stopped after ${MX_MS / 1000} s`)) : ok(t))); }); }
     catch (e) { return { from, why: `mx check didn't finish: ${e.message}` }; }
     const json = read(out) ?? (() => { try { return JSON.parse(fs.readFileSync(out, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } })();
-    return Array.isArray(json?.errors) ? { from, errors: mxErrors(json) } : { from, why: `mx check gave no result (is studioProVersion the version that last saved the app?): ${said.trim().slice(-300)}` };
+    return Array.isArray(json?.errors) ? { from, errors: mxErrors(json) } : { from, why: `mx check gave no result (is studioProVersion the version that last saved the app?): ${(said.match(/^ERROR.*$/m)?.[0] ?? said.trim()).trim().slice(0, 300)}` };
   } finally { fs.rmSync(out, { force: true }); }
 }
 

@@ -71,6 +71,7 @@ try {
       const again = s.node(path.join(AUTHOR, "check-all.mjs"), ["--docs", `Microflow:${N}`, "--mcp-port", String(s.port), "--retries", "0"]); fine(/^STALE/.test(again.out), `the same number after a write is stale: ${short(again.out)}`);
       }
     } else for (let n = 1; ; n++) {
+      if (n > 1) await wait(3);
       const text = await ask(), note = answered(text); console.log(`  the connection, ${since(t)} after the change: ${short(text)}${note ? `\n    hook: ${note.slice(0, 260)}` : ""}`);
       if (!pending()) { fine(false, "the hook cleared a broken microflow"); break; }
       if (/stale/.test(note)) { fine(false, "the hook called a new Studio Pro's number stale"); break; }
