@@ -9,9 +9,8 @@ _295 tickets, 21 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 13 |
-| ready | 4 |
-| in-progress | 1 |
+| backlog | 6 |
+| in-progress | 12 |
 | blocked | 3 |
 | done | 235 |
 | cancelled | 39 |
@@ -21,6 +20,17 @@ _295 tickets, 21 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
+| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | in-progress | P2 | L |
+| [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | in-progress | P2 | L |
+| [SPB-259](SPB-259-prove-and-support-studio-pro-11-16-0-11-16-1-and.md) | Prove and support Studio Pro 11.16.0, 11.16.1 and 11.17.1 | story | in-progress | P2 | M |
+| [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | in-progress | P2 | M |
+| [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | in-progress | P2 | M |
+| [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | in-progress | P3 | S |
+| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | in-progress | P2 | L |
+| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | in-progress | P2 | M |
+| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | in-progress | P2 | S |
+| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | in-progress | P2 | M |
+| [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
 
 ## Blocked
 
@@ -32,12 +42,7 @@ _295 tickets, 21 open._
 
 ## Ready to pick up
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | ready | P2 | L |
-| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | ready | P2 | M |
-| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | ready | P2 | S |
-| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | ready | P2 | M |
+_Nothing marked ready._
 
 ## By epic
 
@@ -142,16 +147,16 @@ _backlog · 3/13 done_
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | done | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | done | P2 | L |
-| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | backlog | P2 | L |
-| [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | backlog | P2 | L |
-| [SPB-259](SPB-259-prove-and-support-studio-pro-11-16-0-11-16-1-and.md) | Prove and support Studio Pro 11.16.0, 11.16.1 and 11.17.1 | story | backlog | P2 | M |
-| [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | backlog | P2 | M |
+| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | in-progress | P2 | L |
+| [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | in-progress | P2 | L |
+| [SPB-259](SPB-259-prove-and-support-studio-pro-11-16-0-11-16-1-and.md) | Prove and support Studio Pro 11.16.0, 11.16.1 and 11.17.1 | story | in-progress | P2 | M |
+| [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | in-progress | P2 | M |
 | [SPB-261](SPB-261-close-the-gaps-on-11-15-0-and-11-12-2-hands-off.md) | Close the gaps on 11.15.0 and 11.12.2 — hands-off runs and side by side | task | backlog | P2 | M |
-| [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | backlog | P2 | M |
-| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | ready | P2 | L |
-| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | ready | P2 | M |
-| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | ready | P2 | S |
-| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | ready | P2 | M |
+| [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | in-progress | P2 | M |
+| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | in-progress | P2 | L |
+| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | in-progress | P2 | M |
+| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | in-progress | P2 | S |
+| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | in-progress | P2 | M |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
@@ -379,7 +384,7 @@ _backlog · 14/19 done_
 | [SPB-245](SPB-245-timing-tests-still-fail-when-several-sessions-ru.md) | Timing tests still fail when several sessions run the suite at once | bug | cancelled | P3 |  |
 | [SPB-246](SPB-246-sb-run-on-the-laptop-loses-a-script-s-output-whe.md) | sb-run on the laptop loses a script's output when the script throws | bug | cancelled | P3 |  |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | done | P1 | M |
-| [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
+| [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | in-progress | P3 | S |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
 | [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | done | P1 |  |
@@ -387,7 +392,7 @@ _backlog · 14/19 done_
 | [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | done | P2 |  |
 | [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | done | P3 |  |
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | backlog | P2 |  |
-| [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | backlog | P2 |  |
+| [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
 
 ## Closed
 
