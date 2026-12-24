@@ -19,3 +19,7 @@ Only one thing drives windows at a time: `node C:/Users/josh52/AppData/Local/Tem
 Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 
 ## Log
+- 22:25: SPB-262 criteria 1 to 3 merged (one review, 0 high; fixes checked). 4 and 5 left; remove the 'to be checked' note on prove-hands-off once 278 is in.
+- 296 and 274 built, one review (0 high, 3 medium), fixes under way. Decision: commits, pushes and Portal changes are refused through Monitor (it stops a command at its limit).
+- First no-screen runs: 11.18.0 33 pass 11 fail (258's builder has it), 11.16.0 46 pass 4 fail (writes time out).
+- SPB-298 (another session) may touch guard-portal: look before merging 296.
