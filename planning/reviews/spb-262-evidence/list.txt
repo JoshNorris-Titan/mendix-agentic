@@ -1,0 +1,21 @@
+Mendix's Studio Pro releases from 11.12.2 up (16):
+  11.12.2   July 27, 2026       in the table
+  11.12.3   August 14, 2026     NO ROW  installer is up
+  11.12.4   August 31, 2026     NO ROW  installer is up
+  11.12.5   September 28, 2026  NO ROW  installer is up
+  11.12.6   October 8, 2026     in the table
+  11.12.7   November 9, 2026    NO ROW  installer is up
+  11.12.8   November 18, 2026   NO ROW  installer is up
+  11.12.9   November 30, 2026   NO ROW  installer is up
+  11.13.0   July 28, 2026       NO ROW  installer is up
+  11.14.0   August 26, 2026     NO ROW  installer is up
+  11.15.0   September 30, 2026  in the table
+  11.16.0   October 28, 2026    NO ROW  installer is up
+  11.16.1   November 3, 2026    NO ROW  installer is up
+  11.17.0   November 24, 2026   in the table
+  11.17.1   December 9, 2026    NO ROW  installer is up
+  11.18.0   December 18, 2026   NO ROW  installer is up
+
+No row in the version table: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1, 11.17.1, 11.18.0
+What to do: planning/new-studio-pro-release.md
+exit 1

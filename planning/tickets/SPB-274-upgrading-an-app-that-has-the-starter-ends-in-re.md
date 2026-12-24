@@ -2,7 +2,7 @@
 id: SPB-274
 title: Upgrading an app that has the starter ends in REFUSED though the suite moved
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

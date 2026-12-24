@@ -1,0 +1,14 @@
+✔ hooks.json runs every hook it runs for Bash for Monitor too, and portal-yes.mjs still sees Monitor (2.5651ms)
+✔ each check refuses a command from Monitor as it does from Bash (3801.389ms)
+✔ a yes to a git command run through Monitor covers that Monitor call once, and not the same command through Bash (639.817ms)
+✔ vc.mjs's push gets its pass from Monitor as from Bash (190.6091ms)
+✔ watching a file, a job or an address isn't refused by any check (14831.5759ms)
+✔ a Monitor call with no command to read and no WebSocket is refused; one with both is read by its command (710.3556ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20327.3968

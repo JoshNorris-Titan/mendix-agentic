@@ -2,7 +2,7 @@
 id: SPB-278
 title: Prove a hands-off ticket run on a Studio Pro version
 type: story
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: L

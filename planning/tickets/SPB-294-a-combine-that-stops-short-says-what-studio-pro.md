@@ -2,7 +2,7 @@
 id: SPB-294
 title: A combine that stops short says what Studio Pro did, at once
 type: bug
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: M

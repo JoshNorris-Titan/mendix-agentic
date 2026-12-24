@@ -1,0 +1,18 @@
+# now, answer saved
+  WARN  Studio Pro releases with no row in the version table: 12 of them, 11.12.3 to 11.18.0 (node planning/tools/new-releases.mjs; what to do: planning/new-studio-pro-release.md)
+# offline, 3-day-old answer
+  WARN  Studio Pro releases with no row in the version table: 12 of them, 11.12.3 to 11.18.0 (node planning/tools/new-releases.mjs; what to do: planning/new-studio-pro-release.md)
+{
+ "read": "2026-12-20T00:00:00.000Z",
+ "tried": "2026-12-24T03:00:36.731Z",
+# offline, never read (no line expected)
+0
+# the command, offline
+Couldn't read Mendix's releases: docs.mendix.com didn't answer (async()=>{throw(new(TypeError)(fetch))}). Nothing is known about new ones; try again later.
+exit 2
+# what the line adds to now, in ms (load the tool, read the answer)
+26
+135
+28
+11
+29
