@@ -1,109 +1,48 @@
-2026-12-24T13:11:59.977Z screen SPB-293 waiting for 19628 SPB-294
-2026-12-24T14:18:45.873Z screen SPB-293 start: node planning/tools/prove-first-check.mjs 11.17.0 6
-11.17.0 open 1 (38 s)
-  the change was sent 1.4 s after the open, the checker's last run being 1
-  check-all, 15.3 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Studio Pro answered clean; these are from mx check of the saved app) [CE0109] Undefined variable '
+11.17.0 open 1 (64 s)
+  the change was sent 0.4 s after the open, before the checker's first run
+  check-all, 5.9 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 2) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
   ok   check-all reports the error: not clean, not stale
+  ok   the same number after a write is stale: STALE Microflow:MyFirstModule.SUB_Number_Double (Check ID 3) repeated after 1 try possibly old: - [error] Undefined variable 'NoSuchVariable'. {"check
   ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 0.4 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 6) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
+  ok   change 3: 13.9 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 4: 3.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 7) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
   a domain model's errors in mx check: [["CE1613","The selected attribute 'MyFirstModule.Customer.Name' no long","MyFirstModule | Domain model | Property 'Attribute' of access rule of entity 'MyFirstModule.Customer'"],["CE1613","The selected attribute 'MyFirstModule.Customer.Name' no long","MyFirstModule | Domain model | Property 'Attribute' of access rule of entity 'MyFirstModule.Customer'"]]
   ok   found by the module's name
-11.17.0 open 2 (38 s)
-  the change was sent 2.5 s after the open, the checker's last run being 1
-  the connection, 2.0 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 1 :page (1 
+11.17.0 open 2 (41 s)
+  the change was sent 0.7 s after the open, before the checker's first run
+  the connection, 0.7 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 
     hook: Still unchecked: MyFirstModule.SUB_Number_Double.
   ok   the hook never cleared the broken microflow (1 answer(s))
   ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 15.4 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 5) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 3 (39 s)
-  the change was sent 2.0 s after the open, the checker's last run being 1
-  check-all, 14.7 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Studio Pro answered clean; these are from mx check of the saved app) [CE0109] Undefined variable '
-  ok   check-all reports the error: not clean, not stale
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 0.5 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
+  ok   change 3: 14.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 4: 3.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 6) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 4 (48 s)
-  the change was sent 0.6 s after the open, the checker's last run being 1
-  the connection, 14.5 s after the change: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app
-    hook: Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for MyFirstModule.SUB_Number_Double: [CE0109] Undefined variable 'NoSuchVariable'. (MyFirstModule, Microflow 'SUB_Number_Double', End event). 
-  the connection, 17.6 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 
-    hook: Still unchecked: MyFirstModule.SUB_Number_Double.
-  ok   the hook never cleared the broken microflow (2 answer(s))
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 0.4 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 6) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 5 (49 s)
-  the change was sent 1.3 s after the open, the checker's last run being 1
-  check-all, 1.2 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-  ok   check-all reports the error: not clean, not stale
-  ok   the same number after a write is stale: STALE Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) repeated after 1 try {"checked":1,"clean":0,"errors":0,"stale":1,"unknown":0,"lastCheckId
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 14.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.4 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 5) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 6 (51 s)
-  the change was sent 1.7 s after the open, the checker's last run being 1
-  the connection, 0.6 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 1 :page (1 
-    hook: Still unchecked: MyFirstModule.SUB_Number_Double.
-  ok   the hook never cleared the broken microflow (1 answer(s))
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 18.2 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.6 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 5) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 7 (50 s)
-  the change was sent 0.5 s after the open, the checker's last run being 1
-  check-all, 0.4 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-  ok   check-all reports the error: not clean, not stale
-  ok   the same number after a write is stale: STALE Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) repeated after 1 try {"checked":1,"clean":0,"errors":0,"stale":1,"unknown":0,"lastCheckId
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 16.9 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.4 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 5) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 8 (42 s)
-  the change was sent 0.9 s after the open, the checker's last run being 1
-  the connection, 14.2 s after the change: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app
-    hook: Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for MyFirstModule.SUB_Number_Double: [CE0109] Undefined variable 'NoSuchVariable'. (MyFirstModule, Microflow 'SUB_Number_Double', End event). 
-  the connection, 17.3 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 
-    hook: Still unchecked: MyFirstModule.SUB_Number_Double.
-  ok   the hook never cleared the broken microflow (2 answer(s))
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 0.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.2 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 6) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 9 (49 s)
-  the change was sent 0.5 s after the open, the checker's last run being 1
-  check-all, 0.5 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-  ok   check-all reports the error: not clean, not stale
-  ok   the same number after a write is stale: STALE Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) repeated after 1 try {"checked":1,"clean":0,"errors":0,"stale":1,"unknown":0,"lastCheckId
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 14.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 5) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
-11.17.0 open 10 (44 s)
-  the change was sent 5.1 s after the open, before the checker's first run
-  the connection, 5.1 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 
-    hook: Still unchecked: MyFirstModule.SUB_Number_Double.
-  ok   the hook never cleared the broken microflow (1 answer(s))
-  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
-  ok   change 3: 13.6 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   change 4: 0.4 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
-  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 6) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
+  open for 305.0 s
+  ok   broken: 0.3 s, ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 7) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal; keeps up: true
+  ok   broken: 0.3 s, ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 8) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal; keeps up: true
+  ok   right: 3.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"; keeps up: true
+  ok   right: 3.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"; keeps up: true
+  ok   right: 3.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"; keeps up: true
+  broken, the connection asked at once (0.1 s): ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 12 :page (1
+    hook, done at 0.2 s: Still unchecked: MyFirstModule.SUB_Number_Double.
+  ok   the hook doesn't clear it
+  right, the connection asked at once (0.0 s): ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app
+    hook, done at 3.1 s: (nothing to say)
+  ok   the hook clears it
+  broken, the connection asked at once (0.0 s): ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 15 :page (1
+    hook, done at 0.1 s: Still unchecked: MyFirstModule.SUB_Number_Double.
+  ok   the hook doesn't clear it
+  right, the connection asked at once (0.0 s): ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app
+    hook, done at 3.1 s: (nothing to say)
+  ok   the hook clears it
+  one script: ('("success")' "(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :che
+    hook: Unchecked until check-errors runs clean on them: MyFirstModule.SUB_Number_Double.
+  ok   cleared only when right
+  one script: ('("success")' "No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with t
+    hook: (nothing to say)
+  ok   cleared only when right
 checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
 11.17.0: all as it should be
-2026-12-24T14:34:40.899Z screen SPB-293 end, exit 0

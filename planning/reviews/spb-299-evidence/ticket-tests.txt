@@ -1,0 +1,28 @@
+✔ error-check instructions give both argument shapes, each right for its version (63.5315ms)
+✔ QA's error check is the local build, with a fallback that says what it didn't check (34.4688ms)
+✔ builder and build-step texts name events, editability and {1} among the page-check findings (10.473ms)
+✔ SPB-276: a temporary check is documents of its own, never on an existing page, and deleted before a commit (27.0504ms)
+✔ what Studio Pro writes around the hand-written code is its own: a header or an empty block added, its own imports, line ends, a lost default (18.5158ms)
+✔ hand-written code is never Studio Pro's: the code, the extra code or an import changed, marks that don't pair, no header (2.8819ms)
+✔ only what Studio Pro rewrote goes back; the ticket's code, its changed action, its new files and other files stay; a copy is kept and all are named (3145.8679ms)
+✔ a Java action the ticket gave a parameter stays, though its code is the same (943.9999ms)
+✔ where the model can't be read nothing goes back, and it says so (2584.8473ms)
+✔ an app whose folder isn't the top of its repository (1825.2387ms)
+✔ a run, start after start: the review and QA stand, the commit holds the ticket's files only, names the rest, and leaves a clean checkout (7371.3191ms)
+✔ a run that changed nothing itself has nothing to commit, and a change after QA still counts (8767.4535ms)
+✔ set-aside.mjs lists them for a run's reviewers and changes nothing; outside a run it lists none (2870.366ms)
+✔ only a run's own scripts use it: Josh's sessions commit as before; the run and the reviewer are told (291.5914ms)
+✔ the proven versions answer as in 3.1.0, 11.18.0 as SPB-258 found it, a build number or not (2.5247ms)
+✔ a version with no row is unknown and careful everywhere, next to a proven one or newer than all (0.6779ms)
+✔ every row has every fact and its evidence; a misspelt fact throws (1.2537ms)
+✔ session start says it once for a version with no row, and nothing for a proven one (484.4266ms)
+✔ the check sees the ways the suite used to decide by version (2.036ms)
+✔ no live file of either plugin decides by a Studio Pro version number (318.0324ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28529.1733

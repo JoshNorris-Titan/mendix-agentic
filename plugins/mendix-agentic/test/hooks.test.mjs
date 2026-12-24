@@ -42,6 +42,9 @@ function workspace() {
   git(app, "commit", "-q", "-m", "init");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", backup: { autoPush: true }, naming: { rules: "starter" } }));
+  // this Studio Pro's checker is known to keep up, so a clean answer counts at once (SPB-293; its own tests: error-check.test.mjs)
+  fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "state", "last-check.json"), JSON.stringify({ unknown: { steady: true, seenAt: Date.now() } }));
   return { ws, app, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
@@ -240,14 +243,14 @@ test("after-tool: a repeated Check ID after a write is flagged as a stale checke
   try {
     const doc = write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" }] });
     run("before-write.mjs", doc, w.env);
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /old/);
     // Same ID with no write in between: a plain re-check, not stale.
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /old/);
     run("before-write.mjs", doc, w.env);
-    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /checker is probably stale/);
+    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /repeated check ID 7 .*may be old/);
     // A fresh ID after a write is fine.
     run("before-write.mjs", doc, w.env);
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /old/);
   } finally { w.done(); }
 });
 

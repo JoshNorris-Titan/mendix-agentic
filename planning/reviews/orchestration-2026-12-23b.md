@@ -148,3 +148,39 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
   The command's new start stage hasn't been killed live. These passes don't cover an app whose generated files are out of date: SPB-299.
   The 16 runs wait for SPB-293 and SPB-299, since both change what a run uses. About $3 each, 10 to 15 min.
 - Full 11.18.0 run queued from `spb-257-version-runs` (f335b975); log `full-11.18.0.log` in the scratchpad.
+- **Full 11.18.0 run on merged code (f335b975): 73 pass, 1 fail, 1 not possible.** Both clash checks, commit and push, hot parts pass. Fail: `nanoflows/back`, "No 'Convert to microflow' in the context menu". An agent looks at it live (SPB-258c). Then: hands-off on 11.18.0 and a proof copy of a real project.
+
+## 2026-12-24, about 13:25
+- **11.13.0 and 11.14.0: every screen check passes** (16 pass, 1 not possible: no compile tool), on f335b975. With the no-screen runs, both have every fact but handsOff. Results `<version>-screen.md` on `spb-257-version-runs`.
+- Queued one at a time, on the same code: `--screen-only` for 11.16.1, 11.17.1, 11.12.9, .8, .7, .5, .4, .3 (`screen-<version>.log`, results in `screen-out/` in the scratchpad). 11.17.1 may fail nanoflows/back as 11.18.0 did.
+- The eight older worktrees and their branches removed with Josh's yes. Left, not looked at: folder `agent-a8b1916abde17d2e6`, branches release-portal-3.4.0, spb-281-hooks, spb-281-safer-yes, spb-288-portal-small, worktree-agent-a287a0a17a49f4272, worktree-agent-ab98973cb60a6b03f.
+
+## 2026-12-24, about 15:20
+- **SPB-293 merged** (b32502d2, branch head 5cc82652). Second round's 15 findings and the ledger EPERM fixed. I reran the reviewer's probes (scratchpad `review-293b/n1a..n3`): none clears a broken document except G, whose fake Studio Pro counts as open about 16 min, so its clean answers are trusted by then. Live, 2 opens each: 11.12.6, 11.12.2, 11.15.0, 11.17.0 all right (`spb-293-evidence/first-check-<v>.txt`); lane.log has the same two batches as the report. Whole suite and planning/tools running on main (`main-293-suite.log`, `main-293-tools.log`); worktree goes once they pass. Known limits: two hooks writing at the same moment can lose one update; a false clean after 5 min on 11.12.6 never happened live, so only a unit test covers it.
+- Changelog fragment (293): **A clean error check soon after Studio Pro opens is no longer taken at its word.** Until Studio Pro's checker is shown to keep up, `check-all.mjs` and the hooks compare a clean answer with `mx check` on the saved app and ask again before clearing anything: about 12 to 37 s per change at first, then up to 3 s right after a write. Check numbers are kept per Studio Pro, so one from an earlier open never makes a fresh answer stale; a repeat within one open is reported once per write, its errors shown as possibly old. Errors `mx check` finds in other documents are listed separately (ELSEWHERE). Hooks no longer crash when several write the ledger at once. Projects have nothing to do.
+- **Screen checks:** 11.16.1 17 pass, 11.17.1 17 pass, 11.12.9 16 pass and 1 not possible; no failures (b5314909 on `spb-257-version-runs`). 11.17.1 turns a nanoflow back into a microflow, so the missing menu item is so far only seen on 11.18.0. .8, .7, .5, .4, .3 still queued.
+- **Main after SPB-293's merge:** plugin suite 1720 pass, 0 fail, 7 skipped; planning/tools 143 of 143. Worktree and branch removed.
+- **SPB-258 convert back reported** (708ae3c8, `worktree-agent-a0fd49243180c5dbe`; fresh review running). Mendix still offers "Convert to microflow" on 11.18.0; the suite took a closed menu for one without the command. Another program's window closes the menu (reproduced); which one did it at 18:02Z isn't known. The menu is now opened again, three times at most. nanoflows part 2 of 2 on 11.18.0 and 11.17.0, and 11.18.0 again with a window opened during each convert.
+- Fragment (258c): **Turning a microflow into a nanoflow, or back, no longer fails when another window comes in front.** Another program's window closes Studio Pro's right-click menu, and the suite took that for a missing Convert command. It now opens the menu again, three times at most, before anything is pressed. When Studio Pro really doesn't offer Convert, the message lists what the menu did offer. Nothing to do in a project.
+- To file: on 11.18.0 an imported Marketplace module's flow (FeedbackModule.ACT_SubmitFeedback) has no Convert in its menu (7 items); say so before clicking, and try with "Imported module" off. convert-ui-search tests open "Stand-in Studio Pro" windows that take the front and can disturb live runs: run them through the screen queue.
+- **SPB-258c review:** 0 high, 2 medium (a window that keeps the front ends the retries early and loses the reason; a menu without Convert isn't checked against the row), 8 low. Sent back with doc claims to narrow, and live runs on 11.18.0, 11.12.6 and 11.15.0. Reviewer's probe: scratchpad `review-258c/`.
+- convert-ui-search tests go through the screen queue from now on (they open windows that take the front).
+
+## SPB-299 reported (2026-12-24 22:14Z)
+Branch `worktree-agent-a3d62cac43ed38b69`, 0c562b05, merges cleanly into main. The queue log matches its live runs. In a fresh review now.
+`commit.mjs` puts back the action files Studio Pro rewrote by itself, as its last step before committing, keeps a copy and names them (`SET ASIDE <n>`). Four full hands-off runs passed (two each on 11.12.6 and 11.17.0). Its suite run: 1709 pass, 7 skipped, 1 fail (`auto-push-release.test.mjs`, dead-pid lock; passed alone twice). Putting the files back while that Studio Pro is open breaks its next start.
+
+Changelog fragment:
+> **A hands-off run's commit leaves out the action files Studio Pro rewrote by itself (SPB-299).** The first start of an app in a newly opened Studio Pro can rewrite its modules' generated Java and JavaScript action files, with the hand-written code in them unchanged. `commit.mjs` now puts those back just before it commits, keeps a copy of each and names them with their count (`SET ASIDE`). A file whose own code or action the ticket changed is committed whole. The review and QA results no longer go stale over them. Sessions you drive yourself commit as before. Nothing to do.
+
+For the 16 hands-off runs: `prove-hands-off.mjs` commits the rewritten files first, so change it so at least one run per version leaves them out of date and expects `SET ASIDE` and a small commit.
+
+Tickets to file:
+- `start.mjs`/`merge.mjs` refuse a dirty checkout, so files rewritten by an interactive start can block the next hands-off run (read, not tried).
+- `run.md` line 197 has a run set the status "plan, awaiting approval on the review page", which the approval hook refuses.
+- Optional: a way to bring an app's generated action files up to date on purpose.
+- `auto-push-release.test.mjs` dead-pid test: safe against reused process ids.
+
+**SPB-299 review 1:** 0 high, 3 medium (an edit outside the USER/EXTRA marks is left out of the commit, even one made after QA; a rerun after a failure names too few files; the refusal paths have no tests), 6 low. All sent back to its agent. Probes: scratchpad `review-299/`.
+
+**Rows for the new versions (SPB-257/260):** an agent is adding them in its own worktree from `spb-257-version-runs`. Fields only the queued screen runs can prove get filled in afterwards.

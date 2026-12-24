@@ -1,9 +1,7 @@
-2026-12-24T16:09:43.065Z screen SPB-293 waiting for 8168 SPB-294
-2026-12-24T16:30:00.355Z screen SPB-293 start: node planning/tools/prove-first-check.mjs 11.12.2 2
-11.12.2 open 1 (99 s)
+11.12.2 open 1 (62 s)
   ok   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
-  check-all, 0.3 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  check-all, 0.2 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
   ok   check-all reports the error: not clean, not stale
   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
@@ -11,17 +9,17 @@
   ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
-  ok   change 3: 11.8 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 3: 7.6 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
-  ok   change 4: 12.9 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 4: 8.0 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
   ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
-  not saved yet: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
-11.12.2 open 2 (75 s)
-  ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+11.12.2 open 2 (38 s)
+  ok   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
   the connection, 0.1 s after the change: 'MyFirstModule.SUB_Number_Double': - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) <system-reminder>CAREFULLY ANALY
     hook: Still unchecked after this error check: MyFirstModule.SUB_Number_Double.
@@ -32,15 +30,50 @@
   ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
-  ok   change 3: 16.5 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 3: 8.3 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
-  ok   change 4: 18.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 4: 8.1 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
   ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  open for 305.0 s
+  ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  ok   broken: 0.2 s, ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl; keeps up: false
+  ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  ok   broken: 0.2 s, ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl; keeps up: false
+  not saved yet: UNKNOWN Microflow:MyFirstModule.SUB_Number_Double NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved a
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  ok   right: 7.8 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"; keeps up: true
   not saved yet: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
   not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  ok   right: 0.2 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo; keeps up: true
+  not saved yet: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  ok   right: 0.2 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo; keeps up: true
+  ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  broken, the connection asked at once (0.0 s): 'MyFirstModule.SUB_Number_Double': - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) <system-reminder>CAREFULLY ANALY
+    hook, done at 0.1 s: Still unchecked after this error check: MyFirstModule.SUB_Number_Double.
+  ok   the hook doesn't clear it
+  not saved yet: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  right, the connection asked at once (0.0 s): No errors found.
+    hook, done at 0.2 s: (nothing to say)
+  ok   the hook clears it
+  ok   not saved yet: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  broken, the connection asked at once (0.0 s): 'MyFirstModule.SUB_Number_Double': - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) <system-reminder>CAREFULLY ANALY
+    hook, done at 0.1 s: Still unchecked after this error check: MyFirstModule.SUB_Number_Double.
+  ok   the hook doesn't clear it
+  not saved yet: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled)
+  right, the connection asked at once (0.0 s): No errors found.
+    hook, done at 0.2 s: (nothing to say)
+  ok   the hook clears it
 checkout, branches, remote and the app's own database are as found (09e02441); Studio Pro's built files are its own to rewrite
 11.12.2: all as it should be
-2026-12-24T16:44:33.989Z screen SPB-293 end, exit 0

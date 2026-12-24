@@ -1,11 +1,10 @@
-96
-1 screen-demo-present
-1 studio-pro-versions
+dacda0b8 Merge branch 'main' into worktree-agent-a25c9f0d3d6b22cc8
+110
+1 convert-ui-search
 skipped 7
-pass 1640
-fail 2
+pass 1862
+fail 1
+✖ a flow in a closed Marketplace group and folder is found through the App Explorer's search, and the script's finally gives the box back (7115.5017ms)
 ✖ failing tests:
-✖ no live file of either plugin decides by a Studio Pro version number (1189.4454ms)
-✖ nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236) (3804.521ms)
 
 [exited with code 0]

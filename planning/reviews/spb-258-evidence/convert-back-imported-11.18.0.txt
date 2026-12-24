@@ -1,0 +1,47 @@
+22:11:29 Studio Pro 11.18.0 opened in 44 s
+22:11:30 Imported module reads true
+22:12:17 
+##### convert-flow FeedbackModule.SUB_Feedback_Sanitize nanoflow: exit 1
+saved: nothing was unsaved
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'SUB_Feedback_Sanitize'
+the context menu of FeedbackModule.SUB_Feedback_Sanitize offered: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+No 'Convert to nanoflow' in the context menu, nor anything else that changes it: its module looks read-only (nothing was converted)
+22:13:04 
+##### convert-flow FeedbackModule.ACT_Open_Feedback_Modal microflow: exit 1
+saved: nothing was unsaved
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'ACT_Open_Feedback_Modal'
+the context menu of FeedbackModule.ACT_Open_Feedback_Modal offered: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+No 'Convert to microflow' in the context menu, nor anything else that changes it: its module looks read-only (nothing was converted)
+22:13:10 Imported module: asked for false, reads false
+22:13:24 
+##### MENU a microflow, Imported module off: FeedbackModule.SUB_Feedback_Sanitize (Microflows$Microflow)
+ROW 'SUB_Feedback_Sanitize' id 'react-aria1767444416-:rr:-3ecde977-eddf-4539-86ed-b785675e59a6' [0,246 279x30] by search +2.2s
+after the left click: row [0,246 282x30] selected=True +3s
+right-clicked +3.1s
+-- look 0 +3.2s; windows: '' Popup [141,261 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:16.934: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 1 +4.2s; windows: '' Popup [141,261 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:17.871: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 3 +6.1s; windows: '' Popup [141,261 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:19.823: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 6 +9.2s; windows: '' Popup [141,261 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:22.872: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+end: row 'SUB_Feedback_Sanitize' [0,246 282x30] selected=True; Test-DocStill:
+22:13:37 
+##### MENU a nanoflow, Imported module off: FeedbackModule.ACT_Open_Feedback_Modal (Microflows$Nanoflow)
+ROW 'ACT_Open_Feedback_Modal' id 'react-aria1767444416-:rr:-910bdb99-0fa6-4cb0-859c-f024708d6bfb' [0,336 293x30] by search +2.3s
+after the left click: row [0,336 293x30] selected=True +3s
+right-clicked +3.1s
+-- look 0 +3.2s; windows: '' Popup [146,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:29.853: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 1 +4.1s; windows: '' Popup [146,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:30.689: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 3 +6.2s; windows: '' Popup [146,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:32.764: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+-- look 6 +9.2s; windows: '' Popup [146,351 265x206] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   7 items at 22:13:35.763: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+end: row 'ACT_Open_Feedback_Modal' [0,336 293x30] selected=True; Test-DocStill:
+22:13:43 Imported module: asked for true, reads true
+22:13:49 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite
