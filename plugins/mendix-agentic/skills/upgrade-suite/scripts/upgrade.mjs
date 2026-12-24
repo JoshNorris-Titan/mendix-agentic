@@ -8,7 +8,9 @@
 // Steps: refresh the mendix-agentic marketplace (its `release` branch), update the project-scope
 // install of mendix-agentic (and mendix-starter, if this project has it), check the install is now
 // the newest release, and write that version to .claude/mendix-project.json ("suite"). Committing
-// that file is left to Josh.
+// that file is left to Josh. With the starter installed Claude Code records the suite's version with a commit on it
+// (3.5.0-c8a6225ef04e); it is read as the plain 3.5.0 everywhere here (SPB-274). A starter left behind by an earlier upgrade is
+// moved also when the suite is already on the newest release.
 // Before all of that, and whatever the install's source, the project's .claude/settings.json is moved onto the
 // suite's git ask rules (lib/git-ask.mjs): the suite's twelve are taken out of permissions.deny
 // (where 2.1.0 put them; no other deny entry is touched) and any missing are added to permissions.ask (--check:
@@ -45,7 +47,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import {
   SUITE, TAG_PREFIX, PROJECT_FILE, pluginsDir, declaredSource, describeSource, newestRelease, releasedChangelog,
-  sectionsBetween, compareVersions, parseVersion, isStrictVersion, readJson, stripBom, cleanGitEnv,
+  sectionsBetween, compareVersions, parseVersion, isStrictVersion, plainVersion, readJson, stripBom, cleanGitEnv,
 } from "../../../hooks/suite-release.mjs";
 import { decodeText } from "../../../lib/settings.mjs";
 import { moveGitRulesToAsk, ASK_RULES } from "../../../lib/git-ask.mjs";
@@ -117,17 +119,21 @@ function installed(plugin) {
   const mine = (all[`${plugin}@${SUITE}`] || []).filter(
     (e) => e.scope === "project" && e.projectPath && path.resolve(e.projectPath).toLowerCase() === project.toLowerCase(),
   );
-  return mine[0] || null;
+  return mine[0] ? { ...mine[0], version: plainVersion(mine[0].version) } : null;
 }
 
 const suiteNow = installed(SUITE);
 if (!suiteNow) refuse(`${SUITE} isn't installed for ${project}. Run: claude plugin install ${SUITE}@${SUITE} --scope project. ${changedNote}`);
-const hasStarter = !!installed(STARTER);
+const starterNow = installed(STARTER), hasStarter = !!starterNow;
 const from = suiteNow.version;
 if (!parseVersion(from)) refuse(`the installed ${SUITE} has no readable version (${JSON.stringify(from)}) in installed_plugins.json. ${changedNote}`);
 
 let newest;
 try { newest = newestRelease(); } catch (e) { refuse(`the newest release couldn't be read from GitHub: ${e.message}. ${changedNote}`); }
+// The starter has releases of its own. When they can't be read it is still updated along with the suite, but where it ends isn't checked.
+let starterNewest = null;
+if (hasStarter) { try { starterNewest = newestRelease({ plugin: STARTER }).version; } catch {} }
+const starterLate = () => !!starterNewest && compareVersions(starterNewest, installed(STARTER)?.version) > 0;
 
 function whatsNew(to) {
   if (!(compareVersions(to, from) > 0)) return "";
@@ -237,18 +243,20 @@ function record(version) {
   }
 }
 
-const behind = compareVersions(newest.version, from) > 0;
+const behind = compareVersions(newest.version, from) > 0, starterBehind = hasStarter && starterLate();
 if (check) {
   console.log(`Project: ${project}`);
-  console.log(`Installed: ${SUITE} ${from}${hasStarter ? `, with ${STARTER}` : ""}. Recorded: ${recorded || "(none)"}. Newest release: ${newest.version}.`);
-  console.log(behind ? `An upgrade would move it to ${newest.version}.\n\n${whatsNew(newest.version)}` : "Already on the newest release.");
+  console.log(`Installed: ${SUITE} ${from}${hasStarter ? `, with ${STARTER} ${starterNow.version}` : ""}. Recorded: ${recorded || "(none)"}. Newest release: ${newest.version}.`);
+  if (starterBehind) console.log(`An upgrade would move ${STARTER} to ${starterNewest}.`);
+  console.log(behind ? `An upgrade would move ${starterBehind ? SUITE : "it"} to ${newest.version}.\n\n${whatsNew(newest.version)}` : starterBehind ? `${SUITE} is already on the newest release.` : "Already on the newest release.");
   process.exit(0);
 }
 
 if (!behind) {
   if (recorded !== from) record(from);
   console.log(`${SUITE} is already on the newest release, ${from}.${recorded !== from ? ` Recorded it in .claude/mendix-project.json (was ${recorded || "not recorded"}); commit that file.` : ""}`);
-  process.exit(0);
+  if (!starterBehind) process.exit(0);
+  changedNote = `${STARTER} is still on ${starterNow.version}.`;
 }
 
 // PATH without relative entries (they would resolve against the project folder) and without
@@ -352,7 +360,7 @@ function claude(command, args) {
 const command = claudeCommand();
 if (!command) refuse(`no claude program found on PATH (outside the project folder). ${changedNote}`);
 
-const steps = [["plugin", "marketplace", "update", SUITE], ["plugin", "update", `${SUITE}@${SUITE}`, "--scope", "project"]];
+const steps = [["plugin", "marketplace", "update", SUITE], ...(behind ? [["plugin", "update", `${SUITE}@${SUITE}`, "--scope", "project"]] : [])];
 for (const args of steps) {
   const r = await claude(command, args);
   if (!r.ok) {
@@ -370,17 +378,24 @@ if (!after || after.version !== newest.version) {
   if (moved) record(after.version);
   refuse(`after the update, ${SUITE} is installed at ${after ? after.version : "nothing"}${moved ? " (recorded)" : ""}, not ${newest.version}. Is the release branch on GitHub at ${TAG_PREFIX}${newest.version}?${rulesNote}`);
 }
-record(newest.version);
+if (behind) record(newest.version);
 
 let starterNote = "";
 if (hasStarter) {
   const args = ["plugin", "update", `${STARTER}@${SUITE}`, "--scope", "project"];
   const r = await claude(command, args);
   if (!r.ok) {
-    console.error(`REFUSED: ${SUITE} moved to ${newest.version} and is recorded, but \`claude ${args.join(" ")}\` failed:\n${r.out}\nRun that command again.${rulesNote}`);
+    console.error(`REFUSED: ${SUITE} ${behind ? "moved to" : "is on"} ${newest.version} and is recorded, but \`claude ${args.join(" ")}\` failed:\n${r.out}\nRun that command again.${rulesNote}`);
     process.exit(2);
   }
+  if (starterLate()) refuse(`${SUITE} ${behind ? "moved to" : "is on"} ${newest.version} and is recorded, but ${STARTER} is installed at ${installed(STARTER)?.version ?? "nothing"}, not ${starterNewest}. Is the release branch on GitHub at ${STARTER}--v${starterNewest}?${rulesNote}`);
   starterNote = ` (and ${STARTER})`;
+}
+
+if (!behind) {
+  console.log(`Upgraded ${STARTER} ${starterNow.version} -> ${starterNewest} for ${project}.`);
+  console.log("Next: run /reload-plugins (or start a new session) to load it.");
+  process.exit(0);
 }
 
 console.log(`Upgraded ${SUITE} ${from} -> ${newest.version}${starterNote} for ${project}.`);

@@ -26,7 +26,9 @@ says when a newer release is out; this is the one step that moves the project to
 
    It refreshes the `mendix-agentic` marketplace, updates this project's install of
    `mendix-agentic` (and `mendix-starter`, if the project has it), checks the install is now the
-   newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. Before
+   newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. (With the
+   starter installed, Claude Code lists the suite as `3.5.0-c8a6225ef04e`; that is 3.5.0, and 3.5.0 is what gets written. A starter
+   that is behind is moved also when the suite is already on the newest release.) Before
    that, whatever the install's source (a test copy loading the suite from a folder included), it moves
    `.claude/settings.json` onto the suite's git ask rules: `git reset`, `checkout`, `restore`, `clean`,
    `stash` and `switch`, each as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. (They are the second line behind the yes Josh types for these commands.) It takes exactly those

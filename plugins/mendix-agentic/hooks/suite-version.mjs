@@ -17,7 +17,7 @@
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
   SUITE, isInstalledCopy, runningVersion, declaredSource, describeSource, cachedRelease, cachedChangelog,
-  refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion,
+  refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion, plainVersion,
 } from "./suite-release.mjs";
 
 function say(notes, context) {
@@ -38,10 +38,10 @@ function main() {
   }
 
   if (!isInstalledCopy()) return;
-  const running = runningVersion();
+  const running = plainVersion(runningVersion());
 
   const project = loadProject(dir);
-  const recorded = project && typeof project.suite === "string" ? project.suite : null;
+  const recorded = project && typeof project.suite === "string" ? plainVersion(project.suite) : null;   // copied from Claude Code's list with a commit on it, it is still that release
   const notes = [];
   const context = [];
 

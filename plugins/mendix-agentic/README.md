@@ -426,7 +426,8 @@ declares a laptop-folder marketplace is told to switch instead. Nothing moves un
 **Upgrade** is one step: ask for it (the `upgrade-suite` skill), or run
 `node <suite>/skills/upgrade-suite/scripts/upgrade.mjs` in the project (`--check` to preview). It
 updates the project's install to the newest release, records the version, and prints the changelog
-in between. First, whatever the install's source, it moves the suite's git rules in `.claude/settings.json` from
+in between. An app with the starter gets both on their newest release, also when only the starter is behind; Claude Code then
+lists the suite with its commit (`3.5.0-c8a6225ef04e`), which the suite reads as the plain version (SPB-274). First, whatever the install's source, it moves the suite's git rules in `.claude/settings.json` from
 `permissions.deny` to `permissions.ask` and adds any missing;
 the rules come from the copy of the script that runs, so a project picks up a release's new rules by running the
 upgrade again once that release is loaded (session start says so until they are there). Then
