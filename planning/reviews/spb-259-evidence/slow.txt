@@ -1,0 +1,47 @@
+2026-12-24T07:25:14.024Z quiet SPB-259 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s259/probe.mjs 11.16.0 slow
+07:26:13.9 opened 59 s
+07:26:14.9 ped_create_module 0.7 s  {"moduleName":"ZZ_PV2"}
+07:26:15.2 -- module ok 1.2 s Module 'ZZ_PV2' created successfully.
+07:26:21.9 ped_update_document 6.4 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/entities","operation":{"type"
+07:26:22.0 -- item ok 6.8 s SUCCESS: All operations have been performed successfully.
+07:26:33.5 ped_update_document 1.4 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:26:33.5 -- normal doc ok 1.5 s SUCCESS: All operations have been performed successfully.
+07:26:35.4 ped_create_document 1.6 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_N","documentContent":{"$Ty
+07:26:35.9 ped_update_document 0.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_N","operations":[{"path":"/objectCollection/objects/2/a
+07:26:36.0 -- normal flow ok 2.4 s DataTypes$BooleanType
+07:26:38.2 CAP studiopro 16408 msedgewebview2 15760 node 16944 msedgewebview2 8196 msedgewebview2 5576 msedgewebview2 16360 msedgewebview2 4616 msedgewebview2 15972 conhost 19512 msedgewebview2 13256 msedgewebview2 13828 msedgewebview2 13564 msedgewebview2 13724 msedgewebview2 7404 
+07:26:55.2 ped_update_document 17.0 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:26:55.6 -- capped doc1 ok 17.4 s SUCCESS: All operations have been performed successfully.
+07:27:01.5 ped_create_document 5.8 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_C1","documentContent":{"$T
+07:27:04.5 ped_update_document 3.0 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_C1","operations":[{"path":"/objectCollection/objects/2/
+07:27:04.8 -- capped flow1 ok 9.2 s DataTypes$BooleanType
+07:27:07.1 ped_update_document 2.3 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:27:07.4 -- capped doc2 ok 2.6 s SUCCESS: All operations have been performed successfully.
+07:27:14.0 ped_create_document 6.5 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_C2","documentContent":{"$T
+07:27:17.1 ped_update_document 3.1 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_C2","operations":[{"path":"/objectCollection/objects/2/
+07:27:17.4 -- capped flow2 ok 10.0 s DataTypes$BooleanType
+07:27:20.0 ped_update_document 2.6 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:27:20.2 -- capped doc3 ok 2.8 s SUCCESS: All operations have been performed successfully.
+07:27:27.4 ped_create_document 7.0 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_C3","documentContent":{"$T
+07:27:28.7 ped_update_document 1.3 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_C3","operations":[{"path":"/objectCollection/objects/2/
+07:27:28.8 -- capped flow3 ok 8.6 s DataTypes$BooleanType
+07:27:30.9 ped_update_document 2.2 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:27:31.1 -- capped doc4 ok 2.3 s SUCCESS: All operations have been performed successfully.
+07:27:36.4 ped_create_document 5.1 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_C4","documentContent":{"$T
+07:27:38.9 ped_update_document 2.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_C4","operations":[{"path":"/objectCollection/objects/2/
+07:27:39.2 -- capped flow4 ok 8.1 s DataTypes$BooleanType
+07:27:41.1 ped_update_document 1.9 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:27:41.6 -- capped doc5 ok 2.4 s SUCCESS: All operations have been performed successfully.
+07:27:45.9 ped_create_document 4.2 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_C5","documentContent":{"$T
+07:27:47.0 ped_update_document 1.0 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_C5","operations":[{"path":"/objectCollection/objects/2/
+07:27:47.1 -- capped flow5 ok 5.5 s DataTypes$BooleanType
+07:27:47.8 STOPPED Error: Command failed: powershell -NoProfile -Command $all=Get-CimInstance Win32_Process; $ids=@(16408); do { $n=$ids.Count; $ids=@($ids+@($all|?{$ids -contains $_.ParentProcessId -and $_.CreationDate -gt (Get-Date).AddHours(-1)}|%{$_.ProcessId})|select -Unique) } while($ids.Count -gt $n); foreach($i in $ids){ $q=Get-Process -Id $i -EA SilentlyContinue; if($q){ try{ $q.ProcessorAffinity=255; $q.PriorityClass='Normal'; "$($q.ProcessName) $i" }catch{} } }
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at checkExecSyncError (node:child_process:999:11)
+    at execFileSync (node:child_process:1035:15)
+    at cap (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s259/probe.mjs:26:97)
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s259/probe.mjs:31:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+07:28:02.4 checkout, branches, remote and the app's own database are as found (eda28d03); Studio Pro's built files are its own to rewrite
+2026-12-24T07:28:02.488Z quiet SPB-259 end, exit 0
