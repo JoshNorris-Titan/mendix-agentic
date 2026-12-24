@@ -103,17 +103,30 @@ test("a write Monitor's time limit could cut off is refused there, with no pass 
   assert.equal(portal.d, "deny"); assert.equal(portal.input, undefined); assert.match(portal.why, /time limit.*Run it with Bash/);
   assert.equal(ask("guard-exec.mjs", "Bash", "mx convert app/Demo.mpr --in-place").d, null);
   assert.match(ask("guard-exec.mjs", "Monitor", "mx convert app/Demo.mpr --in-place").why, /time limit.*Run it with Bash/);
+  assert.match(ask("guard-exec.mjs", "Monitor", "mx frobnicate app/Demo.mpr").why, /isn't known to only read/);
+  for (const c of ["node scripts/commit.mjs", `node "C:/a b/scripts/commit.mjs" --x`, "node --no-warnings 'C:/s/convert.mjs' Main.A nanoflow", `node "$D"/convert-flow.mjs --app-dir app Main.A microflow`, "powershell -NoProfile -File x\\convert-ui.ps1", "git push", "git add -A && git commit -m x", `git -C "a b" push origin main`, "git -c a.b=c commit -m x", "until git push; do sleep 5; done"])
+    for (const o of [{}, run]) { assert.match(ask("guard-vc.mjs", "Monitor", c, o).why, /time limit.*Run it with Bash/, c); assert.equal(ask("guard-vc.mjs", "Bash", c, o).d, null, c); }
+  for (const c of ["git log --grep push", "git status", "git push-stats", "echo git push", "tail -f commit.mjs", "node watch.mjs commit.mjs", "node pre-commit.mjs", "gh run watch 12"]) assert.equal(ask("guard-vc.mjs", "Monitor", c).d, null, c);
   // what only reads is as through Bash
   for (const c of ["mx check app/Demo.mpr", `grep -n commit "${VC}"`, `node "${PORTAL}" access`]) for (const hook of hooksFor("Bash")) assert.deepEqual(ask(hook, "Monitor", c), ask(hook, "Bash", c), c);
+});
+
+test("Studio Pro's commit scripts: a read that names one passes, every launch is refused", () => {
+  const F = "skills/autonomous/scripts/sp-commit.ps1";
+  for (const [tool, c] of [["Bash", `cd x && grep -n Fail ${F}`], ["Monitor", `tail -f ${F}`], ["Bash", `git status; tail -5 ${F} | cat`], ["Bash", `true && git log -- ${F}`], ["Bash", `powershell -Command "Get-Content ${F}"`], ["PowerShell", `Get-Content ${F}; Select-String x ${F}`], ["Bash", `ls && echo "powershell -File sp-commit.ps1"`]])
+    assert.equal(ask("guard-vc.mjs", tool, c).d, null, c);
+  for (const [tool, c] of [["Bash", `grep x ${F} && powershell -File ${F}`], ["Bash", `cat ${F}; pwsh ${F}`], ["PowerShell", `Get-Content x; & "${F}" -Message m`], ["PowerShell", `.\\sp-merge.ps1 -Step push`], ["Bash", `echo $(powershell -File ${F})`], ["Bash", `cat <(powershell -File ${F})`], ["Bash", `powershell -Command "Get-Content x; & ${F}"`], ["PowerShell", `Start-Process powershell -ArgumentList '-File','${F}'`], ["Monitor", `tail -f x | powershell -File ${F}`]])
+    assert.equal(ask("guard-vc.mjs", tool, c).d, "deny", c);
 });
 
 test("watching a plan passes when it only reads, from Bash and Monitor alike; anything that could write it is refused", () => {
   const P = "work/plans/T-1.md";
   const reads = [`until grep -q 'approved' ${P}; do sleep 5; done; echo approved`, `while true; do grep -c x ${P}; sleep 5; done`, "inotifywait -m work/plans", `inotifywait -m -q -e modify --format '%e %f' ${P}`,
-    `tail -f ${P} | grep --line-buffered approved`, `while true\ndo\n  if grep -q x ${P}; then echo yes; break; else echo no; fi\n  sleep 5\ndone`, `until ! grep -q TODO ${P}; do sleep 5; done`];
+    `tail -f ${P} | grep --line-buffered approved`, `while true\ndo\n  if grep -q x ${P}; then echo yes; break; else echo no; fi\n  sleep 5\ndone`, `until ! grep -q TODO ${P}; do sleep 5; done`,
+    "while true; do grep -l approved work/plans/*.md && exit 0; sleep 5; done", `while :; do if grep -q x ${P}; then continue; fi; sleep 5; done`];
   const writes = [`until grep -q x ${P}; do sleep 5; done; echo x >> ${P}`, `while true; do echo x > ${P}; sleep 5; done`, `while true; do cat ${P}; sleep 5; done > ${P}`, `while true; do sed -i s/a/b/ ${P}; done`, `until rm ${P}; do sleep 1; done`,
     `while read l; do rm ${P}; done`, `if true; then cp x ${P}; fi`, `do rm ${P}`, `while true; do tee ${P}; done`, `"do" cat ${P}`, `'while' cat ${P}`, `while true; do node x.mjs ${P}; sleep 5; done`, `inotifywait -m -o ${P} app`, `inotifywait -mo ${P} app`,
-    `inotifywait --outfile=${P} app`, `inotifywait -d --outf ${P} app`, `for f in a; do cat ${P}; done`, `while true; do echo $(rm ${P}); done`, `while sleep 1; do find ${P} -delete; done`, `! rm ${P}`, `while true; do cat ${P} | sh; done`, `while true; do cat ${P}; done & rm x`];
+    `inotifywait --outfile=${P} app`, `inotifywait -d --outf ${P} app`, `for f in a; do cat ${P}; done`, `while true; do echo $(rm ${P}); done`, `while sleep 1; do find ${P} -delete; done`, `! rm ${P}`, `while "do" cat ${P}; do sleep 1; done`, `if true; then "if" cat ${P}; fi`, "while true; do sort work/plans/*.md; sleep 5; done", "while true; do rm work/plans/*.md; sleep 5; done", `while true; do cat ${P} | sh; done`, `while true; do cat ${P}; done & rm x`];
   for (const env of [{}, { MENDIX_AUTONOMOUS_RUN: "1" }]) for (const tool of ["Bash", "Monitor"]) {
     for (const c of reads) { const a = ask("require-approval.mjs", tool, c, { ws: AUTO, env }); assert.equal(a.d, null, `${tool}: ${c}\n${a.why}`); }
     for (const c of writes) { const a = ask("require-approval.mjs", tool, c, { ws: AUTO, env }); assert.equal(a.d, "deny", `${tool}: ${c}`); assert.match(a.why, /to watch one: tail -f/); }

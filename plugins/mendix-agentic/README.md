@@ -266,8 +266,10 @@ working, press Esc first: a message sent meanwhile may not reach the hook. So do
   the plan's approval) reads Bash, PowerShell and Monitor, the three Claude Code tools that take a shell command. A Monitor that only
   watches a WebSocket has no command and passes; one with neither is refused.
 - **Through Monitor the answer is the same as through Bash, or stricter.** Monitor ends its command at a time limit (30 minutes at
-  most), which could cut a write off half way. So `vc.mjs`'s steps, Studio Pro's commit scripts, a Portal change and an `mx` command that
-  writes an app are refused there, to be run with Bash. A suite script the checks don't know by name (a conversion, `commit.mjs`) isn't stopped.
+  most), which could cut a write off half way. So these are refused there, to be run with Bash: `vc.mjs`'s steps, `commit.mjs`, Studio Pro's commit
+  scripts, the conversions (`convert.mjs`, `convert-flow.mjs`), a plain `git commit` or `git push`, a Portal change, and an `mx` command that isn't known to
+  only read. Limit: known by how the command is written, so another script isn't stopped, and neither is an `mx` command run by `xargs`,
+  `find -exec`, `node -e` or `coproc`, which the command-write guard doesn't see from Bash either.
 - **Watching a plan** passes when it only reads: `tail -f <plan> | grep --line-buffered <text>`, or a `while`/`until` loop of plain
   reads and `sleep`. Limit: one with a variable, `$( )`, a redirect to a file or a program the check doesn't know is refused, from Bash
   and Monitor alike.

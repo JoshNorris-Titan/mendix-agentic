@@ -69,8 +69,13 @@ const handsOff = !!process.env.MENDIX_AUTONOMOUS_RUN;
 const RUNS_SP = /(?:\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*|(?:^|[;&|\n]\s*)&\s*["']?[^|;&\n]*|(?:^|[;&|\n]\s*)\.?[\\/]?["']?[^\s|;&]*)sp-(?:merge|commit)\.ps1/i;
 const viaMonitor = event.tool_name === "Monitor";   // it ends its command at its time limit: 5 minutes unless told, 30 at most
 const USE_BASH = "Monitor stops its command at a time limit, which could cut this off half way. Nothing was run. Run it with Bash, in the background if it is long.";
-if (RUNS_SP.test(cmd) && viaMonitor && handsOff) deny(USE_BASH);
-if (RUNS_SP.test(cmd) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). For a commit, push, pull or branch change, use mendix-agentic:version-control.");
+// a part of the command that only reads or prints (it may name a script, or say "git push") launches nothing; what $( ), ` ` or <( ) in it runs stays
+const launched = cmd.replace(/(^|&&|\|\|?|[;\n]|\bdo\b|\bthen\b|\s-c(?:ommand)?\s+["']?)\s*(?:grep|rg|cat|tail|head|less|wc|ls|echo|type|gc|sls|Get-Content|Select-String|git\s+(?:log|diff|show|status|blame|grep))\s[^|;&\n$`(<]*/gi, "$1 ");
+// the suite's scripts that drive Studio Pro, by name: the hands-off run's own commit, and the conversions
+const RUNS_SUITE = /\bnode(?:\.exe)?["']?\s+(?:--?[\w-]+(?:=\S+)?\s+)*(?:"(?:[^"\n]*[\\/])?|'(?:[^'\n]*[\\/])?|(?:[^\s|;&]*[\\/])?)(?:commit|convert|convert-flow)\.mjs\b|\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*(?:convert-ui|save-app)\.ps1/i;
+const GIT_SENDS = /\bgit(?:\.exe)?["']?(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*\s+(?:push|commit)(?![\w-])/i;
+if (viaMonitor && ((handsOff && RUNS_SP.test(launched)) || RUNS_SUITE.test(launched) || GIT_SENDS.test(launched))) deny(USE_BASH);
+if (RUNS_SP.test(launched) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). For a commit, push, pull or branch change, use mendix-agentic:version-control.");
 // running vc.mjs with node; anything else that merely names it (cat, grep) is left alone, and gets no pass
 if (!/\bnode(?:\.exe)?["']?\s[^|;&\n]*vc\.mjs/i.test(cmd)) process.exit(0);
 if (handsOff) deny("a hands-off run doesn't use version-control; it commits through commit.mjs.");

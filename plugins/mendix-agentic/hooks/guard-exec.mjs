@@ -670,7 +670,7 @@ if (isMain) {
     deny("the command-write guard couldn't find the command in this Monitor call; refusing rather than guessing. Run it with Bash (run_in_background) instead.");
   try {
     judgeCommand(command, { powershell: tool === "PowerShell", from: event.cwd || projectDir(event) });
-    if (mxWrites.length && tool === "Monitor") deny("Monitor stops its command at a time limit, which could cut an mx command that writes an app off half way. Nothing was run. Run it with Bash, in the background if it is long.");
+    if (mxWrites.length && tool === "Monitor") deny(`Monitor stops its command at a time limit, which could cut this off half way, and this mx command ${mxWrites.every((w) => MX_WRITERS.test(w.words[0] || "")) ? "writes an app" : "isn't known to only read"}. Nothing was run. Run it with Bash, in the background if it is long.`);
     if (mxWrites.length) mxBasics(event, deny);
   } catch (e) {
     if (e instanceof Refusal) deny(e.message);

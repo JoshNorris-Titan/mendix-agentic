@@ -123,7 +123,7 @@ function cdIntoPlans(cmd, shell) {
 // double quotes only for grep's pattern), an unquoted Bash glob (* ? [) except in a line of cat/grep/ls/head/tail/wc/
 // nl/cut, a comment (#), a subshell or block, a background &, a redirect to a file, a PowerShell splat (@args) or
 // typographic quote or dash. It reads text, so it is a guard against slips, not a sandbox.
-const READERS = /^(cat|ls|dir|head|tail|grep|rg|find|wc|stat|diff|type|less|echo|pwd|cd|sed|git|nl|cut|sort|test|\[|true|false|sleep|break|inotifywait|printf|gc|Get-Content|Get-ChildItem|Select-String|Select-Object|Measure-Object|Test-Path|Set-Location|Write-Output)$/i;
+const READERS = /^(cat|ls|dir|head|tail|grep|rg|find|wc|stat|diff|type|less|echo|pwd|cd|sed|git|nl|cut|sort|test|\[|true|false|:|exit|sleep|break|continue|inotifywait|printf|gc|Get-Content|Get-ChildItem|Select-String|Select-Object|Measure-Object|Test-Path|Set-Location|Write-Output)$/i;
 const WRITING_OPTS = {
   find: /^-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$/i,
   rg: /^--pr/i, // --pre and --pre-glob, abbreviated or not
@@ -142,7 +142,7 @@ function simpleCommands(cmd, shell) {
   // PowerShell takes typographic quotes as quotes and dashes as "-"; this split doesn't, so they make it unsure
   if (!bash && /[\u2013-\u2015\u2018-\u201E]/.test(cmd)) return null;
   const s = cmd.replace(HARMLESS_REDIRECT, "$1 ");
-  const fresh = () => Object.assign([], { glob: false, esc: false, quoted: false });
+  const fresh = () => Object.assign([], { glob: false, esc: false, quoted: new Set() });
   const out = [fresh()];
   let word = null, q = null;
   const cur = () => out[out.length - 1];
@@ -159,7 +159,7 @@ function simpleCommands(cmd, shell) {
     }
     if (c === "\\" && bash) return null;
     if (q) { if (c === q) q = null; else word += c; continue; }
-    if (c === "'" || c === '"') { q = c; word ??= ""; if (!cur().length) cur().quoted = true; continue; }
+    if (c === "'" || c === '"') { q = c; word ??= ""; cur().quoted.add(cur().length); continue; }
     // a comment: what follows it on the line isn't read by the shell, and could hold a quote this split would follow
     if (c === "#" && word === null) return null;
     if (/[(){}<>]/.test(c)) return null;
@@ -182,6 +182,8 @@ function simpleCommands(cmd, shell) {
 // readers whose options can't write or run anything, so a Bash glob in their arguments (one that could expand to a
 // file named like an option) is safe: only when every command in the line is one of these
 const GLOB_OK = /^(cat|grep|ls|head|tail|wc|nl|cut)$/;
+// what a watch loop has beside them: these read no file and take no option
+const LOOP_ONLY = /^(sleep|true|false|:|break|continue|exit)$/;
 // a sed script that only prints: commands like 1,200p, $p, /re/p or /a/,/b/p, joined by ;
 const SED_ADDR = String.raw`(\d+|\$|/([^/\\\n]|\\[^\n])*/)`;
 const SED_PRINT = new RegExp(String.raw`^${SED_ADDR}(,${SED_ADDR})?p(;${SED_ADDR}(,${SED_ADDR})?p)*$`);
@@ -212,14 +214,14 @@ function reads(words) {
 const SHAPE = /^(while|until|do|done|if|then|elif|else|fi|!)$/;
 function unshaped(words) {
   let i = 0;
-  if (!words.quoted) while (i < words.length && SHAPE.test(words[i])) i++;
+  while (i < words.length && SHAPE.test(words[i]) && !words.quoted.has(i)) i++;
   return i ? Object.assign(words.slice(i), { glob: words.glob, esc: words.esc }) : words;
 }
 const onlyReads = (cmd, shell) => {
   let c = simpleCommands(cmd, shell);
   if (c && shell !== "PowerShell") c = c.map(unshaped).filter((w) => w.length);
   if (!c || !c.length || !c.every(reads)) return false;
-  return !c.some((w) => w.glob) || c.every((w) => GLOB_OK.test(w[0]));
+  return !c.some((w) => w.glob) || c.every((w) => GLOB_OK.test(w[0]) || LOOP_ONLY.test(w[0]));
 };
 
 // Phase A's own setup of a new plan (solution-architect): mkdir of the plans folder, and a copy of the suite's plan template to
