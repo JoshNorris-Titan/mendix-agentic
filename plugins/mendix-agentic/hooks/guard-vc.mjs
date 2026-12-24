@@ -70,7 +70,9 @@ const RUNS_SP = /(?:\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*|(?:^|[;&|\n]\s*)&
 const viaMonitor = event.tool_name === "Monitor";   // it ends its command at its time limit: 5 minutes unless told, 30 at most
 const USE_BASH = "Monitor stops its command at a time limit, which could cut this off half way. Nothing was run. Run it with Bash, in the background if it is long.";
 // a part of the command that only reads or prints (it may name a script, or say "git push") launches nothing; what $( ), ` ` or <( ) in it runs stays
-const launched = cmd.replace(/(^|&&|\|\|?|[;\n]|\bdo\b|\bthen\b|\s-c(?:ommand)?\s+["']?)\s*(?:grep|rg|cat|tail|head|less|wc|ls|echo|type|gc|sls|Get-Content|Select-String|git\s+(?:log|diff|show|status|blame|grep))\s[^|;&\n$`(<]*/gi, "$1 ");
+// ... unless what it prints could be run: piped into anything but another reader, written to a file, or handed over by rg's --pre
+const RUNS_OUTPUT = /(?<!\|)\|&?(?!\|)(?!\s*(?:grep|rg|head|tail|wc|cat|less|sls|Select-String)\b)|>(?!\s*(?:&\d|\/dev\/null|\$null))|--pre\b/i;
+const launched = RUNS_OUTPUT.test(cmd) ? cmd : cmd.replace(/(^|&&|\|\|?|[;\n]|\bdo\b|\bthen\b|\s-c(?:ommand)?\s+["']?)\s*(?:grep|rg|cat|tail|head|less|wc|ls|echo|type|gc|sls|Get-Content|Select-String|git\s+(?:log|diff|show|status|blame|grep))\s[^|;&\n$`(<]*/gi, "$1 ");
 // the suite's scripts that drive Studio Pro, by name: the hands-off run's own commit, and the conversions
 const RUNS_SUITE = /\bnode(?:\.exe)?["']?\s+(?:--?[\w-]+(?:=\S+)?\s+)*(?:"(?:[^"\n]*[\\/])?|'(?:[^'\n]*[\\/])?|(?:[^\s|;&]*[\\/])?)(?:commit|convert|convert-flow)\.mjs\b|\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*(?:convert-ui|save-app)\.ps1/i;
 const GIT_SENDS = /\bgit(?:\.exe)?["']?(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*\s+(?:push|commit)(?![\w-])/i;

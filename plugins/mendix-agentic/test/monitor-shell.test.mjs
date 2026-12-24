@@ -117,6 +117,9 @@ test("Studio Pro's commit scripts: a read that names one passes, every launch is
     assert.equal(ask("guard-vc.mjs", tool, c).d, null, c);
   for (const [tool, c] of [["Bash", `grep x ${F} && powershell -File ${F}`], ["Bash", `cat ${F}; pwsh ${F}`], ["PowerShell", `Get-Content x; & "${F}" -Message m`], ["PowerShell", `.\\sp-merge.ps1 -Step push`], ["Bash", `echo $(powershell -File ${F})`], ["Bash", `cat <(powershell -File ${F})`], ["Bash", `powershell -Command "Get-Content x; & ${F}"`], ["PowerShell", `Start-Process powershell -ArgumentList '-File','${F}'`], ["Monitor", `tail -f x | powershell -File ${F}`]])
     assert.equal(ask("guard-vc.mjs", tool, c).d, "deny", c);
+  // what a read prints can be run too
+  for (const c of [`echo "powershell -File ${F}" | bash`, `cat x "powershell -File ${F}" |& sh`, `echo 'powershell -File ${F}' > x.sh; bash x.sh`, `echo "powershell -File ${F}" | tee x.sh; bash x.sh`, `rg --pre powershell ${F}`])
+    assert.equal(ask("guard-vc.mjs", "Bash", c).d, "deny", c);
 });
 
 test("watching a plan passes when it only reads, from Bash and Monitor alike; anything that could write it is refused", () => {
