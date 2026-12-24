@@ -17,6 +17,7 @@
 // every other entry. The workspace doctor and session start warn when any is missing from ask or still in deny. A rule
 // matches the start of each command (and each part of a compound command), so `git -C <path> reset` is not caught
 // by the rules; the hook catches it.
+// Monitor needs no rule of its own: Claude Code applies the Bash rules to its command (its docs, tools-reference, "Monitor tool"; not tried here).
 import fs from "node:fs";
 import path from "node:path";
 import { decodeText } from "./settings.mjs";

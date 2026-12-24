@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell: a planned Mendix Portal change (portal-access's portal.mjs run <code>, SPB-265).
+// PreToolUse guard for Bash, PowerShell and Monitor (its `command`): a planned Mendix Portal change (portal-access's portal.mjs run <code>, SPB-265).
 //   * It writes a one-time key into the command, and lib/portal.mjs changes nothing without it. So only the very command
 //     that went through here can make the change: when Josh declines, that command never starts and its key is never used.
 //     A command this guard doesn't recognise (a variable for the path, part of a longer one, another tool) has no key. That
@@ -36,6 +36,7 @@ if (holdsYes(cmd)) deny("this command holds the words of a yes (to a Mendix Port
 if (process.env.MENDIX_AUTONOMOUS_RUN) deny("a hands-off run only looks at the Mendix Portal; it never changes it.");
 if (!typedIn()) deny("this session was started by a program, so Josh can't say yes in it. He changes the Portal from a session he types in.");
 if (event.agent_id) deny("a subagent doesn't change anything in the Mendix Portal; the main session does.");
+if (event.tool_name === "Monitor") deny("Monitor stops its command at a time limit, which could cut a Portal change off half way. Nothing was sent. Run it with Bash, in the background if it is long.");
 const m = cmd.match(new RegExp(HEAD + String.raw`\s+([0-9a-f]{12})\s*$`, "i"));
 if (!m) deny("a Portal change runs as its own command, with nothing else in it: node \"<portal.mjs>\" run <code>.");
 const base = event.cwd || projectDir(event);

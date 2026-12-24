@@ -17,7 +17,7 @@
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
   SUITE, isInstalledCopy, runningVersion, declaredSource, describeSource, cachedRelease, cachedChangelog,
-  refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion,
+  refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion, plainVersion,
 } from "./suite-release.mjs";
 
 function say(notes, context) {
@@ -38,10 +38,10 @@ function main() {
   }
 
   if (!isInstalledCopy()) return;
-  const running = runningVersion();
+  const running = plainVersion(runningVersion());
 
   const project = loadProject(dir);
-  const recorded = project && typeof project.suite === "string" ? project.suite : null;
+  const recorded = project && typeof project.suite === "string" ? plainVersion(project.suite) : null;   // copied from Claude Code's list with a commit on it, it is still that release
   const notes = [];
   const context = [];
 
@@ -64,7 +64,7 @@ function main() {
 function releaseNotice(running, notes, context) {
   const { release: newest, stale } = cachedRelease();
   if (stale) refreshInBackground();
-  if (newest && compareVersions(newest.version, running) > 0) {
+  if (newest && (compareVersions(newest.version, running) > 0 || (compareVersions(newest.version, running) === 0 && !isStrictVersion(running)))) {   // or a pre-release of it
     const changelog = cachedChangelog(newest.tag);
     const sections = changelog ? sectionsBetween(changelog, running, newest.version) : [];
     const brings = newsLine(sections);

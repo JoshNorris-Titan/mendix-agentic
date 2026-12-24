@@ -17,6 +17,12 @@ health signals, and a `NEXT:` line naming the single recommended ticket. The scr
 already applied the pick order from `planning/PLAN.md` — priority, then spikes, then current
 epic, then id — so don't re-derive it.
 
+A `WARN` line saying Studio Pro releases have no row in the version table means Mendix has put
+one out that the suite isn't proven on. Pass it on in one line. If no open ticket covers it, offer
+to file one (`planning/new-studio-pro-release.md` says what it holds); don't start or install anything.
+The line comes from a saved answer, refreshed in the background once a day, so a new release shows
+from the run after the refresh, and nothing shows when it has never been read.
+
 ## If something is in progress
 
 This is the normal case. Report where it stands: which acceptance criteria are ticked,

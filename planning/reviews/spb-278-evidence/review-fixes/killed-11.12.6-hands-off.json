@@ -1,0 +1,114 @@
+{
+ "version": "11.12.6",
+ "app": "throwaway-11.12.6",
+ "ticket": "PROOF-11126-1224094420",
+ "commit": "6d0fbaff",
+ "started": "2026-12-24T09:44:20.643Z",
+ "limit": 35,
+ "table": true,
+ "result": "fail",
+ "stopped": "the command was killed, in this stage: the hands-off run",
+ "broke": true,
+ "minutes": 7.1,
+ "sessions": [
+  {
+   "log": "PROOF-11126-1224094420-20261224-034928.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": "success",
+   "turns": 31,
+   "costUsd": 0.9829424,
+   "seconds": 90
+  },
+  {
+   "log": "PROOF-11126-1224094420-20261224-035116.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": null,
+   "turns": null,
+   "costUsd": null,
+   "seconds": null
+  }
+ ],
+ "restored": "yes, as it was found"
+}
