@@ -51,3 +51,10 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 - 11.16.0 and 11.16.1 both fail design/clean: "No placeholder with the name 'Main' found". Sent to SPB-259's agent. 11.16.1 had none of 11.16.0's timeouts.
 - 11.17.1 is being re-run (log `quiet-11.17.1-b.log`).
 - Worktrees removed after merging: SPB-262, SPB-296/274, SPB-256. Asked Josh whether to remove eight older merged ones (five agent-* from 2026-12-18, spb-265, spb-266, spb-279); no answer yet.
+
+## 2026-12-24, about 02:00
+- **SPB-294 reported** (d2776803, 9b7fab07; evidence `spb-294-evidence/`). Fresh review running. Gap: "Updating the app has failed" never came up live, tested on its recorded words only.
+  Changelog fragment: A commit that has to combine with the server's newer work no longer waits five minutes and blames the rebase when Studio Pro stops short. If Studio Pro closes "Rebase complete" without pushing (every 10th commit, while it cleans its git store), the suite pushes with Studio Pro's own Push when that is safe, or says the work is combined here and not pushed. "Updating the app has failed" and the unsaved-changes question are recognised, closed and explained, with the command to run next. An abort that fails on git's lock is pressed again. Projects have nothing to do.
+  Ticket to file: on 11.12.6 the unsaved-changes question appears even after `save-app.ps1` (2 of 8 runs); it may count a change to the .mpr that wasn't its own save.
+- 11.17.1 re-run: 54 pass, 0 fail. 11.13.0: the proof's own check asked for a retrieve range the version can't set; fixed on `spb-257-version-runs` (46588cb0), re-run queued on the screen lane. It needs a row with `retrieveRange: false`.
+- SPB-278's hands-off run passed on 11.12.6 (15.9 min, about $4 at list price); one more run queued after b70f3553.
