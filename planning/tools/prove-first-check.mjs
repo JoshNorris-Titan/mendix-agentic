@@ -69,7 +69,7 @@ async function longOpen(set, end) {
 
 try {
   for (let i = 1; i <= Number(opens); i++) {
-    s.close(); s.restore(base); const took = await s.open(), t0 = Date.now();
+    s.close(); await s.restore(base); const took = await s.open(), t0 = Date.now();
     console.log(`${version} open ${i} (${took} s)`);
     const u = await w.unit(MF, N), end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent");
     const put = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]);
@@ -130,6 +130,6 @@ try {
     if (i === Number(opens)) await longOpen(set, end);
   }
 } catch (e) { bad++; console.error(`the run stopped: ${e.stack}`); }
-try { s.close(); console.log(s.restore(base)); s.portBack(); fs.rmSync(left); } catch (e) { bad++; console.error(`NOT PUT BACK: ${e.message}`); }
+try { s.close(); console.log(await s.restore(base)); s.portBack(); fs.rmSync(left); } catch (e) { bad++; console.error(`NOT PUT BACK: ${e.message}`); }
 console.log(bad ? `${version}: ${bad} not as it should be` : `${version}: all as it should be`);
 process.exit(bad ? 1 : 0);
