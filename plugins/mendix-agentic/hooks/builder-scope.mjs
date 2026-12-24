@@ -13,7 +13,7 @@
 // scope(event) → { decision: "deny", reason } or null.
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, documentsWritten, docKey, answer, isMain } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, documentsWritten, docKey, answer, isMain, SHELL_TOOLS } from "./lib.mjs";
 
 const BRIEF_MAX_HOURS = 12;
 
@@ -25,7 +25,7 @@ export function scope(event) {
   const deny = (reason) => ({ decision: "deny", reason });
 
   const toolName = String(event.tool_name || "");
-  if (toolName === "Bash" || toolName === "PowerShell") {
+  if (SHELL_TOOLS.has(toolName)) {
     const cmd = String((event.tool_input && event.tool_input.command) || "");
     const changesBrief = /build-brief(\.mjs)?["']?\s+(set|add|clear)\b/i.test(cmd) ||
       (/build-brie/i.test(cmd) && /(>|\b(Set-Content|Out-File|Add-Content|Copy-Item|Move-Item|Remove-Item|cp|mv|rm|del|tee|sed\s+-i|writeFileSync|unlinkSync)\b)/i.test(cmd));

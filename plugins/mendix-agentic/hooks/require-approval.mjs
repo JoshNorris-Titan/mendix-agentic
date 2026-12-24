@@ -60,7 +60,7 @@ const APPROVAL = /\*\*plan\*\* approved \S+ on the review page\s*·\s*sha256/;
 const WORDING = /\*\*plan\*\* approved \S+ on the review page/;
 const HEADING = "## Approvals";
 const FILE_EDITS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
-const SHELLS = new Set(["Bash", "PowerShell"]);
+const SHELLS = new Set(["Bash", "PowerShell", "Monitor"]); // Monitor runs its command in Git Bash (SPB-296)
 const plansDir = path.join(here, "work", "plans");
 // A path as Windows opens it: no \\?\ or \\.\ prefix, no NTFS stream (T-1.md::$DATA), no trailing dots or spaces on
 // a part (T-1.md. is T-1.md), Git Bash's /c/ as C:/, made absolute against the workspace.

@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell: Claude commits, pushes, pulls or changes branch in a Mendix
+// PreToolUse guard for Bash, PowerShell and Monitor (its `command`): Claude commits, pushes, pulls or changes branch in a Mendix
 // checkout only through skills/version-control/scripts/vc.mjs.
 //   * A commit (Studio Pro's Commit and Push), a push or a pull needs no ask: Claude does them when the work calls for
 //     it, and Josh undoes one he didn't want (SPB-007 for commit, SPB-046 for push and pull). They still need the

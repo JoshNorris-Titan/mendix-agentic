@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell: a planned Mendix Portal change (portal-access's portal.mjs run <code>, SPB-265).
+// PreToolUse guard for Bash, PowerShell and Monitor (its `command`): a planned Mendix Portal change (portal-access's portal.mjs run <code>, SPB-265).
 //   * It writes a one-time key into the command, and lib/portal.mjs changes nothing without it. So only the very command
 //     that went through here can make the change: when Josh declines, that command never starts and its key is never used.
 //     A command this guard doesn't recognise (a variable for the path, part of a longer one, another tool) has no key. That

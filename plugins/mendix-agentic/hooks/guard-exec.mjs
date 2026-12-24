@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell: model writes from the command line.
+// PreToolUse guard for Bash, PowerShell and Monitor (its `command`): model writes from the command line.
 // It replaces the projects' own guard-exec.sh (Titan Time's and WebCoQuote's), which knew only the mxcli forms.
 //
 //   * mxcli only reads. Refused: exec, rename, init, new, add-tool, test, widget init, diag --fix, tui, docker, the REPL (mxcli with no
@@ -22,7 +22,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readEvent, reply, projectDir, loadProject, stateDir } from "./lib.mjs";
+import { readEvent, reply, projectDir, loadProject, stateDir, SHELL_TOOLS } from "./lib.mjs";
 import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands, skipSubst, skipBacktick, skipDouble, skipSingle } from "./shell-read.mjs";
 
 const MARK = "\u0001"; // stands for text the shell builds at run time ($X it can't resolve, $( ))
@@ -658,12 +658,16 @@ if (isMain) {
     process.exit(0);
   }
   const tool = String(event.tool_name || "");
-  if (tool !== "Bash" && tool !== "PowerShell") process.exit(0);
+  if (!SHELL_TOOLS.has(tool)) process.exit(0);
   const command = String((event.tool_input && event.tool_input.command) || "");
   const deny = (msg) => {
     reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `BLOCKED: ${msg}` } });
     process.exit(0);
   };
+  // Monitor takes a command or a WebSocket to watch (ws). With neither, its input isn't what these guards know how to read,
+  // so none of them saw what would run. This refusal covers guard-vc, guard-discard and guard-portal too.
+  if (tool === "Monitor" && typeof event.tool_input?.command !== "string" && !(event.tool_input?.ws && event.tool_input.command === undefined))
+    deny("the command-write guard couldn't find the command in this Monitor call; refusing rather than guessing. Run it with Bash (run_in_background) instead.");
   try {
     judgeCommand(command, { powershell: tool === "PowerShell", from: event.cwd || projectDir(event) });
     if (mxWrites.length) mxBasics(event, deny);

@@ -235,8 +235,8 @@ or pull through its window (SPB-273). It can come from another project's app, an
 Two things keep git from throwing away a ticket's uncommitted model work.
 
 **1. A yes Josh types** (`hooks/guard-discard.mjs`, SPB-281). Claude Code's permission box was once answered by stray
-input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash or
-PowerShell is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
+input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash,
+PowerShell or Monitor is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
 When he sends them as his whole message, the same command, unchanged, goes through once. The rules are the Portal's: the
 same session, within ten minutes, and his next message takes the yes back.
 
@@ -260,8 +260,12 @@ working, press Esc first: a message sent meanwhile may not reach the hook. So do
 - A command that only mentions one (a commit message, a search, `echo`) goes through. When the guard can't tell, it wants the yes.
 - Refused with no words to type: in a hands-off run, in a session a program started, and from a subagent.
 - Not seen: a script file's own commands (so also a script written and run in one command),
-  `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, an alias in git's config, and a command run by
-  another tool than Bash or PowerShell (Monitor). It stops mistakes, not a program written to get round it.
+  `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, and an alias in git's
+  config. It stops mistakes, not a program written to get round it.
+- **Which tools (SPB-296).** Every shell check (this one, the command-write guard, version control, the Portal, the builder's scope and
+  the plan's approval) reads Bash, PowerShell and Monitor, the three Claude Code tools that take a shell command. A Monitor that only watches a WebSocket has no
+  command and passes; one with neither is refused. Code Mode's `REPL` makes its shell calls as Bash, which the checks see.
+  Not covered: a command run by another MCP server's tool, a plugin's own monitor (`monitors.json`), a hook, or one Josh types himself with `!`.
 
 **2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.
 So **Claude Code's own box may still follow the typed yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny
