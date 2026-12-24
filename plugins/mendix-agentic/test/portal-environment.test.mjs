@@ -518,3 +518,13 @@ test("a register that is there but can't be read stops a plan, and is said after
   fs.rmdirSync(f); hook = (q) => { if (q.method === "POST" && !fs.existsSync(f)) fs.mkdirSync(f); };
   const r = await go("settings-change", { constant: "Core.Limit", value: "7" }, "Development", ws); assert.equal(r.ok, true, r.line); assert.match(r.line, /Nothing was compared with the environment register/);
 });
+
+test("release gives its facts without a register, and with one that can't be read, and a note says which (SPB-291)", async () => {
+  const ws = workspace({ cloud: { appId: APP } }), bare = path.join(root, `r${n++}.git`), reg = path.join(ws, "docs", "environment-register.md");
+  execFileSync("git", ["init", "-q", "--bare", bare]); execFileSync("git", ["-C", path.join(ws, "main"), "remote", "set-url", "origin", bare]);   // release fetches: never from a real host
+  const facts = async () => { const r = await cloudRead(ws, ["release"]); assert.equal(r.code, 0, r.out); return JSON.parse(r.out); }, noted = (f, re) => f.notes.filter((x) => re.test(x)).length;
+  let f = await facts(); assert.equal(f.production, "Production"); assert.deepEqual(f.portal, []); assert.equal(noted(f, /^No docs\/environment-register\.md/), 1);
+  fs.mkdirSync(reg); f = await facts(); assert.deepEqual(f.portal, []); assert.equal(noted(f, /is there but couldn't be read.*nothing was compared/), 1); assert.equal(noted(f, /^No docs/), 0);
+  fs.rmdirSync(reg); fs.writeFileSync(reg, REG("| Core.Limit | Integer | no | 5 | default | |")); f = await facts(); assert.equal(f.portal.length, 2); assert.equal(noted(f, /environment-register|environment register/), 0);
+  assert.match(fs.readFileSync(new URL("../skills/release-runbook/SKILL.md", import.meta.url), "utf8"), /missing or can't be read,\s+`release` still gives the other facts, with a note/);
+});

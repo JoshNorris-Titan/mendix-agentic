@@ -310,8 +310,10 @@ async function release() {
     facts.register.plansTouched = [...new Set(plans.split("\n").filter(Boolean))];
   }
   let reg = null;
-  try { reg = register(); } catch { /* reported below */ }
+  let unread = null;
+  try { reg = readRegister(workspace); } catch (e) { unread = e.message; }
   if (reg) for (const env of envs) facts.portal.push(await checkEnvironment(env, reg));
+  else if (unread) facts.notes.push(`${unread[0].toUpperCase()}${unread.slice(1)}: nothing was compared with the Portal and Portal steps cannot be derived. Make the file readable, then run this again.`);
   else facts.notes.push("No docs/environment-register.md: Portal steps cannot be derived; run the starter's environments step (new-mendix-project step 9).");
   if (typeof opts.out === "string") {
     fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true });
