@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { VERSIONS } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { runPart } from "./prove-version/core.mjs";
-import { approver, brokeOff, cleanEnv, inJob, judge, makeWorkspace, moved, namesPath, noteStudioPros, pressApprove, processes, putNote, save, sessionsOf, shownRed, stopJob, stopStudioPros, stopThese, testsIn, ticketId, units, unlist, verdict, FLOW } from "./prove-version/hands-off.mjs";
+import { approver, brokeOff, cleanEnv, closeDown, inJob, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, processes, putNote, save, sessionsOf, settle, shownRed, stopJob, stopStudioPros, stopThese, testsIn, ticketId, units, unlist, verdict, FLOW } from "./prove-version/hands-off.mjs";
 import { runSettings } from "./prove-version/parts/screen.mjs";
 import { AUTO, Session, SUITE, wait } from "./prove-version/session.mjs";
 import { baselineFile, handsOffFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
@@ -42,14 +42,17 @@ fs.mkdirSync(outDir, { recursive: true });
 const file = path.join(outDir, `${version}-hands-off`), ws = path.join(s.ws, "hands-off"), last = path.join(s.ws, "hands-off-last"), noted = handsOffFile(s), owned = path.join(s.ws, "hands-off-processes.json"), died = path.join(s.ws, "hands-off-died"), byHand = path.join(s.ws, "hands-off-stop");
 const say = (m) => console.log(`${new Date().toISOString().slice(11, 19)} ${m}`);
 
-// The app stopped and closed, however far the run got, and everything the run started gone. Java first through Studio Pro's
-// own Stop; what is left of the running app once Studio Pro is closed was this run's too: it runs from the test app's folder,
-// started since the run began, and the run has the app to itself.
-async function closeAll(own, keep) {
-  stopJob(own.ticket, { keep, log: say }); noteStudioPros(own);
-  const up = await fetch(`http://localhost:${s.port + 400}/`, { signal: AbortSignal.timeout(5000) }).then(() => true, (e) => e.cause?.code !== "ECONNREFUSED");
-  if (up && s.isOpen()) say(`stopping the app: ${s.ps(path.join(AUTO, "run-app.ps1"), ["-Action", "stop", "-Port", String(s.port + 400)], 400).out.split("\n").at(-1)}`);
-  s.close();
+// The app stopped and closed, however far the run got, and everything the run started gone (closeDown says in which order).
+// Java first through Studio Pro's own Stop; what is left of the running app once Studio Pro is closed was this run's too: it
+// runs from the test app's folder, started since the run began, and the run has the app to itself.
+async function closeAll(own, { early = true, keep } = {}) {
+  const close = async () => {
+    noteStudioPros(own); if (!s.isOpen()) return s.close();
+    const up = await fetch(`http://localhost:${s.port + 400}/`, { signal: AbortSignal.timeout(5000) }).then(() => true, (e) => e.cause?.code !== "ECONNREFUSED");
+    if (up) say(`stopping the app: ${s.ps(path.join(AUTO, "run-app.ps1"), ["-Action", "stop", "-Port", String(s.port + 400)], 400).out.split("\n").at(-1)}`);
+    s.close();
+  };
+  await closeDown({ early, close, stop: () => stopJob(own.ticket, { keep, log: say }), log: say });
   for (const x of stopThese(processes().filter((p) => p.at >= own.since && ((/^javaw?\.exe$/i.test(p.name) && namesPath(p.cmd, path.join(s.dir, "deployment"))) || approver(p, ws))))) say(x);
   await stopStudioPros(own, say);   // and what else Studio Pro had started, now that it is closed
 }
@@ -64,7 +67,7 @@ async function putRight(why, until) {
   const r = readJson(`${n.file}.json`), ours = r?.ticket === n.ticket && r.result !== "pass" ? r : null, broke = ours && brokeOff(ours, n, why, until);
   const note = (x) => save(Object.assign(ours, x), n.file);
   if (broke) note({ ...broke, sessions: sessionsOf(path.join(ws, ".claude/state/autonomous/kickoff")) });
-  try { await closeAll(n.own); putBackLeft(s, { handsOff: true }); if (fs.existsSync(ws)) keep(); clear(); } catch (e) { if (ours) note(putNote(ours, e.message)); throw e; }
+  try { await closeAll(n.own); await putBackLeft(s, { handsOff: true }); if (fs.existsSync(ws)) keep(); clear(); } catch (e) { if (ours) note(putNote(ours, e.message)); throw e; }
   if (ours) note(putNote(ours));
   return true;
 }
@@ -78,19 +81,26 @@ if (!worker) {
   const began = Date.now(), run = { version, app: s.app, ticket, commit: `${commit}${changed ? " with changes not committed" : ""}`, started: new Date(began).toISOString(), limit, table: VERSIONS[version]?.handsOff ?? null, result: "fail", stopped: "it never finished: the command was stopped, or is still going" };
   save(run, file); writeJson(baselineFile(s), base); for (const f of [owned, died, byHand]) fs.rmSync(f, { force: true });
   writeJson(noted, { ticket, file, at: began, own: { ticket, since: began, file: owned, mpr: s.mpr } });
-  process.on("SIGINT", () => fs.writeFileSync(byHand, ""));   // Ctrl-C reaches only this one: the work is told, ends the run and puts the app back
-  const { code, late } = await inJob(ticket, [import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir], (limit + JUDGING) * 60000, { died, env: cleanEnv() });
+  // Ctrl-C reaches only this one. It is always answered: the work is told and ends the run, or, once the run is over, goes on to put the app back
+  let working = true; process.on("SIGINT", () => {
+    const at = readJson(noted)?.stage ?? "", back = !working || /^putting/.test(at), over = back || /^(closing the app after|judging)/.test(at); if (!back) fs.writeFileSync(byHand, "");
+    say(over ? "Ctrl-C: the run itself is over; putting the app back is finished first, then this ends" : "Ctrl-C: the run is being stopped; the app is put back first, then this ends");
+  });
+  const kept = notPassed(); if (kept.length) say(`not passed on to the run, as what is in it isn't known to be needed or holds a sign-in: ${kept.join(", ")}. If its sessions can't sign in or reach Claude, that is why`);
+  const { code, late } = await inJob(ticket, [import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir], (limit + JUDGING) * 60000, { died, env: cleanEnv() }); working = false;
   let again = false; try { again = await putRight(late ? `the run was ended ${limit + JUDGING} minutes after it began, past its limit of ${limit}` : `the command broke off (exit ${code})`, Date.now()); } catch (e) { again = true; console.error(`NOT PUT BACK: ${e.message}`); }
-  const v = verdict(readJson(`${file}.json`), { ticket, code, again, file });
+  const r = readJson(`${file}.json`), done = settle(r, { ticket, code, again }); if (done) save(Object.assign(r, done), file);
+  const v = verdict(r, { ticket, file });
   console.log(`\n${version} hands-off: ${v.text}; the run's own files: ${last}`); process.exit(v.pass ? 0 : 1);
 }
 
 const run = readJson(`${file}.json`), base = readJson(baselineFile(s)), ticket = worker; if (run?.ticket !== ticket || !base || readJson(noted)?.ticket !== ticket) stop("--worker is for this command itself");
 const t0 = Date.parse(run.started), by = t0 + limit * 60000, own = readJson(noted).own;
 // what it is at and what it has running, as it goes: all there is to go by if it is killed. A look that fails is no reason to stop
-let now; const beat = () => { try { noteStudioPros(own); } catch {} writeJson(noted, { ...readJson(noted), stage: now, at: Date.now() }); };
-const stage = (m) => { say(m); now = m; beat(); };
+let now; const mark = () => writeJson(noted, { ...readJson(noted), stage: now, at: Date.now() }), beat = () => { try { noteStudioPros(own); } catch {} mark(); };
+const stage = (m) => { now = m; mark(); say(m); beat(); };
 const cause = (why) => { if (why && !run.cause) { run.cause = why; try { save(run, file); } catch {} } };   // on disk as soon as it is known, whatever comes of the rest
+const hand = () => fs.existsSync(byHand), step = (m) => { if (hand()) throw new Error("it was stopped by hand"); stage(m); };
 let ended = null;   // why this command ended the run, if it did
 const at = { s, ws, ticket, branch: base.branch, clone: path.join(s.ws, "hands-off-copy"), sessions: [], stopped: null };
 let out = "", server;
@@ -99,10 +109,10 @@ const start = (args, onOut) => { const c = spawn(process.execPath, args, { cwd: 
 try {
   // the app as a project ready for hands-off has it: its own port, and the unit tests' remote control on. On its main, before the
   // ticket starts, so the ticket's branch holds the ticket's work and nothing of this.
-  stage("opening the app"); say(`opened in ${await s.open()} s`); stage("setting the app up for its tests");
+  step("opening the app"); say(`opened in ${await s.open()} s`); step("setting the app up for its tests");
   const wrote = Date.now(); await wait(1); const set = await runSettings(s); await s.toDisk(wrote); s.close();
   s.git("add", "-A"); s.git("commit", "-q", "-m", "Ready for a hands-off test run (SPB-278)"); s.git("push", "-q", "origin", `HEAD:refs/heads/${base.branch}`);
-  stage("checking and reading the app before the ticket");
+  step("checking and reading the app before the ticket");
   const ready = s.mxCheck(); if (ready.errors.length) throw new Error(`the app isn't clean before the run: ${ready.errors[0]}`);
   fs.rmSync(ws, { recursive: true, force: true }); makeWorkspace(ws, s, ticket, set);
   Object.assign(at, { start: s.git("rev-parse", "HEAD"), before: s.refs(s.remote), was: units(s.mx, s.mpr, path.join(ws, "before.json")) }); at.tests = testsIn(at.was, s.dir);
@@ -110,14 +120,13 @@ try {
   let served = ""; server = start([path.join(AUTO, "serve.mjs"), ticket], (d) => { served += d; });
   for (let i = 0; !/on 127\.0\.0\.1/.test(served); i++) { if (i > 40 || server.exitCode !== null) throw new Error(`the review page server didn't start: ${served.slice(-400)}`); await wait(0.5); }
 
-  if (fs.existsSync(byHand)) throw new Error("it was stopped by hand");
   if (Date.now() > by) throw new Error(`the time limit, ${limit} minutes, was gone before the ticket began`);
-  stage("the hands-off run");
+  step("the hands-off run");
   const c = start([path.join(AUTO, "run.mjs"), ticket, "--branch", "--unproven", "--poll", "5"], (d) => { out += d; process.stdout.write(d); fs.appendFileSync(path.join(ws, "run.log"), d); });
   let left; c.on("exit", (code) => { left = code ?? -1; });
   let asked = false, looked = 0; const lastTests = path.join(ws, ".claude/state/unit-tests-last.json");
   while (left === undefined && !ended) {
-    await wait(2); if (fs.existsSync(byHand)) ended ??= "it was stopped by hand";
+    await wait(2); if (hand()) ended ??= "it was stopped by hand";
     // each test run writes over the last one's record, so one that was meant to fail is noted while it is there
     const u = readJson(lastTests); if (u?.expectRed && u.ran && u.failures > 0) at.redRun = u;
     if (Date.now() - looked > 15000) { beat(); looked = Date.now(); }
@@ -138,19 +147,20 @@ try {
 cause(at.stopped);
 
 // everything off before anything is looked at, so nothing can still be moving
-stage("closing the app after the run"); let shut = null; try { await closeAll(own, process.pid); } catch (e) { shut = e.message; }
+stage("closing the app after the run"); let shut = null; try { await closeAll(own, { early: !!ended, keep: process.pid }); } catch (e) { shut = e.message; }
 try { server?.kill(); } catch {}
 const logs = path.join(ws, ".claude/state/autonomous/kickoff"); at.sessions = sessionsOf(logs); at.red = shownRed(logs); run.sessions = at.sessions; cause(shut && `NOT PUT BACK: ${shut}`);
+const over = () => { if (hand()) cause("it was stopped by hand, after the ticket's run and before the judging was done"); }; over();
 stage("judging the result");
-if (at.start) run.checks = (await runPart(judge(at), { log: console.log })).checks;
+if (at.start && !hand()) run.checks = (await runPart(judge(at), { log: console.log })).checks;
+over();
 const warned = [...(out.match(/^MOVED: .*/gm) ?? []), ...moved(logs), ...s.warnings]; if (warned.length) run.warnings = warned;
 const bad = Object.values(run.checks ?? {}).find((x) => x.result !== "pass");
 // a run that took another Studio Pro's port harmed something outside it, so it is no pass
 run.stopped = run.cause ?? (bad ? `${bad.what}: ${bad.result}. ${bad.said}` : !run.checks ? "nothing was checked" : warned.length ? `it warned: ${warned.join("; ")}` : null); cause(run.stopped);
-run.minutes = Math.round((Date.now() - t0) / 6000) / 10; run.finished = new Date().toISOString(); if (!run.stopped) run.stopped = "it was judged a pass, but broke off before the app was put back";
+run.minutes = Math.round((Date.now() - t0) / 6000) / 10; run.finished = new Date().toISOString(); if (!run.stopped) Object.assign(run, { judged: "pass", stopped: "it was judged a pass, but the command broke off before the app was put back and that was written down" });
 save(run, file); try { if (fs.existsSync(ws)) keep(); } catch (e) { say(`the run's own files weren't kept: ${e.message}`); } stage("putting the app back");
-try { if (shut) throw new Error(shut); run.restored = s.restore(base); s.portBack(); fs.rmSync(baselineFile(s)); clear(); }
-catch (e) { run.restored = `NOT PUT BACK: ${e.message}`; if (!run.cause) run.stopped = run.restored; console.error(run.restored); }
-if (!run.cause && !run.restored.startsWith("NOT")) { run.result = "pass"; run.stopped = null; }   // not put back is a reason too: the other process tries once more, and adds what came of it
-save(run, file);
-process.exit(run.result === "pass" ? 0 : 1);
+try { if (shut) throw new Error(shut); run.restored = await s.restore(base); s.portBack(); fs.rmSync(baselineFile(s)); clear(); }
+catch (e) { run.restored = `NOT PUT BACK: ${e.message}`; if (!run.cause) { run.stopped = run.restored; delete run.judged; } console.error(run.restored); }
+save(run, file);   // not put back: the other process tries once more, and adds what came of it
+process.exit(run.judged === "pass" ? 0 : 1);   // and it alone writes the pass (settle)

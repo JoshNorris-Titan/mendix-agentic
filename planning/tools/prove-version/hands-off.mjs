@@ -40,11 +40,13 @@ nothing that is there now changes.
 
 // What the run's programs get of this one's environment: only what is named here. Windows' own, where programs and folders
 // are, and how Claude signs in on this machine; so no other credential goes along whatever it is called, nor the marks of a
-// Claude session this was started from (its id, its messages, "don't keep a transcript"). A proxy's address goes unless it holds a sign-in.
+// Claude session this was started from (its id, its messages, "don't keep a transcript"). An address goes along unless it holds a sign-in.
 const PASSED = new RegExp(`^(${["SystemRoot|windir|SystemDrive|ComSpec|OS|PATH|PATHEXT|TEMP|TMP|TMPDIR|DriverData", "USERPROFILE|HOMEDRIVE|HOMEPATH|HOMESHARE|HOME|USERNAME|USER|USERDOMAIN|USERDOMAIN_ROAMINGPROFILE|COMPUTERNAME|LOGONSERVER|SESSIONNAME",
   "APPDATA|LOCALAPPDATA|ProgramData|ALLUSERSPROFILE|PUBLIC|ProgramFiles(\\(x86\\))?|ProgramW6432|CommonProgramFiles(\\(x86\\))?|CommonProgramW6432", "NUMBER_OF_PROCESSORS|PROCESSOR_[A-Z0-9]+|PSModulePath|JAVA_HOME|SHELL|MSYSTEM|LANG|LC_[A-Z]+|TZ",
-  "CLAUDE_CONFIG_DIR|CLAUDE_CODE_GIT_BASH_PATH", "CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN"].join("|")})$`, "i");
-export const cleanEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k, v]) => PASSED.test(k) || (/^(HTTPS?_PROXY|NO_PROXY|NODE_EXTRA_CA_CERTS)$/i.test(k) && !v.includes("@"))));
+  "CLAUDE_CONFIG_DIR|CLAUDE_CODE_GIT_BASH_PATH", "CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|CLAUDE_CODE_USE_BEDROCK"].join("|")})$`, "i");
+export const cleanEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k, v]) => PASSED.test(k) || (/^(HTTPS?_PROXY|NO_PROXY|NODE_EXTRA_CA_CERTS|ANTHROPIC_BASE_URL)$/i.test(k) && !v.includes("@"))));
+// What wasn't passed on that a session may need to sign in or to reach Claude: the names, never what is in them
+export const notPassed = (env = process.env) => { const on = cleanEnv(env); return Object.keys(env).filter((k) => !(k in on) && (/^(ANTHROPIC_|CLAUDE_CODE_(USE|SKIP|OAUTH)_|NODE_EXTRA_CA_CERTS$)|_PROXY$/i.test(k) || (/^AWS_/i.test(k) && "CLAUDE_CODE_USE_BEDROCK" in env))).sort(); };
 
 // The run's own workspace, as a project has one: made for this run, and gone after it. Not trusted in Claude Code, so nothing
 // about it is written there; the suite comes from this checkout, for the run's sessions only (loadPlugin).
@@ -122,6 +124,12 @@ export async function inJob(ticket, args, ms, { died, env = process.env, out = p
 export function stopJob(ticket, { keep, log = () => {}, grace = 60 } = {}) {
   const said = helper("-Stop", jobOf(ticket), "-Grace", String(grace), ...(keep ? ["-Keep", String(keep)] : [])); if (said === "none") return false;
   for (const l of said.split(/\r?\n/).filter(Boolean)) log(l); return true;
+}
+// The app and the run's leavings ended, in the order that suits how the run ended. close() is the suite's own way, which lets
+// Studio Pro finish; stop() ends the job, and with it a Studio Pro that is in it (own-processes.ps1). early: cut short, so nothing is waited for
+export async function closeDown({ early, close, stop, log = () => {} }) {
+  if (!early) try { await close(); } catch (e) { log(`the app didn't close: ${e.message}; once more after what the run left is ended`); }
+  await stop(); await close();
 }
 export const processes = () => JSON.parse(helper("-List"));
 // each by its pid and its start, so one that ended and whose pid is another's now is left alone; says what came of each
@@ -273,9 +281,15 @@ export function unlist(ws, dir = path.join(process.env.LOCALAPPDATA, "mendix-age
 export const brokeOff = (run, note, why, until) => (run.finished || run.broke ? null : { broke: true, stopped: `${run.cause ? `${run.cause}. Then ` : ""}${why}${note.stage ? `, in this stage: ${note.stage}` : ""}`, minutes: Math.round(((until ?? note.died ?? note.at) - Date.parse(run.started)) / 6000) / 10 });
 // What came of putting the app back afterwards, beside the cause and never over it
 export const putNote = (run, error) => ({ restored: error ? `NOT PUT BACK: ${error}` : `yes, as it was found${run.restored?.startsWith("NOT PUT BACK") ? `, at a later try; the first said ${run.restored}` : ""}` });
-// What the command says at the end. Only this run's own file counts: one of an earlier run, passed or not, is no result of this
-export function verdict(run, { ticket, code, again, file }) {
-  const mine = run?.ticket === ticket, pass = !!mine && code === 0 && !again && run.result === "pass";
+// The last step: a run is a fail on disk until the command itself, with the worker gone and well ended and the app back, writes
+// the pass. So one that breaks off before that never leaves a pass behind. Only this run's own file counts, not an earlier one's
+export function settle(run, { ticket, code, again }) {
+  if (run?.ticket !== ticket || run.judged !== "pass") return null;
+  if (code === 0 && !again) return { result: "pass", stopped: null, judged: undefined };
+  return { stopped: `it was judged a pass, but ${code === 96 ? "something it had started couldn't be ended" : code !== 0 ? `the command then ended with exit ${code}` : "the app wasn't put back at the first try"}` };
+}
+export function verdict(run, { ticket, file }) {
+  const mine = run?.ticket === ticket, pass = !!mine && run.result === "pass";
   return { pass, text: `${pass ? "PASS" : "FAIL"}${!mine ? `, ${file}.json isn't this run's (${ticket})` : run.stopped ? `, stopped by: ${run.stopped}` : ""}${mine && run.restored?.startsWith("NOT") && run.restored !== run.stopped ? `\n${run.restored}` : ""}\n${(mine && run.minutes) || "?"} minutes; ${file}.md` };
 }
 

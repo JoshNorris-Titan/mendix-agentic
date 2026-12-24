@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { approver, brokeOff, byName, cleanEnv, compare, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, shownRed, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { approver, brokeOff, byName, cleanEnv, closeDown, compare, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, settle, shownRed, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
 import { AUTO, heldBy, SUITE } from "./prove-version/session.mjs";
 import { handsOffFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
@@ -24,10 +24,13 @@ test("refused before anything is touched: no version, a project's name or folder
 });
 
 test("its sessions get only what they need: no marks of the session it was started from, and no credential but Claude's own", () => {
-  const kept = { PATH: "p", Path: "q", PATHEXT: ".EXE", SystemRoot: "s", "ProgramFiles(x86)": "x", HOME: "h", LOCALAPPDATA: "l", TEMP: "t", CLAUDE_CONFIG_DIR: "c", CLAUDE_CODE_OAUTH_TOKEN: "t", NO_PROXY: "localhost" };
+  const kept = { PATH: "p", Path: "q", PATHEXT: ".EXE", SystemRoot: "s", "ProgramFiles(x86)": "x", HOME: "h", LOCALAPPDATA: "l", TEMP: "t", CLAUDE_CONFIG_DIR: "c", CLAUDE_CODE_OAUTH_TOKEN: "t", NO_PROXY: "localhost", ANTHROPIC_BASE_URL: "https://gateway", CLAUDE_CODE_USE_BEDROCK: "1" };
   const dropped = { CLAUDECODE: "1", CLAUDE_CODE_CHILD_SESSION: "1", CLAUDE_CODE_SESSION_ID: "x", AI_AGENT: "a", MENDIX_PAT: "s", MENDIX_WORKSPACE: "w", GH_TOKEN: "s", MX_TEST_PASSWORD: "s", MXCLOUD_PAT: "s", AWS_SECRET_ACCESS_KEY: "s", APP_JWT: "s", BEARER: "s", AZURE_CLIENT_CERT: "s", SMTP_LOGIN: "s",
     DB: "Server=x;User=u;Password=s", FEED: "https://u:a/b@host/x", HTTPS_PROXY: "http://u:s@proxy:1", MY_PATH: "x", SOMETHING: "s" };
   assert.deepEqual(cleanEnv({ ...kept, ...dropped }), kept);
+  // said by name, never what is in them, and only what a session may miss
+  assert.deepEqual(notPassed({ ...kept, ...dropped }), ["AWS_SECRET_ACCESS_KEY", "HTTPS_PROXY"]); assert.deepEqual(notPassed({ PATH: "p", GH_TOKEN: "s", AWS_REGION: "x" }), []);
+  assert.deepEqual(notPassed({ ANTHROPIC_BASE_URL: "https://u:s@gw", ANTHROPIC_MODEL: "m", CLAUDE_CODE_USE_VERTEX: "1", ALL_PROXY: "x" }), ["ALL_PROXY", "ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL", "CLAUDE_CODE_USE_VERTEX"]);
 });
 
 test("a path in a command line counts only as itself", () => {
@@ -85,6 +88,25 @@ test("git and hooks are let finish; the rest isn't waited for", win, async (t) =
   const d = temp(t), hooks = path.join(d, ".claude/hooks"); fs.mkdirSync(hooks, { recursive: true }); fs.writeFileSync(path.join(hooks, "h.mjs"), `import fs from "node:fs"; setTimeout(() => fs.writeFileSync(${JSON.stringify(path.join(d, "done"))}, "x"), 6000);`);
   await inJob(id(), ["-e", `const { spawn } = require("node:child_process"); spawn(process.execPath, [process.argv[1]], { detached: true, stdio: "ignore" }).unref(); setTimeout(() => process.exit(0), 500);`, path.join(hooks, "h.mjs")], 60000, { died: path.join(d, "died"), out: quiet, err: quiet });
   assert.ok(fs.existsSync(path.join(d, "done")), "the hook was cut off");
+});
+test("a Studio Pro that is in the job is let close by itself at an ordinary end, and ended with the rest when the run is cut short", win, async (t) => {
+  // a stand-in, started from inside the job as the suite does from a normal terminal: asked to close it takes a second, then says it saved
+  const d = temp(t), mod = new URL("./prove-version/hands-off.mjs", import.meta.url).href, app = `const fs = require("node:fs"), d = process.argv[1]; fs.writeFileSync(d + "/open", ""); setInterval(() => { if (fs.existsSync(d + "/close")) setTimeout(() => { fs.writeFileSync(d + "/saved", ""); process.exit(0); }, 1000); }, 100);`;
+  const go = async (early) => { const at = path.join(d, String(early)), job = id(); fs.mkdirSync(at); let out = "";
+    const r = await inJob(job, ["--input-type=module", "-e", `import fs from "node:fs"; import { spawn } from "node:child_process"; const { closeDown, stopJob } = await import(${JSON.stringify(mod)}), d = process.argv[1], wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+      const c = spawn(process.execPath, ["-e", process.argv[2], d], { stdio: "ignore", detached: true, windowsHide: true }); let gone = false; c.on("exit", () => { gone = true; }); while (!fs.existsSync(d + "/open")) await wait(0.1);
+      await closeDown({ early: ${early}, close: async () => { if (gone) return; fs.writeFileSync(d + "/close", ""); while (!gone) await wait(0.1); }, stop: () => stopJob(${JSON.stringify(job)}, { keep: process.pid }) }); console.log("closed", gone); process.exit(0);`, at, app], 60000, { died: path.join(at, "died"), out: { write: (x) => { out += x; } }, err: quiet });
+    assert.equal(r.code, 0); assert.match(out, /closed true/); return fs.existsSync(path.join(at, "saved")); };
+  assert.equal(await go(false), true); assert.equal(await go(true), false);
+});
+test("an app that doesn't close is tried once more after what the run left is ended, and then it is an error", async () => {
+  const seen = [], run = (fails) => closeDown({ early: false, close: () => { seen.push("close"); if (fails-- > 0) throw new Error("a box is up"); }, stop: () => seen.push("stop"), log: (x) => seen.push(x.slice(0, 20)) });
+  await run(1); assert.deepEqual(seen, ["close", "the app didn't close", "stop", "close"]); await assert.rejects(run(2), /a box is up/);
+});
+test("a command that ended well but left something that can't be ended doesn't exit 0", win, (t) => {
+  const d = temp(t), text = fs.readFileSync(path.join(import.meta.dirname, "prove-version/own-processes.ps1"), "utf8"), was = "[RunJob]::End($job); for"; assert.equal(text.split(was).length, 2); fs.writeFileSync(path.join(d, "x.ps1"), text.replace(was, () => `throw "these wouldn't stop: 1"; for`));
+  const go = (file, code) => spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", file, "-Run", jobOf(id()), "-Owner", String(process.pid), "-Command64", Buffer.from(`cmd /c exit ${code}`).toString("base64"), "-Died", path.join(d, "died")], { encoding: "utf8", windowsHide: true });
+  const r = go(path.join(d, "x.ps1"), 0); assert.equal(r.status, 96); assert.match(r.stderr, /wouldn't stop/); assert.equal(go(path.join(d, "x.ps1"), 5).status, 5); assert.equal(go(path.join(import.meta.dirname, "prove-version/own-processes.ps1"), 0).status, 0);
 });
 test("no job of that name, as after a restart, is nothing left; a used-again number is left alone", win, () => {
   assert.equal(stopJob("PROOF-never"), false); const me = processes().find((p) => p.pid === process.pid); assert.match(stopThese([{ ...me, at: me.at - 5000 }])[0], /another process$/);
@@ -208,25 +230,26 @@ test("the page says fail and what stopped it, and that no person approved", asyn
   assert.match(md, /\*\*Fail\.\*\* What stopped it: it never finished/); assert.match(md, /No plan was approved in this run/); assert.match(md, /What was found is read from/); assert.match(report({ ...run, checks: undefined }), /Nothing was checked/); assert.doesNotMatch(report({ ...run, checks: undefined }), /What was found/); assert.doesNotMatch(md, /Approve was pressed/); assert.match(report({ ...run, approved: "10:00" }), /pressed by this command at 10:00.*not by a person/); assert.match(md, /has no row for this version/); assert.match(md, /not yet/); assert.ok(count({ parts: { x: { checks: run.checks } } }).fail > 0); assert.ok(FLOW && TEST);
 });
 
-test("PASS is only said of this run's own result: an older file, a worker that died, or an app not put back is a fail", () => {
-  const ok = { ticket: "P-2", code: 0, again: false, file: "f" }, r = { ticket: "P-2", result: "pass", stopped: null, minutes: 12, restored: "x" };
-  assert.equal(verdict(r, ok).pass, true); assert.match(verdict(r, ok).text, /^PASS\n12 minutes/);
-  for (const [run, o] of [[{ ...r, ticket: "P-1" }, ok], [null, ok], [r, { ...ok, code: 1 }], [r, { ...ok, again: true }], [{ ...r, result: "fail", stopped: "why" }, ok]]) { const v = verdict(run, o); assert.equal(v.pass, false); assert.match(v.text, /^FAIL/); }
-  assert.match(verdict({ ...r, ticket: "P-1" }, ok).text, /isn't this run's \(P-2\)/);
+test("PASS is only said of this run's own result, written last: an older file, a command that broke off, or an app not put back is a fail", () => {
+  const ok = { ticket: "P-2", code: 0, again: false }, r = () => ({ ticket: "P-2", result: "fail", judged: "pass", stopped: "it was judged a pass, but", minutes: 12, restored: "x" }), end = (run, o) => { const d = settle(run, o); return { ...run, ...d }; }, say = (run) => verdict(run, { ticket: "P-2", file: "f" });
+  const good = end(r(), ok); assert.equal(good.result, "pass"); assert.equal(good.stopped, null); assert.ok(!("judged" in JSON.parse(JSON.stringify(good)))); assert.match(say(good).text, /^PASS\n12 minutes/);
+  // the file and what is said are the same answer, in each
+  for (const [run, o, why] of [[r(), { ...ok, code: 1 }, /ended with exit 1/], [r(), { ...ok, code: 96 }, /couldn't be ended/], [r(), { ...ok, again: true }, /at the first try/], [{ ...r(), judged: undefined, stopped: "why" }, ok, /why/]]) { const x = end(run, o); assert.equal(x.result, "fail"); assert.match(x.stopped, why); assert.equal(say(x).pass, false); assert.match(say(x).text, /^FAIL, stopped by: /); }
+  assert.equal(settle({ ...r(), ticket: "P-1" }, ok), null); assert.equal(settle(null, ok), null); assert.equal(say(null).pass, false); assert.match(say({ ...good, ticket: "P-1" }).text, /^FAIL.*isn't this run's \(P-2\)/); assert.equal(say(r()).pass, false);
 });
 test("the first cause of a fail stays when putting the app back fails too, or works at a later try", () => {
   const started = "2026-12-24T10:00:00Z", run = { started, finished: "x", stopped: "the time limit", restored: "NOT PUT BACK: locked" }; assert.equal(brokeOff(run, { stage: "putting the app back" }, "the command broke off (exit 1)"), null);
   assert.match(putNote(run).restored, /^yes, as it was found, at a later try; the first said NOT PUT BACK: locked/); assert.deepEqual(putNote(run, "still locked"), { restored: "NOT PUT BACK: still locked" }); assert.deepEqual(putNote({}), { restored: "yes, as it was found" });
-  assert.match(verdict({ ...run, ticket: "P" }, { ticket: "P", code: 1, again: true, file: "f" }).text, /^FAIL, stopped by: the time limit\nNOT PUT BACK: locked/);
+  assert.match(verdict({ ...run, ticket: "P" }, { ticket: "P", file: "f" }).text, /^FAIL, stopped by: the time limit\nNOT PUT BACK: locked/);
 });
 test("a killed run names the stage it was in, and its minutes end when it did, not at --restore", () => {
   const at = Date.parse("2026-12-24T10:00:00Z"), run = { started: new Date(at).toISOString() }, note = { stage: "the hands-off run", at: at + 5 * 60000 };
   assert.deepEqual(brokeOff(run, note, "the command was killed"), { broke: true, stopped: "the command was killed, in this stage: the hands-off run", minutes: 5 });
   assert.equal(brokeOff(run, { ...note, died: at + 6 * 60000 }, "x").minutes, 6); assert.equal(brokeOff(run, note, "x", at + 9 * 60000).minutes, 9); assert.equal(brokeOff({ ...run, broke: true }, note, "x"), null);
 });
-test("prove-version leaves a hands-off run that was left alone, and says what puts it back", (t) => {
-  const s = { ws: temp(t), version: "11.12.6", close: () => assert.fail("touched") }; assert.equal(putBackLeft(s), false);
-  fs.writeFileSync(handsOffFile(s), "{}"); assert.throws(() => putBackLeft(s), /REFUSED: a hands-off run on 11\.12\.6 .*prove-hands-off\.mjs 11\.12\.6 --restore/);
+test("prove-version leaves a hands-off run that was left alone, and says what puts it back", async (t) => {
+  const s = { ws: temp(t), version: "11.12.6", close: () => assert.fail("touched") }; assert.equal(await putBackLeft(s), false);
+  fs.writeFileSync(handsOffFile(s), "{}"); await assert.rejects(putBackLeft(s), /REFUSED: a hands-off run on 11\.12\.6 .*prove-hands-off\.mjs 11\.12\.6 --restore/);
 });
 test("what had ended the run is said first when the command broke off after it", () => {
   const run = { started: new Date(0).toISOString(), cause: "the time limit was reached" }, b = brokeOff(run, { stage: "judging the result", at: 60000 }, "the command broke off (exit 1)"); assert.equal(b.stopped, "the time limit was reached. Then the command broke off (exit 1), in this stage: judging the result");

@@ -47,7 +47,7 @@ takeTurn(s, stop);
 
 // what an earlier run left in the run's own folder
 for (const n of fs.readdirSync(s.ws)) if (/^(mf-|stop-|other-|access-|suite$)/.test(n)) fs.rmSync(path.join(s.ws, n), { recursive: true, force: true });
-let left; try { left = putBackLeft(s); } catch (e) { stop(e.message); }
+let left; try { left = await putBackLeft(s); } catch (e) { stop(e.message); }
 if (restoreOnly) { console.log(left ? "done" : "nothing to put back"); process.exit(0); }
 let base; try { base = s.baseline(); } catch (e) { stop(e.message); }
 
@@ -67,14 +67,14 @@ try {
   for (const p of plan) {
     const t0 = Date.now();
     // each part starts from the app as it was found: what an earlier one left can't make this one pass or fail
-    s.close(); s.restore(base);
+    s.close(); await s.restore(base);
     const took = await s.open();
     console.log(`${version} ${p.id}: opened in ${took} s`);
     run.parts[p.id] = await runPart(p, ctx); run.parts[p.id].seconds = Math.round((Date.now() - t0) / 1000);
     save(run, file);
   }
 } catch (e) { failed = e; console.error(`the run stopped: ${e.message}`); }
-try { s.close(); run.restored = s.restore(base); s.portBack(); fs.rmSync(stateFile); } catch (e) { failed ??= e; run.restored = `NOT PUT BACK: ${e.message}`; console.error(run.restored); }
+try { s.close(); run.restored = await s.restore(base); s.portBack(); fs.rmSync(stateFile); } catch (e) { failed ??= e; run.restored = `NOT PUT BACK: ${e.message}`; console.error(run.restored); }
 if (failed) run.stopped = failed.message; else if (Object.values(run.parts).every((p) => p.finished && !p.error)) run.finished = new Date().toISOString();
 if (s.warnings.length) run.warnings = [...(run.warnings ?? []), ...s.warnings];
 // what was asked for decides the totals and the exit code, parts a resumed run had already settled included; a run broken on

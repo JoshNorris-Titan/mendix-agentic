@@ -50,6 +50,37 @@ export function heldBy(lock, look = lookAt) {
   const p = look(pid); if (!p || !/^studiopro\.exe$/i.test(p.name) || p.at > wrote + 2000) return null; held.set(k, Date.now()); return pid;
 }
 
+// ---- what a git that was ended half way leaves ----
+// The lock files git makes, in a repository's own folder: while one is there git refuses that repository.
+const LOCKS = ["index.lock", "HEAD.lock", "config.lock", "packed-refs.lock", "shallow.lock", "objects/maintenance.lock"];
+export function gitLocks(gitDir) {
+  const refs = (d) => (fs.existsSync(path.join(gitDir, d)) ? fs.readdirSync(path.join(gitDir, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? refs(`${d}/${e.name}`) : e.isFile() && e.name.endsWith(".lock") ? [`${d}/${e.name}`] : [])) : []);
+  return [...LOCKS.filter((f) => fs.existsSync(path.join(gitDir, f))), ...refs("refs")];
+}
+const gits = () => { const r = spawnSync("powershell", ["-NoProfile", "-Command", `ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter "Name like 'git%.exe'" | Where-Object { $_.CreationDate } | ForEach-Object { @{ pid = $_.ProcessId; name = $_.Name; cmd = "$($_.CommandLine)"; at = ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() } })`], { encoding: "utf8", windowsHide: true, timeout: 60000 }); if (r.status !== 0) throw new Error(`git's processes couldn't be listed: ${(r.stderr || r.error?.message || "").slice(0, 200)}`); return JSON.parse(r.stdout); };
+// The git processes that can hold this lock: there when it was last written, and not on a command line for another folder.
+// (Its creation date alone won't do: Windows gives a file made again under its old name the old date.)
+export const holders = (list, dir, wrote) => list.filter((p) => /^git(-remote-\w+)?\.exe$/i.test(p.name) && p.at <= wrote + 2000 && !/\bfsmonitor--daemon\b/.test(p.cmd) && !((at) => at && path.isAbsolute(at) && !samePath(realPath(at), realPath(dir)))(((m) => m && (m[1] ?? m[2]))(p.cmd.match(/\s-C\s+(?:"([^"]+)"|(\S+))/))));
+// Moves those of the version's own test app and its own bare remote aside, once nothing can hold them; says which. Any other
+// folder is refused by where it really is, as refusal() does.
+export async function clearGitLocks(app, to, { home = homeDir(), list = gits, seconds = 60 } = {}) {
+  if (!/^throwaway-\d+\.\d+\.\d+$/.test(app)) throw new Error(`git's lock files are only moved in a version's own test app, not ${app}`);
+  const moved = [];
+  for (const [dir, git] of [[app, path.join(app, ".git")], [`${app}-remote.git`, `${app}-remote.git`]].map((x) => x.map((p) => path.join(home, "Mendix", p)))) {
+    const at = (p) => path.join(realPath(home), "Mendix", path.relative(path.join(home, "Mendix"), p)); if (!same(realPath(git), at(git))) throw new Error(`${git} is really ${realPath(git)}, not the version's own test app, so nothing in it is touched`);
+    for (const f of gitLocks(git)) {
+      const from = path.join(git, f);
+      for (let i = 0, left; ; i++) {
+        let wrote; try { const x = fs.statSync(from); wrote = Math.max(x.ctimeMs, x.mtimeMs, x.birthtimeMs); } catch { break; }   // gone by itself: git was still going
+        left = holders(list(), dir, wrote);
+        if (!left.length) { const put = path.join(to, `${path.basename(dir)}-${f.replaceAll("/", "-")}-${Date.now()}`); fs.mkdirSync(to, { recursive: true }); try { fs.renameSync(from, put); moved.push(from); } catch (e) { if (e.code !== "ENOENT") throw e; } break; }
+        if (i >= seconds) throw new Error(`${from} may be in use by ${left.map((p) => `${p.name} ${p.pid}`).join(", ")}, so it was left; once that has ended, run again with --restore`); await wait(1);
+      }
+    }
+  }
+  return moved;
+}
+
 export class Session {
   constructor(version, { log = console.log, broken = null } = {}) {
     this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log; this.faked = 0;
@@ -82,9 +113,10 @@ export class Session {
   // New ones are taken away; ones that were there are Studio Pro's to rewrite, and their contents aren't compared.
   ignored() { return this.git("ls-files", "-o", "-i", "--exclude-standard", "--directory", "-z").split("\0").filter((p) => p && !p.endsWith(".lock")); }
   // the checkout, its branches and notes, and its remote, back to the baseline; says what it did, throws if it isn't so
-  restore(base) {
+  async restore(base) {
     if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
     this.dropSecond();
+    const locks = await clearGitLocks(this.app, path.join(this.ws, "git-locks")); if (locks.length) this.log(`moved out of the way, left by a git that was ended half way: ${locks.join(", ")}`);
     if (base.data !== undefined) {
       if (base.data && !fs.existsSync(path.join(this.ws, "data-kept"))) throw new Error(`the copy of the app's database (${path.join(this.ws, "data-kept")}) is gone, so ${this.data} is left as it is`);
       fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); if (base.data) fs.cpSync(path.join(this.ws, "data-kept"), this.data, { recursive: true });

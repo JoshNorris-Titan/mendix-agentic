@@ -4,12 +4,15 @@
 # So whose a process is, is a fact Windows keeps, not a guess. A job made inside it (session.ps1's, node's) is part of it.
 #   -Run <name> -Owner <pid> -Command64 <command line> -Limit <seconds> -Died <file>
 #        makes the job, runs the command in it, and exits with the command's exit code (97: ended at the limit; 98: the owner,
-#        the command that started this, was gone: the time goes in the file). Whatever is still in the job then is ended. This process stays outside the job and holds
+#        the command that started this, was gone: the time goes in the file; 96: the command ended well, but something it left couldn't be ended). Whatever is still in the job then is ended. This process stays outside the job and holds
 #        the only lasting handle to it: if this is killed Windows ends the job, so when no job of that name exists nothing of the run is left.
 #   -Stop <name> [-Keep <pid>]   ends what is in the job, but for that process; "none" when there is no such job (it ended, or Windows was restarted)
 #   -List                        every process as JSON: pid, parent, name, cmd, at (start, ms)
 #   -These <pid:at,pid:at>       stops each one only if it is still the process that started then (a pid is used again)
-# Not in the job: what Windows starts for somebody else, such as the test app's Studio Pro, opened by the task scheduler.
+# The test app's Studio Pro: from an elevated terminal the suite opens it through the task scheduler, and it isn't in the job;
+# from a normal one it is started directly, and it is, with the app's Java. So a run that ends by itself closes it the suite's
+# way before it ends what is in the job. When the run is killed, stopped or out of time it is ended hard with the rest, a save
+# half done or not: the test app is put back as it was found, so nothing in it is worth waiting for.
 param([string]$Run = '', [string]$Stop = '', [switch]$List, [string]$These = '', [int]$Owner, [string]$Command64, [double]$Limit = 0, [string]$Died = '', [int]$Keep = 0, [double]$Grace = 60, [double]$Seconds = 120)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
@@ -118,6 +121,6 @@ while ($null -eq $code) {
   elseif ($Limit -gt 0 -and ((Get-Date) - $t0).TotalSeconds -gt $Limit) { $code = 97 }
 }
 # said to nobody when the owner is gone, and that mustn't end this before the job is ended (it would be then, but with no grace)
-$said = try { @(Stop-Members $job 0 $Grace $Seconds) } catch { @("$_") }
+$said = try { @(Stop-Members $job 0 $Grace $Seconds) } catch { @("$_"); if ($code -eq 0) { $code = 96 } }
 if ($code -ne 98) { foreach ($l in $said) { [Console]::Error.WriteLine($l) } }
 exit $code
