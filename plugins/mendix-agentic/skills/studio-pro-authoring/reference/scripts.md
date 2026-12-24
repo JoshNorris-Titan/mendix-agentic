@@ -88,8 +88,12 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
 
 - One `ped_check_errors` per document. One line each: `CLEAN`, `ERRORS n` (first errors under
   it), `STALE` or `UNKNOWN`; then a JSON summary on the last line.
-- `STALE`: the error listing repeated the previous `Check ID` (kept in
-  `.claude/state/last-check-id`), so Studio Pro's checker had not re-run and the answer cannot be
+- The first clean answer since Studio Pro opened is asked again 5 s later before it counts, since the
+  checker may not have run yet; the line then says `asked again`. Only that one is: later checks,
+  and later runs against the same Studio Pro, are asked once.
+- `STALE`: the error listing repeated the previous `Check ID` of this same Studio Pro (kept in
+  `.claude/state/last-check.json`; a number from before it was reopened is never compared, as it
+  starts again from 1), so Studio Pro's checker had not re-run and the answer cannot be
   trusted. It re-checks once after 5 s (`--retries`, `--wait`). Still stale: park the document
   with `park.mjs` and carry on; the final pass re-checks it.
 - The call's shape follows `studioProVersion` (`--shape filters|documents` overrides). On 11.15.x

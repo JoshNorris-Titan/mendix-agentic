@@ -42,6 +42,9 @@ function workspace() {
   git(app, "commit", "-q", "-m", "init");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", backup: { autoPush: true }, naming: { rules: "starter" } }));
+  // this Studio Pro has answered clean before, so a clean answer counts at once (SPB-293; its own tests: error-check.test.mjs)
+  fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "state", "last-check.json"), JSON.stringify({ studioPro: "unknown", seenAt: Date.now(), firstCleanAt: 1 }));
   return { ws, app, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 

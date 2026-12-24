@@ -2,7 +2,9 @@
 //
 // After a write: a one-line ledger (what is still unchecked, what is unsaved) replaces
 // Titan Time's four-line reminder, which repeated itself on every write.
-// After an error check that came back clean: clears exactly the documents it checked.
+// After an error check that came back clean: clears exactly the documents it checked, except on the first clean answer
+// since Studio Pro opened, which has to be asked again (lib/error-check.mjs).
+import path from "node:path";
 import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
@@ -15,6 +17,24 @@ const eventName = event.hook_event_name || "PostToolUse";
 const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
+// An error check's answer: what an earlier Studio Pro's checks said is forgotten first (it numbers them from 1 again).
+const { studioProNow, sameStudioPro, firstClean, settleLeft } = await import("../lib/error-check.mjs");
+const FIRST_CLEAN = "This was the first clean answer since Studio Pro opened, and its checker may not have run yet, so it clears nothing. Run the same error check again now; the next clean answer counts.";
+let settleMs = 0;
+function thisStudioPro(ledger) {
+  const studioPro = studioProNow(loadProject(dir));
+  if (!sameStudioPro(ledger, studioPro)) Object.assign(ledger, { studioPro, lastCheckId: null, lastCheckAt: null, firstCleanAt: null });
+  ledger.seenAt = Date.now();
+}
+// does a clean answer count? Not until SETTLE_MS after this Studio Pro's first one
+function cleanCounts(ledger) {
+  ledger.firstCleanAt = firstClean(path.join(dir, ".claude", "state"), ledger.studioPro) ?? ledger.firstCleanAt ?? Date.now();
+  settleMs = settleLeft(ledger.firstCleanAt);
+  return settleMs === 0;
+}
+// the wait is spent here, once per Studio Pro, so the check Claude runs next is late enough to count
+const settle = () => { if (settleMs) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, settleMs); };
+
 // Studio Pro 11.17: one script, many commands, one answer per command (lib/lisp.mjs). A clean check-errors clears what
 // it covered, unless a write later in the same script touched it; a create the script named by a binding gets its real
 // name from "Created Module.Doc"; a create Studio Pro skipped (an earlier command failed) never ran and owes nothing.
@@ -25,6 +45,7 @@ if (tool === "lisp_run_script") {
   if (eventName === "PostToolUse" && script.ok) {
     const answers = results(event.tool_response);
     const ledger = loadLedger(dir);
+    if (script.forms.some((f) => f.check)) thisStudioPro(ledger);
     const created = createdNames(event.tool_response);
     // a create named by a binding: its stand-in entry takes Studio Pro's name (in order, per module). Only this call's
     // stand-ins: one left by a call that failed or timed out (its create may still have landed) stays pending until a
@@ -68,6 +89,10 @@ if (tool === "lisp_run_script") {
         scriptNotes.push("A check-errors narrowed with :severities clears nothing: check without :severities.");
         return;
       }
+      if (isClean(answer) && !cleanCounts(ledger)) {
+        if (!scriptNotes.includes(FIRST_CLEAN)) scriptNotes.push(FIRST_CLEAN);
+        return;
+      }
       if (isClean(answer)) {
         // written later in this script: by name, and a create named by a binding by the name Studio Pro answered
         const later = new Set(script.forms.slice(i + 1).filter((g) => g.write).flatMap((g) => g.docs.map((d) => docKey(d.name))));
@@ -100,6 +125,7 @@ if (tool === "lisp_run_script") {
       }
     });
     saveLedger(dir, ledger);
+    settle();
   }
   if (!script.writes) {
     const left = Object.values(livePending(dir, loadLedger(dir))).map((p) => p.name);
@@ -116,7 +142,12 @@ if (tool === "ped_check_errors") {
   const ledger = loadLedger(dir);
   const input = event.tool_input || {};
   const notes = [];
-  if (clean) {
+  thisStudioPro(ledger);
+  // 11.12's empty list checks nothing, so it isn't this Studio Pro's first clean answer either
+  const checksNothing = Array.isArray(input.documents) && !input.documents.length;
+  if (clean && !checksNothing && !cleanCounts(ledger)) {
+    notes.push(FIRST_CLEAN);
+  } else if (clean) {
     // A clean check clears what it covers, parked documents included.
     for (const bucket of [ledger.pending, ledger.parked || {}]) {
       if (Array.isArray(input.documents)) {
@@ -152,6 +183,7 @@ if (tool === "ped_check_errors") {
     }
   }
   saveLedger(dir, ledger);
+  settle();
   const left = Object.values(livePending(dir, ledger)).map((p) => p.name);
   if (left.length) notes.push(`Still unchecked after this error check: ${left.join(", ")}.`);
   if (notes.length) say(notes.join(" "));

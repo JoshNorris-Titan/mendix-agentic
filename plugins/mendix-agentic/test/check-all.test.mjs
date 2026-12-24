@@ -50,6 +50,8 @@ function workspace(settings) {
 }
 
 function run(ws, port, ...args) {
+  // this Studio Pro has answered clean before, so a clean answer counts at once (SPB-293; its own tests: error-check.test.mjs)
+  fs.writeFileSync(path.join(ws, ".claude", "state", "last-check.json"), JSON.stringify({ studioPro: `unknown:${port}`, seenAt: Date.now(), firstCleanAt: 1 }));
   return new Promise((resolve) => {
     const p = spawn(process.execPath, [SCRIPT, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
     let out = "";
