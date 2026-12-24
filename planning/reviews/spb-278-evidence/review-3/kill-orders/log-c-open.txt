@@ -1,0 +1,9 @@
+13:59:23 opening the app
+13:59:25 Ctrl-C: the run is being stopped; the app is put back first, then this ends
+13:59:28 opened in 2 s
+13:59:28 closing the app after the run
+13:59:42 judging the result
+13:59:45 putting the app back
+
+99.1.1 hands-off: FAIL, stopped by: before the run was under way: it was stopped by hand
+0.4 minutes; C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\out\99.1.1-hands-off.md; the run's own files: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\la\prove-version\99.1.1\hands-off-last

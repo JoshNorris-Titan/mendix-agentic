@@ -1,0 +1,115 @@
+{
+ "version": "11.12.6",
+ "app": "throwaway-11.12.6",
+ "ticket": "PROOF-11126-1224082339",
+ "commit": "b70f3553",
+ "started": "2026-12-24T08:23:39.870Z",
+ "limit": 15,
+ "table": true,
+ "result": "fail",
+ "stopped": "stopped: phase A ended with exit 1; log C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.12.6\\hands-off\\.claude\\state\\autonomous\\kickoff\\PROOF-11126-1224082339-20261224-022532.jsonl",
+ "sessions": [
+  {
+   "log": "PROOF-11126-1224082339-20261224-022532.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": null,
+   "turns": null,
+   "costUsd": null,
+   "seconds": null
+  }
+ ],
+ "checks": {
+  "suite": {
+   "what": "Every session used the suite from this checkout, and no other copy",
+   "result": "pass",
+   "said": "1 sessions, C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic, claude-opus-5-6",
+   "seconds": 0
+  },
+  "approved": {
+   "what": "The plan was approved on the suite's review page, and the approval says a test pressed it",
+   "result": "fail",
+   "said": "no approval in the plan file",
+   "seconds": 0
+  },
+  "itself": {
+   "what": "The run went to its end by itself, in time",
+   "result": "fail",
+   "said": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'stopped: phase A ended with exit 1; log C:\\\\Users\\\\josh52\\\\AppData\\\\Local\\\\prove-version\\\\11.12.6\\\\hands-off\\\\.claude\\\\state\\\\autonomous\\\\kickoff\\\\PROOF-11126-1224082339-20261224-022532.jsonl'\n- null",
+   "seconds": 0
+  },
+  "branch": {
+   "what": "The ticket's branch is on the app's own remote, with work on it",
+   "result": "fail",
+   "said": "the branch is there with nothing on it",
+   "seconds": 0.1
+  },
+  "base": {
+   "what": "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
+   "result": "pass",
+   "said": "main is at 418d4b3a32",
+   "seconds": 0.1
+  },
+  "documents": {
+   "what": "It holds the flow and its test, and changes nothing else in the model",
+   "result": "not run",
+   "said": "needs the branch",
+   "seconds": 0
+  },
+  "clean": {
+   "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
+   "result": "not run",
+   "said": "needs the branch",
+   "seconds": 0
+  },
+  "tested": {
+   "what": "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
+   "result": "fail",
+   "said": "the unit tests were never run",
+   "seconds": 0
+  }
+ },
+ "minutes": 2.8,
+ "finished": "2026-12-24T08:26:30.663Z",
+ "restored": "checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite"
+}

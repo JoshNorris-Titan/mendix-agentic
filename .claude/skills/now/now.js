@@ -68,7 +68,7 @@ function readyQueue(all) {
 
 // ------------------------------------------------------------------------ now
 
-function cmdNow() {
+async function cmdNow() {
   const { tickets: all, problems } = loadAll();
   const current = currentEpic(all);
 
@@ -131,6 +131,9 @@ function cmdNow() {
     if (t.fm.status === "ready" && !t.ac.length) say(false, "", `${t.fm.id} is ready with no acceptance criteria.`);
   }
   for (const p of problems) say(false, "", p);
+  // Studio Pro releases with no row in the version table (SPB-262): from a saved answer, so it never waits for the network
+  const releases = await import("../../../planning/tools/new-releases.mjs").then((m) => m.nowLine(), () => null);
+  if (releases) say(false, "", releases);
 
   if (!wip.length && startable.length) {
     console.log(`\nNEXT: ${startable[0].t.fm.id} — ${startable[0].t.fm.title}`);

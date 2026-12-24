@@ -1,0 +1,144 @@
+# Clearing the backlog, second session: running notes (2026-12-23, evening)
+
+Josh's answers (20:50): **one release at the end** (don't move `release` before that); **a hands-off run on all 16 versions**.
+No project is updated from here. The other session's note is orchestration-2026-12-23.md (Portal).
+
+**Left alone:** SPB-267, 285, 287, 297 (the Portal session 57be864c, waiting for a typed yes on the trial restore), 295 (needs Josh at
+the keyboard), 277 (waits for every project on 3.1.0; they are on 2.43.0), 252 (its rest is on machines not reachable from studio-box-2).
+The Portal session plans backups as 3.6.0: whoever releases second takes the next number.
+
+## Waves
+1. Builders, each in its own worktree: 294 (vc), 292 (nanoflow convert), 293 (first check), 296 + 274 (guards, upgrade), 278 (hands-off run), 262 (release list).
+   At the same time, the no-screen parts of prove-version.mjs on the 12 new versions, from worktree .claude/worktrees/spb-257-version-runs
+   (branch spb-257-version-runs, commit a3c72c4a), so each version's failures are known early.
+2. Screen parts on the new versions; fixes for what fails (257 to 260), 261 side by side; one agent a group.
+3. Hands-off run on all 16; table rows; tested-limits; last re-runs on the merged code; release; close.
+
+## Screen
+Only one thing drives windows at a time: `node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/lane.mjs screen <who> -- <command>`; `quiet` is the version runs' own lane. Log: lane.log beside it.
+Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
+
+## Log
+- 22:25: SPB-262 criteria 1 to 3 merged (one review, 0 high; fixes checked). 4 and 5 left; remove the 'to be checked' note on prove-hands-off once 278 is in.
+- 296 and 274 built, one review (0 high, 3 medium), fixes under way. Decision: commits, pushes and Portal changes are refused through Monitor (it stops a command at its limit).
+- First no-screen runs: 11.18.0 33 pass 11 fail (258's builder has it), 11.16.0 46 pass 4 fail (writes time out).
+- SPB-298 (another session) may touch guard-portal: look before merging 296.
+- 23:15: SPB-296 and SPB-274 merged. Two reviews (0 high both), then a last round checked by the main session, which found and closed one gap of its own (a printed
+  sp-commit launch piped into a shell). To close them: only the release. Still for Josh: `install.ps1` on the studio boxes gets the opener that reads a suffixed version.
+- First no-screen runs: 11.17.1 49 pass 2 fail (both timeouts on a loaded box: run again when quiet), 11.13.0 45 pass 1 fail (microflows/steps: real-looking).
+
+## Changelog fragments (one release at the end)
+
+**What a project gets**
+- **The shell checks also cover the Monitor tool (SPB-296).** A command Claude runs through Monitor gets the same answer as through Bash, or a stricter one. Version-control
+  steps, `git commit` and `git push`, the run's own commit, conversions, Portal changes and `mx` commands not known to only read are refused there, because Monitor's
+  time limit could cut them off half way; they run with Bash. Watching a file, a job or a WebSocket works as before.
+- **Watching a plan is allowed (SPB-296).** A `while` or `until` loop that only reads a plan passes, from Bash too. Reading Studio Pro's commit scripts is no longer refused.
+- **An app with the starter upgrades cleanly (SPB-274).** `3.5.0-c8a6225ef04e` is read as 3.5.0. A starter left behind is moved too, also when the suite is current. When it can't
+  be checked or didn't move, the upgrade says so and ends in `REFUSED`. A pre-release of the newest release is moved to the release, and session start says so. A plugin
+  newer than its newest release is left alone, never moved back.
+
+**What a project must do**
+- Nothing, unless the app has the starter: the upgrade to this release still runs the old script, so it answers `REFUSED: ... installed at <version>-<letters and digits>` one last
+  time, though the suite has moved. Run `/reload-plugins`, then the upgrade once more.
+
+## Follow-ups to file
+- screen-demo's "OLD LIBRARY" warning ignores suffixed version folders. Session start doesn't say when only the starter is behind.
+
+## 2026-12-24, about 01:00
+- No-screen runs on the 12 new versions are done (unchanged code a3c72c4a; results committed on `spb-257-version-runs`, f60d190c).
+  No failures: 11.12.3, .4, .5, .7, .8, .9 and 11.14.0. Failures: 11.13.0 (1), 11.16.0 (4), 11.16.1 (1), 11.17.1 (2), 11.18.0 (11).
+- 11.16.0 and 11.16.1 both fail design/clean: "No placeholder with the name 'Main' found". Sent to SPB-259's agent. 11.16.1 had none of 11.16.0's timeouts.
+- 11.17.1 is being re-run (log `quiet-11.17.1-b.log`).
+- Worktrees removed after merging: SPB-262, SPB-296/274, SPB-256. Asked Josh whether to remove eight older merged ones (five agent-* from 2026-12-18, spb-265, spb-266, spb-279); no answer yet.
+
+## 2026-12-24, about 02:00
+- **SPB-294 reported** (d2776803, 9b7fab07; evidence `spb-294-evidence/`). Fresh review running. Gap: "Updating the app has failed" never came up live, tested on its recorded words only.
+  Changelog fragment: A commit that has to combine with the server's newer work no longer waits five minutes and blames the rebase when Studio Pro stops short. If Studio Pro closes "Rebase complete" without pushing (every 10th commit, while it cleans its git store), the suite pushes with Studio Pro's own Push when that is safe, or says the work is combined here and not pushed. "Updating the app has failed" and the unsaved-changes question are recognised, closed and explained, with the command to run next. An abort that fails on git's lock is pressed again. Projects have nothing to do.
+  Ticket to file: on 11.12.6 the unsaved-changes question appears even after `save-app.ps1` (2 of 8 runs); it may count a change to the .mpr that wasn't its own save.
+- 11.17.1 re-run: 54 pass, 0 fail. 11.13.0: the proof's own check asked for a retrieve range the version can't set; fixed on `spb-257-version-runs` (46588cb0), re-run queued on the screen lane. It needs a row with `retrieveRange: false`.
+- SPB-278's hands-off run passed on 11.12.6 (15.9 min, about $4 at list price); one more run queued after b70f3553.
+- **SPB-294 review 1:** 0 high, 1 medium (says "not pushed" when the push landed late or its box wasn't seen; a regression), 6 low. All sent back to the same agent; one more live clash run after the fixes.
+
+## 2026-12-24, about 02:35
+- **SPB-278 reported** (7a9525ab, a2b41350, b70f3553, 0a7202ef, 1fcbc478; evidence `spb-278-evidence/`). Hands-off run passes on 11.12.2 (12.7 min), 11.12.6 (15.9), 11.17.0 (14.6); $4 to $4.50 list price each. Fresh review running. After merging, run `prove-version.mjs`'s `running` part once live (shared code moved). No changelog line: planning tools only.
+  After a killed run: `prove-hands-off.mjs <version> --restore`. Not yet tried on a version without a row.
+  Tickets to file: `run.mjs` and the review page say Josh approved whoever pressed the button; `unprovenNote` tells an `--unproven` proof run that no hands-off run is allowed.
+- **For Josh: replace the Mendix access token (`MENDIX_PAT`).** SPB-278's agent printed it into its own transcript while listing environment variables. Searched by value: only that local transcript holds it; not in this repo, its git history since 12-20, the evidence, the scratchpad or the served pages.
+- **SPB-292 reported** (9e852b29, ae176824; evidence `spb-292-evidence/`). Fresh review running. Nanoflow part passes on 11.12.2, 11.12.6, 11.15.0 and 11.17.0. Not tried on 11.18.0, nor a hands-off `convert.mjs` run; `private-value.ps1` and `probe-background.ps1` use the changed name reader and weren't re-run live.
+  Changelog fragment: **Turning a microflow into a nanoflow, and back, works on Studio Pro 11.17 (SPB-292).** It used to stop with "no App Explorer rows". On 11.17 the flow is found by its own id in the model, so a folder or another flow of the same name is never converted. Earlier versions work as before. A project has nothing to do.
+  Ticket to file (P3): on 11.17 the list of places that use a flow isn't read; it says "Studio Pro showed no list" (`Get-UsageRows` in `convert-ui.ps1`, `usages-11.17.0.txt`).
+- **SPB-278 review 1:** 1 high (a killed run can leave its child programs going after the app is "put back"), 3 medium (11.12.6's pass was on older code; PASS printed from an old result file; the real failure reason lost when putting back fails), 9 low. All sent back; 11.12.6 and a kill during the running-app phase to be run again. The 16-version runs wait for this.
+- **SPB-292 review 1:** 0 high, 1 medium (on 11.17 a flow in a folder or a Marketplace module is refused when many like-named flows push it off the first screen), 3 low, all sent back. No way found to convert the wrong flow.
+
+## 2026-12-24, about 03:00
+- **11.13.0:** 48 pass, 0 fail, 7 not possible, without the screen (690b4528). Clean now: 11.12.3, .4, .5, .7, .8, .9, 11.13.0, 11.14.0, 11.17.1. Screen parts wait for the merged code.
+- **SPB-294 fixes reported** (2e69d1f8): 1616 of 1623 pass, 7 skipped, 0 fail; live clash run at counter 9 passes and met the original fault. Second fresh review running.
+  Changelog fragment (replaces the earlier one): A commit-and-combine that stops short says what Studio Pro did, at once (SPB-294). If "Rebase complete" closes without pushing, the suite sends the work with Studio Pro's own Push, never forced. "Not pushed" is only said when the server confirms it; a push that landed late, without its message, or under a colleague's newer push counts as pushed. "Updating the app has failed" and the unsaved-changes question are recognised and closed, with what to run next. An abort that failed on git's lock is pressed again. Projects have nothing to do.
+- **SPB-294 review 2:** 2 high (can say "committed and pushed" when this run made no commit; a server that never answers hangs the step), 3 medium, 5 low. Sent back with one rule for when success may be said, and six live runs on the final commit. After this round I run the reviewer's probes myself before merging.
+
+## 2026-12-24, about 03:25
+- **SPB-258 reported** (nine commits, 17e6f114 to eba2ecf8; evidence `spb-258-evidence/`). Fresh review running. 11.18.0: 72 pass, 1 fail (nanoflow Convert on screen, needs SPB-292), 1 not possible, 1 not run; put together from several turns.
+  Still to do: one full run on 11.18.0 after SPB-292 is merged; 11.17.0's Marketplace search handler (eba2ecf8) live; criterion with a copy of one real project; `moduleUpdate` and `handsOff` unknown in the row. Touches `hooks/lib.mjs`, `hooks/pre-write.mjs` (296, merged) and `hooks/after-tool.mjs` (293). `core.md` is at its 5,000-character limit.
+  Changelog fragment: Studio Pro 11.18.0 is supported: reads, writes, page guard, access rules, error check, commit and push over the connection, and two apps open side by side. On 11.18, nanoflows and rules are made and changed over the connection, with no Convert step. Every connection handler is sorted as a read or a write, and an unknown one is treated as a write. The Studio Pro upgrade check shows a version's known warnings (11.18: client certificates). A project has nothing to do.
+  Tickets to file: `vc.mjs` should look in git for the commit when `vc_commit` times out; `check-all.mjs` should retry on "checking is taking longer than usual" and take `Rule:`; the Sign In decliner once left a box for 26 s; Claude started from Studio Pro's own terminal uses the server name `mendix-studio-pro`, which the suite's hooks don't watch; confirm the client-certificate change with Mendix; drop the looser handler treatment on 11.15.0/11.17.0 once their lists are complete; a path-length check in upgrade readiness.
+- **SPB-278 fixes reported** (3f484656, 6d0fbaff, 4f67aa62): all 13 done; 11.12.6 passes on the final code (15.8 min); killed while the app was running, then `--restore`: nothing left of 239 processes, app and remote as found. Second fresh review running. The 16-version runs must cover 11.12.2 and 11.17.0 again (how a pass is judged changed).
+- **SPB-278 review 2:** 2 high (programs started from Git Bash survive the stop; after a machine restart `--restore` can never finish), 3 medium, 4 low. Nothing found that stops a program the run didn't start. Sent back: use a Windows job object instead of guessing. After this round I run the reviewer's probes myself.
+- **SPB-258 review 1:** 0 high, 2 medium (the guide's scripted page change isn't seen by the page guard; the row cites a missing result file), 9 low. Sent back, with a merge of main and a short live check on 11.18.0 and 11.17.0. Mine after merging: full 11.18.0 run, hands-off there, a copy of a real project.
+
+## 2026-12-24, about 04:45
+- **SPB-259 reported** (d8a964ff, 4576cb4e, 64edf2cb; evidence `spb-259-evidence/`). Fresh review running. 11.16.0 full run: 69 pass, 1 fail (nanoflow Convert, passes with SPB-292's branch merged in), 1 not possible (snippet), 1 not run. The "Main" placeholder error was the proof's own mistake. The timeouts didn't come back in about 90 more changes; cause inferred, not shown.
+  Rows. 11.16.0: documents, filters, savesWrites, sideBySide, accessRules full, returnType string, position xy, retrieveRange true, directCommit false (it only landed because Sign In boxes were declined; needs an EXPLAINED entry as 11.15.0 has), moduleUpdate and handsOff null. 11.16.1: the same, with sideBySide and directCommit null until its screen parts run. **Merge SPB-292 first.**
+  Changelog fragment: Studio Pro 11.16's limits are written down. It creates a layout over the connection, but reports an error unless the `Main` placeholder is sent with it, and only an empty layout is proven. It creates Java actions and refuses snippets. A change answered with "Request timed out" may still land, so read it back. A project has nothing to do.
+  Ticket to file: prove a full layout and a page using it over the connection on 11.16; if it works, drop the paste step there.
+- **SPB-292 fixes reported** (da07fe09, 22a48c0c, 66a23370). Live on 11.17.0: flows in a folder and in a Marketplace module convert both ways among 30 like names; the usage list is read on 11.17 too, so that ticket isn't needed. Nanoflow part passes on 11.17.0 and 11.12.6. Second fresh review running; first in line to merge (259 and 258 need it).
+  Changelog fragment (replaces the earlier one): **Turning a microflow into a nanoflow, and back, works on Studio Pro 11.17 (SPB-292).** It used to stop with "no App Explorer rows". On 11.17 the flow is found by its own id in the model, wherever it sits, so a folder or another flow of the same name is never converted. When something else uses the flow, each place is listed, as on earlier versions. Earlier versions work as before. A project has nothing to do.
+- **SPB-259 review 1:** 1 high, 5 medium, 8 low, nearly all from counting a change that timed out as a pass if it turned up later (it could record a wrong fact about saving). Sent back: take that out; a timeout fails the check and the part is run again. Layout check to be shown on 11.12.6, 11.15.0 and 11.17.0 too.
+- **SPB-292 review 2:** 0 high, 2 medium (on 11.17 an open Find Results can be taken for the App Explorer; the usage list can be from an earlier search), 4 low. Sent back for a last small round with main merged in and the nanoflow part on all four versions. Then I run the reviewer's probes and merge.
+- **SPB-293 reported** (b4f9fef7, eb775a4f, 201f2166; evidence `spb-293-evidence/`). Fresh review running. Until its checker first runs after an open, Studio Pro answers clean whatever is wrong (3 s to 85 s and more). Six fresh opens each on 11.15.0 and 11.17.0 pass on the final code. 11.12.x gets only the second ask 5 s later, not tried live. After merging: `prove-version.mjs` once live (session.mjs changed), a line in `research-notes.md`. Same files as 258: `hooks/after-tool.mjs`, `check-all.mjs`.
+  Changelog fragment: Just after Studio Pro opens, its error check can say "no errors" before it has looked at the app. The suite no longer believes that first clean answer: it waits until the checker has run and asks again. The first clean check after an open can therefore take from 5 seconds to a minute or more, and later ones are not slowed. A real error is no longer called stale because Studio Pro was reopened and started numbering again. A project has nothing to do.
+  Tickets to file: `access-rules.mjs check` believes a clean answer directly just after an open; on 11.15.0 `check-all.mjs` may call the second of two broken documents stale (inferred); a check sent 1 to 1.5 s after a change can answer for the model before it.
+
+## 2026-12-24, about 06:00
+- **SPB-259 merged** (67b1d7ab): the late handling is out (checked in the diff), layout check shown on 11.12.6, 11.15.0, 11.16.0 and 11.17.0; `writes,microflows` on 11.16.0 pass on the second try, the first lost its connection when a page inside Studio Pro crashed. Left: table rows, 11.16.1's screen parts, hands-off, release.
+  Add to its changelog fragment: If every call to Studio Pro starts timing out, a page inside it may have crashed. Its log says so, and closing and reopening Studio Pro puts it right.
+  Ticket to file: when connection calls keep timing out, look for `WebView2 process failed` in Studio Pro's log and tell the person to close and reopen it.
+- **SPB-294 second fixes reported** (b5ae6824, 7beca152, d51c082a, cb97ccb3): one place decides what a commit reports, exit 0 only on proof; time limits on server calls. Three live runs at counter 9 and three at 2 pass. I ran all 13 of the reviewer's cases on it: every one right (scratchpad `mine-294/`). Third fresh review running because the code was largely replaced.
+  Add to its changelog fragment: A commit now exits 0 only when git proves this run's commit was made, is on the server, and left no file or window behind; otherwise it says what is and isn't so. A server that never answers no longer holds a step.
+- **Released bug, confirmed by a probe:** `changedFiles()` in `vc.mjs` and `lib/direct-vc.mjs` trims git's status, so when the first changed file is a tracked, unstaged one its name is misread ("M CLAUDE.md") and the check that keeps agent files out of a commit misses it. To be fixed with SPB-294; needs a changelog line.
+- **SPB-293 review 1:** 0 high, 4 medium (a server error to the "has it run" question counts as yes; the first run can be number 2; an app with no problems at all never clears; on 11.15 a real error can read as stale), 9 low. Sent back.
+- **SPB-294 review 3:** no false success for a commit any more. 1 high (`vc.mjs branch` on a slow server can move a branch that already exists there), 4 medium (ordinary successes that exit 1: slow server, open merge, a hook that adds to the message; lock files after a killed fetch), 5 low. Sent back as narrow fixes, together with the agent-file check bug. Then I run the three reviewers' cases and merge; no fourth full review unless the code changes shape.
+- **SPB-258 fixes reported** (dd1c7906, 875b276f, fcd08433, main merged in at 41fc1b46). Pages changed by a script are kept, compared and can be put back; live on 11.18.0 and 11.17.0. `reads` on 11.17.0 passes. Second fresh review running, mainly on the script reading.
+  Add to its changelog fragment: Pages changed by a script on 11.17 and 11.18 are kept, compared and can be put back, as with `pg_patch_page`. A script whose page can't be told is refused. A change to who may open a page is reported.
+  Ticket to file: does `ped_update_document` change a page on 11.12 or 11.15? The page guard doesn't watch it.
+
+## 2026-12-24, about 07:50
+- **SPB-292 merged locally** (0b507098): each last fix taken out in a scratch copy makes its test fail; whole suite running on main before the push.
+  Changelog fragment (replaces the earlier ones): **Turning a microflow into a nanoflow, and back, works on Studio Pro 11.16 and 11.17 (SPB-292).** It used to stop with "no App Explorer rows". There the flow is found by its own id in the model, wherever it sits, so a folder or another flow of the same name is never converted. When something else uses the flow, each place is listed; if the list can't be read for that flow, it says so instead of showing an earlier search's. A project has nothing to do.
+- **SPB-278 second fixes reported** (8a07b975, d63eb1f6): a Windows job object holds a run's programs; 11.12.6 passes (12.9 min); kill with a leftover Git Bash script, then `--restore`: script stopped, app and remote as found. Narrow third review of that commit running. After merging: `prove-version.mjs`'s `running` part once live.
+- **SPB-258 review 2:** 0 high, 4 medium (page settings the page read doesn't return aren't kept; a delete can go ahead with no copy kept; putting back undoes a later change silently, in the released suite too; restoring a deleted page not shown live), 5 low. Sent back for a last round; then I check and merge.
+- **SPB-278 review 3 (job code only):** 0 high, 2 medium (a git lock left by a killed run blocks putting the app back; from a non-elevated terminal Studio Pro is ended hard before its normal close), 4 low. Nothing ended that wasn't the run's and nothing left running in ten kill orders. Sent back for small fixes plus 11.17.0 hands-off and the `running` part live; then I check and merge.
+
+## 2026-12-24, about 09:10
+- **Whole suite on main with SPB-292 (0b507098): 1625 pass, 2 fail, 7 skipped** (127 minutes beside the agents' runs); planning tools 98 of 98. (1) Real: `convert-ui.ps1:46` compares a Studio Pro version, which `studio-pro-versions.test.mjs` forbids; fails alone too. Back with SPB-292's agent; its worktree stays until that is merged. (2) `nodeProcesses` timer test: load, passes alone.
+  Main with this failure is already on GitHub (the Stop hook pushes every turn); `release` hasn't moved, so no project gets it.
+  Lesson: have every agent run `studio-pro-versions.test.mjs` before reporting.
+- **SPB-292 finished and merged** (0d74dca1, merge 6b543a0d): the version check is gone, the page itself decides. 113 of 113 related tests on main; live nanoflows part on 11.17.0 and 11.12.6, and the 60-flow scenario on 11.17.0. Hidden or still-loading page only against the stand-in. Whole suite not rerun since; it runs again after the next merges and before the release. Worktree and branch removed.
+- **SPB-278 third fixes reported** (aed0ae06, 748544e8): six findings fixed, 16 kill orders, 11.17.0 hands-off passes, `running` part on 11.12.6 passes. I read the lock-file code: only the version's own test app and its bare remote. Not merged yet: the lane log shows five 11.17.0 runs, the first with exit 1, and the report gives one; asked the agent what the others were.
+- **SPB-278: the five 11.17.0 runs explained.** The agent's queue script repeated the run by mistake (about $13.69 of allowance). Run 1 parked, runs 2 to 5 passed, all on the same code: starting the app made Studio Pro rewrite 50 generated Marketplace files, which commit.mjs then commits. Every recorded hands-off pass on 11.17.0 and 11.12.6 carried such files and the check compared only the model, so **none of them counts as a clean pass**. Costs were overstated too (phase A counted twice).
+  Sent back: start the app and commit the rewritten files before the ticket; fail a run that changes any file beyond the ticket's; right costs; keep every try; no repeats; then 11.17.0 and 11.12.6 once each. Suite side filed: SPB-299-a-ticket-s-commit-leaves-out-source-files-studio (P1). Whether it goes in this release: decide once the running branches are merged, since it touches commit.mjs, which SPB-294 is near.
+
+## 2026-12-24, about 11:10
+- **SPB-294 merged** (worktree HEAD 2e33bbf2). My own check: the second reviewer's 13 cases agree with git (hang was cut by the probe's own 60 s); the third reviewer's p1, p2, p6: 20 of 20 ordinary commits exit 0; slow commit, push, pull exit 0; slow branch refuses and the server's T-1 doesn't move. Its suite: 1676 pass, 3 fail (two pass alone, one was SPB-292's version check, fixed). Related tests on main running; worktree stays until they pass.
+  Live on 11.12.6: 1 of 2 rounds failed, then both passed with no code change: Studio Pro asked to save a microflow just saved (e1), and "commit has been made, but updating the app has failed" (e2). Cause unknown; both reported truthfully by the suite.
+  Changelog, add: Creating a branch can no longer move one that already exists on the server when the server is slow to answer. / A slow server is waited for (up to a minute without a word, asked twice), and no answer is never reported as "the server moved" or "not pushed". / A commit is recognised as this run's when it finishes a merge, amends, gets a line added by a hook, or git logs in another encoding. / A lock file that stops git is named; the suite never deletes it, and its own fetches no longer start git's clean-up. / Fixed: a changed CLAUDE.md or .claude file could slip into a commit when it was the first changed file git listed.
+  Ticket to file: the two Studio Pro states of e1 and e2 on 11.12.6 (evidence in spb-294-evidence).
+  Next for SPB-299: commit.mjs and vc.mjs are free now.
+- **SPB-294 pushed, worktree removed;** 124 of 124 related tests on main. **SPB-299 in progress** (agent a3d62cac43ed38b69).
+- **SPB-293 fixes reported** (head 81dab951): new rule, final live run right on 11.12.2, 11.12.6, 11.15.0, 11.17.0; the first 11.12.2 run failed 8 checks (fixed, rerun passed). Only 1 of 18 opens on 11.17.0 had the change sent before the first check run; accepted. Second fresh review running, since the rule was rewritten.
+  Changelog fragment (replaces the earlier): After Studio Pro opens, its error check can answer "no errors" before it has looked at the last change. The hooks, `check-all.mjs` and `access-rules.mjs check` now compare such an answer with `mx check` of the saved app until Studio Pro is seen to keep up, and list any errors it finds. Check numbers are kept per Studio Pro, so a reopened one is never called stale, and on 11.15 a repeated number is stale only after a change. On 11.12.2 the app must be saved before a clean check counts just after opening. Nothing to do in a project.
+  Costs 10 to 25 s per change until the checker keeps up. Ticket to file: `saveLedger` in hooks/lib.mjs can crash with EPERM when several hooks run at once.
+- **SPB-258 merged** (branch b6ec411a). My check: the reviewer's four probes again; deletes with no kept page refused, a later change stops the put-back, ordinary scripts left alone. Its whole suite: 1700 pass, 0 fail. `prove-version.test.mjs` had been broken on main by SPB-294's merge (I hadn't run planning/tools after it): the test now brings its own explained entry; 98 of 98.
+  Changelog, add: The page check after a script now covers the page's own settings (name, address, documentation, pop-up size, class, excluded), and `page-guard.mjs revert` puts them back. A renamed page is followed. A page is never deleted by a script unless it was kept first, and `revert` can bring it back in its folder. / Every version: `revert` stops and lists what changed if the page was changed again since; `--over-later-changes` goes on.
+  Mine now: full 11.18.0 run on merged code, hands-off there, a proof copy of one real project.
+- **SPB-293 review 2:** 2 high (on 11.12 a comparison that caught a wrong answer counts as proof it keeps up; a write that changed nothing makes real errors read as stale), 7 medium, 6 low. Sent back.

@@ -2,7 +2,7 @@
 id: SPB-258
 title: Prove and support Studio Pro 11.18
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: L

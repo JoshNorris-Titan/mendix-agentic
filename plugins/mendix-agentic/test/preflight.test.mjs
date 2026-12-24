@@ -877,7 +877,7 @@ test("pre-write: an event that can't be read, and settings that can't be, refuse
     const write = (extra) => raw(JSON.stringify({ ...writeEv("session-1", "t1"), cwd: w.ws, ...extra }));
     const page = { tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P" } }, bash = { tool_name: "Bash", tool_input: { command: "ls" } };
     const handler = (name) => ({ tool_name: "mcp__mendix__execute_handler", tool_input: { name } });
-    const refuses = () => { for (const e of [{}, page, handler("install_marketplace_module")]) assert.match(deniedFor(write(e)) ?? "", /settings can't be read.*Nothing was written/); for (const e of [bash, handler("other")]) assert.equal(write(e), null); };
+    const refuses = () => { for (const e of [{}, page, handler("install_marketplace_module"), handler("batch_translate"), handler("other")]) assert.match(deniedFor(write(e)) ?? "", /settings can't be read.*Nothing was written/); for (const e of [bash, handler("check_translation_status")]) assert.equal(write(e), null); };
     fs.writeFileSync(settings, "{ broken"); refuses();
     fs.rmSync(settings); fs.mkdirSync(settings); refuses();
     fs.rmSync(settings, { recursive: true }); assert.equal(write({}), null, "no settings: not a suite workspace");

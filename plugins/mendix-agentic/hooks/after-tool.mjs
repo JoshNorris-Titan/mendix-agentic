@@ -7,7 +7,7 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -159,7 +159,7 @@ if (tool === "ped_check_errors") {
 }
 
 // A write tool.
-if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
+if (tool === "execute_handler" && !handlerWrites(event.tool_input && event.tool_input.name, loadProject(dir)?.studioProVersion)) process.exit(0);
 const parts = [...scriptNotes];
 // A create Studio Pro refused made nothing (SPB-058): 11.12 answers it with a success-shaped reply,
 // "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a
@@ -210,7 +210,7 @@ if (eventName === "PostToolUseFailure") {
 }
 const project = loadProject(dir);
 const { pending, unsavedNames } = summary(dir, project);
-const checkTool = tool === "lisp_run_script" ? "check-errors" : "ped_check_errors";
+const checkTool = tool === "lisp_run_script" || errorCheckShape(project?.studioProVersion) === "script" ? "check-errors" : "ped_check_errors";
 if (pending.length) parts.push(`Unchecked until ${checkTool} runs clean on them: ${pending.join(", ")}.`);
 if (unsavedNames && unsavedNames.length) parts.push(`Not yet saved (live in Studio Pro, not on disk): ${unsavedNames.length} document(s). Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);
 if (parts.length) say(parts.join(" "));

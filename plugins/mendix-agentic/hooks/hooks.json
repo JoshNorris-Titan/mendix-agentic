@@ -15,7 +15,7 @@
         ]
       },
       {
-        "matcher": "^(Bash|PowerShell)$",
+        "matcher": "^(Bash|PowerShell|Monitor)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-exec.mjs\"", "onFailure": "block", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-vc.mjs\"", "onFailure": "block", "timeout": 30 },
@@ -48,7 +48,7 @@
         ]
       },
       {
-        "matcher": "^(mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script|write_file|execute_handler|install_marketplace_module)|Bash|PowerShell)$",
+        "matcher": "^(mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script|write_file|execute_handler|install_marketplace_module)|Bash|PowerShell|Monitor)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/pre-write.mjs\"", "onFailure": "block", "timeout": 90 }
         ]
@@ -80,7 +80,7 @@
         ]
       },
       {
-        "matcher": "^mcp__mendix__pg_patch_page$",
+        "matcher": "^mcp__mendix__(pg_patch_page|lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]
@@ -106,7 +106,7 @@
         ]
       },
       {
-        "matcher": "^mcp__mendix__pg_patch_page$",
+        "matcher": "^mcp__mendix__(pg_patch_page|lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]

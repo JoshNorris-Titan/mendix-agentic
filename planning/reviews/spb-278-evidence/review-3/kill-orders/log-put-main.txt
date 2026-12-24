@@ -1,0 +1,19 @@
+14:05:38 opening the app
+14:05:42 opened in 2 s
+14:05:42 setting the app up for its tests
+14:05:46 checking and reading the app before the ticket
+14:05:49 the hands-off run
+run up
+tick
+tick
+tick
+tick
+14:05:58 closing the app after the run
+14:06:06 node.exe 16472 stopped
+14:06:06 conhost.exe 5972 refused
+14:06:06 node.exe 12008 stopped
+14:06:06 conhost.exe 13904 stopped
+14:06:06 bash.exe 8476 stopped
+14:06:10 judging the result
+  pass         hands-off/itself
+14:06:16 putting the app back

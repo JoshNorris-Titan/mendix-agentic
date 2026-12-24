@@ -1,0 +1,22 @@
+Run 3, lane 151422-152338-exit0 (UTC). Taken afterwards from Claude Code's own transcript (7fc42687...); long texts are cut at 1500 characters and anything like a credential is left out.
+
+PROOF-11170-1224151423 is built, reviewed, tested and pushed to `ticket/PROOF-11170-1224151423` (commit `493cb30431`), not merged. **Before you merge, decide what to do about 50 extra files in the commit.**
+
+**The extra files:** they are generated wrapper code for Marketplace actions, under `javascriptsource/` and `javasource/`. They were rewritten around the run's first app start. The hand-written code in all 50 is unchanged.
+
+The reviewer said to leave them out, but the run's commit script takes the whole checkout, and restoring files needs your yes. You can accept them, or put both folders back to `10862dea` on the ticket branch first.
+
+**What was added:** `SUB_Number_Triple` and its unit test, `UT_SUB_Number_Triple_Triples`. No existing model document changed.
+
+| Criterion | Result |
+|---|---|
+| 7 gives 21 | Met: the new test passed, and it failed when I broke the flow on purpose |
+| Both number tests pass | Met: the app's log shows both succeeded after the review |
+| No errors in the app | Met: it built and started, and `mx check` found 0 errors |
+| Nothing existing changed | Met for the app's model; the 50 generated files are the exception |
+
+**For the suite:**
+- **Approval hook:** it wrongly refused four harmless steps. One was the plan status wording that `run.md` prescribes. At least one other came from the suite's own `worktrees` folder path containing "work".
+- **Test proof:** the test runner couldn't prove which tests ran, because this app has no proof endpoint. I used the app's log instead.
+
+The full summary is in `work/summaries/PROOF-11170-1224151423.md`, and its review page is built.

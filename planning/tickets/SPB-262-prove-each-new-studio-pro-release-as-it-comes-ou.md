@@ -2,7 +2,7 @@
 id: SPB-262
 title: Prove each new Studio Pro release as it comes out
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: M

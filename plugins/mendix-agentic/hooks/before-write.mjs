@@ -12,14 +12,16 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, projectLevelWrites, recordLogOnly, isMain, isModelWrite, MCP_PREFIX } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, projectLevelWrites, recordLogOnly, isMain, isModelWrite, handlerWrites, MCP_PREFIX } from "./lib.mjs";
 
 export function recordWrite(event) {
   const toolName = String(event.tool_name || "");
   if (!toolName.startsWith(MCP_PREFIX)) return;
   // Studio Pro 11.17: a script that only reads gets no restore point and owes no check
   if (toolName.endsWith("lisp_run_script") && !isModelWrite(toolName, event.tool_input)) return;
-  const dir = projectDir(event);
+  const dir = projectDir(event), project = loadProject(dir);
+  // a handler that changes nothing in the app (lib/handlers.mjs) gets neither, too
+  if (toolName.endsWith("execute_handler") && !handlerWrites(event.tool_input && event.tool_input.name, project?.studioProVersion)) return;
   const now = Date.now();
   try {
     recordWrites(dir, event, documentsWritten(toolName, event.tool_input), now);
@@ -29,11 +31,6 @@ export function recordWrite(event) {
     process.stderr.write(`before-write: ledger not updated (${e.message})\n`);
   }
 
-  // execute_handler is matched only so a Marketplace install gets a restore point; other
-  // handlers change nothing in the checkout.
-  const isHandler = toolName.endsWith("execute_handler");
-  const isInstall = isHandler && String((event.tool_input && event.tool_input.name) || "").toLowerCase() === "install_marketplace_module";
-  const project = isHandler && !isInstall ? null : loadProject(dir);
   if (!project) return;
   let line;
   try {

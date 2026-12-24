@@ -1,0 +1,22 @@
+Run 2, lane 150209-151422-exit0 (UTC). Taken afterwards from Claude Code's own transcript (18305093...); long texts are cut at 1500 characters and anything like a credential is left out.
+
+PROOF-11170-1224150209 is built, tested and pushed to `ticket/PROOF-11170-1224150209` (commit `2d7c381596`). It isn't merged to `main`, and there's one thing to decide before it is.
+
+**Your decision:** the commit also includes 50 generated Marketplace action files (48 JavaScript, 2 Java) that this ticket never meant to change. Studio Pro rewrote them when the app was first started for testing, and the run's commit script commits everything in the checkout.
+- **What changed in them:** only Studio Pro's generated wrapper text. I compared all 50 with the previous version, and the hand-written code is identical.
+- **Your options:** accept them, or restore `javascriptsource/` and `javasource/` from `ead77ee` before merging. The reviewer recommended leaving them out, but a hands-off run can't restore files.
+
+| Criterion | Result |
+|---|---|
+| Tripling 7 gives 21 | Met |
+| The new test and the existing one pass | Met: 11 tests ran, none failed, and the app's log shows both passing by name |
+| The app has no errors | Met: it started cleanly and `mx check` found 0 errors |
+| Everything already in the app stays the same | Partly met: no existing flow, screen, data or access changed, but those 50 files did |
+
+- **The new test can fail:** it failed when I had the flow double instead of triple, before I set the real value.
+- **Approval:** the test command pressed Approve on the plan; no person looked at it.
+- **Retries:** stopping and starting the app took a few tries, at least partly because another session's test windows kept taking the screen.
+
+**For the suite:** the same files could get into any ticket where the first app start rewrites them. The summary suggests a fix, which I haven't made.
+
+The summary is `work/summaries/PROOF-11170-1224150209.md`, and its review page is built.

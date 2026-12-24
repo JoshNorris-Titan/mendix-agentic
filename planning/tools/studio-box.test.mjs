@@ -98,6 +98,13 @@ test("the suite is the one installed for the workspace, else the version its pro
   assert.match(none.out, /not opening tt: no complete mendix-agentic plugin installed/);
 }));
 
+test("a suite folder named with its commit (3.10.0-<12 characters>) is read as its plain version", opts, () => withFixture({ versions: ["3.9.0", "3.10.0-c8a6225ef04e", "3.11.0-beta.1"] }, (f) => {
+  const names = (suite) => fs.writeFileSync(path.join(f.ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: "main", mpr: "Titan Timee.mpr", studioProVersion: "11.12.6", suite }));
+  names("9.9.9"); assert.match(open(f).out, /suite: mendix-agentic 3\.10\.0-c8a6225ef04e at .*\(the newest installed;/);
+  names("3.10.0"); assert.match(open(f).out, /suite: mendix-agentic 3\.10\.0-c8a6225ef04e at .*\(the version .* names\)/);
+  names("3.11.0"); assert.match(open(f).out, /3\.10\.0-c8a6225ef04e at .*3\.11\.0, the version .* names, isn't installed/);
+}));
+
 test("a launcher's refusal is in the output and the exit code", opts, () => withFixture({}, (f) => {
   const r = open(f, [], { env: { STAND_IN_FAIL: "1" } });
   assert.equal(r.status, 1, r.out);

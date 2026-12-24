@@ -1,0 +1,26 @@
+b6ec411a Merge main into SPB-258's branch
+ℹ tests 1707
+ℹ suites 1
+ℹ pass 1700
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 1594316.6924
+suite-c.log:ℹ lag-cut: passed on recording 1 of 3
+suite-c.log:ℹ tests 1707
+suite-c.log:ℹ suites 1
+suite-c.log:ℹ pass 1700
+suite-c.log:ℹ fail 0
+suite-c.log:ℹ cancelled 0
+suite-c.log:ℹ skipped 7
+suite-c.log:ℹ todo 0
+suite-c.log:ℹ duration_ms 1594316.6924
+tools-c.log:ℹ tests 98
+tools-c.log:ℹ suites 0
+tools-c.log:ℹ pass 97
+tools-c.log:ℹ fail 1
+tools-c.log:ℹ cancelled 0
+tools-c.log:ℹ skipped 0
+tools-c.log:ℹ todo 0
+tools-c.log:ℹ duration_ms 97022.9543

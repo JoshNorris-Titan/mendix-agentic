@@ -4,6 +4,8 @@
 import path from "node:path";
 import assert from "node:assert/strict";
 import { connect as reader, findDocuments, readDocument } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs";
+import { extractFacts } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
+import { handlerKind } from "../../../../plugins/mendix-agentic/lib/handlers.mjs";
 import { applyChecked, cliChecks, makePlan } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { AUTHOR, wait } from "../session.mjs";
 import { NotPossible, NotRun, Refused } from "../core.mjs";
@@ -15,7 +17,7 @@ export const reads = {
   id: "reads", title: "Opening and looking at the app",
   checks: {
     open: "Opens on its own port and answers", kind: "The connection is one of the two kinds the suite knows", modules: "Lists the app's modules",
-    find: "Finds a module's documents", domain: "Reads a domain model in full", microflow: "Reads a microflow", page: "Reads a page",
+    find: "Finds a module's documents", domain: "Reads a domain model in full", microflow: "Reads a microflow", page: "Reads a page, its title and layout included", jobs: "Every job behind execute_handler is one the suite has sorted into read or write",
     shape: "The error check takes a form the suite knows, and a clean app reads as clean", outside: "Studio Pro's own command-line check agrees the app is clean",
   },
   async run({ s, w }, check) {
@@ -42,7 +44,15 @@ export const reads = {
     });
     await check("page", async () => {
       if (!s.names.includes("pg_read_page")) throw new NotPossible(`no pg_read_page: ${s.names.join(", ")}`);
-      const t = await c.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page" }); assert.match(t, /widget|layout/i, t.slice(0, 300)); return { said: t.slice(0, 200) };
+      const t = await c.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page", depth: 200 }); assert.match(t, /widget|layout/i, t.slice(0, 300));
+      // what the suite's page guard gets out of it: it compares these, so a page shape it can't read would hide every loss
+      const g = extractFacts(JSON.parse(t)).widgets, p = g["(page)"]; assert.ok(p.texts.title, `no title read: ${t.slice(0, 300)}`); assert.ok(p.binds.some((b) => /layout|atlas/i.test(b)), `no layout read: ${t.slice(0, 300)}`); assert.ok(Object.keys(g).length > 1, "no widgets read");
+      return { said: `"${p.texts.title}" on ${p.binds.join(", ")}, ${Object.keys(g).length - 1} named widgets` };
+    });
+    await check("jobs", async () => {
+      if (!s.names.includes("query_handlers")) return { said: "no query_handlers: no such jobs here" };
+      const t = await c.call("query_handlers", { operation: "list" }), names = [...new Set([...t.matchAll(/"name"\s*:\s*"([^"]+)"/g)].map((m) => m[1]))]; assert.ok(names.length, `no names in the list: ${t.slice(0, 300)}`);
+      const odd = names.filter((n) => handlerKind(n) === null); assert.deepEqual(odd, [], `not in lib/handlers.mjs, so they count as changes: ${odd.join(", ")}`); return { said: names.map((n) => `${n} (${handlerKind(n)})`).join(", ") };
     });
     await check("shape", async () => {
       const shape = w.shape(), r = w.check(["MyFirstModule", "Microflow:MyFirstModule.ACT_Order_Caller"]); assert.ok(r.clean, r.out); return { said: `${shape}: ${line(r.out)}`, facts: { errorCheck: shape } };

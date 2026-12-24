@@ -2,7 +2,7 @@
 id: SPB-260
 title: Prove and support Studio Pro 11.13 and 11.14
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: M

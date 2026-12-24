@@ -35,13 +35,16 @@ test("a group says what probably mends it", () => {
   assert.match(C.group([p("CE1", "WF", "a")], null)[0].mend, /couldn't tell/);
 });
 test("reasons to stop, and things to know", () => {
-  const ok = { from: "11.12.6", to: "11.17.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, proven: true, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
+  const ok = { from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, proven: true, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
   assert.deepEqual(C.judge(ok), { stop: [], know: [] });
   for (const [change, re] of [[{ to: "11.12.6" }, /isn't newer/], [{ to: "11.9.0" }, /isn't newer/], [{ to: null }, /isn't a Studio Pro version/], [{ installed: false }, /isn't installed/], [{ git: false }, /git/], [{ dirty: 2 }, /uncommitted/], [{ branchExists: "on the server" }, /already there \(on the server\)/], [{ sameFolder: true }, /folder of its own/], [{ ownMx: true }, /MENDIX_MX/], [{ behind: 3 }, /pull first/], [{ savedBy: "11.15.0" }, /last saved by/]])
     assert.match(C.judge({ ...ok, ...change }).stop.join("|"), re, JSON.stringify(change));
   for (const [change, re] of [[{ proven: false }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
     const r = C.judge({ ...ok, ...change }); assert.deepEqual(r.stop, []); assert.match(r.know.join("|"), re);
   }
+  // SPB-258: what a version is known to break is said before the upgrade, not after
+  for (const to of ["11.17.0", "11.17.1", "11.18.0"]) assert.match(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
+  assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
 });
 test("only the version in the settings' own text changes", () => {
   const t = '{\r\n  "_c": "on 11.12.6",\r\n  "studioProVersion": "11.12.6"\r\n}\r\n';

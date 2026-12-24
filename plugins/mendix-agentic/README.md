@@ -32,7 +32,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
     `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh types a yes, which covers
     that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
-  - before every page write a before-value record, and after it a report of what the write lost
+  - before every page write, by patch or by script, a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at QA once the app has run (`role-visibility.mjs`);
   - a builder agent the Developer uses (`model-builder`) that can write only the documents in its brief;
@@ -122,7 +122,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0, `documents` on 11.12.2 and 11.12.6, both when unset or not proven) and whether a write saves itself (11.12.6, 11.15.0, 11.17.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0, `documents` on 11.12.2 and 11.12.6, both when unset or not proven) and whether a write saves itself (11.12.6, 11.15.0, 11.17.0, 11.18.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 and 11.18.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`, `studio-pro-11.18.md`) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -235,8 +235,8 @@ or pull through its window (SPB-273). It can come from another project's app, an
 Two things keep git from throwing away a ticket's uncommitted model work.
 
 **1. A yes Josh types** (`hooks/guard-discard.mjs`, SPB-281). Claude Code's permission box was once answered by stray
-input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash or
-PowerShell is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
+input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash,
+PowerShell or Monitor is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
 When he sends them as his whole message, the same command, unchanged, goes through once. The rules are the Portal's: the
 same session, within ten minutes, and his next message takes the yes back.
 
@@ -260,8 +260,23 @@ working, press Esc first: a message sent meanwhile may not reach the hook. So do
 - A command that only mentions one (a commit message, a search, `echo`) goes through. When the guard can't tell, it wants the yes.
 - Refused with no words to type: in a hands-off run, in a session a program started, and from a subagent.
 - Not seen: a script file's own commands (so also a script written and run in one command),
-  `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, an alias in git's config, and a command run by
-  another tool than Bash or PowerShell (Monitor). It stops mistakes, not a program written to get round it.
+  `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, and an alias in git's
+  config. It stops mistakes, not a program written to get round it.
+- **Which tools (SPB-296).** Every shell check (this one, the command-write guard, version control, the Portal, the builder's scope and
+  the plan's approval) reads Bash, PowerShell and Monitor, the three Claude Code tools that take a shell command. A Monitor that only
+  watches a WebSocket has no command and passes; one with neither is refused.
+- **Through Monitor the answer is the same as through Bash, or stricter.** Monitor ends its command at a time limit (30 minutes at
+  most), which could cut a write off half way. So these are refused there, to be run with Bash: `vc.mjs`'s steps, `commit.mjs`, Studio Pro's commit
+  scripts, the conversions (`convert.mjs`, `convert-flow.mjs`), a plain `git commit` or `git push`, a Portal change, and an `mx` command that isn't known to
+  only read. Limit: known by how the command is written, so another script isn't stopped, and neither is an `mx` command run by `xargs`,
+  `find -exec`, `node -e` or `coproc`, which the command-write guard doesn't see from Bash either.
+- **Watching a plan** passes when it only reads: `tail -f <plan> | grep --line-buffered <text>`, or a `while`/`until` loop of plain
+  reads and `sleep`. Limit: one with a variable, `$( )`, a redirect to a file or a program the check doesn't know is refused, from Bash
+  and Monitor alike.
+- **By Claude Code's docs, not tried here:** the Bash ask rules below also cover Monitor
+  ([tools reference](https://code.claude.com/docs/en/tools-reference)), so it has none of its own; and the shell calls Code Mode's
+  `REPL` makes reach hooks as Bash ([Code Mode](https://code.claude.com/docs/en/code-mode)).
+- **Not covered:** a command run by another MCP server's tool, a plugin's own monitor (`monitors.json`), a hook, or one Josh types himself with `!`.
 
 **2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.
 So **Claude Code's own box may still follow the typed yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny
@@ -422,7 +437,8 @@ declares a laptop-folder marketplace is told to switch instead. Nothing moves un
 **Upgrade** is one step: ask for it (the `upgrade-suite` skill), or run
 `node <suite>/skills/upgrade-suite/scripts/upgrade.mjs` in the project (`--check` to preview). It
 updates the project's install to the newest release, records the version, and prints the changelog
-in between. First, whatever the install's source, it moves the suite's git rules in `.claude/settings.json` from
+in between. An app with the starter gets both on their newest release, also when only the starter is behind; Claude Code then
+lists the suite with its commit (`3.5.0-c8a6225ef04e`), which the suite reads as the plain version (SPB-274). First, whatever the install's source, it moves the suite's git rules in `.claude/settings.json` from
 `permissions.deny` to `permissions.ask` and adds any missing;
 the rules come from the copy of the script that runs, so a project picks up a release's new rules by running the
 upgrade again once that release is loaded (session start says so until they are there). Then

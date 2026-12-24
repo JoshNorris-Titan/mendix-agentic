@@ -1,0 +1,11 @@
+13:53:05 opening the app
+13:53:11 opened in 3 s
+13:53:11 setting the app up for its tests
+13:53:20 checking and reading the app before the ticket
+13:53:25 the hands-off run
+run up
+tick
+put back after an earlier run: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite
+
+99.1.1 hands-off: FAIL, stopped by: the command broke off (exit 4294967295), in this stage: the hands-off run
+0.5 minutes; C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\out\99.1.1-hands-off.md; the run's own files: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\la\prove-version\99.1.1\hands-off-last

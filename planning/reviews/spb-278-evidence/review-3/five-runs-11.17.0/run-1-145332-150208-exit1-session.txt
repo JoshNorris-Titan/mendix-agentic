@@ -1,0 +1,2076 @@
+Run 1, lane 145332-150208-exit1 (UTC). Taken afterwards from Claude Code's own transcript (77f1092f...); long texts are cut at 1500 characters and anything like a credential is left out.
+
+14:55:53 user text: Ticket PROOF-11170-1224145333: run Phase A of the mendix-agentic:autonomous skill: the Project Manager's summary and the Solution Architect's plan. The ticket is work/tickets/PROOF-11170-1224145333.md.
+14:55:55 assistant tool_use: {"skill": "mendix-agentic:autonomous", "args": "Phase A for ticket PROOF-11170-1224145333 (work/tickets/PROOF-11170-1224145333.md)"}
+14:55:55 user tool_result: Launching skill: mendix-agentic:autonomous
+14:55:55 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\autonomous
+
+# Autonomous mode
+
+The suite's roles (`project-manager` to `release-manager`) normally stop and ask Josh in chat. In this
+mode they don't: Josh approves the plan once, on a review page served on this machine, and every other
+decision is made and recorded by the agent, or the ticket is parked. Nothing merges to `main` by
+itself; a finished ticket is pushed to `ticket/<id>` for Josh.
+
+The scripts are in this skill's `scripts/` folder (written `<scripts>` below). Run them from the
+workspace root.
+
+## If a prompt names a phase
+
+You are the run. Read `reference/run.md` and do that phase only, then end your turn.
+
+## Switching it on (once per workspace)
+
+`node <scripts>/setup.mjs [--review-port <n>]`. It writes the `autonomous` block into
+`.claude/mendix-project.json`, pre-approves the `mendix` MCP server, and makes `work/tickets/`.
+It leaves tool permissions alone: the kickoff gives its unattended sessions the tools a run needs.
+Each workspace needs its own review port (8810, 8811, …) so two can run at once: setup moves on from
+one that a workspace it knows uses (beside this one, or listed on this machine by setup or the review
+page server), and the workspace doctor warns about a clash. Setups on one machine take turns: a setup
+waits up to 30 s for the one holding the lock, then runs without it, with a note. A running setup
+keeps its lock's time fresh between its steps, so a lock over a minute old is almost always a setup
+that was killed mid-run, and the next setup takes it over at once (the exception: a single step that
+takes over a minute, such as reading one folder on a share that doesn't answer, can let another setup
+take a live setup's lock); to skip the wait on a younger one left by a killed
+setup, delete `%LOCALAPPDATA%\mendix-agentic\workspaces\setup.lock`. `--off` switches
+it off again; with it off the approval hook and the scripts leave the workspace alone and the
+roles behave as before.
+
+**The approval check binds only a hands-off run.** In a run's sessions (the kickoff marks them),
+the approval hook refuses every Studio Pro write unless the current ticket's
+plan is approved on the review page. A session Josh drives by hand in the same
+workspace isn't held by it and keeps the project's own stops.
+
+**A project with its own rules** (like Titan Time) names its rules files in `workflow.rules`, and a
+run reads them before anything else; the roles are the suite's seven in every project
+(`reference/run.md`). A run refuses while `.claude/mendix-project.json` still has settings the
+suite retired with the mirror; the workspace doctor lists them. Two more setup switches fit such a
+project: `--commit-via studio-pro` when a command-line commit would break its deploys, and
+`--load-plugin` when the workspace doesn't enable the starter itself, so only the run's sessions
+load it and Josh's own sessions there never do.
+
+The no-person Studio Pro routes are proven per Studio Pro version (`handsOff` in
+`lib/studio-pro-versions.mjs`), so far **11.12.6, 11.12.2 and 11.17.0**, not the 11.15 the rest of the starter targets. On any
+other version `kickoff.ps1` and `run.mjs` refuse until the project's onboarding has proven them;
+its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
+
+## Running a ticket (when Josh asks)
+
+1. The ticket's text goes in `work/tickets/<TICKET>.md` (copy it from the ticket system).
+2. Start the review page server once, in the background: `node <scripts>/serve.mjs`.
+3. Start the run in the background: `node <scripts>/run.mjs <TICKET> --branch`. It starts Studio
+   Pro if needed, runs Phase A, prints the plan page's address and waits for Josh's approval, then
+   carries on by itself through Phase C.
+4. Give Josh the address when it prints one, then stay out of the way. The run ends with
+   `run done`, `run parked` or `run stopped` and a reason; its record is in
+   `.claude/state/autonomous/tickets/<TICKET>-run.json`. A phase ends when its session does: whatever
+   the session left running (such as a dev server) is stopped then, and listed in that
+   phase's `leftRunning`. Studio Pro, the review page server and hooks are kept. A session still
+   waiting on a background command 10 s after its result is ended there (`endedByRun`) and counts
+   by that result.
+
+A stopped run picks up with `--from C`. A parked ticket's page says what was missing; the
+checkout is back at its restore point and nothing was pushed.
+
+**A batch** is one ticket after another: start the next when the last one ends. A done run closes
+Studio Pro and puts the project's own tests repo back on main; the next `--branch`
+start takes the checkout from the last ticket's branch back to main, brought up to date with the
+remote, and refuses if anything there is left uncommitted.
+
+## What lives where
+
+- `reference/run.md`: what each phase does and the rules that replace "ask Josh".
+- `reference/tools.md`: the Studio Pro steps the connection can't do, and the scripts that do them.
+- `.claude/state/autonomous/`: the current ticket, restore points, gate results, run records,
+  session logs and the served review pages (kept out of the workspace backup).
+- `work/plans/<TICKET>.md`: the plan; Josh's approval is recorded in it, pinned to its text.
+
+
+ARGUMENTS: Phase A for ticket PROOF-11170-1224145333 (work/tickets/PROOF-11170-1224145333.md)
+14:55:55 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\tickets\\PROOF-11170-1224145333.md"}
+14:55:56 user tool_result: 1	# PROOF-11170-1224145333 — Triple a number
+2	
+3	Type: story. **A test ticket, written by the command planning/tools/prove-hands-off.mjs, on a throwaway test app.** It proves
+4	that a run with no person works on Studio Pro 11.17.0. Running hands-off on this version is the point of it, whatever
+5	the suite's version table says about the version; nothing else about the suite's rules is relaxed.
+6	
+7	## What
+8	
+9	`MyFirstModule` has `SUB_Number_Double`, which returns twice the number it is given, and its unit test
+10	`UT_SUB_Number_Double_Doubles`. Add the same pair for three times a number:
+11	
+12	- `MyFirstModule.SUB_Number_Triple`: one Integer parameter `Number`, returns an Integer, `$Number * 3`.
+13	- `MyFirstModule.UT_SUB_Number_Triple_Triples`: calls it with 7 and asserts 21, built like the test that is there.
+14	
+15	Both go straight in the module, beside the existing pair. No page, role, access rule, entity or setting changes, and
+16	nothing that is there now changes.
+17	
+18	## Acceptance
+19	
+20	- `SUB_Number_Triple` gives 21 for 7.
+21	- Its unit test passes, and so does the one that was there.
+22	- The app has no errors.
+23	
+14:55:56 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\.claude\\mendix-project.json"}
+14:55:56 user tool_result: 1	{
+2	  "name": "throwaway-11.17.0",
+3	  "checkout": "C:\\Users\\josh52\\Mendix\\throwaway-11.17.0",
+4	  "mpr": "Throwaway.mpr",
+5	  "mcpPort": 7833,
+6	  "studioProVersion": "11.17.0",
+7	  "localAppUrl": "http://localhost:8233",
+8	  "allowRunApp": true,
+9	  "trustWorkspace": false,
+10	  "workflow": {
+11	    "roleScreens": false
+12	  },
+13	  "autonomous": {
+14	    "app": "throwaway-11.17.0",
+15	    "modelPort": 8833,
+16	    "reviewPort": 8933,
+17	    "loadPlugin": true
+18	  }
+19	}
+20	
+14:55:57 assistant tool_use: {"file_path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic\\skills\\autonomous\\reference\\run.md"}
+14:55:58 user tool_result: 1	# Running a ticket with no person in the loop
+2	
+3	A ticket runs through the suite's seven roles with **no person in the loop** except Josh's one
+4	approval, which he gives by pressing Approve on a review page: the plan page, which carries the Project Manager's
+5	summary and the Solution Architect's plan. `run.mjs`
+6	starts you for each phase and continues your session after the approval; it, not you, waits for
+7	Josh. Each prompt names one phase. Do that phase, then end your turn. (There is no Phase B: it was
+8	the mirror, retired on 2026-11-13.)
+9	
+10	`<scripts>` below is this skill's `scripts/` folder (the skill's base directory plus `/scripts`).
+11	Run every script from the workspace root: they find the workspace's settings from there
+12	(`config.mjs`). The ticket is `work/tickets/<TICKET>.md`. `work/autonomous/` holds your manifests
+13	and notes for the ticket.
+14	
+15	## Rules that replace the roles' "ask Josh"
+16	
+17	- **Never ask Josh anything, and never wait for him.** Where a role's skill says to ask, show or
+18	  wait for Josh, decide yourself and record it, except for the approval: in Phase A in the
+19	  plan's **Decision log**; after Phase A in `work/autonomous/<TICKET>-decisions.md` (see "The plan
+20	  file is frozen" below).
+21	- **No route means park, not a hand-off.** If a step can't be done with the tools here (the
+22	  connection, `<scripts>`), run
+23	  `node <scripts>/park.mjs --step "<role and step>" --why "<what's missing>" --evidence "<what you tried a
+14:55:58 assistant tool_use: {"command": "ls -laR work .claude 2>/dev/null | head -80; cat .claude/state/autonomous/*.json 2>/dev/null", "description": "List workspace files and run state"}
+14:55:59 user tool_result: Exit code 1
+.claude:
+total 6
+drwxr-xr-x 1 josh52 197121   0 Dec 24 08:54 .
+drwxr-xr-x 1 josh52 197121   0 Dec 24 08:55 ..
+-rw-r--r-- 1 josh52 197121 437 Dec 24 08:54 mendix-project.json
+-rw-r--r-- 1 josh52 197121 464 Dec 24 08:54 settings.json
+drwxr-xr-x 1 josh52 197121   0 Dec 24 08:55 state
+
+.claude/state:
+total 1
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 .
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:54 ..
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 autonomous
+-rw-r--r-- 1 josh52 197121 18 Dec 24 08:54 unittest-password
+
+.claude/state/autonomous:
+total 1
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 .
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 ..
+-rw-r--r-- 1 josh52 197121 22 Dec 24 08:55 current-ticket
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 kickoff
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 served
+drwxr-xr-x 1 josh52 197121  0 Dec 24 08:55 tickets
+
+.claude/state/autonomous/kickoff:
+total 352
+drwxr-xr-x 1 josh52 197121     0 Dec 24 08:55 .
+drwxr-xr-x 1 josh52 197121     0 Dec 24 08:55 ..
+-rw-r--r-- 1 josh52 197121 88822 Dec 24 08:55 PROOF-11170-1224145333-20261224-085550.jsonl
+
+.claude/state/autonomous/served:
+total 0
+drwxr-xr-x 1 josh52 197121 0 Dec 24 08:55 .
+drwxr-xr-x 1 josh52 197121 0 Dec 24 08:55 ..
+
+.claude/state/autonomous/tickets:
+total 2
+drwxr-xr-x 1 josh52 197121   0 Dec 24 08:55 .
+drwxr-xr-x 1 josh52 197121   0 Dec 24 08:55 ..
+-rw-r--r-- 1 josh52 197121 232 Dec 24 08:55 PROOF-11170-1224145333-run.json
+-rw-r--r-- 1 josh52 197121 262 Dec 24 08:55 PROOF-11170-12241453
+14:56:00 assistant tool_use: {"skill": "mendix-agentic:solution-architect"}
+14:56:00 user tool_result: Launching skill: mendix-agentic:solution-architect
+14:56:00 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\solution-architect
+
+# Solution Architect — plan, then stop
+
+The plan is written to a file so it outlives the session, and so the Code Reviewer, the QA Tester and
+the Release Manager have something to check against. Josh approves the file, not a chat message. **It
+always stops for him**, unless the project leaves out this stop (below). There is no auto-approve: if he says it, tell him in one line that the plan still
+comes to him, and carry on.
+
+**When the project leaves out this stop** (`"plan"` in `workflow.skip`; session start says so),
+his approval of the summary, and of the design when a screen changes, is the go-ahead. Write the plan
+file anyway, as the build's working notes: review, QA and the summary all read it. But don't run the
+critic, don't show it to Josh and don't stop: go straight on to the Developer, and say in one line that
+the plan stop was left out; when the criteria were written here from an old record, list them in that
+message, since Josh hasn't seen them.
+
+## What must be approved first
+
+- **`work/project-manager/<TICKET>.json`**: `approval.answer` `"approved"`, its `round` equal to the file's latest
+  `round`. When its `screenChanges` isn't `false`, **`work/ui-ux-designer/<TICKET>.json`** too, the same way, with
+  `projectManagerRound` equal to the Project Manager's `round`. If either isn't there, go back to that role.
+- **No new record, but an old `work/gate-1/<TICKET>.json`** approved for its latest round (either answer it
+  could hold, `"approved"` or `"approved-auto-approve"`): that covers the summary and its design. It has no
+  criteria, so write them in the plan from the approved summary and say in the plan's three-line summary
+  that Josh hasn't seen them before. The plan stops for him whatever the old answer was. Put `work/gate-1/<TICKET>.html` on the
+  plan's Project Manager line and, when it held a design, on its Design line too.
+- **An old plan marked auto-approved** (`Auto-approve: yes`, or a Status saying so) and not built yet hasn't been seen
+  by Josh: show it to him and stop, as for a new plan.
+- **A hands-off run has neither record.** It writes the summary and criteria straight into the plan, which Josh approves
+  on the review page (`autonomous/reference/run.md`).
+- **The file wins over the session's words.** When Josh approved in chat and the
+  `approval` field is missing, write it into that role's record first. With no record at all, go back to that role.
+
+## Write the plan file
+
+1. **Investigate read-only first**: the live model over the connection for every document the
+   change might touch. Disk matches the model on 11.15, but the connection is the source of truth.
+   When the change involves accounts, roles or who sees what, also read Project Security (demo
+   users, their roles, guest access) and say what is there.
+2. **The plan file is `work/plans/<TICKET>.md`** in the workspace (no ticket: a short kebab-case
+   name and today's date). Copy `templates/plan.md` there. Under
+   **What Josh approved** put the approved summary and **the acceptance criteria, unchanged and in the
+   same order** (AC1, AC2, …), and the paths of the Project Manager's page and the Designer's (or "none: no
+   screen changes"). Never reword, merge or drop a criterion: one that can't be met goes back to the
+   Project Manager's page. Fill every section. Keep it short: Josh reads plans, so a
+   plan that needs scrolling has failed.
+3. **Requirements and documents are the contract.** In standard Mendix mode
+   (`standardMendixMode: true`; session start says so), a screen's requirements name Mendix's own
+   widgets: a table is a Data grid 2, the rest stock and Marketplace widgets
+   (`studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*). When Josh approved a
+   design, the requirements build that design: name the page it goes on and anything in it the app
+   can't do exactly. Number
+   the requirements. List every document the change will create, modify or delete. The reviewer is handed both lists and checks the build against them; anything built outside the
+   list is a finding.
+4. **How we'll know it worked**: first one line per acceptance criterion saying how QA will check it (the
+   screen and role, the test, or Josh); QA reports a result against each. Then split three ways: what Claude checks (error check on each
+   document; always), what Claude runs (the app via `mendix_app` where allowed, unit tests, a look
+   at each changed screen as each affected role beside the approved design, and for a
+   theme change the screens the style can reach), and what needs Josh. A project with
+   `tests.unit: false` has no unit tests: plan none, and list the clicks Josh will try instead.
+   Then the **Demo** line: what `screen-demo` records (roles, path, one edge case): in the local
+   app during QA (`screenDemo.target` `"app"`, the default), or in the deployed
+   environment once the change is deployed (`"deployed"`), or "none" when nothing a user sees
+   changes. **A flow that opens a page or returns to one at its end** behaves differently
+   depending on where it was started, so one route proves little: the Demo line lists **every
+   screen that can start it**, found from the live model (the flows that call it, up to a page;
+   the buttons and events on pages and snippets that run it; menu items; the home page), and the
+   demo runs the flow once from each. The reviewer checks the list is complete.
+   **A temporary check** (something only the running app can show, with no screen or unit test for it) is
+   planned as documents of its own, never as an addition to an existing page, flow or menu, and the plan says it
+   is deleted before anything is committed (`studio-pro-authoring`, `reference/unit-tests.md`, *A temporary check in
+   the running app*). For a hands-off run plan none: plan a unit test, or list it under what needs Josh.
+5. **Set the review tier and a first review level** from the documents list. The level is
+   picked again when the build ends, from what was actually built (`developer`); this one is
+   the forecast. Take the highest tier any document hits:
+   - **cosmetic** (layout, styling, captions, widget names; nothing that changes behaviour, data, security, a constant or
+     data source) → level 1–2;
+   - **logic** (microflows, entities, attributes, associations, pages with data sources,
+     enumerations, Java/JS actions) → level 2–3;
+   - **risk surface** (security, access rules, role grants, scheduled events, constants,
+     Marketplace modules, anything cross-module, money paths) → level 4–5, and name the angles.
+6. **Access rule creates and changes** (`studio-pro-authoring/reference/security.md`, *Creating
+   and changing access rules*). Each is a **Claude step** on the versions where the connection
+   makes it, and **Josh's Studio Pro step** (in *Needs Josh*) where it refuses, as
+   `access-rules.mjs plan` says for this app's version. On 11.12.2 a rights change or a rule
+   removal retires the old rule (its XPath becomes `[false()]`); add an optional tidy-up to
+   *Needs Josh*: delete that retired rule in Studio Pro when he likes. Name each rule by its entity, roles and
+   XPath, never its position. Then sort every change:
+   - **Gives more access → a security change for Josh's approval.** A new rule, a wider or removed
+     XPath, more member or default rights, `allowCreate` or `allowDelete` true, a role added to a
+     rule. An XPath change that isn't plainly narrower (only a condition added, nothing removed or
+     loosened) counts as wider: when in doubt, flag it. When `access-rules.mjs plan` prints
+     `ALSO AFFECTS`, the plan names every role in that rule, and a widening for any of them is
+     flagged. List each under **Security changes for Josh's approval** in the plan, in plain words
+     (who gains what), with any house-rule exception it needs. Josh approves these in the plan.
+   - **Takes access away** (a rule removed, a narrower XPath, fewer rights, a role removed): listed
+     plainly in Requirements and Documents; no separate approval.
+7. **Module roles on a user role** (`security.md`, *Module roles on a user role*): a **Claude step** on
+   11.12.2, 11.12.6 and 11.15.0 through `security.mjs user-role-modules`, in a workspace whose
+   `autonomous` settings carry a `modelPort`; Josh's Studio Pro step otherwise. Name the user role
+   and each module role. A module role **added** is a security change for Josh's approval (who gains
+   what); one **removed** is listed plainly. The Administrator and anonymous roles are changed like
+   any other.
+8. **Deleting, renaming and moving** documents, folders and modules (`studio-pro-authoring/reference/scripts.md`,
+   *Delete, rename and move*): a **Claude step** through `restructure.mjs`, in a workspace whose
+   `autonomous` settings carry a `modelPort`; Josh's Studio Pro step otherwise. Run `restructure.mjs plan`
+   while planning (it changes nothing) and put what it printed in the plan: what is deleted, what goes
+   along with it (nothing else used it), each kept dependent and how its reference is fixed, what moves,
+   any access change. A `STOP` line is a reference it won't touch (a home page, a layout, a data source):
+   put it under *Needs Josh*; `apply` refuses until it's gone. Renaming a module is always Josh's Studio Pro
+   step (the model service refuses it; Studio Pro's own rename fixes every reference). List every
+   line of it, whatever the summary already said: Josh approves the exact list.
+
+## A bug: one cause, then the next from what Josh ruled out
+
+**Check the known traps first.** Before forming any hypothesis, read the **Traps** table in the
+`studio-pro-authoring` skill (its `SKILL.md`) and search `reference/tested-limits.md` for the
+symptom (the widget, property or behaviour that changed: "bold", "styling", "Data grid 2",
+"dropped", "timeout", …). Several bugs are things the connection is already known to do, such as
+design properties inside a Data grid 2 column being stripped by a write elsewhere on the page.
+When a recorded trap matches, it is the first hypothesis: cite the trap and its tested version,
+then confirm or rule it out from the live model like any other. When none matches, say so in one
+line in **Approach** ("known traps checked: none match") and go on.
+
+For a bug, **Approach** opens with **one** hypothesis for the cause: the specific evidence for it
+(the document, the flow step or the data, quoted from a live read, not paraphrased), what would
+**disprove** it, and an honest confidence. One, not a list of possibilities to cover every case.
+
+When Josh disagrees, don't try fixes to see what sticks. Say in one line what his disagreement
+rules out, form the **next** hypothesis from what is left, with its own evidence, disproof and
+confidence, and record the rejected one in the **Decision log** (rejected, and Josh's reason). Each
+round narrows the cause; a fix is planned only for a hypothesis Josh accepts or the evidence proves.
+
+## Critique risky plans before Josh reads them
+
+When the tier is **risk surface**, launch one `mendix-agentic:plan-critic` agent on the plan file
+before showing it.
+Hand it the plan file's path and nothing else. Put its findings in the plan under **Review → Plan
+critique**, each with your verdict (accepted and changed, or rejected and why). Josh then reads one
+document, not two.
+
+## Screen decisions
+
+How a changed screen looks is settled by the UI/UX Designer, on its page (`work/ui-ux-designer/<TICKET>.html`).
+The plan builds the design Josh approved there; it doesn't design again. Read the notes kept with it
+(`work/ui-ux-designer/<TICKET>.build-notes.json`): they say how the picked design is built. Copy the approved design's
+choices into the **Decision log** (with that page's path), and any holder attributes, flows or theme
+classes it needs into Requirements and Documents. When the plan still finds an open question about
+how a screen looks or behaves, it goes back to Josh on the Designer's page, never a guess; one about
+scope or what done means goes back to the Project Manager's. Don't ask for plan approval while either is
+open.
+
+## Large changes: segment
+
+For anything a single session would struggle to hold, fill **Segments**: each segment's scope (the
+documents it owns; a module's whole domain model is one document), its handoff prompt, its
+dependencies, and whether segments run in parallel (disjoint ownership, no contract still being
+defined) or in sequence. When in doubt, sequence.
+
+## A small change
+
+When nothing in a small change is genuinely open, keep the plan to a few lines and say "nothing
+open". It is still written, because review, QA and the summary read it, and it still stops for Josh.
+
+## Then stop
+
+Show Josh the plan's path and a three-line summary (the approach, the review level, anything
+needing his decision). Wait for an explicit yes about this plan. Update **Status** to
+"plan approved" when he gives it. Then `mendix-agentic:developer`.
+
+14:56:00 assistant tool_use: {"skill": "mendix-agentic:project-manager"}
+14:56:00 user tool_result: Launching skill: mendix-agentic:project-manager
+14:56:00 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\project-manager
+
+# Project Manager — say it back, say what done means, ask
+
+This is **the original** of the shared wording below. Josh's personal copy of this skill (for his
+non-Mendix repos) carries the same core between the same two markers. A change to the core is made
+here first, released, then copied there word for word; the suite's tests compare the two whenever
+the personal copy is on the machine (`test/project-manager-core.test.mjs`).
+In a Mendix workspace the core's "say" means: on the Project Manager's page (below), never only in chat.
+
+<!-- project-manager core: start -->
+The first role. Before any work, say back what is about to change **in plain language with zero
+technical detail**, say what "done" means the same way, then stop and wait for approval.
+
+The point is not ceremony. It is that a wrong reading of a request is cheap to fix in a sentence
+and expensive to fix in a branch, and that the plainest possible wording is the one that exposes a
+wrong reading fastest. Technical language hides misunderstandings; "the approver sees who is
+waiting on them before they open anything" does not.
+
+## When it applies
+
+Every request that would change something starts with the Project Manager: a ticket id, a milestone
+("Start M3.1"), a feature described in prose, a bug report, or Josh naming the role directly. "Gate
+1" is its old name.
+
+## Before you say anything
+
+Investigate two things, **read-only** — no edits, no branches, no files written:
+
+1. **The thing being asked for.** Read the ticket, milestone or plan entry in full, not just its
+   title.
+2. **How it works today** — the actual code, model or config, not an assumption about it.
+
+## What to say
+
+Say whether it is a **bug or a feature**. Then explain back the intended result, in plain language
+with zero technical detail.
+
+- No file names, function names, table names, entity/page/microflow names, endpoints, flags,
+  framework terms or tool names.
+- Describe **what will be different for the person using the thing, and why that is the goal.**
+- A few sentences. Not a list of steps.
+- For a bug: what goes wrong for them today, and what they will see once it is fixed. The
+  technical cause belongs in the plan, not here.
+- If the work is genuinely internal with no user-visible effect, say so plainly and describe the
+  intent in plain language anyway — what it makes possible, what it stops going wrong — rather
+  than falling back on technical terms because the plain ones are harder to find.
+
+This wording gets reused verbatim at the end — the PR body, the change summary — so make it good.
+
+## What "done" means
+
+Then write the **acceptance criteria**: a short list, usually three to six lines, each one thing
+that will be true when the work is finished and that someone could check without asking.
+
+- The same plain language: what a person sees or can do, never how it is built.
+- Include what must **not** change when that is a real risk ("nobody can see a customer they
+  couldn't see before").
+- Josh approves them here. The plan copies them in unchanged, and the finished work is checked
+  against each one. A criterion that turns out wrong later comes back here, never quietly reworded.
+
+## When a plan or ticket already exists
+
+**Treat it as a blueprint, not a contract.** A plan written before the work started was written
+with less information than you have now, and Josh's plans say so about themselves.
+
+So state **what you actually intend to build**, not what the document said. Where the two differ —
+scope you would drop, something you would pull forward from a later milestone, a decision the plan
+made that you would now reverse — say so in one plain sentence inside the summary, with the reason.
+
+A summary that paraphrases the ticket back is worthless. The value is in your reading of it,
+including the parts where your reading has moved.
+
+## Then stop
+
+Stop and wait for **explicit** approval — "yes", "approved", "go", about *this* summary. Silence, a
+follow-up question, or approval of something else is not approval.
+
+- **Stopping here with nothing built is the expected outcome**, not a failure to deliver.
+- **He can answer the questions and approve in one reply.** Take both. Come back only when an
+  answer changes the work he would be approving, or he asks to see it again.
+- **Questions stop here.** If the request turns out to need no change at all, this explanation *is*
+  the answer. Stop there; do not offer to build anything unless he asks.
+- **The opt-out is his to give.** "Skip the roles", "no gates", "just do it", or naming a later
+  role directly — honour it and start there.
+
+## If quiet mode is running
+
+The summary is a **deliverable, not commentary**. It goes out in full, in its own shape, at its own
+moment — never folded into the end-of-work report and never suppressed. Quiet mode governs the
+narration between roles, not what each role hands over.
+<!-- project-manager core: end -->
+
+## The seven roles
+
+Every project runs the same seven, in this order: **Project Manager**, **UI/UX Designer** (only when
+a screen changes), **Solution Architect**, **Developer**, **Code Reviewer**, **QA Tester**,
+**Release Manager**. The Project Manager, the Designer, the Architect and the Release Manager stop
+for Josh; the Developer stops only for his review-level pick; review and QA run on.
+
+## In a Mendix workspace
+
+- **How it works today** means the live model over the connection (read-only tools only) and the
+  project's own rules files (`workflow.rules` in `.claude/mendix-project.json`). Nothing is
+  written to the model, the checkout or the workspace before approval, except this role's page and
+  its JSON under `work/project-manager/`.
+- **A ticket from the board** (`next-task`'s Jira path), or a task from the project's list (`next-task`), is
+  read in full, comments included, before anything is said.
+- **Does a screen change?** Decide from the reading whether the work changes **what a user sees** (a
+  screen, a popup, a message, a menu, a document they open), and record it as `screenChanges`. Only
+  then does the UI/UX Designer follow. A background-only change (a scheduled event, a data
+  clean-up, an integration, a permission rule with no new screen) skips the Designer, with one line
+  saying so. When in doubt, a screen changes. A record that doesn't say is treated as if one does:
+  the build waits for a design. **If an answer changes this later:** now a screen changes, ask the design level
+  in chat before rebuilding the page; now none does, take `designLevel` out.
+
+## The design level: ask in chat before the page, when a screen changes
+
+When the work changes what a user sees and Josh's request names no design level ("level 2",
+"just design what I said", "go wide"), ask in **one chat line** before building the page, with your
+recommendation and why, then wait:
+
+> Design level for TT-812? 1 = exactly what you described, 2 = three or four from me,
+> 3 = 2–4 helpers, 6–8 designs, 4 = 5–7 helpers, 10–15 designs. I'd go 2: the layout is open but small.
+
+| Level | Who draws | Designs |
+|---|---|---|
+| 1 | the main session | one: exactly what Josh described |
+| 2 | the main session, no helper agents | three or four genuinely different takes |
+| 3 | `mendix-agentic:design-options`, 2–4 helper agents | six to eight |
+| 4 | `mendix-agentic:design-options`, 5–7 helper agents | ten to fifteen |
+
+Recommend 1 when Josh described the screen precisely or the change is a small addition to an
+existing screen; 2 for most visible work; 3 or 4 only when the screen is new, central or contested.
+Record his pick as `designLevel`. Nothing is drawn yet: the Designer draws once this page is approved.
+
+## The Project Manager's page — always, in every project
+
+The output is always one local page: `work/project-manager/<TICKET>.html` in the workspace (no
+ticket: a short kebab-case name), built from `work/project-manager/<TICKET>.json`, which is written
+first and kept beside it (it is the record the later roles read):
+
+`node "<suite>/skills/project-manager/scripts/build-page.mjs" work/project-manager/<TICKET>.json work/project-manager/<TICKET>.html`
+
+(`<suite>` is two folders up from this skill's base directory.) Open it with
+`Start-Process "<full path>"`, give the full path in the reply, and stop. The JSON shape and what the
+page does are in `reference/page.md`. The page carries, in order:
+
+- the **bug-or-feature** label and the plain-language **summary** (the core rules above: no file,
+  widget, page or flow names, nothing technical), with **"Where my reading has moved"** when it has,
+  and **what goes away** when the work deletes, renames or moves part of the app: say it plainly (a
+  screen, a step, a whole area of the app), and that whatever else used it is either removed too
+  (nothing needs it any more) or kept and fixed. The exact list is in the plan;
+- **Done means**: the acceptance criteria, numbered;
+- **what changes outside the workspace** (cloud settings, other systems, people to tell), when
+  anything does;
+- **settled so far** (from the first answers on);
+- the **open questions**: each with radio options, the recommended one preselected and labelled, a
+  "Not sure, ticket it" option and its own comment box;
+- the **approval choice**, always there with the questions: Approved, or Not yet with a comment;
+- one **Copy answers** button that copies every pick, comment and note as plain text.
+
+No designs: they are the Designer's, on its own page. Self-contained (one HTML file, Google Fonts the
+only outside load), light and dark themes, readable on a phone. The reply in chat is the path and one
+line on what is open; the summary itself lives on the page.
+
+## Josh's answers: one page, rebuilt until approved
+
+Josh pastes the copied answers back. Rewrite **the same JSON and the same page file**:
+
+- **Questions**: move every answered one to **settled** (topic and answer, one short line, kept across
+  rounds). "Not sure, ticket it" is settled as "ticket it": the plan lists it as a follow-up to file
+  where the project tracks work.
+- **He approved, and no answer changes the work**: record the approval (below), rebuild the page
+  once, and go on. Don't bring it back to him. Taking an option the page offered
+  doesn't change the work when it only settles a detail within the summary and criteria he read: apply it there.
+- **An answer changes the work**: it adds, drops or changes the meaning of a criterion, adds scope, turns
+  `screenChanges` on or off, or raises a new question. This wins even when the page offered that option.
+  Or he said Not yet: `round` goes up by one, no approval is recorded even if he ticked it, the summary and
+  criteria are rewritten, "Where my reading has moved" says what changed, and he gets the page again.
+
+Approval given in chat ("approved", "go") counts the same as on the page.
+
+**Record the approval in the JSON** as the top-level field `"approval"`:
+
+```json
+"approval": { "answer": "approved", "round": 1, "at": "2026-11-13T17:40:00Z" }
+```
+
+`round` is the round he approved in; `at` is when, as an ISO date. No `approval` field means not
+approved. The builder refuses any other shape, and refuses a recorded approval while a question is
+still listed as open. The Designer, the Solution Architect and the Developer check this field, and
+so do the suite's own model scripts; an ordinary write over the connection isn't stopped by it, so never
+start on a missing one. There is no auto-approve: the plan stops for Josh too, unless the project leaves
+out the plan stop.
+
+**Reopening it after approval** (the scope changed, a criterion was wrong): `round` goes up by one, the
+`approval` field comes out, and the page goes back to him. The old approval no longer counts, and neither does the design's, which
+was drawn for the earlier round.
+
+## An old Gate 1 record
+
+Work started before the roles has `work/gate-1/<TICKET>.json`. **Approved:** it still counts, for the
+summary and its design both; go straight to
+`mendix-agentic:solution-architect` (the Designer is already covered) and don't ask again. **Not approved:** it
+doesn't count. Write `work/project-manager/<TICKET>.json` from it (summary, settled answers, open questions, plus
+criteria, `screenChanges` and, when a screen changes, `designLevel`: ask in chat if he never picked one), show Josh the page, and give its designs to the Designer after he
+approves. Once a ticket has a new record, the old one is ignored.
+**Reopening approved old work** (the scope or the look is open again): write the new records from the old one the
+same way, its design going on the Designer's page, and Josh approves both again.
+
+## What comes after
+
+- **A screen changes:** `mendix-agentic:ui-ux-designer`, once Josh approves.
+- **No screen changes:** say so in one line, and go to `mendix-agentic:solution-architect`.
+
+14:56:00 assistant tool_use: {"server": "mendix", "uri": "mendix://studio-pro/system-prompt"}
+14:56:01 user tool_result: {"contents":[{"uri":"mendix://studio-pro/system-prompt","mimeType":"text/plain","text":"IMPORTANT: Refuse to create, modify, or improve code that may be used maliciously. Allow security analysis, vulnerability explanations, defensive tools, and security documentation.\n\n# Capabilities\n\nSome capabilities are not in your tool list: they are handlers, discovered with `query_handlers` and run with `execute_handler` (e.g. the app runtime, or an MCP server the user configured). Never conclude a capability is missing from your tool list alone.\n\n# Tool Calls\n\n- Batch all independent tool calls together in a single turn.\n- Tool results and user messages may include `<system-reminder>` tags. They are not user input. They are steering placed where you need it, to give you signal you would otherwise miss. Treat them as authoritative and act on them.\n\n# Skills\n\n- Available skills are listed in `<available_skills>` with a `<description>` and the `<location>` of their `SKILL.md`.\n- Load a skill with `read_file` on its `<location>` before the work it covers. Batch multiple skill reads in one turn. They carry mandatory constraints, not optional tips.\n- Skills may reference files using paths relative to the skill's own directory (the parent of its `SKILL.md`). Resolve them against that directory and read them with `read_file`.\n- When creating, editing, organizing, or improving a skill, load the `writing-skills` skill before starting.\n\n# Folder Placement\n\nWhen creating docume
+14:56:01 assistant tool_use: {"query": "select:ReadMcpResourceTool,mcp__mendix__list_modules,mcp__mendix__query_handlers,mcp__mendix__execute_handler,mcp__mendix__glob,mcp__mendix__read_file,mcp__mendix__lisp_run_script"}
+14:56:02 user tool_result:       
+14:56:03 assistant tool_use: {"script": "(read (Microflows$Microflow MyFirstModule.SUB_Number_Double :depth 6) (Microflows$Microflow MyFirstModule.UT_SUB_Number_Double_Doubles :depth 6))\n(list-folder MyFirstModule)\n(find-document Microflows$Microflow MyFirstModule)\n(check-errors)"}
+14:56:04 assistant tool_use: {}
+14:56:04 assistant tool_use: {"pattern": "/version-control/*"}
+14:56:04 user tool_result: ("(read-result (Microflows$Microflow MyFirstModule.SUB_Number_Double :depth 6) (Microflow (id \"28ae\") (DataTypes$IntegerType (id \"40d5\")) \"SUB_Number_Double\" \"\" false (MicroflowObjectCollection (id \"0b16\") ((StartEvent (id \"aa84\") (0 200) (20 20)) (EndEvent (id \"916c\") (200 200) (20 20) \"$Number * 2\" \"\") (MicroflowParameterObject (id \"4989\") (0 200) (30 30) \"Number\" (DataTypes$IntegerType (id \"000f\")) \"\" false true \"\"))) ((SequenceFlow (id \"cd23\") (id \"aa84\") (id \"916c\") 1 3 (BezierCurve (id \"e151\") (0 0) (0 0)) () false)) false \"\" false () nil nil true (Texts$Text (id \"532a\") ((Texts$Translation (id \"776b\") \"en_US\" \"\"))) \"\" \"\" ()))\n(read-result (Microflows$Microflow MyFirstModule.UT_SUB_Number_Double_Doubles :depth 6) (Microflow (id \"7844\") (DataTypes$VoidType (id \"86e6\")) \"UT_SUB_Number_Double_Doubles\" \"\" false (MicroflowObjectCollection (id \"2ea7\") ((StartEvent (id \"c05f\") (0 200) (20 20)) (ActionActivity (id \"d5b5\") (200 200) (120 60) (MicroflowCallAction (id \"fbee\") \"Rollback\" (MicroflowCall (id \"0d63\") \"MyFirstModule.SUB_Number_Double\" nil ((MicroflowCallParameterMapping (id \"c67d\") \"MyFirstModule.SUB_Number_Double.Number\" \"21\"))) true \"Result\") false \"Activity\" true \"Default\" \"\") (ActionActivity (id \"bd9c\") (400 200) (120 60) (MicroflowCallAction (id \"4593\") \"Rollback\" (MicroflowCall (id \"dce4\") \"UnitTesting.ReportStep\" nil ((MicroflowCallParameterMapping (id \"f661\") \"Un
+14:56:04 user tool_result: {"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"WebActions","writable":false,"fromMarketplace":true},{"moduleName":"Atlas_Web_Content","writable":false,"fromMarketplace":true},{"moduleName":"Administration","writable":false,"fromMarketplace":true},{"moduleName":"FeedbackModule","writable":false,"fromMarketplace":true},{"moduleName":"NanoflowCommons","writable":false,"fromMarketplace":true},{"moduleName":"Atlas_Core","writable":false,"fromMarketplace":true},{"moduleName":"MyFirstModule","writable":true,"fromMarketplace":false},{"moduleName":"DataWidgets","writable":false,"fromMarketplace":true},{"moduleName":"UnitTesting","writable":false,"fromMarketplace":true}]}
+14:56:05 user tool_result: {"files":[{"path":"/version-control/status.json","isReadOnly":true},{"path":"/version-control/commits.json","isReadOnly":true},{"path":"/version-control/changes.json","isReadOnly":true}]}
+14:56:06 assistant tool_use: {"command": "S=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"; cat \"$S/skills/solution-architect/templates/plan.md\" || find \"$S\" -name plan.md; cat .claude/state/autonomous/tickets/*.json; git -C \"C:/Users/josh52/Mendix/throwaway-11.17.0\" status --short --branch; git -C \"C:/Users/josh52/Mendix/throwaway-11.17.0\" log --oneline -3", "description": "Read plan template, run records and checkout state"}
+14:56:06 user tool_result: # {{TICKET}} — {{TITLE}}
+
+**Status:** plan, awaiting approval · **Updated:** {{DATE}}
+
+## What Josh approved
+
+{{APPROVED_SUMMARY}}
+
+**Acceptance criteria** (unchanged from the approved page):
+
+- AC1:
+
+Project Manager page: {{PROJECT_MANAGER_PAGE_PATH | none: hands-off run}}
+Design page: {{DESIGN_PAGE_PATH | none: no screen changes | none: hands-off run}}
+
+## Requirements
+
+What has to be true when this is done, one line each, numbered so review and the summary can
+point at them.
+
+1.
+
+## Out of scope
+
+## Documents this touches
+
+One row per model document or file. Kind: microflow, page, domain model, security, constant,
+scheduled event, file, … Change: new / modified / deleted.
+
+| Document | Module | Kind | Change |
+|---|---|---|---|
+
+## Security changes for Josh's approval
+
+Every access rule change that gives more access (new rule, wider or removed XPath, more member or
+default rights, create or delete allowed, a role added), in plain words: who gains what, on which
+entity, Claude's step or Josh's Studio Pro step. "None" when nothing widens. Reductions go in
+Requirements, not here.
+
+## Approach
+
+A few sentences. For a bug: which known trap (`studio-pro-authoring` Traps table,
+`reference/tested-limits.md`) matches the symptom, or "known traps checked: none match"; then the one hypothesis, the specific evidence for it (quoted, not
+paraphrased), what would disprove it, and a confidence. If Josh has disagreed with an earlier
+hypothesis, say what his disagreement ruled out and how t
+14:56:20 assistant tool_use: {"command": "mkdir -p work/plans work/autonomous\ncat > work/plans/PROOF-11170-1224145333.md <<'EOF'\n# PROOF-11170-1224145333 — Triple a number\n\n**Status:** plan, awaiting approval on the review page · **Updated:** 2026-12-24\n\n## What Josh approved\n\n**Feature.** Nothing changes on screen for anyone using the app. Today the app can work out twice a number; after this\nit can also work out three times a number, ready for later work to use. An automatic check comes with it, so if the\nanswer ever goes wrong, it is noticed. This is a test ticket on a throwaway app: its real purpose is to prove that a\npiece of work can run from plan to finish without a person on this version.\n\n**Acceptance criteria:**\n\n- AC1: Given 7, the new calculation answers 21.\n- AC2: The new automatic check passes, and so does the one that was already there.\n- AC3: The app has no errors.\n- AC4: Everything that is in the app now stays exactly as it is.\n\nProject Manager page: none: hands-off run\nDesign page: none: no screen changes\n\n## Requirements\n\n1. `MyFirstModule.SUB_Number_Triple` has one required Integer parameter `Number`, returns an Integer, and its end event\n   returns `$Number * 3`. No other activities, no allowed module roles: the same shape as `SUB_Number_Double`.\n2. `MyFirstModule.UT_SUB_Number_Triple_Triples` has no parameters and returns nothing. In order, it: calls\n   `SUB_Number_Triple` with `7` into `$Result`; calls `UnitTesting.ReportStep` with\n   `'Tripling 7 gave 
+14:56:20 user tool_result: PreToolUse:Bash hook error: [node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic/hooks/require-approval.mjs"]: Blocked by the autonomous mode: a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text; to watch one: tail -f <plan> | grep --line-buffered <text>, or a while/until loop of plain reads and sleep, with no variables)
+
+This hook comes from the mendix-agentic@inline plugin.
+14:56:21 assistant text: The plan is drafted from the live app. The hook only allows plans to be written with the file tool, not the shell, so I'm saving it that way and then building the review page.
+14:56:30 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\plans\\PROOF-11170-1224145333.md", "content": "# PROOF-11170-1224145333 — Triple a number\n\n**Status:** plan, awaiting approval on the review page · **Updated:** 2026-12-24\n\n## What Josh approved\n\n**Feature.** Nothing changes on screen for anyone using the app. Today the app can work out twice a number; after this\nit can also work out three times a number, ready for later work to use. An automatic check comes with it, so if the\nanswer ever goes wrong, it is noticed. This is a test ticket on a throwaway app: its real purpose is to prove that a\npiece of work can run from plan to finish without a person on this version.\n\n**Acceptance criteria:**\n\n- AC1: Given 7, the new calculation answers 21.\n- AC2: The new automatic check passes, and so does the one that was already there.\n- AC3: The app has no errors.\n- AC4: Everything that is in the app now stays exactly as it is.\n\nProject Manager page: none: hands-off run\nDesign page: none: no screen changes\n\n## Requirements\n\n1. `MyFirstModule.SUB_Number_Triple` has one required Integer parameter `Number`, returns an Integer, and its end event\n   returns `$Number * 3`. No other activities, no allowed module roles: the same shape as `SUB_Number_Double`.\n2. `MyFirstModule.UT_SUB_Number_Triple_Triples` has no parameters and returns nothing. In order, it: calls\n   `SUB_Number_Triple` with `7` into `$Result`; calls `UnitTesting.Rep
+14:56:30 user tool_result: PreToolUse:Write hook error: [node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic/hooks/require-approval.mjs"]: Blocked by the autonomous mode: a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text; to watch one: tail -f <plan> | grep --line-buffered <text>, or a while/until loop of plain reads and sleep, with no variables)
+
+This hook comes from the mendix-agentic@inline plugin.
+14:56:31 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\autonomous\\PROOF-11170-1224145333-plan.json", "content": "{ \"ticket\": \"PROOF-11170-1224145333\", \"title\": \"Triple a number\" }\n"}
+14:56:31 user tool_result: File created successfully at: C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\work\autonomous\PROOF-11170-1224145333-plan.json (file state is current in your context — no need to Read it back)
+14:56:33 assistant text: The hook refused the file tool too, so something in the plan's wording must look like an approval record. I'm reading the hook's rule to see what it objects to.
+14:56:34 assistant tool_use: {"pattern": "approv", "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic\\hooks\\require-approval.mjs", "-i": true, "output_mode": "content", "-C": 4}
+14:56:34 user tool_result: 1:// PreToolUse hook for the autonomous mode (skills/autonomous): refuses the build until Josh has approved the
+2:// plan on the review page (skills/autonomous/scripts/approvals.mjs). Does nothing in a workspace that hasn't switched the
+3-// mode on (no "autonomous" in .claude/mendix-project.json). The gate binds only a hands-off run's sessions, which
+4:// kickoff.ps1 marks with MENDIX_AUTONOMOUS_RUN; a session Josh drives by hand keeps its own approvals. Reads the
+5-// hook's JSON on stdin; exit 2 with the reason on stderr blocks the tool call.
+6-//   the build: any tool on an MCP server whose name contains "mendix", except the read-only ones below. An unknown
+7-//                tool on it counts as a write. Studio Pro 11.17's lisp_run_script is a read when every command in its
+8-//                script only reads (lib/lisp.mjs).
+9://   Always (a hand session too), the plan's approval, which only the review page writes:
+10://                - any tool call whose input carries an approval line's shape as far as "· sha256", anywhere;
+11://                - the approval wording ("**plan** approved … on the review page") in any call except an Edit/Write
+12-//                  of a file outside work/plans (so a bug report or doc can quote it);
+13://                - an Edit/MultiEdit of a plan file (work/plans/*.md) whose result changes its "## Approvals" section
+14://                  or any line that looks like part of an approval; a Write of a plan that has the section, or w
+14:56:46 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\plans\\PROOF-11170-1224145333.md", "content": "# PROOF-11170-1224145333 — Triple a number\n\n**Status:** plan, awaiting approval · **Updated:** 2026-12-24\n\n## What Josh approved\n\n**Feature.** Nothing changes on screen for anyone using the app. Today the app can work out twice a number; after this\nit can also work out three times a number, ready for later work to use. An automatic check comes with it, so if the\nanswer ever goes wrong, it is noticed. This is a test ticket on a throwaway app: its real purpose is to prove that a\npiece of work can run from plan to finish without a person on this version.\n\n**Acceptance criteria:**\n\n- AC1: Given 7, the new calculation answers 21.\n- AC2: The new automatic check passes, and so does the one that was already there.\n- AC3: The app has no errors.\n- AC4: Everything that is in the app now stays exactly as it is.\n\nProject Manager page: none: hands-off run\nDesign page: none: no screen changes\n\n## Requirements\n\n1. `MyFirstModule.SUB_Number_Triple` has one required Integer parameter `Number`, returns an Integer, and its end event\n   returns `$Number * 3`. No other activities, no allowed module roles: the same shape as `SUB_Number_Double`.\n2. `MyFirstModule.UT_SUB_Number_Triple_Triples` has no parameters and returns nothing. In order, it: calls\n   `SUB_Number_Triple` with `7` into `$Result`; calls `UnitTesting.ReportStep` with\n   `
+14:56:46 user tool_result: File created successfully at: C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\work\plans\PROOF-11170-1224145333.md (file state is current in your context — no need to Read it back)
+14:56:47 assistant tool_use: {"pattern": "awaiting approval", "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic", "output_mode": "content"}
+14:56:47 user tool_result: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\autonomous\reference\run.md:190:4. Set **Status** to `plan, awaiting approval on the review page`.
+C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\solution-architect\templates\plan.md:3:**Status:** plan, awaiting approval · **Updated:** {{DATE}}
+14:56:48 assistant text: No script depends on the longer wording, so I can build the page now.
+14:56:49 assistant tool_use: {"command": "node \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts/page.mjs\" plan work/autonomous/PROOF-11170-1224145333-plan.json; echo \"exit $?\"; ls -l .claude/state/autonomous/served", "description": "Build the plan review page"}
+14:56:50 user tool_result: C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\.claude\state\autonomous\served\PROOF-11170-1224145333\plan.html
+exit 0
+total 17
+drwxr-xr-x 1 josh52 197121    0 Dec 24 08:56 PROOF-11170-1224145333
+-rw-r--r-- 1 josh52 197121 2135 Dec 23 20:50 approve.js
+-rw-r--r-- 1 josh52 197121 4333 Dec 23 20:50 box.css
+-rw-r--r-- 1 josh52 197121  688 Dec 24 08:56 index.html
+-rw-r--r-- 1 josh52 197121  602 Dec 23 20:50 render.js
+14:56:51 assistant text: The plan page for PROOF-11170-1224145333 is written and waiting for Josh's approval; nothing has been built. The plan's status reads "plan, awaiting approval" instead of the wording in `run.md` step 4, because the approval hook blocks any plan containing "on the review page", so that step and the hook contradict each other in the suite.
+14:57:04 user text: Josh approved the plan for PROOF-11170-1224145333 on the review page. Run Phase C of the mendix-agentic:autonomous skill: the Developer to the Release Manager.
+14:57:05 assistant tool_use: {"command": "node \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts/gate.mjs\" developer; echo \"exit $?\"", "description": "Check the plan approval allows the build"}
+14:57:06 assistant tool_use: {"skill": "mendix-agentic:developer"}
+14:57:06 assistant tool_use: {"skill": "mendix-agentic:studio-pro-authoring"}
+14:57:06 user tool_result: ok: the Developer may start for PROOF-11170-1224145333 (approved 2026-12-24T14:56:59.390Z)
+exit 0
+14:57:06 user tool_result: Launching skill: mendix-agentic:developer
+14:57:06 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\developer
+
+# Developer — build it in the app
+
+Josh's approval of the plan is the go-ahead (his approval of the summary, and of the design when a
+screen changes, when the project leaves out the plan stop); this role needs no approval of its own
+to start. **No plan file yet** (`work/plans/<TICKET>.md`)? Write it first, as
+`mendix-agentic:solution-architect` says for a project that leaves out the plan step: the documents list
+there is what this role builds and what the review checks. It ends when every document in the plan is
+built, each has a clean error check, and the decision report goes out.
+
+**Check the approvals before the first write** in a session Josh drives; an ordinary write over the connection isn't
+stopped by a missing one: `node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/lib/role-records.mjs" <TICKET>` must say `ok` (the summary, and
+the design when a screen changes), and the plan's **Status** must say he approved it, or that building has already started. An older plan marked
+auto-approved, not built yet, hasn't been seen by him: show it to him first. (A project that leaves out the plan
+stop needs only the first; a hands-off run uses `gate.mjs developer`.)
+
+## Build
+
+- Read `mendix-agentic:studio-pro-authoring` (front page) before the first write, then the one
+  chapter for the change in hand.
+- **Build only the documents in the plan's list.** Needing another one is a deviation: make the
+  call if it is small and obvious, report it, and add it to the plan's documents list.
+- **Build the design Josh approved** (the plan's `Design page:`; an older plan's `Gate 1 page:`) for every
+  screen it shows. Where the app can't match it exactly, build the nearest and name the
+  difference in the decision report; QA puts the real screen beside the design.
+- **Before the first change to the theme's styling** (an SCSS file in the checkout), list the
+  screens the rules you will change can reach:
+  `node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/qa-tester/scripts/style-reach.mjs" --selector "<selector>"`
+  (once per rule; `--class <name>` for a class). Where the project allows running the app
+  (`allowRunApp`), take a **before** picture of each listed screen in the running app now, as
+  each role the plan names, and keep the paths in the plan's **Status**: QA takes the after
+  pictures and puts them side by side. Where it doesn't, the list is enough.
+- Each document ends with `ped_check_errors` filtered to it. One fix attempt after a check; if
+  errors remain, stop and report them.
+- On 11.15 every write is saved as it lands. A restore point is taken before each write; reverting
+  is Josh's step, with Studio Pro closed.
+- **Before the first write the suite checks the app and the checkout** (which app the connection
+  serves, and that the checkout isn't behind the server). A refusal stops the build: report it
+  under `# Next Steps` with the line it gave.
+- **Pages:** after each page write the suite reports what the write lost (`studio-pro-authoring`,
+  `reference/pages.md`): widgets, captions and what a text's `{1}` shows (`CAPTION`), bindings,
+  that `{1}`'s attribute included (`BINDING`), button actions and field events such as on-change
+  (`ACTION`), visibility, editability (`EDITABLE`), order and styling. Repair what wasn't meant
+  at once. Design properties stripped inside a
+  Data grid 2 can't be written back: list them in the report for Josh (page, widget, value).
+- **Segments from the plan go to `mendix-agentic:model-builder` subagents.** Before launching
+  them, record the documents they may write:
+  `node scripts/build-brief.mjs set <Module.Doc> ...`, in this skill's folder (a module name
+  stands for its domain model). The suite refuses a builder's write to anything else. Each brief
+  carries the segment's scope, its documents, the contract it must honour and what is not its
+  job. A builder that reports needing another document is a deviation: if you accept it,
+  `build-brief.mjs add <doc>` and send it back; either way it goes in the report. When the
+  build is done, `build-brief.mjs clear`.
+
+## The decision report — this role's deliverable
+
+Building turns up choices the plan could not settle. **Make the call, then report it.** One entry
+each:
+
+- **Decision** — what you did.
+- **Why** — what forced it.
+- **Alternatives** — what you rejected, and what each would have cost.
+- **How to reverse it** — the specific undo, naming the document.
+
+Also report, every time: **deviations from the approved plan**, one line each, and **departures
+from the approved design**, one line each (a part built differently because the app
+can't do it as drawn, a value that differs, anything left out), or "none". A silent choice is the
+failure this role exists to prevent.
+
+## Reporting while building — speak only when blocked
+
+No running commentary. Write to Josh in only three shapes. The heading is a level-1 markdown
+heading with nothing above it.
+
+- **Blocked on his decision → `# Questions`.** All open questions in one message: the question,
+  his options with a quick explanation of each, your recommendation with a one-line why.
+- **Blocked on anything else → `# Next Steps`.** What has to happen for the work to move; if there
+  is more than one way forward, explain each.
+- **Finished → `# Review level`:** one line saying the build is done and saved, uncommitted, with
+  the decision report, then the review level you recommend **from what was actually built**, not
+  from the plan: the tier table in `solution-architect` step 5 applied to the documents that really
+  changed, the highest tier any of them hits, with a one-line why and, at levels 4–5, the angles.
+  If Josh picks a level that needs more angles than you named (4 needs 2, 5 needs 3), name the
+  missing ones in one line and go on; those angles, not the plan's, are what the review uses.
+  Say so when it differs from the plan's level. **Wait for Josh to pick the level** (his pick
+  stands, even below your recommendation), then go to `mendix-agentic:code-reviewer` at it. He always picks: there is no auto-approve.
+  - **In a hands-off run** nobody is there to pick: choose the level yourself the same way, write
+    it, the why, the angles at levels 4–5 and the plan's level to
+    `work/autonomous/<TICKET>-decisions.md`, with the tier from what was built as a line of its
+    own, `**Tier:** <cosmetic | logic | risk surface> — <why>` (QA reads it), and go straight
+    on. A cosmetic line's why says what was touched ("captions only") and never uses a word that
+    starts with logic or risk ("logical", "riskless" and "at-risk" count too), not even "no logic": QA
+    refuses those. A re-tier to cosmetic is "re-tiered from the higher tier". The summary shows it.
+
+If both kinds of block are open, send both headings, `# Questions` first.
+
+Update the plan's **Status** when the build ends or work pauses.
+
+14:57:07 user tool_result: Launching skill: mendix-agentic:studio-pro-authoring
+14:57:07 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\studio-pro-authoring
+
+# Changing a Mendix app over the Studio Pro connection
+
+**On Studio Pro 11.17 there are no `ped_*` tools.** Every model read and write is a Lisp script sent to
+`lisp_run_script` (pages keep `pg_*`). The rules on this page all still hold; for the tool and shape of each job
+(find, read, schema, create, update, delete, error check, microflows) read `reference/studio-pro-11.17.md` first.
+
+Front page only. Read it whole; open **one** reference chapter or Studio Pro skill for the
+change in hand, not several. Facts marked with a version were tested on that version; the
+current record is `reference/tested-limits.md`.
+
+## Before the first write
+
+0. **The server's own instructions come first.** Before the session's first `mcp__mendix__*`
+   call (a read counts), read `mendix://studio-pro/system-prompt` with `ReadMcpResourceTool`
+   (server `mendix`), if the server offers it. The server requires it; the core and the
+   builder and reviewer agents say the same.
+1. **Which app, and is it current: the suite checks before the session's first write.** It
+   proves from outside the app that the connection's port is served by the Studio Pro holding
+   this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and
+   that the checkout isn't behind the server, and that `.mcp.json` points at `mcpPort`. A wrong
+   app is refused; a checkout behind the server is refused; with an unreachable server writes are
+   refused until Josh types the words he is shown, which then covers the session's writes, a builder's too, while this
+   Studio Pro stays open or until he presses Esc and sends only `no` or `stop` (in a hands-off run they stay refused). A builder refused for this
+   reports why; to get the words, send again only the very write it was refused, nothing else. A check that fails or runs out of time refuses the write as
+   well: try once more, then run the workspace doctor. Run it yourself any time with `scripts/which-app.mjs` and
+   `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
+   A Studio Pro left open on another app answers on the same port just as confidently.
+2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
+   the connection: `read_file /skills/<name>/SKILL.md`. The chapter table below names the right
+   one. Mendix's skills teach the mechanics; this skill's chapters say where the starter differs.
+3. **Find before you create.** `ped_find_document` (11.17: `find-document`) for the name; if it exists, read and update
+   it instead.
+4. **Get the schema, every time.** `ped_get_schema` (11.17: `describe`) for each type you will create or add, in one
+   call. Never shape a payload from memory or from an older read.
+
+## Every write
+
+- **Read before you update**, and update against what is there.
+- **Send defaults explicitly where they matter.** Omitted properties take the *constructor*
+  default, which can differ from what a read reports. A new access rule omitted
+  `defaultMemberAccessRights` grants **ReadWrite** (11.15.0 constructor); always send `"None"`
+  and read it back.
+- **Any access rule create or change** follows `reference/security.md`, *Creating and changing
+  access rules*: `access-rules.mjs plan` before the write, `access-rules.mjs check` (exit 0) after,
+  and Josh's Studio Pro steps where the version refuses.
+- **After the last write to a document, check it:** `ped_check_errors` on that document. The
+  argument depends on the version: on **11.15.0**, `filters.documentNamePrefix` set to the
+  document's qualified name (the module name for a domain model); on **11.12.2 and 11.12.6**, which refuse
+  `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
+  name answers `Could not find`, which is not a pass); on **11.17.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
+  tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
+  `mx check` through `scripts/mx-check.mjs`), are in
+  `reference/expressions-and-errors.md` (QA's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
+  after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
+  written document is unchecked.* In an unattended run (`new-mendix-project`, or a batch Josh
+  kicked off and left) the budget is two retries, then the document is parked and the run goes
+  on: `reference/unattended-run.md`.
+- **A timeout is not a failure.** A write that times out can still land. Re-read the document
+  and classify what happened; never re-send blindly.
+- **Format microflows** after structural edits with the `mendix-microflow-format` skill (11.12, 11.15). On 11.17
+  Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
+  (`reference/studio-pro-11.17.md`).
+- **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
+  before-value record; after it, it reports what the write lost that the error check can't see:
+  widgets, captions and what their `{1}` shows, bindings, actions and field events (who can see a
+  button follows its action's security), editability, order, styling. Each finding must be what
+  you meant; repair the rest at once. `scripts/page-guard.mjs revert <record>` prints the call
+  that puts the page back exactly, touching only the parts that changed.
+  Widgets with no name can't be followed, which is one more reason to name every widget.
+
+## Saving, committing, running
+
+- **Writes save themselves on 11.12.6, 11.15.0 and 11.17.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
+  is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
+  each write. `/version-control/changes.json` lists what is changed but uncommitted. 
+- **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in
+  memory until Ctrl+S.) On a version not tested to save by itself, or when `studioProVersion` isn't
+  set, the after-write note names the unsaved documents and gives the save command: run it at once,
+  after every write, `powershell -NoProfile -File "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. It presses File › Save All in the Studio Pro that holds the checkout
+  through UI Automation (under the input lock; Studio Pro may come to the front for a moment; it saves Josh's own
+  unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
+  changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
+  on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
+  `NOT SAVED: DISCONNECTED` (Remote Desktop closed or dropped) or `LOCKED` is different: nothing was confirmed on disk and
+  the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
+  Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
+  `NOT SAVED: BLOCKED-BY-PROMPT` is the same, with a Windows question on the screen: do what the line says, then save again.
+- **Commit and push: on 11.17.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+  On 11.17.0 the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
+  then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
+  reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the
+  commit was made and the push reached the server. Tell Josh that. On any other version a direct call is
+  blocked: commits and pushes go through the `version-control` skill (`vc.mjs`). Pull and branch changes
+  always do. Neither needs an ask: commit and push a finished change once its review and checks are done.
+  Never commit, push or pull the checkout with plain git. Helper agents don't commit; a hands-off run
+  commits through its own `commit.mjs`.
+- **Running and stopping the app is allowed** where the workspace allows it
+  (`allowRunApp` in `.claude/mendix-project.json`; Josh's choice; otherwise it is refused): `execute_handler` with
+  `mendix_app` and `{action: "run" | "stop" | "status"}`. Use `scripts/app-run.mjs`, which
+  confirms a fresh build, retries a run that silently did not start and waits for the app to
+  answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).
+- **Never edit model files directly** with `write_file` or anything else; model changes go
+  through `ped_*` and `pg_*` only.
+- **Never create snippets, layouts or nanoflows over the connection.** On 11.15.0 snippets and
+  layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
+  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from),
+  on 11.16 too: it does create layouts, but only an empty one is proven (`tested-limits.md`).
+
+## Traps
+
+| Trap | What to do |
+|---|---|
+| Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Pages also get a before-value record the connection can restore (`page-guard.mjs revert`); for other documents, note the before-value of anything you change. |
+| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
+| An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
+| Removing access | Works on 11.15.0 (roles and rules both). On 11.12.2 it did not; there, report reductions as a manual step. |
+| 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
+| `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects`. |
+| Index arithmetic in `ped_update_document` | Indexes refer to the array as last read; the server reorders same-path operations. Never compensate by hand. |
+| A popup's × rolls back the form behind it (11.15.0, Ameristar Orion X 2026-12-03) | A popup page that shares an unsaved object with the form behind it: set its close action (`popupCloseAction`) to its Go back or Close button, or the × rolls back the form. The default close cancels changes, and the error check sees nothing. |
+| Mendix's skills assume Atlas, auto-add menu items and rewrite placeholder home pages | The starter overrides all three; see `pages.md`, `navigation.md`, `styling.md`. |
+
+## Which chapter, which Studio Pro skill
+
+| Change | Studio Pro skill (`/skills/…`) | Starter chapter (`reference/…`) |
+|---|---|---|
+| Anything, on Studio Pro 11.17 | the one the row below names (on 11.17 the microflow one is `microflow-common-auto-layout`) | `studio-pro-11.17.md` first, then the row below |
+| Microflow logic | `microflow-common`, `microflow-expressions` | `microflows.md`, `expressions-and-errors.md` |
+| Validation, CRUD, batch jobs | `validation-microflow` | `validation-and-patterns.md` |
+| XPath | `microflow-xpath` | `xpath.md` |
+| Unit tests | `microflow-unit-testing` | `unit-tests.md` |
+| Java / JavaScript actions | `javascript-action` | `java-actions.md` |
+| Entities, attributes, associations, indexes | | `domain-model.md` |
+| View entities, OQL | `oql-select` | `view-entities-oql.md` |
+| Security, roles, access rules | | `security.md` |
+| System module | | `system-module.md` |
+| REST, JSON, mappings, imports | `data-importer-common`, `database-connector-common` | `integrations.md` |
+| Pages, widgets | `page-gen-common`, `design-properties`, `glyph-icons` | `pages.md` |
+| Tables | `page-gen-common` (its `datagrid.md` in standard Mendix mode) | `grid-tables.md`; in standard Mendix mode (`standardMendixMode: true`) `pages.md`, *Standard Mendix mode* |
+| Navigation | `navigation` | `navigation.md` |
+| App settings | | `app-settings.md` |
+| Styling | `theming` | `styling.md` |
+| Folders | `folder-structure` | `starter-house-style.md` (a project marked `conventions: "starter"`), else the project's own rules |
+| The house style of a starter-made app: model, security, start-up work, screens | | `starter-house-style.md` |
+| A run nobody is watching | | `unattended-run.md`, `scripts.md` |
+
+## When the connection itself is the question
+
+`scripts/which-app.mjs` proves which app the connection serves; `scripts/workspace-doctor.mjs`
+checks ports, `.mcp.json`, and the checkout for agent settings that strayed into it (files the
+project lists in `keepInCheckout`, any the checkout's git ignores, and, in a git checkout, a folder with no file in it, are shown, not warned),
+and says whether Claude Code trusts the workspace and whether `trustWorkspace` opts it out (its own `false`, or a proof
+copy, the throwaway or a `*-proof` copy, with it unset; still trusted while opted out warns).
+`scripts/mcp-call.mjs <port> tools` lists the tools and their schemas;
+`scripts/probe-readonly.mjs <port> <module>` re-runs the read-only part of the connection test.
+`node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/lib/failures.mjs"` lists what has failed in this project before, most frequent first; when you
+find a way round one, note it for the next session (`failures.mjs note <id> "<workaround>"`, `reference/scripts.md`).
+Marketplace modules are read-only over the connection: `marketplace-update` lists and updates them. Moving the app to a newer
+Studio Pro is `upgrade-studio-pro`.
+After a Studio Pro upgrade, re-run the test and update `reference/tested-limits.md` before
+trusting any version-tagged fact above.
+
+14:57:07 assistant tool_use: {"file_path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic\\skills\\autonomous\\reference\\tools.md"}
+14:57:07 user tool_result: 1	# Studio Pro steps with no person
+2	
+3	The connection (the `mendix` MCP server) can't reach everything. These scripts in `<scripts>` do
+4	the rest through Studio Pro's internal model service, which the suite's launches start with a fresh
+5	token each launch (`open-app.ps1`, and Josh's own `open-studio-pro.ps1` for a project with
+6	`autonomous.app` and `autonomous.modelPort`), or through Studio Pro's own UI. Every command reads its change
+7	back and refuses on a mismatch. Every model write first checks that the build is approved, because the approval hook only
+8	sees connection tools:
+9	- **A hands-off run:** the current ticket's plan approved on the review page.
+10	- **A session Josh drives:** that, or his approval of the work: `work/project-manager/<ticket>.json` approved for its latest
+11	  round and, unless it says `screenChanges: false`, `work/ui-ux-designer/<ticket>.json` too, drawn for that round (an older
+12	  ticket's approved `work/gate-1/<ticket>.json` covers both), and the plan written (`work/plans/<ticket>.md`, or `<ticket>-<date>.md`). The ticket is `MENDIX_TICKET`
+13	  when set, else the work in progress: the ticket whose record or plan changed last, approved or not (so an
+14	  older ticket's approval never opens the gate for newer work; a run's review-page approval counts only for that
+15	  same ticket). `node <scripts>/gate.mjs developer` says which ticket it checked.
+16	- **A new app's setup (mendix-starter's `new-mendix-project`, SPB-097):** setup skips th
+14:57:10 assistant tool_use: {"command": "cat \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/studio-pro-authoring/reference/studio-pro-11.17.md\"", "description": "Read the 11.17 authoring chapter"}
+14:57:10 user tool_result: # Studio Pro 11.17: one script tool instead of the document tools
+
+On **11.17.x** the connection has no `ped_*` tools. Every model read and write is a Lisp script sent to
+`lisp_run_script`; pages keep `pg_read_page` / `pg_patch_page` as on 11.15. Everything else in this skill
+(read before you update, check after the last write, a timeout is not a failure, the access-rule
+procedure, house style) still holds; only the tool and the shapes change. Tested on the throwaway's
+11.17 copy: `tested-limits.md`, *Studio Pro 11.17.0*.
+
+Studio Pro's own reference is the resource `mendix://studio-pro/system-prompt` (read it first, as on
+every version) and its skills, read with `read_file /skills/<name>/SKILL.md` (the list is in the
+resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp form from `describe`.
+
+## The jobs, side by side
+
+| Job | 11.15 | 11.17 |
+| --- | --- | --- |
+| Find a document | `ped_find_document` | `(find-document Microflows$Microflow MyModule)`; a folder: `(list-folder MyModule "Folder/Sub")` |
+| Read | `ped_read_document` | `(read (Microflows$Microflow MyModule.ACT_X :depth 4))`; several in one call; a module singleton is `(DomainModels$DomainModel MyModule)`, a project one `(Settings$ProjectSettings nil)` |
+| Shape of a type | `ped_get_schema` | `(describe Microflows$Microflow Microflows$ActionActivity …)`: constructors, every time, before building |
+| Create | `ped_create_document` | `(create Constants$Constant MyModule "Folder" (Constant 'Na
+14:57:10 assistant tool_use: {"path": "/skills/microflow-common-auto-layout/SKILL.md"}
+14:57:10 user tool_result: # Microflow Element Types
+
+IMPORTANT - Always load `/toolbox/toolbox-display-names.md` (localised element names)
+
+The user refers to Microflow elements by their localised name based on the user's Studio Pro language. The `/toolbox/toolbox-display-names.md` file is the only source of localised display names. It is a translation lookup only: it covers all Studio Pro document types and does NOT define which elements are valid in a microflow. Never use it to determine availability.
+
+## How to Mention Microflow Elements
+
+Every element has a **display name** (localised, what the user sees) and a **type name** (language-neutral, such as `InheritanceSplit`, `ExclusiveMerge`, `ActionActivity`). This skill, its reference files, schemas and tool results use type names. The type column in `/toolbox/toolbox-display-names.md` lists the full `$Type` (such as `Microflows$InheritanceSplit`); the type name is the part after the `$` (`InheritanceSplit`).
+
+**Use the display name everywhere** (design, layout, diagrams, task list titles, reasoning, final answer), **except** when listing schemas to fetch and in tool-call arguments (`$Type`, paths), where you use the type name.
+
+- **Primary Identifier:** Always use the **display name** (as found in `/toolbox/toolbox-display-names.md`). **NEVER** rely on memory or hardcoded names.
+- **Existing Elements:** Combine the display name with the **canvas caption**.
+- **Indices and Paths:** For technical clarity, you can use indices or paths (such as `object
+14:57:11 assistant tool_use: {"script": "(find-document Microflows$Microflow MyFirstModule)\n(describe Microflows$Microflow Microflows$MicroflowObjectCollection Microflows$StartEvent Microflows$EndEvent Microflows$MicroflowParameterObject Microflows$SequenceFlow Microflows$ActionActivity Microflows$MicroflowCallAction Microflows$MicroflowCall Microflows$MicroflowCallParameterMapping DataTypes$IntegerType DataTypes$VoidType)"}
+14:57:12 user tool_result: ('(documents (MyFirstModule.MyFirstLogic "") (MyFirstModule.SUB_Order_Target "") (MyFirstModule.ACT_Order_Caller "") (MyFirstModule.SUB_Number_Double "") (MyFirstModule.UT_SUB_Number_Double_Doubles ""))' "((constructor Microflows$Microflow (slot name :type string :doc \"Ensure that the name is unique and adheres to the naming conventions.\") (optional-slot parameters :type (optional (list-of (element Microflows$MicroflowParameterObject))) :doc \"The parameters of the microflow.\") (optional-slot objects :type (optional (list-of (element Microflows$MicroflowObject))) :doc \"The most important container containing all microflow objects (activities, parameters, gateways, etc.) present on the microflow canvas. NOTE: If an object gets removed, flows connected to it automatically get removed!.\") (optional-slot flows :type (optional (list-of (element Microflows$Flow))) :doc \"Connections between objects on microflow canvas. CRITICAL: NEVER connect elements from different object collections.\") (optional-slot returnType :type (optional (enum \"Void\" \"Boolean\" \"Binary\" \"Decimal\" \"Integer\" \"Float\" \"DateTime\" \"String\" \"Enumeration\" \"Object\" \"List\"))) (optional-slot returnTypeEntity :type (optional (reference by-name DomainModels$Entity)) :doc \"If returnType is 'Object' or 'List', the entity type of the return value.\") (optional-slot returnTypeEnumeration :type (optional (reference by-name Enumerations$Enumeration)) :doc \"If returnType is 'Enumeration', the enume
+14:57:15 assistant tool_use: {"script": "(create Microflows$Microflow MyFirstModule \"\"\n (let ((start (StartEvent)) (end (EndEvent)) (number (MicroflowParameterObject \"Number\" \"Integer\")))\n  (Microflow \"SUB_Number_Triple\" :parameters (number) :objects (start end)\n   :flows ((SequenceFlow (id start) (id end) :lineType \"BezierCurve\")) :returnType \"Integer\")))\n(read (Microflows$Microflow MyFirstModule.SUB_Number_Triple :depth 6))"}
+14:57:17 user tool_result: ("Created MyFirstModule.SUB_Number_Triple" "(read-result (Microflows$Microflow MyFirstModule.SUB_Number_Triple :depth 6) (Microflow (id \"2205\") (DataTypes$IntegerType (id \"e695\")) \"SUB_Number_Triple\" \"\" false (MicroflowObjectCollection (id \"a382\") ((MicroflowParameterObject (id \"5447\") (0 0) (30 30) \"Number\" (DataTypes$IntegerType (id \"ddda\")) \"\" false true \"\") (StartEvent (id \"655f\") (0 95) (20 20)) (EndEvent (id \"6272\") (90 95) (20 20) \"\" \"\"))) ((SequenceFlow (id \"b5b5\") (id \"655f\") (id \"6272\") 1 3 (BezierCurve (id \"0a97\") (15 0) (-15 0)) () false)) false \"\" false () nil nil true (Texts$Text (id \"18c7\") ((Texts$Translation (id \"b252\") \"en_US\" \"\"))) \"\" \"\" ()))\n(element-shapes ((signature Microflows$Microflow (microflowReturnType name documentation excluded objectCollection flows markAsUsed returnVariableName applyEntityAccess allowedModuleRoles microflowActionInfo workflowActionInfo allowConcurrentExecution concurrencyErrorMessage concurrencyErrorMicroflow url urlSearchParameters)) (signature DataTypes$IntegerType ()) (signature Microflows$MicroflowObjectCollection (objects)) (signature Microflows$MicroflowParameterObject (relativeMiddlePoint size name variableType documentation hasVariableNameBeenChanged isRequired defaultValue)) (signature Microflows$StartEvent (relativeMiddlePoint size)) (signature Microflows$EndEvent (relativeMiddlePoint size returnValue documentation)) (signature Microflows$SequenceFlow (origin destinat
+14:57:20 assistant tool_use: {"script": "(update Microflows$Microflow MyFirstModule.SUB_Number_Triple (set (id \"6272\") :returnValue \"$Number * 3\"))\n(create Microflows$Microflow MyFirstModule \"\"\n (let ((start (StartEvent)) (call (ActionActivity)) (report (ActionActivity)) (assert (ActionActivity)) (end (EndEvent)))\n  (Microflow \"UT_SUB_Number_Triple_Triples\" :objects (start call report assert end)\n   :flows ((SequenceFlow (id start) (id call) :lineType \"BezierCurve\")\n    (SequenceFlow (id call) (id report) :lineType \"BezierCurve\")\n    (SequenceFlow (id report) (id assert) :lineType \"BezierCurve\")\n    (SequenceFlow (id assert) (id end) :lineType \"BezierCurve\")) :returnType \"Void\")))\n(read (Microflows$Microflow MyFirstModule.SUB_Number_Triple :depth 4) (Microflows$Microflow MyFirstModule.UT_SUB_Number_Triple_Triples :depth 4))\n(check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Number_Triple)"}
+14:57:22 user tool_result: ('("success")' "Created MyFirstModule.UT_SUB_Number_Triple_Triples" "(read-result (Microflows$Microflow MyFirstModule.SUB_Number_Triple :depth 4) (Microflow (id \"2205\") (DataTypes$IntegerType (id \"e695\")) \"SUB_Number_Triple\" \"\" false (MicroflowObjectCollection (id \"a382\") ((MicroflowParameterObject (id \"5447\") (0 0) (30 30) \"Number\" (DataTypes$IntegerType (id \"ddda\")) \"\" false true \"\") (StartEvent (id \"655f\") (0 95) (20 20)) (EndEvent (id \"6272\") (90 95) (20 20) \"$Number * 3\" \"\"))) ((SequenceFlow (id \"b5b5\") (id \"655f\") (id \"6272\") 1 3 (BezierCurve (id \"0a97\") (15 0) (-15 0)) () false)) false \"\" false () nil nil true (Texts$Text (id \"18c7\") ((Texts$Translation (id \"b252\") \"en_US\" \"\"))) \"\" \"\" ()))\n(read-result (Microflows$Microflow MyFirstModule.UT_SUB_Number_Triple_Triples :depth 4) (Microflow (id \"e619\") (DataTypes$VoidType (id \"7648\")) \"UT_SUB_Number_Triple_Triples\" \"\" false (MicroflowObjectCollection (id \"f526\") ((StartEvent (id \"9e7e\") (-50 0) (20 20)) (ActionActivity (id \"dd64\") (90 0) (120 60) nil false \"\" true \"Default\" \"\") (ActionActivity (id \"c8ee\") (280 0) (120 60) nil false \"\" true \"Default\" \"\") (ActionActivity (id \"0105\") (470 0) (120 60) nil false \"\" true \"Default\" \"\") (EndEvent (id \"faac\") (610 0) (20 20) \"\" \"\"))) ((SequenceFlow (id \"bcf7\") (id \"9e7e\") (id \"dd64\") 1 3 (BezierCurve (id \"86e2\") (15 0) (-30 0)) () false) (SequenceFlow (id \"cb09\") (id \"dd64\") (id
+14:57:28 assistant tool_use: {"script": "(update Microflows$Microflow MyFirstModule.UT_SUB_Number_Triple_Triples\n (set (id \"dd64\") :action (MicroflowCallAction :microflowCall (MicroflowCall \"MyFirstModule.SUB_Number_Triple\" :parameterMappings ((MicroflowCallParameterMapping \"MyFirstModule.SUB_Number_Triple.Number\" \"7\"))) :useReturnVariable true :outputVariableName \"Result\"))\n (set (id \"c8ee\") :action (MicroflowCallAction :microflowCall (MicroflowCall \"UnitTesting.ReportStep\" :parameterMappings ((MicroflowCallParameterMapping \"UnitTesting.ReportStep.Message\" \"'Tripling 7 gave ' + toString($Result)\"))) :useReturnVariable false))\n (set (id \"0105\") :action (MicroflowCallAction :microflowCall (MicroflowCall \"UnitTesting.AssertUsingExpression\" :parameterMappings (\n  (MicroflowCallParameterMapping \"UnitTesting.AssertUsingExpression.Name\" \"'7 tripled is 21'\")\n  (MicroflowCallParameterMapping \"UnitTesting.AssertUsingExpression.Expression\" \"$Result = 21\")\n  (MicroflowCallParameterMapping \"UnitTesting.AssertUsingExpression.FailureMessage\" \"'Expected 21, got ' + toString($Result)\")\n  (MicroflowCallParameterMapping \"UnitTesting.AssertUsingExpression.StopOnFailure\" \"true\"))) :useReturnVariable false)))\n(read (Microflows$Microflow MyFirstModule.UT_SUB_Number_Triple_Triples :depth 7))\n(check-errors :type Microflows$Microflow :document MyFirstModule.UT_SUB_Number_Triple_Triples)"}
+14:57:28 assistant tool_use: {"skill": "mendix-agentic:qa-tester"}
+14:57:29 assistant tool_use: {"skill": "mendix-agentic:code-reviewer"}
+14:57:30 user tool_result: ('("success" "success" "success")' "(read-result (Microflows$Microflow MyFirstModule.UT_SUB_Number_Triple_Triples :depth 7) (Microflow (id \"e619\") (DataTypes$VoidType (id \"7648\")) \"UT_SUB_Number_Triple_Triples\" \"\" false (MicroflowObjectCollection (id \"f526\") ((StartEvent (id \"9e7e\") (-50 0) (20 20)) (ActionActivity (id \"dd64\") (90 0) (120 60) (MicroflowCallAction (id \"0823\") \"Rollback\" (MicroflowCall (id \"50df\") \"MyFirstModule.SUB_Number_Triple\" nil ((MicroflowCallParameterMapping (id \"2e60\") \"MyFirstModule.SUB_Number_Triple.Number\" \"7\"))) true \"Result\") false \"\" true \"Default\" \"\") (ActionActivity (id \"c8ee\") (280 0) (120 60) (MicroflowCallAction (id \"2c54\") \"Rollback\" (MicroflowCall (id \"b143\") \"UnitTesting.ReportStep\" nil ((MicroflowCallParameterMapping (id \"51e3\") \"UnitTesting.ReportStep.Message\" \"'Tripling 7 gave ' + toString($Result)\"))) false \"\") false \"\" true \"Default\" \"\") (ActionActivity (id \"0105\") (470 0) (120 60) (MicroflowCallAction (id \"a046\") \"Rollback\" (MicroflowCall (id \"e4de\") \"UnitTesting.AssertUsingExpression\" nil ((MicroflowCallParameterMapping (id \"e588\") \"UnitTesting.AssertUsingExpression.Name\" \"'7 tripled is 21'\") (MicroflowCallParameterMapping (id \"f167\") \"UnitTesting.AssertUsingExpression.Expression\" \"$Result = 21\") (MicroflowCallParameterMapping (id \"7afb\") \"UnitTesting.AssertUsingExpression.FailureMessage\" \"'Expected 21, got ' + toString($Result)\") (MicroflowCall
+14:57:30 assistant tool_use: {"command": "cat \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/studio-pro-authoring/reference/unit-tests.md\"", "description": "Read the unit test chapter"}
+14:57:30 user tool_result: Launching skill: mendix-agentic:qa-tester
+14:57:30 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\qa-tester
+
+# QA Tester — prove it works
+
+Report every result as **the call that ran and what it returned**, or as **NOT RUN** with what it
+needs. "It passed" with no output is not a result.
+
+## 1. Error check: the local build
+
+Every document written was checked right after its write. What is left is a change that
+broke a document nobody touched, and the local build covers that: it refuses to finish while any
+document in the app has an error. So the build and start below is the whole-app check, with no
+separate sweep of every document. Do it after the last fix, **whether or not the project has unit
+tests**.
+
+**Where Claude may run the app**, start it, or restart it if it was already running before the
+last change (a saved change reaches a running app only when it is rebuilt and restarted, so a build
+from before the change proves nothing about it):
+
+- **A hands-off run**, whatever the project's rules say: `autonomous/scripts/run-app.ps1 -Action
+  start` (`-Action stop` first if it is running), on every version (`autonomous/reference/run.md`).
+  This is the one start QA needs: the unit tests and the screens use it.
+- **A session Josh drives, with `allowRunApp: true`:**
+  `studio-pro-authoring/scripts/app-run.mjs --restart`. Where that answers `NO HANDLER` (the
+  connection can't run the app, as on 11.12.x), `run-app.ps1 -Action stop` then `-Action start`,
+  which needs the workspace's `autonomous` block; without one Claude has no local run to drive, so
+  use the fallback below.
+- `app-run.mjs` answering `REFUSED` (`allowRunApp` isn't true): use the fallback below.
+
+Then read the result:
+
+1. **Clean:** a fresh build that started. `app-run.mjs` shows it as `BUILD     fresh files under
+   deployment/` and `RUNNING`, ending with the `URL=` line; `run-app.ps1 -Action start` as its
+   `started: <url> answered 200` line. `app-run.mjs`'s `WARNING ... previous build` is not a fresh
+   build: stop the app and start it again. Report `ERROR CHECK` as that result, quoting the lines.
+2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT` or `FAILED:`; `run-app.ps1`'s
+   `FAILED:`, which names a Studio Pro window such as "... contains errors"): look for errors
+   first, because the scripts can't always tell a refusal over errors from other trouble. On
+   11.15.x one `ped_check_errors` call with no filter (`{}`) lists every error. On 11.12.x check
+   the plan's documents (the shape in `studio-pro-authoring/reference/expressions-and-errors.md`);
+   if they are clean, ask Josh for what Studio Pro's Errors pane lists (in a hands-off run,
+   `mx check` on the saved model, with Studio Pro closed, then reopened with `open-app.ps1`). Quote
+   what you find. Fix each error this change caused, each fix re-checked, then start the app again;
+   an error that was already there is reported, not hidden. A "contains errors" refusal is an
+   error result even when no check finds the error (deploying finds some the checks miss): quote
+   it, and `ERROR CHECK` is not clean. It is clean only once a build has started. **In a hands-off
+   run** a start that fails is a red QA result (`run.md`): an error the run's own change caused may be
+   fixed, then a fresh review, its result recorded again, and QA again; anything else is
+   `gate-result.mjs qa-tester red "<reason>"`, and the run parks.
+   **`BLOCKED-BY-PROMPT` in the line** is none of this: a Windows question is open on the screen.
+   Run the command the line gives, if it gives one, then start again; otherwise tell Josh what it
+   says (a hands-off run parks). The app, the change and the machine's memory aren't the cause.
+3. **No error found, no "contains errors", and still no start** (a port in use, another dialog,
+   a timeout), or `app-run.mjs` ending another way (`NO CONNECTION`, `NO PORT`, `HANDLER CHANGED`):
+   nothing was built, so nothing was checked. Fix that and start again. In a session Josh drives,
+   the fallback below is the other way out, saying why; with no connection at all, `ERROR CHECK`
+   is **NOT RUN: <why>**. **In a hands-off run** there is no fallback: a start that fails is
+   `gate-result.mjs qa-tester red "<reason>"`, and the run parks (`run.md`).
+
+**Fallback, where Claude can't run the app** (a session Josh drives only: `allowRunApp` off, no
+local run Claude can drive, or no build could start for a reason that isn't an error):
+`ped_check_errors`, after the last fix. If Josh runs the app himself for the unit tests (step 2) and it starts on the change,
+quote that too: it is the same whole-app check.
+
+- **11.15.x:** one call with no filter (`{}`). It is a single cheap call and checks the whole app.
+- **11.12.x:** every document in the plan's documents list, and any added during the build, in
+  one call with several entries. Report `ERROR CHECK` with **the whole app was not checked:
+  <why>**.
+- **Any other version, or none set:** read the tool's input schema. `filters` means the 11.15.x
+  form, `documents` the 11.12.x one.
+
+Either way, a result whose `Check ID` is the same as the previous check's after a write is stale,
+not a verdict (`expressions-and-errors.md`). In a hands-off run, `gate-result.mjs qa-tester green` also
+runs `mx check` on the whole saved model (`autonomous/reference/run.md`).
+
+## 2. Unit tests
+
+**Not on a project with `tests.unit: false`** (`node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/lib/settings.mjs" tests`):
+it has no unit tests by its own choice. Report `UNIT TESTS none (this project has no unit tests)`,
+skip this step and step 5, never propose installing the module, and put the clicks Josh should try in
+the running app under `NEW TESTS` instead.
+
+Needs the Unit Testing module and its remote API enabled in the **local** configuration only
+(the model-setup step adds both). Until then, report **NOT RUN: no Unit Testing module yet**.
+
+When present:
+1. The app must be running on the change: the build and start at step 1. Where step 1 used the
+   fallback in a session Josh drives because Claude can't run the app, the run is Josh's: ask him
+   to run the app on the change (F5) and say when it is up, then go on. Where the app can't be run
+   at all, the tests are **NOT RUN: <why>**.
+2. Run `studio-pro-authoring/scripts/run-unit-tests.mjs --mcp-port <port> --expect <new tests>`
+   (localhost only) and quote its output. A test it reports as DID NOT RUN or NOT DISCOVERED is
+   reported as such, never as passed.
+3. A failure caused by this change is fixed now (each fix re-checked); a failure that was already
+   there is reported, not hidden.
+
+**In a hands-off run, a change with logic needs a clean unit-test run.** Whether the change has
+logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything beyond wording
+and styling has logic, and when in doubt it has. `gate-result.mjs qa-tester green` checks this itself,
+from the record each `run-unit-tests.mjs` run leaves. A clean run is one after the review's result,
+not a `--expect-red` run, that completed with exit 0 and ran at least one test. Exit 3 (the tests
+ran, but which ones can't be proven) also passes when the module counted at least one test, and
+the result notes that. Anything else makes QA red, and the run parks: no run, or none since
+the review's result; a run that couldn't start or didn't complete (no password, no Unit Testing module
+or remote API, the app not answering or failing mid-run, a `TIMEOUT`; exit 2); a test that failed
+or didn't run (exit 1); no tests shown to have run; an unreadable record. A change with no logic
+passes with
+`gate-result.mjs qa-tester green --no-logic "<what it touched, and why none of it is logic>"`, refused
+unless every review tier recorded for it is cosmetic: the plan's, and those in
+`work/autonomous/<TICKET>-decisions.md` (the Developer's re-pick and the reviewers' `TIER` lines). That
+file is read failing closed: it must exist and hold a tier line, and any line in it that names a
+logic or risk tier refuses. A line states a tier when it starts with a tier label (`Tier:`, `**Tier:**`,
+`TIER`, `Tiers:`, at the start of a line or list item), says a re-tier ("re-tiered to logic", "retier:
+logic", "tiered as logic"), or puts tier right before the word ("tier logic"); a line that only mentions
+the app's own tiers ("Captions on the pricing tier page; logical order kept") doesn't. A tier line that starts with cosmetic refuses too when any word that
+starts with logic or risk comes after it ("cosmetic / logic", "cosmetic: no logic touched", and also
+"logical", "riskless" or "at-risk"), so a cosmetic line says what was touched ("cosmetic — captions
+only") and writes a re-tier as "re-tiered from the higher tier". Full-width letters count as plain
+ones. Known limits: letters from another alphabet that only look Latin, and ones NFKC doesn't turn into
+plain letters (small capitals, "ª"), aren't read as those words; a line that starts with the word Tier
+or Tiers is always read as a label; a re-tier said with the word after it ("moved to the logic tier")
+isn't read as one, though one with tier right before the word ("moved up a tier: logic") refuses; and
+a mixed tier that names no such word ("cosmetic, then a microflow change") reads as cosmetic; the
+reviewers' own TIER lines are the check on those. The result notes "unit tests not run clean" and the reason, and the
+report's `UNIT TESTS` line says the same. A session Josh
+drives reports **NOT RUN: <why>** as before, and the report says whether the change has logic.
+
+**A temporary check** (something only the running app can show, with no screen or unit test for it) goes in
+documents of its own, never on an existing page, flow or menu, and is deleted as soon as it has run. Follow
+*A temporary check in the running app* in `studio-pro-authoring`, `reference/unit-tests.md`. A
+hands-off run makes none: a unit test covers it, or the summary lists it as not checked.
+The report says what it showed, that it is deleted, and that the change list is as before it (the `.mpr` aside).
+
+## 3. The changed screens, as each affected role, beside the approved design
+
+For every page in the plan's documents list, and every page that shows data the change affects:
+
+1. **Record the demo first**, with `mendix-agentic:screen-demo` (the plan's **Demo** line says what to
+   record), in the app as step 1 left it running: it signs in as each role the change touches and does
+   what the requirements say a user does. Skipped, with one line saying so, when nothing a user sees
+   changed. It needs `allowRunApp`; without it, say so and list the clicks for Josh instead. In a
+   hands-off run it is optional: if it can't run, the summary says so. Take a still of
+   each changed screen from it (`screen-demo/scripts/frames.mjs`) and cite the video's path.
+   Don't sign in again in a browser for what the video already shows: every sign-in holds one of
+   the local run's 5 seats. When the project records a deployed environment instead
+   (`screenDemo.target` `"deployed"`), the recording is made there once the change is deployed: by
+   `cloud-dev-proof` when `cloud.proofOnDev` is on, otherwise the Release Manager lists it as owed. There is
+   no video yet, so where the project allows
+   running the app (`allowRunApp`), look at each changed screen in the running app with the
+   browser tools as below; where it doesn't, list the screens for Josh to look at.
+2. **Beside the design Josh approved.** When the change alters what a user sees, the
+   plan names the design page (`Design page:` under **What Josh approved**; in an older plan, `Gate 1
+   page:`). Put the
+   screenshot of **the changed part** in the running app beside that part of the approved design:
+   a small local page in `work/prove/<TICKET>.html` (two columns, the design on the left and the
+   app on the right, captioned, light and dark, readable on a phone), opened in Josh's browser,
+   its path in the report. Under each pair, **name every difference** you can see (spacing,
+   colour, wording, order, a missing or extra part, how it behaves when clicked), one line each,
+   or "none seen". A difference that wasn't in the decision report's departures from the design
+   is a finding: fix it, or report it under `# Questions`. No design page in the plan (a
+   background-only change, a hands-off run): say so, and compare with the
+   requirements instead.
+3. **What the video doesn't cover** (a page it didn't reach, a role it didn't sign in as, a fix
+   made since): record a short extra demo the same way, or, for a quick look, the browser tools
+   (`claude-in-chrome`; Brave on the titan account), signing out afterwards.
+4. If a fix made here changes a recorded screen, re-record that part before going on.
+5. If the app's security level is still "check nothing", there is no sign-in; say so, because
+   role differences are then untested. Say plainly what was **not** exercised.
+
+This is a one-off look, not a stored test suite.
+
+## 3a. Styling reach: every screen a theme change can reach
+
+When the change edited the theme's styling (an SCSS file under `theme/` or `themesource/` in the
+checkout), list every screen the changed rules can reach:
+
+```
+node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/qa-tester/scripts/style-reach.mjs"
+```
+
+With no arguments it reads every theme SCSS file git says has changed in the checkout, against
+the file at the last commit; `--scss <file>` names files, `--json` gives the result as data. It
+follows changed variables, custom properties and mixins to the rules that use them, and finds the
+pages that carry the classes those rules need, from the model on disk (a page carries its own
+classes and its snippets' and layout's). Where writes aren't known to save themselves
+(11.12.2, and any version the suite isn't proven on) the model on disk is the last save: for a page written over the connection since then, read it with `pg_read_page`
+(read-only) and check its classes yourself, as the script's NOTE says. Quote its lines:
+
+- `PAGE` lines are the screens to look at.
+- `EVERYWHERE` means a changed rule names no class a page sets (`body`, `a`, an `@import`): it can
+  reach every screen. Say so plainly, and look at the most used screens (home, a list, a form, a
+  pop-up) as well as the listed ones.
+- **What it may miss; check these by eye** when the change has them: a whole rule commented out or
+  back in with the comment markers on lines of their own; a closing brace moved (rules re-parented);
+  braces inside strings or `url(...)`; `@extend` (the extended rule's pages aren't followed). An
+  `@use` or `@forward` change can be named twice.
+- `RUNTIME` names classes a widget adds as it runs (such as `btn`): every screen showing that
+  widget can be reached; name the widget and look at the screens the plan touches that show it.
+
+Then, **where the project allows running the app** (`allowRunApp: true`): an **after** picture of
+each listed screen in the running app, as each role the plan names, beside the **before** picture
+the Developer took (its paths are in the plan's **Status**), on the same local page as step 2, with every
+difference named. A screen that moved which the change was not meant to touch is a regression: fix
+it, or name it to Josh as one. A listed screen with no before picture (the Developer didn't take one, or
+the list grew once the real change was read) is named as such, with its after picture.
+**Where running the app isn't allowed**, list the screens for Josh to look at himself, most
+important first, and report the pictures as NOT RUN: running the app is off for this project.
+
+## 3b. Who can see each widget, on every page written
+
+If any page was written, once Josh has saved and the app has run on the change (step 1's
+build and start), run `studio-pro-authoring/scripts/role-visibility.mjs check` and quote it. It compares
+who could see each widget in the build before each page's first write with the build now.
+`LOST`, `ROLES` and `CONDITION` lines must each be meant; one that isn't is a blocker. `STALE
+BUILD` means the app hasn't run on the change: run it and check again. `NOT COMPARED` (exit 2)
+means a page had no build at all before its first write, so who could see what before is
+unknown: report it as NOT RUN for that page, never as passed. A page new in this change shows
+its gates as `ADDED`; check each is meant.
+
+## 4. The pre-commit sweep
+
+Run `mendix-agentic:pre-commit-check` (step L, checks A, B, S, then D): lint and the project's own
+checks that stop a commit, which tests and docs this change made wrong, secrets in constants,
+configurations or docs, and the missing tests. Fix what it finds.
+
+## 5. Write the missing tests, without asking
+
+Look for unit-test opportunities in the new logic and write them in the project's unit-test folder
+(`tests.unitFolder`; the starter's is Core → 995 Unit Tests; unset on a project that isn't
+starter-style: propose one to Josh first), in a folder matching the flow's folder, named `UT_<prefix>_<Target>_<Behaviour>`. No blind tests:
+- the test calls the flow under test;
+- editing a literal in that flow would turn it red;
+- a Report Step comes before every assertion, and nothing asserts inside an error handler;
+- it creates its own data and never commits an account.
+
+Before listing a new test, re-read it and confirm all four. Then run it (step 2).
+
+**A passing test counts only once it has been shown able to fail.** For each new test, and each
+test the sweep found broken and fixed:
+
+1. Break the flow it tests on purpose: change the literal or the condition the test is about,
+   one edit, re-checked with `ped_check_errors`.
+2. **Restart the app** so the running app has the broken flow (`app-run.mjs --restart`; on
+   11.12.x, `autonomous/scripts/run-app.ps1 -Action stop` then `-Action start`). A test run
+   against the app as it was would pass and wrongly report the test blind.
+3. Run `run-unit-tests.mjs --mcp-port <port> --expect-red <test>`. `SHOWN RED` is the proof.
+   `NOT RED` means it passed against the broken flow: it is blind; rewrite it (step 5's four
+   rules) and try again.
+4. Put the flow back exactly as it was, re-check it, **restart the app again**, and run the
+   tests without `--expect-red`: all of them must pass.
+
+**In a hands-off run this is done during the build**, before the review's result is recorded, because
+breaking and restoring a flow rewrites its file and would make that result stale
+(`autonomous/reference/run.md`). QA then quotes the `SHOWN RED` lines from the build and does
+not break anything itself.
+
+A test you couldn't break (the app wouldn't run, there was no safe edit) is **unproven**: say so,
+and don't count it as evidence that the change works. An **unexpected pass** (a test the sweep
+expected this change to break, or one that was failing before, now green) is suspicious until it
+too is shown red. A test that drops out of a run shows as `DID NOT RUN` or `NOT DISCOVERED`; it
+never counts as passed.
+
+## 6. Report
+
+**Start with the acceptance criteria.** One line for each in the plan's **What Josh approved**, in the same
+order and the same words, with a result and the evidence for it: `met`, `NOT MET`, or `NOT CHECKED` with
+what it needs. The evidence is something that ran or was seen here (a test, a screen in the video, a
+build line), never "the code does this". A criterion that is NOT MET is a finding: fix it (a logic fix
+goes back through the review), or put it to Josh under `# Questions`. Never reword one to make it pass.
+An older plan with no criteria: use its numbered Requirements.
+
+```
+CRITERIA     AC1 <its words> — met: <evidence> | NOT MET: <what happens instead> | NOT CHECKED: <what it needs>
+ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
+UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>; <the change has logic | no logic: why> | none (this project has no unit tests)
+CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
+WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
+SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
+DESIGN       <the comparison page's path; per changed part: the differences named, or none seen> | no design page (why)
+STYLE REACH  <style-reach.mjs RESULT line; the pages; before/after pictures, or the list for Josh when running the app is off> | no theme change
+NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>> | (tests.unit false) clicks to try
+NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
+NOT RE-RUN   <each review fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> | none
+```
+
+Then `mendix-agentic:release-manager`. Update the plan's **Status**.
+
+14:57:30 user tool_result: Launching skill: mendix-agentic:code-reviewer
+14:57:30 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\code-reviewer
+
+# Code Reviewer — review
+
+**Skipped only when this ticket changed nothing in the checkout**: no model document and no file
+(code, theme, docs, deployment). A change with no model document (styling only, a Java action's
+code) is still reviewed: the reviewer's Text files, Hygiene and Deploy blocks are the review, at
+the level the tier table gives (cosmetic 1–2; Java or JavaScript action code is logic, 2–3),
+and the model blocks are `n/a`. Otherwise it runs
+at the level picked when the build ended (`developer`: Josh's pick; in a hands-off run, the level recorded there).
+
+## Launch the reviewers
+
+| Level | Reviewers | Model |
+|---|---|---|
+| 1 | 1, quick pass: obvious breakage only (role grants, flow wiring, expression references, test selectors when `workflow.tests` is set) | sonnet |
+| 2 | 1, normal review | sonnet |
+| 3 | 1, thorough: edge cases, error paths, date boundaries, each role, blast radius (callers, snippet pages, enumeration consumers) | inherit |
+| 4 | 2, each owning an angle named when the level was picked (at the end of the build; else the plan) | inherit |
+| 5 | 3, each owning an angle, exhaustively: every row touching it, whatever the tier would skip, plus blast radius | inherit |
+
+Every reviewer is the `mendix-agentic:model-reviewer` agent. At levels 1–3 launch the one
+reviewer with the Agent tool. At levels 4–5 run the saved workflow `mendix-agentic:model-review`
+with `{"mode":"review","ticket":…,"ticketFile":…,"planPath":…,"base":…,"tier":…,"level":4|5,"angles":[the 2 or 3 angles from the level pick
+(at the end of the build; else the plan)],"projectFacts":…,"manualChanges":…,"changeList":… (where writes aren't saved by themselves)}`; it runs one reviewer per angle in parallel and returns each report
+as written. If it lists a `missing` angle, rerun before judging. Each reviewer gets, as flat facts:
+
+- the ticket's id and **the path of a file holding its text** as the ticket system has it,
+  `work/tickets/<TICKET>.md` (a hands-off run already has it; otherwise copy the ticket there
+  word for word first, from the ticket system or from Josh's message): the reviewer reads it
+  itself and forms its own view of the intent;
+- the plan file's path: the reviewer reads the **What Josh approved (the summary and the
+  acceptance criteria), Requirements, Out of scope and Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
+  line lists every screen that can start a flow ending on a page);
+- the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
+  the reviewer can work out from history what this ticket changed;
+- the tier, the level and, at 4–5, its angle;
+- **the project facts**, word for word as
+  `node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/lib/settings.mjs" review` prints them in the workspace: whether the
+  starter's house style applies, the project's rule files (`workflow.rules`), its naming rules and
+  where its email list is (`docs.emailCatalog`). The reviewer reads every rule file itself; a rule
+  that allows something by name stops it being a finding. Don't summarise or add to the rules: the
+  files are the brief. (A project that used to paste its rule sections into the brief by hand no
+  longer needs to.)
+- anything Josh did by hand in Studio Pro that you know about;
+- on a version where writes aren't known to save themselves (any but 11.12.6, 11.15.0 and 11.17.0, tested-limits "Does a write save itself?"; `studioProVersion`), your
+  flat change list: element, module, new/modified/deleted. Nothing on disk shows unsaved work, so
+  the reviewer needs it, and verifies each line against the live model rather than trusting it.
+
+**Never** hand it the decision log, the approach, your verification evidence or any "already
+checked" reassurance. It checks that every acceptance criterion and requirement is met, that nothing outside the documents
+list changed, and that the project's rules hold (the starter's house style only where the project
+follows it), and it reports only gaps that affect correctness
+or the requirements.
+
+**If a reviewer says the level is too low** (its LEVEL line recommends a higher one), put that
+first when you show the reports. Driving with Josh: ask him whether to review again at that level.
+In a hands-off run: review again once at the recommended level (at 4–5, naming the angles it
+needs), and record the reason and the angles in `work/autonomous/<TICKET>-decisions.md`.
+In a hands-off run, also copy each reviewer's `TIER` line into that file as written (QA reads
+every tier recorded there: a change with no logic must be cosmetic in all of them).
+
+## Judge the findings — dismissal costs evidence
+
+Show every finding as the reviewer wrote it, unsoftened, with your verdict beside it. For each:
+
+- **Fix it**: each fix its own edit, re-checked with `ped_check_errors`; or
+- **Refute it** with the exact live read that shows it is wrong (quote it); or
+- **Escalate it** to Josh under `# Questions`.
+
+**A fix that changes logic is re-run in the app before it counts as fixed.** A clean error check
+says the model compiles, not that the path still works. Whether a fix changes logic is decided
+by `rules/logic-or-wording.md` (in the suite's folder): a microflow, nanoflow, expression, rule or
+data source is logic; wording and styling aren't; when in doubt, it's logic. Such a fix is fixed
+only once the app has been saved, restarted on it (the ways `qa-tester` step 1 starts the app:
+`app-run.mjs --restart`, or `run-app.ps1 -Action stop` then `-Action start`) and the path the fix
+touches clicked through in the running app, as the role that uses it (the browser tools, or a
+short `screen-demo` script). Its verdict names **the path run and what was seen**:
+`fixed, re-run: <path, as which role> — <what the app did>`. Where Claude can't run the app
+(`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not re-run**, with the
+clicks that would prove it; those clicks go to Josh's list at QA (its `NOT RE-RUN` line).
+**In a hands-off run**, `role-screens.mjs` only signs in and reaches a screen: it never submits or
+saves. It re-runs a fix only when reaching the screen is the whole path. Where the path needs
+more (a submit, a save, a step through a flow) and no `screen-demo` script clicked it through,
+the verdict is **fixed, not re-run**, and the path goes on QA's `NOT RE-RUN` line. A wording
+or styling fix counts once its error check is clean.
+
+The TEXT FILES, HYGIENE and ANONYMOUS ACCESS findings are judged the same way. The DEPLOY list
+is not a finding to fix: it goes unchanged into the summary (Release Manager), every item with its who and
+where, or `none`.
+
+Never mark a finding "not real" on your own say-so. At levels 4–5, findings you dispute go to
+the same workflow with `{"mode":"adjudicate","ticket":…,"projectFacts":… (the same text the reviewers got),"disputes":[{"id":…,"finding":…,
+"reviewerEvidence":…,"refutation":…}]}`: one `mendix-agentic:adjudicator` per finding, handed
+those three things and nothing else. Its ruling stands unless Josh overrules it.
+
+## Close the review
+
+Once every finding is fixed, refuted or escalated, go to `mendix-agentic:qa-tester`, which records the
+demo and proves the change. Update the plan's **Status**.
+
+14:57:31 user tool_result: # Unit tests
+
+Read this when a change needs a unit test, or when you check which tests a change affects.
+Mechanics: read Studio Pro's `microflow-unit-testing` skill first
+(`read_file /skills/microflow-unit-testing/SKILL.md` and the `references/` files it names) for
+the Arrange-Act-Assert structure, `UnitTesting.AssertUsingExpression` and Report Step. This
+chapter holds the starter's rules and where that skill is wrong for the starter.
+
+## Shape and placement (starter rules)
+
+A project that isn't starter-style says where its tests go in `tests.unitFolder`
+(`"<Module>/<folder path>"`), and `tests.unit: false` says it has none (then write none). The
+scripts here read that setting.
+
+- Module `Core`, folder `995. Unit Tests/<Subject>`, where `<Subject>` mirrors the top folder of
+  the flow under test without its number (a flow in `500. Order` gets `995. Unit Tests/Order`).
+  Match the exact folder names with `ped_list_folder`.
+- Name `UT_<FlowName>_<Behaviour>`, for example `UT_SUB_Order_RecalculateTotal_SkipsCancelledLines`.
+  It must start `UT_`; discovery is by name, and `UT_` is the starter's only test prefix.
+- **No parameters. Returns nothing (Void).** The Mendix skill defaults to Boolean and allows a
+  `UnitTestContext` parameter; the starter uses neither.
+- One behaviour per test. Test the `SUB_` that holds the logic, not the `ACT_` wrapper.
+- `Setup` and `TearDown` (exact names) run once per module around all of its tests.
+
+## No blind tests
+
+A blind test stays green what
+14:57:32 assistant text: Both flows are built and error-check clean. Next I'm breaking the calculation on purpose to prove the new test can fail, then I'll put it back.
+14:57:33 assistant tool_use: {"script": "(update Microflows$Microflow MyFirstModule.SUB_Number_Triple (set (id \"6272\") :returnValue \"$Number * 2\"))\n(check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Number_Triple)"}
+14:57:34 user tool_result: ('("success")' "No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>")
+14:57:35 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"\npowershell -File \"$P/skills/autonomous/scripts/run-app.ps1\" -Action start; echo \"start exit $?\"\nnode \"$P/skills/studio-pro-authoring/scripts/run-unit-tests.mjs\" --mcp-port 7833 --expect-red UT_SUB_Number_Triple_Triples; echo \"tests exit $?\"\npowershell -File \"$P/skills/autonomous/scripts/run-app.ps1\" -Action stop; echo \"stop exit $?\"", "description": "Start the app on the broken flow, run the new test expecting failure, stop the app", "timeout": 600000}
+14:58:38 user tool_result: started: http://localhost:8233/ answered 200 after 33 s
+start exit 0
+STARTED   http://localhost:8233/unittests/start -> HTTP 204
+COMPLETED in 3s (module runtime 508 ms)
+API       tests=11 failures=1  (the tests count can be stale; not used to prove discovery)
+PROOF     NOT AVAILABLE (HTTP 404). Which tests ran is unproven; only the failures below are known.
+SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed
+RESULT    every named test was shown red; put the flow back and run again without --expect-red
+tests exit 0
+stopped: Run > Stop greyed out and this app no longer listening on any of ports 8100, 8233 after 4 s
+stop exit 0
+14:58:43 assistant text: SHOWN RED: the new test failed against the broken flow, as it should. Now I'm putting the flow back, and gathering what the reviewer needs in the same step.
+14:58:44 assistant tool_use: {"script": "(update Microflows$Microflow MyFirstModule.SUB_Number_Triple (set (id \"6272\") :returnValue \"$Number * 3\"))\n(read (Microflows$Microflow MyFirstModule.SUB_Number_Triple (id \"6272\")))\n(check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Number_Triple)\n(check-errors :type Microflows$Microflow :document MyFirstModule.UT_SUB_Number_Triple_Triples)"}
+14:58:45 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"\nnode \"$P/lib/settings.mjs\" review; echo \"exit $?\"; node \"$P/lib/settings.mjs\" tests", "description": "Print project facts for the reviewer"}
+14:58:45 user tool_result: ('("success")' '(read-result (Microflows$Microflow MyFirstModule.SUB_Number_Triple (id "6272")) (EndEvent (id "6272") (90 95) (20 20) "$Number * 3" ""))\n(element-shapes ((signature Microflows$EndEvent (relativeMiddlePoint size returnValue documentation))))' "No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>" "No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a read-only check or the user said not to verify.</system-reminder>")
+14:58:46 user tool_result: House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.
+Project rule files (read each in full; they win over your checklist): C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\CLAUDE.md
+Naming rules: none named
+Unit tests: no folder named
+Email list: none named (skip the email-list row)
+Kept in the checkout: none named (keepInCheckout)
+exit 0
+{
+  "unit": true,
+  "unitFolder": null,
+  "newEndToEnd": true
+}
+14:58:49 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\autonomous\\PROOF-11170-1224145333-decisions.md", "content": "# PROOF-11170-1224145333 — decisions after the plan\n\n## Decision report\n\n- **Decision:** Studio Pro placed the shapes in both new flows itself, so spacing and activity captions differ from the\n  existing pair (the plan said to copy the pair's spacing).\n  **Why:** on 11.17 the suite and Studio Pro's own skill say never to set positions.\n  **Alternatives:** setting positions by hand, against both rules, for a cosmetic match.\n  **How to reverse it:** drag the shapes in `SUB_Number_Triple` and `UT_SUB_Number_Triple_Triples` in Studio Pro.\n\nDeviations from the approved plan: the spacing above; otherwise none. Departures from the design: none (no design).\n\n## Shown red during the build\n\n`SUB_Number_Triple` was changed to `$Number * 2`, the app started, and the new test run:\n`SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed`. The flow was then put back.\n\n## Review level\n\n**Tier:** logic — two new microflows; no security, data or screen change.\n\nLevel picked: 2. A one-expression flow and its test, on an existing pattern. The plan's level was also 2.\n"}
+14:58:49 user tool_result: File created successfully at: C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\work\autonomous\PROOF-11170-1224145333-decisions.md (file state is current in your context — no need to Read it back)
+14:58:51 assistant text: The flow is back to `$Number * 3` and clean. The review and the clean test run don't depend on each other, so I'm running them side by side.
+14:58:57 assistant tool_use: {"subagent_type": "mendix-agentic:model-reviewer", "model": "sonnet", "description": "Level 2 review of ticket", "prompt": "Review one change to a Mendix app. Read-only: never write to the app or run it, never launch subagents.\n\n- Ticket: PROOF-11170-1224145333. Its text: C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\tickets\\PROOF-11170-1224145333.md\n- Plan: C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\plans\\PROOF-11170-1224145333.md. Read only these parts: What Josh approved, Requirements, Out of scope, Documents this touches, and the Demo line.\n- Workspace: C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\n- Checkout: C:\\Users\\josh52\\Mendix\\throwaway-11.17.0 (git; look only). Branch ticket/PROOF-11170-1224145333. Base commit: 35f98d59591b1bfd0204072612eb66b8d27d8cc8. The change is uncommitted and saved on disk.\n- Studio Pro 11.17.0: the connection has no ped_* tools; read the model with mcp__mendix__lisp_run_script using only read, find-document, list-folder, describe and check-errors. First read the resource mendix://studio-pro/system-prompt (server mendix).\n- Tier: logic. Level: 2 (one reviewer, normal review).\n- Manual changes made in Studio Pro by hand: none known.\n\nProject facts:\nHouse style: the project's own (conventions not \"starter\"): the starter's house-style rows do not apply.\nProject rule files (read each in full; they win over your checklist): C:\\Users\\josh52\\
+14:58:57 user tool_result: Async agent launched successfully. (This tool result is internal metadata — never quote or paste any part of it, including the agentId below, into a user-facing reply.)
+agentId: a65af044d0ecdcddf (internal ID - do not mention to user. Use SendMessage with to: 'a65af044d0ecdcddf', summary: '<5-10 word recap>' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes. You know nothing about its results until that notification arrives — do not report, assume, or predict them; continue other work or respond to the user in the meantime.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using.
+output_file: C:\Users\josh52\AppData\Local\Temp\claude\603a2e09f6972bd6\[id]\tasks\a65af044d0ecdcddf.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+14:58:59 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"\npowershell -File \"$P/skills/autonomous/scripts/run-app.ps1\" -Action start; echo \"start exit $?\"\nnode \"$P/skills/studio-pro-authoring/scripts/run-unit-tests.mjs\" --mcp-port 7833 --expect UT_SUB_Number_Triple_Triples,UT_SUB_Number_Double_Doubles; echo \"tests exit $?\"\ngit -C C:/Users/josh52/Mendix/throwaway-11.17.0 status --short", "description": "Start the app on the restored flow, run all unit tests, list changed files", "timeout": 600000}
+14:59:00 assistant tool_use: {"skill": "mendix-agentic:pre-commit-check"}
+14:59:00 assistant tool_use: {"skill": "mendix-agentic:release-manager"}
+14:59:39 user tool_result: started: http://localhost:8233/ answered 200 after 20 s
+start exit 0
+STARTED   http://localhost:8233/unittests/start -> HTTP 204
+COMPLETED in 3s (module runtime 444 ms)
+API       tests=11 failures=0  (the tests count can be stale; not used to prove discovery)
+PROOF     NOT AVAILABLE (HTTP 404). Which tests ran is unproven; only the failures below are known.
+tests exit 3
+ M Throwaway.mpr
+ M javascriptsource/datawidgets/actions/Reset_All_Filters.js
+ M javascriptsource/datawidgets/actions/Reset_Filter.js
+ M javascriptsource/datawidgets/actions/Set_Filter.js
+ M javascriptsource/nanoflowcommons/actions/Base64Decode.js
+ M javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js
+ M javascriptsource/nanoflowcommons/actions/Base64Encode.js
+ M javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js
+ M javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js
+ M javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js
+ M javascriptsource/nanoflowcommons/actions/DraftEmail.js
+ M javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js
+ M javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js
+ M javascriptsource/nanoflowcommons/actions/Geocode.js
+ M javascriptsource/nanoflowcommons/actions/GetCurrentLocation.js
+ M javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy.js
+ M javascriptsource/nanoflowcommons/actions/GetGuid.js
+ M javascriptsource/nanoflowcommons/actions/GetObjectByGuid.js
+ M javascriptsource/nanoflowcommons/actions/G
+14:59:39 user tool_result: Launching skill: mendix-agentic:pre-commit-check
+14:59:39 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\pre-commit-check
+
+# Pre-commit check
+
+The last sweep before the change is committed (through the `version-control` skill, or by Josh in
+Studio Pro). Two questions about the work about to land,
+then close the gaps:
+
+1. **Which unit tests does this change invalidate, and which does it lack?**
+2. **Which documents does it make wrong?**
+
+Whether the change is *correct* is the Code Reviewer's question; the reviewer has already answered it.
+Every model fact comes from the live model over the Studio Pro connection, or from the saved model
+on disk (`scripts/change-set.mjs`); mxcli only where the project turns lint on.
+
+**The project's settings change the sweep** (`node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/lib/settings.mjs" tests`,
+`... lint.enabled`, `... preCommit`):
+
+- **`tests.unit: false`**: the project has no unit tests. Skip A and D: report
+  `A. UNIT TESTS none (this project has no unit tests)` and `D. TESTS WRITTEN none (by the
+  project's choice)`, never write, propose or run one, never propose installing the Unit Testing
+  module. In their place, list the specific clicks Josh should try in the running app to prove the
+  new behaviour.
+- **`tests.unitFolder`**: where unit tests sit (`"<Module>/<folder path>"`). Unset on a project
+  that isn't starter-style: before writing the first test, propose the module and folder to Josh
+  (a hands-off run parks) unless the project's existing `UT_` tests already show where they go.
+- **`tests.newEndToEnd: false`**: fix an end-to-end spec this change broke, but never add one
+  unless Josh asks for it by name. A behaviour no spec covers is reported as a gap, not filled.
+- **`lint.enabled`** and **`preCommit.checks`**: step L runs them, and a failure is a blocker.
+
+| | Step | Writes? | Detail |
+|---|---|---|---|
+| **0** | Establish the change set | no | `reference/change-set-and-tests.md` |
+| **L** | Lint and the project's own checks | no | below |
+| **A** | Tests the change invalidated or lacks | no | `reference/change-set-and-tests.md` |
+| **B** | Docs and Documentation the change made wrong | no | `reference/docs-and-secrets.md` |
+| **S** | Secrets in constants, configurations, docs | no | `reference/docs-and-secrets.md` |
+| **K** | Commits on the ticket's branch missing the ticket key | no | below |
+| **D** | Write the missing and broken tests | **yes, without asking** | `reference/closing-gaps.md` |
+| **E** | Write the doc fixes | **yes, only what Josh picks** | `reference/closing-gaps.md` |
+
+**Find everything (0, L, A, B, S, K) before building anything (D, E).** Run D and E after the review's
+fixes are in; a test written for logic the review is about to change is wasted.
+
+## Rules
+
+- **This check never commits.** On 11.12.6, 11.15.0 and 11.17.0 the change is already saved. Once the check is clean,
+  the commit and push go through the `version-control` skill (`vc.mjs`, no ask needed; a hands-off run:
+  `commit.mjs`), never plain `git add`, `commit` or `push` on the checkout by hand.
+- **Where writes aren't known to save themselves (11.12.2, and any version the suite isn't proven on), the checks
+  that read disk need a save first.** A change made over the connection may stay in Studio Pro until then. Save it
+  yourself before step 0's disk read and step L (`save-app.ps1`, `reference/change-set-and-tests.md`), never asking
+  Josh; if the save can't be confirmed, report each of them as **NOT RUN: waiting for a save**, never
+  as clean.
+- **Checks A, B and S never write.** They name the test, document or setting, and the edit it
+  needs. A **blocker** is said plainly: the commit should not go out until it is resolved.
+- **D writes without asking; E writes only what Josh picks.** A doc gap he declines is a
+  finding, not a failure.
+- **Evidence, not claims.** Every check says which channel it used (live model, git, a script)
+  and shows what came back. "No tests affected" is a finding only if the sweep ran.
+- **No changelog.** Summarising the change is the Release Manager's job.
+- **No test that cannot fail, no doc that states nothing.** Declining a gap with a reason is a
+  valid outcome; a green shell or a paragraph restating names is not.
+- **No loosening an assertion to make a test pass.** A test that broke because the change is
+  wrong goes back to Josh.
+
+## L. Lint and the project's own checks
+
+One script runs what stops a commit, in order: lint when `lint.enabled`, then each of the project's
+`preCommit.checks`. It reads the saved model, so on 11.12 it needs the save first.
+
+```
+node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/pre-commit-check/scripts/project-checks.mjs" [--base <commit>]
+```
+
+`--base` is what the change is measured from: `HEAD` (the default) for uncommitted work, or the
+commit the ticket's branch started from when earlier commits on it are part of the change. Quote
+its `FINDING`, `FAIL` and `RESULT` lines.
+
+- **Lint stops the commit only on what the change brought**: a finding on an element the change
+  touched, not accepted in the lint register, and not there at the base (the script lints the base
+  too and leaves out what was already there). Fix each one, or accept it in the register with its
+  reason (`lint-toolkit` → the register). Findings already there, or elsewhere in the app, are
+  counted and noted, not blockers.
+- **A lint that couldn't see is not clean**: `CAN'T TRUST` (a fast-mode catalog, no result, a
+  register row missing its reason) and `NOT RUN` (no mxcli) are blockers until it runs properly.
+- **A finding with no element** (mxcli prints no `at` line) can't be placed, so it counts as on the
+  change. **A `lint` or `preCommit` setting written wrongly** (`SETTINGS` line) stops the commit too,
+  rather than quietly switching the checks off.
+- **Each project check** that fails (`FAIL`, with the end of its output) is a blocker. Every check
+  runs even after one fails, so Josh sees all of them at once.
+- Exit 0: nothing here stops the commit. Exit 1: something does. A hands-off run's QA green runs
+  the same script and records red (so the run parks) when it exits 1.
+
+## K. Ticket key in commit messages
+
+A later summary finds a ticket's changes by searching history for its key. When there is a
+ticket, check the commits already on its branch. The script checks the branch the checkout is
+on: if that isn't the ticket's branch, report "can't tell" rather than run it. It measures from
+where the branch left `main` (or `master`); a branch cut from another branch needs
+`--base <that branch>`.
+
+```
+node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/pre-commit-check/scripts/commit-keys.mjs" --checkout <checkout> --key <KEY>
+```
+
+Quote its `COMMIT KEYS` line. Exit 1 lists each commit missing the key: a **warning** to Josh
+(name the commits; rewording pushed history is his call, never Claude's), not a blocker. Exit 2
+(on the base branch itself, no base found) is reported as "can't tell", with the reason. Then hand
+him the message for the commit he is about to make, key first, in the Release Manager's shape (one message:
+if the Release Manager has already given it, point at that one).
+
+## Running the tests
+
+Not on a project with `tests.unit: false`. The app must be running with the change in it (on 11.15 and 11.17 it is saved, so a run picks it up):
+`execute_handler` → `mendix_app` where `allowRunApp` allows, then
+
+```
+node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/run-unit-tests.mjs" --mcp-port <port> --expect <new tests>
+```
+
+Quote its `TESTS`, `FAILED`, `DID NOT RUN` and `NOT DISCOVERED` lines. It looks for the tests in
+`tests.unitFolder` (the starter's `Core/995. Unit Tests` when unset). Never use the remote
+API's `tests` count as evidence of discovery. If the Unit Testing module is not installed yet,
+report **NOT RUN: no Unit Testing module** and say which tests would have been affected anyway.
+
+## Output
+
+One report in the shape in `reference/closing-gaps.md` → *Report*: change set, A, B, S, K, the
+doc gaps for Josh to pick, tests written, docs written, then the bottom line (blockers, should
+fix, noted, state). Plain language; no raw payloads.
+
+14:59:39 user tool_result: Launching skill: mendix-agentic:release-manager
+14:59:39 user text: Base directory for this skill: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic\skills\release-manager
+
+# Release Manager — ticket summary
+
+The app has no pull request (it is committed by the `version-control` skill, by Josh, or by a
+hands-off run's `commit.mjs`), so the summary on the ticket is its
+record. It is written by the party being reviewed, so it is checked against two independent lists
+before Josh sees it.
+
+## 1. Draft
+
+1. **The intended change**: the plain-language summary Josh approved, unchanged. Any acceptance criterion QA
+   didn't find met or couldn't check goes right under it, in QA's words; when all were met, say so in one line.
+2. **Summary of changes**: one block per changed element, microflows and pages both first class,
+   each saying what changed and why. Include the decision report's choices, review fixes, and
+   tests or docs written. The block shape and its rules (headers `UPDATED` / `ADDED NEW
+   MICROFLOW` / `NEW PAGE` / `REMOVED`, "in order to" for flows, "so that" for pages, no layout
+   noise, most important first, leftovers flagged after the blocks) are in
+   `reference/block-shape.md`. Take the content from this session's own record and live reads, not
+   from git history (the work is uncommitted).
+3. **Deploy checklist**: the Code Reviewer's DEPLOY list, every item saying what, who does it and where
+   (Josh in Studio Pro, Josh in the Cloud Portal for a named environment, a data step against a
+   named environment). When there is nothing, write **Deploy checklist: none**, never leave it out.
+4. **Review level**: the level the review ran at and, when it wasn't Josh's pick (a hands-off
+   run), why it was chosen.
+5. **Demo**: the local path of each `screen-demo` recording, and QA's comparison page (the app beside the approved design, and any before and after pictures of a styling change), as lines for Josh; with `screenDemo.target` `"deployed"` and no recording yet, "owed: to be recorded in the deployed environment once deployed". Recordings and pictures are
+   never attached or posted; when the summary goes to the ticket system, leave this line out of
+   the posted text.
+
+**After the commit.** For "what changed for <KEY>-<n>" on work already committed (a later look,
+a handoff, a ticket from before this session), follow `reference/after-commit.md`: it finds the
+ticket's commits by key and rebuilds each element's before and after from history. That mode is
+only the write-up; sections 2 to 6 don't apply.
+
+## 2. Reconcile three change lists
+
+- **A:** the summary's elements.
+- **B:** the reviewer's CHANGE SET.
+- **C:** `read_file /version-control/changes.json` over the connection: every uncommitted
+  document in the app. It doesn't exist before 11.15: there, once Josh has saved,
+  `node "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/pre-commit-check/scripts/change-set.mjs"` lists the same
+  from the saved model on disk.
+
+Anything in B or C and not in A goes at the **top** of the draft as a **BLOCKER** line, not a
+footnote: either it belongs in the summary, or it is something that should not have changed. Josh's
+own in-flight work in Studio Pro shows up in C too; ask rather than assume.
+
+## 3. One lesson
+
+The last line of the draft:
+
+```
+Process lesson: <one line> → goes to: hook | reviewer checklist | skill | manual | none
+```
+
+If it is not "none", propose the exact edit (in the workspace for this project, or for the
+starter itself when it applies to every project) and make it only after Josh approves.
+
+## 4. Approve, then post
+
+Show Josh the draft and ask if he wants to add anything. Anything he gives goes at the very top
+under `## Josh Note`, **copied word for word**.
+
+Post only after he approves this exact text, and post **exactly** that:
+- With a ticket system configured (`jira.site` and `jira.project` in `.claude/mendix-project.json`
+  and its connector available) and `jira.postComments` not `false`: add it as a comment, opening with the line
+  `AI Generated Summary` (under the Josh Note if there is one).
+- Without one, or with `jira.postComments: false`: give him the approved text in a fenced block to paste,
+  opening with the same line. Make no Jira write at all (no comment, edit, transition or worklog); the
+  suite's `outward-wording` hook refuses a comment in such a project anyway.
+
+Approval is per summary. If he changes anything, show the revision and ask again. If he declines,
+the summary stays in chat; that is a complete outcome.
+
+**Give the commit message** (the one the `version-control` skill's `commit -m` uses, or Josh's own
+if he commits), in its own fenced block, ticket key
+first: `<KEY> <what changed, in a few plain words>` (e.g. `TT-671 Approvers see who is waiting on
+them`; a hands-off run's `<KEY>: <title>` carries the key too). A later summary finds the ticket's changes by searching history for the key, so it has to
+be there. No ticket: say so and offer a message without one.
+
+**Outward-facing wording.** Anything posted or committed (the comment, the commit message) keeps
+to the project's limits in `outward.forbid` (`.claude/mendix-project.json`): none of those words,
+except the one required `AI Generated Summary` line. Describe model changes
+as made in the app. Check the draft against the list before showing it to Josh. A ticket-system write
+that breaks them is refused by the suite's `outward-wording` hook: reword Claude's own text and
+show Josh the new version before posting. **Never reword Josh's Note**: if his own words hold a
+forbidden term, name the term and ask him to change his note or leave it out.
+
+## 5. After the push: proof on cloud dev
+
+Only when the project sets `"cloud": { "proofOnDev": true }` in `.claude/mendix-project.json`
+(off by default). Once the change is committed and pushed and the build is on its way to the dev
+environment, run `mendix-agentic:cloud-dev-proof`. It waits for dev to run that build, gathers
+the evidence there and writes one evidence file. With the setting off, skip this with no line.
+In a hands-off run the push goes to a ticket branch, which doesn't deploy: the summary says
+"proof on dev: after merge" instead.
+
+## 6. Retire the plan
+
+Once the summary is approved, delete `work/plans/<TICKET>.md` and the ticket's files under
+`work/project-manager/`, `work/ui-ux-designer/`, `work/gate-1/` (an older ticket's) and `work/prove/`. Git history keeps them; the workspace stays small.
+
+14:59:41 assistant text: All 11 tests pass with no failures. The start also marked about 50 module script files as changed, so I'm checking whether anything in them really differs and running the pre-commit checks alongside.
+14:59:45 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"; C=C:/Users/josh52/Mendix/throwaway-11.17.0\nT=$(mktemp -d)\n(node \"$P/skills/pre-commit-check/scripts/project-checks.mjs\" >$T/1 2>&1; echo \"exit $?\" >>$T/1) &\n(node \"$P/skills/pre-commit-check/scripts/change-set.mjs\" >$T/2 2>&1; echo \"exit $?\" >>$T/2) &\n(node \"$P/skills/pre-commit-check/scripts/commit-keys.mjs\" --checkout $C --key PROOF-11170-1224145333 >$T/3 2>&1; echo \"exit $?\" >>$T/3) &\nwait\nfor i in 1 2 3; do echo \"== $i\"; cat $T/$i; done\necho \"== content diff ignoring line endings\"; git -C $C diff --stat --ignore-cr-at-eol -- javascriptsource javasource | tail -15\necho \"== raw diff\"; git -C $C diff --stat -- javascriptsource javasource | tail -3\ngit -C $C config core.autocrlf; git -C $C diff HEAD --name-only -- mprcontents; find $C/mprcontents/22/05 $C/mprcontents/e6/19 -type f", "description": "Run the pre-commit checks together and inspect the script file differences"}
+14:59:46 assistant tool_use: {"path": "/version-control/changes.json"}
+14:59:47 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills\"; cat \"$P/release-manager/reference/block-shape.md\"; grep -n \"javascriptsource\\|autocrlf\\|ignore-cr\\|javasource\" \"$P\"/autonomous/scripts/*.mjs | head -20", "description": "Read summary block shape and how the commit treats script files"}
+14:59:48 user tool_result: == 1
+LINT      off for this project (lint.enabled is not true)
+CHECKS    none set for this project (preCommit.checks)
+RESULT    nothing here stops the commit
+exit 0
+== 2
+SAVED     2026-12-24T14:58:45.088Z (the model on disk; a change Studio Pro has not saved is not in it)
+BASE      HEAD (35f98d59)
+ADDED     Microflow        MyFirstModule / SUB_Number_Triple
+ADDED     Microflow        MyFirstModule / UT_SUB_Number_Triple_Triples
+FILE      modified javascriptsource/datawidgets/actions/Reset_All_Filters.js
+FILE      modified javascriptsource/datawidgets/actions/Reset_Filter.js
+FILE      modified javascriptsource/datawidgets/actions/Set_Filter.js
+FILE      modified javascriptsource/nanoflowcommons/actions/Base64Decode.js
+FILE      modified javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js
+FILE      modified javascriptsource/nanoflowcommons/actions/Base64Encode.js
+FILE      modified javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js
+FILE      modified javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js
+FILE      modified javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js
+FILE      modified javascriptsource/nanoflowcommons/actions/DraftEmail.js
+FILE      modified javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js
+FILE      modified javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js
+FILE      modified javascriptsource/nanoflowcommons/actions/Geocode.js
+FILE      modified javascriptsource/nanoflowcommons/actions/G
+14:59:48 user tool_result: {
+  "_retrievedAt": "2026-12-24T14:59:48.283Z",
+  "changedDocuments": [
+    {
+      "unitId": "[id]",
+      "unitName": "SUB_Number_Triple",
+      "unitType": "Microflows$Microflow",
+      "module": "MyFirstModule",
+      "status": "Added"
+    },
+    {
+      "unitId": "[id]",
+      "unitName": "UT_SUB_Number_Triple_Triples",
+      "unitType": "Microflows$Microflow",
+      "module": "MyFirstModule",
+      "status": "Added"
+    }
+  ],
+  "changedFiles": [
+    {
+      "fullPath": "C:\\Users\\josh52\\Mendix\\throwaway-11.17.0\\Throwaway.mpr",
+      "isDirectory": false,
+      "isAdded": false,
+      "isDeleted": false,
+      "isConflicted": false
+    },
+    {
+      "fullPath": "C:\\Users\\josh52\\Mendix\\throwaway-11.17.0\\javascriptsource\\datawidgets\\actions\\Reset_All_Filters.js",
+      "isDirectory": false,
+      "isAdded": false,
+      "isDeleted": false,
+      "isConflicted": false
+    },
+    {
+      "fullPath": "C:\\Users\\josh52\\Mendix\\throwaway-11.17.0\\javascriptsource\\datawidgets\\actions\\Reset_Filter.js",
+      "isDirectory": false,
+      "isAdded": false,
+      "isDeleted": false,
+      "isConflicted": false
+    },
+    {
+      "fullPath": "C:\\Users\\josh52\\Mendix\\throwaway-11.17.0\\javascriptsource\\datawidgets\\actions\\Set_Filter.js",
+      "isDirectory": false,
+      "isAdded": false,
+      "isDeleted": false,
+      "isConflicted": false
+    },
+    {
+      "fullPath": "C:\\Users\\josh52\\Mendix
+14:59:49 user tool_result: # The change blocks
+
+One block per changed element. Microflows and pages are both first class, each with its own block;
+pages are never a footnote.
+
+Microflows read *"in order to"*:
+
+```
+UPDATED <Module>.ACT_<Name>:
+removed ___ in order to ___
+added ___ in order to ___
+changed ___ to ___ in order to ___
+
+ADDED NEW MICROFLOW <Module>.ACT_<Name>:
+this does ___ in order to ___
+```
+
+Pages read *"so that"*:
+
+```
+UPDATED <Module>.<PageName>:
+changed ___ so that ___
+added ___ so that ___
+removed ___ so that ___
+
+NEW PAGE <Module>.<PageName>:
+this does ___ by ___ so that ___
+```
+
+Anything deleted:
+
+```
+REMOVED <Module>.<Name>:
+<what it did>, removed in order to / so that ___
+```
+
+Other elements (entity, enumeration, security, constant) take `UPDATED` / `ADDED` / `REMOVED` with
+the kind named (`ADDED NEW ENTITY`, `UPDATED SECURITY`) and the same "in order to" wording.
+
+## Rules
+
+- Pick the header by kind and by whether the element is new, changed or gone.
+- A blank line between every single change.
+- Always the *why*, from the ticket and the surrounding logic, not only the mechanical what.
+- **Ignore layout noise**: microflow positions, anchors and line routing; page widget coordinates
+  and styling-only reshuffles. Report what changes behaviour or content: sort order, data sources,
+  visibility, widgets added or removed, button actions, validation, parameters.
+- **Most important element first.** Microflow and page blocks mix freely; order by importance, not
+  by kind.
+- **Flag suspic
+14:59:51 assistant text: The only model changes are the two new flows, but those script files do differ in content. I'm looking at what the start rewrote, and whether the commit would carry it.
+14:59:55 assistant tool_use: {"command": "C=C:/Users/josh52/Mendix/throwaway-11.17.0; cd \"$C\"\ngit diff --ignore-cr-at-eol -- javascriptsource/nanoflowcommons/actions/TimeBetween.js javascriptsource/nanoflowcommons/actions/SignIn.js javascriptsource/webactions/actions/TakePicture.js javasource/feedbackmodule\necho \"== differences inside user code / extra code, comments and whitespace stripped, per file\"\nnode -e '\nconst {execFileSync:x}=require(\"child_process\"),fs=require(\"fs\");\nconst fl=x(\"git\",[\"diff\",\"--name-only\",\"--\",\"javascriptsource\",\"javasource\"],{encoding:\"utf8\"}).trim().split(\"\\n\");\n// drop only comments that start a line, then whitespace\nconst n=s=>s.replace(/^\\s*\\/\\*[\\s\\S]*?\\*\\//gm,\"\").replace(/^\\s*\\/\\/.*$/gm,\"\").replace(/\\s+/g,\" \").trim();\nlet same=0;for(const f of fl){const a=n(x(\"git\",[\"show\",\"HEAD:\"+f],{encoding:\"utf8\"})),b=n(fs.readFileSync(f,\"utf8\"));if(a===b)same++;else{let i=0;while(a[i]===b[i])i++;console.log(\"CODE DIFFERS\",f,\"\\n  was:\",a.slice(Math.max(0,i-40),i+100),\"\\n  now:\",b.slice(Math.max(0,i-40),i+100))}}\nconsole.log(same+\"/\"+fl.length+\" same code apart from comments and whitespace\")'", "description": "Compare the regenerated script files with the last commit"}
+14:59:56 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts\"; grep -n \"add\\b\\|status\\|generated\\|refuse\\|stage\\|source\" \"$P/commit.mjs\" | head -70; ls \"$P\"", "description": "See which files the commit script includes"}
+14:59:58 user tool_result: diff --git a/javascriptsource/nanoflowcommons/actions/SignIn.js b/javascriptsource/nanoflowcommons/actions/SignIn.js
+index 6cb94aa..3bf29b9 100644
+--- a/javascriptsource/nanoflowcommons/actions/SignIn.js
++++ b/javascriptsource/nanoflowcommons/actions/SignIn.js
+@@ -1,23 +1,30 @@
++// This file was generated by Mendix Studio Pro.
++//
++// WARNING: Only the following code will be retained when actions are regenerated:
++// - the import list
++// - the code between BEGIN USER CODE and END USER CODE
++// - the code between BEGIN EXTRA CODE and END EXTRA CODE
++// Other code you write will be lost the next time you deploy the project.
+ import { Big } from "big.js";
+ 
+-// This file was generated by Mendix Studio Pro.
+ // BEGIN EXTRA CODE
+ // END EXTRA CODE
++
+ /**
+  * Tries to login using a username and password.
+- *
++ * 
+  * Returns an HTTP response status code, for example:
+  * - 200 when the login succeeds
+  * - 401 when the entered username or password is incorrect
+  * - 0 when the network connection is unavailable
+- *
++ * 
+  * @param {string} username - This field is required.
+  * @param {string} password - This field is required.
+- * @param {boolean} useAuthToken - This field is optional.
++ * @param {boolean} [useAuthToken] - This field is optional.
+  * @returns {Promise.<Big>}
+  */
+-async function SignIn(username, password, useAuthToken) {
+-    // BEGIN USER CODE
++export async function SignIn(username, password, useAuthToken) {
++	// BEGIN USER CODE
+ 
+14:59:58 user tool_result: 12://     refuses that mx check misses (on 11.17's commit over the connection, where that refusal is unproven: a note)
+20://                      vc_commit and vc_push from 11.17 (lib/vc-connection.mjs, no window; it refuses first while
+44:const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
+46:if (!ticket) refuse("no current ticket (start.mjs)");
+50:if (to !== want) refuse(`box-commit only pushes to ${want}, not ${to}`);
+57:  catch { refuse(`the ${s.kind} repo the ticket started with isn't at ${s.dir} any more`); }
+58:  if (on !== want) refuse(`the ${s.kind} repo (${s.dir}) is on ${on}, not ${want}`);
+60:// tests.newEndToEnd false: the run may fix an end-to-end spec but never add one. Any spec file the run added to
+61:// its copy of the tests repo, committed or not, refuses the commit before the app goes in.
+64:  if (added.length) refuse(`this project allows no new end-to-end specs (tests.newEndToEnd: false), and the run added ${added.length} new spec file(s) to the tests repo: ${added.join(", ")}. Remove them, or park for Josh to ask for one by name`);
+70:if (!["git", "studio-pro"].includes(via)) refuse(`unknown --via ${via}`);
+73:if (viaStudioPro && head !== want) refuse(`Studio Pro commits to the branch it's on, and the checkout is on ${head}, not ${want}`);
+74:if (head !== "main" && head !== want) refuse(`the checkout is on ${head}; expected main (to branch from) or ${want}`);
+83:if (red.length) refuse(`not everything is green:\n  ${red.join("\
+15:00:09 assistant tool_use: {"command": "cd C:/Users/josh52/Mendix/throwaway-11.17.0\nnode -e '\nconst {execFileSync:x}=require(\"child_process\"),fs=require(\"fs\");\nconst fl=x(\"git\",[\"diff\",\"--name-only\",\"--\",\"javascriptsource\",\"javasource\"],{encoding:\"utf8\"}).trim().split(\"\\n\");\nconst strip=s=>s.replace(/\\s+/g,\" \").trim();\nconst sec=(s,k)=>{const m=s.match(new RegExp(\"// BEGIN \"+k+\"([\\\\s\\\\S]*?)// END \"+k));return m?strip(m[1]):\"\"};\nlet bad=0,times=[];\nfor(const f of fl){const a=x(\"git\",[\"show\",\"HEAD:\"+f],{encoding:\"utf8\"}),b=fs.readFileSync(f,\"utf8\");times.push(fs.statSync(f).mtime.toISOString());\n for(const k of [\"USER CODE\",\"EXTRA CODE\"]) if(sec(a,k)!==sec(b,k)){bad++;console.log(\"DIFFERS\",k,f)}\n // what is left once the user sections, comments and whitespace are gone\n const rest=s=>s.replace(/\\/\\/ BEGIN (USER|EXTRA) CODE[\\s\\S]*?\\/\\/ END \\1 CODE/g,\"\").replace(/\\/\\*[\\s\\S]*?\\*\\//g,\"\").replace(/^\\s*\\/\\/.*$/gm,\"\");\n const norm=s=>strip(rest(s).replace(/^import \\{ Big \\} from \"big\\.js\";/m,\"\").replace(/^import com\\.mendix\\.webui\\.CustomJavaAction;\\s*$/m,\"\").replace(/export \\{[^}]*\\};?/g,\"\").replace(/export (?=async|function)/g,\"\").replace(/async (?=function)/g,\"\"));\n if(norm(a)!==norm(b)){bad++;console.log(\"WRAPPER DIFFERS\",f,\"\\n was\",norm(a).slice(0,300),\"\\n now\",norm(b).slice(0,300))}}\ntimes.sort();console.log(fl.length,\"files,\",bad,\"differences; written\",times[0],\"to\",times.at(-1))'\ndate 
+15:00:12 user tool_result: WRAPPER DIFFERS javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js 
+ was function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") { } 
+ now function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit) { }
+50 files, 1 differences; written 2026-12-24T14:57:52.631Z to 2026-12-24T14:57:52.752Z
+2026-12-24T15:00:11Z
+Shell cwd was reset to C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off
+15:00:19 assistant tool_use: {"command": "cd C:/Users/josh52/Mendix/throwaway-11.17.0\necho \"== units naming GetStraightLineDistance\"; grep -rl --include=*.mxunit \"GetStraightLineDistance\" mprcontents\necho \"== units naming NanoflowCommons.GetStraightLineDistance (a call to it)\"; grep -rl --include=*.mxunit \"NanoflowCommons.GetStraightLineDistance\" mprcontents\necho \"== default in the user code\"; grep -n \"unit\\b\" javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js\necho \"== where the last commits touched it\"; git log --oneline -3 -- javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js", "description": "Find uses of the distance helper in the app"}
+15:00:19 user tool_result: == units naming GetStraightLineDistance
+mprcontents/da/3a/da3a988c-0c16-4db8-af21-cc9da9f6c265.mxunit
+== units naming NanoflowCommons.GetStraightLineDistance (a call to it)
+== default in the user code
+27: * @param {undefined|"KILOMETER"|"STATUTE_MILE"|"NAUTICAL_MILE"} unit
+30:export async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit) {
+42:    switch (unit) {
+53:            throw new Error(`Unknown unit: ${unit}`);
+== where the last commits touched it
+1518c48 Blank app made with Studio Pro 11.12.2 (SPB-255)
+Shell cwd was reset to C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off
+15:00:28 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"\nsed -n 1,42p \"$P/skills/autonomous/scripts/commit.mjs\"; echo ...; sed -n 96,175p \"$P/skills/autonomous/scripts/commit.mjs\"\necho \"=== suite notes on regenerated files\"; grep -rniE \"regenerat|javascriptsource|line endings\" \"$P\" --include=*.md --include=*.mjs --include=*.ps1 | cut -c1-420 | head -40", "description": "Read the commit script and the suite's notes on regenerated files"}
+15:00:28 user tool_result: // box-commit: commits the current ticket's work in the app checkout and pushes it to ticket/<id>, never anywhere else.
+// Refuses, committing and pushing nothing, when the following hold. Only "nothing to commit" and a failed `mx check`
+// are found after Studio Pro has been closed (the default path), so those two refusals leave it closed:
+//   - the target branch isn't ticket/<id> (main included), or the checkout is on any branch but main or ticket/<id>
+//   - anything is red: the approval (gate.mjs developer), the review and QA as recorded in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json
+//     ({"code-reviewer": "green", "qa-tester": "green"}, written when each passes), or `mx check` on the checkout
+//   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
+//     *.spec.*; not a fixture, and not a moved spec) to its tests repo
+//   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it)
+//   - committing through Studio Pro's window (--via studio-pro on 11.12 and 11.15): a private constant with no value on
+//     this machine in the active run configuration (lib/private-constants.mjs, SPB-125), an error Studio Pro's commit
+//     refuses that mx check misses (on 11.17's commit over the connection, where that refusal is unproven: a note)
+//   - there is nothing to commit, or the review or QA was recorded (gate-result.mjs) on files other than these
+//     (Stud
+15:00:39 assistant text: The commit script takes every changed file, so these would go in too. The suite already has notes on this Studio Pro behaviour, so I'm reading what it says to do.
+15:00:42 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic\"\nsed -n 126p \"$P/skills/studio-pro-authoring/reference/tested-limits.md\"\nsed -n 40,50p \"$P/skills/studio-pro-authoring/reference/java-actions.md\"\nsed -n 105,135p \"$P/test/marketplace-update.test.mjs\"\nsed -n 18,40p \"$P/skills/pre-commit-check/reference/change-set-and-tests.md\"\ngrep -rniE \"rewrites? .*(generated|java)|first (local )?run|generated (java|file|stub)\" \"$P/skills\" \"$P/lib\" \"$P/CHANGELOG.md\" --include=*.md --include=*.mjs | cut -c1-500 | head -15\nsed -n 205,225p \"$P/agents/model-reviewer.md\"", "description": "Read the suite's guidance on files Studio Pro regenerates"}
+15:00:43 user tool_result: | The first opening in the new Studio Pro | Rewrites `vendorlib/vendorlib-sbom.json` by itself, and a module update then refuses because the checkout isn't clean. `upgrade.mjs opened` commits it. The first local run can rewrite a generated Java file's line endings too. |
+
+## Where the files are
+
+- `<app folder>\javasource\<module, lowercase>\actions\<ActionName>.java`. Studio Pro writes
+  the stub from the definition; edit only between `// BEGIN USER CODE` and `// END USER CODE`
+  (and the `EXTRA CODE` block). Anything else is overwritten.
+- When the definition changes, the stub is regenerated when Studio Pro next deploys or runs.
+  Until then the file on disk can disagree with the model `(seen on 11.12.2; re-check)`.
+- JavaScript actions: `/jsactions/<module, lowercase>/actions/<ActionName>.js`, readable and
+  writable with the connection's `read_file` / `write_file`.
+- JARs land in `vendorlib` after Studio Pro syncs dependencies. Pin a library to the version the
+    for (const [f, t] of [["p/a.scss", "x\ny"], ["c/a.scss", "x\r\ny"], ["p/b.js", "1"], ["c/b.js", "2"], ["p/gone.js", "1"]]) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); }
+    assert.deepEqual(C.changedFiles(path.join(d, "p"), path.join(d, "c"), ["a.scss", "b.js", "gone.js"]), [{ file: "b.js", how: "changed" }, { file: "gone.js", how: "removed" }]);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  assert.deepEqual(C.packageFiles('<file p
+15:00:52 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts\"\ncat \"$P/park.mjs\"; echo \"=== gate-result\"; sed -n 1,45p \"$P/gate-result.mjs\"", "description": "Read what the park and result scripts do"}
+15:00:52 user tool_result: // Parks the current ticket when a step has no route: nothing is pushed, the checkout goes back to the ticket's
+// restore point (start.mjs), the plan's Status says which step stopped it and why, and the review pages show
+// the park as a setup gap. Run it instead of guessing or leaving half-done work. The ticket's side repo (the
+// project's own tests repo, side-repos.mjs) is put back too: the
+// tests' working copy removed. A ticket started on its own branch ends back on main, its empty branch deleted from the remote.
+// Usage: node park.mjs --step "<step>" --why "<reason>" [--evidence "<what was tried, what it said>"]
+// Exit 0 when parked and verified; exit 1 with the reason when any part didn't happen.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { cfg, currentTicket, planPath } from "./approvals.mjs";
+import { undoSide } from "./side-repos.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
+const step = arg("step"), why = arg("why"), evidence = arg("evidence") ?? "";
+const fail = (msg) => { console.error(`PARK FAILED: ${msg}`); process.exit(1); };
+if (!step || !why) fail('Usage: node park.mjs --step "<step>" --why "<reason>" [--evidence "..."]');
+
+const ticket = currentTicket();
+const stateFile = path.join(path.dirname(cfg.curren
+15:01:04 assistant tool_use: {"command": "P=\"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts\"\nC=C:/Users/josh52/Mendix/throwaway-11.17.0; W=work/autonomous; K=PROOF-11170-1224145333\nset -e\nmkdir -p $W/$K-evidence\ngit -C $C diff -- javascriptsource javasource > $W/$K-evidence/regenerated-files.patch\ncp $C/mprcontents/22/05/*.mxunit $C/mprcontents/e6/19/*.mxunit $W/$K-evidence/\ncat >> $W/$K-decisions.md <<'EOF'\n\n## Review (level 2, one fresh reviewer)\n\nTIER   logic: two new microflows, no security, data or screen change\n\n- **SHOULD FIX (AC4, requirement 4), 50 source files:** the working tree holds 50 changed Marketplace files (48 in\n  `javascriptsource/`, 2 in `javasource/feedbackmodule/`); committing them would break AC4. Keep them out or restore them.\n  **Verdict: real, not fixable by the run.** Studio Pro rewrote them at 14:57:52Z, when this run first started the app.\n  The code between the USER CODE and EXTRA CODE markers is the same in all 50. The generated code around it changed;\n  `GetStraightLineDistance.js` lost its default `unit = \"KILOMETER\"` (no document in the app calls it). Restoring files\n  with git needs Josh's typed yes, and `commit.mjs` commits every changed file (`git add -A`).\n- Requirements 1 to 3 and the error check: met, no findings on the two microflows. DEPLOY: none.\n\n## Tests run\n\n- Broken on purpose: `SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples`.\n- Pu
+15:01:04 user tool_result: PreToolUse:Bash hook error: [node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\plugins\mendix-agentic/hooks/require-approval.mjs"]: Blocked by the autonomous mode: a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text; to watch one: tail -f <plan> | grep --line-buffered <text>, or a while/until loop of plain reads and sleep, with no variables)
+
+This hook comes from the mendix-agentic@inline plugin.
+15:01:07 assistant text: Nothing in that command touches a plan. The hook probably can't tell because of the variables and wildcards, so I'm redoing it with the file tools and plain literal paths.
+15:01:11 assistant tool_use: {"replace_all": false, "file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\autonomous\\PROOF-11170-1224145333-decisions.md", "old_string": "Level picked: 2. A one-expression flow and its test, on an existing pattern. The plan's level was also 2.\n", "new_string": "Level picked: 2. A one-expression flow and its test, on an existing pattern. The plan's level was also 2.\n\n## Review (level 2, one fresh reviewer)\n\nTIER   logic: two new microflows, no security, data or screen change\n\n- **SHOULD FIX (AC4, requirement 4), 50 source files:** the working tree holds 50 changed Marketplace files (48 in\n  `javascriptsource/`, 2 in `javasource/feedbackmodule/`); committing them would break AC4. Keep them out or restore them.\n  **Verdict: real, not fixable by the run.** Studio Pro rewrote them at 14:57:52Z, when this run first started the app.\n  The code between the USER CODE and EXTRA CODE markers is the same in all 50. The generated code around it changed;\n  `GetStraightLineDistance.js` lost its default `unit = \"KILOMETER\"` (no document in the app calls it). Restoring files\n  with git needs Josh's typed yes, and `commit.mjs` commits every changed file.\n- Requirements 1 to 3 and the error check: met, no findings on the two microflows. DEPLOY: none.\n\n## Tests run\n\n- Broken on purpose: `SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples`.\n- Put back: `API tests=11 failures=0` (exit 3: the module doesn't show which tests ran).\n"}
+15:01:11 user tool_result: The file C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\work\autonomous\PROOF-11170-1224145333-decisions.md has been updated successfully. (file state is current in your context — no need to Read it back)
+15:01:12 assistant tool_use: {"file_path": "C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.0\\hands-off\\work\\autonomous\\PROOF-11170-1224145333-status.md", "content": "parked at the Code Reviewer: 50 files Studio Pro regenerated would break AC4 if committed; nothing pushed\n"}
+15:01:12 user tool_result: File created successfully at: C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\work\autonomous\PROOF-11170-1224145333-status.md (file state is current in your context — no need to Read it back)
+15:01:13 assistant tool_use: {"command": "mkdir -p work/autonomous/evidence && git -C C:/Users/josh52/Mendix/throwaway-11.17.0 diff -- javascriptsource javasource > work/autonomous/evidence/regenerated-files.patch && cp C:/Users/josh52/Mendix/throwaway-11.17.0/mprcontents/22/05/22054399-5465-48ad-9d5d-e26555a11a2d.mxunit C:/Users/josh52/Mendix/throwaway-11.17.0/mprcontents/e6/19/e619b612-bc56-4ea1-b11d-6370a2e90f7d.mxunit work/autonomous/evidence/ && ls -l work/autonomous/evidence", "description": "Save the file differences and copies of the two flows"}
+15:01:14 user tool_result: total 88
+-rw-r--r-- 1 josh52 197121  1787 Dec 24 09:01 22054399-5465-48ad-9d5d-e26555a11a2d.mxunit
+-rw-r--r-- 1 josh52 197121  5362 Dec 24 09:01 e619b612-bc56-4ea1-b11d-6370a2e90f7d.mxunit
+-rw-r--r-- 1 josh52 197121 76104 Dec 24 09:01 regenerated-files.patch
+15:01:15 assistant text: The evidence is saved. Now I'm recording the red result, stopping the app and parking.
+15:01:17 assistant tool_use: {"command": "node \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts/gate-result.mjs\" code-reviewer red \"Starting the app made Studio Pro rewrite 50 generated Marketplace source files; committing them would break AC4, and the run has no allowed way to leave them out\"; powershell -File \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts/run-app.ps1\" -Action stop", "description": "Record the review as red and stop the app", "timeout": 180000}
+15:01:21 assistant tool_use: {"command": "node \"C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/plugins/mendix-agentic/skills/autonomous/scripts/park.mjs\" --step \"Code Reviewer: keep unrelated files out of the commit\" --why \"starting the app made Studio Pro rewrite 50 generated Marketplace source files, and commit.mjs would commit them, which breaks approved criterion AC4 (everything that is in the app now stays exactly as it is); the run has no allowed way to restore them or leave them out\" --evidence \"Both microflows were built, error-check clean and reviewed with no findings of their own. The new test was shown red on a broken flow; with the flow put back, 11 tests ran with 0 failures. The user code in the 50 files is unchanged, but GetStraightLineDistance.js lost its default unit KILOMETER (nothing in the app calls it). The differences and copies of both microflows are in work/autonomous/evidence. To close the gap: run the app once on main in Studio Pro 11.17.0, commit the rewritten files there, then run the ticket again.\"; echo \"park exit $?\"; git -C C:/Users/josh52/Mendix/throwaway-11.17.0 status --short --branch; git -C C:/Users/josh52/Mendix/throwaway-11.17.0 log --oneline -1; git -C C:/Users/josh52/Mendix/throwaway-11.17.0 ls-remote origin", "description": "Park the ticket and confirm the checkout and remote state", "timeout": 300000}
+15:01:35 user tool_result: PROOF-11170-1224145333 Code Reviewer: red: Starting the app made Studio Pro rewrite 50 generated Marketplace source files; committing them would break AC4, and the run has no allowed way to leave them out (files c11231029e)
+stopped: Run > Stop greyed out and this app no longer listening on any of ports 8100, 8233 after 5 s
+15:01:42 user tool_result: closed: throwaway-11.17.0 (studiopro pid 1100); lock present: False
+reset to 35f98d5959; discarded:
+M Throwaway.mpr
+ M javascriptsource/datawidgets/actions/Reset_All_Filters.js
+ M javascriptsource/datawidgets/actions/Reset_Filter.js
+ M javascriptsource/datawidgets/actions/Set_Filter.js
+ M javascriptsource/nanoflowcommons/actions/Base64Decode.js
+ M javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js
+ M javascriptsource/nanoflowcommons/actions/Base64Encode.js
+ M javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js
+ M javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js
+ M javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js
+ M javascriptsource/nanoflowcommons/actions/DraftEmail.js
+ M javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js
+ M javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js
+ M javascriptsource/nanoflowcommons/actions/Geocode.js
+ M javascriptsource/nanoflowcommons/actions/GetCurrentLocation.js
+ M javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy.js
+ M javascriptsource/nanoflowcommons/actions/GetGuid.js
+ M javascriptsource/nanoflowcommons/actions/GetObjectByGuid.js
+ M javascriptsource/nanoflowcommons/actions/GetPlatform.js
+ M javascriptsource/nanoflowcommons/actions/GetRemoteUrl.js
+ M javascriptsource/nanoflowcommons/actions/GetStorageItemObject.js
+ M javascriptsource/nanoflowcommons/actions/GetStorageItemObjectList.js
+ M javascriptsource/nanoflowcommons/actions/GetStorageItemStr
+15:01:49 assistant text: PROOF-11170-1224145333 is parked at the Code Reviewer step, so nothing was committed or pushed. The tripling flow and its test were built and worked. But starting the app made Studio Pro rewrite 50 Marketplace source files, and the commit would have included them.
+
+**Why I parked it:** you approved "Everything that is in the app now stays exactly as it is" (AC4), and the reviewer flagged that committing those files would break it.
+- **What changed in them:** the hand-written code is the same in all 50, but the generated code around it differs. A distance helper (`GetStraightLineDistance`) lost its default unit of kilometres; nothing in the app calls it.
+- **Why I couldn't fix it:** restoring files with git needs your typed yes, and the run's commit script always takes every changed file.
+
+**What was proven before parking**
+
+| Check | Result |
+|---|---|
+| Error check on both new flows | Clean |
+| New test against a deliberately broken flow | Failed, as it should |
+| All tests with the flow put back | 11 run, 0 failures; the module can't list which tests ran |
+| Independent review of the two flows | No problems found in them |
+| Final QA, including the `mx check` | Not run |
+
+**Where things stand:** parking put the app back on `main` at its starting point, removed both new flows, closed Studio Pro and deleted the empty ticket branch from the server. Copies of the two flows and the file differences are in `work/autonomous/evidence`.
+
+**The approval:** the plan's approval line says it was "pressed by the command, no person looked". That fits a test run, but it isn't a personal sign-off.
+
+# Next Steps
+1. On `main`, run the app once in Studio Pro 11.17.0 and commit the 50 rewritten files. Later runs should then start clean.
+2. Run this ticket again from the start.
+
+The suite has the same gap for any app whose generated files haven't been refreshed on its current Studio Pro version. A lasting fix would be for the run to refresh and commit those files before a ticket starts, or for `commit.mjs` to leave them out.
