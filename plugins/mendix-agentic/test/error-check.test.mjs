@@ -161,9 +161,14 @@ test("11.12.6: no numbers, so every change in the first 5 minutes gets an mx che
 test("11.12.2: a write can wait for a save, so it says to save first; never cleared by asking again", async () => {
   const v = "11.12.2", sp = await studioPro(v), w = workspace(v, sp.port);
   try {
+    const t = new Date(Date.now() - 60000); fs.utimesSync(`${w.mpr}.lock`, t, t); // opened a minute ago
     await w.wrote(); for (let n = 0; n < 2; n++) { assert.match(await answered(v, CLEAN(v), w), /Save first \(skills\/autonomous\/scripts\/save-app\.ps1/); assert.deepEqual(w.pending(), [N]); }
     let r = await checkAll(w); assert.equal(r.status, "UNKNOWN"); assert.match(r.out, /NOT CHECKED YET.*Save first/); assert.equal(w.runs(), 0);
     fs.writeFileSync(path.join(w.state, "save-attempt.json"), JSON.stringify({ saved: true, at: Date.now() })); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.equal(w.runs(), 1);
+    // it had saved the next write by itself: Save All is greyed out, after the write; before it, that says nothing
+    const greyed = (at) => fs.writeFileSync(path.join(w.state, "save-attempt.json"), "\uFEFF" + JSON.stringify({ saved: false, nothingToSave: true, at }));
+    greyed(Date.now()); await new Promise((r) => setTimeout(r, 20)); await w.wrote(); w.mx(); assert.equal((await checkAll(w)).status, "UNKNOWN");
+    greyed(Date.now()); r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out);
   } finally { sp.close(); w.done(); }
 });
 test("a connection on another port than the project's, or no lock: nothing is cleared, and why is said", async () => {

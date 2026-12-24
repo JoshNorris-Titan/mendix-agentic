@@ -11,7 +11,8 @@
 # only the key was left), and isn't recorded as an attempt, so the after-write note goes on naming those writes.
 # A Windows question that keeps the front (BLOCKED-BY-PROMPT, windows-prompt-core.ps1) is treated as LOCKED is.
 # Locked with Save All greyed out is a 2: Studio Pro shows nothing to save.
-# -StateDir (the workspace's .claude/state): records the attempt in save-attempt.json, saved or not, so the after-write
+# -StateDir (the workspace's .claude/state): records the attempt in save-attempt.json, saved or not (nothingToSave: Save All
+# was greyed out, which lib/error-check.mjs takes as everything being on disk on 11.12.2), so the after-write
 # note stops repeating for the writes it covered; an unconfirmed save is reported, never handed to Josh.
 # Usage: powershell -NoProfile -File save-app.ps1 -Mpr <full path to the .mpr> [-StateDir <workspace>/.claude/state]
 param([Parameter(Mandatory = $true)][string]$Mpr, [string]$StateDir)
@@ -53,7 +54,7 @@ foreach ($try in 1, 2) {
   do { Start-Sleep -Milliseconds 500; $now = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc } until ($now -gt $before -or (Get-Date) -gt $until)
   if ($now -gt $before) { $saved = $true; break }
 }
-if ($StateDir) { try { @{ at = $attempt; saved = $saved } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} }
+if ($StateDir) { try { @{ at = $attempt; saved = $saved; nothingToSave = [bool](-not $saved -and $menuFailed -like '* is disabled') } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} }
 if ($saved) { "saved: $Mpr (studiopro pid $($p.Id)) at $($now.ToLocalTime().ToString('HH:mm:ss')) by $route" }
 elseif ($nothingToSave) { "not confirmed: $Mpr wasn't saved because File > Save All is greyed out, so Studio Pro shows nothing unsaved ($noKey, so Ctrl+S wasn't tried as well). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }
 else { "not confirmed: $Mpr didn't change after two saves by $route (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }   # exit runs the finally

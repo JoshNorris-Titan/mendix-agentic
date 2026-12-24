@@ -21,7 +21,7 @@ import { fact } from "./studio-pro-versions.mjs";
 const UNKNOWN_MS = 10 * 60 * 1000, KEEP = 5, STILL_MS = 5000, NO_CHANGE_MS = 20000, MX_MS = 240000, EARLY_MS = 5 * 60000;
 export const BUSY = /checking is taking longer than usual/i;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
+const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } };
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
 
 // Which Studio Pro has the project's app open, as "<pid>@<when it opened the app>": the .mpr.lock's process and the
@@ -105,7 +105,10 @@ async function mxCheck(root, stateDir, project) {
   const why = (t) => ({ from: Date.now(), why: t });
   const mx = mxPath({ installed: `${installDir(project)}/modeler/mx.exe` });
   if (mx.missing) return why(`mx check can't run: ${mx.missing}`);
-  if (fact(project.studioProVersion, "savesWrites") !== true && unsavedWrites(root).length) return why(`mx check reads the saved app, and a write on ${project.studioProVersion || "this version"} can wait for a save. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -StateDir "${stateDir}"), then run the same check again`);
+  // writes 11.12.2 saved by itself stay in the write log as unsaved; save-app.ps1 then finds Save All greyed out
+  const saves = fact(project.studioProVersion, "savesWrites"), tried = read(path.join(stateDir, "save-attempt.json"));
+  const nothingLeft = saves === false && tried?.nothingToSave === true && tried.at > lastWrite(stateDir);
+  if (saves !== true && !nothingLeft && unsavedWrites(root).length) return why(`mx check reads the saved app, and a write on ${project.studioProVersion || "this version"} can wait for a save. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -StateDir "${stateDir}"), then run the same check again`);
   // the change is on disk (or, 20 s after it was sent, it changed nothing there), and the disk is still
   for (const t0 = Date.now(); Date.now() - t0 < 60000; await pause(1000)) { const d = onDisk(project), w = lastWrite(stateDir), now = Date.now(); if (now - d >= STILL_MS && (d >= w || now - w >= NO_CHANGE_MS)) break; }
   const from = Date.now(), out = path.join(stateDir, `mx-check-${process.pid}.json`);
@@ -113,7 +116,7 @@ async function mxCheck(root, stateDir, project) {
     let said = "";
     try { said = await new Promise((ok, no) => { const p = spawn(mx.mx, ["check", "-j", out, project.mprPath], { windowsHide: true, timeout: MX_MS }); let t = ""; p.stdout.on("data", (d) => (t += d)); p.stderr.on("data", (d) => (t += d)); p.on("error", no); p.on("close", (code, signal) => (signal ? no(new Error(`stopped after ${MX_MS / 1000} s`)) : ok(t))); }); }
     catch (e) { return { from, why: `mx check didn't finish: ${e.message}` }; }
-    const json = read(out) ?? (() => { try { return JSON.parse(fs.readFileSync(out, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } })();
+    const json = read(out);
     return Array.isArray(json?.errors) ? { from, errors: mxErrors(json) } : { from, why: `mx check gave no result (is studioProVersion the version that last saved the app?): ${(said.match(/^ERROR.*$/m)?.[0] ?? said.trim()).trim().slice(0, 300)}` };
   } finally { fs.rmSync(out, { force: true }); }
 }

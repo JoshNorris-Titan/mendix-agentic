@@ -52,7 +52,8 @@ try {
     const saves = fact(version, "savesWrites") === true, set = saves || raw ? put : async (value) => {
       const at = Date.now(); await put(value); const f = path.join(state, "ledger.json"), l = ledger(); fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
       const c = w.check([`Microflow:${N}`]); if (/NoSuch/.test(value)) fine(!c.clean, `not saved yet: ${short(c.out)}`); else console.log(`  not saved yet: ${short(c.out)}`);
-      await s.toDisk(at);
+      // as a session would: 11.12.2 has as a rule saved it by itself, and then Save All is greyed out
+      await wait(3); console.log(`  ${short(s.ps(path.join(SUITE, "skills/autonomous/scripts/save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", state]).out)}`); await s.toDisk(at);
     };
     if (raw) {
       for (const [what, value] of [["broken", "$NoSuchVariable * 2"], ["broken again", "$NoSuchVariable * 3"], ["put right", end.returnValue]]) {
