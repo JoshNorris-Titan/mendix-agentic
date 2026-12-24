@@ -190,6 +190,41 @@ export function readScript(script) {
   return { ok: true, forms, writes: forms.some((f) => f.write), docs };
 }
 
+// The page documents a script changes, for the page guard (model-preflight.mjs keeps each page before the call,
+// after-page-write.mjs compares it after): { pages: [{ name, deleted }], others: [{ name, type }], unclear }.
+//   pages    every page an update or a delete-document names, once each (deleted: its last command here deletes it)
+//   others   layouts, snippets and the like: page documents the guard has no read for
+//   unclear  why a page this script changes can't be told from it, or null. The caller refuses the call then.
+// A create needs no record: there was nothing before. A script that names no page document costs one parse.
+const PAGE_DOCS = /^pages\$(page|snippet|layout|pagetemplate|buildingblock)$/i;
+export function pageWrites(script) {
+  const none = { pages: [], others: [], unclear: null }, t = String(script ?? "");
+  let forms;
+  const unread = (why) => (/pages\$(page|snippet|layout)/i.test(t) && readScript(t).writes ? { ...none, unclear: why } : none);
+  if (hasComment(t)) return unread("the script has a comment, which Studio Pro refuses and this check can't read past");
+  try { forms = parse(t); } catch (e) { return unread(`the script can't be read (${e.message})`); }
+  const some = (n, f) => f(n) || (n.t === "list" && n.items.some((x) => some(x, f)));
+  const namesPage = (n) => some(n, (x) => PAGE_DOCS.test(atom(x) ?? ""));
+  if (!forms.some(namesPage)) return none;
+  const pages = new Map(), others = new Map();
+  for (const f of forms) {
+    const command = headOf(f), type = f.t === "list" ? atom(f.items[1]) ?? "" : "", target = f.t === "list" ? atom(f.items[2]) : null;
+    if (READ_COMMANDS.has(command) || command === "create" || command === "create-module") continue;
+    if (command === "update" || command === "delete-document") {
+      if (type.includes("$") && !PAGE_DOCS.test(type)) continue;
+      if (!type.includes("$")) return { ...none, unclear: `an ${command} doesn't spell out its document type` };
+      if (!/^[^\s.]+\.[^\s.]+$/.test(target ?? "")) return { ...none, unclear: `an ${command} of ${type} doesn't spell out the document as Module.Name` };
+      if (/^pages\$page$/i.test(type)) pages.set(target, { name: target, deleted: command === "delete-document" });
+      else others.set(target, { name: target, type });
+      continue;
+    }
+    // a let around commands, or a command this file doesn't know: harmless while it only reads
+    if (!namesPage(f) || (command === "let" && !some(f, (x) => WRITE_COMMANDS.has(headOf(x))))) continue;
+    return { ...none, unclear: command === "let" ? "a page is changed inside a let that is around the command" : `${command ?? "a form without a command name"} isn't a command this check knows` };
+  }
+  return { pages: [...pages.values()], others: [...others.values()], unclear: null };
+}
+
 // The text of a tool response, whatever shape the hook event carries it in.
 export function responseText(resp) {
   if (resp == null) return "";

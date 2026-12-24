@@ -32,7 +32,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
     `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh types a yes, which covers
     that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
-  - before every page write a before-value record, and after it a report of what the write lost
+  - before every page write, by patch or by script, a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at QA once the app has run (`role-visibility.mjs`);
   - a builder agent the Developer uses (`model-builder`) that can write only the documents in its brief;

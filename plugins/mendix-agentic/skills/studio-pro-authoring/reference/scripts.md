@@ -540,7 +540,9 @@ node page-guard.mjs check Module.Page [record]    live page vs a record (default
 node page-guard.mjs grid-styling Module.Page      design properties inside Data grid 2 now
 node page-guard.mjs revert <record> [--root]      prints the pg_patch_page call that restores it: only the
                                                   parts that changed since (read live); --root, or no
-                                                  connection, gives the whole-page replace
+                                                  connection, gives the whole-page replace. On 11.17 and later an
+                                                  action that calls a nanoflow goes back by a script of its own:
+                                                  run revert again after the patch, and it prints that
 node page-guard.mjs self-test
 node role-visibility.mjs check [--since ISO] [--allow-stale]
 node role-visibility.mjs snapshot <file> [pages] | compare <file> | self-test

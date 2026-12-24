@@ -67,7 +67,7 @@ current record is `reference/tested-limits.md`.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill (11.12, 11.15). On 11.17
   Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
   (`reference/studio-pro-11.17.md`).
-- **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
+- **Page writes are checked for you.** Before each `pg_patch_page`, and each script that changes a page, the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
   widgets, captions and what their `{1}` shows, bindings, actions and field events (who can see a
   button follows its action's security), editability, order, styling. Each finding must be what

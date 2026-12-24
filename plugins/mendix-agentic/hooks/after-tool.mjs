@@ -7,7 +7,7 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, handlerWrites, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -210,7 +210,7 @@ if (eventName === "PostToolUseFailure") {
 }
 const project = loadProject(dir);
 const { pending, unsavedNames } = summary(dir, project);
-const checkTool = tool === "lisp_run_script" ? "check-errors" : "ped_check_errors";
+const checkTool = tool === "lisp_run_script" || errorCheckShape(project?.studioProVersion) === "script" ? "check-errors" : "ped_check_errors";
 if (pending.length) parts.push(`Unchecked until ${checkTool} runs clean on them: ${pending.join(", ")}.`);
 if (unsavedNames && unsavedNames.length) parts.push(`Not yet saved (live in Studio Pro, not on disk): ${unsavedNames.length} document(s). Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);
 if (parts.length) say(parts.join(" "));

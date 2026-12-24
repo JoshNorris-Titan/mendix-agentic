@@ -189,13 +189,13 @@ export function extractFacts(page) {
     }
   };
   walk(page, "page", "", false);
-  // The page itself: its title, layout (inside layoutCall on 11.18) and parameters.
+  // The page itself: its title, layout (inside layoutCall on 11.18), parameters and the roles that may open it.
   if (isObj(page)) {
     const t = textOf(page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
     widgets["(page)"] = {
       type: "Page", parent: "", texts: t != null ? { title: t } : {},
       binds: [...new Set([...(typeof layout === "string" && layout ? [layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
-      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: [], visibleIf: "", inDataGrid: false,
+      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: Array.isArray(page.allowedRoles) ? page.allowedRoles.filter((r) => typeof r === "string").sort() : [], visibleIf: "", inDataGrid: false,
     };
   }
   return { widgets, order, unnamed };

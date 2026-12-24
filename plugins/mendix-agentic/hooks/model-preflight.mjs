@@ -10,10 +10,11 @@
 //      Server unreachable: refused until Josh types a yes (lib/portal-yes.mjs, SPB-282). It covers the
 //      rest of this session's writes, a builder's too, while this same Studio Pro is open. In a hands-off
 //      run and in a session a program started there is nobody to type it, so it stays refused.
-// 2. Before every page write (pg_patch_page): read the page and keep it as the before-value
-//    record in .claude/state/pages/, with who could see each widget in the last build. Undo in
+// 2. Before every page write (pg_patch_page, or a script that updates or deletes a page): read each page and keep it as
+//    the before-value record in .claude/state/pages/, with who could see each widget in the last build. Undo in
 //    Studio Pro does not cover a connection write, so this record is the way back.
-//    after-page-write.mjs compares against it once the write is done.
+//    after-page-write.mjs compares against it once the write is done. A script whose page can't be told from it is
+//    refused, with how to write it.
 //
 // The whole hook runs on a time budget below its 90 s limit; running out, or a check that fails, ends in a refusal
 // that says to try once more, never in a write that went ahead unchecked. Set "preflight": { "enabled": false } to
@@ -22,7 +23,7 @@
 // preflight(event) → { decision?, reason?, context?, show?, waiting? } or null (lib.mjs, answer).
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, answer, isMain, handlerWrites, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, answer, isMain, handlerWrites, pagesChanged, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
 import { proveApp, lockOwner, portOwnerRead, NETSH_SLOW_MS } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
@@ -93,6 +94,8 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   // execute_handler counts only when the handler changes the app (lib/handlers.mjs).
   // (install_marketplace_module, the direct tool on older versions, always counts.)
   if (tool === "execute_handler" && !handlerWrites(input.name, project.studioProVersion)) return null;
+  const touched = pagesChanged(event.tool_name, input);
+  if (touched.unclear) return { decision: "deny", reason: `BLOCKED: this script changes a page, but which page can't be told from it: ${touched.unclear}. The suite keeps each page before a write and compares it after, so nothing was sent. Give each page a command of its own with its name spelled out, (update Pages$Page Module.Page ...) or (delete-document Pages$Page Module.Page); a let goes inside the update.` };
   const session = event.session_id || "none";
 
   let answered = false;
@@ -182,14 +185,15 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
     if (answered) return;
     if (checked) { const { unreachableAllowed, ...rest } = state; state = { ...rest, ...checked }; save(); }
 
-    if (tool === "pg_patch_page" && input.moduleName && input.pageName) {
-      const name = `${input.moduleName}.${input.pageName}`;
+    for (const { name } of touched.pages) {
+      if (answered) return;
+      const [moduleName, pageName] = name.split(".");
       const pagesDir = path.join(stateDir(dir), "pages", name);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-      const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, patches: input.patches || [], before: null, beforeError: null };
+      const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, ...(tool === "lisp_run_script" ? { script: input.script } : { patches: input.patches || [] }), before: null, beforeError: null };
       try {
         const conn = await client();
-        const text = await conn.call("pg_read_page", { moduleName: input.moduleName, pageName: input.pageName, depth: 200 });
+        const text = await conn.call("pg_read_page", { moduleName, pageName, depth: 200 });
         if (/^(ERROR|Error)/.test(text) || /not found|does not exist/i.test(text.slice(0, 200))) record.beforeError = text.slice(0, 300);
         else record.before = JSON.parse(text);
       } catch (e) {
@@ -212,6 +216,8 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         notes.push(`No before-record of ${name}: the page could not be read (${record.beforeError}). A revert of this write will need git.`);
       }
     }
+    // layouts and snippets: the connection's page read takes pages only
+    if (touched.others.length) notes.push(`No before-record of ${touched.others.map((o) => `${o.name} (${o.type})`).join(", ")}: the page check covers pages only. Read it before and after this write and compare them yourself; a revert will need git.`);
 
     if (overBudget()) {
       finish(unchecked("the suite's pre-write check took too long to be trusted"));

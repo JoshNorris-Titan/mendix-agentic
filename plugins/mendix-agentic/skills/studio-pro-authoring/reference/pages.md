@@ -95,7 +95,7 @@ several adds land reversed (`tested-limits.md`). Replace operations at different
 array are fine together.
 
 **The suite keeps the before-value for you.** Ctrl+Z in Studio Pro does not undo a connection
-write, so before every `pg_patch_page` the page is read and kept in
+write, so before every `pg_patch_page`, and every script that updates or deletes a page (11.17 and later), the page is read and kept in
 `.claude/state/pages/<Module.Page>/`, with who could see each widget in the last build. After the
 write the page is compared with it, and you are told what was lost that `ped_check_errors` can't
 see:

@@ -256,7 +256,8 @@ test("handler guard: commit and push denied; run/stop follow allowRunApp; status
   try {
     const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
     assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }), w.env)), "deny");
-    assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), w.env)), "deny");
+    for (const n of ["vc_push", " vc_push", "vc_pull\n", "\tVC_Commit "]) assert.equal(decision(run("guard-handlers.mjs", h(n), w.env)), "deny", JSON.stringify(n));
+    assert.equal(decision(run("guard-handlers.mjs", h(" mendix_app", { action: "run" }), w.env)), "deny");
     for (const payload of [{ action: "run" }, { action: "stop" }, { action: "restart" }, {}]) {
       const out = run("guard-handlers.mjs", h("mendix_app", payload), w.env);
       assert.equal(decision(out), "deny"); assert.match(out.hookSpecificOutput.permissionDecisionReason, /allowRunApp isn't true.*Only Josh decides on that setting/);
@@ -905,6 +906,30 @@ test("a handler that changes the app gets a restore point and owes the whole app
       assert.match(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason, /\(check-errors\)/);
       run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env);
       assert.deepEqual(ledger(w.ws).pending, {});
+    } finally { w.done(); }
+  }
+});
+
+test("a handler job in a builder: refused outside its brief where it counts as a change, let through on 11.15.0 and 11.17.0 as before (SPB-258)", () => {
+  for (const [v, name, refused] of [["11.18.0", "batch_translate", true], ["11.18.0", "find_text_usages", false], ["11.17.0", "batch_translate", false], ["11.15.0", "a_job_nobody_sorted", false]]) {
+    const w = workspace();
+    try {
+      onVersion(w, v);
+      fs.mkdirSync(path.join(w.ws, ".claude", "state"), { recursive: true });
+      fs.writeFileSync(path.join(w.ws, ".claude", "state", "build-brief.json"), JSON.stringify({ at: new Date().toISOString(), documents: ["Main.ACT_Save"] }));
+      assert.equal(decision(run("builder-scope.mjs", write("execute_handler", { name, payload: {} }, { agent_type: "mendix-agentic:model-builder" }), w.env)) === "deny", refused, `${v} ${name}`);
+    } finally { w.done(); }
+  }
+});
+
+test("after a handler that changes the app, the note names the error check this Studio Pro has (SPB-258)", () => {
+  for (const [v, want] of [["11.18.0", /Unchecked until check-errors runs/], ["11.12.6", /Unchecked until ped_check_errors runs/]]) {
+    const w = workspace();
+    try {
+      onVersion(w, v);
+      const e = write("execute_handler", { name: "batch_translate", payload: {} });
+      run("before-write.mjs", e, w.env);
+      assert.match(run("after-tool.mjs", { ...e, hook_event_name: "PostToolUse", tool_response: "done" }, w.env).hookSpecificOutput.additionalContext, want, v);
     } finally { w.done(); }
   }
 });

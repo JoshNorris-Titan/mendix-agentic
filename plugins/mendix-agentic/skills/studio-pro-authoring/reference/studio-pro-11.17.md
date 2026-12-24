@@ -108,6 +108,10 @@ Change either with `update` (`set` a region, `insert (after (id …))` a widget)
 is `(Texts$Text "…")`: a bare `(Text …)` resolves to the Text widget there. Pages then use the layout and the snippet
 through `pg_patch_page` as usual. Proven: layout and snippet created and changed, and a page using both, all clean.
 
+**A page changed by a script** (`(update Pages$Page Mod.Page …)`) is kept before, compared after and can be put back, as after
+`pg_patch_page`. Name it in a command of its own, never through a `let` around the command: that is refused. Snippets and layouts
+aren't covered: read one before and after, and undo it from git.
+
 ## Java actions (SPB-071)
 
 The definition is no longer Josh's step: `(create JavaActions$JavaAction Mod "Folder" (JavaAction "Name" :returnName "Result" :returnType (:type "String") :documentation "…"))`,

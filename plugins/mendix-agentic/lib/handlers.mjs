@@ -8,7 +8,7 @@
 //   module  installs a Marketplace module: a restore point, and no document the error check could name
 //   model   changes documents it doesn't name one by one, so the whole app owes a check
 // Asked of the live connection with query_handlers (list) on 11.15.0, 11.17.0 and 11.18.0; ask again on a new version
-// (planning/tools/prove-version.mjs, reads/handlers, fails on a name that isn't here).
+// (planning/tools/prove-version.mjs, reads/jobs, fails on a name that isn't here).
 import { LOOSE_HANDLERS, release } from "./studio-pro-versions.mjs";
 
 const KIND = {

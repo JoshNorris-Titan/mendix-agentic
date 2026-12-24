@@ -76,7 +76,12 @@ microflow too, with `Microflow` for `Nanoflow`.
   `{ "$Type": "Texts$Translation", … }` form is still accepted on a write.
 - A path may start at a named widget: `#btnSave/appearance/class`. Prefer it to counting indexes.
 
-The page guard (`page-guard.mjs`, before-value records, `revert`) reads both shapes.
+**The page guard covers scripts too** (11.17 and 11.18): each page a script updates or deletes is kept before it, compared
+after it, and can be put back with `page-guard.mjs revert`, as with `pg_patch_page`. It reads both shapes. So that it can tell the
+page, give each one a command of its own with the name spelled out, `(update Pages$Page Shop.Order_Page …)`, a `let` inside it; a
+script that changes a page it can't name is refused. An action that calls a nanoflow goes back in a script of its own: when
+`revert` says so, run it once more after the first call. **Snippets and layouts aren't covered** (`pg_read_page` takes pages
+only): read one before and after you change it, and undo it from git.
 
 ## Studio Pro's extra jobs (`execute_handler`)
 
@@ -98,7 +103,7 @@ know counts as a write.**
 - **Start Claude from the workspace, never from Studio Pro's own terminal pane.** That pane writes its own `.mcp.json`,
   `CLAUDE.md` and `.claude` into the app's folder and names the connection `mendix-studio-pro`; the suite's checks watch the one
   named `mendix`, so nothing would be checked. If those files are there, `workspace-doctor.mjs` names them.
-- **Path length:** Mendix's limit is 177 characters for a versioned app's folder and 210 for the `.mpr`.
+- **Path length:** Mendix's limit is 177 characters for a versioned app's folder and 210 for a new app's `.mpr` path (11.18 release notes).
 - **`mx module-import` still loses a module's stored ids** (its exit codes changed to 10–15). The suite doesn't use it; don't.
 - **Before a project moves to 11.18,** `upgrade.mjs ready` says what to know: the client-certificate report, and that every
   Send email activity gets *Check server identity* switched on.

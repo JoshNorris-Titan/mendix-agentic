@@ -30,8 +30,8 @@ if (!event) {
   process.exit(0);
 }
 const input = event.tool_input || {};
-const name = String(input.name || "").toLowerCase();
-const action = String((input.payload && input.payload.action) || "").toLowerCase();
+const name = String(input.name || "").trim().toLowerCase();
+const action = String((input.payload && input.payload.action) || "").trim().toLowerCase();
 const VIA_VC = "Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push";
 
 if (!name) {
