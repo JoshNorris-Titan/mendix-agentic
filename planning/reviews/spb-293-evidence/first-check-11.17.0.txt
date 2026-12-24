@@ -1,0 +1,4 @@
+2026-12-24T11:21:21.439Z screen SPB-293-11.17.0 start: node C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a25c9f0d3d6b22cc8/planning/tools/prove-first-check.mjs 11.17.0 6
+11.17.0 open 1 (75 s)
+  check-all, 0.5 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
+  ok   check-all reports the error: not clean, not stale
