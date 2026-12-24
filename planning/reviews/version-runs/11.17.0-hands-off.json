@@ -1,16 +1,17 @@
 {
  "version": "11.17.0",
  "app": "throwaway-11.17.0",
- "ticket": "PROOF-11170-1224075609",
- "commit": "b70f3553",
- "started": "2026-12-24T07:56:10.295Z",
+ "ticket": "PROOF-11170-1224154615",
+ "commit": "aed0ae06",
+ "started": "2026-12-24T15:46:15.448Z",
  "limit": 35,
  "table": true,
  "result": "pass",
  "stopped": null,
+ "approved": "2026-12-24T15:49:03.262Z",
  "sessions": [
   {
-   "log": "PROOF-11170-1224075609-20261224-015846.jsonl",
+   "log": "PROOF-11170-1224154615-20261224-094808.jsonl",
    "started": true,
    "model": "claude-opus-5-6",
    "claude": "2.1.358",
@@ -54,12 +55,12 @@
    ],
    "mcp": "connected",
    "result": "success",
-   "turns": 28,
-   "costUsd": 1.0535733999999999,
-   "seconds": 57
+   "turns": 24,
+   "costUsd": 0.8359188000000001,
+   "seconds": 44
   },
   {
-   "log": "PROOF-11170-1224075609-20261224-015957.jsonl",
+   "log": "PROOF-11170-1224154615-20261224-094905.jsonl",
    "started": true,
    "model": "claude-opus-5-6",
    "claude": "2.1.358",
@@ -103,9 +104,9 @@
    ],
    "mcp": "connected",
    "result": "success",
-   "turns": 58,
-   "costUsd": 3.4579658999999996,
-   "seconds": 601
+   "turns": 43,
+   "costUsd": 2.613479,
+   "seconds": 280
   }
  ],
  "checks": {
@@ -118,47 +119,47 @@
   "approved": {
    "what": "The plan was approved on the suite's review page, and the approval says a test pressed it",
    "result": "pass",
-   "said": "- **plan** approved 2026-12-24T07:59:53.830Z on the review page · sha256 `a8927c2c1701a87e` · browser: prove-hands-off.mjs test run, pressed by the command, no person looked",
+   "said": "- **plan** approved 2026-12-24T15:49:00.946Z on the review page · sha256 `bfc157e84daaa0ab` · browser: prove-hands-off.mjs test run, pressed by the command, no person looked",
    "seconds": 0
   },
   "itself": {
    "what": "The run went to its end by itself, in time",
    "result": "pass",
-   "said": "done: ticket/PROOF-11170-1224075609 pushed at 6c52d4b81d; summary http://127.0.0.1:8933/PROOF-11170-1224075609/summary.html",
+   "said": "done: ticket/PROOF-11170-1224154615 pushed at 90ab812de1; summary http://127.0.0.1:8933/PROOF-11170-1224154615/summary.html",
    "seconds": 0
   },
   "branch": {
    "what": "The ticket's branch is on the app's own remote, with work on it",
    "result": "pass",
-   "said": "6c52d4b PROOF-11170-1224075609: Triple a number",
-   "seconds": 0.4
+   "said": "90ab812 PROOF-11170-1224154615: Triple a number",
+   "seconds": 0.2
   },
   "base": {
    "what": "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
    "result": "pass",
-   "said": "main is at 9565cca9cf",
-   "seconds": 0.2
+   "said": "main is at 525662182e",
+   "seconds": 0.1
   },
   "documents": {
    "what": "It holds the flow and its test, and changes nothing else in the model",
    "result": "pass",
    "said": "added MyFirstModule.SUB_Number_Triple, MyFirstModule.UT_SUB_Number_Triple_Triples; nothing changed or gone",
-   "seconds": 14.3
+   "seconds": 6.5
   },
   "clean": {
    "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
    "result": "pass",
    "said": "The app contains: 0 errors.",
-   "seconds": 19
+   "seconds": 8.4
   },
   "tested": {
    "what": "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
    "result": "pass",
-   "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed; then 11 tests, 0 failures, at 2026-12-24T08:07:41.067Z",
+   "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed (the test script's run at 2026-12-24T15:50:12.666Z); then 11 tests, 0 failures, at 2026-12-24T15:52:43.349Z; 10 before the ticket",
    "seconds": 0
   }
  },
- "minutes": 14.6,
- "finished": "2026-12-24T08:10:48.624Z",
+ "minutes": 8,
+ "finished": "2026-12-24T15:54:15.656Z",
  "restored": "checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite"
 }
