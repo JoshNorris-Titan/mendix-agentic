@@ -16,7 +16,7 @@ import { colleague, file as put, onServer, vc } from "./screen.mjs";
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
 const MF = "Microflows$Microflow", TARGET = "MyFirstModule.SUB_Order_Target";
 // Studio Pro's own ways of saying a document type is out of the connection's reach; anything else it says is a fail
-const CANT = /cannot be created|is not supported|read-only|No API registered|Unknown document type|not (?:currently )?supported/i;
+const CANT = /cannot be created|is not supported|read-only|No API registered|Unknown document type|is not a document type|not (?:currently )?supported/i;
 const orCant = async (fn) => { try { return await fn(); } catch (e) { if (e instanceof Refused && CANT.test(e.message)) throw new NotPossible(e.message); throw e; } };
 
 export const background = {
@@ -62,8 +62,8 @@ export const json = {
 };
 
 export const design = {
-  id: "design", title: "Pages, layouts, snippets and Java actions",
-  checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", clean: "No errors afterwards" },
+  id: "design", title: "Pages, layouts, snippets, Java actions, nanoflows and rules",
+  checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", nanoflow: "Makes a nanoflow over the connection, with a step in it", rule: "Makes a rule over the connection", clean: "No errors afterwards" },
   async run({ s, w }, check) {
     const M = "MyFirstModule", P = { moduleName: M, pageName: "Order_Page" }, done = [];
     const page = await check("page", async () => {
@@ -82,6 +82,12 @@ export const design = {
     await check("snippet", () => create("Pages$Snippet", "ZZ_PV_Snippet", `(create Pages$Snippet ${M} "" (Snippet "ZZ_PV_Snippet" "proof" () "Web" () ()))`));
     await check("layout", () => create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`));
     await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
+    // 11.18 brought these two; the versions before it say they are no document type
+    await check("nanoflow", async () => {
+      const N = "ZZ_PV_Nano", r = await create("Microflows$Nanoflow", N, `(create Microflows$Nanoflow ${M} "" (let ((s (StartEvent)) (a (ActionActivity (ShowMessageAction (:text "proof")))) (e (EndEvent))) (Nanoflow "${N}" :objects (s a e) :flows ((SequenceFlow (id s) (id a)) (SequenceFlow (id a) (id e))))))`);
+      assert.match(JSON.stringify(await w.unit("Microflows$Nanoflow", `${M}.${N}`)), /ShowMessageAction/, "its step isn't in the model"); done.push(`Nanoflow:${M}.${N}`); return r;
+    });
+    await check("rule", () => create("Microflows$Rule", "ZZ_PV_Rule", `(create Microflows$Rule ${M} "" (let ((s (StartEvent)) (e (EndEvent "true"))) (Rule "ZZ_PV_Rule" :returnType "Boolean" :objects (s e) :flows ((SequenceFlow (id s) (id e))))))`));
     // the command-line check covers the whole app, whatever of these was made
     await check("clean", async () => { need(page, "a changed page"); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
