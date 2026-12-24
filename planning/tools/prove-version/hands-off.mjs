@@ -127,9 +127,17 @@ export function ownership(list, { known = [], self = process.pid, since = 0 } = 
 // hooks (saving a session's history as it ends) and git are let finish first: stopped half way they leave something locked
 const LAST = (p) => /^git(-[\w-]+)?\.exe$/i.test(p.name) || /[\\/]\.claude[\\/](.+[\\/])?hooks[\\/]/i.test(p.cmd);
 const readKnown = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return []; } };
-// What is the run's right now, added to the file of what was: run = { ticket, since, file }
+// What the test app's own Studio Pro started. That one is opened through Windows' task scheduler, so it and what it starts
+// carry no mark; it is the process the app's lock file names, opened since the run began, and the run has the app to itself.
+export function studioProsOwn(list, pid, since) {
+  const by = new Map(list.map((p) => [p.pid, p])), sp = by.get(pid); if (!sp || !/^studiopro\.exe$/i.test(sp.name) || sp.at < since) return [];
+  const under = (p) => { const seen = new Set(); for (let q = p, u; !seen.has(q); q = u) { seen.add(q); u = by.get(q.parent); if (!u || u.at > q.at) return false; if (u === sp) return true; } return false; };
+  return list.filter((p) => p !== sp && under(p));
+}
+const lockPid = (mpr) => { try { return JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8")).ProcessId; } catch { return null; } };
+// What is the run's right now, added to the file of what was: run = { ticket, since, file, mpr }
 export function record(run, list = processes(run.ticket)) {
-  const known = readKnown(run.file), r = ownership(list, { known, since: run.since }), more = r.own.filter((p) => !known.some((k) => k.pid === p.pid && k.at === p.at)).map(({ pid, at, name }) => ({ pid, at, name }));
+  const known = readKnown(run.file), r = ownership(list, { known, since: run.since }), more = [...r.own, ...(run.mpr ? studioProsOwn(list, lockPid(run.mpr), run.since) : [])].filter((p) => !known.some((k) => k.pid === p.pid && k.at === p.at)).map(({ pid, at, name }) => ({ pid, at, name }));
   if (more.length) { const tmp = `${run.file}.${process.pid}`; fs.writeFileSync(tmp, JSON.stringify([...known, ...more])); fs.renameSync(tmp, run.file); }
   return r;
 }

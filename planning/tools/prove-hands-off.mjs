@@ -87,7 +87,7 @@ if (!worker) {
   const ticket = ticketId(version), commit = execFileSync("git", ["-C", import.meta.dirname, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), changed = execFileSync("git", ["-C", path.resolve(SUITE, "../.."), "status", "--porcelain", "plugins/mendix-agentic", "planning/tools"], { encoding: "utf8" }).trim();
   const began = Date.now(), run = { version, app: s.app, ticket, commit: `${commit}${changed ? " with changes not committed" : ""}`, started: new Date(began).toISOString(), limit, table: VERSIONS[version]?.handsOff ?? null, result: "fail", stopped: "it never finished: the command was stopped, or is still going" };
   save(run, file); writeJson(baselineFile(s), base); fs.rmSync(owned, { force: true });
-  writeJson(noted, { ticket, file, at: began, own: { ticket, since: began, file: owned } });
+  writeJson(noted, { ticket, file, at: began, own: { ticket, since: began, file: owned, mpr: s.mpr } });
   spawn(process.execPath, [import.meta.filename, "--guard", noted, String(process.pid)], { detached: true, stdio: "ignore", windowsHide: true }).unref();
   process.on("SIGINT", () => {});   // Ctrl-C reaches the work too, which ends the run and puts the app back
   const { code, late } = await watched([import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir], (limit + JUDGING) * 60000, { env: { ...cleanEnv(), [MARK]: ticket } });

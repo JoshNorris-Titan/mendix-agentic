@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { brokeOff, byName, cleanEnv, compare, judge, makeWorkspace, MARK, moved, namesPath, ownership, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, shownRed, stopRun, stopThese, suiteProblems, testsIn, ticketId, ticketText, verdict, watched, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { brokeOff, byName, cleanEnv, compare, judge, makeWorkspace, MARK, moved, namesPath, ownership, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, shownRed, stopRun, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, watched, FLOW, TEST } from "./prove-version/hands-off.mjs";
 import { AUTO, SUITE } from "./prove-version/session.mjs";
 import { handsOffFile, putBackLeft } from "./prove-version/turn.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
@@ -39,6 +39,15 @@ test("whose a process is: by the run's mark or an earlier look, never by what it
   const r = ownership(list, { self: 2, since: 100, known: [{ pid: 20, at: 2000 }, { pid: 501, at: 300 }, { pid: 11, at: 7 }] });
   assert.deepEqual(pids(r.own), [3, 7, 8, 9, 20]);          // 20 from an earlier look; 11 has a known pid, but isn't that process
   assert.deepEqual(pids(r.unknown), [21, 23]);              // started by a pid that was the run's; can't be read and nobody's
+});
+
+test("what the test app's Studio Pro started is the run's once it is closed; a Studio Pro from before the run, or another's, isn't looked under", () => {
+  const p = (pid, parent, name, at = pid * 100) => ({ pid, parent, name, cmd: "", at, session: 1, run: false });
+  const list = [p(1, 0, "node.exe"), p(5, 0, "studiopro.exe"), p(6, 5, "java.exe"), p(7, 6, "conhost.exe"), p(8, 5, "older.exe", 10), p(11, 0, "studiopro.exe"), p(12, 11, "java.exe")];
+  const its = studioProsOwn(list, 5, 100); assert.deepEqual(its.map((x) => x.pid), [6, 7]);
+  assert.deepEqual(studioProsOwn(list, 5, 501), []); assert.deepEqual(studioProsOwn(list, 6, 100), []); assert.deepEqual(studioProsOwn(list, null, 100), []);
+  assert.deepEqual(ownership(list, { self: 1, known: its }).own, [], "left alone while Studio Pro is open");
+  assert.deepEqual(ownership(list.filter((x) => x.pid !== 5), { self: 1, known: its }).own.map((x) => x.pid), [6, 7]);
 });
 
 test("a path in a command line counts only as itself", () => {
