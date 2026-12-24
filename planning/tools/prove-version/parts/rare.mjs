@@ -156,7 +156,7 @@ export const clash = {
     await check("clash", async () => {
       const bytes = await save("theirs"); await save("mine"); const theirs = colleague(s, "The same microflow", (d) => fs.writeFileSync(path.join(d, rel), bytes));
       const r = vc(s, "commit", "Mine, against theirs"); assert.notEqual(r.status, 0, `it went through: ${r.out}`); assert.match(r.out, /CLASH/, r.out); assert.match(r.out, /SUB_Order_Target|mxunit/, `it doesn't name what clashed: ${r.out}`);
-      assert.equal(onServer(s), theirs, "something was sent"); noneOpen(r.out); assert.equal((await w.unit(MF, TARGET)).documentation, "mine", "my change is gone"); return { said: r.out.split("\n").filter((l) => /CLASH|Sign In/.test(l)).join(" | ") };
+      assert.equal(onServer(s), theirs, "something was sent"); noneOpen(r.out); assert.equal((await w.unit(MF, TARGET)).documentation, "mine", "my change is gone"); return { said: r.out.split("\n").filter((l) => /CLASH|Sign In|first try/.test(l)).join(" | ") };
     });
   },
 };

@@ -18,7 +18,7 @@ $words = @{
   'Rebase complete' = "Your local commit(s) have been combined with the latest state of the server.`r`n`r`nTest your app and push your changes."
   'Information' = 'Your changes were pushed to the server successfully.'
   'Warning' = "The commit has been made, but updating the app has failed. You can retry updating it by using either 'Version Control -> Pull' or 'Version Control -> Update' menu item"
-  'Question' = "The following documents contain unsaved changes. Do you want to save these changes and continue?`r`n`r`nMicroflow 'MyFirstModule.SUB_Order_Target'`r`nPage 'MyFirstModule.Home'"
+  'Question' = "The following documents contain unsaved changes. Do you want to save these changes and continue?`r`n`r`nMicroflow 'MyFirstModule.SUB_Order_Target'`r`nPage 'MyFirstModule.Home' Do not ask me again"
 }
 function Win($name) { [pscustomobject]@{ Name = $name } }
 function Read-Uia($el, $prop, [string]$what = '') { $el.$prop }

@@ -241,7 +241,8 @@ function Get-CommitWarningRefusal($p, $w) {
 function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
   $raw = try { "$(Get-Message $q)" } catch { '' }; $m = ($raw -replace '\s+', ' ').Trim()
   if ($m -notlike '*contain unsaved changes*') { return "Studio Pro asks a Question this can't answer: '$m'. It is still open in Studio Pro: answer it there first" }
-  $docs = (($raw -replace '(?s)^.*\?\s*', '').Trim() -split '\s*[\r\n]+\s*') -join ', '
+  # the documents only ("Microflow 'M.F'"): the window's own "Do not ask me again" can come with them
+  $docs = @([regex]::Matches(($m -replace '^.*\?\s*', ''), "\w[\w -]*? '[^']+'") | ForEach-Object { $_.Value }) -join ', '
   $pressed = $false
   try { Press (Find-Button $q 'Cancel') 'the Question''s Cancel'; $pressed = $true } catch {}
   # a look that times out counts as still open; a window of the step opening after the Cancel is named too
