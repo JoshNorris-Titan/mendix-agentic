@@ -47,7 +47,7 @@ function G {
   switch -Wildcard ("$args") {
     'rev-parse HEAD' { $script:git.head; break }
     'rev-parse refs/heads/main' { $script:git.head; break }
-    'fetch -q origin' { $script:git.fetched = $true; break }
+    'fetch -q --no-tags --refmap= origin refs/heads/main' { $script:git.fetched = $true; break }
     'rev-parse --abbrev-ref HEAD' { $script:git.branch; break }
     'ls-remote origin refs/heads/*' { if ($script:git.server) { "$($script:git.server)`trefs/heads/main" }; break }
     # theirs < mine < on-top-of-mine; someone-elses holds theirs only; those last two are known here once fetched;
@@ -69,7 +69,7 @@ $AE = [StandInAE]; $Desc = 'desc'
 function Cond($a, $b) { }
 function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First) { if ($script:git.open) { [pscustomobject]@{ Win = 'bar'; Btn = 'Abort Rebase'; Name = 'Abort Rebase' } | Where-Object $where } }
 function Merge-Bar { if ($script:git.open) { [pscustomobject]@{ Text = 'Merge'; Abort = [pscustomobject]@{ Win = 'bar'; Btn = 'Abort Merge' }; Commit = $null } } }
-$p = [pscustomobject]@{ MainWindowHandle = 1 }; $branch0 = 'main'; $out = @()
+$p = [pscustomobject]@{ MainWindowHandle = 1 }; $branch0 = 'main'; $checkout = 'stand-in'; $out = @()
 $landsWithBox = { $script:git.server = 'mine'; $script:open += 'Information' }
 # server: what it has when asked. push: what Studio Pro's own Push does. busy: its main window can't be used
 function Case([string]$name, [string[]]$open, [scriptblock]$run, [hashtable]$on = @{}, [hashtable]$git = @{}, [double]$pushAfter = 0, [hashtable]$text = @{}, [scriptblock]$push = $landsWithBox, [switch]$stuck, [switch]$busy) {
@@ -101,6 +101,9 @@ Case 'second-push-nothing' @('Rebase complete') $rebase -push { }
 Case 'second-push-then-silent' @('Rebase complete') $rebase -push { $script:git.server = '' }
 Case 'colleague-on-top' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'on-top-of-mine' } }
 Case 'tip-never-known' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'never-known' } }
+# while Push is greyed out: the branch switched, the server moved
+Case 'branch-switched-while-waiting' @('Rebase complete') $rebase @{ $press = { After 12 { $script:git.branch = 'other' } } } -pushAfter 25
+Case 'server-moves-while-waiting' @('Rebase complete') $rebase @{ $press = { After 12 { $script:git.server = 'someone-elses' } } } -pushAfter 25
 # the question on the second push; in place of the first; during the combine; an unlisted box after the press
 Case 'second-push-unsaved' @('Rebase complete') $rebase -push { $script:open += 'Question' }
 Case 'unsaved-after-press' @('Rebase complete') $rebase @{ $press = { $script:open += 'Question' } }

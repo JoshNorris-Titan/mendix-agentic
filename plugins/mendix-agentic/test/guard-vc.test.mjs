@@ -449,10 +449,10 @@ test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing
   const src = fs.readFileSync(VC, "utf8");
   const has = (t, why) => assert.ok(src.includes(t), why);
   // commit: HEAD and the server's branch unchanged, nothing open, no clash, failure settled
-  has("if (untouched({ before, after: now, open: !!open, clash: !!clashed, failed: r.failed }) && untouched({ before: serverBefore, after: serverNow() })) {\n      acting = false;", "commit gives back");
+  has("if (failed && untouched({ ...settled, open: !!open, clash: /CLASH:/.test(failed) }) && untouched({ before: c.server, after: f.server.tip })) {\n    acting = false;", "commit gives back");
   // a Commit window that closed with no commit looks like Josh's Cancel: the ask stays spent
-  has("if (local === before) refuse(", "cancel keeps it spent");
-  assert.ok(!src.includes("if (local === before) { acting = false"), "cancel keeps it spent");
+  has("if (!failed) refuse(\"Studio Pro's Commit window closed but no commit was made", "cancel keeps it spent");
+  assert.ok(!src.includes("if (!failed) { acting = false"), "cancel keeps it spent");
   // push: the server's branch where it was, nothing open, failure settled
   has("if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false;", "push gives back");
   has("if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed);", "push passes open and the failure");
@@ -480,7 +480,7 @@ test("a pull commits local changes locally first, with the same checks as a comm
   // a local commit means both sides have work: the combine runs
   has("const both = mine0 > 0 || changed.length > 0;", "the local commit makes a combine");
   // the pull never checks for (or claims) a push
-  assert.ok(!pull.includes("checkPushed("), "a pull never pushes");
+  assert.ok(!pull.includes("concludeCommit("), "a pull never pushes");
   has("checkPulled(", "a pull checks it pulled, not pushed");
   const ps = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1"), "utf8");
   assert.ok(ps.includes("Finish-Combine $Combine -local; return"), "sp-merge's pull combines without pushing");

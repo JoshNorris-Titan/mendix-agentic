@@ -9,6 +9,7 @@
 // pushed or changed.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { netGit } from "./net-git.mjs";
 
 // sp-merge.ps1's failure when it met the box and cancelled it (ui.ps1 Get-SignInRefusal, before or after the step had
 // started). Not the 11.17 connection's "answer Studio Pro's sign-in box first" (a box left for Josh, nothing cancelled).
@@ -26,10 +27,10 @@ export function windowsLeft(failed) {
   return out.join("; ");
 }
 
-// the tracked files with changes (git status, untracked files left out), or null when git can't say
-export function trackedChanges(checkout, { timeoutMs = 15_000 } = {}) {
+// the tracked files with changes (git status; untracked: every untracked file too), or null when git can't say
+export function trackedChanges(checkout, { timeoutMs = 15_000, untracked = false } = {}) {
   try {
-    const out = execFileSync("git", ["-C", checkout, "status", "--porcelain", "-z", "--untracked-files=no"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
+    const out = execFileSync("git", ["-C", checkout, "status", "--porcelain", "-z", `--untracked-files=${untracked ? "all" : "no"}`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
     return out.split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l)).sort();
   } catch { return null; }
 }
@@ -48,7 +49,8 @@ export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_00
   const read = () => {
     const head = g("rev-parse", "--verify", "-q", `refs/heads/${branch}`);
     const onBranch = g("symbolic-ref", "-q", "HEAD") === `refs/heads/${branch}`;
-    const server = (g("ls-remote", remote, `refs/heads/${branch}`) ?? "").split(/\s/)[0] || null;
+    const asked = netGit(checkout, ["ls-remote", remote, `refs/heads/${branch}`], { timeoutMs });
+    const server = (asked.status === 0 ? asked.stdout.trim() : "").split(/\s/)[0] || null;
     const p = (x) => g("rev-parse", "--path-format=absolute", "--git-path", x);
     const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) || !!g("rev-parse", "-q", "--verify", "MERGE_HEAD");
     return changes ? { head, onBranch, server, open, changed: trackedChanges(checkout, { timeoutMs }) } : { head, onBranch, server, open };
