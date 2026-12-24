@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
-import { refusal } from "./prove-version/session.mjs";
+import { refusal, Session } from "./prove-version/session.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
 const part = (checks, run) => ({ id: "p", title: "P", checks: Object.fromEntries(checks.map((c) => [c, c])), run });
@@ -77,4 +77,17 @@ test("the broken thing used in a part's setup: a fail resting on it counts, a pa
   assert.deepEqual(noticed(run(q)), { failed: [], passed: ["p/a"] });
   const r = await runPart(part(["a"], async () => { s.faked++; throw new Error("nothing to work on"); }), { s });
   assert.deepEqual(noticed(run(r)).failed, ["p"]);
+});
+
+// Studio Pro's server answers "Request timed out" after 30 s and goes on with the call (SPB-259, 11.16.0)
+const answers = (...list) => Object.assign(Object.create(Session.prototype), { late: [], asked: [], rpc(_, { name }) { this.asked.push(name); const a = list.shift(); if (a === null) throw new Error('tools/call: {"code":-32000,"message":"Request timed out"}'); if (a instanceof Error) throw a; return { content: [{ type: "text", text: a }] }; } });
+test("a change that ran out of time is never sent again: the session waits for a read, and the result says it was late", async () => {
+  const s = answers(null, "modules"), said = await s.call("ped_update_document", {});
+  assert.deepEqual(s.asked, ["ped_update_document", "list_modules"]); assert.match(said, /no answer/); assert.deepEqual(s.late, ["ped_update_document"]);
+  const p = await runPart(part(["a", "b"], async (c, check) => { await check("a", async () => ({ said: "there" })); await check("b", async () => { c.s.late.push("x"); return { said: "there" }; }); }), { s: { late: [] } });
+  assert.equal(p.checks.a.said, "there"); assert.match(p.checks.b.said, /there \(LATE: no answer in time to x/);
+});
+test("any other error on a change, and a script that ran out of time, stay errors", async () => {
+  await assert.rejects(answers(new Error("HTTP 400")).call("ped_update_document", {}), /HTTP 400/);
+  await assert.rejects(answers(null).call("lisp_run_script", { script: "(create x)" }), /timed out/);
 });

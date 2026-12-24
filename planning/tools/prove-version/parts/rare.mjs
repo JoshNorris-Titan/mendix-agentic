@@ -75,21 +75,24 @@ export const design = {
       assert.deepEqual({ ...after, title: 0 }, { ...before, title: 0 }, "more than the title changed"); done.push(`Page:${M}.Order_Page`); return { said };
     });
     // the documents connection's create takes its own argument shape; its schema decides, so a wrong shape is a fail, not "can't"
-    const create = async (type, name, script) => {
-      const send = w.script ? async () => (await w.lisp(script)).join(" ") : () => s.call("ped_create_document", createArgs(s, type, M, name));
-      return orCant(async () => { const said = await send(); await w.until(`${type} ${name}`, () => w.unit(type, `${M}.${name}`)); return { said }; });
+    const create = async (type, name, script, content) => {
+      const send = w.script ? async () => (await w.lisp(script)).join(" ") : () => s.call("ped_create_document", createArgs(s, type, M, name, content));
+      return orCant(async () => { const said = await send(); const u = await w.until(`${type} ${name}`, () => w.unit(type, `${M}.${name}`)); return { said, value: u }; });
     };
     await check("snippet", () => create("Pages$Snippet", "ZZ_PV_Snippet", `(create Pages$Snippet ${M} "" (Snippet "ZZ_PV_Snippet" "proof" () "Web" () ()))`));
-    await check("layout", () => create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`));
+    // Studio Pro wants exactly one placeholder "Main" in a layout, and makes one without it all the same (CE0848)
+    await check("layout", async () => { const r = await create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`,
+      { content: { $Type: "Pages$WebLayoutContent", layoutType: "Responsive", widgets: [{ $Type: "Pages$Placeholder", name: "Main" }] } });
+      assert.deepEqual(r.value.content?.widgets?.map((x) => `${x.$Type} ${x.name}`), ["Pages$Placeholder Main"], "the layout is there without its Main placeholder"); return r; });
     await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
     // the command-line check covers the whole app, whatever of these was made
     await check("clean", async () => { need(page, "a changed page"); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 // ped_create_document's arguments, in whichever of its two shapes this version's schema has
-function createArgs(s, documentType, moduleName, name) {
+function createArgs(s, documentType, moduleName, name, content = {}) {
   const t = s.tools.find((x) => x.name === "ped_create_document"), props = t?.inputSchema?.properties ?? {}; if (!t) throw new NotPossible(`no ped_create_document: ${s.names.join(", ")}`);
-  const doc = { documentType, moduleName, documentName: name, name, documentContent: { $Type: documentType, name } }, pick = (p) => Object.fromEntries(Object.keys(p).filter((k) => k in doc).map((k) => [k, doc[k]]));
+  const doc = { documentType, moduleName, documentName: name, name, documentContent: { $Type: documentType, name, ...content } }, pick = (p) => Object.fromEntries(Object.keys(p).filter((k) => k in doc).map((k) => [k, doc[k]]));
   return props.documents ? { documents: [pick(props.documents.items?.properties ?? doc)] } : pick(props);
 }
 
