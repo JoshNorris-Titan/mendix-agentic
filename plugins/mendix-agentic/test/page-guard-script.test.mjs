@@ -9,6 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pageWrites } from "../lib/lisp.mjs";
+import { unchecked } from "../hooks/model-preflight.mjs";
+import { ownBack } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
 import { applyPatches, stable } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
 import { compareFacts, extractFacts } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 
@@ -32,11 +34,16 @@ test("pageWrites: every page a script updates or deletes, and nothing for a scri
     [`(let ((t Pages$Page)) (update t Shop.A (remove (id "1"))))`, "unclear"],
     [`(update Pages$Page (name-of x) (remove (id "1")))`, "unclear"],
     [`(rewrite Pages$Page Shop.A)`, "unclear"],
+    [`(let ((u update)) (u Pages$Page Shop.A (remove (id "1"))))`, "unclear"],
+    [`(let ((b "A")) (create Pages$Page Shop "" (Page b)) (update Pages$Page Shop.B (remove (id "1"))))`, "unclear"],
+    [`(update Pages$Page Shop/../x.b (remove (id "1")))`, "unclear"],
     [`(update Pages$Page Shop.A (remove (id "1"))) ; tidy`, "unclear"],
     [`(update Pages$Page Shop.A (remove (id "1"))`, "unclear"],
     // no page touched: nothing asked of it, however odd it is
     [`(read (Pages$Page Shop.A :depth 8)) (describe Pages$Page) (check-errors :type Pages$Page)`, ""],
     [`(create Pages$Page Shop "" (Page "A"))`, ""],
+    [`(let ((b "A")) (create Pages$Page Shop "" (Page b)))`, ""],
+    [`(let ((b "Pages$Page")) (update Microflows$Microflow Shop.ACT_A (set (id "1") :documentation "Pages$Page")))`, ""],
     [`(read (Pages$Page Shop.A)) (update Microflows$Microflow Shop.ACT_A (remove (id "1")))`, ""],
     [`(create Microflows$Microflow Shop "" (Microflow "X" :objects ((ActionActivity (ShowPageAction (Pages$PageSettings :page "Shop.A"))))))`, ""],
     [`(let ((x 1)) (update t n (remove x)))`, ""], [`(rename Microflows$Microflow Shop.A "B")`, ""], [`(update Microflows$Microflow`, ""], ["", ""],
@@ -55,16 +62,24 @@ async function world() {
   git("init", "-q", "-b", "main", app); fs.writeFileSync(path.join(app, "Demo.mpr"), "x");
   git("-C", app, "config", "user.email", "t@example.com"); git("-C", app, "config", "user.name", "T"); git("-C", app, "add", "-A"); git("-C", app, "commit", "-qm", "one");
   git("clone", "-q", "--bare", app, path.join(ws, "server.git")); git("-C", app, "remote", "add", "origin", path.join(ws, "server.git")); git("-C", app, "fetch", "-q"); git("-C", app, "branch", "-u", "origin/main");
-  const pages = {}, calls = [];
+  const pages = {}, own = {}, calls = [], sent = [];
+  // a script's read of a page's own settings, and where a page is
+  const q = JSON.stringify, lisp = (script) => {
+    const [, what, n] = /^\((read \(Pages\$Page|find-document Pages\$Page) (\S+?)(?: :depth 4)?\)+$/.exec(script) ?? [], o = own[n];
+    if (!o) return `(${q(`error: there is no Pages$Page named ${n}`)})`;
+    if (!what.startsWith("read")) return `(${q(`(documents (${n} "Orders/Edit"))`)})`;
+    return `(${q(`(read-result (Pages$Page ${n} :depth 4) (Page (id ${q(o.id)}) ${q(n.split(".")[1])} ${q(o.url)} ${o.width} (Appearance (id "ap") ${q(o.class)} "{}") (${o.close ?? "CancelChangesClientAction"} (id "cl") true) ()))
+(stored-element-shapes ((signature Pages$Page (name url popupWidth appearance popupOnCloseAction variables)) (signature Pages$Appearance (class designProperties)) (signature Pages$CancelChangesClientAction (closePage))))`)})`;
+  };
   const server = http.createServer((req, res) => {
     let body = ""; req.on("data", (d) => (body += d)); req.on("end", () => {
       const m = body ? JSON.parse(body) : {}, a = m.params?.arguments ?? {}; let result = {};
       if (m.method === "tools/list") result = { tools: [{ name: "lisp_run_script" }, { name: "pg_read_page" }, { name: "pg_patch_page" }] };
       if (m.method === "tools/call") {
-        calls.push(m.params.name);
+        calls.push(m.params.name); if (a.script) sent.push(a.script);
         const p = pages[`${a.moduleName}.${a.pageName}`];
-        result = { content: [{ type: "text", text: m.params.name === "pg_read_page" ? (p ? JSON.stringify(p) : `Page '${a.pageName}' not found`)
-          : "()" }] };
+        result = { content: [{ type: "text", text: m.params.name === "pg_read_page" ? (typeof p === "string" ? p : p ? JSON.stringify(p) : "Page not found")
+          : lisp(a.script) }] };
       }
       res.setHeader("content-type", "application/json"); res.end(m.id ? JSON.stringify({ jsonrpc: "2.0", id: m.id, result }) : "");
     });
@@ -80,7 +95,7 @@ async function world() {
     const r = await node([path.join(ROOT, "hooks", file)], JSON.stringify({ hook_event_name: ev, session_id: "s", tool_use_id: id, cwd: ws, tool_name: `mcp__mendix__${tool}`, tool_input: input }));
     assert.equal(r.code, 0, r.err); return r.out ? JSON.parse(r.out).hookSpecificOutput : {};
   };
-  return { ws, pages, calls, node, hook, records: (n) => { try { return fs.readdirSync(path.join(ws, ".claude", "state", "pages", n)).filter((f) => !f.endsWith(".after.json")).map((f) => path.join(ws, ".claude", "state", "pages", n, f)); } catch { return []; } },
+  return { ws, pages, own, calls, sent, node, hook, records: (n) => { try { return fs.readdirSync(path.join(ws, ".claude", "state", "pages", n)).filter((f) => !f.endsWith(".after.json")).map((f) => path.join(ws, ".claude", "state", "pages", n, f)); } catch { return []; } },
     done: () => { server.close(); fs.rmSync(box, { recursive: true, force: true }); } };
 }
 
@@ -127,4 +142,115 @@ test("both write tools run the page check after a call, a failed one too", () =>
     const m = h[ev].find((g) => g.hooks.some((x) => x.command.includes("after-page-write"))).matcher;
     for (const t of ["pg_patch_page", "lisp_run_script"]) assert.ok(new RegExp(m).test(`mcp__mendix__${t}`), `${ev} ${t}`);
   }
+});
+
+const GUARD = path.join(ROOT, "skills", "studio-pro-authoring", "scripts", "page-guard.mjs");
+const OWN = () => ({ id: "aa3d", url: "", width: 0, class: "" });
+const jsons = (out) => out.split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l));
+
+test("the page's own settings a script changes: kept, compared and put back, also the ones pg_read_page leaves out", async () => {
+  const w = await world();
+  try {
+    w.pages["M.P"] = page(); w.own["M.P"] = OWN();
+    const script = `(update Pages$Page M.P (set (id "aa3d") :url "a" :popupWidth 300))`;
+    await w.hook("pre-write.mjs", "lisp_run_script", { script }, "o1");
+    Object.assign(w.pages["M.P"], { popupWidth: 300, excluded: true }); w.pages["M.P"].appearance.class = "zz"; Object.assign(w.own["M.P"], { url: "say \"a\"", width: 300, class: "zz" });
+    const said = (await w.hook("after-page-write.mjs", "lisp_run_script", { script }, "o1", "PostToolUse")).additionalContext;
+    for (const k of ["url was \"\"", "popupWidth was 0, now 300", "excluded was false, now true", "appearance.class was \"\", now \"zz\""]) assert.ok(said.includes(`PAGE: the page's own ${k}`), `${k}: ${said}`);
+    assert.ok(!/exactly/.test(said));
+    // pg_patch_page puts back what pg_read_page gives, a script the rest
+    const [own, patch] = jsons((await w.node([GUARD, "revert", w.records("M.P")[0]])).out);
+    assert.equal(own.script, '(update Pages$Page M.P (set (id "aa3d") :url ""))');
+    assert.equal(stable(applyPatches(w.pages["M.P"], patch.patches)), stable(page()));
+    w.pages["M.P"] = page();
+    const only = (await w.node([GUARD, "revert", w.records("M.P")[0]])).out;
+    assert.match(only, /changed again after the write/); // half put back: said, not hidden
+    assert.deepEqual(jsons((await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out), [own]);
+    w.own["M.P"] = OWN(); assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /already matches/);
+    // not readable: said before the write, and the page itself is kept
+    delete w.own["M.P"]; assert.match((await w.hook("pre-write.mjs", "lisp_run_script", { script }, "o2")).additionalContext, /M\.P is kept, but not its own settings.*won't cover them/);
+  } finally { w.done(); }
+});
+
+test("ownBack: 11.17's page, whose read has none of its own settings", () => {
+  const was = { $Type: "Pages$Page", $id: "r", name: "P", url: "it's \"a\"", autofocus: "Off", excluded: false, appearance: { $Type: "Pages$Appearance", $id: "a1", class: "x", designProperties: "{}" }, popupOnCloseAction: { $Type: "Pages$CancelChangesClientAction", $id: "c1", closePage: true }, other: [1] };
+  const now = { ...was, $id: "r2", name: "Q", url: "", excluded: true, appearance: { ...was.appearance, $id: "a2", class: "y", designProperties: "{1}" }, popupOnCloseAction: { $Type: "Pages$NoClientAction", $id: "c2" }, other: [] };
+  const b = ownBack("M.Q", was, now, { title: "", widgets: [] });
+  assert.equal(b.script, '(update Pages$Page M.Q (set (id "a2") :class "x") (set (id "r2") :name "P" :url "it\'s \\"a\\"" :excluded false :popupOnCloseAction (Pages$CancelChangesClientAction :closePage true)))');
+  assert.deepEqual(b.hand.map((h) => h.split(" ")[0]), ["appearance.designProperties", "other"]);
+  assert.deepEqual(ownBack("M.P", was, { ...was, $id: "other" }, {}), { script: null, hand: [] });
+});
+
+test("a page renamed by a script is followed, and its name put back", async () => {
+  const w = await world();
+  try {
+    w.pages["M.P"] = page(); w.own["M.P"] = OWN(); w.pages["M.Same"] = page(); w.own["M.Same"] = { ...OWN(), id: "bb" };
+    const s = { script: `(update Pages$Page M.P (set (id "aa3d") :name "Q") (set (id "1") :name "Same"))` };
+    await w.hook("pre-write.mjs", "lisp_run_script", s, "r1");
+    w.pages["M.Q"] = w.pages["M.P"]; w.own["M.Q"] = w.own["M.P"]; delete w.pages["M.P"]; delete w.own["M.P"]; widgets(w.pages["M.Q"]).pop();
+    assert.match((await w.hook("after-page-write.mjs", "lisp_run_script", s, "r1", "PostToolUse")).additionalContext, /renamed M\.P to M\.Q[\s\S]*LOST[\s\S]*name was "P", now "Q"/);
+    const [own, patch] = jsons((await w.node([GUARD, "revert", w.records("M.P")[0]])).out);
+    assert.equal(own.script, '(update Pages$Page M.Q (set (id "aa3d") :name "P"))'); assert.equal(patch.pageName, "P");
+    // gone, and no page of the script's names is it
+    w.pages["M.P"] = page(); w.own["M.P"] = OWN(); await w.hook("pre-write.mjs", "lisp_run_script", s, "r2"); delete w.pages["M.P"]; w.own["M.Q"].id = "cc";
+    assert.match((await w.hook("after-page-write.mjs", "lisp_run_script", s, "r2", "PostToolUse")).additionalContext, /M\.P isn't there any more.*may have been renamed/);
+  } finally { w.done(); }
+});
+
+test("a delete goes ahead only with the page kept, or when there is no such page", async () => {
+  const w = await world(), del = { script: "(delete-document Pages$Page M.P)" };
+  try {
+    for (const answer of ["Error executing tool pg_read_page: Studio Pro is busy", "Error executing tool pg_read_page: Unknown error", "Studio Pro does not exist in this state", '{"title":"cut']) {
+      w.pages["M.P"] = answer; const n = w.calls.length;
+      const no = await w.hook("pre-write.mjs", "lisp_run_script", del, "d"); assert.equal(no.permissionDecision, "deny", answer); assert.ok(no.permissionDecisionReason.includes(answer.slice(0, 40)), answer); assert.ok(w.calls.length > n);
+      const up = await w.hook("pre-write.mjs", "lisp_run_script", { script: '(update Pages$Page M.P (remove (id "1")))' }, "u"); assert.notEqual(up.permissionDecision, "deny"); assert.match(up.additionalContext, /No before-record of M\.P/, answer);
+    }
+    // deleted and made again in one script: still a delete
+    assert.equal((await w.hook("pre-write.mjs", "lisp_run_script", { script: `${del.script} (create Pages$Page M "" (Page "P")) (update Pages$Page M.P (remove (id "1")))` }, "d")).permissionDecision, "deny");
+    delete w.pages["M.P"]; assert.notEqual((await w.hook("pre-write.mjs", "lisp_run_script", del, "d")).permissionDecision, "deny");
+  } finally { w.done(); }
+});
+
+test("putting back a deleted page: made again in its folder, then filled; a long name is known as gone too", async () => {
+  const w = await world(), N = "M.Order_NewEdit_With_A_Long_Name", del = { script: `(delete-document Pages$Page ${N})` };
+  try {
+    w.pages[N] = page(); w.own[N] = { ...OWN(), url: "orders" };
+    await w.hook("pre-write.mjs", "lisp_run_script", del, "x"); delete w.pages[N]; delete w.own[N];
+    assert.match((await w.hook("after-page-write.mjs", "lisp_run_script", del, "x", "PostToolUse")).additionalContext, /is gone, as this write asked/);
+    const file = w.records(N)[0], one = (await w.node([GUARD, "revert", file])).out, [make] = jsons(one);
+    assert.match(one, /isn't there. Make it again/); assert.match(make.script, /^\(create Pages\$Page M "Orders\/Edit" \(Page "Order_NewEdit_With_A_Long_Name" .*:allowedRoles \("MyFirstModule\./);
+    assert.deepEqual(pageWrites(make.script).pages, []);
+    // made again, empty: filled without asking; with something in it, not
+    const empty = page(); empty.layoutCall.arguments = []; empty.title.translations = [["en_US", "x"]];
+    w.pages[N] = empty; w.own[N] = OWN();
+    const [own, patch] = jsons((await w.node([GUARD, "revert", file])).out);
+    assert.match(own.script, /:url "orders"/); assert.equal(stable(applyPatches(empty, patch.patches)), stable(page()));
+    w.pages[N] = page(); widgets(w.pages[N]).pop();
+    const no = await w.node([GUARD, "revert", file]); assert.equal(no.code, 1); assert.match(no.out, /made after the delete, and it holds/); assert.deepEqual(jsons(no.out), []);
+  } finally { w.done(); }
+});
+
+test("a put-back stops when the page changed again after that write", async () => {
+  const w = await world(), s = { script: '(update Pages$Page M.P (remove (id "1")))' };
+  try {
+    w.pages["M.P"] = page(); w.own["M.P"] = OWN();
+    await w.hook("pre-write.mjs", "lisp_run_script", s, "l1"); widgets(w.pages["M.P"]).pop(); await w.hook("after-page-write.mjs", "lisp_run_script", s, "l1", "PostToolUse");
+    const file = w.records("M.P")[0]; assert.equal(jsons((await w.node([GUARD, "revert", file])).out).length, 1);
+    w.pages["M.P"].title.translations[0][1] = "SOMEONE'S TITLE"; widgets(w.pages["M.P"]).push({ $Type: "Pages$DynamicText", name: "txtLater" }); w.own["M.P"].url = "later";
+    for (const extra of [[], ["--root"]]) {
+      const no = await w.node([GUARD, "revert", file, ...extra]); assert.equal(no.code, 1); assert.deepEqual(jsons(no.out), []);
+      assert.match(no.out, /changed again after the write[\s\S]*SOMEONE'S TITLE[\s\S]*url was "", now "later"[\s\S]*txtLater[\s\S]*--over-later-changes/);
+    }
+    assert.equal(jsons((await w.node([GUARD, "revert", file, "--over-later-changes"])).out).length, 2);
+    // a record whose after-read is in the older form, and one with none
+    const later = file.replace(/\.json$/, ".after.json"), { page: p } = JSON.parse(fs.readFileSync(later, "utf8"));
+    fs.writeFileSync(later, JSON.stringify(p)); assert.equal((await w.node([GUARD, "revert", file])).code, 1);
+    fs.rmSync(later); const r = await w.node([GUARD, "revert", file]); assert.match(r.out, /can't be told: its after-record is missing/); assert.equal(jsons(r.out).length, 2);
+  } finally { w.done(); }
+});
+
+test("a script of very many pages that runs out of time is told to split", () => {
+  const src = fs.readFileSync(path.join(ROOT, "hooks", "model-preflight.mjs"), "utf8");
+  assert.match(unchecked("x", "This script changes 30 pages").reason, /nothing was written\. This script changes 30 pages If it is refused/); assert.match(unchecked("x").reason, /Try the same write once more\./);
+  assert.equal(src.match(/, next\(\)\)\);/g).length, 2);
 });

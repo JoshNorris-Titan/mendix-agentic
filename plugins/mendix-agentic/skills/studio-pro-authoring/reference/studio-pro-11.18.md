@@ -80,10 +80,20 @@ microflow too, with `Microflow` for `Nanoflow`.
 - A path may start at a named widget: `#btnSave/appearance/class`. Prefer it to counting indexes.
 
 **The page guard covers scripts too** (11.17 and 11.18): each page a script updates or deletes is kept before it, compared
-after it, and can be put back with `page-guard.mjs revert`, as with `pg_patch_page`. It reads both shapes. So that it can tell the
+after it, and can be put back with `page-guard.mjs revert`, as with `pg_patch_page`. It reads both shapes, and by a script of its own
+the page's settings that `pg_read_page` leaves out: name, documentation, address (`url`) and, on 11.17, pop-up size, class and
+`excluded`. Those come back by a script that `revert` prints before the `pg_patch_page` call. So that it can tell the
 page, give each one a command of its own with the name spelled out, `(update Pages$Page Shop.Order_Page …)`, a `let` inside it; a
-script that changes a page it can't name is refused. **Snippets and layouts aren't covered** (`pg_read_page` takes pages
-only): read one before and after you change it, and undo it from git.
+script that changes a page it can't name is refused. (A `let` around a `create` is fine.) At most 10 pages in one script: each is read
+before and after, within a time limit.
+
+- **A deleted page:** refused unless the page could be kept first. `revert` prints a script that makes it again, empty, in its
+  folder; send that, run `revert` again and send what it prints.
+- **A renamed page** (`set … :name`) is followed to its new name, and `revert` gives the old one back. RENAME
+- **A page changed again since:** `revert` lists what changed later and prints nothing to send; `--over-later-changes` goes on.
+
+**Not covered:** snippets and layouts (`pg_read_page` takes pages only), and the pages `batch_translate` and `reset_translations` change.
+Read what they touch before and after, and undo it from git.
 
 ## Studio Pro's extra jobs (`execute_handler`)
 

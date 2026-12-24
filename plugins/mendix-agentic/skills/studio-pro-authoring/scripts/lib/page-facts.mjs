@@ -97,8 +97,21 @@ function editableOf(node) {
 
 const stable = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
 
+// The page's own settings beside the ones "(page)" names: what its read holds of them, and `own`, the ones
+// pg_read_page leaves out (page-own.mjs). One that holds others (its appearance) gives one entry each.
+const PAGE_PARTS = new Set(["parameters", "layoutCall", "layout", "title", "allowedRoles", "widgets"]);
+function settingsOf(page, own) {
+  const out = {};
+  for (const [k, v] of Object.entries({ ...own, ...page })) {
+    if (k.startsWith("$") || PAGE_PARTS.has(k)) continue;
+    if (k === "appearance" && isObj(v)) { for (const [f, x] of Object.entries(v)) if (!f.startsWith("$")) out[`${k}.${f}`] = x; }
+    else out[k] = v;
+  }
+  return out;
+}
+
 // Page JSON -> { widgets: { name: {...} }, order: { parentKey: [names] }, unnamed }.
-export function extractFacts(page) {
+export function extractFacts(page, own = null) {
   const widgets = {};
   const order = {};
   let unnamed = 0;
@@ -189,13 +202,13 @@ export function extractFacts(page) {
     }
   };
   walk(page, "page", "", false);
-  // The page itself: its title, layout (inside layoutCall on 11.18), parameters and the roles that may open it.
+  // The page itself: its title, layout (inside layoutCall on 11.18), parameters, the roles that may open it and its other settings.
   if (isObj(page)) {
     const t = textOf(page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
     widgets["(page)"] = {
       type: "Page", parent: "", texts: t != null ? { title: t } : {},
       binds: [...new Set([...(typeof layout === "string" && layout ? [layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
-      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: Array.isArray(page.allowedRoles) ? page.allowedRoles.filter((r) => typeof r === "string").sort() : [], visibleIf: "", inDataGrid: false,
+      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: Array.isArray(page.allowedRoles) ? page.allowedRoles.filter((r) => typeof r === "string").sort() : [], visibleIf: "", inDataGrid: false, settings: settingsOf(page, own),
     };
   }
   return { widgets, order, unnamed };
@@ -206,9 +219,13 @@ const eventName = (k) => (/^on[A-Z]\w*Action$/.test(k) ? `${k.slice(0, -6).repla
 
 const fmt = (o) => (Object.keys(o).length ? Object.entries(o).map(([k, v]) => `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ") : "(none)");
 
+// a setting to compare and to show: the ids a script's read has are left out
+const value = (v) => JSON.stringify(v, (k, x) => (k === "$id" ? undefined : isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+const cut = (v) => { const s = value(v) ?? "nothing"; return s.length > 160 ? `${s.slice(0, 157)}...` : s; };
+
 // Losses and moves between two extractFacts results. Each finding: { kind, widget, text }.
 //   kinds: LOST, CAPTION, BINDING, ACTION (a button's action or a field event), VISIBILITY,
-//   EDITABLE, ORDER, STYLE, GRID-STYLE
+//   EDITABLE, ORDER, STYLE, GRID-STYLE, PAGE (one of the page's own settings)
 // GRID-STYLE is a design property lost inside a Data grid 2: the connection cannot write it
 // back, so it goes on Josh's list to set by hand in Studio Pro.
 export function compareFacts(before, after) {
@@ -244,6 +261,11 @@ export function compareFacts(before, after) {
         : { kind: "STYLE", widget: name, text: `${name}: design properties changed: was ${fmt(lostDp)}, now ${fmt(Object.fromEntries(Object.keys(lostDp).map((k) => [k, a.designProperties[k] ?? "(unset)"])))}` });
     }
     const lostClasses = b.class.split(/\s+/).filter((c) => c && !a.class.split(/\s+/).includes(c));
+    for (const [k, v] of Object.entries(b.settings || {})) {
+      const now = a.settings?.[k];
+      if (value(now) === value(v) || (Array.isArray(v) && Array.isArray(now) && v.every((x) => now.some((y) => value(x) === value(y))))) continue; // something added to a list is the edit itself
+      out.push({ kind: "PAGE", widget: name, text: `the page's own ${k} was ${cut(v)}, now ${cut(now)}` });
+    }
     if (lostClasses.length) out.push({ kind: "STYLE", widget: name, text: `${name}: classes gone: ${lostClasses.join(" ")}` });
   }
   // Order: for each parent list present on both sides, the names on both sides must keep

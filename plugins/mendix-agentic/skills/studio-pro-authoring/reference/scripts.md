@@ -538,9 +538,13 @@ node hold-mcp-port.mjs <version> <port> <seconds> [<launcher pid>]
 node page-guard.mjs list [Module.Page]            before-value records, newest first
 node page-guard.mjs check Module.Page [record]    live page vs a record (default: the oldest since the last commit)
 node page-guard.mjs grid-styling Module.Page      design properties inside Data grid 2 now
-node page-guard.mjs revert <record> [--root]      prints the pg_patch_page call that restores it: only the
+node page-guard.mjs revert <record> [--root] [--over-later-changes]
+                                                  prints the pg_patch_page call that restores it: only the
                                                   parts that changed since (read live); --root, or no
-                                                  connection, gives the whole-page replace
+                                                  connection, gives the whole-page replace. Before it, a
+                                                  lisp_run_script call when a script changed settings that
+                                                  call can't write (11.17, 11.18). A page changed again
+                                                  since: lists that and exits 1, unless --over-later-changes
 node page-guard.mjs self-test
 node role-visibility.mjs check [--since ISO] [--allow-stale]
 node role-visibility.mjs snapshot <file> [pages] | compare <file> | self-test

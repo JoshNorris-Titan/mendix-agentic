@@ -191,12 +191,21 @@ export function readScript(script) {
 }
 
 // The page documents a script changes, for the page guard (model-preflight.mjs keeps each page before the call,
-// after-page-write.mjs compares it after): { pages: [{ name, deleted }], others: [{ name, type }], unclear }.
-//   pages    every page an update or a delete-document names, once each (deleted: its last command here deletes it)
+// after-page-write.mjs compares it after): { pages: [{ name, deleted, deletes }], others: [{ name, type }], unclear }.
+//   pages    every page an update or a delete-document names, once each (deleted: its last command here deletes it;
+//            deletes: one of them does)
 //   others   layouts, snippets and the like: page documents the guard has no read for
 //   unclear  why a page this script changes can't be told from it, or null. The caller refuses the call then.
-// A create needs no record: there was nothing before. A script that names no page document costs one parse.
+// A create needs no record: there was nothing before, so a let around creates only is fine. A script that names no page document costs one parse.
 const PAGE_DOCS = /^pages\$(page|snippet|layout|pagetemplate|buildingblock)$/i;
+// Whether a let changes or deletes a page: an update or delete-document in it of a page document or of a type it
+// doesn't spell out, or either word used as a value. Its creates don't count, nor a text that says Pages$Page.
+function changesPage(n) {
+  if (n.t !== "list") return n.t === "sym" && /^(update|delete-document)$/i.test(n.v);
+  if (!/^(update|delete-document)$/i.test(headOf(n) ?? "")) return n.items.some(changesPage);
+  const type = atom(n.items[1]) ?? "";
+  return !type.includes("$") || PAGE_DOCS.test(type) || n.items.slice(1).some(changesPage);
+}
 export function pageWrites(script) {
   const none = { pages: [], others: [], unclear: null }, t = String(script ?? "");
   let forms;
@@ -213,13 +222,13 @@ export function pageWrites(script) {
     if (command === "update" || command === "delete-document") {
       if (type.includes("$") && !PAGE_DOCS.test(type)) continue;
       if (!type.includes("$")) return { ...none, unclear: `an ${command} doesn't spell out its document type` };
-      if (!/^[^\s.]+\.[^\s.]+$/.test(target ?? "")) return { ...none, unclear: `an ${command} of ${type} doesn't spell out the document as Module.Name` };
-      if (/^pages\$page$/i.test(type)) pages.set(target, { name: target, deleted: command === "delete-document" });
+      if (!/^[^\s./\\]+\.[^\s./\\]+$/.test(target ?? "")) return { ...none, unclear: `an ${command} of ${type} doesn't spell out the document as Module.Name` };
+      if (/^pages\$page$/i.test(type)) { const deleted = command === "delete-document"; pages.set(target, { name: target, deleted, deletes: deleted || !!pages.get(target)?.deletes }); }
       else others.set(target, { name: target, type });
       continue;
     }
     // a let around commands, or a command this file doesn't know: harmless while it only reads
-    if (!namesPage(f) || (command === "let" && !some(f, (x) => WRITE_COMMANDS.has(headOf(x))))) continue;
+    if (!namesPage(f) || (command === "let" && !changesPage(f))) continue;
     return { ...none, unclear: command === "let" ? "a page is changed inside a let that is around the command" : `${command ?? "a form without a command name"} isn't a command this check knows` };
   }
   return { pages: [...pages.values()], others: [...others.values()], unclear: null };

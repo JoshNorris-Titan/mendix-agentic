@@ -109,8 +109,9 @@ is `(Texts$Text "…")`: a bare `(Text …)` resolves to the Text widget there. 
 through `pg_patch_page` as usual. Proven: layout and snippet created and changed, and a page using both, all clean.
 
 **A page changed by a script** (`(update Pages$Page Mod.Page …)`) is kept before, compared after and can be put back, as after
-`pg_patch_page`. Name it in a command of its own, never through a `let` around the command: that is refused. Snippets and layouts
-aren't covered: read one before and after, and undo it from git.
+`pg_patch_page`, with its own settings (address, name, pop-up size, class) that `pg_read_page` leaves out. Name it in a command of
+its own, never through a `let` around the command: that is refused. What isn't covered, how a deleted page comes back, and what a
+rename leaves behind: `studio-pro-11.18.md`, *The page guard covers scripts too*; it is the same here.
 
 ## Java actions (SPB-071)
 

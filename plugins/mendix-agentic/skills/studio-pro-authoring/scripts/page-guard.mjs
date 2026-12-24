@@ -8,19 +8,26 @@
 //                                                   oldest one since the checkout's last commit)
 //   node page-guard.mjs grid-styling Module.Page    design properties inside Data grid 2
 //                                                   columns now: the list to keep before a write
-//   node page-guard.mjs revert <record> [--root]    prints the pg_patch_page call that puts the
-//                                                   page back as the record has it (applies nothing):
+//   node page-guard.mjs revert <record> [--root] [--over-later-changes]
+//                                                   prints the pg_patch_page call that puts the
+//                                                   page back as the record has it (applies nothing), and
+//                                                   before it a script for the page's own settings when a
+//                                                   script changed those:
 //                                                   only the parts that changed since, read from the
 //                                                   live page; --root (or no connection) gives the
-//                                                   whole-page replace
+//                                                   whole-page replace. A page changed again after
+//                                                   that write: says what changed later and stops,
+//                                                   unless --over-later-changes
 //   node page-guard.mjs self-test                   proves the comparison can go red
 //
 // Exit 0 clean, 1 findings (or a failed self-test), 2 usage or connection trouble.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
+import { changeLines, emptyPage, noSuchPage, ownBack, pageFindings, readOwn } from "./lib/page-own.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
 import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
 
@@ -50,7 +57,16 @@ function sinceLastCommit() {
 async function readLive(page) {
   const [moduleName, pageName] = page.split(".");
   const mcp = await connect(project.mcpPort);
-  return JSON.parse(await mcp.call("pg_read_page", { moduleName, pageName, depth: 200 }));
+  const text = await mcp.call("pg_read_page", { moduleName, pageName, depth: 200 });
+  if (noSuchPage(text)) throw new Error(text);
+  return JSON.parse(text);
+}
+
+// The page's own settings now, for a record that has them; null (and a line said) when they can't be read
+async function ownLive(rec, page) {
+  if (!rec.own) return null;
+  try { return await readOwn(await connect(project.mcpPort), page); }
+  catch (e) { console.log(`# The page's own settings that pg_read_page leaves out (name, address, documentation) couldn't be read now (${e.message.split("\n")[0]}), so nothing here says whether they changed.`); return null; }
 }
 
 const SAMPLE = {
@@ -147,7 +163,7 @@ try {
     if (!file) { console.log(`No record of ${a1} since the checkout's last commit.`); process.exit(2); }
     const rec = JSON.parse(fs.readFileSync(file, "utf8"));
     if (!rec.before) { console.log(`${path.relative(root, file)} has no before-value (${rec.beforeError || "new page"}).`); process.exit(2); }
-    const findings = compareFacts(extractFacts(rec.before), extractFacts(await readLive(a1)));
+    const live = await readLive(a1), findings = pageFindings(rec.before, rec.own, live, await ownLive(rec, a1));
     console.log(`== ${a1}: live page vs ${path.relative(root, file)} (${rec.at})`);
     for (const f of findings) console.log(`  ${f.kind.padEnd(10)} ${f.text}`);
     console.log(findings.length ? `${findings.length} change(s). Each must be intended.` : "No losses, no moves.");
@@ -167,16 +183,43 @@ try {
     if (!rec.before) { console.log("This record has no before-value: the page was new, or could not be read. Use git with Studio Pro closed."); process.exit(2); }
     // Undo only what changed: diff the record against the page now and put back each
     // changed part at its own path. --root, or a page that can't be read, gives the whole-page replace.
-    let now = null, why = "";
-    if (a2 === "--root") why = "asked for with --root";
-    else { try { now = await readLive(rec.page); } catch (e) { why = `the page could not be read now (${e.message.split("\n")[0]})`; } }
-    if (/not found|does not exist|could not find/i.test(why)) console.log(`# ${rec.page} isn't there: create an empty page of that name first, then send this.`);
-    for (const l of revertReport(rec, now, { why, file: path.resolve(a1) })) console.log(l);
+    const file = path.resolve(a1), flags = process.argv.slice(4);
+    // the page as it was right after that write (after-page-write.mjs); older ones hold the page alone
+    let after = null;
+    try { after = JSON.parse(fs.readFileSync(file.replace(/\.json$/, ".after.json"), "utf8")); if (!after.page && !after.deleted) after = { page: after }; } catch {}
+    const page = after?.renamed ?? rec.page;
+    let now = null, why = "", gone = false;
+    try { now = await readLive(page); } catch (e) { gone = noSuchPage(e.message); why = `the page could not be read now (${e.message.split("\n")[0]})`; }
+    if (gone && rec.script) {
+      console.log(`# ${page} isn't there. Make it again, empty, with this script (lisp_run_script), then run this command again for what it held:`);
+      console.log(JSON.stringify({ script: emptyPage(rec) }));
+      process.exit(0);
+    }
+    if (gone) console.log(`# ${page} isn't there: create an empty page of that name first, then send this.`);
+    const ownNow = now ? await ownLive(rec, page) : null;
+    const back = rec.own && ownNow ? ownBack(page, rec.own, ownNow, now) : null;
+    const done = now && stable(now) === stable(rec.before) && !back?.script && !back?.hand.length;
+    // someone's change since that write would be undone with it: never without being told
+    if (now && !done && !flags.includes("--over-later-changes")) {
+      const later = after?.deleted
+        ? Object.keys(extractFacts(now).widgets).filter((w) => w !== "(page)").map((w) => `a page of this name was made after the delete, and it holds ${w}`)
+        : after ? changeLines(after.page, after.own, now, ownNow, revertPatches(now, after.page)) : [];
+      if (later.length) {
+        console.log(`${page} was changed again after the write this record is for. Putting the record back would undo that too, so nothing is printed to send:`);
+        for (const l of later.slice(0, 40)) console.log(`  ${l}`);
+        if (later.length > 40) console.log(`  and ${later.length - 40} more`);
+        console.log(`To put it back all the same: node "${fileURLToPath(import.meta.url)}" revert "${file}" --over-later-changes`);
+        process.exit(1);
+      }
+    }
+    if (now && !after) console.log("# Whether the page was changed again after that write can't be told: its after-record is missing. Read what this puts back before sending it.");
+    if (flags.includes("--root") && now) { why = "asked for with --root"; now = null; }
+    for (const l of revertReport(rec, now, { why, file, own: back })) console.log(l);
     process.exit(0);
   }
 } catch (e) {
   console.error(e.message);
   process.exit(2);
 }
-console.error("usage: page-guard.mjs list [Module.Page] | check Module.Page [record] | grid-styling Module.Page | revert <record> [--root] | self-test");
+console.error("usage: page-guard.mjs list [Module.Page] | check Module.Page [record] | grid-styling Module.Page | revert <record> [--root] [--over-later-changes] | self-test");
 process.exit(2);

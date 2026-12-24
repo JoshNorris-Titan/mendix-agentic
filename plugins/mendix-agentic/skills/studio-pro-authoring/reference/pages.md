@@ -110,17 +110,19 @@ see:
 | `EDITABLE` | when a field or data view can be edited changed (always, never, or the condition) |
 | `ORDER` | named siblings changed order, or a widget moved to another parent |
 | `STYLE` | a class or design property is gone or changed |
+| `PAGE` | one of the page's own settings changed: name, address, pop-up size, class, `excluded`, what closing the pop-up does |
 | `GRID-STYLE` | a design property inside a Data grid 2 is gone; only Josh can set it back, by hand |
 
 Each finding must be what the change meant; anything else is damage to repair before going on.
-Additions are the edit itself and aren't reported. To put a page back exactly, run
-`scripts/page-guard.mjs revert <record>` and send the call it prints (from a shell, save it to a
+Additions are the edit itself and aren't reported. To put a page back, run
+`scripts/page-guard.mjs revert <record>` and send what it prints (from a shell, save it to a
 file and use `mcp-call.mjs <port> pg_patch_page @<file>`), then
 `page-guard.mjs check <Module.Page> <record>`. It reads the page now and puts back only the parts
 that changed, each at its own path, with at most one add or remove per array (more, and the
 object that owns the array is replaced) (proven exact on 11.12.6); `--root`, or a page it
 can't read, gives a root replace from the record (proven byte-exact on 11.12.6 and 11.12.2).
-The page's own title, layout and parameters are checked too.
+If the page changed again since that write, it lists those changes and prints no call; `--over-later-changes` puts the record back over them.
+The page's own title, layout, parameters and settings are checked too (kind `PAGE`).
 
 **Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
 the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and

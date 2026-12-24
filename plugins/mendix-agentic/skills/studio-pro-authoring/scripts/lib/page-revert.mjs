@@ -109,13 +109,24 @@ export function applyPatches(page, ops) {
 export { stable };
 
 // What page-guard.mjs revert prints for a record and the page now (null: not read, so a root
-// replace): comment lines, then the pg_patch_page call as the last line. Grid styling that differs
+// replace): comment lines, then the pg_patch_page call as the last line. `own` (page-own.mjs, ownBack) is the script
+// for the settings that call can't write, printed before it: it may have to give the page its name back first. Grid styling that differs
 // is always listed for Josh, also when nothing else needs putting back.
-export function revertReport(rec, now, { why = "", file = "<record>" } = {}) {
+export function revertReport(rec, now, { why = "", file = "<record>", own = null } = {}) {
   const [moduleName, pageName] = rec.page.split(".");
   const r = now ? revertPatches(rec.before, now) : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
   const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
   const lines = [];
+  const ownLines = () => {
+    for (const h of own?.hand ?? []) lines.push(`# Not put back, set it in Studio Pro: the page's own ${h}.`);
+    if (own?.script) lines.push("# The page's own settings that pg_patch_page can't write. Send this with lisp_run_script" + (r.ops.length ? ", before the call below:" : ":"), JSON.stringify({ script: own.script }));
+  };
+  if (!r.ops.length && (own?.script || own?.hand.length)) {
+    lines.push(`# Puts ${rec.page} back as it was at ${rec.at}.`);
+    for (const f of hand) lines.push(`# In a Data grid 2, to set by hand in Studio Pro: ${f.text}`);
+    ownLines();
+    return lines;
+  }
   if (!r.ops.length) {
     lines.push(`${rec.page} already matches the record of ${rec.at}: nothing to put back over the connection.`);
     if (hand.length) lines.push("Design properties inside a Data grid 2 that differ, for Josh to set by hand in Studio Pro:");
@@ -123,6 +134,7 @@ export function revertReport(rec, now, { why = "", file = "<record>" } = {}) {
     return lines;
   }
   lines.push(`# Puts ${rec.page} back as it was at ${rec.at}.`);
+  ownLines();
   lines.push(r.root
     ? `# A root replace: it rewrites the whole page (${why || "the changes could not be narrowed to their own parts"}).`
     : `# ${r.ops.length} targeted operation(s): only the parts that changed (${[...new Set(r.ops.map((o) => o.op))].join(", ")}).`);

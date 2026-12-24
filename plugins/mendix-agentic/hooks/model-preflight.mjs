@@ -28,17 +28,20 @@ import { proveApp, lockOwner, portOwnerRead, NETSH_SLOW_MS } from "../skills/stu
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
+import { noSuchPage, readOwn } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
+import { documentsListed, results } from "../lib/lisp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
+const MANY_PAGES = 10;
 const PORT_KEPT_MS = 5 * 60 * 1000;
 /** The pid that serves `port`, when it was read less than five minutes ago and is the Studio Pro that still holds this checkout; else null.
  *  So a retry isn't refused for the same slow read again. Only that read is kept: the checkout is asked every time. */
 export const keptPort = (kept, port, lockPid, now = Date.now()) =>
   kept && lockPid && kept.pid === lockPid && kept.port === port && now - kept.at >= 0 && now - kept.at < PORT_KEPT_MS ? lockPid : null;
 /** What a check that failed, crashed or ran out of time answers: the write is refused, never put to Josh. */
-export const unchecked = (what) => ({ decision: "deny", reason: `BLOCKED: ${what}, so nothing was written. Try the same write once more. If it is refused again, run the workspace doctor and tell Josh what it says (a subagent stops and reports it to its parent): node "${path.join(SCRIPTS, "workspace-doctor.mjs")}"` });
+export const unchecked = (what, next = "Try the same write once more.") => ({ decision: "deny", reason: `BLOCKED: ${what}, so nothing was written. ${next} If it is refused again, run the workspace doctor and tell Josh what it says (a subagent stops and reports it to its parent): node "${path.join(SCRIPTS, "workspace-doctor.mjs")}"` });
 // SPB-096. Which process serves the MCP port comes from Windows' listener table (netsh), which took 9 to 25 s on
 // studio-box; the 8 s a hook used to give it reported "nothing is listening" there. That read and the checkout's git
 // calls block, so the budget timer above can't cut them short. They run against a hard deadline instead, HARD_MS after
@@ -105,10 +108,14 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   };
   const decide = (decision, reason) => finish({ decision, reason });
 
+  // a script of very many pages would run out of time again: each is read before the write
+  let changes = 0;
+  const next = () => (changes > MANY_PAGES ? `This script changes ${changes} pages, and each is read first: split it into scripts of at most ${MANY_PAGES} pages and send them one at a time.` : undefined);
+
   let timer;
   const outOfTime = new Promise((resolve) => {
     timer = setTimeout(() => {
-      finish(unchecked("the suite's pre-write check (which app, is the checkout current, the page's before-record) didn't finish in time"));
+      finish(unchecked("the suite's pre-write check (which app, is the checkout current, the page's before-record) didn't finish in time", next()));
       resolve();
     }, Math.max(0, BUDGET_MS - (Date.now() - started)));
   });
@@ -127,6 +134,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   async function main() {
     const touched = pagesChanged(event.tool_name, input);
     if (touched.unclear) { decide("deny", `BLOCKED: this script changes a page, but which page can't be told from it: ${touched.unclear}. The suite keeps each page before a write and compares it after, so nothing was sent. Give each page a command of its own with its name spelled out, (update Pages$Page Module.Page ...) or (delete-document Pages$Page Module.Page); a let goes inside the update.`); return; }
+    changes = touched.pages.length;
     const notes = [];
     const lockPid = lockOwner(project.checkoutDir, project.mpr);
     // Josh's yes to writing while the server can't be asked belongs to this session and this Studio Pro, and he can end it: asked every time
@@ -185,19 +193,24 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
     if (answered) return;
     if (checked) { const { unreachableAllowed, ...rest } = state; state = { ...rest, ...checked }; save(); }
 
-    for (const { name } of touched.pages) {
+    for (const { name, deletes } of touched.pages) {
       if (answered) return;
       const [moduleName, pageName] = name.split(".");
       const pagesDir = path.join(stateDir(dir), "pages", name);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, ...(tool === "lisp_run_script" ? { script: input.script } : { patches: input.patches || [] }), before: null, beforeError: null };
+      let text = "", kept = true;
       try {
         const conn = await client();
-        const text = await conn.call("pg_read_page", { moduleName, pageName, depth: 200 });
-        if (/^(ERROR|Error)/.test(text) || /not found|does not exist/i.test(text.slice(0, 200))) record.beforeError = text.slice(0, 300);
-        else record.before = JSON.parse(text);
+        text = await conn.call("pg_read_page", { moduleName, pageName, depth: 200 });
+        record.before = JSON.parse(text);
       } catch (e) {
-        record.beforeError = e.message.split("\n")[0];
+        record.beforeError = (text || e.message).slice(0, 300);
+      }
+      // what pg_read_page leaves out of the page, a script can change too (page-own.mjs)
+      if (record.before && tool === "lisp_run_script") {
+        try { record.own = await readOwn(await client(), name); } catch (e) { record.ownError = e.message.split("\n")[0]; }
+        if (deletes) { try { record.folder = documentsListed(results(await mcp.call("lisp_run_script", { script: `(find-document Pages$Page ${name})` }))[0]).find((d) => d.qualifiedName === name)?.folder; } catch {} }
       }
       const built = buildTime(project.checkoutDir);
       record.build = { at: built ? new Date(built).toISOString() : null, gates: built ? scanGates(project.checkoutDir, [name])[name] : null };
@@ -205,14 +218,21 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         fs.mkdirSync(pagesDir, { recursive: true });
         fs.writeFileSync(path.join(pagesDir, `${stamp}.json`), JSON.stringify(record));
       } catch (e) {
-        notes.push(`The before-record of ${name} could not be written (${e.message}).`);
+        kept = false;
+        if (!deletes) notes.push(`The before-record of ${name} could not be written (${e.message}).`);
       }
+      // a page nobody kept isn't deleted; one that isn't there is Studio Pro's to refuse
+      if (deletes && !noSuchPage(record.beforeError) && !(record.before && kept)) {
+        decide("deny", `BLOCKED: this script deletes ${name}, and the suite couldn't keep the page first (${record.beforeError || "its record couldn't be written"}), so nothing was sent. Read the page with pg_read_page; once that answers, send the script again. If it still can't be read, stop and tell Josh.`);
+        return;
+      }
+      if (record.ownError) notes.push(`${name} is kept, but not its own settings that pg_read_page leaves out, such as its name, address (url) and documentation (${record.ownError}): the check after this write won't cover them.`);
       if (record.before) {
         const grid = gridStyling(extractFacts(record.before));
         if (grid.length) {
           notes.push(`${name} has a Data grid 2 with design properties inside it, which the connection can't write back and a write to this page can strip: ${grid.map((g) => `${g.widget} {${Object.entries(g.designProperties).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")}}`).join("; ")}. After the write, any of these that are gone go on Josh's list to set by hand.`);
         }
-      } else if (record.beforeError && !/not found|does not exist|unknown/i.test(record.beforeError)) {
+      } else if (!noSuchPage(record.beforeError)) {
         notes.push(`No before-record of ${name}: the page could not be read (${record.beforeError}). A revert of this write will need git.`);
       }
     }
@@ -220,7 +240,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
     if (touched.others.length) notes.push(`No before-record of ${touched.others.map((o) => `${o.name} (${o.type})`).join(", ")}: the page check covers pages only. Read it before and after this write and compare them yourself; a revert will need git.`);
 
     if (overBudget()) {
-      finish(unchecked("the suite's pre-write check took too long to be trusted"));
+      finish(unchecked("the suite's pre-write check took too long to be trusted", next()));
       return;
     }
     if (notes.length && !answered) {

@@ -39,29 +39,38 @@ const todo = pages.map((p) => ({ ...p, ...recordOf(p.name) })).filter((p) => p.r
 if (!todo.length) process.exit(0);
 
 const { connect } = await import("../skills/studio-pro-authoring/scripts/lib/mcp.mjs");
-const { extractFacts, compareFacts } = await import("../skills/studio-pro-authoring/scripts/lib/page-facts.mjs");
+const { noSuchPage, pageFindings, readOwn, renamedTo } = await import("../skills/studio-pro-authoring/scripts/lib/page-own.mjs");
 const unread = ({ name, file }, why) => said.push(`The page check after this write ${why} ${name}. Re-read it yourself and compare with ${file} (page-guard.mjs check) before going on.`);
 
 // One deadline for all the re-reads, under the hook's 60 s limit, so Claude always hears something.
 let at = 0;
-setTimeout(() => { for (const p of todo.slice(at)) unread(p, "ran out of time re-reading"); done(); }, 45000).unref();
+setTimeout(() => { for (const p of todo.slice(at)) unread(p, "ran out of time re-reading"); if (todo.length > 10) said.push(`This script changed ${todo.length} pages, more than the check can re-read in its time: send at most 10 in one script.`); done(); }, 45000).unref();
 
 let mcp = null;
 for (; at < todo.length; at++) {
   const page = todo[at], { name, file, record } = page, [moduleName, pageName] = name.split(".");
-  let after;
+  const keep = (o) => { try { fs.writeFileSync(file.replace(/\.json$/, ".after.json"), JSON.stringify(o)); } catch {} };
+  let after, own = null, raw = "", renamed = null;
   try {
     mcp ??= await connect(project.mcpPort, { timeoutMs: 20000 });
-    after = JSON.parse(await mcp.call("pg_read_page", { moduleName, pageName, depth: 200 }));
+    const read = async (n) => { raw = await mcp.call("pg_read_page", { moduleName, pageName: n, depth: 200 }); return raw; };
+    await read(pageName);
+    if (!page.deleted && record.own && noSuchPage(raw) && (renamed = await renamedTo(mcp, record))) await read(renamed.split(".")[1]);
+    after = JSON.parse(raw);
   } catch (e) {
-    const why = e.message.split("\n")[0];
-    if (page.deleted && /not found|does not exist|could not find/i.test(e.message)) said.push(`${name} is gone, as this write asked. What it held is kept in ${file}.`);
+    const why = (raw || e.message).split("\n")[0].slice(0, 300), gone = noSuchPage(raw || e.message);
+    if (gone && page.deleted) { keep({ deleted: true }); said.push(`${name} is gone, as this write asked. What it held is kept in ${file}; node "${GUARD}" revert "${file}" says how to bring it back.`); }
+    else if (gone) said.push(`${name} isn't there any more after this write, which didn't delete it: it may have been renamed. What it held is kept in ${file}. Find the page (find-document) before going on.`);
     else unread(page, `could not re-read (${why})`);
     continue;
   }
-  try { fs.writeFileSync(file.replace(/\.json$/, ".after.json"), JSON.stringify(after)); } catch {}
+  if (record.own) {
+    try { own = await readOwn(mcp, renamed ?? name); } catch (e) { said.push(`${name}: its own settings that pg_read_page leaves out (name, address, documentation) could not be re-read (${e.message.split("\n")[0]}). Read them yourself: (read (Pages$Page ${renamed ?? name} :depth 1)).`); }
+  }
+  keep({ page: after, own, ...(renamed ? { renamed } : {}) });
+  if (renamed) said.push(`This write renamed ${name} to ${renamed}. Places that open the page by its old name aren't changed with it: check the whole app for errors.`);
 
-  const findings = compareFacts(extractFacts(record.before), extractFacts(after));
+  const findings = pageFindings(record.before, record.own, after, own);
   if (!findings.length) continue;
   const grid = findings.filter((f) => f.kind === "GRID-STYLE");
   const rest = findings.filter((f) => f.kind !== "GRID-STYLE");
@@ -71,6 +80,6 @@ for (; at < todo.length; at++) {
     said.push("Stripped inside a data grid (the connection can't write these back; they go on Josh's list to set by hand in Studio Pro, reported in the build report):");
     for (const f of grid) said.push(`- ${f.text}`);
   }
-  said.push(`Before-value record: ${file}. To put the page back exactly: node "${GUARD}" revert "${file}" prints the pg_patch_page call.`);
+  said.push(`Before-value record: ${file}. To put the page back: node "${GUARD}" revert "${file}" prints what to send.`);
 }
 done();
