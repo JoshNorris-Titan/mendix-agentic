@@ -9,15 +9,19 @@
 // before-write failing is logged on stderr and the others go on. The other two are checks: when one fails or crashes the
 // call is refused, with nothing written, and never put to Josh as a question (SPB-282).
 import path from "node:path";
-import { readEvent, projectDir, answer, isModelWrite, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
+import { readEvent, projectDir, answer, isModelWrite, unreadableSettings, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
 
 const event = readEvent();
-if (!event) process.exit(0);
-const dir = projectDir(event);
 const fail = (part, e) => process.stderr.write(`pre-write: ${part} failed (${String(e && e.message || e).split("\n")[0]})\n`);
 
 // written out here too: model-preflight.mjs, which has its own (unchecked), may be what couldn't be loaded
 const refuse = (what, e) => ({ decision: "deny", reason: `BLOCKED: ${what} (${String(e && e.message || e).split("\n")[0]}), so nothing was written or run. Try the same call once more. If it is refused again, run the workspace doctor and tell Josh what it says (a subagent stops and reports it to its parent): node "${path.join(SCRIPTS, "workspace-doctor.mjs")}"` });
+
+if (typeof event?.tool_name !== "string" || !event.tool_name) {
+  answer(process.env.CLAUDE_PROJECT_DIR || process.cwd(), {}, refuse("the suite's pre-write check couldn't read which call this is", "the hook's event is damaged"));
+  process.exit(0);
+}
+const dir = projectDir(event);
 
 try {
   const { scope } = await import("./builder-scope.mjs");
@@ -36,6 +40,14 @@ const tool = String(event.tool_name || "");
 if (tool === "Bash" || tool === "PowerShell") process.exit(0);
 // Studio Pro 11.17: a script whose commands only read (find, read, describe, check-errors) is no write
 if (tool === `${MCP_PREFIX}lisp_run_script` && !isModelWrite(tool, event.tool_input)) process.exit(0);
+
+// Settings that are there but can't be read: every part below would take this for a folder without the suite and check nothing.
+// (An execute_handler call that installs no module changes nothing.)
+const broken = tool === `${MCP_PREFIX}execute_handler` && String(event.tool_input?.name ?? "").toLowerCase() !== "install_marketplace_module" ? null : unreadableSettings(dir);
+if (broken) {
+  answer(dir, event, { decision: "deny", reason: `BLOCKED: this project's settings can't be read (${broken}), so which app this is and whether its checkout is current can't be checked. Nothing was written. Fix .claude/mendix-project.json, then send the write again (a subagent stops and reports it to its parent).` });
+  process.exit(0);
+}
 
 try {
   const { recordWrite } = await import("./before-write.mjs");

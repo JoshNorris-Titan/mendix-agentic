@@ -25,7 +25,8 @@ current record is `reference/tested-limits.md`.
    that the checkout isn't behind the server, and that `.mcp.json` points at `mcpPort`. A wrong
    app is refused; a checkout behind the server is refused; with an unreachable server writes are
    refused until Josh types the words he is shown, which then covers the session's writes, a builder's too, while this
-   Studio Pro stays open (in a hands-off run they stay refused). A check that fails or runs out of time refuses the write as
+   Studio Pro stays open or until he sends only `no` or `stop` (in a hands-off run they stay refused). A builder refused for this
+   reports why; send one write yourself to get the words. A check that fails or runs out of time refuses the write as
    well: try once more, then run the workspace doctor. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
    A Studio Pro left open on another app answers on the same port just as confidently.

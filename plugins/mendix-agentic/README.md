@@ -244,7 +244,11 @@ same session, within ten minutes, and his next message takes the yes back.
 alike. Before a yes is used, the guard looks its message up in Claude Code's own record of the session: a suggestion he
 accepted, or a message a program sent, is refused, and he is told to type the words himself. So is a yes whose message can't be found, or one on a
 Claude Code version that doesn't record how a message was sent (2.1.357 does). Limit: input another program types into the
-terminal looks typed.
+terminal looks typed. The desktop app marks even his own messages as sent by a program, so no yes counts there: he is told to do it from a
+session in a terminal.
+
+**A yes to writes on an unproven checkout covers the session**, so his next message doesn't take it back (a notice from a tool or an
+agent can't be told from one of his). A message of only `no` or `stop` ends it; so do a restart of Studio Pro and a day without a write.
 
 - It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
   `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.

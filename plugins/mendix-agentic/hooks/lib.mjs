@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readSettings } from "../lib/settings.mjs";
+import { readSettings, SETTINGS_FILE } from "../lib/settings.mjs";
 import { readScript, checkCommands } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
@@ -54,10 +54,17 @@ export function projectDir(event) {
 
 // The workspace's project settings, through the suite's one reader (lib/settings.mjs): every default
 // filled in, checkoutDir resolved (default "main"). Absent, or a file that doesn't parse, means "not a
-// suite workspace": hooks that need it stay quiet rather than guess.
+// suite workspace": hooks that need it stay quiet rather than guess. A model write doesn't: pre-write.mjs refuses it
+// when the file is there and can't be read (unreadableSettings: why, or null).
 export function loadProject(dir) {
   const s = readSettings(dir);
   return s && !s.error ? s : null;
+}
+export function unreadableSettings(dir) {
+  const s = readSettings(dir);
+  if (s) return s.error || null;
+  const f = path.join(dir, SETTINGS_FILE);
+  try { fs.readFileSync(f); return null; } catch (e) { return e.code === "ENOENT" || e.code === "ENOTDIR" ? null : `${f}: ${e.code}`; }
 }
 
 export function stateDir(dir) {

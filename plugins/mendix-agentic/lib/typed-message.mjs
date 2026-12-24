@@ -12,7 +12,8 @@ const WINDOWS = [1, 4, 16, 64].map((mb) => mb * 1024 * 1024);   // read from the
 const WAIT_MS = 2000, PAUSE_MS = 100;
 
 // The entries of the message itself: whole lines, their own top-level fields. What a tool returned or a message quoted is text
-// inside an entry, never an entry; a tool's result is a `user` entry of its own and isn't the message.
+// inside an entry, never an entry; a tool's result is a `user` entry of its own and isn't the message. Nor is the summary a
+// compaction writes: a `user` entry with the same promptId and no promptSource.
 function entriesOf(file, id, windows) {
   let fd;
   try { fd = fs.openSync(file, "r"); } catch { return []; }
@@ -24,7 +25,7 @@ function entriesOf(file, id, windows) {
       const lines = buf.toString("utf8", 0, fs.readSync(fd, buf, 0, buf.length, from)).split("\n");
       if (from) lines.shift();   // cut off at the front
       const found = lines.filter((l) => l.includes(id)).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } })
-        .filter((e) => e?.type === "user" && e.promptId === id && !e.isMeta && !e.isSidechain && e.toolUseResult === undefined
+        .filter((e) => e?.type === "user" && e.promptId === id && !e.isMeta && !e.isSidechain && !e.isCompactSummary && e.toolUseResult === undefined
           && !(Array.isArray(e.message?.content) && e.message.content.some((c) => c?.type === "tool_result")));
       if (found.length) return found;
     }
@@ -33,7 +34,7 @@ function entriesOf(file, id, windows) {
 }
 
 /** Whether Josh typed this message: null when he did, else why it doesn't count, as text for him and Claude. Waits up to two seconds for the entry. */
-export function notTyped(promptId, files) {
+export function notTyped(promptId, files, entrypoint = process.env.CLAUDE_CODE_ENTRYPOINT) {
   const again = "He has to type the words himself; a suggestion he accepts doesn't count.";
   if (typeof promptId !== "string" || !/^[\w-]{8,80}$/.test(promptId)) return `Claude Code didn't say which message the yes came in, so it can't be checked and doesn't count. ${again}`;
   const at = [...new Set(files.filter((f) => typeof f === "string" && f))], end = Date.now() + WAIT_MS;
@@ -47,5 +48,7 @@ export function notTyped(promptId, files) {
   if (found.every((e) => e.promptSource === undefined && !e.acceptedSuggestion)) return "This Claude Code version doesn't record how a message was sent, so a yes he typed can't be told from an accepted suggestion, and none counts. That isn't Josh's fault: it needs a Claude Code version that records it (2.1.357 does).";
   if (found.every((e) => e.promptSource === "typed" && !e.acceptedSuggestion)) return null;
   const odd = found.find((e) => e.promptSource !== "typed" || e.acceptedSuggestion), how = String(odd.promptSource ?? "");
+  // the desktop app records what Josh types there as "sdk", like a message a program sent: they can't be told apart
+  if (how === "sdk" && !odd.acceptedSuggestion && entrypoint && entrypoint !== "cli") return "This app doesn't record that he typed the message with the yes: it marks every message as sent by a program. So no yes counts here, and typing it again won't help. Do this from a session in a terminal instead.";
   return `${odd.acceptedSuggestion || how === "suggestion_accepted" ? "The yes was a suggestion that was accepted, not typed" : `Claude Code recorded the message with the yes as "${/^[\w-]{1,30}$/.test(how) ? how : "something else"}", not as typed`}, so it doesn't count. ${again}`;
 }

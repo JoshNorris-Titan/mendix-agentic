@@ -121,7 +121,14 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   async function main() {
     const notes = [];
     const lockPid = lockOwner(project.checkoutDir, project.mpr);
-    if (state.session !== session || state.lockPid !== lockPid || !state.proven) {
+    // Josh's yes to writing while the server can't be asked belongs to this session and this Studio Pro, and he can end it: asked every time
+    const scope = `${session}|${lockPid ?? "none"}`, code = codeFor("checkout not current", path.resolve(project.checkoutDir), scope);
+    let odd = "";   // why a yes that came in doesn't count
+    const allowed = () => stands(event.session_id, code, { transcript: event.transcript_path, refused: (m) => (odd = `${m}\n`) });
+    // an answer to the old box, or another scope's yes, doesn't carry over
+    const covered = state.current !== "unreachable" || (state.unreachableAllowed === scope && allowed());
+    let checked = null;   // what this check found, saved once it is known to have finished in time
+    if (state.session !== session || state.lockPid !== lockPid || !state.proven || !covered) {
       // The port Claude's connection really uses must be the one the proof checks.
       const used = connectionPort(dir);
       if (used && project.mcpPort && used !== project.mcpPort) {
@@ -145,25 +152,22 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried.`);
         return;
       } else if (cur.status === "unreachable") {
-        // his yes belongs to this session and this Studio Pro
-        const scope = `${session}|${lockPid ?? "none"}`, code = codeFor("checkout not current", path.resolve(project.checkoutDir), scope);
-        if (state.unreachableAllowed !== scope) {
-          let odd = "";   // why a yes that came in doesn't count
-          if (!stands(event.session_id, code, { transcript: event.transcript_path, refused: (m) => (odd = `${m}\n`) })) { finish(waitForYes(event, code, project, cur.detail || "the server couldn't be asked", odd)); return; }
-          state = { ...state, unreachableAllowed: scope };
-        }
+        if (!allowed()) { finish(waitForYes(event, code, project, cur.detail || "the server couldn't be asked", odd)); return; }
         notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
       }
       // A checkout on another branch than the project's only warns: the write may be meant.
       if (cur.wrongBranch && cur.status !== "behind") notes.push(`Warning: ${branchWarning(cur.branch, cur.expected)} Say so in the build report.`);
-      state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
-      save();
+      // with the port not read, the app isn't proven: the next write checks again
+      checked = { session, lockPid, proven: proof.portUnread ? null : proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
+      if (cur.status === "unreachable") checked.unreachableAllowed = scope;
     }
     // The git and process checks run synchronously, so the timer can't interrupt them: check here.
     if (overBudget()) {
       finish(unchecked("the suite's pre-write check (which app, is the checkout current) took too long to be trusted"));
       return;
     }
+    if (answered) return;
+    if (checked) { const { unreachableAllowed, ...rest } = state; state = { ...rest, ...checked }; save(); }
 
     if (tool === "pg_patch_page" && input.moduleName && input.pageName) {
       const name = `${input.moduleName}.${input.pageName}`;
@@ -219,15 +223,15 @@ function waitForYes(event, code, project, detail, odd) {
   const what = `the checkout isn't proven current (${detail}), so nothing was written`;
   if (process.env.MENDIX_AUTONOMOUS_RUN) return { decision: "deny", reason: `BLOCKED: ${what}. In a hands-off run nobody can say yes to writing anyway: stop and report it.` };
   if (!typedIn()) return { decision: "deny", reason: `BLOCKED: ${what}. This session was started by a program, so Josh can't say yes in it.` };
-  const about = { what: "writing to a checkout that isn't proven current", then: "It covers this session's writes, a builder's too, while this Studio Pro stays open. Send the write again, or have the builder go on; say in the build report that the checkout wasn't proven current.", stands: true };
+  const about = { what: "writing to a checkout that isn't proven current", then: "It covers this session's writes, a builder's too, while this Studio Pro stays open, until he sends `no` or `stop`. Send the write again, or have the builder go on; say in the build report that the checkout wasn't proven current.", stands: true };
   if (!shown(event.session_id, code, undefined, about)) return { decision: "deny", reason: `BLOCKED: ${what}. Claude Code didn't say which session this is, so Josh's yes can't be tied to it.` };
   planned(code);
   const told = `${project.name || "This app"}: the checkout ${project.checkoutDir} can't be proven current, because ${detail}. Work on the server may be missing here, and writing now can lead to a conflict later.`;
   const next = event.agent_id
-    ? `You are a subagent: stop and report this to your parent word for word. The parent shows Josh the reason and asks him to type exactly \`${words(code)}\` as his whole message in the main session; after that your writes go through.`
+    ? `You are a subagent: stop and report this reason to your parent. The parent then sends one write of its own: that is refused with the words Josh has to type in the main session (they can't be passed on in a message). Once he has, your writes go through too.`
     : `Check the connection first (scripts/checkout-current.mjs). To write anyway, show Josh the reason and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Send the write again only after he has; any other answer isn't a yes.`;
   return { decision: "deny", waiting: true, reason: `WAITING FOR JOSH: ${what}. ${next}\n${odd}${told}`,
-    show: `${odd}${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code)}` };
+    show: `${odd}${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code)}\nTo end it later, send only: no (or: stop).` };
 }
 
 if (isMain(import.meta.url)) {

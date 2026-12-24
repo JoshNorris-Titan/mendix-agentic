@@ -87,7 +87,7 @@ test("what isn't a yes: other words, a program's, an agent's, one taken back, an
   type(word); type("wait, no"); waits("taken back");
   type(word); const notes = path.join(root, "local", "mendix-agentic", "portal-yes"), yes = fs.readdirSync(notes).find((f) => f.endsWith(".yes")), old = new Date(Date.now() - 11 * 60 * 1000);
   for (const f of [yes, yes.replace(/yes$/, "shown")]) fs.utimesSync(path.join(notes, f), old, old);
-  waits("over ten minutes old");
+  assert.match(guard(cmd).systemMessage, /^Josh's yes ran out/); waits("over ten minutes old");
   // and Claude can't send it: by a command (also with quotes inside the words), a timer or another session
   const sent = word.replace("yes ", 'y"e"s '), send = (c) => run("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: c } });
   for (const w of [word, sent]) assert.match(why(send(`claude -p ${w} --resume ${S}`)), /words of a yes/);

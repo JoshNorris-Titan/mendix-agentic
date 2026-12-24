@@ -17,7 +17,10 @@ if (event.hook_event_name === "PreToolUse") {
 if (event.agent_id || !typedIn()) process.exit(0);
 const s = said(event.session_id, event.prompt, event);
 const CHECKED = "Whether he typed it himself, and didn't accept a suggestion, is checked when it is used.";
-if (s) reply({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: s.code && s.about
+if (s) reply({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: s.ended
+  ? "Josh ended his yes to writing to a checkout that isn't proven current: model writes are refused again, a builder's too, until he types the words the next refusal shows. Stop writing."
+  : s.damaged ? "The note of what was shown for this yes can't be read, so nothing is noted. Tell Josh, and run the command or the write again so it is shown again."
+  : s.code && s.about
   ? `Josh's yes to ${s.about.what} is noted. ${CHECKED} ${s.about.then}`
   : s.code
   ? `Josh's yes to the Mendix Portal change ${s.code} is noted. ${CHECKED} It covers that change only: run it again now, exactly as before.`
