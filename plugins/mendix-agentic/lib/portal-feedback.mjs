@@ -8,7 +8,7 @@
 //     written over in full, because it can only be put back from there; e-mail addresses and secrets in them are hidden.
 //   * Mendix finds one feedback item by its own long ID, with no app in the address. So the app lock is kept here: that ID is only
 //     ever taken from the list of this project's own app, never from the caller.
-//   * What is made from feedback or mentions it, and a text that is written over wait for the yes Josh types.
+//   * What is made from feedback or mentions it, and a text that is written over need Josh's own request.
 //
 // An epic can't be changed or deleted from here: that needs its long ID, Mendix's list gives only a short one (seen 2026-12-23), and no
 // call reads an epic by its long ID, so one from anywhere else can't be proven to be the epic Josh was shown.

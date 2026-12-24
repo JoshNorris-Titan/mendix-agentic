@@ -25,9 +25,9 @@ afterwards, when Josh asks for it, with the suite's own skills:
 | The team, roles, permissions per environment, the technical contact; making or deleting a project | `mendix-agentic:portal-project` |
 
 Each change is shown first, and `mendix-agentic:portal-access` (*Rules for every change*) has the rules.
-**A yes Josh types himself** is still needed for every change to Production or the whole company (a
-webhook too, on any app), anything that destroys data and any change to people's access; the plan says
-when it waits for one. Deleting a project takes its exact name, typed. A hands-off run or a subagent only looks. **Josh's own, in the Portal,** is what no skill does: HTTP headers, path
+**Josh's own request** is what lets a change to Production or the whole company (a
+webhook too, on any app) go, and anything that destroys data or changes people's access; he doesn't type a code.
+What can't be undone (deleting something, emptying an environment) is shown to him first and waits for a plain yes. A hands-off run or a subagent only looks. **Josh's own, in the Portal,** is what no skill does: HTTP headers, path
 access restrictions, custom domains, alert recipients, environment variables and the admin password.
 Never use Mendix's hosted deploy MCP server: it needs write scope and can deploy, stop and
 restore.

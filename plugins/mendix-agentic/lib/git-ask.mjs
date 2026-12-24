@@ -1,6 +1,6 @@
-// The git commands that throw away uncommitted work. hooks/guard-discard.mjs holds each one until Josh types a yes (SPB-281);
+// The git commands that throw away uncommitted work. hooks/guard-discard.mjs holds each one until Josh says yes (SPB-281);
 // the permission rules here are the second line behind it, for when that hook isn't loaded, so Claude Code's own box may
-// still follow his typed yes. They were first deny rules, since moved to ask. In a Mendix workspace the model's changes stay uncommitted for
+// still follow his yes. They were first deny rules, since moved to ask. In a Mendix workspace the model's changes stay uncommitted for
 // a whole ticket, so these are the real risk. The list is Josh's (2026-11-13): exactly these six, nothing else.
 // Commit, push, merge, rebase, branch -d and the rest are deliberately not listed: where a project allows the shell
 // tools outright they run without a prompt, and the project's own rules (CLAUDE.md) govern when Claude commits.

@@ -56,7 +56,7 @@ Then file exactly what he approved, in the project's own tracker. Its own rules 
 |---|---|
 | Jira (`jira.site` and `jira.project` are set) | Create the issue with that server's own tool, as `next-task` connects. With `jira.postComments: false`, give him the text to paste |
 | Ticket files or a list in the project | By the project's own skill or rules |
-| Mendix's own board | `story-create`, `task-create` or `epic-create` below, with `--feedback <numbers>`: it then also waits for the yes he types (`portal-access`, rule 4) |
+| Mendix's own board | `story-create`, `task-create` or `epic-create` below, with `--feedback <numbers>`: it then also needs his own words (`portal-access`, rule 4) |
 | None that you can find | Give him the drafts to paste, and ask where they go |
 
 A screenshot goes on a ticket only when he agreed to that picture. The link between feedback and a story can only be made in the Portal.
@@ -88,7 +88,7 @@ Look: `<look> epics`, `<look> stories [--level Active] [--status "To Do"]`, `<lo
 - **Texts of more than one line go in a JSON file** with the same names, in the scratch folder: `[{"title": "...", "description": "...", "type": "Bug"}]`. Up to 20 stories or tasks at once. Delete it afterwards.
 - A story is a Feature in the Backlog unless you say otherwise. Levels: Active, NextSprint, InRefinement, Backlog. One that becomes Active needs a status too.
 - The whole team sees it: neutral words, no tooling, no people. A text with an e-mail address is refused.
-- **These wait for the yes he types:**
+- **These need his own words (`portal-access`, rule 4):**
   - writing over a description, or over a title that isn't shown whole because it holds an e-mail address or a secret;
   - adding a story, task or epic from feedback, or changing a story's title or description from it;
   - any new text with the word feedback in it.

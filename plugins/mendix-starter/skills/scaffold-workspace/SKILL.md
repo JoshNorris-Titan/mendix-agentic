@@ -187,7 +187,7 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
 2. **Git ask rules:** `.claude/settings.json` lists the suite's twelve git ask rules in
    `permissions.ask`, and none of them in `permissions.deny` (the upgrade in step 5 writes them; the
    workspace doctor's *git ask rules* section says ok). Do not try one of the commands to prove it: it
-   would be refused until Josh types a yes.
+   would be refused until Josh says yes.
 3. **Connection:** runs in the app's own session, where the workspace's `.mcp.json` is loaded.
    With Studio Pro open on the app and its MCP server on, `list_modules` answers. The port
    preference is per Studio Pro version; if `list_modules` does not answer, read the port Studio

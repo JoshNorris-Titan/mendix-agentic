@@ -74,7 +74,7 @@ not wait on it.
 
 Write scripts, payloads and test files with the Write tool, not a shell heredoc. The git commands that throw
 away uncommitted work (`git reset`, `checkout`, `restore`, `clean`, `stash`, `switch`) wait for a
-yes Josh types, for that one command (`hooks/guard-discard.mjs`). A hands-off run and a subagent can't get one, so there
+plain yes from Josh, for that one command (`hooks/guard-discard.mjs`). A hands-off run and a subagent can't get one, so there
 they are refused. An unattended run never needs them, and a refusal there stops the run.
 
 ## Timeouts

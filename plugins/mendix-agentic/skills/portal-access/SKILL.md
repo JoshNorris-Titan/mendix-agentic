@@ -41,18 +41,26 @@ secret hidden. The team and an environment's permissions are read whole, over ev
 
 ## Rules for every change
 
-Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/guard-portal.mjs` enforce the first five.
+Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/guard-portal.mjs` enforce the first six.
 
 1. **Only this project's app**, the one its checkout's repository belongs to. A proof copy can look, never change. The one look beyond it is finding the number of a person he named (`portal-project`). Making a new project touches no app: it runs from a suite workspace, or from the new app's own empty folder.
 2. **Only what is on the list.** No other way in: no `curl`, no script of your own, no hosted Mendix MCP server.
 3. **Show, then do.** `<portal> plan <action> ...` prints the exact change and a code. Tell Josh what it says. `<portal> run <code>`,
    as a command on its own, makes exactly that. A plan works once and lasts two hours.
-4. **A yes Josh types,** for every change to Production or the whole company, anything that destroys data and any change to
-   people's access. Deleting a project takes other words: `delete`, the project's exact name, and the six. Run the command once: it is refused, and he is shown the change and the words to type (`yes` and the first six of the code). Tell him both yourself too, then end your turn.
-   Run it again only after he has sent exactly that, and then at once, as your next step: the next message of any kind takes the yes back, one try uses it up, and it runs out after ten minutes. One he sends while you are still working doesn't count: ask for it again. He types it himself: a suggestion he accepts is refused when the yes is used. A permission box, a "go ahead" or a yes to something else doesn't count. Never write his yes, a key or a request yourself, and never have a timer, another session or an agent send it. If he says no, stop and ask what he wants instead; never plan it again to try once more.
-   Other changes run without it, but only when he asked for them.
-5. **A hands-off run and a subagent only look.**
-6. **Look afterwards.** `run` reads the result back. `NOT CONFIRMED` or "may or may not have happened" is reported as that, and
+4. **He asked for it, in his own words.** His request is the yes: don't ask for another, and never have him type a code. For every change to
+   Production or the whole company, one that destroys data and one to people's access, the plan says so, and the command names a few
+   of the words he asked with, exactly as he wrote them: `<portal> run <code> --asked "deploy the latest package to Production"` (leave out quotes, `$` and
+   backticks: pick a part without them). Say in one line what goes where, and run it. Ask first only when it isn't clear which build, backup, person or
+   environment he means, or when the plan shows something he can't have known; a normal answer is enough, and is then the words.
+   The guard looks them up in this session. Only use words that really ask for this change: never ones that merely fit, and never write his words
+   yourself or have a timer, another session or an agent send them. One message starts it once: when it went wrong, tell him and ask before trying again.
+   A suggestion he accepted doesn't count (one stray key press does that): ask him for a few words of his own.
+   Other changes run without `--asked`, but only when he asked for them too.
+5. **What can't be undone waits for his plain yes,** also when he asked for it: deleting a project, a backup, a webhook or a setting's value, and emptying an
+   environment. Run it once: it is refused and shown to him. Tell him what will be lost, ask, and end your turn. After his yes run the same command again. A question or a
+   condition isn't a yes: answer it, then run it again to ask anew. If he says no, don't plan it again.
+6. **A hands-off run and a subagent only look.**
+7. **Look afterwards.** `run` reads the result back. `NOT CONFIRMED` or "may or may not have happened" is reported as that, and
    you look before anything is tried again. Changes are noted in `.claude/state/portal/changes.jsonl`;
    `<portal> last` shows how far the newest one got.
 

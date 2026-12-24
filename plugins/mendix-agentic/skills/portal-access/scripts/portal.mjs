@@ -6,7 +6,7 @@
 //   actions                              the fixed list: what can be read, what can be changed
 //   read <action> [--env <Name>] [--<arg> <value>]   one listed read, as JSON, values that may be secret hidden
 //   plan <action> [--env <Name>] [--<arg> <value>]   works out one listed change and shows it; changes nothing
-//   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs waits for Josh's typed yes
+//   run <code>                           makes exactly that change, once (hooks/guard-portal.mjs wants Josh's own words
 //                                        when it must, and adds the one-time key)
 //                                        `create` (a new project) may also be planned and run in the new app's own empty folder
 //   last                                 how far the newest change got, step by step
@@ -197,7 +197,7 @@ export async function main(argv, { actions = ACTIONS, ...opts2 } = {}) {
     if (cmd === "plan") {
       const { code, plan } = await portal.plan(first, given, env);
       say(`PLANNED, nothing changed yet: ${plan.title}`); say(`Where: ${plan.where}`); plan.says.forEach((s) => say(`- ${s}`));
-      say(plan.why ? `It waits for a yes Josh types, because ${plan.why}. Run it once: the guard shows him the change and the words to type.` : "It runs without a question once Josh has asked for it.");
+      say(plan.why ? plan.final ? "It can't be undone, so it waits for Josh's plain yes. Run it once: it is refused and shown to him. Run it again after his yes." : `It goes only because Josh asked for it, since ${plan.why}. Add --asked "<a few of the words he asked with, exactly>" to the command.` : "It runs without a question once Josh has asked for it.");
       say(`Run it on its own: node "${path.resolve(process.argv[1])}" run ${code}`);
       return 0;
     }

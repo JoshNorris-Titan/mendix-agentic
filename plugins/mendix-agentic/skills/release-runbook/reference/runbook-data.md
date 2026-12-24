@@ -52,7 +52,7 @@ before the commit and the build. Sources:
 
 **3. Deploy** (`deploy`). One step per environment order: build the To commit, deploy. Mention the
 runtime version and anything that blocks the build. Claude does this step only when Josh asks for it, with
-`cloud-deploy`; Production also waits for the yes he types.
+`cloud-deploy`; Production goes only when he asks for it.
 
 **4. Check the first startup** (`after first startup`). The exact log lines each new or changed
 after-startup flow and migration writes (log node, level and message as written in the flow), and

@@ -24,9 +24,9 @@ current record is `reference/tested-limits.md`.
    this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and
    that the checkout isn't behind the server, and that `.mcp.json` points at `mcpPort`. A wrong
    app is refused; a checkout behind the server is refused; with an unreachable server writes are
-   refused until Josh types the words he is shown, which then covers the session's writes, a builder's too, while this
-   Studio Pro stays open or until he presses Esc and sends only `no` or `stop` (in a hands-off run they stay refused). A builder refused for this
-   reports why; to get the words, send again only the very write it was refused, nothing else. A check that fails or runs out of time refuses the write as
+   refused until Josh says yes, which then covers the session's writes, a builder's too, while this
+   Studio Pro stays open or until he sends only `no` or `stop` (in a hands-off run they stay refused). A builder refused for this
+   reports why; ask Josh yourself. A check that fails or runs out of time refuses the write as
    well: try once more, then run the workspace doctor. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
    A Studio Pro left open on another app answers on the same port just as confidently.

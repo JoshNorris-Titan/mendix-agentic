@@ -1,6 +1,6 @@
 ---
 name: portal-project
-description: Manage the Mendix project itself in the Mendix Portal with Josh's saved token - list the team with everyone's role and environment permissions, add or remove someone, change a role, change what someone may do on an environment, hand over the technical contact, make a new Mendix project (with a free app environment if wanted), or delete this one. Every change to people's access waits for a yes Josh types, and a deletion for the project's exact name. Finds the Mendix number of someone he names among the projects he is on. Use when Josh says "who is on the team", "who can deploy to Production", "add Ann to the project", "remove Bob", "make Ann a Scrum Master", "give Bob backups on Acceptance", "change the technical contact", "create a Mendix project", or "delete this project". Not for user accounts inside the app, and not for setting up a new app's workspace (mendix-starter's new-mendix-project).
+description: Manage the Mendix project itself in the Mendix Portal with Josh's saved token - list the team with everyone's role and environment permissions, add or remove someone, change a role, change what someone may do on an environment, hand over the technical contact, make a new Mendix project (with a free app environment if wanted), or delete this one. Every change to people's access goes only on Josh's own request, and a deletion waits for his yes after he is shown what goes. Finds the Mendix number of someone he names among the projects he is on. Use when Josh says "who is on the team", "who can deploy to Production", "add Ann to the project", "remove Bob", "make Ann a Scrum Master", "give Bob backups on Acceptance", "change the technical contact", "create a Mendix project", or "delete this project". Not for user accounts inside the app, and not for setting up a new app's workspace (mendix-starter's new-mendix-project).
 ---
 
 # The project and its people
@@ -25,7 +25,7 @@ obvious, and say so. Give Josh what he asked, not the whole list. An invitation 
 <portal> plan member-role --person "<name or number>" --role "<Role>"
 ```
 
-- **All three wait for the yes he types** (`portal-access`, rule 4). The plan has the person, what they may do now and what they may do then. One person at a time.
+- **All three need his own words** (`portal-access`, rule 4). The plan has the person, what they may do now and what they may do then. One person at a time.
 - **Adding takes the person's number,** not an e-mail address: only a Mendix Admin can look a number up. Never guess one. When Josh names someone and has no number, look it up (below).
   If nobody has it, Josh invites them by e-mail in the Portal, under Access Management.
 - **Someone from another company** gets an invitation by e-mail and is on the team once they accept it. Say that before he answers.
@@ -43,7 +43,7 @@ obvious, and say so. Give Josh what he asked, not the whole list. An invitation 
 Only for a person Josh named in this session, never to see who there is; a hands-off run is refused it, and a subagent doesn't do it. It looks through the teams of the projects Josh is on (100 at most) and gives only
 the people whose name has every word asked for: name, number, and an e-mail address if Mendix gives one. It never says which project they came from; don't go and find out.
 
-- **One:** tell Josh the name and number and ask whether that is the person. **More than one:** show them all and let him pick, also when one looks likely. Then plan `member-add`, which waits for his typed yes as always.
+- **One:** tell Josh the name and number and ask whether that is the person. **More than one:** show them all and let him pick, also when one looks likely. Then plan `member-add`; his answer is the words it needs.
 - **None:** say so, pass on what it says about other ways to the number, and any line that says not everything was looked at.
 - Mendix's documentation gives members no e-mail address, so looking for one normally only says that: ask for the name.
 
@@ -68,7 +68,7 @@ When it is Josh's own to give away, only the new one can give it back.
 ```
 
 - Run it from a suite workspace, or from the new app's own empty folder (`cd "<folder>" && <portal> ...`, for `run` too); Claude Code's settings and an empty git repository may be in it. It touches no existing app. Letters, digits, spaces, `-` and `_` in the name, no quotes, brackets or commas in the description; it is seen by the whole company, so nothing about the tooling.
-- It doesn't wait for a typed yes, but only make one he asked for, with the name he gave. `--free yes` only when he wants an environment.
+- Only make one he asked for, with the name he gave. `--free yes` only when he wants an environment.
 - It is asked for once. `isn't known whether` means look in the Portal; never plan it again to be sure.
 - **Only the environment is missing** (it failed, or wasn't asked for): plan the same `create` with `--free yes` from the same folder. The plan then says it asks for the environment alone; if it says anything else, stop. When Mendix keeps refusing, Josh opens the project in Studio Pro and presses Publish, which makes it.
 - It starts as Mendix's blank web app on Mendix's newest version. Opening it in Studio Pro is Josh's: Open App, from Mendix's server.
@@ -79,7 +79,7 @@ When it is Josh's own to give away, only the new one can give it back.
 
 1. Say it plainly: the repository goes too, with every commit, and it can't be undone. An app on a licensed node can't be deleted this way.
 2. Check that nothing on it is still wanted: name the people on the team, and any branch on the server that isn't in the checkout (`git branch -r`).
-3. Run it once. He is shown the words: `delete <the exact name> <six characters>`. A plain yes doesn't count. Never write those words anywhere but in your message to him: a command, message or timer that holds them is refused from the moment the deletion is planned.
+3. Run it once: it is refused and shown to him. Run the same command again only after his plain yes (`portal-access`, rule 5).
 4. Afterwards the copy on this machine is still there. Leave it.
 
 ## When it doesn't work

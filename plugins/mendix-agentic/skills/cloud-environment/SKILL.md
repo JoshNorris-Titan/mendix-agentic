@@ -1,6 +1,6 @@
 ---
 name: cloud-environment
-description: Change how a mendix-agentic app's environment on Mendix Cloud is set up, with Josh's saved token - constants, scheduled events and custom runtime settings (old and new value shown, secrets hidden, everything else left as it was), start, stop or restart the app, scale it, set or remove tags, and list, make, change or delete webhooks. Production and webhooks always wait for a yes Josh types, and the project's environment register is brought in line afterwards. Use when Josh says "set that constant on Acceptance", "turn on the scheduled event", "change the API key in Development", "restart Acceptance", "stop the app", "start it again", "give Production two instances", "tag the environment", or "add a webhook". Not for environment variables (only in the Portal), a constant's default in the model, deploying (cloud-deploy) or an app on this machine.
+description: Change how a mendix-agentic app's environment on Mendix Cloud is set up, with Josh's saved token - constants, scheduled events and custom runtime settings (old and new value shown, secrets hidden, everything else left as it was), start, stop or restart the app, scale it, set or remove tags, and list, make, change or delete webhooks. Production and webhooks change only on Josh's own request, and the project's environment register is brought in line afterwards. Use when Josh says "set that constant on Acceptance", "turn on the scheduled event", "change the API key in Development", "restart Acceptance", "stop the app", "start it again", "give Production two instances", "tag the environment", or "add a webhook". Not for environment variables (only in the Portal), a constant's default in the model, deploying (cloud-deploy) or an app on this machine.
 ---
 
 # Environments
@@ -30,7 +30,7 @@ its `run` command, on its own; a restart, a start, a stop and a scaling **in the
   constant. A number does only when its name says so (`Core.DoorPin`, `Core.adminpwd`; not `Core.TokenMinutes`). A lower-case name that ends in `pin` is known only in clear cases such as `doorpin`: treat any other one as a secret yourself.
   What the register calls a secret always is one. Afterwards tell him the file is still there and that he can delete it.
 - **Restart:** a change takes effect at the next restart. Say so, and ask whether to restart; never do it by yourself.
-- Removing a setting or making one blank waits for the yes he types, on every environment.
+- Removing a setting or making one blank can't be undone, so it is shown to him and waits for his yes (`portal-access`, rule 5), on every environment.
 - **Can't be read back:** Mendix shows some secrets only as stars. Then the script says so for that one; the only proof is that the app works with it. It isn't a failed change.
 - **Without a value:** the plan names constants Mendix has no value for. They go back exactly as they came.
 - **Environment variables** can't be set with a token. Josh sets them in the Portal (Environments, Details, Runtime).
@@ -52,7 +52,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/release-runbook/scripts/cloud-read.mjs" check
 
 `<portal> plan app-start --env <Environment>`, `app-stop`, `app-restart`. Tell Josh what else a start brings: waiting settings, and a build that was copied but isn't running yet.
 
-An environment that was given Production's data (`cloud-backups`) asks for a typed yes before anything that can start its scheduled jobs: a start, a restart, a scaling, turning an event on, and a deploy (`cloud-deploy`). They could reach real people. Suggest turning those events off first.
+An environment that was given Production's data (`cloud-backups`) needs his own words (`portal-access`, rule 4) for anything that can start its scheduled jobs: a start, a restart, a scaling, turning an event on, and a deploy (`cloud-deploy`). They could reach real people. Suggest turning those events off first.
 A restore made in the Portal isn't seen. If Josh, a ticket or the environment register says its data came from Production, ask him before any of these, whatever the plan says.
 
 When it doesn't start, tell him it is down, then why, with the log lines it printed. Don't try again by yourself.
@@ -76,7 +76,7 @@ Mendix's docs say a changed tag takes effect only after a restart: say so, and a
 <portal> plan webhook-delete --webhook <name or id>
 ```
 
-- A webhook belongs to the whole app, so each of these waits for the yes he types. It sends commit messages, names and email addresses to that address: say where they go.
+- A webhook belongs to the whole app, so each of these needs his own words (`portal-access`, rule 4), and deleting one waits for his yes (rule 5). It sends commit messages, names and email addresses to that address: say where they go.
 - An address with more than a host in it can be a secret, so it comes from a file; so do the validation secret and the headers (`{"Header-Name": "value"}`).
 - Its name takes letters, digits, spaces and `_`; everyone in the Portal sees it, so keep it neutral.
 - `--events` replaces the whole list, `--headers-from` all headers. When its `Authorization` header isn't shown

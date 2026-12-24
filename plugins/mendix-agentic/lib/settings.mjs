@@ -48,7 +48,7 @@ export const SKIPPABLE = ["plan"];
 export const FLOOR = [
   // Behind the hook, as a second line: Claude Code's own ask rules. The upgrade writes them into the project's
   // .claude/settings.json and the workspace doctor warns when one is missing or still denied (lib/git-ask.mjs).
-  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch wait for a yes Josh types himself, for that one command; a hands-off run and a subagent never run one. The project's ask rules (.claude/settings.json) stay behind it. So uncommitted model work can't be thrown away.", hooks: ["guard-discard.mjs", "portal-yes.mjs"], rules: "lib/git-ask.mjs", exceptions: [] },
+  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch wait for Josh's plain yes, for that one command; a hands-off run and a subagent never run one. The project's ask rules (.claude/settings.json) stay behind it. So uncommitted model work can't be thrown away.", hooks: ["guard-discard.mjs"], rules: "lib/git-ask.mjs", exceptions: [] },
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
@@ -63,9 +63,9 @@ export const FLOOR = [
   // refuse raw git commit or push: where a project allows the shell tools outright they run without a prompt, and the
   // project's own rules (CLAUDE.md) govern when Claude commits.
   { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only through version-control (vc.mjs). A commit (with its push), a push or a pull needs no ask; a switch or new branch runs only when Josh asks in his latest message, and that message is the go-ahead.", hooks: ["guard-vc.mjs"], exceptions: [] },
-  { id: "portal", rule: "Claude changes the Mendix Portal only through the suite's fixed list of actions (portal-access's portal.mjs), only for this project's own app, and only as shown first. Every change to Production or the whole company, every one that destroys data and every one to people's access waits for a yes Josh types himself; a permission box isn't enough. A hands-off run only looks.", hooks: ["guard-portal.mjs", "portal-yes.mjs"], exceptions: [] },
+  { id: "portal", rule: "Claude changes the Mendix Portal only through the suite's fixed list of actions (portal-access's portal.mjs), only for this project's own app, and only as shown first. Every change to Production or the whole company, every one that destroys data and every one to people's access goes only when Josh asked for it in his own words in that session; one that can't be undone is shown to him and waits for a plain yes. A permission box isn't enough. A hands-off run only looks.", hooks: ["guard-portal.mjs", "portal-yes.mjs"], exceptions: [] },
   {
-    id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current. When the server can't be asked, writes wait for a yes Josh types, for this session and this Studio Pro.",
+    id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current. When the server can't be asked, writes wait for Josh's yes, for this session and this Studio Pro.",
     hooks: ["model-preflight.mjs", "after-page-write.mjs"], exceptions: [],
   },
 ];

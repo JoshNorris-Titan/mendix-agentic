@@ -10,7 +10,7 @@
 //                          says it failed.
 //   hooks/lib.mjs reply()  every deny a suite hook gives (Claude Code runs no after-call hook for a refused call).
 //   hooks/require-approval.mjs  its own refusals (it answers by exit code).
-// Not logged: a refusal that waits for Josh's typed yes, the Stop hook's "finish the error check first", an error check that lists errors (the check
+// Not logged: a refusal that waits for Josh's word, the Stop hook's "finish the error check first", an error check that lists errors (the check
 // worked), a call Josh interrupted, and what a file read returned.
 //
 // The same failure again raises its count. "The same" is the tool, the kind of document, the kind of failure and the

@@ -63,7 +63,7 @@ export function asked(event, { words, once, code, planned, began = () => true })
   if (!said.length) return no(`Josh didn't send "${words}" in this session in the last day.${odd ? ` ${ODD[odd.odd]}` : ""}`);
   const m = said.at(-1);   // the last time he said it
   if (want.split(" ").length < 2 && m.at < planned) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
-  const ended = got.messages.find((x) => x.at > m.at && ENDS.test(plain(x.text)));
+  const ended = got.messages.slice(got.messages.indexOf(m) + 1).find((x) => ENDS.test(plain(x.text)));
   if (ended) return no(`After that Josh sent "${flat(ended.text).slice(0, 80)}". Ask him whether it should still go.`);
   const used = file(event.session_id, codeFor(once, m.id), "used"), before = readNote(used);
   if (before && before.code !== code && began(before.code)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");

@@ -71,7 +71,7 @@ harmless.
 
 Run once per environment at its first deploy, and again when an environment is added. Each line is
 a Portal setting Josh changes or confirms, except constants and scheduled events, which Claude can
-change when he asks (`mendix-agentic:cloud-environment`; Production waits for a yes he types). Claude can check the ones
+change when he asks (`mendix-agentic:cloud-environment`; Production too, on his own request). Claude can check the ones
 marked *(Claude checks)* with read-only calls. Tick with the date.
 
 | Check | {{ENV_COLUMNS}} |

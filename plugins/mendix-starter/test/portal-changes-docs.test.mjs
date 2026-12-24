@@ -14,10 +14,10 @@ test("environments.md points to the Portal skills, which exist, and no longer sa
   for (const s of ["cloud-environment", "cloud-deploy", "cloud-backups", "portal-project", "portal-access"]) { assert.ok(t.includes(`mendix-agentic:${s}`), s); assert.ok(fs.existsSync(path.join(suite, "skills", s, "SKILL.md")), s); }
 });
 
-test("what still takes his typed yes, and what no skill does, is said", () => {
+test("what needs his request or his yes, and what no skill does, is said", () => {
   const t = read("reference", "environments.md");
-  assert.match(t, /A yes Josh types himself\*\* is still needed for every change to Production or the whole company .*anything that destroys data and any change to people's access/);
+  assert.match(t, /Josh's own request\*\* is what lets a change to Production or the whole company .*anything that destroys data or changes people's access.*waits for a plain yes/);
   assert.match(t, /what no skill does: HTTP headers, path access restrictions, custom domains, alert recipients, environment variables and the admin password\./);
   assert.match(t, /Never use Mendix's hosted deploy MCP server/);
-  assert.match(read("templates", "environments.md"), /`mendix-agentic:cloud-environment`; Production waits for a yes he types/);
+  assert.match(read("templates", "environments.md"), /`mendix-agentic:cloud-environment`; Production too, on his own request/);
 });

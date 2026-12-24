@@ -5,16 +5,24 @@
 **What a project must do:** nothing beyond the update. It needs a token that may make changes and the "manage backups" right on the environment
 (`portal-access` shows the rights).
 
+**Josh asking is the yes: no more codes to type (SPB-298)**
+- "Deploy the latest package to Production" is enough. Claude shows what goes where and does it; so do restores, access changes and the rest of the Portal. It asks only when it isn't clear what he means.
+- What can't be undone (deleting a project, a backup, a webhook or a setting's value, emptying an environment), a git command that throws away work, and writing to an unproven checkout
+  are shown first and take a plain yes.
+- It works from the desktop app too, and for messages sent while Claude is working.
+- Still refused: a change he didn't ask for in that session, a suggestion accepted with one key press, a message a program or another agent sent, a hands-off run and a subagent.
+- The hook that read the codes (`portal-yes.mjs`) is gone. A session that was open during the update keeps the old way until it is restarted.
+
 **New: `cloud-backups` (SPB-267)**
 - List, make, download, restore and delete backups, and empty an environment, when Josh asks.
-- **A restore, an emptying and a delete always wait for a yes Josh types,** on every environment. A restore or emptying first makes a fresh backup of that environment; if it doesn't finish, nothing is touched.
+- **A restore goes when Josh asks for it; an emptying and a delete wait for his plain yes,** on every environment. A restore or emptying first makes a fresh backup of that environment; if it doesn't finish, nothing is touched.
 - **Production's data in another environment** is said plainly, and the app there stays stopped until Josh says otherwise, since its scheduled jobs could reach real people.
   The release runbook's "never restore a production backup elsewhere" is now "only when Josh asks for it himself"; a project's own ban still wins.
 - Downloads go to `Mendix backups\<app>` in the Windows user folder, never into a repository. A Production download asks each time.
 - A restore, a wipe and a delete are each sent once. When it isn't known how one ended, the app stays stopped and nothing more is done.
 
 **Changed**
-- An environment that was given Production's data by a restore the suite made now waits for a yes Josh types before anything that can start its scheduled jobs: a deploy, a start, a restart, a scaling and turning an event on (SPB-285). A restore made in the Portal isn't seen.
+- An environment that was given Production's data by a restore the suite made now needs Josh's own words for anything that can start its scheduled jobs: a deploy, a start, a restart, a scaling and turning an event on (SPB-285). A restore made in the Portal isn't seen.
 - `cloud-backups`: a restore and emptying go by the environment itself too, so a running app is always stopped first and a stopped one isn't started afterwards.
 
 ## 3.5.0 (2026-12-23)

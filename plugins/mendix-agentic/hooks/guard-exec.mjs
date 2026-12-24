@@ -15,7 +15,7 @@
 //   * Shell writes to files, in or out of a checkout, are not this hook's: SPB-038 removed that check (2026-11-17).
 //   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps: powershell -EncodedCommand;
 //     a script file's own commands (node x.mjs, python x.py, powershell -File, bash x.sh, cat x.sh | bash, bash < x.sh). Git commands are not this
-//     hook's: guard-discard.mjs refuses the ones that throw away work until Josh types a yes. It reads commands with this
+//     hook's: guard-discard.mjs refuses the ones that throw away work until Josh says yes. It reads commands with this
 //     file's walk (visitCommand), so what is a command and what only mentions one is decided in one place.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

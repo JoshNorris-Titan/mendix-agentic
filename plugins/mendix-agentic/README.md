@@ -9,7 +9,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
 
 - **Safety checks (hooks):**
   - a guard on the git commands that throw away uncommitted model work (`hooks/guard-discard.mjs`): `git reset`,
-    `checkout`, `restore`, `clean`, `stash` and `switch` wait for a yes Josh types, for that one command
+    `checkout`, `restore`, `clean`, `stash` and `switch` wait for Josh's yes, for that one command
     (refused outright in a hands-off run and for a subagent). The ask rules in the project's
     `.claude/settings.json` stay behind it; see *Git ask rules* below. Other git (commit, push, merge, branch -D and
     the rest) is not asked about by the suite: where a project allows the shell tools outright it runs
@@ -29,7 +29,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh types a yes, which covers
+    `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh says yes, which covers
     that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
   - before every page write a before-value record, and after it a report of what the write lost
@@ -69,7 +69,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
   Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
   for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board, since 3.6.0 backups), the project's own app only, shown first,
-  and a yes Josh types (`hooks/guard-portal.mjs`, `hooks/portal-yes.mjs`) for Production, the whole company, lost data and people's access.
+  and only because Josh asked for it (`hooks/guard-portal.mjs`, `lib/portal-yes.mjs`); see *Josh's go-ahead* below.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
   history what the ticket changed, reviews the changed code, theme, docs and deployment files as
@@ -235,37 +235,44 @@ or pull through its window (SPB-273). It can come from another project's app, an
 
 Two things keep git from throwing away a ticket's uncommitted model work.
 
-**1. A yes Josh types** (`hooks/guard-discard.mjs`, SPB-281). Claude Code's permission box was once answered by stray
+**1. Josh's yes** (`hooks/guard-discard.mjs`, SPB-281). Claude Code's permission box was once answered by stray
 input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash or
-PowerShell is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
-When he sends them as his whole message, the same command, unchanged, goes through once. The rules are the Portal's: the
-same session, within ten minutes, and his next message takes the yes back.
+PowerShell is refused, and Josh is shown the exact command and its folder. When all he sends after that is a plain yes, the same
+command, unchanged, goes through once.
 
-**Only a message he typed counts** (`lib/typed-message.mjs`, SPB-283), for git, the Portal and writes to an unproven checkout
-alike. Before a yes is used, the guard looks its message up in Claude Code's own record of the session: a suggestion he
-accepted, or a message a program sent, is refused, and he is told to type the words himself. So is a yes whose message can't be found, or one on a
-Claude Code version that doesn't record how a message was sent (2.1.357 does). Limit: input another program types into the
-terminal looks typed. The desktop app marks even his own messages as sent by a program, so no yes counts there: he is told to do it from a
-session in a terminal.
+### Josh's go-ahead
 
-**A yes to writes on an unproven checkout covers the session**, so his next message doesn't take it back (a notice from a tool or an
-agent can't be told from one of his). A message of only `no` or `stop` ends it. While Claude is
-working, press Esc first: a message sent meanwhile may not reach the hook. So do a restart of Studio Pro and a day without a write.
+For git, the Portal and writes to an unproven checkout alike, what counts is what Josh himself sent in the session
+(`lib/portal-yes.mjs`, `lib/typed-message.mjs`, SPB-298). There is no code to type back.
+
+- **A Portal change to Production or the whole company, one that destroys data and one to people's access goes because he asked for
+  it.** Claude runs it with a few of his own words (`run <code> --asked "deploy the latest to Production"`), and the guard looks
+  them up in Claude Code's record of the session. Words he didn't send there in the last day don't count, nor do words he took back
+  since with a `stop`. One message starts a thing on an environment once; trying again takes a new word from him, unless nothing was
+  sent the first time. He is shown the change and the words it went by.
+- **What can't be undone is shown to him first and waits for a plain yes,** also when he asked for it: deleting a project, a backup, a
+  webhook or a setting's value, emptying an environment, and the git commands above. A question, a condition or another subject isn't a yes.
+- **A yes to writes on an unproven checkout covers the session,** until he sends only `no` or `stop`, Studio Pro restarts or a day
+  passes without a write.
+- His messages count from a terminal, from the desktop app, and when sent while Claude works. Not counted: a suggestion
+  he accepted (one stray Enter does that), a message a program, a timer or another agent sent, and any on a Claude Code version that doesn't record
+  how a message was sent (2.1.357 does).
+- Limits: whether his words really ask for this change is Claude's to judge. Input another program types into the terminal looks like his.
 
 - It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
   `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.
-- Forms that can't lose anything need no typed yes, written exactly so: `git stash list` (also with `--format`),
+- Forms that can't lose anything need no yes, written exactly so: `git stash list` (also with `--format`),
   `git stash show` (also with `-p`, `--stat` or a stash), `git clean -n` (also with `-d`, `-x`, `-q` or a path), `git switch -c <new>`, and any of
   the six with only `--help`. Not `git checkout -b <new>`: it silently ends an unfinished merge, where git refuses
   `git switch -c <new>`. The ask rules below may still ask.
 - A command that only mentions one (a commit message, a search, `echo`) goes through. When the guard can't tell, it wants the yes.
-- Refused with no words to type: in a hands-off run, in a session a program started, and from a subagent.
+- Refused outright: in a hands-off run, in a session a program started, and from a subagent.
 - Not seen: a script file's own commands (so also a script written and run in one command),
   `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, an alias in git's config, and a command run by
   another tool than Bash or PowerShell (Monitor). It stops mistakes, not a program written to get round it.
 
 **2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.
-So **Claude Code's own box may still follow the typed yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny
+So **Claude Code's own box may still follow his yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny
 rules, so he can:
 
 ```json
@@ -323,7 +330,7 @@ Branch changes in the Mendix checkout go through `version-control`, which runs g
 
 - A rule matches the start of each command, so git with any option before the command (`git -C <path> reset`,
   `git -c x=y reset`), git run by full path or as `git.exe`, inside
-  `bash -c`, or from a script are not caught by the rules; the typed yes covers all of these but the script.
+  `bash -c`, or from a script are not caught by the rules; the yes covers all of these but the script.
   The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
   run git themselves and are not affected.
 
