@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.5.0 (2026-12-23)
+
+**What a project must do:** nothing beyond the update and a new session. What Josh will notice: git commands that can throw work away now wait for words he types,
+and starting or stopping the app is refused unless the project allows it. The typed words need a Claude Code that records how a message was sent (2.1.357 does) and
+**a session in a terminal:** the desktop app doesn't record that he typed them, so there no typed yes counts, for the Portal either.
+
+**Why:** a permission box was once answered by stray input (SPB-280). What guards lost work no longer rests on such a box.
+
+**Not tried in a live session yet:** the typed yes for git and for an unproven checkout, an accepted suggestion, and a yes typed just before a compaction. They are tested with made-up sessions.
+
+**Git commands that can throw work away wait for a yes Josh types (SPB-281)**
+- `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch` are refused, also as `git -C ...`, inside another shell or in a script written in the command, until he types the words he is shown. A yes counts for that one command in that folder, once, for ten minutes.
+- A hands-off run, a session a program started and a subagent never run one.
+- No words needed: `git switch -c <new>`, listing or showing stashes, a dry-run `clean`, and `--help`. `git checkout -b <new>` does need them, because it silently ends an unfinished merge.
+- The twelve ask rules in the project's settings stay as a second protection, so Claude Code's own box may still follow the typed yes.
+- Not seen: an alias in git's config, a script file's own commands (also one written and run in the same command), and a command put together while it runs. The README lists the limits.
+
+**A check before a model write that fails now refuses the write (SPB-282)** instead of asking, says that nothing was written, and is made again on the next try.
+- When the server can't be asked whether the checkout is current, writes wait for a typed yes. It covers that session with that Studio Pro, a builder's writes too, and ends when Studio Pro restarts, after a day without a write, or when Josh sends only `no` or `stop` (press Esc first if Claude is working).
+- A model write is also refused when `mendix-project.json` is there but can't be read.
+
+**Running or stopping the app is refused (SPB-284)** unless `allowRunApp` is `true` in `mendix-project.json`. Only Josh decides on that setting.
+
+**Only a message Josh typed counts as his yes (SPB-283),** for the Portal, git and an unproven checkout. A suggested reply he accepts, or a message a program sent, is refused with the reason. What another program types into the terminal still looks typed.
+
+**The Mendix Portal**
+- Lists of people, rights and roles go over every page, and say so when they may not be whole. Your own rights no longer show as unknown on an environment with many people (SPB-289).
+- `portal-project` can find the Mendix number of a person you name among the projects you are on. It shows only the people who match, never the other projects or their teams. Adding them still waits for your typed yes. Tried on a real account (SPB-288).
+- `cloud-environment` and the release runbook read the environment register through one reader: a constant is a secret when any of its rows says so, names match in any case, and a register that can't be read stops a settings plan. `cloud-read.mjs release` gives its facts with a note when there is no readable register (SPB-291).
+
+**The mxcli guard** also reads PowerShell assignments to any target, a one-line `param(...)`, `&` without a space, and text over several lines kept in a variable.
+
 ## 3.4.0 (2026-12-23)
 
 **What a project must do:** nothing beyond the update and a new session. What is new needs a token made with the right scopes: `portal-access` shows what the saved
