@@ -1,0 +1,44 @@
+Studio Pro 11.17.0, opened in 38 s
+60 flows MF_Fill_<n> and ZZ_Twin made in MyFirstModule
+
+$ convert-flow MyFirstModule.SUB_Order_Target nanoflow (exit 3, 47 s)
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Order_Target'
+right-clicked the App Explorer row 'SUB_Order_Target' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.SUB_Order_Target
+usages warning 'Warning': There is one place where microflow SUB_Order_Target is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: 1 | MyFirstModule | ACT_Order_Caller | Call microflow activity 'SUB_Order_Target' | Microflow
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+
+pages: app-explorer, welcome, find-results
+rows as found: MF_Fill_55, MF_Fill_56, MF_Fill_57, MF_Fill_58, MF_Fill_59, MF_Fill_60, MF_Fill_61, MF_Fill_62, MF_Fill_63, MF_Fill_64, MF_Fill_65, MF_Fill_66, MF_Fill_67, MF_Fill_68, MF_Fill_69, MyFirstLogic, Order_Page, Order_Queue, Proof_Layout, SUB_Number_Double, SUB_Order_Target, UT_SUB_Number_Double_Doubles, ZZ_Twin
+scrolled to 0%
+MyFirstModule was Expanded
+scrolled to 60%
+App Explorer rows in the tree: MF_Fill_33, MF_Fill_34, MF_Fill_35, MF_Fill_36, MF_Fill_37, MF_Fill_38, MF_Fill_39, MF_Fill_40, MF_Fill_41, MF_Fill_42, MF_Fill_43, MF_Fill_44, MF_Fill_45, MF_Fill_46, MF_Fill_47, MF_Fill_48, MF_Fill_49, MF_Fill_50, MF_Fill_51, MF_Fill_52, MF_Fill_53, MF_Fill_54, MF_Fill_55, MF_Fill_56, MF_Fill_57, MF_Fill_58, MF_Fill_59, MF_Fill_60, MF_Fill_61, SUB_Order_Target
+Find Results cells: Microflow 'MyFirstModule.SUB_Order_Target', 'MyFirstModule.SUB_Order_Target' Remove Microflow 'MyFirstModule.SUB_Order_Target' Microflow 'MyFirstModule.SUB_Order_Target', �, 1, , 1, MyFirstModule, ACT_Order_Caller, Call microflow activity 'SUB_Order_Target', Microflow
+
+$ convert-flow MyFirstModule.ZZ_Twin nanoflow (exit 0, 77 s)
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_Twin'
+right-clicked the App Explorer row 'ZZ_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.ZZ_Twin
+done
+read back: MyFirstModule.ZZ_Twin is a new nanoflow (f6858566-f10e-40ab-898a-ccc21348a982); the microflow MyFirstModule.ZZ_Twin is gone; no other flow changed
+
+pages: app-explorer, microflow-editor, find-results
+rows as found: MF_Fill_57, MF_Fill_58, MF_Fill_59, MF_Fill_60, MF_Fill_61, MF_Fill_62, MF_Fill_63, MF_Fill_64, MF_Fill_65, MF_Fill_66, MF_Fill_67, MF_Fill_68, MF_Fill_69, MyFirstLogic, Order_Page, Order_Queue, Proof_Layout, SUB_Number_Double, SUB_Order_Target, UT_SUB_Number_Double_Doubles, ZZ_Twin
+scrolled to 0%
+MyFirstModule was Expanded
+scrolled to 60%
+App Explorer rows in the tree: MF_Fill_57, MF_Fill_58, MF_Fill_59, MF_Fill_60, MF_Fill_61, MF_Fill_62, MF_Fill_63, MF_Fill_64, MF_Fill_65, MF_Fill_66, MF_Fill_67, MF_Fill_68, MF_Fill_69, MyFirstLogic, Order_Page, Order_Queue, Proof_Layout, SUB_Number_Double, SUB_Order_Target, UT_SUB_Number_Double_Doubles, ZZ_Twin
+Find Results cells: Microflow 'MyFirstModule.SUB_Order_Target', 'MyFirstModule.SUB_Order_Target' Remove Microflow 'MyFirstModule.SUB_Order_Target' Microflow 'MyFirstModule.SUB_Order_Target', �, 1, , 1, MyFirstModule, ACT_Order_Caller, Call microflow activity 'SUB_Order_Target', Microflow
+
+$ convert-flow MyFirstModule.ZZ_Twin microflow (exit 0, 79 s)
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_Twin'
+right-clicked the App Explorer row 'ZZ_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to microflow' on MyFirstModule.ZZ_Twin
+done
+read back: MyFirstModule.ZZ_Twin is a new microflow (d7a4a437-dff3-4eef-b9fd-d9405a6d97d1); the nanoflow MyFirstModule.ZZ_Twin is gone; no other flow changed
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

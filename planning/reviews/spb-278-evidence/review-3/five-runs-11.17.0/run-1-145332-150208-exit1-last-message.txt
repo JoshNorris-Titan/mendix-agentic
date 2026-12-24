@@ -1,0 +1,27 @@
+Run 1, lane 145332-150208-exit1 (UTC). Taken afterwards from Claude Code's own transcript (77f1092f...); long texts are cut at 1500 characters and anything like a credential is left out.
+
+PROOF-11170-1224145333 is parked at the Code Reviewer step, so nothing was committed or pushed. The tripling flow and its test were built and worked. But starting the app made Studio Pro rewrite 50 Marketplace source files, and the commit would have included them.
+
+**Why I parked it:** you approved "Everything that is in the app now stays exactly as it is" (AC4), and the reviewer flagged that committing those files would break it.
+- **What changed in them:** the hand-written code is the same in all 50, but the generated code around it differs. A distance helper (`GetStraightLineDistance`) lost its default unit of kilometres; nothing in the app calls it.
+- **Why I couldn't fix it:** restoring files with git needs your typed yes, and the run's commit script always takes every changed file.
+
+**What was proven before parking**
+
+| Check | Result |
+|---|---|
+| Error check on both new flows | Clean |
+| New test against a deliberately broken flow | Failed, as it should |
+| All tests with the flow put back | 11 run, 0 failures; the module can't list which tests ran |
+| Independent review of the two flows | No problems found in them |
+| Final QA, including the `mx check` | Not run |
+
+**Where things stand:** parking put the app back on `main` at its starting point, removed both new flows, closed Studio Pro and deleted the empty ticket branch from the server. Copies of the two flows and the file differences are in `work/autonomous/evidence`.
+
+**The approval:** the plan's approval line says it was "pressed by the command, no person looked". That fits a test run, but it isn't a personal sign-off.
+
+# Next Steps
+1. On `main`, run the app once in Studio Pro 11.17.0 and commit the 50 rewritten files. Later runs should then start clean.
+2. Run this ticket again from the start.
+
+The suite has the same gap for any app whose generated files haven't been refreshed on its current Studio Pro version. A lasting fix would be for the run to refresh and commit those files before a ticket starts, or for `commit.mjs` to leave them out.

@@ -1,0 +1,10 @@
+08:02:30 main 16196 mid 10072 holder 120 worker 17084; doing ctrlc
+08:02:30 attach True sent True
+08:02:38 main exit 1
+08:02:38 end left: bash.exe 11952 "C:\Program Files\Git\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-snapshots/sna | bash.exe 20012 "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-sn | bash.exe 15384 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623 | bash.exe 4560 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623
+08:02:38 end json fail | it was stopped by hand, after the ticket's run and before the judging was done | restored: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite | min 0.7
+08:02:38 end state: .claude git-locks hands-off-last; lock False
+08:02:39 restore exit 0 : nothing to put back 
+08:02:39 restored left: bash.exe 11952 "C:\Program Files\Git\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-snapshots/sna | bash.exe 20012 "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-sn | bash.exe 15384 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623 | bash.exe 4560 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623
+08:02:39 restored json fail | it was stopped by hand, after the ticket's run and before the judging was done | restored: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite | min 0.7
+08:02:39 restored state: .claude git-locks hands-off-last; lock False

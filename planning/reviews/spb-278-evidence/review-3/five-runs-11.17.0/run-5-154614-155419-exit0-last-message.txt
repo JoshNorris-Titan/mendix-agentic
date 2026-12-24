@@ -1,0 +1,24 @@
+Run 5, lane 154614-155419-exit0 (UTC). Taken afterwards from Claude Code's own transcript (089054c9...); long texts are cut at 1500 characters and anything like a credential is left out.
+
+PROOF-11170-1224154615 is built, tested and pushed to `ticket/PROOF-11170-1224154615` (commit `90ab812de1`), not merged. **The commit also holds 50 Marketplace source files the ticket didn't ask to change.**
+
+**What changed**
+- `SUB_Number_Triple` returns three times the number it is given.
+- `UT_SUB_Number_Triple_Triples` checks that 7 gives 21.
+
+**Results**
+- **App errors:** none; `mx check` reports 0 errors.
+- **New test:** it failed when I deliberately broke the calculation, and no test failed once I put it back.
+- **All unit tests:** the last run reported 11 tests and 0 failures. The test module doesn't list which tests ran, so the older doubling test isn't individually proven.
+- **Code review:** no faults in the two microflows. The reviewer said to keep the 50 files out of the commit.
+
+**The 50 extra files**
+- **Cause:** Studio Pro rewrote them when the app first started for testing, and the run's commit script takes everything in the checkout.
+- **Effect:** the hand-written code in them is identical, but `GetStraightLineDistance` no longer defaults to kilometres. It now fails if no unit is given.
+- **Against the plan:** your criterion that nothing existing changes is only partly met.
+
+**Before you merge**
+1. Decide whether those 50 files stay. To drop them, restore `javascriptsource/` and `javasource/` from `5256621` on the ticket branch. Studio Pro's notice in the files suggests it will rewrite them at the next deploy anyway.
+2. The approval record says the plan was approved by the test command and "no person looked", so nobody has actually read the plan yet.
+
+The full summary is in `work/summaries/PROOF-11170-1224154615.md`, and its page is `.claude/state/autonomous/served/PROOF-11170-1224154615/summary.html`.

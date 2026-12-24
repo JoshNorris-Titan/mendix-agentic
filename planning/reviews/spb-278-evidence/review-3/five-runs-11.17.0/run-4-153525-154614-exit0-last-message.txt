@@ -1,0 +1,17 @@
+Run 4, lane 153525-154614-exit0 (UTC). Taken afterwards from Claude Code's own transcript (d9ef60da...); long texts are cut at 1500 characters and anything like a credential is left out.
+
+PROOF-11170-1224153526 is built, reviewed and pushed to `ticket/PROOF-11170-1224153526` (commit `399f4af7c1`), but there's one thing to decide before you merge it. `main` is unchanged.
+
+**What was added:** `SUB_Number_Triple` returns three times the number it's given. Its unit test, `UT_SUB_Number_Triple_Triples`, checks that 7 gives 21.
+
+**Results:**
+- **Unit tests:** the run finished with 0 failures. The new test also failed when I broke the flow on purpose, so it does catch a wrong answer.
+- **Not proven:** the test module couldn't list which tests ran, so I can't confirm the existing doubling test was one of them.
+- **Error check:** Mendix's full check found 0 errors.
+- **Review:** one fresh reviewer at level 2 found no problems in the two microflows. They did say to leave the 50 files below out of the commit.
+
+**Decide before merging:** do you want the 50 Marketplace source files that are also in the commit? Studio Pro rewrote them when the app started, and the run's commit step takes everything in the checkout.
+- **Merge them as they are:** this looks safe. The code inside the user code markers is unchanged. One function, `GetStraightLineDistance`, lost a default value, but nothing in this app calls it.
+- **Restore them first:** take those files from commit `316ea7e`. This keeps the ticket to its two microflows, but Studio Pro will probably rewrite them the next time the app starts.
+
+The summary is in `work/summaries/PROOF-11170-1224153526.md`. It also covers two problems the run hit in the suite, and a proposed fix for the regenerated files.
