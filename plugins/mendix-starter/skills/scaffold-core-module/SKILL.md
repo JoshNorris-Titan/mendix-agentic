@@ -114,12 +114,13 @@ suite's `studio-pro-authoring/scripts/app-run.mjs`); nothing here waits for Josh
 Report each as **passed**, **failed**, **parked** or **not run**, with the call and what it
 returned:
 
-1. Error check on the whole of Core → `No errors found.` The argument depends on the version
-   (read `ped_check_errors`'s own input schema): where it takes `filters` (11.15 and later),
-   `filters.documentNamePrefix: "Core"`; where it takes `documents` (11.12.x, which has no
+1. Error check on the whole of Core → `No errors found.` The call depends on what the
+   connection takes (its tools, and `ped_check_errors`'s own input schema): where it takes `filters`,
+   `filters.documentNamePrefix: "Core"`; where it takes `documents` (no
    prefix filter), one `{documentType, documentName}` entry per document this skill wrote plus
    the Core domain model (`{documentType: "DomainModels$DomainModel", documentName: "Core"}`).
-   On 11.12.x a name that doesn't exist answers `Could not find '<name>'`, which is a failure.
+   With `documents` a name that doesn't exist answers `Could not find '<name>'`, which is a failure. Where it has
+   `lisp_run_script` instead, the script `(check-errors)` with neither filter, which is the whole app: `No problems found`.
 2. App Settings read back: scheduled-event and default time zones equal the business zone;
    after-startup is `Main.ASU_App_OnStartup`.
 3. `Core.ChangeLog` read back: no association to a Main entity, one index of three attributes,

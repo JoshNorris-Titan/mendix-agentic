@@ -44,8 +44,8 @@ overrides:
   installed one. The app must be on the version recorded here.
 - **Connection port** (`{{PORT}}`): first free port from 7790 up that no other workspace's
   `.claude/mendix-project.json` or `.mcp.json` uses. Studio Pro's port is one global preference
-  shared by every open Studio Pro. From 11.13 it picks a free port by itself when the configured
-  one is taken, so the real port is confirmed by check 3.
+  shared by every open Studio Pro. From 11.13, says Mendix's 11.13.0 release note, it picks a free port by itself
+  when the configured one is taken, so the real port is confirmed by check 3.
 
 The workspace may already exist holding only the checkout (Josh created the app there at the
 kickoff), and `.claude\state\portal` when Claude made the Mendix project from it; that is expected. Refuse a workspace that holds anything else, or that sits inside
