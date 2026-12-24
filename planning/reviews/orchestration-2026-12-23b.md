@@ -165,3 +165,18 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 - To file: on 11.18.0 an imported Marketplace module's flow (FeedbackModule.ACT_SubmitFeedback) has no Convert in its menu (7 items); say so before clicking, and try with "Imported module" off. convert-ui-search tests open "Stand-in Studio Pro" windows that take the front and can disturb live runs: run them through the screen queue.
 - **SPB-258c review:** 0 high, 2 medium (a window that keeps the front ends the retries early and loses the reason; a menu without Convert isn't checked against the row), 8 low. Sent back with doc claims to narrow, and live runs on 11.18.0, 11.12.6 and 11.15.0. Reviewer's probe: scratchpad `review-258c/`.
 - convert-ui-search tests go through the screen queue from now on (they open windows that take the front).
+
+## SPB-299 reported (2026-12-24 22:14Z)
+Branch `worktree-agent-a3d62cac43ed38b69`, 0c562b05, merges cleanly into main. The queue log matches its live runs. In a fresh review now.
+`commit.mjs` puts back the action files Studio Pro rewrote by itself, as its last step before committing, keeps a copy and names them (`SET ASIDE <n>`). Four full hands-off runs passed (two each on 11.12.6 and 11.17.0). Its suite run: 1709 pass, 7 skipped, 1 fail (`auto-push-release.test.mjs`, dead-pid lock; passed alone twice). Putting the files back while that Studio Pro is open breaks its next start.
+
+Changelog fragment:
+> **A hands-off run's commit leaves out the action files Studio Pro rewrote by itself (SPB-299).** The first start of an app in a newly opened Studio Pro can rewrite its modules' generated Java and JavaScript action files, with the hand-written code in them unchanged. `commit.mjs` now puts those back just before it commits, keeps a copy of each and names them with their count (`SET ASIDE`). A file whose own code or action the ticket changed is committed whole. The review and QA results no longer go stale over them. Sessions you drive yourself commit as before. Nothing to do.
+
+For the 16 hands-off runs: `prove-hands-off.mjs` commits the rewritten files first, so change it so at least one run per version leaves them out of date and expects `SET ASIDE` and a small commit.
+
+Tickets to file:
+- `start.mjs`/`merge.mjs` refuse a dirty checkout, so files rewritten by an interactive start can block the next hands-off run (read, not tried).
+- `run.md` line 197 has a run set the status "plan, awaiting approval on the review page", which the approval hook refuses.
+- Optional: a way to bring an app's generated action files up to date on purpose.
+- `auto-push-release.test.mjs` dead-pid test: safe against reused process ids.
