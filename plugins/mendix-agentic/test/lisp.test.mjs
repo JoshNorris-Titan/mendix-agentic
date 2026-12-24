@@ -16,8 +16,8 @@ const { connectionKind, errorCheckShape, writesSaveThemselves, isModelWrite } = 
 const FIX = path.join(PLUGIN, "test", "fixtures", "studio-pro-11.17");
 
 test("connection kind, error-check shape and saving by version", () => {
-  assert.deepEqual(["11.17.0", "11.17.3", "11.15.0", "11.12.6", "11.12.2", "11.16.0", "11.18.0", "12.0.0", null].map(connectionKind),
-    ["script", null, "documents", "documents", "documents", null, null, null, null]);
+  assert.deepEqual(["11.17.0", "11.17.3", "11.15.0", "11.12.6", "11.12.2", "11.16.0", "11.18.0", "11.18.1", "12.0.0", null].map(connectionKind),
+    ["script", null, "documents", "documents", "documents", null, "script", null, null, null]);
   assert.equal(errorCheckShape("11.17.0"), "script");
   assert.equal(writesSaveThemselves("11.17.0"), true);
   assert.equal(writesSaveThemselves("11.17.1"), null);

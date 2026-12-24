@@ -796,7 +796,7 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
 test("which Studio Pro versions save a write by themselves", async () => {
   const { writesSaveThemselves } = await import("../hooks/lib.mjs");
   // true only where tested-limits.md says so (lib/studio-pro-versions.mjs); untested versions keep the save note (null).
-  const cases = { "11.12.2": false, "11.12.5": null, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": null, "11.16.0": null, "11.17.0": true, "11.18.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
+  const cases = { "11.12.2": false, "11.12.5": null, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": null, "11.16.0": null, "11.17.0": true, "11.18.0": true, "11.18.1": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
   for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
   assert.equal(writesSaveThemselves(null), null);
   assert.equal(writesSaveThemselves(undefined), null);

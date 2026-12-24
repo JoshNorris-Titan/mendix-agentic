@@ -46,6 +46,12 @@ export const VERSIONS = {
     directCommit: true, moduleUpdate: true, handsOff: true,
     evidence: "SPB-049 (side by side), SPB-066 (saving, scripts), SPB-069 and SPB-153 (commit and push), SPB-071 (access rules), SPB-076 (hands-off), SPB-191 (module update)",
   },
+  "11.18.0": {
+    connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
+    returnType: null, position: null, retrieveRange: true,
+    directCommit: true, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-258 (planning/reviews/version-runs/11.18.0.md); not tried yet: the Marketplace update, a hands-off run",
+  },
 };
 
 // Versions whose rule for the connection's extra jobs (execute_handler) stays as it was proven: only a Marketplace install
