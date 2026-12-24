@@ -123,7 +123,7 @@ test("a hands-off run or a subagent can't use it, and Studio Pro's scripts can't
 
 test("hooks.json sends shell commands to guard-vc, and the floor lists it", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8")).hooks.PreToolUse;
-  const shell = cfg.filter((h) => h.matcher === "^(Bash|PowerShell)$").flatMap((h) => h.hooks.map((x) => x.command)).join("\n");
+  const shell = cfg.filter((h) => h.matcher === "^(Bash|PowerShell|Monitor)$").flatMap((h) => h.hooks.map((x) => x.command)).join("\n");
   assert.match(shell, /guard-vc\.mjs/);
   const S = await import("../lib/settings.mjs");
   assert.ok(S.FLOOR.some((f) => f.id === "version-control" && f.hooks.includes("guard-vc.mjs") && !f.exceptions.length));

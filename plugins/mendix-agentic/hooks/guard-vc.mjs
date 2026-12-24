@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell: Claude commits, pushes, pulls or changes branch in a Mendix
+// PreToolUse guard for Bash, PowerShell and Monitor (its `command`): Claude commits, pushes, pulls or changes branch in a Mendix
 // checkout only through skills/version-control/scripts/vc.mjs.
 //   * A commit (Studio Pro's Commit and Push), a push or a pull needs no ask: Claude does them when the work calls for
 //     it, and Josh undoes one he didn't want (SPB-007 for commit, SPB-046 for push and pull). They still need the
@@ -67,7 +67,17 @@ const handsOff = !!process.env.MENDIX_AUTONOMOUS_RUN;
 }
 // running Studio Pro's scripts (not reading or searching them)
 const RUNS_SP = /(?:\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*|(?:^|[;&|\n]\s*)&\s*["']?[^|;&\n]*|(?:^|[;&|\n]\s*)\.?[\\/]?["']?[^\s|;&]*)sp-(?:merge|commit)\.ps1/i;
-if (RUNS_SP.test(cmd) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). For a commit, push, pull or branch change, use mendix-agentic:version-control.");
+const viaMonitor = event.tool_name === "Monitor";   // it ends its command at its time limit: 5 minutes unless told, 30 at most
+const USE_BASH = "Monitor stops its command at a time limit, which could cut this off half way. Nothing was run. Run it with Bash, in the background if it is long.";
+// a part of the command that only reads or prints (it may name a script, or say "git push") launches nothing; what $( ), ` ` or <( ) in it runs stays
+// ... unless what it prints could be run: piped into anything but another reader, written to a file, or handed over by rg's --pre
+const RUNS_OUTPUT = /(?<!\|)\|&?(?!\|)(?!\s*(?:grep|rg|head|tail|wc|cat|less|sls|Select-String)\b)|>(?!\s*(?:&\d|\/dev\/null|\$null))|--pre\b/i;
+const launched = RUNS_OUTPUT.test(cmd) ? cmd : cmd.replace(/(^|&&|\|\|?|[;\n]|\bdo\b|\bthen\b|\s-c(?:ommand)?\s+["']?)\s*(?:grep|rg|cat|tail|head|less|wc|ls|echo|type|gc|sls|Get-Content|Select-String|git\s+(?:log|diff|show|status|blame|grep))\s[^|;&\n$`(<]*/gi, "$1 ");
+// the suite's scripts that drive Studio Pro, by name: the hands-off run's own commit, and the conversions
+const RUNS_SUITE = /\bnode(?:\.exe)?["']?\s+(?:--?[\w-]+(?:=\S+)?\s+)*(?:"(?:[^"\n]*[\\/])?|'(?:[^'\n]*[\\/])?|(?:[^\s|;&]*[\\/])?)(?:commit|convert|convert-flow)\.mjs\b|\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*(?:convert-ui|save-app)\.ps1/i;
+const GIT_SENDS = /\bgit(?:\.exe)?["']?(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*\s+(?:push|commit)(?![\w-])/i;
+if (viaMonitor && ((handsOff && RUNS_SP.test(launched)) || RUNS_SUITE.test(launched) || GIT_SENDS.test(launched))) deny(USE_BASH);
+if (RUNS_SP.test(launched) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). For a commit, push, pull or branch change, use mendix-agentic:version-control.");
 // running vc.mjs with node; anything else that merely names it (cat, grep) is left alone, and gets no pass
 if (!/\bnode(?:\.exe)?["']?\s[^|;&\n]*vc\.mjs/i.test(cmd)) process.exit(0);
 if (handsOff) deny("a hands-off run doesn't use version-control; it commits through commit.mjs.");
@@ -80,6 +90,7 @@ const calls = [...cmd.matchAll(/vc\.mjs["']?\s+["']?(\w+)["']?(?:\s+("[^"]*"|'[^
   .map((m) => ({ step: m[1].toLowerCase(), name: m[2] && !/^["']?-/.test(m[2]) ? m[2].replace(/^["']|["']$/g, "") : null }));
 if (calls.length !== 1 || !ASKS[calls[0].step]) deny("the guard can't tell which version-control step this runs; call vc.mjs <commit|push|pull|switch|branch> directly, one step per command.");
 const { step } = calls[0];
+if (viaMonitor) deny(USE_BASH);
 const name = step === "switch" || step === "branch" ? calls[0].name : null;
 if ((step === "switch" || step === "branch") && !name) deny(`vc.mjs ${step} needs the branch name right after it.`);
 const said = event.transcript_path ? lastUserText(event.transcript_path) : null;

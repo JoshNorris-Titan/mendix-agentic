@@ -282,7 +282,7 @@ test("fails closed: an unreadable event, and an internal error on a command nami
 
 test("guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
-  const entry = cfg.hooks.PreToolUse.find((e) => e.matcher === "^(Bash|PowerShell)$");
+  const entry = cfg.hooks.PreToolUse.find((e) => e.matcher === "^(Bash|PowerShell|Monitor)$");
   const h = entry.hooks.find((x) => /guard-exec\.mjs/.test(x.command));
   assert.ok(h, "guard-exec.mjs is on the Bash|PowerShell matcher");
   assert.equal(h.onFailure, "block");

@@ -1,0 +1,47 @@
+Claude Code 2.1.357 (Claude Code), sandbox: own HOME and CLAUDE_CONFIG_DIR, GitHub address pointed at a local clone
+== 1. left behind by the old upgrade.mjs (it answered REFUSED: ... installed at 3.5.0-c8a6225ef04e, not 3.5.0)
+  installed mendix-starter@mendix-agentic 2.3.7
+  installed mendix-agentic@mendix-agentic 3.5.0-c8a6225ef04e
+  project file {"name":"Sandbox"} 
+-- fixed upgrade --check
+Git ask rules: .claude/settings.json already asks for all 12, and denies none of them.
+Project: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb274\proj
+Installed: mendix-agentic 3.5.0, with mendix-starter 2.3.7. Recorded: (none). Newest release: 3.5.0.
+An upgrade would move mendix-starter to 3.1.1.
+mendix-agentic is already on the newest release.
+exit 0
+-- fixed upgrade
+Git ask rules: .claude/settings.json already asks for all 12, and denies none of them.
+mendix-agentic is already on the newest release, 3.5.0. Recorded it in .claude/mendix-project.json (was not recorded); commit that file.
+Upgraded mendix-starter 2.3.7 -> 3.1.1 for C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb274\proj.
+Next: run /reload-plugins (or start a new session) to load it.
+exit 0
+  installed mendix-starter@mendix-agentic 3.1.1
+  installed mendix-agentic@mendix-agentic 3.5.0-c8a6225ef04e
+  project file {"suite": "3.5.0","name":"Sandbox"} 
+session start says: []
+== 2. fresh: suite 2.45.0 with starter 2.3.7
+Installing plugin "mendix-starter@mendix-agentic"...✔ Successfully installed plugin: mendix-starter@mendix-agentic (scope: project) (+ 1 dependency: mendix-agentic)
+  installed mendix-starter@mendix-agentic 2.3.7
+  installed mendix-agentic@mendix-agentic 2.45.0-5c6fc2f004e0
+  project file {"name":"Sandbox"} 
+session start says: [{"systemMessage":"mendix-agentic: this project is on 2.45.0; 3.5.0 is out. New in 3.5.0: `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch` are refused, also as `git -C ...`, inside another shell or in a script ...; A hands-off run, a session a ]
+-- fixed upgrade
+Git ask rules: added 12 to .claude/settings.json (permissions.ask; commit that file): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(gi
+Upgraded mendix-agentic 2.45.0 -> 3.5.0 (and mendix-starter) for C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb274\proj.
+Recorded "suite": "3.5.0" in .claude/mendix-project.json.
+Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if the git ask rules were changed). Then run the upgrade once more, so the new release's own steps run (on the newest release it o
+
+What 3.5.0 brings:
+
+## 3.5.0 (2026-12-23)
+**What a project must do:** nothing beyond the update and a new session. What Josh will notice: git commands that can throw work away now wait for words he types,
+exit 0
+  installed mendix-starter@mendix-agentic 3.1.1
+  installed mendix-agentic@mendix-agentic 3.5.0-c8a6225ef04e
+  project file {"suite": "3.5.0","name":"Sandbox"} 
+session start says: []
+-- fixed upgrade again
+Git ask rules: .claude/settings.json already asks for all 12, and denies none of them.
+mendix-agentic is already on the newest release, 3.5.0.
+exit 0
