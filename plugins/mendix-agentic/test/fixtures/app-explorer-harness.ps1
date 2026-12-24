@@ -191,8 +191,8 @@ try {
     'web-late' {
       function Set-ExplorerSearch($box, [string]$text, $rows, [int]$seconds = 10) { $true }
       $script:looks = 0
-      $rows = { $r = @(Get-ExplorerRows $main $script:mods); $script:looks++; if ($script:looks -eq 3) { (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('Oth'); Start-Sleep -Milliseconds 800 }; $r }
-      $out.late = Invoke-Find 'Other' 'Other' @('Aaa', 'Market', 'Reporting', 'Other') '00000027-1111-4222-8333-444455556666'; $out.looks = $script:looks }
+      $rows = { $r = @(Get-ExplorerRows $main $script:mods); $script:looks++; if ($script:looks -eq 3) { (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('Zz_'); Start-Sleep -Milliseconds 800 }; $r }
+      $out.late = Invoke-Find 'Other' 'Zz_Late' @('Aaa', 'Market', 'Reporting', 'Other') '00000029-1111-4222-8333-444455556666'; $out.looks = $script:looks }
     'web-no-ids' { $out.reporting = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') '00000008-1111-4222-8333-444455556666' }
     'fallback' { $out.main = Invoke-Find 'Main' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
     'fallback-missing' { $out.mfm = Invoke-Find 'MyFirstModule' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }

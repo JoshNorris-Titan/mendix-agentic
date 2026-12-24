@@ -207,7 +207,7 @@ test("11.17: Find Results, with cells named as a module and the flow, is never t
 });
 test("a filter that lands while the rows are paged through starts the paging again (SPB-292 second review)", WIN, async () => {
   const r = await harness("web-late", ["-Many", "-Open", "app,group,aaa"], WEB);
-  assert.deepEqual([r.late.doc, r.late.error], ["other", undefined], JSON.stringify(r)); assert.ok(r.looks >= 4);
+  assert.deepEqual([r.late.doc, r.late.error], ["late-doc", undefined], JSON.stringify(r)); assert.ok(r.looks >= 4);
 });
 test("convert-flow.mjs hands convert-ui.ps1 the flow's own id and its module's (SPB-292 review)", () => {
   const p = { module: "Main", name: "MF_X", src: { id: "doc-id" } };

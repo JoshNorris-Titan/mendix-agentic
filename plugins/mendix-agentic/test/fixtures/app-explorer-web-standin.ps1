@@ -58,8 +58,17 @@ public class TreePeer : ListBoxAutomationPeer {
   protected override ItemAutomationPeer CreateItemAutomationPeer(object item) { return new RowPeer(item, this); }
   public override object GetPattern(PatternInterface i) {
     var o = base.GetPattern(i); var s = o as IScrollProvider;
-    return i == PatternInterface.Scroll && (s == null || !s.VerticallyScrollable) ? null : o;
+    return i == PatternInterface.Scroll && (s == null || !s.VerticallyScrollable) ? null : i == PatternInterface.Scroll ? new TreeScroll(s) : o;
   }
+}
+// once the rows fit, the next page is refused, as in a web page
+public class TreeScroll : IScrollProvider {
+  readonly IScrollProvider s; public TreeScroll(IScrollProvider o) { s = o; }
+  public bool HorizontallyScrollable { get { return s.HorizontallyScrollable; } } public bool VerticallyScrollable { get { return s.VerticallyScrollable; } }
+  public double HorizontalScrollPercent { get { return s.HorizontalScrollPercent; } } public double VerticalScrollPercent { get { return s.VerticalScrollPercent; } }
+  public double HorizontalViewSize { get { return s.HorizontalViewSize; } } public double VerticalViewSize { get { return s.VerticalViewSize; } }
+  void Check() { if (!s.VerticallyScrollable) throw new System.InvalidOperationException("the rows fit"); }
+  public void Scroll(ScrollAmount h, ScrollAmount v) { Check(); s.Scroll(h, v); } public void SetScrollPercent(double h, double v) { Check(); s.SetScrollPercent(h, v); }
 }
 public class RowPeer : ListBoxItemAutomationPeer, IExpandCollapseProvider {
   readonly WebTree tree;
@@ -93,7 +102,7 @@ if ($Many) {
   Add-Row 'reporting-exports' 'Exports' 'reporting'
   Add-Row 'folder-doc' 'MF_Export' 'reporting-exports' -Leaf
   Add-Row 'other' 'Other' '' '1.0.0'
-  Add-Row 'root-doc' 'MF_Export' 'other' -Leaf
+  Add-Row 'root-doc' 'MF_Export' 'other' -Leaf; Add-Row 'late-doc' 'Zz_Late' 'other' -Leaf
 } else {
   Add-Row 'admin' 'Admin' '' 'mp 4.3.2'
   Add-Row 'admin-folder-reporting' 'Reporting' 'admin'
