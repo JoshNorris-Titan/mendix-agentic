@@ -1,0 +1,31 @@
+2026-12-24T04:27:03.174Z screen SPB-293-11.17.0 waiting for 1816 SPB-278
+2026-12-24T05:49:06.816Z screen SPB-293-11.17.0 start: node C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a25c9f0d3d6b22cc8/planning/tools/prove-first-check.mjs 11.17.0 4
+11.17.0 open 1 (60 s)
+  check-all, 8.2 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 2) (asked again: the first clean answer since Studio Pro opened) - [error] Undefined vari
+  ok   check-all reports the error: not clean, not stale
+  ok   the same number after a write is stale: STALE Microflow:MyFirstModule.SUB_Number_Double (Check ID 2) repeated after 1 try {"checked":1,"clean":0,"errors":0,"stale":1,"unknown":0,"lastCheckId
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":2,"results":[{"doc":"Microflow:M
+  ok   and the hook clears it at the first ask, this Studio Pro having answered clean before
+11.17.0 open 2 (44 s)
+  the connection, 6.1 s after the change: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app
+    hook: This was the first clean answer since Studio Pro opened, which can be from before the last change, so it clear
+  the connection, 6.2 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 
+    hook: Still unchecked: MyFirstModule.SUB_Number_Double.
+  ok   the hook never cleared the broken microflow (2 answer(s))
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":2,"results":[{"doc":"Microflow:M
+  ok   and the hook clears it at the first ask, this Studio Pro having answered clean before
+11.17.0 open 3 (50 s)
+  check-all, 2.5 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 1) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
+  ok   check-all reports the error: not clean, not stale
+  FAIL the same number after a write is stale: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Check ID 2) - [error] Undefined variable 'NoSuchVariable'. {"checked":1,"clean":0,"errors":1,"stal
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again: the first clean answer since Studio Pro opened) {"checked":1,"clean":1,"errors":0,"stale
+  ok   and the hook clears it at the first ask, this Studio Pro having answered clean before
+11.17.0 open 4 (48 s)
+  the connection, 3.0 s after the change: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 1 :page (1 
+    hook: Still unchecked: MyFirstModule.SUB_Number_Double.
+  ok   the hook never cleared the broken microflow (1 answer(s))
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again: the first clean answer since Studio Pro opened) {"checked":1,"clean":1,"errors":0,"stale
+  ok   and the hook clears it at the first ask, this Studio Pro having answered clean before
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+11.17.0: 1 not as it should be
+2026-12-24T05:54:10.392Z screen SPB-293-11.17.0 end, exit 1

@@ -1,0 +1,41 @@
+✔ with another 11.12.6 Studio Pro open, Titan Time is handed to the installed suite's launcher and the other one is left running (4856.7403ms)
+✔ the opener holds no way to close a Studio Pro or write the port, and nothing of this repository (13.0776ms)
+✔ the suite is the one installed for the workspace, else the version its project file names, else the newest; it says which (19372.7935ms)
+✔ a suite folder named with its commit (3.10.0-<12 characters>) is read as its plain version (18273.6746ms)
+✔ a launcher's refusal is in the output and the exit code (9503.6828ms)
+✔ already open only when the lock's Studio Pro 11.12.6 names this app or no app; another app's Studio Pro on the lock's pid goes to the launcher (56594.4185ms)
+✔ the process list is asked again before refusing: failing twice still opens, failing every time refuses (16053.5986ms)
+✔ 11.12.6's MCP server is switched on when it is off, with a backup, under the launch lock, and left alone when on (11730.9229ms)
+✔ install.ps1 copies the opener (backing up a different one once), sets both tasks' time limit to an hour, and changes nothing the second time (9882.3573ms)
+✔ the installed opener is a copy that works with the checkout gone, and the task's output reaches its log (10065.3813ms)
+✔ the throwaway's real project file, which names no mpr, opens its checkout's .mpr through the suite's launcher, with no extra arguments (10594.624ms)
+✔ a corrupt Settings.sqlite only warns, and the launcher still runs (7418.3548ms)
+✔ of the suites installed for the workspace across accounts the newest complete one; half-written or missing folders are skipped and named (10407.6634ms)
+✔ an error nobody foresaw ends in a NOT opened line in the task's log, and exit 1 (5504.7358ms)
+✔ hooks.json runs every hook it runs for Bash for Monitor too, and portal-yes.mjs still sees Monitor (7.398ms)
+✔ each check refuses a command from Monitor as it does from Bash (11251.7397ms)
+✔ a yes to a git command run through Monitor covers that Monitor call once, and not the same command through Bash (2333.2176ms)
+✔ a write Monitor's time limit could cut off is refused there, with no pass or key, and points to Bash (27108.461ms)
+✔ watching a plan passes when it only reads, from Bash and Monitor alike; anything that could write it is refused (111711.1565ms)
+✔ watching a file, a job or an address isn't refused by any check (88281.2067ms)
+✔ a Monitor call with no command to read and no WebSocket is refused; one with both is read by its command (13608.5079ms)
+✔ only a release's own commit is taken off a version, never a pre-release (2.3527ms)
+✔ an upgrade with the starter ends with both on the newest release and the plain version recorded (20457.9109ms)
+✔ a suite already on the newest release, with a commit on its version, isn't upgraded again; the plain version is recorded (8833.4865ms)
+✔ a starter an earlier upgrade left behind is moved though the suite is current (12848.4459ms)
+✔ a starter that didn't move is refused by name, with the suite moved and recorded (17801.8618ms)
+✔ a pre-release of the newest version isn't taken for it, and isn't recorded (12856.2999ms)
+✔ session start: a commit on the installed or recorded version makes the app neither behind nor different (37438.661ms)
+✔ a starter whose releases can't be read isn't said to have moved or to be current; the run ends in REFUSED (35664.0774ms)
+✔ a suite newer than the newest release stays and is recorded; the starter behind it is moved (8823.7757ms)
+✔ a starter on a pre-release, an unreadable version or none is moved; one that lands on a pre-release or is gone isn't success (71546.5935ms)
+✔ a suite on a pre-release of the newest version is moved to the release (15341.8698ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255233.1325
+done

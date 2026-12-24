@@ -1,11 +1,14 @@
 // prove-version.mjs without a Studio Pro: what counts as working, what a resume goes back to, and what it refuses.
 import test from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
-import os from "node:os";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
-import { refusal } from "./prove-version/session.mjs";
+import { refusal, Session } from "./prove-version/session.mjs";
+import { Writer } from "./prove-version/writer.mjs";
+import { writes } from "./prove-version/parts/everyday.mjs";
+import { design, session } from "./prove-version/parts/rare.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
 const part = (checks, run) => ({ id: "p", title: "P", checks: Object.fromEntries(checks.map((c) => [c, c])), run });
@@ -63,13 +66,14 @@ test("the parts that take the mouse come last, and no id is used twice", () => {
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
 });
 test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async () => {
-  const nano = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("no App Explorer rows"); }) }, {});
-  const known = run(nano, "11.17.0"); assert.match(explain(known)[0].why, /App Explorer/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
-  assert.deepEqual(explain(run(nano, "11.12.6")), [{ what: "nanoflows/there", why: null }]); assert.match(report(run(nano, "11.12.6")), /not explained yet/);
+  const said = "Studio Pro: the rebase didn't finish in time. Your changes ARE committed locally";
+  const comb = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error(said); }) }, {});
+  const known = run(comb, "11.12.6"); assert.match(explain(known)[0].why, /git store/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
+  assert.deepEqual(explain(run(comb, "11.17.0")), [{ what: "clash/combine", why: null }]); assert.match(report(run(comb, "11.17.0")), /not explained yet/);
 });
 test("a fail for another reason than the explained one isn't explained", async () => {
-  const p = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
-  assert.equal(explain(run(p, "11.17.0"))[0].why, null);
+  const p = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
+  assert.equal(explain(run(p, "11.12.6"))[0].why, null);
 });
 test("Studio Pro gone in the middle: that check and the rest are not run, and the part isn't settled", async () => {
   const p = await runPart(part(["a", "b", "c"], async (_, check) => { await check("a", async () => {}); await check("b", async () => { throw new Error("fetch failed"); }); await check("c", async () => {}); }), { gone: () => true });
@@ -88,4 +92,33 @@ test("the broken thing used in a part's setup: a fail resting on it counts, a pa
   assert.deepEqual(noticed(run(q)), { failed: [], passed: ["p/a"] });
   const r = await runPart(part(["a"], async () => { s.faked++; throw new Error("nothing to work on"); }), { s });
   assert.deepEqual(noticed(run(r)).failed, ["p"]);
+});
+
+// Studio Pro's server answers "Request timed out" after 30 s, whatever became of the call (SPB-259, 11.16.0)
+const TIMED_OUT = 'tools/call: {"code":-32000,"message":"Request timed out"}', DOC = { $ID: "1", $QualifiedName: "MyFirstModule.SUB_Order_Target" };
+const app = (o) => Object.assign(Object.create(Session.prototype), { faked: 0, asked: [], ws: path.join(os.tmpdir(), "prove-version-test"), version: "11.16.0", port: 1, kind: "documents", names: [],
+  tools: [{ name: "ped_check_errors", inputSchema: { properties: { filters: {} } } }, { name: "ped_create_document", inputSchema: { properties: { documents: {} } } }],
+  async rpc(_, { name, arguments: a }) { this.asked.push(name); const t = this.answer(name, a); return { content: [{ type: "text", text: t }] }; } }, o);
+const one = async (part, id, s) => (await runPart({ ...part, checks: { [id]: part.checks[id] }, run: (c, check) => part.run(c, async (i, fn) => (i === id ? check(i, fn) : undefined)) }, { s, w: new Writer(s) }));
+fs.mkdirSync(path.join(os.tmpdir(), "prove-version-test", ".claude"), { recursive: true }); test.after(() => fs.rmSync(path.join(os.tmpdir(), "prove-version-test"), { recursive: true, force: true }));
+const timeout = () => { throw new Error(TIMED_OUT); };
+test("writes/saves: a change that timed out is a fail that says so, teaches no fact, and is sent once, though it landed", async (t) => {
+  let doc = ""; const s = app({ disk: () => ({ newest: doc ? 2 : 1 }), git: () => "", model: { list: async () => [DOC], get: async () => ({ ...DOC, documentation: doc }) }, answer: (n, a) => { doc = a.operations[0].operation.value; timeout(); } });
+  t.mock.timers.enable({ apis: ["setTimeout"] }); let done; const going = one(writes, "saves", s).finally(() => { done = true; });   // it waits 20 s first
+  while (!done) { t.mock.timers.tick(1000); await new Promise(setImmediate); }
+  const r = await going, c = r.checks.saves;
+  assert.equal(c.result, "fail"); assert.match(c.said, /Request timed out.*may still have landed; run this part again \(--parts writes\)/); assert.deepEqual(r.facts, {}); assert.deepEqual(s.asked, ["ped_update_document"]);
+});
+test("session/owed: a change that timed out is a fail, whatever the gate then says", async () => {
+  const s = app({ model: { list: async () => [], get: async () => null }, node: (f) => ({ status: 0, out: /error-gate/.test(f) ? '{"decision": "block","reason":"MyFirstModule.SUB_Order_Target"}' : "" }), answer: timeout });
+  const c = (await one(session, "owed", s)).checks.owed; assert.equal(c.result, "fail"); assert.match(c.said, /--parts session/); assert.deepEqual(s.asked, ["ped_update_document"]);
+});
+test("a read that timed out fails too, and isn't called a change", async () => {
+  await assert.rejects(app({ answer: timeout }).call("pg_read_page", {}), (e) => /Request timed out/.test(e.message) && !/landed/.test(e.message));
+});
+const layout = (widgets, said = "SUCCESS") => one(design, "layout", app({ answer: () => said, model: { list: async () => [{ $ID: "1", $QualifiedName: "MyFirstModule.ZZ_PV_Layout" }], get: async () => ({ $ID: "1", content: { widgets } }) } })).then((r) => r.checks.layout.result);
+test("a layout passes only with exactly one placeholder Main, and a refused type isn't a fail", async () => {
+  const Main = { $Type: "Pages$Placeholder", name: "Main" };
+  assert.equal(await layout([Main]), "pass"); assert.equal(await layout([]), "fail"); assert.equal(await layout([Main, Main]), "fail"); assert.equal(await layout([{ ...Main, name: "Other" }]), "fail");
+  assert.equal(await layout([], "ERROR: 'x': Document type 'Pages$Layout' cannot be created."), "not possible"); assert.equal(await layout([], "ERROR: 'x': Validation errors in form {path: message}: {}"), "fail");
 });

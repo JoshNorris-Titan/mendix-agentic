@@ -33,7 +33,9 @@ $mpr = [IO.Path]::GetFullPath((Join-Path $checkout $mprName))
 $version = "$($project.studioProVersion)"
 
 # ---- the suite, as released
-function ConvertTo-VersionKey([string]$v) { try { [version]$v } catch { [version]'0.0' } }
+# with the starter installed too, Claude Code names the suite 3.5.0-<12 characters of its commit>: that is 3.5.0 (SPB-274, as the suite's plainVersion)
+function Get-PlainVersion([string]$v) { $v -creplace '^(\d+\.\d+\.\d+)-[0-9a-f]{12}$', '$1' }
+function ConvertTo-VersionKey([string]$v) { try { [version](Get-PlainVersion $v) } catch { [version]'0.0' } }
 # what the opener and the launcher load from a suite folder: a folder missing any of them is half-written, and skipped
 $needed = @('skills\open-studio-pro\scripts\launch-core.ps1', 'skills\open-studio-pro\scripts\open-studio-pro.ps1', 'skills\open-studio-pro\scripts\launch.mjs')
 function Test-Complete([string]$p) { if (-not $p -or -not (Test-Path -LiteralPath $p)) { return $false }; foreach ($n in $needed) { if (-not (Test-Path -LiteralPath (Join-Path $p $n))) { return $false } }; $true }
@@ -61,7 +63,7 @@ function Find-Suite {
   }
   $newest = { param($list) @($list | Sort-Object { ConvertTo-VersionKey $_.version } -Descending)[0] }
   if ($mine.Count) { return (& $newest $mine) }
-  $named = @($all | Where-Object { $_.version -eq "$($project.suite)" })
+  $named = @($all | Where-Object { (Get-PlainVersion $_.version) -eq (Get-PlainVersion "$($project.suite)") })
   if ($named.Count) { $n = $named[0]; return @{ path = $n.path; version = $n.version; why = "the version $projectFile names" } }
   if ($all.Count) { $n = & $newest $all; return @{ path = $n.path; version = $n.version; why = "the newest installed$(if ($project.suite) { "; $($project.suite), the version $projectFile names, isn't installed" })" } }
 }

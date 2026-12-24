@@ -56,7 +56,7 @@ test("the old git guard hook is gone (guard-discard.mjs is the typed yes); the a
   assert.doesNotMatch(commands, /guard-git/);
   assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "guard-git.mjs")), false);
   assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "look-only.mjs")), false);
-  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "^(Bash|PowerShell)$").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
+  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "^(Bash|PowerShell|Monitor)$").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
   assert.match(shell, /guard-exec\.mjs/);
   assert.match(shell, /guard-vc\.mjs/);
   assert.equal(fs.existsSync(path.join(PLUGIN, "lib", "git-deny.mjs")), false);
@@ -86,7 +86,7 @@ function anchored(re) {
   }
   return true;
 }
-const LOOKALIKES = ["BashOutput", "KillBash", "PowerShellX", "mcp__x__run_Bash", "xBash", "Bash2"];
+const LOOKALIKES = ["BashOutput", "KillBash", "PowerShellX", "MonitorX", "mcp__x__run_Bash", "xBash", "Bash2"];
 function matcherProblems(cfg) {
   const problems = [];
   for (const ev of ["PreToolUse", "PostToolUse", "PostToolUseFailure"])
@@ -96,7 +96,7 @@ function matcherProblems(cfg) {
       if (!/^[a-zA-Z0-9_|]+$/.test(g.matcher) && !anchored(g.matcher)) problems.push(`${ev}: ${g.matcher} isn't anchored round all of it`);
       const shell = g.hooks.some((h) => /guard-exec|guard-vc/.test(h.command));
       for (const t of LOOKALIKES) if (reached(g.matcher, t)) problems.push(`${ev}: ${g.matcher} reaches ${t}`);
-      if (shell) for (const t of ["Bash", "PowerShell"]) if (!reached(g.matcher, t)) problems.push(`${ev}: ${g.matcher} misses ${t}`);
+      if (shell) for (const t of ["Bash", "PowerShell", "Monitor"]) if (!reached(g.matcher, t)) problems.push(`${ev}: ${g.matcher} misses ${t}`);
     }
   return problems;
 }
@@ -114,8 +114,9 @@ test("the matcher check catches an alternation anchored only at its ends, and an
   assert.ok(weak.some((p) => /isn't anchored/.test(p)) && weak.some((p) => /reaches BashOutput/.test(p)), weak.join("\n"));
   assert.ok(matcherProblems(withShell("Bash.*|PowerShell")).some((p) => /reaches BashOutput/.test(p)));
   assert.ok(matcherProblems(withShell("^(Bash)$|^(PowerShell)$")).some((p) => /isn't/.test(p)));
-  assert.deepEqual(matcherProblems(withShell("^(Bash|PowerShell)$")), []);
-  assert.deepEqual(matcherProblems(withShell("Bash|PowerShell")), [], "an exact-name list is exact");
+  assert.deepEqual(matcherProblems(withShell("^(Bash|PowerShell|Monitor)$")), []);
+  assert.ok(matcherProblems(withShell("^(Bash|PowerShell)$")).some((p) => /misses Monitor/.test(p)));
+  assert.deepEqual(matcherProblems(withShell("Bash|PowerShell|Monitor")), [], "an exact-name list is exact");
 });
 
 const write = (tool, input, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: input, ...extra });

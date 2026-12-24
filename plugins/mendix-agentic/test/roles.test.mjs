@@ -1017,6 +1017,6 @@ test("the write hooks run on Studio Pro tools only, through anchored matchers; o
   const pre = hooks.PreToolUse.filter((g) => g.hooks.some((h) => h.command.includes("pre-write.mjs")));
   assert.equal(pre.length, 1);
   const re = new RegExp(pre[0].matcher);
-  for (const t of ["mcp__mendix__pg_patch_page", "mcp__mendix__ped_update_document", "mcp__mendix__execute_handler", "Bash", "PowerShell"]) assert.ok(re.test(t), t);
+  for (const t of ["mcp__mendix__pg_patch_page", "mcp__mendix__ped_update_document", "mcp__mendix__execute_handler", "Bash", "PowerShell", "Monitor"]) assert.ok(re.test(t), t);
   for (const t of ["mcp__mendix__pg_read_page", "mcp__other__pg_patch_page", "BashX", "mcp__mendix__pg_patch_page_x"]) assert.ok(!re.test(t), t);
 });
