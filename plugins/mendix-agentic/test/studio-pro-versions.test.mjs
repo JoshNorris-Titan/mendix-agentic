@@ -26,10 +26,10 @@ test("the versions proven first answer as in 3.1.0, the others as their own runs
     // is on only where a run has shown it
     "11.12.3": ["documents", "documents", false, true, false, "retire", false, false, false],
     "11.12.4": ["documents", "documents", false, true, false, "full", false, false, false],
-    "11.12.5": ["documents", "documents", true, false, false, "full", false, false, false],
+    "11.12.5": ["documents", "documents", true, false, true, "full", false, false, false],
     "11.12.6": ["documents", "documents", true, false, true, "full", false, true, false],
-    "11.12.7": ["documents", "documents", true, false, false, "full", false, false, false],
-    "11.12.8": ["documents", "documents", true, false, false, "full", false, false, false],
+    "11.12.7": ["documents", "documents", true, false, true, "full", false, false, false],
+    "11.12.8": ["documents", "documents", true, false, true, "full", false, false, false],
     "11.12.9": ["documents", "documents", true, false, true, "full", false, false, false],
     // SPB-260: both behind 11.12.6 in saving, 11.13.0 in access rules too
     "11.13.0": ["documents", "documents", false, true, true, "retire", false, false, false],
@@ -38,7 +38,7 @@ test("the versions proven first answer as in 3.1.0, the others as their own runs
     "11.16.0": ["documents", "filters", true, false, true, "full", false, false, false],
     "11.16.1": ["documents", "filters", true, false, true, "full", false, false, false],
     "11.17.0": ["script", "script", true, false, true, "script", true, true, true],
-    "11.17.1": ["script", "script", true, false, true, "script", true, false, false],
+    "11.17.1": ["script", "script", true, false, true, "script", false, false, false],
     "11.18.0": ["script", "script", true, false, true, "script", true, false, false],
   };
   assert.deepEqual(Object.keys(VERSIONS), Object.keys(was));
@@ -75,7 +75,7 @@ test("every row has every fact and its evidence; a misspelt fact throws", () => 
   assert.throws(() => fact("11.19.0", "sidebyside"), /no such Studio Pro fact/);
   assert.equal(release("11.12.6.12345"), "11.12.6");
   assert.equal(release("11.12.60"), "11.12.60");
-  assert.equal(listed(versionsWith("sideBySide")), "11.12.6, 11.12.9, 11.13.0, 11.14.0, 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and 11.18.0");
+  assert.equal(listed(versionsWith("sideBySide")), "11.12.5, 11.12.6, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and 11.18.0");
 });
 
 test("session start says it once for a version with no row, and nothing for a proven one", () => {

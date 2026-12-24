@@ -11,7 +11,7 @@
 //
 //   connection     "documents": ped_* tools; "script": one lisp_run_script tool
 //   errorCheck     what the check takes: "documents" (a list of exact documents), "filters" (name prefixes), "script"
-//   savesWrites    a write over the connection is on disk at once: true; false: only once Studio Pro saves
+//   savesWrites    a write over the connection reaches the disk by itself, within seconds: true; false: only once Studio Pro saves
 //   sideBySide     two Studio Pros of this version run at once, each on its own port
 //   accessRules    "full": every change over the connection; "script": every one but taking a role off, as a script;
 //                  "retire": 11.12.2's subset, the rest by retiring the rule (access-rules-core.mjs)
@@ -26,7 +26,7 @@ export const VERSIONS = {
     connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: false, accessRules: "retire",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: false,
     directCommit: false, moduleUpdate: false, handsOff: true,
-    evidence: "SPB-015 and SPB-032 (access rules), SPB-055 (saving, return type), SPB-134 (positions, ranges); hands-off on a copy of Titan Time",
+    evidence: "SPB-015 and SPB-032 (access rules), SPB-055 (saving, return type), SPB-134 (positions, ranges); hands-off on a copy of Titan Time; its run on a test app (planning/reviews/version-runs/11.12.2-hands-off.md) went to the end but wasn't clean: 50 generated Marketplace files too many in its commit (SPB-299)",
   },
   "11.12.3": {
     connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: null, accessRules: "retire",
@@ -41,10 +41,10 @@ export const VERSIONS = {
     evidence: "SPB-257 (planning/reviews/version-runs/11.12.4.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
   },
   "11.12.5": {
-    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: null, accessRules: "full",
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
-    directCommit: null, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-257 (planning/reviews/version-runs/11.12.5.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.5.md and 11.12.5-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.12.6": {
     connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
@@ -53,52 +53,52 @@ export const VERSIONS = {
     evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-056 (positions), SPB-093 (side by side); hands-off from the studio-pro-box research",
   },
   "11.12.7": {
-    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: null, accessRules: "full",
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
-    directCommit: null, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-257 (planning/reviews/version-runs/11.12.7.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.7.md and 11.12.7-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.12.8": {
-    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: null, accessRules: "full",
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
-    directCommit: null, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-257 (planning/reviews/version-runs/11.12.8.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.8.md and 11.12.8-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.12.9": {
     connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-257 (planning/reviews/version-runs/11.12.9.md and 11.12.9-screen.md); not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.9.md and 11.12.9-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.13.0": {
     connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "retire",
     returnType: "string", position: "xy", retrieveRange: false,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-260 (planning/reviews/version-runs/11.13.0-partial.md and 11.13.0-screen.md); not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-260 (planning/reviews/version-runs/11.13.0-partial.md and 11.13.0-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.14.0": {
     connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-260 (planning/reviews/version-runs/11.14.0.md and 11.14.0-screen.md); not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-260 (planning/reviews/version-runs/11.14.0.md and 11.14.0-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.15.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: false, handsOff: false,
-    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (direct commit outlasts the connection's 30 s), SPB-093 (side by side); hands-off not tried (SPB-261)",
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the suite's direct commit tried once: no answer within 30 s behind a Sign In box; the retry is SPB-079), SPB-093 (side by side); hands-off not tried (SPB-261)",
   },
   "11.16.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-259 (planning/reviews/spb-259-evidence/11.16.0.md); direct commit is held up by a Sign In box, as on 11.15.0; not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-259 (planning/reviews/spb-259-evidence/11.16.0.md); the suite's own direct commit hasn't been seen to work here, only the bare calls with their Sign In boxes declined; side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.16.1": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); direct commit is held up by a Sign In box, as on 11.15.0; not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); the suite's own direct commit hasn't been seen to work here, only the bare calls with their Sign In boxes declined; side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.17.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
@@ -109,14 +109,14 @@ export const VERSIONS = {
   "11.17.1": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,
-    directCommit: true, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.17.1-partial.md and 11.17.1-screen.md); not tried yet: the Marketplace update, a hands-off run",
+    directCommit: null, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-259 (planning/reviews/version-runs/11.17.1-partial.md and 11.17.1-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the suite's own direct commit (the bare calls worked with their Sign In boxes declined), the Marketplace update, a hands-off run",
   },
   "11.18.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,
     directCommit: true, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-258 (planning/reviews/version-runs/11.18.0.md); not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-258 (planning/reviews/version-runs/11.18.0.md; its commit and push went through the connection); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
 };
 

@@ -1,5 +1,5 @@
 // SPB-049: two apps open on the same Studio Pro version at once, on the versions proven for it (launch.mjs
-// SIDE_BY_SIDE_VERSIONS, 11.12.6, 11.15.0 and 11.17.0). The launchers stop refusing another Studio Pro of such a version, every launch
+// SIDE_BY_SIDE_VERSIONS). The launchers stop refusing another Studio Pro of such a version, every launch
 // of a version holds its launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers,
 // and a launch proves its port is its own Studio Pro's and that the version's others still serve theirs.
 // Nothing here opens or closes a Studio Pro: Get-OpenProblems runs on a stand-in process list, the lock in a temp folder.
@@ -23,12 +23,13 @@ const read = (f) => fs.readFileSync(f, "utf8");
 
 test("side by side is on only where two Studio Pros of the version were shown open together; every other version keeps the refusal", async () => {
   const { SIDE_BY_SIDE_VERSIONS, sideBySide, launchSettings } = await load(path.join(OSP, "launch.mjs"));
-  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch); 11.18.0: SPB-258;
-  // 11.12.9: SPB-257; 11.13.0 and 11.14.0: SPB-260; 11.16.0, 11.16.1 and 11.17.1: SPB-259
-  const proven = ["11.12.6", "11.12.9", "11.13.0", "11.14.0", "11.15.0", "11.16.0", "11.16.1", "11.17.0", "11.17.1", "11.18.0"];
+  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch).
+  // The others: two test apps open at once, each on its own port, the second opened by the proof's own opener and only the second closed.
+  // 11.18.0: SPB-258; 11.12.5, 11.12.7 to 11.12.9: SPB-257; 11.13.0 and 11.14.0: SPB-260; 11.16.0, 11.16.1 and 11.17.1: SPB-259
+  const proven = ["11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.13.0", "11.14.0", "11.15.0", "11.16.0", "11.16.1", "11.17.0", "11.17.1", "11.18.0"];
   assert.deepEqual(SIDE_BY_SIDE_VERSIONS, proven);
   for (const v of proven) assert.equal(sideBySide(v), true, v);
-  for (const v of ["11.12.2", "11.12.7", "11.12.99", "11.12", "11.15", "11.15.99", "11.17", "11.17.99", "11.18.99", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
+  for (const v of ["11.12.2", "11.12.4", "11.12.99", "11.12", "11.15", "11.15.99", "11.17", "11.17.99", "11.18.99", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
   const project = (v) => ({ studioProVersion: v, mcpPort: 7801, mprPath: "C:/x/App.mpr", checkoutDir: "C:/x", workspace: "C:/w" });
   assert.equal(launchSettings(project("11.17.0")).settings.sideBySide, true);
   assert.equal(launchSettings(project("11.15.0")).settings.sideBySide, true);
