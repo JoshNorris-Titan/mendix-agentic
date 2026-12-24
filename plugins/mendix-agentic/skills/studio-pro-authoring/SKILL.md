@@ -99,7 +99,7 @@ current record is `reference/tested-limits.md`.
   Never commit, push or pull the checkout with plain git. Helper agents don't commit; a hands-off run
   commits through its own `commit.mjs`.
 - **Running and stopping the app is allowed** where the workspace allows it
-  (`allowRunApp` in `.claude/mendix-project.json`; otherwise it asks): `execute_handler` with
+  (`allowRunApp` in `.claude/mendix-project.json`; Josh's choice; otherwise it is refused): `execute_handler` with
   `mendix_app` and `{action: "run" | "stop" | "status"}`. Use `scripts/app-run.mjs`, which
   confirms a fresh build, retries a run that silently did not start and waits for the app to
   answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).

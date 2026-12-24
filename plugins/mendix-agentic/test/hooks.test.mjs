@@ -256,7 +256,10 @@ test("handler guard: commit and push denied; run/stop follow allowRunApp; status
     const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
     assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }), w.env)), "deny");
     assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), w.env)), "deny");
-    assert.equal(decision(run("guard-handlers.mjs", h("mendix_app", { action: "run" }), w.env)), "ask");
+    for (const payload of [{ action: "run" }, { action: "stop" }, { action: "restart" }, {}]) {
+      const out = run("guard-handlers.mjs", h("mendix_app", payload), w.env);
+      assert.equal(decision(out), "deny"); assert.match(out.hookSpecificOutput.permissionDecisionReason, /allowRunApp isn't true.*Only Josh decides on that setting/);
+    }
     assert.equal(run("guard-handlers.mjs", h("mendix_app", { action: "status" }), w.env), null);
     assert.equal(run("guard-handlers.mjs", h("search_mendix_knowledge_base", { query: "x" }), w.env), null);
     assert.equal(decision(run("guard-handlers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: {} }, w.env)), "deny");

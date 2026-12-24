@@ -859,7 +859,7 @@ test("a check that runs out of time, fails or can't be loaded refuses the write;
       assert.match(pre({}), re); assert.match(pre({}), /nothing was written.*once more.*workspace-doctor/);
     }
     assert.match(pre({ tool_name: "Bash", tool_input: { command: "ls" } }), /builder-scope check failed/);
-    for (const f of fs.readdirSync(HOOKS).filter((x) => x.endsWith(".mjs") && x !== "guard-handlers.mjs")) assert.doesNotMatch(fs.readFileSync(path.join(HOOKS, f), "utf8"), /(?:permissionDecision|decision): "ask"|(?:out|decide)\("ask"/, f);
+    for (const f of fs.readdirSync(HOOKS).filter((x) => x.endsWith(".mjs"))) assert.doesNotMatch(fs.readFileSync(path.join(HOOKS, f), "utf8"), /(?:permissionDecision|decision): "ask"|(?:out|decide)\("ask"/, f);
   } finally { for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
 });
 
