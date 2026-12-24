@@ -614,3 +614,12 @@ test("every change to the project itself gives its own name for the plan", () =>
   const own = ["member-add", "member-remove", "member-role", "rights", "technical-contact", "create", "project-delete"];
   assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].named), own);
 });
+
+test("a permissions list too long to read whole is said, in the list, in a plan and when someone isn't found (SPB-289)", async () => {
+  hook = (q, json) => { const u = new URL(q.url, "http://x"); if (q.method !== "GET" || !/\/permissions$/.test(u.pathname)) return false; const from = Number(u.searchParams.get("offset"));
+    json({ technicalContact: "josh@x.test", permissions: Array.from({ length: 100 }, (_, i) => ({ member: { userId: from + i === 0 ? "josh@x.test" : from + i === 150 ? "ann@x.test" : `p${from + i}@x.test` }, canDeployApp: "true", canManageBackups: "false", canViewAlerts: "true", canAccessAPI: "true", canViewLogs: "true", canManagePrivileges: "false" })) }); return true; };
+  assert.match((await cli(["people"], workspace())).out, /NOT ALL: only the first 2000 were read/);
+  assert.ok(says(await plan("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance"), /only the first 2000 were read.*only checked for those/));
+  await assert.rejects(plan("rights", { person: "zed@x.test", deploy: "no" }, "Acceptance"), /zed@x\.test isn't among the people Mendix listed.*only the first 2000/);
+  await assert.rejects(plan("technical-contact", { person: "zed@x.test" }), /isn't among the people Mendix listed.*only the first 2000/);
+});

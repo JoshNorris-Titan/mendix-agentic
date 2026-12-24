@@ -26,7 +26,7 @@ Whether the token may make changes is never visible by looking: he sees it on th
 `reference/scopes.md` lists what to tick there.
 
 `<portal> actions` prints the fixed list; `<portal> read <action> [--env <Name>]` reads one, with values that may be
-secret hidden. The company's Catalog, project categories and audit log are in `company-lookup`: lookups only. Something that isn't on the list isn't done another way: say it isn't supported yet.
+secret hidden. The team and an environment's permissions are read whole, over every page; when `more` is in the answer it isn't everyone, so say that. The company's Catalog, project categories and audit log are in `company-lookup`: lookups only. Something that isn't on the list isn't done another way: say it isn't supported yet.
 
 ## The token
 

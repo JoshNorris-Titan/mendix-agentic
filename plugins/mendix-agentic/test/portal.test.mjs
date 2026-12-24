@@ -39,7 +39,7 @@ before(async () => {
       if (q.url === `/cloud4/apps/${APP}/environments?expand=package`) return json({ scale, Environments: [{ id: "e1", name: renamed ?? "Acceptance", isProduction: false, state: "Running" }, { id: "e2", name: "Production", isProduction: true, state: "Running" }] });
       if (/\/scale$/.test(q.url)) { scale = JSON.parse(b).Instances; return json({}); }
       if (/\/settings$/.test(q.url)) return json({ Constants: [{ Name: "Mail.Key", Value: "hunter2", DeployedValue: "hunter2-live", Hook: "https://u:hunter2@h.test/x?code=hunter2" }] });
-      if (/\/permissions$/.test(q.url)) return json({ permissions: [{ canAccessAPI: "true", canDeployApp: "true", canManageBackups: "false", canViewLogs: "true", canManagePrivileges: "false", canViewAlerts: "false", member: { userId: "Me@x.test" } }] });
+      if (/\/permissions\?/.test(q.url)) return json({ permissions: [{ canAccessAPI: "true", canDeployApp: "true", canManageBackups: "false", canViewLogs: "true", canManagePrivileges: "false", canViewAlerts: "false", member: { userId: "Me@x.test" } }] });
       if (/\/certificates/.test(q.url)) return json({ e: "no" }, 403);
       if (/\/packages$/.test(q.url)) return json({ errorCode: "SANDBOX_NOT_ALLOWED" }, 403);
       if (/\/stories$/.test(q.url)) return json({}, 404);
@@ -304,7 +304,7 @@ test("a lookup that fails before sending says nothing was changed; either of two
 
 test("a page instead of data, or a right Mendix left out, is unknown", async () => {
   const ws = workspace();
-  reply = (q, r, json) => (/\/members$/.test(q.url) ? (r.writeHead(200, { "content-type": "text/html" }), r.end("<html>Sign in</html>"), true) : /\/permissions$/.test(q.url) ? (json({ permissions: [{ canDeployApp: "true", member: { userId: "me@x.test" } }] }), true) : false);
+  reply = (q, r, json) => (/\/members\?/.test(q.url) ? (r.writeHead(200, { "content-type": "text/html" }), r.end("<html>Sign in</html>"), true) : /\/permissions\?/.test(q.url) ? (json({ permissions: [{ canDeployApp: "true", member: { userId: "me@x.test" } }] }), true) : false);
   const r = await access(conn(ws), { actions: ACTS, email: "me@x.test" });
   assert.equal(r.rows.find((x) => x.id === "team").kind, "unknown");
   assert.deepEqual([r.rights[0].mine.deploy, r.rights[0].mine["read logs"]], [true, null]);
@@ -330,4 +330,41 @@ test("plan and run from the command line", async () => {
   const { decision, key } = await hook(runCmd(code2), ws);
   assert.equal(decision, null);
   assert.match((await cli(["run", code2, key], ws)).out, /^DONE: Scale an environment/);
+});
+
+// ---- lists that come in pages (SPB-289) ----
+// `count` people, `size` to a page; the last one is me. `stuck`: a Mendix that gives its first page whatever is asked.
+const pagesOf = (count, size, { stuck = false, total = false, fail = null } = {}) => (q, r, json) => {
+  const u = new URL(q.url, "http://x"), from = stuck ? 0 : Number(u.searchParams.get("offset") ?? 0), kind = u.pathname.match(/\/(permissions|members)$/)?.[1];
+  if (!kind || q.method !== "GET") return false;
+  if (fail !== null && from >= fail) { json({}, 503); return true; }
+  const all = Array.from({ length: count }, (_, i) => (i === count - 1 ? "Me@x.test" : `p${i}@x.test`)).slice(from, from + size);
+  json(kind === "members" ? { items: all.map((userId) => ({ userId })), ...(total ? { page: { totalElements: count, offset: from } } : {}) }
+    : { technicalContact: "tc@x.test", permissions: all.map((userId) => ({ canDeployApp: "true", member: { userId } })), pagination: { offset: from, limit: size, size: all.length } });
+  return true;
+};
+const asked = (kind, env = "") => seen.filter((x) => x.url.includes(`${env}/${kind}?`)).length;
+
+test("access finds my own row on a later page", async () => {
+  reply = pagesOf(45, 20);
+  const r = await access(conn(workspace()), { actions: ACTS, email: "me@x.test" });
+  assert.equal(r.rights[0].mine.deploy, true); assert.equal(r.rights[0].more, undefined); assert.equal(asked("permissions", "e1"), 4);   // three pages, and one that is empty
+});
+
+test("a list that comes in pages is read whole, for permissions and for the team; one page can still be asked for", async () => {
+  const c = conn(workspace());
+  reply = pagesOf(250, 100, { total: true });
+  let j = await c.read("team"); assert.equal(j.items.length, 250); assert.equal(asked("members"), 3); assert.deepEqual(Object.keys(j), ["items"]);
+  j = await c.read("permissions", {}, "Production"); assert.equal(j.permissions.length, 250); assert.equal(j.technicalContact, "tc@x.test"); assert.equal(j.more, undefined);
+  seen = []; assert.equal((await c.read("permissions", { offset: "200" }, "Production")).permissions.length, 50); assert.equal(asked("permissions"), 1);
+});
+
+test("a list that isn't whole says so, and is never taken for one that is", async () => {
+  const ws = workspace(); reply = pagesOf(2500, 100);
+  let j = await conn(ws).read("permissions", {}, "Production"); assert.equal(j.permissions.length, P.MAX_ROWS); assert.match(j.more, /only the first 2000 were read, and there may be more/); assert.equal(asked("permissions"), 20);
+  const { out } = await cli(["access"], ws, ACTIONS); assert.match(out, /Production: unknown; the email this checkout commits with isn't in the list, but only the first 2000 were read/);
+  reply = pagesOf(300, 1); assert.equal((await conn(ws).read("permissions", {}, "Production")).permissions.length, P.MAX_PAGES);
+  reply = pagesOf(45, 20, { stuck: true }); j = await conn(ws).read("permissions", {}, "Production"); assert.equal(j.permissions.length, 20); assert.match(j.more, /only the first 20 were given/);
+  reply = pagesOf(1, 20, { stuck: true }); assert.equal((await conn(ws).read("permissions", {}, "Production")).more, undefined);
+  reply = pagesOf(250, 100, { fail: 200 }); await assert.rejects(conn(ws).read("team"), /503/);
 });

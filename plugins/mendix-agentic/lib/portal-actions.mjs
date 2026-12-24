@@ -8,6 +8,8 @@
 //   url       "<service>:<path>"; {app} the app's ID, {sub} its subdomain, {env} the environment's name, {envId} its ID and
 //             {day} are filled by the connection or from `args`; every value is checked, then URL-encoded
 //   args      { name: { pattern, required, default } } the caller may give; anything else is refused
+//   pages     { rows, key }, a read only: its answer comes in pages. Without an offset every page is read and given as one answer: `rows` is the
+//             list in it, `key` what tells two of its rows apart. A list that is too long says so in `more` (lib/portal.mjs, everyPage)
 //   query     (values) => object, optional; body: (values) => object, a change's only
 // A change also has:
 //   destroys  true when it destroys data; access: true when it changes what people may do
@@ -80,7 +82,7 @@ for (const a of Object.values(PROJECT)) if (a.risk === "change") a.named = true;
 
 export const ACTIONS = {
   "project": read("Project details and roles", "app", "projects:/projects/{app}"),
-  "team": read("Team members", "app", "projects:/projects/{app}/members"),
+  "team": read("Team members", "app", "projects:/projects/{app}/members", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "items", key: (x) => x.userId && `${x.userId} ${x.assignmentSource}` } }),
   "cloud-app": read("The app's hosting", "app", "cloud4:/apps/{app}"),
   "environments": read("Environments and what each runs", "app", "cloud4:/apps/{app}/environments", { query: () => ({ expand: "package" }) }),
   "repository": read("Code repository", "app", "repository:/repositories/{app}/info"),
@@ -94,7 +96,7 @@ export const ACTIONS = {
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
-  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => (v.offset === undefined ? {} : { limit: 100, offset: v.offset }) }),
+  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "permissions", key: (x) => x.member?.userId?.toLowerCase() } }),
   ...COMPANY_READS,   // the Catalog, project categories and the audit log
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
   "certificates": read("Company certificates", "company", "certificates:/certificates", { query: () => ({ limit: 1 }) }),

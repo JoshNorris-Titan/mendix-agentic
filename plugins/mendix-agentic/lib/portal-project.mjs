@@ -215,15 +215,9 @@ export const runRole = (t, v, env, f) => once(t, "Change the role", () => t.part
 export const RIGHTS = { deploy: ["canDeployApp", "deploy"], backups: ["canManageBackups", "handle backups"], alerts: ["canViewAlerts", "see alerts"], api: ["canAccessAPI", "use a token"], logs: ["canViewLogs", "read logs"], manage: ["canManagePrivileges", "change permissions"] };
 const known = (x) => (x === undefined || x === null || x === "" ? null : yes(x));
 async function rightsOn(t, envName) {
-  const rows = new Map(); let contact = null;
-  for (let offset = 0; offset < 2000;) {
-    const j = await t.read("permissions", { offset: String(offset) }, envName), page = j.permissions ?? [], had = rows.size;
-    contact ??= typeof j.technicalContact === "string" ? j.technicalContact : j.technicalContact?.userId ?? null;
-    for (const p of page) if (p.member?.userId) rows.set(p.member.userId.toLowerCase(), { email: p.member.userId, can: Object.fromEntries(Object.entries(RIGHTS).map(([k, [f]]) => [k, known(p[f])])) });
-    offset += page.length;
-    if (rows.size === had) break;
-  }
-  return { rows, contact };
+  const rows = new Map(), j = await t.read("permissions", {}, envName), contact = typeof j.technicalContact === "string" ? j.technicalContact : j.technicalContact?.userId ?? null;
+  for (const p of j.permissions ?? []) if (p.member?.userId) rows.set(p.member.userId.toLowerCase(), { email: p.member.userId, can: Object.fromEntries(Object.entries(RIGHTS).map(([k, [f]]) => [k, known(p[f])])) });
+  return { rows, contact, more: j.more ?? null };
 }
 export const canSay = (can) => {
   const l = (x) => Object.entries(RIGHTS).filter(([k]) => can[k] === x).map(([, [, w]]) => w);
@@ -232,7 +226,8 @@ export const canSay = (can) => {
 export async function prepareRights(t, v, env) {
   const asked = Object.keys(RIGHTS).filter((k) => v[k]);
   if (!asked.length) no(`name what changes: ${Object.keys(RIGHTS).map((k) => `--${k} yes|no`).join(", ")}.`);
-  const { rows, contact } = await rightsOn(t, env.name), row = rows.get(v.person.toLowerCase());
+  const { rows, contact, more } = await rightsOn(t, env.name), row = rows.get(v.person.toLowerCase());
+  if (!row && more) no(`${v.person} isn't among the people Mendix listed for ${env.name}, but ${more}. Look in the Portal.`);
   if (!row) no(`${env.name} has no permissions for ${v.person}. It has them for: ${[...rows.values()].map((r) => r.email).join(", ") || "nobody"}. Someone is listed once their role may open the environments.`);
   const next = { ...row.can, ...Object.fromEntries(asked.map((k) => [k, is(v[k], "yes")])) };
   // these are sent together, so none is left to a guess; who may change permissions goes along only when it changes (a 403 otherwise)
@@ -243,7 +238,7 @@ export async function prepareRights(t, v, env) {
   const can = whoCan(manage ? [contact ?? "the technical contact"] : [...new Set([contact ?? "the technical contact", ...[...rows.values()].filter((r) => r.can.manage).map((r) => r.email)])]);
   const barred = !!mine && boss === false && (manage || mine.can.manage === false), admin = barred ? (await whoAmI(t, await teamOf(t))).admin : null;
   if (barred && admin === false) no(`you (${mine.email}) may not change ${manage ? "who may change permissions" : "permissions"} on ${env.name}. Who can: ${can}.`);
-  return { args: { person: row.email, ...Object.fromEntries(asked.map((k) => [k, v[k].toLowerCase()])) }, name: (await t.app())?.name ?? null, email: row.email, now: row.can, next, self: me && (mine || boss) ? is(me, row.email) : null, contact: is(contact, row.email), manage, unclear: barred && admin === null, only: whoCan([contact ?? "the technical contact"]), can };
+  return { args: { person: row.email, ...Object.fromEntries(asked.map((k) => [k, v[k].toLowerCase()])) }, name: (await t.app())?.name ?? null, email: row.email, now: row.can, next, more, self: me && (mine || boss) ? is(me, row.email) : null, contact: is(contact, row.email), manage, unclear: barred && admin === null, only: whoCan([contact ?? "the technical contact"]), can };
 }
 export const rightsSays = (v, f) => [
   `Change what ${f.email} may do on ${v.env}`,
@@ -252,6 +247,7 @@ export const rightsSays = (v, f) => [
   ...(f.self ? ["THIS IS YOU, Josh: what Claude may do there with your token changes with it"] : f.self === null ? ["Claude can't tell whether this is your own account"] : []),
   ...(f.unclear ? [`Your own permissions there don't let you change this, and Claude can't tell whether you are a Mendix Admin, who may. Who can: ${f.can}`] : []),
   ...(f.contact ? ["They are the technical contact, who may do everything on the environments whatever is set here"] : []),
+  ...(f.more ? [`Of everyone with access there, ${f.more}. Whether someone else's permissions changed too is only checked for those`] : []),
   ...(f.next.manage && !f.now.manage ? ["They can then change everyone's permissions there, except who else may"] : []),
 ];
 const same = (a, b) => Object.keys(RIGHTS).every((k) => a?.[k] === b?.[k]);
@@ -278,7 +274,8 @@ export async function prepareContact(t, v) {
   if (is(app?.licenseType, "free")) no("this is a free app: Mendix lets nobody change its technical contact.");
   if (!old?.userId) no("Mendix didn't say who the technical contact is now.");
   if (is(old.userId, v.person)) no(`${v.person} is the technical contact already.`);
-  const first = (await t.environments())[0], rows = first ? (await rightsOn(t, first.name)).rows : new Map(), row = rows.get(v.person.toLowerCase());
+  const first = (await t.environments())[0], { rows, more } = first ? await rightsOn(t, first.name) : { rows: new Map() }, row = rows.get(v.person.toLowerCase());
+  if (rows.size && !row && more) no(`${v.person} isn't among the people Mendix listed for ${first.name}, but ${more}. Look in the Portal.`);
   if (rows.size && !row) no(`${v.person} isn't in the list of people with access to the environments, and Mendix takes only a team member. In it: ${[...rows.values()].map((r) => r.email).join(", ")}.`);
   const team = await teamOf(t), me = await whoAmI(t, team), email = t.email();
   const holds = is(email, old.userId) || (me.id && team.contact?.userId ? is(me.id, team.contact.userId) : null), can = whoCan([`${old.name ?? old.userId} (${old.userId}, who holds it now)`]);
@@ -476,7 +473,7 @@ export async function people(t) {
   try { roles = await rolesOf(t, team.account); } catch (e) { if (e.code === "NO-TOKEN") throw e; }
   try { envs = await t.environments(); } catch (e) { if (e.code === "NO-TOKEN") throw e; hosted = false; }
   const on = [];
-  for (const e of envs) try { const { rows, contact } = await rightsOn(t, e.name); on.push({ env: e.name, production: e.production, contact, people: [...rows.values()] }); } catch (x) { if (x.code === "NO-TOKEN") throw x; on.push({ env: e.name, production: e.production, why: x.status === 404 && (await isFree(t)) ? "a free app has no permissions per environment" : `couldn't be read: ${x.message}` }); }
+  for (const e of envs) try { const { rows, contact, more } = await rightsOn(t, e.name); on.push({ env: e.name, production: e.production, contact, people: [...rows.values()], ...(more ? { more } : {}) }); } catch (x) { if (x.code === "NO-TOKEN") throw x; on.push({ env: e.name, production: e.production, why: x.status === 404 && (await isFree(t)) ? "a free app has no permissions per environment" : `couldn't be read: ${x.message}` }); }
   return { project: team.name, company: team.company, contact: team.contact?.fullName ?? null, hosted, me: t.email(),
     team: team.members.map((m) => ({ ...m, you: isMe(me, m), rights: roles ? rightsOf(roleOf(roles, m)) : null })), roles: roles?.map((r) => ({ id: r.roleId, name: r.roleName, rights: rightsOf(r) })) ?? null, environments: on };
 }
@@ -487,5 +484,5 @@ export const peopleSay = (r) => [
   `Technical contact: ${r.contact ?? "none shown"}`,
   "", "The roles:", ...(r.roles ? r.roles.map((x) => `  - ${x.name}: ${x.rights}`) : ["  Mendix didn't show them."]),
   "", "What each may do per environment (Mendix lists these by e-mail address, and doesn't link them to the team):",
-  ...(!r.environments.length ? [r.hosted ? "  There is no environment." : "  Mendix showed no environments."] : r.environments.flatMap((e) => [`  ${e.env}${e.production ? " (Production)" : ""}:`, ...(e.why ? [`    ${e.why}`] : e.people.map((p) => `    - ${p.email}${is(p.email, r.me) ? " (you)" : ""}${is(p.email, e.contact) ? " (technical contact)" : ""}: ${canSay(p.can)}`))])),
+  ...(!r.environments.length ? [r.hosted ? "  There is no environment." : "  Mendix showed no environments."] : r.environments.flatMap((e) => [`  ${e.env}${e.production ? " (Production)" : ""}:`, ...(e.why ? [`    ${e.why}`] : e.people.map((p) => `    - ${p.email}${is(p.email, r.me) ? " (you)" : ""}${is(p.email, e.contact) ? " (technical contact)" : ""}: ${canSay(p.can)}`)), ...(e.more ? [`    NOT ALL: ${e.more}.`] : [])])),
 ];

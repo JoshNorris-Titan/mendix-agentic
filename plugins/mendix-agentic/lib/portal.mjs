@@ -32,6 +32,7 @@ import { planned } from "./portal-yes.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
 const MAX_FILE = 20e6;
+export const MAX_ROWS = 2000, MAX_PAGES = 100;   // of one list that comes in pages
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
 export class Refused extends Error { constructor(m, code = "REFUSED") { super(m); this.code = code; } }
 const refuse = (m, code) => { throw new Refused(m, code); };
@@ -199,7 +200,27 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
     if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
     if (creating) refuse("this connection is for a new project only.");
     const { v } = await context(a, given, envName);
-    return send(request(a, v), a.title);
+    return a.pages && v.offset === undefined ? everyPage(a, v) : send(request(a, v), a.title);
+  }
+  // One answer with the rows of every page. When it isn't sure that these are all, `more` says so; a page that fails fails the whole read.
+  async function everyPage(a, v) {
+    const { rows, key } = a.pages, all = new Map();
+    let whole = null, more = null;
+    for (let i = 0, offset = 0; ; i++) {
+      if (i === MAX_PAGES || all.size >= MAX_ROWS) { more = `only the first ${all.size} were read, and there may be more`; break; }
+      const j = await send(request(a, { ...v, offset: String(offset) }), a.title), page = j?.[rows], had = all.size;
+      if (!Array.isArray(page)) { if (!whole) return j; const x = new Error(`${a.title}: Mendix answered, but a later page isn't a list`); x.odd = true; throw x; }
+      whole = whole ? { ...j, ...Object.fromEntries(Object.entries(whole).filter(([, x]) => x !== null)) } : j;
+      for (const x of page) all.set(key(x) ?? JSON.stringify(x), x);
+      offset += page.length;
+      const total = Number(j.page?.totalElements) || null;
+      if (total && offset >= total) break;
+      if (!page.length) { if (total) more = `only ${all.size} of the ${total} were given`; break; }
+      // a full page with nothing new in it: the next pages can't be reached
+      if (all.size === had) { if (page.length >= (Number(j.pagination?.limit) || 100)) more = `only the first ${all.size} were given, and there may be more`; break; }
+    }
+    const { page: _, pagination: __, ...rest } = whole;   // each about one page
+    return { ...rest, [rows]: [...all.values()], ...(more ? { more } : {}) };
   }
 
   /** A listed file (`file: true`), as bytes. The caller has taken its ID from this app's own list (lib/portal-feedback.mjs). */
