@@ -359,8 +359,8 @@ if (step === "commit") {
   const headBefore = git("rev-parse", "HEAD"), branch0 = branchNow();
   // the connection's push starts a pull flow in Studio Pro when the server has moved on, so it is used only when it hasn't
   const viaConn = !!conn && tryGit("fetch", "-q", "origin") != null && behindBy() === 0;
-  if (!viaConn) needDesktop();
   const windowsBefore = windowsOpen();
+  if (!viaConn) needDesktop();
   announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro${viaConn ? "'s connection" : ""}`);
   const r = viaConn ? await connPush() : sp("-Step", "push");
   // nothing reached the server: his ask still stands

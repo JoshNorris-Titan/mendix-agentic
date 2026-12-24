@@ -233,18 +233,19 @@ test("vc.mjs commit when the server stops answering: couldn't be told, on succes
   }
 });
 
-// a server that takes the connection and never answers
+// a server that takes the connection and never answers; left(): connections still held, given 10 s to close (a helper
+// that wasn't stopped holds its own for minutes)
 async function silentServer(t) {
   const open = new Set(), s = net.createServer((c) => { open.add(c); c.on("error", () => {}); c.on("close", () => open.delete(c)); });
   await new Promise((ok) => s.listen(0, "127.0.0.1", ok)); t.after(() => { for (const c of open) c.destroy(); s.close(); });
-  return { url: `http://127.0.0.1:${s.address().port}/x.git`, open };
+  return { url: `http://127.0.0.1:${s.address().port}/x.git`, left: async () => { for (let i = 0; i < 50 && open.size; i++) await new Promise((ok) => setTimeout(ok, 200)); return open.size; } };
 }
 test("vc.mjs with a server that never answers: what is known here first, then a bounded wait, and nothing left running", { skip }, async (t) => {
   const s = await silentServer(t);
   const r = await vcRun(t, COMBINED + `git remote set-url origin ${s.url}; ` + FAILS("Studio Pro said nothing"), { silent: true, limit: 90000 });
   assert.equal(r.stopped, false, r.out); assert.equal(r.status, 1); assert.match(r.stdout, /Here: HEAD went from \w+ to \w+; this run's commit: \w{10}; its files still changed on disk: none/);
   assert.match(r.stderr, /Whether it reached the server couldn't be told/); assert.doesNotMatch(r.out, /not pushed/);
-  await new Promise((ok) => setTimeout(ok, 500)); assert.equal(s.open.size, 0, "git's helper is stopped with it");
+  assert.equal(await s.left(), 0, "git's helper is stopped with it");
 });
 
 test("sp-merge.ps1's Server-State on real repositories: each answer, unpushed notes kept, a silent server bounded", { skip }, async (t) => {
@@ -254,7 +255,7 @@ test("sp-merge.ps1's Server-State on real repositories: each answer, unpushed no
   assert.equal(await new Promise((ok) => c.on("close", ok)), 0, err);
   const got = JSON.parse(out); assert.ok(got.silentMs < 25000, `${got.silentMs} ms`); delete got.silentMs;
   assert.deepEqual(got, { level: "has", unpushed: "lacks", moved: "newer", rebased: "lacks", pushed: "has", newerOnTop: "has", detached: "has", unreachable: "unknown", movedWithNotes: "newer", note: "meta", silent: "unknown" });
-  assert.equal(s.open.size, 0, "git's helper is stopped with it");
+  assert.equal(await s.left(), 0, "git's helper is stopped with it");
 });
 
 test("vc.mjs push: landed without its word, failed, already there, a window left, and a server that never answers", { skip }, async (t) => {
