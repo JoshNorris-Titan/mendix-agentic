@@ -147,16 +147,16 @@ export const clash = {
   async run({ s, w }, check) {
     const u = await w.unit(MF, TARGET), rel = path.join("mprcontents", u.$ID.slice(0, 2), u.$ID.slice(2, 4), `${u.$ID}.mxunit`), file = path.join(s.dir, rel);
     const save = async (text) => { const was = fs.readFileSync(file); await w.documentation(MF, TARGET, text); s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]); for (let i = 0; i < 20 && fs.readFileSync(file).equals(was); i++) await wait(1); const now = fs.readFileSync(file); assert.ok(!now.equals(was), "the change never reached the disk"); return now; };
-    const noneOpen = () => { for (const d of ["rebase-merge", "rebase-apply", "MERGE_HEAD"]) assert.ok(!fs.existsSync(path.join(s.dir, ".git", d)), `a ${d} was left open`); };
+    const noneOpen = (out) => { for (const d of ["rebase-merge", "rebase-apply", "MERGE_HEAD"]) assert.ok(!fs.existsSync(path.join(s.dir, ".git", d)), `a ${d} was left open: ${out}`); };
     await check("combine", async () => {
       await save("mine, alone"); const theirs = colleague(s, "Someone else's file", (d) => put(d, "theirs.txt"));
       const r = vc(s, "commit", "Mine, beside theirs"); assert.equal(r.status, 0, r.out); const now = s.git("rev-parse", "HEAD"); assert.equal(onServer(s), now, `not on the server: ${r.out}`);
-      s.git("merge-base", "--is-ancestor", theirs, now); assert.ok(fs.existsSync(path.join(s.dir, "resources", "theirs.txt"))); assert.equal((await w.unit(MF, TARGET)).documentation, "mine, alone"); noneOpen(); return { said: r.out.split("\n").slice(-2).join(" | ") };
+      s.git("merge-base", "--is-ancestor", theirs, now); assert.ok(fs.existsSync(path.join(s.dir, "resources", "theirs.txt"))); assert.equal((await w.unit(MF, TARGET)).documentation, "mine, alone"); noneOpen(r.out); return { said: r.out.split("\n").slice(-2).join(" | ") };
     });
     await check("clash", async () => {
       const bytes = await save("theirs"); await save("mine"); const theirs = colleague(s, "The same microflow", (d) => fs.writeFileSync(path.join(d, rel), bytes));
       const r = vc(s, "commit", "Mine, against theirs"); assert.notEqual(r.status, 0, `it went through: ${r.out}`); assert.match(r.out, /CLASH/, r.out); assert.match(r.out, /SUB_Order_Target|mxunit/, `it doesn't name what clashed: ${r.out}`);
-      assert.equal(onServer(s), theirs, "something was sent"); noneOpen(); assert.equal((await w.unit(MF, TARGET)).documentation, "mine", "my change is gone"); return { said: r.out.split("\n").filter((l) => /CLASH|Sign In/.test(l)).join(" | ") };
+      assert.equal(onServer(s), theirs, "something was sent"); noneOpen(r.out); assert.equal((await w.unit(MF, TARGET)).documentation, "mine", "my change is gone"); return { said: r.out.split("\n").filter((l) => /CLASH|Sign In/.test(l)).join(" | ") };
     });
   },
 };
