@@ -258,6 +258,10 @@ $deadline = (Get-Date).AddMinutes($script:McpWaitMinutes)
 do { Start-Sleep -Seconds 5; if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
 "mcp: $ping"
 foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
+# told before anything below can stop: a port that was lost matters most when this open failed
+$after = Get-VersionMcpPorts $version $owner.Id
+if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
+foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
 if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $version $a.port) -join ' ')" }
 # side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
 # where it did (as the suite's launchers do; the listener table can take ~25 s to read, so only where another can be open)
@@ -267,7 +271,4 @@ if ($sideBySide) {
   if ($mine -eq $false) { Remove-TokenFiles; throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
   if ($null -eq $mine) { Remove-TokenFiles; throw "Windows' listener table couldn't be read, so whether port $($a.port) is served by the Studio Pro that opened $App (pid $($owner.Id)) isn't known; don't write through it" }
 }
-$after = Get-VersionMcpPorts $version $owner.Id
-if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
-foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
 } finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }

@@ -20,11 +20,13 @@ const short = (s, n = 1500) => { const t = String(s ?? "").trim(); return t.leng
 // check() returns the value, or undefined when it didn't pass, so a later check can say it had nothing to work on.
 export async function runPart(part, ctx, now = () => new Date().toISOString()) {
   const rec = { id: part.id, title: part.title, started: now(), checks: {}, facts: {} };
+  // the broken thing used outside a check is setup: every later check in the part rests on it
+  const faked = () => ctx?.s?.faked ?? 0; let seen = faked(), setup = false; const outside = () => (setup ||= faked() > seen);
   const put = (id, result, said, more = {}) => { rec.checks[id] = { what: part.checks[id], result, said: short(said), ...more }; };
   const check = async (id, fn) => {
     if (!Object.hasOwn(part.checks, id)) throw new Error(`part ${part.id} has no check '${id}'`);
     if (rec.checks[id]) throw new Error(`part ${part.id} ran '${id}' twice`);
-    const t0 = Date.now(), used = ctx?.s?.faked ?? 0, ms = () => ({ seconds: Math.round((Date.now() - t0) / 100) / 10, ...((ctx?.s?.faked ?? 0) > used && { usedBroken: true }) });
+    const onSetup = outside(), t0 = Date.now(), used = faked(), ms = () => ({ seconds: Math.round((Date.now() - t0) / 100) / 10, ...(faked() > used && { usedBroken: true }), ...(onSetup && { setupBroken: true }) });
     try {
       const r = (await fn()) ?? {};
       put(id, "pass", r.said, ms());
@@ -36,11 +38,10 @@ export async function runPart(part, ctx, now = () => new Date().toISOString()) {
       put(id, e instanceof NotPossible ? "not possible" : e instanceof NotRun ? "not run" : "fail", e.message, ms());
       Object.assign(rec.facts, e.facts);
       return undefined;
-    } finally { ctx?.log?.(`  ${rec.checks[id].result.padEnd(12)} ${part.id}/${id}${rec.checks[id].result === "pass" ? "" : `: ${rec.checks[id].said.split("\n")[0].slice(0, 300)}`}`); }
+    } finally { seen = faked(); ctx?.log?.(`  ${rec.checks[id].result.padEnd(12)} ${part.id}/${id}${rec.checks[id].result === "pass" ? "" : `: ${rec.checks[id].said.split("\n")[0].slice(0, 300)}`}`); }
   };
-  const before = ctx?.s?.faked ?? 0;
   try { await part.run(ctx, check); }
-  catch (e) { if ((ctx?.s?.faked ?? 0) > before) rec.usedBroken = true; rec.error = short(e.stack ?? e.message); ctx?.log?.(`  part ${part.id} broke off: ${e.message}`); }
+  catch (e) { if (outside() && !ctx?.gone?.()) rec.usedBroken = true; rec.error = short(e.stack ?? e.message); ctx?.log?.(`  part ${part.id} broke off: ${e.message}`); }
   for (const id of Object.keys(part.checks)) if (!rec.checks[id]) put(id, "not run", rec.error ? `the part broke off: ${rec.error.split("\n")[0]}` : "never reached");
   rec.finished = now();
   return rec;
@@ -52,9 +53,9 @@ export const count = (run) => {
   return n;
 };
 // a run broken on purpose: which checks used the broken thing and failed over it, and which used it and passed all the same.
-// A fail that had nothing to do with it doesn't count as noticing.
+// A fail that had nothing to do with it doesn't count as noticing, nor does a part that broke off for another reason.
 export function noticed(run) {
-  const at = Object.values(run.parts).flatMap((p) => [...Object.entries(p.checks).filter(([, c]) => c.usedBroken).map(([k, c]) => ({ what: `${p.id}/${k}`, result: c.result })), ...(p.usedBroken && p.error ? [{ what: p.id, result: "fail" }] : [])]);
+  const at = Object.values(run.parts).flatMap((p) => [...Object.entries(p.checks).filter(([, c]) => c.usedBroken || (c.setupBroken && c.result === "fail")).map(([k, c]) => ({ what: `${p.id}/${k}`, result: c.result })), ...(p.usedBroken && p.error ? [{ what: p.id, result: "fail" }] : [])]);
   return { failed: at.filter((x) => x.result === "fail").map((x) => x.what), passed: at.filter((x) => x.result === "pass").map((x) => x.what) };
 }
 export const reset = (p) => ({ id: p.id, title: p.title, facts: {}, checks: Object.fromEntries(Object.entries(p.checks).map(([k, what]) => [k, { what, result: "not run", said: "not reached in this run" }])) });
@@ -69,7 +70,7 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
 export const EXPLAINED = {
   "11.12.2": { sideBySide: { value: true, why: "the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers" } },
-  "11.12.6": { "clash/combine": { match: /the rebase didn't finish in time[\s\S]*ARE committed locally/, why: "a real gap in the suite that comes and goes: Studio Pro cleans its git store every 10th commit, and while that runs the press on \"Push without testing\" closes the window and pushes nothing; the suite then waits 5 minutes and blames the rebase. The work is safe: combined here, not pushed. Its ticket is SPB-294" } },
+  "11.12.6": { "clash/combine": { match: /the rebase didn't finish in time[\s\S]*ARE committed locally/, why: "what a known gap in the suite looks like, one that comes and goes (run the part again to tell it from anything new): Studio Pro cleans its git store every 10th commit, and while that runs the press on \"Push without testing\" closes the window and pushes nothing; the suite then waits 5 minutes and blames the rebase. The work is safe: combined here, not pushed. Its ticket is SPB-294" } },
   "11.15.0": { directCommit: { value: true, why: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" } },
   "11.17.0": { "nanoflows/there": { match: /no App Explorer rows/, why: "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). Its ticket is SPB-292" } },
 };
