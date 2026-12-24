@@ -60,9 +60,11 @@ export function makeWorkspace(ws, s, ticket, { port, pw }) {
 // The suite has one route to a plan's approval: the Approve button on its review page, pressed in a browser (serve.mjs takes
 // nothing else). Josh approved these test runs, so here that same button is pressed by this command, in a browser with no
 // window, whose name says so; the suite writes that name into the approval. Nothing in the suite is changed or passed by for
-// it, and it only ever opens the page of the ticket this command wrote, in the workspace it made.
+// it. It refuses any workspace but a throwaway app's, and any ticket but one of this command's own (PROOF-...).
 const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"];
 export async function pressApprove(ws, ticket, reviewPort, browsers = EDGE) {
+  const p = JSON.parse(fs.readFileSync(path.join(ws, ".claude/mendix-project.json"), "utf8"));
+  if (!/^throwaway-\d+\.\d+\.\d+$/.test(p.name ?? "") || !/^PROOF-[\w-]+$/.test(ticket) || p.autonomous?.reviewPort !== reviewPort || !/A test ticket, written by/.test(read(path.join(ws, "work/tickets", `${ticket}.md`)) ?? "")) throw new Error(`REFUSED: ${ticket} in ${ws} isn't one of this command's own test tickets; a person approves a project's plan`);
   const exe = browsers.find((f) => fs.existsSync(f)); if (!exe) throw new Error(`no Edge or Chrome to press Approve in (${browsers.join(", ")})`);
   const profile = path.join(ws, ".browser"), url = `http://127.0.0.1:${reviewPort}/${ticket}/plan.html`, at = path.join(profile, "DevToolsActivePort");
   const c = spawn(exe, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions", `--user-agent=${PRESSED_BY}`, "about:blank"], { stdio: "ignore", windowsHide: true });
@@ -119,6 +121,14 @@ export async function stopRun(marks, log = () => {}) {
   return had.length;
 }
 
+// Runs a node script and ends it at the limit, from outside: a loop that never lets go of its own clock is ended all the same.
+export async function watched(args, ms, stdio = "inherit") {
+  const c = spawn(process.execPath, args, { stdio, windowsHide: true }), by = Date.now() + ms; let code, late = false;
+  c.on("exit", (x) => { code = x ?? -1; }); c.on("error", () => { code ??= -1; });
+  while (code === undefined) { await wait(0.5); if (!late && Date.now() > by) { late = true; c.kill("SIGKILL"); } }
+  return { code, late };
+}
+
 // ---- the judge ----
 // Everything here is read from the test app's bare remote, from a new copy of the branch, and from the files the suite's own
 // scripts wrote. at: { s, ws, ticket, start (the commit it began at), before (the remote's refs then), clone (an empty place) }
@@ -162,9 +172,11 @@ export function units(mx, mpr, out) {
   if (!fs.existsSync(out)) throw new Error(`mx dump-mpr: ${`${r.stdout ?? ""}${r.stderr ?? ""}`.slice(-500)}`);
   return byName(JSON.parse(read(out)).units);
 }
+// A unit's container can be missing, be the unit itself (the project's root is its own) or go round: the walk up ends at any of them.
 export function byName(list) {
-  const id = new Map(list.map((u) => [u.$ID, u])), mod = (u) => { for (let p = u; p; p = id.get(p.$ContainerID)) if (p.$Type === "Projects$Module") return p.name; return "the app"; }, out = new Map();
-  for (const u of list) { let n = u.$QualifiedName ?? `${mod(u)} ${u.$Type}${u.name ? ` ${u.name}` : ""}`; while (out.has(n)) n += "'"; out.set(n, u); }
+  const id = new Map(list.filter((u) => u.$ID).map((u) => [u.$ID, u])), out = new Map(), again = new Map();
+  const mod = (u) => { const seen = new Set(); for (let p = u; p && !seen.has(p); p = id.get(p.$ContainerID)) { if (p.$Type === "Projects$Module") return p.name; seen.add(p); } return "the app"; };
+  for (const u of list) { const n = u.$QualifiedName ?? `${mod(u)} ${u.$Type}${u.name ? ` ${u.name}` : ""}`, k = (again.get(n) ?? 0) + 1; again.set(n, k); out.set(k > 1 ? `${n} (${k})` : n, u); }
   return out;
 }
 export function compare(was, now) {

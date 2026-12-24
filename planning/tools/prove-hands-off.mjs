@@ -1,7 +1,7 @@
 // SPB-278: runs one small ticket with no person on a Studio Pro version's own test app, from the plan to a pushed ticket
 // branch, and says pass or fail with what stopped it. The longest test of a version: about half an hour, and it starts real
 // Claude sessions on this account, so it uses the account's allowance. Everything else is prove-version.mjs.
-//   node planning/tools/prove-hands-off.mjs <version> [--minutes 75] [--out <dir>]
+//   node planning/tools/prove-hands-off.mjs <version> [--minutes 45] [--out <dir>]
 //   node planning/tools/prove-hands-off.mjs <version> --restore     after a run that was killed: stops what it left, puts the app back
 // Writes <out>/<version>-hands-off.json and .md (default planning/reviews/version-runs). The file says fail from the start and
 // is only turned to pass at the end, so a run that is killed never reads as one that passed.
@@ -10,6 +10,9 @@
 // a command line, never a setting, so no project gets it from here, and the version table isn't changed.
 // The approval: the command presses Approve on the suite's review page itself (prove-version/hands-off.mjs pressApprove).
 // The result is judged from the app's own remote and a fresh copy of the branch, not from what the session said.
+// Two processes: this one only watches, holds the version's turn, and puts the app back; the work is done by a second one it
+// starts. So the time limit covers every stage, getting ready included, even one that never comes back to its own clock: past
+// it the work is asked to stop, and a few minutes later (JUDGING) it is ended, which is a fail that names the stage.
 // Uses the mouse and keyboard (the app is started from Studio Pro's Run menu). A real project is refused (session.mjs refusal).
 // Exit: 0 pass; 1 fail; 2 refused, or usage.
 import { execFileSync, spawn } from "node:child_process";
@@ -17,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { VERSIONS } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { runPart } from "./prove-version/core.mjs";
-import { cleanEnv, judge, makeWorkspace, pressApprove, processes, save, sessionsOf, stopRun, ticketId, units, unlist, FLOW } from "./prove-version/hands-off.mjs";
+import { cleanEnv, judge, makeWorkspace, pressApprove, processes, save, sessionsOf, stopRun, ticketId, units, unlist, watched, FLOW } from "./prove-version/hands-off.mjs";
 import { runSettings } from "./prove-version/parts/screen.mjs";
 import { AUTO, Session, SUITE, wait } from "./prove-version/session.mjs";
 import { baselineFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
@@ -35,14 +38,13 @@ if (has("--guard")) {
   await stopRun([ticket, ws]); process.exit(0);
 }
 
-const restoreOnly = has("--restore"), limit = Number(opt("--minutes") ?? 75), outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
-if (!version || argv.length > 1 || !(limit > 0 && limit <= 180)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 180>] [--out <dir>] [--restore]");
+const restoreOnly = has("--restore"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 45), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
+if (!version || argv.length > 1 || worker === "" || !(limit > 0 && limit <= 120)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 120>] [--out <dir>] [--restore]");
 let s; try { s = new Session(version); } catch (e) { stop(e.message); }
 fs.mkdirSync(outDir, { recursive: true });
 const file = path.join(outDir, `${version}-hands-off`), ws = path.join(s.ws, "hands-off"), last = path.join(s.ws, "hands-off-last"), noted = path.join(s.ws, "hands-off.json");
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
 const say = (m) => console.log(`${new Date().toISOString().slice(11, 19)} ${m}`);
-takeTurn(s, stop);
 
 // The app stopped and closed, however far the run got, and everything the run started gone. Java first through Studio Pro's
 // own Stop; what is left of the running app once Studio Pro is closed was this run's too, as it runs from the test app's folder.
@@ -56,41 +58,59 @@ async function closeAll(ticket) {
 }
 const clear = () => { unlist(ws); fs.rmSync(ws, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 }); fs.rmSync(noted, { force: true }); };
 
-// what an earlier run left
-const before = readJson(noted);
-try {
-  if (before) await closeAll(before.ticket);
-  const put = putBackLeft(s); if (before) clear();
-  if (before && before.file) { const r = readJson(`${before.file}.json`); if (r?.ticket === before.ticket && !r.restored) save({ ...r, restored: "by a later run or --restore, as it was found" }, before.file); }
-  if (restoreOnly) { console.log(put || before ? "done" : "nothing to put back"); process.exit(0); }
-} catch (e) { stop(e.message); }
-let base; try { base = s.baseline(); } catch (e) { stop(e.message); }
+// what there is to read afterwards: the ticket's files, the run's record and the sessions' logs, on this machine only
+const keep = () => { fs.rmSync(last, { recursive: true, force: true }); fs.mkdirSync(last, { recursive: true }); for (const [d, to] of [["work", "work"], [".claude/state/autonomous", "autonomous"], ["run.log", "run.log"]]) if (fs.existsSync(path.join(ws, d))) fs.cpSync(path.join(ws, d), path.join(last, to), { recursive: true }); };
+// Everything a run that didn't put the app back left: its processes, the app, its folder; and its result says so, and why it failed.
+async function putRight(why) {
+  const n = readJson(noted); if (n) await closeAll(n.ticket);
+  const put = putBackLeft(s); if (!n) return put;
+  keep(); clear(); const r = readJson(`${n.file}.json`);
+  if (r?.ticket === n.ticket && r.result !== "pass") save({ ...r, ...(why && { stopped: `${why}${n.stage ? `, in this stage: ${n.stage}` : ""}` }), sessions: sessionsOf(path.join(last, "autonomous/kickoff")), minutes: r.minutes ?? Math.round((Date.now() - Date.parse(r.started)) / 6000) / 10, restored: "yes, as it was found" }, n.file);
+  return true;
+}
+if (!worker) {
+  takeTurn(s, stop);
+  let put; try { put = await putRight(); } catch (e) { stop(e.message); }
+  if (restoreOnly) { console.log(put ? "done" : "nothing to put back"); process.exit(0); }
+  const ticket = ticketId(version); fs.writeFileSync(noted, JSON.stringify({ ticket, file }));
+  spawn(process.execPath, [import.meta.filename, "--guard", ticket, ws, String(process.pid)], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  process.on("SIGINT", () => {});   // Ctrl-C reaches the work too, which ends the run and puts the app back
+  let { code, late } = await watched([import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir], (limit + JUDGING) * 60000);
+  try { if (await putRight(late ? `the run was ended ${limit + JUDGING} minutes after it began, past its limit of ${limit}` : `the command broke off (exit ${code})`)) code = 1; } catch (e) { console.error(`NOT PUT BACK: ${e.message}`); code = 1; }
+  if (code === 2) process.exit(2);
+  const r = readJson(`${file}.json`); console.log(`\n${version} hands-off: ${(r?.result ?? "fail").toUpperCase()}${r?.stopped ? `, stopped by: ${r.stopped}` : ""}\n${r?.minutes ?? "?"} minutes; ${file}.md; the run's own files: ${last}`);
+  process.exit(code === 0 && r?.result === "pass" ? 0 : 1);
+}
 
+let base; try { base = s.baseline(); } catch (e) { clear(); stop(e.message); }
 const commit = execFileSync("git", ["-C", import.meta.dirname, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), changed = execFileSync("git", ["-C", SUITE, "status", "--porcelain", "."], { encoding: "utf8" }).trim();
-const ticket = ticketId(version), t0 = Date.now(), run = { version, app: s.app, ticket, commit: `${commit}${changed ? " with changes not committed" : ""}`, started: new Date().toISOString(), limit, table: VERSIONS[version]?.handsOff ?? null, result: "fail", stopped: "it never finished: the command was stopped, or is still going" };
-save(run, file); fs.writeFileSync(baselineFile(s), JSON.stringify(base)); fs.writeFileSync(noted, JSON.stringify({ ticket, file }));
+const ticket = worker, t0 = Date.now(), by = t0 + limit * 60000, run = { version, app: s.app, ticket, commit: `${commit}${changed ? " with changes not committed" : ""}`, started: new Date().toISOString(), limit, table: VERSIONS[version]?.handsOff ?? null, result: "fail", stopped: "it never finished: the command was stopped, or is still going" };
+const stage = (m) => { say(m); fs.writeFileSync(noted, JSON.stringify({ ticket, file, stage: m })); };
+save(run, file); fs.writeFileSync(baselineFile(s), JSON.stringify(base));
 let ended = null;   // why this command ended the run, if it did
 const at = { s, ws, ticket, branch: base.branch, clone: path.join(s.ws, "hands-off-copy"), sessions: [], stopped: null };
-let out = "", guard, server;
+let out = "", server;
 const start = (args, onOut) => { const c = spawn(process.execPath, args, { cwd: ws, env: { ...cleanEnv(), CLAUDE_PROJECT_DIR: ws, MENDIX_WORKSPACE: ws }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true }); for (const o of [c.stdout, c.stderr]) o.setEncoding("utf8").on("data", onOut); return c; };
 
 try {
   // the app as a project ready for hands-off has it: its own port, and the unit tests' remote control on. On its main, before the
   // ticket starts, so the ticket's branch holds the ticket's work and nothing of this.
-  say(`${version}: opened in ${await s.open()} s; getting the app ready`);
+  stage("opening the app"); say(`opened in ${await s.open()} s`); stage("setting the app up for its tests");
   const wrote = Date.now(); await wait(1); const set = await runSettings(s); await s.toDisk(wrote); s.close();
   s.git("add", "-A"); s.git("commit", "-q", "-m", "Ready for a hands-off test run (SPB-278)"); s.git("push", "-q", "origin", `HEAD:refs/heads/${base.branch}`);
+  stage("checking and reading the app before the ticket");
   const ready = s.mxCheck(); if (ready.errors.length) throw new Error(`the app isn't clean before the run: ${ready.errors[0]}`);
   fs.rmSync(ws, { recursive: true, force: true }); makeWorkspace(ws, s, ticket, set);
   Object.assign(at, { start: s.git("rev-parse", "HEAD"), before: s.refs(s.remote), was: units(s.mx, s.mpr, path.join(ws, "before.json")) });
 
-  guard = spawn(process.execPath, [import.meta.filename, "--guard", ticket, ws, String(process.pid)], { detached: true, stdio: "ignore", windowsHide: true }); guard.unref();
   let served = ""; server = start([path.join(AUTO, "serve.mjs"), ticket], (d) => { served += d; });
   for (let i = 0; !/on 127\.0\.0\.1/.test(served); i++) { if (i > 40 || server.exitCode !== null) throw new Error(`the review page server didn't start: ${served.slice(-400)}`); await wait(0.5); }
 
-  const c = start([path.join(AUTO, "run.mjs"), ticket, "--branch", "--unproven", "--poll", "5"], (d) => { out += d; process.stdout.write(d); });
+  if (Date.now() > by) throw new Error(`the time limit, ${limit} minutes, was gone before the ticket began`);
+  stage("the hands-off run");
+  const c = start([path.join(AUTO, "run.mjs"), ticket, "--branch", "--unproven", "--poll", "5"], (d) => { out += d; process.stdout.write(d); fs.appendFileSync(path.join(ws, "run.log"), d); });
   let left; c.on("exit", (code) => { left = code ?? -1; });
-  let asked = false; const by = Date.now() + limit * 60000;
+  let asked = false;
   process.once("SIGINT", () => { ended ??= "it was stopped by hand"; });
   while (left === undefined && !ended) {
     await wait(2);
@@ -109,20 +129,18 @@ try {
 } catch (e) { at.stopped = `before the run was under way: ${e.message}`; }
 
 // everything off before anything is looked at, so nothing can still be moving
-let shut = null; try { await closeAll(ticket); } catch (e) { shut = e.message; }
+stage("closing the app after the run"); let shut = null; try { await closeAll(ticket); } catch (e) { shut = e.message; }
 try { server?.kill(); } catch {}
 at.sessions = sessionsOf(path.join(ws, ".claude/state/autonomous/kickoff")); run.sessions = at.sessions;
+stage("judging the result");
 if (at.start) run.checks = (await runPart(judge(at), { log: console.log })).checks;
 for (const m of out.match(/^MOVED: .*/gm) ?? []) (run.warnings ??= []).push(m); if (s.warnings.length) (run.warnings ??= []).push(...s.warnings);
 const bad = Object.values(run.checks ?? {}).find((x) => x.result !== "pass");
 run.stopped = at.stopped ?? (bad ? `${bad.what}: ${bad.result}. ${bad.said}` : run.checks ? null : "nothing was checked");
 run.minutes = Math.round((Date.now() - t0) / 6000) / 10; run.finished = new Date().toISOString();
-// what there is to read afterwards: the ticket's files, the run's record and the sessions' logs, on this machine only
-fs.rmSync(last, { recursive: true, force: true }); fs.mkdirSync(last, { recursive: true }); fs.writeFileSync(path.join(last, "run.log"), out);
-for (const d of ["work", ".claude/state/autonomous"]) if (fs.existsSync(path.join(ws, d))) fs.cpSync(path.join(ws, d), path.join(last, path.basename(d)), { recursive: true });
+keep(); stage("putting the app back");
 try { if (shut) throw new Error(shut); run.restored = s.restore(base); s.portBack(); fs.rmSync(baselineFile(s)); fs.rmSync(at.clone, { recursive: true, force: true }); clear(); }
 catch (e) { run.restored = `NOT PUT BACK: ${e.message}`; run.stopped ??= run.restored; console.error(run.restored); }
 if (!run.stopped) { run.result = "pass"; run.stopped = null; }
 save(run, file);
-console.log(`\n${version} hands-off: ${run.result.toUpperCase()}${run.stopped ? `, stopped by: ${run.stopped}` : ""}\n${run.minutes} minutes; ${file}.md; the run's own files: ${last}`);
 process.exit(run.result === "pass" ? 0 : 1);

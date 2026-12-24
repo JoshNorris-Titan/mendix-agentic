@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { byName, cleanEnv, compare, judge, makeWorkspace, pressApprove, PRESSED_BY, report, runsOwn, suiteProblems, ticketId, ticketText, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { byName, cleanEnv, compare, judge, makeWorkspace, pressApprove, PRESSED_BY, report, runsOwn, suiteProblems, ticketId, ticketText, watched, FLOW, TEST } from "./prove-version/hands-off.mjs";
 import { AUTO, SUITE } from "./prove-version/session.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
 
@@ -61,6 +61,20 @@ test("a session that loaded the suite from anywhere else doesn't count", () => {
 test("documents are compared by name, a module's nameless ones too", () => {
   const m = { $ID: "m", $Type: "Projects$Module", $QualifiedName: "M", name: "M" }, dm = (v) => ({ $ID: "d", $Type: "DomainModels$DomainModel", $ContainerID: "m", v }), f = { $ID: "f", $Type: "Microflows$Microflow", $QualifiedName: "M.F" };
   assert.deepEqual(compare(byName([m, dm(1)]), byName([m, dm(2), f])), { added: ["M.F"], gone: [], changed: ["M DomainModels$DomainModel"] });
+});
+
+test("a container that is the unit itself, isn't there, or goes round ends the walk; same names are told apart", () => {
+  const u = (i, c, x = {}) => ({ $ID: i, $ContainerID: c, $Type: "T", ...x });
+  assert.deepEqual([...byName([u("root", "root"), u("lost", "nowhere"), u("a", "b"), u("b", "a"), u(undefined, undefined), { $Type: "T" }]).keys()], ["the app T", ...[2, 3, 4, 5, 6].map((n) => `the app T (${n})`)]);
+  assert.deepEqual([...byName([u("m", "m", { $Type: "Projects$Module", $QualifiedName: "M", name: "M" }), u("d", "m")]).keys()], ["M", "M T"]);
+});
+test("a loop that never comes back to its own clock is ended at the limit, from outside", async () => {
+  const t0 = Date.now(), r = await watched(["-e", "setTimeout(() => process.exit(0), 50); for (;;);"], 1500, "ignore"); assert.equal(r.late, true); assert.notEqual(r.code, 0); assert.ok(Date.now() - t0 < 15000);
+  assert.deepEqual(await watched(["-e", "process.exit(3)"], 20000, "ignore"), { code: 3, late: false });
+});
+test("Approve is refused for anything but this command's own test ticket in a throwaway app's workspace", async (t) => {
+  const ws = temp(t), put = (name, id, text) => { for (const d of [".claude", "work/tickets"]) fs.mkdirSync(path.join(ws, d), { recursive: true }); fs.writeFileSync(path.join(ws, ".claude/mendix-project.json"), JSON.stringify({ name, autonomous: { reviewPort: 1 } })); fs.writeFileSync(path.join(ws, "work/tickets", `${id}.md`), text); };
+  for (const [name, id, text] of [["Titan Time", "PROOF-1", ticketText("PROOF-1", "11.12.6")], ["throwaway-11.12.6", "TT-1", ticketText("TT-1", "11.12.6")], ["throwaway-11.12.6", "PROOF-1", "# PROOF-1 — something else"]]) { put(name, id, text); await assert.rejects(pressApprove(ws, id, 1), /REFUSED/); }
 });
 
 // a bare remote and the app's checkout, with a ticket's branch as asked for; mx isn't here, so what needs it fails or isn't run
