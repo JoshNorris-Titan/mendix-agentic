@@ -281,10 +281,9 @@ test("the words of a deletion can't be sent by Claude, and ordinary text isn't t
 
 test("what Josh sends and what Claude may send are read the same way: nothing counts as a yes that isn't watched for", () => {
   const S = "bbbbbbbb-1111-2222-3333-444444444444", code = "a1b2c3d4e5f6", name = "My App 2";
-  planned(code, name);
   for (const n of ["", name]) for (const gap of [" ", "\t", "\f", "\v", "\n", "\u00a0", "\u200b", "\u0000", "\ufeff", "\u0085", "\u2028", "\u001b", "\u3000"]) for (const at of [0, 1, 2]) {
     const w = words(code, n).split(" "), text = at === 0 ? gap + w.join(" ") : at === 1 ? w[0] + gap + w.slice(1).join(" ") : w.slice(0, -1).join(" ") + gap + w.at(-1) + gap;
-    shown(S, code, n); assert.equal(said(S, text, typed())?.code, code, JSON.stringify(text)); assert.ok(holdsYes({ x: text }), JSON.stringify(text)); assert.ok(takeYes(S, code, n));
+    planned(code, n); shown(S, code, n); assert.equal(said(S, text, typed())?.code, code, JSON.stringify(text)); assert.ok(holdsYes({ x: text }), JSON.stringify(text)); assert.ok(takeYes(S, code, n));
   }
 });
 

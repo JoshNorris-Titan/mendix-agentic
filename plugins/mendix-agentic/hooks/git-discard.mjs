@@ -35,15 +35,18 @@ const startsGit = (text, name) => { if (STARTS.test(text) || (/^(perl|ruby)$/.te
 const TAKES_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env", "--attr-source"]);
 const NEW_NAME = /^\w[\w./-]*$/;
 const SHOWS = /^(-p|-u|--patch|--stat|--name-only|--name-status|--include-untracked)$/;
-const LISTS = /^(-\d+|--oneline|--(format|pretty|date)=.*)$/s;
+const LISTS = /^(-\d+|--oneline|--max-count=\d+|--(format|pretty|date)=.*)$/s;
 
 // The forms that can't lose anything, whole: anything more on the line and it isn't one. Not `checkout -b <new>`: it ends an
 // unfinished merge or cherry-pick without a word, where git refuses `switch -c <new>`.
 function harmless(sub, rest) {
   if (rest.length === 1 && /^(-h|--help)$/.test(rest[0].v)) return true;
-  if (sub === "stash") return (rest[0]?.v === "list" && rest.slice(1).every((a) => !a.dyn && LISTS.test(a.v))) || (rest[0]?.v === "show" && rest.slice(1).every((a) => SHOWS.test(a.v) || /^(\d+|stash@(\{\d+\}|\u0002))$/.test(a.v)));   // \u0002: {0}, as bash's walk gives it
-  if (sub === "clean") return rest.every((a) => /^(-[ndxX]+|--dry-run)$/.test(a.v)) && rest.some((a) => /n/.test(a.v));
-  if (sub === "switch") return rest.length === 2 && rest[0].v === "-c" && !rest[1].dyn && NEW_NAME.test(rest[1].v);
+  if (sub === "stash") return (rest[0]?.v === "list" && rest.slice(1).every((a, k, all) => !a.dyn && (LISTS.test(a.v) || (a.v === "-n" && /^\d+$/.test(all[k + 1]?.v ?? "")) || (/^\d+$/.test(a.v) && all[k - 1]?.v === "-n")))) || (rest[0]?.v === "show" && rest.slice(1).every((a) => SHOWS.test(a.v) || /^(\d+|stash@(\{\d+\}|\u0002))$/.test(a.v)));   // \u0002: {0}, as bash's walk gives it
+  if (sub === "clean") { // -n, with -d, -x, -X or -q, and paths: after -- anything is a path
+    const end = rest.findIndex((a) => a.v === "--"), opts = (end < 0 ? rest : rest.slice(0, end)).filter((a) => a.v.startsWith("-"));
+    return !rest.some((a) => a.dyn) && opts.every((a) => /^(-[ndxXq]+|--dry-run|--quiet)$/.test(a.v)) && opts.some((a) => a.v === "--dry-run" || /^-\w*n/.test(a.v));
+  }
+  if (sub === "switch") return rest.length === 2 && /^(-c|--create)$/.test(rest[0].v) && !rest[1].dyn && NEW_NAME.test(rest[1].v);
   return false;
 }
 
@@ -141,7 +144,7 @@ const visitor = {
       let i = 0;
       while (i < args.length && args[i].v.startsWith("-")) i += SSH_VALUE.test(args[i].v) ? 2 : 1;
       const remote = args.slice(i + 1).map((a) => a.v).join(" ");
-      if (remote) again.walk(remote, false); else if (typeof again.stdin === "string") again.walk(again.stdin, false);
+      if (remote) again.script(remote, false); else if (typeof again.stdin === "string") again.script(again.stdin, false);
       return true;
     }
     if (name === "xargs") {

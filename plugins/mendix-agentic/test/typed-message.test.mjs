@@ -135,6 +135,16 @@ test("a yes for the session: only no or stop ends it, a new one is looked up ane
   shown(S2, code, undefined, about); assert.ok(!fs.readdirSync(notes).some((n) => /about-/.test(n))); yes(); assert.equal(stands(S2, code), true);
 });
 
+test("a damaged note of what was shown is answered as damaged, never with other words", async () => {
+  const { codeFor, planned, said, shown, takeYes, words } = await yesLib(), f = log(), about = { what: "the git command", then: "y" };
+  const git = codeFor("g"); shown(S2, git, undefined, about); planned(git); fs.writeFileSync(noteOf(git, "shown"), "My App");
+  for (const t of [words(git), words(git, "My App")]) assert.deepEqual(said(S2, t, sent(f)), { word: git.slice(0, 6), code: null, damaged: true });
+  const del = codeFor("h"); shown(S2, del, "My App"); planned(del, "My App");
+  assert.equal(said(S2, words(del), sent(f)).needs, words(del, "My App"));
+  for (const bad of ["", "My"]) { fs.writeFileSync(noteOf(del, "shown"), bad); for (const t of [words(del), words(del, "My App"), words(del, "My")]) assert.equal(said(S2, t, sent(f)).damaged, true, t); }
+  assert.equal(takeYes(S2, del, "My App"), false);
+});
+
 test("a git command: an accepted, sent or unrecorded yes is refused, dropped and explained; a typed one goes once", () => {
   const S = "0b0b0b0b-1111-2222-3333-555555555555", f = log(), cmd = "git reset --hard";
   const env = { ...process.env, LOCALAPPDATA: path.join(root, "local"), CLAUDE_CODE_ENTRYPOINT: "cli", CLAUDE_PROJECT_DIR: root }; delete env.MENDIX_AUTONOMOUS_RUN;

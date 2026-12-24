@@ -31,6 +31,11 @@ import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/script
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
+const PORT_KEPT_MS = 5 * 60 * 1000;
+/** The pid that serves `port`, when it was read less than five minutes ago and is the Studio Pro that still holds this checkout; else null.
+ *  So a retry isn't refused for the same slow read again. Only that read is kept: the checkout is asked every time. */
+export const keptPort = (kept, port, lockPid, now = Date.now()) =>
+  kept && lockPid && kept.pid === lockPid && kept.port === port && now - kept.at >= 0 && now - kept.at < PORT_KEPT_MS ? lockPid : null;
 /** What a check that failed, crashed or ran out of time answers: the write is refused, never put to Josh. */
 export const unchecked = (what) => ({ decision: "deny", reason: `BLOCKED: ${what}, so nothing was written. Try the same write once more. If it is refused again, run the workspace doctor and tell Josh what it says (a subagent stops and reports it to its parent): node "${path.join(SCRIPTS, "workspace-doctor.mjs")}"` });
 // SPB-096. Which process serves the MCP port comes from Windows' listener table (netsh), which took 9 to 25 s on
@@ -140,7 +145,15 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
       let conn = null;
       if (needsMcp) { try { conn = await client(); } catch {} }
       // netsh and the checkout run against the hook's hard deadline (HARD_MS, SPB-096)
-      const proof = await proveApp(project, { mcp: conn, owner: ownerWithin(started) });
+      const readPort = ownerWithin(started);
+      const owner = (port) => {
+        const kept = keptPort(state.port, port, lockPid);
+        if (kept) return kept;
+        const pid = readPort(port);
+        if (lockPid && pid === lockPid) { state = { ...state, port: { port, pid, at: Date.now() } }; save(); }   // at once: the rest may run out of time
+        return pid;
+      };
+      const proof = await proveApp(project, { mcp: conn, owner });
       if (proof.status === "wrong") {
         decide("deny", `This connection is not ${project.name || "this workspace's app"}:\n${proof.lines.join("\n")}\nOpen the right app in Studio Pro (or fix mcpPort in .claude/mendix-project.json) before writing. Check with: node "${path.join(SCRIPTS, "which-app.mjs")}"`);
         return;
@@ -223,15 +236,15 @@ function waitForYes(event, code, project, detail, odd) {
   const what = `the checkout isn't proven current (${detail}), so nothing was written`;
   if (process.env.MENDIX_AUTONOMOUS_RUN) return { decision: "deny", reason: `BLOCKED: ${what}. In a hands-off run nobody can say yes to writing anyway: stop and report it.` };
   if (!typedIn()) return { decision: "deny", reason: `BLOCKED: ${what}. This session was started by a program, so Josh can't say yes in it.` };
-  const about = { what: "writing to a checkout that isn't proven current", then: "It covers this session's writes, a builder's too, while this Studio Pro stays open, until he sends `no` or `stop`. Send the write again, or have the builder go on; say in the build report that the checkout wasn't proven current.", stands: true };
+  const about = { what: "writing to a checkout that isn't proven current", then: "It covers this session's writes, a builder's too, while this Studio Pro stays open, until he sends only `no` or `stop` (after Esc when you are working). Send the write again, or have the builder go on; say in the build report that the checkout wasn't proven current.", stands: true };
   if (!shown(event.session_id, code, undefined, about)) return { decision: "deny", reason: `BLOCKED: ${what}. Claude Code didn't say which session this is, so Josh's yes can't be tied to it.` };
   planned(code);
   const told = `${project.name || "This app"}: the checkout ${project.checkoutDir} can't be proven current, because ${detail}. Work on the server may be missing here, and writing now can lead to a conflict later.`;
   const next = event.agent_id
-    ? `You are a subagent: stop and report this reason to your parent. The parent then sends one write of its own: that is refused with the words Josh has to type in the main session (they can't be passed on in a message). Once he has, your writes go through too.`
+    ? `You are a subagent: stop and report this reason to your parent. The parent then sends only the very write you were refused, unchanged: that is refused too, with the words Josh has to type in the main session (they can't be passed on in a message). Once he has, your writes go through.`
     : `Check the connection first (scripts/checkout-current.mjs). To write anyway, show Josh the reason and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Send the write again only after he has; any other answer isn't a yes.`;
   return { decision: "deny", waiting: true, reason: `WAITING FOR JOSH: ${what}. ${next}\n${odd}${told}`,
-    show: `${odd}${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code)}\nTo end it later, send only: no (or: stop).` };
+    show: `${odd}${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code)}\nTo end it later, press Esc if Claude is working, then send only: no (or: stop). One sent while it works may not count.` };
 }
 
 if (isMain(import.meta.url)) {
