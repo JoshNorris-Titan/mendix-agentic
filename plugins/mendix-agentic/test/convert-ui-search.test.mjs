@@ -17,7 +17,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { marketplaceModules, marketplaceWarning, otherFlowChanges, psErrorText } from "../skills/mendix-nanoflows/convert-flow.mjs";
+import { marketplaceModules, marketplaceWarning, otherFlowChanges, psErrorText, uiArgs } from "../skills/mendix-nanoflows/convert-flow.mjs";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,7 +51,7 @@ async function harness(kase, args = [], file = undefined) {
       await new Promise((res) => setTimeout(res, 500));
     }
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(list(r.functions).length, 16, "the script's own functions were run");
+    assert.equal(list(r.functions).length, 17, "the script's own functions were run");
     assert.equal(r.finallies, 1, "the script's own finally that gives the box back was found and run");
     return r;
   } finally { await stopChild(w.child); removeTemp(w.dir); }
@@ -164,12 +164,28 @@ test("11.17's web App Explorer: the flow is the row with its own id, never one t
   assert.match(r.stillOther, /another 'MF_Export' now/); assert.match(r.stillNoId, /another 'MF_Export' now/);
   assert.match(r.stillFolder, /isn't the selected one|is selected too/); assert.notEqual(r.stillGone, "");
 });
-test("11.17's web App Explorer: a flow below the first screen is paged to; rows with no document ids are refused (SPB-292)", WIN, async () => {
+test("11.17's web App Explorer: a flow no row of the first screen is named as is paged to by its id, in a folder, a Marketplace module or a module's root (SPB-292 review)", WIN, async () => {
   const r = await harness("web-many", ["-Many"], WEB);
-  assert.deepEqual([r.reporting.doc, r.reporting.route, r.gridScrolls], ["reporting-doc", "search", true], JSON.stringify(r));
-  assert.ok(!list(r.reporting.shownWhileFound).includes("Admin"), "the grid was paged down to it");
+  assert.ok(list(r.firstScreen).includes("MF_Export_1") && !list(r.firstScreen).includes("MF_Export"), JSON.stringify(r.firstScreen));
+  assert.deepEqual(list(r.emptied), ["App 'Stand-in'", "Reporting", "Other"], "emptying the box closes what the search opened, as on 11.17");
+  for (const [k, doc] of [["market", "market-doc"], ["folder", "folder-doc"], ["root", "root-doc"]]) assert.deepEqual([r[k].doc, r[k].route, r[k].boxAfter, list(r[k].opened)], [doc, "search", "", []], JSON.stringify(r[k]));
+});
+test("11.17's web App Explorer: with no search, the module's own row is opened, not a folder of its name above it (SPB-292 review)", WIN, async () => {
+  const r = await harness("web-no-search", ["-Open", "admin"], WEB);
+  assert.deepEqual([r.byId.doc, r.byId.route, list(r.byId.opened)], ["reporting-doc", "module row", ["Reporting=reporting"]], JSON.stringify(r.byId));
+  assert.deepEqual([r.byName.doc, list(r.byName.opened)], [null, ["Reporting=admin-folder-reporting"]], "by the name alone the folder would be opened");
+});
+test("11.17's web App Explorer: a row half off the page is brought on screen before the click; rows with no document ids are refused (SPB-292)", WIN, async () => {
+  const e = await harness("web-edge", ["-Many", "-Open", "app,group,aaa"], WEB);
+  assert.deepEqual([e.before, e.after], [false, true]);
+  const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\n[\s\S]{0,120}\nClick-At \$p \$doc\r?\n/, "before the first click");
   const n = await harness("web-no-ids", ["-NoIds"], WEB);
   assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
+});
+test("convert-flow.mjs hands convert-ui.ps1 the flow's own id and its module's (SPB-292 review)", () => {
+  const p = { module: "Main", name: "MF_X", src: { id: "doc-id" } };
+  assert.deepEqual(uiArgs("C:/a/App.mpr", p, "nanoflow", ["System", "Main"], { Main: "mod-id" }), ["-Mpr", "C:/a/App.mpr", "-Module", "Main", "-Name", "MF_X", "-To", "nanoflow", "-Modules", "System,Main", "-DocId", "doc-id", "-ModuleId", "mod-id"]);
+  assert.match(fs.readFileSync(path.join(PLUGIN, "skills/mendix-nanoflows/convert-flow.mjs"), "utf8"), /"convert-ui\.ps1"\), \.\.\.uiArgs\(mpr, p, to, modules, moduleIds\)\]/);
 });
 
 test("Get-RowLabel: a row's label from its name, only when the whole name reads that way (SPB-292)", { skip: !win && "Windows only", timeout: 60000 }, () => {
@@ -273,7 +289,7 @@ test("convert.mjs prints the Marketplace warning before converting and after its
     assert.match(lines[0], warn, "before the convert");
     assert.match(lines.at(-2), /^read back: Administration\.NF_Probe is a new nanoflow \(n-m1\); the microflow Administration\.MF_Probe is gone; no other flow changed$/);
     assert.match(lines.at(-1), warn, "after the read-back");
-    assert.match(fs.readFileSync(mark, "utf8"), /convert-ui\.ps1 -App conv -Module Administration -Name MF_Probe -To nanoflow -Modules Administration,Main -DocId m1$/, "the flow's own id goes along (SPB-292)");
+    assert.match(fs.readFileSync(mark, "utf8"), /convert-ui\.ps1 -App conv -Module Administration -Name MF_Probe -To nanoflow -Modules Administration,Main -DocId m1 -ModuleId a$/, "the flow's own id and its module's go along (SPB-292)");
     fs.rmSync(mark);
     const b = await run("Main.MF_Plain");
     assert.equal(b.status, 0, b.out + b.err);

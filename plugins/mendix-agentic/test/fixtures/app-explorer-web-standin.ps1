@@ -5,14 +5,19 @@
 # in it named "Expand X X" (a module's with its version) or, for a row that can't be opened, just X, and an icon with no id.
 # The tree is the unlucky one: module Admin holds a folder named as the module Reporting, with an MF_Export of its own;
 # Reporting holds a folder MF_Export before its flow MF_Export, and an MF_Export2 before both.
-# -Many: 30 more flows named MF_Export_<n> in Admin, so that Reporting's is below the first screen.
+# A search shows its rows opened; emptying the box shows the tree as it was before, closed rows closed again. A row opens
+# through its ExpandCollapse pattern. -Open: names (HelpTexts) of rows open from the start.
+# -Many: another tree: the Marketplace module Aaa with 30 flows MF_Export_<n>, and after it an MF_Export in the Marketplace
+# module Market (in the closed group), in Reporting's folder Exports, and at the root of Other: none is on the first screen
+# of a search, and no row there has the flow's exact name.
 # -NoIds: rows whose automation ids don't end in a document's id. -Life/-Info as app-explorer-standin.ps1.
 # A row's HelpText is a short name for the test. Nothing is activated.
-param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds)
+param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds, [string[]]$Open = @())
+$Open = @($Open | ForEach-Object { $_ -split "," })   # -File passes a list as one text
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes
 Add-Type -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes, System.Xaml -TypeDefinition @'
 using System.Collections.Generic; using System.Windows; using System.Windows.Automation; using System.Windows.Automation.Peers; using System.Windows.Automation.Provider; using System.Windows.Controls;
-public class WebRow { public string Name, Cell, Id, Help, Parent; public bool Opens; public override string ToString() { return Name; } }
+public class WebRow { public string Name, Cell, Id, Help, Parent; public bool Opens, IsOpen; public override string ToString() { return Name; } }
 public class WebPage : DockPanel { protected override AutomationPeer OnCreateAutomationPeer() { return new PagePeer(this); } }
 public class PagePeer : FrameworkElementAutomationPeer, IScrollProvider {
   public PagePeer(WebPage p) : base(p) { }
@@ -31,7 +36,7 @@ public class CellPeer : FrameworkElementAutomationPeer {
   protected override string GetNameCore() { return ((WebCell)Owner).Cell; }
   protected override bool IsControlElementCore() { return true; }
 }
-public class WebTree : ListBox { protected override AutomationPeer OnCreateAutomationPeer() { return new TreePeer(this); } }
+public class WebTree : ListBox { public System.Action<WebRow, bool> Toggle; protected override AutomationPeer OnCreateAutomationPeer() { return new TreePeer(this); } }
 public class TreePeer : ListBoxAutomationPeer {
   public TreePeer(WebTree t) : base(t) { }
   protected override AutomationControlType GetAutomationControlTypeCore() { return AutomationControlType.DataGrid; }
@@ -42,8 +47,12 @@ public class TreePeer : ListBoxAutomationPeer {
     return i == PatternInterface.Scroll && (s == null || !s.VerticallyScrollable) ? null : o;
   }
 }
-public class RowPeer : ListBoxItemAutomationPeer {
-  public RowPeer(object item, SelectorAutomationPeer t) : base(item, t) { }
+public class RowPeer : ListBoxItemAutomationPeer, IExpandCollapseProvider {
+  readonly WebTree tree;
+  public RowPeer(object item, SelectorAutomationPeer t) : base(item, t) { tree = (WebTree)t.Owner; }
+  public override object GetPattern(PatternInterface i) { return i == PatternInterface.ExpandCollapse ? (R.Opens ? this : null) : base.GetPattern(i); }
+  public ExpandCollapseState ExpandCollapseState { get { return R.IsOpen ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed; } }
+  public void Expand() { tree.Toggle(R, true); } public void Collapse() { tree.Toggle(R, false); }
   WebRow R { get { return (WebRow)Item; } }
   protected override AutomationControlType GetAutomationControlTypeCore() { return AutomationControlType.TreeItem; }
   protected override string GetNameCore() { return R.Name; }
@@ -60,14 +69,26 @@ function Add-Row([string]$help, [string]$name, [string]$parent, [string]$version
   $nodes.Add((New-Object WebRow -Property @{ Name = $name; Cell = $cell; Id = $id; Help = $help; Parent = $parent; Opens = -not $Leaf }))
 }
 Add-Row 'app' "App 'Stand-in'" ''
-Add-Row 'admin' 'Admin' '' 'mp 4.3.2'
-Add-Row 'admin-folder-reporting' 'Reporting' 'admin'
-Add-Row 'admin-doc' 'MF_Export' 'admin-folder-reporting' -Leaf
-if ($Many) { 1..30 | ForEach-Object { Add-Row "admin-$_" "MF_Export_$_" 'admin' -Leaf } }
-Add-Row 'reporting' 'Reporting' '' '1.0.0'
-Add-Row 'reporting-2' 'MF_Export2' 'reporting' -Leaf
-Add-Row 'reporting-folder' 'MF_Export' 'reporting'
-Add-Row 'reporting-doc' 'MF_Export' 'reporting' -Leaf
+if ($Many) {
+  Add-Row 'group' 'Marketplace modules' 'app'
+  Add-Row 'aaa' 'Aaa' 'group' 'mp 1.0.0'
+  1..30 | ForEach-Object { Add-Row "aaa-$_" "MF_Export_$_" 'aaa' -Leaf }
+  Add-Row 'market' 'Market' 'group' 'mp 2.0.0'
+  Add-Row 'market-doc' 'MF_Export' 'market' -Leaf
+  Add-Row 'reporting' 'Reporting' '' '1.0.0'
+  Add-Row 'reporting-exports' 'Exports' 'reporting'
+  Add-Row 'folder-doc' 'MF_Export' 'reporting-exports' -Leaf
+  Add-Row 'other' 'Other' '' '1.0.0'
+  Add-Row 'root-doc' 'MF_Export' 'other' -Leaf
+} else {
+  Add-Row 'admin' 'Admin' '' 'mp 4.3.2'
+  Add-Row 'admin-folder-reporting' 'Reporting' 'admin'
+  Add-Row 'admin-doc' 'MF_Export' 'admin-folder-reporting' -Leaf
+  Add-Row 'reporting' 'Reporting' '' '1.0.0'
+  Add-Row 'reporting-2' 'MF_Export2' 'reporting' -Leaf
+  Add-Row 'reporting-folder' 'MF_Export' 'reporting'
+  Add-Row 'reporting-doc' 'MF_Export' 'reporting' -Leaf
+}
 $by = @{}; foreach ($n in $nodes) { $by[$n.Help] = $n }
 $w = [Windows.Markup.XamlReader]::Parse(@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Stand-in Studio Pro 11.17" Width="420" Height="420" Left="20" Top="20" WindowStartupLocation="Manual" ShowActivated="False" />
@@ -80,18 +101,19 @@ $tree = New-Object WebTree; [void]$page.Children.Add($tree)
 [Windows.Controls.VirtualizingStackPanel]::SetIsVirtualizing($tree, $false)
 $f = New-Object Windows.FrameworkElementFactory ([WebCell]); $f.AddHandler([Windows.FrameworkElement]::LoadedEvent, [Windows.RoutedEventHandler]{ param($s, $e) $s.Cell = $s.DataContext.Cell; $s.Text = $s.DataContext.Name })
 $tree.ItemTemplate = New-Object Windows.DataTemplate -Property @{ VisualTree = $f }
-$open = @{}
+foreach ($n in $nodes) { $n.IsOpen = $Open -contains $n.Help }
 function Update-Rows {
-  $text = $search.Text.Trim(); $show = @{}
+  $text = $search.Text.Trim(); $show = @{}; $under = @{}   # under: opened by the search, for as long as it lasts
   foreach ($n in $nodes) {
-    if ($text) { if ($n.Name -like "*$text*") { for ($a = $n; $a; $a = $by["$($a.Parent)"]) { $show[$a.Help] = $true; if ($a -ne $n) { $open[$a.Help] = $true } } } }
-    else { $up = $true; for ($a = $by["$($n.Parent)"]; $a; $a = $by["$($a.Parent)"]) { if (-not $open[$a.Help]) { $up = $false } }; if ($up) { $show[$n.Help] = $true } }
+    if ($text) { if ($n.Name -like "*$text*") { for ($a = $n; $a; $a = $by["$($a.Parent)"]) { $show[$a.Help] = $true; if ($a -ne $n) { $under[$a.Help] = $true } } } }
+    else { $up = $true; for ($a = $by["$($n.Parent)"]; $a; $a = $by["$($a.Parent)"]) { if (-not $a.IsOpen) { $up = $false } }; if ($up) { $show[$n.Help] = $true } }
   }
   $l = New-Object 'System.Collections.Generic.List[WebRow]'
-  foreach ($n in $nodes) { if ($show[$n.Help]) { if ($n.Opens) { $n.Cell = $n.Cell -creplace '^(Expand|Collapse) ', $(if ($open[$n.Help]) { 'Collapse ' } else { 'Expand ' }) }; $l.Add($n) } }
+  foreach ($n in $nodes) { if ($show[$n.Help]) { if ($n.Opens) { $n.Cell = $n.Cell -creplace '^(Expand|Collapse) ', $(if ($n.IsOpen -or $under[$n.Help]) { 'Collapse ' } else { 'Expand ' }) }; $l.Add($n) } }
   $tree.ItemsSource = $l
 }
 $search.Add_TextChanged({ Update-Rows })
+$tree.Toggle = { param($row, $to) $row.IsOpen = $to; Update-Rows }
 Update-Rows
 $w.Add_ContentRendered({ $h = (New-Object Windows.Interop.WindowInteropHelper($w)).Handle; "$PID $h" | Set-Content $Info })
 $stop = New-Object Windows.Threading.DispatcherTimer; $stop.Interval = [TimeSpan]::FromSeconds($LifeSec); $stop.Add_Tick({ $w.Close() }); $stop.Start()

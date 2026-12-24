@@ -11,7 +11,7 @@
 #   -Case many              -Tree many: the module's row is below the first screen of search results
 #   -Case prefix            the box already holds 'MF_Prob', which shows the same rows as 'MF_Probe'
 #   -Case other-pane        another pane's grid, after the App Explorer, has a row named as the flow (Main open)
-#   -Case web, web-many, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
+#   -Case web, web-many, web-no-search, web-edge, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
 #   -Case still             Test-DocStill: the row found, selected, is still the document; after a refresh or with
 #                           another row selected, it isn't
 param([Parameter(Mandatory)][string]$Scripts, [Parameter(Mandatory)][int]$StandIn, [Parameter(Mandatory)][string]$Case)
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $Scripts 'uia.ps1')
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts 'convert-ui.ps1'), [ref]$null, [ref]$null)
 $want = 'Find-DocRow', 'Get-ExplorerGrid', 'Get-ExplorerRows', 'Get-ExplorerScroll', 'Test-DocStill', 'Get-ExplorerSearch', 'Set-ExplorerSearch', 'Restore-ExplorerSearch', 'Reset-ExplorerScroll', 'Find-Doc',
-  'Find-ModuleRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId'
+  'Find-ModuleRow', 'Show-WebRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId'
 $fns = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) | Where-Object Name -in $want)
 foreach ($f in $fns) { . ([scriptblock]::Create($f.Extent.Text)) }
 # the script's own finally that gives the box back (the try around everything after the lock is taken)
@@ -27,7 +27,10 @@ $try = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.TryS
 $fin = $try[0].Finally.Extent.Text; $fin = [scriptblock]::Create($fin.Substring(1, $fin.Length - 2))
 # the drive, replaced: record the row it would open
 $script:opened = @()
-function Open-ModuleRow($p, $mod) { $script:opened += "$(Read-Uia $mod Name)=$(Read-Uia $mod HelpText)" }
+function Open-ModuleRow($p, $mod) {
+  $script:opened += "$(Read-Uia $mod Name)=$(Read-Uia $mod HelpText)"
+  if ($script:axWeb) { $mod.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Milliseconds 800 }   # the script's own way there: no click
+}
 $out = [ordered]@{ case = $Case; functions = @($fns | ForEach-Object Name); finallies = $try.Count }
 $p = Get-Process -Id $StandIn
 $main = $AE::FromHandle($p.MainWindowHandle)
@@ -39,13 +42,13 @@ $boxes = { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Edit) 'the
 $boxOf = { param($help) & $boxes | Where-Object { (Read-Uia $_ HelpText) -eq $help } | Select-Object -First 1 }
 $valueOf = { param($b) "$($b.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value)" }
 # one Find-DocRow as the script runs it, then the script's own finally; what it found, how, and the box afterwards
-function Invoke-Find([string]$Module, [string]$Name, [string[]]$allModules, [string]$id = '') {
+function Invoke-Find([string]$Module, [string]$Name, [string[]]$allModules, [string]$id = '', [string]$modId = '') {
   $script:axGrid = $null; $script:axWeb = $false; $script:mods = $allModules   # each run of the script starts with no grid found
   $st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }
   $r = [ordered]@{}
   $script:opened = @()
   try {
-    try { Find-DocRow $p $main $rows $Module $Name $allModules $st $id } catch { $r.error = "$($_.Exception.Message)" }
+    try { Find-DocRow $p $main $rows $Module $Name $allModules $st $id $modId } catch { $r.error = "$($_.Exception.Message)" }
     $r.doc = if ($st.Doc) { Read-Uia $st.Doc HelpText }; $r.route = $st.Route
     $r.shownWhileFound = & $shown
   } finally { . $fin }
@@ -142,8 +145,24 @@ try {
       & $set 'MF_Export2'; $out.stillGone = & $still $idOf['reporting-doc']
     }
     'web-many' {
-      $mods = 'Admin', 'Reporting'; $id = '{0:x8}-1111-4222-8333-444455556666' -f 38   # reporting-doc is the 38th row made
-      $out.reporting = Invoke-Find 'Reporting' 'MF_Export' $mods $id; $out.gridScrolls = Read-Uia $script:axGrid IsScrollPatternAvailable }
+      $mods = 'Aaa', 'Market', 'Reporting', 'Other'; $nth = { param($n) '{0:x8}-1111-4222-8333-444455556666' -f $n }   # rows are numbered as they are made
+      $script:mods = $mods; $script:axGrid = $null; $null = & $rows
+      $null = Set-ExplorerSearch (Get-ExplorerSearch $main $mods) 'MF_Export' $rows; $out.firstScreen = & $shown
+      (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue(''); Start-Sleep -Milliseconds 800; $out.emptied = & $shown
+      $out.market = Invoke-Find 'Market' 'MF_Export' $mods (& $nth 35); $out.folder = Invoke-Find 'Reporting' 'MF_Export' $mods (& $nth 38); $out.root = Invoke-Find 'Other' 'MF_Export' $mods (& $nth 40) }
+    # the old route, with Admin open, whose folder is named as the module Reporting and comes first
+    'web-no-search' {
+      function Set-ExplorerSearch($box, [string]$text, $rows, [int]$seconds = 10) { $false }
+      $doc = '00000008-1111-4222-8333-444455556666'
+      $out.byName = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') $doc
+      $out.byId = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') $doc '00000005-1111-4222-8333-444455556666' }
+    # a row whose middle is below the page's edge is brought wholly on screen before it's clicked
+    'web-edge' {
+      $script:mods = 'Aaa', 'Market', 'Reporting', 'Other'; $null = & $rows
+      $mid = { param($r) $b = Read-Uia $r BoundingRectangle; [Windows.Point]::new($b.X + $b.Width / 2, $b.Y + $b.Height / 2) }
+      $page = Read-Uia $script:axGrid BoundingRectangle
+      $row = & $rows | Where-Object { -not $page.Contains((& $mid $_)) } | Select-Object -First 1
+      $out.before = $page.Contains((& $mid $row)); Show-WebRow $row; $out.after = $page.Contains((& $mid $row)) }
     'web-no-ids' { $out.reporting = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') '00000008-1111-4222-8333-444455556666' }
     'fallback' { $out.main = Invoke-Find 'Main' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
     'fallback-missing' { $out.mfm = Invoke-Find 'MyFirstModule' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }

@@ -41,7 +41,7 @@ try {
   let out;
   try {
     out = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "convert-ui.ps1"),
-      "-App", app, "-Module", mod, "-Name", name, "-To", to, "-Modules", modules, "-DocId", src.$ID], { encoding: "utf8" }).trim();
+      "-App", app, "-Module", mod, "-Name", name, "-To", to, "-Modules", modules, "-DocId", src.$ID, "-ModuleId", mods.find((u) => u.name === mod)?.$ID ?? ""], { encoding: "utf8" }).trim();
   } catch (e) {
     // show what the script did before failing: if it got as far as "invoked", the model may already have changed
     throw new Error(`${(e.stdout ?? "").trim()}\n${psErrorText(e.stderr) || e.message}`);

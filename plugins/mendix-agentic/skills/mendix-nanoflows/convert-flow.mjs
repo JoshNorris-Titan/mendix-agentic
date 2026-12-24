@@ -91,7 +91,12 @@ export function otherFlowChanges(before, after, srcId, madeId) {
     ...[...a.values()].filter((f) => !b.has(f.id)).map((f) => `${label(f)} appeared`)];
 }
 
-// every microflow and nanoflow in the saved model, with its module, plus the module names and the Marketplace
+// convert-ui.ps1's arguments for a planned convert: the ids are how it tells the flow's row, and its module's, from ones
+// that only look like them on 11.17 (SPB-292)
+export const uiArgs = (mpr, p, to, modules, moduleIds) => ["-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(","),
+  "-DocId", p.src.id, "-ModuleId", moduleIds[p.module] ?? ""];
+
+// every microflow and nanoflow in the saved model, with its module, plus the module names, their ids and the Marketplace
 // modules (marketplaceModules)
 export async function readFlows(dir) {
   const root = path.join(dir, "mprcontents");
@@ -112,12 +117,12 @@ export async function readFlows(dir) {
     }
     return null;
   };
-  const flows = [], modules = [];
+  const flows = [], modules = [], moduleIds = {};
   for (const [id, u] of units) {
     if (u.$Type === TYPE.microflow || u.$Type === TYPE.nanoflow) flows.push({ id, type: u.$Type, module: moduleOf(id), name: u.Name });
-    else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") modules.push(u.Name);
+    else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") { modules.push(u.Name); moduleIds[u.Name] = id; }
   }
-  return { flows, modules, marketplace: marketplaceModules(units.values()) };
+  return { flows, modules, moduleIds, marketplace: marketplaceModules(units.values()) };
 }
 
 function findMpr(dir) {
@@ -136,7 +141,7 @@ async function main() {
   const { dir, qname, to } = parseArgs(process.argv.slice(2));
   const mpr = findMpr(dir);
   console.log(save(mpr));
-  const { flows, modules, marketplace } = await readFlows(dir);
+  const { flows, modules, moduleIds, marketplace } = await readFlows(dir);
   const p = plan(flows, qname, to);
   const warning = marketplaceWarning(p.module, marketplace);
   if (to === "microflow") {
@@ -149,8 +154,7 @@ async function main() {
   }
   if (warning) console.log(warning);
   const before = new Set(flows.map((f) => f.id));
-  const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"),
-    "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(","), "-DocId", p.src.id], { encoding: "utf8" });
+  const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"), ...uiArgs(mpr, p, to, modules, moduleIds)], { encoding: "utf8" });
   const out = (ui.stdout || "").trim();
   if (out) console.log(out);
   if (ui.status === 3) { console.log(`NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a ${to}. Ask Josh how to handle them.`); process.exit(3); }
