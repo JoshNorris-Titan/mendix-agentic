@@ -222,3 +222,6 @@ Starter changelog fragment:
 > **What a project must do:** nothing. It needs no newer suite than before (`^3.5.0`).
 >
 > **Changed (SPB-262):** the setup steps go by what the Studio Pro connection takes, not by 11.12 or 11.15, so they hold on every version the suite supports. The whole-app error check now has the form for 11.17.0 and later too. Whether a migration's batch range can be set, and how an access rule is removed, come from the suite's own answer for the project's version.
+
+**All screen runs done** (11.12.3 to .5, .7, .8: 16 pass, 0 fail, 1 not possible each); saved on `spb-257-version-runs` (0312e933).
+**Version rows review 2:** 0 high, 5 medium, 8 low; sent back as the last fix round, with the 11.12.3/.4 fill-in. Its agent also runs live, through the queue: the new `together` on 11.12.2, 11.12.4, 11.14.0, 11.17.1 (SPB-261, and SPB-260's taken port) and the suite's own direct commit on 11.17.1 (so no ticket for that if it passes). After it reports: rerun the probes myself, a fresh review of the starter commit d1d280b7 and the last fixes, then merge.
