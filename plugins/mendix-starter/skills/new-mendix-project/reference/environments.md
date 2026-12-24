@@ -13,8 +13,21 @@ Two workspace docs, both in `docs/`:
 - `environment-register.md`: one row per constant, scheduled event and HTTP header, with the
   value each environment should have.
 
-Nothing here writes to the app or to the Portal. Portal changes are always Josh's; Claude reads the
-Portal only through the suite's `release-runbook/scripts/cloud-read.mjs` (GET only).
+Nothing in this step writes to the app or to the Portal: it reads the Portal through the suite's
+`release-runbook/scripts/cloud-read.mjs` (GET only). A Portal change that comes out of it is made
+afterwards, when Josh asks for it, with the suite's own skills:
+
+| Change | Skill |
+|---|---|
+| Constants, scheduled events, custom runtime settings, start, stop, restart, scaling, tags, webhooks | `mendix-agentic:cloud-environment` |
+| Building a package and deploying it | `mendix-agentic:cloud-deploy` |
+| The team, roles, permissions per environment, the technical contact; making or deleting a project | `mendix-agentic:portal-project` |
+
+Each change is shown first, and `mendix-agentic:portal-access` (*Rules for every change*) has the rules.
+**A yes Josh types himself** is still needed for every change to Production or the whole company (a
+webhook too, on any app), anything that destroys data and any change to people's access; the plan says
+when it waits for one. Deleting a project takes its exact name, typed. A hands-off run or a subagent only looks. **Josh's own, in the Portal,** is what no skill does: HTTP headers, path
+access restrictions, custom domains, alert recipients, environment variables, the admin password and restoring a backup.
 Never use Mendix's hosted deploy MCP server: it needs write scope and can deploy, stop and
 restore.
 
@@ -94,14 +107,15 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/release-runbook/scripts/cl
 
 Exit 0 means every environment matches; exit 3 lists findings per environment
 (`constant-differs`, `secret-blank`, `event-differs`, `constant-no-row`, `header-missing`,
-`doc-path-open`, ...). Secret values are never printed. Hand each finding to Josh as the Portal
-change to make, or fix the register if the Portal is right. Not deployed yet: report "not run".
+`doc-path-open`, ...). Secret values are never printed. Tell Josh each finding. If the register
+is right, offer the Portal change: a constant or scheduled event through `mendix-agentic:cloud-environment`, a header
+or a `-doc` restriction by Josh in the Portal. If the Portal is right, fix the register. Not deployed yet: report "not run".
 
 ## 6. First-deploy hardening
 
 At each environment's first deploy (or now, if already deployed), walk the hardening table in
 `environments.md` with Josh. The `-doc` paths, root URL, register and headers are checked by
-`check-register`; the rest are Portal screens Josh confirms. Tick each with the date.
+`check-register`; the rest are Portal screens Josh sets and confirms himself. Tick each with the date.
 
 ## 7. Standing rules
 
@@ -120,5 +134,5 @@ Report each as passed, failed or not run, with what it showed:
 3. **No secrets in run configurations**: the configuration read found none.
 4. **Token works**: `cloud-read.mjs envs` lists the environments (not run before Josh's
    token is stored).
-5. **Register matches the Portal**: `check-register` exits 0, or every finding is handed to Josh.
+5. **Register matches the Portal**: `check-register` exits 0, or Josh has been told every finding.
 6. **Hardening**: every row ticked for every deployed environment, or the open rows listed for Josh.

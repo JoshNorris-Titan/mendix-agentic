@@ -614,3 +614,150 @@ test("every change to the project itself gives its own name for the plan", () =>
   const own = ["member-add", "member-remove", "member-role", "rights", "technical-contact", "create", "project-delete"];
   assert.deepEqual(Object.keys(ACTIONS).filter((id) => ACTIONS[id].named), own);
 });
+
+test("a permissions list too long to read whole is said, in the list, in a plan and when someone isn't found (SPB-289)", async () => {
+  hook = (q, json) => { const u = new URL(q.url, "http://x"); if (q.method !== "GET" || !/\/permissions$/.test(u.pathname)) return false; const from = Number(u.searchParams.get("offset"));
+    json({ technicalContact: "josh@x.test", permissions: Array.from({ length: 100 }, (_, i) => ({ member: { userId: from + i === 0 ? "josh@x.test" : from + i === 150 ? "ann@x.test" : `p${from + i}@x.test` }, canDeployApp: "true", canManageBackups: "false", canViewAlerts: "true", canAccessAPI: "true", canViewLogs: "true", canManagePrivileges: "false" })) }); return true; };
+  assert.match((await cli(["people"], workspace())).out, /NOT ALL: only the first 2000 were read/);
+  assert.ok(says(await plan("rights", { person: "ann@x.test", deploy: "no" }, "Acceptance"), /only the first 2000 were read.*only checked for those/));
+  await assert.rejects(plan("rights", { person: "zed@x.test", deploy: "no" }, "Acceptance"), /zed@x\.test isn't among the people Mendix listed.*only the first 2000/);
+  await assert.rejects(plan("technical-contact", { person: "zed@x.test" }), /isn't among the people Mendix listed.*only the first 2000/);
+});
+
+// ---- someone's number, from the projects Josh is on (SPB-288) ----
+// `teams`: { project number: [[number, name, more]] } of other projects; the names of those projects are SECRET-<n>
+const pid = (i) => `${String(i).padStart(8, "0")}-1111-4000-8000-000000000000`;
+function elsewhere(teams, { busy = null, broken = [], me = true } = {}) {
+  let now = 0; const top = { most: 0 }, ids = [APP, ...Object.keys(teams)];
+  hook = (q, json) => {
+    const u = new URL(q.url, "http://x"), from = Number(u.searchParams.get("offset") ?? 0); let g;
+    if ((g = u.pathname.match(/\/users\/(.+)\/projects$/))) { if (g[1] !== m.me || !me) json({}, 401); else json({ page: { totalElements: ids.length }, items: ids.slice(from, from + 100).map((projectId, i) => ({ projectId, name: `SECRET-${from + i}` })) }); return true; }
+    if (u.pathname === "/cloud4/apps") { json({ apps: ids.slice(from, from + 100).map((id, i) => ({ id, name: `SECRET-${from + i}` })) }); return true; }
+    if (!(g = u.pathname.match(/\/projects\/projects\/([^/]+)\/members$/)) || q.method !== "GET") return false;
+    top.most = Math.max(top.most, ++now);
+    setTimeout(() => { now--;
+      if (busy === g[1]) return json({}, 429); if (broken.includes(g[1])) return json({ message: "SECRET-9 is closed" }, 404);
+      const all = g[1] === APP ? m.members.map((x) => [x.userId, x.fullName]) : teams[g[1]] ?? [];
+      json({ page: { totalElements: all.length }, items: all.slice(from, from + 100).map(([userId, displayName, more]) => ({ userId, displayName, isActive: true, company: { companyName: "SECRET-company" }, ...more })) });
+    }, 5);
+    return true;
+  };
+  return top;
+}
+const find = async (person, ws = workspace()) => { const r = await cli(["read", "person-find", "--person", person], ws); assert.doesNotMatch(r.out, /SECRET/); assert.deepEqual(sent(), []); return { ...r, ...(r.code === 0 ? JSON.parse(r.out) : {}) }; };
+const CROWD = Array.from({ length: 130 }, (_, i) => [pid(5000 + i), `Someone Else${i}`]);
+
+test("find a person: only who matches, from any page of any project he is on, without the projects or their teams", async () => {
+  elsewhere({ [pid(1)]: [...CROWD, [EVE, "Eve Dällens"]], [pid(2)]: [[EVE, "Eve Dällens"], [BOB, "Bob C"]] });
+  let r = await find("eve dallens"); assert.deepEqual(r.found, [{ name: "Eve Dällens", number: EVE }]); assert.match(r.say[0], /^One person matches/); assert.equal(r.say.length, 1); assert.equal(r.lookedAt, "3 projects"); assert.doesNotMatch(r.out, /Someone|Bob/);
+  r = await find("Bob C"); assert.deepEqual(r.found, [{ name: "Bob C", number: BOB, here: "on this project's team already" }]);
+  r = await find("Ev"); assert.deepEqual(r.found, []);   // a part of a name isn't a match
+});
+
+test("find a person: more than one is shown for him to pick, too many aren't, and none says how to get the number otherwise", async () => {
+  elsewhere({ [pid(1)]: [...CROWD, [EVE, "Eve D"], [OTHER, "Eve Q", { isActive: false }]] });
+  let r = await find("eve"); assert.deepEqual(r.found.map((x) => [x.name, x.number, !!x.inactive]), [["Eve D", EVE, false], ["Eve Q", OTHER, true]]); assert.match(r.say[0], /More than one.*Josh picks/);
+  r = await find("someone"); assert.deepEqual(r.found, []); assert.match(r.say[0], /130 people match, too many to show/); assert.doesNotMatch(r.out, /Else/);
+  r = await find("Zed Z"); assert.deepEqual(r.found, []); assert.match(r.say[0], /Nobody found.*Mendix Admin.*invites them by e-mail/);
+});
+
+test("find a person by e-mail: only when Mendix gives addresses, else it stops early and says so", async () => {
+  elsewhere(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [pid(i + 1), [[EVE, "Eve D"]]])));
+  let r = await find("eve@x.test"); assert.deepEqual(r.found, []); assert.ok(r.say.some((x) => /gives no e-mail addresses/.test(x))); assert.equal(seen.filter((x) => /\/members\?/.test(x.url)).length, 4);
+  elsewhere({ [pid(1)]: [[EVE, "Eve D", { email: "Eve@x.test" }], [BOB, "Bob C", { email: "bob@x.test" }]] });
+  r = await find("eve@x.test"); assert.deepEqual(r.found, [{ name: "Eve D", email: "Eve@x.test", number: EVE }]); assert.doesNotMatch(r.out, /bob/i);
+});
+
+test("find a person: a few requests at a time, at most 100 projects, and what wasn't looked at is said", async () => {
+  const top = elsewhere(Object.fromEntries(Array.from({ length: 130 }, (_, i) => [pid(i + 1), [[pid(9000 + i), `P${i}`]]])), { broken: [pid(3)] });
+  let r = await find("Zed Z"); assert.ok(top.most <= 4, `${top.most} at once`); assert.equal(seen.filter((x) => /\/members\?/.test(x.url)).length, 100);
+  assert.ok(r.say.includes("1 of the projects couldn't be read")); assert.ok(r.say.some((x) => /more projects than the 100/.test(x)));
+  seen = []; elsewhere(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [pid(i + 1), []])), { busy: pid(2) });
+  r = await find("Zed Z"); assert.ok(r.say.some((x) => /Not everything was looked at: Mendix said it was asked too much/.test(x))); assert.equal(seen.filter((x) => /\/members\?/.test(x.url)).length, 4);
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); r = await find("Eve D"); assert.equal(r.found[0].number, EVE); assert.ok(r.say.some((x) => /couldn't tell which member Josh is/.test(x)));
+  elsewhere({ [pid(1)]: [] }, { broken: [APP, pid(1)] }); r = await find("Eve D"); assert.match(r.say[0], /No team could be read/);
+});
+
+test("find a person: never without one, never in a hands-off run, and its parts can't be read by themselves", async () => {
+  const ws = workspace(); elsewhere({ [pid(1)]: [[EVE, "Eve D"]] });
+  for (const args of [[], ["--person", " "], ["--person", "."], ["--person", "e"], ["--person", EVE]]) assert.equal((await cli(["read", "person-find", ...args], ws)).code, 2, args.join(" "));
+  assert.deepEqual(seen, []);
+  await assert.rejects(conn(ws, { env: { MENDIX_AUTONOMOUS_RUN: "1" } }).read("person-find", { person: "Eve D" }), (e) => e.code === "HANDS-OFF");
+  await assert.rejects(conn(ws).read("person-members", { project: pid(1) }), /part of a change/); await assert.rejects(conn(ws).plan("person-find", { person: "Eve D" }), /only looks/);
+  await assert.rejects(making(folder()).read("person-find", { person: "Eve D" }), /for a new project only/);
+  assert.deepEqual(seen, []); assert.equal((await cli(["access"], ws)).code, 0); assert.ok(!seen.some((x) => x.url.includes(pid(1))), "access doesn't look at other projects");
+});
+
+test("find a person: a list of projects that isn't whole is said", async () => {
+  const lists = async (f, more = /may not be whole/) => { elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }); const was = hook; hook = (q, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith(`/users/${m.me}/projects`)) return was(q, json); json(f(Number(u.searchParams.get("offset")))); return true; };
+    const r = await find("Eve D"); assert.ok(r.say.some((x) => more.test(x)), r.out); return r; };
+  const some = (n) => Array.from({ length: n }, (_, i) => ({ projectId: i ? pid(i) : APP, name: "SECRET" }));
+  assert.equal((await lists(() => ({ page: { totalElements: 60 }, items: some(20) }))).found.length, 1);   // the offset is ignored: 20 of 60
+  assert.equal((await lists((o) => (o ? { ok: 1 } : { page: { totalElements: 60 }, items: some(20) }))).found.length, 1);
+  let asks = 0; await lists(() => (asks++ ? { ok: 1 } : { page: { totalElements: 1 }, items: some(1) }), /didn't give a list of projects/);   // the first call is who Josh is
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); const was = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json({ apps: some(20).map((x) => ({ id: x.projectId })) }), true) : was(q, json));
+  assert.ok((await find("Eve D")).say.some((x) => /may not be whole: only the first 20/.test(x)));
+});
+
+test("find a person: odd rows and numbers don't lose the others; one person twice on a team is one person, and that team is whole", async () => {
+  elsewhere({ [pid(1)]: [[7, "Eve Q"], [EVE, "Eve D"], [EVE, "Eve D"]] });
+  let r = await find("Eve"); assert.deepEqual(r.found.map((x) => x.number), [EVE, "7"]); assert.equal(r.say.length, 1);
+  const was = hook; hook = (q, json) => (q.url.includes(`${pid(1)}/members`) ? (json({ page: { totalElements: 2 }, items: [null, { userId: EVE, displayName: "Eve D" }] }), true) : was(q, json));
+  r = await find("Eve D"); assert.equal(r.found[0].number, EVE); assert.ok(r.say.includes("A team may not have been read whole"));
+});
+
+test("find a person: Josh alone on the project is looked up by his own list of projects, and whoever asks who he is still isn't told", async () => {
+  m.members = m.members.slice(0, 1); elsewhere({ [pid(1)]: [[EVE, "Eve D"]] });
+  let r = await find("Eve D"); assert.equal(r.found[0].number, EVE); assert.ok(r.say.some((x) => /only person on this project was taken to be Josh/.test(x))); assert.ok(!seen.some((x) => x.url.startsWith("/cloud4/apps?")));
+  assert.match((await cli(["people"], workspace())).out, /Which of them you are couldn't be told/);
+  seen = []; elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); r = await find("Eve D"); assert.ok(seen.some((x) => x.url.startsWith("/cloud4/apps?"))); assert.ok(r.say.some((x) => /couldn't tell which member Josh is/.test(x)));
+});
+
+test("find a person: a failure while listing the projects gives the status, never Mendix's words", async () => {
+  elsewhere({}, { me: false }); const was = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json({ message: "SECRET-7 is closed" }, 403), true) : was(q, json));
+  const r = await find("Eve D"); assert.equal(r.code, 1); assert.match(r.out, /couldn't be listed: Mendix answered 403/);   // find() looks for SECRET
+});
+
+test("find a person: letters that aren't a letter with a mark are found by their plain form, and the other way round", async () => {
+  elsewhere({ [pid(1)]: [[EVE, "Søren Æbelø"], [OTHER, "Łukasz Großœ-Đurić"]] });
+  for (const [who, id] of [["Soren Aebelo", EVE], ["SØREN", EVE], ["Lukasz Grossoe Duric", OTHER], ["łukasz", OTHER]]) assert.deepEqual((await find(who)).found.map((x) => x.number), [id], who);
+});
+
+test("the skill says a hands-off run is refused the lookup", () => {
+  assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "portal-project", "SKILL.md"), "utf8"), /Only for a person Josh named[^.]*; a hands-off run is refused it/);
+});
+
+test("a company with more roles than are read says so, in the list and when a role isn't found", async () => {
+  hook = (q, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith("/roles")) return false; const o = Number(u.searchParams.get("offset")); json({ items: Array.from({ length: 100 }, (_, i) => (o + i < 2 ? m.roles[o + i] : { roleId: `r${o + i}`, roleName: `R${o + i}` })) }); return true; };
+  assert.match((await cli(["people"], workspace())).out, /NOT ALL: only the first 2000 were read/);
+  await assert.rejects(plan("member-role", { person: "Bob C", role: "Zed" }), /no role "Zed"[\s\S]*That may not be all: only the first 2000/);
+});
+
+test("find a person: projects and people without a usable number are counted and said", async () => {
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"], [null, "SECRET one"], [{ a: 1 }, "Eve D"], [{ a: 1 }, "Eve D"], [true, "Eve D"]] }); const was = hook;
+  hook = (q, json) => (q.url.includes(`/users/${m.me}/projects`) ? (json({ page: { totalElements: 5 }, items: [{ projectId: APP }, { projectId: pid(1) }, { name: "SECRET" }, { name: "SECRET" }, { projectId: {} }] }), true) : was(q, json));
+  let r = await find("Eve D"); assert.deepEqual(r.found.map((x) => x.number), [EVE]);
+  assert.ok(r.say.includes("3 of the projects came without a number, so they weren't looked at"), r.out); assert.ok(r.say.includes("4 of the people on the teams came without a number that can be read and were left out"), r.out);
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); const then = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json({ apps: q.url.includes("offset=0") ? [{ id: pid(1) }, { name: "SECRET" }] : [] }), true) : then(q, json));
+  r = await find("Eve D"); assert.equal(r.found.length, 1); assert.ok(r.say.includes("1 of the projects came without a number, so it wasn't looked at"));
+});
+
+test("find a person: a page instead of the list of projects is said as that", async () => {
+  elsewhere({}, { me: false }); const was = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json(null), true) : was(q, json));
+  const r = await find("Eve D"); assert.equal(r.code, 1); assert.match(r.out, /couldn't be listed: Mendix answered, but not with data/);
+});
+
+test("roles that aren't a list stop a plan that needs them, and `people` says they weren't shown", async () => {
+  hook = (q, json) => /\/roles\?/.test(q.url) && (json({ ok: 1 }), true);
+  await assert.rejects(plan("member-role", { person: "Bob C", role: "Scrum Master" }), (e) => /^Mendix didn't give a list of roles\.$/.test(e.message));
+  await assert.rejects(plan("member-add", { person: EVE, name: "Eve D", role: "Developer" }), /didn't give a list of roles/);
+  assert.match((await cli(["people"], workspace())).out, /The roles:\n  Mendix didn't show them/);
+  assert.ok(says(await plan("member-remove", { person: "Bob C" }), /Mendix didn't say what this role may do/));
+});
+
+test("a plan to remove someone or change a role says when the list of roles may not be whole", async () => {
+  hook = (q, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith("/roles")) return false; const o = Number(u.searchParams.get("offset")); json({ items: Array.from({ length: 100 }, (_, i) => m.roles[o + i] ?? { roleId: `r${o + i}`, roleName: `R${o + i}` }) }); return true; };
+  assert.ok(says(await plan("member-remove", { person: "Bob C" }), /list of roles may not be whole: only the first 2000/));
+  assert.ok(says(await plan("member-role", { person: "Bob C", role: "Scrum Master" }), /list of roles may not be whole/));
+  hook = null; assert.ok(!says(await plan("member-remove", { person: "Bob C" }), /may not be whole/));
+});

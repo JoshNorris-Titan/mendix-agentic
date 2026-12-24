@@ -39,7 +39,7 @@ before(async () => {
       if (q.url === `/cloud4/apps/${APP}/environments?expand=package`) return json({ scale, Environments: [{ id: "e1", name: renamed ?? "Acceptance", isProduction: false, state: "Running" }, { id: "e2", name: "Production", isProduction: true, state: "Running" }] });
       if (/\/scale$/.test(q.url)) { scale = JSON.parse(b).Instances; return json({}); }
       if (/\/settings$/.test(q.url)) return json({ Constants: [{ Name: "Mail.Key", Value: "hunter2", DeployedValue: "hunter2-live", Hook: "https://u:hunter2@h.test/x?code=hunter2" }] });
-      if (/\/permissions$/.test(q.url)) return json({ permissions: [{ canAccessAPI: "true", canDeployApp: "true", canManageBackups: "false", canViewLogs: "true", canManagePrivileges: "false", canViewAlerts: "false", member: { userId: "Me@x.test" } }] });
+      if (/\/permissions\?/.test(q.url)) return json({ permissions: [{ canAccessAPI: "true", canDeployApp: "true", canManageBackups: "false", canViewLogs: "true", canManagePrivileges: "false", canViewAlerts: "false", member: { userId: "Me@x.test" } }] });
       if (/\/certificates/.test(q.url)) return json({ e: "no" }, 403);
       if (/\/packages$/.test(q.url)) return json({ errorCode: "SANDBOX_NOT_ALLOWED" }, 403);
       if (/\/stories$/.test(q.url)) return json({}, 404);
@@ -94,6 +94,7 @@ test("the list: reads are GET only, every service is Mendix's own over https, an
   for (const [id, a] of Object.entries(ACTIONS)) {
     assert.ok(["read", "change", "part"].includes(a.risk) && ["app", "env", "company", "new"].includes(a.scope) && a.title, id);
     if (a.steps) { assert.ok(a.risk === "change" && a.prepare && a.says && a.parts.every((x) => ACTIONS[x].risk === "part"), id); continue; }
+    if (a.look) { assert.ok(a.risk === "read" && a.parts.every((x) => ACTIONS[x].risk === "part" && ACTIONS[x].method === "GET"), id); continue; }
     assert.ok(SERVICES[a.url.split(":")[0]], id);
     if (a.risk === "read") assert.equal(a.method, "GET", id); else if (a.risk === "change") assert.ok(a.method !== "GET" && a.check && a.says, id);
     if (a.scope !== "company" && !(a.locked && a.risk === "part")) assert.match(a.url + (a.query ? a.query({ app: "{app}" }).projectId ?? "" : ""), /\{(app|sub)\}/, id);
@@ -304,7 +305,7 @@ test("a lookup that fails before sending says nothing was changed; either of two
 
 test("a page instead of data, or a right Mendix left out, is unknown", async () => {
   const ws = workspace();
-  reply = (q, r, json) => (/\/members$/.test(q.url) ? (r.writeHead(200, { "content-type": "text/html" }), r.end("<html>Sign in</html>"), true) : /\/permissions$/.test(q.url) ? (json({ permissions: [{ canDeployApp: "true", member: { userId: "me@x.test" } }] }), true) : false);
+  reply = (q, r, json) => (/\/members\?/.test(q.url) ? (r.writeHead(200, { "content-type": "text/html" }), r.end("<html>Sign in</html>"), true) : /\/permissions\?/.test(q.url) ? (json({ permissions: [{ canDeployApp: "true", member: { userId: "me@x.test" } }] }), true) : false);
   const r = await access(conn(ws), { actions: ACTS, email: "me@x.test" });
   assert.equal(r.rows.find((x) => x.id === "team").kind, "unknown");
   assert.deepEqual([r.rights[0].mine.deploy, r.rights[0].mine["read logs"]], [true, null]);
@@ -330,4 +331,82 @@ test("plan and run from the command line", async () => {
   const { decision, key } = await hook(runCmd(code2), ws);
   assert.equal(decision, null);
   assert.match((await cli(["run", code2, key], ws)).out, /^DONE: Scale an environment/);
+});
+
+// ---- lists that come in pages (SPB-289) ----
+// `count` people, `size` to a page; the last one is me. `stuck`: a Mendix that gives its first page whatever is asked.
+const pagesOf = (count, size, { stuck = false, total = false, fail = null } = {}) => (q, r, json) => {
+  const u = new URL(q.url, "http://x"), from = stuck ? 0 : Number(u.searchParams.get("offset") ?? 0), kind = u.pathname.match(/\/(permissions|members)$/)?.[1];
+  if (!kind || q.method !== "GET") return false;
+  if (fail !== null && from >= fail) { json({}, 503); return true; }
+  const all = Array.from({ length: count }, (_, i) => (i === count - 1 ? "Me@x.test" : `p${i}@x.test`)).slice(from, from + size);
+  json(kind === "members" ? { items: all.map((userId) => ({ userId })), ...(total ? { page: { totalElements: count, offset: from } } : {}) }
+    : { technicalContact: "tc@x.test", permissions: all.map((userId) => ({ canDeployApp: "true", member: { userId } })), pagination: { offset: from, limit: size, size: all.length } });
+  return true;
+};
+const asked = (kind, env = "") => seen.filter((x) => x.url.includes(`${env}/${kind}?`)).length;
+
+test("access finds my own row on a later page", async () => {
+  reply = pagesOf(45, 20);
+  const r = await access(conn(workspace()), { actions: ACTS, email: "me@x.test" });
+  assert.equal(r.rights[0].mine.deploy, true); assert.equal(r.rights[0].more, undefined); assert.equal(asked("permissions", "e1"), 4);   // three pages, and one that is empty
+});
+
+test("a list that comes in pages is read whole, for permissions and for the team; one page can still be asked for", async () => {
+  const c = conn(workspace());
+  reply = pagesOf(250, 100, { total: true });
+  let j = await c.read("team"); assert.equal(j.items.length, 250); assert.equal(asked("members"), 3); assert.deepEqual(Object.keys(j), ["items"]);
+  j = await c.read("permissions", {}, "Production"); assert.equal(j.permissions.length, 250); assert.equal(j.technicalContact, "tc@x.test"); assert.equal(j.more, undefined);
+  seen = []; assert.equal((await c.read("permissions", { offset: "200" }, "Production")).permissions.length, 50); assert.equal(asked("permissions"), 1);
+});
+
+test("a list that isn't whole says so, and is never taken for one that is", async () => {
+  const ws = workspace(); reply = pagesOf(2500, 100);
+  let j = await conn(ws).read("permissions", {}, "Production"); assert.equal(j.permissions.length, P.MAX_ROWS); assert.match(j.more, /only the first 2000 were read, and there may be more/); assert.equal(asked("permissions"), 20);
+  const { out } = await cli(["access"], ws, ACTIONS); assert.match(out, /Production: unknown; the email this checkout commits with isn't in the list, but only the first 2000 were read/);
+  reply = pagesOf(300, 1); assert.equal((await conn(ws).read("permissions", {}, "Production")).permissions.length, P.MAX_PAGES);
+  reply = pagesOf(45, 20, { stuck: true }); j = await conn(ws).read("permissions", {}, "Production"); assert.equal(j.permissions.length, 20); assert.match(j.more, /only the first 20 were given/);
+  reply = pagesOf(1, 20, { stuck: true }); assert.equal((await conn(ws).read("permissions", {}, "Production")).more, undefined);
+  reply = pagesOf(250, 100, { fail: 200 }); await assert.rejects(conn(ws).read("team"), /503/);
+});
+
+// one answer per offset, for the team (`members`) or the permissions
+const given = (kind, f) => (q, r, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith(`/${kind}`)) return false; json(f(Number(u.searchParams.get("offset") ?? 0))); return true; };
+const member = (i) => ({ userId: `u${i}`, assignmentSource: "collaborator" }), run = (from, n) => Array.from({ length: n }, (_, i) => member(from + i));
+
+test("a list that changed or repeated while it was read is never taken for whole", async () => {
+  const c = conn(workspace()), team = async (f) => { reply = given("members", f); return c.read("team"); };
+  // 250 members; one of the first page leaves, so member 100 moves to the page that was read already
+  let j = await team((o) => (o === 0 ? { page: { totalElements: 250 }, items: run(0, 100) } : { page: { totalElements: 249 }, items: run(o + 1, 249 - o > 100 ? 100 : 249 - o) }));
+  assert.equal(j.items.length, 249); assert.ok(!j.items.some((x) => x.userId === "u100")); assert.match(j.more, /the list changed while it was read/);
+  for (const totalElements of [45, 40]) { j = await team(() => ({ page: { totalElements }, items: run(0, 20) })); assert.equal(j.items.length, 20); assert.match(j.more, /only the first 20 were given, and there may be more/, String(totalElements)); }
+  j = await team(() => ({ page: { totalElements: 20 }, items: run(0, 20) })); assert.equal(j.more, undefined);
+  j = await team((o) => (o ? { odd: 1 } : { page: { totalElements: 45 }, items: run(0, 20) })); assert.equal(j.items.length, 20); assert.match(j.more, /a later page wasn't a list/);
+  j = await team((o) => ({ page: { totalElements: 45 }, items: o ? [] : run(0, 20) })); assert.match(j.more, /only 20 of the 45/);
+  reply = given("permissions", () => ({ permissions: Array.from({ length: 20 }, (_, i) => ({ member: { userId: `p${i}@x.test` } })) }));   // no count of any kind
+  j = await c.read("permissions", {}, "Production"); assert.equal(j.permissions.length, 20); assert.match(j.more, /there may be more/);
+  reply = given("permissions", (o) => ({ permissions: [{ member: { userId: o ? "b@x.test" : "a@x.test" } }] }));   // past the end it gives the last page again
+  assert.match((await c.read("permissions", {}, "Production")).more, /there may be more/);
+});
+
+test("rows in a form that isn't known are left out and counted; the others stay", async () => {
+  const ws = workspace(), mine = { member: { userId: "me@x.test" }, canDeployApp: "true" };
+  reply = given("permissions", (o) => ({ permissions: o ? [] : [null, "x", { member: null }, { member: { userId: 7 } }, mine] }));
+  const j = await conn(ws).read("permissions", {}, "Production"); assert.equal(j.permissions.length, 3); assert.match(j.more, /2 of its rows had a form this suite doesn't know and were left out/);
+  assert.equal((await access(conn(ws), { actions: ACTS, email: "me@x.test" })).rights[0].mine.deploy, true);
+  reply = given("members", () => ({ page: { totalElements: 3 }, items: [null, { userId: 5 }, member(1)] })); const t = await conn(ws).read("team"); assert.equal(t.items.length, 2); assert.match(t.more, /^1 of its rows.*was left out$/);
+});
+
+test("pages that overlap are said; the same row twice on one page isn't an overlap", async () => {
+  const c = conn(workspace()), team = async (f) => { reply = given("members", f); return c.read("team"); };
+  let j = await team((o) => ({ page: { totalElements: 150 }, items: o ? run(70, 50) : run(0, 100) })); assert.equal(j.items.length, 120); assert.match(j.more, /^some rows came twice, so others may be missing$/);
+  j = await team((o) => ({ page: { totalElements: 150 }, items: o ? run(99, 50) : run(0, 100) })); assert.match(j.more, /came twice/);   // one joined and one left
+  j = await team((o) => ({ items: o === 0 ? run(0, 100) : o === 100 ? run(70, 50) : [] })); assert.match(j.more, /came twice/);   // no total
+  j = await team((o) => ({ page: { totalElements: 103 }, items: o ? run(100, 2) : [...run(0, 100), member(3)] })); assert.equal(j.items.length, 102); assert.equal(j.more, undefined);
+});
+
+test("the same page again is a whole list when it is shorter than the page Mendix says it gives, unless a total says otherwise", async () => {
+  const c = conn(workspace()), read = async (rows, more) => { reply = given("permissions", () => ({ permissions: Array.from({ length: rows }, (_, i) => ({ member: { userId: `p${i}@x.test` } })), ...more })); return (await c.read("permissions", {}, "Production")).more; };
+  assert.equal(await read(8, { pagination: { limit: 100, offset: 0, size: 8 } }), undefined);
+  assert.match(await read(20, { pagination: { limit: 20 } }), /may be more/); assert.match(await read(8, {}), /may be more/); assert.match(await read(8, { pagination: { limit: 100 }, page: { totalElements: 45 } }), /may be more/);
 });

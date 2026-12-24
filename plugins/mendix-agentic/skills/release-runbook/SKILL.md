@@ -35,7 +35,9 @@ piece of work that starts with the Project Manager.
   (written by the environments step of `mendix-starter:new-mendix-project` for an app the starter made). Without them,
   stop: run that step if the starter is installed, otherwise tell Josh the two files are missing
   and what they must hold (`docs/environments.md`: each Mendix Cloud environment and its app id;
-  the register: each environment's constants and scheduled events).
+  the register: each environment's constants and scheduled events). When the register is missing or can't be read,
+  `release` still gives the other facts, with a note that says which and an empty `facts.portal`: tell Josh, and don't write
+  the runbook from them, since its Portal steps would be missing.
 - Josh's saved token (`mendix-agentic:portal-access`). If the script prints `NO-TOKEN`, give Josh the
   line it prints and stop. Never look for a token on disk, never echo one.
 - Studio Pro open on the app, for the live reads in step 3.
