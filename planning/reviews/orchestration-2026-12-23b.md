@@ -201,3 +201,17 @@ Tickets to file: warn at session start or before the first read when the connect
 
 **Version rows review 1:** 0 high, 6 medium, 3 low; sent back. Every recorded result matches its row. To change: 11.17.1 `directCommit` to null until its rerun; `upgrade.mjs` calls six supported versions unproven; two launcher mutations no test notices; stale "11.12 and 11.15" wording. `together` is being extended to use the suite's launcher and try a taken port, for the live halves of SPB-260 and SPB-261.
 Mine after the merge: the repo's CLAUDE.md side-by-side list; full reruns with 0 not run on the final code (recipe step 6.4); 11.12.2's hands-off rerun decides whether its `handsOff` stays true. Unexplained fails to clear: 11.12.6 `clash/combine`, 11.17.0 `nanoflows/there`, 11.18.0 `nanoflows/back`.
+
+**Version rows round 2 reported** (af0c4b6c, 0454db76, 97eaba8e, f42e3475): all nine items fixed; second fresh review running on 6bec6250..f42e3475. 11.12.5, .7 and .8 screen runs filled in (`sideBySide` true, `directCommit` false); 11.12.3 and .4 still to come. The same agent is correcting the starter's old version wording in a separate commit (needs a starter patch release).
+- Not run live yet: the new `together` (second app through the suite's launcher, and the `taken` check). It may stop on Studio Pro's Sign In start window; that Studio Pro then has to be closed before `--restore`.
+- 11.17.1 `directCommit` stays null: a normal rerun commits through the window, so it can't prove it. Ticket: prove 11.17.1's direct commit with a suite copy that has the fact switched on.
+- Ticket: one 11.16.0 write took 12 s to reach the disk (timer started before the call), while `lib/mpr-settle.mjs` waits for 8 s of quiet.
+
+Changelog fragment, replacing the one above:
+> **What a project must do:** nothing. On 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until it is saved; the suite says so after each write and saves it.
+>
+> **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-259, SPB-260).** New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1, each by its own run. The suite knows how each one saves, checks errors, takes access rules and takes a new microflow. Two apps can now be open side by side on 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1. On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. Committing without a window stays on 11.17.0 and 11.18.0 only; hands-off runs and Marketplace updates aren't proven on the new versions, so they stay off there. `tested-limits.md` has the table by version.
+>
+> **Fixed:** the check before a Studio Pro upgrade called a supported version "not proven" when two apps side by side hadn't been shown on it.
+>
+> **Changed:** the skills' error-check instructions go by what the connection takes (`filters`, `documents` or a script), so they hold on every supported version.
