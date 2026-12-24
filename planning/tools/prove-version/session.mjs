@@ -15,16 +15,22 @@ export const TOOLS = path.join(import.meta.dirname, "..");
 export const SUITE = path.resolve(TOOLS, "../../plugins/mendix-agentic");
 export const AUTO = path.join(SUITE, "skills/autonomous/scripts"), AUTHOR = path.join(SUITE, "skills/studio-pro-authoring/scripts");
 export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
-const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+const same = (a, b) => samePath(a, b);
+export const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+
+// where a path really is, junctions and short names followed; one that isn't there, as given
+export const realPath = (p) => { try { return fs.realpathSync.native(path.resolve(p)); } catch { return path.resolve(p); } };
 
 // Why this app may not be tested, or null. home and the git answers are passed in by the test.
-export function refusal(version, entry, { home = homeDir(), remote, push, exists = fs.existsSync } = {}) {
+export function refusal(version, entry, { home = homeDir(), remote, push, exists = fs.existsSync, real = realPath } = {}) {
   if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) return `'${version}' isn't a Studio Pro version such as 11.12.6`;
   if (!entry) return `there is no test app for ${version}: node planning/tools/make-version-app.mjs ${version}`;
   if (entry.workspace) return `apps.json says throwaway-${version} is a project's checkout (it names a workspace); only a test app is proven on`;
   const dir = path.join(home, "Mendix", `throwaway-${version}`);
   if (!same(path.dirname(entry.mpr), dir)) return `throwaway-${version} points at ${path.dirname(entry.mpr)}, not ${dir}; only the version's own test app is proven on`;
   if (!exists(entry.mpr)) return `${entry.mpr} isn't there: node planning/tools/make-version-app.mjs ${version}`;
+  // by where it really is too: a junction under that name would lead to a project's own files
+  for (const p of [dir, entry.mpr, `${dir}-remote.git`]) { const at = path.join(real(home), "Mendix", path.relative(path.join(home, "Mendix"), p)); if (!same(real(p), at)) return `${p} is a link to ${real(p)}, not the version's own test app`; }
   if (entry.version !== version || !path.normalize(entry.studioPro ?? "").includes(`${path.sep}${version}${path.sep}`)) return `apps.json opens throwaway-${version} in Studio Pro ${entry.version ?? "(no version)"} (${entry.studioPro ?? "no studioPro"}), so its results wouldn't be ${version}'s`;
   // where it sends can be set apart from where it fetches
   for (const r of [remote ?? gitOut(dir, ["remote", "get-url", "--all", "origin"]), push ?? remote ?? gitOut(dir, ["remote", "get-url", "--push", "--all", "origin"])])
@@ -32,6 +38,48 @@ export function refusal(version, entry, { home = homeDir(), remote, push, exists
   return null;
 }
 const gitOut = (dir, args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true, timeout: 120000, stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+// The Studio Pro a lock file names, or null: a process with that number that is no Studio Pro, or started after the lock was
+// written, only has the number (they are used again, and all of them after a restart). look: name and start of a process, for the test
+export const lookAt = (pid) => { const r = spawnSync("powershell", ["-NoProfile", "-Command", `$p = Get-CimInstance Win32_Process -Filter "ProcessId=${pid}"; if ($p) { "$($p.Name) $(([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds())" }`], { encoding: "utf8", windowsHide: true, timeout: 60000 }); if (r.status !== 0) throw new Error(`process ${pid} couldn't be looked at: ${(r.stderr || r.error?.message || "").slice(0, 200)}`); const [name, at] = r.stdout.trim().split(" "); return name ? { name, at: Number(at) } : null; };
+const held = new Map();   // asked often, and the answer stays true for as long as the process does
+export function heldBy(lock, look = lookAt) {
+  let pid, wrote; try { pid = JSON.parse(fs.readFileSync(lock, "utf8")).ProcessId; wrote = fs.statSync(lock).mtimeMs; } catch { return null; }
+  if (!Number.isInteger(pid) || pid <= 0) return null; try { process.kill(pid, 0); } catch (e) { if (e.code !== "EPERM") return null; }
+  const k = `${lock} ${pid} ${wrote}`; if (held.get(k) > Date.now() - 60000) return pid;
+  const p = look(pid); if (!p || !/^studiopro\.exe$/i.test(p.name) || p.at > wrote + 2000) return null; held.set(k, Date.now()); return pid;
+}
+
+// ---- what a git that was ended half way leaves ----
+// The lock files git makes, in a repository's own folder: while one is there git refuses that repository.
+const LOCKS = ["index.lock", "HEAD.lock", "config.lock", "packed-refs.lock", "shallow.lock", "objects/maintenance.lock"];
+export function gitLocks(gitDir) {
+  const refs = (d) => (fs.existsSync(path.join(gitDir, d)) ? fs.readdirSync(path.join(gitDir, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? refs(`${d}/${e.name}`) : e.isFile() && e.name.endsWith(".lock") ? [`${d}/${e.name}`] : [])) : []);
+  return [...LOCKS.filter((f) => fs.existsSync(path.join(gitDir, f))), ...refs("refs")];
+}
+const gits = () => { const r = spawnSync("powershell", ["-NoProfile", "-Command", `ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter "Name like 'git%.exe'" | Where-Object { $_.CreationDate } | ForEach-Object { @{ pid = $_.ProcessId; name = $_.Name; cmd = "$($_.CommandLine)"; at = ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() } })`], { encoding: "utf8", windowsHide: true, timeout: 60000 }); if (r.status !== 0) throw new Error(`git's processes couldn't be listed: ${(r.stderr || r.error?.message || "").slice(0, 200)}`); return JSON.parse(r.stdout); };
+// The git processes that can hold this lock: there when it was last written, and not on a command line for another folder.
+// (Its creation date alone won't do: Windows gives a file made again under its old name the old date.)
+export const holders = (list, dir, wrote) => list.filter((p) => /^git(-remote-\w+)?\.exe$/i.test(p.name) && p.at <= wrote + 2000 && !/\bfsmonitor--daemon\b/.test(p.cmd) && !((at) => at && path.isAbsolute(at) && !samePath(realPath(at), realPath(dir)))(((m) => m && (m[1] ?? m[2]))(p.cmd.match(/\s-C\s+(?:"([^"]+)"|(\S+))/))));
+// Moves those of the version's own test app and its own bare remote aside, once nothing can hold them; says which. Any other
+// folder is refused by where it really is, as refusal() does.
+export async function clearGitLocks(app, to, { home = homeDir(), list = gits, seconds = 60 } = {}) {
+  if (!/^throwaway-\d+\.\d+\.\d+$/.test(app)) throw new Error(`git's lock files are only moved in a version's own test app, not ${app}`);
+  const moved = [];
+  for (const [dir, git] of [[app, path.join(app, ".git")], [`${app}-remote.git`, `${app}-remote.git`]].map((x) => x.map((p) => path.join(home, "Mendix", p)))) {
+    const at = (p) => path.join(realPath(home), "Mendix", path.relative(path.join(home, "Mendix"), p)); if (!same(realPath(git), at(git))) throw new Error(`${git} is really ${realPath(git)}, not the version's own test app, so nothing in it is touched`);
+    for (const f of gitLocks(git)) {
+      const from = path.join(git, f);
+      for (let i = 0, left; ; i++) {
+        let wrote; try { const x = fs.statSync(from); wrote = Math.max(x.ctimeMs, x.mtimeMs, x.birthtimeMs); } catch { break; }   // gone by itself: git was still going
+        left = holders(list(), dir, wrote);
+        if (!left.length) { const put = path.join(to, `${path.basename(dir)}-${f.replaceAll("/", "-")}-${Date.now()}`); fs.mkdirSync(to, { recursive: true }); try { fs.renameSync(from, put); moved.push(from); } catch (e) { if (e.code !== "ENOENT") throw e; } break; }
+        if (i >= seconds) throw new Error(`${from} may be in use by ${left.map((p) => `${p.name} ${p.pid}`).join(", ")}, so it was left; once that has ended, run again with --restore`); await wait(1);
+      }
+    }
+  }
+  return moved;
+}
 
 export class Session {
   constructor(version, { log = console.log, broken = null } = {}) {
@@ -65,9 +113,10 @@ export class Session {
   // New ones are taken away; ones that were there are Studio Pro's to rewrite, and their contents aren't compared.
   ignored() { return this.git("ls-files", "-o", "-i", "--exclude-standard", "--directory", "-z").split("\0").filter((p) => p && !p.endsWith(".lock")); }
   // the checkout, its branches and notes, and its remote, back to the baseline; says what it did, throws if it isn't so
-  restore(base) {
+  async restore(base) {
     if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
     this.dropSecond();
+    const locks = await clearGitLocks(this.app, path.join(this.ws, "git-locks")); if (locks.length) this.log(`moved out of the way, left by a git that was ended half way: ${locks.join(", ")}`);
     if (base.data !== undefined) {
       if (base.data && !fs.existsSync(path.join(this.ws, "data-kept"))) throw new Error(`the copy of the app's database (${path.join(this.ws, "data-kept")}) is gone, so ${this.data} is left as it is`);
       fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); if (base.data) fs.cpSync(path.join(this.ws, "data-kept"), this.data, { recursive: true });
@@ -76,7 +125,11 @@ export class Session {
     this.git("reset", "--hard", "-q"); this.git("clean", "-fdq"); this.git("checkout", "-q", "-B", base.branch, base.head); this.git("reset", "--hard", "-q", base.head); this.git("clean", "-fdq");
     for (const [dir, want] of [[this.dir, base.refs], [this.remote, base.remote]]) {
       const now = this.refs(dir);
-      for (const r of Object.keys(now)) if (!want[r]) gitOut(dir, ["update-ref", "-d", r]);
+      for (const r of Object.keys(now)) if (!want[r]) {
+        gitOut(dir, ["update-ref", "-d", r]);
+        // a branch that was pushed also left what it follows in the repository's settings
+        if (r.startsWith("refs/heads/")) spawnSync("git", ["-C", dir, "config", "--remove-section", `branch.${r.slice(11)}`], { windowsHide: true });
+      }
       for (const [r, h] of Object.entries(want)) if (now[r] !== h) gitOut(dir, ["update-ref", r, h]);
     }
     this.git("fetch", "-q", "--prune", "origin");
@@ -124,7 +177,7 @@ function Get-DialogsShipped($p) {`));
     c.unref(); fs.closeSync(fd);
     return () => { fs.writeFileSync(stop, ""); return (fs.readFileSync(out, "utf8").match(/declined a Sign In box/g) ?? []).length; };
   }
-  isOpen() { const l = `${this.mpr}.lock`; if (!fs.existsSync(l)) return false; try { process.kill(JSON.parse(fs.readFileSync(l, "utf8")).ProcessId, 0); return true; } catch (e) { return e.code === "EPERM"; } }
+  isOpen() { return heldBy(`${this.mpr}.lock`) !== null; }
   async open() {
     const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
@@ -163,6 +216,8 @@ function Get-DialogsShipped($p) {`));
     this.names = this.tools.map((t) => t.name); this.kind = this.names.includes("lisp_run_script") ? "script" : "documents";
   }
   close(app = this.app, extra = []) { // also asked when no lock is there: one still opening has none yet
+    // left by a crash or a restart: its number may be another program's by now, another Studio Pro's even
+    const lock = `${app === this.app ? this.mpr : this.second.mpr}.lock`; if (fs.existsSync(lock) && heldBy(lock) === null) fs.rmSync(lock, { force: true });
     const go = () => this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", app, ...extra], 300);
     let r = go(); if (app === this.app) this.rpc = this.model = null;
     // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered

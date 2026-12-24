@@ -1,0 +1,239 @@
+{
+ "version": "11.17.0",
+ "app": "throwaway-11.17.0",
+ "ticket": "PROOF-11170-1224161600",
+ "commit": "f266cc03",
+ "started": "2026-12-24T16:16:00.951Z",
+ "limit": 35,
+ "table": true,
+ "kept": true,
+ "result": "pass",
+ "stopped": null,
+ "earlier": [
+  {
+   "started": "2026-12-24T07:56:10.295Z",
+   "ticket": "PROOF-11170-1224075609",
+   "commit": "b70f3553",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": 14.6,
+   "cost": "$3.46"
+  },
+  {
+   "started": "2026-12-24T14:53:33.000Z",
+   "ticket": "PROOF-11170-1224145333",
+   "commit": "aed0ae06",
+   "result": "fail",
+   "reason": "the session parked it at its code review: the commit would have held the 50 files Studio Pro had rewritten, and the ticket says nothing else may change",
+   "minutes": 8.6,
+   "cost": "$3.12"
+  },
+  {
+   "started": "2026-12-24T15:02:09.000Z",
+   "ticket": "PROOF-11170-1224150209",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": null,
+   "cost": "$3.41"
+  },
+  {
+   "started": "2026-12-24T15:14:23.000Z",
+   "ticket": "PROOF-11170-1224151423",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": null,
+   "cost": "$3.56"
+  },
+  {
+   "started": "2026-12-24T15:35:26.000Z",
+   "ticket": "PROOF-11170-1224153526",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": null,
+   "cost": "$3.60"
+  },
+  {
+   "started": "2026-12-24T15:46:15.448Z",
+   "ticket": "PROOF-11170-1224154615",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again. Its costs were corrected too: phase C's had counted phase A's in.",
+   "minutes": 8,
+   "cost": "$2.61"
+  }
+ ],
+ "regenerated": {
+  "count": 50,
+  "first": [
+   "javascriptsource/datawidgets/actions/Reset_All_Filters.js",
+   "javascriptsource/datawidgets/actions/Reset_Filter.js",
+   "javascriptsource/datawidgets/actions/Set_Filter.js",
+   "javascriptsource/nanoflowcommons/actions/Base64Decode.js",
+   "javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js"
+  ],
+  "commit": "e239720e47"
+ },
+ "approved": "2026-12-24T16:22:24.296Z",
+ "sessions": [
+  {
+   "log": "PROOF-11170-1224161600-20261224-102102.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": "success",
+   "turns": 28,
+   "costUsd": 1.020886,
+   "seconds": 68
+  },
+  {
+   "log": "PROOF-11170-1224161600-20261224-102225.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": "success",
+   "turns": 56,
+   "costUsd": 1.6373365000000004,
+   "seconds": 370
+  }
+ ],
+ "checks": {
+  "suite": {
+   "what": "Every session used the suite from this checkout, and no other copy",
+   "result": "pass",
+   "said": "2 sessions, C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a732a0079f4008418\\plugins\\mendix-agentic, claude-opus-5-6",
+   "seconds": 0
+  },
+  "approved": {
+   "what": "The plan was approved on the suite's review page, and the approval says a test pressed it",
+   "result": "pass",
+   "said": "- **plan** approved 2026-12-24T16:22:21.258Z on the review page · sha256 `6eee0be7e2491898` · browser: prove-hands-off.mjs test run, pressed by the command, no person looked",
+   "seconds": 0
+  },
+  "itself": {
+   "what": "The run went to its end by itself, in time",
+   "result": "pass",
+   "said": "done: ticket/PROOF-11170-1224161600 pushed at 95e12e33f6; summary http://127.0.0.1:8933/PROOF-11170-1224161600/summary.html",
+   "seconds": 0
+  },
+  "branch": {
+   "what": "The ticket's branch is on the app's own remote, with work on it",
+   "result": "pass",
+   "said": "95e12e3 PROOF-11170-1224161600: Triple a number",
+   "seconds": 0.5
+  },
+  "base": {
+   "what": "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
+   "result": "pass",
+   "said": "main is at e239720e47",
+   "seconds": 0.3
+  },
+  "documents": {
+   "what": "It holds the flow and its test, and changes nothing else in the model",
+   "result": "pass",
+   "said": "added MyFirstModule.SUB_Number_Triple, MyFirstModule.UT_SUB_Number_Triple_Triples; nothing changed or gone",
+   "seconds": 16.2
+  },
+  "files": {
+   "what": "What it pushed changes the ticket's own files and no other, of any kind",
+   "result": "pass",
+   "said": "3 files, all the ticket's: Throwaway.mpr, mprcontents/0a/56/0a56916d-001c-4416-8a69-b639dda4f774.mxunit, mprcontents/b1/1f/b11f04ba-ea09-4fc4-b604-7476d77e83b7.mxunit",
+   "seconds": 0.3
+  },
+  "clean": {
+   "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
+   "result": "pass",
+   "said": "The app contains: 0 errors.",
+   "seconds": 24.3
+  },
+  "tested": {
+   "what": "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
+   "result": "pass",
+   "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed (the test script's run at 2026-12-24T16:24:15.524Z); then 11 tests, 0 failures, at 2026-12-24T16:26:26.136Z; 10 before the ticket",
+   "seconds": 0
+  }
+ },
+ "minutes": 13.8,
+ "finished": "2026-12-24T16:29:49.132Z",
+ "restored": "checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite"
+}
