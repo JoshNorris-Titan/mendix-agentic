@@ -169,3 +169,8 @@ The trial hooks in this worktree's settings.local.json stay until the restore tr
 - Workflow app: `C:\Users\josh52\code\workflow-stray-input`, branch stray-input-guard, local only. A review found a double click still got through; fixes under way. Never deploy it from here: it ends the sessions on the machine. Josh ships it by saying "commit" there.
 - A reviewer's probe ran `git fetch` against Mendix's real git server with a made-up app id; sign-in windows opened and it stopped them; nothing pushed.
 - Still only Josh: restore, the deletes, the access change.
+**RELEASED (evening): mendix-agentic 3.5.0 and mendix-starter 3.1.1, commit c8a6225e** (main, release, both tags checked). Full run on e436f19c: 1,703 tests, 1,695 pass, 7 skipped, 1 failed: side-by-side.test.mjs still expected the order SPB-256 had changed on purpose; test corrected, passes. The last review round's commit (3315a127) was checked by 36 everyday commands of the main session and by the tests, not by another reviewer. A real throwaway session showed the shipped guard refusing a git restore.
+SPB-281 to 284 and 288 to 291 done. New: SPB-295 (typed yes live, with Josh), SPB-296 (Monitor tool).
+Backups branch: 3.5.0 merged in, now 3.6.0 (not released), 418 affected tests pass. The starter's page names cloud-backups there; the starter needs its own version and changelog line at that release.
+Workflow app: stray-input-guard, 5 commits, last 3d6001f, 964 tests pass, two reviews; not pushed or deployed.
+Restore trial: backup "Trial 3 for SPB-267" 6a493dad-c4d2-4e89-a36d-0c56403ff703 of Titan Time Development, build 2.6.77.d32e3567. Restore planned; waits for Josh's words. Afterwards three trial backups to delete, a yes each, and the automatic ones made before a restore.
