@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
+import { EXPLAINED, explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
 import { refusal, Session } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 import { writes } from "./prove-version/parts/everyday.mjs";
@@ -57,13 +57,15 @@ test("the parts that take the mouse come last, and no id is used twice", () => {
   const screen = PARTS.map((p) => !!p.screen); assert.deepEqual(screen, [...screen].sort((a, b) => a - b));
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
 });
-test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async () => {
+test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async (t) => {
+  EXPLAINED["11.12.6"] = { "clash/combine": { match: /rebase didn't finish/, why: "git store" } }; t.after(() => delete EXPLAINED["11.12.6"]);   // the test's own entry: the real ones come and go
   const said = "Studio Pro: the rebase didn't finish in time. Your changes ARE committed locally";
   const comb = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error(said); }) }, {});
   const known = run(comb, "11.12.6"); assert.match(explain(known)[0].why, /git store/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
   assert.deepEqual(explain(run(comb, "11.17.0")), [{ what: "clash/combine", why: null }]); assert.match(report(run(comb, "11.17.0")), /not explained yet/);
 });
-test("a fail for another reason than the explained one isn't explained", async () => {
+test("a fail for another reason than the explained one isn't explained", async (t) => {
+  EXPLAINED["11.12.6"] = { "clash/combine": { match: /rebase didn't finish/, why: "git store" } }; t.after(() => delete EXPLAINED["11.12.6"]);
   const p = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
   assert.equal(explain(run(p, "11.12.6"))[0].why, null);
 });
