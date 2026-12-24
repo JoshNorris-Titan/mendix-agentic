@@ -178,7 +178,7 @@ test("error gate: the block gives the error-check call in the project's version'
     r = block("11.15.0");
     assert.ok(r.includes('ped_check_errors {"filters":{"documentNamePrefix":"Main"}}, then {"filters":{"documentNamePrefix":"Main.ACT_Save"}}'), r);
     assert.doesNotMatch(r, /"documents"/);
-    for (const v of [null, "11.16.0", "12.0.0"]) {
+    for (const v of [null, "11.16.99", "12.0.0"]) {
       r = block(v);
       assert.match(r, /read ped_check_errors's input schema/, String(v));
       assert.ok(r.includes(docs) && r.includes("documentNamePrefix"), r);
@@ -801,7 +801,7 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
 test("which Studio Pro versions save a write by themselves", async () => {
   const { writesSaveThemselves } = await import("../hooks/lib.mjs");
   // true only where tested-limits.md says so (lib/studio-pro-versions.mjs); untested versions keep the save note (null).
-  const cases = { "11.12.2": false, "11.12.5": null, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": null, "11.16.0": null, "11.17.0": true, "11.18.0": true, "11.18.1": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
+  const cases = { "11.12.2": false, "11.12.4": false, "11.12.5": true, "11.12.6": true, "11.12.7": true, "11.12.99": null, "11.13.0": false, "11.14.0": false, "11.14.99": null, "11.15.0": true, "11.15.99": null, "11.16.0": true, "11.17.0": true, "11.17.1": true, "11.18.0": true, "11.18.99": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
   for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
   assert.equal(writesSaveThemselves(null), null);
   assert.equal(writesSaveThemselves(undefined), null);

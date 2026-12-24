@@ -19,12 +19,26 @@ import { canUpdate } from "../skills/marketplace-update/scripts/core.mjs";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const answers = (v) => [connectionKind(v), errorCheckShape(v), writesSaveThemselves(v), !!unsavedEditsNote(v), sideBySide(v), versionCaps(v).level, provenVersion(v), fact(v, "handsOff") === true, canUpdate(v)];
 
-test("the proven versions answer as in 3.1.0, 11.18.0 as SPB-258 found it, a build number or not", () => {
+test("the versions proven first answer as in 3.1.0, the others as their own runs found them, a build number or not", () => {
   const was = {
     "11.12.2": ["documents", "documents", false, true, false, "retire", false, true, false],
+    // 11.12.3 to 11.12.9 (SPB-257): saving by itself began in 11.12.5, changing a rule in place in 11.12.4; side by side
+    // is on only where a run has shown it
+    "11.12.3": ["documents", "documents", false, true, false, "retire", false, false, false],
+    "11.12.4": ["documents", "documents", false, true, false, "full", false, false, false],
+    "11.12.5": ["documents", "documents", true, false, false, "full", false, false, false],
     "11.12.6": ["documents", "documents", true, false, true, "full", false, true, false],
+    "11.12.7": ["documents", "documents", true, false, false, "full", false, false, false],
+    "11.12.8": ["documents", "documents", true, false, false, "full", false, false, false],
+    "11.12.9": ["documents", "documents", true, false, true, "full", false, false, false],
+    // SPB-260: both behind 11.12.6 in saving, 11.13.0 in access rules too
+    "11.13.0": ["documents", "documents", false, true, true, "retire", false, false, false],
+    "11.14.0": ["documents", "documents", false, true, true, "full", false, false, false],
     "11.15.0": ["documents", "filters", true, false, true, "full", false, false, false],
+    "11.16.0": ["documents", "filters", true, false, true, "full", false, false, false],
+    "11.16.1": ["documents", "filters", true, false, true, "full", false, false, false],
     "11.17.0": ["script", "script", true, false, true, "script", true, true, true],
+    "11.17.1": ["script", "script", true, false, true, "script", true, false, false],
     "11.18.0": ["script", "script", true, false, true, "script", true, false, false],
   };
   assert.deepEqual(Object.keys(VERSIONS), Object.keys(was));
@@ -32,12 +46,23 @@ test("the proven versions answer as in 3.1.0, 11.18.0 as SPB-258 found it, a bui
 });
 
 test("a version with no row is unknown and careful everywhere, next to a proven one or newer than all", () => {
-  for (const v of ["11.12.5", "11.12.7", "11.13.0", "11.14.0", "11.15.1", "11.16.1", "11.17.1", "11.18.1", "12.0.0", "10.24.0"]) {
+  for (const v of ["11.12.1", "11.12.99", "11.13.99", "11.14.99", "11.15.99", "11.16.99", "11.17.99", "11.18.99", "12.0.0", "10.24.0"]) {
     assert.equal(factsFor(v), null, v);
     assert.deepEqual(answers(v), [null, null, null, true, false, "untested", false, false, false], v);
     assert.match(unprovenNote(v), new RegExp(`Studio Pro ${v.replaceAll(".", "\\.")} isn't one`), v);
   }
   for (const v of ["", null, undefined, "11.12", "x", "Mendix 11.12.6", "constructor"]) assert.equal(factsFor(v), null, String(v));
+});
+
+// the forms mf-build sends, and whether a retrieve takes a range (SPB-257, SPB-259, SPB-260)
+test("each version's microflow form is its own run's answer", () => {
+  const form = Object.fromEntries(Object.entries(VERSIONS).map(([v, r]) => [v, [r.returnType, r.position, r.retrieveRange]]));
+  const object = ["object", "relativeMiddlePoint"], string = ["string", "xy"], script = [null, null];
+  assert.deepEqual(form, {
+    "11.12.2": [...object, false], "11.12.3": [...object, false], "11.12.4": [...object, true], "11.12.5": [...object, true], "11.12.6": [...object, true],
+    "11.12.7": [...object, true], "11.12.8": [...object, true], "11.12.9": [...object, true], "11.13.0": [...string, false], "11.14.0": [...string, true],
+    "11.15.0": [...string, true], "11.16.0": [...string, true], "11.16.1": [...string, true], "11.17.0": [...script, true], "11.17.1": [...script, true], "11.18.0": [...script, true],
+  });
 });
 
 test("every row has every fact and its evidence; a misspelt fact throws", () => {
@@ -50,7 +75,7 @@ test("every row has every fact and its evidence; a misspelt fact throws", () => 
   assert.throws(() => fact("11.19.0", "sidebyside"), /no such Studio Pro fact/);
   assert.equal(release("11.12.6.12345"), "11.12.6");
   assert.equal(release("11.12.60"), "11.12.60");
-  assert.equal(listed(versionsWith("sideBySide")), "11.12.6, 11.15.0, 11.17.0 and 11.18.0");
+  assert.equal(listed(versionsWith("sideBySide")), "11.12.6, 11.12.9, 11.13.0, 11.14.0, 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and 11.18.0");
 });
 
 test("session start says it once for a version with no row, and nothing for a proven one", () => {
@@ -61,7 +86,7 @@ test("session start says it once for a version with no row, and nothing for a pr
       fs.writeFileSync(path.join(dir, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", studioProVersion }));
       return spawnSync(process.execPath, [path.join(PLUGIN, "hooks", "session-start.mjs")], { input: JSON.stringify({ source: "startup", cwd: dir }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: dir } }).stdout;
     };
-    assert.equal(start("11.18.1").match(/isn't one the suite has been proven on/g)?.length, 1);
+    assert.equal(start("11.18.99").match(/isn't one the suite has been proven on/g)?.length, 1);
     assert.doesNotMatch(start("11.12.6"), /isn't one the suite has been proven on/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

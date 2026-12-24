@@ -27,7 +27,7 @@
 // association name (or the short name). No match or more than one exits 1 listing the candidates with their XPath.
 // plan saves every rule with every member (the snapshot, default .claude/state/access-rules-<Entity>-<time>.json)
 // and prints one call per operation. On 11.12.2 remove rule, set default rights and set member rights are Studio Pro
-// steps for Josh; on any version other than 11.12.2, 11.12.6 and 11.15.0 every change is (SPB-015).
+// steps for Josh; on a version with no row in lib/studio-pro-versions.mjs every change is (SPB-015).
 // Member remove + add is never offered (11.12.2 half-applies it: a duplicate member).
 // check re-reads live: CHANGED for each intended difference, UNEXPECTED for any other, NOT LANDED for an intended
 // one that is missing, MOVED (information) when rule order changed; then the error check, which must be clean. Rules are keyed by roles + XPath, so a re-added rule still compares. Absent rights read None.
@@ -203,7 +203,7 @@ try { res = checkRules(snap.rules, intent, live.rules); } catch (e) { stop(2, `C
 console.log(`== ${snap.module}.${snap.entity}: snapshot ${snap.takenAt} (${snap.rules.length} rules) vs live (${live.rules.length} rules), intent ${intent.type}${intent.ruleKey ? ` on ${intent.ruleKey}` : ""}`);
 // rules are keyed by roles + XPath, so on a retire the corrected copy carries the old rule's key and the retired
 // original shows up as the "added" [false()] rule
-if (intent.type === "retire") console.log("NOTE: retire (11.12.2): the rule listed with XPath [false()] is the retired original; the rule under the original roles + XPath is the new copy");
+if (intent.type === "retire") console.log("NOTE: retire: the rule listed with XPath [false()] is the retired original; the rule under the original roles + XPath is the new copy");
 for (const d of res.changed) console.log(`CHANGED     ${d.text}`);
 // a first rule: did Studio Pro add members the plan didn't send, or does the count differ from the entity's own?
 if (intent.type === "new-rule" && !snap.rules.length) {

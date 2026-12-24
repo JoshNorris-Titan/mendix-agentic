@@ -61,14 +61,16 @@ function run(ws, port, ...args) {
   });
 }
 
-test("errorCheckShape: filters on 11.15.0, documents on 11.12.2 and 11.12.6, unknown (null) for every untested version", () => {
+test("errorCheckShape: filters on 11.15.0 to 11.16.1, documents on 11.12.2 to 11.14.0, unknown (null) for every untested version", () => {
   assert.equal(errorCheckShape("11.15.0"), "filters");
-  assert.equal(errorCheckShape("11.15.3"), null);
-  assert.equal(errorCheckShape("11.16.1"), null);
+  assert.equal(errorCheckShape("11.16.1"), "filters");
+  assert.equal(errorCheckShape("11.15.99"), null);
+  assert.equal(errorCheckShape("11.16.99"), null);
   assert.equal(errorCheckShape("12.0.0"), null);
   assert.equal(errorCheckShape("11.12.2"), "documents");
   assert.equal(errorCheckShape("11.12.6"), "documents");
-  assert.equal(errorCheckShape("11.13.0"), null);
+  assert.equal(errorCheckShape("11.13.0"), "documents");
+  assert.equal(errorCheckShape("11.13.99"), null);
   assert.equal(errorCheckShape(null), null);
   const c = errorCheckCalls([{ name: "Main.ACT_Save", type: "Microflows$Microflow" }, { name: "Main", type: "Projects$Module" }, { name: "Main", type: "DomainModels$DomainModel" }]);
   assert.deepEqual(JSON.parse(c.documents), { documents: [{ documentType: "Microflows$Microflow", documentName: "Main.ACT_Save" }, { documentType: "DomainModels$DomainModel", documentName: "Main" }] });
@@ -118,10 +120,10 @@ test("check-all with no version set switches to documents when filters are refus
   } finally { server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
-// An untested version (11.16) gets no assumed shape: the same fallback as no version.
-test("check-all on an untested version (11.16) tries filters and falls back to documents", async () => {
+// An untested version (11.16.99, made up) gets no assumed shape: the same fallback as no version.
+test("check-all on an untested version tries filters and falls back to documents", async () => {
   const { server, calls } = await studioPro("11.12", ["Main"]);
-  const ws = workspace({ studioProVersion: "11.16.0" });
+  const ws = workspace({ studioProVersion: "11.16.99" });
   try {
     const r = await run(ws, server.address().port, "--docs", "Main");
     assert.equal(r.status, 0, r.out);

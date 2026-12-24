@@ -21,12 +21,14 @@ const load = (f) => import(pathToFileURL(f).href);
 const win = process.platform === "win32";
 const read = (f) => fs.readFileSync(f, "utf8");
 
-test("side by side is proven on 11.12.6, 11.15.0, 11.17.0 and 11.18.0 only; every other version keeps the refusal", async () => {
+test("side by side is on only where two Studio Pros of the version were shown open together; every other version keeps the refusal", async () => {
   const { SIDE_BY_SIDE_VERSIONS, sideBySide, launchSettings } = await load(path.join(OSP, "launch.mjs"));
-  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch); 11.18.0: SPB-258
-  assert.deepEqual(SIDE_BY_SIDE_VERSIONS, ["11.12.6", "11.15.0", "11.17.0", "11.18.0"]);
-  for (const v of ["11.12.6", "11.15.0", "11.17.0", "11.18.0"]) assert.equal(sideBySide(v), true, v);
-  for (const v of ["11.12.2", "11.12", "11.12.7", "11.15", "11.15.1", "11.17", "11.17.1", "11.18.1", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
+  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch); 11.18.0: SPB-258;
+  // 11.12.9: SPB-257; 11.13.0 and 11.14.0: SPB-260; 11.16.0, 11.16.1 and 11.17.1: SPB-259
+  const proven = ["11.12.6", "11.12.9", "11.13.0", "11.14.0", "11.15.0", "11.16.0", "11.16.1", "11.17.0", "11.17.1", "11.18.0"];
+  assert.deepEqual(SIDE_BY_SIDE_VERSIONS, proven);
+  for (const v of proven) assert.equal(sideBySide(v), true, v);
+  for (const v of ["11.12.2", "11.12.7", "11.12.99", "11.12", "11.15", "11.15.99", "11.17", "11.17.99", "11.18.99", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
   const project = (v) => ({ studioProVersion: v, mcpPort: 7801, mprPath: "C:/x/App.mpr", checkoutDir: "C:/x", workspace: "C:/w" });
   assert.equal(launchSettings(project("11.17.0")).settings.sideBySide, true);
   assert.equal(launchSettings(project("11.15.0")).settings.sideBySide, true);

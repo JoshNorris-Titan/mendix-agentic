@@ -69,9 +69,11 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // (an entry holds only for what it was written about: a fail whose words, or a fact whose value, match)
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
+const BOX_1116 = "the commit landed only because this run declined the version-control Sign In boxes, as on 11.15.0. A project's session doesn't answer them, so the table stays false (SPB-259)";
 export const EXPLAINED = {
   "11.12.2": { sideBySide: { value: true, why: "the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers" } },
   "11.15.0": { directCommit: { value: true, why: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" } },
+  "11.16.0": { directCommit: { value: true, why: BOX_1116 } }, "11.16.1": { directCommit: { value: true, why: BOX_1116 } },
 };
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));

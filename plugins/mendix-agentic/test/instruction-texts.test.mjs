@@ -61,9 +61,9 @@ test("error-check instructions give both argument shapes, each right for its ver
   }
   assert.equal(cell("The whole app", 2), "`{}` (no filter)");
   assert.doesNotMatch(cell("The whole app", 3), /`\{\}`/);
-  assert.match(t, /Only 11\.12\.2, 11\.12\.6 and 11\.15\.0 are proven with it; 11\.17\.0 has no\s+`ped_check_errors`, nor has 11\.18\.0[\s\S]{0,160}On any other version, or with\s+none set, read the tool's own input schema/);
+  assert.match(t, /Proven with `filters` on 11\.15\.0 to 11\.16\.1 and with `documents` on 11\.12\.2 to 11\.14\.0; 11\.17\.0 to\s+11\.18\.0 have no `ped_check_errors`[\s\S]{0,160}On any other version, or with\s+none set, read the tool's own input schema/);
   // the gate's message comes from errorCheckCalls in hooks/lib.mjs, which only names a shape for a tested version
-  assert.deepEqual([versionsWith("errorCheck", "filters"), versionsWith("errorCheck", "documents"), versionsWith("errorCheck", "script")], [["11.15.0"], ["11.12.2", "11.12.6"], ["11.17.0", "11.18.0"]]);
+  assert.deepEqual([versionsWith("errorCheck", "filters"), versionsWith("errorCheck", "documents"), versionsWith("errorCheck", "script")], [["11.15.0", "11.16.0", "11.16.1"], ["11.12.2", "11.12.3", "11.12.4", "11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.13.0", "11.14.0"], ["11.17.0", "11.17.1", "11.18.0"]]);
   assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /The whole-app check on 11\.12\.x/);
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
 });

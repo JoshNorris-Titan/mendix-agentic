@@ -10,5 +10,5 @@ test("a handler that changes the app counts as a change, and so does one nobody 
 });
 test("11.15.0 and 11.17.0 keep what they were proven with; a version nobody proved, or none, doesn't", () => {
   for (const v of ["11.15.0", "11.17.0", "11.17.0.108989"]) { assert.equal(handlerWrites("batch_translate", v), false, v); assert.equal(handlerWrites("install_marketplace_module", v), true, v); }
-  for (const v of ["11.17.1", "12.0.0", "", null, undefined]) assert.equal(handlerWrites("batch_translate", v), true, String(v));
+  for (const v of ["11.17.1", "11.17.99", "12.0.0", "", null, undefined]) assert.equal(handlerWrites("batch_translate", v), true, String(v));
 });

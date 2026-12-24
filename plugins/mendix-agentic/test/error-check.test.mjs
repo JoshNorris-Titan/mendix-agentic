@@ -207,7 +207,7 @@ test("11.12.2: a write can wait for a save, so it says to save first; never clea
   } finally { sp.close(); w.done(); }
 });
 test("a version with no row of its own: a greyed-out Save All after the last write will do there too", async () => {
-  const sp = await studioPro("11.12.6"), w = workspace("11.12.7", sp.port);
+  const sp = await studioPro("11.12.6"), w = workspace("11.12.99", sp.port);
   try {
     await w.wrote(); let r = await checkAll(w); assert.match(r.out, /Save first/); fs.writeFileSync(path.join(w.state, "save-attempt.json"), JSON.stringify({ saved: false, nothingToSave: true, at: Date.now() }));
     r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out); assert.equal(w.runs(), 1);

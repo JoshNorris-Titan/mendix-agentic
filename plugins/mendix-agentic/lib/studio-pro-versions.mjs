@@ -6,7 +6,7 @@
 // Adding a version: prove it, add its row, name the evidence. A fact not proven stays null ("unknown").
 // A version with no row is unknown throughout: factsFor is null, fact() is null, and unknown takes the careful route at
 // every caller. There is no "this version and later" and no borrowing from a neighbour, since a patch release can change
-// all of this (11.12.2 and 11.12.6 differ in saving, access rules and ranges). Which kind of connection such a version has
+// all of this (11.12.2 to 11.12.6 differ in saving, access rules and ranges, and 11.13.0 is behind 11.12.6 in all three). Which kind of connection such a version has
 // is read from its own tool list (studio-pro-authoring/scripts/lib/mcp.mjs kind() and checkForm()).
 //
 //   connection     "documents": ped_* tools; "script": one lisp_run_script tool
@@ -28,11 +28,59 @@ export const VERSIONS = {
     directCommit: false, moduleUpdate: false, handsOff: true,
     evidence: "SPB-015 and SPB-032 (access rules), SPB-055 (saving, return type), SPB-134 (positions, ranges); hands-off on a copy of Titan Time",
   },
+  "11.12.3": {
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: null, accessRules: "retire",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: false,
+    directCommit: null, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.3.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+  },
+  "11.12.4": {
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: null, accessRules: "full",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
+    directCommit: null, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.4.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+  },
+  "11.12.5": {
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: null, accessRules: "full",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
+    directCommit: null, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.5.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+  },
   "11.12.6": {
     connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
     directCommit: false, moduleUpdate: false, handsOff: true,
     evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-056 (positions), SPB-093 (side by side); hands-off from the studio-pro-box research",
+  },
+  "11.12.7": {
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: null, accessRules: "full",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
+    directCommit: null, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.7.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+  },
+  "11.12.8": {
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: null, accessRules: "full",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
+    directCommit: null, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.8.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+  },
+  "11.12.9": {
+    connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
+    returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.9.md and 11.12.9-screen.md); not tried yet: the Marketplace update, a hands-off run",
+  },
+  "11.13.0": {
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "retire",
+    returnType: "string", position: "xy", retrieveRange: false,
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-260 (planning/reviews/version-runs/11.13.0-partial.md and 11.13.0-screen.md); not tried yet: the Marketplace update, a hands-off run",
+  },
+  "11.14.0": {
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "full",
+    returnType: "string", position: "xy", retrieveRange: true,
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-260 (planning/reviews/version-runs/11.14.0.md and 11.14.0-screen.md); not tried yet: the Marketplace update, a hands-off run",
   },
   "11.15.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
@@ -40,11 +88,29 @@ export const VERSIONS = {
     directCommit: false, moduleUpdate: false, handsOff: false,
     evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (direct commit outlasts the connection's 30 s), SPB-093 (side by side); hands-off not tried (SPB-261)",
   },
+  "11.16.0": {
+    connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
+    returnType: "string", position: "xy", retrieveRange: true,
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-259 (planning/reviews/spb-259-evidence/11.16.0.md); direct commit is held up by a Sign In box, as on 11.15.0; not tried yet: the Marketplace update, a hands-off run",
+  },
+  "11.16.1": {
+    connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
+    returnType: "string", position: "xy", retrieveRange: true,
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); direct commit is held up by a Sign In box, as on 11.15.0; not tried yet: the Marketplace update, a hands-off run",
+  },
   "11.17.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,
     directCommit: true, moduleUpdate: true, handsOff: true,
     evidence: "SPB-049 (side by side), SPB-066 (saving, scripts), SPB-069 and SPB-153 (commit and push), SPB-071 (access rules), SPB-076 (hands-off), SPB-191 (module update)",
+  },
+  "11.17.1": {
+    connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
+    returnType: null, position: null, retrieveRange: true,
+    directCommit: true, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-259 (planning/reviews/version-runs/11.17.1-partial.md and 11.17.1-screen.md); not tried yet: the Marketplace update, a hands-off run",
   },
   "11.18.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
