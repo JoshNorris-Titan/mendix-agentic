@@ -2,7 +2,7 @@
 id: SPB-291
 title: "One shared reader for the environment register's table"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-263
 estimate: S

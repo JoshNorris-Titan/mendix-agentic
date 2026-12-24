@@ -2,7 +2,7 @@
 id: SPB-281
 title: Git commands that discard work wait for a yes Josh types
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: 

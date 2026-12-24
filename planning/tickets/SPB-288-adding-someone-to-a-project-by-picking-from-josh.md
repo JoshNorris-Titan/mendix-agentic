@@ -2,7 +2,7 @@
 id: SPB-288
 title: "Adding someone to a project by picking from Josh's other projects"
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-263
 estimate: S

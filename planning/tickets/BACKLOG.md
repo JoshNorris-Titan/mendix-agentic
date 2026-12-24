@@ -9,8 +9,8 @@ _290 tickets, 25 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 20 |
-| in-progress | 2 |
+| backlog | 12 |
+| in-progress | 10 |
 | blocked | 3 |
 | done | 226 |
 | cancelled | 39 |
@@ -21,6 +21,14 @@ _290 tickets, 25 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | in-progress | P2 | L |
+| [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | in-progress | P1 |  |
+| [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | in-progress | P1 |  |
+| [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | in-progress | P2 |  |
+| [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | in-progress | P3 |  |
+| [SPB-288](SPB-288-adding-someone-to-a-project-by-picking-from-josh.md) | Adding someone to a project by picking from Josh's other projects | spike | in-progress | P3 | S |
+| [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | in-progress | P3 | S |
+| [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | in-progress | P3 | S |
+| [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | in-progress | P3 | S |
 
 ## Blocked
 
@@ -166,10 +174,10 @@ _backlog · 10/19 done_
 | [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | blocked | P2 |  |
 | [SPB-286](SPB-286-reading-feedback-through-portal-mjs-hides-names.md) | Reading feedback through portal.mjs hides names and e-mail addresses | bug | done | P2 |  |
 | [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | blocked | P2 | M |
-| [SPB-288](SPB-288-adding-someone-to-a-project-by-picking-from-josh.md) | Adding someone to a project by picking from Josh's other projects | spike | backlog | P3 | S |
-| [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | backlog | P3 | S |
-| [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | backlog | P3 | S |
-| [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | backlog | P3 | S |
+| [SPB-288](SPB-288-adding-someone-to-a-project-by-picking-from-josh.md) | Adding someone to a project by picking from Josh's other projects | spike | in-progress | P3 | S |
+| [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | in-progress | P3 | S |
+| [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | in-progress | P3 | S |
+| [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | in-progress | P3 | S |
 
 ### No epic
 
@@ -374,10 +382,10 @@ _backlog · 10/19 done_
 | [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
-| [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | backlog | P1 |  |
-| [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | backlog | P1 |  |
-| [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | backlog | P2 |  |
-| [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | backlog | P3 |  |
+| [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | in-progress | P1 |  |
+| [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | in-progress | P1 |  |
+| [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | in-progress | P2 |  |
+| [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | in-progress | P3 |  |
 
 ## Closed
 
