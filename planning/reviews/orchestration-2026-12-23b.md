@@ -215,3 +215,10 @@ Changelog fragment, replacing the one above:
 > **Fixed:** the check before a Studio Pro upgrade called a supported version "not proven" when two apps side by side hadn't been shown on it.
 >
 > **Changed:** the skills' error-check instructions go by what the connection takes (`filters`, `documents` or a script), so they hold on every supported version.
+
+**Starter wording reported:** d1d280b7 on the version-rows branch, only `plugins/mendix-starter`; not reviewed yet (review it with the 11.12.3/.4 fill-in). Needs a starter patch release; its minimum suite version stays `^3.5.0`. `suite-version-starter` failed once under a 60 s limit, then passed twice: watch it in the whole-suite run. Possible ticket: on 11.16+ Claude could create the Java actions Josh creates now.
+
+Starter changelog fragment:
+> **What a project must do:** nothing. It needs no newer suite than before (`^3.5.0`).
+>
+> **Changed (SPB-262):** the setup steps go by what the Studio Pro connection takes, not by 11.12 or 11.15, so they hold on every version the suite supports. The whole-app error check now has the form for 11.17.0 and later too. Whether a migration's batch range can be set, and how an access rule is removed, come from the suite's own answer for the project's version.
