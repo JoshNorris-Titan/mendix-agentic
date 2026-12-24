@@ -163,10 +163,10 @@ export function sharedPortWarnings(settings, mprs, { find = findWorkspace, read 
 }
 
 // The checks on the machine before a launch: the port must be free (a Studio Pro started while its port is taken
-// serves nothing) and there must be free memory for one more Studio Pro. `portHolder` is the listening PID or null.
+// doesn't serve on it: from 11.13 it picks another port by itself, SPB-260) and there must be free memory for one more Studio Pro. `portHolder` is the listening PID or null.
 export function machineProblems({ port, portHolder, freeRamGB, minFreeRamGB }) {
   const refuse = [];
-  if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running" : ""}). Close what holds it first: a Studio Pro started on a taken port serves nothing.`);
+  if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running" : ""}). Close what holds it first: a Studio Pro started on a taken port doesn't serve on it.`);
   if (typeof freeRamGB === "number" && typeof minFreeRamGB === "number" && freeRamGB < minFreeRamGB) {
     refuse.push(`only ${freeRamGB.toFixed(1)} GB of memory is free and a launch needs ${minFreeRamGB} GB. Close browsers or another app first.`);
   }
