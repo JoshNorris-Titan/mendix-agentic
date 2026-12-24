@@ -2,7 +2,7 @@
 id: SPB-297
 title: A typed yes that no hook noted says why instead of asking again
 type: bug
-status: ready
+status: backlog
 priority: P2
 epic: 
 estimate: 

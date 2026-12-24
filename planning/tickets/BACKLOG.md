@@ -9,8 +9,8 @@ _296 tickets, 22 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 13 |
-| ready | 5 |
+| backlog | 14 |
+| ready | 4 |
 | in-progress | 1 |
 | blocked | 3 |
 | done | 235 |
@@ -38,7 +38,6 @@ _296 tickets, 22 open._
 | [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | ready | P2 | M |
 | [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | ready | P2 | S |
 | [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | ready | P2 | M |
-| [SPB-297](SPB-297-a-typed-yes-that-no-hook-noted-says-why-instead.md) | A typed yes that no hook noted says why instead of asking again | bug | ready | P2 |  |
 
 ## By epic
 
@@ -389,7 +388,7 @@ _backlog · 14/19 done_
 | [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | done | P3 |  |
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | backlog | P2 |  |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | backlog | P2 |  |
-| [SPB-297](SPB-297-a-typed-yes-that-no-hook-noted-says-why-instead.md) | A typed yes that no hook noted says why instead of asking again | bug | ready | P2 |  |
+| [SPB-297](SPB-297-a-typed-yes-that-no-hook-noted-says-why-instead.md) | A typed yes that no hook noted says why instead of asking again | bug | backlog | P2 |  |
 
 ## Closed
 
