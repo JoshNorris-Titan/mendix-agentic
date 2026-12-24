@@ -38,13 +38,13 @@ nothing that is there now changes.
 - The app has no errors.
 `;
 
-// What the run's programs get from this one's environment. A session started from inside another Claude session would take
-// that one's marks for its own (its id, its messages, "don't keep a transcript"). Nothing that looks like a credential goes
-// along either, by its name or by a sign-in inside an address, but the three a Claude session itself can be signed in with.
-const SIGN_IN = /^(CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN)$/i, KEEP = /^CLAUDE_(CONFIG_DIR|CODE_GIT_BASH_PATH)$/i;
-const SECRET = /TOKEN|SECRET|PASSW|PASSPHRASE|CREDENTIAL|COOKIE|APIKEY|(^|_)(PAT|PWD|PASS|AUTH|KEY|SAS|DSN)(_|$)|KEYS?$|CONNECTION_?STR/i, OURS = /^(CLAUDE|AI_AGENT$|MENDIX_|MX_|MXCLOUD|PROVE_HANDS_OFF)/i;
-export const cleanEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k, v]) => SIGN_IN.test(k) || KEEP.test(k) || /^(OLD)?PWD$/.test(k) || !(OURS.test(k) || SECRET.test(k) || /:\/\/[^\s/@]+@/.test(v))));
-export const MARK = "PROVE_HANDS_OFF_RUN";   // = the ticket, in the environment of everything a run starts (own-processes.ps1)
+// What the run's programs get of this one's environment: only what is named here. Windows' own, where programs and folders
+// are, and how Claude signs in on this machine; so no other credential goes along whatever it is called, nor the marks of a
+// Claude session this was started from (its id, its messages, "don't keep a transcript"). A proxy's address goes unless it holds a sign-in.
+const PASSED = new RegExp(`^(${["SystemRoot|windir|SystemDrive|ComSpec|OS|PATH|PATHEXT|TEMP|TMP|TMPDIR|DriverData", "USERPROFILE|HOMEDRIVE|HOMEPATH|HOMESHARE|HOME|USERNAME|USER|USERDOMAIN|USERDOMAIN_ROAMINGPROFILE|COMPUTERNAME|LOGONSERVER|SESSIONNAME",
+  "APPDATA|LOCALAPPDATA|ProgramData|ALLUSERSPROFILE|PUBLIC|ProgramFiles(\\(x86\\))?|ProgramW6432|CommonProgramFiles(\\(x86\\))?|CommonProgramW6432", "NUMBER_OF_PROCESSORS|PROCESSOR_[A-Z0-9]+|PSModulePath|JAVA_HOME|SHELL|MSYSTEM|LANG|LC_[A-Z]+|TZ",
+  "CLAUDE_CONFIG_DIR|CLAUDE_CODE_GIT_BASH_PATH", "CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN"].join("|")})$`, "i");
+export const cleanEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k, v]) => PASSED.test(k) || (/^(HTTPS?_PROXY|NO_PROXY|NODE_EXTRA_CA_CERTS)$/i.test(k) && !v.includes("@"))));
 
 // The run's own workspace, as a project has one: made for this run, and gone after it. Not trusted in Claude Code, so nothing
 // about it is written there; the suite comes from this checkout, for the run's sessions only (loadPlugin).
@@ -96,73 +96,63 @@ export async function pressApprove(ws, ticket, reviewPort, { browsers = EDGE, ho
   } finally {
     // Edge can hand over to a second process of its own as it starts, so it is found by the profile only it has
     try { ws1?.send(JSON.stringify({ id: 0, method: "Browser.close" })); await wait(1); ws1?.close(); } catch {}
-    const its = (p) => /^(msedge|chrome)\.exe$/i.test(p.name) && namesPath(p.cmd, profile, "--user-data-dir=");
-    for (let i = 0; i < 4; i++, await wait(0.5)) { const left = processes().filter(its); if (!left.length) break; stopThese(left); }
+    for (let i = 0; i < 4; i++, await wait(0.5)) { const left = processes().filter((p) => approver(p, ws)); if (!left.length) break; stopThese(left); }
   }
 }
 
 // ---- stopping ----
-const HELPER = path.join(import.meta.dirname, "own-processes.ps1");
-const helper = (...args) => { const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", HELPER, ...args], { encoding: "utf8", windowsHide: true, timeout: 90000, maxBuffer: 1 << 26 }); if (r.status !== 0) throw new Error(`Windows' processes couldn't be read or stopped: ${(r.stderr || r.error?.message || "").slice(0, 300)}`); return r.stdout; };
-export const processes = (ticket = "") => JSON.parse(helper(...(ticket ? ["-Mark", ticket] : [])));
+// The run is in a Windows job object (own-processes.ps1 says why), so what it started is asked of Windows, not worked out.
+const HELPER = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "own-processes.ps1")];
+const helper = (...args) => { const r = spawnSync("powershell", [...HELPER, ...args], { encoding: "utf8", windowsHide: true, timeout: 180000, maxBuffer: 1 << 26 }); if (r.status !== 0) throw new Error(`the run's processes couldn't be read or stopped: ${(r.stderr || r.error?.message || "").trim().slice(0, 400)}`); return r.stdout.trim(); };
+export const jobOf = (ticket) => `Global\\prove-hands-off-${ticket}`;   // Global: found from any Windows session, ssh's too
+// as Windows splits a command line again
+const quote = (a) => (/^[^\s"]+$/.test(a) ? a : `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`);
+// Runs a node script in the run's job and ends it at the limit, from outside: a loop that never lets go of its own clock is
+// ended all the same. The process that holds the job watches this one too: if this is killed, it ends the run and notes when (died).
+export async function inJob(ticket, args, ms, { died, env = process.env, out = process.stdout, err = process.stderr, spare = 240000 } = {}) {
+  // Windows ends what node starts along with node, unless it is detached, and PowerShell doesn't run detached: so a detached
+  // node starts it. That one ending ends PowerShell, and so the job
+  const c = spawn(process.execPath, ["-e", 'require("node:child_process").spawn("powershell", process.argv.slice(1), { stdio: "inherit", windowsHide: true }).on("exit", (x) => process.exit(x ?? 1)).on("error", () => process.exit(1))', "--", ...HELPER, "-Run", jobOf(ticket), "-Owner", String(process.pid), "-Command64", Buffer.from([process.execPath, ...args].map(quote).join(" ")).toString("base64"), "-Limit", String(ms / 1000), "-Died", died], { stdio: ["ignore", "pipe", "pipe"], env, detached: true, windowsHide: true });
+  c.stdout.on("data", (d) => out.write(d)); c.stderr.on("data", (d) => err.write(d)); let code, slow = false; const by = Date.now() + ms + spare;
+  c.on("exit", (x) => { code = x ?? -1; }); c.on("error", () => { code ??= -1; });
+  while (code === undefined) { await wait(0.3); if (!slow && Date.now() > by) { slow = true; c.kill("SIGKILL"); } }   // ending it ends the job
+  return { code, late: slow || code === 97 };
+}
+// Ends everything in the run's job; keep: the run's own process, when it is the one asking. No job, nothing left: it goes with its holder.
+export function stopJob(ticket, { keep, log = () => {}, grace = 60 } = {}) {
+  const said = helper("-Stop", jobOf(ticket), "-Grace", String(grace), ...(keep ? ["-Keep", String(keep)] : [])); if (said === "none") return false;
+  for (const l of said.split(/\r?\n/).filter(Boolean)) log(l); return true;
+}
+export const processes = () => JSON.parse(helper("-List"));
 // each by its pid and its start, so one that ended and whose pid is another's now is left alone; says what came of each
-export const stopThese = (list) => (list.length ? helper("-Stop", list.map((p) => `${p.pid}:${p.at}`).join(",")).trim().split(/\r?\n/) : []);
+export const stopThese = (list) => (list.length ? helper("-These", list.map((p) => `${p.pid}:${p.at}`).join(",")).split(/\r?\n/).map((l, i) => `${list[i].name} ${list[i].pid} ${l.slice(l.indexOf(" ") + 1)}`) : []);
 // whether a command line names this path itself, not one that only starts the same (hands-off-last)
 export function namesPath(cmd, p, before = "") { const c = cmd.replaceAll("\\", "/").toLowerCase(), w = (before + p).replaceAll("\\", "/").toLowerCase(), q = before.toLowerCase() + '"' + p.replaceAll("\\", "/").toLowerCase(); return [w, q].some((x) => { for (let i = c.indexOf(x); i >= 0; i = c.indexOf(x, i + 1)) if (/^($|[/"'\s])/.test(c.slice(i + x.length))) return true; return false; }); }
+// the browser Approve is pressed in: it can hand over to a second one outside the job as it starts, so it goes by the profile only it has
+export const approver = (p, ws) => /^(msedge|chrome)\.exe$/i.test(p.name) && namesPath(p.cmd, path.join(ws, ".browser"), "--user-data-dir=");
 
-// Whose each process is. known: what earlier looks proved to be the run's ({ pid, at }), dead ones too.
-//   own      proven: it carries the run's mark, an earlier look proved it, or a process that is the run's and still there started it
-//   unknown  can't be told: its environment can't be read and what started it is gone, or something that was the run's and is
-//            gone has the pid that started it, but it doesn't carry the mark (that pid may have been another's in between)
-// Never Studio Pro and what it runs while it is open (it is closed properly, not stopped), nor this command and its parents.
-export function ownership(list, { known = [], self = process.pid, since = 0 } = {}) {
-  const by = new Map(list.map((p) => [p.pid, p])), up = (p) => { const u = by.get(p.parent); return u && u !== p && u.at <= p.at ? u : null; }, not = new Set();
-  for (let p = by.get(self); p && !not.has(p); p = up(p)) not.add(p);
-  const chain = (p, test) => { const seen = new Set(); for (let q = p; q && !seen.has(q); q = up(q)) { if (test(q)) return true; seen.add(q); } return false; }, skip = (p) => not.has(p) || chain(p, (q) => /^studiopro\.exe$/i.test(q.name));
-  const was = (p) => known.some((k) => k.pid === p.pid && Math.abs(k.at - p.at) <= 2), proven = (p) => !not.has(p) && (p.run === true || was(p));
-  const own = list.filter((p) => !skip(p) && chain(p, proven)), mine = by.get(self)?.session;
-  const unknown = list.filter((p) => !skip(p) && !own.includes(p) && !up(p) && p.at >= since && (p.run === null ? mine === undefined || p.session === mine : known.some((k) => k.pid === p.parent && k.at <= p.at)));
-  return { own, unknown };
-}
-// hooks (saving a session's history as it ends) and git are let finish first: stopped half way they leave something locked
-const LAST = (p) => /^git(-[\w-]+)?\.exe$/i.test(p.name) || /[\\/]\.claude[\\/](.+[\\/])?hooks[\\/]/i.test(p.cmd);
-const readKnown = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return []; } };
-// What the test app's own Studio Pro started. That one is opened through Windows' task scheduler, so it and what it starts
-// carry no mark; it is the process the app's lock file names, opened since the run began, and the run has the app to itself.
+// What the test app's own Studio Pro started. That one is opened by Windows' task scheduler, so it isn't in the job; it is
+// the process the app's lock file names, started since the run began, and the run has the app to itself.
 export function studioProsOwn(list, pid, since) {
   const by = new Map(list.map((p) => [p.pid, p])), sp = by.get(pid); if (!sp || !/^studiopro\.exe$/i.test(sp.name) || sp.at < since) return [];
   const under = (p) => { const seen = new Set(); for (let q = p, u; !seen.has(q); q = u) { seen.add(q); u = by.get(q.parent); if (!u || u.at > q.at) return false; if (u === sp) return true; } return false; };
   return list.filter((p) => p !== sp && under(p));
 }
-const lockPid = (mpr) => { try { return JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8")).ProcessId; } catch { return null; } };
-// What is the run's right now, added to the file of what was: run = { ticket, since, file, mpr }
-export function record(run, list = processes(run.ticket)) {
-  const known = readKnown(run.file), r = ownership(list, { known, since: run.since }), more = [...r.own, ...(run.mpr ? studioProsOwn(list, lockPid(run.mpr), run.since) : [])].filter((p) => !known.some((k) => k.pid === p.pid && k.at === p.at)).map(({ pid, at, name }) => ({ pid, at, name }));
-  if (more.length) { const tmp = `${run.file}.${process.pid}`; fs.writeFileSync(tmp, JSON.stringify([...known, ...more])); fs.renameSync(tmp, run.file); }
-  return r;
+const readKnown = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return []; } };
+// written down as they are seen, while Studio Pro is there to follow them from: own = { since, file, mpr }
+export function noteStudioPros(own, list = processes()) {
+  let pid = null; try { pid = JSON.parse(fs.readFileSync(`${own.mpr}.lock`, "utf8")).ProcessId; } catch {}
+  const known = readKnown(own.file), more = studioProsOwn(list, pid, own.since).filter((p) => !known.some((k) => k.pid === p.pid && k.at === p.at)).map(({ pid, at, name }) => ({ pid, at, name }));
+  if (more.length) { const tmp = `${own.file}.${process.pid}`; fs.writeFileSync(tmp, JSON.stringify([...known, ...more])); fs.renameSync(tmp, own.file); }
 }
-// Everything the run started, gone: found and written down as a whole before any of it is stopped, then looked for again
-// until two looks find nothing. What won't stop, or can't be told, is named and thrown; it is never stopped on a guess.
-export async function stopRun(run, log = () => {}, { seconds = 180, grace = 60 } = {}) {
-  const t0 = Date.now(), spent = () => (Date.now() - t0) / 1000, name = (p) => `${p.name} ${p.pid}`; let clear = 0, stopped = 0, last = [], said = [];
+// once Studio Pro is closed: those are given a moment to end with it, and what is left of them, by pid and start, is stopped
+export async function stopStudioPros(own, log = () => {}, { moment = 5, seconds = 60 } = {}) {
+  const t0 = Date.now(), known = readKnown(own.file), spent = () => (Date.now() - t0) / 1000; let said = [];
   for (;;) {
-    const list = processes(run.ticket), { own, unknown } = record(run, list), by = new Map(list.map((p) => [p.pid, p]));
-    const waits = (p) => { for (let q = p, n = 0; q && n < 50; q = by.get(q.parent), n++) if (own.includes(q) && LAST(q)) return true; return false; };
-    if (!own.length && !unknown.length) { if (++clear === 2) return stopped; await wait(1); continue; }
-    clear = 0; last = unknown;
-    if (spent() > (own.length ? seconds : 30)) throw new Error([own.length && `these wouldn't stop: ${own.map(name).join(", ")}${said.length ? ` (${said.join("; ")})` : ""}`, last.length && `whether these are the run's can't be told, so they were left alone: ${last.map(name).join(", ")}; look at them, end them if they are, then run again with --restore`].filter(Boolean).join(". "));
-    const now = own.filter((p) => spent() > grace || !waits(p)).sort((a, b) => a.at - b.at);
-    said = stopThese(now); stopped += said.filter((x) => x.endsWith(" stopped")).length; for (const p of now) log(`stopped ${name(p)}`);
-    await wait(now.length ? 0.5 : 2);
+    const left = known.length ? processes().filter((p) => known.some((k) => k.pid === p.pid && Math.abs(k.at - p.at) <= 2)) : []; if (!left.length) return;
+    if (spent() > seconds) throw new Error(`these, started by the test app's Studio Pro, wouldn't stop: ${said.join(", ")}`);
+    if (spent() > moment) { said = stopThese(left); for (const x of said) log(x); } await wait(1);
   }
-}
-
-// Runs a node script and ends it at the limit, from outside: a loop that never lets go of its own clock is ended all the same.
-export async function watched(args, ms, { stdio = "inherit", env = process.env } = {}) {
-  const c = spawn(process.execPath, args, { stdio, env, windowsHide: true }), by = Date.now() + ms; let code, late = false;
-  c.on("exit", (x) => { code = x ?? -1; }); c.on("error", () => { code ??= -1; });
-  while (code === undefined) { await wait(0.5); if (!late && Date.now() > by) { late = true; c.kill("SIGKILL"); } }
-  return { code, late };
 }
 
 // ---- the judge ----
@@ -279,8 +269,8 @@ export function unlist(ws, dir = path.join(process.env.LOCALAPPDATA, "mendix-age
 
 // ---- a run that didn't end by itself ----
 // What its result says then: why, in which stage, and how long it went on, up to when it was seen gone or last known to be
-// going, not to when the app was put back. A run that did finish, or was told of already, keeps its own first cause.
-export const brokeOff = (run, note, why, until) => (run.finished || run.broke ? null : { broke: true, stopped: `${why}${note.stage ? `, in this stage: ${note.stage}` : ""}`, minutes: Math.round(((until ?? note.died ?? note.at) - Date.parse(run.started)) / 6000) / 10 });
+// going, not to when the app was put back. What had ended the run before that (cause) comes first. A run that did finish, or was told of already, keeps its own first cause.
+export const brokeOff = (run, note, why, until) => (run.finished || run.broke ? null : { broke: true, stopped: `${run.cause ? `${run.cause}. Then ` : ""}${why}${note.stage ? `, in this stage: ${note.stage}` : ""}`, minutes: Math.round(((until ?? note.died ?? note.at) - Date.parse(run.started)) / 6000) / 10 });
 // What came of putting the app back afterwards, beside the cause and never over it
 export const putNote = (run, error) => ({ restored: error ? `NOT PUT BACK: ${error}` : `yes, as it was found${run.restored?.startsWith("NOT PUT BACK") ? `, at a later try; the first said ${run.restored}` : ""}` });
 // What the command says at the end. Only this run's own file counts: one of an earlier run, passed or not, is no result of this
@@ -293,8 +283,8 @@ export function report(run) {
   const c = Object.values(run.checks ?? {}), cell = (t) => String(t ?? "").replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400);
   return [`# Studio Pro ${run.version}: a ticket with no person`, "", `**${run.result === "pass" ? "Pass" : "Fail"}.** ${run.result === "pass" ? "From the plan to a pushed ticket branch." : `What stopped it: ${cell(run.stopped)}`}`, "",
     `Run ${run.started} on ${run.app}, ticket ${run.ticket}, suite commit ${run.commit}. ${run.minutes ?? "?"} minutes (limit ${run.limit}). The suite's table ${run.table === true ? "says hands-off is proven here" : run.table === false ? "says hands-off isn't proven here" : "has no row for this version"}; this run doesn't change it.`,
-    "", `${run.approved ? `Approve was pressed by this command at ${run.approved}, on the suite's own review page, not by a person: the approval in the plan says so.` : "No plan was approved in this run, by this command or by a person."} Everything below was read from the app's remote and a fresh copy of the branch, not from what the session said.`, "",
-    "| Check | Result | What was found |", "|---|---|---|", ...c.map((x) => `| ${x.what} | ${x.result === "pass" ? "pass" : `**${x.result}**`} | ${cell(x.said)} |`), "",
+    "", `${run.approved ? `Approve was pressed by this command at ${run.approved}, on the suite's own review page, not by a person: the approval in the plan says so.` : "No plan was approved in this run, by this command or by a person."}${c.length ? " What was found is read from the app's remote, a fresh copy of the branch, the files the suite's scripts wrote and the sessions' logs of what they ran, not from what a session said about it. That catches a session that is wrong, not one set on faking a run." : " Nothing was checked: the run didn't get that far."}`, "",
+    ...(c.length ? ["| Check | Result | What was found |", "|---|---|---|", ...c.map((x) => `| ${x.what} | ${x.result === "pass" ? "pass" : `**${x.result}**`} | ${cell(x.said)} |`), ""] : []),
     ...(run.sessions?.length ? ["| Session | Model | Turns | Minutes | Cost (list price) |", "|---|---|---|---|---|", ...run.sessions.map((x) => `| ${x.log} | ${x.model ?? "?"} | ${x.turns ?? "not finished"} | ${x.seconds ? Math.round(x.seconds / 6) / 10 : "?"} | ${x.costUsd == null ? "?" : `$${x.costUsd.toFixed(2)}`} |`), ""] : []),
     ...(run.warnings ?? []).flatMap((w) => [`**Warning:** ${w}`, ""]), `Test app put back: ${run.restored ?? "**not yet** (prove-hands-off.mjs <version> --restore)"}`, ""].join("\n");
 }

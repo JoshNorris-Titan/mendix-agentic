@@ -39,6 +39,17 @@ export function refusal(version, entry, { home = homeDir(), remote, push, exists
 }
 const gitOut = (dir, args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true, timeout: 120000, stdio: ["ignore", "pipe", "pipe"] }).trim();
 
+// The Studio Pro a lock file names, or null: a process with that number that is no Studio Pro, or started after the lock was
+// written, only has the number (they are used again, and all of them after a restart). look: name and start of a process, for the test
+export const lookAt = (pid) => { const r = spawnSync("powershell", ["-NoProfile", "-Command", `$p = Get-CimInstance Win32_Process -Filter "ProcessId=${pid}"; if ($p) { "$($p.Name) $(([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds())" }`], { encoding: "utf8", windowsHide: true, timeout: 60000 }); if (r.status !== 0) throw new Error(`process ${pid} couldn't be looked at: ${(r.stderr || r.error?.message || "").slice(0, 200)}`); const [name, at] = r.stdout.trim().split(" "); return name ? { name, at: Number(at) } : null; };
+const held = new Map();   // asked often, and the answer stays true for as long as the process does
+export function heldBy(lock, look = lookAt) {
+  let pid, wrote; try { pid = JSON.parse(fs.readFileSync(lock, "utf8")).ProcessId; wrote = fs.statSync(lock).mtimeMs; } catch { return null; }
+  if (!Number.isInteger(pid) || pid <= 0) return null; try { process.kill(pid, 0); } catch (e) { if (e.code !== "EPERM") return null; }
+  const k = `${lock} ${pid} ${wrote}`; if (held.get(k) > Date.now() - 60000) return pid;
+  const p = look(pid); if (!p || !/^studiopro\.exe$/i.test(p.name) || p.at > wrote + 2000) return null; held.set(k, Date.now()); return pid;
+}
+
 export class Session {
   constructor(version, { log = console.log, broken = null } = {}) {
     this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log; this.faked = 0;
@@ -134,7 +145,7 @@ function Get-DialogsShipped($p) {`));
     c.unref(); fs.closeSync(fd);
     return () => { fs.writeFileSync(stop, ""); return (fs.readFileSync(out, "utf8").match(/declined a Sign In box/g) ?? []).length; };
   }
-  isOpen() { const l = `${this.mpr}.lock`; if (!fs.existsSync(l)) return false; try { process.kill(JSON.parse(fs.readFileSync(l, "utf8")).ProcessId, 0); return true; } catch (e) { return e.code === "EPERM"; } }
+  isOpen() { return heldBy(`${this.mpr}.lock`) !== null; }
   async open() {
     const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
@@ -173,6 +184,8 @@ function Get-DialogsShipped($p) {`));
     this.names = this.tools.map((t) => t.name); this.kind = this.names.includes("lisp_run_script") ? "script" : "documents";
   }
   close(app = this.app, extra = []) { // also asked when no lock is there: one still opening has none yet
+    // left by a crash or a restart: its number may be another program's by now, another Studio Pro's even
+    const lock = `${app === this.app ? this.mpr : this.second.mpr}.lock`; if (fs.existsSync(lock) && heldBy(lock) === null) fs.rmSync(lock, { force: true });
     const go = () => this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", app, ...extra], 300);
     let r = go(); if (app === this.app) this.rpc = this.model = null;
     // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered

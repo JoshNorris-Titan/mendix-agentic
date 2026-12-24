@@ -7,9 +7,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { brokeOff, byName, cleanEnv, compare, judge, makeWorkspace, MARK, moved, namesPath, ownership, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, shownRed, stopRun, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, watched, FLOW, TEST } from "./prove-version/hands-off.mjs";
-import { AUTO, SUITE } from "./prove-version/session.mjs";
-import { handsOffFile, putBackLeft } from "./prove-version/turn.mjs";
+import { approver, brokeOff, byName, cleanEnv, compare, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, shownRed, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { AUTO, heldBy, SUITE } from "./prove-version/session.mjs";
+import { handsOffFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
 
 const CMD = path.join(import.meta.dirname, "prove-hands-off.mjs");
@@ -23,49 +23,87 @@ test("refused before anything is touched: no version, a project's name or folder
   for (const p of ["Titan Time", "C:/Users/Josh/Mendix/Titan Time", "9.9.9"]) { const r = run(p); assert.equal(r.status, 2); assert.match(r.stderr, /^REFUSED: /); }
 });
 
-test("its sessions don't take the marks of the session it was started from, or a Mendix sign-in", () => {
-  const e = cleanEnv({ PATH: "p", CLAUDECODE: "1", CLAUDE_CODE_CHILD_SESSION: "1", CLAUDE_CODE_SESSION_ID: "x", CLAUDE_CONFIG_DIR: "c", CLAUDE_CODE_OAUTH_TOKEN: "t", AI_AGENT: "a", MENDIX_PAT: "s", MENDIX_WORKSPACE: "w", MENDIX_AUTONOMOUS_RUN: "r", Path: "q", PATHEXT: ".EXE", PWD: "/c", HOME: "h", LOCALAPPDATA: "l", GIT_AUTHOR_NAME: "n",
-    GH_TOKEN: "s", GITHUB_TOKEN: "s", MX_TEST_PASSWORD: "s", MXCLOUD_PAT: "s", AWS_SECRET_ACCESS_KEY: "s", STRIPE_KEY: "s", DB_PASS: "s", npm_config__auth: "s", OPENAI_APIKEY: "s", HTTPS_PROXY: "http://u:s@proxy:1", FEED: "https://s@host/x", PROVE_HANDS_OFF_RUN: "other" });
-  assert.deepEqual(e, { PATH: "p", CLAUDE_CONFIG_DIR: "c", CLAUDE_CODE_OAUTH_TOKEN: "t", Path: "q", PATHEXT: ".EXE", PWD: "/c", HOME: "h", LOCALAPPDATA: "l", GIT_AUTHOR_NAME: "n" });
-});
-
-test("whose a process is: by the run's mark or an earlier look, never by what its command line says", () => {
-  const p = (pid, parent, name, x = {}) => ({ pid, parent, name, cmd: "", at: pid * 100, session: 1, run: false, ...x }), pids = (l) => l.map((x) => x.pid);
-  const list = [p(1, 0, "node.exe", { cmd: "lane.mjs" }), p(2, 1, "node.exe", { run: true }), p(3, 2, "node.exe", { run: true }), p(5, 3, "studiopro.exe", { run: true }), p(6, 5, "java.exe", { run: true }),
-    p(7, 999, "claude.exe", { run: true }), p(8, 7, "bash.exe", { run: null }), p(9, 8, "tail.exe"),                          // under one that is proven, readable or not
-    p(10, 1, "claude.exe", { cmd: "-p Ticket PROOF-1" }), p(11, 0, "studiopro.exe", { cmd: "Titan Time" }), p(12, 0, "powershell.exe", { cmd: "Get-Content C:/ws/hands-off/run.log -Wait" }),
-    p(13, 7, "node.exe", { at: 50 }),                                                                                          // older than what has its parent's pid now
-    p(20, 500, "node.exe"), p(21, 501, "sh.exe"), p(22, 999, "csrss.exe", { run: null, session: 0 }), p(23, 999, "x.exe", { run: null }), p(24, 999, "old.exe", { run: null, at: 1 })];
-  const r = ownership(list, { self: 2, since: 100, known: [{ pid: 20, at: 2000 }, { pid: 501, at: 300 }, { pid: 11, at: 7 }] });
-  assert.deepEqual(pids(r.own), [3, 7, 8, 9, 20]);          // 20 from an earlier look; 11 has a known pid, but isn't that process
-  assert.deepEqual(pids(r.unknown), [21, 23]);              // started by a pid that was the run's; can't be read and nobody's
-});
-
-test("what the test app's Studio Pro started is the run's once it is closed; a Studio Pro from before the run, or another's, isn't looked under", () => {
-  const p = (pid, parent, name, at = pid * 100) => ({ pid, parent, name, cmd: "", at, session: 1, run: false });
-  const list = [p(1, 0, "node.exe"), p(5, 0, "studiopro.exe"), p(6, 5, "java.exe"), p(7, 6, "conhost.exe"), p(8, 5, "older.exe", 10), p(11, 0, "studiopro.exe"), p(12, 11, "java.exe")];
-  const its = studioProsOwn(list, 5, 100); assert.deepEqual(its.map((x) => x.pid), [6, 7]);
-  assert.deepEqual(studioProsOwn(list, 5, 501), []); assert.deepEqual(studioProsOwn(list, 6, 100), []); assert.deepEqual(studioProsOwn(list, null, 100), []);
-  assert.deepEqual(ownership(list, { self: 1, known: its }).own, [], "left alone while Studio Pro is open");
-  assert.deepEqual(ownership(list.filter((x) => x.pid !== 5), { self: 1, known: its }).own.map((x) => x.pid), [6, 7]);
+test("its sessions get only what they need: no marks of the session it was started from, and no credential but Claude's own", () => {
+  const kept = { PATH: "p", Path: "q", PATHEXT: ".EXE", SystemRoot: "s", "ProgramFiles(x86)": "x", HOME: "h", LOCALAPPDATA: "l", TEMP: "t", CLAUDE_CONFIG_DIR: "c", CLAUDE_CODE_OAUTH_TOKEN: "t", NO_PROXY: "localhost" };
+  const dropped = { CLAUDECODE: "1", CLAUDE_CODE_CHILD_SESSION: "1", CLAUDE_CODE_SESSION_ID: "x", AI_AGENT: "a", MENDIX_PAT: "s", MENDIX_WORKSPACE: "w", GH_TOKEN: "s", MX_TEST_PASSWORD: "s", MXCLOUD_PAT: "s", AWS_SECRET_ACCESS_KEY: "s", APP_JWT: "s", BEARER: "s", AZURE_CLIENT_CERT: "s", SMTP_LOGIN: "s",
+    DB: "Server=x;User=u;Password=s", FEED: "https://u:a/b@host/x", HTTPS_PROXY: "http://u:s@proxy:1", MY_PATH: "x", SOMETHING: "s" };
+  assert.deepEqual(cleanEnv({ ...kept, ...dropped }), kept);
 });
 
 test("a path in a command line counts only as itself", () => {
   for (const [c, yes] of [["node C:/w/hands-off/run.mjs", 1], ['x "C:\\w\\hands-off"', 1], ["x C:\\w\\hands-off", 1], ["x C:/w/hands-off-last/a", 0], ["x C:/w/hands-off-copy", 0], ["x C:/w/hands-off.json", 0]]) assert.equal(namesPath(c, "C:\\w\\hands-off"), !!yes, c);
+  assert.ok(approver({ name: "msedge.exe", cmd: 'msedge "--user-data-dir=C:\\w\\.browser" x' }, "C:/w")); assert.ok(!approver({ name: "msedge.exe", cmd: "msedge --user-data-dir=C:/w/.browser2" }, "C:/w")); assert.ok(!approver({ name: "notepad.exe", cmd: "--user-data-dir=C:/w/.browser" }, "C:/w"));
 });
 
-test("everything a run started is stopped, whatever started it being gone; nobody else's is", { skip: process.platform !== "win32", timeout: 120000 }, async (t) => {
-  const d = temp(t), id = `PROOF-${process.pid}`, idle = "setInterval(() => {}, 1000)", env = { ...process.env, [MARK]: id }, kids = [];
-  // a session, a shell-like one in between that ends at once, and a program that says nothing about the run (the review's probe)
-  const deep = `require("child_process").spawn(process.execPath, ["-e", ${JSON.stringify(idle)}], { detached: true, stdio: "ignore" }).unref();`;
-  kids.push(spawn(process.execPath, ["-e", `require("child_process").spawn(process.execPath, ["-e", ${JSON.stringify(deep)}], { stdio: "ignore" }); ${idle}`], { env, stdio: "ignore" }));
-  const other = spawn(process.execPath, ["-e", idle, id, path.join(d, "hands-off-last")], { stdio: "ignore" }); t.after(() => other.kill());
-  let list; for (let i = 0; i < 20; i++) { list = processes(id).filter((p) => p.run && /^node/.test(p.name)); if (list.length === 2) break; await new Promise((r) => setTimeout(r, 500)); }
-  assert.equal(list.length, 2); const orphan = list.find((p) => p.pid !== kids[0].pid); assert.ok(!list.some((p) => p.pid === orphan.parent));
-  assert.match(stopThese([{ pid: orphan.pid, at: orphan.at - 5000 }])[0], /another process$/); assert.ok(processes(id).some((p) => p.pid === orphan.pid), "a pid that was used again is left alone");
-  const file = path.join(d, "own.json"), since = Math.min(...list.map((p) => p.at)) - 1000; assert.ok(await stopRun({ ticket: id, since, file }) >= 2);
-  const after = processes(id); assert.deepEqual(after.filter((p) => p.run), []); assert.ok(after.some((p) => p.pid === other.pid), "one that only names the run was stopped");
-  assert.ok(JSON.parse(fs.readFileSync(file, "utf8")).some((k) => k.pid === orphan.pid && k.at === orphan.at));
+const win = { skip: process.platform !== "win32", timeout: 180000 }, BASH = "C:/Program Files/Git/bin/bash.exe", quiet = { write: () => {} }, pause = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const until = async (f, s = 40) => { for (let i = 0; i < s * 2; i++) { if (f()) return true; await pause(0.5); } return false; };
+const size = (f) => { try { return fs.statSync(f).size; } catch { return 0; } };
+// what a session can leave going: Git Bash's loop and sleep with no parent left, one with no environment, a detached node;
+// each writes to a file of its own, so that it stopped is seen from that, not from the code under test
+const LEAVES = `const { spawn, spawnSync } = require("node:child_process"), d = process.argv[1].split(require("node:path").sep).join("/"), bash = "${BASH}";
+  require("node:fs").writeFileSync(d + "/loop.sh", 'while true; do echo x >> "$1"; sleep 0.2; done');
+  spawnSync(bash, ["-c", '(nohup bash "$0/loop.sh" "$0/bash" >/dev/null 2>&1 &); (env -i /usr/bin/bash "$0/loop.sh" "$0/bare" >/dev/null 2>&1 &); (setsid sleep 60 >/dev/null 2>&1 &); exit 0', d], { stdio: "ignore", windowsHide: true });
+  spawn(process.execPath, ["-e", 'setInterval(() => require("node:fs").appendFileSync(process.argv[1], "x"), 200)', d + "/node"], { detached: true, stdio: "ignore", windowsHide: true }).unref();`;
+const writing = (d) => ["bash", "bare", "node"].every((f) => size(path.join(d, f)) > 2);
+const stopped = async (d) => { const now = () => ["bash", "bare", "node"].map((f) => size(path.join(d, f))), a = now(); await pause(1.5); assert.deepEqual(now(), a, "something still writes"); };
+let n = 0; const id = () => `PROOF-test-${process.pid}-${++n}`;
+
+test("everything the work left going ends with it, and a program just like it outside the job goes on", win, async (t) => {
+  const d = temp(t), other = temp(t), o = spawn(process.execPath, ["-e", LEAVES + "setInterval(() => {}, 1000);", other], { stdio: "ignore", windowsHide: true }), job = id();
+  try {
+  assert.ok(await until(() => writing(other)));
+  const r = await inJob(job, ["-e", `${LEAVES} const w = () => ["bash", "bare", "node"].every((f) => { try { return require("node:fs").statSync(d + "/" + f).size > 2; } catch { return false; } }); const i = setInterval(() => { if (w()) process.exit(5); }, 200);`, d], 60000, { died: path.join(d, "died"), out: quiet, err: quiet });
+  assert.deepEqual(r, { code: 5, late: false }); assert.ok(writing(d)); await stopped(d);
+  const a = size(path.join(other, "bash")), b = size(path.join(other, "node")); assert.ok(await until(() => size(path.join(other, "bash")) > a && size(path.join(other, "node")) > b, 5), "one outside the job was stopped");
+  assert.equal(stopJob(job), false, "the job is gone with its holder");
+  } finally { for (let i = 0; i < 5; i++) { const left = processes().filter((p) => p.cmd.replaceAll("\\", "/").includes(path.basename(other))); if (!left.length) break; stopThese(left); } o.kill(); }
+});
+test("the work ends its own leavings and goes on itself; nothing can leave the job", win, async (t) => {
+  const d = temp(t), job = id(), mod = new URL("./prove-version/hands-off.mjs", import.meta.url).href;
+  // one started with the flag that asks Windows to let it out (it leaves the job node makes, which allows that, but not the run's)
+  const away = `Add-Type -Name N -Namespace A -MemberDefinition '[DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool CreateProcess(IntPtr a, System.Text.StringBuilder c, IntPtr x, IntPtr y, bool i, uint f, IntPtr e, IntPtr d, byte[] s, byte[] m);'; $s = New-Object byte[] 104; $s[0] = 104; $m = New-Object byte[] 24; "$([A.N]::CreateProcess(0, (New-Object Text.StringBuilder 'ping -n 60 127.0.0.1'), 0, 0, $false, 0x09000000, 0, 0, $s, $m)) $([BitConverter]::ToInt32($m, 16))"`;
+  let out = ""; const r = await inJob(job, ["--input-type=module", "-e", `import { createRequire } from "node:module"; import fs from "node:fs"; import { execFileSync } from "node:child_process"; const d0 = process.argv[1]; new Function("require", "process", ${JSON.stringify(LEAVES)})(createRequire("file:///C:/x.js"), process);
+    const { stopJob } = await import(${JSON.stringify(mod)}), size = (f) => { try { return fs.statSync(d0 + "/" + f).size; } catch { return 0; } }, wait = (s) => new Promise((r) => setTimeout(r, s * 1000)), all = () => ["bash", "bare", "node"].map(size);
+    while (!all().every((x) => x > 2)) await wait(0.3); console.log("away " + execFileSync("powershell", ["-NoProfile", "-Command", process.argv[2]], { encoding: "utf8" }).trim());
+    const said = [], had = stopJob(${JSON.stringify(job)}, { keep: process.pid, log: (x) => said.push(x) }), a = all(); console.log(said.join('; ')); await wait(1.5); console.log(JSON.stringify([had, all().join() === a.join()])); process.exit(4);`, d, away], 90000, { died: path.join(d, "died"), out: { write: (x) => { out += x; } }, err: { write: (x) => { out += x; } } });
+  assert.equal(r.code, 4, out); const away1 = out.match(/away True (\d+)/)?.[1]; assert.ok(away1, out); assert.match(out, new RegExp(`ping\\.exe ${away1} stopped`, "i")); assert.match(out, /\[true,true\]/);
+});
+test("a session in session.ps1's own job is in the run's too: what it left going ends with the run", win, async (t) => {
+  const d = temp(t); let err = "";
+  const r = await inJob(id(), ["-e", `const { spawn } = require("node:child_process"), fs = require("node:fs"), d = process.argv[1], c = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", process.argv[2], "-Exe", process.execPath, "-Arguments", d + "/session.js", "-Log", d + "/log", "-WorkDir", d], { stdio: "inherit", windowsHide: true });
+    c.on("exit", () => process.exit(9)); setInterval(() => { if (["bash", "bare", "node"].every((f) => { try { return fs.statSync(d + "/" + f).size > 20; } catch { return false; } })) process.exit(6); }, 200);`,
+    (fs.writeFileSync(path.join(d, "session.js"), `process.argv = [process.argv[0], ${JSON.stringify(d)}]; ${LEAVES} setInterval(() => {}, 1000);`), d), path.join(AUTO, "session.ps1")], 60000, { died: path.join(d, "died"), out: quiet, err: { write: (x) => { err += x; } } });
+  assert.equal(r.code, 6, err); assert.doesNotMatch(err, /no job object/); assert.ok(writing(d)); await stopped(d);
+});
+test("when the command is killed its work is ended, by the process that holds the job, and the time is noted", win, async (t) => {
+  const d = temp(t), job = id(), died = path.join(d, "died"), mod = new URL("./prove-version/hands-off.mjs", import.meta.url).href;
+  const c = spawn(process.execPath, ["--input-type=module", "-e", `const { inJob } = await import(${JSON.stringify(mod)}); await inJob(${JSON.stringify(job)}, ["-e", process.argv[1], process.argv[2]], 90000, { died: process.argv[3] });`, `${LEAVES} setInterval(() => {}, 1000);`, d, died], { stdio: "ignore", windowsHide: true });
+  assert.ok(await until(() => writing(d))); const at = Date.now(); c.kill("SIGKILL"); assert.ok(await until(() => fs.existsSync(died), 15)); assert.ok(Math.abs(Number(fs.readFileSync(died, "utf8")) - at) < 5000);
+  assert.ok(await until(() => { stopJob(job); return stopJob(job) === false; })); await stopped(d);
+});
+test("git and hooks are let finish; the rest isn't waited for", win, async (t) => {
+  const d = temp(t), hooks = path.join(d, ".claude/hooks"); fs.mkdirSync(hooks, { recursive: true }); fs.writeFileSync(path.join(hooks, "h.mjs"), `import fs from "node:fs"; setTimeout(() => fs.writeFileSync(${JSON.stringify(path.join(d, "done"))}, "x"), 6000);`);
+  await inJob(id(), ["-e", `const { spawn } = require("node:child_process"); spawn(process.execPath, [process.argv[1]], { detached: true, stdio: "ignore" }).unref(); setTimeout(() => process.exit(0), 500);`, path.join(hooks, "h.mjs")], 60000, { died: path.join(d, "died"), out: quiet, err: quiet });
+  assert.ok(fs.existsSync(path.join(d, "done")), "the hook was cut off");
+});
+test("no job of that name, as after a restart, is nothing left; a used-again number is left alone", win, () => {
+  assert.equal(stopJob("PROOF-never"), false); const me = processes().find((p) => p.pid === process.pid); assert.match(stopThese([{ ...me, at: me.at - 5000 }])[0], /another process$/);
+});
+test("the lock file's Studio Pro: not a program, or a Studio Pro, that only has its number since", (t) => {
+  const f = path.join(temp(t), "a.lock"), was = () => { const at = Date.now(); return { name: "studiopro.exe", at: at - 60000 }; }; fs.writeFileSync(f, JSON.stringify({ ProcessId: process.pid }));
+  assert.equal(heldBy(f, () => ({ name: "node.exe", at: 1 })), null); assert.equal(heldBy(f, () => ({ name: "studiopro.exe", at: Date.now() + 60000 })), null); assert.equal(heldBy(f, () => null), null); assert.equal(heldBy(f, was), process.pid);
+  assert.equal(heldBy(`${f}x`, was), null);
+});
+
+test("what the test app's Studio Pro started is noted while it is open; a Studio Pro from before the run, or another's, isn't looked under", () => {
+  const p = (pid, parent, name, at = pid * 100) => ({ pid, parent, name, cmd: "", at });
+  const list = [p(1, 0, "node.exe"), p(5, 0, "studiopro.exe"), p(6, 5, "java.exe"), p(7, 6, "conhost.exe"), p(8, 5, "older.exe", 10), p(11, 0, "studiopro.exe"), p(12, 11, "java.exe")];
+  assert.deepEqual(studioProsOwn(list, 5, 100).map((x) => x.pid), [6, 7]); assert.deepEqual(studioProsOwn(list, 5, 501), []); assert.deepEqual(studioProsOwn(list, 6, 100), []); assert.deepEqual(studioProsOwn(list, null, 100), []);
+});
+test("what Studio Pro left behind once it closed is stopped by its number and start, and nothing else", win, async (t) => {
+  const d = temp(t), go = () => { const c = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore", windowsHide: true }); t.after(() => c.kill()); return c; }, a = go(), b = go(), c = go(), own = { since: 0, file: path.join(d, "own.json"), mpr: path.join(d, "x.mpr") };
+  fs.writeFileSync(`${own.mpr}.lock`, JSON.stringify({ ProcessId: 7 })); noteStudioPros(own, [{ pid: 7, parent: 0, name: "studiopro.exe", at: 1 }, { ...processes().find((p) => p.pid === a.pid), parent: 7 }, { pid: b.pid, parent: 7, name: "node.exe", at: 5 }]);
+  await stopStudioPros(own, () => {}, { moment: 0 }); const left = processes().map((p) => p.pid); assert.ok(!left.includes(a.pid)); assert.ok(left.includes(b.pid) && left.includes(c.pid));
 });
 
 test("the workspace is one the suite can read, isn't trusted in Claude Code, and the ticket says it is a test", (t) => {
@@ -120,9 +158,8 @@ test("a container that is the unit itself, isn't there, or goes round ends the w
   assert.deepEqual([...byName([u("root", "root"), u("lost", "nowhere"), u("a", "b"), u("b", "a"), u(undefined, undefined), { $Type: "T" }]).keys()], ["the app T", ...[2, 3, 4, 5, 6].map((n) => `the app T (${n})`)]);
   assert.deepEqual([...byName([u("m", "m", { $Type: "Projects$Module", $QualifiedName: "M", name: "M" }), u("d", "m")]).keys()], ["M", "M T"]);
 });
-test("a loop that never comes back to its own clock is ended at the limit, from outside", async () => {
-  const t0 = Date.now(), r = await watched(["-e", "setTimeout(() => process.exit(0), 50); for (;;);"], 1500, { stdio: "ignore" }); assert.equal(r.late, true); assert.notEqual(r.code, 0); assert.ok(Date.now() - t0 < 15000);
-  assert.deepEqual(await watched(["-e", "process.exit(3)"], 20000, { stdio: "ignore" }), { code: 3, late: false });
+test("a loop that never comes back to its own clock is ended at the limit, from outside", win, async (t) => {
+  const died = path.join(temp(t), "died"), t0 = Date.now(), r = await inJob(id(), ["-e", "for (;;);"], 1500, { died, out: quiet, err: quiet }); assert.equal(r.late, true); assert.ok(Date.now() - t0 < 60000);
 });
 test("Approve is refused for anything but this command's own test ticket in the version's own test app", async (t) => {
   const ws = temp(t), home = temp(t), app = path.join(home, "Mendix", "throwaway-11.12.6"), real = path.join(home, "Mendix", "Titan Time"); for (const d of [app, real]) fs.mkdirSync(d, { recursive: true });
@@ -168,7 +205,7 @@ test("unit tests: none, a failure, a run broken on purpose, or only the old test
 });
 test("the page says fail and what stopped it, and that no person approved", async (t) => {
   const run = { version: "11.12.6", app: "a", ticket: "T", commit: "c", started: "t", limit: 75, table: null, result: "fail", stopped: "it never finished", checks: (await runPart(judge(world(t)), {})).checks }, md = report(run);
-  assert.match(md, /\*\*Fail\.\*\* What stopped it: it never finished/); assert.match(md, /No plan was approved in this run/); assert.doesNotMatch(md, /Approve was pressed/); assert.match(report({ ...run, approved: "10:00" }), /pressed by this command at 10:00.*not by a person/); assert.match(md, /has no row for this version/); assert.match(md, /not yet/); assert.ok(count({ parts: { x: { checks: run.checks } } }).fail > 0); assert.ok(FLOW && TEST);
+  assert.match(md, /\*\*Fail\.\*\* What stopped it: it never finished/); assert.match(md, /No plan was approved in this run/); assert.match(md, /What was found is read from/); assert.match(report({ ...run, checks: undefined }), /Nothing was checked/); assert.doesNotMatch(report({ ...run, checks: undefined }), /What was found/); assert.doesNotMatch(md, /Approve was pressed/); assert.match(report({ ...run, approved: "10:00" }), /pressed by this command at 10:00.*not by a person/); assert.match(md, /has no row for this version/); assert.match(md, /not yet/); assert.ok(count({ parts: { x: { checks: run.checks } } }).fail > 0); assert.ok(FLOW && TEST);
 });
 
 test("PASS is only said of this run's own result: an older file, a worker that died, or an app not put back is a fail", () => {
@@ -190,4 +227,11 @@ test("a killed run names the stage it was in, and its minutes end when it did, n
 test("prove-version leaves a hands-off run that was left alone, and says what puts it back", (t) => {
   const s = { ws: temp(t), version: "11.12.6", close: () => assert.fail("touched") }; assert.equal(putBackLeft(s), false);
   fs.writeFileSync(handsOffFile(s), "{}"); assert.throws(() => putBackLeft(s), /REFUSED: a hands-off run on 11\.12\.6 .*prove-hands-off\.mjs 11\.12\.6 --restore/);
+});
+test("what had ended the run is said first when the command broke off after it", () => {
+  const run = { started: new Date(0).toISOString(), cause: "the time limit was reached" }, b = brokeOff(run, { stage: "judging the result", at: 60000 }, "the command broke off (exit 1)"); assert.equal(b.stopped, "the time limit was reached. Then the command broke off (exit 1), in this stage: judging the result");
+});
+test("a turn is held by the process that took it, not by one that has its number since", win, (t) => {
+  const s = { ws: temp(t), version: "9.9.9" }, f = path.join(s.ws, "running"), no = (m) => { throw new Error(m); }, had = process.listenerCount("exit"); fs.writeFileSync(f, String(process.pid)); assert.throws(() => takeTurn(s, no), /still going/);
+  fs.utimesSync(f, 1, 1); takeTurn(s, no); assert.equal(fs.readFileSync(f, "utf8"), String(process.pid)); for (const l of process.listeners("exit").slice(had)) process.removeListener("exit", l);
 });

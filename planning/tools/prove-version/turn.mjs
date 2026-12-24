@@ -1,17 +1,18 @@
 // One run at a time on a version's test app, whichever command it is (prove-version.mjs, prove-hands-off.mjs), and what an
 // earlier one that was killed left behind put right first. Both keep the same two files in the run's folder: "running" (the
 // process that has the turn) and "baseline.json" (how the app was found, there until the app is back).
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { lookAt } from "./session.mjs";
 
-const alive = (pid) => { try { return /"node\.exe"/i.test(execFileSync("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true })); } catch { return true; } };
+// that process and no other that has its number since (after a restart they are all used again): it was there when the file was written
+const alive = (pid, f) => { try { const wrote = fs.statSync(f).mtimeMs, p = lookAt(Number(pid)); return !!p && /^node\.exe$/i.test(p.name) && p.at <= wrote + 2000; } catch { return true; } };
 // taken before anything is looked at, and only a file of a process that is gone is taken over; stop(message) ends the command
 export function takeTurn(s, stop) {
   const mine = path.join(s.ws, "running");
   for (;;) {
     try { fs.writeFileSync(mine, String(process.pid), { flag: "wx" }); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
-    const pid = fs.readFileSync(mine, "utf8"); if (!pid || alive(pid)) stop(`REFUSED: another run on ${s.version} is still going (process ${pid || "just starting"}; ${mine})`); fs.rmSync(mine, { force: true });
+    const pid = fs.readFileSync(mine, "utf8"); if (!pid || alive(pid, mine)) stop(`REFUSED: another run on ${s.version} is still going (process ${pid || "just starting"}; ${mine})`); fs.rmSync(mine, { force: true });
   }
   process.on("exit", () => fs.rmSync(mine, { force: true }));
 }
