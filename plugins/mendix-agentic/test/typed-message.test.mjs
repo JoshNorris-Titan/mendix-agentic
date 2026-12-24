@@ -35,7 +35,9 @@ test("not his: a program's, an agent's, a notice, a tool's result, a summary; a 
 test("while Claude works: an accepted suggestion is one there too, and a message that waited counts from when he sent it", () => {
   const f = log(); queued(f, "yes", undefined, undefined, { inputSource: "suggestion_accepted" }); const op = (operation, content, at) => fs.appendFileSync(f, `${JSON.stringify({ type: "queue-operation", operation, content, timestamp: new Date(at).toISOString() })}\n`);
   const now = Date.now(); op("enqueue", "yes", now - 20000); op("dequeue", undefined, now); const id = sent(f, "yes").prompt_id;
-  let r = fromJosh(f, 0, id); assert.deepEqual([r.odd.map((o) => o.odd), r.messages.length], [["suggestion"], 1]); assert.equal(r.messages[0].at, now - 20000);
+  const g = log(), gid = sent(g, "go").prompt_id; fs.appendFileSync(g, `${JSON.stringify({ type: "queue-operation", operation: "enqueue", content: "stop", timestamp: new Date().toISOString() })}\n`);
+  const w = fromJosh(g, 0, gid); assert.deepEqual([w.messages.map((m) => m.text), w.waiting.map((m) => m.text)], [["go"], ["stop"]], "still waiting");
+  let r = fromJosh(f, 0, id); assert.deepEqual(r.waiting, []); assert.deepEqual([r.odd.map((o) => o.odd), r.messages.length], [["suggestion"], 1]); assert.equal(r.messages[0].at, now - 20000);
   assert.equal(fromJosh(f, now - 5000, id).messages.length, 0); assert.equal(fromJosh(f, now - 5000, sent(f, "yes").prompt_id).messages.length, 1, "a new one is new");
 });
 

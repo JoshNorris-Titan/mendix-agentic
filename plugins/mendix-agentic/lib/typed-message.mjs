@@ -36,7 +36,7 @@ function read(e) {
   return { id, at, text };
 }
 
-// Every message in the record, at the time he sent it, also when it waited in the queue first.
+// Every message in the record, at the time he sent it, also when it waited in the queue first; and what is still waiting, whoever sent it.
 function messagesOf(lines) {
   const waiting = [], out = [];
   for (const l of lines) {
@@ -54,13 +54,14 @@ function messagesOf(lines) {
     if (i >= 0) m.at = Math.min(m.at, waiting.splice(i, 1)[0].at);
     out.push(m);
   }
-  return out;
+  return { out, waiting };
 }
 
-/** What Josh sent since `since` (ms), oldest first: { messages: [{ id, at, text }], odd: [{ at, odd }], known }. `known` is false when the
+/** What Josh sent since `since` (ms), oldest first: { messages: [{ id, at, text }], odd: [{ at, odd }], waiting: [{ at, text }], known }. `waiting`
+ *  hasn't reached Claude yet and may be anyone's: it can take something back, never allow it. `known` is false when the
  *  message this turn began with (promptId) isn't in the record within two seconds, or there is no record: then what he sent last isn't known. */
 export function fromJosh(transcript, since, promptId) {
-  const none = { messages: [], odd: [], known: false }, end = Date.now() + WAIT_MS;
+  const none = { messages: [], odd: [], waiting: [], known: false }, end = Date.now() + WAIT_MS;
   if (typeof transcript !== "string" || !transcript || typeof promptId !== "string" || !/^[\w-]{8,80}$/.test(promptId)) return none;
   for (;;) {
     let lines = [];
@@ -81,8 +82,8 @@ export function fromJosh(transcript, since, promptId) {
     } catch { /* not there yet, or not readable */ }
     const known = lines.some((l) => l.includes(promptId) && parse(l)?.promptId === promptId);
     if (known || Date.now() >= end) {
-      const all = messagesOf(lines).filter((m) => m.at >= since).sort((a, b) => a.at - b.at);
-      return { messages: all.filter((m) => !m.odd), odd: all.filter((m) => m.odd), known };
+      const { out, waiting } = messagesOf(lines), all = out.filter((m) => m.at >= since).sort((a, b) => a.at - b.at);
+      return { messages: all.filter((m) => !m.odd), odd: all.filter((m) => m.odd), waiting: waiting.filter((m) => m.at >= since), known };
     }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE_MS);
   }

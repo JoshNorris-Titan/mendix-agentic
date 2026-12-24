@@ -317,7 +317,7 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
       const args = facts.args ?? {}, about = env ?? facts.env ?? null;
       Object.assign(v, args);
       const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: facts.title ?? a.title,
-        ...(creating ? { creating } : {}), ...(a.final || facts.final || (a.access && (facts.self || facts.holds)) ? { final: true } : {}),
+        ...(creating ? { creating } : {}), ...(a.final || facts.final || (a.access && [facts.self, facts.holds].some((x) => x || x === null)) ? { final: true } : {}),
         where: `${(a.named ? facts.name : null) ?? (await appName()) ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
     }
