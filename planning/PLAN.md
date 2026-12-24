@@ -65,6 +65,9 @@ take the one that retires risk.
 **A suite release is how a project gets a change.** Projects don't receive hand-copied files.
 A change goes out as a new plugin version with a changelog entry, and each project moves to it.
 
+**A new Studio Pro release is a ticket, not an automatic install.** `now` says when Mendix has put one out that the
+suite has no row for; [new-studio-pro-release.md](new-studio-pro-release.md) takes it from install to a suite release.
+
 **Each project's owner decides that project's rules.** What the suite may change in a project,
 which gates it runs, and what a merge into `main` sets off are the project's calls, written in
 that project's own rules, not in the suite.
