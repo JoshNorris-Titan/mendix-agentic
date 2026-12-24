@@ -1,0 +1,10 @@
+13:58:22 opening the app
+13:58:27 opened in 2 s
+13:58:27 setting the app up for its tests
+13:58:35 checking and reading the app before the ticket
+13:58:40 the hands-off run
+run up
+tick
+tick
+tick
+tick

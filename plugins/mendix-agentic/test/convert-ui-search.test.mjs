@@ -201,9 +201,15 @@ test("11.17: Find Results, with cells named as a module and the flow, is never t
   assert.equal(r.grid, "tree"); assert.ok(list(r.before).every((n) => /^MF_Export_/.test(n)), JSON.stringify(r.before));
   assert.deepEqual([r.root.doc, r.root.route], ["root-doc", "search"], JSON.stringify(r.root));
   assert.equal(r.strange.doc, null); assert.match(r.strange.error, /not found|^No row named/);
-  assert.match(r.still, /another 'MF_Export' now/);
+  assert.match(r.still, /isn't from it/, "refused though the script had taken the App Explorer for an older one");
+});
+test("11.17: the App Explorer's page isn't there at first: refused, never read from another pane; once it shows, the flow is found by its id (SPB-292)", WIN, async () => {
   const g = await harness("web-gone", ["-Many", "-NoExplorer", "-Usages", "2"], WEB);
-  for (const k of ["known", "unknown"]) assert.match(g[k], /no App Explorer rows in Studio Pro's window/, k);
+  for (const k of ["known", "unknown"]) assert.match(g[k], /^Module row 'Reporting' not found \(no App Explorer rows in Studio Pro's window\); is the App Explorer showing\?/, k);
+  assert.equal(g.webBefore, false, "nothing says it is a web page yet");
+  assert.match(g.cellStill, /the App Explorer is showing now, and the row 'MF_Export' isn't from it/);
+  assert.match(g.noId.error, /can only be found by its id/);
+  assert.deepEqual([g.root.doc, g.root.route, g.webAfter, g.usagesFor], ["root-doc", "search", true, "Reporting.MF_Export"], JSON.stringify(g.root));
 });
 test("a filter that lands while the rows are paged through starts the paging again (SPB-292 second review)", WIN, async () => {
   const r = await harness("web-late", ["-Many", "-Open", "app,group,aaa"], WEB);
