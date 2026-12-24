@@ -46,9 +46,9 @@ export const SKIPPABLE = ["plan"];
 // The safety floor (core.md). A project's settings can't turn any of these off; the only
 // loosening is the named setting below, or Josh's word for one session.
 export const FLOOR = [
-  // Claude Code's own ask rules, not a hook. The upgrade writes them into the project's
+  // Behind the hook, as a second line: Claude Code's own ask rules. The upgrade writes them into the project's
   // .claude/settings.json and the workspace doctor warns when one is missing or still denied (lib/git-ask.mjs).
-  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch wait for Josh's approval (ask rules in .claude/settings.json; refused where nobody can approve), so uncommitted model work can't be thrown away.", hooks: [], rules: "lib/git-ask.mjs", exceptions: [] },
+  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch wait for a yes Josh types himself, for that one command; a hands-off run and a subagent never run one. The project's ask rules (.claude/settings.json) stay behind it. So uncommitted model work can't be thrown away.", hooks: ["guard-discard.mjs", "portal-yes.mjs"], rules: "lib/git-ask.mjs", exceptions: [] },
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },

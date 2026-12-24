@@ -15,7 +15,8 @@
 //   * Shell writes to files, in or out of a checkout, are not this hook's: SPB-038 removed that check (2026-11-17).
 //   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps: powershell -EncodedCommand;
 //     a script file's own commands (node x.mjs, python x.py, powershell -File, bash x.sh, cat x.sh | bash, bash < x.sh). Git commands are not this
-//     hook's: the ones that throw away work are permission ask rules.
+//     hook's: guard-discard.mjs refuses the ones that throw away work until Josh types a yes. It reads commands with this
+//     file's walk (visitCommand), so what is a command and what only mentions one is decided in one place.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -291,19 +292,29 @@ export function backstop(text) {
 
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice", "timeout", "winpty", "stdbuf", "doas",
   "then", "do", "else", "elif", "if", "while", "until", "!", "{", "}"]);
-const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
-const PWSH = new Set(["powershell", "pwsh"]);
+export const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
+export const PWSH = new Set(["powershell", "pwsh"]);
 const EVALS = new Set(["eval", "iex", "invoke-expression"]);
 const OPAQUE = new Set(["node", "python", "python3", "py", "perl", "ruby", "deno", "bun", "start-process", "saps", "start", "invoke-command", "icm",
   "start-job", "wsl", "ssh", "xargs", "find", "parallel", "watch", "script", "runas", "schtasks", "wt", "mintty", "conhost", "awk", "gawk", "source", "npx", "npm", "pnpm", "yarn"]);
-const UNSEEN = Symbol("stdin the guard can't read"); // a pipe or file feeding a shell, its text unknown
-const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switch", "trap", "try", "catch", "finally", "return", "exit", "break", "continue", "param"]);
+export const UNSEEN = Symbol("stdin the guard can't read"); // a pipe or file feeding a shell, its text unknown
+export const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switch", "trap", "try", "catch", "finally", "return", "exit", "break", "continue", "param"]);
 
 // Throws a Refusal when the command writes the model from the command line.
 export function judgeCommand(command, { powershell = false, from = null } = {}) {
   cwd = from;
   const ctx = { text: String(command || ""), vars: new Map(), pipedText: null, lastEcho: null };
   walk(String(command || ""), powershell, ctx, 0);
+}
+
+// Walks a command for another guard, which judges it instead of this one. Everywhere this file would judge, `visit` is asked:
+//   command(name, args, head, text, again)  one command; true when that settles it, else the walk goes into shells, eval ...
+//   built(head, args, text)                 a command whose name the shell builds at run time
+//   script(name, text, again)               a here-document fed to a program that isn't a shell
+//   unseen(text)                            a shell reads a script the walk can't see; the whole command
+// `again` walks further: { walk(text, powershell), shell(name, args), stdin (text, UNSEEN or null) }.
+export function visitCommand(command, powershell, visit) {
+  walk(command, powershell, { text: command, vars: new Map(), pipedText: null, lastEcho: null, visit }, 0);
 }
 
 function walk(text, ps, ctx, depth) {
@@ -317,10 +328,11 @@ function walk(text, ps, ctx, depth) {
     body.length = 0;
     if (prev && SHELLS.has(prev)) walk(t, false, ctx, depth + 1);
     else if (prev && PWSH.has(prev)) walk(t, true, ctx, depth + 1);
+    else if (prev && ctx.visit) ctx.visit.script(prev, t, { walk: (x, p) => walk(x, p, ctx, depth + 1) });
     else if (prev && OPAQUE.has(prev)) backstop(t);
   };
   for (const raw of splitStatements(text, ps)) {
-    if (raw.startsWith(BODY) || raw.startsWith(XBODY)) { body.push(raw.slice(BODY.length)); continue; }
+    if (raw.startsWith(BODY) || raw.startsWith(XBODY)) { body.push(raw.slice(BODY.length)); if (ctx.visit && raw.startsWith(XBODY)) for (const x of expansions(raw.slice(XBODY.length))) walk(x, false, ctx, depth + 1); continue; }
     flush();
     if (raw === OPEN || raw === CLOSE) continue;
     if (raw.startsWith(JOIN)) {
@@ -340,14 +352,28 @@ function walk(text, ps, ctx, depth) {
   flush();
 }
 
+// the $( ) and backtick spans the shell runs in a line of an unquoted here-document, where quotes mean nothing
+function expansions(line) {
+  const out = [];
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === "\\") { i++; continue; }
+    const at = line[i] === "$" && line[i + 1] === "(" ? i + 1 : line[i] === "`" ? i : -1;
+    if (at < 0) continue;
+    const e = line[i] === "$" ? skipSubst(line, at, false) : skipBacktick(line, at);
+    out.push(line.slice(at + 1, e < 0 ? undefined : e - 1));
+    i = e < 0 ? line.length : e - 1;
+  }
+  return out;
+}
+
 // ( minus ) outside quotes: > 0 opens a group the statement doesn't close, < 0 closes one opened before it
 function parenBalance(s) {
   const t = s.replace(/'[^']*'|"(?:[^"\\`]|[\\`].)*"/g, "");
   return (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
 }
 
-const verbOf = (w) => path.basename(String(w).replace(/\\/g, "/")).toLowerCase();
-const plain = (v) => v.replace(/\.(exe|cmd|bat|com|ps1)$/, "");
+export const verbOf = (w) => path.basename(String(w).replace(/\\/g, "/")).toLowerCase();
+export const plain = (v) => v.replace(/\.(exe|cmd|bat|com|ps1)$/, "");
 
 function statementBody(s, ps, ctx, depth, pipedText = null) {
   const trimmed = s.trim();
@@ -403,10 +429,12 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
   if (i >= words.length) return null;
   const head = words[i];
   const args = words.slice(i + 1);
+  if (head.dyn && ctx.visit) { ctx.visit.built(head, args, trimmed); return null; }
   if (head.dyn) { if (args[0] && MX_WRITERS.test(args[0].v) && /(?<![A-Za-z])mx|\.mpr\b/i.test(trimmed)) judgeMx(args); backstop(trimmed); return null; } // a command the shell builds: only an mxcli mention can be judged
   const name = plain(verbOf(head.v));
   // for NAME in LIST: NAME is the list's one word (a pattern stays a pattern), or unknown
   if (name === "for" && !ps && args[0] && args[1] && args[1].v === "in") ctx.vars.set(args[0].v.toLowerCase(), args.length === 3 ? args[2].v : MARK);
+  if (ctx.visit && ctx.visit.command(name, args, head, trimmed, { walk: (x, p) => walk(x, p, ctx, depth + 1), shell: (n, a) => runShell(n, a, ctx, depth, stdinText), stdin: stdinText })) return name;
   if (KEYWORDS.has(name)) return name;
   if (name === "mxcli") { judgeMxcli(args); return name; }
   if (name === "mx") { judgeMx(args); return name; }
@@ -433,7 +461,7 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
     return name;
   }
   if (EVALS.has(name)) { walk(args.map((a) => a.v).join(" "), ps, ctx, depth + 1); return name; }
-  if (OPAQUE.has(name)) backstop(trimmed);
+  if (OPAQUE.has(name) && !ctx.visit) backstop(trimmed);
   return name;
 }
 
@@ -442,7 +470,7 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
 // command is checked for a literal mxcli write. A script file's own text is not read (a known gap).
 function runShell(name, args, ctx, depth, stdinText) {
   const fromStdin = () => {
-    if (stdinText === UNSEEN) backstop(ctx.text);
+    if (stdinText === UNSEEN) (ctx.visit ? ctx.visit.unseen : backstop)(ctx.text);
     else if (stdinText != null) walk(stdinText, PWSH.has(name), ctx, depth + 1);
   };
   if (SHELLS.has(name)) {

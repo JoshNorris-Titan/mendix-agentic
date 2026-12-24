@@ -158,6 +158,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   security on the other side, so a later save dropped the merge's start-up flow, a module role and two private
   constant values.
 - Destructive git is never this skill's: `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch` wait
-  for Josh's approval at Claude Code's prompt (the project's permission ask rules, which the upgrade adds), and are
-  refused where nobody can approve; a force push is never made. A branch change in the checkout goes through
+  for a yes Josh types: the command is refused once, and he is shown it with the words to type. Show him both, end your turn,
+  and run the same command, unchanged, only after he has sent exactly that. Claude Code's own box may still follow. In a
+  hands-off run and from a subagent they are refused; a force push is never made. A branch change in the checkout goes through
   `switch` / `new branch` here, not raw git.

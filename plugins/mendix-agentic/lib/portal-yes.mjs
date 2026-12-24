@@ -1,13 +1,20 @@
-// Josh's typed yes to one planned Mendix Portal change (SPB-279). Claude Code's permission box isn't enough on its own: on
-// 2026-12-23 a real restore started without his answer though the guard had asked (Claude Code 2.1.357, cause unknown).
+// Josh's typed yes: to one planned Mendix Portal change (SPB-279), to one git command that can throw away uncommitted work
+// (hooks/guard-discard.mjs, SPB-281), and to model writes while the checkout can't be proven current (hooks/model-preflight.mjs, SPB-282).
+// Claude Code's permission box isn't enough on its own: on 2026-12-23 a real restore started though he had pressed nothing;
+// stray input had answered the box (SPB-280).
+//
+// The Portal's change is described here; the other two work the same way, each with a code of its own (codeFor) and a few
+// words saying what the yes is about (about). The one difference: a yes to writes covers the rest of the session (stands).
 //
 // hooks/guard-portal.mjs refuses the change, shows it to him and notes that it did (shown). hooks/portal-yes.mjs, on what he
 // sends, notes a yes when his whole message is `yes <first six of the code>` (said). The change goes only after both, in
 // that order, in the same session, and the guard uses the yes up as it lets the change through (takeYes). The next
 // message the session gets takes it back, and it runs out after ten minutes: one sent while Claude works may not reach the hook. The notes are files outside every project, named <session>.<code>.<shown|yes>.
 // Deleting a project (SPB-269) needs more than a yes: `delete <the project's exact name> <first six of the code>`. Its notes hold that name; others are empty.
+// <session>.<code>.about holds what a yes that isn't the Portal's is about; <session>.<code>.stands is one that covers the session.
 // planned.<code>.name is there from the moment a change that needs his words is planned: Claude may not send those words anywhere.
 // Like the keys in lib/portal.mjs they stop mistakes, not a program written to get round them.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { localDir } from "./mendix-token.mjs";
@@ -46,17 +53,27 @@ export const holdsYes = (x) => {
 };
 /** Text without the quotes and escapes a shell takes away. */
 const unquoted = (s) => String(s).replace(/["'`^\\]/g, "");
+/** The code of something that isn't a Portal plan: a fingerprint of these parts. Its first six hold a letter and a digit, as a plan's do. */
+export function codeFor(...parts) {
+  for (let i = 0; ; i++) {
+    const code = crypto.createHash("sha256").update(JSON.stringify([...parts, i])).digest("hex").slice(0, 12);
+    if (/^(?=[a-f]*\d)(?=\d*[a-f])/.test(code.slice(0, 6))) return code;
+  }
+}
 /** A change that needs his words was planned: they are watched for from now on, as long as the plan lasts. */
 export const planned = (code, name) => note("planned", code, "name", name);
 
-/** The guard showed Josh this change. Only the first time counts: showing it again doesn't undo a yes. False: it can't be noted. */
-export function shown(session, code, name) {
+const aboutOf = (session, code) => { try { return JSON.parse(fs.readFileSync(file(session, code, "about"), "utf8")); } catch { return null; } };
+/** The guard showed Josh this change. Only the first time counts: showing it again doesn't undo a yes. False: it can't be noted.
+ *  `about` ({ what, then, stands }) for anything but a Portal change: what it is, what Claude does after the yes, and whether the yes covers the session. */
+export function shown(session, code, name, about) {
   if (!safe(session)) return false;
+  if (about) note(session, code, "about", JSON.stringify(about));
   if (at(file(session, code, "shown")) === null) note(session, code, "shown", name);
   return true;
 }
 /** What Josh sent: null (nothing about a yes), or { word, code }: code null when no shown change has that word, both null when the words
- *  are only part of the message; `needs` the words that change does take, when these were others. Whatever it is, a yes from before is taken back. */
+ *  are only part of the message; `needs` the words that change does take, when these were others; `about` as it was shown. Whatever it is, a yes from before is taken back. */
 export function said(session, prompt) {
   if (!safe(session)) return null;
   const text = flat(prompt), m = text.match(/^["'`]?(?:yes|delete (?<name>\S.*?)) (?<word>[0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
@@ -77,8 +94,9 @@ export function said(session, prompt) {
   }
   const name = nameIn(hits[0].full);
   if (name !== (m.groups.name ?? "")) return { word, code: null, needs: name === null ? null : words(hits[0].code, name) };   // letter for letter
-  note(session, hits[0].code, "yes", name);
-  return { word, code: hits[0].code };
+  const about = aboutOf(session, hits[0].code);
+  note(session, hits[0].code, about?.stands ? "stands" : "yes", name);
+  return { word, code: hits[0].code, ...(about ? { about } : {}) };
 }
 /** Josh said yes to this change, in this session, after it was shown: true once, and the yes is used up. */
 export function takeYes(session, code, name) {
@@ -86,6 +104,15 @@ export function takeYes(session, code, name) {
   const s = at(file(session, code, "shown")), y = at(file(session, code, "yes"));
   if (s === null || y === null || y < s || Date.now() - y > YES_MS) return false;
   if (nameIn(file(session, code, "yes")) !== (name ?? "")) return false;
-  drop(file(session, code, "yes")); drop(file(session, code, "shown"));
+  // taken by renaming it: of two calls at once only one can
+  const mine = file(session, code, `used-${process.pid}`);
+  try { fs.renameSync(file(session, code, "yes"), mine); } catch { return false; }
+  drop(mine); drop(file(session, code, "shown"));
   return at(file(session, code, "yes")) === null;
+}
+/** Josh said a yes that covers the session (about.stands), after it was shown. Not used up and not taken back; like every note it goes after two hours. */
+export function stands(session, code) {
+  if (!safe(session)) return false;
+  const s = at(file(session, code, "shown")), y = at(file(session, code, "stands"));
+  return s !== null && y !== null && y >= s;
 }

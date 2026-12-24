@@ -39,9 +39,10 @@ export function isModelWrite(toolName, input) {
 export const connectionKind = (version) => fact(version, "connection");
 
 let lastEvent = null; // the call this hook was started for, so reply() can log a refusal of it
-export function readEvent() {
+// `text`: the event when the hook has read stdin itself already.
+export function readEvent(text) {
   try {
-    return (lastEvent = JSON.parse(fs.readFileSync(0, "utf8") || "{}"));
+    return (lastEvent = JSON.parse(text ?? (fs.readFileSync(0, "utf8") || "{}")));
   } catch {
     return null;
   }

@@ -6,7 +6,7 @@
 //   * A change to Production or the whole company, one that destroys data and one to people's access waits for a yes Josh
 //     types (lib/portal-yes.mjs, SPB-279). Until then it is refused, and the change as it was planned is shown to him with
 //     the words to type. Claude Code's permission box is not relied on: on 2.1.357 a restore this guard had answered "ask"
-//     for ran without him.
+//     for ran though he had pressed nothing.
 //     Deleting a project takes other words than a yes: its exact name is in them (SPB-269).
 //   * Any command that holds the words of a yes is refused, also with quotes or escapes inside a word: it could send them into this session (claude -p --resume).
 //   * Any other planned change runs in a session Josh is in. (A hook's rewritten command is used with no decision: tried.)
@@ -32,7 +32,7 @@ const { findWorkspace } = await import("../lib/settings.mjs");
 const { giveKey, readPlan, samePlace } = await import("../lib/portal.mjs");
 const answer = (o) => { reply({ hookSpecificOutput: { hookEventName: "PreToolUse", ...o } }); process.exit(0); };
 const deny = (m) => answer({ permissionDecision: "deny", permissionDecisionReason: `BLOCKED: ${m}` });
-if (holdsYes(cmd)) deny("this command holds the words of a yes to a Mendix Portal change. Only Josh types those, himself. Leave them out.");
+if (holdsYes(cmd)) deny("this command holds the words of a yes (to a Mendix Portal change, a git command or model writes). Only Josh types those, himself. Leave them out.");
 if (process.env.MENDIX_AUTONOMOUS_RUN) deny("a hands-off run only looks at the Mendix Portal; it never changes it.");
 if (!typedIn()) deny("this session was started by a program, so Josh can't say yes in it. He changes the Portal from a session he types in.");
 if (event.agent_id) deny("a subagent doesn't change anything in the Mendix Portal; the main session does.");

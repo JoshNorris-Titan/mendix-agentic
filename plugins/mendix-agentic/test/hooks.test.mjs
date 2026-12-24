@@ -47,10 +47,10 @@ function workspace() {
 
 const decision = (out) => out && out.hookSpecificOutput && out.hookSpecificOutput.permissionDecision;
 
-// the git guard hook is gone. The git commands that throw away uncommitted work wait for approval by Claude
+// The old git guard hook is gone. Behind guard-discard.mjs, the git commands that throw away uncommitted work also wait for approval by Claude
 // Code's own permission rules (ask rules, no longer deny), which the upgrade writes into the project's
 // .claude/settings.json (lib/git-ask.mjs).
-test("no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell", async () => {
+test("the old git guard hook is gone (guard-discard.mjs is the typed yes); the ask list is exactly the six commands, for Bash and PowerShell", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
   const commands = Object.values(cfg.hooks).flat().flatMap((g) => g.hooks.map((h) => h.command)).join(" ");
   assert.doesNotMatch(commands, /guard-git/);

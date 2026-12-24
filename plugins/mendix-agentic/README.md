@@ -8,10 +8,10 @@ mendix-starter; its history is in `CHANGELOG.md`.
 ## What it does
 
 - **Safety checks (hooks):**
-  - git ask rules, not a hook: `git reset`, `checkout`, `restore`, `clean`, `stash`
-    and `switch`, the commands that throw away uncommitted model work, wait for Josh's approval at the prompt
-    (ask rules in the project's `.claude/settings.json`; refused where nobody can approve, as in a hands-off
-    run; see *Git ask rules* below). Other git (commit, push, merge, branch -D and
+  - a guard on the git commands that throw away uncommitted model work (`hooks/guard-discard.mjs`): `git reset`,
+    `checkout`, `restore`, `clean`, `stash` and `switch` wait for a yes Josh types, for that one command
+    (refused outright in a hands-off run and for a subagent). The ask rules in the project's
+    `.claude/settings.json` stay behind it; see *Git ask rules* below. Other git (commit, push, merge, branch -D and
     the rest) is not asked about by the suite: where a project allows the shell tools outright it runs
     without a prompt, and the project's own rules (`CLAUDE.md`) say when Claude commits;
   - a version-control guard (`hooks/guard-vc.mjs`): a commit, push or pull through `version-control` needs no ask
@@ -231,10 +231,26 @@ or pull through its window (SPB-273). It can come from another project's app, an
 
 ## Git ask rules
 
-The git guard hook was removed. What it was mostly for, keeping git from throwing away a
-ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`.
-Since 2.2.0 they are ask rules, not deny rules, so Josh can approve one at the prompt (a plain
-`git switch <branch>` in a side repo, say):
+Two things keep git from throwing away a ticket's uncommitted model work.
+
+**1. A yes Josh types** (`hooks/guard-discard.mjs`, SPB-281). Claude Code's permission box was once answered by stray
+input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash or
+PowerShell is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
+When he sends them as his whole message, the same command, unchanged, goes through once. The rules are the Portal's: the
+same session, within ten minutes, and his next message takes the yes back.
+
+- It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
+  `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.
+- Forms that can't lose anything need no typed yes, written exactly so: `git stash list`, `git stash show` (also with `-p`,
+  `--stat` or a stash), `git clean -n`, `git switch -c <new>` and `git checkout -b <new>`. The ask rules below may still ask.
+- A command that only mentions one (a commit message, a search, `echo`) goes through. When the guard can't tell, it wants the yes.
+- Refused with no words to type: in a hands-off run, in a session a program started, and from a subagent.
+- Not seen: a script file's own commands, `powershell -EncodedCommand`, an alias in git's config, and a command run by
+  another tool than Bash or PowerShell (Monitor). It stops mistakes, not a program written to get round it.
+
+**2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.
+So **Claude Code's own box may still follow the typed yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny
+rules, so he can:
 
 ```json
 "permissions": { "ask": [
@@ -285,14 +301,14 @@ From Claude Code's docs (code.claude.com/docs/en/permissions and /permission-mod
   PreToolUse hook's `"allow"` doesn't skip them; ask and deny rules match any part of a compound command.
 - In `dontAsk` mode an ask-rule call is refused rather than prompted.
 
-Josh answers the prompt; Claude doesn't ask him in chat first and doesn't try another form of the command.
-Every form of the six is covered (a bare `git checkout` matches the same rule), in every repo of the workspace.
+Claude doesn't try another form of a refused command.
+The rules cover every form of the six (a bare `git checkout` matches the same rule), in every repo of the workspace.
 Branch changes in the Mendix checkout go through `version-control`, which runs git from its own script.
 
 - A rule matches the start of each command, so git with any option before the command (`git -C <path> reset`,
   `git -c x=y reset`), git run by full path or as `git.exe`, inside
-  `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest
-  mistake, not a determined one. The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
+  `bash -c`, or from a script are not caught by the rules; the typed yes covers all of these but the script.
+  The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
   run git themselves and are not affected.
 
 ## Workspace trust: what it keeps, and its accepted limits
