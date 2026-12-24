@@ -88,14 +88,22 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
 
 - One `ped_check_errors` per document. One line each: `CLEAN`, `ERRORS n` (first errors under
   it), `STALE` or `UNKNOWN`; then a JSON summary on the last line.
-- The first clean answer since Studio Pro opened counts only once its checker is seen to have run
-  (it waits up to 3 minutes, else `UNKNOWN`, NOT CHECKED YET) and the same check, asked again 5 s
-  later, is clean too; the line then says `asked again`. Later checks, and later runs against the
-  same Studio Pro, are asked once (`tested-limits.md`, *The first check after opening*).
-- `STALE`: the error listing repeated the previous `Check ID` of this same Studio Pro (kept in
-  `.claude/state/last-check.json`; a number from before it was reopened is never compared, as it
-  starts again from 1), so Studio Pro's checker had not re-run and the answer cannot be
-  trusted. It re-checks once after 5 s (`--retries`, `--wait`). Still stale: park the document
+- After Studio Pro opens, a clean answer can come before its checker has looked at the last change
+  (`tested-limits.md`, *The first check after opening*). So until the checker is seen to keep up, a
+  clean answer counts only when `mx check` finds nothing in that document in the saved app (about
+  10 s, once per change) and the check is clean when asked again (`asked again` on its line). Errors
+  `mx check` finds are listed as `ERRORS`; when it can't run, or the app isn't saved, the answer is
+  `UNKNOWN`, NOT CHECKED YET, with what to do. The checker keeps up once its number is two past
+  the one it had after the first `mx check` (as a rule the third change after an open); from then on
+  every check is asked once. On 11.12.x the check has no
+  numbers, so nothing shows whether the checker has run: on 11.12.6 only the first clean answer is
+  compared with `mx check`, and on 11.12.2, whose writes wait for a save, it is only asked again
+  after 5 s. `access-rules.mjs check` does the same.
+- `STALE`: the error listing repeated the previous `Check ID` although the model was changed since
+  that number was first seen, so Studio Pro's checker had not re-run and the answer cannot be
+  trusted. The number stays while nothing changes, so a repeat alone isn't stale. It is kept with
+  the hooks' in `.claude/state/last-check.json`, by Studio Pro, as it starts again from 1 at each
+  open. It re-checks once after 5 s (`--retries`, `--wait`). Still stale: park the document
   with `park.mjs` and carry on; the final pass re-checks it.
 - The call's shape follows `studioProVersion` (`--shape filters|documents` overrides). On 11.15.x
   a name is a prefix (`Core.ACT_Save` also covers `Core.ACT_Save_All`), and a name that

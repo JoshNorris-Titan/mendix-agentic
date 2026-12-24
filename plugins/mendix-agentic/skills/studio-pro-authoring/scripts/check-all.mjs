@@ -22,18 +22,20 @@
 // --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
 //
 // Output: one line per document, then a JSON summary on the last line.
-//   CLEAN      "No errors found." The first clean answer since Studio Pro opened counts only once its checker is seen
-//              to have run (waits for it up to 3 min) and the same check is clean again 5 s later (SPB-293). Note: on 11.15 a name that does not exist also answers this way; on
+//   CLEAN      "No errors found." After Studio Pro opens it can answer that before its checker has looked at the last
+//              change. So until the checker is seen to keep up, it counts only when mx check of the saved app finds
+//              nothing in the document either (about 10 s), and it is clean when asked again (SPB-293). Note: on 11.15 a name that does not exist also answers this way; on
 //              11.12.x it answers "Could not find '<name>'", reported UNKNOWN (NOT FOUND).
 //   ERRORS n   n errors (the first few are printed under it). Check ID shown when there is one (11.12.6 lists
 //              errors as "'Mod.Doc': - ..." with none).
-//   STALE      the error listing repeated the previous Check ID: Studio Pro's checker had not
-//              re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors nor a clean answer
-//              can be trusted. Re-check later or park the document (park.mjs).
-//   UNKNOWN    an answer with neither "No errors found." nor a Check ID, or a clean one from a Studio Pro whose checker
-//              isn't seen to have run yet since it opened.
-// The last Check ID seen is kept in <workspace>/.claude/state/last-check.json (falls back to the hooks' ledger.json),
-// with the Studio Pro it came from, so a stale answer is caught across runs and sessions too. Studio Pro starts again
+//   STALE      the error listing repeated the previous Check ID although the model was changed since that number was
+//              first seen: Studio Pro's checker had not re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors
+//              nor a clean answer can be trusted. Re-check later or park the document (park.mjs). The number stays the
+//              same while nothing changes, so a repeat alone isn't stale.
+//   UNKNOWN    an answer with neither "No errors found." nor a Check ID, or a clean one that can't be believed yet
+//              (NOT CHECKED YET, with why and what to do).
+// The last Check ID seen is kept in <workspace>/.claude/state/last-check.json,
+// which the hooks share, with the Studio Pro it came from, so a stale answer is caught across runs and sessions too. Studio Pro starts again
 // from 1 each time it opens: a number from an earlier one is never compared (lib/error-check.mjs).
 // Exit codes: 0 all clean; 1 errors; 3 stale or unknown (no errors); 2 not set up / no connection.
 
@@ -42,7 +44,7 @@ import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
 import { errorCheckShape, docKey } from "../../../hooks/lib.mjs";
-import { studioProNow, sameStudioPro, firstClean, settleLeft, readLastCheck, saveLastCheck, checkerReady, BUSY } from "../../../lib/error-check.mjs";
+import { studioProNow, sawNumber, cleanCounts, BUSY } from "../../../lib/error-check.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 const root = findWorkspace();
@@ -57,7 +59,6 @@ const retries = Number(opts.retries ?? 1);
 const waitMs = Number(opts.wait ?? 5) * 1000;
 
 const stateDir = root ? join(root, ".claude", "state") : null;
-function readLedger() { try { return JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8")); } catch { return {}; } }
 
 // 11.17's answer to one check-errors: "No problems found" or (problems (Name Type (error "msg" (locations)) ...) ...
 // :check N :page (from to total))
@@ -155,47 +156,32 @@ function args(entry) {
 }
 const refusesFilters = (text) => /documents/.test(text) && /(required|invalid|expected|unrecognized|validation|not allowed)/i.test(text);
 
-// What this Studio Pro's checks said before: { id, at } the last check number and when it was first seen (11.17's stale
-// test), firstCleanAt its first clean answer.
 const studioPro = studioProNow(project, port);
-const last = readLastCheck(stateDir, studioPro) ?? {};
-if (last.id == null) { const l = readLedger(); if (sameStudioPro(l, studioPro) && l.lastCheckId != null) Object.assign(last, { id: l.lastCheckId, at: l.lastCheckAt }); }
-const seen = (what) => { Object.assign(last, what); saveLastCheck(stateDir, studioPro, what); };
-const sawId = (id) => { if (id != null && id !== last.id) seen({ id, at: Date.now() }); };
-const wroteSince = (at) => (readLedger().writes || []).some((w) => w.at > at);
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-// The first clean answer since Studio Pro opened: waits until the checker has run and it can be asked again, and says so
-// (true). Once per Studio Pro, for whichever document comes first. A checker that hasn't run by RUN_MS: UNKNOWN.
-const RUN_MS = 180000;
-let runEnd = null;
-const inTime = () => Date.now() < (runEnd ??= Date.now() + RUN_MS);
-async function askAgain(r) {
-  if (BUSY.test(r.first ?? "") && inTime()) { await wait(3000); return true; }
+// The same number as before, though the model was changed since it was first seen (it stays while nothing changes)
+const stale = (r) => r.status === "ERRORS" && r.checkId != null && sawNumber(stateDir, studioPro, r.checkId, project);
+// Studio Pro just opened can be busy with its first check: asked again for up to 2 min. A clean answer it gives then is
+// compared with mx check (lib/error-check.mjs), and asked again. true: ask again.
+let busyEnd = null, last = null;
+async function askAgain(r, doc, turns) {
+  if (r.checkId != null) last = r.checkId;
+  if (BUSY.test(r.first ?? "") && Date.now() < (busyEnd ??= Date.now() + 120000)) { await wait(3000); return true; }
   if (r.status !== "CLEAN") return false;
-  let first = firstClean(stateDir, studioPro) ?? last.firstCleanAt;
-  if (!first) {
-    for (let ran; (ran = await checkerReady(stateDir, studioPro, shape, (tool, a) => client.call(tool, a))) === "no"; await wait(3000)) if (!inTime()) {
-      Object.assign(r, { status: "UNKNOWN", first: "NOT CHECKED YET: Studio Pro's checker isn't seen to have run on this app since it was opened, so its clean answer means nothing; run this again later" });
-      return false;
-    }
-    seen({ firstCleanAt: (first = Date.now()) });
-  }
-  const left = settleLeft(first);
-  if (left) await wait(left + 50); // a timer may fire a little early
-  return left > 0;
+  const c = turns.n < 4 ? await cleanCounts({ root, stateDir, project, studioPro, kind: shape, ask: (tool, a) => client.call(tool, a), names: [splitEntry(doc).name], wide: shape !== "documents" }) : { why: "the app was changed each time it was checked" };
+  if (c.again) { turns.n++; return true; }
+  if (c.errors) Object.assign(r, { status: "ERRORS", errors: c.errors.length, lines: ["(Studio Pro answered clean; these are from mx check of the saved app)", ...c.errors] });
+  if (c.why) Object.assign(r, { status: "UNKNOWN", first: `NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: ${c.why}` });
+  return false;
 }
 const results = [];
 for (const doc of docs) {
-  let r; let tries = 0; let again = false;
+  let r; let tries = 0; const turns = { n: 0 };
   for (;;) {
     let text;
     if (shape === "script") {
       try { r = await scriptCheck(doc); } catch (e) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: `CALL FAILED ${e.message}` }; }
-      // 11.17 keeps one check number while the model is unchanged, so a repeat is stale only when the hooks
-      // recorded a model write since the last time this number was seen
-      if (r.status === "ERRORS" && last.id != null && r.checkId === last.id && wroteSince(last.at)) r.status = "STALE";
-      sawId(r.checkId);
-      if (await askAgain(r)) { again = true; continue; }
+      if (stale(r)) r.status = "STALE";
+      if (await askAgain(r, doc, turns)) continue;
       if (r.status !== "STALE" || tries >= retries) break;
       tries++;
       await wait(waitMs);
@@ -211,20 +197,19 @@ for (const doc of docs) {
       try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
     }
     r = parseCheck(text);
-    if (r.status === "ERRORS" && last.id != null && r.checkId === last.id) r.status = "STALE";
-    sawId(r.checkId);
-    if (await askAgain(r)) { again = true; continue; }
+    if (stale(r)) r.status = "STALE";
+    if (await askAgain(r, doc, turns)) continue;
     if (r.status !== "STALE" || tries >= retries) break;
     tries++;
     await wait(waitMs);
   }
   const tag = r.status === "ERRORS" ? `ERRORS ${r.errors}` : r.status;
-  console.log(`${tag.padEnd(10)} ${doc}${r.checkId != null ? `  (Check ID ${r.checkId})` : ""}${r.status === "STALE" ? `  repeated after ${tries + 1} tr${tries ? "ies" : "y"}` : ""}${again ? "  (asked again: the first clean answer since Studio Pro opened)" : ""}${r.first ? `  ${r.first}` : ""}`);
+  console.log(`${tag.padEnd(10)} ${doc}${r.checkId != null ? `  (Check ID ${r.checkId})` : ""}${r.status === "STALE" ? `  repeated after ${tries + 1} tr${tries ? "ies" : "y"}` : ""}${turns.n && r.status === "CLEAN" ? "  (asked again)" : ""}${r.first ? `  ${r.first}` : ""}`);
   if (r.status === "ERRORS") for (const l of r.lines.slice(0, 5)) console.log(`           ${l.trim()}`);
   results.push({ doc, status: r.status, errors: r.errors, checkId: r.checkId });
 }
 
 const count = (s) => results.filter((r) => r.status === s).length;
-const summary = { checked: results.length, clean: count("CLEAN"), errors: count("ERRORS"), stale: count("STALE"), unknown: count("UNKNOWN"), lastCheckId: last.id ?? null, results };
+const summary = { checked: results.length, clean: count("CLEAN"), errors: count("ERRORS"), stale: count("STALE"), unknown: count("UNKNOWN"), lastCheckId: last, results };
 console.log(JSON.stringify(summary));
 process.exit(summary.errors ? 1 : summary.stale || summary.unknown ? 3 : 0);

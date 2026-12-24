@@ -3,12 +3,14 @@
 // Each time: opens the app, gives a microflow an undefined variable at once, and checks it, by turns with check-all.mjs
 // (odd opens) and with the connection's own check as a session makes it, its answers given to the after-tool hook (even
 // opens). A broken microflow must never read as clean or stale, nor be cleared from the hook's list; put right, it must be.
-// The workspace's state is kept from one open to the next, as a project's is. --raw instead asks Studio Pro directly until
+// Opens go on past the number asked (4 more at most) until in two of them the change was sent before the checker's first
+// run (seen by its number; 11.12 has none). The workspace's state is kept from one open to the next, as a project's is. --raw instead asks Studio Pro directly until
 // it has been right three times, up to 3 minutes, and prints what it said when. The app is closed and put back at the end; after a killed
 // run: prove-version.mjs <version> --restore. Exit 0 all as it should be, 1 not.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { errorsIn, mxErrors, runNumber } from "../../plugins/mendix-agentic/lib/error-check.mjs";
 import { AUTHOR, Session, SUITE, wait } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 
@@ -25,7 +27,7 @@ fs.rmSync(state, { recursive: true, force: true }); fs.mkdirSync(state, { recurs
 let bad = 0; const fine = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) bad++; };
 const short = (t) => t.replace(/\s+/g, " ").slice(0, 150), since = (t) => `${((Date.now() - t) / 1000).toFixed(1)} s`;
 // the check as a session sends it, and its answer as Claude Code hands it to the hook
-const call = () => s.kind === "script" ? ["lisp_run_script", { script: `(check-errors :type ${MF} :document ${N})` }] : ["ped_check_errors", { filters: { documentNamePrefix: N, documentType: MF } }];
+const call = () => s.kind === "script" ? ["lisp_run_script", { script: `(check-errors :type ${MF} :document ${N})` }] : w.shape() === "documents" ? ["ped_check_errors", { documents: [{ documentType: MF, documentName: N }] }] : ["ped_check_errors", { filters: { documentNamePrefix: N, documentType: MF } }];
 const ask = async (c = call()) => { const [name, args] = c, r = await s.rpc("tools/call", { name, arguments: args }); return r.content.map((c) => c.text).join("\n"); };
 // --raw: what else might tell that the checker has caught up: every severity in the whole app, and a page of a check that isn't the last
 const signals = raw ? [["every severity", ["lisp_run_script", { script: "(check-errors :severities (error warning deprecation))" }], ["ped_check_errors", { filters: { severities: ["error", "warning", "deprecation"] } }]],
@@ -39,7 +41,8 @@ const pending = () => Object.keys(ledger().pending).length > 0;
 const clean = (t) => /No (errors|problems) found/.test(t);
 
 try {
-  for (let i = 1; i <= Number(opens); i++) {
+  let early = 0;
+  for (let i = 1; i <= Number(opens) || (!raw && s.kind && w.shape() !== "documents" && early < 2 && i <= Number(opens) + 4); i++) {
     s.close(); s.restore(base); const took = await s.open(), t0 = Date.now();
     console.log(`${version} open ${i} (${took} s)`);
     const u = await w.unit(MF, N), end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent");
@@ -55,17 +58,20 @@ try {
       }
       continue;
     }
-    owes(); await set("$NoSuchVariable * 2"); const t = Date.now();
+    owes(); await set("$NoSuchVariable * 2"); const t = Date.now(), kind = w.shape();
+    if (kind !== "documents") { const n = await runNumber(kind, async (name, args) => (await s.rpc("tools/call", { name, arguments: args })).content.map((c) => c.text).join("\n")); if (!n) early++; console.log(`  the change was sent ${since(t0)} after the open, ${n ? `the checker's last run being ${n}` : "before the checker's first run"}`); }
     if (i % 2) {
       const r = w.check([`Microflow:${N}`]); console.log(`  check-all, ${since(t)} after the change: ${short(r.out)}`);
       fine(r.errors, "check-all reports the error: not clean, not stale");
+      if (kind !== "documents" && !/mx check of the saved app/.test(r.out)) {
       // a write after that check, and the same number back: stale. Asked once more first: just after opening the number can
       // still move by itself
       await wait(10); w.check([`Microflow:${N}`]);
       const f = path.join(state, "ledger.json"), l = ledger(); await wait(1); fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
       const again = s.node(path.join(AUTHOR, "check-all.mjs"), ["--docs", `Microflow:${N}`, "--mcp-port", String(s.port), "--retries", "0"]); fine(/^STALE/.test(again.out), `the same number after a write is stale: ${short(again.out)}`);
+      }
     } else for (let n = 1; ; n++) {
-      const text = await ask(), note = answered(text); console.log(`  the connection, ${since(t)} after the change: ${short(text)}${note ? `\n    hook: ${note.slice(0, 110)}` : ""}`);
+      const text = await ask(), note = answered(text); console.log(`  the connection, ${since(t)} after the change: ${short(text)}${note ? `\n    hook: ${note.slice(0, 260)}` : ""}`);
       if (!pending()) { fine(false, "the hook cleared a broken microflow"); break; }
       if (/stale/.test(note)) { fine(false, "the hook called a new Studio Pro's number stale"); break; }
       if (!clean(text)) { fine(true, `the hook never cleared the broken microflow (${n} answer(s))`); break; }
@@ -73,7 +79,19 @@ try {
     }
     owes(); await set(end.returnValue); await wait(5);
     const r = w.check([`Microflow:${N}`]); fine(r.clean, `put right, check-all: ${short(r.out)}`);
-    answered(await ask()); fine(!pending(), "and the hook clears it at the first ask, this Studio Pro having answered clean before");
+    answered(await ask()); fine(!pending(), "and the hook clears it at the first ask, mx check or the checker itself having covered it");
+    // two more changes, each checked: by then the checker is seen to keep up (its number two on), and nothing waits any more
+    for (let n = 1; n <= 2; n++) { await set(n === 1 ? "$Number * 4" : end.returnValue); const at = Date.now(), c = w.check([`Microflow:${N}`]); fine(c.clean, `change ${n + 2}: ${since(at)}, ${short(c.out)}`); }
+    owes(); await set("$NoSuchVariable * 5"); await wait(3); const last = w.check([`Microflow:${N}`]); fine(last.errors, `broken again: ${short(last.out)}`); await set(end.returnValue);
+    // how mx check names an error in a module's domain model (errorsIn has to find it by the module's name)
+    if (i === 1) {
+      const dm = await w.dm("MyFirstModule"), a = dm.entities.flatMap((e) => e.attributes)[0], name = (value) => s.model.ops(dm.$ID, [{ type: "setProperty", unitId: dm.$ID, targetId: a.$ID, propertyName: "name", value }]);
+      await name("id"); await wait(15);
+      const out = path.join(s.ws, "dm.json"); fs.rmSync(out, { force: true }); spawnSync(`C:/Program Files/Mendix/${version}/modeler/mx.exe`, ["check", "-j", out, s.mpr], { windowsHide: true });
+      const json = JSON.parse(fs.readFileSync(out, "utf8").replace(/^\uFEFF/, "")); await name(a.name); await wait(5);
+      console.log(`  a domain model's errors in mx check: ${JSON.stringify(json.errors.map((e) => [e.code, e.message.slice(0, 60), ...e.locations.map((l) => [l["module-name"], l["document-name"], l["element-name"]].join(" | "))]).slice(0, 8))}`);
+      fine(errorsIn(mxErrors(json), ["MyFirstModule"]).length > 0, "found by the module's name");
+    }
   }
 } catch (e) { bad++; console.error(`the run stopped: ${e.stack}`); }
 try { s.close(); console.log(s.restore(base)); s.portBack(); fs.rmSync(left); } catch (e) { bad++; console.error(`NOT PUT BACK: ${e.message}`); }

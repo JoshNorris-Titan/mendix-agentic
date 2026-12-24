@@ -78,9 +78,9 @@ export function stateDir(dir) {
 }
 
 // pending: written, not yet through a clean error check. parked: moved out of pending by
-// skills/studio-pro-authoring/scripts/park.mjs with a reason; reported, never blocking. studioPro and seenAt say
-// which Studio Pro lastCheckId and lastCheckAt came from (lib/error-check.mjs).
-const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null, lastCheckId: null, lastCheckAt: null, studioPro: null, seenAt: null };
+// skills/studio-pro-authoring/scripts/park.mjs with a reason; reported, never blocking. What Studio Pro's
+// checks said is in last-check.json (lib/error-check.mjs).
+const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null };
 
 export function loadLedger(dir) {
   try {

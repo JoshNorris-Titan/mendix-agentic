@@ -109,10 +109,12 @@ checked after its write.
   are both untrustworthy. Wait, then check again; it cleared when Studio Pro went idle or a
   dialog was closed. After two stale results, park the document (`scripts/park.mjs`) and carry
   on; `scripts/check-all.mjs` tracks the IDs for a batch of documents.
-- **The first clean answer after Studio Pro opens clears nothing** (SPB-293). Until its checker
-  has first run it answers clean whatever is wrong, so the hook looks whether it has, waits, and says
-  so; run the same check once more. `scripts/check-all.mjs` does all of that by itself. Check IDs start again from 1 when Studio Pro
-  is reopened, so an ID is only compared within one Studio Pro.
+- **Clean answers just after Studio Pro opens clear nothing by themselves** (SPB-293): they can come
+  before its checker has looked at the last change. The hook compares them with `mx check` of the
+  saved app and says what to do, as a rule to run the same check once more. `scripts/check-all.mjs`
+  does all of that by itself. On 11.12.x nothing shows whether the checker has run (`scripts.md`,
+  *check-all.mjs*). Check IDs start again from 1 when Studio Pro is reopened, so an ID is only
+  compared within one Studio Pro.
 - The starter's Stop hook blocks finishing while a write has no clean check of that document
   after it. A write that timed out may still have landed: check it anyway.
 - The check sees Studio Pro's live model. Anything on disk shows the last save only.

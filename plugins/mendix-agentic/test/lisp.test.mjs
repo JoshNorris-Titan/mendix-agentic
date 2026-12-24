@@ -131,7 +131,7 @@ test("check-all on 11.17: check-errors per document, a missing name is NOT FOUND
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-ca17-"));
   try {
     fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
-    fs.writeFileSync(path.join(ws, ".claude", "state", "last-check.json"), JSON.stringify({ studioPro: "unknown", seenAt: Date.now(), firstCleanAt: 1 }));
+    fs.writeFileSync(path.join(ws, ".claude", "state", "last-check.json"), JSON.stringify({ unknown: { steady: true, seenAt: Date.now() } }));
     for (const version of ["11.17.0", undefined]) {
       fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "T", checkout: ".", mcpPort: sp.port, ...(version ? { studioProVersion: version } : {}) }));
       sp.scripts.length = 0;
