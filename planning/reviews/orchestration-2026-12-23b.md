@@ -58,3 +58,4 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
   Ticket to file: on 11.12.6 the unsaved-changes question appears even after `save-app.ps1` (2 of 8 runs); it may count a change to the .mpr that wasn't its own save.
 - 11.17.1 re-run: 54 pass, 0 fail. 11.13.0: the proof's own check asked for a retrieve range the version can't set; fixed on `spb-257-version-runs` (46588cb0), re-run queued on the screen lane. It needs a row with `retrieveRange: false`.
 - SPB-278's hands-off run passed on 11.12.6 (15.9 min, about $4 at list price); one more run queued after b70f3553.
+- **SPB-294 review 1:** 0 high, 1 medium (says "not pushed" when the push landed late or its box wasn't seen; a regression), 6 low. All sent back to the same agent; one more live clash run after the fixes.
