@@ -164,7 +164,7 @@ export async function proveApp(project, { mcp = null, owner = portOwner, name = 
 
   // an owner may answer { unread: why } when it couldn't read the listener table (the pre-write hook's, SPB-096)
   const got = port ? owner(port) : null;
-  const unread = got && typeof got === "object" ? String(got.unread || "the listener table couldn't be read") : null;
+  const unread = got && typeof got === "object" ? String(got.unread || "the listener table couldn't be read") : null;   // returned as portUnread too
   const portPid = unread ? null : got;
   if (!port) {
     lines.push("--    no mcpPort in .claude/mendix-project.json");
@@ -221,5 +221,5 @@ export async function proveApp(project, { mcp = null, owner = portOwner, name = 
       wrong = true;
     }
   }
-  return { status: wrong ? "wrong" : unknown ? "unknown" : "proven", lines, lockPid, portPid };
+  return { status: wrong ? "wrong" : unknown ? "unknown" : "proven", lines, lockPid, portPid, portUnread: !!unread };
 }

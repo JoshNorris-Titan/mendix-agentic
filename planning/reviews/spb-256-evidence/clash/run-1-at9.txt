@@ -1,0 +1,9 @@
+11.12.6 clash: opened in 175 s
+  fail         clash/combine: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+  pass         clash/clash
+
+11.12.6: 1 pass, 1 fail, 0 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\gc\1-at9\11.12.6.md
+clash/combine: NOT EXPLAINED
+exit 1

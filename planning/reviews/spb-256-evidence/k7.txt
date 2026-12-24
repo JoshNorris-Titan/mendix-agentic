@@ -1,0 +1,12 @@
+11.12.6 sharing: opened in 35 s
+  fail         sharing/save: the save script didn't say what it did
+  pass         sharing/commit
+  pass         sharing/pull
+  pass         sharing/push
+  pass         sharing/direct
+
+11.12.6: 4 pass, 1 fail, 0 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\runs9\11.12.6-broken-save-app.ps1.md
+the break was noticed: save-app.ps1 was used 1 time(s); failed over it: sharing/save
+exit 1

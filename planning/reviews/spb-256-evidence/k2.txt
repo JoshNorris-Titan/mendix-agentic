@@ -1,0 +1,10 @@
+11.15.0 errors: opened in 38 s
+  fail         errors/found: the error wasn't reported in 62 s: CLEAN (broken on purpose: nothing was checked)
+  not run      errors/outside: needs the reported error, which didn't work
+  not run      errors/fixed: needs the reported error, which didn't work
+
+11.15.0: 0 pass, 1 fail, 0 not possible, 2 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\runs9\11.15.0-broken-ped_check_errors.md
+the break was noticed: ped_check_errors was used 20 time(s); failed over it: errors/found
+exit 1

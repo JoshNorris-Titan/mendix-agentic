@@ -1,0 +1,11 @@
+11.12.6 clash: opened in 39 s
+  pass         clash/combine
+  fail         clash/clash: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+NOT PUT BACK: close-app: closing: throwaway-11.12.6, Studio Pro pid 14032 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 14032 already shows another window (Warning); answer it in Studio Pro first
+
+11.12.6: 1 pass, 1 fail, 0 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\clash\4\11.12.6.md
+clash/clash: NOT EXPLAINED
+exit 1

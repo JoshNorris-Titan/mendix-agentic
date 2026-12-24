@@ -1,0 +1,28 @@
+11.12.6 running: opened in 36 s
+  pass         running/start
+  pass         running/tests
+  pass         running/red
+  pass         running/stop
+  not possible running/compile: no compile_java: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, wri
+11.12.6 sharing: opened in 35 s
+  pass         sharing/save
+  pass         sharing/commit
+  pass         sharing/pull
+  pass         sharing/push
+  pass         sharing/direct
+11.12.6 nanoflows: opened in 36 s
+  pass         nanoflows/there
+  pass         nanoflows/back
+11.12.6 clash: opened in 34 s
+  fail         clash/combine: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+  pass         clash/clash
+11.12.6 together: opened in 56 s
+  pass         together/beside
+  pass         together/own
+  pass         together/after
+
+11.12.6: 15 pass, 1 fail, 1 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.12.6.md
+clash/combine: NOT EXPLAINED
+exit 1

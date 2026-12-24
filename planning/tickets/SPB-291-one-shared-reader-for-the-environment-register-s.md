@@ -2,7 +2,7 @@
 id: SPB-291
 title: "One shared reader for the environment register's table"
 type: chore
-status: backlog
+status: done
 priority: P3
 epic: SPB-263
 estimate: S
@@ -20,6 +20,9 @@ cloud-environment and the release runbook each read the table in docs environmen
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] cloud-environment and the release runbook read the register through one reader, and a test stops a second one
 
 ## Notes
+
+- Evidence: `lib/environment-register.mjs`, `test/environment-register.test.mjs`. Where the two differed the stricter way was taken.
+- Released in 3.5.0 (starter 3.1.1).

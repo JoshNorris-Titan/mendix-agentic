@@ -1,0 +1,28 @@
+11.15.0 running: opened in 39 s
+  pass         running/start
+  pass         running/tests
+  pass         running/red
+  pass         running/stop
+  not possible running/compile: no compile_java: execute_handler, glob, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+11.15.0 sharing: opened in 39 s
+  pass         sharing/save
+  pass         sharing/commit
+  pass         sharing/pull
+  pass         sharing/push
+  pass         sharing/direct
+11.15.0 nanoflows: opened in 40 s
+  pass         nanoflows/there
+  pass         nanoflows/back
+11.15.0 clash: opened in 38 s
+  pass         clash/combine
+  pass         clash/clash
+11.15.0 together: opened in 39 s
+  pass         together/beside
+  pass         together/own
+  pass         together/after
+
+11.15.0: 16 pass, 0 fail, 1 not possible, 0 not run
+DIFFERS directCommit: table false, run true
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.15.0.md
+directCommit: the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box
+exit 1

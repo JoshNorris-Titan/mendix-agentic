@@ -8,10 +8,10 @@ mendix-starter; its history is in `CHANGELOG.md`.
 ## What it does
 
 - **Safety checks (hooks):**
-  - git ask rules, not a hook: `git reset`, `checkout`, `restore`, `clean`, `stash`
-    and `switch`, the commands that throw away uncommitted model work, wait for Josh's approval at the prompt
-    (ask rules in the project's `.claude/settings.json`; refused where nobody can approve, as in a hands-off
-    run; see *Git ask rules* below). Other git (commit, push, merge, branch -D and
+  - a guard on the git commands that throw away uncommitted model work (`hooks/guard-discard.mjs`): `git reset`,
+    `checkout`, `restore`, `clean`, `stash` and `switch` wait for a yes Josh types, for that one command
+    (refused outright in a hands-off run and for a subagent). The ask rules in the project's
+    `.claude/settings.json` stay behind it; see *Git ask rules* below. Other git (commit, push, merge, branch -D and
     the rest) is not asked about by the suite: where a project allows the shell tools outright it runs
     without a prompt, and the project's own rules (`CLAUDE.md`) say when Claude commits;
   - a version-control guard (`hooks/guard-vc.mjs`): a commit, push or pull through `version-control` needs no ask
@@ -29,7 +29,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
+    `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh types a yes, which covers
+    that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
@@ -67,7 +68,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
   Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
-  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board, since 3.5.0 backups), the project's own app only, shown first,
+  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board, since 3.6.0 backups), the project's own app only, shown first,
   and a yes Josh types (`hooks/guard-portal.mjs`, `hooks/portal-yes.mjs`) for Production, the whole company, lost data and people's access.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
@@ -137,7 +138,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
-| `allowRunApp` | `false` | Claude may run the app locally without asking; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
+| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
@@ -232,10 +233,40 @@ or pull through its window (SPB-273). It can come from another project's app, an
 
 ## Git ask rules
 
-The git guard hook was removed. What it was mostly for, keeping git from throwing away a
-ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`.
-Since 2.2.0 they are ask rules, not deny rules, so Josh can approve one at the prompt (a plain
-`git switch <branch>` in a side repo, say):
+Two things keep git from throwing away a ticket's uncommitted model work.
+
+**1. A yes Josh types** (`hooks/guard-discard.mjs`, SPB-281). Claude Code's permission box was once answered by stray
+input, so it isn't enough on its own. A `git reset`, `checkout`, `restore`, `clean`, `stash` or `switch` from Bash or
+PowerShell is refused, and Josh is shown the exact command, its folder and the words to type: `yes` and six characters.
+When he sends them as his whole message, the same command, unchanged, goes through once. The rules are the Portal's: the
+same session, within ten minutes, and his next message takes the yes back.
+
+**Only a message he typed counts** (`lib/typed-message.mjs`, SPB-283), for git, the Portal and writes to an unproven checkout
+alike. Before a yes is used, the guard looks its message up in Claude Code's own record of the session: a suggestion he
+accepted, or a message a program sent, is refused, and he is told to type the words himself. So is a yes whose message can't be found, or one on a
+Claude Code version that doesn't record how a message was sent (2.1.357 does). Limit: input another program types into the
+terminal looks typed. The desktop app marks even his own messages as sent by a program, so no yes counts there: he is told to do it from a
+session in a terminal.
+
+**A yes to writes on an unproven checkout covers the session**, so his next message doesn't take it back (a notice from a tool or an
+agent can't be told from one of his). A message of only `no` or `stop` ends it. While Claude is
+working, press Esc first: a message sent meanwhile may not reach the hook. So do a restart of Studio Pro and a day without a write.
+
+- It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
+  `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.
+- Forms that can't lose anything need no typed yes, written exactly so: `git stash list` (also with `--format`),
+  `git stash show` (also with `-p`, `--stat` or a stash), `git clean -n` (also with `-d`, `-x`, `-q` or a path), `git switch -c <new>`, and any of
+  the six with only `--help`. Not `git checkout -b <new>`: it silently ends an unfinished merge, where git refuses
+  `git switch -c <new>`. The ask rules below may still ask.
+- A command that only mentions one (a commit message, a search, `echo`) goes through. When the guard can't tell, it wants the yes.
+- Refused with no words to type: in a hands-off run, in a session a program started, and from a subagent.
+- Not seen: a script file's own commands (so also a script written and run in one command),
+  `source <(...)`, `printf ... | sh`, a command joined from pieces at run time, `powershell -EncodedCommand`, an alias in git's config, and a command run by
+  another tool than Bash or PowerShell (Monitor). It stops mistakes, not a program written to get round it.
+
+**2. Twelve ask rules** in each project's `.claude/settings.json`, kept as a second line for when the hook isn't loaded.
+So **Claude Code's own box may still follow the typed yes**: Josh answers it too. Since 2.2.0 they are ask rules, not deny
+rules, so he can:
 
 ```json
 "permissions": { "ask": [
@@ -286,14 +317,14 @@ From Claude Code's docs (code.claude.com/docs/en/permissions and /permission-mod
   PreToolUse hook's `"allow"` doesn't skip them; ask and deny rules match any part of a compound command.
 - In `dontAsk` mode an ask-rule call is refused rather than prompted.
 
-Josh answers the prompt; Claude doesn't ask him in chat first and doesn't try another form of the command.
-Every form of the six is covered (a bare `git checkout` matches the same rule), in every repo of the workspace.
+Claude doesn't try another form of a refused command.
+The rules cover every form of the six (a bare `git checkout` matches the same rule), in every repo of the workspace.
 Branch changes in the Mendix checkout go through `version-control`, which runs git from its own script.
 
 - A rule matches the start of each command, so git with any option before the command (`git -C <path> reset`,
   `git -c x=y reset`), git run by full path or as `git.exe`, inside
-  `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest
-  mistake, not a determined one. The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
+  `bash -c`, or from a script are not caught by the rules; the typed yes covers all of these but the script.
+  The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
   run git themselves and are not affected.
 
 ## Workspace trust: what it keeps, and its accepted limits

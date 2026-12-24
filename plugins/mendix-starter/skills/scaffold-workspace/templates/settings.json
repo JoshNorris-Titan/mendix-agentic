@@ -1,5 +1,5 @@
 {
-  "_comment": "{{NAME}} workspace. Full autonomy on the project: every tool runs without a prompt, except the git commands that throw away uncommitted work (git reset, checkout, restore, clean, stash and switch), which wait for Josh's approval at the prompt: the mendix-agentic upgrade adds them to permissions.ask (and they are refused in a hands-off run, where nobody can approve). The mendix-agentic plugin's hooks also take a restore point before every model write, hold the end of a turn until written documents pass ped_check_errors, and back this workspace up at the end of every turn.",
+  "_comment": "{{NAME}} workspace. Full autonomy on the project: every tool runs without a prompt, except the git commands that throw away uncommitted work (git reset, checkout, restore, clean, stash and switch), which wait for a yes Josh types; the mendix-agentic upgrade also adds them to permissions.ask as a second line, so Claude Code's own box may still follow (and they are refused in a hands-off run). The mendix-agentic plugin's hooks also take a restore point before every model write, hold the end of a turn until written documents pass ped_check_errors, and back this workspace up at the end of every turn.",
   "permissions": {
     "defaultMode": "acceptEdits",
     "allow": [

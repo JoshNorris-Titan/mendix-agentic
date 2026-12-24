@@ -94,7 +94,7 @@ export async function access(portal, { actions = ACTIONS, email = null } = {}) {
       rows.push({ id, title: a.title, scope: a.scope, env: env?.name ?? null, kind: "works" });
       if (id === "permissions" && env) {
         const mine = email ? (j?.permissions ?? []).find((p) => String(p.member?.userId).toLowerCase() === email.toLowerCase()) : null;
-        rights.push({ env: env.name, production: isProduction(env), mine: mine ? Object.fromEntries(Object.entries(RIGHTS).map(([k, w]) => [w, mine[k] === undefined || mine[k] === null ? null : yes(mine[k])])) : null });
+        rights.push({ env: env.name, production: isProduction(env), mine: mine ? Object.fromEntries(Object.entries(RIGHTS).map(([k, w]) => [w, mine[k] === undefined || mine[k] === null ? null : yes(mine[k])])) : null, ...(j?.more ? { more: j.more } : {}) });
       }
     } catch (e) {
       if (e.code === "NO-TOKEN") throw e;
@@ -128,7 +128,7 @@ function printAccess(name, r) {
   part("Not there for this app:", lines("missing"));
   part("Your rights per environment:", r.rights.map((x) => (x.mine
     ? `  - ${x.env}: ${named(x.mine, true) || "none"}${named(x.mine, false) ? ` (not: ${named(x.mine, false)})` : ""}${named(x.mine, null) ? ` (unknown: ${named(x.mine, null)})` : ""}`
-    : `  - ${x.env}: unknown; the list doesn't have the email this checkout commits with`)));
+    : `  - ${x.env}: unknown; ${x.more ? `the email this checkout commits with isn't in the list, but ${x.more}` : "the list doesn't have the email this checkout commits with"}`)));
   part("Couldn't be checked by looking:", [...lines("unknown"),
     "  - Whether the token may make changes. Its own page shows that: https://user-settings.mendix.com > Developer Settings > Personal Access Tokens.",
     "  - Mendix pipelines: they can only be asked about a run that exists."]);

@@ -1,0 +1,92 @@
+11.12.2 reads: opened in 59 s
+  pass         reads/open
+  pass         reads/kind
+  pass         reads/modules
+  pass         reads/find
+  pass         reads/domain
+  pass         reads/microflow
+  pass         reads/page
+  pass         reads/shape
+  pass         reads/outside
+11.12.2 writes: opened in 34 s
+  pass         writes/module
+  pass         writes/entity
+  not possible writes/role: ped_update_document: ERROR: Document type Security$ModuleSecurity is not supported.
+  pass         writes/association
+  pass         writes/update
+  pass         writes/saves
+  pass         writes/refused
+  pass         writes/remove
+  pass         writes/clean
+11.12.2 errors: opened in 36 s
+  pass         errors/found
+  pass         errors/outside
+  pass         errors/fixed
+11.12.2 access: opened in 38 s
+  not possible access/member-rights: ped_update_document: Applying operations failed (1 of 1):
+  not possible access/default-rights: ped_update_document: Applying operations failed (1 of 1):
+  pass         access/create
+  pass         access/delete
+  pass         access/xpath
+  pass         access/add-role
+  pass         access/remove-role
+  pass         access/new-rule
+  not possible access/remove-rule: ped_update_document: Applying operations failed (1 of 1):
+  pass         access/level
+11.12.2 microflows: opened in 39 s
+  pass         microflows/returns
+  pass         microflows/places
+  pass         microflows/range
+  pass         microflows/steps
+  pass         microflows/clean
+  pass         microflows/queued
+11.12.2 background: opened in 35 s
+  pass         background/queue
+  pass         background/use
+  pass         background/event
+  pass         background/remove
+  pass         background/clean
+11.12.2 json: opened in 36 s
+  pass         json/structure
+  pass         json/mappings
+  pass         json/clean
+11.12.2 design: opened in 36 s
+  pass         design/page
+  not possible design/snippet: ped_create_document: Creating documents failed (1 of 1):
+  not possible design/layout: ped_create_document: Creating documents failed (1 of 1):
+  not possible design/java: ped_create_document: Creating documents failed (1 of 1):
+  pass         design/clean
+11.12.2 session: opened in 35 s
+  pass         session/start
+  pass         session/owed
+  pass         session/paid
+  pass         session/other
+  pass         session/commit
+11.12.2 running: opened in 35 s
+  pass         running/start
+  pass         running/tests
+  pass         running/red
+  pass         running/stop
+  not possible running/compile: no compile_java: pg_read_page, pg_patch_page, search_mendix_knowledge_base, read_skill, glob, read_file, write_file, install_marketplace_module, ped_read_document, ped_get_schema, ped_create_document, ped_create_module, ped_update_document, ped_check_errors, ped_find_document, ped_list_folder, list_
+11.12.2 sharing: opened in 36 s
+  pass         sharing/save
+  pass         sharing/commit
+  pass         sharing/pull
+  pass         sharing/push
+  pass         sharing/direct
+11.12.2 nanoflows: opened in 37 s
+  pass         nanoflows/there
+  pass         nanoflows/back
+11.12.2 clash: opened in 36 s
+  pass         clash/combine
+  pass         clash/clash
+11.12.2 together: opened in 36 s
+  pass         together/beside
+  pass         together/own
+  pass         together/after
+
+11.12.2: 64 pass, 0 fail, 8 not possible, 0 not run
+DIFFERS sideBySide: table false, run true
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.12.2.md
+sideBySide: the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers
+exit 1

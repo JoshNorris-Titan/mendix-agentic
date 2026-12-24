@@ -2,7 +2,7 @@
 id: SPB-284
 title: Running or stopping the app refuses instead of asking
 type: task
-status: backlog
+status: done
 priority: P3
 epic: 
 estimate: 
@@ -20,6 +20,9 @@ Found by SPB-280 (2026-12-23). guard-handlers.mjs asks through the permission bo
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Running, stopping or restarting the app without allowRunApp true is refused and points to that setting
 
 ## Notes
+
+- Evidence: 'handler guard' in `test/hooks.test.mjs`. Reviewed by fresh reviewers in three rounds (nothing high; everyday misses and false alarms fixed, rarer ones documented in the README).
+- Released in 3.5.0 (starter 3.1.1).

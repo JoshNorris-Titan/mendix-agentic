@@ -24,7 +24,8 @@ your job.
 
 The suite proves which app the connection serves and that the checkout is current before the
 session's first write, and refuses the write if not. If a write is refused for that, stop and
-report the refusal word for word; don't work around it.
+report why; don't work around it. When the server couldn't be asked, Josh has to type words the parent gets by
+sending the very write you were refused; name it exactly. After that your writes go through.
 
 ## Rules
 

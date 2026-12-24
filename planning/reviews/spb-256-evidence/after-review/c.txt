@@ -1,0 +1,7 @@
+port 11.17.0 7999
+killed during the first open
+port 11.17.0 7833
+put back after an earlier run: checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+done
+exit 0
+port 11.17.0 7999

@@ -28,3 +28,5 @@ Talon Scheduler) and two Studio Pros side by side on 11.12.2 (WebCoQuote and Pur
 ## Notes
 
 - 11.15.0 commits through Studio Pro's Commit window: over the connection, the commit waited behind the sign-in box past the 30 s limit (SPB-069, SPB-079).
+
+- From SPB-256 (2026-12-23): on 11.12.2 two test apps opened side by side with `open-app.ps1 -ProveSideBySide`, each on its own port with its own app, and the first still answered after the second closed (`prove-version.mjs 11.12.2 --parts together`). Not yet tried through the suite's own launchers.

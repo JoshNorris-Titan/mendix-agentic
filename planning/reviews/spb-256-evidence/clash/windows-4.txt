@@ -1,0 +1,167 @@
+﻿18:17:02.5  (can't read: Cannot find path 'C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr.lock' because it does not exist.)
+18:17:28.1  [Mendix Studio Pro] buttons: Cancel,,,,,, texts: Check app version / Upgrade working copy / Update original app / Load app / Convert app / Synchronize with file system
+    [Open App] buttons: Cancel texts: Check app version / Upgrade working copy / Update original app / Load app / Convert app / Synchronize with file system
+18:17:29.6  [Mendix Studio Pro] buttons: Cancel,,,,,, texts: Synchronizing with file system... / Synchronizing with file system... / Cancel / Cancel / _File / _Edit
+    [Open App] buttons: Cancel texts: Synchronizing with file system... / Synchronizing with file system... / Cancel / Cancel
+18:17:44.9  [Mendix Studio Pro] buttons: Cancel,,,,(off),,(off),Publish(off),(off),,,,,,,,,,,,,,Close,Close,Close,Close,11.12 Release Notes,Mendix Platform Blog,Open Maia Learn,Ask a question,Start,Stop(off),Clear,Scroll Lock,Advanced(off),Export,New chat(off),,@,Add,(off),Cancel,main,0,0 texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+    [] buttons:  texts: 
+18:17:45.5  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:17:47.6  MAIN
+    [] buttons:  texts: New _Module… / _New Document… / _New App… / _Open App… / _Recent Apps / _Save
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:17:48.2  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:36.0  MAIN
+    [] buttons:  texts: P_ull / C_ommit… / Push… / Fetch / _History… / _Download from Version Control Server…
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:37.2  MAIN
+    [Prepare commit] buttons: Cancel texts: Checking working copy... / Checking working copy... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:41.3  MAIN
+    [Commit] buttons: ,,,Commit and combine,,Cancel texts: Main line ('main') / Main line ('main') / Changes in model (1) /  / Status / Item
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:45.4  MAIN
+    [Commit] buttons:  texts: Checking working copy... / Checking working copy...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:46.7  MAIN
+    [Sign In] buttons: ,,Sign in,Cancel texts: Please enter the username and password for the version control server. / Please enter the username and password for the version control server. / App repository address / App repository address / User
+    [Commit] buttons:  texts: Checking working copy... / Checking working copy...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:47.6  MAIN
+    [Commit] buttons:  texts: Committing local changes to repository... / Committing local changes to repository...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:49.3  MAIN
+    [Commit] buttons:  texts: Refreshing status information... / Refreshing status information...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:50.1  MAIN
+    [Commit] buttons:  texts: Refreshing file system status information... / Refreshing file system status information...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:51.0  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Preparing... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:52.9  MAIN
+    [Sign In] buttons: ,,Sign in,Cancel texts: Please enter the username and password for the version control server. / Please enter the username and password for the version control server. / App repository address / App repository address / User
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Preparing... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:53.7  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Preparing... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:56.7  MAIN
+    [Rebase] buttons: Cancel(off) texts: Finishing... / Finishing... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:18:59.2  MAIN
+    [Rebase complete] buttons: ,,,Finish,Push without testing texts: Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Your local commit(s) have been combined with the latest state of the server.
+
+T
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:00.2  MAIN
+    [Rebase complete] buttons: ,,,Finish,Push without testing texts: Pushing local changes to repository.. / Pushing local changes to repository.. / Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Y
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+    [Push changes] buttons:  texts: Pushing local changes to repository.. / Pushing local changes to repository..
+18:19:00.8  MAIN
+18:19:02.0  MAIN
+    [Rebase complete] buttons: ,,,Finish,Push without testing texts: Pushing local changes to repository.. / Pushing local changes to repository.. / Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Y
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+    [] buttons:  texts: 
+18:19:02.6  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:03.3  MAIN
+    [Progress] buttons:  texts: Saving microflow 'MyFirstModule.SUB_Order_Target'... / Saving microflow 'MyFirstModule.SUB_Order_Target'...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:03.9  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:05.9  MAIN
+    [] buttons:  texts: New _Module… / _New Document… / _New App… / _Open App… / _Recent Apps / _Save
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:06.5  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:37.4  MAIN
+    [Progress] buttons:  texts: Saving microflow 'MyFirstModule.SUB_Order_Target'... / Saving microflow 'MyFirstModule.SUB_Order_Target'...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:38.0  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:40.0  MAIN
+    [] buttons:  texts: New _Module… / _New Document… / _New App… / _Open App… / _Recent Apps / _Save
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:19:40.6  MAIN
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:28.6  MAIN
+    [] buttons:  texts: P_ull / C_ommit… / Push (0 commit(s))… / Fetch / _History… / _Download from Version Control Server…
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:30.0  MAIN
+    [Prepare commit] buttons: Cancel texts: Checking working copy... / Checking working copy... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:31.3  MAIN
+    [Sign In] buttons: ,,Sign in,Cancel texts: Please enter the username and password for the version control server. / Please enter the username and password for the version control server. / App repository address / App repository address / User
+    [Prepare commit] buttons: Cancel texts: Checking working copy... / Checking working copy... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:32.3  MAIN
+    [Prepare commit] buttons: Cancel texts: Checking working copy... / Checking working copy... / Cancel / Cancel
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:34.2  MAIN
+    [Commit] buttons: ,,,Commit and combine,,Cancel texts: Main line ('main') / Main line ('main') / Changes in model (1) /  / Status / Item
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:37.9  MAIN
+    [Commit] buttons: ,,,Commit and combine,,Cancel texts: Main line ('main') / Main line ('main') / Changes in model (1) /  /  / 
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:38.7  MAIN
+    [Commit] buttons:  texts: Checking working copy... / Checking working copy...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:40.2  MAIN
+    [Commit] buttons:  texts: Committing local changes to repository... / Committing local changes to repository...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:41.9  MAIN
+    [Commit] buttons:  texts: Refreshing status information... / Refreshing status information...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:42.7  MAIN
+    [Commit] buttons:  texts: Refreshing file system status information... / Refreshing file system status information...
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe
+18:20:43.4  MAIN
+    [Warning] buttons: ,,OK texts: The commit has been made, but updating the app has failed. You can retry updating it by using either 'Version Control -> Pull' or 'Version Control -> Update' menu item / The commit has been made, but 
+    [Notification Stack] buttons: , texts: Microsoft Defender affects performance / Microsoft Defender affects performance / Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.12.6 / Allow Microsoft Defe

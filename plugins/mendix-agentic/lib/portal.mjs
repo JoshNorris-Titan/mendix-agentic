@@ -2,7 +2,7 @@
 //
 // What it holds to, before anything leaves the machine:
 //   * Only actions on the fixed list (lib/portal-actions.mjs), with only the arguments each one takes.
-//   * Only the project's own app: the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
+//   * Only the project's own app (one read looks further: a named person's number, lib/portal-person.mjs): the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
 //     A cloud.appId in the settings that says otherwise is refused. A checkout with no such address (a proof copy, whose
 //     settings still name the real app) can look at the app in its settings, never change it.
 //   * Creating a project is the one change without an app (SPB-269). A connection opened for it has none, so it can't reach one.
@@ -32,6 +32,7 @@ import { planned } from "./portal-yes.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
 const MAX_FILE = 20e6;
+export const MAX_ROWS = 2000, MAX_PAGES = 100;   // of one list that comes in pages
 export const PLAN_TTL_MS = 2 * 60 * 60 * 1000;
 export class Refused extends Error { constructor(m, code = "REFUSED") { super(m); this.code = code; } }
 const refuse = (m, code) => { throw new Refused(m, code); };
@@ -196,10 +197,45 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   async function read(id, given, envName) {
     const a = action(actions, id);
     if (a.risk === "part") refuse(`"${id}" is a part of a change, not something to read by itself.`);
-    if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
+    if (a.risk !== "read" || (a.method !== "GET" && !a.look)) refuse(`"${id}" changes something; it has to be planned and shown first.`);
     if (creating) refuse("this connection is for a new project only.");
+    if (a.look && vars.MENDIX_AUTONOMOUS_RUN) refuse("this looks at Josh's other projects, so it is only for a session he is in, about a person he named.", "HANDS-OFF");
     const { v } = await context(a, given, envName);
-    return send(request(a, v), a.title);
+    if (a.look) return a.look(tools(a, null, { looking: true }), v);
+    return a.pages && v.offset === undefined ? everyPage(a, v) : send(request(a, v), a.title);
+  }
+  // One answer with the rows of every page. When it isn't sure that these are all, `more` says so; a page that fails fails the whole read.
+  async function everyPage(a, v) {
+    const { rows, key } = a.pages, all = new Map(), pages = new Set(), more = [];
+    let whole = null, told = null, odd = 0, changed = false, twice = false;
+    for (let i = 0, offset = 0; ; i++) {
+      if (i === MAX_PAGES || all.size >= MAX_ROWS) { more.push(`only the first ${all.size} were read, and there may be more`); break; }
+      const j = await send(request(a, { ...v, offset: String(offset) }), a.title), page = j?.[rows], had = all.size, earlier = new Set(all.keys()), names = [];
+      if (!Array.isArray(page)) { if (!whole) return j; more.push(`only the first ${all.size} were given, because a later page wasn't a list`); break; }
+      whole = whole ? { ...j, ...Object.fromEntries(Object.entries(whole).filter(([, x]) => x !== null)) } : j;
+      for (const x of page) {
+        if (x === null || typeof x !== "object" || Array.isArray(x)) { odd++; names.push("?"); continue; }
+        let k = key(x);
+        if (k === undefined) { const s = JSON.stringify(x); k = s; for (let c = 2; names.includes(k); c++) k = `${s} ${c}`; }   // without a number: two of them stay two
+        all.set(k, x); names.push(k);
+      }
+      offset += page.length;
+      const n = j.page?.totalElements, total = n === undefined || n === null || !(Number(n) >= 0) ? null : Number(n);
+      // rows that move to another page while it is read are missed
+      if (total !== null) { changed ||= told !== null && told !== total; told = total; }
+      // The same page again: the offset is ignored, so the next pages can't be reached, whatever the count says. Without a total it is a whole
+      // list when it is one row, or shorter than the page Mendix says it gives. The same person twice in one list isn't this: only a page's rows are compared, never the count of people.
+      const same = JSON.stringify(names.sort()), again = page.length > 0 && pages.has(same); pages.add(same);
+      if (again || (total === null && page.length && all.size === had && i)) { const short = again && page.length < Number(j.pagination?.limit); if (total !== null || (all.size > 1 && !short)) more.push(`only the first ${all.size} were given, and there may be more`); break; }
+      twice ||= names.some((k) => earlier.has(k));   // pages that overlap: as many rows as people are missing, perhaps
+      if (total && offset >= total) break;
+      if (!page.length) { if (told > offset) more.push(`only ${offset} of the ${told} were given`); break; }
+    }
+    if (changed) more.push("the list changed while it was read, so some may be missing");
+    if (twice) more.push("some rows came twice, so others may be missing");
+    if (odd) more.push(`${odd} of its rows had a form this suite doesn't know and ${odd === 1 ? "was" : "were"} left out`);
+    const { page: _, pagination: __, ...rest } = whole;   // each about one page
+    return { ...rest, [rows]: [...all.values()], ...(more.length ? { more: more.join("; ") } : {}) };
   }
 
   /** A listed file (`file: true`), as bytes. The caller has taken its ID from this app's own list (lib/portal-feedback.mjs). */
@@ -228,7 +264,9 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
         if (p.risk !== "part" || !a.parts?.includes(id)) refuse(`"${id}" isn't a part of this change.`);
         if (looking && p.method !== "GET") refuse(`"${id}" changes something, and this is only being planned.`);
         const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
-        const q = request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v);
+        const { v } = await context(p, only, p.scope === "env" ? env.name : undefined);
+        if (p.pages && v.offset === undefined) return everyPage(p, v);
+        const q = request(p, v);
         if (p.method !== "GET") sending();
         return send(q, p.title, p.minutes, p.whole);
       },

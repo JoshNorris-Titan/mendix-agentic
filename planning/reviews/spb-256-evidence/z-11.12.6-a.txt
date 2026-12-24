@@ -1,0 +1,69 @@
+11.12.6 reads: opened in 36 s
+  pass         reads/open
+  pass         reads/kind
+  pass         reads/modules
+  pass         reads/find
+  pass         reads/domain
+  pass         reads/microflow
+  pass         reads/page
+  pass         reads/shape
+  pass         reads/outside
+11.12.6 writes: opened in 37 s
+  pass         writes/module
+  pass         writes/entity
+  not possible writes/role: ped_update_document: ERROR: Document type Security$ModuleSecurity is not supported.
+  pass         writes/association
+  pass         writes/update
+  pass         writes/saves
+  pass         writes/refused
+  pass         writes/remove
+  pass         writes/clean
+11.12.6 errors: opened in 34 s
+  pass         errors/found
+  pass         errors/outside
+  pass         errors/fixed
+11.12.6 access: opened in 36 s
+  pass         access/member-rights
+  pass         access/default-rights
+  pass         access/create
+  pass         access/delete
+  pass         access/xpath
+  pass         access/add-role
+  pass         access/remove-role
+  pass         access/new-rule
+  pass         access/remove-rule
+  pass         access/level
+11.12.6 microflows: opened in 34 s
+  pass         microflows/returns
+  pass         microflows/places
+  pass         microflows/range
+  pass         microflows/steps
+  pass         microflows/clean
+  pass         microflows/queued
+11.12.6 background: opened in 34 s
+  pass         background/queue
+  pass         background/use
+  pass         background/event
+  pass         background/remove
+  pass         background/clean
+11.12.6 json: opened in 35 s
+  pass         json/structure
+  pass         json/mappings
+  pass         json/clean
+11.12.6 design: opened in 38 s
+  pass         design/page
+  not possible design/snippet: ped_create_document: Creating documents failed (1 of 1):
+  not possible design/layout: ped_create_document: Creating documents failed (1 of 1):
+  not possible design/java: ped_create_document: Creating documents failed (1 of 1):
+  pass         design/clean
+11.12.6 session: opened in 35 s
+  pass         session/start
+  pass         session/owed
+  pass         session/paid
+  pass         session/other
+  pass         session/commit
+
+11.12.6: 51 pass, 0 fail, 4 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.12.6.md
+exit 0

@@ -7,9 +7,7 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { default: fs } = await import("node:fs");
-const { default: path } = await import("node:path");
-const { projectDir, saveCommand, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -160,20 +158,7 @@ if (tool === "ped_check_errors") {
   process.exit(0);
 }
 
-// A write tool. One the preflight asked Josh about ran, so he allowed it: it is a real write
-// again, and an unreachable server no longer asks for the rest of the session.
-if (event.tool_use_id) {
-  unrecordRefused(dir, event.tool_use_id);
-  try {
-    const file = path.join(stateDir(dir), "preflight.json");
-    const st = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (st.askedToolUseId && st.askedToolUseId === event.tool_use_id) {
-      st.unreachableAllowed = st.askedSession;
-      st.askedToolUseId = null;
-      fs.writeFileSync(file, JSON.stringify(st, null, 2));
-    }
-  } catch {}
-}
+// A write tool.
 if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const parts = [...scriptNotes];
 // A create Studio Pro refused made nothing (SPB-058): 11.12 answers it with a success-shaped reply,

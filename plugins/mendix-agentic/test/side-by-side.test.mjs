@@ -197,7 +197,8 @@ test("the plan's open-app.ps1 holds the launch lock from before the port write u
   const start = at(/Start-StudioProProcess \$studioPro /), lock = at(/-Holder \{ param\(\$m\) Get-LockHolder \$m \}/), mcp = at(/node \(Join-Path \$here 'mcp-ping\.mjs'\) \$a\.port/);
   const stopGuard = at(/foreach \(\$g in @\(Stop-PortGuard \$guard\)\)/), mine = at(/\$mine = Test-PortServedBy \$a\.port \$owner\.Id/);
   const moved = at(/Compare-VersionMcpPorts \$others \$after/), exit = at(/\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/);
-  const order = { enter, again, stale, others, port, guard, start, lock, mcp, stopGuard, mine, moved, exit };
+  // moved before mine: a lost port is told before a failed open can stop here (SPB-256)
+  const order = { enter, again, stale, others, port, guard, start, lock, mcp, stopGuard, moved, mine, exit };
   const names = Object.keys(order);
   for (let i = 1; i < names.length; i++) assert.ok(order[names[i - 1]] < order[names[i]], `open-app.ps1: ${names[i - 1]} before ${names[i]}`);
   // the guard is set before the try, so the finally can always stop it

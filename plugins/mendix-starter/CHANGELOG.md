@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.1 (2026-12-23)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.5.0** (the dependency is now `^3.5.0`).
+
+**The environments page points to the skills that change the Portal (SPB-290):** `cloud-environment`, `cloud-deploy` and `portal-project`. It says which changes need Josh's typed yes and which stay his in the Portal.
+The scaffold's text on git commands that throw work away matches the suite's typed yes (SPB-281).
+
 ## 3.1.0 (2026-12-23)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.4.0** (the dependency is now `^3.4.0`).

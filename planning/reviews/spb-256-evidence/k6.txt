@@ -1,0 +1,15 @@
+11.12.6 sharing: opened in 42 s
+  pass         sharing/save
+  fail         sharing/commit: no commit: done (broken on purpose: nothing was run)
+  not run      sharing/pull: needs a first commit, which didn't work
+  not run      sharing/push: needs a first commit, which didn't work
+  pass         sharing/direct
+11.12.6 clash: opened in 35 s
+  fail         clash/combine: not on the server: done (broken on purpose: nothing was run)
+  fail         clash/clash: it went through: done (broken on purpose: nothing was run)
+
+11.12.6: 2 pass, 3 fail, 0 not possible, 2 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\runs9\11.12.6-broken-vc.mjs.md
+the break was noticed: vc.mjs was used 3 time(s); failed over it: sharing/commit, clash/combine, clash/clash
+exit 1

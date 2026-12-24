@@ -15,14 +15,15 @@
 //   * Shell writes to files, in or out of a checkout, are not this hook's: SPB-038 removed that check (2026-11-17).
 //   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps: powershell -EncodedCommand;
 //     a script file's own commands (node x.mjs, python x.py, powershell -File, bash x.sh, cat x.sh | bash, bash < x.sh). Git commands are not this
-//     hook's: the ones that throw away work are permission ask rules.
+//     hook's: guard-discard.mjs refuses the ones that throw away work until Josh types a yes. It reads commands with this
+//     file's walk (visitCommand), so what is a command and what only mentions one is decided in one place.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEvent, reply, projectDir, loadProject, stateDir } from "./lib.mjs";
-import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands, skipSubst, skipBacktick } from "./shell-read.mjs";
+import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands, skipSubst, skipBacktick, skipDouble, skipSingle } from "./shell-read.mjs";
 
 const MARK = "\u0001"; // stands for text the shell builds at run time ($X it can't resolve, $( ))
 const GLOB = "\u0002"; // stands for a pattern the shell matches against the disk (*, ?, [ab], {a,b})
@@ -35,14 +36,14 @@ const refuse = (msg) => { throw new Refusal(msg); };
 // ---------- reading one statement into words ----------
 
 // The words of one statement, quoting taken out and known variables expanded: { v (MARK where the shell builds text),
-// parts (PowerShell: the value split at unquoted commas), dyn, flagLike (an unquoted -word) }. Redirections come back
+// parts (PowerShell: the value split at unquoted commas), dyn, first (its first character as written), flagLike (an unquoted -word) }. Redirections come back
 // apart as { op, target } for every > and >> form; < forms, here-documents and stream copies (2>&1) are dropped.
 export function tokenize(s, ps, vars = new Map()) {
   const words = [], redirs = [], stdin = { herestring: null, heredoc: false, file: false };
-  let cur = "", has = false, dyn = false, quoted = false, parts = [], redirOp = null, drop = false;
+  let cur = "", has = false, dyn = false, quoted = false, parts = [], redirOp = null, drop = false, first = "";
   const finish = () => {
     if (!has) return;
-    const w = { v: cur, parts: [...parts, cur].filter((p) => p !== ""), dyn, quoted, flagLike: !quoted && cur.startsWith("-") };
+    const w = { v: cur, parts: [...parts, cur].filter((p) => p !== ""), dyn, quoted, first, flagLike: !quoted && cur.startsWith("-") };
     if (drop) {
       if (drop === "<<<") stdin.herestring = w.v; else if (drop === "<<") stdin.heredoc = true; else stdin.file = true;
       drop = false;
@@ -61,6 +62,8 @@ export function tokenize(s, ps, vars = new Map()) {
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if ((ps ? /\s/ : /[ \t\n]/).test(c)) { finish(); continue; }
+    if (!has) first = c;   // the character the word starts with, as written
+    if (ps && c === "&" && !has) { cur = "&"; has = true; finish(); continue; }   // &git: a call, with or without a space
     if (!ps && c === "\\") { cur += s[i + 1] ?? ""; i++; has = true; continue; }
     if (ps && c === "`") { cur += s[i + 1] ?? ""; i++; has = true; continue; }
     // PowerShell here-strings: one word
@@ -291,19 +294,36 @@ export function backstop(text) {
 
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice", "timeout", "winpty", "stdbuf", "doas",
   "then", "do", "else", "elif", "if", "while", "until", "!", "{", "}"]);
-const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
-const PWSH = new Set(["powershell", "pwsh"]);
+export const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
+export const PWSH = new Set(["powershell", "pwsh"]);
 const EVALS = new Set(["eval", "iex", "invoke-expression"]);
 const OPAQUE = new Set(["node", "python", "python3", "py", "perl", "ruby", "deno", "bun", "start-process", "saps", "start", "invoke-command", "icm",
   "start-job", "wsl", "ssh", "xargs", "find", "parallel", "watch", "script", "runas", "schtasks", "wt", "mintty", "conhost", "awk", "gawk", "source", "npx", "npm", "pnpm", "yarn"]);
-const UNSEEN = Symbol("stdin the guard can't read"); // a pipe or file feeding a shell, its text unknown
-const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switch", "trap", "try", "catch", "finally", "return", "exit", "break", "continue", "param"]);
+export const UNSEEN = Symbol("stdin the guard can't read"); // a pipe or file feeding a shell, its text unknown
+export const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switch", "trap", "try", "catch", "finally", "return", "exit", "break", "continue", "param"]);
 
 // Throws a Refusal when the command writes the model from the command line.
 export function judgeCommand(command, { powershell = false, from = null } = {}) {
   cwd = from;
   const ctx = { text: String(command || ""), vars: new Map(), pipedText: null, lastEcho: null };
   walk(String(command || ""), powershell, ctx, 0);
+}
+
+// Walks a command for another guard, which judges it instead of this one. Everywhere this file would judge, `visit` is asked:
+//   command(name, args, head, text, again)  one command; true when that settles it, else the walk goes into shells, eval ...
+//   built(head, args, text)                 a command whose name the shell builds at run time
+//   script(name, text, again)               a here-document fed to a program that isn't a shell
+//   unseen(text)                            a shell reads a script the walk can't see; the whole command
+// `again` walks further: { walk(text, powershell), script(text, powershell) (walk, for a whole script), shell(name, args), stdin (text, UNSEEN or null) }.
+export function visitCommand(command, powershell, visit) {
+  walk(command, powershell, { text: command, vars: new Map(), pipedText: null, lastEcho: null, visit }, 0);
+}
+
+// A script something is given to run. When all of it is only known at run time, what it holds is looked for in the whole command.
+const ONLY_UNKNOWN = /^\s*(?:\u0001(?:[.[][^\s/]*)?\s*)+$/;   // $x, $x.cmd, $x['a']
+function walkScript(text, ps, ctx, depth) {
+  if (ONLY_UNKNOWN.test(text)) (ctx.visit ? ctx.visit.unseen : backstop)(ctx.text);
+  walk(text, ps, ctx, depth);
 }
 
 function walk(text, ps, ctx, depth) {
@@ -317,10 +337,11 @@ function walk(text, ps, ctx, depth) {
     body.length = 0;
     if (prev && SHELLS.has(prev)) walk(t, false, ctx, depth + 1);
     else if (prev && PWSH.has(prev)) walk(t, true, ctx, depth + 1);
+    else if (prev && ctx.visit) ctx.visit.script(prev, t, { walk: (x, p) => walk(x, p, ctx, depth + 1) });
     else if (prev && OPAQUE.has(prev)) backstop(t);
   };
   for (const raw of splitStatements(text, ps)) {
-    if (raw.startsWith(BODY) || raw.startsWith(XBODY)) { body.push(raw.slice(BODY.length)); continue; }
+    if (raw.startsWith(BODY) || raw.startsWith(XBODY)) { body.push(raw.slice(BODY.length)); if (ctx.visit && raw.startsWith(XBODY)) for (const x of expansions(raw.slice(XBODY.length))) walk(x, false, ctx, depth + 1); continue; }
     flush();
     if (raw === OPEN || raw === CLOSE) continue;
     if (raw.startsWith(JOIN)) {
@@ -340,36 +361,128 @@ function walk(text, ps, ctx, depth) {
   flush();
 }
 
+// the $( ) and backtick spans the shell runs in a line of an unquoted here-document, where quotes mean nothing
+function expansions(line) {
+  const out = [];
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === "\\") { i++; continue; }
+    const at = line[i] === "$" && line[i + 1] === "(" ? i + 1 : line[i] === "`" ? i : -1;
+    if (at < 0) continue;
+    const e = line[i] === "$" ? skipSubst(line, at, false) : skipBacktick(line, at);
+    out.push(line.slice(at + 1, e < 0 ? undefined : e - 1));
+    i = e < 0 ? line.length : e - 1;
+  }
+  return out;
+}
+
 // ( minus ) outside quotes: > 0 opens a group the statement doesn't close, < 0 closes one opened before it
 function parenBalance(s) {
   const t = s.replace(/'[^']*'|"(?:[^"\\`]|[\\`].)*"/g, "");
   return (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
 }
 
-const verbOf = (w) => path.basename(String(w).replace(/\\/g, "/")).toLowerCase();
-const plain = (v) => v.replace(/\.(exe|cmd|bat|com|ps1)$/, "");
+export const verbOf = (w) => path.basename(String(w).replace(/\\/g, "/")).toLowerCase();
+export const plain = (v) => v.replace(/\.(exe|cmd|bat|com|ps1)$/, "");
+
+// PowerShell: the end of a run of [type] or [Attribute()] at i, spaces included; i when there is none
+function skipTypes(s, i) {
+  for (;;) {
+    const from = i;
+    while (/\s/.test(s[i] ?? "")) i++;
+    if (s[i] !== "[") return s[i] === undefined ? from : i;
+    if ((i = skipSquare(s, i)) < 0) return from;
+  }
+}
+// [ ... ] at i, with quotes and brackets inside: the index past it, or -1
+function skipSquare(s, i) {
+  for (let j = i, open = 0; j < s.length; j++) {
+    if (s[j] === "`") { j++; continue; }
+    if (s[j] === "'" || s[j] === '"') { const e = s[j] === "'" ? skipSingle(s, j, true) : skipDouble(s, j, true); if (e < 0) return -1; j = e - 1; continue; }
+    if (s[j] === "[") open++; else if (s[j] === "]" && --open === 0) return j + 1;
+  }
+  return -1;
+}
+// A PowerShell assignment: { name (null unless its target is one plain variable), add (+=), rest: what is assigned }, or null.
+// Targets: $x, [type]$x, $x.member, $x['key'], [type]::Member, several with commas between, and any of these in ( ).
+function psAssignment(s) {
+  let i = 0, name = null, count = 0, plainTarget = true;
+  for (;;) {
+    const typed = skipTypes(s, i);
+    if (s[typed] === "(") { const e = skipSubst(s, typed, true); if (e < 0) return null; i = e; plainTarget = false; }
+    else if (s[typed] === "$") {
+      const m = /^\$(?:\{(?:env:)?([^}]+)\}|(?:(?:script|global|local|private|env):)?([A-Za-z_]\w*))/i.exec(s.slice(typed, typed + 256));
+      if (!m) return null;
+      name = m[1] ?? m[2]; i = typed + m[0].length;
+    } else if (typed > i && s.startsWith("::", typed)) { i = typed; plainTarget = false; }
+    else return null;
+    for (;;) {
+      const member = /^(?:\.|::)(?:\w+|'[^']*'|"[^"]*"|\$\w+)/.exec(s.slice(i, i + 256));
+      if (member) i += member[0].length;
+      else if (s[i] === "[") { const e = skipSquare(s, i); if (e < 0) return null; i = e; }
+      else break;
+      plainTarget = false;
+    }
+    count++;
+    while (/\s/.test(s[i] ?? "")) i++;
+    if (s[i] !== ",") break;
+    i++;
+  }
+  const op = /^([+\-*\/%]|\?\?)?=(?!=)\s*/.exec(s.slice(i, i + 4096));
+  return op && { name: count === 1 && plainTarget ? name : null, add: op[1] === "+", rest: s.slice(i + op[0].length) };
+}
+
+// The variables a param( ... ) block names. A literal default is taken as the value, as mxcli's rules did before; another guard
+// (visit) gets "unknown", since the call may pass something else.
+function rememberParams(inside, ctx) {
+  const parts = [""];
+  for (let i = 0; i < inside.length; i++) {
+    const c = inside[i];
+    const e = c === "'" ? skipSingle(inside, i, true) : c === '"' ? skipDouble(inside, i, true) : c === "(" ? skipSubst(inside, i, true) : c === "[" ? skipSquare(inside, i) : 0;
+    if (e < 0) return;
+    if (e) { parts[parts.length - 1] += inside.slice(i, e); i = e - 1; } else if (c === ",") parts.push(""); else parts[parts.length - 1] += c;
+  }
+  for (const p of parts) {
+    const name = /^\$([A-Za-z_]\w*)/.exec(p.slice(skipTypes(p, 0)))?.[1];
+    if (!name) continue;
+    const lit = /^(?:'((?:[^']|'')*)'|"([^"`$]*)")\s*$/.exec(psAssignment(p)?.rest ?? "");
+    ctx.vars.set(name.toLowerCase(), !lit || ctx.visit ? MARK : lit[1] != null ? lit[1].replace(/''/g, "'") : lit[2]);
+  }
+}
+
+// PowerShell operators: after a value ($x, 'text', 5) they make an expression, which runs nothing itself
+const OPERATOR = /^-(?:[ci]?(?:eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split)|join|is|isnot|as|and|or|xor|band|bor|bxor|shl|shr|f)$/i;
 
 function statementBody(s, ps, ctx, depth, pipedText = null) {
-  const trimmed = s.trim();
-  if (!trimmed || trimmed.startsWith("(")) return null; // a ( ) group: its insides were walked already
-  // PowerShell assignment: $x = 'literal' is remembered; $x = <command> runs the command
-  if (ps) {
-    const m = /^\$(?:(?:script|global|local|env):)?([A-Za-z_][A-Za-z0-9_]*)\s*\+?=(?!=)\s*/i.exec(trimmed);
-    if (m) {
-      const rest = trimmed.slice(m[0].length);
-      const lit = /^(?:'((?:[^']|'')*)'|"([^"`$]*)")\s*$/.exec(rest);
-      if (lit) { ctx.vars.set(m[1].toLowerCase(), lit[1] != null ? lit[1].replace(/''/g, "'") : lit[2]); return null; }
-      const one = tokenize(rest, true, ctx.vars);
-      if (/^"/.test(rest) && one.words.length === 1 && !one.redirs.length) { ctx.vars.set(m[1].toLowerCase(), one.words[0].v); return null; }
-      ctx.vars.set(m[1].toLowerCase(), MARK);
-      return rest ? statementBody(rest, ps, ctx, depth, pipedText) : null;
+  let trimmed = s.trim();
+  if (ps) { // param(...) on the same line as the command after it
+    const at = skipTypes(trimmed, 0), p = /^param\s*\(/i.exec(trimmed.slice(at, at + 64));
+    if (p) {
+      const from = at + p[0].length, e = skipSubst(trimmed, from - 1, true);
+      rememberParams(trimmed.slice(from, e < 0 ? undefined : e - 1), ctx);
+      trimmed = e < 0 ? "" : trimmed.slice(e).trim();
     }
+  }
+  const set = ps ? psAssignment(trimmed) : null;
+  if (!trimmed || (!set && trimmed.startsWith("("))) return null; // a ( ) group: its insides were walked already
+  // PowerShell assignment: $x = 'literal' is remembered; <any target> = <command> runs the command
+  if (set) {
+    const { rest } = set, key = set.name?.toLowerCase();
+    if (!key && !ctx.visit) backstop(trimmed);   // what such a target holds isn't remembered, so text that is run later is judged here
+    const keep = (v) => { if (key) ctx.vars.set(key, set.add ? (ctx.vars.get(key) ?? MARK) + v : v); };
+    const lit = /^(?:'((?:[^']|'')*)'|"([^"`$]*)")\s*$/.exec(rest);
+    if (lit) { keep(lit[1] != null ? lit[1].replace(/''/g, "'") : lit[2]); return null; }
+    const one = tokenize(rest, true, ctx.vars);
+    if (/^(?:"|@['"])/.test(rest) && one.words.length === 1 && !one.redirs.length) { keep(one.words[0].v); return null; }
+    keep(MARK);
+    return rest ? statementBody(rest, ps, ctx, depth, pipedText) : null;
   }
   const { words, stdin: input } = tokenize(trimmed, ps, ctx.vars);
   // the script a shell here reads on stdin: literal (a here-string, echo '...' |), UNSEEN (a file, cat x |, a group), or none
   const stdinText = input.herestring != null ? input.herestring : input.heredoc ? null : input.file ? UNSEEN : pipedText;
   // a PowerShell statement that is only a string: its text goes down the pipe
   if (ps && words.length === 1 && words[0].quoted) { ctx.lastEcho = words[0].v; return null; }
+  // so is one that is only a variable
+  if (ps && /^\$(?:\w+:)?\w+$/.test(trimmed)) { ctx.lastEcho = words[0]?.dyn ? null : words[0]?.v ?? null; return null; }
   let i = 0;
   if (!ps) {
     while (i < words.length && /^[A-Za-z_][A-Za-z0-9_]*\+?=/.test(words[i].v) && !words[i].flagLike) i++;
@@ -382,9 +495,11 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
       return null;
     }
   }
+  let called = false;   // & or . before the head: it is run, whatever it is
   while (i < words.length) {
     const v = words[i].v.toLowerCase();
     if (PREFIXES.has(v)) {
+      if (v === "&" || v === ".") called = true;
       i++;
       if (v === "env") while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i].v) || words[i].flagLike)) {
         if (words[i].v === "-C" || words[i].v === "--chdir") i++; // env -C DIR: DIR is its value
@@ -403,10 +518,13 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
   if (i >= words.length) return null;
   const head = words[i];
   const args = words.slice(i + 1);
+  if (ps && ctx.visit && !called && /[$'"[!\d@]/.test(head.first) && args[0] && OPERATOR.test(args[0].v) && args[0].flagLike) return null;
+  if (head.dyn && ctx.visit) { ctx.visit.built(head, args, trimmed); return null; }
   if (head.dyn) { if (args[0] && MX_WRITERS.test(args[0].v) && /(?<![A-Za-z])mx|\.mpr\b/i.test(trimmed)) judgeMx(args); backstop(trimmed); return null; } // a command the shell builds: only an mxcli mention can be judged
   const name = plain(verbOf(head.v));
   // for NAME in LIST: NAME is the list's one word (a pattern stays a pattern), or unknown
   if (name === "for" && !ps && args[0] && args[1] && args[1].v === "in") ctx.vars.set(args[0].v.toLowerCase(), args.length === 3 ? args[2].v : MARK);
+  if (ctx.visit && ctx.visit.command(name, args, head, trimmed, { walk: (x, p) => walk(x, p, ctx, depth + 1), script: (x, p) => walkScript(x, p, ctx, depth + 1), shell: (n, a) => runShell(n, a, ctx, depth, stdinText), stdin: stdinText })) return name;
   if (KEYWORDS.has(name)) return name;
   if (name === "mxcli") { judgeMxcli(args); return name; }
   if (name === "mx") { judgeMx(args); return name; }
@@ -432,8 +550,8 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
     }
     return name;
   }
-  if (EVALS.has(name)) { walk(args.map((a) => a.v).join(" "), ps, ctx, depth + 1); return name; }
-  if (OPAQUE.has(name)) backstop(trimmed);
+  if (EVALS.has(name)) { walkScript(args.map((a) => a.v).join(" "), ps, ctx, depth + 1); return name; }
+  if (OPAQUE.has(name) && !ctx.visit) backstop(trimmed);
   return name;
 }
 
@@ -442,15 +560,15 @@ function statementBody(s, ps, ctx, depth, pipedText = null) {
 // command is checked for a literal mxcli write. A script file's own text is not read (a known gap).
 function runShell(name, args, ctx, depth, stdinText) {
   const fromStdin = () => {
-    if (stdinText === UNSEEN) backstop(ctx.text);
-    else if (stdinText != null) walk(stdinText, PWSH.has(name), ctx, depth + 1);
+    if (stdinText === UNSEEN) (ctx.visit ? ctx.visit.unseen : backstop)(ctx.text);
+    else if (stdinText != null) walkScript(stdinText, PWSH.has(name), ctx, depth + 1);
   };
   if (SHELLS.has(name)) {
     const k = args.findIndex((a) => a.flagLike && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a.v) && !a.v.startsWith("--"));
     if (k >= 0) {
       let j = k + 1;
       if (args[j] && args[j].v === "--") j++;
-      if (args[j]) walk(args[j].v, false, ctx, depth + 1);
+      if (args[j]) walkScript(args[j].v, false, ctx, depth + 1);
       return;
     }
     if (args.some((a) => a.v === "-s") || !args.some((a) => !a.flagLike)) fromStdin();
@@ -460,10 +578,10 @@ function runShell(name, args, ctx, depth, stdinText) {
   if (k >= 0) {
     const rest = args.slice(k + 1);
     if (rest.length === 1 && rest[0].v === "-") fromStdin();
-    else walk(rest.map((a) => a.v).join(" "), true, ctx, depth + 1);
+    else walkScript(rest.map((a) => a.v).join(" "), true, ctx, depth + 1);
   } else if (!args.some((a) => a.flagLike && /^-(f|fi|fil|file)$/i.test(a.v))) {
     const rest = args.filter((a) => !a.flagLike);
-    if (rest.length) walk(rest.map((a) => a.v).join(" "), true, ctx, depth + 1);
+    if (rest.length) walkScript(rest.map((a) => a.v).join(" "), true, ctx, depth + 1);
     else fromStdin();
   }
 }

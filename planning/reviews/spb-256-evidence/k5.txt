@@ -1,0 +1,12 @@
+11.17.0 sharing: opened in 46 s
+  pass         sharing/save
+  pass         sharing/commit
+  pass         sharing/pull
+  pass         sharing/push
+  fail         sharing/direct: vc_commit: ("success") (no commit was made)
+
+11.17.0: 4 pass, 1 fail, 0 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\runs9\11.17.0-broken-execute_handler.md
+the break was noticed: execute_handler was used 1 time(s); failed over it: sharing/direct
+exit 1

@@ -5,9 +5,12 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { sent } from "./typed-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = path.join(ROOT, "hooks");
@@ -28,6 +31,9 @@ function hook(name, event, env = {}) {
   assert.equal(r.status, 0, `${name} exited ${r.status}: ${r.stderr}`);
   return r.stdout ? JSON.parse(r.stdout) : null;
 }
+
+// the words a refusal shows for Josh to type
+const wordOf = (out) => out.hookSpecificOutput.permissionDecisionReason.match(/exactly `(yes [0-9a-f]{6})`/)?.[1];
 
 function repo(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -65,7 +71,10 @@ function workspace(project = {}) {
   };
   const cfg = path.join(ws, "config");
   fs.mkdirSync(cfg);
-  return { ws, app, server, cfg, advanceServer, env: { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg }, done: () => fs.rmSync(box, { recursive: true, force: true }) };
+  // the notes of a yes go to this workspace's own folder, never this user's; and Josh types in this session
+  const env = { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg, LOCALAPPDATA: path.join(ws, "local"), CLAUDE_CODE_ENTRYPOINT: "cli", MENDIX_AUTONOMOUS_RUN: "" };
+  const says = (prompt, session, entry) => hook("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", session_id: session, prompt, ...sent(path.join(ws, "session.jsonl"), entry) }, env)?.hookSpecificOutput.additionalContext ?? null;
+  return { ws, app, server, cfg, advanceServer, env, says, done: () => fs.rmSync(box, { recursive: true, force: true }) };
 }
 
 test("which app: the listener table and netstat name the process on the connection port", async () => {
@@ -158,7 +167,7 @@ test("checkout current: current, ahead, behind, unreachable; read-only", async (
   }
 });
 
-test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable asks until an allowed write runs, a refused write leaves the error gate alone", () => {
+test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable waits for a typed yes, a refused write leaves the error gate alone", () => {
   const w = workspace();
   try {
     const ev = (id, session = "s1") => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws });
@@ -177,21 +186,24 @@ test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable
     fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { whenBehind: "warn" } }));
     out = hook("model-preflight.mjs", ev("t3", "s3"), w.env);
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
-    // unreachable: asked on every write until one Josh allowed has landed
+    // unreachable: refused on every write until Josh types the words
     git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
-    hook("before-write.mjs", ev("t4", "s4"), w.env);
-    out = hook("model-preflight.mjs", ev("t4", "s4"), w.env);
-    assert.equal(out.hookSpecificOutput.permissionDecision, "ask");
-    assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env), null, "a declined write owes no error check");
-    out = hook("model-preflight.mjs", ev("t5", "s4"), w.env);
-    assert.equal(out.hookSpecificOutput.permissionDecision, "ask", "a no (or no answer yet) is not a yes");
-    hook("before-write.mjs", ev("t5", "s4"), w.env);
-    hook("after-tool.mjs", { ...ev("t5", "s4"), hook_event_name: "PostToolUse" }, w.env); // Josh said yes: it ran
-    const gate = hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env);
-    assert.equal(gate.decision, "block", "the allowed write is a real write again");
-    out = hook("model-preflight.mjs", ev("t6", "s4"), w.env);
+    hook("before-write.mjs", ev("t4", "session-4"), w.env);
+    out = hook("model-preflight.mjs", ev("t4", "session-4"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /WAITING FOR JOSH: the checkout isn't proven current/);
+    assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env), null, "a refused write owes no error check");
+    w.says("go ahead", "session-4");
+    out = hook("model-preflight.mjs", ev("t5", "session-4"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny", "anything else is not a yes");
+    assert.ok(!fs.existsSync(path.join(w.ws, ".claude", "state", "failures.json")) || !/WAITING|proven current/i.test(fs.readFileSync(path.join(w.ws, ".claude", "state", "failures.json"), "utf8")), "waiting for a yes is no failure");
+    w.says(wordOf(out), "session-4");
+    hook("before-write.mjs", ev("t6", "session-4"), w.env);
+    out = hook("model-preflight.mjs", ev("t6", "session-4"), w.env);
     assert.ok(!out.hookSpecificOutput.permissionDecision);
     assert.match(out.hookSpecificOutput.additionalContext, /Josh allowed/);
+    const gate = hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env);
+    assert.equal(gate.decision, "block", "the write that went through owes its check");
     // the session's connection goes to another port than mcpPort
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
     out = hook("model-preflight.mjs", ev("t7", "s6"), w.env);
@@ -784,34 +796,138 @@ test("the connection port follows Claude Code's scopes: local, then .mcp.json, t
   }
 });
 
-test("a write Josh is asked about keeps its ledger entry, whoever saves the ledger meanwhile", () => {
-  const w = workspace();
+// SPB-282: the server can't be asked, so writes wait for the words Josh types
+const unreachable = () => { const w = workspace(); git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git")); return w; };
+const writeEv = (session, id, extra = {}) => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, ...extra });
+const deniedFor = (out) => (out?.hookSpecificOutput.permissionDecision === "deny" ? out.hookSpecificOutput.permissionDecisionReason : null);
+
+test("a typed yes covers the rest of that session, a builder's writes too, but no other session and no other Studio Pro", () => {
+  const w = unreachable();
   try {
-    git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
-    const ev = (id, name, extra = {}) => ({ hook_event_name: "PreToolUse", session_id: "s1", tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: name }, cwd: w.ws, ...extra });
-    hook("before-write.mjs", ev("t1", "Demo.ACT_A"), w.env);
-    assert.equal(hook("model-preflight.mjs", ev("t1", "Demo.ACT_A"), w.env).hookSpecificOutput.permissionDecision, "ask");
-    hook("before-write.mjs", ev("t2", "Demo.ACT_B", { agent_id: "other" }), w.env); // another agent saves the ledger while Josh decides
-    hook("after-tool.mjs", { ...ev("t1", "Demo.ACT_A"), hook_event_name: "PostToolUse" }, w.env); // Josh said yes
-    const gate = hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env);
-    assert.equal(gate.decision, "block");
-    assert.match(gate.reason, /Demo\.ACT_A/);
-  } finally {
-    w.done();
-  }
+    execFileSync("node", [path.join(ROOT, "skills", "developer", "scripts", "build-brief.mjs"), "set", "Demo.ACT_A"], { cwd: w.ws, env: { ...process.env, ...w.env } });
+    const pre = (session, id, extra, env) => hook("pre-write.mjs", { ...writeEv(session, id, extra), cwd: w.ws }, { ...w.env, ...env });
+    const builder = { agent_id: "b1", agent_type: "mendix-agentic:model-builder" };
+    const first = pre("session-1", "t1", builder);
+    assert.match(deniedFor(first), /You are a subagent: stop and report this reason to your parent.*sends only the very write you were refused, unchanged/); assert.equal(wordOf(first), undefined, "no words in what it passes on");
+    assert.doesNotMatch(deniedFor(first), /yes [0-9a-f]{6}/);
+    const main = pre("session-1", "t2"), word = wordOf(main); assert.ok(word && first.systemMessage.includes(word) && main.systemMessage.includes(word)); assert.match(main.systemMessage, /To end it later, press Esc if Claude is working, then send only: no/); assert.doesNotMatch(deniedFor(main), /subagent/);
+    w.says(word, "session-1", { promptSource: "suggestion_accepted", acceptedSuggestion: true });
+    const accepted = pre("session-1", "t2b", builder); for (const t of [deniedFor(accepted), accepted.systemMessage]) assert.match(t, /was a suggestion that was accepted, not typed/);
+    assert.match(w.says(word, "session-1"), /isn't proven current is noted.*a builder's too/);
+    w.says("carry on with the build", "session-1");   // an ordinary message later doesn't end it
+    assert.equal(deniedFor(pre("session-1", "t3", builder)), null); assert.equal(deniedFor(pre("session-1", "t4")), null);
+    const other = pre("session-2", "t5"); assert.match(deniedFor(other), /WAITING FOR JOSH/); assert.notEqual(wordOf(other), word);
+    w.says(word, "session-2"); assert.match(deniedFor(pre("session-2", "t6")), /WAITING/, "the words of another session");
+    // back to the first session: its own no ends it, his words start it again
+    assert.equal(deniedFor(pre("session-1", "t6a")), null); assert.match(w.says("no", "session-1"), /ended his yes.*refused again/);
+    assert.match(deniedFor(pre("session-1", "t6b", builder)), /WAITING/); assert.equal(wordOf(pre("session-1", "t6c")), word);
+    w.says(word, "session-1"); assert.equal(deniedFor(pre("session-1", "t6d")), null);
+    // another Studio Pro holds the app now: asked for anew
+    fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: process.pid }));
+    const again = pre("session-1", "t7"); assert.match(deniedFor(again), /WAITING FOR JOSH/); assert.notEqual(wordOf(again), word);
+  } finally { w.done(); }
 });
 
-test("an asked page write still gets its before-record", () => {
-  const w = workspace();
+test("a check that finished too late, or didn't read the port, is made again; an answer to the old box doesn't carry over", async () => {
+  const w = workspace(), was = { ...process.env }, file = path.join(w.ws, ".claude", "state", "preflight.json"), state = () => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; } };
   try {
+    Object.assign(process.env, w.env);
+    const { preflight } = await import("../hooks/model-preflight.mjs"), ev = (id) => ({ ...writeEv("session-1", id), cwd: w.ws });
+    assert.equal((await preflight(ev("t1"), { startedAt: Date.now() - 80000 })).decision, "deny"); await new Promise((r) => setTimeout(r, 3000));
+    assert.equal(state().proven, undefined, "nothing saved");
+    assert.match((await preflight(ev("t2"), { startedAt: Date.now() - 55000 })).context ?? "", /wasn't read/); assert.equal(state().session, "session-1"); assert.equal(state().proven, null);
+    w.advanceServer(); assert.match((await preflight(ev("t3"))).reason, /BEHIND/, "checked again");
+    // 3.4.0's state, after its box was answered
     git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
-    const out = hook("model-preflight.mjs", { hook_event_name: "PreToolUse", session_id: "s1", tool_use_id: "p1", tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P", patches: [] }, cwd: w.ws }, w.env);
-    assert.equal(out.hookSpecificOutput.permissionDecision, "ask");
-    const recs = fs.readdirSync(path.join(w.ws, ".claude", "state", "pages", "Demo.P"));
-    assert.equal(recs.length, 1, "a record is kept (here with the read error, as nothing serves port 1)");
-  } finally {
-    w.done();
-  }
+    fs.writeFileSync(file, JSON.stringify({ session: "session-1", lockPid: null, proven: "unknown", current: "unreachable" }));
+    assert.match((await preflight(ev("t4"))).reason, /WAITING FOR JOSH/);
+    fs.writeFileSync(file, JSON.stringify({ session: "session-1", lockPid: null, proven: "unknown", current: "current" }));
+    assert.notEqual((await preflight(ev("t5")))?.decision, "deny", "proven current stays so for the session");
+  } finally { for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
+});
+
+test("a slow port read isn't made again on the retry: kept a few minutes, for the same Studio Pro and port only", async () => {
+  const w = workspace(), was = { ...process.env }, file = path.join(w.ws, ".claude", "state", "preflight.json"), server = net.createServer();
+  try {
+    Object.assign(process.env, w.env);
+    const { keptPort, preflight } = await import("../hooks/model-preflight.mjs"), now = Date.now(), kept = { port: 7, pid: 42, at: now - 60000 };
+    assert.equal(keptPort(kept, 7, 42, now), 42);
+    for (const [k, port, pid] of [[kept, 8, 42], [kept, 7, 43], [kept, 7, null], [{ ...kept, at: now - 6 * 60000 }, 7, 42], [{ ...kept, at: now + 60000 }, 7, 42], [{ ...kept, at: undefined }, 7, 42], [undefined, 7, 42]]) assert.equal(keptPort(k, port, pid, now), null);
+    await new Promise((r) => server.listen(0, "127.0.0.1", r));
+    const port = server.address().port, settings = path.join(w.ws, ".claude", "mendix-project.json");
+    fs.writeFileSync(settings, JSON.stringify({ ...JSON.parse(fs.readFileSync(settings, "utf8")), mcpPort: port }));
+    fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: process.pid }));
+    const ev = (id) => ({ ...writeEv("session-1", id), cwd: w.ws }), late = () => preflight(ev("t"), { startedAt: Date.now() - 55000 });
+    assert.match((await late()).context, /wasn't read/);
+    if (process.platform === "win32") {
+      await preflight(ev("t1")); const s = JSON.parse(fs.readFileSync(file, "utf8")); assert.deepEqual([s.port.port, s.port.pid], [port, process.pid]);
+      // with the read kept, a late start needs none; the checkout is still asked
+      fs.writeFileSync(file, JSON.stringify({ port: s.port })); assert.doesNotMatch((await late()).context ?? "", /wasn't read/);
+      fs.writeFileSync(file, JSON.stringify({ port: s.port })); w.advanceServer(); assert.match((await late()).reason, /BEHIND/);
+      fs.writeFileSync(file, JSON.stringify({ port: s.port })); assert.equal((await preflight(ev("t2"), { startedAt: Date.now() - 80000 })).decision, "deny", "a kept read lets nothing through by itself");
+    }
+  } finally { server.close(); for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
+});
+
+test("pre-write: an event that can't be read, and settings that can't be, refuse a model write", () => {
+  const w = workspace(), settings = path.join(w.ws, ".claude", "mendix-project.json"), good = fs.readFileSync(settings);
+  try {
+    const raw = (input) => { const r = spawnSync("node", [path.join(HOOKS, "pre-write.mjs")], { input, encoding: "utf8", env: { ...process.env, ...w.env } }); assert.equal(r.status, 0, r.stderr); return r.stdout ? JSON.parse(r.stdout) : null; };
+    for (const input of ["", "{", "null", "[]", "{}", '{"tool_name":7}']) assert.match(deniedFor(raw(input)) ?? "", /couldn't read which call this is.*nothing was written/, input);
+    const write = (extra) => raw(JSON.stringify({ ...writeEv("session-1", "t1"), cwd: w.ws, ...extra }));
+    const page = { tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P" } }, bash = { tool_name: "Bash", tool_input: { command: "ls" } };
+    const handler = (name) => ({ tool_name: "mcp__mendix__execute_handler", tool_input: { name } });
+    const refuses = () => { for (const e of [{}, page, handler("install_marketplace_module")]) assert.match(deniedFor(write(e)) ?? "", /settings can't be read.*Nothing was written/); for (const e of [bash, handler("other")]) assert.equal(write(e), null); };
+    fs.writeFileSync(settings, "{ broken"); refuses();
+    fs.rmSync(settings); fs.mkdirSync(settings); refuses();
+    fs.rmSync(settings, { recursive: true }); assert.equal(write({}), null, "no settings: not a suite workspace");
+    fs.writeFileSync(settings, good); assert.equal(deniedFor(write({})), null);
+  } finally { w.done(); }
+});
+
+test("nobody to type it: a hands-off run, a session a program started and one without an id are refused with no words", () => {
+  const w = unreachable();
+  try {
+    for (const [re, session, env] of [[/hands-off run nobody can say yes/, "session-1", { MENDIX_AUTONOMOUS_RUN: "T-1" }], [/started by a program/, "session-1", { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }], [/which session this is/, undefined, {}]]) {
+      const out = hook("model-preflight.mjs", { ...writeEv(session, "t1"), cwd: w.ws }, { ...w.env, ...env });
+      assert.match(deniedFor(out), re); assert.equal(wordOf(out), undefined);
+    }
+  } finally { w.done(); }
+});
+
+test("a page write that goes through after the yes has its before-record; a refused one leaves none", () => {
+  const w = unreachable();
+  try {
+    const ev = (id) => ({ hook_event_name: "PreToolUse", session_id: "session-1", tool_use_id: id, tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P", patches: [] }, cwd: w.ws });
+    const pages = path.join(w.ws, ".claude", "state", "pages", "Demo.P"), out = hook("model-preflight.mjs", ev("p1"), w.env);
+    assert.match(deniedFor(out), /WAITING/); assert.equal(fs.existsSync(pages), false);
+    w.says(wordOf(out), "session-1");
+    assert.equal(deniedFor(hook("model-preflight.mjs", ev("p2"), w.env)), null);
+    const recs = fs.readdirSync(pages); assert.equal(recs.length, 1, "a record is kept (here with the read error, as nothing serves port 1)");
+    assert.equal(JSON.parse(fs.readFileSync(path.join(pages, recs[0]), "utf8")).toolUseId, "p2");
+  } finally { w.done(); }
+});
+
+test("a check that runs out of time, fails or can't be loaded refuses the write; nothing asks", async () => {
+  const w = workspace(), was = { ...process.env };
+  try {
+    Object.assign(process.env, w.env);
+    const { preflight } = await import("../hooks/model-preflight.mjs");
+    const says = (r) => { assert.equal(r.decision, "deny"); assert.match(r.reason, /nothing was written.*Try the same write once more.*workspace-doctor\.mjs/); return r.reason; };
+    assert.match(says(await preflight({ ...writeEv("session-1", "t1"), cwd: w.ws }, { startedAt: Date.now() - 80000 })), /in time|too long/);
+    const bad = { get moduleName() { throw new Error("boom"); }, pageName: "P" };
+    assert.match(says(await preflight({ ...writeEv("session-1", "t2"), tool_name: "mcp__mendix__pg_patch_page", tool_input: bad, cwd: w.ws })), /failed \(boom\)/);
+    // a copy of the hooks with a part that can't be loaded
+    const copy = path.join(w.ws, "suite");
+    for (const d of ["hooks", "lib", path.join("skills", "studio-pro-authoring", "scripts")]) fs.cpSync(path.join(ROOT, d), path.join(copy, d), { recursive: true });
+    const pre = (extra) => { const r = spawnSync("node", [path.join(copy, "hooks", "pre-write.mjs")], { input: JSON.stringify({ ...writeEv("session-1", "t3"), cwd: w.ws, ...extra }), encoding: "utf8", env: { ...process.env, ...w.env } }); return deniedFor(JSON.parse(r.stdout)); };
+    for (const [part, re] of [["model-preflight.mjs", /pre-write check failed \(boom\)/], ["builder-scope.mjs", /builder-scope check failed \(boom\)/]]) {
+      fs.writeFileSync(path.join(copy, "hooks", part), 'throw new Error("boom");');
+      assert.match(pre({}), re); assert.match(pre({}), /nothing was written.*once more.*workspace-doctor/);
+    }
+    assert.match(pre({ tool_name: "Bash", tool_input: { command: "ls" } }), /builder-scope check failed/);
+    for (const f of fs.readdirSync(HOOKS).filter((x) => x.endsWith(".mjs"))) assert.doesNotMatch(fs.readFileSync(path.join(HOOKS, f), "utf8"), /(?:permissionDecision|decision): "ask"|(?:out|decide)\("ask"/, f);
+  } finally { for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
 });
 
 test("builder shell guard: ordinary routes refused, reads allowed", () => {
@@ -885,7 +1001,7 @@ test("pre-write hook: netsh and the checkout run against a hard deadline under t
   assert.ok(proof.lines.some((l) => /ran out of time .* isn't proven; the app on the connection isn't proven/.test(l)), proof.lines.join("\n"));
   assert.ok(!proof.lines.some((l) => /nothing is listening/.test(l)), proof.lines.join("\n"));
   const src = fs.readFileSync(path.join(HOOKS, "model-preflight.mjs"), "utf8");
-  assert.match(src, /proveApp\(project, \{ mcp: conn, owner: ownerWithin\(started\) \}\)/);
+  assert.match(src, /const readPort = ownerWithin\(started\);[^]*proveApp\(project, \{ mcp: conn, owner \}\)/);
   assert.match(src, /checkoutCurrent\(project\.checkoutDir, \{ timeout: 20000, branch: "main", deadline: started \+ HARD_MS \}\)/);
 });
 

@@ -27,6 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { projectSettings } from "../../../lib/settings.mjs";
+import { REGISTER, isYes, readRegister } from "../../../lib/environment-register.mjs";
 import { createClient, findProjectId } from "../../../lib/mendix-cloud.mjs";
 import { cellMeans, mayBeSecret, sameCell } from "../../../lib/portal-hide.mjs";
 
@@ -111,72 +112,44 @@ async function settings(envName, secretNames = new Set()) {
 }
 
 // ---------- register ----------
-function tableAfter(md, heading) {
-  const lines = md.split(/\r?\n/);
-  let i = lines.findIndex((l) => l.trim().toLowerCase() === `## ${heading}`.toLowerCase());
-  if (i < 0) return null;
-  const rows = [];
-  for (i++; i < lines.length && !lines[i].startsWith("## "); i++) {
-    const l = lines[i].trim();
-    if (l.startsWith("|")) rows.push(l.replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replace(/^`|`$/g, "")));
-    else if (rows.length) break;
-  }
-  if (rows.length < 2) return { header: rows[0] || [], rows: [] };
-  return { header: rows[0], rows: rows.slice(2).filter((r) => r.some((c) => c && !/^\{\{.*\}\}$/.test(c))) };
-}
-function readRegister() {
-  const p = path.join(workspace, "docs", "environment-register.md");
-  if (!fs.existsSync(p)) fail(`No register at ${p}. Run the starter's environments step (new-mendix-project step 9) first.`);
-  const md = fs.readFileSync(p, "utf8");
-  const shape = (t, fixed) => {
-    if (!t) return { envs: [], rows: [] };
-    const envs = t.header.filter((h) => !fixed.includes(h.toLowerCase()));
-    const rows = t.rows.map((r) => Object.fromEntries(t.header.map((h, i) => [h, r[i] ?? ""])));
-    return { envs, rows };
-  };
-  return {
-    constants: shape(tableAfter(md, "Constants"), ["constant", "type", "secret", "model default", "notes"]),
-    events: shape(tableAfter(md, "Scheduled events"), ["scheduled event", "flow", "runs", "notes"]),
-    headers: shape(tableAfter(md, "HTTP headers"), ["header", "value", "notes"]),
-  };
+function register() {
+  let reg;
+  try { reg = readRegister(workspace); } catch (e) { fail(e.message); }
+  return reg ?? fail(`No register at ${path.join(workspace, REGISTER)}. Run the starter's environments step (new-mendix-project step 9) first.`);
 }
 const exact = (v) => String(v ?? "").trim().replace(/^`|`$/g, ""), norm = (v) => exact(v).toLowerCase();
-const isYes = (v) => /^(yes|y|true|x)$/i.test(String(v).trim());
-
-// the constants the register calls a secret in that environment
-const secretsIn = (reg, envName) => new Set(reg.constants.rows.filter((r) => isYes(r[Object.keys(r).find((h) => norm(h) === "secret")]) || norm(r[reg.constants.envs.find((h) => norm(h) === norm(envName))]) === "set").map((r) => r.Constant));
 async function checkEnvironment(env, reg) {
   const findings = [];
-  const secretNames = secretsIn(reg, env.name);
+  const secretNames = reg.secrets(env.name);
   let s;
   try { s = await settings(env.name, secretNames); } catch (e) { return { environment: env.name, error: e.message, findings }; }
   // the register's cell as it may be shown: a word it uses, or a value that can't be a secret
-  const cell = (row, secret, type = row.Type) => (cellMeans(row[env.name]) === "" || /^(set|default)$/.test(norm(row[env.name])) || !mayBeSecret(row.Constant, row[env.name], secret, type) ? row[env.name] : "(hidden)");
+  const cell = (row, secret, type = row.of("Type")) => (cellMeans(row.of(env.name)) === "" || /^(set|default)$/.test(norm(row.of(env.name))) || !mayBeSecret(row.name, row.of(env.name), secret, type) ? row.of(env.name) : "(hidden)");
   const byName = new Map(s.constants.map((c) => [c.name, c]));
   for (const row of reg.constants.rows) {
-    if (!(env.name in row)) continue;
-    const want = norm(row[env.name]);
-    const c = byName.get(row.Constant);
-    if (!c) { findings.push({ kind: "constant-not-in-portal", name: row.Constant, want: cell(row, secretNames.has(row.Constant)), note: "Not deployed to this environment yet; set it in the Portal after the deploy that introduces it." }); continue; }
-    byName.delete(row.Constant);
+    if (row.of(env.name) === undefined) continue;
+    const want = norm(row.of(env.name));
+    const c = byName.get(row.name);
+    if (!c) { findings.push({ kind: "constant-not-in-portal", name: row.name, want: cell(row, secretNames.has(row.name)), note: "Not deployed to this environment yet; set it in the Portal after the deploy that introduces it." }); continue; }
+    byName.delete(row.name);
     if (c.pendingRestart) findings.push({ kind: "constant-pending-restart", name: c.name, note: "Portal value differs from the running value; it applies at the next restart." });
-    if (secretNames.has(row.Constant)) {
+    if (secretNames.has(row.name)) {
       if (want === "set" && c.value !== "(set)") findings.push({ kind: "secret-blank", name: c.name });
       continue;
     }
-    const expected = cellMeans(want === "default" ? row["Model default"] : row[env.name]);
+    const expected = cellMeans(want === "default" ? row.of("Model default") : row.of(env.name));
     // one that only looks like a secret is still compared, without showing either side
     if (!sameCell(exact(c.secret ? c.raw : c.value), expected)) findings.push({ kind: "constant-differs", name: c.name, register: cell(row, c.secret, c.type), portal: c.value });
   }
   for (const c of byName.values()) findings.push({ kind: "constant-no-row", name: c.name, portal: c.secret ? c.value : c.value });
   const evByName = new Map(s.scheduledEvents.map((e) => [e.name, e]));
   for (const row of reg.events.rows) {
-    if (!(env.name in row)) continue;
-    const e = evByName.get(row["Scheduled event"]);
-    const want = norm(row[env.name]) === "on" ? "enabled" : "disabled";
-    if (!e) { findings.push({ kind: "event-not-in-portal", name: row["Scheduled event"], want: row[env.name] }); continue; }
+    if (row.of(env.name) === undefined) continue;
+    const e = evByName.get(row.name);
+    const want = norm(row.of(env.name)) === "on" ? "enabled" : "disabled";
+    if (!e) { findings.push({ kind: "event-not-in-portal", name: row.name, want: row.of(env.name) }); continue; }
     evByName.delete(e.name);
-    if (norm(e.value) !== want) findings.push({ kind: "event-differs", name: e.name, register: row[env.name], portal: e.value });
+    if (norm(e.value) !== want) findings.push({ kind: "event-differs", name: e.name, register: row.of(env.name), portal: e.value });
     if (e.pendingRestart) findings.push({ kind: "event-pending-restart", name: e.name });
   }
   for (const e of evByName.values()) findings.push({ kind: "event-no-row", name: e.name, portal: e.value });
@@ -186,11 +159,11 @@ async function checkEnvironment(env, reg) {
   if (env.url && env.state === "running") {
     const root = await appGet(env.url);
     for (const row of reg.headers.rows) {
-      if (!(env.name in row) || !isYes(row[env.name])) continue;
-      const got = root.headers ? root.headers[row.Header.toLowerCase()] : undefined;
-      const ok = got !== undefined && norm(got) === norm(row.Value);
-      web.headers.push({ header: row.Header, want: row.Value, got: got ?? null, ok });
-      if (!ok) findings.push({ kind: "header-missing", name: row.Header, want: row.Value, got: got ?? null });
+      if (!isYes(row.of(env.name))) continue;
+      const got = root.headers ? root.headers[row.name.toLowerCase()] : undefined;
+      const ok = got !== undefined && norm(got) === norm(row.of("Value"));
+      web.headers.push({ header: row.name, want: row.of("Value"), got: got ?? null, ok });
+      if (!ok) findings.push({ kind: "header-missing", name: row.name, want: row.of("Value"), got: got ?? null });
     }
     for (const p of DOC_PATHS) {
       const r = await appGet(env.url.replace(/\/$/, "") + p);
@@ -222,10 +195,10 @@ async function main() {
   if (cmd === "envs") return print(await environments());
   if (cmd === "settings") {
     const env = opts._[0] || fail("settings needs an environment name, as the Portal shows it.");
-    return print(await settings(env, fs.existsSync(path.join(workspace, "docs", "environment-register.md")) ? secretsIn(readRegister(), env) : undefined));
+    return print(await settings(env, fs.existsSync(path.join(workspace, REGISTER)) ? register().secrets(env) : undefined));
   }
   if (cmd === "check-register") {
-    const reg = readRegister();
+    const reg = register();
     const all = await environments();
     const names = opts._.length ? opts._ : reg.constants.envs.length ? reg.constants.envs : all.map((e) => e.name);
     const results = [];
@@ -331,14 +304,16 @@ async function release() {
   if (facts.checkout.aheadOfOrigin) facts.notes.push(`${facts.checkout.aheadOfOrigin} local commit(s) not pushed: the Portal builds from the server, so they are not in the build.`);
   const since = facts.deployed && facts.deployed.createdOn;
   if (since) {
-    const regLog = git(workspace, ["log", `--since=${since}`, "--format=--- %h %aI %s", "-p", "--", "docs/environment-register.md"]);
+    const regLog = git(workspace, ["log", `--since=${since}`, "--format=--- %h %aI %s", "-p", "--", REGISTER]);
     facts.register.changesSinceDeploy = regLog ? regLog.slice(0, 20000) : "";
     const plans = git(workspace, ["log", `--since=${since}`, "--name-only", "--format=", "--", "work/plans"]) || "";
     facts.register.plansTouched = [...new Set(plans.split("\n").filter(Boolean))];
   }
   let reg = null;
-  try { reg = readRegister(); } catch { /* reported below */ }
+  let unread = null;
+  try { reg = readRegister(workspace); } catch (e) { unread = e.message; }
   if (reg) for (const env of envs) facts.portal.push(await checkEnvironment(env, reg));
+  else if (unread) facts.notes.push(`${unread[0].toUpperCase()}${unread.slice(1)}: nothing was compared with the Portal and Portal steps cannot be derived. Make the file readable, then run this again.`);
   else facts.notes.push("No docs/environment-register.md: Portal steps cannot be derived; run the starter's environments step (new-mendix-project step 9).");
   if (typeof opts.out === "string") {
     fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true });

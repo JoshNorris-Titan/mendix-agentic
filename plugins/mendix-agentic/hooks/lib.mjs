@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readSettings } from "../lib/settings.mjs";
+import { readSettings, SETTINGS_FILE } from "../lib/settings.mjs";
 import { readScript, checkCommands } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
@@ -39,9 +39,10 @@ export function isModelWrite(toolName, input) {
 export const connectionKind = (version) => fact(version, "connection");
 
 let lastEvent = null; // the call this hook was started for, so reply() can log a refusal of it
-export function readEvent() {
+// `text`: the event when the hook has read stdin itself already.
+export function readEvent(text) {
   try {
-    return (lastEvent = JSON.parse(fs.readFileSync(0, "utf8") || "{}"));
+    return (lastEvent = JSON.parse(text ?? (fs.readFileSync(0, "utf8") || "{}")));
   } catch {
     return null;
   }
@@ -53,10 +54,17 @@ export function projectDir(event) {
 
 // The workspace's project settings, through the suite's one reader (lib/settings.mjs): every default
 // filled in, checkoutDir resolved (default "main"). Absent, or a file that doesn't parse, means "not a
-// suite workspace": hooks that need it stay quiet rather than guess.
+// suite workspace": hooks that need it stay quiet rather than guess. A model write doesn't: pre-write.mjs refuses it
+// when the file is there and can't be read (unreadableSettings: why, or null).
 export function loadProject(dir) {
   const s = readSettings(dir);
   return s && !s.error ? s : null;
+}
+export function unreadableSettings(dir) {
+  const s = readSettings(dir);
+  if (s) return s.error || null;
+  const f = path.join(dir, SETTINGS_FILE);
+  try { fs.readFileSync(f); return null; } catch (e) { return e.code === "ENOENT" || e.code === "ENOTDIR" ? null : `${f}: ${e.code}`; }
 }
 
 export function stateDir(dir) {
@@ -77,10 +85,9 @@ export function loadLedger(dir) {
   }
 }
 
-// The pending entries that really owe an error check. A write another hook refused (or one Josh
-// is still being asked about) never reached Studio Pro; before-write.mjs runs beside those hooks
-// and records it anyway. Filtered here, in memory only: the ledger on disk keeps every entry, so
-// a call Josh allows later (after-tool.mjs takes it back) still owes its check.
+// The pending entries that really owe an error check. A write another hook refused
+// never reached Studio Pro; before-write.mjs runs beside those hooks
+// and records it anyway. Filtered here, in memory only: the ledger on disk keeps every entry.
 export function livePending(dir, ledger) {
   const refused = loadRefused(dir);
   const out = {};
@@ -96,17 +103,13 @@ export function liveWrites(dir, ledger) {
   return refused.size ? ledger.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId)) : ledger.writes;
 }
 
-// Tool calls a suite hook refused or asked about (builder-scope.mjs, model-preflight.mjs), by
-// tool_use_id, one per line, appended so parallel hooks can't lose each other's lines. A call
-// that was asked about and then ran is taken back with a "-<id>" line (after-tool.mjs).
+// Tool calls a suite hook refused (builder-scope.mjs, model-preflight.mjs), by
+// tool_use_id, one per line, appended so parallel hooks can't lose each other's lines. A "-<id>" line, written up to
+// 3.4.0 for a call Josh was asked about and allowed, takes one back.
 const refusedFile = (dir) => path.join(stateDir(dir), "refused.log");
 
 export function recordRefused(dir, toolUseId) {
   if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `${toolUseId}\n`); } catch {}
-}
-
-export function unrecordRefused(dir, toolUseId) {
-  if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `-${toolUseId}\n`); } catch {}
 }
 
 function loadRefused(dir) {
@@ -319,15 +322,17 @@ export function reply(obj) {
   if (h && h.permissionDecision === "deny" && lastEvent) recordRefusal(projectDir(lastEvent), lastEvent, h.permissionDecisionReason);
 }
 
-// A pre-write part's answer ({ decision?, reason?, context? }) as the hook's reply. A deny or an ask is recorded
-// as refused, so the write owes no error check until it lands (after-tool.mjs takes an allowed ask back).
+// A pre-write part's answer ({ decision?, reason?, context?, show?, waiting? }) as the hook's reply. A deny is recorded
+// as refused, so the write owes no error check. `show` is put before Josh; `waiting` (for his yes) keeps the deny out of
+// the failure log.
 export function answer(dir, event, d) {
   if (!d) return;
-  if (d.decision === "deny" || d.decision === "ask") recordRefused(dir, event.tool_use_id);
+  if (d.decision === "deny") recordRefused(dir, event.tool_use_id);
   const out = { hookEventName: "PreToolUse" };
   if (d.decision) Object.assign(out, { permissionDecision: d.decision, permissionDecisionReason: d.reason });
   if (d.context) out.additionalContext = d.context;
-  reply({ hookSpecificOutput: out });
+  const all = { ...(d.show ? { systemMessage: d.show } : {}), hookSpecificOutput: out };
+  if (d.waiting) process.stdout.write(JSON.stringify(all)); else reply(all);
 }
 
 // True when the module at `metaUrl` is the script node was started with (a part run on its own, as the tests do).

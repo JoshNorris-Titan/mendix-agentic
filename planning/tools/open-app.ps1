@@ -11,6 +11,7 @@
 #   -LockWaitMinutes is how long to wait, from the launch, for the app's .mpr.lock (default 10, at most 15; SPB-226: 11.17.0 on
 #   studio-box-2 took about 6 minutes to open spb-072-proof, past the old fixed 5).
 #   -WhatIf runs the read-only checks and prints where each setting came from and what it would do; it writes and starts nothing.
+#   -ProveSideBySide opens a throwaway-<version> test app beside another of its version though that isn't proven yet (SPB-256).
 #   -Config reads another apps.json (open-app.test.mjs uses one); the default is the one next to this script.
 #   An entry's "hosts" lists the machines that keep its copy (laptop, studio-box-1, studio-box-2; SPB-217); a missing
 #   .mpr is reported with them and this machine's label from "machines" (computer name -> label), so a copy kept on
@@ -24,7 +25,7 @@
 # written as 8895.0 is taken differently from the suite's launch.mjs; and the
 # model-port clash check compares with apps.json's MCP port, not the project's mcpPort.
 [CmdletBinding(SupportsShouldProcess = $true)]
-param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [string]$LockWaitMinutes = '')
+param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '', [string]$Config, [switch]$ProveSideBySide, [string]$LockWaitMinutes = '')
 $ErrorActionPreference = 'Stop'
 # a dry run stops before the first write itself; past here -WhatIf would only make the read-only cmdlets chatter
 $dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
@@ -126,10 +127,13 @@ $launchMjs = ([Uri](Join-Path $core 'launch.mjs')).AbsoluteUri
 $sbs = node --no-warnings --input-type=module -e "const m = await import(process.argv[1]); console.log(m.sideBySide(process.argv[2]) ? 'yes' : 'no')" $launchMjs $version
 if ($LASTEXITCODE -ne 0 -or @('yes', 'no') -notcontains "$sbs") { throw "Couldn't ask launch.mjs whether Studio Pro $version runs side by side: $sbs" }
 $sideBySide = "$sbs" -eq 'yes'
+# prove-version.mjs's own question is whether an unproven version runs side by side, so its test apps may try it
+if ($ProveSideBySide) { if ($App -notlike 'throwaway-*') { Stop-OpenApp "-ProveSideBySide is for a throwaway-<version> test app, not $App" }; $sideBySide = $true }
 # the token file is named after $tokenApp: the same name rule as its reader (launch-core.ps1 Get-ModelAppNameProblem)
 if ($modelPort) { $bad = Get-ModelAppNameProblem $tokenApp; if ($bad) { Stop-OpenApp $bad } }
 $modelApp = if ($modelPort) { $tokenApp } else { '' }
-if ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
+if ($ProveSideBySide) { "side by side: trying it on Studio Pro $version, whether or not it is proven (-ProveSideBySide); the launch holds the version's launch lock and the port guard" }
+elseif ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
 else { "not side by side: Studio Pro $version refuses while another Studio Pro $version is open (they share one MCP port setting)" }
 
 # The machine checks the suite's launchers make (launch.mjs machineProblems): the app's MCP port already listening (a
@@ -254,6 +258,10 @@ $deadline = (Get-Date).AddMinutes($script:McpWaitMinutes)
 do { Start-Sleep -Seconds 5; if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
 "mcp: $ping"
 foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
+# told before anything below can stop: a port that was lost matters most when this open failed
+$after = Get-VersionMcpPorts $version $owner.Id
+if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
+foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
 if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $version $a.port) -join ' ')" }
 # side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
 # where it did (as the suite's launchers do; the listener table can take ~25 s to read, so only where another can be open)
@@ -263,7 +271,4 @@ if ($sideBySide) {
   if ($mine -eq $false) { Remove-TokenFiles; throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
   if ($null -eq $mine) { Remove-TokenFiles; throw "Windows' listener table couldn't be read, so whether port $($a.port) is served by the Studio Pro that opened $App (pid $($owner.Id)) isn't known; don't write through it" }
 }
-$after = Get-VersionMcpPorts $version $owner.Id
-if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
-foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
 } finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }
