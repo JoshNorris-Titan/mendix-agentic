@@ -77,7 +77,8 @@ if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-agentic@
 if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-starter@mendix-agentic" && process.env.FAKE_STARTER_TO) {
   const f = path.join(process.env.CLAUDE_CONFIG_DIR, "plugins", "installed_plugins.json");
   const j = JSON.parse(fs.readFileSync(f, "utf8"));
-  j.plugins["mendix-starter@mendix-agentic"][0].version = process.env.FAKE_STARTER_TO;
+  if (process.env.FAKE_STARTER_TO === "GONE") delete j.plugins["mendix-starter@mendix-agentic"];
+  else j.plugins["mendix-starter@mendix-agentic"][0].version = process.env.FAKE_STARTER_TO;
   fs.writeFileSync(f, JSON.stringify(j));
 }
 `);
