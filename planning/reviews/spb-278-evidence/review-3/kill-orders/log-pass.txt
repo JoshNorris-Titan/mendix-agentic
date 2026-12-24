@@ -1,0 +1,22 @@
+14:03:41 opening the app
+14:03:47 opened in 2 s
+14:03:47 setting the app up for its tests
+14:03:52 checking and reading the app before the ticket
+14:03:55 the hands-off run
+run up
+tick
+tick
+tick
+tick
+14:04:03 closing the app after the run
+14:04:13 node.exe 14352 stopped
+14:04:13 conhost.exe 14568 gone
+14:04:13 node.exe 20464 stopped
+14:04:13 conhost.exe 9168 stopped
+14:04:13 bash.exe 7968 stopped
+14:04:19 judging the result
+  pass         hands-off/itself
+14:04:25 putting the app back
+
+99.1.1 hands-off: PASS
+0.8 minutes; C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\out\99.1.1-hands-off.md; the run's own files: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\la\prove-version\99.1.1\hands-off-last
