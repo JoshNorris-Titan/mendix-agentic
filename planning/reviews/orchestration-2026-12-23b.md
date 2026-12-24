@@ -142,3 +142,9 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
   Changelog, add: The page check after a script now covers the page's own settings (name, address, documentation, pop-up size, class, excluded), and `page-guard.mjs revert` puts them back. A renamed page is followed. A page is never deleted by a script unless it was kept first, and `revert` can bring it back in its folder. / Every version: `revert` stops and lists what changed if the page was changed again since; `--over-later-changes` goes on.
   Mine now: full 11.18.0 run on merged code, hands-off there, a proof copy of one real project.
 - **SPB-293 review 2:** 2 high (on 11.12 a comparison that caught a wrong answer counts as proof it keeps up; a write that changed nothing makes real errors read as stale), 7 medium, 6 low. Sent back.
+
+## 2026-12-24, about 11:30
+- **SPB-278 merged** (256dab1e; branch f266cc03, 05498ec0). `prove-hands-off.mjs <version>`: starts the app once and commits what Studio Pro rewrites, then the ticket; every pushed file is compared; costs counted once; earlier tries listed; no repeats. Clean passes: 11.17.0 (13.8 min, $2.66) and 11.12.6 (9.7 min, $2.80), 3 files each, all the ticket's. Older passes now read "Not a clean pass". 143 of 143 planning-tools tests on main. 11.12.2 needs a clean run: part of the 16.
+  The command's new start stage hasn't been killed live. These passes don't cover an app whose generated files are out of date: SPB-299.
+  The 16 runs wait for SPB-293 and SPB-299, since both change what a run uses. About $3 each, 10 to 15 min.
+- Full 11.18.0 run queued from `spb-257-version-runs` (f335b975); log `full-11.18.0.log` in the scratchpad.
