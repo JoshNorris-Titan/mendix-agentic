@@ -8,7 +8,7 @@
 //   - It numbers its checks from 1 again each time it opens. So a number is only compared within one Studio Pro.
 // "Keeps up" (steady) is known once the number is two past the one seen after the first mx check: the next one can still
 // belong to a change made before it, the one after that can't.
-// 11.12's check has no numbers, and it answers clean too early as well (11.12.6: 21 s after a change). There every change
+// 11.12's check has no numbers, and it answers clean too early as well (11.12.2, and 11.12.6 21 s after a change). There every change
 // in the first EARLY_MS after the app was opened gets an mx check, and at least one does.
 // What is known is in .claude/state/last-check.json, by Studio Pro: { seenAt, id, at (the last check number, and when it
 // was first seen), steady, number (after the first mx check), mx: { from, errors, why }, running: { pid, at } }.
