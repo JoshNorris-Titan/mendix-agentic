@@ -182,8 +182,6 @@ function Get-DialogsShipped($p) {`));
     const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
     this.opened = Math.round((Date.now() - t0) / 1000);
-    // a new Studio Pro numbers its checks from 1 again; a number remembered from the last one would read as stale (SPB-293)
-    const state = path.join(this.ws, ".claude", "state"); fs.rmSync(state, { recursive: true, force: true }); fs.mkdirSync(state);
     await this.connect(); this.model = copyClient(this.app);
     return this.opened;
   }
