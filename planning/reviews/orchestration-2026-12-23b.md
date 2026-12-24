@@ -180,3 +180,7 @@ Tickets to file:
 - `run.md` line 197 has a run set the status "plan, awaiting approval on the review page", which the approval hook refuses.
 - Optional: a way to bring an app's generated action files up to date on purpose.
 - `auto-push-release.test.mjs` dead-pid test: safe against reused process ids.
+
+**SPB-299 review 1:** 0 high, 3 medium (an edit outside the USER/EXTRA marks is left out of the commit, even one made after QA; a rerun after a failure names too few files; the refusal paths have no tests), 6 low. All sent back to its agent. Probes: scratchpad `review-299/`.
+
+**Rows for the new versions (SPB-257/260):** an agent is adding them in its own worktree from `spb-257-version-runs`. Fields only the queued screen runs can prove get filled in afterwards.
