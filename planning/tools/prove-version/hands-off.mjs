@@ -140,7 +140,7 @@ export const checks = {
   base: "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
   documents: "It holds the flow and its test, and changes nothing else in the model",
   clean: "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
-  tested: "The app was run and its unit tests passed, the new one among them",
+  tested: "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
 };
 export const judge = (at) => ({ id: "hands-off", title: "A ticket with no person", checks, async run(_, check) {
   const { s, ws, ticket, start, before, clone } = at, want = `refs/heads/ticket/${ticket}`, bare = (...a) => execFileSync("git", ["-C", s.remote, ...a], { encoding: "utf8", windowsHide: true }).trim();
@@ -162,7 +162,9 @@ export const judge = (at) => ({ id: "hands-off", title: "A ticket with no person
     return { said: `added ${d.added.join(", ")}; nothing changed or gone` };
   });
   await check("clean", async () => { const r = spawnSync(s.mx, ["check", need(ok, "the branch")], { encoding: "utf8", windowsHide: true, timeout: 300000 }), t = `${r.stdout ?? ""}${r.stderr ?? ""}`; assert.match(t, /The app contains: 0 errors/, t.slice(-600)); return { said: t.match(/The app contains: .*/)[0] }; });
-  await check("tested", async () => { const t = JSON.parse(read(path.join(ws, ".claude/state/unit-tests-last.json")) ?? "null"); assert.ok(t, "the unit tests were never run"); assert.ok(t.ran && [0, 3].includes(t.exit) && !t.expectRed && t.failures === 0, JSON.stringify(t)); assert.ok(t.tests >= 2, `only ${t.tests} test(s) ran; the app had one before`); return { said: `${t.tests} tests, ${t.failures} failures, at ${t.at}` }; });
+  await check("tested", async () => { const t = JSON.parse(read(path.join(ws, ".claude/state/unit-tests-last.json")) ?? "null"); assert.ok(t, "the unit tests were never run"); assert.ok(t.ran && [0, 3].includes(t.exit) && !t.expectRed && t.failures === 0, JSON.stringify(t)); assert.ok(t.tests >= 2, `only ${t.tests} test(s) ran; the app had one before`);
+    // the count can't say which tests ran; the new one failing over its broken flow does
+    assert.ok(at.red, `${TEST} was never shown to fail, so nothing says it ran`); return { said: `${at.red}; then ${t.tests} tests, ${t.failures} failures, at ${t.at}` }; });
 } });
 const read = (f) => { try { return fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); } catch { return null; } };
 
@@ -192,6 +194,18 @@ export function sessionsOf(dir) {
     const init = all.find((m) => m.type === "system" && m.subtype === "init"), end = all.findLast((m) => m.type === "result");
     return { log, started: !!init, model: init?.model ?? null, claude: init?.claude_code_version ?? null, plugins: (init?.plugins ?? []).map((p) => ({ name: p.name, path: p.path })), mcp: (init?.mcp_servers ?? []).find((m) => m.name === "mendix")?.status ?? null, result: end?.subtype ?? null, turns: end?.num_turns ?? null, costUsd: end?.total_cost_usd ?? null, seconds: end ? Math.round(end.duration_ms / 1000) : null };
   });
+}
+// What run-unit-tests.mjs printed for the new test, from the results of the sessions' commands (never from what a session wrote)
+export function shownRed(dir) {
+  let logs = []; try { logs = fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl")); } catch {}
+  for (const log of logs) for (const l of (read(path.join(dir, log)) ?? "").split("\n")) {
+    if (!l.includes("SHOWN RED")) continue; let m; try { m = JSON.parse(l); } catch { continue; }
+    for (const c of m.type === "user" && Array.isArray(m.message?.content) ? m.message.content : []) if (c.type === "tool_result") {
+      const text = typeof c.content === "string" ? c.content : (c.content ?? []).map((x) => x.text ?? "").join("\n"), line = text.split("\n").find((x) => x.startsWith(`SHOWN RED ${TEST} `) || x.startsWith(`SHOWN RED ${TEST.split(".")[1]} `));
+      if (line && /^COMPLETED in /m.test(text)) return line.trim();
+    }
+  }
+  return null;
 }
 export function suiteProblems(x, suite = SUITE) {
   if (!x.started) return ["the session never started"];

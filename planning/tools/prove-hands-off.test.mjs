@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { byName, cleanEnv, compare, judge, makeWorkspace, pressApprove, PRESSED_BY, report, runsOwn, suiteProblems, ticketId, ticketText, watched, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { byName, cleanEnv, compare, judge, makeWorkspace, pressApprove, PRESSED_BY, report, runsOwn, shownRed, suiteProblems, ticketId, ticketText, watched, FLOW, TEST } from "./prove-version/hands-off.mjs";
 import { AUTO, SUITE } from "./prove-version/session.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
 
@@ -58,6 +58,12 @@ test("a session that loaded the suite from anywhere else doesn't count", () => {
   assert.deepEqual(suiteProblems(x(SUITE)), []); assert.match(suiteProblems(x("C:/Users/x/.claude/plugins/cache/mendix-agentic"))[0], /from C:/); assert.match(suiteProblems(x())[0], /didn't load/); assert.match(suiteProblems({ started: false })[0], /never started/);
 });
 
+test("the new test counts as shown red only from a test run's own output, not from what a session wrote", (t) => {
+  const d = temp(t), line = `SHOWN RED ${TEST} -- One or more assertions failed`, put = (o) => fs.writeFileSync(path.join(d, "a.jsonl"), JSON.stringify(o) + "\n"), result = (content) => ({ type: "user", message: { content: [{ type: "tool_result", content }] } });
+  put({ type: "assistant", message: { content: [{ type: "text", text: `COMPLETED in 3s\n${line}` }] } }); assert.equal(shownRed(d), null);
+  put(result(line)); assert.equal(shownRed(d), null); put(result(`COMPLETED in 3s\nSHOWN RED UT_Other -- x`)); assert.equal(shownRed(d), null);
+  put(result([{ type: "text", text: `COMPLETED in 3s\n${line}` }])); assert.equal(shownRed(d), line);
+});
 test("documents are compared by name, a module's nameless ones too", () => {
   const m = { $ID: "m", $Type: "Projects$Module", $QualifiedName: "M", name: "M" }, dm = (v) => ({ $ID: "d", $Type: "DomainModels$DomainModel", $ContainerID: "m", v }), f = { $ID: "f", $Type: "Microflows$Microflow", $QualifiedName: "M.F" };
   assert.deepEqual(compare(byName([m, dm(1)]), byName([m, dm(2), f])), { added: ["M.F"], gone: [], changed: ["M DomainModels$DomainModel"] });
@@ -105,7 +111,8 @@ test("a run that was stopped fails even with its branch on the remote", async (t
 });
 test("unit tests: none, a failure, a run broken on purpose, or only the old test, all fail", async (t) => {
   const at = world(t), put = (v) => { fs.mkdirSync(path.join(at.ws, ".claude/state"), { recursive: true }); fs.writeFileSync(path.join(at.ws, ".claude/state/unit-tests-last.json"), JSON.stringify({ at: "x", ran: true, exit: 3, expectRed: false, tests: 2, failures: 0, ...v })); };
-  put({}); assert.equal((await ask(at)).tested, "pass");
+  put({}); assert.equal((await ask(at)).tested, "fail", "the new test was never shown to run");
+  at.red = `SHOWN RED ${TEST} -- failed`; assert.equal((await ask(at)).tested, "pass");
   for (const v of [{ failures: 1, exit: 1 }, { ran: false, exit: 2 }, { expectRed: true }, { tests: 1 }]) { put(v); assert.equal((await ask(at)).tested, "fail", JSON.stringify(v)); }
 });
 test("the page says fail and what stopped it, and that no person approved", async (t) => {

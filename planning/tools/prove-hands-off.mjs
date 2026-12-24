@@ -1,7 +1,7 @@
 // SPB-278: runs one small ticket with no person on a Studio Pro version's own test app, from the plan to a pushed ticket
-// branch, and says pass or fail with what stopped it. The longest test of a version: about half an hour, and it starts real
+// branch, and says pass or fail with what stopped it. The longest test of a version: 15 to 25 minutes, and it starts real
 // Claude sessions on this account, so it uses the account's allowance. Everything else is prove-version.mjs.
-//   node planning/tools/prove-hands-off.mjs <version> [--minutes 45] [--out <dir>]
+//   node planning/tools/prove-hands-off.mjs <version> [--minutes 35] [--out <dir>]
 //   node planning/tools/prove-hands-off.mjs <version> --restore     after a run that was killed: stops what it left, puts the app back
 // Writes <out>/<version>-hands-off.json and .md (default planning/reviews/version-runs). The file says fail from the start and
 // is only turned to pass at the end, so a run that is killed never reads as one that passed.
@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { VERSIONS } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { runPart } from "./prove-version/core.mjs";
-import { cleanEnv, judge, makeWorkspace, pressApprove, processes, save, sessionsOf, stopRun, ticketId, units, unlist, watched, FLOW } from "./prove-version/hands-off.mjs";
+import { cleanEnv, judge, makeWorkspace, pressApprove, processes, save, sessionsOf, shownRed, stopRun, ticketId, units, unlist, watched, FLOW } from "./prove-version/hands-off.mjs";
 import { runSettings } from "./prove-version/parts/screen.mjs";
 import { AUTO, Session, SUITE, wait } from "./prove-version/session.mjs";
 import { baselineFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
@@ -38,7 +38,7 @@ if (has("--guard")) {
   await stopRun([ticket, ws]); process.exit(0);
 }
 
-const restoreOnly = has("--restore"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 45), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
+const restoreOnly = has("--restore"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 35), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
 if (!version || argv.length > 1 || worker === "" || !(limit > 0 && limit <= 120)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 120>] [--out <dir>] [--restore]");
 let s; try { s = new Session(version); } catch (e) { stop(e.message); }
 fs.mkdirSync(outDir, { recursive: true });
@@ -131,7 +131,7 @@ try {
 // everything off before anything is looked at, so nothing can still be moving
 stage("closing the app after the run"); let shut = null; try { await closeAll(ticket); } catch (e) { shut = e.message; }
 try { server?.kill(); } catch {}
-at.sessions = sessionsOf(path.join(ws, ".claude/state/autonomous/kickoff")); run.sessions = at.sessions;
+const logs = path.join(ws, ".claude/state/autonomous/kickoff"); at.sessions = sessionsOf(logs); at.red = shownRed(logs); run.sessions = at.sessions;
 stage("judging the result");
 if (at.start) run.checks = (await runPart(judge(at), { log: console.log })).checks;
 for (const m of out.match(/^MOVED: .*/gm) ?? []) (run.warnings ??= []).push(m); if (s.warnings.length) (run.warnings ??= []).push(...s.warnings);
