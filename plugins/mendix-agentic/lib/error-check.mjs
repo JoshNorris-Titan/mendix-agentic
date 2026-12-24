@@ -1,7 +1,9 @@
-// What the error check's answers are worth just after Studio Pro opens (SPB-293). hooks/after-tool.mjs and check-all.mjs
-// each keep a record of what they saw (the ledger; .claude/state/last-check.json), and both read the two:
-//   - Studio Pro can answer "no errors" before its checker has run on what was just changed. So the first clean answer
-//     since it opened is asked again, at least SETTLE_MS later, before anything counts as clean.
+// What the error check's answers are worth just after Studio Pro opens (SPB-293), for hooks/after-tool.mjs and
+// check-all.mjs, which share .claude/state/last-check.json:
+//   - Until Studio Pro's checker has first run on the opened app, every check answers "no errors", whatever is wrong:
+//     seconds as a rule, 23 to 36 s in some opens on a busy machine, past 85 s in one. checkerRan() tells. And its answer can be from just before
+//     the last change. So the first clean answer since it opened counts only when the checker has been seen to have run
+//     and the same check, asked again SETTLE_MS later, is clean too.
 //   - It numbers its checks from 1 again each time it opens. So a number is only compared within one Studio Pro.
 import fs from "node:fs";
 import path from "node:path";
@@ -32,21 +34,37 @@ export const sameStudioPro = (record, studioPro, now = Date.now()) =>
 const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
 export const checkFile = (stateDir) => path.join(stateDir, "last-check.json");
 
-// When this Studio Pro first answered clean, by either record; null when it hasn't yet.
-export function firstClean(stateDir, studioPro) {
-  const seen = stateDir ? [read(checkFile(stateDir)), read(path.join(stateDir, "ledger.json"))] : [];
-  const at = seen.filter((r) => sameStudioPro(r, studioPro) && r.firstCleanAt).map((r) => r.firstCleanAt);
-  return at.length ? Math.min(...at) : null;
+// Has the checker run since Studio Pro opened? "yes", "no" (it answers for an app it hasn't looked at), or "unknown" (no
+// way to tell: 11.12's check has neither severities nor numbers). kind: "script", "filters" or "documents".
+// ask(tool, args) gives the answer's text, or throws. Two signs, either is enough: a list of problems of every severity
+// (nearly every app has a warning somewhere, Atlas's own menus have), or check 1 not being the last one any more. The
+// empty check that stands there before the first run is number 1, and its pages can be asked for until a real one comes.
+export const BUSY = /checking is taking longer than usual/i;
+export async function checkerRan(kind, ask) {
+  if (kind !== "script" && kind !== "filters") return "unknown";
+  const get = async (script, args) => { try { return String(kind === "script" ? await ask("lisp_run_script", { script }) : await ask("ped_check_errors", args)); } catch (e) { return String(e?.message ?? e); } };
+  const listed = (t) => /Check ID:\s*\d|:check\s+\d/.test(t), empty = (t) => /No (errors|problems) found/.test(t);
+  const notYet = (t) => BUSY.test(t) || /timeout|timed out|aborted|fetch failed/i.test(t);
+  const all = await get("(check-errors :severities (error warning deprecation))", { filters: { severities: ["error", "warning", "deprecation"] } });
+  if (listed(all)) return "yes";
+  if (!empty(all)) return notYet(all) ? "no" : "unknown";
+  const one = await get("(check-errors :page (1 0 1))", { pagination: { checkId: 1, offset: 0, size: 1 } });
+  if (listed(one) || /page window is stale|no longer the latest/i.test(one)) return "yes";
+  return empty(one) || notYet(one) ? "no" : "unknown";
 }
-// How long until a clean answer counts: 0 once SETTLE_MS have passed since the first one.
+
+// When this Studio Pro first answered clean with its checker known to have run; null when it hasn't yet.
+export const firstClean = (stateDir, studioPro) => readLastCheck(stateDir, studioPro)?.firstCleanAt ?? null;
+// How long until a clean answer counts: 0 once SETTLE_MS have passed since then.
 export const settleLeft = (firstCleanAt, now = Date.now()) => Math.max(0, Math.min(SETTLE_MS, firstCleanAt + SETTLE_MS - now));
 
 export const readLastCheck = (stateDir, studioPro) => { const r = stateDir && read(checkFile(stateDir)); return sameStudioPro(r, studioPro) ? r : null; };
-export function saveLastCheck(stateDir, record) {
+// adds to what is known of this Studio Pro
+export function saveLastCheck(stateDir, studioPro, what) {
   if (!stateDir) return;
   try {
     fs.mkdirSync(stateDir, { recursive: true });
     const f = checkFile(stateDir), tmp = `${f}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ ...record, seenAt: Date.now() })); fs.renameSync(tmp, f);
+    fs.writeFileSync(tmp, JSON.stringify({ ...readLastCheck(stateDir, studioPro), ...what, studioPro, seenAt: Date.now() })); fs.renameSync(tmp, f);
   } catch {}
 }

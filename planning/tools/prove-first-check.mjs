@@ -3,8 +3,8 @@
 // Each time: opens the app, gives a microflow an undefined variable at once, and checks it, by turns with check-all.mjs
 // (odd opens) and with the connection's own check as a session makes it, its answers given to the after-tool hook (even
 // opens). A broken microflow must never read as clean or stale, nor be cleared from the hook's list; put right, it must be.
-// The workspace's state is kept from one open to the next, as a project's is. --raw instead asks Studio Pro directly for
-// half a minute after each change and prints what it said when. The app is closed and put back at the end; after a killed
+// The workspace's state is kept from one open to the next, as a project's is. --raw instead asks Studio Pro directly until
+// it has been right three times, up to 3 minutes, and prints what it said when. The app is closed and put back at the end; after a killed
 // run: prove-version.mjs <version> --restore. Exit 0 all as it should be, 1 not.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -26,7 +26,11 @@ let bad = 0; const fine = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"}
 const short = (t) => t.replace(/\s+/g, " ").slice(0, 150), since = (t) => `${((Date.now() - t) / 1000).toFixed(1)} s`;
 // the check as a session sends it, and its answer as Claude Code hands it to the hook
 const call = () => s.kind === "script" ? ["lisp_run_script", { script: `(check-errors :type ${MF} :document ${N})` }] : ["ped_check_errors", { filters: { documentNamePrefix: N, documentType: MF } }];
-const ask = async () => { const [name, args] = call(), r = await s.rpc("tools/call", { name, arguments: args }); return r.content.map((c) => c.text).join("\n"); };
+const ask = async (c = call()) => { const [name, args] = c, r = await s.rpc("tools/call", { name, arguments: args }); return r.content.map((c) => c.text).join("\n"); };
+// --raw: what else might tell that the checker has caught up: every severity in the whole app, and a page of a check that isn't the last
+const signals = raw ? [["every severity", ["lisp_run_script", { script: "(check-errors :severities (error warning deprecation))" }], ["ped_check_errors", { filters: { severities: ["error", "warning", "deprecation"] } }]],
+  ["page of check 1", ["lisp_run_script", { script: "(check-errors :page (1 0 5))" }], ["ped_check_errors", { pagination: { checkId: 1, offset: 0, size: 5 } }]],
+  ["page of check 9999", ["lisp_run_script", { script: "(check-errors :page (9999 0 5))" }], ["ped_check_errors", { pagination: { checkId: 9999, offset: 0, size: 5 } }]]].map(([n, l, d]) => [n, version === "11.17.0" ? l : d]) : [];
 const hook = (file, event) => spawnSync(process.execPath, [path.join(SUITE, "hooks", file)], { input: JSON.stringify(event), encoding: "utf8", env: s.env, windowsHide: true }).stdout;
 const answered = (text) => { const [name, args] = call(); const out = hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: `mcp__mendix__${name}`, tool_input: args, tool_response: [{ type: "text", text }] }); return out ? JSON.parse(out).hookSpecificOutput.additionalContext : ""; };
 const ledger = () => JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8"));
@@ -43,7 +47,11 @@ try {
     if (raw) {
       for (const [what, value] of [["broken", "$NoSuchVariable * 2"], ["broken again", "$NoSuchVariable * 3"], ["put right", end.returnValue]]) {
         await set(value); const t = Date.now(); console.log(`  ${what}, ${since(t0)} after the open`);
-        for (const gap of [0, 1, 1, 1, 2, 5, 10, 10]) { await wait(gap); const at = since(t); console.log(`    ${at}: ${short(await ask())}`); }
+        for (let n = 0, right = 0; right < 3 && Date.now() - t < 180000; n++) {
+          if (n) await wait(n < 6 ? 1 : 5);
+          const at = since(t), text = await ask(); console.log(`    ${at}: ${short(text)}`); if (clean(text) === (value === end.returnValue)) right++;
+          for (const [name, c] of signals) console.log(`      ${name}: ${short(await ask(c))}`);
+        }
       }
       continue;
     }
@@ -51,13 +59,15 @@ try {
     if (i % 2) {
       const r = w.check([`Microflow:${N}`]); console.log(`  check-all, ${since(t)} after the change: ${short(r.out)}`);
       fine(r.errors, "check-all reports the error: not clean, not stale");
-      const again = s.node(path.join(AUTHOR, "check-all.mjs"), ["--docs", `Microflow:${N}`, "--mcp-port", String(s.port), "--retries", "0"]); console.log(`  asked again with nothing changed: ${short(again.out)}`);
-    } else for (let n = 1, said; n <= 8; n++) {
-      const text = await ask(), note = answered(text); console.log(`  the connection, ${since(t)} after the change: ${short(text)}${note ? `\n    hook: ${note.slice(0, 200)}` : ""}`);
+      // a write after that check, and the same number back: stale
+      const f = path.join(state, "ledger.json"), l = ledger(); await wait(1); fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
+      const again = s.node(path.join(AUTHOR, "check-all.mjs"), ["--docs", `Microflow:${N}`, "--mcp-port", String(s.port), "--retries", "0"]); fine(/^STALE/.test(again.out), `the same number after a write is stale: ${short(again.out)}`);
+    } else for (let n = 1; ; n++) {
+      const text = await ask(), note = answered(text); console.log(`  the connection, ${since(t)} after the change: ${short(text)}${note ? `\n    hook: ${note.slice(0, 110)}` : ""}`);
       if (!pending()) { fine(false, "the hook cleared a broken microflow"); break; }
       if (/stale/.test(note)) { fine(false, "the hook called a new Studio Pro's number stale"); break; }
       if (!clean(text)) { fine(true, `the hook never cleared the broken microflow (${n} answer(s))`); break; }
-      if (n === 8) fine(false, "the error was never reported");
+      if (Date.now() - t > 240000) { fine(false, "the error was never reported"); break; }
     }
     owes(); await set(end.returnValue); await wait(5);
     const r = w.check([`Microflow:${N}`]); fine(r.clean, `put right, check-all: ${short(r.out)}`);

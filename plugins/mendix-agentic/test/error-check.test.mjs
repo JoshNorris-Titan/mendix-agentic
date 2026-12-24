@@ -3,13 +3,13 @@
 // test queues; "Studio Pro" is this test's own process, named in the app's .mpr.lock.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SETTLE_MS, sameStudioPro, settleLeft, studioProNow } from "../lib/error-check.mjs";
+import { SETTLE_MS, checkerRan, sameStudioPro, settleLeft, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ALL = path.join(PLUGIN, "skills/studio-pro-authoring/scripts/check-all.mjs"), HOOKS = path.join(PLUGIN, "hooks");
@@ -19,14 +19,22 @@ const broken = (version, id) => version === "11.17.0" ? `(problems (${N} ${MF} (
   : `Listing problems 1-1 (out of 1). Check ID: ${id}\n'${N}' (${MF}):\n- [error] Undefined variable 'X'.`;
 
 // answers: what each error check gets in turn, the last one again and again. Times of the checks in `asked`.
+// notYet: how many looks at whether the checker has run still find that it hasn't (two calls each, as Studio Pro gave them)
+const WHOLE = { "11.15.0": ["Listing problems 1-1 (out of 1). Check ID: 2\n'Atlas_Core.Tablet_Menu' (Menus$MenuDocument): - [warning] No 'On click' action", "The error page window is stale: new checks are available. Fetch errors again without pagination."],
+  "11.17.0": ['("(problems (Atlas_Core.Tablet_Menu Menus$MenuDocument (warning \\"No action\\" (\\"Menu item\\"))) :check 2 :page (1 1 1))")', '("error: check 1 is no longer the latest")'] };
 async function studioPro(version) {
-  const sp = { answers: [], asked: [] };
+  const sp = { answers: [], asked: [], notYet: 0 };
   const server = http.createServer((req, res) => {
     let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
       const msg = JSON.parse(body), send = (result) => { res.writeHead(200, { "content-type": "application/json" }); res.end(msg.id === undefined ? "" : JSON.stringify({ jsonrpc: "2.0", id: msg.id, result })); };
       if (msg.method !== "tools/call") return send({});
       const script = msg.params.arguments.script;
       if (script && !/check-errors/.test(script)) return send({ content: [{ type: "text", text: `(${JSON.stringify(`(read-result (${MF} ${N}))`)})` }] });
+      const a1 = JSON.stringify(msg.params.arguments), severities = /severities/.test(a1);
+      if (severities || /:page|pagination/.test(a1)) {
+        const empty = sp.notYet > 0; if (empty && !severities) sp.notYet--;
+        return send({ content: [{ type: "text", text: empty ? (version === "11.17.0" ? '("No problems found")' : CLEAN[version]) : WHOLE[version][severities ? 0 : 1] }] });
+      }
       sp.asked.push(Date.now());
       const a = sp.answers.length > 1 ? sp.answers.shift() : sp.answers[0];
       send({ content: [{ type: "text", text: a }] });
@@ -46,13 +54,17 @@ function workspace(version, port = 7790) {
     // as Studio Pro does when it opens the app: the lock is written, naming it
     open() { fs.writeFileSync(lock, JSON.stringify({ SessionId: "x", ProcessId: process.pid })); const t = new Date(Date.now() - 1e6 + ++opens * 1000); fs.utimesSync(lock, t, t); },
     ledger: () => JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8")),
-    wrote() { hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: [{ documentType: MF, moduleName: "Main", documentName: "ACT_Save" }] } }, ws); },
+    wrote() { return hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: [{ documentType: MF, moduleName: "Main", documentName: "ACT_Save" }] } }, ws); },
     done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
+// not spawnSync: the hook asks the fake Studio Pro, which runs in this process
 function hook(name, event, ws) {
-  const r = spawnSync(process.execPath, [path.join(HOOKS, name)], { input: JSON.stringify(event), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
-  assert.equal(r.status, 0, r.stderr);
-  return (r.stdout && JSON.parse(r.stdout).hookSpecificOutput?.additionalContext) || "";
+  return new Promise((resolve, reject) => {
+    const p = spawn(process.execPath, [path.join(HOOKS, name)], { env: { ...process.env, CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: ws } });
+    let out = "", err = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d));
+    p.on("close", (code) => (code === 0 ? resolve((out && JSON.parse(out).hookSpecificOutput?.additionalContext) || "") : reject(new Error(err))));
+    p.stdin.end(JSON.stringify(event));
+  });
 }
 const answered = (version, text, ws) => hook("after-tool.mjs", version === "11.17.0"
   ? { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :type ${MF} :document ${N})` }, tool_response: [{ type: "text", text }] }
@@ -61,6 +73,17 @@ const checkAll = (ws, ...args) => new Promise((resolve) => {
   const p = spawn(process.execPath, [CHECK_ALL, "--docs", `Microflow:${N}`, "--wait", "0", ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
   let out = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
   p.on("close", (code) => { let status; try { status = JSON.parse(out.trim().split("\n").pop()).results[0].status; } catch {} resolve({ code, out, status }); });
+});
+
+test("has the checker run: its own answers of 2026-12-24, a timeout, 11.12, and an answer it doesn't know", async () => {
+  const say = (all, one) => async (_, a) => { const t = /severities/.test(JSON.stringify(a)) ? all : one; if (t instanceof Error) throw t; return t; };
+  const none = CLEAN["11.15.0"], busy = '(error "checking is taking longer than usual; continue and check again later")';
+  for (const [kind, all, one, want] of [
+    ["filters", none, none, "no"], ["filters", WHOLE["11.15.0"][0], none, "yes"], ["filters", none, WHOLE["11.15.0"][1], "yes"],
+    ["script", CLEAN["11.17.0"], CLEAN["11.17.0"], "no"], ["script", WHOLE["11.17.0"][0], "", "yes"], ["script", CLEAN["11.17.0"], WHOLE["11.17.0"][1], "yes"],
+    ["script", busy, "", "no"], ["script", CLEAN["11.17.0"], busy, "no"], ["filters", new Error("The operation was aborted due to timeout"), "", "no"],
+    ["filters", "Invalid arguments: severities", "", "unknown"], ["filters", none, "Invalid arguments: pagination", "unknown"], ["documents", none, none, "unknown"]])
+    assert.equal(await checkerRan(kind, say(all, one)), want, `${kind}: ${all} / ${one}`);
 });
 
 test("which Studio Pro: the lock's process and time; unknown with no lock, a dead process or another port, and then believed for ten minutes only", () => {
@@ -84,13 +107,13 @@ for (const version of ["11.15.0", "11.17.0"]) {
   test(`check-all ${version}: the first clean answer after an open is asked again; the next run isn't slowed`, async () => {
     const sp = await studioPro(version), w = workspace(version, sp.port);
     try {
-      w.open(); sp.queue(wrap(CLEAN[version]), wrap(broken(version, 1)));
-      let r = await checkAll(w.ws); assert.equal(r.status, "ERRORS", r.out); assert.equal(sp.asked.length, 2);
+      w.open(); sp.queue(wrap(CLEAN[version]), wrap(broken(version, 1))); sp.notYet = 2;
+      let r = await checkAll(w.ws); assert.equal(r.status, "ERRORS", r.out); assert.equal(sp.asked.length, 2); assert.equal(sp.notYet, 0, "waited for the checker");
       assert.ok(sp.asked[1] - sp.asked[0] >= SETTLE_MS, "asked again too soon");
       sp.queue(wrap(CLEAN[version])); r = await checkAll(w.ws); assert.equal(r.status, "CLEAN", r.out); assert.equal(sp.asked.length, 1, "asked once from then on");
       w.open(); sp.queue(wrap(CLEAN[version])); r = await checkAll(w.ws); assert.equal(r.status, "CLEAN", r.out); assert.equal(sp.asked.length, 2, "opened again: twice again"); assert.match(r.out, /asked again/);
       // the hook takes check-all's word for it
-      w.wrote(); answered(version, CLEAN[version], w.ws); assert.deepEqual(w.ledger().pending, {});
+      await w.wrote(); await answered(version, CLEAN[version], w.ws); assert.deepEqual(w.ledger().pending, {});
     } finally { sp.close(); w.done(); }
   });
 
@@ -98,27 +121,28 @@ for (const version of ["11.15.0", "11.17.0"]) {
     const sp = await studioPro(version), w = workspace(version, sp.port);
     try {
       sp.queue(wrap(broken(version, 1)));
-      for (let i = 0; i < 3; i++) { w.open(); w.wrote(); const r = await checkAll(w.ws); assert.equal(r.status, "ERRORS", `open ${i + 1}: ${r.out}`); }
-      w.wrote(); const r = await checkAll(w.ws); assert.equal(r.status, "STALE", r.out);
+      for (let i = 0; i < 3; i++) { w.open(); await w.wrote(); const r = await checkAll(w.ws); assert.equal(r.status, "ERRORS", `open ${i + 1}: ${r.out}`); }
+      await w.wrote(); const r = await checkAll(w.ws); assert.equal(r.status, "STALE", r.out);
       sp.queue(wrap(broken(version, 2))); assert.equal((await checkAll(w.ws)).status, "ERRORS");
       // the number the hooks saw counts too, from this Studio Pro only
-      fs.rmSync(path.join(w.state, "last-check.json"), { force: true }); w.open(); answered(version, broken(version, 4), w.ws); w.wrote(); sp.queue(wrap(broken(version, 4)));
+      fs.rmSync(path.join(w.state, "last-check.json"), { force: true }); w.open(); await answered(version, broken(version, 4), w.ws); await w.wrote(); sp.queue(wrap(broken(version, 4)));
       assert.equal((await checkAll(w.ws)).status, "STALE");
       fs.rmSync(path.join(w.state, "last-check.json"), { force: true }); w.open(); assert.equal((await checkAll(w.ws)).status, "ERRORS");
     } finally { sp.close(); w.done(); }
   });
 
-  test(`after-tool ${version}: the first clean answer after an open clears nothing, the next does; numbers are compared within one Studio Pro`, () => {
-    const w = workspace(version);
+  test(`after-tool ${version}: the first clean answer after an open clears nothing, the next does; numbers are compared within one Studio Pro`, async () => {
+    const sp = await studioPro(version), w = workspace(version, sp.port); fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: `http://localhost:${sp.port}/mcp` } } }));
     try {
-      w.open(); w.wrote();
-      const t0 = Date.now(); assert.match(answered(version, CLEAN[version], w.ws), /first clean answer since Studio Pro opened.*Run the same error check again.*Still unchecked.*Main\.ACT_Save/);
+      w.open(); await w.wrote();
+      sp.notYet = 99; assert.match(await answered(version, CLEAN[version], w.ws), /hasn't finished its first run.*Run the same error check again/); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
+      sp.notYet = 1; const t0 = Date.now(); assert.match(await answered(version, CLEAN[version], w.ws), /first clean answer since Studio Pro opened.*Run the same error check again.*Still unchecked.*Main\.ACT_Save/);
       assert.ok(Date.now() - t0 >= SETTLE_MS - 50, "the hook spends the wait"); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
-      assert.equal(answered(version, CLEAN[version], w.ws), ""); assert.deepEqual(w.ledger().pending, {});
-      w.wrote(); assert.equal(answered(version, CLEAN[version], w.ws), "", "not asked twice again"); assert.deepEqual(w.ledger().pending, {});
-      answered(version, broken(version, 1), w.ws); w.wrote(); assert.match(answered(version, broken(version, 1), w.ws), /probably stale/);
-      w.open(); w.wrote(); assert.doesNotMatch(answered(version, broken(version, 1), w.ws), /stale/, "an earlier Studio Pro's number");
-      assert.match(answered(version, CLEAN[version], w.ws), /first clean answer/); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
-    } finally { w.done(); }
+      assert.equal(await answered(version, CLEAN[version], w.ws), ""); assert.deepEqual(w.ledger().pending, {});
+      await w.wrote(); assert.equal(await answered(version, CLEAN[version], w.ws), "", "not asked twice again"); assert.deepEqual(w.ledger().pending, {});
+      await answered(version, broken(version, 1), w.ws); await w.wrote(); assert.match(await answered(version, broken(version, 1), w.ws), /probably stale/);
+      w.open(); await w.wrote(); assert.doesNotMatch(await answered(version, broken(version, 1), w.ws), /stale/, "an earlier Studio Pro's number");
+      assert.match(await answered(version, CLEAN[version], w.ws), /first clean answer/); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
+    } finally { sp.close(); w.done(); }
   });
 }

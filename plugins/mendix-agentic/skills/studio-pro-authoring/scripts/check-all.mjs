@@ -22,15 +22,16 @@
 // --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
 //
 // Output: one line per document, then a JSON summary on the last line.
-//   CLEAN      "No errors found." The first clean answer since Studio Pro opened is asked again 5 s later first: its
-//              checker may not have run yet (SPB-293). Note: on 11.15 a name that does not exist also answers this way; on
+//   CLEAN      "No errors found." The first clean answer since Studio Pro opened counts only once its checker is seen
+//              to have run (waits for it up to 2 min) and the same check is clean again 5 s later (SPB-293). Note: on 11.15 a name that does not exist also answers this way; on
 //              11.12.x it answers "Could not find '<name>'", reported UNKNOWN (NOT FOUND).
 //   ERRORS n   n errors (the first few are printed under it). Check ID shown when there is one (11.12.6 lists
 //              errors as "'Mod.Doc': - ..." with none).
 //   STALE      the error listing repeated the previous Check ID: Studio Pro's checker had not
 //              re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors nor a clean answer
 //              can be trusted. Re-check later or park the document (park.mjs).
-//   UNKNOWN    an answer with neither "No errors found." nor a Check ID.
+//   UNKNOWN    an answer with neither "No errors found." nor a Check ID, or a clean one from a Studio Pro whose checker
+//              hasn't run yet since it opened.
 // The last Check ID seen is kept in <workspace>/.claude/state/last-check.json (falls back to the hooks' ledger.json),
 // with the Studio Pro it came from, so a stale answer is caught across runs and sessions too. Studio Pro starts again
 // from 1 each time it opens: a number from an earlier one is never compared (lib/error-check.mjs).
@@ -41,7 +42,7 @@ import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
 import { errorCheckShape, docKey } from "../../../hooks/lib.mjs";
-import { studioProNow, sameStudioPro, firstClean, settleLeft, readLastCheck, saveLastCheck } from "../../../lib/error-check.mjs";
+import { studioProNow, sameStudioPro, firstClean, settleLeft, readLastCheck, saveLastCheck, checkerRan, BUSY } from "../../../lib/error-check.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 const root = findWorkspace();
@@ -159,17 +160,27 @@ const refusesFilters = (text) => /documents/.test(text) && /(required|invalid|ex
 const studioPro = studioProNow(project, port);
 const last = readLastCheck(stateDir, studioPro) ?? {};
 if (last.id == null) { const l = readLedger(); if (sameStudioPro(l, studioPro) && l.lastCheckId != null) Object.assign(last, { id: l.lastCheckId, at: l.lastCheckAt }); }
-const seen = (what) => { Object.assign(last, what); saveLastCheck(stateDir, { ...last, studioPro }); };
+const seen = (what) => { Object.assign(last, what); saveLastCheck(stateDir, studioPro, what); };
 const sawId = (id) => { if (id != null && id !== last.id) seen({ id, at: Date.now() }); };
 const wroteSince = (at) => (readLedger().writes || []).some((w) => w.at > at);
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-// The first clean answer since Studio Pro opened: waits until it can be asked again, and says so (true). Once per
-// Studio Pro, for whichever document comes first.
+// The first clean answer since Studio Pro opened: waits until the checker has run and it can be asked again, and says so
+// (true). Once per Studio Pro, for whichever document comes first. A checker that hasn't run by RUN_MS: UNKNOWN.
+const RUN_MS = 120000;
+let runEnd = null;
+const inTime = () => Date.now() < (runEnd ??= Date.now() + RUN_MS);
 async function askAgain(r) {
+  if (BUSY.test(r.first ?? "") && inTime()) { await wait(3000); return true; }
   if (r.status !== "CLEAN") return false;
-  const first = firstClean(stateDir, studioPro) ?? last.firstCleanAt;
-  if (!first) seen({ firstCleanAt: Date.now() });
-  const left = settleLeft(first ?? last.firstCleanAt);
+  let first = firstClean(stateDir, studioPro) ?? last.firstCleanAt;
+  if (!first) {
+    for (let ran; (ran = await checkerRan(shape, (tool, a) => client.call(tool, a))) === "no"; await wait(3000)) if (!inTime()) {
+      Object.assign(r, { status: "UNKNOWN", first: "NOT CHECKED YET: Studio Pro's checker hasn't run since the app was opened, so its clean answer means nothing; run this again later" });
+      return false;
+    }
+    seen({ firstCleanAt: (first = Date.now()) });
+  }
+  const left = settleLeft(first);
   if (left) await wait(left + 50); // a timer may fire a little early
   return left > 0;
 }

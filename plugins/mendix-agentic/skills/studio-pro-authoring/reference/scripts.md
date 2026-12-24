@@ -88,9 +88,10 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
 
 - One `ped_check_errors` per document. One line each: `CLEAN`, `ERRORS n` (first errors under
   it), `STALE` or `UNKNOWN`; then a JSON summary on the last line.
-- The first clean answer since Studio Pro opened is asked again 5 s later before it counts, since the
-  checker may not have run yet; the line then says `asked again`. Only that one is: later checks,
-  and later runs against the same Studio Pro, are asked once.
+- The first clean answer since Studio Pro opened counts only once its checker is seen to have run
+  (it waits up to 2 minutes, else `UNKNOWN`, NOT CHECKED YET) and the same check, asked again 5 s
+  later, is clean too; the line then says `asked again`. Later checks, and later runs against the
+  same Studio Pro, are asked once (`tested-limits.md`, *The first check after opening*).
 - `STALE`: the error listing repeated the previous `Check ID` of this same Studio Pro (kept in
   `.claude/state/last-check.json`; a number from before it was reopened is never compared, as it
   starts again from 1), so Studio Pro's checker had not re-run and the answer cannot be

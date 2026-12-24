@@ -18,22 +18,47 @@ const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // An error check's answer: what an earlier Studio Pro's checks said is forgotten first (it numbers them from 1 again).
-const { studioProNow, sameStudioPro, firstClean, settleLeft } = await import("../lib/error-check.mjs");
-const FIRST_CLEAN = "This was the first clean answer since Studio Pro opened, and its checker may not have run yet, so it clears nothing. Run the same error check again now; the next clean answer counts.";
-let settleMs = 0;
+const { studioProNow, sameStudioPro, firstClean, settleLeft, checkerRan, saveLastCheck } = await import("../lib/error-check.mjs");
+let firstCleanFrom = null; // the Studio Pro whose first clean answer this call is, when it doesn't count yet
 function thisStudioPro(ledger) {
   const studioPro = studioProNow(loadProject(dir));
-  if (!sameStudioPro(ledger, studioPro)) Object.assign(ledger, { studioPro, lastCheckId: null, lastCheckAt: null, firstCleanAt: null });
+  if (!sameStudioPro(ledger, studioPro)) Object.assign(ledger, { studioPro, lastCheckId: null, lastCheckAt: null });
   ledger.seenAt = Date.now();
 }
-// does a clean answer count? Not until SETTLE_MS after this Studio Pro's first one
+// does a clean answer count? Not this Studio Pro's first one
+const state = path.join(dir, ".claude", "state");
 function cleanCounts(ledger) {
-  ledger.firstCleanAt = firstClean(path.join(dir, ".claude", "state"), ledger.studioPro) ?? ledger.firstCleanAt ?? Date.now();
-  settleMs = settleLeft(ledger.firstCleanAt);
-  return settleMs === 0;
+  const at = firstClean(state, ledger.studioPro);
+  if (at && !settleLeft(at)) return true;
+  firstCleanFrom = ledger.studioPro;
+  return false;
 }
-// the wait is spent here, once per Studio Pro, so the check Claude runs next is late enough to count
-const settle = () => { if (settleMs) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, settleMs); };
+// For a first clean answer: sees whether the checker has run (PROBE_MS at most: this hook has 30 s in all), spends the
+// wait here, so the check Claude runs next is late enough to count, and says what to do. null when there was none.
+const PROBE_MS = 14000;
+async function firstCleanNote(kind) {
+  if (!firstCleanFrom) return null;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (!firstClean(state, firstCleanFrom)) {
+    const { connect, resultText } = await import("../lib/mcp-rpc.mjs");
+    const { connectionPort } = await import("./lib.mjs");
+    const port = connectionPort(dir) || loadProject(dir)?.mcpPort, end = Date.now() + PROBE_MS;
+    let ran = "no";
+    for (let rpc = null; ran === "no" && Date.now() < end; ran === "no" && await pause(2000)) {
+      const timeoutMs = Math.max(500, end - Date.now());
+      const stop = AbortSignal.timeout(timeoutMs), late = new Promise((_, no) => stop.addEventListener("abort", () => no(new Error("timed out"))));
+      late.catch(() => {});
+      try {
+        rpc ??= kind === "documents" || !port ? null : (await Promise.race([connect(port, { timeoutMs, client: "mendix-agentic-hook" }), late])).rpc;
+        ran = await checkerRan(rpc ? kind : "documents", async (name, args) => resultText(await Promise.race([rpc("tools/call", { name, arguments: args }), late])));
+      } catch { /* no connection yet: it hasn't been seen to have run */ }
+    }
+    if (ran === "no") return "Studio Pro's checker hasn't finished its first run since the app was opened, and until then it answers clean whatever is wrong, so this clears nothing. Run the same error check again in a moment.";
+    saveLastCheck(state, firstCleanFrom, { firstCleanAt: Date.now() });
+  }
+  await pause(settleLeft(firstClean(state, firstCleanFrom) ?? Date.now()));
+  return "This was the first clean answer since Studio Pro opened, which can be from before the last change, so it clears nothing. Run the same error check again now; that answer counts.";
+}
 
 // Studio Pro 11.17: one script, many commands, one answer per command (lib/lisp.mjs). A clean check-errors clears what
 // it covered, unless a write later in the same script touched it; a create the script named by a binding gets its real
@@ -90,7 +115,6 @@ if (tool === "lisp_run_script") {
         return;
       }
       if (isClean(answer) && !cleanCounts(ledger)) {
-        if (!scriptNotes.includes(FIRST_CLEAN)) scriptNotes.push(FIRST_CLEAN);
         return;
       }
       if (isClean(answer)) {
@@ -125,7 +149,8 @@ if (tool === "lisp_run_script") {
       }
     });
     saveLedger(dir, ledger);
-    settle();
+    const note = await firstCleanNote("script");
+    if (note) scriptNotes.push(note);
   }
   if (!script.writes) {
     const left = Object.values(livePending(dir, loadLedger(dir))).map((p) => p.name);
@@ -146,7 +171,7 @@ if (tool === "ped_check_errors") {
   // 11.12's empty list checks nothing, so it isn't this Studio Pro's first clean answer either
   const checksNothing = Array.isArray(input.documents) && !input.documents.length;
   if (clean && !checksNothing && !cleanCounts(ledger)) {
-    notes.push(FIRST_CLEAN);
+    // clears nothing; firstCleanNote says why
   } else if (clean) {
     // A clean check clears what it covers, parked documents included.
     for (const bucket of [ledger.pending, ledger.parked || {}]) {
@@ -183,7 +208,8 @@ if (tool === "ped_check_errors") {
     }
   }
   saveLedger(dir, ledger);
-  settle();
+  const note = await firstCleanNote(Array.isArray(input.documents) ? "documents" : "filters");
+  if (note) notes.push(note);
   const left = Object.values(livePending(dir, ledger)).map((p) => p.name);
   if (left.length) notes.push(`Still unchecked after this error check: ${left.join(", ")}.`);
   if (notes.length) say(notes.join(" "));
