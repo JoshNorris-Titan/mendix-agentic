@@ -8,7 +8,7 @@ import { fact } from "../../../../lib/studio-pro-versions.mjs";
 // No credential prompt may hold a hook: a sign-in that would ask counts as unreachable.
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
 const gitCall = (dir, args, timeout = 8000) =>
-  execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"], env: ENV }).trim();
+  execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"], env: ENV }).trimEnd(); // a status line can start with a space
 
 // Returns { status, branch, local, remote, ahead, dirty, detail, expected, wrongBranch }.
 //   current     same commit as the server
