@@ -20,6 +20,12 @@ Adding a member takes the person's Mendix number, since only a Mendix Admin can 
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Josh names a person and gets the matching people with their Mendix number, from projects his token can see
+- [x] No other project's name or team is shown, and adding the person still waits for his typed yes
 
 ## Notes
+
+- The question was not answered by Josh. In the autonomous session ("go ahead and do all of this") the cautious option was taken; he can have it taken out.
+- Evidence: 'find a person' tests in `test/portal-project.test.mjs`; tried read-only on the real account with Josh's own name: one match, 17 projects looked at.
+- Two reviews, nothing high, findings fixed. Mendix gives no e-mail address there, so it works by name.
+- Released in 3.5.0 (starter 3.1.1).

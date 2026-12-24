@@ -20,6 +20,9 @@ environments.md in the starter predates the Portal skills. It should point to cl
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] The starter's environments page points to cloud-environment, cloud-deploy and portal-project, and says what needs Josh's typed yes
 
 ## Notes
+
+- Evidence: `plugins/mendix-starter/test/portal-changes-docs.test.mjs`. When backups are released its line on restoring needs an update.
+- Released in 3.5.0 (starter 3.1.1).

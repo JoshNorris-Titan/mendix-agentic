@@ -3,13 +3,13 @@
 
 # Backlog
 
-_293 tickets, 27 open._
+_295 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 11 |
+| backlog | 13 |
 | ready | 4 |
 | in-progress | 9 |
 | blocked | 3 |
@@ -394,6 +394,8 @@ _backlog · 10/19 done_
 | [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | in-progress | P1 |  |
 | [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | in-progress | P2 |  |
 | [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | in-progress | P3 |  |
+| [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | backlog | P2 |  |
+| [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | backlog | P2 |  |
 
 ## Closed
 
