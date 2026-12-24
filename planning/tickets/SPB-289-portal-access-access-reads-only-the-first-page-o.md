@@ -2,7 +2,7 @@
 id: SPB-289
 title: portal-access access reads only the first page of permissions
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: SPB-263
 estimate: S

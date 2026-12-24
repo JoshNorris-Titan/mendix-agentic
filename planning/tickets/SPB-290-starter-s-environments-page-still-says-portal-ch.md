@@ -2,7 +2,7 @@
 id: SPB-290
 title: "Starter's environments page still says Portal changes are always Josh's"
 type: chore
-status: in-progress
+status: done
 priority: P3
 epic: SPB-263
 estimate: S

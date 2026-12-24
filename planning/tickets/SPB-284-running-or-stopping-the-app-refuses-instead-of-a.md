@@ -2,7 +2,7 @@
 id: SPB-284
 title: Running or stopping the app refuses instead of asking
 type: task
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: 

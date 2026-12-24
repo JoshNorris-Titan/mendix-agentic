@@ -2,7 +2,7 @@
 id: SPB-282
 title: Pre-write and builder-scope checks that time out or crash should refuse, not ask
 type: bug
-status: in-progress
+status: done
 priority: P1
 epic: 
 estimate: 

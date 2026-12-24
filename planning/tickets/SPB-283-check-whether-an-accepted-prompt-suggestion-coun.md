@@ -2,7 +2,7 @@
 id: SPB-283
 title: Check whether an accepted prompt suggestion counts as a typed Portal yes
 type: bug
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: 
