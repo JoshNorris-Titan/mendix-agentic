@@ -10,9 +10,10 @@
 # -Many: another tree: the Marketplace module Aaa with 30 flows MF_Export_<n>, and after it an MF_Export in the Marketplace
 # module Market (in the closed group), in Reporting's folder Exports, and at the root of Other: none is on the first screen
 # of a search, and no row there has the flow's exact name.
+# -Usages: a second page, Find Results, saying it found this many and holding two rows, as read on 11.17.0.
 # -NoIds: rows whose automation ids don't end in a document's id. -Life/-Info as app-explorer-standin.ps1.
 # A row's HelpText is a short name for the test. Nothing is activated.
-param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds, [string[]]$Open = @())
+param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds, [int]$Usages = 0, [string[]]$Open = @())
 $Open = @($Open | ForEach-Object { $_ -split "," })   # -File passes a list as one text
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes
 Add-Type -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes, System.Xaml -TypeDefinition @'
@@ -28,6 +29,13 @@ public class PagePeer : FrameworkElementAutomationPeer, IScrollProvider {
   public double HorizontalScrollPercent { get { return -1; } } public double VerticalScrollPercent { get { return -1; } }
   public double HorizontalViewSize { get { return 100; } } public double VerticalViewSize { get { return 100; } }
   public void Scroll(ScrollAmount h, ScrollAmount v) { } public void SetScrollPercent(double h, double v) { }
+}
+public class WebNode : StackPanel { public string Label; public AutomationControlType Kind; protected override AutomationPeer OnCreateAutomationPeer() { return new NodePeer(this); } }
+public class NodePeer : FrameworkElementAutomationPeer {
+  public NodePeer(WebNode n) : base(n) { }
+  protected override AutomationControlType GetAutomationControlTypeCore() { return ((WebNode)Owner).Kind; }
+  protected override string GetNameCore() { return ((WebNode)Owner).Label; }
+  protected override bool IsControlElementCore() { return true; }
 }
 public class WebCell : TextBlock { public string Cell; protected override AutomationPeer OnCreateAutomationPeer() { return new CellPeer(this); } }
 public class CellPeer : FrameworkElementAutomationPeer {
@@ -93,7 +101,15 @@ $by = @{}; foreach ($n in $nodes) { $by[$n.Help] = $n }
 $w = [Windows.Markup.XamlReader]::Parse(@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Stand-in Studio Pro 11.17" Width="420" Height="420" Left="20" Top="20" WindowStartupLocation="Manual" ShowActivated="False" />
 '@)
-$page = New-Object WebPage; $w.Content = $page
+$page = New-Object WebPage; $all = New-Object Windows.Controls.DockPanel; $w.Content = $all
+function New-Node([string]$kind, [string]$label, $kids = @()) { $n = New-Object WebNode -Property @{ Label = $label; Kind = $kind; MinHeight = 4 }; foreach ($k in $kids) { [void]$n.Children.Add($k) }; $n }
+if ($Usages) {
+  $row = { param($i, $doc) New-Node 'DataItem' "$i" @(@('', "$i", 'MyFirstModule', $doc, "Call microflow activity 'MF_Export'", 'Microflow') | ForEach-Object { New-Node 'DataItem' $_ }) }
+  $found = New-Node 'Document' 'Component Host' @((New-Node 'Text' "Found $Usages usage(s) of microflow 'Reporting.MF_Export'"),
+    (New-Node 'DataGrid' 'Find results table' @((New-Node 'DataItem' 'Module 100 pixels Document 100 pixels' @(New-Node 'DataItem' 'Module 100 pixels')), (& $row 1 'ACT_One'), (& $row 2 'ACT_Two'))))
+  [Windows.Controls.DockPanel]::SetDock($found, 'Bottom'); [void]$all.Children.Add($found)
+}
+[void]$all.Children.Add($page)
 $search = New-Object Windows.Controls.TextBox
 [Windows.Automation.AutomationProperties]::SetName($search, 'Search.'); [Windows.Automation.AutomationProperties]::SetAutomationId($search, 'react-aria8431644209-:rf:'); [Windows.Automation.AutomationProperties]::SetHelpText($search, 'explorer')
 [Windows.Controls.DockPanel]::SetDock($search, 'Top'); [void]$page.Children.Add($search)

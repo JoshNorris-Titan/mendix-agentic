@@ -51,7 +51,7 @@ async function harness(kase, args = [], file = undefined) {
       await new Promise((res) => setTimeout(res, 500));
     }
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(list(r.functions).length, 17, "the script's own functions were run");
+    assert.equal(list(r.functions).length, 18, "the script's own functions were run");
     assert.equal(r.finallies, 1, "the script's own finally that gives the box back was found and run");
     return r;
   } finally { await stopChild(w.child); removeTemp(w.dir); }
@@ -181,6 +181,11 @@ test("11.17's web App Explorer: a row half off the page is brought on screen bef
   const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\n[\s\S]{0,120}\nClick-At \$p \$doc\r?\n/, "before the first click");
   const n = await harness("web-no-ids", ["-NoIds"], WEB);
   assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
+});
+test("11.17's Find Results: each usage is read from its web table, and a list that isn't whole says so (SPB-292 review)", WIN, async () => {
+  const rows = ["1 | MyFirstModule | ACT_One | Call microflow activity 'MF_Export' | Microflow", "2 | MyFirstModule | ACT_Two | Call microflow activity 'MF_Export' | Microflow"];
+  assert.deepEqual(list((await harness("web-usages", ["-Usages", "2"], WEB)).usages), rows);
+  assert.deepEqual(list((await harness("web-usages", ["-Usages", "7"], WEB)).usages), [...rows, "(and 5 more; open Find Results in Studio Pro)"]);
 });
 test("convert-flow.mjs hands convert-ui.ps1 the flow's own id and its module's (SPB-292 review)", () => {
   const p = { module: "Main", name: "MF_X", src: { id: "doc-id" } };

@@ -268,9 +268,21 @@ function Test-DocStill($rows, $doc, [string]$Module, [string]$Name, [string[]]$a
 }
 # the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
 # view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
-# selected Find Results tab's rows are in the UI tree.
+# selected Find Results tab's rows are in the UI tree. On 11.17 the tab is a web page: a grid "Find results table" whose
+# rows are named by their number, each holding its cells, under a text "Found <n> usage(s) of ..." (seen on 11.17.0). It
+# may hold only the rows near the screen, so when there are fewer than it found, a last line says how many are missing.
 function Get-UsageRows($p) {
   $m = $AE::FromHandle($p.MainWindowHandle)
+  $web = Find-Uia $m $Desc (Both (Cond $AE::ControlTypeProperty $CT::DataGrid) (Cond $AE::NameProperty 'Find results table')) 'the Find Results table' -First
+  if ($web) {
+    $isItem = Cond $AE::ControlTypeProperty $CT::DataItem
+    $list = @(Find-Uia $web $Kids $isItem 'the Find Results rows' { (Read-Uia $_ Name) -match '^\d[\d.,]*$' } | ForEach-Object {
+      @(Find-Uia $_ $Desc $isItem 'the cells of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { "$_".Trim() }) -join ' | ' })
+    $said = Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'how many usages Find Results found' { (Read-Uia $_ Name) -match '^Found \d+ usage' } -First
+    $total = if ($said -and (Read-Uia $said Name) -match '^Found (\d+)') { [int]$Matches[1] } else { 0 }
+    if ($list.Count -and $total -gt $list.Count) { $list += "(and $($total - $list.Count) more; open Find Results in Studio Pro)" }
+    return $list
+  }
   @(Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the Find Results rows' { (Read-Uia $_ Name) -like '*FindResultViewModel' } | ForEach-Object {
     (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
   } | Where-Object { $_ })
@@ -315,6 +327,7 @@ foreach ($d in Get-Dialogs $p) {
     "usages warning '$((Read-Uia $d Name))': $msg"
     $until = (Get-Date).AddSeconds(10)
     do { Start-Sleep -Milliseconds 500; $rowsNow = @(Get-UsageRows $p) } until (($rowsNow.Count -and (Compare-Object $rowsNow $shownBefore)) -or (Get-Date) -gt $until)
+    if ($script:axWeb -and $rowsNow.Count) { Start-Sleep -Seconds 1; $rowsNow = @(Get-UsageRows $p) }   # the web page may still have been drawing them
     foreach ($d2 in Get-Dialogs $p) { if ($before -notcontains (Read-Uia $d2 NativeWindowHandle) -and (Read-Uia $d2 Name) -ne 'Progress') { $c = Find-In $d2 'Cancel' $CT::Button; if ($c) { Press $c } } }
     if ($rowsNow.Count) { $rowsNow | ForEach-Object { "USAGE: $_" } } else { "USAGE: (Studio Pro showed no list; open Find Results in Studio Pro)" }
     exit 3   # the finally below still releases the lock

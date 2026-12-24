@@ -11,7 +11,7 @@
 #   -Case many              -Tree many: the module's row is below the first screen of search results
 #   -Case prefix            the box already holds 'MF_Prob', which shows the same rows as 'MF_Probe'
 #   -Case other-pane        another pane's grid, after the App Explorer, has a row named as the flow (Main open)
-#   -Case web, web-many, web-no-search, web-edge, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
+#   -Case web, web-many, web-no-search, web-edge, web-usages, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
 #   -Case still             Test-DocStill: the row found, selected, is still the document; after a refresh or with
 #                           another row selected, it isn't
 param([Parameter(Mandatory)][string]$Scripts, [Parameter(Mandatory)][int]$StandIn, [Parameter(Mandatory)][string]$Case)
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $Scripts 'uia.ps1')
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts 'convert-ui.ps1'), [ref]$null, [ref]$null)
 $want = 'Find-DocRow', 'Get-ExplorerGrid', 'Get-ExplorerRows', 'Get-ExplorerScroll', 'Test-DocStill', 'Get-ExplorerSearch', 'Set-ExplorerSearch', 'Restore-ExplorerSearch', 'Reset-ExplorerScroll', 'Find-Doc',
-  'Find-ModuleRow', 'Show-WebRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId'
+  'Find-ModuleRow', 'Show-WebRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId', 'Get-UsageRows'
 $fns = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) | Where-Object Name -in $want)
 foreach ($f in $fns) { . ([scriptblock]::Create($f.Extent.Text)) }
 # the script's own finally that gives the box back (the try around everything after the lock is taken)
@@ -163,6 +163,7 @@ try {
       $page = Read-Uia $script:axGrid BoundingRectangle
       $row = & $rows | Where-Object { -not $page.Contains((& $mid $_)) } | Select-Object -First 1
       $out.before = $page.Contains((& $mid $row)); Show-WebRow $row; $out.after = $page.Contains((& $mid $row)) }
+    'web-usages' { $out.usages = @(Get-UsageRows $p) }
     'web-no-ids' { $out.reporting = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') '00000008-1111-4222-8333-444455556666' }
     'fallback' { $out.main = Invoke-Find 'Main' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
     'fallback-missing' { $out.mfm = Invoke-Find 'MyFirstModule' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
