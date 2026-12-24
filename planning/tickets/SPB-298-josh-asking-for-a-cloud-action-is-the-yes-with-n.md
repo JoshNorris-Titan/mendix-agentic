@@ -16,10 +16,19 @@ requested_by:
 
 ## Context
 
-Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can't do it from his laptop, and it doesn't need to be that secure; him saying to deploy a certain package should be enough, because a bad release on his projects isn't that serious. Replaces the typed code of SPB-279 (and its use for git in SPB-281). What SPB-279 fixed must stay fixed: a change must not start from a stray key press on a permission box. Touches SPB-285, SPB-295 and SPB-297, which assume the code. Waiting for his approval of the Project Manager's page, planning/reviews/spb-298-project-manager.html; the criteria are there.
+Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can't do it from his laptop, and it doesn't need to be that secure; him saying to deploy a certain package should be enough, because a bad release on his projects isn't that serious. Replaces the typed code of SPB-279 (and its use for git in SPB-281). What SPB-279 fixed must stay fixed: a change must not start from a stray key press on a permission box. Touches SPB-285, SPB-295 and SPB-297, which assume the code. Approved 2026-12-23 with the recommended answers (planning/reviews/spb-298-project-manager.html): things that can't be undone, and git commands that throw away unsaved work, are shown first and a plain yes is enough; the trial restore on Titan Time Development is the first real use.
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] You ask for a package to be deployed to an environment, Production included, and it is deployed without another question.
+- [ ] Restoring a backup works the same way, and still makes a fresh backup first so you can go back.
+- [ ] You never have to type a code for anything.
+- [ ] It works from your laptop and in the desktop app, not only in a terminal on the box.
+- [ ] If your request could mean two packages or environments, Claude asks, and a normal answer is enough.
+- [ ] Claude still can't deploy, restore or delete anything you didn't ask for, and a stray key press starts nothing.
 
 ## Notes
+
+- 2026-12-23: built on branch `spb-298-asking-is-the-yes`, on top of the unreleased backups work (`worktree-spb-267-cloud-backups`). Not merged, not released.
+- 2026-12-23: every test on `d2e27730`: suite 1603 pass, 1 fail, 7 skipped; starter and planning tools 102 pass. The one failure, `(round 2) only older unpushed commits rebased and pushed` in after-sign-in.test.mjs, passes 3 of 3 alone and is not touched by this branch: it looks like timing on a busy machine.
+- 2026-12-23: not yet tried in a live session, from the laptop or in the desktop app.
