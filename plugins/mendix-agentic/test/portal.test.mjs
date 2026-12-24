@@ -224,14 +224,15 @@ test("a request counts only when Josh sent it, in this session, and it wasn't ca
   says("undeploy the latest package to Production now"); await stays(/didn't send/, "part of a word");
   says(W, { timestamp: new Date(Date.now() - 25 * 3600e3).toISOString() }); await stays(/didn't send/, "yesterday's");
   says("ok", { timestamp: new Date(Date.now() - 60e3).toISOString() }); await stays(/one word from before this change was planned/, "an old ok", "ok");
-  for (const no of ["stop", "wait, not yet", "Never mind", "no, don't deploy that", "don't deploy it after all", "not yet please", "cancel the deploy", "please stop", "actually, don't deploy", "stop everything"]) { says(W); says(no); await stays(/After that Josh sent/, no); }
-  says(`please do not ${W}`); await stays(/reads as not wanting it/, "a no in the same message"); for (const w of [". .", "? !"]) await stays(/didn't send/, "no words", w);
+  for (const no of ["stop", "wait, not yet", "Never mind", "no, don't deploy that", "don't deploy it after all", "not yet please", "cancel the deploy", "please stop", "actually, don't deploy", "stop everything", "stop the production deploy", "cancel the update", "stop the rollout", "I changed my mind, please don't deploy it", "hmm I think we should hold off on that", "actually keep it as it is"]) { says(W); says(no); await stays(/After that Josh sent/, no); }
+  for (const t of [`please do not ${W}`, `please stop: ${W}`, `don't build and ${W}`, `do not, under any circumstances, ${W}`, `Run the tests without this: ${W}`, `${W}? no wait, don't`, `${W}, not yet though`]) { says(t); await stays(/also has a no in it/, t); } for (const w of [". .", "? !"]) await stays(/didn't send/, "no words", w);
   says(W); await stays(/can't be read from Claude Code's record/, "no record", W, { event: { transcript_path: path.join(root, "none.jsonl") } });
   await stays(/which session/, "no session", W, { event: { session_id: undefined } });
   const queue = (content) => fs.appendFileSync(path.join(root, "session.jsonl"), `${JSON.stringify({ type: "queue-operation", operation: "enqueue", content, timestamp: new Date().toISOString() })}\n`);
   queue("stop"); await stays(/After that Josh sent "stop"/, "a stop that still waits");
-  says(`don't ${W}`); await stays(/reads as not wanting it/, "quoted whole", `don't ${W}`);
-  assert.equal(changes().length, 0); says(`Don't worry, stop the app and ${W}`); says("stop the app on Development too");
+  says(`don't ${W}`); await stays(/also has a no in it/, "quoted whole", `don't ${W}`);
+  assert.equal(changes().length, 0); says(`stop the app and ${W}`); await stays(/also has a no in it/, "about something else: he is asked");
+  says(`Don't worry, no problem, ${W}`); says("the logo looks better now");
   const h = await hook(askCmd(code, W), ws); assert.match(h.key, /^[0-9a-f]{32}$/);
 });
 
@@ -263,14 +264,17 @@ test("what can't be undone is shown first, even when he asked for it, and goes a
   for (const t of ["what will be lost?", "yes, but only the files", "yes if there is a backup", "no", "ok let me think", "go back to the last build", "ok thanks"]) { says(t); await waits(/isn't a plain yes/, t); }
   says("yes", SUGGESTED); await waits(/one key press/, "a stray Enter"); says("yes"); says("wait"); await waits(/isn't a plain yes/, "taken back");
   for (const mode of ["default", "auto", "bypassPermissions"]) await waits(/./, mode, { event: { permission_mode: mode } });
-  says("Yes please, empty it"); const h = await hook(runCmd(code), ws); assert.match(h.key, /^[0-9a-f]{32}$/);
+  const op = (content) => fs.appendFileSync(path.join(root, "session.jsonl"), `${JSON.stringify({ type: "queue-operation", operation: "enqueue", content, timestamp: new Date().toISOString() })}\n`);
+  says("yes"); op("I want that data"); await waits(/isn't a plain yes/, "something else still waits");
+  says("I want that data"); await waits(/./, "and has come in");
+  says("Yes please, empty it"); op("<task-notification>\nIt did not finish</task-notification>"); const h = await hook(runCmd(code), ws); assert.match(h.key, /^[0-9a-f]{32}$/);
   await waits(/./, "one yes, one pass"); assert.equal(changes().length, 0);
 });
 
 test("plain yeses, and what isn't one", async () => {
   const { isYes } = await import("../lib/portal-yes.mjs");
-  for (const t of ["yes", "Yes!", "yep", "ok", "OK.", "sure", "go ahead", "go for it", "do it", "ok, do it", "sure, go ahead please", "yes go ahead and delete it", "approved", "delete it", "go ahead and delete it", "please go ahead", "ok, delete it now", "confirm", "do it now", "Yes please, empty it", "yes, delete the backup"] ) assert.ok(isYes(t), t);
-  for (const t of ["", "no", "yes?", "yeah that's wrong", "yes that backup is the wrong one", "yes, I'll do it myself", "yes abort", "yes, delete backup 5", "ok thanks", "please", "go back", "yes, keep it", "yes, leave it alone", "yes. Show me the logs", "approve the PR", "yes but not Production", "yes when the tests pass", "yesterday was fine", "okay so the page is broken", "go to the settings page", "delete the old page", "sure looks odd", "don't", "yes, what does it do", "x".repeat(300)]) assert.ok(!isYes(t), t);
+  for (const t of ["yes", "Yes!", "yep", "ok", "OK.", "sure", "go ahead", "go for it", "do it", "ok, do it", "sure, go ahead please", "yes go ahead and delete it", "approved", "delete it", "go ahead and delete it", "please go ahead", "ok, delete it now", "confirm", "do it now", "Yes please, empty it", "yes, delete the backup", "yes do that", "yes, thank you"]) assert.ok(isYes(t), t);
+  for (const t of ["do the backup", "go ahead with the backup", "delete the backup", "remove the webhook", "delete the project", "go away", "go", "", "no", "yes?", "yeah that's wrong", "yes that backup is the wrong one", "yes, I'll do it myself", "yes abort", "yes, delete backup 5", "ok thanks", "please", "go back", "yes, keep it", "yes, leave it alone", "yes. Show me the logs", "approve the PR", "yes but not Production", "yes when the tests pass", "yesterday was fine", "okay so the page is broken", "go to the settings page", "delete the old page", "sure looks odd", "don't", "yes, what does it do", "x".repeat(300)]) assert.ok(!isYes(t), t);
 });
 
 test("the guard: an ordinary change runs in Josh's session, nothing in one a program started", async () => {

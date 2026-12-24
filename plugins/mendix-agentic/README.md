@@ -248,8 +248,9 @@ For git, the Portal and writes to an unproven checkout alike, what counts is wha
 - **A Portal change to Production or the whole company, one that destroys data and one to people's access goes because he asked for
   it.** Claude runs it with a few of his own words (`run <code> --asked "deploy the latest to Production"`), and the guard looks
   them up in Claude Code's record of the session. Words he didn't send there in the last day don't count, nor do words he took back
-  since with a `stop`. One message starts a thing on an environment once; trying again takes a new word from him, unless nothing was
-  sent the first time. He is shown the change and the words it went by.
+  since. Any no in the message he asked with, or in one after it, makes Claude ask first ("don't", "stop", "without", "later"), also when it was
+  about something else: that costs one question, and his yes is then the words. One message starts one deploy or restore on an environment, and any
+  other change once for each value; trying again takes a new word from him, unless nothing was sent the first time. He is shown the change and the words it went by.
 - **What can't be undone is shown to him first and waits for a plain yes,** also when he asked for it: deleting a project, a backup, a
   webhook or a setting's value, emptying an environment, changing his own access, and the git commands above. A question, a condition or another subject isn't a yes.
 - **A yes to writes on an unproven checkout covers the session,** until he sends only `no` or `stop`, Studio Pro restarts or a day

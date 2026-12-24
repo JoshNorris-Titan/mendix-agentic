@@ -17,6 +17,8 @@ import fs from "node:fs";
 const WINDOWS = [1, 4, 16, 64].map((mb) => mb * 1024 * 1024);   // read from the end, and no further back than the last
 const WAIT_MS = 2000, PAUSE_MS = 100;
 
+const NOTICE = /^<(?:task-notification|agent-message|cross-session-message)\b/;   // waits in the same queue, and is never his
+
 const parse = (l) => { try { return JSON.parse(l); } catch { return null; } };
 const textOf = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.filter((x) => x?.type === "text").map((x) => x.text).join("\n") : "");
 const timeOf = (e) => { const t = Date.parse(e?.timestamp ?? ""); return Number.isFinite(t) ? t : null; };
@@ -44,7 +46,7 @@ function messagesOf(lines) {
     const e = parse(l);
     if (e?.type === "queue-operation") {
       const text = typeof e.content === "string" ? e.content.trim() : null, i = waiting.findIndex((w) => w.text === text);
-      if (e.operation === "enqueue" && text && timeOf(e) !== null) waiting.push({ text, at: timeOf(e) });
+      if (e.operation === "enqueue" && text && !NOTICE.test(text) && timeOf(e) !== null) waiting.push({ text, at: timeOf(e) });
       else if (e.operation === "remove" && i >= 0 && !out.some((m) => m.text?.trim() === text)) waiting.splice(i, 1);
       continue;
     }

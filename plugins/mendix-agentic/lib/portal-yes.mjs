@@ -36,38 +36,25 @@ export const typedIn = (env = process.env) => /^(?!sdk)./i.test(env.CLAUDE_CODE_
 /** The code of something that isn't a Portal plan: a fingerprint of these parts. */
 export const codeFor = (...parts) => crypto.createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 12);
 
-const NO = /\b(?:no|nope|stop|cancel|abort|wait|don't|dont|do not|hold on|hold off|never ?mind|not yet|not now)\b/;
-/** Whether a message takes back what he asked before: a short one with a no in it, or a longer one that starts with it. "Stop the app" is about something else. */
-export function takesBack(text) {
-  const t = plain(text).replace(/\b(?:no problem|no worries|don't worry|dont worry|don't forget|(?:stop|cancel) (?:the|my) (?!(?:deploy|deployment|release|restore|change|run)\b)\S+)/g, " ").replace(/^[\s,.!]+/, "");
-  return NO.test(t.split(" ").length <= 6 ? t : t.match(/^(?:\S+ ){0,2}\S+/)[0]);
-}
+// Any sign of a no counts as one, wherever it is in the message and whatever it is about: a wrong guess then costs one short question,
+// where guessing which no is meant started a deploy he had stopped (three reviews of SPB-298 found such messages).
+const NOT_A_NO = /\b(?:no problem|no worries|no need|don't worry|dont worry|don't forget|dont forget|don't need to ask|why not)\b/g;
+const NO = /\b(?:no|nope|nah|not|never|cannot|\p{L}+n't|dont|cant|wont|shouldnt|stop|cancel|abort|halt|pause|wait|without|hold|hang on|later|forget (?:it|that|about)|my mind|second thoughts?)\b/u;
+const saysNo = (text) => NO.test(plain(text).replace(NOT_A_NO, " "));
+/** Whether a message sent after his request may take it back. */
+export const takesBack = (text) => saysNo(text) || /\b(?:undo|revert|keep|leave|instead|skip|scrap)\b/.test(plain(text));
 const bareWords = (s) => ` ${s.replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
-const YES = "yes yep yeah yup yea y confirm confirmed approve approved go do delete empty remove discard throw proceed absolutely definitely".split(" ");
-const WITH = new Set([...YES, ..."ok okay sure please ahead for it that them this both all now and away with the thanks thank you i am i'm backup project environment webhook setting value changes".split(" ")]);
-/** Whether a whole message is a plain yes: a few words, all of them ordinary in one. Any other word (a doubt, a question, a number, another subject) and Claude asks again. */
-export function isYes(text) {
-  const t = plain(text), w = t.replace(/[.,!]+/g, " ").trim().split(/\s+/);
-  if (/^(?:ok|okay|sure)$/.test(w.join(" "))) return true;
-  return w.length <= 12 && w.every((x) => WITH.has(x)) && YES.includes(w.find((x) => !["ok", "okay", "sure", "please"].includes(x)));
-}
+const LEAD = "yes|yep|yeah|yup|yea|y|confirm|confirmed|approve|approved|absolutely|definitely|proceed|go ahead|go for it", FILL = "ok|okay|sure|please|and|now|thanks|thank you";
+const DOES = "(?:do|delete|empty|remove|discard|throw) (?:it|that|this|them)(?: all| both)?(?: away)?", NAMES = "(?:delete|empty|remove|discard) (?:the|my) (?:backup|project|environment|webhook|setting|value|changes)";
+const PLAIN_YES = new RegExp(`^(?:ok|okay|sure|(?:(?:${FILL}) )*(?:(?:${LEAD})(?: (?:${LEAD}|${FILL}|${DOES}|${NAMES}))*|${DOES}(?: (?:${LEAD}|${FILL}))*))$`);
+/** Whether a whole message is a plain yes and nothing else. Naming the thing ("delete the backup") is one only after a yes: by itself it may be another request. */
+export const isYes = (text) => PLAIN_YES.test(plain(text).replace(/[.,!]+/g, " ").replace(/ +/g, " ").trim());
 
 const ODD = { suggestion: "What came in was a suggestion that was accepted with one key press, so it doesn't count; a few words of his own do.",
   version: "This Claude Code version doesn't record how a message was sent, so his can't be told from an accepted suggestion. It needs a newer one (2.1.357 records it).",
   other: "Claude Code didn't record the last message as one he wrote." };
 const UNKNOWN = "What Josh sent can't be read from Claude Code's record of this session, so it isn't known.";
 const heard = (event, since) => fromJosh(event.transcript_path, since, event.prompt_id);
-
-// Whether the words he is quoted with, or what comes before them in the same part of the sentence, say he doesn't want it.
-function refused(text, want) {
-  const parts = text.replace(/[^\p{L}\p{N}']+/gu, (x) => (/[^\s\-/()"]/.test(x) ? " | " : " ")).trim().split(/\s+/), words = parts.filter((x) => x !== "|");
-  const quote = want.trim().split(" "), first = words.findIndex((_, i) => quote.every((q, j) => words[i + j] === q));
-  let at = 0;
-  for (let n = 0; at < parts.length; at++) if (parts[at] !== "|" && n++ === first) break;
-  let from = at;
-  while (from > 0 && !["|", "and", "then", "but"].includes(parts[from - 1])) from--;
-  return /\b(?:don't|dont|not|never|cancel)\b/.test([...parts.slice(from, at), ...quote].join(" "));
-}
 
 /** Whether `words` are Josh's own, sent in this session: { ok: true, text } or { ok: false, why }. `once` names what the request is for: one
  *  message starts that once, unless `began(code)` says the earlier try never sent anything (null: it has noted nothing). `planned`: when the change was planned (ms). */
@@ -79,7 +66,7 @@ export function asked(event, { words, once, code, planned, began = () => true })
   const odd = got.odd.at(-1), said = got.messages.filter((m) => want.trim() && bareWords(plain(m.text)).includes(want));
   if (!said.length) return no(`Josh didn't send "${words}" in this session in the last day.${odd ? ` ${ODD[odd.odd]}` : ""}`);
   const m = said.at(-1);   // the last time he said it
-  if (refused(plain(m.text), want)) return no(`Josh wrote "${flat(m.text).slice(0, 80)}", which reads as not wanting it.`);
+  if (saysNo(m.text)) return no(`Josh's message ("${flat(m.text).slice(0, 80)}") also has a no in it, so it may not mean this.`);
   if (want.trim().split(" ").length < 2 && m.at < planned) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
   const ended = got.messages.slice(got.messages.indexOf(m) + 1).concat(got.waiting.filter((x) => x.at >= m.at)).find((x) => takesBack(x.text));
   if (ended) return no(`After that Josh sent "${flat(ended.text).slice(0, 80)}". Ask him whether it should still go.`);
@@ -95,7 +82,7 @@ function unanswered(event, at) {
   const got = heard(event, at);
   if (!got.known) return UNKNOWN;
   if (!got.messages.length) return got.odd.length ? ODD[got.odd.at(-1).odd] : "";
-  const other = got.messages.find((m) => !isYes(m.text)) ?? got.waiting.find((m) => takesBack(m.text));
+  const other = got.messages.find((m) => !isYes(m.text)) ?? got.waiting.find((m) => !isYes(m.text));
   return other ? `What Josh sent since ("${flat(other.text).slice(0, 80)}") isn't a plain yes to this.` : null;
 }
 /** Whether Josh said yes after this was shown to him: { ok } or { ok: false, why }. Not yet, or something else: it counts as shown now,
