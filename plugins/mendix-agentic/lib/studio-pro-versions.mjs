@@ -29,16 +29,16 @@ export const VERSIONS = {
     evidence: "SPB-015 and SPB-032 (access rules), SPB-055 (saving, return type), SPB-134 (positions, ranges); hands-off on a copy of Titan Time; its run on a test app (planning/reviews/version-runs/11.12.2-hands-off.md) went to the end but wasn't clean: 50 generated Marketplace files too many in its commit (SPB-299)",
   },
   "11.12.3": {
-    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: null, accessRules: "retire",
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "retire",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: false,
-    directCommit: null, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-257 (planning/reviews/version-runs/11.12.3.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.3.md and 11.12.3-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.12.4": {
-    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: null, accessRules: "full",
+    connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "full",
     returnType: "object", position: "relativeMiddlePoint", retrieveRange: true,
-    directCommit: null, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-257 (planning/reviews/version-runs/11.12.4.md); not tried yet: side by side, commit without the window, the Marketplace update, a hands-off run",
+    directCommit: false, moduleUpdate: null, handsOff: null,
+    evidence: "SPB-257 (planning/reviews/version-runs/11.12.4.md and 11.12.4-screen.md); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.12.5": {
     connection: "documents", errorCheck: "documents", savesWrites: true, sideBySide: true, accessRules: "full",
@@ -86,7 +86,7 @@ export const VERSIONS = {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: false, handsOff: false,
-    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the suite's direct commit tried once: no answer within 30 s behind a Sign In box; the retry is SPB-079), SPB-093 (side by side); hands-off not tried (SPB-261)",
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; the retry is SPB-079), SPB-093 (side by side); hands-off not tried (SPB-261)",
   },
   "11.16.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",

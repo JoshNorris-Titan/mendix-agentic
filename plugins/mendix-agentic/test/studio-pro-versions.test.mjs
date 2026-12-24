@@ -24,8 +24,8 @@ test("the versions proven first answer as in 3.1.0, the others as their own runs
     "11.12.2": ["documents", "documents", false, true, false, "retire", false, true, false],
     // 11.12.3 to 11.12.9 (SPB-257): saving by itself began in 11.12.5, changing a rule in place in 11.12.4; side by side
     // is on only where a run has shown it
-    "11.12.3": ["documents", "documents", false, true, false, "retire", false, false, false],
-    "11.12.4": ["documents", "documents", false, true, false, "full", false, false, false],
+    "11.12.3": ["documents", "documents", false, true, true, "retire", false, false, false],
+    "11.12.4": ["documents", "documents", false, true, true, "full", false, false, false],
     "11.12.5": ["documents", "documents", true, false, true, "full", false, false, false],
     "11.12.6": ["documents", "documents", true, false, true, "full", false, true, false],
     "11.12.7": ["documents", "documents", true, false, true, "full", false, false, false],
@@ -75,7 +75,7 @@ test("every row has every fact and its evidence; a misspelt fact throws", () => 
   assert.throws(() => fact("11.19.0", "sidebyside"), /no such Studio Pro fact/);
   assert.equal(release("11.12.6.12345"), "11.12.6");
   assert.equal(release("11.12.60"), "11.12.60");
-  assert.equal(listed(versionsWith("sideBySide")), "11.12.5, 11.12.6, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and 11.18.0");
+  assert.equal(listed(versionsWith("sideBySide")), "11.12.3, 11.12.4, 11.12.5, 11.12.6, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and 11.18.0");
 });
 
 test("session start says it once for a version with no row, and nothing for a proven one", () => {
