@@ -16,7 +16,7 @@ node planning/tools/new-releases.mjs
 
 It lists Mendix's releases from 11.12.2 up and says `NO ROW` beside each one missing. Exit 1 means some are missing, 2 that
 the list couldn't be read (which says nothing about new releases). The `now` skill says the same in one line, from an answer
-refreshed once a day; if the read has been failing for a while `now` can't tell, so run the command when in doubt.
+refreshed once a day, and says when that answer is over a week old; the command then says what goes wrong.
 
 - A new release is **a ticket, not an automatic install**: `node .claude/skills/ticket/ticket.js new --title "Prove and support
   Studio Pro 11.19.0" --type story --priority P2 --epic SPB-253`. One ticket may cover several patches. SPB-259 is a model for its criteria.
@@ -115,6 +115,9 @@ It opens the test app, tries every job the suite does, puts the app back, and wr
 and `.json`, with a **suggested row**. If it stops part way, run it again with `--resume`; if it was killed, `--restore` puts
 the test app back. `--parts <a,b>` runs some parts (`--list` names them).
 
+How it ends: exit **0**, every check passed or isn't possible there, and nothing differs from the table; **1**, a fail, a check
+not run, a warning, or a difference; **2**, refused before it began (the message says why). A version with no row can't differ.
+
 Read every line that isn't `pass`:
 
 | Result | What it means | What to do |
@@ -130,12 +133,16 @@ node planning/tools/prove-hands-off.mjs 11.19.0
 ```
 
 > **To be checked:** this command is being built under SPB-278. Check its name, options and what a pass looks like when it lands,
-> then delete this note. Without a passing run, `handsOff` stays `false`.
+> then delete this note.
 
-`moduleUpdate` isn't covered by either: it stays `false` until `marketplace-update` has been proven on that version by itself
+Both `handsOff` and `moduleUpdate` are `null` in the suggested row, because `prove-version` doesn't try them. `null` means nobody has
+tried it, and the suite then doesn't use it; `false` is for something tried that doesn't work there (the first four rows also
+have `false` for a few things never tried; the suite treats both alike). So `handsOff` becomes `true` after a
+passing run, `false` after one that showed it can't work, and otherwise stays `null`. `moduleUpdate` stays `null` until `marketplace-update` has been proven on that version by itself
 (as SPB-191 did on 11.17.0), on a copy.
 
-**Done when** `prove-version` ends with 0 fail and 0 not run, or each one left is explained in the ticket, and the hands-off run has passed or its failure is written down.
+**Done when** `prove-version` has run to the end with 0 not run, every fail is written in the ticket for step 5, and the hands-off run has
+passed or its failure is written down.
 
 ## 5. Fix what failed
 
@@ -146,19 +153,35 @@ For each fail, in this order:
    the table (`fact(version, "...")`). If no fact covers the difference, add one to every row. A test fails on a version compared anywhere else.
 3. If it can't be fixed, write it in `plugins/mendix-agentic/skills/studio-pro-authoring/reference/tested-limits.md`, with what to do instead.
 4. Work that isn't about this version gets its own ticket.
+5. A fail that stays, as a limit or a ticket, gets an entry in `EXPLAINED` in `planning/tools/prove-version/core.mjs`, under the version:
+   the key is `<part>/<check>`, `match` is a pattern for the words this fail comes with, and `why` names the limit or ticket. A fact the
+   table holds differently from the run on purpose is keyed by the fact's name, with the run's `value`. Match closely: a different fail
+   must still come out as `NOT EXPLAINED`. An entry only puts the reason in the report. The check still counts as a fail and the
+   exit code is still 1. Take the entry out when the ticket is fixed.
 
 Commit, then run the parts that failed again (`--parts`), and the same parts on the nearest version already in the table, to show the fix
 broke nothing there. The full run on the final code comes in step 6.
 
-**Done when** each fail is fixed, a written limit, or a ticket.
+**Done when** each fail is fixed, or is a written limit or a ticket with its `EXPLAINED` entry.
 
 ## 6. Put in the row
 
 1. Add the row to `VERSIONS` in `plugins/mendix-agentic/lib/studio-pro-versions.mjs`, from the run's suggested row, in version order.
    Keep `null` for what no run answered: unknown is careful, a guess isn't. Never copy a neighbour's row. `evidence` names the ticket and what was proven.
-2. Run the tests. These hold the list of proven versions on purpose, so update them by hand, from the evidence:
-   `studio-pro-versions.test.mjs` (what the version answers, and the lists of versions with and without a row), `side-by-side.test.mjs`,
-   `access-rules.test.mjs` and `hands-off-1117.test.mjs` when the version joins theirs.
+2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
+   of one with no row, on purpose: update them by hand, from the evidence. Found by adding trial rows (2026-12-23), in `plugins/mendix-agentic/test/`:
+
+   | Test file | Breaks when |
+   |---|---|
+   | `studio-pro-versions.test.mjs` | always: the versions' answers, the versions with no row, side by side |
+   | `instruction-texts.test.mjs` | always: the versions for each kind of error check. Just above it, the sentence in `expressions-and-errors.md` on which versions are proven with `ped_check_errors`: change both when the new version has that tool |
+   | `side-by-side.test.mjs` | `sideBySide` is true |
+   | `hands-off-1117.test.mjs` | `handsOff` is true |
+   | `direct-vc.test.mjs` | `directCommit` is true: the refusal names the proven versions |
+   | `mf-build.test.mjs` | the connection takes documents (the refusal names the newest version of each form), or the version is its example of one with no row |
+   | `check-all.test.mjs` | the version is its example of one with no row |
+
+   Anything else that fails is a finding, not a list to update.
 3. Update what people read: the supported versions in `plugins/mendix-agentic/README.md`, `tested-limits.md`, and `planning/research-notes.md`
    (then `node planning/tools/build-research-notes.mjs`). Search the suite's `.md` files for the previous newest version
    (`git grep -n "11\.18\.0" -- plugins ':!*CHANGELOG.md'`) and add the new one where the sentence is true of it.
@@ -169,7 +192,9 @@ node planning/tools/prove-version.mjs 11.19.0
 node planning/tools/new-releases.mjs
 ```
 
-**Done when** the first ends with nothing unexplained and no line starting `DIFFERS`, and the second says `in the table` beside the version.
+**Done when** the first ends with 0 not run and no warning, and either exits 0, or exits 1 with a reason from `EXPLAINED` beside every
+fail and every `DIFFERS` line and `NOT EXPLAINED` nowhere; and the second says `in the table` beside the version (its exit code is 1 while any
+other release is missing).
 
 ## 7. Release
 

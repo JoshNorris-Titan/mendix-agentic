@@ -10,8 +10,8 @@
 //                                        The pages themselves are 2.5 MB each, these 15 to 75 KB.
 // The Marketplace's download page wants a sign-in, and the installers' host answers for a named file but won't list them;
 // so the installer is only looked for (a HEAD) for a release that is missing here.
-// How it fails: any page that doesn't answer in 15 s, or no longer looks like this, fails the whole read. Half a list would
-// hide a release. A release Mendix hasn't written notes for yet isn't seen.
+// How it fails: any page that doesn't answer in 15 s, or no longer looks like this (an 11 version in a heading it can't read
+// included), fails the whole read. Half a list would hide a release. A release Mendix hasn't written notes for yet isn't seen.
 // 12.x is outside SPB-253: said when it exists, never counted as missing.
 //
 // The answer is saved in .claude/state/ (not in git). `now` reads only that file, so it never waits for the network: when
@@ -31,17 +31,25 @@ const cmp = (a, b) => { const [x, y] = [a, b].map((v) => v.split(".").map(Number
 
 // the minor versions the sitemap has a page for: ours, and later majors' for the mention
 export function minorsIn(xml) {
-  const all = [...new Set([...xml.matchAll(/\/releasenotes\/studio-pro\/(\d+\.\d+)\/</g)].map((m) => m[1]))].sort(cmp);
+  if (!/<\/urlset>\s*$/.test(xml)) throw new Error(`${SITEMAP} came back cut short, or isn't a sitemap any more`);
+  // a slash at the end or not; a major's own page (/12/) with no minor yet is "12.x"
+  const pages = [...new Set([...xml.matchAll(/\/releasenotes\/studio-pro\/(\d+(?:\.\d+)?)\/?</g)].map((m) => m[1]))], all = pages.filter((p) => p.includes(".")).sort(cmp);
   const first = FROM.split(".").slice(0, 2).join("."), ours = all.filter((m) => +m.split(".")[0] === MAJOR && cmp(m, first) >= 0);
   if (!ours.includes(first)) throw new Error(`${SITEMAP} no longer names a release notes page for ${first}, so its layout has changed`);
-  return { ours, later: all.filter((m) => +m.split(".")[0] > MAJOR) };
+  const bare = pages.filter((p) => !p.includes(".") && +p > MAJOR && !all.some((m) => m.startsWith(`${p}.`))).map((p) => `${p}.x`);
+  return { ours, later: [...all.filter((m) => +m.split(".")[0] > MAJOR), ...bare] };
 }
-// the releases on one minor version's page; "11.0.0 General Availability" counts, a beta doesn't
+// the releases on one minor version's page; "11.0.0 General Availability" counts, a beta doesn't. Any other heading that
+// names an 11 version is an error: it may be a release written another way, which would otherwise go missing unseen.
 export function releasesIn(md, minor) {
-  const found = md.split(/^(?=## )/m).flatMap((part) => {
-    const m = part.match(/^## (\d+\.\d+\.\d+)\b(.*)/);
-    return m && m[1].startsWith(`${minor}.`) && !/\b(?:beta|rc|release candidate)/i.test(m[2]) ? [{ version: m[1], date: part.match(/Release date: ([^*\r\n]+)/)?.[1].trim() ?? null }] : [];
-  });
+  const found = [];
+  for (const part of md.split(/^(?=#{1,6}\s)/m)) {
+    const head = part.match(/^#{1,6}\s.*/)?.[0].trim();
+    if (!head || !new RegExp(`(?<![\\d.])${MAJOR}\\.\\d`).test(head) || /\b(?:betas?|rc\d*|release candidates?)\b/i.test(head)) continue;
+    const m = head.match(/^## (\d+\.\d+\.\d+)(?![.\d])/);
+    if (!m?.[1].startsWith(`${minor}.`)) throw new Error(`the release notes for ${minor} have a heading this can't read ("${head.slice(0, 80)}"), so their layout may have changed`);
+    found.push({ version: m[1], date: part.match(/Release date: ([^*\r\n]+)/)?.[1].trim() ?? null });
+  }
   if (!found.length) throw new Error(`the release notes for ${minor} name no release, so their layout has changed`);
   return found;
 }
@@ -59,7 +67,14 @@ export async function readReleases(fetcher = fetch) {
   return { releases: lists.flat().filter((r) => cmp(r.version, FROM) >= 0).sort((a, b) => cmp(a.version, b.version)), later };
 }
 
-export const readCache = (file = CACHE) => { try { return JSON.parse(fs.readFileSync(file, "utf8")) ?? {}; } catch { return {}; } };
+// { read, releases } of the last good read, { tried } of the last background try, { since } of the first one when none has
+// ever worked. A list that isn't what this file writes counts as never read.
+export function readCache(file = CACHE) {
+  let c; try { c = JSON.parse(fs.readFileSync(file, "utf8")) ?? {}; } catch { c = {}; }
+  const when = (t) => typeof t === "string" && !Number.isNaN(Date.parse(t));
+  const good = when(c.read) && Array.isArray(c.releases) && c.releases.length > 0 && c.releases.every((r) => /^\d+\.\d+\.\d+$/.test(r?.version));
+  return { ...(good && { read: c.read, releases: c.releases }), ...(when(c.tried) && { tried: c.tried }), ...(!good && when(c.since) && { since: c.since }) };
+}
 // written beside and moved over, so nobody reads half a file
 export function writeCache(value, file = CACHE) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -71,15 +86,20 @@ export const missing = (releases, has = factsFor) => releases.map((r) => r.versi
 function startRefresh() {
   spawn(process.execPath, [import.meta.filename, "--quiet"], { detached: true, stdio: "ignore", windowsHide: true }).on("error", () => {}).unref();
 }
-// `now`'s line, or null. Nothing here waits or throws; a try that failed (offline) isn't repeated within the hour.
+// `now`'s line, or null. Nothing here waits or throws; a try that failed (offline) isn't repeated within the hour. A day or
+// two offline is silent; a list a week old is said, since a read that keeps failing would hide every new release.
 export function nowLine({ file = CACHE, now = Date.now(), refresh = startRefresh, has = factsFor } = {}) {
   try {
-    const c = readCache(file), age = (t) => { const a = now - Date.parse(t); return a >= 0 ? a : Infinity; };
-    if (age(c.read) > 24 * HOUR && age(c.tried) > HOUR) { writeCache({ ...c, tried: new Date(now).toISOString() }, file); refresh(); }
-    const gone = missing(c.releases ?? [], has);
-    if (!gone.length) return null;
+    const c = readCache(file), age = (t) => { const a = now - Date.parse(t); return a >= 0 ? a : Infinity; }, at = new Date(now).toISOString();
+    if (age(c.read) > 24 * HOUR && age(c.tried) > HOUR) {
+      // can't be saved: the refresh couldn't save its answer either, so none is started, and the old answer still counts
+      try { writeCache({ ...c, ...(!c.read && { since: c.since ?? at }), tried: at }, file); refresh(); } catch { /* said below once it's old */ }
+    }
+    const gone = missing(c.releases ?? [], has), from = c.read ?? c.since, old = from && age(from) > 7 * 24 * HOUR;
     const which = gone.length > 4 ? `${gone.length} of them, ${gone[0]} to ${gone.at(-1)}` : gone.join(", ");
-    return `Studio Pro releases with no row in the version table: ${which} (node planning/tools/new-releases.mjs; what to do: ${RECIPE})`;
+    const said = [gone.length && `Studio Pro releases with no row in the version table: ${which}`,
+      old && (c.read ? `Mendix's release list was last read on ${from.slice(0, 10)}, so newer releases may be missing` : `Mendix's release list has never been read (first tried ${from.slice(0, 10)})`)].filter(Boolean);
+    return said.length ? `${said.join("; ")} (node planning/tools/new-releases.mjs${gone.length ? `; what to do: ${RECIPE}` : " says why"})` : null;
   } catch { return null; }
 }
 
