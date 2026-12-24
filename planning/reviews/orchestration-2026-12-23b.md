@@ -184,3 +184,17 @@ Tickets to file:
 **SPB-299 review 1:** 0 high, 3 medium (an edit outside the USER/EXTRA marks is left out of the commit, even one made after QA; a rerun after a failure names too few files; the refusal paths have no tests), 6 low. All sent back to its agent. Probes: scratchpad `review-299/`.
 
 **Rows for the new versions (SPB-257/260):** an agent is adding them in its own worktree from `spb-257-version-runs`. Fields only the queued screen runs can prove get filled in afterwards.
+
+## Version rows reported (SPB-257/259/260/262)
+Branch `worktree-agent-aa5108cd00ecf20fc` (f0aabd62, 503c90c5, 6bec6250, on a merge of `spb-257-version-runs`). All 16 versions have a row; in a fresh review now. Not merged.
+- To fill in from the screen runs: `sideBySide` and `directCommit` on 11.12.3, .4, .5, .7, .8. Then also: the row's `evidence`; the lists in `studio-pro-versions.test.mjs` (two places) and `side-by-side.test.mjs`; the table and "Screen steps" line in `tested-limits.md`; line 50 of `open-studio-pro/SKILL.md`; the entry in `research-notes.md` (rebuild the page).
+- `handsOff` and `moduleUpdate` are null on the 11 new rows and 11.18.0. 11.12.2 `sideBySide` stays false until SPB-261.
+- Step 6.4 of the recipe (rerun on this code) still to do; it should clear two old fails (11.16.0 `nanoflows/there`, 11.16.1 `design/clean`) and prove 11.17.1's own direct commit.
+- SPB-260's busy port: a test with two real local servers and stand-in process answers. The live half (two real apps on 11.13+) is still to do.
+
+Changelog fragment (add the five versions to the side-by-side sentence if their runs prove it, and hands-off as proven):
+> **What a project must do:** nothing. On 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until it is saved; the suite says so after each write and saves it.
+>
+> **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-259, SPB-260).** New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1, each by its own run. They no longer take the careful route for everything: the suite knows how each one saves, checks errors, takes access rules and takes a new microflow. Two apps can be open side by side on 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1; 11.17.1 also commits and pushes without a window. On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. Hands-off runs and Marketplace updates aren't proven on the new versions, so they stay off there. `tested-limits.md` has the table by version.
+
+Tickets to file: warn at session start or before the first read when the connection serves another app (only writes are guarded); the launch's port check reads IPv4 only (low).
