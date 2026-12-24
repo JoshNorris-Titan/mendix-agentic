@@ -1,6 +1,6 @@
 ---
 name: cloud-deploy
-description: Build a mendix-agentic app on Mendix Cloud and deploy a build to one of its environments, with Josh's saved token - build a commit that is on Mendix's server, deploy a finished build (on Production a finished backup first and a yes Josh types), check that the environment really runs it, say why when it doesn't start with the log lines, and put the previous build back when he says so. Use when Josh says "deploy", "deploy the latest to Acceptance", "build this commit", "make a package", "release to Production", "put the previous build back", "roll back", or "did the deploy finish". Not for reading logs (check-logs), the runbook before a release (release-runbook) or restoring data.
+description: Build a mendix-agentic app on Mendix Cloud and deploy a build to one of its environments, with Josh's saved token - build a commit that is on Mendix's server, deploy a finished build (on Production a finished backup first and a yes Josh types), check that the environment really runs it, say why when it doesn't start with the log lines, and put the previous build back when he says so. Use when Josh says "deploy", "deploy the latest to Acceptance", "build this commit", "make a package", "release to Production", "put the previous build back", "roll back", or "did the deploy finish". Not for reading logs (check-logs), the runbook before a release (release-runbook) or restoring data (Josh does that in the Portal).
 ---
 
 # Build and deploy
@@ -9,7 +9,7 @@ Everything goes through `portal-access`: read its *Rules for every change* first
 `node "${CLAUDE_PLUGIN_ROOT}/skills/portal-access/scripts/portal.mjs"`, run from the workspace.
 
 Only when Josh asked for it in this session. A build or deploy is never a step you add yourself after a commit or a
-finished ticket, and a hands-off run or a subagent can't do either. Restoring data isn't here.
+finished ticket, and a hands-off run or a subagent can't do either. Restoring data is Josh's, in the Portal.
 
 ## 1. Which build
 
@@ -44,7 +44,8 @@ take effect. Then the `run` command, on its own and in the background.
 
 - **Production:** it waits for the yes he types (`portal-access`, rule 4), and that one yes covers the whole deploy: backup, copy, stop, start, check. If the backup doesn't
   finish, nothing is deployed and the app keeps running. Never offer to skip it.
-- **Any other environment** runs without that, and without a backup.
+- **Any other environment** runs without that, and without a backup. If Josh, a ticket or the environment register says its data came from
+  Production, ask him first: the deploy starts its scheduled jobs, and they could reach real people. The suite can't see that by itself.
 
 `DONE` means the environment is running that build; say that and nothing more. Whether the change works is
 `cloud-dev-proof`'s or Josh's to see.
@@ -55,7 +56,7 @@ It stops at the step that failed and prints why, how the environment is now, the
 
 1. Tell Josh first whether the app is up or down, then why, in plain words with the log lines that show it.
 2. **Never put the previous build back by yourself.** Ask. Say both sides: the new build may already have changed the database, going back
-   **doesn't undo changes to the data**, and the old build may not run on it. Only restoring a backup undoes data, in the Portal.
+   **doesn't undo changes to the data**, and the old build may not run on it. Only restoring a backup undoes data, and that is Josh's, in the Portal.
 3. On his yes: plan and run the `deploy` it names. Production waits for a typed yes again and makes a backup first again.
 4. If only the copy was made ("goes live at the next restart"), tell him that: anyone who restarts the environment puts it live.
 
@@ -64,7 +65,7 @@ how things are. Look at both before anything is planned again; never repeat a st
 
 ## Not here
 
-Mendix's own pipelines (they can't be listed with a token), scaling, and Kubernetes or on-premises apps.
+Mendix's own pipelines (they can't be listed with a token), settings, start, stop and scaling by themselves (`cloud-environment`), and Kubernetes or on-premises apps.
 
 ## Checks
 

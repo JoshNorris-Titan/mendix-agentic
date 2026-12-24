@@ -3,16 +3,17 @@
 
 # Backlog
 
-_280 tickets, 23 open._
+_293 tickets, 28 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 20 |
-| in-progress | 3 |
-| done | 219 |
-| cancelled | 38 |
+| backlog | 23 |
+| in-progress | 2 |
+| blocked | 3 |
+| done | 226 |
+| cancelled | 39 |
 
 ## Now
 
@@ -20,7 +21,14 @@ _280 tickets, 23 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | in-progress | P2 | L |
-| [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
+
+## Blocked
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | blocked | P2 | M |
+| [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | blocked | P2 |  |
+| [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | blocked | P2 | M |
 
 ## Ready to pick up
 
@@ -122,7 +130,7 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 2/12 done_
+_backlog · 2/13 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -136,26 +144,35 @@ _backlog · 2/12 done_
 | [SPB-261](SPB-261-close-the-gaps-on-11-15-0-and-11-12-2-hands-off.md) | Close the gaps on 11.15.0 and 11.12.2 — hands-off runs and side by side | task | backlog | P2 | M |
 | [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | backlog | P2 | M |
 | [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | backlog | P2 | L |
-| [SPB-280](SPB-280-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | backlog | P2 | M |
-| [SPB-281](SPB-281-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | backlog | P2 | S |
+| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | backlog | P2 | M |
+| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | backlog | P2 | S |
+| [SPB-295](SPB-295-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | backlog | P2 | M |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 3/11 done_
+_backlog · 10/19 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | in-progress | P2 | M |
+| [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | done | P2 | M |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |
-| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | backlog | P2 | M |
-| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | backlog | P2 | M |
-| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | backlog | P2 | M |
-| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | backlog | P3 | M |
-| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | backlog | P3 | S |
-| [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | backlog | P3 | S |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | blocked | P2 | M |
+| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | done | P2 | M |
+| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | done | P2 | M |
+| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | done | P3 | M |
+| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | done | P3 | S |
+| [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | cancelled | P3 | S |
 | [SPB-277](SPB-277-delete-the-readable-mendix-pat-setting-once-ever.md) | Delete the readable MENDIX_PAT setting once every project is on 3.1.0 | chore | backlog | P2 | S |
 | [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
+| [SPB-280](SPB-280-find-out-why-a-command-ran-without-josh-s-yes-in.md) | Find out why a command ran without Josh's yes in the permission box | spike | done | P1 | S |
+| [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | blocked | P2 |  |
+| [SPB-286](SPB-286-reading-feedback-through-portal-mjs-hides-names.md) | Reading feedback through portal.mjs hides names and e-mail addresses | bug | done | P2 |  |
+| [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | blocked | P2 | M |
+| [SPB-288](SPB-288-adding-someone-to-a-project-by-picking-from-josh.md) | Adding someone to a project by picking from Josh's other projects | spike | backlog | P3 | S |
+| [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | backlog | P3 | S |
+| [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | backlog | P3 | S |
+| [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | backlog | P3 | S |
 
 ### No epic
 
@@ -360,6 +377,10 @@ _backlog · 3/11 done_
 | [SPB-274](SPB-274-upgrading-an-app-that-has-the-starter-ends-in-re.md) | Upgrading an app that has the starter ends in REFUSED though the suite moved | bug | backlog | P3 | S |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
+| [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | backlog | P1 |  |
+| [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | backlog | P1 |  |
+| [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | backlog | P2 |  |
+| [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | backlog | P3 |  |
 
 ## Closed
 
@@ -616,9 +637,17 @@ _backlog · 3/11 done_
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | done | P2 | M |
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | done | P2 | M |
+| [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | done | P2 | M |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |
+| [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | done | P2 | M |
+| [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | done | P2 | M |
+| [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | done | P3 | M |
+| [SPB-271](SPB-271-company-reads-and-the-catalog-without-a-mendix-a.md) | Company reads and the Catalog without a Mendix Admin | story | done | P3 | S |
+| [SPB-272](SPB-272-publish-a-new-release-of-a-marketplace-component.md) | Publish a new release of a Marketplace component | story | cancelled | P3 | S |
 | [SPB-273](SPB-273-an-open-windows-prompt-stops-the-suite-driving-s.md) | An open Windows prompt stops the suite driving Studio Pro and the reason is lost | bug | done | P1 | M |
 | [SPB-275](SPB-275-the-access-rule-helper-can-t-add-a-rule-to-a-mem.md) | The access-rule helper can't add a rule to a memory-only entity | bug | done | P3 | S |
 | [SPB-276](SPB-276-a-temporary-qa-check-goes-on-its-own-page-not-an.md) | A temporary QA check goes on its own page, not an existing one | task | done | P3 | S |
 | [SPB-279](SPB-279-a-portal-change-that-needs-josh-s-yes-waits-for.md) | A Portal change that needs Josh's yes waits for a yes he types | bug | done | P0 | M |
+| [SPB-280](SPB-280-find-out-why-a-command-ran-without-josh-s-yes-in.md) | Find out why a command ran without Josh's yes in the permission box | spike | done | P1 | S |
+| [SPB-286](SPB-286-reading-feedback-through-portal-mjs-hides-names.md) | Reading feedback through portal.mjs hides names and e-mail addresses | bug | done | P2 |  |

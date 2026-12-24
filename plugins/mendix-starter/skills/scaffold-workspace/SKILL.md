@@ -48,7 +48,7 @@ overrides:
   one is taken, so the real port is confirmed by check 3.
 
 The workspace may already exist holding only the checkout (Josh created the app there at the
-kickoff); that is expected. Refuse a workspace that holds anything else, or that sits inside
+kickoff), and `.claude\state\portal` when Claude made the Mendix project from it; that is expected. Refuse a workspace that holds anything else, or that sits inside
 another git repo: record why in the ledger and stop, because no later step can run.
 
 ## 2. The ledger and the resolved defaults
@@ -153,7 +153,7 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
 ## 6. The Mendix checkout (Josh's part of the kickoff)
 
 Before the run, Josh creates the app in Studio Pro on the recorded version, with its project
-directory `<Workspace>\<checkout>`. For an existing app he uses Download from Version Control
+directory `<Workspace>\<checkout>`. For an existing app, or one Claude made in the Portal (`new-mendix-project`, Kickoff), he uses Download from Version Control
 (main branch) into the same folder. Claude never clones a Mendix checkout.
 
 Find it: the folder holds exactly one `.mpr`. Write its file name into

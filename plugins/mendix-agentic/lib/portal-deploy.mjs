@@ -11,24 +11,26 @@
 // `t` is what lib/portal.mjs hands them: read(id, args, env), part(id, args), env() (the environment as it is now), app(),
 // step(label, f) (noted in changes.jsonl and printed), pause() between looks, log(since) (the environment's error lines; throws when the log
 // can't be read) and journal() (what changes.jsonl holds).
+import fs from "node:fs";
+import path from "node:path";
 import { bare } from "./portal-hide.mjs";
-const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const PACKAGE = /^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d+(?:\.\w+){2,5})$/i;
 export const COMMIT = /^(?:latest|[0-9a-f]{7,40})$/i;
 export const BRANCH = /^\w[\w./-]{0,120}$/;
 export const VERSION = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 export const BACKUP_NOTE = "Before a deploy";
 export const describeBuild = (v) => `Built from commit ${v.commit.slice(0, 8)}`;
-const no = (m) => { const e = new Error(m); e.refuse = true; throw e; };
+export const no = (m) => { const e = new Error(m); e.refuse = true; throw e; };
 const firstLine = (s) => String(s ?? "").split(/\r?\n/)[0].trim().slice(0, 100);
-const day = (d) => { const x = new Date(d); return Number.isNaN(+x) ? "unknown date" : x.toISOString().slice(0, 16).replace("T", " ") + " UTC"; };
+export const day = (d) => { const x = new Date(d); return Number.isNaN(+x) ? "unknown date" : x.toISOString().slice(0, 16).replace("T", " ") + " UTC"; };
 const nums = (v) => String(v ?? "").split(".").slice(0, 3).map((x) => Number.parseInt(x, 10) || 0);
 export const older = (a, b) => { const [x, y] = [nums(a), nums(b)]; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
 export const errorCode = (e) => { try { return JSON.parse(e.body).errorCode ?? null; } catch { return null; } };
-const is = (a, b) => String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
+export const is = (a, b) => String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
 
 // Looks until `look` gives something. A look that fails is tried again, except when Mendix says no.
-async function until(t, minutes, what, look) {
+export async function until(t, minutes, what, look) {
   const end = Date.now() + minutes * t.minuteMs;
   let last = null;
   for (;;) {
@@ -37,7 +39,7 @@ async function until(t, minutes, what, look) {
     await t.pause();
   }
 }
-const final = (m) => Object.assign(new Error(m), { final: true });
+export const final = (m) => Object.assign(new Error(m), { final: true });
 
 // ---- build ----
 async function findCommit(t, branch, commit) {
@@ -102,11 +104,88 @@ export async function runBuild(t, v, env, f) {
   }
 }
 
+// ---- real people's data in an environment that isn't Production, as far as changes.jsonl knows ----
+/** When it was given Production's data before that moment, or null (a restore made in the Portal isn't in changes.jsonl). */
+export const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
+export const REAL = "it can start scheduled jobs on real people's data";   // why anything that starts the app there asks
+export const realData = (t, env) => (env.isProduction !== true ? givenReal(t, env.id, new Date().toISOString()) : null);
+export const realSays = (name, f) => `${name} was given REAL PEOPLE'S DATA from Production on ${day(f.given)}, and its scheduled jobs could reach real people`;
+
 // ---- deploy ----
 // the start failures Mendix documents (deploy-api, Get Start Environment Status)
 const START_FAILED = /^(NO_PACKAGE|ALREADY_LOCKED|DB_SYNC_FAILED|INVALID_DB_STRUCTURE|MISSING_CONSTANT|INSECURE_ADMIN_PASSWORD|STARTUP_ACTION_FAILED|START_FAILED)$/;
-const unsure = (e) => !(e.status >= 400 && e.status < 500 && e.status !== 408);
+export const unsure = (e) => !(e.status >= 400 && e.status < 500 && e.status !== 408);
 const pkg = (p) => (p ? { id: p.id, version: p.modelVersion, mendix: p.runtimeVersion, created: p.createdOn } : null);
+export const notFree = async (t, what) => { if (is((await t.app())?.licenseType, "free")) no(`this is a free app: ${what}`); };
+export const plain = (s) => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").slice(0, 80) || "app";
+export const inRepository = (dir) => { for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; if (path.dirname(d) === d) return null; } };
+
+// Backup, stop and start, shared with lib/portal-environment.mjs. Each is sent once. When the answer to a stop or start is lost it may have
+// worked, so the looks that follow decide, not the lost answer (`lost`).
+export const backUp = (t, start = "backup-start", given = {}) => t.step("Back up", async () => {
+  const id = (await t.part(start, given))?.snapshot_id;
+  if (!id) throw new Error("Mendix gave no backup number");
+  try { return await until(t, 120, "The backup", async () => {
+    const s = await t.part("backup", { snapshot: id });
+    if (is(s.state, "failed")) throw final(`the backup failed${s.status_message ? `: ${bare(s.status_message)}` : ""}`);
+    return is(s.state, "completed") ? { ...s, snapshot_id: id } : undefined;
+  }); } catch (e) { throw Object.assign(e, { snapshot: id }); }   // it was started, whatever the looks say
+});
+export function appSwitch(t) {
+  const sw = { lost: null };
+  const sendOnce = async (id) => { try { return await t.part(id, {}); } catch (e) { if (!unsure(e) || (e.status === 500 && errorCode(e))) throw e; sw.lost = e.message; return null; } };
+  sw.stop = () => t.step("Stop the app", async () => {
+    await sendOnce("stop");
+    return until(t, 10, "Stopping", async () => (is((await t.part("status", {})).Status, "Stopped") ? true : undefined));
+  });
+  sw.start = () => t.step("Start the app", async () => {
+    const job = (await sendOnce("start"))?.JobId;
+    if (!job) return true;   // the look that follows decides
+    return until(t, 20, "Starting", async () => {
+      try { return is((await t.part("start-status", { job })).Status, "Started") ? true : undefined; } catch (e) {
+        const c = errorCode(e);
+        if (START_FAILED.test(c)) throw final(e.message);
+        if (/^(ALREADY_STARTED|NO_SUCH_STARTJOB)$/.test(c)) return true;
+        throw e;   // anything else says nothing about the start: look again
+      }
+    });
+  });
+  return sw;
+}
+/** The settings that take effect at the next restart: { waiting: names, or null when it couldn't be seen; custom } */
+export async function waitingSettings(t, env) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const s = await t.read("settings", {}, env.name);
+      return { waiting: [...(s.Constants ?? []), ...(s.ScheduledEvents ?? [])].filter((c) => c.Value !== c.DeployedValue).map((c) => c.Name).sort(),
+        custom: (s.CustomSettings ?? []).map((c) => c.Name).sort() };   // these have no "deployed" value to compare with
+    } catch (e) { if (e.code === "NO-TOKEN") throw e; if (e.status >= 400 && e.status < 500) break; await t.pause(); }
+  }
+  return { waiting: null, custom: [] };
+}
+export const settingsSay = (f, next = false) => [
+  ...(f.waiting === null ? [`Couldn't see whether changed settings are waiting for a restart; if there are any, they take effect ${next ? "at the next start" : "too"}`]
+    : f.waiting.length ? [`${next ? "The next start" : "The restart also"} makes these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
+  ...(f.custom.length ? [`Custom runtime settings take effect ${next ? "at the next start" : "too"} if they were changed since the last restart; Mendix doesn't show whether they were (${f.custom.join(", ")})`] : []),
+];
+// The list of environments can be behind, so the environment itself decides. Only an empty one, or one without a build that gives no
+// answer, goes by the list. `state` is running, stopped, notdeployed, or another word: then nothing should be started on it.
+export async function ownState(t, env) {
+  const listed = String(env.state).toLowerCase(); let s = null;
+  if (!["running", "stopped", "notdeployed"].includes(listed)) return { state: listed, said: env.state };
+  try { s = await t.part("status", {}); } catch (e) { if (listed !== "notdeployed" || !(e.status >= 400 && e.status < 500)) throw e; }
+  const said = s?.Status && !is(s.Status, "Empty") ? s.Status : env.state;
+  return { state: String(said).toLowerCase(), said, version: s?.ModelVersion };
+}
+/** How the environment is now, for a message: its own word, and the list's when that is another one. */
+export async function howNow(t, name) {
+  let e = null, s = null;
+  try { e = await t.env(); } catch { /* said below */ }
+  try { s = (await t.part("status", {})).Status; } catch { /* said below */ }
+  if (!e && !s) return `${name} couldn't be looked at: look before doing anything else.`;
+  if (!s) return `The list of environments says ${name} is ${e.state} now; the environment itself gave no answer.`;
+  return `${name} is ${String(s).toLowerCase()} now.${e && !is(e.state, s) ? ` The list of environments says "${e.state}".` : ""}`;
+}
 export async function prepareDeploy(t, v, env, production) {
   if (is((await t.app())?.licenseType, "free")) no("this is a free app: Mendix deploys it when it is built. Use build.");
   const all = await t.read("packages");
@@ -114,25 +193,18 @@ export async function prepareDeploy(t, v, env, production) {
   if (found.length !== 1) no(found.length ? `more than one package is called ${v.package}; name it by its ID.` : `this app has no package ${v.package} (Mendix deletes old ones). Build it first.`);
   const p = found[0];
   if (!is(p.Status, "Succeeded")) no(`package ${p.Version} isn't ready: Mendix calls it "${p.Status}".`);
-  const state = String(env.state).toLowerCase();
-  if (!["running", "stopped", "notdeployed"].includes(state)) no(`${env.name} is "${env.state}" now. Wait until it is running or stopped.`);
-  let waiting = null, custom = [];
-  for (let i = 0; i < 3 && !waiting; i++) {
-    try {
-      const s = await t.read("settings", {}, env.name);
-      waiting = [...(s.Constants ?? []), ...(s.ScheduledEvents ?? [])].filter((c) => c.Value !== c.DeployedValue).map((c) => c.Name).sort();
-      custom = (s.CustomSettings ?? []).map((c) => c.Name).sort();   // these have no "deployed" value to compare with
-    } catch (e) { if (e.code === "NO-TOKEN") throw e; if (e.status >= 400 && e.status < 500) break; await t.pause(); }
-  }
+  const { state, said, version } = await ownState(t, env);
+  if (!["running", "stopped", "notdeployed"].includes(state)) no(`${env.name} is "${said}" now. Wait until it is running or stopped.`);
+  const { waiting, custom } = await waitingSettings(t, env);
   // the dates of both builds from the one list: Mendix's two services give different ones for the same build
   const now = pkg(env.package), listed = now && all.find((x) => is(x.PackageId, now.id));
   if (listed) now.created = new Date(listed.CreationDate).toISOString();
   // The build to go back to: the one that runs. When nothing runs: the one there, unless a deploy of ours put it there and
   // didn't see it start; then the one that ran before that.
   let good = now && { id: now.id, version: now.version }, runs = state === "running" ? now : null;
-  if (state === "running") {
-    const version = (await t.part("status", {})).ModelVersion, kept = all.filter((x) => is(x.Version, version) && is(x.Status, "Succeeded"));   // a copied build only runs after a restart
-    if (now && version && !is(version, now.version)) {
+  if (state === "running" || (!now && version)) {   // without a build in the list, the environment's own version is what is known
+    const kept = all.filter((x) => is(x.Version, version) && is(x.Status, "Succeeded"));   // a copied build only runs after a restart
+    if (version && !is(version, now?.version)) {
       const one = kept.length === 1 ? kept[0] : null;
       runs = { id: one?.PackageId ?? null, version, mendix: one?.MendixVersion ?? "unknown", created: one ? new Date(one.CreationDate).toISOString() : null };
       good = { id: runs.id, version, ...(kept.length > 1 ? { several: true } : {}) };
@@ -144,7 +216,8 @@ export async function prepareDeploy(t, v, env, production) {
   if (good) good = { ...good, there: all.some((x) => is(x.PackageId, good.id)) };
   const others = (await t.environments()).filter((e) => e.id !== env.id && is(e.package?.id, p.PackageId));
   const names = (run) => others.filter((e) => is(e.state, "running") === run).map((e) => e.name).sort();
-  return { args: { package: p.PackageId }, production, state, now, runs, good,
+  const given = realData(t, env);
+  return { args: { package: p.PackageId }, given, yes: given ? REAL : null, production, state, now, runs, good,
     next: { id: p.PackageId, version: p.Version, mendix: p.MendixVersion ?? "unknown", created: new Date(p.CreationDate).toISOString(), by: p.Creator },
     others: names(true), down: names(false), waiting, custom };
 }
@@ -156,8 +229,9 @@ export function deploySays(v, f) {
   return [
     `Deploy ${f.next.version} (built ${day(f.next.created)} by ${f.next.by}, Mendix ${f.next.mendix})`,
     `${f.state === "running" ? "Running now" : "There now"}: ${cur ? `${cur.version} (Mendix ${cur.mendix})${is(cur.id, f.next.id) ? ", the same build" : ""}` : "no build"}${f.state === "running" ? "" : "; the app isn't running, and this starts it"}`,
-    ...(f.good && !is(f.good.id, f.now?.id) ? [f.state === "running" ? `${f.now.version} was copied there but isn't running yet; what runs is ${f.good.version}` : `${f.now.version} wasn't seen to start here; the last build that ran was ${f.good.version}`] : []),
+    ...(f.good && f.now && !is(f.good.id, f.now.id) ? [f.state === "running" ? `${f.now.version} was copied there but isn't running yet; what runs is ${f.good.version}` : `${f.now.version} wasn't seen to start here; the last build that ran was ${f.good.version}`] : []),
     f.others.length ? `Also running this build: ${f.others.join(", ")}` : "No other environment is running this build",
+    ...(f.given ? [`${realSays(v.env, f)}. This starts them`] : []),
     ...(f.down.length ? [`Has this build but ISN'T running: ${f.down.join(", ")}`] : []),
     ...(f.good && !f.good.there && !is(f.good.id, f.next.id) ? [`If this goes wrong, the build before it can't be put back: ${cantGoBack(f.good)}`] : []),
     ...(back ? ["This puts an older build back. It doesn't undo changes to the data; only restoring a backup does"] : []),
@@ -165,30 +239,20 @@ export function deploySays(v, f) {
     f.production ? `A backup is made first (its comment: "${BACKUP_NOTE}"). If it doesn't finish, nothing is deployed` : "No backup is made first",
     "The app is offline while it stops and starts, and people working in it are signed out",
     "Starting changes the database to fit the build",
-    ...(f.waiting === null ? ["Couldn't see whether changed settings are waiting for a restart; if there are any, they take effect too"]
-      : f.waiting.length ? [`The restart also makes these waiting settings take effect: ${f.waiting.join(", ")}`] : []),
-    ...(f.custom.length ? [`Custom runtime settings take effect too if they were changed since the last restart; Mendix doesn't show whether they were (${f.custom.join(", ")})`] : []),
+    ...settingsSay(f),
   ];
 }
 export async function runDeploy(t, v, env, f) {
-  let at = "nothing", began = null, lost = null;   // how far it got: nothing, copying, copied, stopping, starting
+  let at = "nothing", began = null;   // how far it got: nothing, copying, copied, stopping, starting
   const name = env.name, version = f.next.version, end = (ok, line, log = "") => ({ ok, line: line + log, record: line, ...(at === "nothing" ? {} : tried(ok)) });
   const tried = (ok) => ({ tried: { env: env.id, id: f.next.id, ok, good: f.good } });
-  // Sent once. When the answer is lost it may have worked, so the looks that follow decide, not the lost answer.
-  const sendOnce = async (id) => { try { return await t.part(id, {}); } catch (e) { if (!unsure(e) || (e.status === 500 && errorCode(e))) throw e; lost = e.message; return null; } };
+  const sw = appSwitch(t);
   try {
     if (f.production) {
-      await t.step("Back up", async () => {
-        const id = (await t.part("backup-start", {}))?.snapshot_id;
-        if (!id) throw new Error("Mendix gave no backup number");
-        return until(t, 120, "The backup", async () => {
-          const s = await t.part("backup", { snapshot: id });
-          if (is(s.state, "failed")) throw final(`the backup failed${s.status_message ? `: ${bare(s.status_message)}` : ""}`);
-          return is(s.state, "completed") ? s : undefined;
-        });
-      });
+      await backUp(t);
       const e = await t.env();
-      if (!is(e.package?.id, f.now?.id) || !is(e.state, f.state)) throw new Error(`${name} changed while the backup ran (it is ${e.state} on ${e.package?.modelVersion ?? "no build"}), so it wasn't deployed over`);
+      const { state } = await ownState(t, e);
+      if (!is(e.package?.id, f.now?.id) || state !== f.state) throw new Error(`${name} changed while the backup ran (it is ${state} on ${e.package?.modelVersion ?? "no build"}), so it wasn't deployed over`);
     }
     await t.step("Copy the build", async () => {
       at = "copying";
@@ -197,36 +261,18 @@ export async function runDeploy(t, v, env, f) {
       }
     }, tried(false));   // noted before it starts: a session that is cut off leaves this
     at = "copied";
-    if (f.state === "running") {
-      await t.step("Stop the app", async () => {
-        at = "stopping";
-        await sendOnce("stop");
-        return until(t, 10, "Stopping", async () => (is((await t.part("status", {})).Status, "Stopped") ? true : undefined));
-      });
-    }
-    await t.step("Start the app", async () => {
-      at = "starting"; began = Date.now();
-      const job = (await sendOnce("start"))?.JobId;
-      if (!job) return true;   // the look below decides
-      return until(t, 20, "Starting", async () => {
-        try { return is((await t.part("start-status", { job })).Status, "Started") ? true : undefined; } catch (e) {
-          const c = errorCode(e);
-          if (START_FAILED.test(c)) throw final(e.message);
-          if (/^(ALREADY_STARTED|NO_SUCH_STARTJOB)$/.test(c)) return true;
-          throw e;   // anything else says nothing about the start: look again
-        }
-      });
-    });
-    const e = await t.step("Check", () => until(t, lost ? 20 : 5, "The check", async () => {
+    if (f.state === "running") { at = "stopping"; await sw.stop(); }
+    at = "starting"; began = Date.now();
+    await sw.start();
+    const e = await t.step("Check", () => until(t, sw.lost ? 20 : 5, "The check", async () => {
       const [x, s] = [await t.env(), await t.part("status", {})];
       return is(x.state, "running") && is(x.package?.id, f.next.id) && is(s.Status, "Running") && is(s.ModelVersion, version) ? x : undefined;
     }));
     return end(true, `${name} is running ${version}${e.url ? `: ${e.url}` : ""}.${f.good && !is(f.good.id, f.next.id) ? ` The build before it was ${f.good.version}${f.good.id ? ` (package ${f.good.id})` : ""}.` : ""}`);
   } catch (e) {
-    const out = [`${e.message}.${lost ? ` An answer from Mendix was lost on the way: ${lost}.` : ""}`];
-    let now = null, log = "";
-    try { now = await t.env(); } catch { /* said below */ }
-    const seen = now ? `${name} is ${now.state} now.` : `${name} couldn't be looked at: look before doing anything else.`;
+    const out = [`${e.message}.${sw.lost ? ` An answer from Mendix was lost on the way: ${sw.lost}.` : ""}`];
+    let log = "";
+    const seen = await howNow(t, name);
     if (at === "nothing") out.push(`Nothing was deployed; ${name} was left as it was. ${seen}`);
     else if (at === "copying" && !unsure(e)) out.push(`The build wasn't copied and the app wasn't stopped. ${seen}`);
     else {
