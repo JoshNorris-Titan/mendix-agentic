@@ -42,7 +42,7 @@ import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument } from "./lib/mcp.mjs";
 import { scriptFor, persistableOf, versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
 import { errorCheckShape } from "../../../hooks/lib.mjs";
-import { cleanCounts, studioProNow } from "../../../lib/error-check.mjs";
+import { cleanCounts, some, studioProNow } from "../../../lib/error-check.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const { opts } = parseArgs(rest, ["new-rule", "no-xpath", "remove-rule"]);
@@ -235,12 +235,15 @@ return shape === "script" ? /^\s*No problems found/.test(String(checkText ?? "")
 }
 let clean = await errorCheck();
 // just after Studio Pro opens it can answer clean for a model it hasn't looked at (lib/error-check.mjs)
+let elsewhere = [];
 for (let n = 0; clean && ws; n++) {
-  const c = await cleanCounts({ root: ws, stateDir: path.join(ws, ".claude", "state"), project, studioPro: studioProNow(project, Number(port)), kind: shape, ask: (tool, a) => mcp.call(tool, a), names: [snap.module] });
-  if (c.ok && !c.again) break;
+  const c = await cleanCounts({ root: ws, stateDir: path.join(ws, ".claude", "state"), project, studioPro: studioProNow(project, Number(port)), kind: shape, ask: (tool, a) => mcp.call(tool, a), docs: [{ name: snap.module, type: null }] });
+  if (c.elsewhere?.length) elsewhere = c.elsewhere;
+  if (c.ok) break;
   if (c.again && n < 4) { clean = await errorCheck(); continue; }
-  clean = false; checkText = c.errors ? `mx check of the saved app: ${c.errors.join("; ")}` : `Studio Pro answered clean, but it can't be believed yet: ${c.why ?? "the app was changed each time it was checked"}`;
+  clean = false; checkText = c.errors ? `mx check of the saved app: ${some(c.errors)}` : `Studio Pro answered clean, but it can't be believed yet: ${c.why ?? "the app was changed each time it was checked"}`;
 }
+if (elsewhere.length) console.log(`ELSEWHERE: mx check also lists ${elsewhere.length} error(s) in other documents of the saved app: ${some(elsewhere)}`);
 console.log(clean ? "ERROR CHECK clean" : `ERROR CHECK NOT CLEAN: ${String(checkText).slice(0, 600)}`);
 const ok = res.ok && clean;
 console.log(ok ? "OK: every intended change landed, nothing else moved, and the error check is clean" : "FAILED");

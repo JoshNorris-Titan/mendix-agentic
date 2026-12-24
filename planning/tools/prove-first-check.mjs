@@ -3,8 +3,8 @@
 // Each time: opens the app, gives a microflow an undefined variable at once, and checks it, by turns with check-all.mjs
 // (odd opens) and with the connection's own check as a session makes it, its answers given to the after-tool hook (even
 // opens). A broken microflow must never read as clean or stale, nor be cleared from the hook's list; put right, it must be.
-// Opens go on past the number asked (4 more at most) until in two of them the change was sent before the checker's first
-// run (seen by its number; 11.12 has none). The workspace's state is kept from one open to the next, as a project's is. --raw instead asks Studio Pro directly until
+// In the last open it then waits until the app has been open 5 minutes and goes on: a change checked at once, by check-all and by
+// the hook. The workspace's state is kept from one open to the next, as a project's is. --raw instead asks Studio Pro directly until
 // it has been right three times, up to 3 minutes, and prints what it said when. The app is closed and put back at the end; after a killed
 // run: prove-version.mjs <version> --restore. Exit 0 all as it should be, 1 not.
 import { spawnSync } from "node:child_process";
@@ -41,16 +41,42 @@ const owes = () => { const f = path.join(state, "ledger.json"), l = fs.existsSyn
 const pending = () => Object.keys(ledger().pending).length > 0;
 const clean = (t) => /No (errors|problems) found/.test(t);
 
+// The app open 5 minutes: broken, broken again (never clean), put right (clean), then broken and put right with the check at once
+const opened = () => fs.statSync(`${s.mpr}.lock`).mtimeMs;
+async function longOpen(set, end) {
+  await wait(Math.max(0, (opened() + 305000 - Date.now()) / 1000)); console.log(`  open for ${since(opened())}`);
+  const all = () => { const at = Date.now(), c = w.check([`Microflow:${N}`]); return { ...c, said: `${since(at)}, ${short(c.out)}` }; };
+  const knows = () => { const k = Object.entries(JSON.parse(fs.readFileSync(path.join(state, "last-check.json"), "utf8"))).find(([key]) => key.endsWith(`@${Math.round(opened())}`))?.[1]; return `keeps up: ${!!k?.steady}`; };
+  for (const v of ["$NoSuchVariable * 6", "$NoSuchVariable * 7"]) { owes(); await set(v); const c = all(); fine(c.errors, `broken: ${c.said}; ${knows()}`); }
+  for (const v of ["$Number * 8", end.returnValue, "$Number * 9"]) { await set(v); const c = all(); fine(c.clean, `right: ${c.said}; ${knows()}`); }
+  for (const v of ["$NoSuchVariable * 10", "$Number * 11", "$NoSuchVariable * 12", end.returnValue]) {
+    owes(); await set(v); const at = Date.now(), text = await ask(), now = since(at), note = answered(text), wrong = /NoSuch/.test(v);
+    console.log(`  ${wrong ? "broken" : "right"}, the connection asked at once (${now}): ${short(text)}\n    hook, done at ${since(at)}: ${note.slice(0, 330) || "(nothing to say)"}`);
+    if (wrong) fine(pending(), "the hook doesn't clear it"); else if (pending()) { answered(await ask()); fine(!pending(), "the hook clears it when asked again"); } else fine(true, "the hook clears it");
+  }
+  if (s.kind !== "script") return;
+  // a write and its check in one script, as a session on 11.17 sends them
+  try {
+    const read = (await w.lisp(`(read (${MF} ${N} :depth 3))`))[0], id = read.match(/\(EndEvent \(id "(\w+)"\)/)?.[1]; if (!id) throw new Error(`no end event's id in ${read.slice(0, 300)}`);
+    for (const v of ["$NoSuchVariable * 13", end.returnValue]) {
+      owes(); const l = ledger(); fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
+      const input = { script: `(update ${MF} ${N} (set (id "${id}") :returnValue '${v}')) (check-errors :type ${MF} :document ${N})` }, text = (await s.rpc("tools/call", { name: "lisp_run_script", arguments: input })).content.map((c) => c.text).join("\n");
+      const out = hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: input, tool_response: [{ type: "text", text }] }), note = out ? JSON.parse(out).hookSpecificOutput.additionalContext : "";
+      console.log(`  one script: ${short(text)}\n    hook: ${note.slice(0, 330) || "(nothing to say)"}`); fine(pending() === /NoSuch/.test(v), "cleared only when right");
+    }
+  } catch (e) { console.log(`  a write and its check in one script: not tried (${e.message.slice(0, 300)})`); }
+}
+
 try {
-  let early = 0;
-  for (let i = 1; i <= Number(opens) || (!raw && s.kind && w.shape() !== "documents" && early < 2 && i <= Number(opens) + 4); i++) {
+  for (let i = 1; i <= Number(opens); i++) {
     s.close(); s.restore(base); const took = await s.open(), t0 = Date.now();
     console.log(`${version} open ${i} (${took} s)`);
     const u = await w.unit(MF, N), end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent");
     const put = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]);
     // on a version whose writes wait for a save: noted as a session's write is, checked before it is saved, then saved
-    const saves = fact(version, "savesWrites") === true, set = saves || raw ? put : async (value) => {
-      const at = Date.now(); await put(value); const f = path.join(state, "ledger.json"), l = ledger(); fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
+    const saves = fact(version, "savesWrites") === true, set = raw ? put : async (value) => {
+      const at = Date.now(), f = path.join(state, "ledger.json"), l = fs.existsSync(f) ? ledger() : { pending: {} }; fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...(l.writes ?? []), { at, name: N }] })); await put(value);
+      if (saves) return;
       const c = w.check([`Microflow:${N}`]); if (/NoSuch/.test(value)) fine(!c.clean, `not saved yet: ${short(c.out)}`); else console.log(`  not saved yet: ${short(c.out)}`);
       // as a session would: 11.12.2 has as a rule saved it by itself, and then Save All is greyed out
       await wait(3); console.log(`  ${short(s.ps(path.join(SUITE, "skills/autonomous/scripts/save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", state]).out)}`); await s.toDisk(at);
@@ -67,7 +93,7 @@ try {
       continue;
     }
     owes(); await set("$NoSuchVariable * 2"); const t = Date.now(), kind = w.shape();
-    if (kind !== "documents") { const n = await runNumber(kind, async (name, args) => (await s.rpc("tools/call", { name, arguments: args })).content.map((c) => c.text).join("\n")); if (!n) early++; console.log(`  the change was sent ${since(t0)} after the open, ${n ? `the checker's last run being ${n}` : "before the checker's first run"}`); }
+    if (kind !== "documents") { const n = await runNumber(kind, async (name, args) => (await s.rpc("tools/call", { name, arguments: args })).content.map((c) => c.text).join("\n")); console.log(`  the change was sent ${since(t0)} after the open, ${n ? `the checker's last run being ${n}` : "before the checker's first run"}`); }
     if (i % 2) {
       const r = w.check([`Microflow:${N}`]); console.log(`  check-all, ${since(t)} after the change: ${short(r.out)}`);
       fine(r.errors, "check-all reports the error: not clean, not stale");
@@ -89,9 +115,9 @@ try {
     owes(); await set(end.returnValue); await wait(5);
     const r = w.check([`Microflow:${N}`]); fine(r.clean, `put right, check-all: ${short(r.out)}`);
     answered(await ask()); fine(!pending(), "and the hook clears it at the first ask, mx check or the checker itself having covered it");
-    // two more changes, each checked: by then the checker is seen to keep up (its number two on), and nothing waits any more
+    // two more changes, each checked at once
     for (let n = 1; n <= 2; n++) { await set(n === 1 ? "$Number * 4" : end.returnValue); const at = Date.now(), c = w.check([`Microflow:${N}`]); fine(c.clean, `change ${n + 2}: ${since(at)}, ${short(c.out)}`); }
-    owes(); await set("$NoSuchVariable * 5"); await wait(3); const last = w.check([`Microflow:${N}`]); fine(last.errors, `broken again: ${short(last.out)}`); await set(end.returnValue);
+    owes(); await set("$NoSuchVariable * 5"); const last = w.check([`Microflow:${N}`]); fine(last.errors, `broken again: ${short(last.out)}`); await set(end.returnValue);
     // how mx check names an error in a module's domain model (errorsIn has to find it by the module's name)
     if (i === 1 && saves) {
       const dm = await w.dm("MyFirstModule"), a = dm.entities.flatMap((e) => e.attributes)[0], name = (value) => s.model.ops(dm.$ID, [{ type: "setProperty", unitId: dm.$ID, targetId: a.$ID, propertyName: "name", value }]);
@@ -99,8 +125,9 @@ try {
       const out = path.join(s.ws, "dm.json"); fs.rmSync(out, { force: true }); spawnSync(`C:/Program Files/Mendix/${version}/modeler/mx.exe`, ["check", "-j", out, s.mpr], { windowsHide: true });
       const json = JSON.parse(fs.readFileSync(out, "utf8").replace(/^\uFEFF/, "")); await name(a.name); await wait(5);
       console.log(`  a domain model's errors in mx check: ${JSON.stringify(json.errors.map((e) => [e.code, e.message.slice(0, 60), ...e.locations.map((l) => [l["module-name"], l["document-name"], l["element-name"]].join(" | "))]).slice(0, 8))}`);
-      fine(errorsIn(mxErrors(json), ["MyFirstModule"]).length > 0, "found by the module's name");
+      fine(errorsIn(mxErrors(json), [{ name: "MyFirstModule", type: "DomainModels$DomainModel" }]).here.length > 0, "found by the module's name");
     }
+    if (i === Number(opens)) await longOpen(set, end);
   }
 } catch (e) { bad++; console.error(`the run stopped: ${e.stack}`); }
 try { s.close(); console.log(s.restore(base)); s.portBack(); fs.rmSync(left); } catch (e) { bad++; console.error(`NOT PUT BACK: ${e.message}`); }

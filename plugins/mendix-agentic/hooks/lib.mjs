@@ -10,6 +10,7 @@ import { readSettings, SETTINGS_FILE } from "../lib/settings.mjs";
 import { readScript, checkCommands, pageWrites, WHOLE_APP } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
+import { readShared, writeShared } from "../lib/shared-file.mjs";
 import { handlerKind } from "../lib/handlers.mjs";
 export { handlerWrites } from "../lib/handlers.mjs";
 
@@ -86,7 +87,7 @@ const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null };
 
 export function loadLedger(dir) {
   try {
-    return { ...EMPTY_LEDGER, ...JSON.parse(fs.readFileSync(path.join(stateDir(dir), "ledger.json"), "utf8")) };
+    return { ...EMPTY_LEDGER, ...JSON.parse(readShared(path.join(stateDir(dir), "ledger.json"))) };
   } catch {
     return structuredClone(EMPTY_LEDGER);
   }
@@ -161,9 +162,7 @@ export function connectionPort(dir, home = process.env.CLAUDE_CONFIG_DIR || proc
 export function saveLedger(dir, ledger) {
   // Keep the write log bounded; it only feeds "writes since your last save".
   ledger.writes = ledger.writes.slice(-500);
-  const file = path.join(stateDir(dir), "ledger.json");
-  fs.writeFileSync(file + ".tmp", JSON.stringify(ledger, null, 2));
-  fs.renameSync(file + ".tmp", file);
+  writeShared(path.join(stateDir(dir), "ledger.json"), JSON.stringify(ledger, null, 2));
 }
 
 export const docKey = (name) => String(name || "").trim().toLowerCase();

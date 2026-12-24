@@ -243,14 +243,14 @@ test("after-tool: a repeated Check ID after a write is flagged as a stale checke
   try {
     const doc = write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" }] });
     run("before-write.mjs", doc, w.env);
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /old/);
     // Same ID with no write in between: a plain re-check, not stale.
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /old/);
     run("before-write.mjs", doc, w.env);
-    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /checker is probably stale/);
+    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /repeated check ID 7 .*may be old/);
     // A fresh ID after a write is fine.
     run("before-write.mjs", doc, w.env);
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /old/);
   } finally { w.done(); }
 });
 

@@ -41,12 +41,13 @@ function workspace(version, port = 7790) {
   fs.mkdirSync(state, { recursive: true }); fs.mkdirSync(path.join(ws, "app")); fs.writeFileSync(mpr, ""); fs.utimesSync(mpr, new Date(1e12), new Date(1e12));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: port, studioProVersion: version }));
   fs.writeFileSync(path.join(ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: `http://localhost:${port}/mcp` } } }));
-  fs.writeFileSync(path.join(ws, "check"), `const fs = require("fs"); fs.appendFileSync(${JSON.stringify(path.join(ws, "mx-runs"))}, "x"); fs.writeFileSync(process.argv[3], "\\uFEFF" + fs.readFileSync(${JSON.stringify(path.join(ws, "mx-errors.json"))}, "utf8"));`);
+  fs.writeFileSync(path.join(ws, "check"), `const fs = require("fs"); fs.appendFileSync(${JSON.stringify(path.join(ws, "mx-runs"))}, "x"); fs.writeFileSync(process.argv[3], "\\uFEFF" + fs.readFileSync(${JSON.stringify(path.join(ws, "mx-errors.json"))}, "utf8")); const n = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(ws, "mx-errors.json"))}, "utf8")).errors.length; console.log("The app contains: " + n + " errors."); process.exitCode = Number(process.env.MX_EXIT ?? (n ? 1 : 0));`);
   const w = { ws, state, mpr, env: { ...process.env, CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: ws, MENDIX_MX: process.execPath }, opens: 0,
     mx: (...errors) => fs.writeFileSync(path.join(ws, "mx-errors.json"), JSON.stringify({ errors })),
     runs: () => { try { return fs.readFileSync(path.join(ws, "mx-runs"), "utf8").length; } catch { return 0; } },
     // as Studio Pro does when it opens the app: the lock is written, naming it
-    open() { fs.writeFileSync(lock, JSON.stringify({ SessionId: "x", ProcessId: process.pid })); const t = new Date(Date.now() - 1e6 + ++w.opens * 1000); fs.utimesSync(lock, t, t); },
+    open() { fs.writeFileSync(lock, JSON.stringify({ SessionId: "x", ProcessId: process.pid })); const t = new Date(Date.now() - 60000 + ++w.opens * 1000); fs.utimesSync(lock, t, t); },
+    openedAgo(ms) { const t = new Date(Date.now() - ms); fs.utimesSync(lock, t, t); },
     pending: () => Object.values(JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8")).pending).map((p) => p.name),
     // a write a session makes, and Studio Pro saving it
     async wrote(...names) { await hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: (names.length ? names : ["ACT_Save"]).map((documentName) => ({ documentType: MF, moduleName: "Main", documentName })) } }, w); const t = new Date(); fs.utimesSync(mpr, t, t); },
@@ -60,6 +61,7 @@ const answered = (v, text, w, name = N) => hook("after-tool.mjs", { hook_event_n
   : { tool_name: "mcp__mendix__ped_check_errors", tool_input: v.startsWith("11.12") ? { documents: [{ documentType: MF, documentName: name }] } : { filters: { documentNamePrefix: name } } }), tool_response: [{ type: "text", text }] }, w);
 async function checkAll(w, docs = [N]) { const r = await run([CHECK_ALL, "--docs", docs.map((d) => `Microflow:${d}`).join(","), "--wait", "0"], w); let s; try { s = JSON.parse(r.out.trim().split("\n").pop()).results.map((x) => x.status).join(); } catch {} return { ...r, status: s }; }
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 test("which Studio Pro: the lock's process and time; unknown with no lock or a dead process; another port than the project's is its own", () => {
   const w = workspace("11.15.0"), project = { mprPath: w.mpr, mcpPort: 7790 };
   try {
@@ -88,11 +90,15 @@ test("the checker's number comes only from a list of problems: an error, a refus
   assert.equal(await n("documents", warnings("11.15.0", 7)), null);
 });
 
-test("mx check's errors by document: a name, a module's own, a prefix, the whole app", () => {
-  const e = mxErrors({ errors: [mxError(), mxError("Security"), mxError("Settings", "-"), { code: "CE1", message: "no place" }] }), count = (names, wide) => errorsIn(e, names, wide).length;
-  assert.equal(count(["main.act_save"]), 1); assert.equal(count(["Main.ACT"]), 0); assert.equal(count(["Main.ACT"], true), 1); assert.equal(count(["Main"]), 1); assert.equal(count(["Main"], true), 2);
-  assert.equal(count(["Main.Other", "Mai"]), 0); assert.equal(count(["(whole app)"]), 4); assert.equal(count(["Main.(new Microflows$Microflow)"]), 4);
+test("mx check's errors by document: exact name and type, a module's own, everything in it, the whole app; one without a known place can't be told", () => {
+  const e = mxErrors({ errors: [mxError(), mxError("Security"), mxError("Domain model"), mxError("Settings", "-"), mxError("Page 'ACT_Save_Popup'")] });
+  const count = (name, type, everything) => { const f = errorsIn(e, [{ name, type }], everything); return [f.here.length, f.unplaced.length, f.elsewhere.length].join(); };
+  assert.equal(count("main.act_save", MF), "1,0,4"); assert.equal(count("Main.ACT_Save", "Pages$Page"), "0,0,5", "another type's"); assert.equal(count("Main.ACT_Save", null, true), "1,0,4", "never by the start of a name");
+  assert.equal(count("Main", "DomainModels$DomainModel", true), "1,0,4"); assert.equal(count("Main", "Projects$Module"), "2,0,3"); assert.equal(count("Main", null, true), "4,0,1"); assert.equal(count("Mai", null, true), "0,0,5"); assert.equal(count("(whole app)"), "5,0,0");
   assert.match(e[0].text, /^\[CE0109\] Undefined variable 'X'\. \(Main, Microflow 'ACT_Save', End event\)$/);
+  const odd = [{ code: "CE1", message: "no place" }, { code: "CE1", message: "m", locations: [] }, { code: "CE1", message: "m", locations: [{ moduleName: "Main", documentName: "Microflow 'ACT_Save'" }] }, mxError("Microflow ACT_Save"), mxError("Microflow 'ACT_Save' (nested)")];
+  for (const o of odd) { const f = errorsIn(mxErrors({ errors: [o] }), [{ name: N, type: MF }]); assert.equal(f.unplaced.length, 1, JSON.stringify(o)); }
+  assert.equal(errorsIn(mxErrors({ errors: [mxError("Microflow ACT_Save", "Other")] }), [{ name: N, type: MF }]).elsewhere.length, 1, "in another module it isn't this one's, whatever its form");
 });
 
 for (const v of ["11.15.0", SCRIPT]) {
@@ -100,16 +106,17 @@ for (const v of ["11.15.0", SCRIPT]) {
     const sp = await studioPro(v), w = workspace(v, sp.port);
     try {
       // its checker has run (check 2), before the change; whatever it answers, the error is on disk. A refused look at the number changes nothing
-      await w.wrote(); w.mx(mxError()); let r = await checkAll(w); assert.equal(r.status, "ERRORS", r.out); assert.match(r.out, /mx check of the saved app\)[\s\S]*Undefined variable 'X'/); assert.equal(w.runs(), 1);
+      await w.wrote(); w.mx(mxError()); let r = await checkAll(w); assert.equal(r.status, "ERRORS", r.out); assert.match(r.out, /mx check of the saved app:[\s\S]*Undefined variable 'X'/); assert.equal(w.runs(), 1);
       sp.every = ""; r = await checkAll(w); assert.equal(r.status, "ERRORS", "still, and mx check isn't run again"); assert.equal(w.runs(), 1); sp.every = warnings(v, 2);
-      w.open(); w.mx(mxError("Microflow 'SUB_Else'")); sp.asked = 0; r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out); assert.equal(sp.asked, 2, "asked again"); assert.match(r.out, /asked again/);
+      w.open(); w.mx(mxError("Microflow 'SUB_Else'")); sp.asked = 0; r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out); assert.equal(sp.asked, 2, "asked again"); assert.match(r.out, /asked again/); assert.match(r.out, /ELSEWHERE .*1 error\(s\) in other documents.*SUB_Else/);
       r = await checkAll(w); assert.equal(r.status, "CLEAN"); assert.equal(sp.asked, 3, "nothing changed: asked once"); assert.equal(w.runs(), 2);
       // a change, and the number as it was: mx check again. The number moved: Studio Pro keeps up, asked again once
       await w.wrote(); w.mx(mxError()); r = await checkAll(w); assert.equal(r.status, "ERRORS", r.out); assert.equal(w.runs(), 3);
-      // one on can still be a change's from before; two on can't
-      await w.wrote(); sp.every = warnings(v, 3); r = await checkAll(w); assert.equal(r.status, "ERRORS", r.out); assert.equal(w.runs(), 4);
-      await w.wrote(); sp.every = warnings(v, 4); sp.asked = 0; r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out); assert.equal(sp.asked, 2); assert.equal(w.runs(), 4);
-      await w.wrote(); sp.asked = 0; assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(sp.asked, 1, "from then on asked once"); assert.equal(w.runs(), 4);
+      // that starts the count over: two on from the next one. One on can still be a change's from before
+      w.mx(); for (const [n, runs] of [[3, 4], [4, 5], [5, 5]]) { await w.wrote(); sp.every = warnings(v, n); sp.asked = 0; r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out); assert.ok(sp.asked >= 2); assert.equal(w.runs(), runs, `number ${n}`); }
+      await w.wrote(); await wait(3100); sp.asked = 0; assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(sp.asked, 1, "from then on asked once"); assert.equal(w.runs(), 5);
+      // right after a change Studio Pro can still answer for the model before it
+      const at = Date.now(); await w.wrote(); sp.doc = () => Date.now() - at > 1800 ? broken(v, 5) : CLEAN(v); r = await checkAll(w); assert.equal(r.status, "ERRORS", r.out); assert.equal(w.runs(), 5);
     } finally { sp.close(); w.done(); }
   });
 
@@ -122,15 +129,18 @@ for (const v of ["11.15.0", SCRIPT]) {
     } finally { sp.close(); w.done(); }
   });
 
-  test(`numbers ${v}: two broken documents aren't stale, a repeat after a change is, by check-all or the hook; another Studio Pro's never counts`, async () => {
+  test(`numbers ${v}: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts`, async () => {
     const sp = await studioPro(v), w = workspace(v, sp.port); let id = 1; sp.doc = () => broken(v, id);
-    const later = () => new Promise((r) => setTimeout(r, 20));
     try {
       let r = await checkAll(w, [N, "Main.ACT_Two"]); assert.equal(r.status, "ERRORS,ERRORS", r.out); assert.equal((await checkAll(w)).status, "ERRORS", "again, nothing changed");
-      await later(); await w.wrote(); assert.equal((await checkAll(w)).status, "STALE"); assert.match(await answered(v, broken(v, 1), w), /probably stale/, "check-all's number, seen by the hook");
-      id = 2; assert.doesNotMatch(await answered(v, broken(v, 2), w), /stale/); assert.equal((await checkAll(w)).status, "ERRORS"); await later(); await w.wrote(); assert.equal((await checkAll(w)).status, "STALE", "the hook's number, seen by check-all");
+      const t = new Date(); fs.utimesSync(w.mpr, t, t); assert.equal((await checkAll(w)).status, "ERRORS", "the disk alone changed: an earlier write, saved late");
+      await wait(20); await w.wrote(); r = await checkAll(w, [N, "Main.ACT_Two"]); assert.equal(r.status, "STALE,STALE"); assert.match(r.out, /possibly old:\s+- \[error\] Undefined variable 'X'/); assert.equal((await checkAll(w)).status, "ERRORS", "once for a write: it can have changed nothing");
+      await wait(20); await w.wrote(); assert.match(await answered(v, broken(v, 1), w), /repeated check ID 1 .*may be old/, "check-all's number, seen by the hook"); assert.doesNotMatch(await answered(v, broken(v, 1), w), /old/);
+      id = 2; assert.doesNotMatch(await answered(v, broken(v, 2), w), /old/); await wait(20); await w.wrote(); assert.equal((await checkAll(w)).status, "STALE", "the hook's number, seen by check-all");
+      const f = path.join(w.state, "ledger.json"), l = JSON.parse(fs.readFileSync(f, "utf8")); fs.appendFileSync(path.join(w.state, "refused.log"), "no-1\n");
+      fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N, toolUseId: "no-1" }, { at: Date.now(), name: N, failed: true }] })); assert.equal((await checkAll(w)).status, "ERRORS", "refused by a hook, or by Studio Pro");
       for (let i = 0; i < 2; i++) { w.open(); await w.wrote(); assert.equal((await checkAll(w)).status, "ERRORS", "opened again"); }
-      w.open(); assert.doesNotMatch(await answered(v, broken(v, 2), w), /stale/);
+      w.open(); assert.doesNotMatch(await answered(v, broken(v, 2), w), /old/);
     } finally { sp.close(); w.done(); }
   });
 
@@ -141,27 +151,52 @@ for (const v of ["11.15.0", SCRIPT]) {
       await w.wrote("ACT_Save", "ACT_Two"); w.mx(mxError());
       assert.match(await answered(v, CLEAN(v), w), /mx check\) finds errors in the saved app.*Main\.ACT_Save: \[CE0109\]/); assert.deepEqual(w.pending(), [N, "Main.ACT_Two"]);
       assert.equal((await answered(v, CLEAN(v), w, "Main.ACT_Two")), `Still unchecked${v === SCRIPT ? "" : " after this error check"}: ${N}.`, "another document's error holds nothing back"); assert.equal(w.runs(), 1);
-      await w.wrote(); w.mx(); assert.match(await answered(v, CLEAN(v), w), /this one clears nothing.*run the same error check again/); assert.deepEqual(w.pending(), [N]);
+      await w.wrote(); w.mx(); assert.match(await answered(v, CLEAN(v), w), /so it clears nothing.*run the same error check again/); assert.deepEqual(w.pending(), [N]);
       assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(w.runs(), 2);
       await w.wrote(); sp.every = warnings(v, 4); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.equal(await answered(v, CLEAN(v), w), ""); assert.equal(w.runs(), 2, "the number moved");
-      await w.wrote(); assert.equal(await answered(v, CLEAN(v), w), "", "keeps up: asked once"); assert.deepEqual(w.pending(), []);
+      // keeps up: the hook asks again itself, late enough, and once is enough
+      await w.wrote(); sp.asked = 0; assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(sp.asked, 1); assert.equal(w.runs(), 2);
+      await w.wrote(); sp.doc = () => broken(v, 6); assert.match(await answered(v, CLEAN(v), w), /^Asked again 3 s later.*Undefined variable 'X'/s); assert.deepEqual(w.pending(), [N]);
+      await w.wrote(); sp.close(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/, "it couldn't be asked again"); assert.deepEqual(w.pending(), [N]);
     } finally { sp.close(); w.done(); }
   });
 }
 
-test("11.12.6: no numbers, so every change in the first 5 minutes gets an mx check, later ones only when none has", async () => {
-  const v = "11.12.6", sp = await studioPro(v), w = workspace(v, sp.port), opened = (ago) => { const t = new Date(Date.now() - ago); fs.utimesSync(`${w.mpr}.lock`, t, t); };
+for (const v of ["11.12.6", "11.15.0"]) test(`${v}, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over`, async () => {
+  const sp = await studioPro(v), w = workspace(v, sp.port); sp.every = CLEAN(v);
   try {
-    opened(60000); await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.match(await answered(v, CLEAN(v), w), /mx check\) finds errors/);
+    await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.match(await answered(v, CLEAN(v), w), /mx check\) finds errors/);
     await w.wrote(); w.mx(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(w.runs(), 2);
-    opened(6 * 60000); await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS", "opened long ago, never compared yet"); assert.equal(w.runs(), 3);
-    await w.wrote(); assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(w.runs(), 3);
+    await w.wrote(); assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(w.runs(), 3, "in the first 5 minutes one that agrees isn't enough");
+    // 6 minutes on: caught out, still broken after the next change, and only then one that agrees
+    w.openedAgo(6 * 60000); await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS");
+    await w.wrote(); let r = await checkAll(w); assert.equal(r.status, "ERRORS", r.out); assert.equal(w.runs(), 5); assert.match(await answered(v, CLEAN(v), w), /mx check\) finds errors/); assert.deepEqual(w.pending(), [N]);
+    await w.wrote(); w.mx(); assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(w.runs(), 6); await w.wrote(); assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(w.runs(), 6, "keeps up");
+  } finally { sp.close(); w.done(); }
+});
+test("a document with an error in the last mx check is compared again, though another one's agreed", async () => {
+  const v = "11.12.6", sp = await studioPro(v), w = workspace(v, sp.port); w.openedAgo(6 * 60000);
+  try {
+    await w.wrote("ACT_Save", "ACT_Two"); w.mx(mxError()); let r = await checkAll(w, ["Main.ACT_Two"]); assert.equal(r.status, "CLEAN", r.out); assert.match(r.out, /ELSEWHERE/);
+    await w.wrote(); assert.equal((await checkAll(w)).status, "ERRORS"); assert.equal(w.runs(), 2);
+  } finally { sp.close(); w.done(); }
+});
+test("what an mx check is worth: not after a unit file was deleted or the .mpr moved, not with a failing exit and no errors, not when an error has no place; more than five errors are counted", async () => {
+  const v = "11.15.0", sp = await studioPro(v), w = workspace(v, sp.port), unit = path.join(path.dirname(w.mpr), "mprcontents", "0a", "1.mxunit");
+  try {
+    fs.mkdirSync(path.dirname(unit), { recursive: true }); for (const f of [unit, `${unit}2`]) { fs.writeFileSync(f, "x"); fs.utimesSync(f, new Date(1e12), new Date(1e12)); }
+    await w.wrote(); assert.equal((await checkAll(w)).status, "CLEAN"); fs.rmSync(unit); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS", "deleted"); assert.equal(w.runs(), 2);
+    w.mx(); const t = new Date(); fs.utimesSync(w.mpr, t, t); assert.equal((await checkAll(w)).status, "CLEAN", ".mpr"); assert.equal(w.runs(), 3);
+    w.env.MX_EXIT = "3"; await w.wrote(); let r = await checkAll(w); assert.equal(r.status, "UNKNOWN"); assert.match(r.out, /exit 3.*park the document/); delete w.env.MX_EXIT;
+    w.mx({ code: "CE1", message: "no place" }); await w.wrote(); r = await checkAll(w); assert.equal(r.status, "UNKNOWN"); assert.match(r.out, /without a place.*\[CE1\] no place/); assert.match(await answered(v, CLEAN(v), w), /without a place/); assert.deepEqual(w.pending(), [N]);
+    w.mx(...[1, 2, 3, 4, 5, 6, 7].map((i) => ({ ...mxError(), message: `Problem ${i}` }))); await w.wrote(); r = await checkAll(w); assert.match(r.out, /Problem 5[\s\S]*and 2 more/); assert.match(await answered(v, CLEAN(v), w), /Problem 5[^;]*; and 2 more/);
+    // a file time ahead of the clock holds nothing up
+    w.mx(); const ahead = new Date(Date.now() + 36e5); fs.utimesSync(`${unit}2`, ahead, ahead); await w.wrote(); assert.equal((await checkAll(w)).status, "CLEAN");
   } finally { sp.close(); w.done(); }
 });
 test("11.12.2: a write can wait for a save, so it says to save first; never cleared by asking again", async () => {
   const v = "11.12.2", sp = await studioPro(v), w = workspace(v, sp.port);
   try {
-    const t = new Date(Date.now() - 60000); fs.utimesSync(`${w.mpr}.lock`, t, t); // opened a minute ago
     await w.wrote(); for (let n = 0; n < 2; n++) { assert.match(await answered(v, CLEAN(v), w), /Save first \(skills\/autonomous\/scripts\/save-app\.ps1/); assert.deepEqual(w.pending(), [N]); }
     let r = await checkAll(w); assert.equal(r.status, "UNKNOWN"); assert.match(r.out, /NOT CHECKED YET.*Save first/); assert.equal(w.runs(), 0);
     fs.writeFileSync(path.join(w.state, "save-attempt.json"), JSON.stringify({ saved: true, at: Date.now() })); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.equal(w.runs(), 1);
@@ -170,6 +205,20 @@ test("11.12.2: a write can wait for a save, so it says to save first; never clea
     greyed(Date.now()); await new Promise((r) => setTimeout(r, 20)); await w.wrote(); w.mx(); assert.equal((await checkAll(w)).status, "UNKNOWN");
     greyed(Date.now()); r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out);
   } finally { sp.close(); w.done(); }
+});
+test("a version with no row of its own: a greyed-out Save All after the last write will do there too", async () => {
+  const sp = await studioPro("11.12.6"), w = workspace("11.12.7", sp.port);
+  try {
+    await w.wrote(); let r = await checkAll(w); assert.match(r.out, /Save first/); fs.writeFileSync(path.join(w.state, "save-attempt.json"), JSON.stringify({ saved: false, nothingToSave: true, at: Date.now() }));
+    r = await checkAll(w); assert.equal(r.status, "CLEAN", r.out); assert.equal(w.runs(), 1);
+  } finally { sp.close(); w.done(); }
+});
+test("the ledger written by many hooks at once: none fails", async () => {
+  const w = workspace("11.15.0"), lib = new URL("../hooks/lib.mjs", import.meta.url).href;
+  try {
+    const all = await Promise.all([1, 2, 3, 4].map(() => run(["--input-type=module", "-e", `const { loadLedger, saveLedger } = await import(${JSON.stringify(lib)}); for (let i = 0; i < 100; i++) { const l = loadLedger(${JSON.stringify(w.ws)}); if (i && !l.pending.kept) throw new Error("read as empty"); l.pending.kept = 1; saveLedger(${JSON.stringify(w.ws)}, l); }`], w)));
+    for (const r of all) assert.equal(r.code, 0, r.err); assert.deepEqual(fs.readdirSync(w.state).filter((f) => /tmp/.test(f)), []);
+  } finally { w.done(); }
 });
 test("a connection on another port than the project's, or no lock: nothing is cleared, and why is said", async () => {
   const v = "11.15.0", w = workspace(v);

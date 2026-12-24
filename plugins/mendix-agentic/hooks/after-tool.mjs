@@ -18,32 +18,50 @@ const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
-const { studioProNow, believed, known, sawNumber, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
+const { studioProNow, believed, known, sawNumber, tooSoon, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
 const { connectionPort } = await import("./lib.mjs");
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
-const studioPro = studioProNow(project, port), held = [];
+const studioPro = studioProNow(project, port), held = [], asked = [], pause = (ms) => new Promise((r) => setTimeout(r, ms));
+let rpc = null, unasked = false; // unasked: it came too soon after a write, and couldn't be asked again
+const judge = (p) => (project ? believed(state, studioPro, project, [p]) : { ok: true });
 function believe(p) {
-  const b = project ? believed(state, studioPro, project, [p.name]) : { ok: true };
-  if (!b.ok) held.push(p.name);
-  return !!b.ok;
+  const ok = !unasked && !!judge(p).ok;
+  if (!ok) held.push(p);
+  return ok;
+}
+// A clean answer from so soon after a write that it can be from before it: waits, and asks the same check again here.
+async function inTime(text, name, args) {
+  const ledger = loadLedger(dir), left = project && Object.keys({ ...ledger.pending, ...ledger.parked }).length ? tooSoon(state, studioPro, project) : 0;
+  if (!left) return text;
+  await pause(left);
+  try {
+    const { connect, resultText } = await import("../lib/mcp-rpc.mjs");
+    rpc ??= (await connect(port, { timeoutMs: 10000, client: "mendix-agentic-hook" })).rpc;
+    const now = resultText(await rpc("tools/call", { name, arguments: args }));
+    if (!/No (errors|problems) found/.test(now)) asked.push(`Asked again ${Math.ceil(left / 1000)} s later, once its checker had seen the last write, Studio Pro answers: ${now.slice(0, 1500)}`);
+    return now;
+  } catch { unasked = true; return text; }
 }
 // Finds out about the held ones (mx check, in a process of its own) and says what to do. This hook has 30 s in all.
 async function heldNote(kind) {
   if (!held.length) return null;
-  const look = () => held.map((n) => ({ n, b: believed(state, studioPro, project, [n]) }));
-  if (!studioPro.startsWith("unknown") && look().some(({ b }) => !b.errors)) {
-    const was = known(state, studioPro).mx?.from;
+  const look = () => held.map((p) => ({ n: p.name, b: judge(p) }));
+  if (!studioPro.startsWith("unknown") && look().some(({ b }) => !b.errors && !b.ok)) {
+    const was = known(state, studioPro);
     findOutInBackground(dir, port, kind);
-    for (const end = Date.now() + 20000; Date.now() < end;) { await new Promise((r) => setTimeout(r, 500)); const k = known(state, studioPro); if (k.steady || k.mx && k.mx.from !== was) break; }
+    for (const end = Date.now() + 20000; Date.now() < end;) { await pause(500); const k = known(state, studioPro); if ((k.steady && !was.steady) || (k.mx && k.mx.from !== was.mx?.from)) break; }
   }
   const now = look(), bad = now.filter(({ b }) => b.errors), rest = now.filter(({ b }) => !b.errors && !b.ok).map(({ b }) => b), says = [];
-  if (bad.length) says.push(`Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for ${bad.map(({ n }) => n).join(", ")}: ${[...new Set(bad.flatMap(({ b }) => b.errors.map((e) => e.text)))].slice(0, 5).join("; ")}. Fix them, then check again.`);
-  if (now.some(({ b }) => b.ok)) says.push("Studio Pro was opened not long ago, and its first clean answers can be from before its checker looked at the last change, so this one clears nothing. Studio Pro has been checked now: run the same error check again, and that answer counts.");
+  if (bad.length) says.push(`Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for ${bad.map(({ n }) => n).join(", ")}: ${some([...new Set(bad.flatMap(({ b }) => b.errors))])}. Fix them, then check again.`);
+  if (now.some(({ b }) => b.ok)) says.push("This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Studio Pro has had the time now: run the same error check again, and that answer counts.");
   const why = rest.find((b) => b.why) ?? (studioPro.startsWith("unknown") ? {} : null);
-  if (rest.length) says.push(why ? `This clean answer can't be believed yet, so it clears nothing: ${whyNot({ studioPro, project }, why)}. If that can't be put right, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "<why>") and tell Josh.`
+  if (rest.length) says.push(why ? `This clean answer can't be believed yet, so it clears nothing: ${whyNot({ studioPro, project }, why)}.`
     : "This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Its command-line check (mx check) is still running on the saved app: run the same error check again in half a minute.");
+  const elsewhere = [...new Set(now.flatMap(({ b }) => b.elsewhere ?? []))];
+  if (elsewhere.length) says.push(`mx check also lists errors elsewhere in the app: ${some(elsewhere, 3)}.`);
   return says.join(" ");
 }
+const STALE = (id) => `This error check repeated check ID ${id} although the model was written since it was last seen: Studio Pro's checker may not have looked again, so these errors may be old. Check once more; what it lists then counts, unless a re-read shows the document no longer has it: then park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, check ID ${id}") and carry on.`;
 
 // Studio Pro 11.17: one script, many commands, one answer per command (lib/lisp.mjs). A clean check-errors clears what
 // it covered, unless a write later in the same script touched it; a create the script named by a binding gets its real
@@ -54,6 +72,11 @@ if (tool === "lisp_run_script") {
   const script = readScript(event.tool_input && event.tool_input.script);
   if (eventName === "PostToolUse" && script.ok) {
     const answers = results(event.tool_response);
+    for (const [i, { check: c }] of script.forms.entries()) if (c && !c.page && !c.severities && isClean(answers[i])) {
+      const text = await inTime(answers[i], "lisp_run_script", { script: `(check-errors${c.type ? ` :type ${c.type}` : ""}${c.document ? ` :document ${c.document}` : ""})` });
+      if (text !== answers[i]) answers[i] = results(text)[0];
+    }
+    scriptNotes.push(...asked);
     const ledger = loadLedger(dir);
     const created = createdNames(event.tool_response);
     // a create named by a binding: its stand-in entry takes Studio Pro's name (in order, per module). Only this call's
@@ -120,9 +143,7 @@ if (tool === "lisp_run_script") {
         // a stale checker: the same check id again although the model was written since the last check
         const id = checkId(answer);
         if (id != null) {
-          if (sawNumber(state, studioPro, id, project)) {
-            scriptNotes.push(`This check-errors repeated check ${id} although the model was written since the last one: the checker is probably stale and these problems may be old. Re-read the document and check once more; if the id repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, check ${id}") and carry on.`);
-          }
+          if (sawNumber(state, studioPro, id)) scriptNotes.push(STALE(id));
         }
       }
     });
@@ -140,11 +161,12 @@ if (tool === "lisp_run_script") {
 
 if (tool === "ped_check_errors") {
   if (eventName !== "PostToolUse") process.exit(0);
-  const result = JSON.stringify(event.tool_response ?? "");
+  let result = JSON.stringify(event.tool_response ?? "");
+  if (/No errors found\./.test(result)) result = await inTime(result, tool, event.tool_input || {});
   const clean = /No errors found\./.test(result);
   const ledger = loadLedger(dir);
   const input = event.tool_input || {};
-  const notes = [];
+  const notes = [...asked];
   if (clean) {
     // A clean check clears what it covers, parked documents included.
     for (const bucket of [ledger.pending, ledger.parked || {}]) {
@@ -172,9 +194,7 @@ if (tool === "ped_check_errors") {
     const m = result.match(/Check ID:\s*(\d+)/);
     if (m) {
       const id = Number(m[1]);
-      if (sawNumber(state, studioPro, id, project)) {
-        notes.push(`This error check repeated Check ID ${id} although the model was written since the last one: the checker is probably stale and these errors may be old. Re-read the document and check once more; if the ID repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, Check ID ${id}") and carry on.`);
-      }
+      if (sawNumber(state, studioPro, id)) notes.push(STALE(id));
     }
   }
   saveLedger(dir, ledger);
