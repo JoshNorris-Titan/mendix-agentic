@@ -2,7 +2,7 @@
 id: SPB-299
 title: "A ticket's commit leaves out source files Studio Pro rewrote by itself"
 type: bug
-status: ready
+status: in-progress
 priority: P1
 epic: 
 estimate: 
