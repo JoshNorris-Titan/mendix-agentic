@@ -15,7 +15,7 @@
 # groups and folders the search opened stay open (on 11.17 they close again, all but the ones around the selected flow). Without a search box, or when the search doesn't show the document,
 # this falls back to opening the module's row, as before SPB-034. Only the App Explorer grid's own rows are used, paged
 # from the top. Before Convert is pressed, the right-clicked row must still be the document found (Test-DocStill), or the
-# menu is closed and nothing is converted. A menu that another program's window closed is opened again (Open-ConvertItem).
+# menu is closed and nothing is converted. A context menu that has closed before that is opened again (Open-ConvertItem).
 # 11.17's App Explorer is a web page (SPB-292; its rows as seen: SPB-292's evidence). Each row is a TreeItem named by its
 # label, with a DataItem inside named "Expand X X" (Get-RowLabel), and its automation id ends in the document's own id in
 # the model. Its icons have no ids, so a folder can't be told from a module or a flow by them: there the document is the row
@@ -288,10 +288,13 @@ function Test-DocStill($rows, $doc, [string]$Module, [string]$Name, [string[]]$a
   if (-not $found) { return "the row '$Name' isn't in the App Explorer any more" }
   $null
 }
-# The menu items in Studio Pro's windows: the menu bar's, and an open context menu's (a window of its own)
+# The menu items in Studio Pro's windows but the menu bar's own, which sits in the menus right under the main window (as
+# Find-TopMenu goes by; the bar can change as another editor comes up): an open context menu's, a window of its own
 function Get-MenuItems($p, $main) {
-  @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' }) +
-  @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Menu) "the menus in Studio Pro's main window" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' })
+  $isItem = Cond $AE::ControlTypeProperty $CT::MenuItem; $isMenu = Cond $AE::ControlTypeProperty $CT::Menu; $bar = @{}
+  foreach ($m in @(Find-Uia $main $Kids $isMenu "the menus of Studio Pro's main window")) { foreach ($i in @(Find-Uia $m $Kids $isItem "the menu bar's items")) { $bar["$(Get-UiaId $i)"] = $true } }
+  @(@(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows") + @(Find-Uia $main $Desc $isMenu "the menus in Studio Pro's main window") |
+    ForEach-Object { Find-Uia $_ $Desc $isItem 'the context menu''s items' } | Where-Object { ($i = Get-UiaId $_) -and -not $bar["$i"] })
 }
 # Closes the context menu with Esc, only while Studio Pro is in front: else the key would go to another program
 function Close-FlowMenu($p) { if ((Get-ForegroundPid) -eq $p.Id) { [Windows.Forms.SendKeys]::SendWait('{ESC}') } }
@@ -302,52 +305,74 @@ function Get-OtherInFront($p) {
   "$(try { (Get-Process -Id $id -ErrorAction Stop).ProcessName } catch { 'process' }) (pid $id)"
 }
 # Right-clicks the document's row and gives { Item; Name }, the menu's Convert command, enabled, once the row is known to be
-# the document still (Test-DocStill). Another program's window coming to the front closes the menu, and nothing has been
-# pressed by then (SPB-258: seen on 11.18.0; a look at the empty menu then read as "no Convert"). So a menu that isn't open
-# (any more) is opened again, three times in all. One that is open without the command isn't: what it offers is printed.
-# Everything here ends before Convert is pressed. $st.Said: what to print.
+# the document still (Test-DocStill). Another program's window coming to the front closes the menu (SPB-258: seen on
+# 11.18.0; a look at the empty menu then read as "no Convert"). So when the menu isn't open, has closed, or the row can't be
+# clicked because another window is in front, it is tried again, three times in all. Only up to here: once this has given
+# the item nothing is tried again, and nothing in here presses Convert. A menu that is open without the command isn't tried
+# again: what it offers is printed. $st.Said: what to print, however this ends; $st.Before: the dialogs open just before.
 function Open-ConvertItem($p, $main, $rows, $doc, $st, [int]$seconds = 5, [int]$tries = 3, [int]$between = 3) {
-  $st.Said = @(); $other = ''
+  $st.Said = @(); $fronts = @()
   for ($try = 1; $try -le $tries; $try++) {
     if ($try -gt 1) { Start-Sleep -Seconds $between }
-    $bar = @{}; foreach ($i in @(Get-MenuItems $p $main)) { $bar["$(Get-UiaId $i)"] = $true }   # the menu bar's own, always there
-    Click-At $p $doc
-    Start-Sleep -Milliseconds 500
-    Click-At $p $doc -Right
-    $until = (Get-Date).AddSeconds($seconds); $shown = $false; $want = $null
-    do {
+    $other = ''; $why = ''   # this try's only
+    try {
+      Click-At $p $doc
       Start-Sleep -Milliseconds 500
-      $items = @(Get-MenuItems $p $main | Where-Object { ($i = Get-UiaId $_) -and -not $bar["$i"] })
-      $want = $items | Where-Object { (Read-Uia $_ Name) -like "Convert to $To*" } | Select-Object -First 1
-      $now = Get-OtherInFront $p; if ($now) { $other = $now }
-      $closed = $shown -and -not $items.Count; if ($items.Count) { $shown = $true }
-    } until ($want -or $closed -or (Get-Date) -gt $until)
-    if ($want) {
-      # the row under the menu must still be the document found (Test-DocStill); otherwise close the menu and convert nothing
-      $moved = Test-DocStill $rows $doc $Module $Name $allModules $DocId
-      if ($moved) { Close-FlowMenu $p; throw "Not converting: $moved (the App Explorer changed under the pointer)" }
-      $wantName = Read-Uia $want Name "the context menu's Convert to $To"
-      $on = Read-Uia $want IsEnabled "whether Convert to $To is enabled"
-      if ($wantName -and $null -ne $on) {   # else the menu has closed meanwhile
-        if (-not $on) { Close-FlowMenu $p; throw "'$wantName' is disabled" }
-        $st.Said += "right-clicked the App Explorer row '$(Read-Uia $doc Name)' under '$Module' (found by $($st.Route); still selected)"
-        return @{ Item = $want; Name = $wantName }
+      # a menu left open is closed first, or its items would count as always there; what stays (none seen) isn't the new menu's
+      for ($i = 0; $i -lt 3 -and @(Get-MenuItems $p $main).Count; $i++) { Close-FlowMenu $p; Start-Sleep -Milliseconds 300 }
+      $had = @{}; foreach ($i in @(Get-MenuItems $p $main)) { $had["$(Get-UiaId $i)"] = $true }
+      Click-At $p $doc -Right
+    } catch {
+      # another window in front, or over the row; anything else (the row gone, Windows' own question, the lock) ends it
+      $why = "$($_.Exception.Message)"
+      if ($why -notlike '*is not in the foreground; not acting*' -and $why -notlike 'Something else is over *') { throw }
+      $other = if ($why -match '\(in front: ([^,)]+)') { $Matches[1] } else { Get-OtherInFront $p }
+    }
+    if (-not $why) {
+      $until = (Get-Date).AddSeconds($seconds); $shown = $false; $want = $null
+      do {
+        Start-Sleep -Milliseconds 500
+        $items = @(Get-MenuItems $p $main | Where-Object { -not $had["$(Get-UiaId $_)"] })
+        $want = $items | Where-Object { (Read-Uia $_ Name) -like "Convert to $To*" } | Select-Object -First 1
+        $now = Get-OtherInFront $p; if ($now) { $other = $now }
+        $closed = $shown -and -not $items.Count; if ($items.Count) { $shown = $true }
+      } until ($want -or $closed -or (Get-Date) -gt $until)
+      # what the open menu holds, when Convert isn't in it. An item that can't be read has gone: the menu closed meanwhile
+      $names = @(); $gone = $false
+      if (-not $want) {
+        foreach ($i in $items) {
+          $n = Read-Uia $i Name; $on = Read-Uia $i IsEnabled
+          if ($null -eq $on) { $gone = $true } elseif ($n) { $names += $(if ($on) { $n } else { "$n (disabled)" }) }
+        }
       }
-    } else {
-      $names = @($items | ForEach-Object { $n = Read-Uia $_ Name; if ($n) { if (Read-Uia $_ IsEnabled) { $n } else { "$n (disabled)" } } } | Select-Object -Unique)
-      if ($names.Count) {
+      if ($want -or ($names.Count -and -not $gone)) {
+        # the row under the menu must still be the document found (Test-DocStill), or the menu is another row's
+        $moved = Test-DocStill $rows $doc $Module $Name $allModules $DocId
+        if ($moved) { Close-FlowMenu $p; throw "Not converting: $moved (the App Explorer changed under the pointer)" }
+      }
+      if ($want) {
+        $st.Before = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ NativeWindowHandle) })
+        $wantName = Read-Uia $want Name "the context menu's Convert to $To"
+        $on = Read-Uia $want IsEnabled "whether Convert to $To is enabled"
+        if ($wantName -and $null -ne $on) {   # else the menu has closed meanwhile
+          if (-not $on) { Close-FlowMenu $p; throw "'$wantName' is disabled" }
+          $st.Said += "right-clicked the App Explorer row '$(Read-Uia $doc Name)' under '$Module' (found by $($st.Route); still selected)"
+          return @{ Item = $want; Name = $wantName }
+        }
+      } elseif ($names.Count -and -not $gone) {
         Close-FlowMenu $p
-        "the context menu of $Module.$Name offered: $($names -join ' | ')" | Out-Host
-        # an imported (Marketplace) module's flow on 11.18.0: Open, Find usages, Show history and the like, and nothing that changes it
+        $st.Said += "the context menu of $Module.$Name offered: $(@($names | Select-Object -Unique) -join ' | ')"
+        # as for a nanoflow in an imported (Marketplace) module on 11.18.0: Open, Find usages, Show history and the like
         $fixed = if (-not ($names -like 'Rename*') -and -not ($names -like 'Delete*')) { ", nor anything else that changes it: its module looks read-only" }
         throw "No 'Convert to $To' in the context menu$fixed"
       }
+      $why = "the context menu closed, or didn't open, before 'Convert to $To' could be pressed$(if ($other) { " ($other was in front)" })"
     }
     Close-FlowMenu $p
-    $st.Said += "the context menu closed, or didn't open, before 'Convert to $To' could be pressed$(if ($other) { " ($other was in front)" })"
+    $st.Said += "try ${try}: $why"
+    if ($other) { $fronts += "$other on try $try" }
   }
-  $st.Said | Out-Host
-  throw "The context menu didn't stay open, $tries times$(if ($other) { ": $other came in front of Studio Pro" })"
+  throw "The context menu didn't stay open, $tries times$(if ($fronts) { "; in front of Studio Pro: $($fronts -join ', ')" })"
 }
 # the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
 # view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
@@ -402,14 +427,13 @@ function Wait-Usages($p, [string]$flow, $was, [int]$seconds = $(if ($script:axWe
   $u.Rows
   if ($u.Total -gt $u.Rows.Count) { "(and $($u.Total - $u.Rows.Count) more; open Find Results in Studio Pro)" }
 }
-$st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null; Said = @() }
+$st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null; Said = @(); Before = @() }
 try {   # the search box is given back in this try's finally, however the script ends
 try { Find-DocRow $p $main $rows $Module $Name $allModules $st $DocId $ModuleId } finally { $st.Notes }
 $doc = $st.Doc
 Show-WebRow $doc
-$before = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ NativeWindowHandle) })
-$want = Open-ConvertItem $p $main $rows $doc $st
-$st.Said
+try { $want = Open-ConvertItem $p $main $rows $doc $st } finally { $st.Said }
+$before = $st.Before
 $wantName = $want.Name; $want = $want.Item
 Press $want "the context menu's $wantName"
 "invoked '$wantName' on $Module.$Name"

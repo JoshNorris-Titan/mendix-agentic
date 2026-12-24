@@ -1,7 +1,8 @@
 // Converts a microflow to a nanoflow or back with Studio Pro's own command (convert-ui.ps1), the one step here
 // with no model route, then reads the model back: a flow of the new kind that wasn't there before must exist with
 // the expected name (Studio Pro swaps an MF_/NF_ prefix), and the old one must be gone. Refuses to report success
-// otherwise, or if any other flow appeared or went. The build must be approved; convert-ui.ps1 checks it too. A flow in a Marketplace module converts too (SPB-034),
+// otherwise, or if any other flow appeared or went. The build must be approved; convert-ui.ps1 checks it too. A flow in a Marketplace module converts too where Studio Pro offers it (SPB-034;
+// 11.18.0 didn't for the one tried, SPB-258),
 // with a WARNING line before and after: updating the module from the Marketplace undoes the conversion.
 // Usage: node convert.mjs [--app <app>] <Module.Flow> microflow|nanoflow
 import { execFileSync } from "node:child_process";

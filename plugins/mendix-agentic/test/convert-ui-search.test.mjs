@@ -178,7 +178,7 @@ test("11.17's web App Explorer: with no search, the module's own row is opened, 
 test("11.17's web App Explorer: a row half off the page is brought on screen before the click; rows with no document ids are refused (SPB-292)", WIN, async () => {
   const e = await harness("web-edge", ["-Many", "-Open", "app,group,aaa"], WEB);
   assert.deepEqual([e.before, e.after], [false, true]);
-  const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\n[\s\S]{0,120}\n\$want = Open-ConvertItem /, "before the first click");
+  const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\n[\s\S]{0,120}\ntry \{ \$want = Open-ConvertItem /, "before the first click");
   const n = await harness("web-no-ids", ["-NoIds"], WEB);
   assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
 });
@@ -246,43 +246,72 @@ test("convert-ui.ps1: the box is given back in the try's finally, inside the inp
   const check = menu.indexOf("$moved = Test-DocStill $rows $doc $Module $Name $allModules $DocId"), give = menu.indexOf("return @{ Item = $want");
   assert.ok(check > 0 && check < give && s.indexOf("$want = Open-ConvertItem ") < s.indexOf("Press $want"), "Test-DocStill between finding the menu item and pressing it");
   assert.match(menu.slice(check, give), /if \(\$moved\) \{ Close-FlowMenu \$p; throw "Not converting: \$moved/);
+  assert.match(s, /\ntry \{ \$want = Open-ConvertItem [^\n]*\} finally \{ \$st\.Said \}\n/, "what was said is printed however it ends");
   assert.equal((s.match(/Press \$want/g) || []).length, 1); assert.doesNotMatch(menu, /Press |Invoke-Uia/, "nothing that is tried again presses anything");
   assert.equal((s.match(/SendWait\('\{ESC\}'\)/g) || []).length, 1, "Esc only through Close-FlowMenu, with Studio Pro in front");
   // the rows are the App Explorer grid's, never the main window's
   assert.match(s, /\n\$rows = \{ Get-ExplorerRows \$main \$allModules \}\n/);
 });
 
-// Open-ConvertItem itself, with the clicks and UI Automation replaced: each right-click opens the next menu of $menus, whose
-// looks follow one another (the last stays). An item is a name, '-name' a disabled one; File is the menu bar's.
-test("the context menu: closed by another program's window it is opened again, three times at most; one without the command is read out (SPB-258)", { skip: !win && "Windows only", timeout: 60000 }, () => {
-  const run = (menus, { front = 7, moved = "" } = {}) => {
-    const ps = `$ast = [Management.Automation.Language.Parser]::ParseFile('${path.join(SCRIPTS, "convert-ui.ps1").replace(/'/g, "''")}', [ref]$null, [ref]$null)
+// Open-ConvertItem itself, with the clicks and UI Automation replaced: each right-click opens the next menu of $menus (the last
+// stays), whose looks follow one another (the last stays). An item is a name, '-name' a disabled one, '?name' one that has
+// gone when it is read, '!name' one that goes as its IsEnabled is read; File is always there. front: who is in front, by
+// try (the last stays); clicks: what Click-At throws, by try; left: menus left open from before, closed by one Esc each.
+function openItem(menus, { front = [7], moved = "", clicks = [], left = 0 } = {}) {
+  const q = (v) => `ConvertFrom-Json '${JSON.stringify({ v }).replace(/'/g, "''")}'`;
+  const ps = `$ast = [Management.Automation.Language.Parser]::ParseFile('${path.join(SCRIPTS, "convert-ui.ps1").replace(/'/g, "''")}', [ref]$null, [ref]$null)
 foreach ($f in $ast.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] -and $args[0].Name -in 'Open-ConvertItem', 'Get-OtherInFront', 'Close-FlowMenu' }, $true)) { . ([scriptblock]::Create($f.Extent.Text)) }
-$menus = ConvertFrom-Json '${JSON.stringify(menus)}'; $script:n = -1; $script:look = 0; $script:right = 0; $script:esc = 0
+$menus = @((${q(menus)}).v); $front = @((${q(front)}).v); $clicks = @((${q(clicks)}).v); $script:n = 0; $script:open = $false; $script:look = 0; $script:right = 0; $script:left = ${left}; $script:still = 0
 Add-Type -TypeDefinition 'namespace System.Windows.Forms { public static class SendKeys { public static int N; public static void SendWait(string k) { N++; } } }'
-function Click-At($p, $e, [switch]$Right) { if ($Right) { $script:n++; $script:look = 0; $script:right++ } }
-function Get-MenuItems { $l = @('File'); if ($script:n -ge 0) { $m = @($menus[$script:n].looks); $l += @($m[[Math]::Min($script:look, $m.Count - 1)].items); $script:look++ }; $l | Where-Object { $_ } | ForEach-Object { [pscustomobject]@{ N = "$_" } } }
+function Click-At($p, $e, [switch]$Right) { if (-not $Right) { $script:n++; $script:open = $false; if ($clicks[$script:n - 1]) { throw $clicks[$script:n - 1] } } else { $script:open = $true; $script:look = 0; $script:right++ } }
+function Get-MenuItems { $l = @('File'); if ($script:left -gt [System.Windows.Forms.SendKeys]::N) { $l += 'Convert to microflow' }; if ($script:open) { $m = @($menus[[Math]::Min($script:right, $menus.Count) - 1].looks); $l += @($m[[Math]::Min($script:look, $m.Count - 1)].items); $script:look++ }; $l | Where-Object { $_ } | ForEach-Object { [pscustomobject]@{ N = "$_" } } }
 function Get-UiaId($e) { $e.N }
-function Read-Uia($e, $prop) { if ($prop -eq 'IsEnabled') { $e.N -notlike '-*' } elseif ($e.N -eq 'row') { 'MF_X' } elseif ($e.N -like '*GONE') { $null } else { $e.N.TrimStart('-') } }
-function Get-ForegroundPid { ${front} }
-function Test-DocStill { '${moved}' }
+function Read-Uia($e, $prop) { if ($e.N -eq 'row') { 'MF_X' } elseif ($e.N -like '[?]*') { $null } elseif ($prop -eq 'IsEnabled') { if ($e.N -like '!*') { $null } else { $e.N -notlike '-*' } } else { $e.N.TrimStart('-', '!') } }
+function Get-ForegroundPid { $front[[Math]::Min([Math]::Max($script:n, 1), $front.Count) - 1] }
+function Test-DocStill { $script:still++; '${moved}' }
+function Get-Dialogs { }
 $To = 'microflow'; $Module = 'Main'; $Name = 'MF_X'; $st = @{ Route = 'search'; Said = @() }
-$r = @{}; try { $r.item = (Open-ConvertItem ([pscustomobject]@{ Id = 7 }) $null {} ([pscustomobject]@{ N = 'row' }) $st 2 3 0).Name } catch { $r.error = "$($_.Exception.Message)" }
-$r.right = $script:right; $r.said = @($st.Said); $r.esc = [System.Windows.Forms.SendKeys]::N; 'RESULT' + (ConvertTo-Json $r -Compress)`;
-    const o = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "-"], { input: `& {\n${ps}\n}\n\n`, encoding: "utf8", windowsHide: true });
-    const at = o.stdout.indexOf("RESULT"); assert.ok(at >= 0, o.stdout + o.stderr); return { ...JSON.parse(o.stdout.slice(at + 6)), printed: o.stdout.slice(0, at) };
-  };
-  const open = (...looks) => ({ looks: looks.map((items) => ({ items })) }), full = ["Open", "Rename.", "Convert to microflow", "Delete"];
-  const first = run([open(full)]); assert.deepEqual([first.item, first.right, first.said.length], ["Convert to microflow", 1, 1]);
-  const again = run([open([]), open(["Open"], []), open(full)]); assert.deepEqual([again.item, again.right], ["Convert to microflow", 3], "never opened, then closed under the look, then there");
-  assert.match(again.said[0], /closed, or didn't open, before 'Convert to microflow' could be pressed/);
-  const lost = run([open([]), open([]), open([]), open(full)], { front: process.pid }); assert.equal(lost.right, 3); assert.equal(lost.item, undefined);
-  assert.match(lost.error, /didn't stay open, 3 times: node \(pid \d+\) came in front of Studio Pro/); assert.equal(lost.esc, 0, "no key goes to the program in front");
-  const none = run([open(["Open", "Rename.", "-Revert change", "Delete"])]); assert.deepEqual([none.error, none.right], ["No 'Convert to microflow' in the context menu", 1]);
-  assert.match(none.printed, /the context menu of Main\.MF_X offered: Open \| Rename\. \| Revert change \(disabled\) \| Delete/); assert.doesNotMatch(none.printed, /File/, "not the menu bar's");
-  assert.match(run([open(["Open", "Find usages"])]).error, /nor anything else that changes it: its module looks read-only/);
-  const off = run([open(["Open", "-Convert to microflow"])]); assert.deepEqual([off.error, off.right], ["'Convert to microflow' is disabled", 1]);
-  const moved = run([open(full)], { moved: "the row is gone" }); assert.match(moved.error, /^Not converting: the row is gone/); assert.equal(moved.right, 1);
+$r = @{}; try { $r.item = (Open-ConvertItem ([pscustomobject]@{ Id = 7 }) $null {} ([pscustomobject]@{ N = 'row' }) $st 1 3 0).Name } catch { $r.error = "$($_.Exception.Message)" }
+$r.tries = $script:n; $r.right = $script:right; $r.still = $script:still; $r.said = @($st.Said); $r.esc = [System.Windows.Forms.SendKeys]::N; 'RESULT' + (ConvertTo-Json $r -Compress)`;
+  const o = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "-"], { input: `& {\n${ps}\n}\n\n`, encoding: "utf8", windowsHide: true });
+  const at = o.stdout.indexOf("RESULT"); assert.ok(at >= 0, o.stdout + o.stderr); return JSON.parse(o.stdout.slice(at + 6));
+}
+const opens = (...looks) => ({ looks: looks.map((items) => ({ items })) }), full = ["Open", "Rename.", "Convert to microflow", "Delete"];
+const NOFRONT = "Studio Pro is not in the foreground; not acting (in front: chrome, window 'x', class y)", ITEM = { skip: !win && "Windows only", timeout: 150000 };
+test("the context menu: one that closed or never opened is opened again, three times at most (SPB-258)", ITEM, () => {
+  const first = openItem([opens(full)]); assert.deepEqual([first.item, first.right, first.said.length], ["Convert to microflow", 1, 1]);
+  const again = openItem([opens([]), opens(["Open"], []), opens(full)]); assert.deepEqual([again.item, again.right], ["Convert to microflow", 3], "never opened, then closed under the look, then there");
+  assert.match(again.said[0], /^try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed$/);
+  const lost = openItem([opens([])], { front: [process.pid] }); assert.deepEqual([lost.right, lost.item, lost.esc], [3, undefined, 0], "no key goes to the program in front");
+  assert.match(lost.error, /didn't stay open, 3 times; in front of Studio Pro: node \(pid \d+\) on try 1, /);
+  const once = openItem([opens([])], { front: [process.pid, 7] }); assert.match(once.error, /in front of Studio Pro: node \(pid \d+\) on try 1$/, "a window there on one try isn't blamed for the others");
+  assert.deepEqual(once.said.map((l) => /was in front/.test(l)), [true, false, false]);
+  const left = openItem([opens(full)], { left: 1 }); assert.deepEqual([left.item, left.right, left.esc], ["Convert to microflow", 1, 3], "a menu left open is closed, and doesn't hide the new one");
+});
+test("the context menu: a click refused because another window is in front is a try like any other; any other refusal ends it, and what was said is kept (SPB-258 review)", ITEM, () => {
+  const back = openItem([opens([]), opens(full)], { clicks: ["", NOFRONT] }); assert.deepEqual([back.item, back.tries, back.right], ["Convert to microflow", 3, 2]);
+  const kept = openItem([opens([])], { clicks: ["", NOFRONT, NOFRONT] }); assert.equal(kept.tries, 3);
+  assert.equal(kept.error, "The context menu didn't stay open, 3 times; in front of Studio Pro: chrome on try 2, chrome on try 3"); assert.equal(kept.said.length, 3); assert.match(kept.said[1], /^try 2: Studio Pro is not in the foreground/);
+  const over = openItem([opens([]), opens(full)], { clicks: ["Something else is over 'MF_X'; not clicking"] }); assert.deepEqual([over.item, over.tries], ["Convert to microflow", 3]);
+  for (const m of ["BLOCKED-BY-PROMPT: a Windows question is open", "'MF_X' isn't on screen"]) { const r = openItem([opens([])], { clicks: ["", m] }); assert.deepEqual([r.error, r.tries, r.said.length], [m, 2, 1]); }
+});
+test("the context menu without Convert is read out, once its row is known to be the flow's; an item that has gone means it closed (SPB-258 review)", ITEM, () => {
+  const none = openItem([opens(["Open", "Rename.", "-Revert change", "Delete", "Duplicate as microflow"])]); assert.deepEqual([none.error, none.right, none.still], ["No 'Convert to microflow' in the context menu", 1, 1]);
+  assert.deepEqual(none.said, ["the context menu of Main.MF_X offered: Open | Rename. | Revert change (disabled) | Delete | Duplicate as microflow"]);
+  assert.match(openItem([opens(["Open", "Find usages"])]).error, /nor anything else that changes it: its module looks read-only/);
+  for (const items of [full, ["Open", "Find usages"]]) { const m = openItem([opens(items)], { moved: "another row is selected" }); assert.match(m.error, /^Not converting: another row is selected/); assert.deepEqual([m.right, m.said.length], [1, 0]); }
+  const off = openItem([opens([]), opens(["Open", "-Convert to microflow"])]); assert.deepEqual([off.error, off.right], ["'Convert to microflow' is disabled", 2]); assert.match(off.said[0], /^try 1: /, "said, though it ended early");
+  for (const gone of [["?Open", "?Delete"], ["Open", "!Delete"], ["Open", "!Convert to microflow"]]) { const g = openItem([opens(gone), opens(full)]); assert.deepEqual([g.item, g.right], ["Convert to microflow", 2], gone.join()); }
+});
+test("the context menu's items are told from the menu bar's by where they sit, a bar that has changed included (SPB-258 review)", ITEM, () => {
+  const ps = `$ast = [Management.Automation.Language.Parser]::ParseFile('${path.join(SCRIPTS, "convert-ui.ps1").replace(/'/g, "''")}', [ref]$null, [ref]$null)
+. ([scriptblock]::Create($ast.Find({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] -and $args[0].Name -eq 'Get-MenuItems' }, $true).Extent.Text))
+. '${path.join(SCRIPTS, "uia.ps1").replace(/'/g, "''")}'
+function Find-Uia($el, $scope, $cond, $what) { $bar = 'File', 'Microflow'; switch -Wildcard ("$el $what") { 'main the menus of*' { 'menubar' }; 'menubar the menu bar*' { $bar }; '*windows' { 'main'; 'popup' }; 'main the menus in*' { 'menubar' }; 'main the context*' { $bar }; 'menubar the context*' { $bar }; 'popup the context*' { 'Open'; 'Delete' } } }
+function Get-UiaId($e) { "$e" }
+'RESULT' + (@(Get-MenuItems ([pscustomobject]@{ Id = 7 }) 'main') -join ',')`;
+  const o = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { encoding: "utf8", windowsHide: true });
+  assert.match(o.stdout, /RESULTOpen,Delete\s*$/, o.stdout + o.stderr);
 });
 
 test("the Marketplace warning: only for a Marketplace module, naming it, its version and that an update undoes the convert", () => {

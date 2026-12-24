@@ -8,8 +8,9 @@
 //      its Show usages is pressed, the usages are printed as "USAGE: ..." and this exits 3 with nothing converted
 //   5. saves again and reads back: a new flow of the new kind with the new name, the old one gone, and no other flow
 //      appeared or gone (otherFlowChanges)
-// A flow in a Marketplace module converts like any other (SPB-034; convert-ui.ps1 searches the App Explorer, which opens
-// the collapsed "Marketplace modules" group), but a WARNING line says the change is lost when the module is updated.
+// A flow in a Marketplace module converts too where Studio Pro offers it (SPB-034; convert-ui.ps1 searches the App Explorer,
+// which opens the collapsed "Marketplace modules" group); 11.18.0 didn't for the one tried, and then this fails, saying what
+// the menu offered (SPB-258). A WARNING line says the change is lost when the module is updated.
 // Exit 0 converted and confirmed · 1 refused or failed (the message says which, and whether the model changed)
 // · 3 usages warning (nothing converted). Studio Pro swaps an MF_/NF_ prefix; any other name is kept.
 // Usage: node convert-flow.mjs --app-dir <app folder> <Module.Flow> microflow|nanoflow

@@ -71,8 +71,8 @@ refuses: Path C), presses Convert, saves again and reads the saved model back. E
 
 It finds the document with the App Explorer's own search box, which opens every closed group
 and folder on the way, so a flow in a **Marketplace module** (under the App's closed
-*Marketplace modules* group) or a closed folder converts like any other (SPB-034), except on 11.18, where Studio Pro
-offers no Convert in an imported module. The box gets
+*Marketplace modules* group) or a closed folder converts like any other (SPB-034). On 11.18.0 Studio Pro offered no Convert in
+the one imported module tried (`FeedbackModule`); turning *Imported module* off in its settings may change that (not tried). The box gets
 its text back afterwards; the groups and folders the search opened stay open (on 11.17 they
 close again, all but the ones around the selected flow). If the search
 doesn't bring the flow up under its module, it opens the module's row instead, as before. Only
@@ -80,7 +80,8 @@ the App Explorer's own rows are used, paged from the top when a module or flow i
 first screen. Before it presses Convert it checks that the row it right-clicked is still that
 flow, selected and under that module; if the App Explorer changed under the pointer it closes
 the menu and converts nothing ("Not converting: ..."). On Studio Pro 11.17 it goes by the flow's own id in the
-model, so a folder or another flow of the same name is never taken (SPB-292). It prints the row it right-clicked. For a Marketplace module it prints a `WARNING:` line before and after: the
+model, so a folder or another flow of the same name is never taken (SPB-292). It prints the row it right-clicked. It brings Studio Pro to the front and uses the mouse, so
+leave the machine alone meanwhile: a window that comes in front closes the menu, which it then opens again (three tries in all). For a Marketplace module it prints a `WARNING:` line before and after: the
 conversion changes the module's own copy, and updating the module from the Marketplace replaces
 its documents and undoes it. Pass that warning on to Josh in your report, and record the
 conversion so it can be redone after an update.
